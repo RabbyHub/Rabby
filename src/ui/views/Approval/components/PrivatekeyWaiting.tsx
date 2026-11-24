@@ -8,7 +8,6 @@ import {
   useWallet,
 } from 'ui/utils';
 import {
-  CHAINS,
   EVENTS,
   KEYRING_CLASS,
   KEYRING_ICONS,

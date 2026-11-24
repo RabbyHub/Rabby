@@ -13,7 +13,7 @@ import { useMemoizedFn } from 'ahooks';
 import { usePopupContainer } from '@/ui/hooks/usePopupContainer';
 import { useRabbySelector } from '@/ui/store';
 import { findChainByServerID } from '@/utils/chain';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { SvgIconCross } from '@/ui/assets';
 
 export interface WithdrawTokenItem {

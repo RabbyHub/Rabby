@@ -189,7 +189,6 @@ describe('SignTypedData security lifecycle', () => {
       '@/utils/signEvent': jest.requireActual('@/utils/signEvent'),
       consts: {
         ALIAS_ADDRESS: {},
-        CHAINS: { ETH: { serverId: 'eth' } },
         INTERNAL_REQUEST_ORIGIN: 'internal',
         KEYRING_CLASS: { HARDWARE: { LEDGER: 'Ledger' } },
         KEYRING_TYPE: {
@@ -265,6 +264,7 @@ describe('SignTypedData security lifecycle', () => {
         defaultRules: [],
       },
       '@/utils/chain': {
+        getEthChain: () => ({ id: 1, serverId: 'eth' }),
         isTestnetChainId: (chainId: unknown) =>
           isTestnet || Number(chainId) === 421614,
         findChain: ({

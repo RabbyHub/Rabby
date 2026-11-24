@@ -1,5 +1,5 @@
 import { ensureChainListValid } from '@/utils/chain';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 
 export const EIP7702_REVOKE_CHAIN_CANDIDATES = [
   CHAINS_ENUM.ETH,

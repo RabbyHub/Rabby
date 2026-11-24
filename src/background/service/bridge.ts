@@ -1,4 +1,4 @@
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { createPersistStore, patchPersistStore } from 'background/utils';
 import { Tx } from '@rabby-wallet/rabby-api/dist/types';
 import { z } from 'zod';

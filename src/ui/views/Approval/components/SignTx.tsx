@@ -32,8 +32,6 @@ import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import {
-  CHAINS,
-  CHAINS_ENUM,
   HARDWARE_KEYRING_TYPES,
   INTERNAL_REQUEST_ORIGIN,
   KEYRING_CLASS,
@@ -89,7 +87,12 @@ import type {
 } from '@rabby-wallet/rabby-api/dist/types';
 import { SafeNonceSelector } from './TxComponents/SafeNonceSelector';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
-import { findChain, isTestnet } from '@/utils/chain';
+import {
+  findChain,
+  isTestnet,
+  getEthChain,
+  findChainByEnum,
+} from '@/utils/chain';
 import { SignTestnetTx } from './SignTestnetTx';
 import { SignAdvancedSettings } from './SignAdvancedSettings';
 import { GasSelectorResponse } from './TxComponents/GasSelectorHeader';
@@ -163,7 +166,7 @@ export const normalizeTxParams = (tx, isDapp?: boolean) => {
 export const TxTypeComponent = ({
   actionRequireData,
   actionData,
-  chain = CHAINS[CHAINS_ENUM.ETH],
+  chain = getEthChain(),
   isReady,
   raw,
   onChange,
@@ -2008,7 +2011,7 @@ const SignTx = ({
     const site = chainId
       ? undefined
       : await wallet.getConnectedSite(params.session.origin);
-    const gnosisChainId = chainId || (site && CHAINS[site.chain]?.id);
+    const gnosisChainId = chainId || (site && findChainByEnum(site.chain)?.id);
     if (!gnosisChainId || !networkIds.includes(gnosisChainId.toString())) {
       setCanProcess(false);
       setCantProcessReason(

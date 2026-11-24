@@ -1,5 +1,5 @@
 import React from 'react';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { findChainByServerID } from '@/utils/chain';
 import IconUnknown from 'ui/assets/icon-unknown-1.svg';
 import { IconWithChain } from '@/ui/component/TokenWithChain';

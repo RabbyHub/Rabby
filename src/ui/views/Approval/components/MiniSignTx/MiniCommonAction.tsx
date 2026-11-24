@@ -1,6 +1,6 @@
 import { Account } from '@/background/service/preference';
 import { ReactComponent as RcIconCheckedCC } from '@/ui/assets/icon-checked-cc.svg';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import { Level } from '@rabby-wallet/rabby-security-engine/dist/rules';
 import clsx from 'clsx';

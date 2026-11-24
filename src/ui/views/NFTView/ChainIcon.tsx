@@ -1,11 +1,7 @@
-import { CHAINS } from '@/constant';
 import clsx from 'clsx';
 import React from 'react';
 import IconUnknown from '@/ui/assets/token-default.svg';
-import { keyBy } from 'lodash';
 import { findChain } from '@/utils/chain';
-
-const chainDict = keyBy(CHAINS, 'serverId');
 
 interface ChainIconProps {
   chain?: string;

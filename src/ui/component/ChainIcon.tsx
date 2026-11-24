@@ -1,5 +1,5 @@
 import { Tooltip, TooltipProps } from 'antd';
-import { CHAINS_ENUM, CHAINS } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import clsx from 'clsx';
 import React, { useEffect, useState, useRef } from 'react';
 import { useWallet } from '@/ui/utils';

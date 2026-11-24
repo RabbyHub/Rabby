@@ -21,7 +21,7 @@ import {
   useRefreshHomeBalanceView,
 } from '@/ui/views/Dashboard/components/BalanceView/useHomeBalanceView';
 import { findChain } from '@/utils/chain';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { useRequest } from 'ahooks';
 import { Skeleton, Tooltip } from 'antd';
 import clsx from 'clsx';

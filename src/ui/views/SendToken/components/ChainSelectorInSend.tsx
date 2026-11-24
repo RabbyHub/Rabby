@@ -8,7 +8,7 @@ import React, {
   useMemo,
 } from 'react';
 import clsx from 'clsx';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 
 import { useState } from 'react';
 import { SelectChainListProps } from '@/ui/component/ChainSelector/components/SelectChainList';

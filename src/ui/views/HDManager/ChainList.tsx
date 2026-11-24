@@ -1,4 +1,3 @@
-import { CHAINS } from '@debank/common';
 import React from 'react';
 import { Account } from './AccountList';
 import { findChain } from '@/utils/chain';

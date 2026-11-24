@@ -5,7 +5,7 @@ import { tokenPriceQueryOptions } from '@/ui/query/resources/tokenPrice';
 import { useRabbySelector } from '@/ui/store';
 import { splitNumberByStep } from '@/ui/utils';
 import { findChainByEnum } from '@/utils/chain';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from 'antd';
 import clsx from 'clsx';

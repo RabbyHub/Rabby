@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo } from 'react';
 
-import { Chain, CHAINS_ENUM } from '@debank/common';
+import { Chain, CHAINS_ENUM } from '@/types/chain';
 import clsx from 'clsx';
 import { Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';

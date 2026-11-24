@@ -4,7 +4,7 @@ import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { useWallet } from '@/ui/utils';
 import { findChainByEnum } from '@/utils/chain';
 import { getEIP7702RevokeSupportedChains } from '@/constant/eip7702';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 
 import PQueue from 'p-queue';
 import { useMemo, useRef, useState } from 'react';

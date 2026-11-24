@@ -14,7 +14,7 @@ import useCurrentBalance from '@/ui/hooks/useCurrentBalance';
 import { useRabbySelector } from '@/ui/store';
 import { IExtractFromPromise } from '@/ui/utils/type';
 import { findChain } from '@/utils/chain';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { Skeleton } from 'antd';
 import clsx from 'clsx';
 import { KEYRING_TYPE } from 'consts';

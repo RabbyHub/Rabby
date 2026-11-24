@@ -1,6 +1,6 @@
 import { DEX, ETH_USDT_CONTRACT, SWAP_FEE_ADDRESS } from '@/constant';
 import { formatUsdValue, isSameAddress, useWallet } from '@/ui/utils';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { GasLevel, TokenItem, Tx } from '@rabby-wallet/rabby-api/dist/types';
 import {
   DEX_ENUM,

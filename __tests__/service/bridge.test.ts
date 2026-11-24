@@ -2,7 +2,7 @@ import bridgeService, {
   bridgeStoreSchema,
 } from '@/background/service/bridge';
 import { patchPersistStore } from '@/background/utils';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 
 jest.mock('@/background/utils', () => ({
   createPersistStore: jest.fn(),

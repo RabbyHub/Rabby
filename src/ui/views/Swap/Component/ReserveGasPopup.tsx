@@ -1,6 +1,6 @@
 import { Checkbox, Popup } from '@/ui/component';
 import { formatTokenAmount } from '@/ui/utils';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { GasLevel } from '@rabby-wallet/rabby-api/dist/types';
 import { Button, Skeleton } from 'antd';
 import BigNumber from 'bignumber.js';

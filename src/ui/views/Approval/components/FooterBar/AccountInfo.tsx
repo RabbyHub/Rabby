@@ -5,7 +5,7 @@ import useCurrentBalance from '@/ui/hooks/useCurrentBalance';
 import { splitNumberByStep, useWallet } from '@/ui/utils';
 import clsx from 'clsx';
 import React from 'react';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useBrandIcon } from '@/ui/hooks/useBrandIcon';

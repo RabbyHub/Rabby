@@ -3,15 +3,16 @@ import {
   CustomTestnetToken,
   TestnetChain,
 } from '@/background/service/customTestnet';
+import chainServerIdEnumDict from '@/constant/chain-server-id-enum.json';
 import defaultSuppordChain from '@/constant/default-support-chains.json';
 import eventBus from '@/eventBus';
-import { Chain } from '@debank/common';
+import { Chain, CHAINS_ENUM } from '@/types/chain';
 import {
   ChainWithBalance,
   SupportedChain,
   TokenItem,
 } from '@rabby-wallet/rabby-api/dist/types';
-import { CHAINS, CHAINS_ENUM, EVENTS } from 'consts';
+import { EVENTS } from '@/constant/events';
 import { toHex } from 'viem';
 import browser from 'webextension-polyfill';
 
@@ -107,19 +108,25 @@ export function findChainByEnum(
     fallback?: true | CHAINS_ENUM;
   }
 ): Chain | null {
-  const fallbackIdx = !options?.fallback
-    ? null
-    : typeof options?.fallback === 'string'
-    ? options?.fallback
-    : ('ETH' as const);
-  const toFallbackEnum: CHAINS_ENUM | null = fallbackIdx
-    ? CHAINS_ENUM[fallbackIdx] || CHAINS_ENUM.ETH
-    : null;
-  const toFallbackChain = toFallbackEnum ? CHAINS[toFallbackEnum] : null;
+  const chain = chainEnum ? findChain({ enum: chainEnum }) : null;
+  if (chain || !options?.fallback) return chain || null;
 
-  if (!chainEnum) return toFallbackChain;
+  const fallbackEnum =
+    options.fallback === true ? CHAINS_ENUM.ETH : options.fallback;
+  return findChain({ enum: fallbackEnum }) || getEthChain();
+}
 
-  return findChain({ enum: chainEnum }) || toFallbackChain;
+// Ethereum as of the bundled chain list, for getEthChain
+const BUNDLED_ETH_CHAIN = supportedChainToChain(
+  defaultSuppordChain.find((item) => item.id === 'eth')!
+);
+
+/**
+ * @description Ethereum from the chain list. Falls back to the bundled copy,
+ * so it never returns null.
+ */
+export function getEthChain(): Chain {
+  return findChain({ enum: CHAINS_ENUM.ETH }) || BUNDLED_ETH_CHAIN;
 }
 
 export function filterChainEnum(chainEnum: CHAINS_ENUM) {
@@ -134,7 +141,7 @@ export function ensureChainHashValid<
   const newObj = <T>{};
   Object.entries(obj).forEach(([chainEnum, value]) => {
     if (findChainByEnum(chainEnum)) {
-      newObj[chainEnum as any] = value;
+      (newObj as Record<string, unknown>)[chainEnum] = value;
     }
   });
 
@@ -375,99 +382,18 @@ export function makeTokenFromChain(chain: Chain): TokenItem {
   };
 }
 
+/**
+ * @description the enum a chain gets in the chain list, even before the list
+ * has that chain
+ */
+export function serverIdToChainEnum(serverId: string): CHAINS_ENUM {
+  return chainServerIdEnumDict[serverId] || serverId.toUpperCase();
+}
+
 export function supportedChainToChain(item: SupportedChain): Chain {
-  const chainServerIdEnumDict = {
-    eth: 'ETH',
-    bsc: 'BSC',
-    xdai: 'GNOSIS',
-    matic: 'POLYGON',
-    ftm: 'FTM',
-    okt: 'OKT',
-    heco: 'HECO',
-    avax: 'AVAX',
-    arb: 'ARBITRUM',
-    op: 'OP',
-    celo: 'CELO',
-    movr: 'MOVR',
-    cro: 'CRO',
-    boba: 'BOBA',
-    metis: 'METIS',
-    btt: 'BTT',
-    aurora: 'AURORA',
-    mobm: 'MOBM',
-    sbch: 'SBCH',
-    hmy: 'HMY',
-    fuse: 'FUSE',
-    astar: 'ASTAR',
-    klay: 'KLAY',
-    rsk: 'RSK',
-    iotx: 'IOTX',
-    kcc: 'KCC',
-    wan: 'WAN',
-    sgb: 'SGB',
-    evmos: 'EVMOS',
-    dfk: 'DFK',
-    tlos: 'TLOS',
-    nova: 'NOVA',
-    canto: 'CANTO',
-    doge: 'DOGE',
-    step: 'STEP',
-    kava: 'KAVA',
-    mada: 'MADA',
-    cfx: 'CFX',
-    brise: 'BRISE',
-    ckb: 'CKB',
-    tomb: 'TOMB',
-    pze: 'PZE',
-    era: 'ERA',
-    eos: 'EOS',
-    core: 'CORE',
-    flr: 'FLR',
-    wemix: 'WEMIX',
-    mtr: 'METER',
-    etc: 'ETC',
-    fsn: 'FSN',
-    pls: 'PULSE',
-    rose: 'ROSE',
-    ron: 'RONIN',
-    oas: 'OAS',
-    zora: 'ZORA',
-    linea: 'LINEA',
-    base: 'BASE',
-    mnt: 'MANTLE',
-    tenet: 'TENET',
-    lyx: 'LYX',
-    opbnb: 'OPBNB',
-    loot: 'LOOT',
-    shib: 'SHIB',
-    manta: 'MANTA',
-    scrl: 'SCRL',
-    fx: 'FX',
-    beam: 'BEAM',
-    pego: 'PEGO',
-    zkfair: 'ZKFAIR',
-    fon: 'FON',
-    bfc: 'BFC',
-    alot: 'ALOT',
-    xai: 'XAI',
-    zeta: 'ZETA',
-    rari: 'RARI',
-    hubble: 'HUBBLE',
-    mode: 'MODE',
-    merlin: 'MERLIN',
-    dym: 'DYM',
-    eon: 'EON',
-    blast: 'BLAST',
-    sx: 'SX',
-    platon: 'PLATON',
-    map: 'MAP',
-    frax: 'FRAX',
-    aze: 'AZE',
-    karak: 'KARAK',
-  };
   return {
     id: item.community_id,
-    enum: chainServerIdEnumDict[item.id] || item.id.toUpperCase(),
+    enum: serverIdToChainEnum(item.id),
     name: item.name,
     serverId: item.id,
     hex: toHex(+item.community_id),

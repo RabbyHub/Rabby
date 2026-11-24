@@ -1,6 +1,6 @@
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
 import { useSecurityEngineStore } from '@/ui/state/securityEngine';
-import { findChain } from '@/utils/chain';
+import { findChain, getEthChain } from '@/utils/chain';
 import { useLedgerDeviceConnected } from '@/ui/utils/ledger';
 import { ParseTextResponse } from '@rabby-wallet/rabby-api/dist/types';
 import { Result } from '@rabby-wallet/rabby-security-engine';
@@ -12,7 +12,6 @@ import { useSize, useDebounceFn, useRequest } from 'ahooks';
 import { Button, Drawer, message, Modal, Skeleton } from 'antd';
 import { Account } from 'background/service/preference';
 import {
-  CHAINS,
   INTERNAL_REQUEST_ORIGIN,
   KEYRING_CLASS,
   KEYRING_TYPE,
@@ -253,7 +252,7 @@ const SignText = ({
       actionData: parsedActionData || ({} as any),
       origin: session.origin,
       isTestnet: false,
-      chainId: findChain({ id: chainId })?.serverId || CHAINS.ETH.serverId,
+      chainId: findChain({ id: chainId })?.serverId || getEthChain().serverId,
       requireData: null,
       provider: {
         getTimeSpan,
@@ -382,7 +381,7 @@ const SignText = ({
       type: 'text',
       actionData: parsed,
       origin: params.session.origin,
-      chainId: findChain({ id: chainId })?.serverId || CHAINS.ETH.serverId,
+      chainId: findChain({ id: chainId })?.serverId || getEthChain().serverId,
       isTestnet: false,
       requireData: null,
       provider: {

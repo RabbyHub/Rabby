@@ -2,7 +2,6 @@ import React, { useCallback, useMemo, useState } from 'react';
 import Player from './Player';
 import Reader from './Reader';
 import {
-  CHAINS,
   CHAINS_ENUM,
   EVENTS,
   HARDWARE_KEYRING_TYPES,

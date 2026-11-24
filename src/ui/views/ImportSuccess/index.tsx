@@ -19,7 +19,7 @@ import SuccessLogo from 'ui/assets/success-logo.svg';
 import './index.less';
 import { useMedia } from 'react-use';
 import { useRabbyDispatch } from '@/ui/store';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { UI_TYPE } from '@/constant/ui';
 import { RcCreateAddressSuccessIcon } from '@/ui/assets/add-address';
 import {

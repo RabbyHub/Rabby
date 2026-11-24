@@ -1,5 +1,4 @@
 import React, { useMemo } from 'react';
-import { CHAINS } from 'consts';
 import { getTokenSymbol } from 'ui/utils/token';
 import { TokenItem } from 'background/service/openapi';
 import IconUnknown from 'ui/assets/token-default.svg';

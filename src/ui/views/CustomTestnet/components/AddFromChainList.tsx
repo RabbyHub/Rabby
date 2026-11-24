@@ -1,5 +1,5 @@
 import { PageHeader } from '@/ui/component';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { Form, Input, Skeleton } from 'antd';
 import React, { ComponentProps, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';

@@ -29,7 +29,7 @@ import { RabbyFeeTag } from '../../Swap/Component/RabbyFeeTag';
 import type { RabbyFeeTier } from '../../Swap/hooks/fee';
 import { findChainByServerID } from '@/utils/chain';
 import BigNumber from 'bignumber.js';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { intToHex, useWallet } from '@/ui/utils';
 import _, { noop } from 'lodash';
 import {

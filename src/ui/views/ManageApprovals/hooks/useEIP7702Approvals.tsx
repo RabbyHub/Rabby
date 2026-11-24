@@ -1,5 +1,5 @@
 import { findChain, findChainByEnum } from '@/utils/chain';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 
 import { Account } from '@/background/service/preference';
 import { INTERNAL_REQUEST_SESSION, KEYRING_TYPE } from '@/constant';

@@ -5,7 +5,6 @@ import {
   KEYRING_CLASS,
 } from '@/constant';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
-import { CHAINS } from '@debank/common';
 import { useMemoizedFn } from 'ahooks';
 import { DrawerProps } from 'antd';
 import { noop } from 'lodash';
@@ -25,6 +24,7 @@ import {
   useBatchSignPersonalMessageTask,
 } from './useBatchPersonalMessageTask';
 import { Account } from '@/background/service/preference';
+import { getEthChain } from '@/utils/chain';
 
 export const MiniSignPersonalMessage = ({
   txs,
@@ -162,7 +162,7 @@ export const MiniSignPersonalMessage = ({
         origin={INTERNAL_REQUEST_SESSION.origin}
         originLogo={INTERNAL_REQUEST_SESSION.icon}
         // TODO: REMOVE chain
-        chain={CHAINS.ETH}
+        chain={getEthChain()}
         onCancel={handleCancel}
         onSubmit={handleAllow}
         isTestnet={false}

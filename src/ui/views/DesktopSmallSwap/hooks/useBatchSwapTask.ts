@@ -7,7 +7,7 @@ import { formatAmount, useWallet, WalletControllerType } from '@/ui/utils';
 import { waitForTxCompleted } from '@/ui/utils/transaction';
 import { useGasAccountSign } from '@/ui/views/GasAccount/hooks';
 import { findChain } from '@/utils/chain';
-import { Chain, CHAINS_ENUM } from '@debank/common';
+import { Chain, CHAINS_ENUM } from '@/types/chain';
 import {
   ExplainTxResponse,
   TokenItem,
