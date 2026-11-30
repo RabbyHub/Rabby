@@ -7,7 +7,7 @@ import { useRabbyDispatch, useRabbySelector } from 'ui/store';
 import { isSameAddress } from '../utils';
 import { requestOpenApiWithChainId } from '../utils/openapi';
 import { findChainByServerID } from '@/utils/chain';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import useSyncStaleValue from './useDebounceValue';
 import { useRefState } from './useRefState';
 import { safeBuildRegExp } from '@/utils/string';

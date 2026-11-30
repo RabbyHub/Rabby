@@ -1,6 +1,6 @@
 import { EVENTS } from '@/constant';
 import eventBus from '@/eventBus';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { Tx } from '@rabby-wallet/rabby-api/dist/types';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 

@@ -2,7 +2,6 @@ jest.mock('consts', () => ({
   CHAINS_ENUM: {
     ETH: 'ETH',
   },
-  CHAINS: {},
 }));
 
 jest.mock('background/service', () => ({

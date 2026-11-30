@@ -135,9 +135,10 @@ const Dashboard = () => {
   });
 
   const { t } = useTranslation();
-  const [currentConnectedSiteChain, setCurrentConnectedSiteChain] = useState(
-    CHAINS_ENUM.ETH
-  );
+  const [
+    currentConnectedSiteChain,
+    setCurrentConnectedSiteChain,
+  ] = useState<CHAINS_ENUM>(CHAINS_ENUM.ETH);
 
   const [settingVisible, setSettingVisible] = useState(false);
   const [updateClock, setUpdateClock] = useState(Date.now);

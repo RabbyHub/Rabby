@@ -8,7 +8,6 @@ import {
   useWallet,
 } from 'ui/utils';
 import {
-  CHAINS,
   EVENTS,
   HARDWARE_KEYRING_TYPES,
   WALLETCONNECT_STATUS_MAP,

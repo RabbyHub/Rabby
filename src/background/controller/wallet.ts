@@ -152,7 +152,7 @@ import {
 
 import transactionWatcher from '../service/transactionWatcher';
 import Safe from '@rabby-wallet/gnosis-sdk';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import {
   decodeFunctionResult,
   encodeFunctionData,
@@ -1755,7 +1755,7 @@ export class WalletController extends BaseController {
     txMeta: Record<string, any> & {
       txParams: any;
     },
-    chain = CHAINS_ENUM.OP,
+    chain: CHAINS_ENUM = CHAINS_ENUM.OP,
     _account?: Account
   ) => {
     const account = _account || (await preferenceService.getCurrentAccount());

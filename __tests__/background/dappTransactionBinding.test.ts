@@ -113,7 +113,6 @@ jest.mock('@/constant', () => ({
   SUPPORT_1559_KEYRING_TYPE: [],
   SAFE_RPC_METHODS: [],
   CHAINS_ENUM: { ETH: 'ETH', BASE: 'BASE' },
-  CHAINS: { ETH: { id: 1, enum: 'ETH', serverId: 'eth' } },
   EVENTS: {
     COMMON_HARDWARE: { REJECTED: 'REJECTED' },
     broadcastToUI: 'broadcastToUI',

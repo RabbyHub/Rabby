@@ -6,7 +6,7 @@ import {
   Spender,
   TokenApproval,
 } from '@rabby-wallet/rabby-api/dist/types';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 
 import {
   ApprovalItem,

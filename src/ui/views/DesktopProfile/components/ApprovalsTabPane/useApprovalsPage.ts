@@ -36,7 +36,7 @@ import {
   toRevokeItem,
 } from './utils';
 import { summarizeRevoke } from '@/utils/approve';
-import { Chain, CHAINS_ENUM } from '@debank/common';
+import { Chain, CHAINS_ENUM } from '@/types/chain';
 import { findChainByServerID } from '@/utils/chain';
 
 /**

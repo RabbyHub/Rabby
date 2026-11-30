@@ -1,4 +1,3 @@
-import { CHAINS } from '@/constant';
 import { keyBy } from 'lodash';
 import browser from 'webextension-polyfill';
 import { findChain } from './chain';

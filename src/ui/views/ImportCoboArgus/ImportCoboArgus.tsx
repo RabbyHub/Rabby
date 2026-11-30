@@ -1,4 +1,4 @@
-import { CHAINS, CHAINS_ENUM, KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
+import { CHAINS_ENUM, KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
 import React from 'react';
 import { ChainList } from './ChainList';
 import { AddressInput } from './AddressInput';
@@ -10,7 +10,7 @@ import { isAddress } from 'viem';
 import { SelectAddressPopup } from './SelectAddressPopup';
 import { useHistory, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { findChainByID } from '@/utils/chain';
+import { findChainByID, findChainByEnum } from '@/utils/chain';
 import { useRepeatImportConfirm } from '@/ui/utils/useRepeatImportConfirm';
 import { safeJSONParse } from '@/utils';
 import { UI_TYPE } from '@/constant/ui';
@@ -59,7 +59,7 @@ export const ImportCoboArgus: React.FC<{
       try {
         setIsLoading(true);
         const accountAddress = await wallet.coboSafeGetAccountAddress({
-          chainServerId: CHAINS[selectedChain!].serverId,
+          chainServerId: findChainByEnum(selectedChain)!.serverId,
           coboSafeAddress: inputAddress,
         });
         setSafeAddress(accountAddress);
@@ -81,7 +81,7 @@ export const ImportCoboArgus: React.FC<{
     try {
       const accounts = await wallet.coboSafeImport({
         address: safeAddress,
-        networkId: CHAINS[selectedChain!].serverId,
+        networkId: findChainByEnum(selectedChain)!.serverId,
         safeModuleAddress: inputAddress,
       });
       // Also completes the bound ImportAddress approval, if any (no-op when unbound).

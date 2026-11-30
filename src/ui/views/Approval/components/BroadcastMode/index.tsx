@@ -3,7 +3,7 @@ import { Checkbox, Popup } from '@/ui/component';
 import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { useAccount } from '@/ui/store-hooks';
 import { useWallet } from '@/ui/utils';
-import { CHAINS, CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { TxPushType } from '@rabby-wallet/rabby-api/dist/types';
 import { useMemoizedFn, useRequest } from 'ahooks';
 import clsx from 'clsx';
@@ -47,10 +47,7 @@ export const BroadcastMode = ({
   const wallet = useWallet();
   useDocumentClass(styles.globalActive);
   const { data: supportedPushType } = useRequest(
-    () =>
-      wallet.openapi.gasSupportedPushType(
-        findChainByEnum(chain)!.serverId || CHAINS[chain]?.serverId
-      ),
+    () => wallet.openapi.gasSupportedPushType(findChainByEnum(chain)!.serverId),
     {
       refreshDeps: [chain],
     }

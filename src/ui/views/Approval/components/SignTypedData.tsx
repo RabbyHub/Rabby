@@ -10,7 +10,6 @@ import { createQueryKey } from '@/ui/query/queryKey';
 import { underline2Camelcase } from '@/background/utils';
 import {
   ALIAS_ADDRESS,
-  CHAINS,
   INTERNAL_REQUEST_ORIGIN,
   KEYRING_CLASS,
   KEYRING_TYPE,
@@ -53,7 +52,7 @@ import {
   Level,
   defaultRules,
 } from '@rabby-wallet/rabby-security-engine/dist/rules';
-import { isTestnetChainId, findChain } from '@/utils/chain';
+import { isTestnetChainId, findChain, getEthChain } from '@/utils/chain';
 import { TokenDetailPopup } from '@/ui/views/Dashboard/components/TokenDetailPopup';
 import { useSignStore } from '@/ui/state/sign';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
@@ -391,7 +390,7 @@ const SignTypedData = ({
   }, [currentChainId, isSignTypedDataV1, normalizedSignTypedData]);
   const addressData = useSignMessageAddressData({
     tokens: messageTokens || [],
-    chain: chain || CHAINS.ETH,
+    chain: chain || getEthChain(),
     accountAddress: currentAccount.address,
   });
 
@@ -706,7 +705,7 @@ const SignTypedData = ({
       type: 'typed_data',
       actionData: data,
       sender: currentAccount.address,
-      chainId: chainServerId || CHAINS.ETH.serverId,
+      chainId: chainServerId || getEthChain().serverId,
       walletProvider: {
         ethRpc: wallet.requestETHRpc,
         hasPrivateKeyInWallet: wallet.hasPrivateKeyInWallet,
@@ -742,7 +741,7 @@ const SignTypedData = ({
       type: 'typed_data',
       actionData: data,
       requireData,
-      chainId: chainServerId || CHAINS.ETH.serverId,
+      chainId: chainServerId || getEthChain().serverId,
       isTestnet: isTestnetChainId(data.chainId),
       provider: {
         getTimeSpan,
