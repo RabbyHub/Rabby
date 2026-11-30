@@ -1,6 +1,5 @@
 import React, {
   InsHTMLAttributes,
-  PropsWithRef,
   useEffect,
   useImperativeHandle,
   useMemo,

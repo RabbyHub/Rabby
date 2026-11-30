@@ -6,7 +6,6 @@ import { useLocation } from 'react-router-dom';
 import { ModalCloseIcon } from '../TokenDetailModal';
 import SelectToAddress from '@/ui/views/SelectToAddress';
 import SendNFT from '@/ui/views/SendNFT';
-import { DesktopSelectAccountList } from '@/ui/component/DesktopSelectAccountList';
 import { PopupContainer } from '@/ui/hooks/usePopupContainer';
 
 export const SendTokenModal: React.FC<ModalProps> = (props) => {

@@ -1,17 +1,10 @@
-import React, { useCallback, useMemo } from 'react';
-import {
-  TokenItem,
-  TxDisplayItem,
-  TxHistoryItem,
-} from '@/background/service/openapi';
-import { openInTab, sinceTime, useWallet } from 'ui/utils';
+import React, { useCallback } from 'react';
+import { openInTab, sinceTime } from 'ui/utils';
 import clsx from 'clsx';
 import { getChain, getTxScanLink } from '@/utils';
 import { numberWithCommasIsLtOne } from 'ui/utils';
-import { TxId, TxInterAddressExplain } from '@/ui/component';
 import { DesktopTokenChange } from './DesktopTokenChange';
 import { useTranslation } from 'react-i18next';
-import { useRabbySelector } from '@/ui/store';
 import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import IconUnknown from 'ui/assets/token-default.svg';
 import { ellipsis } from '@/ui/utils/address';

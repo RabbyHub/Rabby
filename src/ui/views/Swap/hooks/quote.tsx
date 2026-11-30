@@ -11,7 +11,6 @@ import { QuoteResult, getQuote } from '@rabby-wallet/rabby-swap/dist/quote';
 import BigNumber from 'bignumber.js';
 import React, { useRef } from 'react';
 import pRetry from 'p-retry';
-import { useRabbySelector } from '@/ui/store';
 import { useSwapStore } from '@/ui/state/swap';
 import { findChainByEnum } from '@/utils/chain';
 import { ChainGas } from '@/background/service/preference';

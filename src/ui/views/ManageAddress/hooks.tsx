@@ -3,7 +3,6 @@ import {
   KEYRING_TYPE,
   WALLET_BRAND_CATEGORY,
   WALLET_BRAND_CONTENT,
-  WALLET_BRAND_TYPES,
   WALLET_SORT_SCORE,
 } from '@/constant';
 import { IDisplayedAccountWithBalance } from '@/ui/state/accountToDisplay';

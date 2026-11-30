@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tabs } from 'antd';
 import { PageHeader } from 'ui/component';

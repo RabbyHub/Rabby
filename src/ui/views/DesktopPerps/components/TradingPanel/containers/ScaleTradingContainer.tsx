@@ -1,25 +1,20 @@
 import React, { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useRabbySelector } from '@/ui/store';
-import { formatNumber, formatUsdValue, splitNumberByStep } from '@/ui/utils';
+import { formatNumber, splitNumberByStep } from '@/ui/utils';
 import {
   LimitOrderType,
   OrderSide,
-  OrderSummaryData,
   TradingContainerProps,
 } from '../../../types';
 import { usePerpsProPosition } from '../../../hooks/usePerpsProPosition';
 import { useMemoizedFn, useRequest } from 'ahooks';
 import { message } from 'antd';
-import { PerpsTooltip } from '../../PerpsTooltip';
 import { OrderSideAndFunds } from '../components/OrderSideAndFunds';
 import { LimitOrderTypeSelector } from '../components/LimitOrderTypeSelector';
 import { usePerpsTradingState } from '../../../hooks/usePerpsTradingState';
 import { formatPercent, validatePriceInput } from '@/ui/views/Perps/utils';
 import { formatTpOrSlPrice } from '@/ui/views/Perps/utils';
 import { calculateMaxScaleTotalSize } from '../utils';
-import eventBus from '@/eventBus';
-import { EVENTS } from '@/constant';
 
 import { PerpsCheckbox } from '../components/PerpsCheckbox';
 import { DesktopPerpsInputV2 as DesktopPerpsInput } from '../../DesktopPerpsInputV2';

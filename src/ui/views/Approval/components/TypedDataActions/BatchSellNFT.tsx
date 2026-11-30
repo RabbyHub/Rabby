@@ -1,10 +1,8 @@
-import React, { useEffect, useMemo } from 'react';
-import BigNumber from 'bignumber.js';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chain } from 'background/service/openapi';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import { isSameAddress } from 'ui/utils';
-import { formatAmount, formatUsdValue } from 'ui/utils/number';
 import { useSecurityEngineStore } from '@/ui/state/securityEngine';
 import { useShallow } from 'zustand/react/shallow';
 import { Table, Col, Row } from '../Actions/components/Table';
@@ -14,7 +12,6 @@ import { SecurityListItem } from '../Actions/components/SecurityListItem';
 import ViewMore from '../Actions/components/ViewMore';
 import { ProtocolListItem } from '../Actions/components/ProtocolListItem';
 import LogoWithText from '../Actions/components/LogoWithText';
-import { ellipsisTokenSymbol, getTokenSymbol } from '@/ui/utils/token';
 import SecurityLevelTagNoText from '../SecurityEngine/SecurityLevelTagNoText';
 import { SubCol, SubRow, SubTable } from '../Actions/components/SubTable';
 import {

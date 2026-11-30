@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import { Card } from '@/ui/component/NewUserImport';
 import rabbyLogo from '@/ui/assets/unlock/rabby.svg';
 import { Button } from 'antd';
 import clsx from 'clsx';

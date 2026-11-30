@@ -25,11 +25,7 @@ import {
 } from '@rabby-wallet/hyperliquid-sdk';
 import { getPerpsSDK } from '../sdkManager';
 import { useThemeMode } from '@/ui/hooks/usePreference';
-import {
-  CANDLE_MENU_KEY,
-  CANDLE_MENU_KEY_V2,
-  CandlePeriod,
-} from '../constants';
+import { CANDLE_MENU_KEY_V2, CandlePeriod } from '../constants';
 import clsx from 'clsx';
 import { MarketData } from '@/ui/state/perps';
 import { useTranslation } from 'react-i18next';

@@ -1,9 +1,8 @@
 import { Account } from '@/background/service/preference';
 import { DEX, KEYRING_TYPE } from '@/constant';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
-import { useRabbySelector } from '@/ui/store';
 import { useSwapStore } from '@/ui/state/swap';
-import { formatAmount, useWallet, WalletControllerType } from '@/ui/utils';
+import { useWallet, WalletControllerType } from '@/ui/utils';
 import { waitForTxCompleted } from '@/ui/utils/transaction';
 import { useGasAccountSign } from '@/ui/views/GasAccount/hooks';
 import { findChain } from '@/utils/chain';

@@ -7,7 +7,7 @@ import { formatAmount, useWallet } from '@/ui/utils';
 import { findChain, getChainList } from '@/utils/chain';
 import { CHAINS_ENUM } from '@debank/common';
 import { useRequest, useSetState } from 'ahooks';
-import { Button, Form, Input, InputRef, Spin, message } from 'antd';
+import { Button, Form, Input, InputRef, message } from 'antd';
 import { useForm } from 'antd/lib/form/Form';
 import React, {
   useCallback,
@@ -20,8 +20,6 @@ import React, {
 import { useTranslation } from 'react-i18next';
 import { Loading3QuartersOutlined } from '@ant-design/icons';
 import { ReactComponent as RcIconDown } from '@/ui/assets/dashboard/portfolio/cc-down.svg';
-import { ReactComponent as RcIconCheck } from '@/ui/assets/dashboard/portfolio/cc-check.svg';
-import { ReactComponent as RcIconChecked } from '@/ui/assets/dashboard/portfolio/cc-checked.svg';
 import clsx from 'clsx';
 import styles from './AddCustomTokenPopup.module.css';
 import { useThemeMode } from '@/ui/hooks/usePreference';

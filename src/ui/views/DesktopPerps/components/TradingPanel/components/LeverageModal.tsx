@@ -1,7 +1,6 @@
 import React from 'react';
-import { Button, message, Modal } from 'antd';
+import { Button, Modal } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { DesktopPerpsSlider } from '../../DesktopPerpsSlider';
 import clsx from 'clsx';
 import { SvgIconCross } from 'ui/assets';
 import { LeverageInput } from './LeverageInput';

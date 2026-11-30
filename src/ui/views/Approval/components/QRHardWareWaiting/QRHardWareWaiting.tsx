@@ -2,7 +2,6 @@ import React, { useCallback, useMemo, useState } from 'react';
 import Player from './Player';
 import Reader from './Reader';
 import {
-  CHAINS,
   CHAINS_ENUM,
   EVENTS,
   HARDWARE_KEYRING_TYPES,
@@ -20,7 +19,7 @@ import { useHistory } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ApprovalPopupContainer } from '../Popup/ApprovalPopupContainer';
 import { adjustV } from '@/ui/utils/gnosis';
-import { findChain, findChainByEnum } from '@/utils/chain';
+import { findChain } from '@/utils/chain';
 import {
   UnderlineButton as SwitchButton,
   SIGNATURE_METHOD,

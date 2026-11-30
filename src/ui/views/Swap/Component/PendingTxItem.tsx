@@ -16,19 +16,12 @@ import { getTokenSymbol } from '@/ui/utils/token';
 import { useWallet } from '@/ui/utils';
 import IconUnknown from '@/ui/assets/token-default.svg';
 import { useHistory } from 'react-router-dom';
-import { transactionHistoryService } from '@/background/service';
 import { useRabbySelector } from '@/ui/store';
-import {
-  SvgPendingSpin,
-  SvgIcPending,
-  SvgIcSuccess,
-  SvgIcWarning,
-} from 'ui/assets';
+import { SvgIcPending, SvgIcSuccess, SvgIcWarning } from 'ui/assets';
 
 import type {
   SwapTxHistoryItem,
   SendTxHistoryItem,
-  BridgeTxHistoryItem,
   SendNftTxHistoryItem,
   ApproveTokenTxHistoryItem,
 } from '@/background/service/transactionHistory';

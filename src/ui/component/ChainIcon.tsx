@@ -1,11 +1,10 @@
 import { Tooltip, TooltipProps } from 'antd';
-import { CHAINS_ENUM, CHAINS } from '@debank/common';
+import { CHAINS_ENUM } from '@debank/common';
 import clsx from 'clsx';
 import React, { useEffect, useState, useRef } from 'react';
 import { useWallet } from '@/ui/utils';
-import { findChain, findChainByEnum } from '@/utils/chain';
+import { findChain } from '@/utils/chain';
 import { TooltipWithMagnetArrow } from './Tooltip/TooltipWithMagnetArrow';
-import { t } from 'i18next';
 import { cn } from '@/ui/utils/cn';
 import styles from './ChainIcon.module.css';
 

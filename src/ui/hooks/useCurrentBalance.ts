@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useWallet, useWalletRequest } from 'ui/utils';
+import { useWallet } from 'ui/utils';
 
 import { findChainByServerID, DisplayChainWithWhiteLogo } from '@/utils/chain';
 import { filterChainWithBalance, normalizeChainList } from '@/utils/account';
-import { useRabbyDispatch, useRabbySelector } from '../store';
+import { useRabbyDispatch } from '../store';
 import { useRequest } from 'ahooks';
 
 /** @deprecated import from '@/utils/chain' directly  */

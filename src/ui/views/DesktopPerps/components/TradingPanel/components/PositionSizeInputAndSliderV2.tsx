@@ -13,7 +13,6 @@ import {
 import { DesktopPerpsInputV2 } from '../../DesktopPerpsInputV2';
 import { formatPerpsCoin } from '../../../utils';
 import { useTranslation } from 'react-i18next';
-import { PerpsDropdown } from './PerpsDropdown';
 import { ReactComponent as RcIconSwitchCC } from '@/ui/assets/swap/switch-cc.svg';
 import { useRabbySelector } from '@/ui/store';
 import { splitNumberByStep } from '@/ui/utils';

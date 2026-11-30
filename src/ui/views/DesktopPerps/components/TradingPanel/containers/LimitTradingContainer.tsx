@@ -14,7 +14,6 @@ import { TPSLSettings } from '../components/TPSLSettings';
 import { OrderInfoGrid } from '../components/OrderInfoGrid';
 import { usePerpsProPosition } from '../../../hooks/usePerpsProPosition';
 import { useMemoizedFn, useRequest } from 'ahooks';
-import { Dropdown, Menu } from 'antd';
 import clsx from 'clsx';
 import { PerpsTooltip } from '../../PerpsTooltip';
 import { OrderSideAndFunds } from '../components/OrderSideAndFunds';

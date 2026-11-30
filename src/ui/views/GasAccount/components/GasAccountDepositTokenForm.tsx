@@ -58,9 +58,7 @@ import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.sv
 import { ReactComponent as RcIconInfo } from 'ui/assets/info-cc.svg';
 import { findChainByServerID } from '@/utils/chain';
 import { CHAINS_ENUM } from '@/types/chain';
-import { DirectSignToConfirmBtn } from '@/ui/component/ToConfirmButton';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
-import { KEYRING_CLASS } from '@/constant';
 import { findAccountByPriority } from '@/utils/account';
 
 interface GasAccountDepositTokenFormProps {

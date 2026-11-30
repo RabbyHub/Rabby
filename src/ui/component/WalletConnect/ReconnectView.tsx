@@ -1,6 +1,6 @@
 import { EVENTS } from '@/constant';
 import eventBus from '@/eventBus';
-import { noop, useCommonPopupView, useWallet } from '@/ui/utils';
+import { useCommonPopupView, useWallet } from '@/ui/utils';
 import React from 'react';
 import { Account } from 'background/service/preference';
 import Scan from '@/ui/views/Approval/components/WatchAddressWaiting/Scan';

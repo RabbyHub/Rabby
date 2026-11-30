@@ -1,7 +1,6 @@
 import BroadcastChannelMessage from './message/broadcastChannelMessage';
 import PortMessage from './message/portMessage';
 import browser from 'webextension-polyfill';
-import * as Sentry from '@sentry/browser';
 import { EXTENSION_MESSAGES } from '@/constant/message';
 
 export const Message = {

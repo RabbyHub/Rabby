@@ -1,6 +1,4 @@
-import { GasLevel } from '@rabby-wallet/rabby-api/dist/types';
 import { useCallback } from 'react';
-import { createContextState } from './contextState';
 import React from 'react';
 import {
   KEYRING_CLASS,

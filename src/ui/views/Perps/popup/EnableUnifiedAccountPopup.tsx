@@ -4,7 +4,6 @@ import { Button } from 'antd';
 import clsx from 'clsx';
 import { Popup } from '@/ui/component';
 import { PopupProps } from '@/ui/component/Popup';
-import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.svg';
 
 interface EnableUnifiedAccountContentProps {
   onClose: () => void;

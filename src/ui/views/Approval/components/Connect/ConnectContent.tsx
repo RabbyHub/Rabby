@@ -30,7 +30,6 @@ import RuleDrawer from '../SecurityEngine/RuleDrawer';
 import RuleResult from './RuleResult';
 import UserListDrawer from './UserListDrawer';
 import { AccountSelector } from '@/ui/component/AccountSelector';
-import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { useRabbySelector } from '@/ui/store';
 import { Account } from '@/background/service/preference';
 import { useMemoizedFn } from 'ahooks';

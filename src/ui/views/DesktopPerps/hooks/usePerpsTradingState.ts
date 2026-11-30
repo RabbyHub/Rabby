@@ -14,8 +14,7 @@ import {
 } from '../../Perps/utils';
 import { useMemoizedFn } from 'ahooks';
 import BigNumber from 'bignumber.js';
-import { DEFAULT_TPSL_CONFIG } from '@/ui/state/perps';
-import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
+import { splitNumberByStep } from '@/ui/utils';
 import { calcAmountFromPercentage } from '../components/TradingPanel/utils';
 import { useTranslation } from 'react-i18next';
 

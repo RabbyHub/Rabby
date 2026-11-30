@@ -22,7 +22,6 @@ import {
 } from '@/utils/approval';
 import { ApprovalSpenderItemToBeRevoked } from '@/utils/approve';
 import { summarizeRevoke } from '@/utils/approve';
-import { KEYRING_CLASS } from '@/constant';
 import { getAddressScanLink } from '@/utils';
 import { obj2query } from '@/ui/utils/url';
 import { findChainByServerID } from '@/utils/chain';

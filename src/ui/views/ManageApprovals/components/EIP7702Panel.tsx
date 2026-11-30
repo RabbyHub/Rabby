@@ -1,4 +1,4 @@
-import { Spin, message } from 'antd';
+import { message } from 'antd';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -15,7 +15,7 @@ import { EIP7702SupportedChainsPopup } from './EIP7702SupportedChainsPopup';
 import { EmptyState } from './EmptyState';
 import { ReactComponent as RcIconWarningCC } from '@/ui/assets/warning-cc.svg';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
-import { KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
+import { KEYRING_TYPE } from '@/constant';
 import { SkeletonLoading } from './SkeletonLoading';
 
 type EIP7702PanelProps = {

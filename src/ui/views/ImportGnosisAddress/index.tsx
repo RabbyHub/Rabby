@@ -13,9 +13,7 @@ import { useWallet } from 'ui/utils';
 import { useRepeatImportConfirm } from '@/ui/utils/useRepeatImportConfirm';
 import './style.less';
 import { safeJSONParse } from '@/utils';
-import clsx from 'clsx';
 import { UI_TYPE } from '@/constant/ui';
-import qs from 'qs';
 import { twMerge } from 'tailwind-merge';
 
 const ImportGnosisAddress: React.FC<{

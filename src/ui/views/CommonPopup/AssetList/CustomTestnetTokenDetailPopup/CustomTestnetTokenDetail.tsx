@@ -14,21 +14,16 @@ import { useHistory } from 'react-router-dom';
 import { ReactComponent as RcIconExternal } from 'ui/assets/icon-share-currentcolor.svg';
 import { Copy } from 'ui/component';
 import {
-  ellipsisOverflowedText,
   getUITypeName,
   openInTab,
   splitNumberByStep,
   useCommonPopupView,
   useWallet,
 } from 'ui/utils';
-import { CustomizedButton } from './CustomizedButton';
 import './style.less';
 import { getAddressScanLink } from '@/utils';
 import { BlockedTopTips } from '@/ui/views/Dashboard/components/TokenDetailPopup/BlockedTopTips';
-import { TokenCharts } from '@/ui/component/TokenChart';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
-import TokenChainAndContract from '@/ui/views/Dashboard/components/TokenDetailPopup/TokenInfo';
-import { CustomizedSwitch } from '@/ui/views/Dashboard/components/TokenDetailPopup/CustomizedButton';
 
 const PAGE_COUNT = 10;
 const ellipsis = (text: string) => {

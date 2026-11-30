@@ -2,7 +2,6 @@ import React, { useEffect, useMemo } from 'react';
 
 import { Chain, CHAINS_ENUM } from '@debank/common';
 import clsx from 'clsx';
-import { Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -10,11 +9,8 @@ import {
   findChainByEnum,
   varyAndSortChainItems,
 } from '@/utils/chain';
-import { NetSwitchTabsKey } from '../PillsSwitch/NetSwitchTabs';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { TestnetChainLogo } from '../TestnetChainLogo';
-import ChainIcon from '../ChainIcon';
-import { getTokenSymbol } from '@/ui/utils/token';
 
 import { ReactComponent as RcDownCC } from '@/ui/assets/send-token/down-cc.svg';
 import { ReactComponent as RcIconChainFilterCloseCC } from 'ui/assets/chain-select/chain-filter-close-cc.svg';

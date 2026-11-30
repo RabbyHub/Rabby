@@ -2,7 +2,6 @@ import { KEYRING_CLASS } from '@/constant';
 import React from 'react';
 import { useLedgerStatus } from '../component/ConnectStatus/useLedgerStatus';
 import { useCommonPopupView, useWallet } from './WalletContext';
-import { useCurrentAccount } from '../hooks/backgroundState/useAccount';
 import { useImKeyStatus } from '../component/ConnectStatus/useImKeyStatus';
 import { Account } from '@/background/service/preference';
 import { ApprovalKind } from '@/background/service/notification';

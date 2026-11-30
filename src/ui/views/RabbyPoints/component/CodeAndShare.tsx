@@ -1,4 +1,4 @@
-import { formatTokenAmount, openInTab } from '@/ui/utils';
+import { openInTab } from '@/ui/utils';
 import { copyTextToClipboard } from '@/ui/utils/clipboard';
 import { Skeleton, message } from 'antd';
 import React from 'react';

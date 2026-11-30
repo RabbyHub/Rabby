@@ -1,5 +1,5 @@
 import { Button } from 'antd';
-import React, { useRef } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActionsContainer, Props } from './ActionsContainer';
 import clsx from 'clsx';
@@ -7,8 +7,6 @@ import { ReactComponent as IconClose } from 'ui/assets/close-16-cc.svg';
 import { GasLessAnimatedWrapper } from './GasLessComponents';
 import { LoadingOutlined } from '@ant-design/icons';
 import { TooltipV6 } from '@/ui/component/Tooltip/TooltipV6';
-import { useDirectSigning } from '@/ui/hooks/useMiniApprovalDirectSign';
-import { useDebounce } from 'react-use';
 import { cn } from '@/ui/utils/cn';
 import styles from './SubmitActions.module.css';
 

@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { Input, Button, InputRef } from 'antd';
 import { useDebounce } from 'react-use';
 import { useWallet } from 'ui/utils';
-import { CHAINS_ENUM, CHAINS } from 'consts';
+import { CHAINS_ENUM } from 'consts';
 import { Popup, PageHeader } from 'ui/component';
 import { isValidateUrl } from 'ui/utils/url';
 import { RPCItem } from '@/background/service/rpc';

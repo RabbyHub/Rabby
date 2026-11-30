@@ -11,7 +11,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWallet } from 'ui/utils';
 import { GnosisMessageQueueList } from './GnosisMessageQueueList';
-import { UI_TYPE } from '@/constant/ui';
 
 const getTabs = (
   networks: string[],

@@ -1,15 +1,12 @@
-import { TxDisplayItem, TxHistoryItem } from '@/background/service/openapi';
 import { TokenChange, TxInterAddressExplain } from '@/ui/component';
 import clsx from 'clsx';
 import React from 'react';
 import { sinceTime, openInTab, getUITypeName, getUiType } from 'ui/utils';
 import { ellipsis } from 'ui/utils/address';
-import { CHAINS } from 'consts';
 import { useTranslation } from 'react-i18next';
 import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { findChain } from '@/utils/chain';
 import { getTxScanLink } from '@/utils';
-import { DesktopTokenChange } from '@/ui/views/DesktopProfile/components/TransactionsTabPane/DesktopTokenChange';
 import { TxHistoryItemRow } from '@/db/schema/history';
 
 const isDesktop = getUiType().isDesktop;

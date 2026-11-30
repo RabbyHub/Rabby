@@ -2,21 +2,16 @@ import React, { useLayoutEffect, useMemo, useState } from 'react';
 import { Button, Modal, Skeleton, Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
-import { ModalCloseIcon } from '@/ui/views/DesktopProfile/components/TokenDetailModal';
 import { SvgIconCross } from 'ui/assets';
 import { TokenWithChain } from '@/ui/component';
 import { ReactComponent as RcIconArrowRight } from '@/ui/assets/dashboard/settings/icon-right-arrow-cc.svg';
 import { ReactComponent as RcIconHistory } from '@/ui/assets/swap/history-cc.svg';
 import { RcIconArrowDownCC } from '@/ui/assets/desktop/common';
-import { SvgPendingSpin } from '@/ui/assets';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { formatUsdValue } from '@/ui/utils/number';
 import BigNumber from 'bignumber.js';
 import { capitalize } from 'lodash';
-import {
-  ARB_USDC_TOKEN_ID,
-  ARB_USDC_TOKEN_ITEM,
-} from '@/ui/views/Perps/constants';
+import { ARB_USDC_TOKEN_ITEM } from '@/ui/views/Perps/constants';
 import { getTokenSymbol } from '@/ui/utils/token';
 import { TokenSelectPopup } from './TokenSelectPopup';
 import { ChainSelectPopup } from './ChainSelectPopup';
@@ -25,7 +20,6 @@ import { findChainByServerID } from '@/utils/chain';
 import { PopupContainer } from '@/ui/hooks/usePopupContainer';
 import { useRabbySelector } from '@/ui/store';
 import { HistoryPopup } from './HistoryPopup';
-import { ReactComponent as RcIconPending } from '@/ui/assets/perps/IconPending.svg';
 import { DepositPending } from './DepositPending';
 import { DashedUnderlineText } from '../DashedUnderlineText';
 import { ThousandsNativeInput } from '../ThousandsNativeInput';

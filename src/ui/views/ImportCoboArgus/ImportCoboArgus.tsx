@@ -1,11 +1,11 @@
-import { CHAINS, CHAINS_ENUM, KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
+import { CHAINS, CHAINS_ENUM, KEYRING_CLASS } from '@/constant';
 import React from 'react';
 import { ChainList } from './ChainList';
 import { AddressInput } from './AddressInput';
 import { Button, message } from 'antd';
 import clsx from 'clsx';
 import { Header } from './Header';
-import { getUiType, bindApproval, useApproval, useWallet } from '@/ui/utils';
+import { bindApproval, useApproval, useWallet } from '@/ui/utils';
 import { isAddress } from 'viem';
 import { SelectAddressPopup } from './SelectAddressPopup';
 import { useHistory, useLocation } from 'react-router-dom';
@@ -13,8 +13,6 @@ import { useTranslation } from 'react-i18next';
 import { findChainByID } from '@/utils/chain';
 import { useRepeatImportConfirm } from '@/ui/utils/useRepeatImportConfirm';
 import { safeJSONParse } from '@/utils';
-import { UI_TYPE } from '@/constant/ui';
-import qs from 'qs';
 import { useCreateAddressActions } from '../AddAddress/useCreateAddress';
 
 type Type = 'select-chain' | 'add-address' | 'select-address';

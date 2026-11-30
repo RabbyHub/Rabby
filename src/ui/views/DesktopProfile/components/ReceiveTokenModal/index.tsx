@@ -1,9 +1,6 @@
 import { Modal, ModalProps } from 'antd';
-import React, { useState, useEffect } from 'react';
-import Swap from '../../../Swap';
-import { Bridge } from '../../../Bridge';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
-import clsx from 'clsx';
 import Receive from '../../../Receive';
 
 export const ReceiveTokenModal: React.FC<ModalProps> = (props) => {

@@ -2,18 +2,13 @@ import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CommonTable } from '../CommonTable';
 import { ColumnType } from 'antd/lib/table';
-import {
-  UserTwapHistory,
-  UserTwapSliceFill,
-} from '@rabby-wallet/hyperliquid-sdk';
+import { UserTwapSliceFill } from '@rabby-wallet/hyperliquid-sdk';
 import clsx from 'clsx';
 import dayjs from 'dayjs';
 import { splitNumberByStep } from '@/ui/utils';
 import BigNumber from 'bignumber.js';
-import { Button } from 'antd';
 import { ReactComponent as RcIconArrowDown } from '@/ui/assets/perps/icon-arrow-down.svg';
 import { getPerpsSDK } from '@/ui/views/Perps/sdkManager';
-import { useMemoizedFn } from 'ahooks';
 import { useTranslation } from 'react-i18next';
 import { usePerpsProPosition } from '../../../hooks/usePerpsProPosition';
 import { DashedUnderlineText } from '../../DashedUnderlineText';

@@ -4,10 +4,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 // import { BatchRevokeTaskType } from './useBatchRevokeTask';
 import { useLedgerStatus } from '@/ui/component/ConnectStatus/useLedgerStatus';
-import { CommonAccount } from '@/ui/views/Approval/components/FooterBar/CommonAccount';
 import { EVENTS, WALLET_BRAND_CONTENT } from '@/constant';
-import { ReactComponent as LedgerPressSVG } from '@/ui/assets/ledger/press.svg';
-import { Dots } from '@/ui/views/Approval/components/Popup/Dots';
 import eventBus from '@/eventBus';
 import {
   isLedgerConnectionRecoverableError,

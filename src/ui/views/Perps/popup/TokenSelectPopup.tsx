@@ -1,15 +1,11 @@
 import React, { CSSProperties } from 'react';
-import { message, Modal, Skeleton, Spin } from 'antd';
+import { Modal, Skeleton } from 'antd';
 import Popup, { PopupProps } from '@/ui/component/Popup';
 import { formatUsdValue, useWallet } from '@/ui/utils';
-import { formatAmount, formatNumber } from '../../../utils/number';
-import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
-import { useAsync } from 'react-use';
-import { Button, Space, Tooltip } from 'antd';
+import { formatAmount } from '../../../utils/number';
+import { Button } from 'antd';
 import clsx from 'clsx';
 import { ReactComponent as RcIconArrow } from 'ui/assets/perps/IconArrow.svg';
-import { ReactComponent as RcIconLoginLoading } from 'ui/assets/perps/IconLoginLoading.svg';
-import { batchQueryTokens } from '@/ui/utils/portfolio/tokenUtils';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import {
   ARB_USDC_TOKEN_ID,

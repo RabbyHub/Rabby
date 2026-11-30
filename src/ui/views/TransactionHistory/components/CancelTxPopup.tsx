@@ -1,8 +1,7 @@
 import { TransactionHistoryItem } from '@/background/service/transactionHistory';
 import { CANCEL_TX_TYPE } from '@/constant';
-import { PageHeader, Popup } from '@/ui/component';
+import { Popup } from '@/ui/component';
 import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { Button } from 'antd';
 import clsx from 'clsx';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';

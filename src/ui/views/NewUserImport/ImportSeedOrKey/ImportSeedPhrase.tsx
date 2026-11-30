@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import { Card } from '@/ui/component/NewUserImport';
 import { Link, useHistory } from 'react-router-dom';
 import { Button, Form, Input } from 'antd';
 import WordsMatrix from '@/ui/component/WordsMatrix';
@@ -10,7 +9,6 @@ import { useTranslation } from 'react-i18next';
 import { useNewUserGuideStore } from '../hooks/useNewUserGuideStore';
 import * as bip39 from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english';
-import { useRequest } from 'ahooks';
 import styles from './ImportSeedPhrase.module.css';
 
 type IFormStates = {

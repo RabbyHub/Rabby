@@ -8,17 +8,7 @@ import { ethErrors } from 'eth-rpc-errors';
 import { SignTypedDataVersion, TypedDataUtils } from '@metamask/eth-sig-util';
 import { KEYRING_IMPORT_EXPIRED } from '@/constant/message';
 import { ethers, Contract } from 'ethers';
-import {
-  capitalize,
-  groupBy,
-  isEqual,
-  last,
-  omit,
-  pick,
-  sortBy,
-  truncate,
-  uniq,
-} from 'lodash';
+import { groupBy, isEqual, last, omit, pick, sortBy, uniq } from 'lodash';
 import abiCoder, { AbiCoder } from 'web3-eth-abi';
 import {
   keyringService,
@@ -61,7 +51,7 @@ import buildinProvider, {
 } from 'background/utils/buildinProvider';
 import { openIndexPage } from 'background/webapi/tab';
 import { CacheState } from 'background/service/pageStateCache';
-import { DisplayedKeryring, KeyringService } from 'background/service/keyring';
+import { DisplayedKeryring } from 'background/service/keyring';
 import providerController from './provider/controller';
 import BaseController from './base';
 import {
@@ -129,11 +119,7 @@ import KeystoneKeyring, {
   MemStoreDataReady,
 } from '../service/keyring/eth-keystone-keyring';
 import WatchKeyring from '@rabby-wallet/eth-watch-keyring';
-import {
-  generateAliasName,
-  isFullVersionAccountType,
-  isSameAccount,
-} from '@/utils/account';
+import { generateAliasName, isSameAccount } from '@/utils/account';
 import BigNumber from 'bignumber.js';
 import * as Sentry from '@sentry/browser';
 import PQueue from 'p-queue';
@@ -158,14 +144,12 @@ import {
   encodeFunctionData,
   fromHex,
   isAddress,
-  parseAbi,
   zeroAddress,
 } from 'viem';
 import {
   ensureChainListValid,
   findChain,
   findChainByEnum,
-  findChainByID,
   findChainByServerID,
   getChainList,
 } from '@/utils/chain';
@@ -174,12 +158,7 @@ import { createSafeService } from '../utils/safe';
 import { OpenApiService } from '@rabby-wallet/rabby-api';
 import { autoLockService } from '../service/autoLock';
 import { t } from 'i18next';
-import {
-  broadcastChainChanged,
-  createWeb3Provider,
-  getWeb3Provider,
-  web3AbiCoder,
-} from './utils';
+import { broadcastChainChanged, getWeb3Provider, web3AbiCoder } from './utils';
 import { CoboSafeAccount } from '@/utils/cobo-agrus-sdk/cobo-agrus-sdk';
 import CoboArgusKeyring from '../service/keyring/eth-cobo-argus-keyring';
 import { GET_WALLETCONNECT_CONFIG, allChainIds } from '@/utils/walletconnect';
@@ -235,12 +214,9 @@ import { metamaskModeService } from '../service/metamaskModeService';
 import { bgRetryTxMethods } from '../utils/errorTxRetry';
 import {
   BridgeTxHistoryItem,
-  SendNftTxHistoryItem,
-  SendTxHistoryItem,
   SwapTxHistoryItem,
 } from '../service/transactionHistory';
 
-import { Seaport } from '@opensea/seaport-js';
 import { OrderComponents } from '@opensea/seaport-js/lib/types';
 import { CROSS_CHAIN_SEAPORT_V1_6_ADDRESS } from '@opensea/seaport-js/lib/constants';
 import {

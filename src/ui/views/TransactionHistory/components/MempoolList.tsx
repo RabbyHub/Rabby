@@ -1,11 +1,8 @@
 import { TransactionHistoryItem } from '@/background/service/transactionHistory';
-import { CHAINS_LIST } from '@debank/common';
 import { useRequest } from 'ahooks';
 import { Spin } from 'antd';
-import BigNumber from 'bignumber.js';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import IconChecked from 'ui/assets/signature-record/checked.svg';
 import { useWallet } from 'ui/utils';
 import IconCheck from '@/ui/assets/pending/icon-check-1.svg';
 import IconClock from '@/ui/assets/pending/icon-clock.svg';

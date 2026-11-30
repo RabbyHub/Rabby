@@ -2,7 +2,7 @@
 /* eslint-enable react-hooks/exhaustive-deps */
 import React, { useCallback, useEffect } from 'react';
 
-import { Button, Form, Input, InputRef } from 'antd';
+import { Button, Input, InputRef } from 'antd';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 

@@ -29,15 +29,8 @@ import {
   MINIMUM_GAS_LIMIT,
   CAN_ESTIMATE_L1_FEE_CHAINS,
   CAN_NOT_SPECIFY_INTRINSIC_GAS_CHAINS,
-  KEYRING_TYPE,
 } from 'consts';
-import { useRabbySelector } from 'ui/store';
-import {
-  getUiType,
-  isSameAddress,
-  openInternalPageInTab,
-  useWallet,
-} from 'ui/utils';
+import { getUiType, isSameAddress, useWallet } from 'ui/utils';
 import { obj2query, query2obj } from 'ui/utils/url';
 import {
   coerceFloat,
@@ -47,7 +40,6 @@ import {
 } from 'ui/utils/number';
 import TokenAmountInput from 'ui/component/TokenAmountInput';
 import {
-  Cex,
   GasLevel,
   TokenItem,
   TokenItemWithEntity,
@@ -76,23 +68,18 @@ import { withAccountChange } from '@/ui/utils/withAccountChange';
 import { useRequest } from 'ahooks';
 import { FullscreenContainer } from '@/ui/component/FullscreenContainer';
 import { useAddressInfo } from '@/ui/hooks/useAddressInfo';
-import { ellipsisAddress } from '@/ui/utils/address';
 import { useInitCheck } from './useInitCheck';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
 import {
   DirectSubmitProvider,
   supportedDirectSign,
-  supportedHardwareDirectSign,
 } from '@/ui/hooks/useMiniApprovalDirectSign';
-import { DirectSignToConfirmBtn } from '@/ui/component/ToConfirmButton';
 import { ShowMoreOnSend } from './components/SendShowMore';
 import { PendingTxItem } from '../Swap/Component/PendingTxItem';
 import { SendTxHistoryItem } from '@/background/service/transactionHistory';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
-import ChainSelectorInForm from '@/ui/component/ChainSelector/InForm';
 import { TDisableCheckChainFn } from '@/ui/component/ChainSelector/components/SelectChainItem';
-import { AddressInfoFrom } from '@/ui/component/SendLike/AddressInfoFrom';
 import { AddressInfoTo } from '@/ui/component/SendLike/AddressInfoTo';
 import BottomArea from './components/BottomArea';
 import {
@@ -106,10 +93,8 @@ import {
 } from '@/ui/views/GasAccount/hooks/runtime';
 // import { SendSlider } from '@/ui/component/SendLike/Slider';
 import { appIsDebugPkg } from '@/utils/env';
-import { add, debounce } from 'lodash';
 import useSyncStaleValue from '@/ui/hooks/useDebounceValue';
 import { useToAddressPositiveTips } from '@/ui/component/SendLike/hooks/useRecentSend';
-import { ChainSelectorInSend } from './components/ChainSelectorInSend';
 import { getCexIds } from '@/ui/utils/portfolio/tokenUtils';
 import { resolveTempoDefaultTokenId } from '@/utils/tempo';
 import {

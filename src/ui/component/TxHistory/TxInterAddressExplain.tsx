@@ -1,4 +1,3 @@
-import { TxDisplayItem, TxHistoryItem } from '@/background/service/openapi';
 import React from 'react';
 import { NameAndAddress } from '..';
 import { getTokenSymbol } from 'ui/utils/token';

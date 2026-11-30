@@ -1,7 +1,7 @@
 import { KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
 import { useImportMnemonicsStore } from '@/ui/state/importMnemonics';
 import { useWallet } from '@/ui/utils';
-import { obj2query, query2obj } from '@/ui/utils/url';
+import { query2obj } from '@/ui/utils/url';
 import { useMemoizedFn, useMount } from 'ahooks';
 import { message } from 'antd';
 import React, { useMemo } from 'react';

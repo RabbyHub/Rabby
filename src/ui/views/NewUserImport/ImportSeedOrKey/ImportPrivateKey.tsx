@@ -1,9 +1,8 @@
-import { Card } from '@/ui/component/NewUserImport';
 import { useMemoizedFn, useRequest } from 'ahooks';
 import { Button, Form, Input, message } from 'antd';
 import clsx from 'clsx';
 import React, { useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { Link, useHistory } from 'react-router-dom';
 import { useNewUserGuideStore } from '../hooks/useNewUserGuideStore';
 import { clearClipboard } from '@/ui/utils/clipboard';

@@ -1,5 +1,5 @@
 import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { getChainList, getMainnetChainList } from '@/utils/chain';
+import { getChainList } from '@/utils/chain';
 import { Chain } from '@debank/common';
 import React from 'react';
 import { useTranslation } from 'react-i18next';

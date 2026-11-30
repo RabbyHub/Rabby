@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import clsx from 'clsx';
 import { Button } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -7,12 +7,6 @@ import { getUiType } from 'ui/utils';
 import { DirectSignToConfirmBtn } from '@/ui/component/ToConfirmButton';
 import type { Account } from '@/background/service/preference';
 import type { SignatureManager } from '@/ui/component/MiniSignV2/state/SignatureManager';
-import {
-  RiskItem,
-  RiskType,
-  sortRisksDesc,
-  useAddressRisks,
-} from '@/ui/hooks/useAddressRisk';
 
 import { ReactComponent as RcIconRiskAlert } from '@/ui/assets/send-token/risk-alert.svg';
 import { ReactComponent as RcIconCheckboxChecked } from '@/ui/assets/send-token/icon-checkbox-checked.svg';

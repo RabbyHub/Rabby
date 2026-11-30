@@ -1,5 +1,5 @@
 import React, { CSSProperties, useCallback, useMemo, useState } from 'react';
-import { message, Skeleton, DrawerProps } from 'antd';
+import { message, Skeleton } from 'antd';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { TokenWithChain, Popup } from '@/ui/component';

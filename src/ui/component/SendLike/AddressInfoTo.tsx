@@ -1,32 +1,27 @@
 /* eslint "react-hooks/exhaustive-deps": ["error"] */
 /* eslint-enable react-hooks/exhaustive-deps */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { Cex } from '@rabby-wallet/rabby-api/dist/types';
 
 import type { Account } from '@/background/service/preference';
-import { ellipsisAddress } from '@/ui/utils/address';
 import { useBrandIcon } from '@/ui/hooks/useBrandIcon';
 
 import { useThemeMode } from '@/ui/hooks/usePreference';
-import { getUiType, isSameAddress, useAlias } from '@/ui/utils';
+import { getUiType, useAlias } from '@/ui/utils';
 import { Tooltip } from 'antd';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
-import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
+import { useRabbyDispatch } from '@/ui/store';
 
 import { ReactComponent as RcAvatarCC } from '@/ui/views/SendToken/icons/avatar-cc.svg';
-import { ReactComponent as RcToSwitch } from '@/ui/views/SendToken/icons/to-address-switch.svg';
 import { ReactComponent as RcWhitelistGuardBordered } from '@/ui/assets/component/whitelist-guard-bordered.svg';
 import { ReactComponent as RcCheckRight } from '@/ui/assets/send-token/check-right.svg';
 
 import { ReactComponent as RcIconAddressEntry } from '@/ui/views/SendToken/icons/address-entry.svg';
 import { BRAND_ALIAN_TYPE_TEXT, KEYRING_CLASS } from '@/constant';
 import { AddressViewer } from '@/ui/component';
-import {
-  ToAddressPositiveTips,
-  useRecentSendToHistoryFor,
-} from '@/ui/component/SendLike/hooks/useRecentSend';
+import { ToAddressPositiveTips } from '@/ui/component/SendLike/hooks/useRecentSend';
 import MarkedHeadTailAddress from '../AddressViewer/MarkedHeadTailAddress';
 
 const isTab = getUiType().isTab;

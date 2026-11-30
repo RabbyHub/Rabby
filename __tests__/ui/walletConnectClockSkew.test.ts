@@ -1,4 +1,4 @@
-import React, { act, createElement } from 'react';
+import { act, createElement } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import eventBus from '@/eventBus';
 import { EVENTS, CHAINS_ENUM, WALLETCONNECT_STATUS_MAP } from '@/constant';

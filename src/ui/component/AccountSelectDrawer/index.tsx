@@ -8,7 +8,7 @@ import { Account } from 'background/service/preference';
 import { pickKeyringThemeIcon } from '@/utils/account';
 import { useWallet, isSameAddress, formatTokenAmount } from 'ui/utils';
 import { useThemeMode } from '@/ui/hooks/usePreference';
-import { KEYRING_TYPE, WALLET_BRAND_CONTENT, CHAINS } from 'consts';
+import { KEYRING_TYPE, WALLET_BRAND_CONTENT } from 'consts';
 import './style.less';
 import { CommonSignal } from '../ConnectStatus/CommonSignal';
 import { useWalletConnectIcon } from '../WalletConnect/useWalletConnectIcon';

@@ -1,12 +1,10 @@
 /* eslint "react-hooks/exhaustive-deps": ["error"] */
 /* eslint-enable react-hooks/exhaustive-deps */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { DisplayChainWithWhiteLogo } from '@/utils/chain';
 import { sleep } from '@/ui/utils';
-import { CurvePointCollection } from '@/background/service/preference';
 import { useRabbyDispatch } from '@/ui/store';
 import { formChartData } from './useCurve';
-import { normalizeAndVaryChainList, normalizeChainList } from '@/utils/account';
+import { normalizeAndVaryChainList } from '@/utils/account';
 import { useRefState } from '@/ui/hooks/useRefState';
 import { usePrevious } from 'react-use';
 import {

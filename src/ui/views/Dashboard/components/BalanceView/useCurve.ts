@@ -7,7 +7,6 @@ import {
   isMeaningfulNumber,
   useWallet,
 } from '@/ui/utils';
-import { IExtractFromPromise } from '@/ui/utils/type';
 import { CurvePointCollection } from '@/background/service/preference';
 import { useRequest } from 'ahooks';
 

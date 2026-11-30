@@ -1,4 +1,4 @@
-import { useMemoizedFn, useRequest } from 'ahooks';
+import { useMemoizedFn } from 'ahooks';
 import { CHAINS_ENUM } from 'consts';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

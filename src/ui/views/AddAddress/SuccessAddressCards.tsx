@@ -1,9 +1,7 @@
 import React from 'react';
 import clsx from 'clsx';
 import { useWallet } from '@/ui/utils';
-import { copyAddress } from '@/ui/utils/clipboard';
 import { ellipsisAddress } from '@/ui/utils/address';
-import { RcCreateAddressSuccessCopyIcon } from '@/ui/assets/add-address';
 import { Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 import { CreateAddressSuccessAddress } from './useCreateAddress';
 import {
