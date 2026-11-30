@@ -2,27 +2,40 @@ const express = require('express');
 const webpack = require('webpack');
 const webpackDevMiddleware = require('webpack-dev-middleware');
 const webpackHotMiddleware = require('webpack-hot-middleware');
-const path = require('path');
+
+const { createConfig } = require('./create-config');
+
+// code-inspector (click an element in a page to open its source) starts a
+// server of its own, so it is added here rather than in createConfig
+async function createCodeInspectorPlugin() {
+  const [{ codeInspectorPlugin }, { startServer }] = await Promise.all([
+    import('code-inspector-plugin'),
+    import('@code-inspector/core'),
+  ]);
+  const plugin = codeInspectorPlugin({ bundler: 'webpack' });
+  await startServer(plugin.options, {
+    port: 0,
+    entry: '',
+    output: plugin.options.output,
+    envDir: process.cwd(),
+  });
+  return plugin;
+}
 
 async function startDevServer() {
-  // 获取 webpack 配置
-  const config = await require('./webpack.hot.config.js');
+  // node build/dev-server.js <target>；build/run.js 会传入 target
+  // 只对 ui 编译器启用热更新，other 编译器打包 background 等入口
+  const [uiConfig, otherConfig] = createConfig({
+    target: process.argv[2],
+    mode: 'hot',
+  });
+  uiConfig.plugins.push(await createCodeInspectorPlugin());
 
   const app = express();
   const port = require('./dev-port');
 
-  // 只对 uiConfig 启用热更新
-  const uiConfig = Array.isArray(config)
-    ? config.find((c) => c.name === 'ui')
-    : config;
-
-  if (!uiConfig) {
-    console.error('找不到 UI 配置');
-    process.exit(1);
-  }
-
   // 创建 webpack 编译器
-  const compiler = webpack(config);
+  const compiler = webpack([uiConfig, otherConfig]);
 
   // 配置 webpack-dev-middleware
   const devMiddleware = webpackDevMiddleware(compiler, {
@@ -32,9 +45,7 @@ async function startDevServer() {
   });
 
   // 配置 webpack-hot-middleware（只对 ui 编译器）
-  const uiCompiler = compiler.compilers
-    ? compiler.compilers.find((c) => c.name === 'ui')
-    : compiler;
+  const uiCompiler = compiler.compilers.find((c) => c.name === 'ui');
   const hotMiddleware = webpackHotMiddleware(uiCompiler, {
     path: '/__webpack_hmr',
     log: false,
