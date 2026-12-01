@@ -363,6 +363,10 @@ type PreparedTxActions = {
   }[];
 };
 
+type PreExecTxRequest = ReturnType<typeof buildPreExecTxRequest>;
+
+const PRE_EXEC_RETRY_INTERVAL = 1000;
+
 const SignTx = ({
   params,
   origin,
@@ -375,6 +379,12 @@ const SignTx = ({
   const securityEngineCtx = useRef<any>(null);
   const logId = useRef('');
   const explainEpochRef = useRef(0);
+  const explainRef = useRef<
+    (retryRequest?: PreExecTxRequest) => Promise<void>
+  >();
+  const preExecRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
   const gasPriceMedianRequestRef = useRef<Promise<void> | null>(null);
   const preparedBlockPromiseRef = useRef<Promise<BlockInfo | null> | null>(
     null
@@ -1084,9 +1094,22 @@ const SignTx = ({
       )
       .catch(() => null);
 
-  const explainTx = async (address: string, detailEpoch: number) => {
+  /**
+   * `refresh`: re-explain triggered by a pre-exec retry that succeeded. The
+   * page keeps showing the current result while it runs, so it must not touch
+   * any state unless it ends up with a successful pre-exec, and must not undo
+   * what the user already changed (nonce, gas limit).
+   */
+  const explainTx = async (
+    address: string,
+    detailEpoch: number,
+    { refresh = false }: { refresh?: boolean } = {}
+  ): Promise<{ preExecRetryRequest?: PreExecTxRequest } | void> => {
+    // The gas limit from a failed pre-exec is only a guess, so recalculate it
+    // on refresh unless the user set it by hand.
     const shouldCalculateGasLimit =
-      !(tx.gas && origin === INTERNAL_REQUEST_ORIGIN) && !gasLimit;
+      !(tx.gas && origin === INTERNAL_REQUEST_ORIGIN) &&
+      (refresh ? !manuallyChangeGasLimit : !gasLimit);
     const preparedBlock =
       shouldCalculateGasLimit &&
       (!isHyperEvmChain(chainId) || isGnosisAccount || isCoboArugsAccount)
@@ -1097,8 +1120,9 @@ const SignTx = ({
     // Don't block explain on requests whose results canUsePreparation is
     // already guaranteed to discard - getSignTxPreparation awaits every
     // prepared request, including ones the fallback path has raced past.
+    // A refresh exists because the prepared pre-exec failed - never reuse it.
     const preparation =
-      signTxPreparationId && preparationGasReadyRef.current
+      !refresh && signTxPreparationId && preparationGasReadyRef.current
         ? await wallet.getSignTxPreparation(signTxPreparationId)
         : null;
     // Only trust the preparation when its nonce actually resolved and it was
@@ -1143,6 +1167,8 @@ const SignTx = ({
         }
         shouldSetRecommendNonce = true;
       } catch (e) {
+        // Falling through would overwrite the nonce on screen with 0x0.
+        if (refresh) throw e;
         if (await wallet.hasCustomRPC(chain.enum)) {
           if (explainEpochRef.current === detailEpoch) {
             triggerCustomRPCErrorModal();
@@ -1197,28 +1223,46 @@ const SignTx = ({
       }
     );
 
-    const res = preparedPreExecTx
-      ? preparedPreExecTx
-      : await wallet.openapi.preExecTx(
-          buildPreExecTxRequest({
-            tx,
-            nonce: explainNonce,
-            origin: origin || '',
+    const buildPreExecRequest = async (): Promise<PreExecTxRequest> =>
+      buildPreExecTxRequest({
+        tx,
+        nonce: explainNonce,
+        origin: origin || '',
+        address,
+        updateNonce,
+        pendingTxList:
+          preparedPendingTxList ??
+          (await getPendingTxs({
+            recommendNonce,
+            wallet,
             address,
-            updateNonce,
-            pendingTxList:
-              preparedPendingTxList ??
-              (await getPendingTxs({
-                recommendNonce,
-                wallet,
-                address,
-                chainId: tx.chainId,
-              })),
-            delegateCall,
-          })
-        );
+            chainId: tx.chainId,
+          })),
+        delegateCall,
+      });
+    let preExecRequest: PreExecTxRequest | undefined;
+    let res: ExplainTxResponse;
+    if (preparedPreExecTx) {
+      res = preparedPreExecTx;
+    } else {
+      preExecRequest = await buildPreExecRequest();
+      res = await wallet.openapi.preExecTx(preExecRequest);
+    }
     if (explainEpochRef.current !== detailEpoch) {
       return;
+    }
+    // The prepared path's request was built in the background from the same
+    // tx (SignTx adopted the prepared one), nonce and pending list, so
+    // rebuilding it here retries the same pre-exec.
+    const preExecRetryRequest = res.pre_exec.success
+      ? undefined
+      : preExecRequest ?? (await buildPreExecRequest());
+    if (explainEpochRef.current !== detailEpoch) {
+      return;
+    }
+    if (refresh && preExecRetryRequest) {
+      // Failed again: keep what is on screen and let the caller retry.
+      return { preExecRetryRequest };
     }
     const actionSecurityStatePromise = (async () => {
       const parseTxResult = await parseTxResultPromise;
@@ -1405,7 +1449,14 @@ const SignTx = ({
       return;
     }
 
-    if (shouldSetRecommendNonce) {
+    if (refresh) {
+      // Same batch as setPreparedActions below: the old result stops being
+      // signable the moment the new one replaces it.
+      invalidateSecurity();
+    }
+    // Without updateNonce, recommendNonce is just tx.nonce - on refresh that
+    // may be the user's own nonce, which is not a recommendation.
+    if (shouldSetRecommendNonce && (!refresh || updateNonce)) {
       setRecommendNonce(recommendNonce);
     }
     if (updateNonce && !isGnosisAccount && !isCoboArugsAccount) {
@@ -1455,18 +1506,68 @@ const SignTx = ({
           requiredData,
         },
       }));
+
+    return { preExecRetryRequest };
   };
 
-  const explain = async () => {
+  const clearPreExecRetry = () => {
+    if (preExecRetryTimerRef.current) {
+      clearTimeout(preExecRetryTimerRef.current);
+      preExecRetryTimerRef.current = null;
+    }
+  };
+
+  // A failed pre-exec is often transient (node lag, a tx it depends on still
+  // pending). Retry the same request every second; once it succeeds,
+  // re-explain so everything derived from it is refreshed. Any later explain,
+  // tx change, cancel or unmount moves the epoch on and ends the loop.
+  const schedulePreExecRetry = (request: PreExecTxRequest, epoch: number) => {
+    clearPreExecRetry();
+    preExecRetryTimerRef.current = setTimeout(async () => {
+      preExecRetryTimerRef.current = null;
+      if (explainEpochRef.current !== epoch) return;
+      const success = await wallet.openapi.preExecTx(request).then(
+        (res) => !!res.pre_exec.success,
+        () => false
+      );
+      if (explainEpochRef.current !== epoch) return;
+      if (success) {
+        // The latest render's explain, so the refresh sees current state.
+        explainRef.current?.(request);
+      } else {
+        schedulePreExecRetry(request, epoch);
+      }
+    }, PRE_EXEC_RETRY_INTERVAL);
+  };
+
+  /**
+   * `retryRequest`: a pre-exec retry of this request just succeeded - refresh
+   * in place instead of reloading the page, and keep retrying it if the
+   * refresh fails.
+   */
+  const explain = async (retryRequest?: PreExecTxRequest) => {
+    const refresh = !!retryRequest;
     const detailEpoch = ++explainEpochRef.current;
-    invalidateSecurity();
-    try {
+    clearPreExecRetry();
+    if (!refresh) {
+      invalidateSecurity();
       setIsReady(false);
-      await explainTx(currentAccount.address, detailEpoch);
+    }
+    try {
+      const result = await explainTx(currentAccount.address, detailEpoch, {
+        refresh,
+      });
       if (explainEpochRef.current !== detailEpoch) return;
-      setIsReady(true);
+      if (!refresh) setIsReady(true);
+      if (result?.preExecRetryRequest) {
+        schedulePreExecRetry(result.preExecRetryRequest, detailEpoch);
+      }
     } catch (e: any) {
       if (explainEpochRef.current !== detailEpoch) return;
+      if (retryRequest) {
+        schedulePreExecRetry(retryRequest, detailEpoch);
+        return;
+      }
       Modal.error({
         title: 'Error',
         content: e.message || JSON.stringify(e),
@@ -1475,6 +1576,7 @@ const SignTx = ({
       Sentry.captureException(e);
     }
   };
+  explainRef.current = explain;
 
   const canSubmitCurrentApproval = async () => {
     if (!isCurrentSecurityEvaluation()) return false;
@@ -2641,6 +2743,7 @@ const SignTx = ({
   useEffect(
     () => () => {
       explainEpochRef.current += 1;
+      clearPreExecRetry();
       evaluationSequence.current += 1;
       canResolveSecurityRef.current = () => false;
     },
