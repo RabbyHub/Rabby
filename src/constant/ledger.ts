@@ -7,4 +7,4 @@ export const LEDGER_BLIND_SIGNING_DISABLED_ERROR =
 // Added to that error only while Rabby's Ledger Clear Signing setting is off:
 // turning it on lets the device show some transactions without Blind signing.
 export const LEDGER_CLEAR_SIGNING_OFF_HINT =
-  'You can also turn on Ledger Clear Signing in Rabby settings and try again';
+  'or enable Ledger Clear Signing in Rabby settings';

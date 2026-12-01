@@ -550,8 +550,8 @@ const readEthAppBlindSigningEnabled = async (): Promise<
 const getBlindSigningDisabledMessage = () => {
   const clearSigningHint = preferenceService.getIsLedgerClearSigningEnabled()
     ? ''
-    : ` ${LEDGER_CLEAR_SIGNING_OFF_HINT}, so some transactions can be shown on your Ledger.`;
-  return `${LEDGER_BLIND_SIGNING_DISABLED_ERROR}. Turn on Blind signing in the Ethereum app settings on your Ledger, then try again.${clearSigningHint} 0x6a80`;
+    : `, ${LEDGER_CLEAR_SIGNING_OFF_HINT}`;
+  return `${LEDGER_BLIND_SIGNING_DISABLED_ERROR}. Turn on Blind signing on your Ledger (Ethereum app > Settings)${clearSigningHint}, then try again. 0x6a80`;
 };
 
 const toLedgerSigningError = async (err: unknown, fallback: string) => {

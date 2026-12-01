@@ -94,16 +94,11 @@ export const isLedgerConnectionRecoverableError = (message = '') =>
 export const isLedgerBlindSigningDisabledError = (message = '') =>
   message.includes(LEDGER_BLIND_SIGNING_DISABLED_ERROR);
 
-// The Clear Signing tip is added only when the background reported Rabby's
-// Ledger Clear Signing setting off for that signature.
-export const getLedgerBlindSigningDisabledText = (
-  t: TFunction,
-  message = ''
-) => {
-  const text = t('page.signFooterBar.ledger.blindSigningDisabled');
-  if (!message.includes(LEDGER_CLEAR_SIGNING_OFF_HINT)) return text;
-  const separator = /[。！？]$/u.test(text) ? '' : ' ';
-  return `${text}${separator}${t(
-    'page.signFooterBar.ledger.enableClearSigningHint'
-  )}`;
-};
+// The Clear Signing option is offered only when the background reported
+// Rabby's Ledger Clear Signing setting off for that signature.
+export const getLedgerBlindSigningDisabledText = (t: TFunction, message = '') =>
+  t(
+    message.includes(LEDGER_CLEAR_SIGNING_OFF_HINT)
+      ? 'page.signFooterBar.ledger.blindSigningDisabledOrClearSigning'
+      : 'page.signFooterBar.ledger.blindSigningDisabled'
+  );
