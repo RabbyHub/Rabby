@@ -373,28 +373,7 @@ const LedgerHardwareWaiting = ({
       onRetry={() => handleRetry()}
       onDone={() => setIsClickDone(true)}
       onCancel={handleCancel}
-      description={
-        <>
-          {txFailedResult?.[0] || currentDescription}
-          {(isLedgerBlindSigningDisabledError(description) ||
-            description.includes('EthAppPleaseEnableContractData')) && (
-            <a
-              className="underline text-blue-light block text-center mt-8"
-              href="https://support.ledger.com/hc/en-us/articles/4405481324433-Enable-blind-signing-in-the-Ethereum-ETH-app?docs=true"
-              onClick={(e) => {
-                e.preventDefault();
-                window.open(
-                  e.currentTarget.href,
-                  '_blank',
-                  'noopener,noreferrer'
-                );
-              }}
-            >
-              {t('page.signFooterBar.ledger.blindSigTutorial')}
-            </a>
-          )}
-        </>
-      }
+      description={txFailedResult?.[0] || currentDescription}
       content={content}
       hasMoreDescription={statusProp === 'REJECTED' || statusProp === 'FAILED'}
       retryUpdateType={txFailedResult?.[1] ?? 'origin'}

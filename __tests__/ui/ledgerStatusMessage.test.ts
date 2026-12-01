@@ -52,7 +52,7 @@ describe('Ledger status message helpers', () => {
   test('detects the confirmed Blind-signing-off error, not every 0x6a80', () => {
     expect(
       isLedgerBlindSigningDisabledError(
-        'Ledger: Blind signing is disabled in the Ethereum app. Turn on Blind signing in the Ethereum app settings on your Ledger, then try again. 0x6a80'
+        'Ledger: Blind signing is disabled in the Ethereum app. Turn on Blind signing on your Ledger (Ethereum app > Settings), then try again. 0x6a80'
       )
     ).toBe(true);
     expect(
@@ -62,32 +62,18 @@ describe('Ledger status message helpers', () => {
     ).toBe(false);
   });
 
-  test('adds the Clear Signing tip only when the background reported it', () => {
-    const t = ((key: string) =>
-      ({
-        'page.signFooterBar.ledger.blindSigningDisabled':
-          'Blind signing is off.',
-        'page.signFooterBar.ledger.enableClearSigningHint':
-          'Turn on Clear Signing.',
-      }[key] ?? key)) as any;
+  test('offers Clear Signing only when the background reported it off', () => {
+    const t = ((key: string) => key) as any;
     const disabled =
-      'Ledger: Blind signing is disabled in the Ethereum app. Turn on Blind signing in the Ethereum app settings on your Ledger, then try again. 0x6a80';
-    const disabledWithTip =
-      'Ledger: Blind signing is disabled in the Ethereum app. Turn on Blind signing in the Ethereum app settings on your Ledger, then try again. You can also turn on Ledger Clear Signing in Rabby settings and try again, so some transactions can be shown on your Ledger. 0x6a80';
+      'Ledger: Blind signing is disabled in the Ethereum app. Turn on Blind signing on your Ledger (Ethereum app > Settings), then try again. 0x6a80';
+    const disabledWithClearSigningOff =
+      'Ledger: Blind signing is disabled in the Ethereum app. Turn on Blind signing on your Ledger (Ethereum app > Settings), or enable Ledger Clear Signing in Rabby settings, then try again. 0x6a80';
 
     expect(getLedgerBlindSigningDisabledText(t, disabled)).toBe(
-      'Blind signing is off.'
+      'page.signFooterBar.ledger.blindSigningDisabled'
     );
-    expect(getLedgerBlindSigningDisabledText(t, disabledWithTip)).toBe(
-      'Blind signing is off. Turn on Clear Signing.'
-    );
-
-    const tCjk = ((key: string) =>
-      key.endsWith('blindSigningDisabled')
-        ? '未开启盲签。'
-        : '打开 Clear Signing。') as any;
-    expect(getLedgerBlindSigningDisabledText(tCjk, disabledWithTip)).toBe(
-      '未开启盲签。打开 Clear Signing。'
-    );
+    expect(
+      getLedgerBlindSigningDisabledText(t, disabledWithClearSigningOff)
+    ).toBe('page.signFooterBar.ledger.blindSigningDisabledOrClearSigning');
   });
 });
