@@ -13,7 +13,7 @@ const DEFAULT_CHAINS_FILE = path.join(
   ROOT,
   'src/constant/default-support-chains.json'
 );
-// The serverId -> enum names the extension uses (see serverIdToChainEnum)
+// Chains whose enum is not serverId.toUpperCase(); see serverIdToChainEnum
 const CHAIN_ENUM_FILE = path.join(
   ROOT,
   'src/constant/chain-server-id-enum.json'

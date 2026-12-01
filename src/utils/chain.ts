@@ -384,7 +384,9 @@ export function makeTokenFromChain(chain: Chain): TokenItem {
 
 /**
  * @description the enum a chain gets in the chain list, even before the list
- * has that chain
+ * has that chain. It is `serverId.toUpperCase()`, except for the chains in
+ * chain-server-id-enum.json, whose enum is an older name that user data
+ * still stores.
  */
 export function serverIdToChainEnum(serverId: string): CHAINS_ENUM {
   return chainServerIdEnumDict[serverId] || serverId.toUpperCase();
