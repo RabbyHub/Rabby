@@ -1945,6 +1945,7 @@
       "ledger": {
         "blindSigTutorial": "Tutoriel de signature aveugle de Ledger",
         "blindSigningDisabled": "La signature aveugle (Blind signing) est désactivée sur votre Ledger. Ouvrez l'application Ethereum, activez Blind signing dans les Paramètres (Settings), puis réessayez.",
+        "enableClearSigningHint": "Vous pouvez aussi activer Ledger Clear Signing dans les paramètres de Rabby, puis réessayer. Certaines transactions s'afficheront alors directement sur l'appareil.",
         "notConnected": "Votre wallet n'est pas connecté. Veuillez vous reconnecter.",
         "resent": "Renvoyer",
         "resubmited": "Envoyé à nouveau",

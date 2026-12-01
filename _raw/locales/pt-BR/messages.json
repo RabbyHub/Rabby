@@ -455,6 +455,7 @@
         "updateFirmwareAlert": "Por favor, atualize o firmware e o aplicativo Ethereum no seu Ledger",
         "txRejectedByLedger": "A transação foi rejeitada no seu Ledger",
         "blindSigningDisabled": "A assinatura cega (Blind signing) está desativada no seu Ledger. Abra o app Ethereum, ative Blind signing nas Configurações (Settings) e tente novamente.",
+        "enableClearSigningHint": "Você também pode ativar Ledger Clear Signing nas configurações do Rabby e tentar novamente. Algumas transações poderão então ser exibidas diretamente no dispositivo.",
         "blindSigTutorial": "Tutorial de Assinatura Cega do Ledger",
         "resubmited": "Reenviado",
         "submitting": "Assinado. Criando transação"

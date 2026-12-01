@@ -9,6 +9,7 @@ const mockSendApdu = jest.fn();
 const mockGetAddress = jest.fn();
 const mockSignTransaction = jest.fn();
 const mockSignTypedData = jest.fn();
+const mockGetIsLedgerClearSigningEnabled = jest.fn(() => false);
 
 const connectedState = {
   deviceStatus: 'CONNECTED',
@@ -82,7 +83,11 @@ jest.mock(
   () => ({
     ClearSignContextType: { ERROR: 'error' },
     ContextModuleChainID: { Ethereum: 'ethereum' },
-    ContextModuleBuilder: jest.fn(),
+    ContextModuleBuilder: jest.fn().mockImplementation(() => ({
+      setChain: jest.fn().mockReturnThis(),
+      setBlindSigningReporter: jest.fn().mockReturnThis(),
+      build: () => ({}),
+    })),
   }),
   { virtual: true }
 );
@@ -104,7 +109,9 @@ jest.mock(
 
 jest.mock('@/background/service/preference', () => ({
   __esModule: true,
-  default: { getIsLedgerClearSigningEnabled: () => false },
+  default: {
+    getIsLedgerClearSigningEnabled: () => mockGetIsLedgerClearSigningEnabled(),
+  },
 }));
 
 jest.mock('@/utils/transaction', () => ({
@@ -120,7 +127,10 @@ jest.mock('@/utils/env', () => ({
 }));
 
 import LedgerBridgeKeyring from 'background/service/keyring/eth-ledger-keyring';
-import { LEDGER_BLIND_SIGNING_DISABLED_ERROR } from '@/constant/ledger';
+import {
+  LEDGER_BLIND_SIGNING_DISABLED_ERROR,
+  LEDGER_CLEAR_SIGNING_OFF_HINT,
+} from '@/constant/ledger';
 
 const address = '0x0000000000000000000000000000000000000001';
 const hdPath = "m/44'/60'/0'/0/0";
@@ -192,6 +202,7 @@ const signTransactionError = async (keyring: LedgerBridgeKeyring) => {
 describe('Ledger 0x6a80 and the Blind signing setting', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockGetIsLedgerClearSigningEnabled.mockReturnValue(false);
     mockListenToAvailableDevices.mockReturnValue(of([], [{ id: 'ledger' }]));
     mockConnect.mockResolvedValue('session-1');
     mockDisconnect.mockResolvedValue(undefined);
@@ -218,6 +229,8 @@ describe('Ledger 0x6a80 and the Blind signing setting', () => {
       const error = await signTransactionError(keyring);
 
       expect(error.message).toContain(LEDGER_BLIND_SIGNING_DISABLED_ERROR);
+      // Rabby's Ledger Clear Signing setting is off by default.
+      expect(error.message).toContain(LEDGER_CLEAR_SIGNING_OFF_HINT);
       expect(error.message).toContain('0x6a80');
       expect(mockSendApdu).toHaveBeenCalledTimes(1);
       expect(mockSendApdu).toHaveBeenCalledWith({
@@ -241,6 +254,23 @@ describe('Ledger 0x6a80 and the Blind signing setting', () => {
     }
   });
 
+  it('leaves out the Clear Signing tip when that Rabby setting is already on', async () => {
+    const keyring = makeKeyring();
+    mockGetIsLedgerClearSigningEnabled.mockReturnValue(true);
+    mockSignTransaction.mockReturnValueOnce(failingAction(invalidDataError()));
+    mockSendApdu.mockResolvedValueOnce(appConfigResponse(0x00));
+
+    try {
+      const error = await signTransactionError(keyring);
+
+      expect(error.message).toContain(LEDGER_BLIND_SIGNING_DISABLED_ERROR);
+      expect(error.message).not.toContain(LEDGER_CLEAR_SIGNING_OFF_HINT);
+      expect(error.message).toContain('0x6a80');
+    } finally {
+      await keyring.cleanUp();
+    }
+  });
+
   it('keeps the original 0x6a80 error when Blind signing is already on', async () => {
     const keyring = makeKeyring();
     mockSignTransaction.mockReturnValueOnce(failingAction(invalidDataError()));
@@ -251,6 +281,7 @@ describe('Ledger 0x6a80 and the Blind signing setting', () => {
       const error = await signTransactionError(keyring);
 
       expect(error.message).not.toContain(LEDGER_BLIND_SIGNING_DISABLED_ERROR);
+      expect(error.message).not.toContain(LEDGER_CLEAR_SIGNING_OFF_HINT);
       expect(error.message).toContain('Invalid data');
       expect(error.message).toContain('0x6a80');
 

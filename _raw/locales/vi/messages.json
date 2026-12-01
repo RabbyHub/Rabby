@@ -480,6 +480,7 @@
         "updateFirmwareAlert": "Vui lòng cập nhật firmware và Ethereum App trên Ledger của bạn.",
         "resubmited": "Đã nộp lại",
         "blindSigningDisabled": "Ký mù (Blind signing) đang tắt trên Ledger của bạn. Mở ứng dụng Ethereum, bật Blind signing trong Cài đặt (Settings) rồi thử lại.",
+        "enableClearSigningHint": "Bạn cũng có thể bật Ledger Clear Signing trong cài đặt Rabby rồi thử lại. Khi đó một số giao dịch có thể hiển thị trực tiếp trên thiết bị.",
         "blindSigTutorial": "Hướng dẫn Chữ ký Mù từ Ledger",
         "unlockAlert": "Vui lòng cắm và mở khóa Ledger của bạn, sau đó mở Ethereum trên đó.",
         "submitting": "Đã ký. Đang tạo giao dịch"

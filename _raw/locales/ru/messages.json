@@ -479,6 +479,7 @@
         "updateFirmwareAlert": "Пожалуйста, обновите прошивку и приложение Ethereum на вашем Ledger",
         "txRejectedByLedger": "Транзакция отклонена на вашем Ledger",
         "blindSigningDisabled": "На вашем Ledger отключена слепая подпись (Blind signing). Откройте приложение Ethereum, включите Blind signing в настройках (Settings) и повторите попытку.",
+        "enableClearSigningHint": "Также можно включить Ledger Clear Signing в настройках Rabby и повторить попытку. Тогда некоторые транзакции будут отображаться прямо на устройстве.",
         "blindSigTutorial": "Инструкция по слепой подписи от Ledger",
         "submitting": "Подписано. Создание транзакции",
         "resubmited": "Повторно отправлено"

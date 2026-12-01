@@ -482,6 +482,7 @@
         "txRejected": "Transação rejeitada",
         "unlockAlert": "Ligue e desbloqueie o Ledger e abra nele a aplicação Ethereum.",
         "blindSigningDisabled": "A assinatura cega (Blind signing) está desativada no seu Ledger. Abra a app Ethereum, ative Blind signing nas Definições (Settings) e tente novamente.",
+        "enableClearSigningHint": "Também pode ativar Ledger Clear Signing nas definições do Rabby e tentar novamente. Algumas transações poderão então ser apresentadas diretamente no dispositivo.",
         "blindSigTutorial": "Tutorial de Assinatura Cega da Ledger"
       },
       "common": {

@@ -2,7 +2,11 @@ import { ledgerUSBVendorId } from '@ledgerhq/devices';
 import { useEffect, useState } from 'react';
 import browser from 'webextension-polyfill';
 import { hasConnectedLedgerDevice } from '@/ui/utils';
-import { LEDGER_BLIND_SIGNING_DISABLED_ERROR } from '@/constant/ledger';
+import type { TFunction } from 'i18next';
+import {
+  LEDGER_BLIND_SIGNING_DISABLED_ERROR,
+  LEDGER_CLEAR_SIGNING_OFF_HINT,
+} from '@/constant/ledger';
 
 export enum LedgerHDPathType {
   LedgerLive = 'LedgerLive',
@@ -89,3 +93,17 @@ export const isLedgerConnectionRecoverableError = (message = '') =>
 
 export const isLedgerBlindSigningDisabledError = (message = '') =>
   message.includes(LEDGER_BLIND_SIGNING_DISABLED_ERROR);
+
+// The Clear Signing tip is added only when the background reported Rabby's
+// Ledger Clear Signing setting off for that signature.
+export const getLedgerBlindSigningDisabledText = (
+  t: TFunction,
+  message = ''
+) => {
+  const text = t('page.signFooterBar.ledger.blindSigningDisabled');
+  if (!message.includes(LEDGER_CLEAR_SIGNING_OFF_HINT)) return text;
+  const separator = /[。！？]$/u.test(text) ? '' : ' ';
+  return `${text}${separator}${t(
+    'page.signFooterBar.ledger.enableClearSigningHint'
+  )}`;
+};

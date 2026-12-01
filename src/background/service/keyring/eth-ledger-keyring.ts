@@ -82,7 +82,10 @@ import {
 } from '@/constant/offscreen-communication';
 import { isPrivilegedOffscreenSender } from '@/utils/offscreenMessageSecurity';
 import { isManifestV3 } from '@/utils/env';
-import { LEDGER_BLIND_SIGNING_DISABLED_ERROR } from '@/constant/ledger';
+import {
+  LEDGER_BLIND_SIGNING_DISABLED_ERROR,
+  LEDGER_CLEAR_SIGNING_OFF_HINT,
+} from '@/constant/ledger';
 import preferenceService from '../preference';
 import * as Sentry from '@sentry/browser';
 
@@ -544,6 +547,13 @@ const readEthAppBlindSigningEnabled = async (): Promise<
   }
 };
 
+const getBlindSigningDisabledMessage = () => {
+  const clearSigningHint = preferenceService.getIsLedgerClearSigningEnabled()
+    ? ''
+    : ` ${LEDGER_CLEAR_SIGNING_OFF_HINT}, so some transactions can be shown on your Ledger.`;
+  return `${LEDGER_BLIND_SIGNING_DISABLED_ERROR}. Turn on Blind signing in the Ethereum app settings on your Ledger, then try again.${clearSigningHint} 0x6a80`;
+};
+
 const toLedgerSigningError = async (err: unknown, fallback: string) => {
   if (findLedgerStatusWord(err) !== '6a80') {
     return toLedgerError(err, fallback);
@@ -551,12 +561,9 @@ const toLedgerSigningError = async (err: unknown, fallback: string) => {
   const blindSigningEnabled = await readEthAppBlindSigningEnabled();
   const error =
     blindSigningEnabled === false
-      ? Object.assign(
-          new Error(
-            `${LEDGER_BLIND_SIGNING_DISABLED_ERROR}. Turn on Blind signing in the Ethereum app settings on your Ledger, then try again. 0x6a80`
-          ),
-          { cause: err }
-        )
+      ? Object.assign(new Error(getBlindSigningDisabledMessage()), {
+          cause: err,
+        })
       : toLedgerError(err, fallback);
   if (blindSigningEnabled !== undefined) {
     ledgerBlindSigningEnabledByError.set(error, blindSigningEnabled);

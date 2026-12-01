@@ -26,6 +26,7 @@ import {
   Props as ApprovalPopupContainerProps,
 } from './Popup/ApprovalPopupContainer';
 import {
+  getLedgerBlindSigningDisabledText,
   isLedgerBlindSigningDisabledError,
   isLedgerLockError,
 } from '@/ui/utils/ledger';
@@ -310,7 +311,7 @@ const LedgerHardwareWaiting = ({
     if (isLedgerLockError(description)) {
       return t('page.signFooterBar.ledger.unlockAlert');
     } else if (isLedgerBlindSigningDisabledError(description)) {
-      return t('page.signFooterBar.ledger.blindSigningDisabled');
+      return getLedgerBlindSigningDisabledText(t, description);
     } else if (
       description.includes('0x6e00') ||
       description.includes('0x6b00')
@@ -327,7 +328,7 @@ const LedgerHardwareWaiting = ({
     if (isLedgerLockError(description)) {
       return t('page.signFooterBar.ledger.unlockAlert');
     } else if (isLedgerBlindSigningDisabledError(description)) {
-      return t('page.signFooterBar.ledger.blindSigningDisabled');
+      return getLedgerBlindSigningDisabledText(t, description);
     } else if (
       description.includes('0x6e00') ||
       description.includes('0x6b00')
