@@ -22,6 +22,7 @@ import { ReactComponent as LedgerSVG } from 'ui/assets/walletlogo/ledger.svg';
 import { ReactComponent as OneKeySVG } from 'ui/assets/walletlogo/onekey.svg';
 import { useTranslation } from 'react-i18next';
 import {
+  getLedgerBlindSigningDisabledText,
   isLedgerBlindSigningDisabledError,
   isLedgerLockError,
 } from '@/ui/utils/ledger';
@@ -117,7 +118,7 @@ export const MiniSignTypedDate = ({
       if (isLedgerLockError(description)) {
         return t('page.signFooterBar.ledger.unlockAlert');
       } else if (isLedgerBlindSigningDisabledError(description)) {
-        return t('page.signFooterBar.ledger.blindSigningDisabled');
+        return getLedgerBlindSigningDisabledText(t, description);
       } else if (
         description.includes('0x6e00') ||
         description.includes('0x6b00')

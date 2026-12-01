@@ -679,6 +679,7 @@
         "txRejectedByLedger": "Transaction is rejected on your Ledger",
         "blindSigTutorial": "Blind Signature Tutorial from Ledger",
         "blindSigningDisabled": "Blind signing is turned off on your Ledger. Open the Ethereum app, go to Settings, turn on Blind signing, then try again.",
+        "enableClearSigningHint": "You can also turn on Ledger Clear Signing in Rabby settings and try again. Some transactions can then be shown in full on your Ledger.",
         "submitting": "Signed. Creating transaction",
         "resubmited": "Resubmited"
       },

@@ -456,6 +456,7 @@
         "txRejectedByLedger": "La transacción ha sido rechazada en tu Ledger",
         "blindSigTutorial": "Tutorial de Firma Ciega de Ledger",
         "blindSigningDisabled": "La firma ciega (Blind signing) está desactivada en tu Ledger. Abre la app Ethereum, activa Blind signing en Ajustes (Settings) y vuelve a intentarlo.",
+        "enableClearSigningHint": "También puedes activar Ledger Clear Signing en los ajustes de Rabby y volver a intentarlo. Algunas transacciones se mostrarán entonces directamente en el dispositivo.",
         "resubmited": "Enviado nuevamente",
         "submitting": "Firmado. Creando transacción"
       },
