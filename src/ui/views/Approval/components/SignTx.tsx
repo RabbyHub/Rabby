@@ -20,7 +20,7 @@ import {
 import Safe, { BasicSafeInfo } from '@rabby-wallet/gnosis-sdk';
 import * as Sentry from '@sentry/browser';
 import { Drawer, message, Modal } from 'antd';
-import { maxBy } from 'lodash';
+import { isEqual, maxBy } from 'lodash';
 import {
   Chain,
   ExplainTxResponse,
@@ -99,7 +99,10 @@ import {
   findChainByEnum,
 } from '@/utils/chain';
 import { SignTestnetTx } from './SignTestnetTx';
-import { SignAdvancedSettings } from './SignAdvancedSettings';
+import {
+  GasSelectorResponse as AdvancedSettingsResponse,
+  SignAdvancedSettings,
+} from './SignAdvancedSettings';
 import { GasSelectorResponse } from './TxComponents/GasSelectorHeader';
 import SignMainnetGasSelectorHeader from './TxComponents/GasSelector/SignMainnetGasSelectorHeader';
 import { useEffectiveApprovalGasMethod } from './TxComponents/GasSelector/useEffectiveApprovalGasMethod';
@@ -169,24 +172,20 @@ export const normalizeTxParams = (tx, isDapp?: boolean) => {
 };
 
 export const TxTypeComponent = ({
-  actionRequireData,
-  actionData,
+  actionRequireData: requireData,
+  actionData: data,
   chain = getEthChain(),
   isReady,
-  raw,
+  keepActionEditors = false,
   onChange,
-  isSpeedUp,
-  engineResults,
-  txDetail,
-  origin,
-  originLogo,
-  account,
   multiAction,
+  ...actionProps
 }: {
   actionRequireData: ActionRequireData;
   actionData: ParsedTransactionActionData;
   chain: Chain;
   isReady: boolean;
+  keepActionEditors?: boolean;
   txDetail: ExplainTxResponse;
   raw: Record<string, string | number>;
   onChange(data: Record<string, any>): void;
@@ -197,26 +196,34 @@ export const TxTypeComponent = ({
   account: Account;
   multiAction?: MultiActionProps;
 }) => {
-  if (!isReady) return <Loading />;
-  if (multiAction || (actionData && actionRequireData)) {
+  const evaluatedActions =
+    isReady && (multiAction || (data && requireData))
+      ? { ...actionProps, data, requireData, chain, multiAction }
+      : null;
+  const lastEvaluated = useRef<typeof evaluatedActions>(null);
+  React.useLayoutEffect(() => {
+    if (isReady || !keepActionEditors) lastEvaluated.current = evaluatedActions;
+  });
+  if (!keepActionEditors) {
+    if (!isReady) return <Loading />;
     return (
-      <Actions
-        account={account}
-        data={actionData}
-        requireData={actionRequireData}
-        chain={chain}
-        engineResults={engineResults}
-        txDetail={txDetail}
-        raw={raw}
-        onChange={onChange}
-        isSpeedUp={isSpeedUp}
-        origin={origin}
-        originLogo={originLogo}
-        multiAction={multiAction}
-      />
+      evaluatedActions && <Actions {...evaluatedActions} onChange={onChange} />
     );
   }
-  return <></>;
+
+  // An open approval-amount drawer renders through a portal. Keep its last
+  // evaluated props until the new evaluation can be shown.
+  const displayed = isReady ? evaluatedActions : lastEvaluated.current;
+  return (
+    <>
+      {!isReady && <Loading />}
+      {displayed && (
+        <div hidden={!isReady} className={isReady ? 'contents' : undefined}>
+          <Actions {...displayed} onChange={onChange} />
+        </div>
+      )}
+    </>
+  );
 };
 
 const useExplainGas = ({
@@ -372,6 +379,18 @@ type PreparedTxActions = {
   }[];
 };
 
+type PreExecTxRequest = ReturnType<typeof buildPreExecTxRequest>;
+
+type PreExecRetry = {
+  request: PreExecTxRequest;
+  prepareActions: (
+    response: ExplainTxResponse,
+    simulatedTx: Tx
+  ) => Promise<PreparedTxActions>;
+};
+
+const PRE_EXEC_RETRY_INTERVAL = 1000;
+
 const SignTx = ({
   params,
   origin,
@@ -384,6 +403,14 @@ const SignTx = ({
   const securityEngineCtx = useRef<any>(null);
   const logId = useRef('');
   const explainEpochRef = useRef(0);
+  const refreshedPreExecEpochRef = useRef<number>();
+  const hasRefreshedPreExec =
+    refreshedPreExecEpochRef.current === explainEpochRef.current;
+  const txRevisionRef = useRef(0);
+  const renderTxRevision = txRevisionRef.current;
+  const preExecRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
   const gasPriceMedianRequestRef = useRef<Promise<void> | null>(null);
   const preparedBlockPromiseRef = useRef<Promise<BlockInfo | null> | null>(
     null
@@ -539,6 +566,7 @@ const SignTx = ({
   const evaluationSequence = useRef(0);
   const renderSecurityVersion = evaluationSequence.current;
   const isCurrentSecurityEvaluation = () =>
+    renderTxRevision === txRevisionRef.current &&
     renderSecurityVersion === evaluationSequence.current &&
     canResolveSecurityRef.current();
   const [getApproval, resolveApproval, rejectApproval] = useApproval(
@@ -931,6 +959,7 @@ const SignTx = ({
       });
 
       if (nextNonce && nextNonce !== realNonce && nextNonce !== tx.nonce) {
+        txRevisionRef.current += 1;
         setRealNonce(nextNonce);
         setNonceChanged(true);
       }
@@ -1066,7 +1095,7 @@ const SignTx = ({
   const gasAccountChainSupported = !!canUseGasAccount;
 
   useEffectiveApprovalGasMethod({
-    isReady,
+    isReady: isReady && !hasRefreshedPreExec,
     isFirstGasLessLoading:
       isFirstGasLessLoading ||
       isFirstGasCostLoading ||
@@ -1092,6 +1121,72 @@ const SignTx = ({
         chain.serverId
       )
       .catch(() => null);
+
+  const getSimulationGas = async (
+    res: ExplainTxResponse,
+    tx: Tx,
+    shouldCalculateGasLimit: boolean,
+    preparedBlock?: Promise<BlockInfo | null>
+  ) => {
+    let estimateGas = 0;
+    if (res.gas.success) {
+      estimateGas = res.gas.gas_limit || res.gas.gas_used;
+    }
+    const { gas: gasRaw, needRatio, gasUsed } = await wallet.getRecommendGas({
+      gasUsed: res.gas.gas_used,
+      gas: estimateGas,
+      tx,
+      chainId,
+    });
+    const gas = new BigNumber(gasRaw);
+    let nextGasLimit: string | undefined;
+    let nextRecommendGasLimitRatio: number | undefined;
+    if (
+      shouldCalculateGasLimit &&
+      tx.gas &&
+      origin === INTERNAL_REQUEST_ORIGIN
+    ) {
+      nextGasLimit = intToHex(Number(tx.gas)); // use origin gas as gasLimit when tx is an internal tx with gasLimit(i.e. for SendMax native token)
+    } else if (shouldCalculateGasLimit) {
+      const { gasLimit, recommendGasLimitRatio } = await calcGasLimit({
+        chain,
+        tx,
+        gas,
+        selectedGas,
+        nativeTokenBalance,
+        explainTx: res,
+        needRatio,
+        wallet,
+        preparedBlock,
+        gasTokenDecimals: gasToken.decimals || 18,
+        checkTxValueInBalance,
+        isGnosisAccount: isGnosisAccount || isCoboArugsAccount,
+      });
+      nextGasLimit = gasLimit;
+      nextRecommendGasLimitRatio = recommendGasLimitRatio;
+    }
+
+    return { gasUsed, gas, nextGasLimit, nextRecommendGasLimitRatio };
+  };
+
+  const applySimulation = (
+    res: ExplainTxResponse,
+    {
+      gasUsed,
+      gas,
+      nextGasLimit,
+      nextRecommendGasLimitRatio,
+    }: Awaited<ReturnType<typeof getSimulationGas>>
+  ) => {
+    setGasUsed(gasUsed);
+    setRecommendGasLimit(`0x${gas.toString(16)}`);
+    if (nextGasLimit !== undefined) setGasLimit(nextGasLimit);
+    if (nextRecommendGasLimitRatio !== undefined) {
+      setRecommendGasLimitRatio(nextRecommendGasLimitRatio);
+    }
+    setTxDetail(res);
+    setPreprocessSuccess(res.pre_exec.success);
+  };
 
   const explainTx = async (address: string, detailEpoch: number) => {
     const shouldCalculateGasLimit =
@@ -1206,35 +1301,48 @@ const SignTx = ({
       }
     );
 
-    const res = preparedPreExecTx
-      ? preparedPreExecTx
-      : await wallet.openapi.preExecTx(
-          buildPreExecTxRequest({
-            tx,
-            nonce: explainNonce,
-            origin: origin || '',
+    const buildPreExecRequest = async (): Promise<PreExecTxRequest> =>
+      buildPreExecTxRequest({
+        tx,
+        nonce: explainNonce,
+        origin: origin || '',
+        address,
+        updateNonce,
+        pendingTxList:
+          preparedPendingTxList ??
+          (await getPendingTxs({
+            recommendNonce,
+            wallet,
             address,
-            updateNonce,
-            pendingTxList:
-              preparedPendingTxList ??
-              (await getPendingTxs({
-                recommendNonce,
-                wallet,
-                address,
-                chainId: tx.chainId,
-              })),
-            delegateCall,
-          })
-        );
+            chainId: tx.chainId,
+          })),
+        delegateCall,
+      });
+    let preExecRequest: PreExecTxRequest | undefined;
+    let res: ExplainTxResponse;
+    if (preparedPreExecTx) {
+      res = preparedPreExecTx;
+    } else {
+      preExecRequest = await buildPreExecRequest();
+      res = await wallet.openapi.preExecTx(preExecRequest);
+    }
     if (explainEpochRef.current !== detailEpoch) {
       return;
     }
-    const actionSecurityStatePromise = (async () => {
-      const parseTxResult = await parseTxResultPromise;
-      if ('error' in parseTxResult) {
-        throw parseTxResult.error;
-      }
-      const actionData = parseTxResult.value;
+    // The prepared path's request was built in the background from the same
+    // tx (SignTx adopted the prepared one), nonce and pending list, so
+    // rebuilding it here retries the same pre-exec.
+    const preExecRetryRequest = res.pre_exec.success
+      ? undefined
+      : preExecRequest ?? (await buildPreExecRequest());
+    if (explainEpochRef.current !== detailEpoch) {
+      return;
+    }
+    const prepareActions: PreExecRetry['prepareActions'] = async (
+      response,
+      simulatedTx
+    ) => {
+      const actionData = await parseTxPromise;
       const cexInfoResultPromiseList = await cexInfoResultPromiseListPromise;
       const getActionRequiredDataOptions = async (
         parsed: ParsedTransactionActionData,
@@ -1261,148 +1369,67 @@ const SignTx = ({
             isWhitelistEnabled: wallet.isWhitelistEnabled,
             getPendingTxsByNonce: wallet.getPendingTxsByNonce,
           },
-          tx: {
-            ...tx,
-            gas: '0x0',
-            nonce: explainNonce,
-            value: tx.value || '0x0',
-          },
+          tx: simulatedTx,
           apiProvider: isTestnet(chain.serverId)
             ? ((wallet.fakeTestnetOpenapi as unknown) as any)
             : wallet.openapi,
         } as const;
       };
-      const loadActionRequiredData = async (
-        parsed: ParsedTransactionActionData,
-        index: number
-      ) =>
-        fetchActionRequiredData(
-          await getActionRequiredDataOptions(parsed, index)
-        );
-      const formatActionSecurityContext = (
-        parsed: ParsedTransactionActionData,
-        requiredData: ActionRequireData
-      ) =>
-        formatSecurityEngineContext({
-          type: 'transaction',
-          actionData: parsed,
-          requireData: requiredData,
-          chainId: chain.serverId,
-          isTestnet: isTestnet(chain.serverId),
-          provider: {
-            getTimeSpan,
-            hasAddress: wallet.hasAddress,
-          },
-        });
-
-      if (actionData.action?.type === 'multi_actions') {
-        const actions = actionData.action.data as MultiAction;
-        if (!actions.length) throw new Error('Empty transaction action batch');
-        const parsedActions = actions.map((action) =>
-          parseAction({
+      const multi = actionData.action?.type === 'multi_actions';
+      const actions = multi
+        ? (actionData.action.data as MultiAction)
+        : [actionData.action];
+      if (!actions.length) throw new Error('Empty transaction action batch');
+      const prepared = await Promise.all(
+        actions.map(async (action, index) => {
+          const data = parseAction({
             type: 'transaction',
             data: action,
-            balanceChange: res.balance_change,
-            tx: {
-              ...tx,
-              gas: '0x0',
-              nonce: explainNonce,
-              value: tx.value || '0x0',
-            },
-            preExecVersion: res.pre_exec_version,
-            gasUsed: res.gas.gas_used,
-            sender: tx.from,
-          })
-        );
-        const requireDataList = await Promise.all(
-          parsedActions.map(loadActionRequiredData)
-        );
-        const ctxList = await Promise.all(
-          requireDataList.map((requiredData, index) =>
-            formatActionSecurityContext(parsedActions[index], requiredData)
-          )
-        );
-        return {
-          type: 'multi' as const,
-          actionData,
-          parsed: parsedActions[0],
-          parsedActions,
-          requireDataList,
-          ctxList,
-        };
-      }
+            balanceChange: response.balance_change,
+            tx: simulatedTx,
+            preExecVersion: response.pre_exec_version,
+            gasUsed: response.gas.gas_used,
+            sender: simulatedTx.from,
+          });
+          const previous = preparedActionsRef.current?.actions[index];
+          if (previous && isEqual(previous.data, data)) return previous;
 
-      const parsed = parseAction({
-        type: 'transaction',
-        data: actionData.action,
-        balanceChange: res.balance_change,
-        tx: {
-          ...tx,
-          gas: '0x0',
-          nonce: explainNonce,
-          value: tx.value || '0x0',
-        },
-        preExecVersion: res.pre_exec_version,
-        gasUsed: res.gas.gas_used,
-        sender: tx.from,
-      });
-      const options = await getActionRequiredDataOptions(parsed, 0);
-      const requiredData = await fetchActionRequiredData(options);
-      const ctx = await formatActionSecurityContext(parsed, requiredData);
-      return {
-        type: 'single' as const,
-        actionData,
-        parsed,
-        requiredData,
-        ctx,
-      };
-    })();
-    const actionSecurityStateResultPromise = settle(actionSecurityStatePromise);
+          // A retry reuses the decoded call and its contract/account metadata.
+          // A calldata edit starts a new explain and clears preparedActionsRef.
+          const requireData = previous
+            ? previous.requireData
+            : await fetchActionRequiredData(
+                await getActionRequiredDataOptions(data, index)
+              );
+          const ctx = await formatSecurityEngineContext({
+            type: 'transaction',
+            actionData: data,
+            requireData,
+            chainId: chain.serverId,
+            isTestnet: isTestnet(chain.serverId),
+            provider: { getTimeSpan, hasAddress: wallet.hasAddress },
+          });
+          return { data, requireData, ctx };
+        })
+      );
+      return { type: multi ? 'multi' : 'single', actions: prepared };
+    };
 
-    let estimateGas = 0;
-    if (res.gas.success) {
-      estimateGas = res.gas.gas_limit || res.gas.gas_used;
-    }
-    const { gas: gasRaw, needRatio, gasUsed } = await wallet.getRecommendGas({
-      gasUsed: res.gas.gas_used,
-      gas: estimateGas,
-      tx,
-      chainId,
-    });
-    const gas = new BigNumber(gasRaw);
-    let nextGasLimit: string | undefined;
-    let nextRecommendGasLimitRatio: number | undefined;
-    if (tx.gas && origin === INTERNAL_REQUEST_ORIGIN) {
-      nextGasLimit = intToHex(Number(tx.gas)); // use origin gas as gasLimit when tx is an internal tx with gasLimit(i.e. for SendMax native token)
-    } else if (shouldCalculateGasLimit) {
-      const { gasLimit, recommendGasLimitRatio } = await calcGasLimit({
-        chain,
+    const [actionData, actions, simulationGas] = await Promise.all([
+      parseTxPromise,
+      prepareActions(res, {
+        ...tx,
+        gas: '0x0',
+        nonce: explainNonce,
+        value: tx.value || '0x0',
+      }),
+      getSimulationGas(
+        res,
         tx,
-        gas,
-        selectedGas,
-        nativeTokenBalance,
-        explainTx: res,
-        needRatio,
-        wallet,
-        preparedBlock,
-        gasTokenDecimals: gasToken.decimals || 18,
-        checkTxValueInBalance,
-        isGnosisAccount: isGnosisAccount || isCoboArugsAccount,
-      });
-      nextGasLimit = gasLimit;
-      nextRecommendGasLimitRatio = recommendGasLimitRatio;
-    }
-
-    const actionSecurityStateResult = await actionSecurityStateResultPromise;
-    if ('error' in actionSecurityStateResult) {
-      throw actionSecurityStateResult.error;
-    }
-    const actionSecurityState = actionSecurityStateResult.value;
-    const { actionData, parsed } = actionSecurityState;
-    const requiredData =
-      actionSecurityState.type === 'multi'
-        ? actionSecurityState.requireDataList[0]
-        : actionSecurityState.requiredData;
+        !gasLimit || !!(tx.gas && origin === INTERNAL_REQUEST_ORIGIN),
+        preparedBlock
+      ),
+    ]);
 
     const approval = await getApproval();
     if (
@@ -1420,34 +1447,12 @@ const SignTx = ({
     if (updateNonce && !isGnosisAccount && !isCoboArugsAccount) {
       setRealNonce(recommendNonce);
     } // do not overwrite nonce if from === to(cancel transaction)
-    setGasUsed(gasUsed);
-    setRecommendGasLimit(`0x${gas.toString(16)}`);
-    if (nextGasLimit !== undefined) {
-      setGasLimit(nextGasLimit);
-    }
-    if (nextRecommendGasLimitRatio !== undefined) {
-      setRecommendGasLimitRatio(nextRecommendGasLimitRatio);
-    }
-    setTxDetail(res);
-    setPreprocessSuccess(res.pre_exec.success);
+    applySimulation(res, simulationGas);
     logId.current = actionData.log_id;
-    const actions =
-      actionSecurityState.type === 'multi'
-        ? actionSecurityState.parsedActions.map((data, index) => ({
-            data,
-            requireData: actionSecurityState.requireDataList[index],
-            ctx: actionSecurityState.ctxList[index],
-          }))
-        : [
-            {
-              data: parsed,
-              requireData: actionSecurityState.requiredData,
-              ctx: actionSecurityState.ctx,
-            },
-          ];
+    const [firstAction] = actions.actions;
     securityEngineCtx.current =
-      actionSecurityState.type === 'single' ? actionSecurityState.ctx : null;
-    setPreparedActions({ type: actionSecurityState.type, actions });
+      actions.type === 'single' ? firstAction.ctx : null;
+    setPreparedActions(actions);
 
     approval.signingTxId &&
       (await wallet.updateSigningTx(approval.signingTxId, {
@@ -1460,20 +1465,116 @@ const SignTx = ({
           calcSuccess: !(checkErrors.length > 0),
         },
         action: {
-          actionData: parsed,
-          requiredData,
+          actionData: firstAction.data,
+          requiredData: firstAction.requireData,
         },
       }));
+
+    if (preExecRetryRequest) {
+      return { request: preExecRetryRequest, prepareActions };
+    }
+  };
+
+  const clearPreExecRetry = () => {
+    if (preExecRetryTimerRef.current) {
+      clearTimeout(preExecRetryTimerRef.current);
+      preExecRetryTimerRef.current = null;
+    }
+  };
+
+  const retryPreExec = useMemoizedFn(
+    async (retry: PreExecRetry, epoch: number) => {
+      // This render supplied the request fields. An edit may have already
+      // advanced the revision even if React hasn't committed its render yet.
+      const revision = renderTxRevision;
+      const isCurrent = () =>
+        explainEpochRef.current === epoch && txRevisionRef.current === revision;
+      const isActiveApproval = async () => {
+        const approval = await getApproval();
+        return (
+          !!approval &&
+          approval.id === approvalId &&
+          approval.data.approvalComponent === 'SignTx'
+        );
+      };
+      if (!(await isActiveApproval()) || explainEpochRef.current !== epoch)
+        return true;
+      if (!isCurrent()) return false;
+
+      const { request } = retry;
+      const nonce = realNonce || request.tx.nonce;
+      const retryTx = {
+        ...tx,
+        gas: manuallyChangeGasLimit ? gasLimit : request.tx.gas,
+      };
+      const pendingTxList =
+        nonce === request.tx.nonce
+          ? request.pending_tx_list
+          : await getPendingTxs({
+              recommendNonce: nonce,
+              wallet,
+              address: request.address,
+              chainId,
+            });
+      if (!isCurrent()) return false;
+      const nextRequest = buildPreExecTxRequest({
+        tx: retryTx,
+        nonce,
+        origin: request.origin,
+        address: request.address,
+        updateNonce,
+        pendingTxList,
+        delegateCall: request.delegate_call,
+      });
+      const res = await wallet.openapi.preExecTx(nextRequest);
+      if (!res.pre_exec.success || !isCurrent()) return false;
+      const [actions, simulationGas] = await Promise.all([
+        retry.prepareActions(res, { ...nextRequest.tx, gas: '0x0' }),
+        getSimulationGas(res, nextRequest.tx, !manuallyChangeGasLimit),
+      ]);
+      if (!(await isActiveApproval()) || explainEpochRef.current !== epoch)
+        return true;
+      if (!isCurrent()) return false;
+
+      // Only simulation-derived action data can change for this calldata. Keep
+      // existing risk acknowledgements when the inputs to the action view match.
+      if (!isEqual(actions, preparedActionsRef.current)) {
+        invalidateSecurity();
+        securityEngineCtx.current =
+          actions.type === 'single' ? actions.actions[0].ctx : null;
+        setPreparedActions(actions);
+      }
+      // Rechecking affordability may update warnings, but must not switch the
+      // transaction's fee level or payment method when the estimate changes.
+      refreshedPreExecEpochRef.current = epoch;
+      txRevisionRef.current += 1;
+      applySimulation(res, simulationGas);
+      return true;
+    }
+  );
+
+  const schedulePreExecRetry = (retry: PreExecRetry, epoch: number) => {
+    clearPreExecRetry();
+    preExecRetryTimerRef.current = setTimeout(async () => {
+      preExecRetryTimerRef.current = null;
+      if (explainEpochRef.current !== epoch) return;
+      const done = await retryPreExec(retry, epoch).catch(() => false);
+      if (!done && explainEpochRef.current === epoch) {
+        schedulePreExecRetry(retry, epoch);
+      }
+    }, PRE_EXEC_RETRY_INTERVAL);
   };
 
   const explain = async () => {
     const detailEpoch = ++explainEpochRef.current;
+    clearPreExecRetry();
     invalidateSecurity();
+    setIsReady(false);
     try {
-      setIsReady(false);
-      await explainTx(currentAccount.address, detailEpoch);
+      const retry = await explainTx(currentAccount.address, detailEpoch);
       if (explainEpochRef.current !== detailEpoch) return;
       setIsReady(true);
+      if (retry) schedulePreExecRetry(retry, detailEpoch);
     } catch (e: any) {
       if (explainEpochRef.current !== detailEpoch) return;
       Modal.error({
@@ -1853,6 +1954,7 @@ const SignTx = ({
   };
 
   const handleGasChange = (gas: GasSelectorResponse) => {
+    txRevisionRef.current += 1;
     setSelectedGas({
       level: gas.level,
       front_tx_count: gas.front_tx_count,
@@ -1915,27 +2017,16 @@ const SignTx = ({
     }
   };
 
-  const handleAdvancedSettingsChange = (gas: GasSelectorResponse) => {
+  const handleAdvancedSettingsChange = (gas: AdvancedSettingsResponse) => {
+    txRevisionRef.current += 1;
     const beforeNonce = realNonce || tx.nonce;
     const afterNonce = intToHex(gas.nonce);
     const gasLimitHex = enable7702
       ? getEIP7702MiniGasLimit(intToHex(gas.gasLimit))
       : intToHex(gas.gasLimit);
-    if (support1559) {
-      setTx({
-        ...tx,
-        gas: gasLimitHex,
-        nonce: afterNonce,
-      });
-    } else {
-      setTx({
-        ...tx,
-        gas: gasLimitHex,
-        nonce: afterNonce,
-      });
-    }
+    setTx((prev) => ({ ...prev, gas: gasLimitHex, nonce: afterNonce }));
     setGasLimit(gasLimitHex);
-    if (Number(gasLimit) !== new BigNumber(gasLimitHex).toNumber()) {
+    if (gas.gasLimitEdited || Number(gasLimit) !== Number(gasLimitHex)) {
       setManuallyChangeGasLimit(true);
     }
     if (!isGnosisAccount) {
@@ -1963,6 +2054,8 @@ const SignTx = ({
   };
 
   const handleTxChange = (obj: Record<string, any>) => {
+    // The background preparation describes the original calldata.
+    preparationGasReadyRef.current = false;
     explainEpochRef.current += 1;
     invalidateSecurity();
     setIsReady(false);
@@ -2246,6 +2339,7 @@ const SignTx = ({
   });
 
   const handleSelectTempoGasToken = useMemoizedFn((token: TokenItem) => {
+    txRevisionRef.current += 1;
     const tokenId = token.id;
     syncTempoGasTokenState(token);
     setTempoPreferredFeeTokenId(tokenId);
@@ -2650,6 +2744,7 @@ const SignTx = ({
   useEffect(
     () => () => {
       explainEpochRef.current += 1;
+      clearPreExecRetry();
       evaluationSequence.current += 1;
       canResolveSecurityRef.current = () => false;
     },
@@ -2725,6 +2820,7 @@ const SignTx = ({
               <TxTypeComponent
                 account={currentAccount}
                 isReady={isReady && isSecurityReady}
+                keepActionEditors={isReady}
                 actionData={actionData}
                 actionRequireData={actionRequireData}
                 chain={chain}
@@ -2763,6 +2859,8 @@ const SignTx = ({
                 value={realNonce}
                 safeInfo={safeInfo}
                 onChange={(v) => {
+                  if (v === realNonce && nonceChanged) return;
+                  txRevisionRef.current += 1;
                   setRealNonce(v);
                   setNonceChanged(true);
                 }}
@@ -2897,12 +2995,15 @@ const SignTx = ({
                 <div className="mb-8">
                   <SignMainnetGasSelectorHeader
                     onSignTx
+                    preserveManualGasLevel
                     tx={tx}
                     gasAccountCost={gasAccountCost}
                     gasMethod={effectiveGasMethod}
                     onChangeGasMethod={handleManualChangeGasMethod}
                     onAutoChangeGasMethod={handleAutoChangeGasMethod}
-                    disableAutoGasLevelSwitch={!!manualGasMethod}
+                    disableAutoGasLevelSwitch={
+                      !!manualGasMethod || hasRefreshedPreExec
+                    }
                     noCustomRPC={noCustomRPC}
                     isWalletConnect={
                       currentAccountType === KEYRING_TYPE.WalletConnectKeyring
