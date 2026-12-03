@@ -202,8 +202,15 @@ export const ImportOrCreatedSuccess = () => {
   });
 
   const closeConnect = React.useCallback(() => {
-    if (store.clearKeyringId && hd) {
-      wallet.requestKeyring(hd, 'cleanUp', store.clearKeyringId, true);
+    if (store.clearKeyringId) {
+      // Given a keyringId, requestKeyring finds the keyring by id and never
+      // reads the type, so this still cleans up when `hd` is missing.
+      wallet.requestKeyring(
+        hd as string,
+        'cleanUp',
+        store.clearKeyringId,
+        true
+      );
     }
   }, []);
 
