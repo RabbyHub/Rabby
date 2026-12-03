@@ -4883,13 +4883,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rabby-wallet/rabby-security-engine@npm:2.0.13":
-  version: 2.0.13
-  resolution: "@rabby-wallet/rabby-security-engine@npm:2.0.13"
+"@rabby-wallet/rabby-security-engine@npm:2.0.14-alpha.0":
+  version: 2.0.14-alpha.0
+  resolution: "@rabby-wallet/rabby-security-engine@npm:2.0.14-alpha.0"
   peerDependencies:
-    "@debank/common": "*"
     "@rabby-wallet/rabby-api": "*"
-  checksum: 10c0/1a7febc8b00ffb4a66b3cb7fcd36811c30b988d5216d5db8c19ce730951958a563da7ff77428dcc413d9a356434b78ce64d07a99c145b4bed52dc4443b5e8b7b
+  checksum: 10c0/f311173c5e0b336da9193c5fd9bcf79b9cadc4999909e5fe73ff2a4142e36d6093b5a740e5919c92c77d8edfd657933176b2ada7befc09c7464f464f14436400
   languageName: node
   linkType: hard
 
@@ -18796,7 +18795,7 @@ __metadata:
     "@rabby-wallet/rabby-action": "npm:0.1.18-alpha.0"
     "@rabby-wallet/rabby-api": "npm:0.9.70"
     "@rabby-wallet/rabby-bridge": "npm:0.0.18-alpha.1"
-    "@rabby-wallet/rabby-security-engine": "npm:2.0.13"
+    "@rabby-wallet/rabby-security-engine": "npm:2.0.14-alpha.0"
     "@rabby-wallet/rabby-swap": "npm:0.0.97-alpha.1"
     "@rabby-wallet/staking-sdk": "npm:0.1.0"
     "@safe-global/protocol-kit": "npm:5.0.3"
