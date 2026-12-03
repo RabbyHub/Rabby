@@ -479,7 +479,8 @@
         "txRejectedByLedger": "Giao dịch bị từ chối trên Ledger của bạn",
         "updateFirmwareAlert": "Vui lòng cập nhật firmware và Ethereum App trên Ledger của bạn.",
         "resubmited": "Đã nộp lại",
-        "blindSigTutorial": "Hướng dẫn Chữ ký Mù từ Ledger",
+        "blindSigningDisabled": "Bật Blind signing trên Ledger của bạn (ứng dụng Ethereum > Cài đặt) rồi thử lại.",
+        "blindSigningDisabledOrClearSigning": "Bật Blind signing trên Ledger của bạn (ứng dụng Ethereum > Cài đặt) hoặc bật Ledger Clear Signing trong cài đặt Rabby rồi thử lại.",
         "unlockAlert": "Vui lòng cắm và mở khóa Ledger của bạn, sau đó mở Ethereum trên đó.",
         "submitting": "Đã ký. Đang tạo giao dịch"
       },

@@ -19,7 +19,7 @@ import eventBus from '@/eventBus';
 import { resemblesETHAddress } from '@/utils';
 import { ProviderRequest } from './type';
 import * as Sentry from '@sentry/browser';
-import { intToHex } from '@ethereumjs/util';
+import { intToHex, isHexString } from '@ethereumjs/util';
 import { normalizeSignText } from '@/utils/signText';
 import { findChain } from '@/utils/chain';
 import {
@@ -56,6 +56,37 @@ const getScreenAvailHeight = async () => {
   return 1000;
 };
 
+const normalizeDappSignTx = (params: unknown): Tx => {
+  const tx = Array.isArray(params) ? params[0] : undefined;
+  if (typeof tx?.from !== 'string') {
+    throw ethErrors.rpc.invalidParams('Invalid transaction parameters');
+  }
+
+  const { value } = tx;
+  if (value != null && typeof value !== 'string' && typeof value !== 'number') {
+    throw ethErrors.rpc.invalidParams('Invalid transaction value');
+  }
+
+  let normalizedTx: Tx;
+  try {
+    normalizedTx = normalizeTxParams(tx, true);
+  } catch {
+    throw ethErrors.rpc.invalidParams('Invalid transaction parameters');
+  }
+
+  if ('value' in tx) {
+    const normalizedValue = normalizedTx.value;
+    if (typeof normalizedValue !== 'string' || !isHexString(normalizedValue)) {
+      throw ethErrors.rpc.invalidParams('Invalid transaction value');
+    }
+    // Legacy transactions can use an empty hex value to represent zero.
+    normalizedTx.value =
+      normalizedValue === '0x' ? '0x0' : normalizedValue.toLowerCase();
+  }
+
+  return normalizedTx;
+};
+
 const flow = new PromiseFlow<{
   request: ProviderRequest & {
     session: Exclude<ProviderRequest, void>;
@@ -63,13 +94,13 @@ const flow = new PromiseFlow<{
   mapMethod: string;
   controllerMethod: (...args: any[]) => any;
   approvalRes: any;
+  normalizedDappTx?: Tx;
 }>();
 const flowContext = flow
   .use(async (ctx, next) => {
     // check method
-    const {
-      data: { method },
-    } = ctx.request;
+    const { data, session } = ctx.request;
+    const { method } = data;
     ctx.mapMethod = underline2Camelcase(method);
     if (Reflect.getMetadata('PRIVATE', providerController, ctx.mapMethod)) {
       // Reject when dapp try to call private controller function
@@ -91,6 +122,24 @@ const flowContext = flow
       });
     }
     ctx.controllerMethod = controllerMethod;
+
+    if (
+      ctx.mapMethod === 'ethSendTransaction' &&
+      session &&
+      !session.isFromRabby &&
+      session.origin !== INTERNAL_REQUEST_ORIGIN
+    ) {
+      const normalizedTx = normalizeDappSignTx(data.params);
+      ctx.normalizedDappTx = normalizedTx;
+      const [tx, ...otherParams] = data.params;
+      if ('value' in tx) {
+        // Use the same amount for preparation, approval, and signing.
+        ctx.request.data = {
+          ...data,
+          params: [{ ...tx, value: normalizedTx.value }, ...otherParams],
+        };
+      }
+    }
 
     return next();
   })
@@ -263,22 +312,20 @@ const flowContext = flow
       // `params` is not always a tx array - wallet_watchAsset passes an object,
       // so params[0] must only be read on the SignTx path.
       const signTx = approvalType === 'SignTx' ? params[0] : undefined;
-      // SignTx renders and signs the dapp-normalized tx, so the preparation
-      // has to read its intent flags from that same copy - reading them off
-      // the raw dapp params lets a dapp set isSpeedUp/isSend and steer the
-      // prepared nonce and gas level. Normalizing can throw on malformed
-      // numeric input; that must only skip the preparation, never reject the
-      // approval the user would otherwise see.
-      let normalizedSignTx: (Tx & Record<string, any>) | undefined;
-      try {
-        normalizedSignTx = signTx
-          ? (normalizeTxParams(
-              { ...signTx },
-              !isFromRabby && origin !== INTERNAL_REQUEST_ORIGIN
-            ) as Tx & Record<string, any>)
-          : undefined;
-      } catch (e) {
-        Sentry.captureException(e);
+      let normalizedSignTx: (Tx & Record<string, any>) | undefined =
+        ctx.normalizedDappTx;
+      if (normalizedSignTx) {
+        // The connected chain may have been filled in after dApp validation.
+        normalizedSignTx = { ...normalizedSignTx, chainId: signTx.chainId };
+      } else if (signTx) {
+        try {
+          normalizedSignTx = normalizeTxParams(
+            signTx,
+            !isFromRabby && origin !== INTERNAL_REQUEST_ORIGIN
+          );
+        } catch (e) {
+          Sentry.captureException(e);
+        }
       }
       const hasEip7702Authorization = Boolean(
         (Array.isArray(signTx?.authorizationList) &&

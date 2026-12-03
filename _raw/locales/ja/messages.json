@@ -454,7 +454,8 @@
         "unlockAlert": "Ledgerを接続してロックを解除し、Ethereumを開いてください",
         "updateFirmwareAlert": "LedgerのファームウェアとEthereumアプリを更新してください",
         "txRejectedByLedger": "Ledger上でトランザクションが拒否されました",
-        "blindSigTutorial": "Ledgerからのブラインド署名チュートリアル",
+        "blindSigningDisabled": "Ledger で Blind signing をオンにして（Ethereum アプリ > 設定）、再試行してください。",
+        "blindSigningDisabledOrClearSigning": "Ledger で Blind signing をオンにする（Ethereum アプリ > 設定）か、Rabby の設定で Ledger Clear Signing を有効にしてから、再試行してください。",
         "submitting": "署名完了。トランザクションを送信中",
         "resubmited": "再送信されました"
       },

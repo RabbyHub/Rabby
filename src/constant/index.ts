@@ -1591,7 +1591,7 @@ export const CEX = {
 
 export const SWAP_SUPPORT_CHAINS = Array.from(
   new Set(Object.values(DEX_SUPPORT_CHAINS).flat())
-);
+) as CHAINS_ENUM[];
 
 export enum SIGN_PERMISSION_TYPES {
   MAINNET_AND_TESTNET = 'MAINNET_AND_TESTNET',
