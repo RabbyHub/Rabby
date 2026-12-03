@@ -42,8 +42,13 @@ import {
 } from 'consts';
 import React, { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
-import { useScroll } from 'react-use';
-import { useSize, useDebounceFn, useRequest, useMemoizedFn } from 'ahooks';
+import {
+  useSize,
+  useDebounceFn,
+  useRequest,
+  useMemoizedFn,
+  useScroll,
+} from 'ahooks';
 import IconGnosis from 'ui/assets/walletlogo/safe.svg';
 import {
   bindApproval,
@@ -341,6 +346,7 @@ const useCheckGasAndNonce = ({
       gasTokenId,
       tempoPreferredFeeTokenId,
       checkTxValueInBalance,
+      recommendGasLimitRatio,
     ]
   );
 };
@@ -617,7 +623,7 @@ const SignTx = ({
       params.data[0],
       !params.session.isFromRabby && origin !== INTERNAL_REQUEST_ORIGIN
     );
-  }, [params.data]);
+  }, [params.data, origin, params.session.isFromRabby]);
 
   const {
     data = '0x',
@@ -847,7 +853,7 @@ const SignTx = ({
     }
 
     return isNotWatchAddress && isNotWalletConnect;
-  }, [currentAccountType]);
+  }, [currentAccountType, t]);
 
   const [noCustomRPC, setNoCustomRPC] = useState(true);
 
@@ -2778,13 +2784,13 @@ const SignTx = ({
   }, [isReady, isSecurityReady, engineResults]);
 
   useEffect(() => {
-    if (scrollRef.current && scrollInfo && scrollRefSize) {
+    if (scrollRef.current && scrollRefSize) {
       const avaliableHeight =
         scrollRef.current.scrollHeight - scrollRefSize.height;
       if (avaliableHeight <= 0) {
         setFooterShowShadow(false);
       } else {
-        setFooterShowShadow(avaliableHeight - 20 > scrollInfo.y);
+        setFooterShowShadow(avaliableHeight - 20 > (scrollInfo?.top ?? 0));
       }
     }
   }, [scrollInfo, scrollRefSize]);

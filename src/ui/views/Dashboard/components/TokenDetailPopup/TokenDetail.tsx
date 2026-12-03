@@ -7,6 +7,7 @@ import { last, sortBy } from 'lodash';
 import React, { useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHistory, useLocation } from 'react-router-dom';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import IconUnknown from '@/ui/assets/token-default.svg';
 import { Image } from 'antd';
 import {
@@ -110,7 +111,7 @@ const TokenDetail = ({
         amount: info.amount,
       });
     }
-  }, [token]);
+  }, [token, currentAccount, wallet.openapi]);
 
   const getTokenEntity = React.useCallback(async () => {
     try {
@@ -123,7 +124,7 @@ const TokenDetail = ({
     } finally {
       setEntityLoading(false);
     }
-  }, [token]);
+  }, [token, wallet.openapi]);
 
   React.useEffect(() => {
     if (currentAccount) {
@@ -188,7 +189,7 @@ const TokenDetail = ({
   const history = useHistory();
   const location = useLocation();
 
-  const action = new URLSearchParams(location.search).get('action');
+  const { action } = useSearchParams();
 
   const isSwap =
     location.pathname === '/dex-swap' || (action === 'swap' && isDesktop);
@@ -235,7 +236,15 @@ const TokenDetail = ({
         );
       }
     }
-  }, [history, token, isSend, handleInTokenSelect, desktopPathname]);
+  }, [
+    history,
+    token,
+    isSend,
+    handleInTokenSelect,
+    desktopPathname,
+    onClose,
+    setVisible,
+  ]);
 
   const goToReceive = useCallback(() => {
     setVisible(false);
@@ -244,16 +253,16 @@ const TokenDetail = ({
       history.push(
         `${desktopPathname}?rbisource=tokendetail&action=receive&chain=${
           getChain(token?.chain)?.enum
-        }&token=${token?.symbol}`
+        }&token=${encodeURIComponent(token?.symbol ?? '')}`
       );
     } else {
       history.push(
         `/receive?rbisource=tokendetail&chain=${
           getChain(token?.chain)?.enum
-        }&token=${token?.symbol}`
+        }&token=${encodeURIComponent(token?.symbol ?? '')}`
       );
     }
-  }, [history, token, isDesktop, desktopPathname]);
+  }, [history, token, desktopPathname, onClose, setVisible]);
 
   const gotoBridge = useCallback(() => {
     setVisible(false);
@@ -271,7 +280,15 @@ const TokenDetail = ({
         );
       }
     }
-  }, [history, token, desktopPathname]);
+  }, [
+    history,
+    token,
+    desktopPathname,
+    handleInTokenSelect,
+    isBridge,
+    onClose,
+    setVisible,
+  ]);
 
   const goToSwap = useCallback(() => {
     setVisible(false);
@@ -289,7 +306,15 @@ const TokenDetail = ({
         );
       }
     }
-  }, [history, token, isSwap, handleInTokenSelect, desktopPathname]);
+  }, [
+    history,
+    token,
+    isSwap,
+    handleInTokenSelect,
+    desktopPathname,
+    onClose,
+    setVisible,
+  ]);
 
   const BottomBtn = useMemo(() => {
     if (footerScene === 'hidden') {
@@ -413,7 +438,6 @@ const TokenDetail = ({
       </div>
     );
   }, [
-    isDesktop,
     goToReceive,
     goToSend,
     goToSwap,

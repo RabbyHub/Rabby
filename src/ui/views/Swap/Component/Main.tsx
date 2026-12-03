@@ -24,7 +24,6 @@ import {
 } from '../hooks';
 import { DEX_ENUM, DEX_SPENDER_WHITELIST } from '@rabby-wallet/rabby-swap';
 import { useRbiSource } from '@/ui/utils/ga-event';
-import { useDebounce } from 'react-use';
 import { DEX_WITH_WRAP } from '@/constant';
 import ChainSelectorInForm, {
   ChainSelectorRef,
@@ -35,7 +34,7 @@ import i18n from '@/i18n';
 import { useTranslation } from 'react-i18next';
 // New simplified signing hook (no MiniApproval/MiniSignTx)
 import { useMiniSigner } from '@/ui/hooks/useSigner';
-import { useMemoizedFn, useRequest } from 'ahooks';
+import { useMemoizedFn, useRequest, useDebounceEffect } from 'ahooks';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { useHistory } from 'react-router-dom';
 import { LowCreditModal } from './LowCreditModal';
@@ -479,7 +478,7 @@ export const Main = () => {
       clearTimeout(buildSwapTxsTimerRef.current);
       buildSwapTxsTimerRef.current = null;
     }
-  }, [quoteRequestId]);
+  }, [quoteRequestId, mutateTxs]);
 
   const runBuildSwapTxsForKey = useMemoizedFn((buildKey: string) => {
     const buildPromise = runBuildSwapTxs(buildKey);
@@ -578,28 +577,28 @@ export const Main = () => {
     activeProvider?.shouldApproveToken,
     quoteLoading,
     isSupportedChain,
-    externalDapps,
     shouldTwoStepSwap,
     isApprove,
     approveTxPending,
+    t,
   ]);
 
-  useDebounce(
+  useDebounceEffect(
     () => {
       if (btnText && activeProvider && !quoteLoading) {
         setLatestQuoteBtnText(btnText);
       }
     },
-    300,
-    [btnText, activeProvider, quoteLoading]
+    [btnText, activeProvider, quoteLoading],
+    { wait: 300 }
   );
 
-  useDebounce(
+  useDebounceEffect(
     () => {
       setLatestQuoteBtnText(btnText);
     },
-    300,
-    [chain, payToken?.id, receiveToken?.id]
+    [chain, payToken?.id, receiveToken?.id],
+    { wait: 300 }
   );
 
   // const noRiskSign =
@@ -1038,6 +1037,8 @@ export const Main = () => {
     quoteRequestId,
     awaitingTopUpResume,
     depositFlowActive,
+    mutateTxs,
+    runBuildSwapTxsForKey,
   ]);
 
   useEffect(() => {
@@ -1106,7 +1107,7 @@ export const Main = () => {
       return [currentDex.name, currentDex.logo];
     }
     return ['', ''];
-  }, [isWrapToken, activeProvider?.name]);
+  }, [isWrapToken, activeProvider?.name, receiveToken?.logo_url, t]);
 
   const setRabbyFeeVisible = useSetRabbyFee();
 
@@ -1148,13 +1149,7 @@ export const Main = () => {
       return inputAmount;
     }
     return '0';
-  }, [
-    activeProvider,
-    inputAmount,
-    quoteLoading,
-    receiveToken?.id,
-    payToken?.id,
-  ]);
+  }, [activeProvider, inputAmount, receiveToken?.id, payToken?.id]);
 
   return (
     <>

@@ -1,9 +1,11 @@
 import React, { useRef } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { KEYRING_CLASS } from 'consts';
 import './style.less';
 import { HDManager } from '../HDManager/HDManager';
 import { useImportMnemonicsStore } from '@/ui/state/importMnemonics';
+import { useMount } from 'ahooks';
 
 type State = {
   keyring: string;
@@ -16,7 +18,7 @@ type State = {
 };
 
 const SelectAddress = () => {
-  const { state = {} as State, search } = useLocation<{
+  const { state = {} as State } = useLocation<{
     keyring: string;
     isMnemonics?: boolean;
     isWebHID?: boolean;
@@ -25,12 +27,12 @@ const SelectAddress = () => {
     ledgerLive?: boolean;
     brand?: string;
   }>();
-  const query = new URLSearchParams(search);
+  const query = useSearchParams();
 
-  state.keyring = state?.keyring || (query.get('hd') as string);
-  state.brand = state?.brand || (query.get('brand') as string);
-  if (query.get('keyringId') && !state.keyringId) {
-    state.keyringId = Number(query.get('keyringId') as string);
+  state.keyring = state?.keyring || (query.hd as string);
+  state.brand = state?.brand || query.brand;
+  if (query.keyringId && !state.keyringId) {
+    state.keyringId = Number(query.keyringId);
   }
 
   const [isMounted, setIsMounted] = React.useState(false);
@@ -48,9 +50,9 @@ const SelectAddress = () => {
   // every render, so keying the effect on it wiped that cache whenever an
   // ancestor re-rendered, and the next toggle threw on the missing account.
   // `keyringId` is a ref fixed at mount, so there is nothing to re-sync.
-  React.useEffect(() => {
+  useMount(() => {
     initMnemonics();
-  }, []);
+  });
 
   const { keyring, brand } = state;
   const keyringId = useRef<number | null | undefined>(state.keyringId);

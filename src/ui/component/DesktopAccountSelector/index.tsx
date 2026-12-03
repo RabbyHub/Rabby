@@ -12,14 +12,13 @@ import { formatUsdValue, splitNumberByStep, useAlias } from '@/ui/utils';
 import { getPerpsSDK } from '@/ui/views/Perps/sdkManager';
 import { isSameAccount, isSupportSmallSwapAccount } from '@/utils/account';
 import { ClearinghouseState } from '@rabby-wallet/hyperliquid-sdk';
-import { useMemoizedFn, useRequest } from 'ahooks';
+import { useMemoizedFn, useRequest, useMount } from 'ahooks';
 import { Popover, Tooltip } from 'antd';
 import clsx from 'clsx';
 import { cn } from '@/ui/utils/cn';
 import { flatten, sortBy } from 'lodash';
 import React, { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMount } from 'react-use';
 import { Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 import { AddressViewer } from 'ui/component';
 import { CopyChecked } from '../CopyChecked';
@@ -173,7 +172,7 @@ const useAccountList = (options?: { scene?: Scene }) => {
       }
       return item.type !== KEYRING_TYPE.WatchAddressKeyring;
     });
-  }, [sortedAccountsList]);
+  }, [sortedAccountsList, scene]);
 
   useRequest(
     async () => {
