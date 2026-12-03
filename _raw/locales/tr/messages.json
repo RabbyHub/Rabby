@@ -454,7 +454,8 @@
         "unlockAlert": "Lütfen Ledger'ınızı takın ve kilidini açın, üzerinde Ethereum'u açın",
         "updateFirmwareAlert": "Lütfen Ledger'ınızdaki firmware ve Ethereum Uygulamasını güncelleyin",
         "txRejectedByLedger": "İşlem Ledger'ınızda reddedildi",
-        "blindSigTutorial": "Ledger'dan Kör İmza Eğitimi",
+        "blindSigningDisabled": "Ledger'ınızda Blind signing'i açın (Ethereum uygulaması > Ayarlar) ve tekrar deneyin.",
+        "blindSigningDisabledOrClearSigning": "Ledger'ınızda Blind signing'i (Ethereum uygulaması > Ayarlar) veya Rabby ayarlarında Ledger Clear Signing'i açın ve tekrar deneyin.",
         "resubmited": "Yeniden gönderildi",
         "submitting": "İmzalandı. İşlem oluşturuluyor"
       },

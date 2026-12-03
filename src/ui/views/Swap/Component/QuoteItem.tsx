@@ -3,6 +3,7 @@ import { CHAINS_ENUM } from '@debank/common';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { QuoteResult } from '@rabby-wallet/rabby-swap/dist/quote';
 import clsx from 'clsx';
+import { cn } from '@/ui/utils/cn';
 import React, { useMemo, useCallback, useEffect } from 'react';
 import { QuoteLogo } from './QuoteLogo';
 import BigNumber from 'bignumber.js';
@@ -200,15 +201,16 @@ export const DexQuoteItem = (
     quote?.toTokenAmount,
     quote?.toTokenDecimals,
     inSufficient,
-    receiveToken.decimals,
-    receiveToken.price,
-    receiveToken.symbol,
     preExecResult,
     isSdkDataPass,
     bestQuoteAmount,
     bestQuoteGasUsd,
     isBestQuote,
     sortIncludeGasFee,
+    dexId,
+    payAmount,
+    receiveToken,
+    t,
   ]);
 
   const gasFeeTooHigh = useMemo(() => {
@@ -258,6 +260,7 @@ export const DexQuoteItem = (
     gasFeeTooHigh,
     receiveToken,
     onSelect,
+    openSwapQuote,
   ]);
 
   const isWrapToken = useMemo(
@@ -283,18 +286,19 @@ export const DexQuoteItem = (
     return false;
   }, [onlyShow, gasFeeTooHigh, inSufficient, disabled]);
 
+  const { onlyShowErrorQuote, onErrQuote } = props;
   useEffect(() => {
-    if (isErrorQuote && props.onlyShowErrorQuote) {
-      props?.onErrQuote?.((e) => {
+    if (isErrorQuote && onlyShowErrorQuote) {
+      onErrQuote?.((e) => {
         return e.includes(dexId) ? e : [...e, dexId];
       });
     }
-    if (!props.onlyShowErrorQuote && !isErrorQuote) {
-      props?.onErrQuote?.((e) =>
+    if (!onlyShowErrorQuote && !isErrorQuote) {
+      onErrQuote?.((e) =>
         e.includes(dexId) ? e.filter((e) => e !== dexId) : e
       );
     }
-  }, [props.onlyShowErrorQuote, isErrorQuote, dexId, props?.onErrQuote]);
+  }, [onlyShowErrorQuote, isErrorQuote, dexId, onErrQuote]);
 
   if (!isErrorQuote && props.onlyShowErrorQuote) {
     return null;
@@ -404,7 +408,7 @@ export const DexQuoteItem = (
             <div className="flex items-center justify-between">
               <div className={clsx('flex items-center')}>
                 <div
-                  className={clsx(
+                  className={cn(
                     'inline-flex items-center gap-4 px-4',
                     gasFeeTooHigh && 'bg-r-red-light',
                     inSufficient && 'hidden'

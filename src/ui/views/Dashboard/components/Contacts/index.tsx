@@ -8,6 +8,7 @@ import { ellipsis } from 'ui/utils/address';
 import { copyAddress } from 'ui/utils/clipboard';
 import IconCopy from 'ui/assets/component/icon-copy.svg';
 import styles from './index.module.css';
+import { useMount } from 'ahooks';
 
 const ContactItem = ({ item }: { item: ContactBookItem }) => {
   const handleClickCopy = () => {
@@ -74,11 +75,11 @@ const Contacts = ({
         </p>
       </div>
     );
-  }, [contacts?.length]);
+  }, [contacts?.length, t]);
 
-  useEffect(() => {
+  useMount(() => {
     init();
-  }, []);
+  });
 
   return (
     <div

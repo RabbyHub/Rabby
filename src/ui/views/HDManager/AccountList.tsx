@@ -75,15 +75,18 @@ export const AccountList: React.FC<Props> = ({
 
   const { t } = useTranslation();
 
-  const copy = React.useCallback(async (value: string) => {
-    if (!(await copyTextToClipboard(value))) {
-      return;
-    }
-    message.success({
-      content: t('global.copied'),
-      key: 'ledger-success',
-    });
-  }, []);
+  const copy = React.useCallback(
+    async (value: string) => {
+      if (!(await copyTextToClipboard(value))) {
+        return;
+      }
+      message.success({
+        content: t('global.copied'),
+        key: 'ledger-success',
+      });
+    },
+    [t]
+  );
 
   React.useEffect(() => {
     setList(data ?? []);
@@ -149,7 +152,15 @@ export const AccountList: React.FC<Props> = ({
 
       return;
     },
-    [keyring, keyringId, wallet]
+    [
+      keyring,
+      keyringId,
+      wallet,
+      brand,
+      createTask,
+      getCurrentAccounts,
+      removeCurrentAccount,
+    ]
   );
 
   const handleSelectAccount = useMemoizedFn(

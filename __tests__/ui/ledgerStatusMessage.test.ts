@@ -9,6 +9,8 @@ jest.mock('@/ui/utils', () => ({
 }));
 
 import {
+  getLedgerBlindSigningDisabledText,
+  isLedgerBlindSigningDisabledError,
   isLedgerConnectionOpeningError,
   isLedgerConnectionRecoverableError,
   isLedgerDisconnectedError,
@@ -45,5 +47,33 @@ describe('Ledger status message helpers', () => {
     expect(
       isLedgerConnectionOpeningError('NotAllowedError: Permission denied')
     ).toBe(false);
+  });
+
+  test('detects the confirmed Blind-signing-off error, not every 0x6a80', () => {
+    expect(
+      isLedgerBlindSigningDisabledError(
+        'Ledger: Blind signing is disabled in the Ethereum app. Turn on Blind signing on your Ledger (Ethereum app > Settings), then try again. 0x6a80'
+      )
+    ).toBe(true);
+    expect(
+      isLedgerBlindSigningDisabledError(
+        'EthAppCommandError Invalid data 6a80 0x6a80'
+      )
+    ).toBe(false);
+  });
+
+  test('offers Clear Signing only when the background reported it off', () => {
+    const t = ((key: string) => key) as any;
+    const disabled =
+      'Ledger: Blind signing is disabled in the Ethereum app. Turn on Blind signing on your Ledger (Ethereum app > Settings), then try again. 0x6a80';
+    const disabledWithClearSigningOff =
+      'Ledger: Blind signing is disabled in the Ethereum app. Turn on Blind signing on your Ledger (Ethereum app > Settings), or enable Ledger Clear Signing in Rabby settings, then try again. 0x6a80';
+
+    expect(getLedgerBlindSigningDisabledText(t, disabled)).toBe(
+      'page.signFooterBar.ledger.blindSigningDisabled'
+    );
+    expect(
+      getLedgerBlindSigningDisabledText(t, disabledWithClearSigningOff)
+    ).toBe('page.signFooterBar.ledger.blindSigningDisabledOrClearSigning');
   });
 });

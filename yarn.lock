@@ -4880,16 +4880,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rabby-wallet/rabby-bridge@npm:0.0.17":
-  version: 0.0.17
-  resolution: "@rabby-wallet/rabby-bridge@npm:0.0.17"
+"@rabby-wallet/rabby-bridge@npm:0.0.19":
+  version: 0.0.19
+  resolution: "@rabby-wallet/rabby-bridge@npm:0.0.19"
   dependencies:
     "@ethersproject/hash": "npm:5.8.0"
     "@ethersproject/strings": "npm:5.8.0"
   peerDependencies:
-    "@debank/common": ">=0.3.60"
     "@rabby-wallet/rabby-api": ">=0.9.58"
-  checksum: 10c0/f6f0157f7aacb6b0ba08df831a38bab18cade120686e7e201ec01af23ed818af11f92c153f804f8d9147bcb58c43b006daadb9ac27aa3df837810ba3401b2297
+  checksum: 10c0/916057462e03416b78ca10b535b94f0e689ed95e538e85d757422d9d253f24794cb9a84b525d6cf87a7c6b1ba8c552fbce701a979068fe75122cbf97c7e2cdac
   languageName: node
   linkType: hard
 
@@ -4915,20 +4914,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rabby-wallet/rabby-swap@npm:0.0.96":
-  version: 0.0.96
-  resolution: "@rabby-wallet/rabby-swap@npm:0.0.96"
+"@rabby-wallet/rabby-swap@npm:0.0.98":
+  version: 0.0.98
+  resolution: "@rabby-wallet/rabby-swap@npm:0.0.98"
   dependencies:
     "@ethersproject/abi": "npm:^5.7.0"
     "@uniswap/universal-router-sdk": "npm:5.14.0"
-    axios: "npm:^0.27.2"
     bignumber.js: "npm:^9.1.1"
     web3-eth-abi: "npm:^1.8.1"
     web3-utils: "npm:1.8.1"
   peerDependencies:
-    "@debank/common": ">=0.3.60"
     "@rabby-wallet/rabby-api": ">=0.6.28"
-  checksum: 10c0/8dd24682eacef004ac792572af00518ecbf554266796d9dc4565f2de5637eabc23190cfe8223f6aad0c296d5af06ae426b03f83d87cc76366388494d83cd9572
+  checksum: 10c0/048f5f9cc610aa33eabd857abc572ff55ccd25f9c26c3a487e74af792e2b5b4f51e1c3788177223e18736acfb9fead5e2728ef6c06b22ce4c3b32b5b479e15d7
   languageName: node
   linkType: hard
 
@@ -18815,9 +18812,9 @@ __metadata:
     "@rabby-wallet/page-provider": "npm:0.4.11"
     "@rabby-wallet/rabby-action": "npm:0.1.17"
     "@rabby-wallet/rabby-api": "npm:0.9.69"
-    "@rabby-wallet/rabby-bridge": "npm:0.0.17"
+    "@rabby-wallet/rabby-bridge": "npm:0.0.19"
     "@rabby-wallet/rabby-security-engine": "npm:2.0.13"
-    "@rabby-wallet/rabby-swap": "npm:0.0.96"
+    "@rabby-wallet/rabby-swap": "npm:0.0.98"
     "@rabby-wallet/staking-sdk": "npm:0.1.0"
     "@safe-global/protocol-kit": "npm:5.0.3"
     "@safe-global/sdk-starter-kit": "npm:1.1.1"
