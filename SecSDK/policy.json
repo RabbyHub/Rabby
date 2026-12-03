@@ -7676,2404 +7676,6 @@
       "node_modules/@ctrl/tinycolor/dist/module/index.js"
     ]
   },
-  "node_modules/@debank/common/dist/assets/chain-logos/abera.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/acelo.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/alot-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/alot.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/amobm.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/arbitrum-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/arbitrum.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/astar-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/astar.png": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    }
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/aurora-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/aurora.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/avax-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/avax.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/aze-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/aze.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/azeta.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/base-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/base.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/beam-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/beam.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/bfc-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/bfc.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/blast-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/blast.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/boba-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/boba.png": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    }
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/brise-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/brise.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/bsc-testnet.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/bsc-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/bsc.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/bttc-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/bttc.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/canto-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/canto.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/celo-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/celo.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/cflr.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/cfx-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/cfx.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/cgnosis.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/core-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/core.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/cronos-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/cronos.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/dbtt.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/debank-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/dfk-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/dfk.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/dfx.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/doge-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/doge.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/dym-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/dym.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/eon-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/eon.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/eos-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/eos.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/etc-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/etc.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/eth-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/eth.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/evmos-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/evmos.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/fantom-testnet.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/fantom-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/fantom.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/flare-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/flare.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/fon-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/fon.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/frax-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/frax.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/fuse-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/fuse.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/fusion-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/fusion.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/fx-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/fx.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/garbitrum.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/gbase.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/gboba.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/gera.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/geth.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/glinea.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/gmetis.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/gnosis-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/gnosis.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/godwoken-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/godwoken.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/gop.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/gxai.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/harmony-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/harmony.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/heco-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/heco.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/heth.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/hubble-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/hubble.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/iotx-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/iotx.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/jtaiko.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/karak-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/karak.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/kava-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/kava.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/kcc-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/kcc.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/klaytn-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/klaytn.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/linea-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/linea.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/loot-testnet.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/loot-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/loot.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/lukso-testnet.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/lukso-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/lukso.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/manta-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/manta.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/mantle-testnet.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/mantle-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/mantle.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/map-white.png": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    }
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/map.png": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    }
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/merlin-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/merlin.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/metc.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/meter-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/meter.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/metis-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/metis.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/mobm-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/mobm.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/moda-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/moda.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/mode-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/mode.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/movr-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/movr.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/nova-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/nova.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/oasis-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/oasis.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/oasys-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/oasys.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/okex-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/okex.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/op-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/op.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/opbnb-testnet.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/opbnb-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/opbnb.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/pego-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/pego.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/platon-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/platon.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/pmanta.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/polygon-mumbai.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/polygon-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/polygon-zkevm-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/polygon-zkevm.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/polygon.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/pshib.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/pulse-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/pulse.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/rari-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/rari.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/ronin-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/ronin.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/rsk-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/rsk.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/sarb.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/sblast.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/scroll-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/scroll.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/seth.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/shiba-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/shiba.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/smartBCH-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/smartBCH.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/smode.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/songbird-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/songbird.png": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    }
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/sscroll.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/step-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/step.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/sx-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/sx.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/sxai.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/talot.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/taurora.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tavax.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/taze.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tbeam.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tbfc.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tcfx.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tcro.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tdebank.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tdfk.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/telos-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/telos.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tenet-testnet.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tenet.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tevmos.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tframe.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tfrax.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tfsn.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/timxze.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tiotx.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tkava.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tkcc.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tklaytn.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tomb-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tomb.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tpego.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tpls.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/trari.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/trsk.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tsavm.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tsby.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tsongbird.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tstep.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tstls.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/twemix.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/tx1.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/wanchain-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/wanchain.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/wemix-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/wemix.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/xai-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/xai.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/zeta-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/zeta.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/zkfair-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/zkfair.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/zksync-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/zksync.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/zora-white.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/assets/chain-logos/zora.svg": {
-    "enable": true,
-    "global": {
-      "__webpack_public_path__": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/chain.js": {
-    "enable": true,
-    "require": [
-      "node_modules/@debank/common/dist/assets/chain-logos/abera.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/acelo.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/alot-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/alot.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/amobm.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/arbitrum-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/arbitrum.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/astar-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/astar.png",
-      "node_modules/@debank/common/dist/assets/chain-logos/aurora-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/aurora.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/avax-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/avax.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/aze-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/aze.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/azeta.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/base-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/base.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/beam-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/beam.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/bfc-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/bfc.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/blast-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/blast.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/boba-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/boba.png",
-      "node_modules/@debank/common/dist/assets/chain-logos/brise-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/brise.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/bsc-testnet.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/bsc-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/bsc.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/bttc-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/bttc.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/canto-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/canto.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/celo-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/celo.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/cflr.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/cfx-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/cfx.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/cgnosis.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/core-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/core.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/cronos-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/cronos.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/dbtt.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/debank-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/dfk-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/dfk.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/dfx.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/doge-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/doge.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/dym-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/dym.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/eon-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/eon.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/eos-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/eos.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/etc-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/etc.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/eth-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/eth.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/evmos-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/evmos.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/fantom-testnet.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/fantom-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/fantom.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/flare-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/flare.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/fon-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/fon.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/frax-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/frax.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/fuse-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/fuse.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/fusion-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/fusion.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/fx-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/fx.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/garbitrum.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/gbase.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/gboba.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/gera.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/geth.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/glinea.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/gmetis.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/gnosis-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/gnosis.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/godwoken-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/godwoken.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/gop.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/gxai.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/harmony-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/harmony.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/heco-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/heco.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/heth.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/hubble-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/hubble.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/iotx-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/iotx.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/jtaiko.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/karak-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/karak.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/kava-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/kava.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/kcc-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/kcc.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/klaytn-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/klaytn.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/linea-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/linea.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/loot-testnet.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/loot-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/loot.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/lukso-testnet.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/lukso-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/lukso.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/manta-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/manta.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/mantle-testnet.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/mantle-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/mantle.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/map-white.png",
-      "node_modules/@debank/common/dist/assets/chain-logos/map.png",
-      "node_modules/@debank/common/dist/assets/chain-logos/merlin-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/merlin.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/metc.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/meter-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/meter.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/metis-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/metis.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/mobm-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/mobm.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/moda-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/moda.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/mode-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/mode.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/movr-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/movr.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/nova-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/nova.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/oasis-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/oasis.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/oasys-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/oasys.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/okex-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/okex.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/op-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/op.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/opbnb-testnet.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/opbnb-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/opbnb.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/pego-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/pego.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/platon-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/platon.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/pmanta.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/polygon-mumbai.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/polygon-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/polygon-zkevm-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/polygon-zkevm.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/polygon.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/pshib.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/pulse-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/pulse.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/rari-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/rari.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/ronin-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/ronin.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/rsk-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/rsk.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/sarb.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/sblast.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/scroll-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/scroll.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/seth.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/shiba-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/shiba.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/smartBCH-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/smartBCH.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/smode.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/songbird-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/songbird.png",
-      "node_modules/@debank/common/dist/assets/chain-logos/sscroll.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/step-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/step.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/sx-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/sx.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/sxai.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/talot.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/taurora.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tavax.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/taze.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tbeam.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tbfc.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tcfx.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tcro.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tdebank.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tdfk.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/telos-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/telos.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tenet-testnet.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tenet.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tevmos.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tframe.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tfrax.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tfsn.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/timxze.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tiotx.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tkava.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tkcc.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tklaytn.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tomb-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tomb.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tpego.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tpls.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/trari.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/trsk.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tsavm.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tsby.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tsongbird.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tstep.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tstls.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/twemix.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/tx1.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/wanchain-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/wanchain.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/wemix-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/wemix.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/xai-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/xai.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/zeta-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/zeta.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/zkfair-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/zkfair.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/zksync-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/zksync.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/zora-white.svg",
-      "node_modules/@debank/common/dist/assets/chain-logos/zora.svg",
-      "node_modules/@debank/common/dist/chain-data.js"
-    ]
-  },
-  "node_modules/@debank/common/dist/index-rabby.js": {
-    "enable": true,
-    "require": [
-      "node_modules/@debank/common/dist/chain.js",
-      "node_modules/@debank/common/dist/utils.js"
-    ]
-  },
   "node_modules/@dnd-kit/accessibility/dist/accessibility.esm.js": {
     "enable": true,
     "require": [
@@ -30379,7 +27981,6 @@
       "setTimeout": "r"
     },
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/lodash/lodash.js",
       "node_modules/qss/dist/qss.m.js"
     ]
@@ -31173,12 +28774,6 @@
       "node_modules/@rabby-wallet/rabby-bridge/dist/errors/index.js"
     ]
   },
-  "node_modules/@rabby-wallet/rabby-bridge/dist/chains.js": {
-    "enable": true,
-    "require": [
-      "node_modules/@debank/common/dist/index-rabby.js"
-    ]
-  },
   "node_modules/@rabby-wallet/rabby-bridge/dist/consts.js": {
     "enable": true,
     "require": [
@@ -31412,10 +29007,9 @@
       "node_modules/@ethersproject/abi/lib.esm/abi-coder.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/calldata/oneinch/config.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/calldata/oneinch/curve.js",
-      "node_modules/@rabby-wallet/rabby-swap/dist/calldata/uni/universalRouter/v2.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/calldata/v2Pools.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/chain.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/list.js",
-      "node_modules/@rabby-wallet/rabby-swap/dist/tokenPools.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/utils.js",
       "node_modules/@rabby-wallet/rabby-swap/node_modules/bignumber.js/bignumber.mjs",
       "node_modules/@rabby-wallet/rabby-swap/node_modules/web3-utils/lib/index.js"
@@ -31499,20 +29093,32 @@
       "node_modules/@rabby-wallet/rabby-swap/node_modules/bignumber.js/bignumber.mjs"
     ]
   },
+  "node_modules/@rabby-wallet/rabby-swap/dist/calldata/v2Pools.js": {
+    "enable": true,
+    "require": [
+      "node_modules/@rabby-wallet/rabby-swap/dist/calldata/oneinch/config.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/calldata/oneinch/curve.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/calldata/uni/universalRouter/v2.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/chain.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/list.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/tokenPools.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/utils.js",
+      "node_modules/@rabby-wallet/rabby-swap/node_modules/web3-utils/lib/index.js"
+    ]
+  },
   "node_modules/@rabby-wallet/rabby-swap/dist/chain.js": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/chains.js"
     ]
   },
   "node_modules/@rabby-wallet/rabby-swap/dist/dexs/0xapi.js": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@ethersproject/abi/lib.esm/interface.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/abi.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/chain.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/chains.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/consts.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/utils.js"
     ]
@@ -31520,10 +29126,11 @@
   "node_modules/@rabby-wallet/rabby-swap/dist/dexs/0xapi_v2.js": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@ethersproject/abi/lib.esm/interface.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/abi.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/calldata/v2Pools.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/chain.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/chains.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/consts.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/dexs/0xapi_v2.config.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/utils.js",
@@ -31534,11 +29141,11 @@
   "node_modules/@rabby-wallet/rabby-swap/dist/dexs/1inch.js": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@ethersproject/abi/lib.esm/interface.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/abi.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/calldata/oneinch/unoswap.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/chain.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/chains.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/consts.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/utils.js"
     ]
@@ -31546,10 +29153,10 @@
   "node_modules/@rabby-wallet/rabby-swap/dist/dexs/kyberswap.js": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@ethersproject/abi/lib.esm/interface.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/abi.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/chain.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/chains.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/consts.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/utils.js"
     ]
@@ -31557,7 +29164,7 @@
   "node_modules/@rabby-wallet/rabby-swap/dist/dexs/magpie.js": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/chains.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/consts.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/utils.js"
     ]
@@ -31565,10 +29172,10 @@
   "node_modules/@rabby-wallet/rabby-swap/dist/dexs/openocean.js": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@ethersproject/abi/lib.esm/interface.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/abi.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/chain.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/chains.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/consts.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/utils.js"
     ]
@@ -31576,10 +29183,10 @@
   "node_modules/@rabby-wallet/rabby-swap/dist/dexs/pancake.js": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@ethersproject/abi/lib.esm/interface.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/abi.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/chain.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/chains.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/consts.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/utils.js",
       "node_modules/@rabby-wallet/rabby-swap/node_modules/bignumber.js/bignumber.mjs"
@@ -31588,10 +29195,10 @@
   "node_modules/@rabby-wallet/rabby-swap/dist/dexs/paraswap.js": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@ethersproject/abi/lib.esm/interface.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/abi.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/chain.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/chains.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/consts.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/utils.js"
     ]
@@ -31599,10 +29206,10 @@
   "node_modules/@rabby-wallet/rabby-swap/dist/dexs/paraswap_v6.js": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@ethersproject/abi/lib.esm/interface.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/abi.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/chain.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/chains.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/consts.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/utils.js"
     ]
@@ -31610,10 +29217,10 @@
   "node_modules/@rabby-wallet/rabby-swap/dist/dexs/sushi.js": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@ethersproject/abi/lib.esm/interface.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/abi.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/chain.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/chains.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/consts.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/utils.js",
       "node_modules/@rabby-wallet/rabby-swap/node_modules/bignumber.js/bignumber.mjs"
@@ -31622,7 +29229,7 @@
   "node_modules/@rabby-wallet/rabby-swap/dist/dexs/uni.js": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/chains.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/consts.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/utils.js"
     ]
@@ -31650,7 +29257,7 @@
   "node_modules/@rabby-wallet/rabby-swap/dist/list.js": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/chains.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/consts.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/dexs/0xapi_v2.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/dexs/0xapi.js",
@@ -31697,8 +29304,8 @@
   "node_modules/@rabby-wallet/rabby-swap/dist/utils.js": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/chain.js",
+      "node_modules/@rabby-wallet/rabby-swap/dist/chains.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/consts.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/list.js",
       "node_modules/@rabby-wallet/rabby-swap/node_modules/bignumber.js/bignumber.mjs"
@@ -31718,6 +29325,7 @@
   "node_modules/@rabby-wallet/rabby-swap/dist/verify/contracts.js": {
     "enable": true,
     "require": [
+      "node_modules/@rabby-wallet/rabby-swap/dist/chains.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/consts.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/dexs/uni.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/list.js",
@@ -41359,6 +38967,15 @@
       "setTimeout": "r"
     }
   },
+  "node_modules/ahooks/es/useClickAway/index.js": {
+    "enable": true,
+    "require": [
+      "node_modules/ahooks/es/useLatest/index.js",
+      "node_modules/ahooks/es/utils/domTarget.js",
+      "node_modules/ahooks/es/utils/getDocumentOrShadow.js",
+      "node_modules/ahooks/es/utils/useEffectWithTarget.js"
+    ]
+  },
   "node_modules/ahooks/es/useCountDown/index.js": {
     "enable": true,
     "global": {
@@ -41377,6 +38994,15 @@
     "enable": true,
     "require": [
       "node_modules/ahooks/es/useDebounceFn/index.js",
+      "node_modules/react/index.js",
+      "node_modules/tslib/tslib.es6.mjs"
+    ]
+  },
+  "node_modules/ahooks/es/useDebounceEffect/index.js": {
+    "enable": true,
+    "require": [
+      "node_modules/ahooks/es/useDebounceFn/index.js",
+      "node_modules/ahooks/es/useUpdateEffect/index.js",
       "node_modules/react/index.js",
       "node_modules/tslib/tslib.es6.mjs"
     ]
@@ -41860,6 +39486,13 @@
       "node_modules/react/index.js"
     ]
   },
+  "node_modules/ahooks/es/useToggle/index.js": {
+    "enable": true,
+    "require": [
+      "node_modules/react/index.js",
+      "node_modules/tslib/tslib.es6.mjs"
+    ]
+  },
   "node_modules/ahooks/es/useUnmount/index.js": {
     "enable": true,
     "global": {
@@ -41921,7 +39554,10 @@
     "global": {
       "ShadowRoot": "r",
       "document": "r"
-    }
+    },
+    "require": [
+      "node_modules/ahooks/es/utils/domTarget.js"
+    ]
   },
   "node_modules/ahooks/es/utils/isAppleDevice.js": {
     "enable": true,
@@ -45001,7 +42637,6 @@
   "node_modules/axios-rate-limit/src/index.js": {
     "enable": true,
     "global": {
-      "clearTimeout": "r",
       "setTimeout": "r"
     }
   },
@@ -45019,7 +42654,7 @@
       "setTimeout": "r"
     },
     "require": [
-      "node_modules/axios/lib/cancel/CanceledError.js",
+      "node_modules/axios/lib/cancel/fromSignal.js",
       "node_modules/axios/lib/core/AxiosError.js",
       "node_modules/axios/lib/core/buildFullPath.js",
       "node_modules/axios/lib/core/settle.js",
@@ -45029,11 +42664,15 @@
       "node_modules/axios/lib/helpers/isURLSameOrigin.js",
       "node_modules/axios/lib/helpers/parseHeaders.js",
       "node_modules/axios/lib/helpers/parseProtocol.js",
+      "node_modules/axios/lib/platform/index.js",
       "node_modules/axios/lib/utils.js"
     ]
   },
   "node_modules/axios/lib/axios.js": {
     "enable": true,
+    "global": {
+      "FormData": "r"
+    },
     "require": [
       "node_modules/axios/lib/cancel/CanceledError.js",
       "node_modules/axios/lib/cancel/CancelToken.js",
@@ -45044,6 +42683,7 @@
       "node_modules/axios/lib/defaults/index.js",
       "node_modules/axios/lib/env/data.js",
       "node_modules/axios/lib/helpers/bind.js",
+      "node_modules/axios/lib/helpers/formDataToJSON.js",
       "node_modules/axios/lib/helpers/isAxiosError.js",
       "node_modules/axios/lib/helpers/spread.js",
       "node_modules/axios/lib/helpers/toFormData.js",
@@ -45063,6 +42703,12 @@
       "node_modules/axios/lib/utils.js"
     ]
   },
+  "node_modules/axios/lib/cancel/fromSignal.js": {
+    "enable": true,
+    "require": [
+      "node_modules/axios/lib/cancel/CanceledError.js"
+    ]
+  },
   "node_modules/axios/lib/core/Axios.js": {
     "enable": true,
     "require": [
@@ -45078,6 +42724,7 @@
   "node_modules/axios/lib/core/AxiosError.js": {
     "enable": true,
     "require": [
+      "node_modules/axios/lib/helpers/defaultRedactKeys.js",
       "node_modules/axios/lib/utils.js"
     ]
   },
@@ -45097,16 +42744,19 @@
   "node_modules/axios/lib/core/dispatchRequest.js": {
     "enable": true,
     "require": [
-      "node_modules/axios/lib/cancel/CanceledError.js",
+      "node_modules/axios/lib/cancel/fromSignal.js",
       "node_modules/axios/lib/cancel/isCancel.js",
       "node_modules/axios/lib/core/transformData.js",
       "node_modules/axios/lib/defaults/index.js",
+      "node_modules/axios/lib/helpers/normalizeHeaderName.js",
+      "node_modules/axios/lib/helpers/sanitizeHeaderValue.js",
       "node_modules/axios/lib/utils.js"
     ]
   },
   "node_modules/axios/lib/core/mergeConfig.js": {
     "enable": true,
     "require": [
+      "node_modules/axios/lib/helpers/assertParamsDepth.js",
       "node_modules/axios/lib/utils.js"
     ]
   },
@@ -45126,6 +42776,7 @@
   "node_modules/axios/lib/defaults/index.js": {
     "enable": true,
     "global": {
+      "FormData": "r",
       "XMLHttpRequest": "r",
       "process": "r"
     },
@@ -45133,16 +42784,39 @@
       "node_modules/axios/lib/adapters/xhr.js",
       "node_modules/axios/lib/core/AxiosError.js",
       "node_modules/axios/lib/defaults/transitional.js",
+      "node_modules/axios/lib/helpers/defaultRedactKeys.js",
+      "node_modules/axios/lib/helpers/formDataToJSON.js",
       "node_modules/axios/lib/helpers/normalizeHeaderName.js",
-      "node_modules/axios/lib/helpers/null.js",
       "node_modules/axios/lib/helpers/toFormData.js",
+      "node_modules/axios/lib/helpers/toURLEncodedForm.js",
+      "node_modules/axios/lib/platform/index.js",
       "node_modules/axios/lib/utils.js",
       "node_modules/process/browser.js"
+    ]
+  },
+  "node_modules/axios/lib/env/classes/FormData.js": {
+    "enable": true,
+    "require": [
+      "node_modules/form-data/lib/browser.js"
+    ]
+  },
+  "node_modules/axios/lib/helpers/AxiosURLSearchParams.js": {
+    "enable": true,
+    "require": [
+      "node_modules/axios/lib/helpers/toFormData.js"
+    ]
+  },
+  "node_modules/axios/lib/helpers/assertParamsDepth.js": {
+    "enable": true,
+    "require": [
+      "node_modules/axios/lib/core/AxiosError.js",
+      "node_modules/axios/lib/utils.js"
     ]
   },
   "node_modules/axios/lib/helpers/buildURL.js": {
     "enable": true,
     "require": [
+      "node_modules/axios/lib/helpers/AxiosURLSearchParams.js",
       "node_modules/axios/lib/utils.js"
     ]
   },
@@ -45152,6 +42826,13 @@
       "document": "r"
     },
     "require": [
+      "node_modules/axios/lib/utils.js"
+    ]
+  },
+  "node_modules/axios/lib/helpers/formDataToJSON.js": {
+    "enable": true,
+    "require": [
+      "node_modules/axios/lib/core/AxiosError.js",
       "node_modules/axios/lib/utils.js"
     ]
   },
@@ -45184,6 +42865,12 @@
       "node_modules/axios/lib/utils.js"
     ]
   },
+  "node_modules/axios/lib/helpers/sanitizeHeaderValue.js": {
+    "enable": true,
+    "require": [
+      "node_modules/axios/lib/utils.js"
+    ]
+  },
   "node_modules/axios/lib/helpers/toFormData.js": {
     "enable": true,
     "global": {
@@ -45192,8 +42879,18 @@
       "FormData": "r"
     },
     "require": [
+      "node_modules/axios/lib/core/AxiosError.js",
+      "node_modules/axios/lib/env/classes/FormData.js",
       "node_modules/axios/lib/utils.js",
       "node_modules/buffer/index.js"
+    ]
+  },
+  "node_modules/axios/lib/helpers/toURLEncodedForm.js": {
+    "enable": true,
+    "require": [
+      "node_modules/axios/lib/helpers/toFormData.js",
+      "node_modules/axios/lib/platform/index.js",
+      "node_modules/axios/lib/utils.js"
     ]
   },
   "node_modules/axios/lib/helpers/validator.js": {
@@ -45204,6 +42901,37 @@
     "require": [
       "node_modules/axios/lib/core/AxiosError.js",
       "node_modules/axios/lib/env/data.js"
+    ]
+  },
+  "node_modules/axios/lib/platform/browser/classes/FormData.js": {
+    "enable": true,
+    "global": {
+      "FormData": "r"
+    }
+  },
+  "node_modules/axios/lib/platform/browser/classes/URLSearchParams.js": {
+    "enable": true,
+    "global": {
+      "URLSearchParams": "r"
+    },
+    "require": [
+      "node_modules/axios/lib/helpers/AxiosURLSearchParams.js"
+    ]
+  },
+  "node_modules/axios/lib/platform/browser/index.js": {
+    "enable": true,
+    "global": {
+      "Blob": "r"
+    },
+    "require": [
+      "node_modules/axios/lib/platform/browser/classes/FormData.js",
+      "node_modules/axios/lib/platform/browser/classes/URLSearchParams.js"
+    ]
+  },
+  "node_modules/axios/lib/platform/index.js": {
+    "enable": true,
+    "require": [
+      "node_modules/axios/lib/platform/browser/index.js"
     ]
   },
   "node_modules/axios/lib/utils.js": {
@@ -45882,17 +43610,6 @@
     "global": {
       "classNames": "rw",
       "define": "r"
-    }
-  },
-  "node_modules/clipboard/dist/clipboard.js": {
-    "enable": true,
-    "global": {
-      "Element": "r",
-      "HTMLElement": "r",
-      "define": "r",
-      "document": "r",
-      "getSelection": "r",
-      "pageYOffset": "r"
     }
   },
   "node_modules/coinstring/lib/coinstring.js": {
@@ -48779,6 +46496,12 @@
     "require": [
       "node_modules/is-callable/index.js"
     ]
+  },
+  "node_modules/form-data/lib/browser.js": {
+    "enable": true,
+    "global": {
+      "FormData": "r"
+    }
   },
   "node_modules/function-bind/index.js": {
     "enable": true,
@@ -58057,21 +55780,6 @@
       "node_modules/prop-types/index.js"
     ]
   },
-  "node_modules/react-use/esm/factory/createGlobalState.js": {
-    "enable": true,
-    "require": [
-      "node_modules/react-use/esm/misc/hookState.js",
-      "node_modules/react-use/esm/useEffectOnce.js",
-      "node_modules/react-use/esm/useIsomorphicLayoutEffect.js",
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/react-use/esm/misc/util.js": {
-    "enable": true,
-    "global": {
-      "navigator": "r"
-    }
-  },
   "node_modules/react-use/esm/useAsync.js": {
     "enable": true,
     "require": [
@@ -58099,123 +55807,9 @@
       "node_modules/tslib/tslib.es6.mjs"
     ]
   },
-  "node_modules/react-use/esm/useClickAway.js": {
-    "enable": true,
-    "global": {
-      "document": "r"
-    },
-    "require": [
-      "node_modules/react-use/esm/misc/util.js",
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/react-use/esm/useDebounce.js": {
-    "enable": true,
-    "require": [
-      "node_modules/react-use/esm/useTimeoutFn.js",
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/react-use/esm/useEffectOnce.js": {
-    "enable": true,
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/react-use/esm/useInterval.js": {
-    "enable": true,
-    "global": {
-      "clearInterval": "r",
-      "setInterval": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/react-use/esm/useIsomorphicLayoutEffect.js": {
-    "enable": true,
-    "require": [
-      "node_modules/react-use/esm/misc/util.js",
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/react-use/esm/useMedia.js": {
-    "enable": true,
-    "global": {
-      "matchMedia": "r"
-    },
-    "require": [
-      "node_modules/react-use/esm/misc/util.js",
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/react-use/esm/useMount.js": {
-    "enable": true,
-    "require": [
-      "node_modules/react-use/esm/useEffectOnce.js"
-    ]
-  },
   "node_modules/react-use/esm/useMountedState.js": {
     "enable": true,
     "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/react-use/esm/usePrevious.js": {
-    "enable": true,
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/react-use/esm/useRafState.js": {
-    "enable": true,
-    "global": {
-      "cancelAnimationFrame": "r",
-      "requestAnimationFrame": "r"
-    },
-    "require": [
-      "node_modules/react-use/esm/useUnmount.js",
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/react-use/esm/useScroll.js": {
-    "enable": true,
-    "global": {
-      "console": "r",
-      "process": "r"
-    },
-    "require": [
-      "node_modules/react-use/esm/misc/util.js",
-      "node_modules/react-use/esm/useRafState.js",
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/react-use/esm/useSetState.js": {
-    "enable": true,
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/react-use/esm/useTimeoutFn.js": {
-    "enable": true,
-    "global": {
-      "clearTimeout": "r",
-      "setTimeout": "r"
-    },
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/react-use/esm/useToggle.js": {
-    "enable": true,
-    "require": [
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/react-use/esm/useUnmount.js": {
-    "enable": true,
-    "require": [
-      "node_modules/react-use/esm/useEffectOnce.js",
       "node_modules/react/index.js"
     ]
   },
@@ -58246,40 +55840,18 @@
     "global": {
       "ResizeObserver": "r",
       "VIRTUOSO_LOG_LEVEL": "r",
-      "addEventListener": "r",
       "clearTimeout": "r",
       "console": "r",
       "document": "r",
       "getComputedStyle": "r",
-      "innerHeight": "r",
       "navigator": "r",
-      "pageYOffset": "r",
-      "removeEventListener": "r",
       "requestAnimationFrame": "r",
       "setTimeout": "r"
     },
     "require": [
       "node_modules/react-dom/index.js",
-      "node_modules/react/index.js"
-    ]
-  },
-  "node_modules/react-window/dist/index.esm.js": {
-    "enable": true,
-    "global": {
-      "cancelAnimationFrame": "r",
-      "console": "r",
-      "document": "r",
-      "performance": "r",
-      "process": "r",
-      "requestAnimationFrame": "r"
-    },
-    "require": [
-      "node_modules/@babel/runtime/helpers/esm/assertThisInitialized.js",
-      "node_modules/@babel/runtime/helpers/esm/extends.js",
-      "node_modules/@babel/runtime/helpers/esm/inheritsLoose.js",
-      "node_modules/@babel/runtime/helpers/esm/objectWithoutPropertiesLoose.js",
-      "node_modules/memoize-one/dist/memoize-one.esm.js",
-      "node_modules/react/index.js"
+      "node_modules/react/index.js",
+      "node_modules/react/jsx-runtime.js"
     ]
   },
   "node_modules/react/cjs/react-jsx-runtime.production.min.js": {
@@ -78801,7 +76373,6 @@
   "src/background/index.ts": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@eth-optimism/contracts/dist/index.js",
       "node_modules/@ethereumjs/common/dist/esm/index.js",
       "node_modules/@ethereumjs/rlp/dist/esm/index.js",
@@ -79123,32 +76694,33 @@
   "src/constant/dex-swap.ts": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/index.js",
+      "src/types/chain.ts",
       "src/utils/chain.ts"
     ]
   },
   "src/constant/eip7702.ts": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
+      "src/types/chain.ts",
       "src/utils/chain.ts"
     ]
   },
   "src/constant/gas-account.ts": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js"
+      "src/types/chain.ts"
     ]
   },
   "src/constant/index.ts": {
     "enable": true,
     "require": [
       "_raw/locales/index.json",
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@rabby-wallet/rabby-security-engine/dist/rules/index.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/index.js",
       "node_modules/webextension-polyfill/dist/browser-polyfill.js",
+      "src/constant/events.ts",
+      "src/types/chain.ts",
       "src/ui/assets/rabby-chain-logo.png",
       "src/ui/assets/sign/security-engine/closed.svg",
       "src/ui/assets/sign/security-engine/danger.svg",
@@ -79224,7 +76796,7 @@
   "src/constant/txGasLimit.ts": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js"
+      "src/types/chain.ts"
     ]
   },
   "src/constant/ui.ts": {
@@ -80612,21 +78184,6 @@
       "src/ui/utils/index.ts"
     ]
   },
-  "src/ui/component/AddressList/AddressItem.tsx": {
-    "enable": true,
-    "require": [
-      "node_modules/antd/es/input/index.js",
-      "node_modules/antd/es/tooltip/index.js",
-      "node_modules/clsx/dist/clsx.m.js",
-      "node_modules/react-i18next/dist/es/index.js",
-      "node_modules/react-use/esm/useDebounce.js",
-      "node_modules/react/index.js",
-      "src/constant/index.ts",
-      "src/ui/assets/editpen.svg",
-      "src/ui/component/index.tsx",
-      "src/ui/utils/index.ts"
-    ]
-  },
   "src/ui/component/AddressList/style.less": {
     "enable": true,
     "require": [
@@ -80916,8 +78473,9 @@
   "src/ui/component/ConnectStatus/useGridPlusStatus.ts": {
     "enable": true,
     "require": [
+      "node_modules/ahooks/es/useInterval/index.js",
+      "node_modules/ahooks/es/useMount/index.js",
       "node_modules/react-i18next/dist/es/index.js",
-      "node_modules/react-use/esm/useInterval.js",
       "node_modules/react/index.js",
       "src/ui/utils/index.ts"
     ]
@@ -81300,6 +78858,7 @@
     "enable": true,
     "require": [
       "node_modules/@zxing/browser/esm/index.js",
+      "node_modules/ahooks/es/useMount/index.js",
       "node_modules/antd/es/message/index.js",
       "node_modules/react/index.js",
       "src/ui/utils/cn.ts",
@@ -81406,10 +78965,10 @@
   "src/ui/component/ToConfirmButton/index.tsx": {
     "enable": true,
     "require": [
+      "node_modules/ahooks/es/useClickAway/index.js",
       "node_modules/antd/es/button/index.js",
       "node_modules/clsx/dist/clsx.m.js",
       "node_modules/react-i18next/dist/es/index.js",
-      "node_modules/react-use/esm/useClickAway.js",
       "node_modules/react/index.js",
       "src/ui/assets/component/close-cc.svg",
       "src/ui/assets/loading-cc.svg",
@@ -81500,6 +79059,7 @@
   "src/ui/component/TokenSelector/index.tsx": {
     "enable": true,
     "require": [
+      "node_modules/ahooks/es/useDebounceEffect/index.js",
       "node_modules/ahooks/es/useRequest/index.js",
       "node_modules/antd/es/button/index.js",
       "node_modules/antd/es/drawer/index.js",
@@ -81512,7 +79072,6 @@
       "node_modules/react-i18next/dist/es/index.js",
       "node_modules/react-router/esm/react-router.js",
       "node_modules/react-use/esm/useAsync.js",
-      "node_modules/react-use/esm/useDebounce.js",
       "node_modules/react/index.js",
       "node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js",
       "node_modules/zustand/esm/react/shallow.mjs",
@@ -81721,13 +79280,10 @@
       "node_modules/antd/es/modal/index.js",
       "node_modules/antd/es/spin/index.js",
       "node_modules/antd/es/tooltip/index.js",
-      "node_modules/clipboard/dist/clipboard.js",
       "node_modules/clsx/dist/clsx.m.js",
-      "node_modules/lodash/lodash.js",
       "node_modules/qrcode.react/lib/esm/index.js",
       "node_modules/react-i18next/dist/es/index.js",
       "node_modules/react-router/esm/react-router.js",
-      "node_modules/react-window/dist/index.esm.js",
       "node_modules/react/index.js",
       "node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js",
       "node_modules/tailwind-merge/dist/bundle-mjs.mjs",
@@ -81745,8 +79301,6 @@
       "src/ui/assets/success.svg",
       "src/ui/assets/token-default.svg",
       "src/ui/component/AccountSelector/AccountSelectorModal.tsx",
-      "src/ui/component/AddressList/AddressItem.tsx",
-      "src/ui/component/AddressList/style.less",
       "src/ui/component/AddressViewer/index.tsx",
       "src/ui/component/AuthenticationModal/index.tsx",
       "src/ui/component/ChainIcon.tsx",
@@ -81858,6 +79412,7 @@
   "src/ui/hooks/useAppChain.ts": {
     "enable": true,
     "require": [
+      "node_modules/ahooks/es/useMemoizedFn/index.js",
       "node_modules/react/index.js",
       "src/db/constants.ts",
       "src/db/index.ts",
@@ -81892,9 +79447,9 @@
   "src/ui/hooks/useChain.ts": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/react/index.js",
       "node_modules/zustand/esm/react/shallow.mjs",
+      "src/types/chain.ts",
       "src/ui/store.ts",
       "src/utils/chain.ts"
     ]
@@ -81902,6 +79457,8 @@
   "src/ui/hooks/useCurrentBalance.ts": {
     "enable": true,
     "require": [
+      "node_modules/ahooks/es/useLatest/index.js",
+      "node_modules/ahooks/es/useMemoizedFn/index.js",
       "node_modules/ahooks/es/useRequest/index.js",
       "node_modules/react/index.js",
       "src/ui/store.ts",
@@ -81978,9 +79535,9 @@
   "src/ui/hooks/useMiniApprovalDirectSign.tsx": {
     "enable": true,
     "require": [
-      "node_modules/react-use/esm/factory/createGlobalState.js",
       "node_modules/react-use/lib/useAsync.js",
       "node_modules/react/index.js",
+      "node_modules/zustand/esm/react.mjs",
       "src/constant/index.ts",
       "src/ui/utils/index.ts"
     ]
@@ -82025,6 +79582,12 @@
       "src/ui/utils/index.ts"
     ]
   },
+  "src/ui/hooks/usePreviousRender.ts": {
+    "enable": true,
+    "require": [
+      "node_modules/react/index.js"
+    ]
+  },
   "src/ui/hooks/useRefState.ts": {
     "enable": true,
     "require": [
@@ -82045,6 +79608,14 @@
     "require": [
       "node_modules/react/index.js",
       "src/ui/utils/index.ts"
+    ]
+  },
+  "src/ui/hooks/useSearchParams.ts": {
+    "enable": true,
+    "require": [
+      "node_modules/react-router/esm/react-router.js",
+      "node_modules/react/index.js",
+      "src/ui/utils/url.ts"
     ]
   },
   "src/ui/hooks/useSearchToken.ts": {
@@ -82137,7 +79708,9 @@
       "node_modules/@tanstack/react-query/build/modern/queryOptions.js",
       "node_modules/@tanstack/react-query/build/modern/useQuery.js",
       "node_modules/@zumer/snapdom/dist/snapdom.mjs",
+      "node_modules/ahooks/es/useDebounceEffect/index.js",
       "node_modules/ahooks/es/useDocumentVisibility/index.js",
+      "node_modules/ahooks/es/useInterval/index.js",
       "node_modules/ahooks/es/useMemoizedFn/index.js",
       "node_modules/ahooks/es/useMount/index.js",
       "node_modules/ahooks/es/useRequest/index.js",
@@ -82154,7 +79727,6 @@
       "node_modules/antd/es/switch/index.js",
       "node_modules/antd/es/tooltip/index.js",
       "node_modules/bignumber.js/bignumber.js",
-      "node_modules/clipboard/dist/clipboard.js",
       "node_modules/clsx/dist/clsx.m.js",
       "node_modules/dayjs/dayjs.min.js",
       "node_modules/dayjs/plugin/advancedFormat.js",
@@ -82172,7 +79744,6 @@
       "node_modules/lottie-react/build/index.umd.js",
       "node_modules/process/browser.js",
       "node_modules/qrcode.react/lib/esm/index.js",
-      "node_modules/qs/lib/index.js",
       "node_modules/react-dom/client.js",
       "node_modules/react-i18next/dist/es/index.js",
       "node_modules/react-idle-timer/dist/index.esm.js",
@@ -82181,9 +79752,6 @@
       "node_modules/react-router/esm/react-router.js",
       "node_modules/react-use/esm/useAsync.js",
       "node_modules/react-use/esm/useAsyncFn.js",
-      "node_modules/react-use/esm/useDebounce.js",
-      "node_modules/react-use/esm/useInterval.js",
-      "node_modules/react-use/esm/useMount.js",
       "node_modules/react/index.js",
       "node_modules/recharts/es6/cartesian/Area.js",
       "node_modules/recharts/es6/cartesian/XAxis.js",
@@ -82255,6 +79823,7 @@
       "src/ui/hooks/useGnosisNetworks.ts",
       "src/ui/hooks/usePreference.ts",
       "src/ui/hooks/useRemovedTokens.ts",
+      "src/ui/hooks/useSearchParams.ts",
       "src/ui/query/queryKey.ts",
       "src/ui/query/resources/token.ts",
       "src/ui/state/account.ts",
@@ -82363,7 +79932,6 @@
     "enable": true,
     "require": [
       "node_modules/@rabby-wallet/rabby-bridge/dist/index.js",
-      "src/constant/index.ts",
       "src/ui/state/createStore/createExtensionStoreOptions.ts",
       "src/ui/state/createStore/createRabbyStore.ts",
       "src/ui/wallet/index.ts",
@@ -82491,8 +80059,8 @@
   "src/ui/state/swap.ts": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "src/constant/index.ts",
+      "src/types/chain.ts",
       "src/ui/state/createStore/createExtensionStoreOptions.ts",
       "src/ui/state/createStore/createRabbyStore.ts",
       "src/ui/wallet/index.ts",
@@ -82580,6 +80148,7 @@
   "src/ui/utils/WalletContext.tsx": {
     "enable": true,
     "require": [
+      "node_modules/ahooks/es/useMemoizedFn/index.js",
       "node_modules/react/index.js"
     ]
   },
@@ -82765,6 +80334,7 @@
   "src/ui/utils/portfolio/token.ts": {
     "enable": true,
     "require": [
+      "node_modules/ahooks/es/useMemoizedFn/index.js",
       "node_modules/react-use/esm/useAsync.js",
       "node_modules/react/index.js",
       "node_modules/zustand/esm/react/shallow.mjs",
@@ -82796,6 +80366,7 @@
   "src/ui/utils/portfolio/usePortfolio.ts": {
     "enable": true,
     "require": [
+      "node_modules/ahooks/es/useMemoizedFn/index.js",
       "node_modules/immer/dist/immer.esm.mjs",
       "node_modules/react/index.js",
       "src/db/index.ts",
@@ -82953,7 +80524,6 @@
       "node_modules/ahooks/es/useSetState/index.js",
       "node_modules/antd/es/message/index.js",
       "node_modules/antd/es/tabs/index.js",
-      "node_modules/clipboard/dist/clipboard.js",
       "node_modules/clsx/dist/clsx.m.js",
       "node_modules/dayjs/dayjs.min.js",
       "node_modules/lodash/lodash.js",
@@ -82969,6 +80539,7 @@
       "src/ui/component/PillsSwitch/index.tsx",
       "src/ui/hooks/backgroundState/useAccount.ts",
       "src/ui/store-hooks.ts",
+      "src/ui/utils/clipboard.tsx",
       "src/ui/utils/index.ts",
       "src/ui/utils/webapi.tsx",
       "src/ui/views/Activities/style.less",
@@ -83003,6 +80574,7 @@
       "src/ui/component/index.tsx",
       "src/ui/hooks/useEnterPassphraseModal.ts",
       "src/ui/hooks/usePopupContainer.tsx",
+      "src/ui/hooks/useSearchParams.ts",
       "src/ui/state/importMnemonics.ts",
       "src/ui/store.ts",
       "src/ui/utils/address.ts",
@@ -83085,6 +80657,7 @@
       "src/ui/assets/add-address/index.ts",
       "src/ui/assets/logo-rabby-large.svg",
       "src/ui/assets/new-user-import/external-cc.svg",
+      "src/ui/hooks/useSearchParams.ts",
       "src/ui/utils/index.ts",
       "src/ui/views/AddAddress/SuccessAddressCards.tsx",
       "src/ui/views/AddAddress/useCreateAddress.ts"
@@ -83119,6 +80692,7 @@
       "src/ui/component/PillsSwitch/index.tsx",
       "src/ui/component/WordsMatrix/index.tsx",
       "src/ui/hooks/useScreenshotContextMenuVisible.ts",
+      "src/ui/hooks/useSearchParams.ts",
       "src/ui/state/importMnemonics.ts",
       "src/ui/utils/address.ts",
       "src/ui/utils/clipboard.tsx",
@@ -83298,6 +80872,7 @@
       "src/ui/hooks/useEnterPassphraseModal.ts",
       "src/ui/hooks/usePopupContainer.tsx",
       "src/ui/hooks/usePreference.ts",
+      "src/ui/hooks/useSearchParams.ts",
       "src/ui/state/whitelist.ts",
       "src/ui/store.ts",
       "src/ui/utils/account.ts",
@@ -83819,7 +81394,6 @@
       "node_modules/antd/es/tooltip/index.js",
       "node_modules/clsx/dist/clsx.m.js",
       "node_modules/p-queue/dist/index.js",
-      "node_modules/qs/lib/index.js",
       "node_modules/react-i18next/dist/es/index.js",
       "node_modules/react-router/esm/react-router.js",
       "node_modules/react/index.js",
@@ -83844,6 +81418,7 @@
       "src/ui/hooks/useDocumentClass.ts",
       "src/ui/hooks/useEventBusListener.ts",
       "src/ui/hooks/useMiniApprovalDirectSign.tsx",
+      "src/ui/hooks/useSearchParams.ts",
       "src/ui/store.ts",
       "src/ui/utils/cn.ts",
       "src/ui/utils/index.ts",
@@ -83993,7 +81568,6 @@
   "src/ui/views/Approval/components/MiniPersonalMessgae/MiniSignPersonalMessage.tsx": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/ahooks/es/useMemoizedFn/index.js",
       "node_modules/antd/es/modal/index.js",
       "node_modules/lodash/lodash.js",
@@ -84015,7 +81589,8 @@
       "src/ui/utils/onekey.ts",
       "src/ui/utils/sendPersonalMessage.ts",
       "src/ui/views/Approval/components/MiniSignTx/MiniFooterBar.tsx",
-      "src/ui/views/Approval/components/Popup/MiniApprovalPopupContainer.tsx"
+      "src/ui/views/Approval/components/Popup/MiniApprovalPopupContainer.tsx",
+      "src/utils/chain.ts"
     ]
   },
   "src/ui/views/Approval/components/MiniSignTx/MiniFooterBar.module.css": {
@@ -84028,10 +81603,10 @@
     "enable": true,
     "require": [
       "node_modules/@rabby-wallet/rabby-security-engine/dist/rules/index.js",
+      "node_modules/ahooks/es/useDebounceEffect/index.js",
       "node_modules/ahooks/es/useMemoizedFn/index.js",
       "node_modules/clsx/dist/clsx.m.js",
       "node_modules/react-i18next/dist/es/index.js",
-      "node_modules/react-use/esm/useDebounce.js",
       "node_modules/react/index.js",
       "node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js",
       "node_modules/zustand/esm/react/shallow.mjs",
@@ -84077,7 +81652,6 @@
   "src/ui/views/Approval/components/OriginInfo.tsx": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/react/index.js",
       "node_modules/zustand/esm/react/shallow.mjs",
       "src/constant/index.ts",
@@ -84200,7 +81774,6 @@
   "src/ui/views/Approval/components/SignTx.tsx": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@ethereumjs/util/dist/esm/index.js",
       "node_modules/@rabby-wallet/rabby-action/dist/index.js",
       "node_modules/@rabby-wallet/rabby-security-engine/dist/rules/index.js",
@@ -84209,6 +81782,7 @@
       "node_modules/ahooks/es/useMemoizedFn/index.js",
       "node_modules/ahooks/es/useMount/index.js",
       "node_modules/ahooks/es/useRequest/index.js",
+      "node_modules/ahooks/es/useScroll/index.js",
       "node_modules/ahooks/es/useSize/index.js",
       "node_modules/antd/es/button/index.js",
       "node_modules/antd/es/drawer/index.js",
@@ -84223,7 +81797,6 @@
       "node_modules/clsx/dist/clsx.m.js",
       "node_modules/lodash/lodash.js",
       "node_modules/react-i18next/dist/es/index.js",
-      "node_modules/react-use/esm/useScroll.js",
       "node_modules/react/index.js",
       "node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js",
       "node_modules/webextension-polyfill/dist/browser-polyfill.js",
@@ -84406,6 +81979,7 @@
       "src/ui/component/index.tsx",
       "src/ui/component/ThemeMode/ThemeIcon.tsx",
       "src/ui/hooks/usePreference.ts",
+      "src/ui/utils/cn.ts",
       "src/utils/account.ts"
     ]
   },
@@ -84440,6 +82014,7 @@
   "src/ui/views/Approval/components/TxComponents/GasSelector/SignMainnetGasSelectorHeader.tsx": {
     "enable": true,
     "require": [
+      "node_modules/ahooks/es/useDebounceEffect/index.js",
       "node_modules/antd/es/button/index.js",
       "node_modules/antd/es/dropdown/index.js",
       "node_modules/antd/es/input/index.js",
@@ -84448,7 +82023,6 @@
       "node_modules/bignumber.js/bignumber.js",
       "node_modules/clsx/dist/clsx.m.js",
       "node_modules/react-i18next/dist/es/index.js",
-      "node_modules/react-use/esm/useDebounce.js",
       "node_modules/react/index.js",
       "node_modules/zustand/esm/react/shallow.mjs",
       "src/constant/regexp.ts",
@@ -84509,6 +82083,7 @@
   "src/ui/views/Approval/components/TxComponents/GasSelectorHeader.tsx": {
     "enable": true,
     "require": [
+      "node_modules/ahooks/es/useDebounceEffect/index.js",
       "node_modules/antd/es/button/index.js",
       "node_modules/antd/es/input/index.js",
       "node_modules/antd/es/skeleton/index.js",
@@ -84516,7 +82091,6 @@
       "node_modules/bignumber.js/bignumber.js",
       "node_modules/clsx/dist/clsx.m.js",
       "node_modules/react-i18next/dist/es/index.js",
-      "node_modules/react-use/esm/useDebounce.js",
       "node_modules/react/index.js",
       "node_modules/zustand/esm/react/shallow.mjs",
       "src/constant/index.ts",
@@ -84659,7 +82233,6 @@
     "enable": true,
     "require": [
       "node_modules/@ant-design/icons/es/icons/LoadingOutlined.js",
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@keystonehq/bc-ur-registry-eth/dist/index.js",
       "node_modules/@ngraveio/bc-ur/dist/index.js",
       "node_modules/@rabby-wallet/rabby-action/dist/index.js",
@@ -84668,8 +82241,10 @@
       "node_modules/@sentry/core/build/esm/exports.js",
       "node_modules/@tanstack/react-query/build/modern/useQuery.js",
       "node_modules/ahooks/es/useDebounceFn/index.js",
+      "node_modules/ahooks/es/useInterval/index.js",
       "node_modules/ahooks/es/useMemoizedFn/index.js",
       "node_modules/ahooks/es/useRequest/index.js",
+      "node_modules/ahooks/es/useScroll/index.js",
       "node_modules/ahooks/es/useSize/index.js",
       "node_modules/antd/es/button/index.js",
       "node_modules/antd/es/drawer/index.js",
@@ -84689,8 +82264,6 @@
       "node_modules/react-router/esm/react-router.js",
       "node_modules/react-use/esm/useAsync.js",
       "node_modules/react-use/esm/useAsyncRetry.js",
-      "node_modules/react-use/esm/useInterval.js",
-      "node_modules/react-use/esm/useScroll.js",
       "node_modules/react/index.js",
       "node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js",
       "node_modules/uuid/dist/esm-browser/stringify.js",
@@ -84872,7 +82445,7 @@
   "src/ui/views/Bridge/Component/BridgeShowMore.tsx": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
+      "node_modules/ahooks/es/useDebounceEffect/index.js",
       "node_modules/ahooks/es/useMemoizedFn/index.js",
       "node_modules/antd/es/button/index.js",
       "node_modules/antd/es/input/index.js",
@@ -84884,12 +82457,12 @@
       "node_modules/clsx/dist/clsx.m.js",
       "node_modules/lodash/lodash.js",
       "node_modules/react-i18next/dist/es/index.js",
-      "node_modules/react-use/esm/useDebounce.js",
       "node_modules/react/index.js",
       "node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js",
       "node_modules/zustand/esm/react/shallow.mjs",
       "src/constant/index.ts",
       "src/i18n.ts",
+      "src/types/chain.ts",
       "src/ui/assets/info-cc.svg",
       "src/ui/component/index.tsx",
       "src/ui/component/MiniSignV2/state/index.ts",
@@ -84970,21 +82543,21 @@
     "enable": true,
     "require": [
       "node_modules/@rabby-wallet/rabby-bridge/dist/index.js",
+      "node_modules/ahooks/es/useDebounceEffect/index.js",
+      "node_modules/ahooks/es/useDebounceFn/index.js",
       "node_modules/bignumber.js/bignumber.js",
       "node_modules/lodash/lodash.js",
-      "node_modules/react-router/esm/react-router.js",
       "node_modules/react-use/esm/useAsyncFn.js",
-      "node_modules/react-use/esm/useDebounce.js",
       "node_modules/react-use/lib/useAsync.js",
       "node_modules/react/index.js",
       "src/constant/index.ts",
       "src/eventBus.ts",
       "src/ui/hooks/useChain.ts",
+      "src/ui/hooks/useSearchParams.ts",
       "src/ui/store.ts",
       "src/ui/utils/index.ts",
       "src/ui/utils/quote.ts",
       "src/ui/utils/token.ts",
-      "src/ui/utils/url.ts",
       "src/ui/views/Bridge/hooks/context.tsx",
       "src/ui/views/Bridge/utils/bridgeQuote.ts",
       "src/ui/views/GasAccount/hooks/runtime.ts",
@@ -84996,7 +82569,6 @@
   "src/ui/views/Bridge/index.tsx": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@rabby-wallet/rabby-bridge/dist/index.js",
       "node_modules/ahooks/es/useInterval/index.js",
       "node_modules/ahooks/es/useMemoizedFn/index.js",
@@ -85022,6 +82594,7 @@
       "node_modules/zustand/esm/react/shallow.mjs",
       "src/constant/index.ts",
       "src/eventBus.ts",
+      "src/types/chain.ts",
       "src/ui/assets/bridge/empty-cc.svg",
       "src/ui/assets/bridge/IconSelectCC.svg",
       "src/ui/assets/bridge/IconUndoCC.svg",
@@ -85162,7 +82735,6 @@
     "enable": true,
     "require": [
       "node_modules/@ant-design/icons/es/icons/Loading3QuartersOutlined.js",
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/ahooks/es/useRequest/index.js",
       "node_modules/ahooks/es/useSetState/index.js",
       "node_modules/antd/es/button/index.js",
@@ -85174,6 +82746,7 @@
       "node_modules/react-i18next/dist/es/index.js",
       "node_modules/react/index.js",
       "node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js",
+      "src/types/chain.ts",
       "src/ui/assets/dashboard/portfolio/cc-down.svg",
       "src/ui/assets/token-default.svg",
       "src/ui/component/ChainSelector/Modal.tsx",
@@ -85320,8 +82893,9 @@
     "enable": true,
     "require": [
       "node_modules/@ant-design/icons/es/icons/Loading3QuartersOutlined.js",
-      "node_modules/@debank/common/dist/index-rabby.js",
+      "node_modules/ahooks/es/useDebounceEffect/index.js",
       "node_modules/ahooks/es/useMemoizedFn/index.js",
+      "node_modules/ahooks/es/useMount/index.js",
       "node_modules/ahooks/es/useRequest/index.js",
       "node_modules/ahooks/es/useSetState/index.js",
       "node_modules/antd/es/button/index.js",
@@ -85342,13 +82916,13 @@
       "node_modules/react-dom/index.js",
       "node_modules/react-i18next/dist/es/index.js",
       "node_modules/react-router/esm/react-router.js",
-      "node_modules/react-use/esm/useDebounce.js",
-      "node_modules/react-window/dist/index.esm.js",
+      "node_modules/react-virtuoso/dist/index.mjs",
       "node_modules/react/index.js",
       "node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js",
       "node_modules/zustand/esm/react/shallow.mjs",
       "src/constant/index.ts",
       "src/eventBus.ts",
+      "src/types/chain.ts",
       "src/ui/assets/dashboard/asset-empty.svg",
       "src/ui/assets/dashboard/empty.svg",
       "src/ui/assets/dashboard/index.tsx",
@@ -85564,8 +83138,8 @@
   "src/ui/views/Dashboard/components/BalanceView/useHomeBalanceView.ts": {
     "enable": true,
     "require": [
-      "node_modules/react-use/esm/usePrevious.js",
       "node_modules/react/index.js",
+      "src/ui/hooks/usePreviousRender.ts",
       "src/ui/hooks/useRefState.ts",
       "src/ui/state/account.ts",
       "src/ui/store.ts",
@@ -85743,6 +83317,7 @@
       "src/ui/hooks/backgroundState/useAccount.ts",
       "src/ui/hooks/usePopupContainer.tsx",
       "src/ui/hooks/useRemovedTokens.ts",
+      "src/ui/hooks/useSearchParams.ts",
       "src/ui/utils/index.ts",
       "src/ui/utils/portfolio/lpToken.ts",
       "src/ui/utils/token.ts",
@@ -85763,7 +83338,6 @@
       "node_modules/ahooks/es/useMemoizedFn/index.js",
       "node_modules/antd/es/skeleton/index.js",
       "node_modules/react-i18next/dist/es/index.js",
-      "node_modules/react-router/esm/react-router.js",
       "node_modules/react/index.js",
       "src/ui/assets/token-default.svg",
       "src/ui/assets/tokenDetail/IconCopy.svg",
@@ -85774,6 +83348,7 @@
       "src/ui/component/ThemeMode/ThemeIcon.tsx",
       "src/ui/component/Tooltip/TooltipWithMagnetArrow.tsx",
       "src/ui/hooks/usePopupContainer.tsx",
+      "src/ui/hooks/useSearchParams.ts",
       "src/ui/utils/address.ts",
       "src/ui/utils/clipboard.tsx",
       "src/ui/utils/index.ts",
@@ -85790,6 +83365,7 @@
       "node_modules/react-router/esm/react-router.js",
       "node_modules/react/index.js",
       "src/ui/component/index.tsx",
+      "src/ui/hooks/useSearchParams.ts",
       "src/ui/store.ts",
       "src/ui/utils/index.ts",
       "src/ui/views/Dashboard/components/TokenDetailPopup/style.less",
@@ -86151,13 +83727,13 @@
     "require": [
       "node_modules/@ant-design/icons/es/icons/InfoCircleOutlined.js",
       "node_modules/@ant-design/icons/es/icons/LoadingOutlined.js",
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@ethereumjs/util/dist/esm/index.js",
       "node_modules/@opensea/seaport-js/lib/constants.js",
       "node_modules/@rabby-wallet/hyperliquid-sdk/dist/index.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/index.js",
       "node_modules/@sentry/core/build/esm/exports.js",
       "node_modules/@tanstack/react-query/build/modern/useQuery.js",
+      "node_modules/ahooks/es/useDebounceEffect/index.js",
       "node_modules/ahooks/es/useDebounceFn/index.js",
       "node_modules/ahooks/es/useEventListener/index.js",
       "node_modules/ahooks/es/useInterval/index.js",
@@ -86206,11 +83782,7 @@
       "node_modules/react-use/esm/useAsync.js",
       "node_modules/react-use/esm/useAsyncFn.js",
       "node_modules/react-use/esm/useAsyncRetry.js",
-      "node_modules/react-use/esm/useDebounce.js",
-      "node_modules/react-use/esm/useMount.js",
-      "node_modules/react-use/esm/useSetState.js",
       "node_modules/react-virtuoso/dist/index.mjs",
-      "node_modules/react-window/dist/index.esm.js",
       "node_modules/react/index.js",
       "node_modules/recharts/es6/cartesian/Area.js",
       "node_modules/recharts/es6/cartesian/XAxis.js",
@@ -86234,6 +83806,7 @@
       "src/db/services/syncDbService.ts",
       "src/eventBus.ts",
       "src/i18n.ts",
+      "src/types/chain.ts",
       "src/ui/assets/animation/animation-create-success.min.json",
       "src/ui/assets/approval/loading.svg",
       "src/ui/assets/approval/success.svg",
@@ -86302,6 +83875,7 @@
       "src/ui/hooks/usePopupContainer.tsx",
       "src/ui/hooks/usePreference.ts",
       "src/ui/hooks/useRemovedTokens.ts",
+      "src/ui/hooks/useSearchParams.ts",
       "src/ui/hooks/useSearchToken.ts",
       "src/ui/hooks/useSigner.tsx",
       "src/ui/hooks/useSortTokens.ts",
@@ -86450,7 +84024,8 @@
     "enable": true,
     "require": [
       "node_modules/clsx/dist/clsx.m.js",
-      "node_modules/react/index.js"
+      "node_modules/react/index.js",
+      "src/ui/utils/cn.ts"
     ]
   },
   "src/ui/views/DesktopSmallSwap/components/LowValueTokenSelector.module.css": {
@@ -86514,9 +84089,9 @@
       "src/ui/component/AutoSizeAmountInput/index.tsx",
       "src/ui/component/index.tsx",
       "src/ui/hooks/backgroundState/useAccount.ts",
+      "src/ui/utils/cn.ts",
       "src/ui/utils/index.ts",
       "src/ui/utils/token.ts",
-      "src/ui/utils/url.ts",
       "src/ui/views/Ecology/dbk-chain/components/DbkButton.tsx",
       "src/ui/views/Ecology/dbk-chain/pages/Bridge/index.module.css",
       "src/utils/chain.ts",
@@ -86555,6 +84130,7 @@
     "enable": true,
     "require": [
       "node_modules/@ethereumjs/util/dist/esm/index.js",
+      "node_modules/ahooks/es/useDebounceEffect/index.js",
       "node_modules/antd/es/button/index.js",
       "node_modules/antd/es/message/index.js",
       "node_modules/antd/es/skeleton/index.js",
@@ -86564,8 +84140,7 @@
       "node_modules/p-queue/dist/index.js",
       "node_modules/react-i18next/dist/es/index.js",
       "node_modules/react-use/esm/useAsync.js",
-      "node_modules/react-use/esm/useDebounce.js",
-      "node_modules/react-window/dist/index.esm.js",
+      "node_modules/react-virtuoso/dist/index.mjs",
       "node_modules/react/index.js",
       "node_modules/web3-eth-abi/lib/index.js",
       "src/constant/gas-account.ts",
@@ -86678,6 +84253,7 @@
       "node_modules/@ethereumjs/util/dist/esm/index.js",
       "node_modules/@rabby-wallet/rabby-action/dist/index.js",
       "node_modules/@safe-global/protocol-kit/dist/src/index.js",
+      "node_modules/ahooks/es/useMount/index.js",
       "node_modules/ahooks/es/useRequest/index.js",
       "node_modules/antd/es/button/index.js",
       "node_modules/antd/es/message/index.js",
@@ -86792,7 +84368,6 @@
   "src/ui/views/ImportCoboArgus/ImportCoboArgus.tsx": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/antd/es/button/index.js",
       "node_modules/antd/es/input/index.js",
       "node_modules/antd/es/message/index.js",
@@ -86897,19 +84472,22 @@
   "src/ui/views/ImportSuccess/index.tsx": {
     "enable": true,
     "require": [
+      "node_modules/ahooks/es/useDebounceEffect/index.js",
       "node_modules/antd/es/button/index.js",
+      "node_modules/antd/es/input/index.js",
+      "node_modules/antd/es/tooltip/index.js",
       "node_modules/clsx/dist/clsx.m.js",
       "node_modules/lodash/lodash.js",
       "node_modules/react-i18next/dist/es/index.js",
       "node_modules/react-router/esm/react-router.js",
-      "node_modules/react-use/esm/useMedia.js",
       "node_modules/react/index.js",
       "node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js",
       "src/constant/index.ts",
       "src/constant/ui.ts",
       "src/ui/assets/add-address/index.ts",
+      "src/ui/assets/editpen.svg",
       "src/ui/assets/index.ts",
-      "src/ui/component/AddressList/AddressItem.tsx",
+      "src/ui/component/AddressList/style.less",
       "src/ui/component/index.tsx",
       "src/ui/store.ts",
       "src/ui/utils/index.ts",
@@ -86927,9 +84505,9 @@
       "node_modules/clsx/dist/clsx.m.js",
       "node_modules/react-i18next/dist/es/index.js",
       "node_modules/react-router/esm/react-router.js",
-      "node_modules/react-use/esm/useMedia.js",
       "node_modules/react/index.js",
       "src/constant/index.ts",
+      "src/constant/ui.ts",
       "src/eventBus.ts",
       "src/ui/assets/add-address/index.ts",
       "src/ui/assets/icon-back.svg",
@@ -86947,7 +84525,6 @@
     "enable": true,
     "require": [
       "node_modules/@ant-design/icons/es/icons/LoadingOutlined.js",
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@ethereumjs/util/dist/esm/index.js",
       "node_modules/@keystonehq/bc-ur-registry/dist/index.js",
       "node_modules/@keystonehq/hw-transport-webusb/lib/index.js",
@@ -86959,16 +84536,20 @@
       "node_modules/@scure/bip39/esm/wordlists/english.js",
       "node_modules/@sentry/core/build/esm/exports.js",
       "node_modules/@tanstack/react-query/build/modern/useQuery.js",
+      "node_modules/ahooks/es/useClickAway/index.js",
       "node_modules/ahooks/es/useDebounce/index.js",
+      "node_modules/ahooks/es/useDebounceEffect/index.js",
       "node_modules/ahooks/es/useDebounceFn/index.js",
       "node_modules/ahooks/es/useDocumentVisibility/index.js",
       "node_modules/ahooks/es/useInfiniteScroll/index.js",
+      "node_modules/ahooks/es/useInterval/index.js",
       "node_modules/ahooks/es/useInViewport/index.js",
       "node_modules/ahooks/es/useMemoizedFn/index.js",
       "node_modules/ahooks/es/useMount/index.js",
       "node_modules/ahooks/es/useRequest/index.js",
       "node_modules/ahooks/es/useScroll/index.js",
       "node_modules/ahooks/es/useTitle/index.js",
+      "node_modules/ahooks/es/useToggle/index.js",
       "node_modules/ahooks/es/useUnmount/index.js",
       "node_modules/antd/es/button/index.js",
       "node_modules/antd/es/drawer/index.js",
@@ -86991,7 +84572,6 @@
       "node_modules/antd/lib/typography/Paragraph.js",
       "node_modules/bignumber.js/bignumber.js",
       "node_modules/buffer/index.js",
-      "node_modules/clipboard/dist/clipboard.js",
       "node_modules/clsx/dist/clsx.m.js",
       "node_modules/dayjs/dayjs.min.js",
       "node_modules/dayjs/plugin/utc.js",
@@ -87003,7 +84583,6 @@
       "node_modules/p-queue/dist/index.js",
       "node_modules/process/browser.js",
       "node_modules/qrcode.react/lib/esm/index.js",
-      "node_modules/qs/lib/index.js",
       "node_modules/rc-switch/es/index.js",
       "node_modules/react-countup/build/index.js",
       "node_modules/react-i18next/dist/es/index.js",
@@ -87012,12 +84591,7 @@
       "node_modules/react-use/esm/useAsync.js",
       "node_modules/react-use/esm/useAsyncFn.js",
       "node_modules/react-use/esm/useAsyncRetry.js",
-      "node_modules/react-use/esm/useClickAway.js",
-      "node_modules/react-use/esm/useDebounce.js",
-      "node_modules/react-use/esm/useInterval.js",
-      "node_modules/react-use/esm/useToggle.js",
       "node_modules/react-virtuoso/dist/index.mjs",
-      "node_modules/react-window/dist/index.esm.js",
       "node_modules/react/index.js",
       "node_modules/recharts/es6/cartesian/Area.js",
       "node_modules/recharts/es6/cartesian/XAxis.js",
@@ -87152,6 +84726,7 @@
       "src/ui/hooks/useMiniApprovalDirectSign.tsx",
       "src/ui/hooks/usePreference.ts",
       "src/ui/hooks/useScreenshotContextMenuVisible.ts",
+      "src/ui/hooks/useSearchParams.ts",
       "src/ui/hooks/useSigner.tsx",
       "src/ui/query/queryKey.ts",
       "src/ui/state/customRPC.ts",
@@ -87469,6 +85044,7 @@
   "src/ui/views/Perps/components/SelectAddressList.tsx": {
     "enable": true,
     "require": [
+      "node_modules/ahooks/es/useMemoizedFn/index.js",
       "node_modules/ahooks/es/useRequest/index.js",
       "node_modules/antd/es/skeleton/index.js",
       "node_modules/clsx/dist/clsx.m.js",
@@ -87661,6 +85237,7 @@
   "src/ui/views/Receive/index.tsx": {
     "enable": true,
     "require": [
+      "node_modules/ahooks/es/useMount/index.js",
       "node_modules/ahooks/es/useRequest/index.js",
       "node_modules/antd/es/button/index.js",
       "node_modules/clsx/dist/clsx.m.js",
@@ -87678,9 +85255,9 @@
       "src/ui/component/SeedPhraseBackupAlert.tsx",
       "src/ui/component/ThemeMode/ThemeIcon.tsx",
       "src/ui/hooks/usePreference.ts",
+      "src/ui/hooks/useSearchParams.ts",
       "src/ui/utils/clipboard.tsx",
       "src/ui/utils/index.ts",
-      "src/ui/utils/url.ts",
       "src/ui/views/CustomTestnet/components/EditTestnetModal.tsx",
       "src/ui/views/Dashboard/components/OfflineChainNotify/index.tsx",
       "src/ui/views/Receive/style.less",
@@ -87746,7 +85323,6 @@
       "node_modules/clsx/dist/clsx.m.js",
       "node_modules/lodash/lodash.js",
       "node_modules/p-queue/dist/index.js",
-      "node_modules/qs/lib/index.js",
       "node_modules/react-i18next/dist/es/index.js",
       "node_modules/react-router/esm/react-router.js",
       "node_modules/react-virtuoso/dist/index.mjs",
@@ -87764,11 +85340,13 @@
       "src/ui/hooks/useAccounts.ts",
       "src/ui/hooks/useEnsInputResolver.ts",
       "src/ui/hooks/usePreference.ts",
+      "src/ui/hooks/useSearchParams.ts",
       "src/ui/state/whitelist.ts",
       "src/ui/store.ts",
       "src/ui/utils/address.ts",
       "src/ui/utils/addressInput.ts",
       "src/ui/utils/index.ts",
+      "src/ui/utils/url.ts",
       "src/ui/utils/WalletContext.tsx",
       "src/ui/views/SelectToAddress/components/EnterAddress.module.css",
       "src/ui/views/SelectToAddress/components/TabImported.module.css",
@@ -87833,6 +85411,7 @@
       "src/ui/hooks/useBrandIcon.ts",
       "src/ui/hooks/useMiniApprovalDirectSign.tsx",
       "src/ui/hooks/usePreference.ts",
+      "src/ui/hooks/useSearchParams.ts",
       "src/ui/hooks/useSigner.tsx",
       "src/ui/store.ts",
       "src/ui/utils/address.ts",
@@ -87910,7 +85489,6 @@
       "node_modules/react-i18next/dist/es/index.js",
       "node_modules/react-router/esm/react-router.js",
       "node_modules/react-use/esm/useAsyncFn.js",
-      "node_modules/react-use/esm/usePrevious.js",
       "node_modules/react/index.js",
       "node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js",
       "node_modules/web3-eth-abi/lib/index.js",
@@ -87943,6 +85521,7 @@
       "src/ui/hooks/useDebounceValue.ts",
       "src/ui/hooks/useDocumentClass.ts",
       "src/ui/hooks/useMiniApprovalDirectSign.tsx",
+      "src/ui/hooks/usePreviousRender.ts",
       "src/ui/hooks/useSearchToken.ts",
       "src/ui/hooks/useSigner.tsx",
       "src/ui/hooks/useSortTokens.ts",
@@ -88054,7 +85633,8 @@
       "node_modules/react/index.js",
       "src/constant/index.ts",
       "src/ui/assets/swap/rabby-wallet.png",
-      "src/ui/component/index.tsx"
+      "src/ui/component/index.tsx",
+      "src/ui/utils/cn.ts"
     ]
   },
   "src/ui/views/Swap/Component/RabbyFeeTag.module.css": {
@@ -88151,13 +85731,13 @@
   "src/ui/views/Swap/hooks/quote.tsx": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/index.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/quote.js",
       "node_modules/bignumber.js/bignumber.js",
       "node_modules/p-retry/index.js",
       "node_modules/react/index.js",
       "src/constant/index.ts",
+      "src/types/chain.ts",
       "src/ui/state/swap.ts",
       "src/ui/utils/index.ts",
       "src/ui/views/Swap/hooks/swapReport.tsx",
@@ -88174,23 +85754,23 @@
   "src/ui/views/Swap/hooks/token.tsx": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/index.js",
+      "node_modules/ahooks/es/useDebounceEffect/index.js",
+      "node_modules/ahooks/es/useDebounceFn/index.js",
       "node_modules/bignumber.js/bignumber.js",
-      "node_modules/react-router/esm/react-router.js",
       "node_modules/react-use/esm/useAsync.js",
       "node_modules/react-use/esm/useAsyncFn.js",
-      "node_modules/react-use/esm/useDebounce.js",
       "node_modules/react/index.js",
       "src/constant/dex-swap.ts",
       "src/constant/index.ts",
       "src/eventBus.ts",
+      "src/types/chain.ts",
       "src/ui/hooks/useChain.ts",
+      "src/ui/hooks/useSearchParams.ts",
       "src/ui/state/swap.ts",
       "src/ui/utils/index.ts",
       "src/ui/utils/quote.ts",
       "src/ui/utils/token.ts",
-      "src/ui/utils/url.ts",
       "src/ui/views/GasAccount/hooks/runtime.ts",
       "src/ui/views/Swap/Component/LowCreditModal.tsx",
       "src/ui/views/Swap/hooks/context.tsx",
@@ -88212,8 +85792,8 @@
   "src/ui/views/Swap/index.tsx": {
     "enable": true,
     "require": [
-      "node_modules/@debank/common/dist/index-rabby.js",
       "node_modules/@rabby-wallet/rabby-swap/dist/index.js",
+      "node_modules/ahooks/es/useDebounceEffect/index.js",
       "node_modules/ahooks/es/useMemoizedFn/index.js",
       "node_modules/ahooks/es/useRequest/index.js",
       "node_modules/antd/es/alert/index.js",
@@ -88227,12 +85807,12 @@
       "node_modules/clsx/dist/clsx.m.js",
       "node_modules/react-i18next/dist/es/index.js",
       "node_modules/react-router/esm/react-router.js",
-      "node_modules/react-use/esm/useDebounce.js",
       "node_modules/react/index.js",
       "node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js",
       "node_modules/zustand/esm/react/shallow.mjs",
       "src/constant/index.ts",
       "src/i18n.ts",
+      "src/types/chain.ts",
       "src/ui/assets/dashboard/arrow-right-cc.svg",
       "src/ui/assets/dashboard/index.tsx",
       "src/ui/assets/index.ts",
@@ -88263,6 +85843,7 @@
       "src/ui/state/swap.ts",
       "src/ui/store.ts",
       "src/ui/utils/address.ts",
+      "src/ui/utils/cn.ts",
       "src/ui/utils/form.ts",
       "src/ui/utils/ga-event.ts",
       "src/ui/utils/index.ts",
@@ -88516,9 +86097,11 @@
     "require": [
       "node_modules/viem/_esm/utils/encoding/toHex.js",
       "node_modules/webextension-polyfill/dist/browser-polyfill.js",
+      "src/constant/chain-server-id-enum.json",
       "src/constant/default-support-chains.json",
-      "src/constant/index.ts",
-      "src/eventBus.ts"
+      "src/constant/events.ts",
+      "src/eventBus.ts",
+      "src/types/chain.ts"
     ]
   },
   "src/utils/deposit-bridge.ts": {
