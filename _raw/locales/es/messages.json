@@ -454,7 +454,8 @@
         "unlockAlert": "Por favor, conecta y desbloquea tu Ledger, abre Ethereum en él",
         "updateFirmwareAlert": "Por favor, actualiza el firmware y la aplicación Ethereum en tu Ledger",
         "txRejectedByLedger": "La transacción ha sido rechazada en tu Ledger",
-        "blindSigTutorial": "Tutorial de Firma Ciega de Ledger",
+        "blindSigningDisabled": "Activa Blind signing en tu Ledger (app Ethereum > Ajustes) y vuelve a intentarlo.",
+        "blindSigningDisabledOrClearSigning": "Activa Blind signing en tu Ledger (app Ethereum > Ajustes) o Ledger Clear Signing en los ajustes de Rabby y vuelve a intentarlo.",
         "resubmited": "Enviado nuevamente",
         "submitting": "Firmado. Creando transacción"
       },
