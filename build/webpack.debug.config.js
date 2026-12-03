@@ -1,6 +1,6 @@
 const webpack = require('webpack');
 const path = require('path');
-const SecSDK = require('warden-for-js').WardenPlugin;
+const SecSDK = require('@rabby-wallet/warden-for-js').WardenPlugin;
 
 const config = {
   mode: 'production',
@@ -8,6 +8,10 @@ const config = {
   performance: {
     maxEntrypointSize: 2500000,
     maxAssetSize: 2500000,
+  },
+  optimization: {
+    // Warden needs separate module factories for third-party JSON files.
+    concatenateModules: false,
   },
   plugins: [
     new webpack.DefinePlugin({
