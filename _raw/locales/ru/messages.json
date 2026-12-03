@@ -478,7 +478,8 @@
         "unlockAlert": "Пожалуйста, подключите и разблокируйте ваш Ledger, откройте приложение Ethereum на нем",
         "updateFirmwareAlert": "Пожалуйста, обновите прошивку и приложение Ethereum на вашем Ledger",
         "txRejectedByLedger": "Транзакция отклонена на вашем Ledger",
-        "blindSigTutorial": "Инструкция по слепой подписи от Ledger",
+        "blindSigningDisabled": "Включите Blind signing на Ledger (приложение Ethereum > Настройки) и повторите попытку.",
+        "blindSigningDisabledOrClearSigning": "Включите Blind signing на Ledger (приложение Ethereum > Настройки) или Ledger Clear Signing в настройках Rabby и повторите попытку.",
         "submitting": "Подписано. Создание транзакции",
         "resubmited": "Повторно отправлено"
       },

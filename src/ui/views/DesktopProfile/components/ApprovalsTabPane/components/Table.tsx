@@ -394,21 +394,18 @@ export function VirtualTable<RecordType extends object>({
     );
   };
 
-  const renderTableBody = useCallback(
-    (...args: Parameters<typeof renderVirtualList>) => {
-      if (!markHoverRow) return renderVirtualList(...args);
+  const renderTableBody = (...args: Parameters<typeof renderVirtualList>) => {
+    if (!markHoverRow) return renderVirtualList(...args);
 
-      return (
-        <div
-          className="am-table-vgrid-wrapper"
-          onMouseLeave={onLeaveTableBodyWrapper}
-        >
-          {renderVirtualList(...args)}
-        </div>
-      );
-    },
-    [markHoverRow, onLeaveTableBodyWrapper, renderVirtualList]
-  );
+    return (
+      <div
+        className="am-table-vgrid-wrapper"
+        onMouseLeave={onLeaveTableBodyWrapper}
+      >
+        {renderVirtualList(...args)}
+      </div>
+    );
+  };
 
   const renderEmpty = useCallback(
     () => <TableBodyEmpty isLoading={isLoading} />,

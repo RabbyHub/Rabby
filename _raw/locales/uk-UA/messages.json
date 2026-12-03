@@ -454,7 +454,8 @@
         "unlockAlert": "Будь ласка, підключіть і розблокуйте ваш Ledger, відкрийте на ньому Ethereum",
         "updateFirmwareAlert": "Будь ласка, оновіть прошивку та додаток Ethereum на вашому гаманці",
         "txRejectedByLedger": "Транзакцію відхилено на вашому Ledger",
-        "blindSigTutorial": "Навчальний посібник з накладання сліпого підпису в обліковому записі",
+        "blindSigningDisabled": "Увімкніть Blind signing на Ledger (застосунок Ethereum > Налаштування) і спробуйте ще раз.",
+        "blindSigningDisabledOrClearSigning": "Увімкніть Blind signing на Ledger (застосунок Ethereum > Налаштування) або Ledger Clear Signing у налаштуваннях Rabby і спробуйте ще раз.",
         "submitting": "Підписано. Створення транзакції",
         "resubmitted": "Відправлено",
         "resubmited": "Переслано"
