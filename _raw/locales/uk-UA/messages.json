@@ -486,8 +486,6 @@
         "chainNotSupported": "Ця мережа не підтримується GasAccount",
         "notEnough": "Недостатньо газу. Баланс газу: {{usd}}",
         "customRPC": "Не підтримується під час використання користувацького RPC",
-        "depositTips": "Щоб завершити депозит GasAccount, ця транзакція буде відхилена. Вам потрібно буде створити її знову після депозиту.",
-        "loginTips": "Щоб завершити вхід до GasAccount, ця транзакція буде вилучена. Вам потрібно буде створити її заново після входу.",
         "signWithHardwareWalletToUse": "Вам потрібно підписати за допомогою {{brand}}, щоб використовувати"
       },
       "keystone": {
@@ -1081,7 +1079,6 @@
       "usd-after-fees": "≈ {{usd}}",
       "no-fees-for-wrap": "Без комісії Rabby за Wrap",
       "source": "Джерело",
-      "fetch-best-quote": "Отримання найкращої пропозиції",
       "No-available-quote": "Недоступна котирування",
       "two-step-approve-details": "Токен USDT вимагає 2 транзакції для зміни дозволу. Спочатку потрібно скинути дозвол до нуля, а потім встановити нове значення дозволу.",
       "two-step-approve": "Підпишіть 2 транзакції, щоб змінити ліміт дозволу",
@@ -1348,7 +1345,6 @@
           "signatureRecord": "Ваші підписи",
           "manageAddress": "Керувати адресою",
           "connectedDapp": "Ваші підключення до dApp",
-          "rabbyPoints": "Rabby Points",
           "searchDapps": "Пошук Dapps",
           "gasTopUp": "Поповнення газу",
           "ecosystem": "Екосистема"
@@ -1642,17 +1638,6 @@
         "desc": "Поповніть гаманець, щоб користуватися Web3",
         "addAssets": "Додати активи"
       }
-    },
-    "nft": {
-      "floorPrice": "/ Ринкова Ціна:",
-      "title": "NFT",
-      "all": "Усі",
-      "starred": "Виділено ({{count}})",
-      "empty": {
-        "title": "Немає позначених NFT",
-        "description": "Ви можете вибрати NFT з \"Усіх\" і додати до \"Позначених\""
-      },
-      "noNft": "Немає NFT"
     },
     "newAddress": {
       "title": "Додати адресу",
@@ -2534,61 +2519,6 @@
       "searchPlaceholder": "Шукати назву Dapp",
       "searchButton": "Пошук"
     },
-    "rabbyPoints": {
-      "claimItem": {
-        "go": "Перейти",
-        "disabledTip": "Зараз немає балів для отримання",
-        "claim": "Отримати",
-        "earnTip": "Ліміт раз на день. Будь ласка, заробляйте бали після 00:00 UTC+0",
-        "claimed": "Отримано"
-      },
-      "claimModal": {
-        "walletBalance": "Баланс гаманця",
-        "rabbyDesktopGenesisNft": "Rabby Desktop Genesis NFT",
-        "snapshotTime": "Час знімка: {{time}}",
-        "rabbyUser": "Активний користувач Rabby",
-        "MetaMaskSwap": "MetaMask Swap",
-        "referral-code": "Реферальний код",
-        "invalid-code": "недійсний код",
-        "season2": "Сезон 2",
-        "title": "Отримати початкові бали",
-        "activeStats": "Активний статус",
-        "rabbyValuedUserBadge": "Значок поцінованого користувача Rabby",
-        "claim": "Отримати",
-        "addressBalance": "Баланс гаманця",
-        "cantUseOwnCode": "Ви не можете використовувати власний реферальний код.",
-        "placeholder": "Введіть реферальний код для отримання додаткових балів (необов'язково)"
-      },
-      "referralCode": {
-        "verifyAddressModal": {
-          "cancel": "Скасувати",
-          "verify-address": "Підтвердити адресу",
-          "please-sign-this-text-message-to-verify-that-you-are-the-owner-of-this-address": "Підпишіть це текстове повідомлення, щоб підтвердити, що ви є власником цієї адреси",
-          "sign": "Підписати"
-        },
-        "referral-code-available": "Доступний реферальний код",
-        "my-referral-code": "Мій реферальний код",
-        "referral-code-cannot-be-empty": "Реферальний код не може бути порожнім",
-        "confirm": "Підтвердити",
-        "refer-a-new-user-to-get-50-points": "Запросіть нового користувача, щоб отримати 50 балів",
-        "set-my-referral-code": "Встановити мій реферальний код",
-        "referral-code-already-exists": "Реферальний код вже існує",
-        "referral-code-cannot-exceed-15-characters": "Реферальний код не може перевищувати 15 символів",
-        "max-15-characters-use-numbers-and-letters-only": "Максимум 15 символів, використовуйте лише цифри та літери.",
-        "once-set-this-referral-code-is-permanent-and-cannot-change": "Після встановлення цього коду запрошення його не можна змінити.",
-        "set-my-code": "Встановити мій код"
-      },
-      "top-100": "Топ 100",
-      "title": "Rabby Points",
-      "referral-code-copied": "Реферальний код скопійовано",
-      "earn-points": "Заробляйте бали",
-      "out-of-x-current-total-points": "З {{total}} усього розподілених балів",
-      "share-on": "Поділитися на",
-      "code-set-successfully": "Код запрошення встановлено успішно",
-      "initialPointsClaimEnded": "Ініціальне нарахування балів завершено",
-      "secondRoundEnded": "🎉 Завершився другий раунд Rabby Points",
-      "firstRoundEnded": "🎉 Перше коло Rabby Points завершено"
-    },
     "customTestnet": {
       "CustomTestnetForm": {
         "idRequired": "Введіть ідентифікатор мережі",
@@ -2954,7 +2884,6 @@
         "desc": "Знайдіть Rabby Wallet і закріпіть його"
       },
       "importSeedPhrase": {
-        "title": "Імпорт сид-фрази",
         "createWallet": "Створити гаманець",
         "noWallet": "Ще не маєте сид-фрази або приватного ключа?"
       },
@@ -3121,9 +3050,7 @@
         "FDV": "FDV",
         "Issuedby": "Випущено від",
         "gasToken": "Газовий токен",
-        "listBy": "Список за {{name}}",
-        "scamWarningTips": "Це токен низької якості і може бути шахрайством.",
-        "verifyDangerTips": "Це токен-шахрайство"
+        "listBy": "Список за {{name}}"
       },
       "searchWeb": {
         "title": "Всі результати",
@@ -4122,7 +4049,6 @@
         "threeThirtySeconds": "30 секунд",
         "end": "Кінець",
         "frequency": "Частота",
-        "marginRequired": "Необхідна маржа",
         "type": "Тип",
         "marginUsage": "Використання маржі",
         "startAndEndPriceMustBeDifferent": "Початкова ціна та кінцева ціна повинні відрізнятися.",
@@ -4154,13 +4080,11 @@
         "tpMustBeLowerThanCurrentPrice": "Ціна тейк-профіту повинна бути нижчою за поточну ціну.",
         "tpSl": "тейк-профіт / стоп-лосс",
         "start": "Почати",
-        "liquidationPriceTooltip": "Ризик позиції низький, тому на даний момент ціна ліквідації відсутня. Зверніть увагу, що збільшення розміру позиції або зменшення маржі підвищать ризик.",
         "reduceOnlyTips": "Цей ордер не відкриє нову позицію незалежно від того, наскільки великим є розмір ордера. Він порівняється із існуючою позицією на момент виконання.",
         "reduceOnlyNoPositionTips": "Режим «Лише зменшувати позицію» недоступний, оскільки у вас немає відкритої позиції на цьому ринку. Він лише зменшує наявну позицію й ніколи не відкриває нову.",
         "runtimeTooShort": "Тривалість повинна бути більш ніж 5 хвилин.",
         "placeOrder": "Створити ордер",
         "hours": "Години",
-        "liquidationPrice": "ліквідаційна ціна",
         "aloTooLargeSell": "Ціна ордеру повинна бути вищою за ціну найкращої пропозиції на купівлю.",
         "orderValue": "Вартість ордера",
         "invalidTpPrice": "Недійсна ціна тейк-профіту",
@@ -4168,8 +4092,6 @@
         "slippage": "Прослизання ціни",
         "tpSellMustBeHigherThanMidPrice": "Ціна ордера на продаж із тейк-профітом повинна бути вище за середню.",
         "atLeastTwoOrders": "Потрібно щонайменше два ордери.",
-        "stopLossExpectedPnL": "Очікуваний PnL за стоп-лоссом",
-        "takeProfitExpectedPnL": "Фіксація прибутку: очікуваний PnL",
         "tpBuyMustBeLowerThanMidPrice": "Ціна ордера на купівлю повинна бути нижчою за середню.",
         "marginIsolated": "Ізольований",
         "randomize": "Згенерувати випадковим чином",

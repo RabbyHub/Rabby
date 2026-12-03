@@ -262,7 +262,6 @@
           "manageAddress": "管理地址",
           "signatureRecord": "簽名記錄",
           "searchDapps": "搜尋 Dapp",
-          "rabbyPoints": "Rabby 積分",
           "gasTopUp": "Gas 充值",
           "ecosystem": "生態系統"
         },
@@ -584,17 +583,6 @@
       "title": "{{count}} 條鏈已整合",
       "mainnet": "主網",
       "testnet": "測試網"
-    },
-    "nft": {
-      "floorPrice": "/ 地板價：",
-      "title": "NFT",
-      "all": "全部",
-      "starred": "已收藏 ({{count}})",
-      "empty": {
-        "title": "沒有已收藏的 NFT",
-        "description": "你可以從「全部」中選擇 NFT 新增到「已收藏」"
-      },
-      "noNft": "無 NFT"
     },
     "newAddress": {
       "title": "新增地址",
@@ -1621,8 +1609,6 @@
         "notEnough": "Gas 不足。Gas 餘額：{{usd}}",
         "deposit": "充值",
         "chainNotSupported": "GasAccount 不支援此鏈",
-        "depositTips": "要完成 GasAccount 充值，此交易將被捨棄。充值後，你需要重新發起交易。",
-        "loginTips": "要完成 GasAccount 登入，此交易將被捨棄。登入後，你需要重新發起交易。",
         "signWithHardwareWalletToUse": "你需要使用 {{brand}} 簽名後才能使用"
       },
       "iGotIt": "我明白了"
@@ -2125,7 +2111,6 @@
       "no-fee-for-wrap": "Wrap 不收取 Rabby 費用",
       "approve-and-swap": "授權並透過 {{name}} 兌換",
       "process-with-two-step-approve": "分兩步授權",
-      "fetch-best-quote": "正在取得最佳報價",
       "source": "來源",
       "price-impact": "價格影響",
       "Auto": "自動",
@@ -2439,61 +2424,6 @@
       "searchPlaceholder": "搜尋 Dapp 名稱",
       "foundDapps": "找到 <2>{{count}}</2> 個 Dapp",
       "totalDapps": "共 <2>{{count}}</2> 個 Dapp"
-    },
-    "rabbyPoints": {
-      "title": "Rabby 積分",
-      "out-of-x-current-total-points": "共分發 {{total}} 積分",
-      "share-on": "分享至",
-      "referral-code-copied": "推薦碼已複製",
-      "earn-points": "賺取積分",
-      "top-100": "前 100 名",
-      "claimItem": {
-        "claim": "領取",
-        "disabledTip": "暫無可領取的積分",
-        "go": "前往",
-        "earnTip": "每天僅限一次。請在 UTC+0 00:00 後再次賺取積分",
-        "claimed": "已領取"
-      },
-      "claimModal": {
-        "title": "領取初始積分",
-        "snapshotTime": "快照時間：{{time}}",
-        "placeholder": "輸入推薦碼以獲得額外積分（選填）",
-        "claim": "領取",
-        "addressBalance": "錢包餘額",
-        "MetaMaskSwap": "MetaMask 兌換",
-        "rabbyUser": "Rabby 活躍用戶",
-        "rabbyValuedUserBadge": "Rabby 重要用戶徽章",
-        "rabbyDesktopGenesisNft": "Rabby Desktop Genesis NFT",
-        "walletBalance": "錢包餘額",
-        "activeStats": "活躍狀態",
-        "referral-code": "推薦碼",
-        "invalid-code": "無效的推薦碼",
-        "cantUseOwnCode": "你不能使用自己的推薦碼。",
-        "season2": "第 2 季"
-      },
-      "referralCode": {
-        "referral-code-cannot-be-empty": "推薦碼不能為空",
-        "referral-code-cannot-exceed-15-characters": "推薦碼不能超過 15 個字元",
-        "referral-code-already-exists": "推薦碼已存在",
-        "referral-code-available": "推薦碼可用",
-        "my-referral-code": "我的推薦碼",
-        "refer-a-new-user-to-get-50-points": "推薦新用戶獲得 50 積分",
-        "set-my-code": "設定我的推薦碼",
-        "set-my-referral-code": "設定我的推薦碼",
-        "once-set-this-referral-code-is-permanent-and-cannot-change": "設定後，此推薦碼將永久不變，無法更改。",
-        "max-15-characters-use-numbers-and-letters-only": "最多 15 個字元，僅可使用數字和字母。",
-        "confirm": "確認",
-        "verifyAddressModal": {
-          "verify-address": "驗證地址",
-          "please-sign-this-text-message-to-verify-that-you-are-the-owner-of-this-address": "請簽署此文字訊息以驗證你是該地址的所有者",
-          "cancel": "取消",
-          "sign": "簽署"
-        }
-      },
-      "code-set-successfully": "推薦碼設定成功",
-      "initialPointsClaimEnded": "初始積分領取已結束",
-      "firstRoundEnded": "🎉 Rabby Points 第一輪已結束",
-      "secondRoundEnded": "🎉 Rabby Points 第二輪已結束"
     },
     "customTestnet": {
       "title": "自訂網絡",
@@ -2987,7 +2917,6 @@
         "title": "你的 Rabby Wallet 已準備好！"
       },
       "importSeedPhrase": {
-        "title": "匯入助記詞",
         "createWallet": "建立一個錢包",
         "noWallet": "還沒有助記詞或私鑰？"
       },
@@ -3156,9 +3085,7 @@
         "Issuedby": "發行方",
         "FDV": "FDV",
         "listBy": "由 {{name}} 收錄",
-        "gasToken": "Gas 代幣",
-        "scamWarningTips": "這是低品質代幣，可能存在詐騙風險。",
-        "verifyDangerTips": "這是一個詐騙代幣"
+        "gasToken": "Gas 代幣"
       },
       "searchWeb": {
         "searching": "相關結果：",
@@ -4169,13 +4096,11 @@
         "frequency": "頻率",
         "start": "開始",
         "randomizeTooltip": "隨機化子訂單的下單時機與下單量，以降低可預測性。",
-        "liquidationPrice": "強平價",
         "slMustBeLowerThanCurrentPrice": "止蝕價格必須低於現價",
         "tpSl": "止賺 / 止蝕",
         "threeThirtySeconds": "30 秒",
         "runtimeTooLong": "執行時間必須小於 24 小時",
         "runtime": "執行時間",
-        "stopLossExpectedPnL": "止蝕：預期損益",
         "currentPosition": "目前倉位",
         "runtimeTips": "（5分鐘-24小時）",
         "maximumOrderSize": "最大下單量為 {{amount}}。",
@@ -4185,7 +4110,6 @@
         "sizePerSuborder": "每個子單的下單量",
         "sellShort": "賣出 / 做空",
         "triggerPrice": "觸發價",
-        "marginRequired": "所需保證金",
         "marginCross": "全倉",
         "tpMustBeLowerThanCurrentPrice": "止賺價格必須低於現價",
         "marginIsolated": "逐倉保證金",
@@ -4198,11 +4122,9 @@
         "reduceOnlyNoPositionTips": "你在此市場沒有未平倉倉位，因此無法使用僅減倉。此功能只會減少現有倉位，不會開立新倉位。",
         "invalidTpPrice": "無效的止賺價格",
         "end": "結束",
-        "liquidationPriceTooltip": "倉位風險較低，因此暫時沒有強平價。請注意，增加倉位或降低保證金將會增加風險。",
         "buyLong": "買入 / 開多",
         "enableTrading": "啟用永續合約交易",
         "slMustBeHigherThanCurrentPrice": "止蝕價格必須高於現價。",
-        "takeProfitExpectedPnL": "止賺，預期盈虧",
         "minutes": "分鐘",
         "tpBuyMustBeLowerThanMidPrice": "買入委託價格必須低於中位價",
         "invalidSlPrice": "無效的止蝕價格",

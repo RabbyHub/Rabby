@@ -407,8 +407,6 @@
         "login": "Đăng nhập",
         "deposit": "Nạp tiền",
         "chainNotSupported": "Chuỗi này không được GasAccount hỗ trợ.",
-        "depositTips": "Để hoàn thành việc gửi tiền vào GasAccount, giao dịch này sẽ bị hủy. Bạn sẽ cần thực hiện lại giao dịch sau khi gửi tiền.",
-        "loginTips": "Để hoàn tất đăng nhập GasAccount, giao dịch này sẽ bị bỏ qua. Bạn sẽ cần thực hiện lại sau khi đăng nhập.",
         "loginFirst": "Vui lòng đăng nhập vào GasAccount trước",
         "signWithHardwareWalletToUse": "Bạn cần ký bằng {{brand}} để sử dụng"
       },
@@ -1053,7 +1051,6 @@
       "this-exchange-is-not-enabled-to-trade-by-you": "Bạn không thể giao dịch qua sàn này.",
       "view-quotes": "Xem báo giá",
       "slippage-tolerance": "Mức trượt giá cho phép",
-      "fetch-best-quote": "Lấy báo giá tốt nhất",
       "exchanges": "Sàn giao dịch",
       "max": "TỐI ĐA",
       "gas-fee": "Phí gas: {{gasUsed}}",
@@ -1443,7 +1440,6 @@
           "title": "Cập nhật có sẵn"
         },
         "features": {
-          "rabbyPoints": "Rabby Points",
           "searchDapps": "Tìm kiếm Dapps",
           "connectedDapp": "Dapps đã kết nối",
           "lockWallet": "Khóa Ví",
@@ -1762,17 +1758,6 @@
         "desc": "Nạp tiền vào ví để sử dụng Web3",
         "addAssets": "Thêm tài sản"
       }
-    },
-    "nft": {
-      "empty": {
-        "title": "Không có NFT được đánh dấu sao",
-        "description": "Bạn có thể chọn NFT từ \"All\" và thêm vào \"Starred\""
-      },
-      "all": "Tất cả",
-      "noNft": "Không có NFT",
-      "title": "NFT",
-      "floorPrice": "/ Giá sàn:",
-      "starred": "Đã đánh dấu ({{count}})"
     },
     "newAddress": {
       "addContacts": {
@@ -2519,61 +2504,6 @@
       "searchPlaceholder": "Tìm kiếm tên Dapp",
       "searchButton": "Tìm kiếm"
     },
-    "rabbyPoints": {
-      "claimItem": {
-        "go": "Đi",
-        "claim": "Nhận",
-        "disabledTip": "Hiện không có điểm nào để nhận.",
-        "claimed": "Đã nhận",
-        "earnTip": "Giới hạn một lần trong ngày. Vui lòng kiếm điểm sau 00:00 UTC+0"
-      },
-      "claimModal": {
-        "MetaMaskSwap": "MetaMask Swap",
-        "walletBalance": "Số dư ví",
-        "title": "Nhận Điểm Khởi Đầu",
-        "snapshotTime": "Thời gian chụp ảnh: {{time}}",
-        "rabbyUser": "Rabby Người Dùng Đang Kích Hoạt",
-        "addressBalance": "Số dư ví",
-        "placeholder": "Nhập mã giới thiệu để nhận thêm điểm (tùy chọn)",
-        "referral-code": "Mã Giới Thiệu",
-        "rabbyDesktopGenesisNft": "Rabby Desktop Genesis NFT",
-        "rabbyValuedUserBadge": "Huy hiệu Người dùng Rabby danh giá",
-        "claim": "Nhận",
-        "activeStats": "Trạng thái hoạt động",
-        "season2": "Mùa 2",
-        "cantUseOwnCode": "Bạn không thể sử dụng mã giới thiệu của chính mình.",
-        "invalid-code": "mã không hợp lệ"
-      },
-      "referralCode": {
-        "verifyAddressModal": {
-          "cancel": "Hủy bỏ",
-          "sign": "Ký",
-          "verify-address": "Xác minh địa chỉ",
-          "please-sign-this-text-message-to-verify-that-you-are-the-owner-of-this-address": "Vui lòng ký thông điệp văn bản này để xác nhận rằng bạn là chủ sở hữu của địa chỉ này."
-        },
-        "my-referral-code": "Mã giới thiệu của tôi",
-        "referral-code-available": "Mã giới thiệu có sẵn",
-        "referral-code-already-exists": "Mã giới thiệu đã tồn tại",
-        "referral-code-cannot-be-empty": "Mã giới thiệu không được để trống",
-        "refer-a-new-user-to-get-50-points": "Giới thiệu một người dùng mới để nhận 50 điểm",
-        "referral-code-cannot-exceed-15-characters": "Mã giới thiệu không được vượt quá 15 ký tự.",
-        "confirm": "Xác nhận",
-        "once-set-this-referral-code-is-permanent-and-cannot-change": "Khi đã thiết lập, mã giới thiệu này sẽ là vĩnh viễn và không thể thay đổi.",
-        "set-my-code": "Đặt mã của tôi",
-        "set-my-referral-code": "Đặt mã giới thiệu của tôi",
-        "max-15-characters-use-numbers-and-letters-only": "Tối đa 15 ký tự, chỉ sử dụng số và chữ cái."
-      },
-      "top-100": "Top 100",
-      "referral-code-copied": "Mã giới thiệu đã được sao chép",
-      "title": "Rabby Points",
-      "earn-points": "Kiếm Điểm",
-      "out-of-x-current-total-points": "Ngoài {{total}} Điểm Tổng Phân Phối",
-      "share-on": "Chia sẻ trên",
-      "initialPointsClaimEnded": "Đợt nhận Điểm ban đầu đã kết thúc",
-      "secondRoundEnded": "🎉 Vòng thứ hai của Rabby Points đã kết thúc",
-      "firstRoundEnded": "🎉 Vòng đầu tiên của Rabby Points đã kết thúc",
-      "code-set-successfully": "Mã giới thiệu đã được thiết lập thành công"
-    },
     "customTestnet": {
       "CustomTestnetForm": {
         "name": "Tên mạng",
@@ -2939,7 +2869,6 @@
         "desc": "Tìm Rabby Wallet và ghim nó"
       },
       "importSeedPhrase": {
-        "title": "Nhập cụm từ khôi phục",
         "createWallet": "Tạo một ví",
         "noWallet": "Bạn chưa có cụm từ khôi phục hoặc khóa riêng?"
       },
@@ -3104,11 +3033,9 @@
       },
       "tokenItem": {
         "listBy": "Danh sách bởi {{name}}",
-        "verifyDangerTips": "Đây là một token lừa đảo.",
         "Issuedby": "Phát hành bởi",
         "gasToken": "Token Gas",
-        "FDV": "FDV",
-        "scamWarningTips": "Đây là một token chất lượng thấp và có thể là một trò lừa đảo."
+        "FDV": "FDV"
       },
       "searchWeb": {
         "searchTips": "Tìm kiếm trên web",
@@ -4128,15 +4055,12 @@
         "runtime": "Thời gian chạy",
         "randomize": "Ngẫu nhiên",
         "enableTrading": "Kích hoạt giao dịch hợp đồng vĩnh viễn",
-        "marginRequired": "Ký quỹ cần thiết",
         "tpMustBeLowerThanCurrentPrice": "Giá chốt lời phải thấp hơn giá hiện tại.",
         "tpSlTips": "Đặt các lệnh TP/SL thị trường đơn giản. Đối với các tính năng nâng cao như giá giới hạn hoặc TP/SL một phần, hãy đặt TP/SL trong một vị thế đang mở.",
         "slMustBeLowerThanCurrentPrice": "Giá dừng lỗ phải thấp hơn giá hiện tại.",
         "marginUsage": "Mức sử dụng ký quỹ",
         "slMustBeHigherThanCurrentPrice": "Giá dừng lỗ phải cao hơn giá hiện tại.",
         "orderValue": "Giá trị lệnh",
-        "liquidationPrice": "Giá thanh lý",
-        "liquidationPriceTooltip": "Rủi ro vị thế đang ở mức thấp, nên hiện tại không có giá thanh lý. Lưu ý rằng việc tăng vị thế hoặc giảm ký quỹ sẽ làm tăng rủi ro.",
         "enterAmount": "Vui lòng nhập số lượng",
         "hours": "Giờ",
         "invalidSlPrice": "Giá dừng lỗ không hợp lệ",
@@ -4149,9 +4073,7 @@
         "runtimeTips": "(5 phút - 24 giờ)",
         "tpSellMustBeHigherThanMidPrice": "Giá đặt lệnh bán phải cao hơn giá giữa.",
         "marginCross": "Ký quỹ chéo",
-        "stopLossExpectedPnL": "PnL dự kiến khi cắt lỗ",
         "reduceOnlyTooLarge": "Chỉ giảm quá lớn",
-        "takeProfitExpectedPnL": "PnL dự kiến khi chốt lời",
         "startPrice": "Giá bắt đầu",
         "tpSl": "Chốt lời / Cắt lỗ",
         "slSellMustBeLowerThanMidPrice": "Giá lệnh dừng bán phải thấp hơn giá giữa.",

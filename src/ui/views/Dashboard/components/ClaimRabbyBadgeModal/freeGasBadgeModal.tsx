@@ -1,7 +1,5 @@
 import ImgRabbyBadgeBgSemicircleShortLight from '@/ui/assets/badge/free-gas-bg-semicircle.svg';
-// import ImgRabbyBadgeBgSemicircleShortDark from '@/ui/assets/badge/bg-semicircle-s-dark.svg';
 import ImgRabbyBadgeBgSemicircleNoCodeLight from '@/ui/assets/badge/free-gas-bg-semicircle-nocode.svg';
-// import ImgRabbyBadgeBgSemicircleNoCodeDark from '@/ui/assets/badge/bg-semicircle-nocode-dark.svg';
 import { Modal } from '@/ui/component';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 

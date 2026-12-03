@@ -492,8 +492,6 @@
         "loginFirst": "Bitte loggen Sie sich zuerst bei GasAccount ein.",
         "useGasAccount": "Verwenden Sie GasAccount",
         "chainNotSupported": "Diese Kette wird von GasAccount nicht unterstützt",
-        "loginTips": "Um den GasAccount-Login abzuschließen, wird diese Transaktion verworfen. Sie müssen sie nach dem Login erneut erstellen.",
-        "depositTips": "Um die GasAccount-Einzahlung abzuschließen, wird diese Transaktion verworfen. Sie müssen sie nach der Einzahlung erneut erstellen.",
         "signWithHardwareWalletToUse": "Sie müssen mit {{brand}} signieren, um diese Funktion zu nutzen"
       },
       "keystone": {
@@ -1069,7 +1067,6 @@
       "usd-after-fees": "≈ {{usd}} ",
       "Gas-fee-too-high": "Gas-Gebühr zu hoch",
       "source": "Quelle",
-      "fetch-best-quote": "Beste Angebote werden abgerufen",
       "no-slippage-for-wrap": "Kein Slippage für Wrap",
       "hidden-no-quote-rates_one": "{{count}} Kurs nicht verfügbar",
       "max": "MAX",
@@ -1345,7 +1342,6 @@
           "signatureRecord": "Signaturverlauf",
           "manageAddress": "Adressen verwalten",
           "connectedDapp": "Verbundene dApps",
-          "rabbyPoints": "Rabby Points",
           "searchDapps": "dApps durchsuchen",
           "gasTopUp": "Gas aufladen",
           "ecosystem": "Ökosystem"
@@ -1638,17 +1634,6 @@
         "desc": "Füge Guthaben hinzu, um Web3 zu nutzen",
         "addAssets": "Assets hinzufügen"
       }
-    },
-    "nft": {
-      "floorPrice": "/ Mindestpreis (Floor):",
-      "title": "NFT",
-      "all": "Alle",
-      "starred": "Favoriten ({{count}})",
-      "empty": {
-        "title": "Keine favorisierten NFTs",
-        "description": "Sie können NFTs aus \"Alle\" auswählen und zu \"Favoriten\" hinzufügen"
-      },
-      "noNft": "Keine NFTs"
     },
     "newAddress": {
       "title": "Adresse hinzufügen",
@@ -2522,61 +2507,6 @@
       "searchButton": "Suchen",
       "searchPlaceholder": "DApp-Namen suchen"
     },
-    "rabbyPoints": {
-      "claimItem": {
-        "go": "Los",
-        "disabledTip": "Derzeit keine Punkte zu beanspruchen",
-        "claim": "Beanspruchen",
-        "claimed": "Beansprucht",
-        "earnTip": "Tägliches Limit erreicht. Nach 00:00 Uhr (UTC+0) können Sie wieder Punkte verdienen"
-      },
-      "claimModal": {
-        "rabbyValuedUserBadge": "Rabby-Badge für treue Nutzer",
-        "addressBalance": "Wallet-Guthaben",
-        "MetaMaskSwap": "MetaMask Swap",
-        "rabbyUser": "Aktiver Rabby-Nutzer",
-        "placeholder": "Geben Sie den Empfehlungscode für zusätzliche Punkte ein (optional)",
-        "claim": "Beanspruchen",
-        "snapshotTime": "Snapshot-Zeitpunkt: {{time}}",
-        "title": "Anfängliche Punkte beanspruchen",
-        "walletBalance": "Wallet-Guthaben",
-        "activeStats": "Aktivitätsstatus",
-        "season2": "Saison 2",
-        "invalid-code": "ungültiger Code",
-        "rabbyDesktopGenesisNft": "Rabby Desktop Genesis NFT",
-        "referral-code": "Empfehlungscode",
-        "cantUseOwnCode": "Sie können Ihren eigenen Empfehlungscode nicht verwenden."
-      },
-      "referralCode": {
-        "verifyAddressModal": {
-          "sign": "Unterschreiben",
-          "please-sign-this-text-message-to-verify-that-you-are-the-owner-of-this-address": "Bitte unterschreiben Sie diese Textnachricht, um zu verifizieren, dass Sie der Besitzer dieser Adresse sind.",
-          "cancel": "Abbrechen",
-          "verify-address": "Adresse überprüfen"
-        },
-        "set-my-referral-code": "Meinen Empfehlungscode festlegen",
-        "referral-code-already-exists": "Empfehlungscode existiert bereits",
-        "confirm": "Bestätigen",
-        "set-my-code": "Code festlegen",
-        "my-referral-code": "Mein Empfehlungscode",
-        "referral-code-available": "Empfehlungscode verfügbar",
-        "referral-code-cannot-be-empty": "Empfehlungscode darf nicht leer sein",
-        "once-set-this-referral-code-is-permanent-and-cannot-change": "Sobald dieser Empfehlungscode festgelegt ist, ist er dauerhaft und kann nicht mehr geändert werden.",
-        "refer-a-new-user-to-get-50-points": "Einen neuen Nutzer empfehlen und 50 Punkte erhalten",
-        "max-15-characters-use-numbers-and-letters-only": "Maximal 15 Zeichen; nur Zahlen und Buchstaben verwenden.",
-        "referral-code-cannot-exceed-15-characters": "Empfehlungscode darf 15 Zeichen nicht überschreiten"
-      },
-      "top-100": "Top 100",
-      "title": "Rabby Points",
-      "earn-points": "Punkte verdienen",
-      "share-on": "Teilen auf",
-      "referral-code-copied": "Empfehlungscode kopiert",
-      "out-of-x-current-total-points": "Von insgesamt {{total}} verteilten Punkten",
-      "firstRoundEnded": "🎉 Die erste Runde der Rabby Points ist beendet",
-      "initialPointsClaimEnded": "Die Beanspruchung der anfänglichen Punkte ist beendet",
-      "secondRoundEnded": "🎉 Die zweite Runde von Rabby Points ist beendet",
-      "code-set-successfully": "Empfehlungscode erfolgreich festgelegt"
-    },
     "customTestnet": {
       "CustomTestnetForm": {
         "nativeTokenSymbol": "Währungssymbol",
@@ -2942,7 +2872,6 @@
         "desc": "Suchen Sie Rabby Wallet und heften Sie die Erweiterung an."
       },
       "importSeedPhrase": {
-        "title": "Seed-Phrase importieren",
         "createWallet": "Wallet erstellen",
         "noWallet": "Sie haben noch keine Seed-Phrase oder keinen privaten Schlüssel?"
       },
@@ -3108,9 +3037,7 @@
       "tokenItem": {
         "listBy": "Gelistet von {{name}}",
         "FDV": "FDV",
-        "scamWarningTips": "Das ist ein Token von geringer Qualität und könnte ein Betrug sein.",
         "gasToken": "Gas-Token",
-        "verifyDangerTips": "Dies ist ein Scam-Token",
         "Issuedby": "Ausgestellt von"
       },
       "searchWeb": {
@@ -4117,9 +4044,7 @@
         "totalOrders": "Gesamtaufträge",
         "invalidTpPrice": "Ungültiger Take-Profit-Preis",
         "type": "Typ",
-        "liquidationPrice": "Liquidationspreis",
         "currentPosition": "Aktuelle Position",
-        "liquidationPriceTooltip": "Das Positionsrisiko ist gering, daher gibt es vorerst keinen Liquidationspreis. Beachten Sie, dass eine Erhöhung der Position oder eine Verringerung der Margin das Risiko erhöht.",
         "orderValue": "Auftragswert",
         "startPrice": "Startpreis",
         "randomize": "Randomisieren",
@@ -4134,7 +4059,6 @@
         "marginCross": "Cross-Margin",
         "tpMustBeLowerThanCurrentPrice": "Take-Profit-Preis muss niedriger als der aktuelle Preis sein.",
         "threeThirtySeconds": "30 Sekunden",
-        "marginRequired": "Erforderliche Marge",
         "frequency": "Frequenz",
         "placeOrder": "Auftrag platzieren",
         "triggerPrice": "Trigger-Preis",
@@ -4157,7 +4081,6 @@
         "aloTooLargeBuy": "Der Orderpreis muss unter dem besten Ask-Preis liegen.",
         "tpSellMustBeHigherThanMidPrice": "Der Preis des Verkaufsauftrags muss höher als der Mid-Preis sein.",
         "aloTooLargeSell": "Alo Auftragspreis muss höher sein als der höchste Geldkurs.",
-        "takeProfitExpectedPnL": "Take-Profit: erwarteter PnL",
         "reduceOnlyTooLarge": "Nur Reduzieren – zu groß",
         "reduceOnlyTips": "Diese Order eröffnet keine neue Position, egal wie groß die Ordergröße ist. Sie wird zum Zeitpunkt der Ausführung mit der bestehenden Position verglichen.",
         "reduceOnlyNoPositionTips": "„Nur reduzieren“ ist nicht verfügbar, da Sie in diesem Markt keine offene Position haben. Diese Option reduziert nur eine bestehende Position und eröffnet niemals eine neue.",
@@ -4165,7 +4088,6 @@
         "sizePerSuborder": "Größe pro Teilauftrag",
         "enableTrading": "Trading aktivieren",
         "tpSlTips": "Es werden einfache Market-TP/SL-Aufträge platziert. Erweiterte Funktionen wie Limitpreise oder partielle TP/SL können Sie in einer offenen Position festlegen.",
-        "stopLossExpectedPnL": "Stop-Loss erwartetes PnL",
         "slBuyMustBeHigherThanMidPrice": "Der Stop-Kaufsorder-Preis muss höher als der Mid-Preis sein.",
         "randomizeTooltip": "Randomisiert das Timing und die Größe von Teilaufträgen, um die Vorhersagbarkeit zu verringern.",
         "deposit": "Einzahlen",

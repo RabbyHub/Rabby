@@ -485,8 +485,6 @@
         "notEnough": "Gasが不足しています。Gas残高: {{usd}}",
         "WalletConnectTips": "GasAccountではWalletConnectはサポートされていません。",
         "deposit": "入金",
-        "loginTips": "GasAccountログインを完了するために、このトランザクションは破棄されます。ログイン後に再作成する必要があります。",
-        "depositTips": "GasAccountの入金を完了するためには、この取引は破棄されます。入金後に再度作成する必要があります。",
         "signWithHardwareWalletToUse": "{{brand}}でサインインする必要があります"
       },
       "keystone": {
@@ -1078,7 +1076,6 @@
       "no-fees-for-wrap": "Wrap に Rabby 手数料はかかりません",
       "Auto": "自動",
       "no-quote-found": "見積もりが見つかりませんでした",
-      "fetch-best-quote": "最適な見積もりを取得中",
       "source": "ソース",
       "price-impact": "価格への影響",
       "two-step-approve-details": "トークン USDT の許可変更には 2 つのトランザクションが必要です。まず、許可をゼロにリセットし、その後に新しい許可の値を設定する必要があります。",
@@ -1347,7 +1344,6 @@
           "connectedDapp": "接続されたDapp",
           "gasTopUp": "ガス補充",
           "searchDapps": "Dappsを検索",
-          "rabbyPoints": "Rabby Points",
           "ecosystem": "エコシステム"
         },
         "settings": {
@@ -1638,17 +1634,6 @@
         "desc": "Web3を利用するにはウォレットに入金してください",
         "addAssets": "資産を追加"
       }
-    },
-    "nft": {
-      "floorPrice": "/ フロア価格:",
-      "title": "NFT",
-      "all": "全て",
-      "starred": "スター付き ({{count}})",
-      "empty": {
-        "title": "スター付きNFTなし",
-        "description": "「全て」からNFTを選択し、「スター付き」に追加できます"
-      },
-      "noNft": "NFTがありません"
     },
     "newAddress": {
       "title": "アドレスを追加",
@@ -2522,61 +2507,6 @@
       "searchButton": "検索",
       "searchPlaceholder": "Dapp名を検索"
     },
-    "rabbyPoints": {
-      "claimItem": {
-        "go": "行く",
-        "claim": "受け取る",
-        "claimed": "受取済み",
-        "disabledTip": "現在は獲得できるポイントがありません",
-        "earnTip": "1日1回の制限があります。00:00 UTC+0以降にポイントを獲得してください。"
-      },
-      "claimModal": {
-        "addressBalance": "ウォレット残高",
-        "claim": "受け取る",
-        "rabbyUser": "Rabby アクティブユーザー",
-        "placeholder": "リファラルコードを入力して追加ポイントを獲得 (オプション)",
-        "MetaMaskSwap": "MetaMask Swap",
-        "snapshotTime": "スナップショット時間: {{time}}",
-        "title": "初期ポイントを申請する",
-        "rabbyDesktopGenesisNft": "Rabby Desktop Genesis NFT",
-        "season2": "シーズン2",
-        "rabbyValuedUserBadge": "Rabby優良ユーザーバッジ",
-        "walletBalance": "ウォレット残高",
-        "cantUseOwnCode": "自分の紹介コードを使用することはできません。",
-        "referral-code": "紹介コード",
-        "activeStats": "アクティブステータス",
-        "invalid-code": "無効なコード"
-      },
-      "referralCode": {
-        "verifyAddressModal": {
-          "verify-address": "アドレスを確認",
-          "cancel": "キャンセル",
-          "please-sign-this-text-message-to-verify-that-you-are-the-owner-of-this-address": "このアドレスの所有者であることを確認するために、このテキストメッセージに署名してください。",
-          "sign": "署名"
-        },
-        "confirm": "確認",
-        "referral-code-already-exists": "紹介コードは既に存在します",
-        "once-set-this-referral-code-is-permanent-and-cannot-change": "設定されると、この紹介コードは永久的で変更できません。",
-        "my-referral-code": "私の紹介コード",
-        "refer-a-new-user-to-get-50-points": "新しいユーザーを紹介して50ポイントを獲得",
-        "set-my-code": "マイコードを設定する",
-        "referral-code-available": "紹介コード利用可能",
-        "referral-code-cannot-be-empty": "紹介コードを空にすることはできません。",
-        "set-my-referral-code": "リファーラルコードを設定する",
-        "referral-code-cannot-exceed-15-characters": "紹介コードは15文字を超えることはできません",
-        "max-15-characters-use-numbers-and-letters-only": "最大 15 文字、数字と文字のみを使用してください。"
-      },
-      "top-100": "トップ 100",
-      "title": "Rabby Points",
-      "share-on": "シェアする",
-      "out-of-x-current-total-points": "{{total}} 点数の合計中",
-      "earn-points": "ポイントを獲得",
-      "referral-code-copied": "紹介コードをコピーしました。",
-      "initialPointsClaimEnded": "初期ポイントの受取期間は終了しました",
-      "firstRoundEnded": "🎉 第1回のRabby Pointsは終了しました",
-      "secondRoundEnded": "🎉 Rabby Points の第2ラウンドが終了しました",
-      "code-set-successfully": "リファーラルコードが正常に設定されました"
-    },
     "customTestnet": {
       "CustomTestnetForm": {
         "rpcUrlRequired": "RPC URLを入力してください。",
@@ -2942,7 +2872,6 @@
         "desc": "Rabby Walletを見つけてピン留めしてください。"
       },
       "importSeedPhrase": {
-        "title": "シードフレーズをインポート",
         "createWallet": "ウォレットを作成する",
         "noWallet": "まだシードフレーズやプライベートキーをお持ちではありませんか？"
       },
@@ -3109,9 +3038,7 @@
         "gasToken": "ガストークン",
         "Issuedby": "発行元",
         "FDV": "FDV",
-        "listBy": "{{name}}によるリスト",
-        "verifyDangerTips": "これは詐欺トークンです",
-        "scamWarningTips": "これは低品質のトークンであり、詐欺の可能性があります。"
+        "listBy": "{{name}}によるリスト"
       },
       "searchWeb": {
         "noResults": "結果がありません",
@@ -4120,12 +4047,9 @@
         "reduceOnlyTips": "この注文は、注文サイズがどれだけ大きくても新規ポジションを開くことはありません。実行時点で既存のポジションと照合されます。",
         "reduceOnlyNoPositionTips": "この市場に未決済のポジションがないため、「建玉削減のみ」は利用できません。既存のポジションを減らすだけで、新規ポジションを開くことはありません。",
         "marginCross": "クロスマージン",
-        "takeProfitExpectedPnL": "利確 予想損益",
         "runtime": "実行時",
-        "liquidationPrice": "清算価格",
         "slSellMustBeLowerThanMidPrice": "ストップ売り注文価格はミッド価格より低く設定してください。",
         "sizePerSuborder": "サブオーダーごとのサイズ",
-        "marginRequired": "必要証拠金",
         "sellShort": "売り / ショート",
         "orderValue": "注文金額",
         "endPrice": "終了価格",
@@ -4139,7 +4063,6 @@
         "triggerPrice": "トリガー価格",
         "aloTooLargeBuy": "Alo 注文価格は、最良の売値より低くなければなりません。",
         "runtimeTooShort": "実行時間は5分以上である必要があります。",
-        "liquidationPriceTooltip": "ポジションリスクは低い為、現時点では清算価格はありません。ポジションを増やすこと、または証拠金を減らすことはリスクを高めます。",
         "maximumOrderSize": "最大注文数量は {{amount}}",
         "availableFunds": "利用可能資金",
         "frequency": "頻度",
@@ -4154,7 +4077,6 @@
         "invalidSlPrice": "ストップロス価格が無効です",
         "aloTooLargeSell": "Aloの注文価格は、最良買い気配価格より高くなければなりません。",
         "totalOrders": "合計注文数",
-        "stopLossExpectedPnL": "ストップロス 予想含み損益",
         "slBuyMustBeHigherThanMidPrice": "ストップ買い注文の価格はミッド価格より高くなければなりません。",
         "marginUsage": "証拠金の利用状況",
         "runtimeTips": "(5分-24時間)",
