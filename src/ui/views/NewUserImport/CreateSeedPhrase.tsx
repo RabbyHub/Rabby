@@ -8,7 +8,6 @@ import { useTranslation } from 'react-i18next';
 import { useWallet } from '@/ui/utils';
 import { useAsync } from 'react-use';
 import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
-import { ReactComponent as RcIconTips } from '@/ui/assets/new-user-import/tips.svg';
 import { PasswordCard } from './PasswordCard';
 import { useMemoizedFn, useMount } from 'ahooks';
 import { useImportMnemonicsStore } from '@/ui/state/importMnemonics';

@@ -4,7 +4,6 @@ import Popup, { PopupProps } from '@/ui/component/Popup';
 import { useTranslation } from 'react-i18next';
 import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
 import clsx from 'clsx';
-import { ReactComponent as RcIconInfo } from 'ui/assets/perps/RcIconInfoCC.svg';
 import { ReactComponent as RcIconModeSwitch } from 'ui/assets/perps/IconModeSwitch.svg';
 import { useMemoizedFn } from 'ahooks';
 import { MarketData } from '@/ui/state/perps';

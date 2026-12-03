@@ -1,7 +1,6 @@
 import clsx from 'clsx';
 import React from 'react';
 import { ReactComponent as LowValueSVG } from '@/ui/assets/dashboard/low-value.svg';
-import { ReactComponent as LowValueArrowSVG } from '@/ui/assets/dashboard/low-value-arrow.svg';
 import { AbstractPortfolioToken } from '@/ui/utils/portfolio/types';
 import BigNumber from 'bignumber.js';
 import { splitNumberByStep, useCommonPopupView } from '@/ui/utils';

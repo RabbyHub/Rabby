@@ -5,7 +5,6 @@ import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
 import { DARK_MODE_TYPE } from '@/constant';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-import { ReactComponent as IconPerpsWallet } from '@/ui/assets/perps/IconPerpsWallet.svg';
 import { useHistory, useLocation } from 'react-router-dom';
 import { DepositPending } from '../DepositWithdrawModal/DepositPending';
 import { PopupType } from '../../index';

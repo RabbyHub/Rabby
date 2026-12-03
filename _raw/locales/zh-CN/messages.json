@@ -263,7 +263,6 @@
           "signatureRecord": "签名记录",
           "searchDapps": "搜索 Dapp",
           "gasTopUp": "Gas 充值",
-          "rabbyPoints": "Rabby 积分",
           "ecosystem": "生态系统"
         },
         "followUs": "关注我们",
@@ -366,8 +365,6 @@
       "tokenDetail": {
         "blockedTip": "已隐藏的代币将不会显示在代币列表中",
         "blocked": "隐藏",
-        "selectedCustom": "该代币未被 Rabby 收录。\n你已手动添加该代币。",
-        "notSelectedCustom": "该代币未被 Rabby 收录。\n打开开关后，它将被添加到代币列表。",
         "customized": "已添加",
         "scamTx": "诈骗交易",
         "txFailed": "失败",
@@ -584,17 +581,6 @@
       "title": "{{count}} 条链已集成",
       "mainnet": "主网",
       "testnet": "测试网"
-    },
-    "nft": {
-      "floorPrice": "/ 地板价：",
-      "title": "NFT",
-      "all": "全部",
-      "starred": "已收藏 ({{count}})",
-      "empty": {
-        "title": "没有已收藏的 NFT",
-        "description": "你可以从“全部”中选择 NFT 添加到“已收藏”"
-      },
-      "noNft": "无 NFT"
     },
     "newAddress": {
       "title": "添加地址",
@@ -1620,9 +1606,7 @@
         "WalletConnectTips": "GasAccount 不支持 WalletConnect",
         "useGasAccount": "使用 GasAccount",
         "gotIt": "知道了",
-        "chainNotSupported": "GasAccount 不支持此链",
-        "loginTips": "要完成 GasAccount 登录，此交易将被放弃。你需要在登录后重新发起。",
-        "depositTips": "要完成 GasAccount 充值，此交易将被丢弃。充值完成后，你需要重新发起交易。"
+        "chainNotSupported": "GasAccount 不支持此链"
       },
       "iGotIt": "我明白了",
       "extraFeeProtectionBlocked": "额外费用保护已拦截此签名请求。如仍需签名，请在设置中关闭该功能"
@@ -2136,7 +2120,6 @@
       "max": "最大值",
       "hidden-no-quote-rates_other": "{{count}} 个报价不可用",
       "No-available-quote": "暂无报价",
-      "fetch-best-quote": "正在获取最佳报价",
       "two-step-approve-details": "USDT 需要 2 笔交易才能更改授权额度。你需要先将授权额度重置为 0，然后再设置新的授权额度。",
       "understandRisks": "我了解风险并想继续",
       "approve": "授权",
@@ -2440,61 +2423,6 @@
       "foundDapps": "找到 <2>{{count}}</2> 个 Dapp",
       "totalDapps": "共 <2>{{count}}</2> 个 Dapp"
     },
-    "rabbyPoints": {
-      "title": "Rabby 积分",
-      "out-of-x-current-total-points": "共分发 {{total}} 积分",
-      "share-on": "分享到",
-      "referral-code-copied": "已复制推荐码",
-      "earn-points": "赚取积分",
-      "top-100": "前100名",
-      "claimItem": {
-        "claim": "领取",
-        "disabledTip": "当前没有可领取的积分",
-        "go": "前往",
-        "earnTip": "每天仅限一次。请在 UTC+0 时区的 00:00 后再次赚取积分",
-        "claimed": "已领取"
-      },
-      "claimModal": {
-        "title": "领取初始积分",
-        "snapshotTime": "快照时间：{{time}}",
-        "placeholder": "输入推荐码获取额外积分（可选）",
-        "claim": "领取",
-        "addressBalance": "钱包余额",
-        "MetaMaskSwap": "MetaMask 兑换",
-        "rabbyUser": "Rabby 活跃用户",
-        "rabbyValuedUserBadge": "Rabby 重要用户徽章",
-        "rabbyDesktopGenesisNft": "Rabby Desktop Genesis NFT",
-        "walletBalance": "钱包余额",
-        "activeStats": "活跃状态",
-        "referral-code": "推荐码",
-        "invalid-code": "无效的推荐码",
-        "cantUseOwnCode": "你不能使用自己的推荐码。",
-        "season2": "第二季"
-      },
-      "referralCode": {
-        "referral-code-cannot-be-empty": "推荐码不能为空",
-        "referral-code-cannot-exceed-15-characters": "推荐码不能超过 15 个字符",
-        "referral-code-already-exists": "推荐码已存在",
-        "referral-code-available": "推荐码可用",
-        "my-referral-code": "我的推荐码",
-        "refer-a-new-user-to-get-50-points": "推荐一位新用户可获得 50 积分",
-        "set-my-code": "设置我的推荐码",
-        "set-my-referral-code": "设置我的推荐码",
-        "once-set-this-referral-code-is-permanent-and-cannot-change": "一旦设置，此推荐码将永久不变。",
-        "max-15-characters-use-numbers-and-letters-only": "最多 15 个字符，只能使用数字和字母。",
-        "confirm": "确认",
-        "verifyAddressModal": {
-          "verify-address": "验证地址",
-          "please-sign-this-text-message-to-verify-that-you-are-the-owner-of-this-address": "请签署此文本消息以验证你是此地址的所有者",
-          "cancel": "取消",
-          "sign": "签名"
-        }
-      },
-      "code-set-successfully": "推荐码设置成功",
-      "initialPointsClaimEnded": "初始积分领取已结束",
-      "firstRoundEnded": "🎉 第一轮 Rabby 积分已结束",
-      "secondRoundEnded": "🎉 第二轮 Rabby 积分已结束"
-    },
     "customTestnet": {
       "title": "自定义网络",
       "desc": "Rabby 无法验证自定义网络的安全性，请仅添加可信网络。",
@@ -2705,37 +2633,6 @@
       "duration-day-hour-min": "{{days}} 天 {{hours}} 小时 {{minutes}} 分钟"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "socialsTitle": "参与其中",
-          "arcadeBtn": "立即游玩",
-          "earnTitle": "赚取",
-          "airdropBtn": "赚取积分",
-          "airdrop": "空投",
-          "earnDesc": "质押你的 $S",
-          "migrateBtn": "即将推出",
-          "migrateTitle": "迁移",
-          "migrateDesc": "→",
-          "airdropDesc": "约 2 亿枚 S 空投给 Opera 和 Sonic 用户。",
-          "arcadeDesc": "玩免费游戏以赚取 S 空投积分。",
-          "earnBtn": "即将推出"
-        },
-        "points": {
-          "referralCodeCopied": "推荐码已复制",
-          "pointsDashboardBtn": "开始赚取积分",
-          "getReferralCode": "获取推荐码",
-          "errorTitle": "无法加载积分",
-          "sonicPoints": "Sonic 积分",
-          "today": "今天",
-          "sonicArcadeBtn": "开始游玩",
-          "shareOn": "分享至",
-          "pointsDashboard": "积分仪表板",
-          "sonicArcade": "Sonic Arcade",
-          "referralCode": "推荐码",
-          "retry": "重试",
-          "errorDesc": "加载你的积分时出错。请重试。"
-        }
-      },
       "dbk": {
         "home": {
           "bridge": "跨链至 DBK 链",
@@ -3028,7 +2925,6 @@
         "title": "你的 Rabby Wallet 已准备就绪！"
       },
       "importSeedPhrase": {
-        "title": "导入助记词",
         "createWallet": "创建钱包",
         "noWallet": "还没有助记词或私钥？"
       },
@@ -3156,8 +3052,6 @@
         "Issuedby": "发行方",
         "listBy": "由 {{name}} 收录",
         "FDV": "FDV",
-        "verifyDangerTips": "这是诈骗代币",
-        "scamWarningTips": "这是低质量代币，可能存在诈骗风险。",
         "gasToken": "Gas 代币"
       },
       "searchWeb": {
@@ -3291,10 +3185,6 @@
       "sendToImportedAddress": "发送到导入的地址"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "netWorth": "净资产",
-        "appChainTips": "Hyperliquid & Polymarket 账户不包括在内"
-      },
       "UpdateButton": {
         "updating": "正在更新数据",
         "updatedAgo": "数据已于 <1/> <2>{{timeText}}</2> <3/> 前更新"
@@ -3711,7 +3601,6 @@
       "title": "Perps",
       "price": "价格",
       "TakeProfit": "止盈",
-      "logInPerpsAccount": "登录我的 Perps 账户",
       "back": "返回",
       "deleteAgentSuccess": "代理已成功删除",
       "takeProfitTipsLong": "止盈价格必须高于当前价格",
@@ -3726,7 +3615,6 @@
       "closeAll": "全部平仓",
       "dailyVolume": "24小时成交量",
       "openInterest": "未平仓量",
-      "logInTips": "使用你的地址登录并存入资金，开始交易 Perps。",
       "pending": "待成交",
       "lastUsed": "最近使用",
       "marginCross": "保证金（全仓）",
@@ -3762,7 +3650,6 @@
       "takeProfitTipsShort": "止盈价必须低于当前价格。",
       "positions": "持仓",
       "selectTokenToDeposit": "请选择要充值的代币",
-      "learnAboutPerps": "了解 Perps",
       "stopLoss": "止损",
       "liquidationPrice": "强平价",
       "providerFeeTips": "Hyperliquid 手续费：{{fee}}",
@@ -4157,7 +4044,6 @@
         "insufficientBalance": "余额不足",
         "placeOrder": "下单",
         "runtimeTooShort": "运行时长必须大于 5 分钟",
-        "marginRequired": "所需保证金",
         "tpSl": "止盈 / 止损",
         "reduceOnly": "仅减仓",
         "tpMustBeLowerThanCurrentPrice": "止盈价格必须低于当前价格",
@@ -4170,7 +4056,6 @@
         "slMustBeLowerThanCurrentPrice": "止损价格必须低于当前价格",
         "randomize": "随机化",
         "slMustBeHigherThanCurrentPrice": "止损价格必须高于当前价格",
-        "takeProfitExpectedPnL": "止盈：预期盈亏",
         "atLeastTwoOrders": "至少需要两笔订单",
         "sellShort": "卖出 / 做空",
         "tpMustBeHigherThanCurrentPrice": "止盈价格必须高于当前价格。",
@@ -4178,7 +4063,6 @@
         "enterAmount": "请输入数量",
         "startPrice": "起始价格",
         "availableFunds": "可用保证金",
-        "liquidationPrice": "强平价",
         "reduceOnlyTips": "此订单无论委托数量有多大，都不会开启新的仓位。它将在执行时与现有仓位进行比较。",
         "reduceOnlyNoPositionTips": "你在此市场没有未平仓仓位，因此无法使用仅减仓。此功能只会减少现有仓位，不会开立新仓位。",
         "orderValue": "下单金额",
@@ -4197,11 +4081,9 @@
         "tpSellMustBeHigherThanMidPrice": "卖单价格必须高于中间价",
         "tpSlTips": "提供简单的市价止盈/止损（TP/SL）订单。对于高级功能，例如限价或部分止盈/止损，请在未平仓仓位中设置 TP/SL。",
         "endPrice": "结束价格",
-        "stopLossExpectedPnL": "止损 预计盈亏",
         "reduceOnlyTooLarge": "仅减仓数量过大",
         "slBuyMustBeHigherThanMidPrice": "买入止损单价格必须高于中间价",
         "aloTooLargeSell": "ALO 订单价格必须高于最佳买价。",
-        "liquidationPriceTooltip": "当前仓位风险较低，因此暂时没有强平价。请注意，增加仓位或减少保证金会提高风险。",
         "runtimeTips": "(5分钟至24小时)",
         "marginCross": "全仓",
         "startAndEndPriceMustBeDifferent": "起始价格和结束价格必须不同",

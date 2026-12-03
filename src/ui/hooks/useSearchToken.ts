@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { useWallet } from '../utils/WalletContext';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
-import { encodeProjectTokenId } from '../utils/portfolio/project';
 import { AbstractPortfolioToken } from '../utils/portfolio/types';
 import { useRabbyDispatch, useRabbySelector } from 'ui/store';
 import { isSameAddress } from '../utils';
@@ -15,81 +14,6 @@ import { parseTokenItem } from '../utils/portfolio/tokenUtils';
 
 function isSearchInputWeb3Address(q: string) {
   return q.length === 42 && q.toLowerCase().startsWith('0x');
-}
-
-export function useIsTokenAddedLocally(token?: TokenItem | null) {
-  const { customize, blocked } = useRabbySelector(
-    (state) => state.account.tokens
-  );
-
-  const addedInfo = useMemo(() => {
-    if (!token) return { onCustomize: false, onBlocked: false, isLocal: false };
-
-    const onCustomize = !!customize.find(
-      (t) => t.id === encodeProjectTokenId(token)
-    );
-    const onBlocked =
-      !onCustomize &&
-      !!blocked.find(
-        (t) => t.chain && token.chain && isSameAddress(t.id, token.id)
-      );
-
-    return {
-      onCustomize,
-      onBlocked,
-      isLocal: onCustomize || onBlocked,
-    };
-  }, [customize, blocked, token]);
-
-  return addedInfo;
-}
-
-export function varyTokensByLocal<
-  T extends TokenItem[] | AbstractPortfolioToken[]
->(
-  tokenList: T,
-  input: {
-    customize?: AbstractPortfolioToken[];
-    blocked?: AbstractPortfolioToken[];
-  }
-) {
-  const { customize = [], blocked = [] } = input;
-
-  const varied = {
-    remote: [] as TokenItem[],
-    local: [] as TokenItem[],
-  };
-  const localMap = {} as Record<TokenItem['id'], TokenItem>;
-  const wholeList = customize.concat(blocked);
-  for (let i = 0; i < wholeList.length; i++) {
-    const item = wholeList[i];
-    localMap[`${item.chain}-${item.id}`] = item;
-  }
-
-  tokenList.forEach((token) => {
-    const matched = localMap[`${token.chain}-${token.id}`];
-    if (matched) {
-      varied.local.push(matched);
-    } else {
-      varied.remote.push(token);
-    }
-  });
-
-  return varied;
-}
-
-export function useVaryTokensByLocal<
-  T extends TokenItem[] | AbstractPortfolioToken[]
->(tokenList: T) {
-  const { customize, blocked } = useRabbySelector(
-    (state) => state.account.tokens
-  );
-
-  const varied = useMemo(() => {
-    return varyTokensByLocal(tokenList, { customize, blocked });
-  }, [customize, blocked, tokenList]);
-
-  return varied;
 }
 
 export function useOperateCustomToken() {

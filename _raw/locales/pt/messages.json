@@ -405,9 +405,7 @@
         "gotIt": "Entendi",
         "deposit": "Depósito",
         "loginFirst": "Inicie primeiro sessão no GasAccount.",
-        "depositTips": "Para concluir o depósito no GasAccount, esta transação será descartada. Terá de a recriar após o depósito.",
         "chainNotSupported": "Esta rede não é suportada pelo GasAccount.",
-        "loginTips": "Para iniciar sessão no GasAccount, esta transação será descartada. Terá de a recriar depois de iniciar sessão.",
         "WalletConnectTips": "WalletConnect não é suportado pelo GasAccount.",
         "useGasAccount": "Usar GasAccount",
         "signWithHardwareWalletToUse": "Tem de assinar com {{brand}} para usar"
@@ -1048,7 +1046,6 @@
       "no-slippage-for-wrap": "Sem deslizamento para Wrap",
       "this-exchange-is-not-enabled-to-trade-by-you": "Esta plataforma de negociação não está ativada.",
       "QuoteLessWarning": "O valor recebido é estimado a partir da simulação de transação do Rabby. A oferta fornecida pelo dex é {{receive}}. Receberá {{diff}} a menos do que a oferta esperada.",
-      "fetch-best-quote": "A procurar a melhor cotação",
       "view-quotes": "Ver cotações",
       "est-receiving": "Receção estimada:",
       "est-difference": "Est. Diferença:",
@@ -1443,7 +1440,6 @@
           "content": "Uma nova atualização para a Rabby Wallet está disponível. Clique para verificar como atualizar manualmente."
         },
         "features": {
-          "rabbyPoints": "Rabby Points",
           "gasTopUp": "Reabastecimento de Gas",
           "manageAddress": "Gerir Endereço",
           "lockWallet": "Bloquear Carteira",
@@ -1560,14 +1556,12 @@
         "customizedButton": "token personalizado",
         "customizedButtons": "tokens personalizados",
         "blockedTip": "Token bloqueado não será exibido na lista de tokens.",
-        "selectedCustom": "O token não consta da lista da Rabby. Adicionou-o manualmente à sua lista de tokens.",
         "blockedButton": "token bloqueado",
         "send": "Enviar",
         "notSupported": "O token nesta rede não é suportado",
         "receive": "Receber",
         "swap": "Trocar",
         "blockedButtons": "tokens bloqueados",
-        "notSelectedCustom": "O token não está listado pelo Rabby. Ele será adicionado à lista de tokens se ativar.",
         "OriginalToken": "Token Original",
         "blockedTips": "Tokens bloqueados não serão exibidos na lista de tokens",
         "verifyScamTips": "Este é um token fraudulento",
@@ -1762,17 +1756,6 @@
         "desc": "Adicione fundos à sua carteira para utilizar a Web3",
         "addAssets": "Adicionar ativos"
       }
-    },
-    "nft": {
-      "empty": {
-        "title": "Sem NFT Favoritado",
-        "description": "Pode selecionar NFT de \"Todos\" e adicionar a \"Favoritos\""
-      },
-      "all": "Todos",
-      "starred": "Marcado ({{count}})",
-      "floorPrice": "/ Preço Mínimo:",
-      "title": "NFT",
-      "noNft": "Sem NFT"
     },
     "newAddress": {
       "addContacts": {
@@ -2519,61 +2502,6 @@
       "searchButton": "Pesquisar",
       "searchPlaceholder": "Pesquisar nome do Dapp"
     },
-    "rabbyPoints": {
-      "claimItem": {
-        "disabledTip": "Nenhum ponto a ser reclamado agora",
-        "claimed": "Obtido",
-        "go": "Ir",
-        "claim": "Obter",
-        "earnTip": "Limite diário uma vez. Por favor, ganhe pontos após 00:00 UTC+0"
-      },
-      "claimModal": {
-        "rabbyDesktopGenesisNft": "Rabby Desktop Genesis NFT",
-        "MetaMaskSwap": "MetaMask Swap",
-        "claim": "Obter",
-        "addressBalance": "Saldo da carteira",
-        "walletBalance": "Saldo da Carteira",
-        "title": "Obter pontos iniciais",
-        "placeholder": "Introduza o Código de Referência para pontos extras (opcional)",
-        "rabbyUser": "Rabby Utilizador Ativo",
-        "rabbyValuedUserBadge": "Distintivo de Utilizador Valorizado do Rabby",
-        "snapshotTime": "Hora do Snapshot: {{time}}",
-        "referral-code": "Código de Referência",
-        "invalid-code": "código inválido",
-        "cantUseOwnCode": "Não pode utilizar o seu próprio código de referência.",
-        "activeStats": "Estado ativo",
-        "season2": "Temporada 2"
-      },
-      "referralCode": {
-        "verifyAddressModal": {
-          "cancel": "Cancelar",
-          "please-sign-this-text-message-to-verify-that-you-are-the-owner-of-this-address": "Por favor, assine esta mensagem de texto para verificar que é o proprietário deste endereço.",
-          "sign": "Assinar",
-          "verify-address": "Verificar Endereço"
-        },
-        "referral-code-available": "Código de referência disponível",
-        "set-my-code": "Defina meu código",
-        "referral-code-cannot-exceed-15-characters": "O código de referência não pode exceder 15 caracteres",
-        "referral-code-already-exists": "O código de referência já existe",
-        "max-15-characters-use-numbers-and-letters-only": "Máx 15 caracteres, use apenas números e letras.",
-        "refer-a-new-user-to-get-50-points": "Indique um novo utilizador para ganhar 50 pontos",
-        "set-my-referral-code": "Definir meu código de referência",
-        "referral-code-cannot-be-empty": "O código de referência não pode estar vazio",
-        "my-referral-code": "Meu código de referência",
-        "once-set-this-referral-code-is-permanent-and-cannot-change": "Uma vez definido, este código de referência é permanente e não pode ser alterado.",
-        "confirm": "Confirmar"
-      },
-      "title": "Rabby Points",
-      "share-on": "Partilhar em",
-      "top-100": "Top 100",
-      "out-of-x-current-total-points": "Fora de {{total}} Pontos Totais Distribuídos",
-      "earn-points": "Ganhe Pontos",
-      "referral-code-copied": "Código de referência copiado",
-      "firstRoundEnded": "🎉 A primeira rodada de Rabby Points terminou",
-      "code-set-successfully": "Código de referência definido com sucesso",
-      "initialPointsClaimEnded": "A recolha dos pontos iniciais terminou",
-      "secondRoundEnded": "🎉 A segunda rodada de Rabby Points terminou"
-    },
     "customTestnet": {
       "CustomTestnetForm": {
         "name": "Nome da rede",
@@ -2616,37 +2544,6 @@
       "transactionSpeed": "Velocidade da Transação"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "earnBtn": "Em breve",
-          "airdropBtn": "Ganhe pontos",
-          "earnTitle": "Ganhar",
-          "earnDesc": "Faça staking do seu $S",
-          "migrateTitle": "Migrar",
-          "arcadeBtn": "Jogue agora",
-          "migrateBtn": "Em breve",
-          "airdropDesc": "~200 milhões S para utilizadores no Opera e Sonic.",
-          "airdrop": "Airdrop",
-          "migrateDesc": "→",
-          "arcadeDesc": "Jogue jogos gratuitos para ganhar pontos para o S airdrop.",
-          "socialsTitle": "Envolva-se"
-        },
-        "points": {
-          "referralCode": "Código de referência",
-          "getReferralCode": "Obter código de referência",
-          "sonicArcadeBtn": "Comece a jogar",
-          "pointsDashboard": "Painel de Pontos",
-          "retry": "Tentar novamente",
-          "pointsDashboardBtn": "Comece a ganhar pontos",
-          "errorTitle": "Incapaz de carregar pontos",
-          "shareOn": "Partilhar em",
-          "referralCodeCopied": "Código de referência copiado",
-          "today": "Hoje",
-          "sonicArcade": "Sonic Arcade",
-          "errorDesc": "Ocorreu um erro ao carregar os seus pontos. Tente novamente.",
-          "sonicPoints": "Pontos Sonic"
-        }
-      },
       "dbk": {
         "home": {
           "bridgeBtn": "Ponte",
@@ -2939,7 +2836,6 @@
         "extensionTip": "Clique <1/> e depois <3/>"
       },
       "importSeedPhrase": {
-        "title": "Importar Frase de recuperação",
         "createWallet": "Criar uma carteira",
         "noWallet": "Ainda não tem uma frase de recuperação ou uma chave privada?"
       },
@@ -3104,10 +3000,8 @@
       },
       "tokenItem": {
         "Issuedby": "Emitido por",
-        "verifyDangerTips": "Este é um token fraudulento",
         "listBy": "Liste por {{name}}",
         "FDV": "FDV",
-        "scamWarningTips": "Este é um token de baixa qualidade e pode ser uma fraude.",
         "gasToken": "Token de Gas"
       },
       "searchWeb": {
@@ -3241,10 +3135,6 @@
       "selectImportedAddress": "Selecione o endereço importado"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "netWorth": "Valor Líquido",
-        "appChainTips": "Contas Hyperliquid e Polymarket não incluídas"
-      },
       "UpdateButton": {
         "updating": "A atualizar dados",
         "updatedAgo": "Dados atualizados <1/> <2>{{timeText}}</2> <3/> atrás"
@@ -3699,7 +3589,6 @@
       "position": "Posição",
       "closeShort": "Fechar posição curta",
       "dailyVolume": "Volume de 24h",
-      "learnAboutPerps": "Aprenda sobre Perps",
       "stopLossWhen": "Definir preço de stop-loss",
       "takeProfitTipsShort": "O preço de realização de lucro deve ser menor que o preço atual.",
       "liquidation": "Liquidação",
@@ -3712,14 +3601,12 @@
       "close": "Fechar posição",
       "marginCross": "Margem Cruzada",
       "maximumOrderSize": "O tamanho máximo da ordem é {{amount}}",
-      "logInTips": "Inicie sessão com o seu endereço e deposite fundos para começar a negociar Perps.",
       "takeProfitTipsLong": "O preço de take profit deve ser maior que o preço atual.",
       "selectTokenToDeposit": "Selecionar token para depositar",
       "isolated": "Margem isolada",
       "fundingPayments": "Pagamentos da Taxa de Financiamento",
       "openShort": "Abrir venda a descoberto",
       "reviewOrder": "Revisão da Ordem",
-      "logInPerpsAccount": "Iniciar sessão na minha conta Perps",
       "yourPosition": "A sua posição",
       "openPositionTips": "Operar contratos perpétuos envolve riscos significativos, incluindo a possibilidade de perda repentina e total do seu investimento e da sua garantia devido à alta alavancagem e à volatilidade do mercado, e pode não ser adequado para todos os utilizadores. Os preços podem ser influenciados por taxas de financiamento e pela liquidez, e pode estar sujeito a liquidações automáticas sem aviso prévio. Dados de mercado fornecidos pela Hyperliquid.",
       "fundingGains": "Ganhos de Financiamento",
@@ -4129,7 +4016,6 @@
         "minimumSuborderSize": "O tamanho mínimo da subordem TWAP é de $10.",
         "sizeSkew": "Rácio de tamanhos",
         "randomize": "Aleatorizar",
-        "liquidationPrice": "Preço de liquidação",
         "frequency": "Frequência",
         "slMustBeLowerThanCurrentPrice": "O preço de stop loss deve ser menor que o preço atual.",
         "orderValue": "Valor da Ordem",
@@ -4152,10 +4038,7 @@
         "tpBuyMustBeLowerThanMidPrice": "O preço da ordem de compra deve ficar abaixo do preço médio.",
         "marginUsage": "Utilização de margem",
         "slSellMustBeLowerThanMidPrice": "O preço da ordem de venda stop deve ser inferior ao preço médio.",
-        "marginRequired": "Margem necessária",
-        "stopLossExpectedPnL": "P/L esperado com Stop Loss",
         "aloTooLargeSell": "O preço da ordem de venda deve ser maior que o preço do melhor lance de compra.",
-        "takeProfitExpectedPnL": "PnL esperado no take profit",
         "tpSl": "Lucro-alvo / Stop Loss",
         "sizePerSuborder": "Tamanho por subordem",
         "aloTooLargeBuy": "O preço da ordem deve ser menor do que o melhor preço de venda.",
@@ -4164,7 +4047,6 @@
         "triggerPrice": "Preço de gatilho",
         "tpMustBeLowerThanCurrentPrice": "O preço alvo de lucro deve ser menor que o preço atual.",
         "sizeSkewTooltip": "Rácio entre os tamanhos das ordens nos preços final e inicial. Por exemplo, com um rácio de 2,0, a ordem limite no preço final terá o dobro do tamanho da ordem no preço inicial. Um rácio de 1,0 cria ordens do mesmo tamanho.",
-        "liquidationPriceTooltip": "O risco da posição é baixo, então não há preço de liquidação por enquanto. Observe que aumentar a posição ou reduzir a margem aumentará o risco.",
         "deposit": "Depósito",
         "addFundsToGetStarted": "Adicione fundos para começar",
         "notAvailableInRegion": "Não disponível na sua região.",

@@ -65,11 +65,7 @@ function isFinalDarkMode(themeMode: DARK_MODE_TYPE, isDarkOnSystem: boolean) {
     return (
       userSelectedDark &&
       [
-        '#/import/mnemonics',
-
         '#/import/select-address',
-
-        '#/pending-detail',
 
         '#/import/hardware/ledger-connect',
         '#/import/hardware/trezor-connect',
@@ -78,7 +74,6 @@ function isFinalDarkMode(themeMode: DARK_MODE_TYPE, isDarkOnSystem: boolean) {
         '#/import/hardware/qrcode',
 
         '#/dapp-search',
-        '#/approval-manage',
 
         '#/send-token',
         '#/dex-swap',
