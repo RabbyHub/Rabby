@@ -253,13 +253,13 @@ const TokenDetail = ({
       history.push(
         `${desktopPathname}?rbisource=tokendetail&action=receive&chain=${
           getChain(token?.chain)?.enum
-        }&token=${token?.symbol}`
+        }&token=${encodeURIComponent(token?.symbol ?? '')}`
       );
     } else {
       history.push(
         `/receive?rbisource=tokendetail&chain=${
           getChain(token?.chain)?.enum
-        }&token=${token?.symbol}`
+        }&token=${encodeURIComponent(token?.symbol ?? '')}`
       );
     }
   }, [history, token, desktopPathname, onClose, setVisible]);

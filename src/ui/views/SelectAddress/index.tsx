@@ -29,7 +29,7 @@ const SelectAddress = () => {
   }>();
   const query = useSearchParams();
 
-  state.keyring = state?.keyring || query.hd;
+  state.keyring = state?.keyring || (query.hd as string);
   state.brand = state?.brand || query.brand;
   if (query.keyringId && !state.keyringId) {
     state.keyringId = Number(query.keyringId);

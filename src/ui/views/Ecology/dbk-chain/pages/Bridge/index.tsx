@@ -20,7 +20,6 @@ import { useQueryDbkBridgeHistory } from './hooks/useQueryDbkBridgeHistory';
 import { useCheckBridgeStatus } from './hooks/useCheckBridgeStatus';
 import { useTranslation } from 'react-i18next';
 import { sortBy } from 'lodash';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { AutoSizeAmountInput } from '@/ui/component/AutoSizeAmountInput';
 import styles from './index.module.css';
 
@@ -84,7 +83,6 @@ export const DbkChainBridge = () => {
     },
   ];
 
-  const qs = useSearchParams();
   const [activeTab, setActiveTab] = React.useState<'deposit' | 'withdraw'>(
     'withdraw'
   );

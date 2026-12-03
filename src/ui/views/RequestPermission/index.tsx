@@ -19,7 +19,12 @@ import { requestLedgerHIDPermission } from '@/ui/utils/ledger-dmk';
 
 const RequestPermission = () => {
   const [showSuccess, setShowSuccess] = useState(false);
-  const qs = useSearchParams();
+  // Every link to this page passes `type`.
+  const qs = useSearchParams<{
+    type: string;
+    from?: string;
+    reconnect?: string;
+  }>();
   const type = qs.type;
   const from = qs.from;
   const { t } = useTranslation();

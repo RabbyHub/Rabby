@@ -27,6 +27,14 @@ describe('query2obj', () => {
     expect(query2obj('?q=a%20b&r=a+b')).toEqual({ q: 'a b', r: 'a b' });
   });
 
+  it('needs "+" in a value to be encoded, e.g. a token symbol', () => {
+    // A raw "+" decodes to a space, so producers must encode values.
+    expect(query2obj('?token=USD0++')).toEqual({ token: 'USD0  ' });
+    expect(
+      query2obj(`?token=${encodeURIComponent('USD0++')}&chain=eth`)
+    ).toEqual({ token: 'USD0++', chain: 'eth' });
+  });
+
   it('does not throw on a malformed escape', () => {
     // decodeURIComponent threw URIError on both.
     expect(query2obj('?a=%ZZ&b=1')).toEqual({ a: '%ZZ', b: '1' });
