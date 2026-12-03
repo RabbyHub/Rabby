@@ -202,7 +202,7 @@ export const ImportOrCreatedSuccess = () => {
   });
 
   const closeConnect = React.useCallback(() => {
-    if (store.clearKeyringId) {
+    if (store.clearKeyringId && hd) {
       wallet.requestKeyring(hd, 'cleanUp', store.clearKeyringId, true);
     }
   }, []);

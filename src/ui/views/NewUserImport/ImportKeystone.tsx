@@ -50,7 +50,8 @@ export const NewUserImportKeystone = () => {
   );
   const [scan, setScan] = useState(false);
   const stashKeyringIdRef = useRef<number | null>(null);
-  const { brand } = useSearchParams();
+  // The import list always links here with a brand for QR hardware.
+  const { brand } = useSearchParams<{ brand: string }>();
   const isKeystone = brand === WALLET_BRAND_TYPES.KEYSTONE;
 
   const [progress, setProgress] = useState(0);
