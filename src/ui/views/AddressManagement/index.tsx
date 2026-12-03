@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHistory, useLocation } from 'react-router-dom';
-import { VariableSizeList as VList, ListOnScrollProps } from 'react-window';
+import { Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 import { PageHeader } from 'ui/component';
 import AddressItem from './AddressItem';
 import { ReactComponent as RcIconPinned } from 'ui/assets/icon-pinned.svg';
@@ -16,7 +16,7 @@ import { ReactComponent as RcIconRight } from '@/ui/assets/address/right.svg';
 import { ReactComponent as RcNoMatchedAddress } from '@/ui/assets/address/no-matched-addr.svg';
 
 import { EVENTS, KEYRING_CLASS } from '@/constant';
-import { useDebounceFn, useRequest } from 'ahooks';
+import { useDebounceFn, useRequest, useMount } from 'ahooks';
 import { SessionStatusBar } from '@/ui/component/WalletConnect/SessionStatusBar';
 import { LedgerStatusBar } from '@/ui/component/ConnectStatus/LedgerStatusBar';
 import { GridPlusStatusBar } from '@/ui/component/ConnectStatus/GridPlusStatusBar';
@@ -161,14 +161,15 @@ const AddressManagement = () => {
     return result;
   }, [
     sortedAccountsList,
-    watchSortedAccountsList,
     debouncedSearchKeyword,
     addressSortStore.sortType,
+    allSortedAccountList,
+    loadingAccounts,
   ]);
 
-  useEffect(() => {
+  useMount(() => {
     fetchAllAccounts();
-  }, []);
+  });
 
   const {
     runAsync: handleUpdateAllBalance,
@@ -252,18 +253,18 @@ const AddressManagement = () => {
 
   const gotoAddAddress = useCallback(() => {
     history.push('/add-address');
-  }, []);
+  }, [history]);
 
   const gotoManageAddress = useCallback(() => {
     history.push('/settings/address?back=true');
-  }, []);
+  }, [history]);
 
   const switchAccount = useCallback(
     async (account: typeof accountsList[number]) => {
       await dispatch.account.changeAccountAsync(account);
       history.push('/dashboard');
     },
-    [dispatch?.account?.changeAccountAsync]
+    [dispatch.account, history]
   );
 
   const AddNewAddressColumn = useMemo(() => {
@@ -279,14 +280,27 @@ const AddressManagement = () => {
         </span>
       </div>
     );
-  }, [gotoAddAddress]);
+  }, [gotoAddAddress, t]);
 
-  const Row = useCallback(
+  const renderRow = useCallback(
     (
-      props: any //ListChildComponentProps<typeof accountsList[] | typeof accountsList>
+      index: number,
+      account: typeof accountsList[number] | typeof accountsList
     ) => {
-      const { data, index, style } = props;
-      const account = data[index];
+      const isLast = index === filteredAccounts.length - 1;
+      // The last non-watch address, followed by a gap before the watch-only
+      // ones. The index is from the unfiltered list, so a search can move it.
+      const isLastNormal = index === sortedAccountsList.length - 1;
+      // Rows size themselves: AddressItem is 52px, and this padding makes a
+      // 60px pitch, 16px more after the last non-watch address, and 24px of
+      // bottom space under the add-address button on the last row.
+      const rowPadding = isLast
+        ? isLastNormal
+          ? 'pb-[48px]'
+          : 'pb-32'
+        : isLastNormal
+        ? 'pb-24'
+        : 'pb-8';
 
       const render = (
         account: typeof accountsList[number],
@@ -303,9 +317,8 @@ const AddressManagement = () => {
             <div
               className={clsx(
                 'address-wrap-with-padding px-[20px]',
-                isGroup && 'row-group'
+                isGroup ? 'row-group' : rowPadding
               )}
-              style={!isGroup ? style : undefined}
               key={account.address}
             >
               <AddressItem
@@ -344,7 +357,6 @@ const AddressManagement = () => {
                       address: account.address,
                       type: account.type,
                       brandName: account.brandName,
-                      //@ts-expect-error byImport is boolean
                       byImport: account.byImport || '',
                     })}`
                   );
@@ -355,21 +367,23 @@ const AddressManagement = () => {
                 enableSwitch={enableSwitch}
               />
 
-              {!isGroup && index === data.length - 1
-                ? AddNewAddressColumn
-                : null}
+              {!isGroup && isLast ? AddNewAddressColumn : null}
             </div>
           </>
         );
       };
 
       if (addressSortStore.sortType === 'addressType') {
+        // 20px between groups, plus 24px under the add-address button.
         return (
-          <div style={style} className="address-type-container">
+          <div
+            className={clsx(
+              'address-type-container',
+              isLast ? 'pb-[44px]' : 'pb-20'
+            )}
+          >
             {(account as typeof accountsList)?.map((e) => render(e, true))}
-            {index === data.length - 1 ? (
-              <div className="mx-20">{AddNewAddressColumn}</div>
-            ) : null}
+            {isLast ? <div className="mx-20">{AddNewAddressColumn}</div> : null}
           </div>
         );
       }
@@ -382,6 +396,8 @@ const AddressManagement = () => {
       switchAccount,
       addressSortStore?.sortType,
       dispatch?.addressManagement?.toggleHighlightedAddressAsync,
+      filteredAccounts.length,
+      sortedAccountsList.length,
     ]
   );
 
@@ -406,23 +422,66 @@ const AddressManagement = () => {
       key: 'search',
       value: searchKeyword,
     });
-  }, [searchKeyword]);
+  }, [searchKeyword, dispatch.preference]);
 
-  const listRef = useRef<
-    VList<IDisplayedAccountWithBalance[] | IDisplayedAccountWithBalance[][]>
-  >(null);
-
-  const { run: handleScroll } = useDebounceFn(
-    (p: ListOnScrollProps) => {
+  const { run: saveScrollOffset } = useDebounceFn(
+    (scrollOffset: number) => {
       dispatch.preference.setAddressSortStoreValue({
         key: 'lastScrollOffset',
-        value: p.scrollOffset,
+        value: scrollOffset,
       });
     },
     {
       wait: 500,
     }
   );
+
+  const listKey = addressSortStore.sortType + debouncedSearchKeyword;
+  // Every (re)mounted list starts at the top, so record offset 0.
+  useEffect(() => {
+    saveScrollOffset(0);
+  }, [listKey, saveScrollOffset]);
+
+  const listHeight =
+    currentAccountIndex === -1
+      ? 461
+      : hasStatusBar
+      ? 358
+      : showBackupWarning
+      ? 372
+      : 416;
+
+  // Only the list's first mount restores the saved offset; a list remounted
+  // by a sort or search change starts at the top.
+  const listRef = useRef<VirtuosoHandle>(null);
+  const firstListKeyRef = useRef(listKey);
+  const [initialScrollTop] = React.useState(() => {
+    const { lastCurrentRecordTime, lastScrollOffset } = addressSortStore;
+    if (
+      !lastCurrentRecordTime ||
+      !lastScrollOffset ||
+      !filteredAccounts?.length ||
+      dayjs().isAfter(dayjs.unix(lastCurrentRecordTime).add(15, 'minute'))
+    ) {
+      return undefined;
+    }
+    return lastScrollOffset;
+  });
+  const pendingScrollTopRef = useRef(initialScrollTop);
+  // Not Virtuoso's initialScrollTop: it waits for two rendered items, and the
+  // address-type sort often renders a single group. Scroll once the list,
+  // with its estimated heights, is tall enough that the offset isn't clamped.
+  const restoreScrollTop = (totalHeight: number) => {
+    const top = pendingScrollTopRef.current;
+    if (top === undefined) return;
+    if (listKey !== firstListKeyRef.current) {
+      pendingScrollTopRef.current = undefined;
+      return;
+    }
+    if (totalHeight - listHeight < top) return;
+    pendingScrollTopRef.current = undefined;
+    requestAnimationFrame(() => listRef.current?.scrollTo({ top }));
+  };
 
   useEffect(() => {
     if (
@@ -445,8 +504,7 @@ const AddressManagement = () => {
       addressSortStore.lastScrollOffset &&
       filteredAccounts?.length
     ) {
-      listRef.current?.scrollTo(addressSortStore.lastScrollOffset);
-
+      // The scroll itself is restored by restoreScrollTop.
       return () => {
         dispatch.preference.setAddressSortStoreValue({
           key: 'lastCurrentRecordTime',
@@ -455,28 +513,6 @@ const AddressManagement = () => {
       };
     }
   }, []);
-
-  const getItemSize = React.useCallback(
-    (i: number) => {
-      const lastAddAddrBtn = 52 + 20;
-      const lastPadding =
-        i === filteredAccounts.length - 1 ? 24 + lastAddAddrBtn : 0;
-      if (addressSortStore.sortType === 'addressType') {
-        return (
-          52 * (filteredAccounts as typeof accountsList[])[i].length +
-          20 +
-          lastPadding
-        );
-      }
-
-      return lastPadding + (i !== sortedAccountsList.length - 1 ? 60 : 76);
-    },
-    [filteredAccounts, sortedAccountsList, addressSortStore.sortType]
-  );
-
-  useEffect(() => {
-    listRef.current?.resetAfterIndex(0);
-  }, [accountsList.length]);
 
   return (
     <div className="page-address-management px-0 overflow-hidden">
@@ -582,28 +618,20 @@ const AddressManagement = () => {
         <NoSearchedAddressUI />
       ) : (
         <div className={'address-group-list management'}>
-          <VList
-            ref={listRef}
-            key={addressSortStore.sortType + debouncedSearchKeyword}
-            height={
-              currentAccountIndex === -1
-                ? 461
-                : hasStatusBar
-                ? 358
-                : showBackupWarning
-                ? 372
-                : 416
-            }
-            width="100%"
-            itemData={filteredAccounts}
-            itemCount={filteredAccounts.length}
-            itemSize={getItemSize}
-            className="address-scroll-container"
-            overscanCount={6}
-            onScroll={handleScroll}
+          <Virtuoso<
+            IDisplayedAccountWithBalance | IDisplayedAccountWithBalance[]
           >
-            {Row}
-          </VList>
+            key={listKey}
+            ref={listRef}
+            style={{ height: listHeight, width: '100%' }}
+            className="address-scroll-container"
+            data={filteredAccounts}
+            itemContent={renderRow}
+            // About six 60px rows beyond each edge of the viewport
+            increaseViewportBy={360}
+            totalListHeightChanged={restoreScrollTop}
+            onScroll={(e) => saveScrollOffset(e.currentTarget.scrollTop)}
+          />
         </div>
       )}
     </div>

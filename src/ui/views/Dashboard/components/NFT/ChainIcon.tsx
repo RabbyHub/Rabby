@@ -1,10 +1,7 @@
-import { CHAINS } from '@/constant';
 import clsx from 'clsx';
 import React from 'react';
 import IconUnknown from 'ui/assets/token-default.svg';
-import { keyBy } from 'lodash';
-
-const chainDict = keyBy(CHAINS, 'serverId');
+import { findChain } from '@/utils/chain';
 
 interface ChainIconProps {
   chain?: string;
@@ -15,7 +12,7 @@ const ChainIcon = ({ chain, className, style }: ChainIconProps) => {
   if (!chain) {
     return null;
   }
-  const data = chainDict[chain];
+  const data = findChain({ serverId: chain });
   return (
     <img
       src={data?.logo || IconUnknown}

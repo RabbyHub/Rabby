@@ -15,7 +15,7 @@ import { useDesktopProfileStore } from '@/ui/state/desktopProfile';
 import { isSameAddress, splitNumberByStep } from '@/ui/utils';
 import { obj2query } from '@/ui/utils/url';
 import { isSameAccount } from '@/utils/account';
-import { useMemoizedFn } from 'ahooks';
+import { useMemoizedFn, useMount } from 'ahooks';
 import { flatten } from 'lodash';
 import { Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 import { ReactComponent as RcIconPinnedFill } from 'ui/assets/icon-pinned-fill.svg';
@@ -55,16 +55,16 @@ export const DesktopSelectAccountList: React.FC<DesktopSelectAccountListProps> =
     );
   }, [sortedAccountsList]);
 
-  useEffect(() => {
+  useMount(() => {
     fetchAllAccounts();
-  }, []);
+  });
 
   const switchAccount = useCallback(
     async (account: typeof accountsList[number]) => {
       shouldScrollRef.current = false;
       await dispatch.account.changeAccountAsync(account);
     },
-    [dispatch?.account?.changeAccountAsync]
+    [dispatch.account]
   );
 
   const scrollToCurrent = useMemoizedFn(() => {
@@ -81,7 +81,7 @@ export const DesktopSelectAccountList: React.FC<DesktopSelectAccountListProps> =
       scrollToCurrent();
     }
     shouldScrollRef.current = true;
-  }, [currentAccount?.address]);
+  }, [currentAccount?.address, scrollToCurrent]);
 
   const height = useMemo(() => {
     return Math.min(filteredAccounts.length + 1, 8) * 74 - 12;
@@ -223,7 +223,6 @@ const AccountItem: React.FC<{
                     address: item.address,
                     type: item.type,
                     brandName: item.brandName,
-                    //@ts-expect-error byImport is boolean
                     byImport: item.byImport || '',
                   })}`
                 );

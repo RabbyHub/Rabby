@@ -2,18 +2,18 @@ import { Account } from '@/background/service/preference';
 import { useSecurityEngineStore } from '@/ui/state/securityEngine';
 import { useShallow } from 'zustand/react/shallow';
 import { useWallet } from '@/ui/utils';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import { Level } from '@rabby-wallet/rabby-security-engine/dist/rules';
 import { ConnectedSite } from 'background/service/permission';
 import clsx from 'clsx';
-import { CHAINS, INTERNAL_REQUEST_ORIGIN, SecurityEngineLevel } from 'consts';
+import { INTERNAL_REQUEST_ORIGIN, SecurityEngineLevel } from 'consts';
 import React, { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccountInfo } from './AccountInfo';
 import { ActionGroup, Props as ActionGroupProps } from './ActionGroup';
 import { useThemeMode } from '@/ui/hooks/usePreference';
-import { findChain } from '@/utils/chain';
+import { findChain, getEthChain } from '@/utils/chain';
 import {
   GasLessNotEnough,
   GasLessActivityToSign,
@@ -135,9 +135,9 @@ export const FooterBar: React.FC<Props> = ({
 
   const currentChain = useMemo(() => {
     if (origin === INTERNAL_REQUEST_ORIGIN) {
-      return props.chain || CHAINS.ETH;
+      return props.chain || getEthChain();
     } else {
-      if (!connectedSite) return CHAINS.ETH;
+      if (!connectedSite) return getEthChain();
       return findChain({
         enum: connectedSite.chain,
       })!;
@@ -172,7 +172,7 @@ export const FooterBar: React.FC<Props> = ({
         site && setConnectedSite(site);
       });
     }
-  }, [origin]);
+  }, [origin, wallet]);
 
   const { isDarkTheme } = useThemeMode();
   const showGasLessNotEnoughTip =

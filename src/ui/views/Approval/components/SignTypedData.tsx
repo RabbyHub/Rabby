@@ -3,15 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { useAsyncRetry } from 'react-use';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import { Button, Drawer, Modal, Skeleton } from 'antd';
-import { useScroll } from 'react-use';
-import { useSize, useDebounceFn } from 'ahooks';
+import { useSize, useDebounceFn, useScroll } from 'ahooks';
 import { cloneDeep } from 'lodash';
 import { useQuery } from '@tanstack/react-query';
 import { createQueryKey } from '@/ui/query/queryKey';
 import { underline2Camelcase } from '@/background/utils';
 import {
   ALIAS_ADDRESS,
-  CHAINS,
   INTERNAL_REQUEST_ORIGIN,
   KEYRING_CLASS,
   KEYRING_TYPE,
@@ -51,7 +49,7 @@ import {
   Level,
   defaultRules,
 } from '@rabby-wallet/rabby-security-engine/dist/rules';
-import { isTestnetChainId, findChain } from '@/utils/chain';
+import { isTestnetChainId, findChain, getEthChain } from '@/utils/chain';
 import { TokenDetailPopup } from '@/ui/views/Dashboard/components/TokenDetailPopup';
 import { useSignStore } from '@/ui/state/sign';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
@@ -389,7 +387,7 @@ const SignTypedData = ({
   }, [currentChainId, isSignTypedDataV1, normalizedSignTypedData]);
   const addressData = useSignMessageAddressData({
     tokens: messageTokens || [],
-    chain: chain || CHAINS.ETH,
+    chain: chain || getEthChain(),
     accountAddress: currentAccount.address,
   });
 
@@ -704,7 +702,7 @@ const SignTypedData = ({
       type: 'typed_data',
       actionData: data,
       sender: currentAccount.address,
-      chainId: chainServerId || CHAINS.ETH.serverId,
+      chainId: chainServerId || getEthChain().serverId,
       walletProvider: {
         ethRpc: wallet.requestETHRpc,
         hasPrivateKeyInWallet: wallet.hasPrivateKeyInWallet,
@@ -740,7 +738,7 @@ const SignTypedData = ({
       type: 'typed_data',
       actionData: data,
       requireData,
-      chainId: chainServerId || CHAINS.ETH.serverId,
+      chainId: chainServerId || getEthChain().serverId,
       isTestnet: isTestnetChainId(data.chainId),
       provider: {
         getTimeSpan,
@@ -1013,13 +1011,13 @@ const SignTypedData = ({
   ]);
 
   useEffect(() => {
-    if (scrollRef.current && scrollInfo && scrollRefSize) {
+    if (scrollRef.current && scrollRefSize) {
       const avaliableHeight =
         scrollRef.current.scrollHeight - scrollRefSize.height;
       if (avaliableHeight <= 0) {
         setFooterShowShadow(false);
       } else {
-        setFooterShowShadow(avaliableHeight - 20 > scrollInfo.y);
+        setFooterShowShadow(avaliableHeight - 20 > (scrollInfo?.top ?? 0));
       }
     }
   }, [scrollInfo, scrollRefSize]);

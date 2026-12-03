@@ -113,7 +113,6 @@ jest.mock('@/constant', () => ({
   SUPPORT_1559_KEYRING_TYPE: [],
   SAFE_RPC_METHODS: [],
   CHAINS_ENUM: { ETH: 'ETH', BASE: 'BASE' },
-  CHAINS: { ETH: { id: 1, enum: 'ETH', serverId: 'eth' } },
   EVENTS: {
     COMMON_HARDWARE: { REJECTED: 'REJECTED' },
     broadcastToUI: 'broadcastToUI',
@@ -173,6 +172,7 @@ jest.mock('@sentry/browser', () => ({ captureException: jest.fn() }));
 import provider from '@/background/controller/provider';
 import providerController from '@/background/controller/provider/controller';
 import rpcFlow from '@/background/controller/provider/rpcFlow';
+import { startSignTxPreparation } from '@/background/service/signTxPreparation';
 
 const createRequest = ({
   from,
@@ -180,12 +180,14 @@ const createRequest = ({
   flag,
   origin = dappOrigin,
   isFromRabby,
+  txOverrides,
 }: {
   from: string;
   chainId: number;
   flag?: 'isSpeedUp' | 'isCancel';
   origin?: string;
   isFromRabby?: boolean;
+  txOverrides?: Record<string, unknown>;
 }) => ({
   data: {
     method: 'eth_sendTransaction',
@@ -198,6 +200,7 @@ const createRequest = ({
         gasPrice: '0x1',
         chainId,
         ...(flag ? { [flag]: true } : {}),
+        ...txOverrides,
       },
     ],
   },
@@ -294,6 +297,92 @@ describe('dApp transaction account and chain binding', () => {
   );
 
   test.each([
+    ['0x00Ab', '0x00ab'],
+    ['Ab', '0xab'],
+    ['10', '0x10'],
+    [1e18, '0xde0b6b3a7640000'],
+    ['0x', '0x0'],
+    ['', '0x0'],
+    [null, '0x0'],
+  ])(
+    'uses the same value for approval and preparation for %p',
+    async (value, expected) => {
+      mockNotificationService.requestApproval.mockImplementationOnce(
+        async (_data, _winProps, options) => {
+          options.onCurrent({ id: 'sign-tx', component: 'SignTx' });
+          throw stopAtApproval;
+        }
+      );
+      await expect(
+        provider(
+          createRequest({
+            from: accountA.address,
+            chainId: 8453,
+            txOverrides: { value, nonce: '0x0', gasPrice: '0xAB' },
+          })
+        )
+      ).rejects.toBe(stopAtApproval);
+
+      const approval = mockNotificationService.requestApproval.mock.calls[0][0];
+      expect(approval.params.data[0]).toMatchObject({
+        value: expected,
+        gasPrice: '0xAB',
+      });
+      expect(startSignTxPreparation).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tx: expect.objectContaining({ value: expected }),
+        })
+      );
+    }
+  );
+
+  test('keeps an omitted value and uses the connected chain for preparation', async () => {
+    const request = createRequest({
+      from: accountA.address,
+      chainId: 8453,
+      txOverrides: { nonce: '0x0' },
+    });
+    const [{ value: _value, chainId: _chainId, ...tx }] = request.data.params;
+    mockNotificationService.requestApproval.mockImplementationOnce(
+      async (_data, _winProps, options) => {
+        options.onCurrent({ id: 'sign-tx', component: 'SignTx' });
+        throw stopAtApproval;
+      }
+    );
+    await expect(
+      provider({ ...request, data: { ...request.data, params: [tx] } })
+    ).rejects.toBe(stopAtApproval);
+
+    const approval = mockNotificationService.requestApproval.mock.calls[0][0];
+    expect(approval.params.data[0]).toHaveProperty('chainId', 8453);
+    expect(approval.params.data[0]).not.toHaveProperty('value');
+    expect(startSignTxPreparation).toHaveBeenCalledWith(
+      expect.objectContaining({ chainId: 8453 })
+    );
+  });
+
+  test.each([
+    { value: 'not-a-quantity' },
+    { value: -1 },
+    { value: true },
+    { gasPrice: NaN },
+  ])(
+    'rejects invalid external transaction fields before requesting approval: %p',
+    async (txOverrides) => {
+      await expect(
+        provider(
+          createRequest({ from: accountA.address, chainId: 8453, txOverrides })
+        )
+      ).rejects.toMatchObject({ code: -32602 });
+
+      expect(mockPermissionService.hasPermission).not.toHaveBeenCalled();
+      expect(mockNotificationService.requestApproval).not.toHaveBeenCalled();
+      expect(mockNotificationService.unLock).not.toHaveBeenCalled();
+      expect(startSignTxPreparation).not.toHaveBeenCalled();
+    }
+  );
+
+  test.each([
     ['isSpeedUp', internalOrigin, undefined],
     ['isCancel', internalOrigin, undefined],
     ['isSpeedUp', dappOrigin, true],
@@ -309,6 +398,7 @@ describe('dApp transaction account and chain binding', () => {
             flag,
             origin,
             isFromRabby,
+            txOverrides: { value: '0x00Ab' },
           })
         )
       ).rejects.toBe(stopAtApproval);
@@ -317,7 +407,7 @@ describe('dApp transaction account and chain binding', () => {
         expect.objectContaining({
           account: accountB,
           params: expect.objectContaining({
-            data: [expect.objectContaining({ [flag]: true })],
+            data: [expect.objectContaining({ [flag]: true, value: '0x00Ab' })],
           }),
         }),
         expect.anything(),

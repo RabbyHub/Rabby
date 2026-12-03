@@ -1,6 +1,6 @@
 import { Account } from 'background/service/preference';
 import clsx from 'clsx';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SafeMessage } from '@rabby-wallet/gnosis-sdk';
@@ -9,6 +9,7 @@ import IconTagYou from 'ui/assets/tag-you.svg';
 import IconUnCheck from 'ui/assets/uncheck.svg';
 import { NameAndAddress } from 'ui/component';
 import { isSameAddress, useWallet } from 'ui/utils';
+import { useMount } from 'ahooks';
 
 interface MessageConfirmationsProps {
   confirmations: SafeMessage['confirmations'];
@@ -35,9 +36,9 @@ export const GnosisMessageQueueConfirmations = ({
     const accounts = await wallet.getAllVisibleAccountsArray();
     setVisibleAccounts(accounts);
   };
-  useEffect(() => {
+  useMount(() => {
     init();
-  }, []);
+  });
 
   return (
     <div className="tx-confirm">

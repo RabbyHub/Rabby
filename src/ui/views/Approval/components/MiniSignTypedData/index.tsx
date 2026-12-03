@@ -5,7 +5,6 @@ import {
   KEYRING_CLASS,
 } from '@/constant';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
-import { CHAINS } from '@debank/common';
 import { useMemoizedFn } from 'ahooks';
 import { DrawerProps } from 'antd';
 import { noop } from 'lodash';
@@ -22,8 +21,13 @@ import { MiniApprovalPopupContainer } from '../Popup/MiniApprovalPopupContainer'
 import { ReactComponent as LedgerSVG } from 'ui/assets/walletlogo/ledger.svg';
 import { ReactComponent as OneKeySVG } from 'ui/assets/walletlogo/onekey.svg';
 import { useTranslation } from 'react-i18next';
-import { isLedgerLockError } from '@/ui/utils/ledger';
+import {
+  getLedgerBlindSigningDisabledText,
+  isLedgerBlindSigningDisabledError,
+  isLedgerLockError,
+} from '@/ui/utils/ledger';
 import { Account } from '@/background/service/preference';
+import { getEthChain } from '@/utils/chain';
 
 export const MiniSignTypedDate = ({
   txs,
@@ -105,7 +109,7 @@ export const MiniSignTypedDate = ({
 
   const content = useMemo(() => {
     return t('page.signFooterBar.qrcode.txFailed');
-  }, [task?.error]);
+  }, [t]);
 
   const desc = useMemo(() => {
     let msg = task.error;
@@ -113,6 +117,8 @@ export const MiniSignTypedDate = ({
     const getLedgerError = (description: string) => {
       if (isLedgerLockError(description)) {
         return t('page.signFooterBar.ledger.unlockAlert');
+      } else if (isLedgerBlindSigningDisabledError(description)) {
+        return getLedgerBlindSigningDisabledText(t, description);
       } else if (
         description.includes('0x6e00') ||
         description.includes('0x6b00')
@@ -128,7 +134,7 @@ export const MiniSignTypedDate = ({
       msg = getLedgerError(msg);
     }
     return msg;
-  }, [task.error, currentAccount?.type]);
+  }, [task.error, currentAccount?.type, t]);
 
   return (
     <>
@@ -161,7 +167,7 @@ export const MiniSignTypedDate = ({
         origin={INTERNAL_REQUEST_SESSION.origin}
         originLogo={INTERNAL_REQUEST_SESSION.icon}
         // TODO: REMOVE chain
-        chain={CHAINS.ETH}
+        chain={getEthChain()}
         onCancel={handleCancel}
         onSubmit={handleAllow}
         isTestnet={false}

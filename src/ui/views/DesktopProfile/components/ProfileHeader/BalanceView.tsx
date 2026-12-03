@@ -3,13 +3,13 @@
 import { useRabbySelector } from '@/ui/store';
 import { CurveChartData } from '@/ui/views/Dashboard/components/BalanceView/useCurve';
 import { useHomeBalanceView } from '@/ui/views/Dashboard/components/BalanceView/useHomeBalanceView';
+import { useDebounceEffect } from 'ahooks';
 import { Skeleton } from 'antd';
 import clsx from 'clsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { splitNumberByStep } from 'ui/utils';
 import { CurvePoint, CurveThumbnail } from './CurveThumbnail';
-import { useDebounce } from 'react-use';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { RcIconRefreshCC } from '@/ui/assets/desktop/profile';
 
@@ -68,14 +68,14 @@ export const BalanceView: React.FC<{
     setIsDebounceHover(false);
   };
 
-  useDebounce(
+  useDebounceEffect(
     () => {
       if (isHover) {
         setIsDebounceHover(true);
       }
     },
-    300,
-    [isHover]
+    [isHover],
+    { wait: 300 }
   );
 
   const currentHover = isDebounceHover;

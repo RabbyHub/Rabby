@@ -18,15 +18,15 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useAsyncFn, useDebounce } from 'react-use';
+import { useAsyncFn } from 'react-use';
+import { useDebounceEffect, useDebounceFn } from 'ahooks';
 import useAsync from 'react-use/lib/useAsync';
 import { useRefreshId, useSetQuoteVisible, useSetRefreshId } from './context';
 import { getChainDefaultToken, tokenAmountBn } from '@/ui/utils/token';
 import BigNumber from 'bignumber.js';
 import { isNaN } from 'lodash';
 import { useBridgeSlippage } from './slippage';
-import { useLocation } from 'react-router-dom';
-import { query2obj } from '@/ui/utils/url';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import eventBus from '@/eventBus';
 import {
   bridgeQuoteScore,
@@ -106,7 +106,7 @@ const useToken = (type: 'from' | 'to', refreshTokenId: number) => {
       lastSelectedToken
         ? findChainByServerID(lastSelectedToken?.chain)?.enum
         : undefined,
-    [lastSelectedToken?.chain]
+    [lastSelectedToken]
   );
   const [chain, setChain] = useState<CHAINS_ENUM | undefined>(lastChainEnum);
 
@@ -154,14 +154,14 @@ const useToken = (type: 'from' | 'to', refreshTokenId: number) => {
     chain,
   ]);
 
-  useDebounce(
+  useDebounceEffect(
     () => {
       if (value && !error && !loading) {
         setToken(value);
       }
     },
-    300,
-    [value, error, loading]
+    [value, error, loading],
+    { wait: 300 }
   );
 
   return [chain, token, setToken, switchChain] as const;
@@ -306,16 +306,12 @@ export const useBridge = () => {
     return false;
   }, [fromChain, fromToken?.id, toChain, toToken?.id]);
 
+  const { autoSlippage, setSlippage } = slippageObj;
   useEffect(() => {
-    if (!isSameTokenLoading && slippageObj.autoSlippage) {
-      slippageObj.setSlippage(isSameToken ? '0.5' : '1');
+    if (!isSameTokenLoading && autoSlippage) {
+      setSlippage(isSameToken ? '0.5' : '1');
     }
-  }, [
-    slippageObj?.autoSlippage,
-    slippageObj?.setSlippage,
-    isSameToken,
-    isSameTokenLoading,
-  ]);
+  }, [autoSlippage, setSlippage, isSameToken, isSameTokenLoading]);
 
   const supportedChains = useRabbySelector((s) => s.bridge.supportedChains);
   // the most worth chain is the first
@@ -407,55 +403,58 @@ export const useBridge = () => {
   );
   const quoteFormKeyRef = useRef(quoteFormKey);
 
-  const setSelectedBridgeQuote = useCallback((quote?: SelectedBridgeQuote) => {
-    if (quoteRefreshLockedRef.current) {
-      return;
-    }
+  const setSelectedBridgeQuote = useCallback(
+    (quote?: SelectedBridgeQuote) => {
+      if (quoteRefreshLockedRef.current) {
+        return;
+      }
 
-    if (quoteFetchingRef.current) {
+      if (quoteFetchingRef.current) {
+        latestSelectedBridgeQuoteRef.current = quote;
+        setOriSelectedBridgeQuote(quote);
+        if (quote && !quote.manualClick && !depositFlowActiveRef.current) {
+          setQuoteRefreshCountdown((prev) => {
+            if (prev?.expired || prev?.frozen) {
+              return prev;
+            }
+            return { startedAt: 0, deadline: 0, frozen: true };
+          });
+        } else if (!quote) {
+          setQuoteRefreshCountdown((prev) => (prev?.expired ? prev : null));
+        }
+        return;
+      }
+
+      if (expiredTimer.current) {
+        clearTimeout(expiredTimer.current);
+        expiredTimer.current = undefined;
+      }
+      setQuoteRefreshCountdown(null);
+      if (
+        !quote?.manualClick &&
+        quote &&
+        !depositFlowActiveRef.current &&
+        !quoteRefreshLockedRef.current
+      ) {
+        const startedAt = Date.now();
+        const delay = 1000 * 30;
+        setQuoteRefreshCountdown({ startedAt, deadline: startedAt + delay });
+        expiredTimer.current = setTimeout(() => {
+          expiredTimer.current = undefined;
+          setQuoteRefreshCountdown((prev) =>
+            prev ? { ...prev, expired: true } : null
+          );
+          if (!depositFlowActiveRef.current && !quoteRefreshLockedRef.current) {
+            setPending(true);
+            setRefreshId((e) => e + 1);
+          }
+        }, delay);
+      }
       latestSelectedBridgeQuoteRef.current = quote;
       setOriSelectedBridgeQuote(quote);
-      if (quote && !quote.manualClick && !depositFlowActiveRef.current) {
-        setQuoteRefreshCountdown((prev) => {
-          if (prev?.expired || prev?.frozen) {
-            return prev;
-          }
-          return { startedAt: 0, deadline: 0, frozen: true };
-        });
-      } else if (!quote) {
-        setQuoteRefreshCountdown((prev) => (prev?.expired ? prev : null));
-      }
-      return;
-    }
-
-    if (expiredTimer.current) {
-      clearTimeout(expiredTimer.current);
-      expiredTimer.current = undefined;
-    }
-    setQuoteRefreshCountdown(null);
-    if (
-      !quote?.manualClick &&
-      quote &&
-      !depositFlowActiveRef.current &&
-      !quoteRefreshLockedRef.current
-    ) {
-      const startedAt = Date.now();
-      const delay = 1000 * 30;
-      setQuoteRefreshCountdown({ startedAt, deadline: startedAt + delay });
-      expiredTimer.current = setTimeout(() => {
-        expiredTimer.current = undefined;
-        setQuoteRefreshCountdown((prev) =>
-          prev ? { ...prev, expired: true } : null
-        );
-        if (!depositFlowActiveRef.current && !quoteRefreshLockedRef.current) {
-          setPending(true);
-          setRefreshId((e) => e + 1);
-        }
-      }, delay);
-    }
-    latestSelectedBridgeQuoteRef.current = quote;
-    setOriSelectedBridgeQuote(quote);
-  }, []);
+    },
+    [setRefreshId]
+  );
 
   useLayoutEffect(() => {
     const shouldResetQuote = quoteFormKeyRef.current !== quoteFormKey;
@@ -633,13 +632,16 @@ export const useBridge = () => {
     }
   }, [canRunQuoteRequest, slippageObj.slippage, refreshId]);
 
-  const [, cancelDebounce] = useDebounce(
+  const { run: debouncedGetQuoteList, cancel: cancelDebounce } = useDebounceFn(
     () => {
       getQuoteList();
     },
-    300,
-    [getQuoteList]
+    { wait: 300 }
   );
+
+  useEffect(() => {
+    debouncedGetQuoteList();
+  }, [getQuoteList, debouncedGetQuoteList]);
 
   const setQuoteRefreshLocked = useCallback(
     (locked: boolean) => {
@@ -698,7 +700,7 @@ export const useBridge = () => {
 
   const openQuotesList = useCallback(() => {
     openQuote(true);
-  }, []);
+  }, [openQuote]);
 
   const rawQuoteLoading = quoteLoading || pending;
   quoteFetchingRef.current = rawQuoteLoading;
@@ -806,7 +808,7 @@ export const useBridge = () => {
     };
   }, [clearExpiredTimer]);
 
-  const { search } = useLocation();
+  const query = useSearchParams();
   const [searchObj] = useState<{
     fromChain?: CHAINS_ENUM;
     fromChainServerId?: string;
@@ -819,7 +821,7 @@ export const useBridge = () => {
 
     chain?: string; // for from swap switch to bridge use from token
     payTokenId?: string; // for from swap switch to bridge
-  }>(query2obj(search));
+  }>(query);
 
   useEffect(() => {
     let active = true;

@@ -6,16 +6,21 @@ import {
 } from '@/ui/component/MiniSignV2/state';
 import { Modal, Popup } from '@/ui/component';
 import { useThemeMode } from '@/ui/hooks/usePreference';
-import { CHAINS, INTERNAL_REQUEST_SESSION, KEYRING_CLASS } from '@/constant';
+import { INTERNAL_REQUEST_SESSION, KEYRING_CLASS } from '@/constant';
 import { MiniApprovalPopupContainer } from '../Popup/MiniApprovalPopupContainer';
 import { ReactComponent as LedgerSVG } from 'ui/assets/walletlogo/ledger.svg';
 import { ReactComponent as OneKeySVG } from 'ui/assets/walletlogo/onekey.svg';
 import { useTranslation } from 'react-i18next';
-import { isLedgerLockError } from '@/ui/utils/ledger';
+import {
+  getLedgerBlindSigningDisabledText,
+  isLedgerBlindSigningDisabledError,
+  isLedgerLockError,
+} from '@/ui/utils/ledger';
 import { MiniFooterBar } from '../MiniSignTx/MiniFooterBar';
 import { noop } from 'lodash';
 import { PopupContainer } from '@/ui/hooks/usePopupContainer';
 import clsx from 'clsx';
+import { getEthChain } from '@/utils/chain';
 
 export const MiniTypedDataApprovalV2: React.FC<{
   isDesktop?: boolean;
@@ -53,7 +58,7 @@ export const MiniTypedDataApprovalV2: React.FC<{
 
   const content = useMemo(() => {
     return t('page.signFooterBar.qrcode.txFailed');
-  }, []);
+  }, [t]);
 
   const description = useMemo(() => {
     let msg = error || '';
@@ -61,6 +66,8 @@ export const MiniTypedDataApprovalV2: React.FC<{
     const getLedgerError = (description: string) => {
       if (isLedgerLockError(description)) {
         return t('page.signFooterBar.ledger.unlockAlert');
+      } else if (isLedgerBlindSigningDisabledError(description)) {
+        return getLedgerBlindSigningDisabledText(t, description);
       } else if (
         description.includes('0x6e00') ||
         description.includes('0x6b00')
@@ -76,7 +83,7 @@ export const MiniTypedDataApprovalV2: React.FC<{
       msg = getLedgerError(msg);
     }
     return msg;
-  }, [error, currentAccount?.type]);
+  }, [error, currentAccount?.type, t]);
 
   const total = progress?.total ?? request?.txs?.length;
 
@@ -159,7 +166,7 @@ export const MiniTypedDataApprovalV2: React.FC<{
                 origin={INTERNAL_REQUEST_SESSION.origin}
                 originLogo={INTERNAL_REQUEST_SESSION.icon}
                 // TODO: REMOVE chain
-                chain={CHAINS.ETH}
+                chain={getEthChain()}
                 onCancel={handleClose}
                 onSubmit={handleAllow}
                 isTestnet={false}
@@ -238,7 +245,7 @@ export const MiniTypedDataApprovalV2: React.FC<{
           origin={INTERNAL_REQUEST_SESSION.origin}
           originLogo={INTERNAL_REQUEST_SESSION.icon}
           // TODO: REMOVE chain
-          chain={CHAINS.ETH}
+          chain={getEthChain()}
           onCancel={handleClose}
           onSubmit={handleAllow}
           isTestnet={false}

@@ -120,7 +120,9 @@ export const ConnectContent = (
   );
   const { t } = useTranslation();
   const wallet = useWallet();
-  const [defaultChain, setDefaultChain] = useState(CHAINS_ENUM.ETH);
+  const [defaultChain, setDefaultChain] = useState<CHAINS_ENUM>(
+    CHAINS_ENUM.ETH
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [listDrawerVisible, setListDrawerVisible] = useState(false);
   const [processedRules, setProcessedRules] = useState<string[]>([]);
@@ -251,7 +253,7 @@ export const ConnectContent = (
       cancelBtnText,
       level,
     };
-  }, [resultsWithoutDisable, processedRules]);
+  }, [resultsWithoutDisable, processedRules, t]);
 
   const hasForbidden = useMemo(() => {
     return resultsWithoutDisable.some((item) => item.level === Level.FORBIDDEN);
@@ -391,7 +393,7 @@ export const ConnectContent = (
     }
     let level: 'very_low' | 'low' | 'medium' | 'high' = 'low';
     let collectList: { name: string; logo_url: string }[] = [];
-    let defaultChain = CHAINS_ENUM.ETH;
+    let defaultChain: CHAINS_ENUM = CHAINS_ENUM.ETH;
     let isShowTestnet = false;
     const queue = new PQueue();
     const waitQueueFinished = (q: PQueue) => {
@@ -556,7 +558,7 @@ export const ConnectContent = (
     wallet
       .checkNeedDisplayBlockedRequestApproval()
       .then(setDisplayBlockedRequestApproval);
-  }, []);
+  }, [wallet]);
 
   const activeCancelPopup = () => {
     setData({

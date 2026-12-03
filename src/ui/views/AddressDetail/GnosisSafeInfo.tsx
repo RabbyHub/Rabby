@@ -7,7 +7,7 @@ import { useAsync } from 'react-use';
 import { BasicSafeInfo } from '@rabby-wallet/gnosis-sdk';
 import { SvgIconLoading } from 'ui/assets';
 import clsx from 'clsx';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { sortBy } from 'lodash';
 import { NameAndAddress } from '@/ui/component';
 import IconTagYou from 'ui/assets/tag-you.svg';
@@ -111,7 +111,7 @@ export const GnonisSafeInfo = ({
     if (address) {
       wallet.syncGnosisNetworks(address);
     }
-  }, [address]);
+  }, [address, wallet]);
 
   if (loading) {
     return (

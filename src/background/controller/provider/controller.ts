@@ -34,7 +34,6 @@ import { Tx, TxPushType } from 'background/service/openapi';
 import RpcCache from 'background/utils/rpcCache';
 import Wallet from '../wallet';
 import {
-  CHAINS,
   CHAINS_ENUM,
   SAFE_RPC_METHODS,
   KEYRING_TYPE,
@@ -55,7 +54,7 @@ import {
 import BigNumber from 'bignumber.js';
 import { AddEthereumChainParams } from '@/ui/views/Approval/components/AddChain/type';
 import { formatTxMetaForRpcResult } from 'background/utils/tx';
-import { findChain, findChainByEnum } from '@/utils/chain';
+import { findChain, findChainByEnum, getEthChain } from '@/utils/chain';
 import eventBus from '@/eventBus';
 import {
   CustomTestnetTokenBase,
@@ -456,12 +455,12 @@ class ProviderController extends BaseController {
       origin = INTERNAL_REQUEST_ORIGIN;
     }
 
-    let chainServerId = CHAINS[CHAINS_ENUM.ETH].serverId;
+    let chainServerId = getEthChain().serverId;
     if (site) {
       chainServerId =
         findChain({
           enum: site.chain,
-        })?.serverId || CHAINS[CHAINS_ENUM.ETH].serverId;
+        })?.serverId || getEthChain().serverId;
     }
     if (forceChainServerId) {
       chainServerId = forceChainServerId;

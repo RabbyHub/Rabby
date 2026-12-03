@@ -1,4 +1,4 @@
-import { CHAINS, CHAINS_ENUM, KEYRING_CLASS } from '@/constant';
+import { CHAINS_ENUM, KEYRING_CLASS } from '@/constant';
 import React from 'react';
 import { ChainList } from './ChainList';
 import { AddressInput } from './AddressInput';
@@ -10,7 +10,7 @@ import { isAddress } from 'viem';
 import { SelectAddressPopup } from './SelectAddressPopup';
 import { useHistory, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { findChainByID } from '@/utils/chain';
+import { findChainByID, findChainByEnum } from '@/utils/chain';
 import { useRepeatImportConfirm } from '@/ui/utils/useRepeatImportConfirm';
 import { safeJSONParse } from '@/utils';
 import { useCreateAddressActions } from '../AddAddress/useCreateAddress';
@@ -58,7 +58,7 @@ export const ImportCoboArgus: React.FC<{
       try {
         setIsLoading(true);
         const accountAddress = await wallet.coboSafeGetAccountAddress({
-          chainServerId: CHAINS[selectedChain!].serverId,
+          chainServerId: findChainByEnum(selectedChain)!.serverId,
           coboSafeAddress: inputAddress,
         });
         setSafeAddress(accountAddress);
@@ -69,7 +69,7 @@ export const ImportCoboArgus: React.FC<{
         setIsLoading(false);
       }
     }
-  }, [selectedChain, step, inputAddress]);
+  }, [selectedChain, step, inputAddress, t, wallet]);
 
   // bindApproval no-ops when state.approvalId is absent, rather than falling back to whatever's current.
   const [, resolveApproval, rejectApproval] = useApproval(
@@ -80,7 +80,7 @@ export const ImportCoboArgus: React.FC<{
     try {
       const accounts = await wallet.coboSafeImport({
         address: safeAddress,
-        networkId: CHAINS[selectedChain!].serverId,
+        networkId: findChainByEnum(selectedChain)!.serverId,
         safeModuleAddress: inputAddress,
       });
       // Also completes the bound ImportAddress approval, if any (no-op when unbound).
@@ -107,7 +107,16 @@ export const ImportCoboArgus: React.FC<{
         message.error(e.message);
       }
     }
-  }, [selectedChain, safeAddress, inputAddress, resolveApproval]);
+  }, [
+    selectedChain,
+    safeAddress,
+    inputAddress,
+    resolveApproval,
+    openSuccessPage,
+    show,
+    t,
+    wallet,
+  ]);
 
   const handleClose = React.useCallback(() => {
     rejectApproval();

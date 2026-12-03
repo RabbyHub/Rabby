@@ -10,7 +10,7 @@ import {
   isUnknownToken,
 } from '@/ui/utils/portfolio/lpToken';
 import { getTokenSymbol } from '@/ui/utils/token';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { useInterval, useLocalStorageState, useMemoizedFn } from 'ahooks';
 import { Image, Tooltip } from 'antd';
@@ -76,7 +76,7 @@ export const LowValueTokenSelector: React.FC<LowValueTokenSelectorProps> = ({
       ),
       (item) => -(item.amount * item.price || 0)
     );
-  }, [tokenList, currentThreshold]);
+  }, [tokenList, currentThreshold, chain?.nativeTokenAddress]);
 
   const [now, setNow] = React.useState(Date.now());
   useInterval(() => {

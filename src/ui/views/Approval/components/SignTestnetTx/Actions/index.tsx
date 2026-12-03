@@ -1,6 +1,6 @@
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import {
   ActionRequireData,
   ParsedTransactionActionData,

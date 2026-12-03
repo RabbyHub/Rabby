@@ -1,7 +1,7 @@
 import { Account } from '@/background/service/preference';
 import { ReactComponent as RcIconCheckedCC } from '@/ui/assets/icon-checked-cc.svg';
 import { useThemeMode } from '@/ui/hooks/usePreference';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import { Level } from '@rabby-wallet/rabby-security-engine/dist/rules';
 import clsx from 'clsx';
@@ -24,9 +24,8 @@ import eventBus from '@/eventBus';
 import { Popup } from '@/ui/component';
 import { useTranslation } from 'react-i18next';
 import { Ledger } from '../../../CommonPopup/Ledger';
-import { useMemoizedFn } from 'ahooks';
+import { useMemoizedFn, useDebounceEffect } from 'ahooks';
 import { DrawerProps } from 'antd';
-import { useDebounce } from 'react-use';
 import {
   useDirectSigning,
   useSetDirectSigning,
@@ -132,7 +131,7 @@ export const MiniLedgerAction: React.FC<Props> = ({
   const setDirectSigning = useSetDirectSigning();
   const autoSigned = useRef(false);
 
-  useDebounce(
+  useDebounceEffect(
     () => {
       if (
         !autoSigned.current &&
@@ -145,18 +144,18 @@ export const MiniLedgerAction: React.FC<Props> = ({
         handleSubmit();
       }
     },
-    300,
-    [directSigning, disabledProcess, handleSubmit, isMiniSignTx, directSubmit]
+    [directSigning, disabledProcess, handleSubmit, isMiniSignTx, directSubmit],
+    { wait: 300 }
   );
 
-  useDebounce(
+  useDebounceEffect(
     () => {
       if (task.status === 'active' && status === 'DISCONNECTED') {
         eventBus.emit(EVENTS.COMMON_HARDWARE.REJECTED, 'DISCONNECTED');
       }
     },
-    300,
-    [task.status, status]
+    [task.status, status],
+    { wait: 300 }
   );
   const { t } = useTranslation();
   const ledgerDisconnected =

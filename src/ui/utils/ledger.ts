@@ -2,6 +2,11 @@ import { ledgerUSBVendorId } from '@ledgerhq/devices';
 import { useEffect, useState } from 'react';
 import browser from 'webextension-polyfill';
 import { hasConnectedLedgerDevice } from '@/ui/utils';
+import type { TFunction } from 'i18next';
+import {
+  LEDGER_BLIND_SIGNING_DISABLED_ERROR,
+  LEDGER_CLEAR_SIGNING_OFF_HINT,
+} from '@/constant/ledger';
 
 export enum LedgerHDPathType {
   LedgerLive = 'LedgerLive',
@@ -85,3 +90,15 @@ export const isLedgerConnectionOpeningError = (message = '') =>
 
 export const isLedgerConnectionRecoverableError = (message = '') =>
   isLedgerDisconnectedError(message) || isLedgerConnectionOpeningError(message);
+
+export const isLedgerBlindSigningDisabledError = (message = '') =>
+  message.includes(LEDGER_BLIND_SIGNING_DISABLED_ERROR);
+
+// The Clear Signing option is offered only when the background reported
+// Rabby's Ledger Clear Signing setting off for that signature.
+export const getLedgerBlindSigningDisabledText = (t: TFunction, message = '') =>
+  t(
+    message.includes(LEDGER_CLEAR_SIGNING_OFF_HINT)
+      ? 'page.signFooterBar.ledger.blindSigningDisabledOrClearSigning'
+      : 'page.signFooterBar.ledger.blindSigningDisabled'
+  );

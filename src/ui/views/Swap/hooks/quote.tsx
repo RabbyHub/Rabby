@@ -1,6 +1,6 @@
 import { DEX, ETH_USDT_CONTRACT, SWAP_FEE_ADDRESS } from '@/constant';
 import { formatUsdValue, isSameAddress, useWallet } from '@/ui/utils';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { GasLevel, TokenItem, Tx } from '@rabby-wallet/rabby-api/dist/types';
 import {
   DEX_ENUM,
@@ -158,7 +158,7 @@ export const useQuoteMethods = () => {
       }
       return [tokenApproved, false];
     },
-    [walletController.getERC20Allowance]
+    [walletController]
   );
 
   const getQuoteGasUsed = React.useCallback(
@@ -369,13 +369,7 @@ export const useQuoteMethods = () => {
         gasUsd,
       };
     },
-    [
-      walletOpenapi,
-      getTokenApproveStatus,
-      getGasMarketOnce,
-      getQuoteGasUsed,
-      walletController,
-    ]
+    [getTokenApproveStatus, getGasMarketOnce, getQuoteGasUsed, walletController]
   );
 
   const getDexQuote = React.useCallback(
@@ -580,12 +574,12 @@ export const useQuoteMethods = () => {
     },
     [
       walletOpenapi,
-      pRetry,
       getPreEstimateGasUsed,
       getRecommendNonceOnce,
       getGasMarketOnce,
       getTokenApproveStatus,
       getQuoteGasUsed,
+      walletController,
     ]
   );
 
@@ -670,7 +664,6 @@ export const useQuoteMethods = () => {
       walletController,
       getGasMarketOnce,
       supportedDEXList,
-      pRetry,
       walletOpenapi,
     ]
   );

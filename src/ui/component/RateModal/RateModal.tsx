@@ -9,7 +9,7 @@ import React, {
 import { Button, Input, message } from 'antd';
 import { TextAreaRef } from 'antd/lib/input/TextArea';
 import { useTranslation } from 'react-i18next';
-import { useMount } from 'react-use';
+import { useMount } from 'ahooks';
 
 import Popup from '@/ui/component/Popup';
 import {
@@ -47,7 +47,7 @@ function useForceDisableRateGuideOnLaunch(modalShow: boolean) {
         __UI_FORCE_DISABLE_ON_NEXT_LAUNCH_WINDOW__: true,
       });
     }
-  }, [modalShow]);
+  }, [modalShow, rDispatch.preference]);
 
   // only called once
   useMount(() => {

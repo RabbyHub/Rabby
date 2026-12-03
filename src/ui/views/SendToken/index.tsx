@@ -11,7 +11,8 @@ import clsx from 'clsx';
 import BigNumber from 'bignumber.js';
 import { useTranslation } from 'react-i18next';
 import { useHistory, useLocation } from 'react-router-dom';
-import { useAsyncFn, usePrevious } from 'react-use';
+import { useAsyncFn } from 'react-use';
+import { usePreviousRender } from '@/ui/hooks/usePreviousRender';
 import { Form, message, Modal } from 'antd';
 import abiCoderInst, { AbiCoder } from 'web3-eth-abi';
 import { useMemoizedFn } from 'ahooks';
@@ -51,7 +52,7 @@ import { PageHeader } from 'ui/component';
 import './style.less';
 import { filterRbiSource, useRbiSource } from '@/ui/utils/ga-event';
 import { findChain, findChainByEnum, findChainByID } from '@/utils/chain';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import {
   checkIfTokenBalanceEnough,
   customTestnetTokenToTokenItem,
@@ -342,7 +343,7 @@ const SendToken = () => {
   }, [search]);
   const currentAccount = useCurrentAccount();
   const currentAccountAddress = currentAccount?.address;
-  const [chain, setChain] = useState(CHAINS_ENUM.ETH);
+  const [chain, setChain] = useState<CHAINS_ENUM>(CHAINS_ENUM.ETH);
   const chainItem = useMemo(() => findChain({ enum: chain }), [chain]);
   const [currentToken, setCurrentToken] = useState<TokenItem | null>(
     DEFAULT_TOKEN
@@ -2017,7 +2018,7 @@ const SendToken = () => {
     });
   }, [cancelClickedMax, form, handleFormValuesChange, resetAmountInputState]);
 
-  const previousAccountAddress = usePrevious(currentAccount?.address);
+  const previousAccountAddress = usePreviousRender(currentAccount?.address);
   useEffect(() => {
     if (
       previousAccountAddress &&

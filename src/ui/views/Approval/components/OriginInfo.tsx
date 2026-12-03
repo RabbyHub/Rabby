@@ -1,8 +1,8 @@
 import { INTERNAL_REQUEST_ORIGIN } from '@/constant';
 import { FallbackSiteLogo } from '@/ui/component';
 import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { findChain } from '@/utils/chain';
-import { CHAINS, Chain } from '@debank/common';
+import { findChain, getEthChain } from '@/utils/chain';
+import { Chain } from '@/types/chain';
 import React, { useEffect, useMemo } from 'react';
 import SecurityLevelTagNoText from './SecurityEngine/SecurityLevelTagNoText';
 import { ConnectedSite } from '@/background/service/permission';
@@ -46,9 +46,9 @@ export const OriginInfo: React.FC<Props> = ({
 
   const currentChain = useMemo(() => {
     if (origin === INTERNAL_REQUEST_ORIGIN) {
-      return chain || CHAINS.ETH;
+      return chain || getEthChain();
     } else {
-      if (!connectedSite) return CHAINS.ETH;
+      if (!connectedSite) return getEthChain();
       return findChain({
         enum: connectedSite.chain,
       })!;
@@ -68,7 +68,7 @@ export const OriginInfo: React.FC<Props> = ({
         site && setConnectedSite(site);
       });
     }
-  }, [origin]);
+  }, [origin, wallet]);
 
   const engineResultMap = useMemo(() => {
     const map: Record<string, Result> = {};

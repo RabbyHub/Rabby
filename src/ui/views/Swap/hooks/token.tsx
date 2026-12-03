@@ -1,6 +1,6 @@
 import { useSwapStore } from '@/ui/state/swap';
 import { getUiType, isSameAddress, useWallet } from '@/ui/utils';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { WrapTokenAddressMap } from '@rabby-wallet/rabby-swap';
 import BigNumber from 'bignumber.js';
@@ -12,7 +12,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useAsync, useAsyncFn, useDebounce } from 'react-use';
+import { useAsync, useAsyncFn } from 'react-use';
+import { useDebounceEffect, useDebounceFn } from 'ahooks';
 import {
   isSwapWrapToken,
   QuoteProvider,
@@ -20,8 +21,7 @@ import {
   useQuoteMethods,
 } from './quote';
 import { useRefreshId, useSetQuoteVisible, useSetRefreshId } from './context';
-import { useLocation } from 'react-router-dom';
-import { query2obj } from '@/ui/utils/url';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { useAsyncInitializeChainList } from '@/ui/hooks/useChain';
 import { EVENTS, SWAP_SUPPORT_CHAINS } from '@/constant';
 import { findChain, findChainByEnum } from '@/utils/chain';
@@ -121,14 +121,14 @@ const useTokenInfo = ({
     refreshTokenId,
   ]);
 
-  useDebounce(
+  useDebounceEffect(
     () => {
       if (value && !error && !loading) {
         setToken(value);
       }
     },
-    300,
-    [value, error, loading]
+    [value, error, loading],
+    { wait: 300 }
   );
 
   if (error) {
@@ -325,17 +325,17 @@ export const useTokenPair = (userAddress: string) => {
       setSlider(0);
       setActiveProvider(undefined);
     },
-    [setPayToken, setReceiveToken]
+    [setPayToken, setReceiveToken, handleChain, setActiveProvider]
   );
 
-  const { search } = useLocation();
+  const query = useSearchParams();
   const [searchObj] = useState<{
     payTokenId?: string;
     chain?: string;
     inputAmount?: string;
     receiveTokenId?: string;
     isMax?: boolean;
-  }>(query2obj(search));
+  }>(query);
   const [chainInitialized, setChainInitialized] = useState(
     !!initialSelectedChain ||
       !!searchObj?.chain ||
@@ -653,7 +653,13 @@ export const useTokenPair = (userAddress: string) => {
       ];
     }
     return [false, ''];
-  }, [payToken?.id, receiveToken?.id, chain]);
+  }, [
+    payToken?.id,
+    receiveToken?.id,
+    chain,
+    payToken?.symbol,
+    receiveToken?.symbol,
+  ]);
 
   const { feeRate, feeTier } = useMemo(
     () =>
@@ -692,12 +698,13 @@ export const useTokenPair = (userAddress: string) => {
     autoSlippageValue
   );
 
+  const { autoSlippage, setSlippage } = slippageObj;
   useEffect(() => {
-    if (slippageObj.autoSlippage) {
-      slippageObj.setSlippage(autoSlippageValue);
+    if (autoSlippage) {
+      setSlippage(autoSlippageValue);
       setAutoSuggestSlippage(autoSlippageValue);
     }
-  }, [slippageObj.autoSlippage, autoSlippageValue]);
+  }, [autoSlippage, setSlippage, autoSlippageValue]);
 
   const [quoteList, setQuotesList] = useState<TDexQuoteData[]>([]);
   const fetchIdRef = useRef(0);
@@ -750,9 +757,10 @@ export const useTokenPair = (userAddress: string) => {
 
   const [pending, setPending] = useState(false);
 
+  const setAutoSlippageMode = slippageObj.setAutoSlippage;
   const setAutoSlippage = useCallback(() => {
-    slippageObj.setAutoSlippage(true);
-  }, [slippageObj.setAutoSlippage]);
+    setAutoSlippageMode(true);
+  }, [setAutoSlippageMode]);
 
   useAutoSlippageEffect({
     chainServerId: findChainByEnum(chain)?.serverId || '',
@@ -868,13 +876,19 @@ export const useTokenPair = (userAddress: string) => {
     refreshId,
   ]);
 
-  const [, cancelQuoteDebounce] = useDebounce(
+  const {
+    run: debouncedGetQuotes,
+    cancel: cancelQuoteDebounce,
+  } = useDebounceFn(
     () => {
       getQuotes();
     },
-    1000,
-    [getQuotes]
+    { wait: 1000 }
   );
+
+  useEffect(() => {
+    debouncedGetQuotes();
+  }, [getQuotes, debouncedGetQuotes]);
 
   const setQuoteRefreshLocked = useCallback(
     (locked: boolean) => {
@@ -1078,7 +1092,7 @@ export const useTokenPair = (userAddress: string) => {
 
   const openQuotesList = useCallback(() => {
     openQuote(true);
-  }, []);
+  }, [openQuote]);
 
   useEffect(() => {
     setQuoteRefreshCountdown(null);
@@ -1345,5 +1359,5 @@ export const useDetectLoss = ({
     const cut = receive.minus(pay).div(pay).times(100);
 
     return cut.lte(-5);
-  }, [payAmount, payToken?.price, receiveAmount, receiveToken?.price]);
+  }, [payAmount, receiveAmount, payToken, receiveToken]);
 };

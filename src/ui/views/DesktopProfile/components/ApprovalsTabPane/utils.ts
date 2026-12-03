@@ -19,7 +19,7 @@ import {
   NFTApprovalContract,
   Spender,
 } from '@rabby-wallet/rabby-api/dist/types';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { getUiType, openInTab } from '@/ui/utils';
 import { getAddressScanLink } from '@/utils';
 import { obj2query, query2obj } from '@/ui/utils/url';

@@ -1,7 +1,7 @@
 import { useState, useRef, useMemo, useCallback, useEffect } from 'react';
 
 import { findChainByEnum, varyAndSortChainItems } from '@/utils/chain';
-import { CHAINS_ENUM, Chain } from '@debank/common';
+import { CHAINS_ENUM, Chain } from '@/types/chain';
 import { useRabbyDispatch, useRabbySelector } from '../store';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -66,7 +66,7 @@ export function useAsyncInitializeChainList({
     await dispatch.preference.getPreference('pinnedChain');
     await dispatch.account.getMatteredChainBalance({});
     updateInitStage('fetched');
-  }, [updateInitStage]);
+  }, [updateInitStage, dispatch.account, dispatch.preference]);
 
   useEffect(() => {
     fetchDataOnce();
@@ -81,7 +81,7 @@ export function useAsyncInitializeChainList({
         updateInitStage('inited');
       }
     },
-    []
+    [updateInitStage]
   );
 
   useEffect(() => {

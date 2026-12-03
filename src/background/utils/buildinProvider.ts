@@ -3,10 +3,10 @@ import { EventEmitter } from 'events';
 import providerController from '../controller/provider/controller';
 import notificationService from 'background/service/notification';
 import wallet from '../controller/wallet';
-import { CHAINS, INTERNAL_REQUEST_SESSION, CHAINS_ENUM } from 'consts';
+import { INTERNAL_REQUEST_SESSION } from 'consts';
 import { underline2Camelcase } from 'background/utils';
 import getOwnMethod from 'background/utils/getOwnMethod';
-import { findChain } from '@/utils/chain';
+import { findChain, getEthChain } from '@/utils/chain';
 
 interface StateProvider {
   accounts: string[] | null;
@@ -76,7 +76,7 @@ export class EthereumProvider extends EventEmitter {
       session: INTERNAL_REQUEST_SESSION,
     };
     const mapMethod = underline2Camelcase(method);
-    const networkId = this.chainId || CHAINS[CHAINS_ENUM.ETH].id.toString();
+    const networkId = this.chainId || getEthChain().id.toString();
 
     const chain = findChain({
       networkId: networkId,

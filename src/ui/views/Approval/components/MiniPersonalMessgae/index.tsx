@@ -5,7 +5,6 @@ import {
   KEYRING_CLASS,
 } from '@/constant';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
-import { CHAINS } from '@debank/common';
 import { useMemoizedFn } from 'ahooks';
 import { DrawerProps } from 'antd';
 import { noop } from 'lodash';
@@ -25,6 +24,7 @@ import {
   useBatchSignPersonalMessageTask,
 } from './useBatchPersonalMessageTask';
 import { Account } from '@/background/service/preference';
+import { getEthChain } from '@/utils/chain';
 
 export const MiniSignPersonalMessage = ({
   txs,
@@ -103,7 +103,7 @@ export const MiniSignPersonalMessage = ({
 
   const content = useMemo(() => {
     return t('page.signFooterBar.qrcode.txFailed');
-  }, [task?.error]);
+  }, [t]);
 
   const desc = useMemo(() => {
     let msg = task.error;
@@ -126,7 +126,7 @@ export const MiniSignPersonalMessage = ({
       msg = getLedgerError(msg);
     }
     return msg;
-  }, [task.error, currentAccount?.type]);
+  }, [task.error, currentAccount?.type, t]);
 
   return (
     <>
@@ -162,7 +162,7 @@ export const MiniSignPersonalMessage = ({
         origin={INTERNAL_REQUEST_SESSION.origin}
         originLogo={INTERNAL_REQUEST_SESSION.icon}
         // TODO: REMOVE chain
-        chain={CHAINS.ETH}
+        chain={getEthChain()}
         onCancel={handleCancel}
         onSubmit={handleAllow}
         isTestnet={false}

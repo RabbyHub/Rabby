@@ -4,12 +4,11 @@ import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { useWallet } from '@/ui/utils';
 import { findChainByEnum } from '@/utils/chain';
 import { getEIP7702RevokeSupportedChains } from '@/constant/eip7702';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 
 import PQueue from 'p-queue';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useAsyncRetry } from 'react-use';
-import { VariableSizeGrid } from 'react-window';
 import { Modal } from 'antd';
 import { useTranslation } from 'react-i18next';
 import eventBus from '@/eventBus';
@@ -104,8 +103,6 @@ export const useEIP7702ApprovalsQuery = ({
 
   const [selectedRows, setSelectedRows] = useState<EIP7702Delegated[]>([]);
 
-  const vGridRefEIP7702 = useRef<VariableSizeGrid>(null);
-
   const { value, loading, error, retry } = useAsyncRetry(async () => {
     if (!accountAddress || !wallet.requestETHRpc) {
       return [];
@@ -139,7 +136,7 @@ export const useEIP7702ApprovalsQuery = ({
               list: arr,
             } as any) as EIP7702Delegated)
         ),
-    [value, currentAccount, chain, searchEIP7702Kw]
+    [value, currentAccount, chain, searchEIP7702Kw, error]
   );
 
   const clearState = () => {
@@ -200,7 +197,6 @@ export const useEIP7702ApprovalsQuery = ({
     setSearchEIP7702Kw,
     selectedRows,
     setSelectedRows,
-    vGridRefEIP7702,
     handleEIP7702Revoke,
   };
 };

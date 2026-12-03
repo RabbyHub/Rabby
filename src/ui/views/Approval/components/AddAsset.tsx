@@ -7,7 +7,7 @@ import { Chain } from '@/types/chain';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { TokenCharts } from '@/ui/component/TokenChart';
 import { getAddressScanLink } from '@/utils';
-import { findChain } from '@/utils/chain';
+import { findChain, getEthChain } from '@/utils/chain';
 import { transformToHistory } from '@/utils/history';
 import {
   TokenEntityDetail,
@@ -18,7 +18,7 @@ import {
 import { Button, Image } from 'antd';
 import { Account, Token } from 'background/service/preference';
 import clsx from 'clsx';
-import { CHAINS, CHAINS_ENUM } from 'consts';
+import { CHAINS_ENUM } from 'consts';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReactComponent as RcIconExternal } from 'ui/assets/icon-share-currentcolor.svg';
@@ -110,7 +110,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
     } finally {
       setEntityLoading(false);
     }
-  }, [token]);
+  }, [token, wallet.openapi]);
 
   React.useEffect(() => {
     if (token?.id && token?.chain) {
@@ -155,7 +155,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
       disable: false,
       reason: '',
     };
-  }, [customTokens, token, customTestnetToken, isCustomTestnetTokenAdded]);
+  }, [customTokens, token, customTestnetToken, isCustomTestnetTokenAdded, t]);
 
   const supportChains = useMemo(() => {
     const chains: CHAINS_ENUM[] = [];
@@ -234,7 +234,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
             const target = findChain({
               serverId: token.chain,
             });
-            setCurrentChain(target || CHAINS[CHAINS_ENUM.ETH]);
+            setCurrentChain(target || getEthChain());
           }
         }
         setCustomTokens(customTokens);

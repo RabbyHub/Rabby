@@ -15,16 +15,10 @@ import {
 } from '@/ui/utils';
 import { sortAccountsByBalance } from '@/ui/utils/account';
 import { ClearinghouseState } from '@rabby-wallet/hyperliquid-sdk';
-import { useRequest } from 'ahooks';
+import { useMemoizedFn, useRequest } from 'ahooks';
 import clsx from 'clsx';
 import { range, sortBy, uniqBy } from 'lodash';
-import React, {
-  ComponentType,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GroupedVirtuoso, TopItemListProps } from 'react-virtuoso';
 import { ReactComponent as RcIconLoginLoading } from 'ui/assets/perps/IconLoginLoading.svg';
@@ -152,7 +146,7 @@ export const SelectAddressList = ({
     };
   }, [accountsList, clearinghouseStateMap]);
 
-  const handleChange = async (account: Account) => {
+  const handleChange = useMemoizedFn(async (account: Account) => {
     if (loadingAddress) {
       return;
     }
@@ -164,7 +158,7 @@ export const SelectAddressList = ({
     } catch (error) {
       setLoadingAddress(null);
     }
-  };
+  });
 
   const renderGroupContent = useCallback(
     (index: number) => {
@@ -341,7 +335,7 @@ function AccountItem(props: {
         ) : null}
       </div>
     );
-  }, [loading, info, positionCount, account.balance, t]);
+  }, [loading, info, positionCount, t]);
 
   return (
     <Item
@@ -402,13 +396,7 @@ function AccountItem(props: {
   );
 }
 
-const GroupHeaderContainer: ComponentType<TopItemListProps> = ({
-  children,
-  ...rest
-}: TopItemListProps) => {
-  return (
-    <div {...rest} style={{ position: 'static' }}>
-      {children}
-    </div>
-  );
+// Virtuoso passes `style` (overridden here) and `context`; neither belongs on the div.
+const GroupHeaderContainer = ({ children }: TopItemListProps) => {
+  return <div style={{ position: 'static' }}>{children}</div>;
 };

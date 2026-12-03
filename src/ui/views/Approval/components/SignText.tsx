@@ -1,17 +1,16 @@
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
 import { useSecurityEngineStore } from '@/ui/state/securityEngine';
-import { findChain } from '@/utils/chain';
+import { findChain, getEthChain } from '@/utils/chain';
 import { ParseTextResponse } from '@rabby-wallet/rabby-api/dist/types';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import {
   Level,
   defaultRules,
 } from '@rabby-wallet/rabby-security-engine/dist/rules';
-import { useSize, useDebounceFn } from 'ahooks';
+import { useSize, useDebounceFn, useScroll } from 'ahooks';
 import { Button, Drawer, Modal, Skeleton } from 'antd';
 import { Account } from 'background/service/preference';
 import {
-  CHAINS,
   INTERNAL_REQUEST_ORIGIN,
   KEYRING_CLASS,
   KEYRING_TYPE,
@@ -19,7 +18,7 @@ import {
 } from 'consts';
 import React, { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAsync, useScroll } from 'react-use';
+import { useAsync } from 'react-use';
 import {
   getTimeSpan,
   hex2Text,
@@ -250,7 +249,7 @@ const SignText = ({
       actionData: parsedActionData || ({} as any),
       origin: session.origin,
       isTestnet: false,
-      chainId: findChain({ id: chainId })?.serverId || CHAINS.ETH.serverId,
+      chainId: findChain({ id: chainId })?.serverId || getEthChain().serverId,
       requireData: null,
       provider: {
         getTimeSpan,
@@ -379,7 +378,7 @@ const SignText = ({
       type: 'text',
       actionData: parsed,
       origin: params.session.origin,
-      chainId: findChain({ id: chainId })?.serverId || CHAINS.ETH.serverId,
+      chainId: findChain({ id: chainId })?.serverId || getEthChain().serverId,
       isTestnet: false,
       requireData: null,
       provider: {
@@ -415,13 +414,13 @@ const SignText = ({
   }, [loading, signText, textActionData, params, from]);
 
   useEffect(() => {
-    if (scrollRef.current && scrollInfo && scrollRefSize) {
+    if (scrollRef.current && scrollRefSize) {
       const avaliableHeight =
         scrollRef.current.scrollHeight - scrollRefSize.height;
       if (avaliableHeight <= 0) {
         setFooterShowShadow(false);
       } else {
-        setFooterShowShadow(avaliableHeight - 20 > scrollInfo.y);
+        setFooterShowShadow(avaliableHeight - 20 > (scrollInfo?.top ?? 0));
       }
     }
   }, [scrollInfo, scrollRefSize]);

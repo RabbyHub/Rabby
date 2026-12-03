@@ -6,6 +6,7 @@ import React, {
   useState,
 } from 'react';
 import { useParams, useHistory } from 'react-router-dom';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { useTranslation } from 'react-i18next';
 import { formatUsdValue, useWallet } from '@/ui/utils';
 import { Button, message } from 'antd';
@@ -98,13 +99,10 @@ export const PerpsSingleCoin = () => {
   const [isPreparingSign, setIsPreparingSign] = useState(false);
 
   const [searchPopupVisible, setSearchPopupVisible] = useState(false);
+  const { direction } = useSearchParams();
   const [positionDirection, setPositionDirection] = React.useState<
     'Long' | 'Short'
-  >(() => {
-    const params = new URLSearchParams(history.location.search);
-    const dir = params.get('direction');
-    return dir === 'Short' ? 'Short' : 'Long';
-  });
+  >(() => (direction === 'Short' ? 'Short' : 'Long'));
   const [closePositionVisible, setClosePositionVisible] = React.useState(false);
   const [editMarginVisible, setEditMarginVisible] = useState(false);
   const [addPositionVisible, setAddPositionVisible] = useState(false);
@@ -244,7 +242,7 @@ export const PerpsSingleCoin = () => {
   );
   useEffect(() => {
     setCurrentTpOrSl({ tpPrice, slPrice });
-  }, [tpPrice, slPrice]);
+  }, [tpPrice, slPrice, setCurrentTpOrSl]);
 
   const {
     handleOpenPosition,
@@ -386,7 +384,7 @@ export const PerpsSingleCoin = () => {
 
   const showOpenPosition = useMemo(() => {
     return history.location.search.includes('openPosition=true');
-  }, []);
+  }, [history.location.search]);
 
   const canOpenPosition =
     hasPermission &&
@@ -430,7 +428,7 @@ export const PerpsSingleCoin = () => {
 
   const markPrice = useMemo(() => {
     return Number(activeAssetCtx?.markPx || currentAssetCtx?.markPx || 0);
-  }, [activeAssetCtx]);
+  }, [activeAssetCtx, currentAssetCtx?.markPx]);
 
   // Position data if exists
   const positionData = useMemo(

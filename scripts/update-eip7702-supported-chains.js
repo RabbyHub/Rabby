@@ -13,6 +13,11 @@ const DEFAULT_CHAINS_FILE = path.join(
   ROOT,
   'src/constant/default-support-chains.json'
 );
+// Chains whose enum is not serverId.toUpperCase(); see serverIdToChainEnum
+const CHAIN_ENUM_FILE = path.join(
+  ROOT,
+  'src/constant/chain-server-id-enum.json'
+);
 const PROBE_CONCURRENCY = 8;
 const HTTP_TIMEOUT_MS = 15_000;
 
@@ -184,20 +189,20 @@ async function mapLimit(items, limit, fn) {
   return results;
 }
 
-async function loadChainMaps() {
-  const { CHAINS_RAW } = await import('@debank/common/dist/chain-data');
+function loadChainMaps() {
+  const enumByServerId = JSON.parse(fs.readFileSync(CHAIN_ENUM_FILE, 'utf8'));
   const defaultChains = JSON.parse(
     fs.readFileSync(DEFAULT_CHAINS_FILE, 'utf8')
   );
-  const serverIdToEnum = new Map();
-  const enumToServerId = new Map();
+  const serverIdToEnum = new Map(Object.entries(enumByServerId));
+  const enumToServerId = new Map(
+    Object.entries(enumByServerId).map(([serverId, chainEnum]) => [
+      chainEnum,
+      serverId,
+    ])
+  );
   const expectedChainIds = new Map();
 
-  for (const chain of Object.values(CHAINS_RAW)) {
-    serverIdToEnum.set(chain.serverId, chain.enum);
-    enumToServerId.set(chain.enum, chain.serverId);
-    expectedChainIds.set(chain.serverId, String(chain.id));
-  }
   for (const chain of defaultChains) {
     expectedChainIds.set(chain.id, String(chain.community_id));
   }
@@ -271,11 +276,7 @@ async function main() {
 
   const source = fs.readFileSync(TARGET_FILE, 'utf8');
   const whitelist = parseWhitelist(source);
-  const {
-    serverIdToEnum,
-    enumToServerId,
-    expectedChainIds,
-  } = await loadChainMaps();
+  const { serverIdToEnum, enumToServerId, expectedChainIds } = loadChainMaps();
   const currentServerIds = new Set(
     whitelist.enums.map(
       (enumName) => enumToServerId.get(enumName) || enumName.toLowerCase()

@@ -1547,7 +1547,8 @@
         "notSupport": "暂不支持 {{0}}"
       },
       "ledger": {
-        "blindSigTutorial": "Ledger 的盲签名教程",
+        "blindSigningDisabled": "请在 Ledger 上开启 Blind signing（Ethereum 应用 > 设置）后重试。",
+        "blindSigningDisabledOrClearSigning": "请在 Ledger 上开启 Blind signing（Ethereum 应用 > 设置），或在 Rabby 设置中开启 Ledger Clear Signing 后重试。",
         "notConnected": "你的钱包未连接，请重新连接",
         "resent": "重试",
         "siging": "签名请求发送中",
