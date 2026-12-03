@@ -43,13 +43,16 @@ if [ -z $NO_UPLOAD ]; then
     DOWNLOAD_URL="https://download.rabby.io/autobuild/RabbyDebug-$CURRENT_TIME/RabbyDebug-v${VERSION}-${RABBY_GIT_HASH}.zip"
 
     if [ ! -z $CI ]; then
-        QUIET_PARASM="--quiet"
+        # Suppress progress but keep AWS errors visible in CI logs.
+        QUIET_PARASM="--only-show-errors"
     else
         QUIET_PARASM=""
     fi
 
     echo "[pack] start upload...";
-    aws s3 cp $QUIET_PARASM $project_dir/tmp/ s3://$RABBY_BUILD_BUCKET/rabby/autobuild/RabbyDebug-$CURRENT_TIME --recursive --exclude="*" --include "*.zip" --acl public-read
+    # The artifacts bucket blocks public ACLs; the download domain serves the
+    # object through CloudFront, so no object ACL is needed.
+    aws s3 cp $QUIET_PARASM $project_dir/tmp/ s3://$RABBY_BUILD_BUCKET/rabby/autobuild/RabbyDebug-$CURRENT_TIME --recursive --exclude="*" --include "*.zip"
     echo "[pack] uploaded. mv3 DOWNLOAD_URL is $DOWNLOAD_URL";
 
     if [ ! -z $notify_lark ]; then
