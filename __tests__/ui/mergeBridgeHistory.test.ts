@@ -73,9 +73,9 @@ describe('isBridgeCandidate', () => {
     expect(isBridgeCandidate(tx('0x2', 'arb', user, relayProxy), user)).toBe(
       true
     );
-    // Across does not support avax, so its alt contract should not match on avax
+    // Across does not support xdai, so its alt contract should not match on xdai
     expect(
-      isBridgeCandidate(tx('0x3', 'avax', user, acrossPeriphery), user)
+      isBridgeCandidate(tx('0x3', 'xdai', user, acrossPeriphery), user)
     ).toBe(false);
     expect(
       isBridgeCandidate(tx('0x4', 'unknown_chain', user, relayProxy), user)
