@@ -5,7 +5,6 @@ import type { DrawerProps } from 'antd';
 import { Popup } from 'ui/component';
 // Keep this before the component imports below so their styles keep loading
 // after it, as they did when everything lived in this file.
-import './style.less';
 
 import { SettingsInner } from './SettingsInner';
 import { PwdForNonWhitelistedTxModal } from '@/ui/component/Whitelist/Modal';

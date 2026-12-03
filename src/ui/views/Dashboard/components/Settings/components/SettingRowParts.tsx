@@ -5,7 +5,7 @@ import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { TooltipV6 } from '@/ui/component/Tooltip/TooltipV6';
 
 export const SettingArrowIcon = () => (
-  <ThemeIcon src={RcIconArrowRight} className="icon icon-arrow-right" />
+  <ThemeIcon src={RcIconArrowRight} className="w-16 h-16" />
 );
 
 /** Current value shown in grey before the arrow, e.g. language or currency. */

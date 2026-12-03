@@ -1,5 +1,4 @@
 import React from 'react';
-import clsx from 'clsx';
 import { INITIAL_OPENAPI_URL } from 'consts';
 import LogoRabby from 'ui/assets/logo-rabby-large.svg';
 import { openInTab } from 'ui/utils';
@@ -79,13 +78,14 @@ export const SettingsInner = ({
   ];
 
   return (
-    <div className="popup-settings">
+    // `popup-settings` scopes SlidePanel's paragraph reset.
+    <div className="popup-settings flex flex-col h-full overflow-auto bg-r-neutral-bg-1">
       <div
         className={
           'absolute top-0 right-0 bottom-0 left-0 overflow-auto px-[20px] pt-[20px]'
         }
       >
-        <div className={clsx('content')}>
+        <div className="flex-1">
           {extensionUpdate.showExtensionUpdateCard ? (
             <ExtensionUpdateCard
               version={extensionUpdate.pendingVersion}
@@ -101,10 +101,10 @@ export const SettingsInner = ({
             <SettingGroupBlock key={`g-${idx}`} group={group} />
           ))}
         </div>
-        <footer className="footer">
+        <footer className="py-18 text-center text-12 leading-[16px] text-r-neutral-foot">
           <div className="px-8 py-2 rounded hover:bg-r-blue-light-1 inline-block">
             <img
-              className="inline-block cursor-pointer"
+              className="inline-block w-[100px] cursor-pointer"
               src={LogoRabby}
               alt="https://rabby.io"
               onClick={() => {

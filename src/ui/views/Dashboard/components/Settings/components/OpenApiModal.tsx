@@ -2,11 +2,13 @@
 /* eslint-enable react-hooks/exhaustive-deps */
 import React, { useEffect } from 'react';
 import { Button, Form, Input } from 'antd';
+import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { INITIAL_OPENAPI_URL } from 'consts';
 import { PageHeader } from 'ui/component';
 import { useDelayedVisible } from '../hooks/useDelayedVisible';
 import { SlidePanel } from './SlidePanel';
+import styles from './OpenApiModal.module.css';
 
 export const OpenApiModal = ({
   visible,
@@ -51,8 +53,7 @@ export const OpenApiModal = ({
   }, [form, value]);
 
   return (
-    // `openapi-modal`: hook for the form rules at the end of ../style.less.
-    <SlidePanel visible={visible} show={isVisible} className="openapi-modal">
+    <SlidePanel visible={visible} show={isVisible} className={styles.panel}>
       <PageHeader
         forceShowBack
         onBack={handleCancel}
@@ -85,7 +86,14 @@ export const OpenApiModal = ({
         </Form.Item>
         {form.getFieldValue('host') !== INITIAL_OPENAPI_URL && (
           <div className="flex justify-end">
-            <Button type="link" onClick={restoreInitial} className="restore">
+            <Button
+              type="link"
+              onClick={restoreInitial}
+              className={clsx(
+                'h-auto p-0 leading-none before:hidden',
+                '[&_span]:text-12 [&_span]:leading-[14px] [&_span]:font-normal [&_span]:text-[#707880] [&_span]:underline'
+              )}
+            >
               {t('page.dashboard.settings.reset')}
             </Button>
           </div>

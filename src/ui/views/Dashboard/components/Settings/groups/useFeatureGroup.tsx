@@ -37,9 +37,12 @@ export const useFeatureGroup = ({
         leftIcon: RcIconLockWallet,
         content: t('page.dashboard.settings.features.lockWallet'),
         rightIcon: (
-          <div className="setting-shortcut">
+          <div className="flex items-center gap-4">
             {lockShortcutLabel.split(' + ').map((label) => (
-              <span key={label} className="setting-shortcut-key">
+              <span
+                key={label}
+                className="w-20 h-20 rounded-[4px] bg-rb-neutral-line text-r-neutral-body text-14 leading-[20px] text-center whitespace-nowrap"
+              >
                 {label}
               </span>
             ))}

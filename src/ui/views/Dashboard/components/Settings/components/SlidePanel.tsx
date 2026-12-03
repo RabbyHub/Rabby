@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '@/ui/utils/cn';
+import styles from './SlidePanel.module.css';
 
 /**
  * A panel that slides in from the right over the settings list. Pair it with
@@ -19,8 +20,7 @@ export const SlidePanel = ({
 }) => (
   <div
     className={cn(
-      // Hook for the <p> margin reset in ../style.less.
-      'settings-slide-panel',
+      styles.panel,
       'absolute left-0 top-0 w-full h-full p-20 rounded-t-[16px] bg-r-neutral-bg-1',
       'translate-x-full transition-transform duration-300 ease-[ease]',
       show && 'translate-x-0',
