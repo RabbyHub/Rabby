@@ -7,8 +7,8 @@ import React, {
 } from 'react';
 import { Card } from '@/ui/component/NewUserImport';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
-import { query2obj } from '@/ui/utils/url';
+import { useHistory } from 'react-router-dom';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { Button, Input, InputRef } from 'antd';
 import clsx from 'clsx';
 import { ReactComponent as RcIconChecked } from '@/ui/assets/new-user-import/check.svg';
@@ -117,11 +117,7 @@ export const ImportOrCreatedSuccess = () => {
   const { store } = useNewUserGuideStore();
 
   const { t } = useTranslation();
-  const { search } = useLocation();
-  const { isCreated: created, hd, keyringId, brand } = React.useMemo(
-    () => query2obj(search),
-    [search]
-  );
+  const { isCreated: created, hd, keyringId, brand } = useSearchParams();
 
   const isCreated = React.useMemo(() => created === 'true', [created]);
 
@@ -216,7 +212,14 @@ export const ImportOrCreatedSuccess = () => {
 
   const closeConnect = React.useCallback(() => {
     if (store.clearKeyringId) {
-      wallet.requestKeyring(hd, 'cleanUp', store.clearKeyringId, true);
+      // Given a keyringId, requestKeyring finds the keyring by id and never
+      // reads the type, so this still cleans up when `hd` is missing.
+      wallet.requestKeyring(
+        hd as string,
+        'cleanUp',
+        store.clearKeyringId,
+        true
+      );
     }
   }, [hd, store.clearKeyringId, wallet]);
 
