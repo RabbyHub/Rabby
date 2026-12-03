@@ -87,7 +87,9 @@ export const CustomTestnetTokenDetail = ({
     setVisible(false);
     onClose?.();
     history.push(
-      `/receive?rbisource=tokendetail&chain=${chain?.enum}&token=${token?.symbol}`
+      `/receive?rbisource=tokendetail&chain=${
+        chain?.enum
+      }&token=${encodeURIComponent(token?.symbol ?? '')}`
     );
   }, [history, token]);
 
