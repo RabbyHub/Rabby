@@ -1948,7 +1948,8 @@
       "gridPlusNotConnected": "GridPlus n'est pas connecté",
       "ignoreAll": "Tout ignorer",
       "ledger": {
-        "blindSigTutorial": "Tutoriel de signature aveugle de Ledger",
+        "blindSigningDisabled": "Activez Blind signing sur votre Ledger (application Ethereum > Paramètres), puis réessayez.",
+        "blindSigningDisabledOrClearSigning": "Activez Blind signing sur votre Ledger (application Ethereum > Paramètres) ou Ledger Clear Signing dans les paramètres de Rabby, puis réessayez.",
         "notConnected": "Votre wallet n'est pas connecté. Veuillez vous reconnecter.",
         "resent": "Renvoyer",
         "resubmited": "Envoyé à nouveau",

@@ -481,7 +481,8 @@
         "submitting": "Assinado. A criar a transação",
         "txRejected": "Transação rejeitada",
         "unlockAlert": "Ligue e desbloqueie o Ledger e abra nele a aplicação Ethereum.",
-        "blindSigTutorial": "Tutorial de Assinatura Cega da Ledger"
+        "blindSigningDisabled": "Ative Blind signing no seu Ledger (app Ethereum > Definições) e tente novamente.",
+        "blindSigningDisabledOrClearSigning": "Ative Blind signing no seu Ledger (app Ethereum > Definições) ou Ledger Clear Signing nas definições do Rabby e tente novamente."
       },
       "common": {
         "notSupport": "{{0}} não é suportado"

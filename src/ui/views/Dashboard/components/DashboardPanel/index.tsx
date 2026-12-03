@@ -19,6 +19,7 @@ import { SortableContext, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Badge, Tooltip } from 'antd';
 import clsx from 'clsx';
+import { cn } from '@/ui/utils/cn';
 import React, {
   createContext,
   useEffect,
@@ -476,7 +477,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
 
   const pickedPanelKeys = useMemo(() => {
     return getPanelKeys();
-  }, [dashboardPanelOrder]);
+  }, [dashboardPanelOrder, getPanelKeys]);
 
   const placeholderCount = useMemo(() => {
     return (3 - (pickedPanelKeys.length % 3)) % 3;
@@ -535,12 +536,11 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
     setActiveId(null);
   });
 
-  const activeItem = useMemo(() => {
-    if (!activeId) return null;
-    return panelItems[activeId as keyof typeof panelItems] as
-      | IPanelItem
-      | undefined;
-  }, [activeId, panelItems]);
+  const activeItem = activeId
+    ? (panelItems[activeId as keyof typeof panelItems] as
+        | IPanelItem
+        | undefined)
+    : null;
 
   const ref = useRef<HTMLDivElement | null>(null);
   const scrollbarTrackRef = useRef<HTMLDivElement | null>(null);
@@ -803,7 +803,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       <div className="absolute right-[3px] top-[50%] translate-y-[-50%] h-[92px] w-[13px]">
         <div
           ref={scrollbarTrackRef}
-          className={clsx(
+          className={cn(
             'absolute right-0 top-[6px] h-[80px] cursor-pointer select-none',
             isScrollbarDragging && 'cursor-grabbing'
           )}

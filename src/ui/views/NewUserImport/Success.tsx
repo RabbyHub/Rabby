@@ -212,7 +212,7 @@ export const ImportOrCreatedSuccess = () => {
         true
       );
     }
-  }, []);
+  }, [hd, store.clearKeyringId, wallet]);
 
   useEffect(() => {
     window.addEventListener('beforeunload', () => {

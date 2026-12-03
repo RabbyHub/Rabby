@@ -25,6 +25,7 @@ export type SwapVerificationResult = Pick<
   | 'decodeFailure'
   | 'calldataMismatch'
   | 'decoded'
+  | 'minReceiveDiagnostic'
 >;
 
 // Ordered like production reporting. Retain other failures for local analysis.
