@@ -36,7 +36,7 @@ import CoboSafeModificationDelegatedAddress from './CoboSafeModificationDelegate
 import CoboSafeModificationTokenApproval from './CoboSafeModificationTokenApproval';
 import { CommonAction } from '../CommonAction';
 import { ActionWrapper } from '../ActionWrapper';
-import { CHAINS, CHAINS_ENUM, Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { OriginInfo } from '../OriginInfo';
 import { Card } from '../Card';
 import { MessageWrapper, SignMessageContent } from '../TextActions';
@@ -52,6 +52,7 @@ import { Copy } from 'ui/component';
 import { SignMessageHighlightToken } from '../signMessageHighlighter';
 import { SignMessageAddressDataMap } from '../signMessageAddressData';
 import { SecurityEngineScopeProvider } from '@/ui/state/securityEngine';
+import { getEthChain } from '@/utils/chain';
 
 export interface MultiActionProps {
   actionList: ParsedTypedDataActionData[] | ParsedTransactionActionData[];
@@ -316,7 +317,7 @@ const ActionItem = ({
 const Actions = ({
   data,
   requireData,
-  chain = CHAINS[CHAINS_ENUM.ETH],
+  chain = getEthChain(),
   engineResults,
   raw,
   copyMessage,

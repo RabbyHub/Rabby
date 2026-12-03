@@ -1,4 +1,4 @@
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 
 import { SwapServiceStore } from '@/background/service/swap';

@@ -1,4 +1,4 @@
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 
 export const TX_GAS_LIMIT_CHAIN_MAPPING = {
   /**

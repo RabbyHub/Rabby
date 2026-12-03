@@ -1,7 +1,7 @@
 import { SWAP_SUPPORT_CHAINS } from '@/constant';
 import { useRabbySelector } from '@/ui/store';
 import { findChainByEnum } from '@/utils/chain';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import pRetry from 'p-retry';
 import { useMemo } from 'react';
 import { useAsync } from 'react-use';

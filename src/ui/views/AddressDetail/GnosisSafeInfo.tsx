@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { isSameAddress, useWallet } from 'ui/utils';
 import './style.less';
-import { CHAINS } from '@/constant';
 import { useRabbySelector } from '@/ui/store';
 import { sortAccountsByBalance } from '@/ui/utils/account';
 import { useAsync } from 'react-use';
 import { BasicSafeInfo } from '@rabby-wallet/gnosis-sdk';
 import { SvgIconLoading } from 'ui/assets';
 import clsx from 'clsx';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { sortBy } from 'lodash';
 import { NameAndAddress } from '@/ui/component';
 import IconTagYou from 'ui/assets/tag-you.svg';

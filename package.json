@@ -33,7 +33,6 @@
   "dependencies": {
     "@bitboxswiss/bitbox-api": "0.1.1",
     "@coinbase/wallet-sdk": "3.8.0-beta.3",
-    "@debank/common": "0.3.60",
     "@dnd-kit/core": "5.0.1",
     "@dnd-kit/sortable": "6.0.0",
     "@dnd-kit/utilities": "3.0.2",
@@ -79,10 +78,10 @@
     "@rabby-wallet/gnosis-sdk": "1.4.10",
     "@rabby-wallet/hyperliquid-sdk": "1.1.19",
     "@rabby-wallet/page-provider": "0.4.11",
-    "@rabby-wallet/rabby-action": "0.1.17",
-    "@rabby-wallet/rabby-api": "0.9.69",
+    "@rabby-wallet/rabby-action": "0.1.18",
+    "@rabby-wallet/rabby-api": "0.9.70",
     "@rabby-wallet/rabby-bridge": "0.0.19",
-    "@rabby-wallet/rabby-security-engine": "2.0.13",
+    "@rabby-wallet/rabby-security-engine": "2.0.14",
     "@rabby-wallet/rabby-swap": "0.0.98",
     "@rabby-wallet/staking-sdk": "0.1.0",
     "@safe-global/protocol-kit": "5.0.3",
@@ -100,7 +99,7 @@
     "@zxing/library": "0.8.0",
     "ahooks": "3.7.8",
     "antd": "4.24.16",
-    "axios": "0.27.2",
+    "axios": "0.35.0",
     "bignumber.js": "9.0.1",
     "browserify-zlib": "0.2.0",
     "buffer": "6.0.3",
@@ -232,7 +231,6 @@
     "webpack-merge": "5.7.3"
   },
   "resolutions": {
-    "@debank/common": "^0.3.0",
     "blake2b": "https://github.com/RabbyHub/mirror-blake2b#55b93cc51a50b0af6b81bb44fcdf88e95c7e6b36",
     "@coinbase/wallet-sdk@npm:beta": "npm:3.8.0-beta.3",
     "@keystonehq/base-eth-keyring@workspace:^": "npm:0.15.1",

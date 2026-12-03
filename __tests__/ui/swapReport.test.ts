@@ -1,5 +1,5 @@
 import * as Sentry from '@sentry/browser';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { DEX_ENUM, verifySdk } from '@rabby-wallet/rabby-swap';
 import {
   reportSwapSdkVerification,

@@ -1,5 +1,4 @@
 const IGNORE_MODULES = [
-  '@debank',
   '@rabby-wallet',
   'p-',
   '@keystonehq',

@@ -2,12 +2,7 @@ import React from 'react';
 import { message } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Account } from 'background/service/preference';
-import {
-  CHAINS,
-  WALLETCONNECT_STATUS_MAP,
-  EVENTS,
-  KEYRING_CLASS,
-} from 'consts';
+import { WALLETCONNECT_STATUS_MAP, EVENTS, KEYRING_CLASS } from 'consts';
 import {
   bindApproval,
   useApproval,

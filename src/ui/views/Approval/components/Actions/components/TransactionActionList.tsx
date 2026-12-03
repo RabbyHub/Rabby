@@ -43,7 +43,7 @@ import TransferOwner from '../TransferOwner';
 import MultiSwap from '../MultiSwap';
 import SwapLimitPay from '../SwapLimitPay';
 import { Result } from '@rabby-wallet/rabby-security-engine';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import AddLiquidity from '../AddLiquidity';
 
 const SingleAction: React.FC<{

@@ -1659,13 +1659,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@debank/common@npm:^0.3.0":
-  version: 0.3.60
-  resolution: "@debank/common@npm:0.3.60"
-  checksum: 10c0/9b73a317e12fa27d978958055a2bf91e0c1083bc6f56694966c9d620230e2bd5fb12e352a571cceeedf6b5b6c52a849fbddb88da0cc08d90ebe68b4d1e185a7b
-  languageName: node
-  linkType: hard
-
 "@discoveryjs/json-ext@npm:^0.5.0":
   version: 0.5.7
   resolution: "@discoveryjs/json-ext@npm:0.5.7"
@@ -4850,33 +4843,31 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rabby-wallet/rabby-action@npm:0.1.17":
-  version: 0.1.17
-  resolution: "@rabby-wallet/rabby-action@npm:0.1.17"
+"@rabby-wallet/rabby-action@npm:0.1.18":
+  version: 0.1.18
+  resolution: "@rabby-wallet/rabby-action@npm:0.1.18"
   peerDependencies:
-    "@debank/common": "*"
     "@rabby-wallet/rabby-api": "*"
     "@rabby-wallet/rabby-security-engine": "*"
     bignumber.js: "*"
     p-queue: ^7.3.0
-  checksum: 10c0/3e2aca3f025e1aaa501a657f55ee6bd9a9fac781fad4297d5c2b1a3a319ee68b6f6512e380047d6ceae20359c56052e47ab1ac930c2fee9fa407f5a803b7b7c1
+  checksum: 10c0/e12a970196a40b97f7fe9a869670ad68e2c3f2fb0b734f7bc520f8a648cd12630034d140c71f05bfcc4742d89cf41c3360e2f5dc8cf3fcd0ca4eb630f4876e4c
   languageName: node
   linkType: hard
 
-"@rabby-wallet/rabby-api@npm:0.9.69":
-  version: 0.9.69
-  resolution: "@rabby-wallet/rabby-api@npm:0.9.69"
+"@rabby-wallet/rabby-api@npm:0.9.70":
+  version: 0.9.70
+  resolution: "@rabby-wallet/rabby-api@npm:0.9.70"
   dependencies:
     "@rabby-wallet/rabby-sign": "npm:0.4.0"
-    axios: "npm:^0.27.2"
-    axios-rate-limit: "npm:^1.3.0"
-    eth-rpc-errors: "npm:^4.0.3"
-    lodash: "npm:^4.17.21"
-    qss: "npm:^2.0.3"
+    axios: "npm:0.35.0"
+    axios-rate-limit: "npm:1.3.0"
+    eth-rpc-errors: "npm:4.0.3"
+    lodash: "npm:4.18.1"
+    qss: "npm:2.0.3"
   peerDependencies:
-    "@debank/common": ^0.3.9
     "@rabby-wallet/rabby-sign": ">= 0.3"
-  checksum: 10c0/8c43ec030755dd15906dedd4a85ada9d0b904d46d3b69099076e8526599ddb6b5f2467c7d0d057e02e9213a4e15bfc3b5189f34eaf04246a72274481f35adcf0
+  checksum: 10c0/859578b79cd5211e8a31a0288b98516afd0c24262e6952b520c7f61ab50706563252a464c4dd6b406cc7a7ae02c79eee6713eb83a8895b1bb1860a5c5b78dfd9
   languageName: node
   linkType: hard
 
@@ -4892,13 +4883,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rabby-wallet/rabby-security-engine@npm:2.0.13":
-  version: 2.0.13
-  resolution: "@rabby-wallet/rabby-security-engine@npm:2.0.13"
+"@rabby-wallet/rabby-security-engine@npm:2.0.14":
+  version: 2.0.14
+  resolution: "@rabby-wallet/rabby-security-engine@npm:2.0.14"
   peerDependencies:
-    "@debank/common": "*"
     "@rabby-wallet/rabby-api": "*"
-  checksum: 10c0/1a7febc8b00ffb4a66b3cb7fcd36811c30b988d5216d5db8c19ce730951958a563da7ff77428dcc413d9a356434b78ce64d07a99c145b4bed52dc4443b5e8b7b
+  checksum: 10c0/94d6f6b7e243025468941d6a1bea400577feee1e382a88b7c333c119ada7e1d93a6678e92e10be284b5e25d0bb401bbec23e47c8b7c1a7fa24e7c6f825dce7c8
   languageName: node
   linkType: hard
 
@@ -9699,14 +9689,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"axios-rate-limit@npm:^1.3.0":
-  version: 1.9.0
-  resolution: "axios-rate-limit@npm:1.9.0"
-  dependencies:
-    axios: "npm:>=0.18.0"
+"axios-rate-limit@npm:1.3.0":
+  version: 1.3.0
+  resolution: "axios-rate-limit@npm:1.3.0"
   peerDependencies:
     axios: "*"
-  checksum: 10c0/0e69987ecd7394600591942b989e5226ecacb2ea37cf304ca9fc3ab945e152c37ba82be19816d3e31002794ccbba0c5481ce8b88c104a1952689fea0d2b29918
+  checksum: 10c0/a593384a76b68b57c062a22dae550255d4c80516a13f2c9a269154905a9a5cf6566c4f58e9d4a9481866415dbed6f5ca520785ba54ba586da09fd3172b52a3d7
   languageName: node
   linkType: hard
 
@@ -9719,13 +9707,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"axios@npm:0.27.2, axios@npm:^0.27.2":
-  version: 0.27.2
-  resolution: "axios@npm:0.27.2"
+"axios@npm:0.35.0":
+  version: 0.35.0
+  resolution: "axios@npm:0.35.0"
   dependencies:
-    follow-redirects: "npm:^1.14.9"
-    form-data: "npm:^4.0.0"
-  checksum: 10c0/76d673d2a90629944b44d6f345f01e58e9174690f635115d5ffd4aca495d99bcd8f95c590d5ccb473513f5ebc1d1a6e8934580d0c57cdd0498c3a101313ef771
+    follow-redirects: "npm:^1.15.4"
+    form-data: "npm:^4.0.4"
+    proxy-from-env: "npm:^1.1.0"
+  checksum: 10c0/0784589a070b42aa704867c89254380a8ceaf1e1d94481f9b23e995130adf996e693f4a81a86f6857bcc42d8af881650a0ae15bc21e5003e1572158eaa25a5ae
   languageName: node
   linkType: hard
 
@@ -9740,7 +9729,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"axios@npm:1.15.2, axios@npm:>=0.18.0, axios@npm:^1.8.4":
+"axios@npm:1.15.2, axios@npm:^1.8.4":
   version: 1.15.2
   resolution: "axios@npm:1.15.2"
   dependencies:
@@ -13593,13 +13582,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"follow-redirects@npm:^1.14.0, follow-redirects@npm:^1.14.4, follow-redirects@npm:^1.14.9, follow-redirects@npm:^1.15.11, follow-redirects@npm:^1.15.6":
+"follow-redirects@npm:^1.14.0, follow-redirects@npm:^1.14.4, follow-redirects@npm:^1.15.11, follow-redirects@npm:^1.15.6":
   version: 1.16.0
   resolution: "follow-redirects@npm:1.16.0"
   peerDependenciesMeta:
     debug:
       optional: true
   checksum: 10c0/a1e2900163e6f1b4d1ed5c221b607f41decbab65534c63fe7e287e40a5d552a6496e7d9d7d976fa4ba77b4c51c11e5e9f683f10b43011ea11e442ff128d0e181
+  languageName: node
+  linkType: hard
+
+"follow-redirects@npm:^1.15.4":
+  version: 1.16.3
+  resolution: "follow-redirects@npm:1.16.3"
+  peerDependenciesMeta:
+    debug:
+      optional: true
+  checksum: 10c0/0ad440d1d921ce8d7e8cbb3a2f25a15e682086209eb49a84cf2f1d5960d0f238b697d5613893f72e7deb9c915f0bc4c7924f04a0e0c5544b8b7d3b797af5121d
   languageName: node
   linkType: hard
 
@@ -18702,7 +18701,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"qss@npm:^2.0.3":
+"qss@npm:2.0.3":
   version: 2.0.3
   resolution: "qss@npm:2.0.3"
   checksum: 10c0/8cd0bc5ab6edf4031b59bcf0a44c7ba118b6af3b3afdd509ed8bb6bc7afefc6d697c925a73ac17bc933d356b957b35285a3c3b4c3bb4e655304ba229ade164a4
@@ -18747,7 +18746,6 @@ __metadata:
   dependencies:
     "@bitboxswiss/bitbox-api": "npm:0.1.1"
     "@coinbase/wallet-sdk": "npm:3.8.0-beta.3"
-    "@debank/common": "npm:0.3.60"
     "@dnd-kit/core": "npm:5.0.1"
     "@dnd-kit/sortable": "npm:6.0.0"
     "@dnd-kit/utilities": "npm:3.0.2"
@@ -18794,10 +18792,10 @@ __metadata:
     "@rabby-wallet/gnosis-sdk": "npm:1.4.10"
     "@rabby-wallet/hyperliquid-sdk": "npm:1.1.19"
     "@rabby-wallet/page-provider": "npm:0.4.11"
-    "@rabby-wallet/rabby-action": "npm:0.1.17"
-    "@rabby-wallet/rabby-api": "npm:0.9.69"
+    "@rabby-wallet/rabby-action": "npm:0.1.18"
+    "@rabby-wallet/rabby-api": "npm:0.9.70"
     "@rabby-wallet/rabby-bridge": "npm:0.0.19"
-    "@rabby-wallet/rabby-security-engine": "npm:2.0.13"
+    "@rabby-wallet/rabby-security-engine": "npm:2.0.14"
     "@rabby-wallet/rabby-swap": "npm:0.0.98"
     "@rabby-wallet/staking-sdk": "npm:0.1.0"
     "@safe-global/protocol-kit": "npm:5.0.3"
@@ -18837,7 +18835,7 @@ __metadata:
     antd-dayjs-webpack-plugin: "npm:1.0.6"
     archiver: "npm:7.0.1"
     autoprefixer: "npm:10.2.5"
-    axios: "npm:0.27.2"
+    axios: "npm:0.35.0"
     bignumber.js: "npm:9.0.1"
     browserify-zlib: "npm:0.2.0"
     buffer: "npm:6.0.3"

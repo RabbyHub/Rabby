@@ -14,7 +14,7 @@ import { InfoCircleOutlined } from '@ant-design/icons';
 import { formatUsdValue, isSameAddress, useWallet } from 'ui/utils';
 import './style.less';
 
-import { Chain, CHAINS_ENUM } from '@debank/common';
+import { Chain, CHAINS_ENUM } from '@/types/chain';
 import { getEIP7702RevokeSupportedChains } from '@/constant/eip7702';
 import { findChainByEnum, findChainByServerID } from '@/utils/chain';
 

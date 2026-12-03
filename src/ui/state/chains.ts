@@ -1,5 +1,5 @@
-import type { Chain } from '@debank/common';
-import { CHAINS_ENUM } from '@debank/common';
+import type { Chain } from '@/types/chain';
+import { CHAINS_ENUM } from '@/types/chain';
 import { create } from 'zustand';
 
 import type { TestnetChain } from '@/background/service/customTestnet';

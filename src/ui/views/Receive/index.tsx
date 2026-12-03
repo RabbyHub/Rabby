@@ -124,7 +124,7 @@ const Receive = () => {
       list = list.filter((item) => safeSupportChains.includes(item.enum));
     }
 
-    const pinedList = [
+    const pinedList: CHAINS_ENUM[] = [
       CHAINS_ENUM.ETH,
       CHAINS_ENUM.BASE,
       CHAINS_ENUM.ARBITRUM,

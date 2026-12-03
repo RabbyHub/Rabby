@@ -13,7 +13,7 @@ import { EVENTS } from '@/constant';
 import { interval } from '@/background/utils/interval';
 import { findChain, findChainByEnum } from '@/utils/chain';
 import { customTestnetService } from './customTestnet';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 
 const DEFAULT_DURATION = 5000; // default 5 seconds
 const MIN_DURATION = 2000; // minimum 2 seconds

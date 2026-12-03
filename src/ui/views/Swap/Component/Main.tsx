@@ -8,7 +8,7 @@ import React, {
 } from 'react';
 import { useRabbySelector } from '@/ui/store';
 import { useSwapStore } from '@/ui/state/swap';
-import { CHAINS, CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { useDetectLoss, useTokenPair } from '../hooks/token';
 import { Alert, Button, InputRef, Modal } from 'antd';
 import BigNumber from 'bignumber.js';
@@ -1261,9 +1261,7 @@ export const Main = () => {
                 }
                 setReceiveToken(token);
               }}
-              chainId={
-                findChainByEnum(chain)!.serverId || CHAINS[chain].serverId
-              }
+              chainId={findChainByEnum(chain)!.serverId}
               type={'to'}
               excludeTokens={payToken?.id ? [payToken?.id] : undefined}
               currentQuote={activeProvider}

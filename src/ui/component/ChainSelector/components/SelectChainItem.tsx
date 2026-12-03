@@ -1,7 +1,7 @@
 /* eslint "react-hooks/exhaustive-deps": ["error"] */
 /* eslint-enable react-hooks/exhaustive-deps */
 import React, { useMemo, forwardRef, HTMLAttributes } from 'react';
-import { CHAINS_ENUM, Chain } from '@debank/common';
+import { CHAINS_ENUM, Chain } from '@/types/chain';
 import { Tooltip } from 'antd';
 import clsx from 'clsx';
 import { useRabbySelector } from '@/ui/store';

@@ -1,7 +1,7 @@
 import { ReactComponent as RcIconSearch } from '@/ui/assets/dapp-search/cc-search.svg';
 import { splitNumberByStep, useWallet } from '@/ui/utils';
 import { findChainByEnum } from '@/utils/chain';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { BasicDappInfo } from '@rabby-wallet/rabby-api/dist/types';
 import {
   useDebounce,

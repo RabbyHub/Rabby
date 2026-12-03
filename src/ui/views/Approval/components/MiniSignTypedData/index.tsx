@@ -5,7 +5,6 @@ import {
   KEYRING_CLASS,
 } from '@/constant';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
-import { CHAINS } from '@debank/common';
 import { useMemoizedFn } from 'ahooks';
 import { DrawerProps } from 'antd';
 import { noop } from 'lodash';
@@ -28,6 +27,7 @@ import {
   isLedgerLockError,
 } from '@/ui/utils/ledger';
 import { Account } from '@/background/service/preference';
+import { getEthChain } from '@/utils/chain';
 
 export const MiniSignTypedDate = ({
   txs,
@@ -167,7 +167,7 @@ export const MiniSignTypedDate = ({
         origin={INTERNAL_REQUEST_SESSION.origin}
         originLogo={INTERNAL_REQUEST_SESSION.icon}
         // TODO: REMOVE chain
-        chain={CHAINS.ETH}
+        chain={getEthChain()}
         onCancel={handleCancel}
         onSubmit={handleAllow}
         isTestnet={false}

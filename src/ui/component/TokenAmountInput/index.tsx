@@ -34,7 +34,7 @@ import styles from './index.module.css';
 import { RiskWarningTitle } from '../RiskWarningTitle';
 import BigNumber from 'bignumber.js';
 import { ChainSelectorInSend } from '@/ui/views/SendToken/components/ChainSelectorInSend';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { concatAndSort } from '@/ui/utils/portfolio/tokenUtils';
 import {
   AutoSizeAmountInput,

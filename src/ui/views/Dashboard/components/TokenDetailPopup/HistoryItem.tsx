@@ -4,7 +4,6 @@ import clsx from 'clsx';
 import React from 'react';
 import { sinceTime, openInTab, getUITypeName, getUiType } from 'ui/utils';
 import { ellipsis } from 'ui/utils/address';
-import { CHAINS } from 'consts';
 import { useTranslation } from 'react-i18next';
 import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { findChain } from '@/utils/chain';
