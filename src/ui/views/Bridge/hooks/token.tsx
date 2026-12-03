@@ -18,15 +18,15 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useAsyncFn, useDebounce } from 'react-use';
+import { useAsyncFn } from 'react-use';
+import { useDebounceEffect, useDebounceFn } from 'ahooks';
 import useAsync from 'react-use/lib/useAsync';
 import { useRefreshId, useSetQuoteVisible, useSetRefreshId } from './context';
 import { getChainDefaultToken, tokenAmountBn } from '@/ui/utils/token';
 import BigNumber from 'bignumber.js';
 import { isNaN } from 'lodash';
 import { useBridgeSlippage } from './slippage';
-import { useLocation } from 'react-router-dom';
-import { query2obj } from '@/ui/utils/url';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import eventBus from '@/eventBus';
 import {
   bridgeQuoteScore,
@@ -154,14 +154,14 @@ const useToken = (type: 'from' | 'to', refreshTokenId: number) => {
     chain,
   ]);
 
-  useDebounce(
+  useDebounceEffect(
     () => {
       if (value && !error && !loading) {
         setToken(value);
       }
     },
-    300,
-    [value, error, loading]
+    [value, error, loading],
+    { wait: 300 }
   );
 
   return [chain, token, setToken, switchChain] as const;
@@ -632,13 +632,16 @@ export const useBridge = () => {
     }
   }, [canRunQuoteRequest, slippageObj.slippage, refreshId]);
 
-  const [, cancelDebounce] = useDebounce(
+  const { run: debouncedGetQuoteList, cancel: cancelDebounce } = useDebounceFn(
     () => {
       getQuoteList();
     },
-    300,
-    [getQuoteList]
+    { wait: 300 }
   );
+
+  useEffect(() => {
+    debouncedGetQuoteList();
+  }, [getQuoteList, debouncedGetQuoteList]);
 
   const setQuoteRefreshLocked = useCallback(
     (locked: boolean) => {
@@ -805,7 +808,7 @@ export const useBridge = () => {
     };
   }, [clearExpiredTimer]);
 
-  const { search } = useLocation();
+  const query = useSearchParams();
   const [searchObj] = useState<{
     fromChain?: CHAINS_ENUM;
     fromChainServerId?: string;
@@ -818,7 +821,7 @@ export const useBridge = () => {
 
     chain?: string; // for from swap switch to bridge use from token
     payTokenId?: string; // for from swap switch to bridge
-  }>(query2obj(search));
+  }>(query);
 
   useEffect(() => {
     let active = true;

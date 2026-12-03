@@ -12,7 +12,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useAsync, useAsyncFn, useDebounce } from 'react-use';
+import { useAsync, useAsyncFn } from 'react-use';
+import { useDebounceEffect, useDebounceFn } from 'ahooks';
 import {
   isSwapWrapToken,
   QuoteProvider,
@@ -20,8 +21,7 @@ import {
   useQuoteMethods,
 } from './quote';
 import { useRefreshId, useSetQuoteVisible, useSetRefreshId } from './context';
-import { useLocation } from 'react-router-dom';
-import { query2obj } from '@/ui/utils/url';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { useAsyncInitializeChainList } from '@/ui/hooks/useChain';
 import { EVENTS, SWAP_SUPPORT_CHAINS } from '@/constant';
 import { findChain, findChainByEnum } from '@/utils/chain';
@@ -121,14 +121,14 @@ const useTokenInfo = ({
     refreshTokenId,
   ]);
 
-  useDebounce(
+  useDebounceEffect(
     () => {
       if (value && !error && !loading) {
         setToken(value);
       }
     },
-    300,
-    [value, error, loading]
+    [value, error, loading],
+    { wait: 300 }
   );
 
   if (error) {
@@ -328,14 +328,14 @@ export const useTokenPair = (userAddress: string) => {
     [setPayToken, setReceiveToken, handleChain, setActiveProvider]
   );
 
-  const { search } = useLocation();
+  const query = useSearchParams();
   const [searchObj] = useState<{
     payTokenId?: string;
     chain?: string;
     inputAmount?: string;
     receiveTokenId?: string;
     isMax?: boolean;
-  }>(query2obj(search));
+  }>(query);
   const [chainInitialized, setChainInitialized] = useState(
     !!initialSelectedChain ||
       !!searchObj?.chain ||
@@ -876,13 +876,19 @@ export const useTokenPair = (userAddress: string) => {
     refreshId,
   ]);
 
-  const [, cancelQuoteDebounce] = useDebounce(
+  const {
+    run: debouncedGetQuotes,
+    cancel: cancelQuoteDebounce,
+  } = useDebounceFn(
     () => {
       getQuotes();
     },
-    1000,
-    [getQuotes]
+    { wait: 1000 }
   );
+
+  useEffect(() => {
+    debouncedGetQuotes();
+  }, [getQuotes, debouncedGetQuotes]);
 
   const setQuoteRefreshLocked = useCallback(
     (locked: boolean) => {
