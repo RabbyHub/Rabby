@@ -109,7 +109,7 @@ export const MiniSignTypedDate = ({
 
   const content = useMemo(() => {
     return t('page.signFooterBar.qrcode.txFailed');
-  }, [task?.error]);
+  }, [t]);
 
   const desc = useMemo(() => {
     let msg = task.error;
@@ -134,7 +134,7 @@ export const MiniSignTypedDate = ({
       msg = getLedgerError(msg);
     }
     return msg;
-  }, [task.error, currentAccount?.type]);
+  }, [task.error, currentAccount?.type, t]);
 
   return (
     <>
