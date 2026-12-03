@@ -4855,9 +4855,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rabby-wallet/rabby-api@npm:0.10.0-alpha.0":
-  version: 0.10.0-alpha.0
-  resolution: "@rabby-wallet/rabby-api@npm:0.10.0-alpha.0"
+"@rabby-wallet/rabby-api@npm:0.9.70":
+  version: 0.9.70
+  resolution: "@rabby-wallet/rabby-api@npm:0.9.70"
   dependencies:
     "@rabby-wallet/rabby-sign": "npm:0.4.0"
     axios: "npm:0.35.0"
@@ -4867,7 +4867,7 @@ __metadata:
     qss: "npm:2.0.3"
   peerDependencies:
     "@rabby-wallet/rabby-sign": ">= 0.3"
-  checksum: 10c0/bcd46678126f8096085596647bcc301ed25eee339281c5aef42fd83bfd8e92dbfa589ccaf8012709d4f15b9bbb0a0b9275227aed23a6144959e7b4dbab2494c2
+  checksum: 10c0/859578b79cd5211e8a31a0288b98516afd0c24262e6952b520c7f61ab50706563252a464c4dd6b406cc7a7ae02c79eee6713eb83a8895b1bb1860a5c5b78dfd9
   languageName: node
   linkType: hard
 
@@ -18837,7 +18837,7 @@ __metadata:
     "@rabby-wallet/hyperliquid-sdk": "npm:1.1.19"
     "@rabby-wallet/page-provider": "npm:0.4.11"
     "@rabby-wallet/rabby-action": "npm:0.1.18-alpha.0"
-    "@rabby-wallet/rabby-api": "npm:0.10.0-alpha.0"
+    "@rabby-wallet/rabby-api": "npm:0.9.70"
     "@rabby-wallet/rabby-bridge": "npm:0.1.0-alpha.0"
     "@rabby-wallet/rabby-security-engine": "npm:2.0.13"
     "@rabby-wallet/rabby-swap": "npm:0.1.0-alpha.0"

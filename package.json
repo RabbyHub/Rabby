@@ -79,7 +79,7 @@
     "@rabby-wallet/hyperliquid-sdk": "1.1.19",
     "@rabby-wallet/page-provider": "0.4.11",
     "@rabby-wallet/rabby-action": "0.1.18-alpha.0",
-    "@rabby-wallet/rabby-api": "0.10.0-alpha.0",
+    "@rabby-wallet/rabby-api": "0.9.70",
     "@rabby-wallet/rabby-bridge": "0.1.0-alpha.0",
     "@rabby-wallet/rabby-security-engine": "2.0.13",
     "@rabby-wallet/rabby-swap": "0.1.0-alpha.0",
