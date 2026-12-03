@@ -4928,18 +4928,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rabby-wallet/warden-for-js@npm:4.0.3":
-  version: 4.0.3
-  resolution: "@rabby-wallet/warden-for-js@npm:4.0.3"
-  dependencies:
-    "@babel/generator": "npm:^7.29.1"
-    "@babel/parser": "npm:^7.29.0"
-    "@babel/traverse": "npm:^7.29.0"
-    webpack-sources: "npm:^3.3.4"
-  checksum: 10c0/97df06af3572ff69dd904683b259bddf1338daefeb21caea239d2d4337cd8590d50a8c18a17f30bd389f05be15f72cedd5ff1e1f349344dbe2221dcc91d27f51
-  languageName: node
-  linkType: hard
-
 "@rabby-wallet/wc-browser-utils@npm:^1.8.10":
   version: 1.8.10
   resolution: "@rabby-wallet/wc-browser-utils@npm:1.8.10"
@@ -18810,7 +18798,6 @@ __metadata:
     "@rabby-wallet/rabby-security-engine": "npm:2.0.14"
     "@rabby-wallet/rabby-swap": "npm:0.0.97-alpha.1"
     "@rabby-wallet/staking-sdk": "npm:0.1.0"
-    "@rabby-wallet/warden-for-js": "npm:4.0.3"
     "@safe-global/protocol-kit": "npm:5.0.3"
     "@safe-global/sdk-starter-kit": "npm:1.1.1"
     "@safe-global/types-kit": "npm:1.0.2"
@@ -18943,6 +18930,7 @@ __metadata:
     use-sync-external-store: "npm:1.6.0"
     uuid: "npm:9.0.0"
     viem: "npm:2.47.6"
+    warden-for-js: "npm:3.0.2"
     web3-eth-abi: "npm:1.7.0"
     webextension-polyfill: "npm:0.7.0"
     webpack: "npm:5.108.4"
@@ -22901,6 +22889,18 @@ __metadata:
   dependencies:
     makeerror: "npm:1.0.12"
   checksum: 10c0/a17e037bccd3ca8a25a80cb850903facdfed0de4864bd8728f1782370715d679fa72e0a0f5da7c1c1379365159901e5935f35be531229da53bbfc0efdabdb48e
+  languageName: node
+  linkType: hard
+
+"warden-for-js@npm:3.0.2":
+  version: 3.0.2
+  resolution: "warden-for-js@npm:3.0.2"
+  dependencies:
+    "@babel/generator": "npm:^7.29.1"
+    "@babel/parser": "npm:^7.29.0"
+    "@babel/traverse": "npm:^7.29.0"
+    webpack-sources: "npm:^3.3.4"
+  checksum: 10c0/5dee4ac75d15d987b9194cbc5df616d21d4d7ec391194e39e22b6787e449510db6955c6dc10c8d61cc4c88a04f50fc1365a3811c54fc3269ce570182fbc0febd
   languageName: node
   linkType: hard
 
