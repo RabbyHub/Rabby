@@ -11,16 +11,13 @@ import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { getPerpsSDK, getBboSDK } from '@/ui/views/Perps/sdkManager';
 import { splitNumberByStep } from '@/ui/utils';
-import { Dropdown, Menu, Select, Skeleton } from 'antd';
+import { Dropdown, Menu, Skeleton } from 'antd';
 import { ReactComponent as RcIconBuySell } from '@/ui/assets/perps/icon-buy-sell.svg';
 import { ReactComponent as RcIconBuy } from '@/ui/assets/perps/icon-buy.svg';
 import { ReactComponent as RcIconSell } from '@/ui/assets/perps/icon-sell.svg';
 import eventBus from '@/eventBus';
 import { EVENTS } from '@/constant';
-import {
-  RcIconArrowDownCC,
-  RcIconArrowDownPerpsCC,
-} from '@/ui/assets/desktop/common';
+import { RcIconArrowDownPerpsCC } from '@/ui/assets/desktop/common';
 import { Trade } from '..';
 import { getPerpTickOptions } from '../../../utils';
 import { formatPerpsCoin, formatPerpsValueKMB } from '../../../utils';

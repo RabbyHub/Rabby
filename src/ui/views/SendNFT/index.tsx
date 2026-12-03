@@ -12,21 +12,15 @@ import BigNumber from 'bignumber.js';
 import { useTranslation } from 'react-i18next';
 import { useHistory, useLocation } from 'react-router-dom';
 import { useSearchParams } from '@/ui/hooks/useSearchParams';
-import { Form, message, Button, Modal } from 'antd';
+import { Form, message, Modal } from 'antd';
 import { isValidAddress, toChecksumAddress } from '@ethereumjs/util';
 import abiCoderInst, { AbiCoder } from 'web3-eth-abi';
 import { useMemoizedFn, useRequest } from 'ahooks';
-import { CHAINS_ENUM, KEYRING_CLASS, KEYRING_TYPE } from 'consts';
-import {
-  useWallet,
-  openInTab,
-  getUiType,
-  openInternalPageInTab,
-} from 'ui/utils';
+import { CHAINS_ENUM } from 'consts';
+import { useWallet, openInTab, getUiType } from 'ui/utils';
 import { PageHeader, AddressViewer, Copy } from 'ui/component';
 import NumberInput from '@/ui/component/NFTNumberInput';
 import NFTAvatar from 'ui/views/Dashboard/components/NFT/NFTAvatar';
-import { ReactComponent as RcIconSwitchCC } from '@/ui/assets/send-token/switch-cc.svg';
 import './style.less';
 import { filterRbiSource, useRbiSource } from '@/ui/utils/ga-event';
 import { ReactComponent as RcIconExternal } from 'ui/assets/icon-share-currentcolor.svg';
@@ -46,10 +40,8 @@ import {
   DirectSubmitProvider,
   supportedDirectSign,
 } from '@/ui/hooks/useMiniApprovalDirectSign';
-import { DirectSignToConfirmBtn } from '@/ui/component/ToConfirmButton';
 import { ShowMoreOnSend } from '../SendToken/components/SendShowMore';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
-import { ToAddressCard } from '@/ui/component/SendLike/ToAddressCard';
 import { PendingTxItem } from '../Swap/Component/PendingTxItem';
 import { SendNftTxHistoryItem } from '@/background/service/transactionHistory';
 import { AddressInfoTo } from '@/ui/component/SendLike/AddressInfoTo';

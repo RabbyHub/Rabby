@@ -1,4 +1,3 @@
-import { useAccount } from '@/ui/store-hooks';
 import { useWallet } from '@/ui/utils';
 import { findChainByID } from '@/utils/chain';
 import { BasicSafeInfo } from '@rabby-wallet/gnosis-sdk';
@@ -23,7 +22,6 @@ import IconUnchecked from 'ui/assets/safe-nonce-select/unchecked.svg';
 import { intToHex } from 'ui/utils/number';
 import { getActionTypeTextByType } from '../Actions/utils';
 import { Card } from '../Card';
-import { Divide } from '../Divide';
 import { Account } from '@/background/service/preference';
 import { cn } from '@/ui/utils/cn';
 import styles from './SafeNonceSelector.module.css';

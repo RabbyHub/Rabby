@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { ReactComponent as RcIconAlert } from '@/ui/assets/sign/tx/alert-currentcolor.svg';
 import React from 'react';
-import { useAccount } from '@/ui/store-hooks';
 import { useWallet } from '@/ui/utils';
 import { NoActionBody } from './NoActionBody';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';

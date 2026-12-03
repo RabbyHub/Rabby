@@ -1,4 +1,4 @@
-import { formatAmount, formatUsdValue, isSameAddress } from '@/ui/utils';
+import { formatAmount, formatUsdValue } from '@/ui/utils';
 import { CHAINS_ENUM } from '@/types/chain';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { QuoteResult } from '@rabby-wallet/rabby-swap/dist/quote';

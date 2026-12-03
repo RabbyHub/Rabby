@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect } from 'react';
+import React, { useCallback, useLayoutEffect } from 'react';
 import { Button, Modal } from 'antd';
 import { Trans, useTranslation } from 'react-i18next';
 import { RevokeSummary } from '@/utils/approve';

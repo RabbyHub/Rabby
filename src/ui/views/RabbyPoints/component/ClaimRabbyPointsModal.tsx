@@ -6,7 +6,6 @@ import SkeletonInput from 'antd/lib/skeleton/Input';
 import clsx from 'clsx';
 import { useInterval } from 'ahooks';
 import { ReactComponent as IconInputLoading } from 'ui/assets/rabby-points/loading.svg';
-import { ReactComponent as IconInputError } from 'ui/assets/rabby-points/error.svg';
 import { ReactComponent as IconInputChecked } from 'ui/assets/rabby-points/checked.svg';
 import { ReactComponent as IconTrophy } from 'ui/assets/rabby-points/trophy.svg';
 import { ReactComponent as IconInfoCC } from 'ui/assets/info-cc.svg';

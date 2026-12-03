@@ -1,18 +1,14 @@
 import React, { useMemo } from 'react';
-import { Input, Button, Slider, Switch, Tooltip, message } from 'antd';
+import { Button, Tooltip, message } from 'antd';
 import Popup, { PopupProps } from '@/ui/component/Popup';
 import { useTranslation } from 'react-i18next';
-import { formatNumber, formatUsdValue, splitNumberByStep } from '@/ui/utils';
+import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
 import clsx from 'clsx';
-import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import BigNumber from 'bignumber.js';
 import { ReactComponent as RcIconInfo } from 'ui/assets/info-cc.svg';
 import { ReactComponent as RcIconModeSwitch } from 'ui/assets/perps/IconModeSwitch.svg';
-import { ReactComponent as RcIconPerpsLeveragePlus } from 'ui/assets/perps/ImgLeveragePlus.svg';
-import { ReactComponent as RcIconPerpsLeverageMinus } from 'ui/assets/perps/ImgLeverageMinus.svg';
 import { useMemoizedFn } from 'ahooks';
 import {
-  formatPercent,
   formatTpOrSlPrice,
   PerpsProjectedPosition,
   resolveProjectedLiquidationPrice,
@@ -28,7 +24,6 @@ import { MarketData } from '@/ui/state/perps';
 import { WsActiveAssetCtx } from '@rabby-wallet/hyperliquid-sdk';
 import { MarginInput } from '../components/MarginInput';
 import { LeverageInput } from '../components/LeverageInput';
-import { format } from 'path';
 import { formatPerpsCoin } from '../../DesktopPerps/utils';
 import { PerpsDisplayCoinName } from '../components/PerpsDisplayCoinName';
 import { MarginModePopup } from './MarginModePopup';

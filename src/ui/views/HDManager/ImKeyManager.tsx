@@ -2,7 +2,6 @@ import React from 'react';
 import { MainContainer } from './MainContainer';
 import { useWallet } from '@/ui/utils';
 import { HARDWARE_KEYRING_TYPES } from '@/constant';
-import { Modal } from 'antd';
 import { ReactComponent as RcSettingSVG } from 'ui/assets/setting-outline.svg';
 import {
   AdvancedSettings,

@@ -1,7 +1,7 @@
 import { Account } from '@/background/service/preference';
 import { useMemoizedFn } from 'ahooks';
 import { Button, ButtonProps } from 'antd';
-import React, { ReactNode } from 'react';
+import React from 'react';
 import { RcIconSpinCC } from '../assets/desktop/profile';
 import { useBrandIcon } from '../hooks/useBrandIcon';
 import { supportedHardwareDirectSign } from '../hooks/useMiniApprovalDirectSign';

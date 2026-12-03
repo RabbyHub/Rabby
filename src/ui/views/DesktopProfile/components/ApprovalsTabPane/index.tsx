@@ -74,12 +74,9 @@ import { IS_WINDOWS, KEYRING_CLASS } from '@/constant';
 import ApprovalsNameAndAddr, {
   getCellNameAndAddrClasses,
 } from './components/NameAndAddr';
-import NetSwitchTabs, {
-  useSwitchNetTab,
-} from '@/ui/component/PillsSwitch/NetSwitchTabs';
+import { useSwitchNetTab } from '@/ui/component/PillsSwitch/NetSwitchTabs';
 import { useTranslation } from 'react-i18next';
-import { useReloadPageOnCurrentAccountChanged } from '@/ui/hooks/backgroundState/useAccount';
-import { useMemoizedFn, useTitle } from 'ahooks';
+import { useMemoizedFn } from 'ahooks';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { useThemeMode } from '@/ui/hooks/usePreference';
 import { useConfirmRevokeModal } from './components/BatchRevoke/useConfirmRevokeModal';

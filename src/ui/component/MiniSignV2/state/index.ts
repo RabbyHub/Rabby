@@ -1,4 +1,3 @@
-import { typedDataSignatureManager } from './TypedDataSignatureManager';
 export { registry, useRegistryInstances } from '../registry';
 
 export * from './types';

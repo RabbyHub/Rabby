@@ -7,7 +7,7 @@ import { SafeMessage } from '@rabby-wallet/gnosis-sdk';
 import { useRequest } from 'ahooks';
 import { Button, Skeleton } from 'antd';
 import { isString } from 'lodash';
-import React, { useMemo } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import IconUnknown from 'ui/assets/icon-unknown.svg';
 

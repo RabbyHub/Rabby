@@ -34,10 +34,7 @@ import {
   SecurityEngineScopeProvider,
   useSecurityEngineStore,
 } from '@/ui/state/securityEngine';
-import {
-  filterPrimaryType,
-  parseSignTypedDataMessage,
-} from './SignTypedDataExplain/parseSignTypedDataMessage';
+import { parseSignTypedDataMessage } from './SignTypedDataExplain/parseSignTypedDataMessage';
 import { useSecurityEngine } from 'ui/utils/securityEngine';
 import RuleDrawer from './SecurityEngine/RuleDrawer';
 import { getActionSecurityGate } from './SecurityEngine/actionSecurity';

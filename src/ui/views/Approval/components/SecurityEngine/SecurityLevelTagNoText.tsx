@@ -1,4 +1,4 @@
-import React, { ReactNode, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { Level } from '@rabby-wallet/rabby-security-engine/dist/rules';
 import { SecurityEngineLevel } from 'consts';
 import { ReactComponent as IconArrowRight } from 'ui/assets/sign/arrow-right-lite.svg';

@@ -7,7 +7,6 @@ import { CopyChecked } from '@/ui/component/CopyChecked';
 import { useAlias } from '@/ui/utils';
 import { useBrandIcon } from '@/ui/hooks/useBrandIcon';
 import { Account } from '@/background/service/preference';
-import { Button } from 'antd';
 import {
   GasAccountBlueBorderedButton,
   GasAccountRedBorderedButton,

@@ -17,7 +17,7 @@ import { nanoid } from 'nanoid';
 import { findChain, findChainByID } from '@/utils/chain';
 import { makeTransactionId } from '@/utils/transaction';
 import { getGasDepositTxKey } from '@/utils/history';
-import { sortBy, groupBy } from 'lodash';
+import { sortBy } from 'lodash';
 import {
   checkIsPendingTxGroup,
   checkIsSubmittedTxGroup,

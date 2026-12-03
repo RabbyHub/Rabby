@@ -1,11 +1,5 @@
-import { Drawer, Input, Modal, ModalProps } from 'antd';
-import React, {
-  ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { Input, Modal, ModalProps } from 'antd';
+import React, { ReactNode, useEffect, useMemo, useState } from 'react';
 
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import {

@@ -1,21 +1,13 @@
 import { Account } from '@/background/service/preference';
 import { isSameAddress, useWallet } from '@/ui/utils';
 import abiCoderInst, { AbiCoder } from 'web3-eth-abi';
-import { useCallback, useEffect, useState, useRef } from 'react';
-import {
-  CHAINS_ENUM,
-  ETH_USDT_CONTRACT,
-  KEYRING_CLASS,
-  KEYRING_TYPE,
-} from '@/constant';
+import { useEffect, useState, useRef } from 'react';
+import { CHAINS_ENUM, ETH_USDT_CONTRACT } from '@/constant';
 import { useMemoizedFn } from 'ahooks';
-import { findAccountByPriority } from '@/utils/account';
-import pRetry, { AbortError } from 'p-retry';
 import { toChecksumAddress } from '@ethereumjs/util';
 import {
   ARB_USDC_TOKEN_ID,
   ARB_USDC_TOKEN_ITEM,
-  PERPS_AGENT_NAME,
   PERPS_SEND_ARB_USDC_ADDRESS,
   HYPE_USDC_TOKEN_ID,
   HYPE_USDC_TOKEN_SERVER_CHAIN,

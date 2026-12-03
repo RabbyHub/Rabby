@@ -1,12 +1,11 @@
 import React from 'react';
-import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import {
   normalizeTxParams,
   TxTypeComponent,
 } from '@/ui/views/Approval/components/SignTx';
 import { findChainByID } from '@/utils/chain';
 import { noop } from 'lodash';
-import { INTERNAL_REQUEST_SESSION, INTERNAL_REQUEST_ORIGIN } from '@/constant';
+import { INTERNAL_REQUEST_SESSION } from '@/constant';
 
 import type { ExplainTxResponse, Tx } from '@rabby-wallet/rabby-api/dist/types';
 import type { SecurityResult } from '../domain';

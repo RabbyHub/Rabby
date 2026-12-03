@@ -25,11 +25,7 @@ import { GnosisQueueModal } from './components/GnosisQueueModal';
 import { ApprovalsTabPane } from './components/ApprovalsTabPane';
 import { AddressDetailModal } from './components/AddressDetailModal';
 import { AddressBackupModal } from './components/AddressBackupModal';
-import {
-  RcIconBackTopCC,
-  RcIconQueueCC,
-  RcIconSpinCC,
-} from '@/ui/assets/desktop/profile';
+import { RcIconBackTopCC, RcIconQueueCC } from '@/ui/assets/desktop/profile';
 import TopShortcut, {
   PORTFOLIO_LIST_ID,
   TOP_SHORTCUT_SLOT_ID,

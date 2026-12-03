@@ -1,11 +1,8 @@
-import { TransactionHistoryItem } from '@/background/service/transactionHistory';
-import { CANCEL_TX_TYPE } from '@/constant';
-import { PageHeader, Popup } from '@/ui/component';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Popup } from '@/ui/component';
 import { usePopupContainer } from '@/ui/hooks/usePopupContainer';
 import { Button, DrawerProps } from 'antd';
 import clsx from 'clsx';
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReactComponent as RcIconWarning } from 'ui/assets/warning-cc.svg';
 

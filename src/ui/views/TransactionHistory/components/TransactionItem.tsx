@@ -1,4 +1,3 @@
-import { getTokenSymbol } from '@/ui/utils/token';
 import { DrawerProps, Tooltip, message } from 'antd';
 import { GasLevel, Tx, TxRequest } from 'background/service/openapi';
 import {

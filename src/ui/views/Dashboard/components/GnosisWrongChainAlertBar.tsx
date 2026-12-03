@@ -1,8 +1,5 @@
-import { useRabbySelector } from '@/ui/store';
-import { CHAINS_ENUM } from '@/types/chain';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import IconAlert from 'ui/assets/alert.svg';
 import { ReactComponent as RcIconInfoCC } from '@/ui/assets/info-cc.svg';
 
 const GnosisWrongChainAlert = () => {
