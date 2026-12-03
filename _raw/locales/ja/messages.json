@@ -1423,8 +1423,6 @@
       "tokenDetail": {
         "blockedTip": "ブロックされたトークンはトークンリストに表示されません",
         "blocked": "ブロック済み",
-        "selectedCustom": "このトークンはRabbyにリストされていません。カスタムでトークンリストに追加しました。",
-        "notSelectedCustom": "このトークンはRabbyにリストされていません。オンにするとトークンリストに追加されます。",
         "customized": "カスタマイズ済み",
         "scamTx": "詐欺トランザクション",
         "txFailed": "失敗",
@@ -2549,37 +2547,6 @@
       "transactionSpeed": "トランザクションスピード"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "migrateTitle": "移行",
-          "airdrop": "エアドロップ",
-          "arcadeBtn": "今すぐプレイ",
-          "airdropBtn": "ポイントを獲得",
-          "migrateBtn": "近日公開予定",
-          "migrateDesc": "→",
-          "airdropDesc": "~200 million SをOperaおよびSonicのユーザーに。",
-          "arcadeDesc": "無料ゲームをプレイして、Sエアドロップのポイントを獲得しましょう。",
-          "socialsTitle": "参加する",
-          "earnBtn": "近日公開予定",
-          "earnTitle": "収益",
-          "earnDesc": "$S をステークする"
-        },
-        "points": {
-          "referralCode": "紹介コード",
-          "referralCodeCopied": "紹介コードをコピーしました",
-          "shareOn": "共有",
-          "sonicPoints": "Sonic Points",
-          "sonicArcade": "Sonic Arcade",
-          "retry": "再試行",
-          "errorDesc": "ポイントの読み込み中にエラーが発生しました。もう一度お試しください。",
-          "pointsDashboard": "ポイントダッシュボード",
-          "pointsDashboardBtn": "ポイントを獲得し始める",
-          "getReferralCode": "紹介コードを取得",
-          "errorTitle": "ポイントを読み込めません",
-          "today": "今日",
-          "sonicArcadeBtn": "プレイを開始"
-        }
-      },
       "dbk": {
         "home": {
           "bridgeBtn": "ブリッジ",
@@ -3171,10 +3138,6 @@
       "selectImportedAddress": "インポートされたアドレスを選択してください"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "netWorth": "純資産",
-        "appChainTips": "Hyperliquid & Polymarketアカウントは含まれていません。"
-      },
       "UpdateButton": {
         "updating": "データを更新中",
         "updatedAgo": "データは<1/> <2>{{timeText}}</2> <3/>前に更新されました"
@@ -3640,7 +3603,6 @@
       "stopLossTipsShortLiquidation": "価格は清算価格を上回っています（{{price}}）",
       "title": "Perps",
       "short": "ショート",
-      "logInTips": "アドレスでログインし、資金を入金してPerpsの取引を開始します。",
       "stopLossTipsLong": "ストップロス価格は現在価格より低くなければなりません。",
       "reviewOrder": "注文を確認",
       "deposit": "入金",
@@ -3653,7 +3615,6 @@
       "isolated": "分離マージン",
       "openInterest": "未決済建玉",
       "cross": "クロスマージン",
-      "learnAboutPerps": "Perps について学ぶ",
       "pnl": "損益",
       "tradePerps": "Perps を取引",
       "liquidationPrice": "清算価格",
@@ -3661,7 +3622,6 @@
       "maximumOrderSize": "最大ポジションサイズは {{amount}} です",
       "providerFeeTips": "Hyperliquidの手数料: {{fee}}",
       "completed": "完了",
-      "logInPerpsAccount": "Perps アカウントにログイン",
       "marginCross": "クロスマージン",
       "rabbyFeeTipsV2": "Rabby 手数料: 0.04%",
       "openPositionTips": "無期限契約の取引には、投資額および担保の突然かつ全損につながる可能性を含む、重大なリスクが伴います。高いレバレッジと市場のボラティリティのため、すべてのユーザーに適しているとは限りません。価格はファンディングレートと流動性の影響を受けることがあり、通知なしに自動清算されることがあります。市場データはHyperliquidによって提供されます。",

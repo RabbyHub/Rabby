@@ -7,7 +7,6 @@ import { AccountListSkeleton } from './AccountListSkeleton';
 import { UsedChain } from '@rabby-wallet/rabby-api/dist/types';
 import { isSameAddress, splitNumberByStep, useWallet } from '@/ui/utils';
 import dayjs from 'dayjs';
-import { ReactComponent as RcArrowSVG } from 'ui/assets/ledger/arrow.svg';
 import clsx from 'clsx';
 import { HDManagerStateContext } from './utils';
 import { AliasName } from './AliasName';

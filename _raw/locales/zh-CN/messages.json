@@ -365,8 +365,6 @@
       "tokenDetail": {
         "blockedTip": "已隐藏的代币将不会显示在代币列表中",
         "blocked": "隐藏",
-        "selectedCustom": "该代币未被 Rabby 收录。\n你已手动添加该代币。",
-        "notSelectedCustom": "该代币未被 Rabby 收录。\n打开开关后，它将被添加到代币列表。",
         "customized": "已添加",
         "scamTx": "诈骗交易",
         "txFailed": "失败",
@@ -2635,37 +2633,6 @@
       "duration-day-hour-min": "{{days}} 天 {{hours}} 小时 {{minutes}} 分钟"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "socialsTitle": "参与其中",
-          "arcadeBtn": "立即游玩",
-          "earnTitle": "赚取",
-          "airdropBtn": "赚取积分",
-          "airdrop": "空投",
-          "earnDesc": "质押你的 $S",
-          "migrateBtn": "即将推出",
-          "migrateTitle": "迁移",
-          "migrateDesc": "→",
-          "airdropDesc": "约 2 亿枚 S 空投给 Opera 和 Sonic 用户。",
-          "arcadeDesc": "玩免费游戏以赚取 S 空投积分。",
-          "earnBtn": "即将推出"
-        },
-        "points": {
-          "referralCodeCopied": "推荐码已复制",
-          "pointsDashboardBtn": "开始赚取积分",
-          "getReferralCode": "获取推荐码",
-          "errorTitle": "无法加载积分",
-          "sonicPoints": "Sonic 积分",
-          "today": "今天",
-          "sonicArcadeBtn": "开始游玩",
-          "shareOn": "分享至",
-          "pointsDashboard": "积分仪表板",
-          "sonicArcade": "Sonic Arcade",
-          "referralCode": "推荐码",
-          "retry": "重试",
-          "errorDesc": "加载你的积分时出错。请重试。"
-        }
-      },
       "dbk": {
         "home": {
           "bridge": "跨链至 DBK 链",
@@ -3218,10 +3185,6 @@
       "sendToImportedAddress": "发送到导入的地址"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "netWorth": "净资产",
-        "appChainTips": "Hyperliquid & Polymarket 账户不包括在内"
-      },
       "UpdateButton": {
         "updating": "正在更新数据",
         "updatedAgo": "数据已于 <1/> <2>{{timeText}}</2> <3/> 前更新"
@@ -3638,7 +3601,6 @@
       "title": "Perps",
       "price": "价格",
       "TakeProfit": "止盈",
-      "logInPerpsAccount": "登录我的 Perps 账户",
       "back": "返回",
       "deleteAgentSuccess": "代理已成功删除",
       "takeProfitTipsLong": "止盈价格必须高于当前价格",
@@ -3653,7 +3615,6 @@
       "closeAll": "全部平仓",
       "dailyVolume": "24小时成交量",
       "openInterest": "未平仓量",
-      "logInTips": "使用你的地址登录并存入资金，开始交易 Perps。",
       "pending": "待成交",
       "lastUsed": "最近使用",
       "marginCross": "保证金（全仓）",
@@ -3689,7 +3650,6 @@
       "takeProfitTipsShort": "止盈价必须低于当前价格。",
       "positions": "持仓",
       "selectTokenToDeposit": "请选择要充值的代币",
-      "learnAboutPerps": "了解 Perps",
       "stopLoss": "止损",
       "liquidationPrice": "强平价",
       "providerFeeTips": "Hyperliquid 手续费：{{fee}}",

@@ -1424,8 +1424,6 @@
       "tokenDetail": {
         "blockedTip": "Заблокированный токен не будет отображаться в списке токенов",
         "blocked": "Заблокирован",
-        "selectedCustom": "Токен не указан в списке Rabby. Вы добавили его в список токенов вручную.",
-        "notSelectedCustom": "Токен не указан в списке Rabby. Он будет добавлен в список токенов, если вы включите переключатель.",
         "customized": "Настроено",
         "scamTx": "Мошенническая tx",
         "txFailed": "Ошибка",
@@ -2551,37 +2549,6 @@
       "duration-day-hour-min": "{{days}} д {{hours}} ч {{minutes}} мин"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "airdropBtn": "Заработайте очки",
-          "arcadeBtn": "Играть сейчас",
-          "earnTitle": "Зарабатывайте",
-          "airdropDesc": "~200 миллионов S пользователям на Opera и Sonic.",
-          "earnBtn": "Скоро будет доступно",
-          "airdrop": "Airdrop",
-          "earnDesc": "Держите ваш $S",
-          "socialsTitle": "Присоединяйтесь",
-          "migrateBtn": "Скоро будет доступно",
-          "migrateTitle": "Миграция",
-          "migrateDesc": "→",
-          "arcadeDesc": "Играйте в бесплатные игры, чтобы заработать очки для S airdrop."
-        },
-        "points": {
-          "sonicPoints": "Sonic Points",
-          "pointsDashboardBtn": "Начните зарабатывать баллы",
-          "errorTitle": "Невозможно загрузить баллы",
-          "sonicArcadeBtn": "Начать играть",
-          "today": "Сегодня",
-          "referralCode": "Реферальный код",
-          "pointsDashboard": "Панель управления Points",
-          "retry": "Повторить попытку",
-          "referralCodeCopied": "Реферальный код скопирован",
-          "errorDesc": "Произошла ошибка при загрузке ваших очков. Пожалуйста, попробуйте еще раз.",
-          "getReferralCode": "Получить реферальный код",
-          "sonicArcade": "Sonic Arcade",
-          "shareOn": "Поделиться на"
-        }
-      },
       "dbk": {
         "home": {
           "mintNFTBtn": "Чеканка",
@@ -3173,10 +3140,6 @@
       "sendToImportedAddress": "Отправить на импортированный адрес"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "appChainTips": "Учётная запись Hyperliquid и Polymarket не включена",
-        "netWorth": "Чистые активы"
-      },
       "UpdateButton": {
         "updating": "Обновление данных",
         "updatedAgo": "Данные обновлены <1/> <2>{{timeText}}</2> <3/> назад"
@@ -3608,7 +3571,6 @@
       "confirm": "Подтвердить",
       "closeShort": "Закрыть шорт",
       "withdraw": "Вывести средства",
-      "learnAboutPerps": "Узнать о Perps",
       "price": "Цена",
       "selectTokenToDeposit": "Выберите токен для депозита",
       "takeProfitWhen": "Установить цену тейк-профита",
@@ -3623,12 +3585,10 @@
       "fundingPayments": "Платежи по финансированию",
       "reviewOrder": "Обзор ордера",
       "openShort": "Открыть шорт",
-      "logInPerpsAccount": "Войдите в мой аккаунт Perps.",
       "close": "Закрыть позицию",
       "title": "Perps",
       "openInterest": "Открытый интерес",
       "cross": "Перекрестная маржа",
-      "logInTips": "Войдите с помощью своего адреса и внесите средства, чтобы начать торговать Perps.",
       "size": "Размер",
       "deposit": "Пополнить",
       "stopLossTipsShortLiquidation": "Цена выше ликвидационной цены ({{price}})",

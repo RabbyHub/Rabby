@@ -1426,8 +1426,6 @@
       "tokenDetail": {
         "blockedTip": "Заблокований токен не буде показано у списку токенів",
         "blocked": "Заблоковано",
-        "selectedCustom": "Токен не внесено до списку Rabby. Ви додали його до списку токенів за власним бажанням.",
-        "notSelectedCustom": "Токен не внесено до списку Rabby. Його буде додано до списку токенів, якщо ви його увімкнете.",
         "customized": "Кастомізований",
         "scamTx": "Шахрайський tx",
         "txFailed": "Не вдалося",
@@ -2561,37 +2559,6 @@
       "transactionSpeed": "Швидкість транзакції"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "airdrop": "Ейрдроп",
-          "arcadeBtn": "Грати зараз",
-          "arcadeDesc": "Грайте в безкоштовні ігри, щоб заробити бали для airdrop Sonic.",
-          "airdropBtn": "Заробляйте бали",
-          "migrateBtn": "Незабаром",
-          "migrateTitle": "Міграція",
-          "earnTitle": "Заробіток",
-          "socialsTitle": "Долучайтеся",
-          "migrateDesc": "→",
-          "airdropDesc": "Приблизно 200 мільйонів S для користувачів на Opera та Sonic.",
-          "earnBtn": "Скоро з'явиться",
-          "earnDesc": "Ставте ваші $S"
-        },
-        "points": {
-          "shareOn": "Поділитися на",
-          "sonicPoints": "Sonic Points",
-          "getReferralCode": "Отримати реферальний код",
-          "referralCode": "Реферальний код",
-          "sonicArcadeBtn": "Почати гру",
-          "retry": "Повторити",
-          "sonicArcade": "Sonic Arcade",
-          "today": "Сьогодні",
-          "pointsDashboardBtn": "Почніть заробляти очки",
-          "errorTitle": "Неможливо завантажити бали",
-          "pointsDashboard": "Панель управління Points",
-          "errorDesc": "Сталася помилка при завантаженні ваших балів. Будь ласка, спробуйте ще раз.",
-          "referralCodeCopied": "Реферальний код скопійовано"
-        }
-      },
       "dbk": {
         "home": {
           "bridgeBtn": "Переказати",
@@ -3183,10 +3150,6 @@
       "selectImportedAddress": "Виберіть імпортовану адресу"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "netWorth": "Чистий капітал",
-        "appChainTips": "Облікові записи Hyperliquid і Polymarket не включені"
-      },
       "UpdateButton": {
         "updating": "Оновлення даних",
         "updatedAgo": "Дані оновлені <1/> <2>{{timeText}}</2> <3/> тому"
@@ -3623,7 +3586,6 @@
       "yourPosition": "Ваша позиція",
       "stopLossTipsLong": "Ціна стоп-лосу повинна бути нижчою за поточну ціну.",
       "fundingRate": "Ставка фінансування",
-      "learnAboutPerps": "Дізнатися про Perps",
       "fee": "Комісія",
       "fundingPayments": "Платежі за фінансування",
       "marginCross": "Маржа (крос-маржа)",
@@ -3632,7 +3594,6 @@
       "size": "Розмір позиції",
       "directDeposit": "Пряме зарахування",
       "liquidationPrice": "Ціна ліквідації",
-      "logInTips": "Увійдіть за допомогою вашої адреси та поповніть кошти, щоб розпочати торгівлю Perps.",
       "deleteAgentSuccess": "Агент успішно видалено",
       "position": "Позиція",
       "leverage": "Кредитне плече",
@@ -3671,7 +3632,6 @@
       "switchToLimit": "Перейти",
       "funding": "фандінг",
       "review": "Перегляд",
-      "logInPerpsAccount": "Увійдіть у мій обліковий запис Perps.",
       "deleteAgentModal": "Ви досягли максимальної кількості агентів. Чи видалити існуючого агента, щоб створити нового?",
       "fundingGains": "Прибуток від фінансування",
       "takeProfitWhen": "Встановити ціну тейк-профіту",

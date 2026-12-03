@@ -49,7 +49,6 @@ import { RcIconJumpBoldCC } from '@/ui/assets/dashboard';
 import { obj2query } from '@/ui/utils/url';
 import { AddPositionPopup } from '../popup/AddPositionPopup';
 import usePerpsState from '../hooks/usePerpsState';
-import { MiniTypedDataApproval } from '../../Approval/components/MiniSignTypedData/MiniTypeDataApproval';
 import { formatPerpsDexName } from '../../DesktopPerps/utils';
 import { PerpsDisplayCoinName } from '../components/PerpsDisplayCoinName';
 import { usePerpsAccount } from '../hooks/usePerpsAccount';

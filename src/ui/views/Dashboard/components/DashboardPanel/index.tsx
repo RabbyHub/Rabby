@@ -32,7 +32,6 @@ import { useHistory } from 'react-router-dom';
 import { useAsync } from 'react-use';
 import IconAlertRed from 'ui/assets/alert-red.svg';
 import { ReactComponent as RcIconEco } from 'ui/assets/dashboard/icon-eco.svg';
-import { ReactComponent as RcIconGift } from 'ui/assets/gift-14.svg';
 import { RcIconJumpCC } from '@/ui/assets/dashboard';
 
 import {

@@ -26,7 +26,6 @@ import {
 import { PageHeader, AddressViewer, Copy } from 'ui/component';
 import NumberInput from '@/ui/component/NFTNumberInput';
 import NFTAvatar from 'ui/views/Dashboard/components/NFT/NFTAvatar';
-import { ReactComponent as RcIconSwitchCC } from '@/ui/assets/send-token/switch-cc.svg';
 import './style.less';
 import { filterRbiSource, useRbiSource } from '@/ui/utils/ga-event';
 import { ReactComponent as RcIconExternal } from 'ui/assets/icon-share-currentcolor.svg';
@@ -49,7 +48,6 @@ import {
 import { DirectSignToConfirmBtn } from '@/ui/component/ToConfirmButton';
 import { ShowMoreOnSend } from '../SendToken/components/SendShowMore';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
-import { ToAddressCard } from '@/ui/component/SendLike/ToAddressCard';
 import { PendingTxItem } from '../Swap/Component/PendingTxItem';
 import { SendNftTxHistoryItem } from '@/background/service/transactionHistory';
 import { AddressInfoTo } from '@/ui/component/SendLike/AddressInfoTo';

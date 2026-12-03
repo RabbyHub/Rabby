@@ -200,9 +200,6 @@ import {
   ReactComponent as RcLogoWalletConnect,
   ReactComponent as RcLogoWalletConnectWhite,
 } from 'ui/assets/walletlogo/walletconnect.svg';
-import IconWatchPurple, {
-  ReactComponent as RcIconWatchPurple,
-} from 'ui/assets/walletlogo/watch-purple.svg';
 
 import IconWhiteListWhite from 'ui/assets/walletlogo/whitelist-white.svg';
 
@@ -223,10 +220,7 @@ import LogoUniswap from 'ui/assets/swap/uniswap.png';
 import LogoPancakeSwap from 'ui/assets/swap/pancakeswap.png';
 
 import RabbyChainLogo from '@/ui/assets/rabby-chain-logo.png';
-import LogoBinance from 'ui/assets/swap/binance.png';
-import LogoCoinbase from 'ui/assets/swap/coinbase.png';
 import LogoKyberSwap from 'ui/assets/swap/kyberswap.png';
-import LogoOkx from 'ui/assets/swap/okx.png';
 import LogoOpenOcean from 'ui/assets/swap/openocean.png';
 import LogoTokenDefault from 'ui/assets/token-default.svg';
 

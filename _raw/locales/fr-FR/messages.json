@@ -1150,11 +1150,9 @@
         "customized": "Personnalisé",
         "customizedButton": "personnalisé",
         "noTransactions": "Aucune transaction",
-        "notSelectedCustom": "Le token n'est pas répertorié par Rabby. Il sera ajouté à la liste des tokens si vous l'activez.",
         "notSupported": "Ce token n'est pas pris en charge sur ce réseau",
         "receive": "Recevoir",
         "scamTx": "Transaction frauduleuse",
-        "selectedCustom": "Le token n'est pas répertorié par Rabby. Vous l'avez ajouté manuellement à la liste des tokens.",
         "send": "Envoyer",
         "swap": "Échanger",
         "txFailed": "Échoué",
@@ -2897,37 +2895,6 @@
       "transactionSpeed": "Vitesse de transaction"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "arcadeBtn": "Jouer maintenant",
-          "earnTitle": "Gagner",
-          "airdropBtn": "Gagner des points",
-          "migrateTitle": "Migrer",
-          "migrateBtn": "Bientôt disponible",
-          "earnBtn": "Bientôt disponible",
-          "migrateDesc": "→",
-          "arcadeDesc": "Jouez gratuitement pour gagner des points en vue de l'airdrop de S.",
-          "socialsTitle": "Participez",
-          "earnDesc": "Staker vos $S",
-          "airdrop": "Airdrop",
-          "airdropDesc": "~200 millions S aux utilisateurs sur Opera et Sonic."
-        },
-        "points": {
-          "sonicArcadeBtn": "Commencez à jouer",
-          "sonicArcade": "Sonic Arcade",
-          "shareOn": "Partager sur",
-          "sonicPoints": "Sonic Points",
-          "referralCodeCopied": "Code de parrainage copié",
-          "today": "Aujourd'hui",
-          "referralCode": "Code de parrainage",
-          "pointsDashboard": "Tableau de bord des points",
-          "pointsDashboardBtn": "Commencez à gagner des points",
-          "errorTitle": "Impossible de charger les points",
-          "getReferralCode": "Obtenir le code de parrainage",
-          "errorDesc": "Une erreur s'est produite lors du chargement de vos points. Veuillez réessayer.",
-          "retry": "Réessayer"
-        }
-      },
       "dbk": {
         "home": {
           "bridgeBtn": "Bridger",
@@ -3519,10 +3486,6 @@
       "sendToImportedAddress": "Envoyer à l'adresse importée"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "appChainTips": "Les comptes Hyperliquid et Polymarket ne sont pas inclus",
-        "netWorth": "Valeur nette"
-      },
       "UpdateButton": {
         "updating": "Mise à jour des données",
         "updatedAgo": "Données mises à jour il y a <1/> <2>{{timeText}}</2> <3/>"
@@ -3933,7 +3896,6 @@
       "deposit": "Dépôt",
       "back": "Retour",
       "pending": "En attente",
-      "logInTips": "Connectez-vous avec votre adresse et déposez des fonds pour commencer à trader des Perps.",
       "positions": "Positions",
       "deleteAgentSuccess": "Agent supprimé avec succès.",
       "seeMore": "Voir plus",
@@ -3980,7 +3942,6 @@
       "deleteAgentModal": "Vous avez atteint le nombre maximum d'agents. Voulez-vous supprimer un agent existant pour en créer un nouveau ?",
       "long": "Position longue",
       "position": "Position",
-      "logInPerpsAccount": "Connectez-vous à mon compte Perps.",
       "fundingPayments": "Paiements de financement",
       "leverage": "Effet de levier",
       "directDeposit": "Dépôt direct",
@@ -3999,7 +3960,6 @@
       "tradePerps": "Négocier des Perps",
       "stopLoss": "Ordre stop-loss",
       "cross": "Marge croisée",
-      "learnAboutPerps": "En savoir plus sur les Perps.",
       "rabbyFeeTipsV2": "Frais Rabby : 0,04 %",
       "direction": "Direction",
       "takeProfitWhen": "Définir le prix de prise de bénéfices",

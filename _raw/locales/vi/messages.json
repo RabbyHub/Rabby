@@ -1560,8 +1560,6 @@
         "noTransactions": "Không có giao dịch",
         "blockedButton": "token bị chặn",
         "blockedTip": "Token bị chặn sẽ không được hiển thị trong danh sách token.",
-        "notSelectedCustom": "Token chưa được liệt kê bởi Rabby. Nó sẽ được thêm vào danh sách token nếu bạn bật lên.",
-        "selectedCustom": "Token này không được liệt kê bởi Rabby. Bạn đã thêm nó vào danh sách token một cách thủ công.",
         "notSupported": "Token trên chuỗi này không được hỗ trợ.",
         "customized": "Tùy chỉnh",
         "Chain": "Chuỗi",
@@ -2546,37 +2544,6 @@
       "transactionSpeed": "Tốc độ Giao dịch"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "migrateTitle": "Di chuyển",
-          "earnTitle": "Kiếm tiền",
-          "earnBtn": "Sắp ra mắt",
-          "airdropBtn": "Kiếm điểm",
-          "airdrop": "Airdrop",
-          "migrateDesc": "→",
-          "socialsTitle": "Tham gia",
-          "airdropDesc": "~200 triệu S cho người dùng trên Opera và Sonic.",
-          "migrateBtn": "Sắp ra mắt",
-          "earnDesc": "Stake $S của bạn",
-          "arcadeDesc": "Chơi các trò chơi miễn phí để kiếm điểm cho airdrop S.",
-          "arcadeBtn": "Chơi ngay"
-        },
-        "points": {
-          "sonicPoints": "Sonic Points",
-          "getReferralCode": "Nhận mã giới thiệu",
-          "retry": "Thử lại",
-          "sonicArcadeBtn": "Bắt đầu chơi",
-          "pointsDashboard": "Bảng Điều Khiển Điểm",
-          "today": "Hôm nay",
-          "pointsDashboardBtn": "Bắt đầu kiếm điểm",
-          "referralCodeCopied": "Mã giới thiệu đã được sao chép",
-          "shareOn": "Chia sẻ trên",
-          "errorTitle": "Không thể tải điểm",
-          "sonicArcade": "Sonic Arcade",
-          "referralCode": "Mã giới thiệu",
-          "errorDesc": "Đã có lỗi khi tải điểm của bạn. Vui lòng thử lại."
-        }
-      },
       "dbk": {
         "home": {
           "bridge": "Cầu đến DBK Chain",
@@ -3168,10 +3135,6 @@
       "sendToImportedAddress": "Gửi đến địa chỉ đã nhập"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "netWorth": "Giá trị ròng",
-        "appChainTips": "Tài khoản Hyperliquid & Polymarket không được bao gồm"
-      },
       "UpdateButton": {
         "updating": "Cập nhật dữ liệu",
         "updatedAgo": "Dữ liệu đã được cập nhật <1/> <2>{{timeText}}</2> <3/> trước"
@@ -3586,7 +3549,6 @@
       "yourPosition": "Vị thế của bạn",
       "seeMore": "Xem thêm",
       "availableBalance": "Khả dụng: {{balance}}",
-      "learnAboutPerps": "Tìm hiểu về Perps",
       "closeLong": "Đóng vị thế mua",
       "providerFeeTips": "Phí Hyperliquid: {{fee}}",
       "history": "Lịch sử",
@@ -3642,9 +3604,7 @@
       "deleteAgentModal": "Bạn đã đạt tối đa số lượng đại lý. Bạn có muốn xóa một đại lý hiện có để tạo một đại lý mới không?",
       "stopLossTipsLong": "Giá dừng lỗ phải thấp hơn giá hiện tại.",
       "size": "Kích thước vị thế",
-      "logInPerpsAccount": "Đăng nhập vào tài khoản Perps của tôi",
       "entryPrice": "Giá mở vị thế",
-      "logInTips": "Đăng nhập bằng địa chỉ ví của bạn và nạp tiền để bắt đầu giao dịch Perps.",
       "long": "Vị thế mua",
       "cross": "ký quỹ chéo",
       "marginIsolated": "Ký quỹ cô lập",

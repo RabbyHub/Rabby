@@ -1557,13 +1557,11 @@
         "blocked": "Diblokir",
         "send": "Kirim",
         "blockedButton": "token yang diblokir",
-        "selectedCustom": "Token tidak terdaftar oleh Rabby. Anda telah menambahkannya ke dalam daftar token secara manual.",
         "blockedTip": "Token yang diblokir tidak akan ditampilkan dalam daftar token",
         "notSupported": "Token di jaringan ini tidak didukung",
         "customizedButton": "token kustom",
         "scamTx": "Tx scam",
         "customizedButtons": "token kustom",
-        "notSelectedCustom": "Token tidak terdaftar oleh Rabby. Itu akan ditambahkan ke daftar token jika Anda menghidupkannya.",
         "blockedListTitle": "token yang diblokir",
         "ListedBy": "Terdaftar oleh",
         "noIssuer": "Tidak ada informasi penerbit yang tersedia",
@@ -2546,37 +2544,6 @@
       "transactionSpeed": "Kecepatan Transaksi"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "airdrop": "Airdrop",
-          "socialsTitle": "Terlibat",
-          "migrateBtn": "Segera hadir",
-          "earnTitle": "Dapatkan",
-          "arcadeBtn": "Main sekarang",
-          "airdropBtn": "Dapatkan poin",
-          "airdropDesc": "~200 juta S kepada pengguna di Opera dan Sonic.",
-          "earnBtn": "Segera hadir",
-          "arcadeDesc": "Mainkan permainan gratis untuk mendapatkan poin untuk airdrop S.",
-          "migrateTitle": "Migrasi",
-          "migrateDesc": "→",
-          "earnDesc": "Taruh $S Anda"
-        },
-        "points": {
-          "pointsDashboardBtn": "Mulai mendapatkan poin",
-          "shareOn": "Bagikan di",
-          "sonicPoints": "Sonic Points",
-          "pointsDashboard": "Dasbor Poin",
-          "sonicArcadeBtn": "Mulai bermain",
-          "errorTitle": "Tidak dapat memuat poin",
-          "today": "Hari ini",
-          "getReferralCode": "Dapatkan kode referensi",
-          "retry": "Coba lagi",
-          "referralCodeCopied": "Kode rujukan disalin",
-          "sonicArcade": "Sonic Arcade",
-          "errorDesc": "Terjadi kesalahan saat memuat poin Anda. Silakan coba lagi.",
-          "referralCode": "Kode rujukan"
-        }
-      },
       "dbk": {
         "home": {
           "mintNFTBtn": "Mint",
@@ -3168,10 +3135,6 @@
       "sendToImportedAddress": "Kirim ke Alamat yang Diimpor"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "netWorth": "Kekayaan Bersih",
-        "appChainTips": "Akun Hyperliquid & Polymarket tidak termasuk"
-      },
       "UpdateButton": {
         "updating": "Memperbarui data",
         "updatedAgo": "Data diperbarui <1/> <2>{{timeText}}</2> <3/> yang lalu"
@@ -3592,12 +3555,10 @@
       "position": "Posisi",
       "directDeposit": "Setoran Langsung",
       "selectTokenToDeposit": "Pilih Token untuk Deposit",
-      "learnAboutPerps": "Pelajari Perps",
       "marginCross": "Margin (Silang)",
       "size": "Ukuran posisi",
       "completed": "Selesai",
       "pnl": "Laba/Rugi",
-      "logInPerpsAccount": "Masuk ke akun Perps saya.",
       "history": "Riwayat",
       "entryPrice": "Harga Pembukaan Posisi",
       "openLong": "Buka posisi long",
@@ -3608,7 +3569,6 @@
       "openInterest": "Minat Terbuka",
       "stopLossTipsLong": "Harga stop loss harus lebih rendah dari harga saat ini.",
       "deleteAgentModal": "Anda telah mencapai jumlah agen maksimum. Apakah Anda ingin menghapus agen yang ada untuk membuat yang baru?",
-      "logInTips": "Masuk dengan alamat Anda dan setor dana untuk mulai memperdagangkan Perps.",
       "price": "Harga",
       "rabbyFeeTipsV2": "Biaya Rabby: 0,04%",
       "deleteAgentSuccess": "Agen berhasil dihapus.",

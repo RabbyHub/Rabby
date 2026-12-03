@@ -1423,8 +1423,6 @@
       "tokenDetail": {
         "blockedTip": "Tokens bloqueados não serão exibidos na lista de tokens",
         "blocked": "Bloqueado",
-        "selectedCustom": "Este token não é listado pela Rabby. Você o adicionou à lista de tokens personalizados.",
-        "notSelectedCustom": "Este token não é listado pela Rabby. Ele será adicionado à lista de tokens se você ativá-lo.",
         "customized": "Personalizado",
         "scamTx": "Transação Suspeita",
         "txFailed": "Falha na Transação",
@@ -2549,37 +2547,6 @@
       "transactionSpeed": "Velocidade de Transação"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "earnBtn": "Em breve",
-          "migrateBtn": "Em breve",
-          "arcadeDesc": "Jogue jogos gratuitos para ganhar pontos para o airdrop S.",
-          "airdrop": "Airdrop",
-          "migrateTitle": "Migrar",
-          "arcadeBtn": "Jogar agora",
-          "migrateDesc": "→",
-          "socialsTitle": "Participe",
-          "airdropDesc": "~200 milhões S para usuários no Opera e Sonic.",
-          "airdropBtn": "Ganhe pontos",
-          "earnTitle": "Ganhar",
-          "earnDesc": "Faça stake do seu $S"
-        },
-        "points": {
-          "sonicArcadeBtn": "Comece a jogar",
-          "today": "Hoje",
-          "sonicPoints": "Sonic Points",
-          "pointsDashboard": "Painel de Pontos",
-          "shareOn": "Compartilhar no",
-          "referralCode": "Código de indicação",
-          "sonicArcade": "Sonic Arcade",
-          "referralCodeCopied": "Código de referência copiado",
-          "retry": "Tentar novamente",
-          "getReferralCode": "Obter código de indicação",
-          "errorTitle": "Não foi possível carregar pontos",
-          "pointsDashboardBtn": "Comece a ganhar pontos",
-          "errorDesc": "Houve um erro ao carregar seus pontos. Por favor, tente novamente."
-        }
-      },
       "dbk": {
         "home": {
           "mintNFTBtn": "Mint",
@@ -3171,10 +3138,6 @@
       "sendToImportedAddress": "Enviar para Endereço Importado"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "appChainTips": "Hyperliquid & Polymarket Account não incluído",
-        "netWorth": "Patrimônio Líquido"
-      },
       "UpdateButton": {
         "updating": "Atualizando dados",
         "updatedAgo": "Dados atualizados <1/> <2>{{timeText}}</2> <3/> atrás"
@@ -3611,13 +3574,11 @@
       "pending": "Pendente",
       "positions": "Posições",
       "permissionTips": "A abertura de posições não é suportada em sua região.",
-      "learnAboutPerps": "Aprenda sobre Perps",
       "close": "Encerrar posição",
       "stopLossTipsShort": "O preço de stop loss deve ser maior que o preço atual.",
       "leverage": "alavancagem",
       "fee": "Taxa",
       "stopLossWhen": "Definir preço de stop loss",
-      "logInPerpsAccount": "Faça login na minha conta Perps",
       "autoClose": "Fechamento automático",
       "yourPosition": "Sua Posição",
       "closeShort": "Fechar posição curta",
@@ -3627,7 +3588,6 @@
       "leverageRangeMaxError": "A alavancagem máxima é {{max}}x",
       "review": "Revisar",
       "entryPrice": "Preço de entrada",
-      "logInTips": "Faça login com o seu endereço e deposite fundos para começar a negociar Perps.",
       "providerFeeTips": "Taxa Hyperliquid: {{fee}}",
       "dailyVolume": "Volume nas últimas 24h",
       "lastUsed": "Último utilizado",

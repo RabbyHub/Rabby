@@ -1220,9 +1220,6 @@
       },
       "directDeposit": "Direct Deposit",
       "directDepositFast": "Fast, 0 Slippage",
-      "logInTips": "Log in with your address and deposit funds to start trading perps.",
-      "logInPerpsAccount": "Log in to my Perps account",
-      "learnAboutPerps": "Learn about Perps",
       "explorePerps": "Explore Perps",
       "seeMore": "See More",
       "margin": "Margin",
@@ -2920,8 +2917,6 @@
         "verifyScamTips": "This is a scam token",
         "blockedTip": "Blocked token will not be shown in token list",
         "blocked": "Blocked",
-        "selectedCustom": "The token is not listed by Rabby. You've added it to the token list manually.",
-        "notSelectedCustom": "Token is not listed by Rabby. It will be added to the token list if you switch on.",
         "customized": "Customized",
         "scamTx": "Scam tx",
         "txFailed": "Failed",
@@ -3898,37 +3893,6 @@
       "transactionSpeed": "Transaction Speed"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "airdrop": "Airdrop",
-          "airdropDesc": "~200 million S to users on Opera and Sonic.",
-          "airdropBtn": "Earn points",
-          "arcadeDesc": "Play free games to earn points for the S airdrop.",
-          "arcadeBtn": "Play now",
-          "migrateTitle": "Migrate",
-          "migrateDesc": "→",
-          "migrateBtn": "Coming soon",
-          "earnTitle": "Earn",
-          "earnDesc": "Stake your $S",
-          "earnBtn": "Coming soon",
-          "socialsTitle": "Get Involved"
-        },
-        "points": {
-          "sonicPoints": "Sonic Points",
-          "referralCode": "Referral code",
-          "referralCodeCopied": "Referral code copied",
-          "today": "Today",
-          "shareOn": "Share on",
-          "sonicArcade": "Sonic Arcade",
-          "sonicArcadeBtn": "Start playing",
-          "pointsDashboard": "Points Dashboard",
-          "pointsDashboardBtn": "Start earning points",
-          "errorTitle": "Unable to load points",
-          "errorDesc": "There was an error loading your points. Please try again.",
-          "retry": "Retry",
-          "getReferralCode": "Get referral code"
-        }
-      },
       "dbk": {
         "home": {
           "bridge": "Bridge To DBK Chain",
@@ -4400,10 +4364,6 @@
       }
     },
     "desktopProfile": {
-      "CurveModal": {
-        "appChainTips": "Hyperliquid & Polymarket Account not included",
-        "netWorth": "Net Worth"
-      },
       "UpdateButton": {
         "updating": "Updating data",
         "updatedAgo": "Data updated <1/> <2>{{timeText}}</2> <3/> ago"

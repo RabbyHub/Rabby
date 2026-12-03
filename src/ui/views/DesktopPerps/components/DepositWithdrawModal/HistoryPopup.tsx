@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { AccountHistoryItem } from '@/ui/state/perps';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
-import { ReactComponent as RcIconOpenExternal } from 'ui/assets/perps/icon-jump.svg';
 import { formatUsdValue, openInTab, sinceTime } from '@/ui/utils';
 import { ReactComponent as RcIconDeposit } from '@/ui/assets/perps/IconDeposit.svg';
 import { ReactComponent as RcIconPending } from '@/ui/assets/perps/IconPending.svg';

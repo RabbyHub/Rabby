@@ -1556,14 +1556,12 @@
         "customizedButton": "token personalizado",
         "customizedButtons": "tokens personalizados",
         "blockedTip": "Token bloqueado não será exibido na lista de tokens.",
-        "selectedCustom": "O token não consta da lista da Rabby. Adicionou-o manualmente à sua lista de tokens.",
         "blockedButton": "token bloqueado",
         "send": "Enviar",
         "notSupported": "O token nesta rede não é suportado",
         "receive": "Receber",
         "swap": "Trocar",
         "blockedButtons": "tokens bloqueados",
-        "notSelectedCustom": "O token não está listado pelo Rabby. Ele será adicionado à lista de tokens se ativar.",
         "OriginalToken": "Token Original",
         "blockedTips": "Tokens bloqueados não serão exibidos na lista de tokens",
         "verifyScamTips": "Este é um token fraudulento",
@@ -2546,37 +2544,6 @@
       "transactionSpeed": "Velocidade da Transação"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "earnBtn": "Em breve",
-          "airdropBtn": "Ganhe pontos",
-          "earnTitle": "Ganhar",
-          "earnDesc": "Faça staking do seu $S",
-          "migrateTitle": "Migrar",
-          "arcadeBtn": "Jogue agora",
-          "migrateBtn": "Em breve",
-          "airdropDesc": "~200 milhões S para utilizadores no Opera e Sonic.",
-          "airdrop": "Airdrop",
-          "migrateDesc": "→",
-          "arcadeDesc": "Jogue jogos gratuitos para ganhar pontos para o S airdrop.",
-          "socialsTitle": "Envolva-se"
-        },
-        "points": {
-          "referralCode": "Código de referência",
-          "getReferralCode": "Obter código de referência",
-          "sonicArcadeBtn": "Comece a jogar",
-          "pointsDashboard": "Painel de Pontos",
-          "retry": "Tentar novamente",
-          "pointsDashboardBtn": "Comece a ganhar pontos",
-          "errorTitle": "Incapaz de carregar pontos",
-          "shareOn": "Partilhar em",
-          "referralCodeCopied": "Código de referência copiado",
-          "today": "Hoje",
-          "sonicArcade": "Sonic Arcade",
-          "errorDesc": "Ocorreu um erro ao carregar os seus pontos. Tente novamente.",
-          "sonicPoints": "Pontos Sonic"
-        }
-      },
       "dbk": {
         "home": {
           "bridgeBtn": "Ponte",
@@ -3168,10 +3135,6 @@
       "selectImportedAddress": "Selecione o endereço importado"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "netWorth": "Valor Líquido",
-        "appChainTips": "Contas Hyperliquid e Polymarket não incluídas"
-      },
       "UpdateButton": {
         "updating": "A atualizar dados",
         "updatedAgo": "Dados atualizados <1/> <2>{{timeText}}</2> <3/> atrás"
@@ -3626,7 +3589,6 @@
       "position": "Posição",
       "closeShort": "Fechar posição curta",
       "dailyVolume": "Volume de 24h",
-      "learnAboutPerps": "Aprenda sobre Perps",
       "stopLossWhen": "Definir preço de stop-loss",
       "takeProfitTipsShort": "O preço de realização de lucro deve ser menor que o preço atual.",
       "liquidation": "Liquidação",
@@ -3639,14 +3601,12 @@
       "close": "Fechar posição",
       "marginCross": "Margem Cruzada",
       "maximumOrderSize": "O tamanho máximo da ordem é {{amount}}",
-      "logInTips": "Inicie sessão com o seu endereço e deposite fundos para começar a negociar Perps.",
       "takeProfitTipsLong": "O preço de take profit deve ser maior que o preço atual.",
       "selectTokenToDeposit": "Selecionar token para depositar",
       "isolated": "Margem isolada",
       "fundingPayments": "Pagamentos da Taxa de Financiamento",
       "openShort": "Abrir venda a descoberto",
       "reviewOrder": "Revisão da Ordem",
-      "logInPerpsAccount": "Iniciar sessão na minha conta Perps",
       "yourPosition": "A sua posição",
       "openPositionTips": "Operar contratos perpétuos envolve riscos significativos, incluindo a possibilidade de perda repentina e total do seu investimento e da sua garantia devido à alta alavancagem e à volatilidade do mercado, e pode não ser adequado para todos os utilizadores. Os preços podem ser influenciados por taxas de financiamento e pela liquidez, e pode estar sujeito a liquidações automáticas sem aviso prévio. Dados de mercado fornecidos pela Hyperliquid.",
       "fundingGains": "Ganhos de Financiamento",

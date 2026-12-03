@@ -3,7 +3,6 @@
 import type { Account } from '@/background/service/preference';
 import { BALANCE_LOADING_CONFS } from '@/constant/timeout';
 import { SvgIconOffline } from '@/ui/assets';
-import ArrowNextSVG from '@/ui/assets/dashboard/arrow-next.svg';
 import { ReactComponent as UpdateSVG } from '@/ui/assets/dashboard/update.svg';
 import { ReactComponent as WarningSVG } from '@/ui/assets/dashboard/warning-1.svg';
 import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
@@ -41,7 +40,6 @@ import {
   useWallet,
 } from 'ui/utils';
 import { CurvePoint, CurveThumbnail } from './CurveThumbnail';
-import { CurveModal } from './CurveModal';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { RcIconRefreshCC } from '@/ui/assets/desktop/profile';
 
