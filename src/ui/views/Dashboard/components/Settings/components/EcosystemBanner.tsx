@@ -1,8 +1,9 @@
-import React, { useCallback } from 'react';
-import clsx from 'clsx';
+import React from 'react';
 import { EcologyContent } from '../../EcologyPopup/EcologyContent';
 import { PageHeader } from '@/ui/component';
 import { useTranslation } from 'react-i18next';
+import { useDelayedVisible } from '../hooks/useDelayedVisible';
+import { SlidePanel } from './SlidePanel';
 
 export const EcosystemBanner = ({
   isVisible: propIsVisible = false,
@@ -11,22 +12,18 @@ export const EcosystemBanner = ({
   isVisible?: boolean;
   onClose?: () => void;
 }) => {
-  const [isVisible, setIsVisible] = React.useState(false);
   const { t } = useTranslation();
+  const { isVisible, hideThen } = useDelayedVisible(propIsVisible);
 
-  const handleCancel = useCallback(() => {
-    onClose?.();
-  }, [onClose]);
-
-  React.useEffect(() => {
-    setTimeout(() => {
-      setIsVisible(propIsVisible);
-    }, 100);
-  }, [propIsVisible]);
+  // Slide out first and report closed afterwards, like the other settings
+  // panels, so the parent can unmount it on close.
+  const handleCancel = () => {
+    hideThen(() => onClose?.());
+  };
 
   return (
     <>
-      <div className={clsx('ecology-modal z-10', { show: isVisible })}>
+      <SlidePanel visible={propIsVisible} show={isVisible} className="z-10">
         <PageHeader
           forceShowBack
           onBack={handleCancel}
@@ -35,7 +32,7 @@ export const EcosystemBanner = ({
           {t('page.dashboard.settings.features.ecosystem')}
         </PageHeader>
         <EcologyContent />
-      </div>
+      </SlidePanel>
     </>
   );
 };

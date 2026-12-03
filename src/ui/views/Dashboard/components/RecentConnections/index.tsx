@@ -1,7 +1,7 @@
 import { Empty, Modal, PageHeader, Popup } from '@/ui/component';
 import { Button, message } from 'antd';
 import { ConnectedSite } from 'background/service/permission';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { openInTab } from 'ui/utils';
 import ConnectionList from './ConnectionList';
@@ -9,6 +9,20 @@ import './style.less';
 import clsx from 'clsx';
 import { SvgIconCross } from '@/ui/assets';
 import { usePermissionStore } from '@/ui/state/permission';
+import { SlidePanel } from '../Settings/components/SlidePanel';
+import { useDelayedVisible } from '../Settings/hooks/useDelayedVisible';
+
+// Outside settings (the dashboard popup) the list is a plain block.
+const PlainPanel = ({
+  visible,
+  className,
+  children,
+}: {
+  visible: boolean;
+  show: boolean;
+  className?: string;
+  children?: React.ReactNode;
+}) => <div className={clsx(className, !visible && 'hidden')}>{children}</div>;
 
 interface RecentConnectionsProps {
   visible?: boolean;
@@ -112,27 +126,21 @@ const RecentConnections = ({
   useEffect(() => {
     void getWebsites();
   }, [getWebsites]);
-  const [isVisible, setIsVisible] = useState(false);
+  const { isVisible, hideThen } = useDelayedVisible(visible);
 
   const handleCancel = () => {
-    setIsVisible(false);
-    setTimeout(() => {
-      onClose?.();
-    }, 500);
+    hideThen(() => onClose?.());
   };
 
-  useEffect(() => {
-    setTimeout(() => {
-      setIsVisible(visible);
-    }, 100);
-  }, [visible]);
+  // Settings, the only caller with a back button, shows it as a panel that
+  // slides over the settings list.
+  const Panel = canBack ? SlidePanel : PlainPanel;
 
   return (
-    <div
-      className={clsx('recent-connections-popup h-full flex flex-col pb-0', {
-        show: isVisible,
-        hidden: !visible,
-      })}
+    <Panel
+      visible={visible}
+      show={isVisible}
+      className="recent-connections-popup h-full flex flex-col pb-0"
     >
       <PageHeader
         canBack={canBack}
@@ -187,7 +195,7 @@ const RecentConnections = ({
           ></Empty>
         </div>
       )}
-    </div>
+    </Panel>
   );
 };
 

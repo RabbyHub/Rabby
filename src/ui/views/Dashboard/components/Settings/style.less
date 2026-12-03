@@ -227,19 +227,6 @@
       width: 100px;
     }
   }
-  .lock-wallet {
-    margin-bottom: 12px;
-    font-weight: 500;
-    font-size: 15px;
-    line-height: 17px;
-    height: 52px;
-    .icon-lock {
-      width: 20px;
-      height: 20px;
-      margin-right: 8px;
-      margin-left: -4px;
-    }
-  }
   // Background, padding, radius and hover colour are on the Field's classes.
   .field {
     margin-bottom: 8px;
@@ -269,11 +256,6 @@
     }
     &:hover {
       border: 1px solid var(--r-blue-default);
-    }
-    .not-default-tip {
-      color: var(--r-red-default);
-      font-size: 12px;
-      line-height: 14px;
     }
     .left-icon {
       .icon {
@@ -312,95 +294,16 @@
       white-space: nowrap;
     }
   }
-  .popup-feedback-inner,
-  .recent-connections-popup,
-  .openapi-modal,
-  .reset-account-modal,
-  .auto-lock-modal,
-  .ecology-modal,
-  .dapp-account-modal,
-  .switch-theme-modal {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    left: 0;
-    top: 0;
-    background-color: var(--r-neutral-bg-1, #575b70);
-    transform: translateX(100%);
-    transition: transform 0.3s;
-    padding: 20px;
-    border-radius: 16px 16px 0px 0px;
-    .reset-account-content {
-      font-size: 14px;
-      line-height: 20px;
-      color: var(--r-neutral-body, #d3d8e0);
-      white-space: pre-wrap;
-    }
-    .reset-account-warn {
-      color: #ec5151;
-      font-size: 12px;
-      margin-top: 30px;
-      position: absolute;
-      bottom: 100px;
-      left: 0;
-      width: 100%;
-      text-align: center;
-    }
-    .auto-lock-option-list,
-    .switch-theme-option-list {
-      overflow: auto;
-      max-height: calc(100% - 48px);
-      &-item {
-        display: flex;
-        height: 52px;
-        padding: 17px 15px;
-        border-radius: 6px;
-        background: var(--r-neutral-card-2, rgba(255, 255, 255, 0.06));
-        align-items: center;
-        margin-bottom: 12px;
-
-        color: var(--r-neutral-title-1, #f7fafc);
-        font-size: 14px;
-        font-weight: 500;
-        line-height: 16px;
-        border: 1px solid transparent;
-
-        cursor: pointer;
-
-        &:hover {
-          background-color: rgba(134, 151, 255, 0.2);
-          border: 1px solid var(--r-blue-default, #7084ff);
-        }
-
-        &-icon {
-          margin-left: auto;
-          width: 16px;
-          height: 16px;
-        }
-      }
-    }
-    p {
-      margin-bottom: 0;
-    }
-    &.show {
-      transform: translateX(0);
-    }
-  }
-  .auto-lock-modal {
-    padding: 20px 20px 0 20px;
+  // SlidePanel: its layout and slide are Tailwind classes on the component.
+  // This reset stays here, at the specificity it always had: as a utility it
+  // would also beat a paragraph's own `mb-*`.
+  .settings-slide-panel p {
+    margin-bottom: 0;
   }
 }
 
 .settings-popup-wrapper .ant-drawer-content {
   background: var(--r-neutral-bg-1, #575b70);
-}
-.whitelist-confirm-modal {
-  .ant-drawer-content {
-    background: var(--r-neutral-bg2, #f2f4f7) !important;
-  }
-  #password {
-    background-color: var(--r-neutral-card1, #fff) !important;
-  }
 }
 
 // Backend Service URL panel. These rules used to ship with the removed
