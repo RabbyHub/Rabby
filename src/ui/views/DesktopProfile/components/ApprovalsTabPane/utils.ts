@@ -77,14 +77,6 @@ export function encodeRevokeItemIndex(approval: ApprovalItem) {
   return `${approval.chain}:${approval.id}`;
 }
 
-export function getFirstSpender(spenderHost: ApprovalItem['list'][number]) {
-  if ('spender' in spenderHost) return spenderHost.spender;
-
-  if ('spenders' in spenderHost) return spenderHost.spenders[0];
-
-  return undefined;
-}
-
 type SpendersHost = ApprovalItem['list'][number];
 function getAbiType<T extends SpendersHost = ApprovalItem['list'][number]>(
   spenderHost: T

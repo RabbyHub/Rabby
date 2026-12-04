@@ -605,9 +605,7 @@
         "signWithHardwareWalletToUse": "You need to sign with {{brand}} to use",
         "login": "Log in",
         "gotIt": "Got it",
-        "deposit": "Deposit",
-        "depositTips": "To complete the GasAccount deposit, this transaction will be discarded. You’ll need to remake it after the deposit.",
-        "loginTips": "To complete the GasAccount login, this transaction will be discarded. You’ll need to remake it after the login."
+        "deposit": "Deposit"
       },
       "walletConnect": {
         "connectedButCantSign": "Connected but unable to sign.",
@@ -1222,9 +1220,6 @@
       },
       "directDeposit": "Direct Deposit",
       "directDepositFast": "Fast, 0 Slippage",
-      "logInTips": "Log in with your address and deposit funds to start trading perps.",
-      "logInPerpsAccount": "Log in to my Perps account",
-      "learnAboutPerps": "Learn about Perps",
       "explorePerps": "Explore Perps",
       "seeMore": "See More",
       "margin": "Margin",
@@ -1675,7 +1670,6 @@
         "Sell": "Sell",
         "deposit": "Deposit",
         "atLeastTwoOrders": "At least two orders are required",
-        "liquidationPriceTooltip": "Position risk is low, so there is no liquidation price for the time being. Note that increasing the position or reducing the margin will increase the risk.",
         "tpSlTips": "Places simple market TP/SL orders. For advanced features such as limited prices or partial TP/SL, set the TP/SL in an open position.",
         "reduceOnlyTips": "This order will not open a new position no matter how large the order size is. It will compare to the existing position at the time of execution.",
         "reduceOnlyNoPositionTips": "Reduce Only is unavailable because you have no open position in this market. It only reduces an existing position and never opens a new one.",
@@ -1700,16 +1694,12 @@
         "end": "End",
         "totalOrders": "Total Orders",
         "sizeSkew": "Size skew",
-        "takeProfitExpectedPnL": "Take profit expected PnL",
-        "stopLossExpectedPnL": "Stop loss expected PnL",
-        "liquidationPrice": "Liquidation Price",
         "orderValue": "Order Value",
         "slippage": "Slippage",
         "frequency": "Frequency",
         "threeThirtySeconds": "30 Seconds",
         "numberOfOrders": "Number of Orders",
         "sizePerSuborder": "Size per Suborder",
-        "marginRequired": "Margin Required",
         "marginUsage": "Margin Usage",
         "marginIsolated": "Isolated",
         "marginCross": "Cross",
@@ -2410,7 +2400,6 @@
       "two-step-approve": "Sign 2 transactions to change allowance",
       "two-step-approve-details": "Token USDT requires 2 transactions to change allowance.First you would need to reset allowance to zero, and only then set new allowance value.",
       "process-with-two-step-approve": "Proceed with two step approve",
-      "fetch-best-quote": "Fetching the Best quote",
       "usd-after-fees": "≈ {{usd}} ",
       "no-fees-for-wrap": "No Rabby fee for Wrap",
       "No-available-quote": "No available quote",
@@ -2828,7 +2817,6 @@
           "connectedDapp": "Connected Dapps",
           "searchDapps": "Search Dapps",
           "gasTopUp": "Gas Top Up",
-          "rabbyPoints": "Rabby Points",
           "ecosystem": "Ecosystem"
         },
         "settings": {
@@ -2929,8 +2917,6 @@
         "verifyScamTips": "This is a scam token",
         "blockedTip": "Blocked token will not be shown in token list",
         "blocked": "Blocked",
-        "selectedCustom": "The token is not listed by Rabby. You've added it to the token list manually.",
-        "notSelectedCustom": "Token is not listed by Rabby. It will be added to the token list if you switch on.",
         "customized": "Customized",
         "scamTx": "Scam tx",
         "txFailed": "Failed",
@@ -3118,17 +3104,6 @@
         "desc": "Fund your wallet to use Web3",
         "addAssets": "Add assets"
       }
-    },
-    "nft": {
-      "floorPrice": "/ Floor Price:",
-      "title": "NFT",
-      "all": "All",
-      "starred": "Starred ({{count}})",
-      "empty": {
-        "title": "No Starred NFT",
-        "description": "You can select NFT from \"All\" and add to \"Starred\""
-      },
-      "noNft": "No NFT"
     },
     "newAddress": {
       "title": "Add an Address",
@@ -3876,61 +3851,6 @@
       "searchPlaceholder": "Search Dapp name",
       "searchButton": "Search"
     },
-    "rabbyPoints": {
-      "title": "Rabby Points",
-      "out-of-x-current-total-points": "Out of {{total}} Total Distributed Points",
-      "share-on": "Share on",
-      "referral-code-copied": "Referral code copied",
-      "earn-points": "Earn Points",
-      "top-100": "Top 100",
-      "claimItem": {
-        "claim": "Claim",
-        "disabledTip": "No points to be claimed now",
-        "go": "Go",
-        "earnTip": "Once a day limit. Please earn points after 00:00 UTC+0",
-        "claimed": "Claimed"
-      },
-      "claimModal": {
-        "title": "Claim Initial Points",
-        "snapshotTime": "Snapshot time: {{time}}",
-        "placeholder": "Enter Referral Code for extra points (optional)",
-        "claim": "Claim",
-        "addressBalance": "Wallet balance",
-        "MetaMaskSwap": "MetaMask Swap",
-        "rabbyUser": "Rabby Active User",
-        "rabbyValuedUserBadge": "Rabby Valued User Badge",
-        "rabbyDesktopGenesisNft": "Rabby Desktop Genesis NFT",
-        "walletBalance": "Wallet Balance",
-        "activeStats": "Active Status",
-        "referral-code": "Referral Code",
-        "invalid-code": "invalid code",
-        "cantUseOwnCode": "You cannot use your own referral code.",
-        "season2": "Season 2"
-      },
-      "referralCode": {
-        "referral-code-cannot-be-empty": "Referral code cannot be empty",
-        "referral-code-cannot-exceed-15-characters": "Referral code cannot exceed 15 characters",
-        "referral-code-already-exists": "Referral code already exists",
-        "referral-code-available": "Referral code available",
-        "my-referral-code": "My referral code",
-        "refer-a-new-user-to-get-50-points": "Refer a new user to get 50 points",
-        "set-my-code": "Set my code",
-        "set-my-referral-code": "Set my referral code",
-        "once-set-this-referral-code-is-permanent-and-cannot-change": "Once set, this referral code is permanent and cannot be changed.",
-        "max-15-characters-use-numbers-and-letters-only": "Max 15 characters, use numbers and letters only.",
-        "confirm": "Confirm",
-        "verifyAddressModal": {
-          "verify-address": "Verify Address",
-          "please-sign-this-text-message-to-verify-that-you-are-the-owner-of-this-address": "Please sign this text message to verify that you are the owner of this address",
-          "cancel": "Cancel",
-          "sign": "Sign"
-        }
-      },
-      "code-set-successfully": "Referral code set successfully",
-      "initialPointsClaimEnded": "Initial Points claim ended",
-      "firstRoundEnded": "🎉 The first round of Rabby Points has ended",
-      "secondRoundEnded": "🎉 The second round of Rabby Points has ended"
-    },
     "customTestnet": {
       "title": "Custom Network",
       "desc": "Rabby cannot verify the security of custom networks. Please add trusted networks only.",
@@ -3973,37 +3893,6 @@
       "transactionSpeed": "Transaction Speed"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "airdrop": "Airdrop",
-          "airdropDesc": "~200 million S to users on Opera and Sonic.",
-          "airdropBtn": "Earn points",
-          "arcadeDesc": "Play free games to earn points for the S airdrop.",
-          "arcadeBtn": "Play now",
-          "migrateTitle": "Migrate",
-          "migrateDesc": "→",
-          "migrateBtn": "Coming soon",
-          "earnTitle": "Earn",
-          "earnDesc": "Stake your $S",
-          "earnBtn": "Coming soon",
-          "socialsTitle": "Get Involved"
-        },
-        "points": {
-          "sonicPoints": "Sonic Points",
-          "referralCode": "Referral code",
-          "referralCodeCopied": "Referral code copied",
-          "today": "Today",
-          "shareOn": "Share on",
-          "sonicArcade": "Sonic Arcade",
-          "sonicArcadeBtn": "Start playing",
-          "pointsDashboard": "Points Dashboard",
-          "pointsDashboardBtn": "Start earning points",
-          "errorTitle": "Unable to load points",
-          "errorDesc": "There was an error loading your points. Please try again.",
-          "retry": "Retry",
-          "getReferralCode": "Get referral code"
-        }
-      },
       "dbk": {
         "home": {
           "bridge": "Bridge To DBK Chain",
@@ -4296,7 +4185,6 @@
         }
       },
       "importSeedPhrase": {
-        "title": "Import Seed Phrase",
         "noWallet": "Don't have seed phrase or private key yet?",
         "createWallet": "Create a wallet"
       },
@@ -4465,9 +4353,7 @@
         "gasToken": "Gas Token",
         "FDV": "FDV",
         "listBy": "List by {{name}}",
-        "Issuedby": "Issued by",
-        "verifyDangerTips": "This is a scam token",
-        "scamWarningTips": "This is a low-quality token and may be a scam"
+        "Issuedby": "Issued by"
       },
       "searchWeb": {
         "noResult": "No Results for",
@@ -4478,10 +4364,6 @@
       }
     },
     "desktopProfile": {
-      "CurveModal": {
-        "appChainTips": "Hyperliquid & Polymarket Account not included",
-        "netWorth": "Net Worth"
-      },
       "UpdateButton": {
         "updating": "Updating data",
         "updatedAgo": "Data updated <1/> <2>{{timeText}}</2> <3/> ago"

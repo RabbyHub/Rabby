@@ -15,7 +15,6 @@ import {
   splitNumberByStep,
   useWallet,
 } from '@/ui/utils';
-import { ReactComponent as RcIconBackTopCC } from '@/ui/assets/perps/IconBackTopCC.svg';
 import { ReactComponent as RcIconBoldJump } from '@/ui/assets/perps/IconBoldJump.svg';
 import { ReactComponent as RcIconHyperLogo } from '@/ui/assets/perps/IconHyperLogo.svg';
 import { AssetPosition, HyperliquidSDK } from '@rabby-wallet/hyperliquid-sdk';
@@ -24,7 +23,6 @@ import { PerpsLoginPopup } from '../popup/LoginPopup';
 import { PerpsLogoutPopup } from '../popup/LogoutPopup';
 import { usePerpsDeposit } from '../hooks/usePerpsDeposit';
 import { usePerpsState } from '../hooks/usePerpsState';
-import { PerpsLoginContent } from '../components/LoginContent';
 import clsx from 'clsx';
 import { PerpsBlueBorderedButton } from '../components/BlueBorderedButton';
 import { PerpsDepositAmountPopup } from '../popup/DepositAmountPopup';

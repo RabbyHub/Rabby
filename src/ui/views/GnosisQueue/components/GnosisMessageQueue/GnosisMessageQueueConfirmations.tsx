@@ -22,13 +22,6 @@ interface MessageConfirmationsProps {
   owners: string[];
 }
 
-export type ConfirmationProps = {
-  owner: string;
-  type: string;
-  hash: string;
-  signature: string | null;
-};
-
 export const GnosisMessageQueueConfirmations = ({
   confirmations,
   threshold,

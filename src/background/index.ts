@@ -52,7 +52,6 @@ import {
   permissionService,
   preferenceService,
   removedTokensService,
-  RabbyPointsService,
   RPCService,
   securityEngineService,
   sessionService,
@@ -147,7 +146,12 @@ async function restoreAppState() {
   await swapService.init();
   await RPCService.init();
   await securityEngineService.init();
-  await RabbyPointsService.init();
+  // Rabby Points is retired; drop the per-address signatures older versions stored.
+  if ((await storage.get('RabbyPoints')) !== undefined) {
+    await storage.remove('RabbyPoints').catch((error) => {
+      console.error('[restoreAppState] failed to remove RabbyPoints', error);
+    });
+  }
   await HDKeyRingLastAddAddrTimeService.init();
   await bridgeService.init();
   await gasAccountService.init();

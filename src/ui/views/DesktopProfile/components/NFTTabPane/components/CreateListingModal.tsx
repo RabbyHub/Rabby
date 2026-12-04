@@ -1,5 +1,4 @@
 import { RcIconArrowDownCC, RcIconInfoCC } from '@/ui/assets/desktop/common';
-import { SignProcessButton } from '@/ui/component/SignProcessButton';
 import { StepInput } from '@/ui/component/StepInput';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { useNFTListSigner } from '@/ui/hooks/useNFTListingSigner';

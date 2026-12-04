@@ -510,8 +510,6 @@
         "notEnough": "Недостаточно газа. Баланс газа: {{usd}}",
         "login": "Войти",
         "useGasAccount": "Используйте GasAccount",
-        "depositTips": "Чтобы завершить депозит GasAccount, эта транзакция будет отменена. Вам нужно будет создать ее заново после депозита.",
-        "loginTips": "Чтобы завершить вход в GasAccount, эта транзакция будет отменена. Вам нужно будет создать её заново после входа.",
         "signWithHardwareWalletToUse": "Вам нужно подписать с помощью {{brand}} для использования"
       },
       "iGotIt": "Я понял это"
@@ -1072,7 +1070,6 @@
       "hidden-no-quote-rates_one": "{{count}} курс недоступен",
       "Auto": "Авто",
       "process-with-two-step-approve": "Продолжить двухэтапное подтверждение",
-      "fetch-best-quote": "Получение лучшего котирования",
       "no-quote-found": "Цитаты не найдены",
       "source": "Источник",
       "loss-tips": "Вы теряете {{usd}}. Попробуйте меньшую сумму на небольшом рынке.",
@@ -1347,7 +1344,6 @@
           "manageAddress": "Управление адресами",
           "connectedDapp": "Подключенные dApp",
           "searchDapps": "Найти Dapps",
-          "rabbyPoints": "Rabby Points",
           "gasTopUp": "Пополнение газа",
           "ecosystem": "Экосистема"
         },
@@ -1428,8 +1424,6 @@
       "tokenDetail": {
         "blockedTip": "Заблокированный токен не будет отображаться в списке токенов",
         "blocked": "Заблокирован",
-        "selectedCustom": "Токен не указан в списке Rabby. Вы добавили его в список токенов вручную.",
-        "notSelectedCustom": "Токен не указан в списке Rabby. Он будет добавлен в список токенов, если вы включите переключатель.",
         "customized": "Настроено",
         "scamTx": "Мошенническая tx",
         "txFailed": "Ошибка",
@@ -1639,17 +1633,6 @@
         "desc": "Пополните кошелёк, чтобы использовать Web3",
         "addAssets": "Добавить активы"
       }
-    },
-    "nft": {
-      "floorPrice": "/ Минимальная цена:",
-      "title": "NFT",
-      "all": "Все",
-      "starred": "Отмечено ({{count}})",
-      "empty": {
-        "title": "Нет отмеченных NFT",
-        "description": "Вы можете выбрать NFT из \"Все\" и добавить в \"Отмеченные\""
-      },
-      "noNft": "Нет NFT"
     },
     "newAddress": {
       "title": "Добавить адрес",
@@ -2397,61 +2380,6 @@
       "searchButton": "Поиск",
       "searchPlaceholder": "Поиск Dapp имени"
     },
-    "rabbyPoints": {
-      "title": "Очки Rabby",
-      "out-of-x-current-total-points": "Из {{total}} всего распределённых очков",
-      "share-on": "Поделиться на",
-      "referral-code-copied": "Реферальный код скопирован",
-      "earn-points": "Заработать очки",
-      "top-100": "Топ 100",
-      "claimItem": {
-        "claim": "Получить",
-        "disabledTip": "Нет очков для получения сейчас",
-        "go": "Перейти",
-        "earnTip": "Лимит один раз в день. Пожалуйста, зарабатывайте очки после 00:00 UTC+0",
-        "claimed": "Получено"
-      },
-      "claimModal": {
-        "title": "Получить начальные очки",
-        "snapshotTime": "Время снимка: {{time}}",
-        "placeholder": "Введите реферальный код для дополнительных очков (необязательно)",
-        "claim": "Получить",
-        "addressBalance": "Баланс кошелька",
-        "MetaMaskSwap": "Обмен MetaMask",
-        "rabbyUser": "Активный пользователь Rabby",
-        "rabbyValuedUserBadge": "Значок ценного пользователя Rabby",
-        "rabbyDesktopGenesisNft": "Rabby Desktop Genesis NFT",
-        "walletBalance": "Баланс кошелька",
-        "activeStats": "Статус активности",
-        "referral-code": "Реферальный код",
-        "invalid-code": "Недействительный код",
-        "cantUseOwnCode": "Нельзя использовать собственный реферальный код.",
-        "season2": "Сезон 2"
-      },
-      "referralCode": {
-        "referral-code-cannot-be-empty": "Реферальный код не может быть пустым",
-        "referral-code-cannot-exceed-15-characters": "Реферальный код не может превышать 15 символов",
-        "referral-code-already-exists": "Реферальный код уже существует",
-        "referral-code-available": "Реферальный код доступен",
-        "my-referral-code": "Мой реферальный код",
-        "refer-a-new-user-to-get-50-points": "Приведите нового пользователя и получите 50 очков",
-        "set-my-code": "Установить мой код",
-        "set-my-referral-code": "Установить мой реферальный код",
-        "once-set-this-referral-code-is-permanent-and-cannot-change": "После установки реферальный код будет постоянным и не может быть изменён.",
-        "max-15-characters-use-numbers-and-letters-only": "Максимум 15 символов, используйте только цифры и буквы.",
-        "confirm": "Подтвердить",
-        "verifyAddressModal": {
-          "verify-address": "Подтвердить адрес",
-          "please-sign-this-text-message-to-verify-that-you-are-the-owner-of-this-address": "Пожалуйста, подпишите это текстовое сообщение, чтобы подтвердить, что вы владелец этого адреса",
-          "cancel": "Отмена",
-          "sign": "Подписать"
-        }
-      },
-      "code-set-successfully": "Реферальный код успешно установлен",
-      "initialPointsClaimEnded": "Заявка на начальные очки завершена",
-      "firstRoundEnded": "🎉 Первый раунд очков Rabby завершён",
-      "secondRoundEnded": "🎉 Второй раунд Rabby Points завершился"
-    },
     "customTestnet": {
       "title": "Пользовательская сеть",
       "desc": "Rabby не может проверить безопасность пользовательских сетей. Пожалуйста, добавляйте только доверенные сети.",
@@ -2621,37 +2549,6 @@
       "duration-day-hour-min": "{{days}} д {{hours}} ч {{minutes}} мин"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "airdropBtn": "Заработайте очки",
-          "arcadeBtn": "Играть сейчас",
-          "earnTitle": "Зарабатывайте",
-          "airdropDesc": "~200 миллионов S пользователям на Opera и Sonic.",
-          "earnBtn": "Скоро будет доступно",
-          "airdrop": "Airdrop",
-          "earnDesc": "Держите ваш $S",
-          "socialsTitle": "Присоединяйтесь",
-          "migrateBtn": "Скоро будет доступно",
-          "migrateTitle": "Миграция",
-          "migrateDesc": "→",
-          "arcadeDesc": "Играйте в бесплатные игры, чтобы заработать очки для S airdrop."
-        },
-        "points": {
-          "sonicPoints": "Sonic Points",
-          "pointsDashboardBtn": "Начните зарабатывать баллы",
-          "errorTitle": "Невозможно загрузить баллы",
-          "sonicArcadeBtn": "Начать играть",
-          "today": "Сегодня",
-          "referralCode": "Реферальный код",
-          "pointsDashboard": "Панель управления Points",
-          "retry": "Повторить попытку",
-          "referralCodeCopied": "Реферальный код скопирован",
-          "errorDesc": "Произошла ошибка при загрузке ваших очков. Пожалуйста, попробуйте еще раз.",
-          "getReferralCode": "Получить реферальный код",
-          "sonicArcade": "Sonic Arcade",
-          "shareOn": "Поделиться на"
-        }
-      },
       "dbk": {
         "home": {
           "mintNFTBtn": "Чеканка",
@@ -2944,7 +2841,6 @@
         "extensionTip": "Нажмите <1/> и затем <3/>"
       },
       "importSeedPhrase": {
-        "title": "Импортировать сид-фразу",
         "createWallet": "Создать кошелек",
         "noWallet": "Не имеете сид-фразы или приватного ключа?"
       },
@@ -3109,10 +3005,8 @@
       },
       "tokenItem": {
         "Issuedby": "Выдано системой",
-        "scamWarningTips": "Это токен низкого качества и может быть мошенничеством",
         "gasToken": "Газовый токен",
         "listBy": "Список по {{name}}",
-        "verifyDangerTips": "Это токен-скам",
         "FDV": "FDV"
       },
       "searchWeb": {
@@ -3246,10 +3140,6 @@
       "sendToImportedAddress": "Отправить на импортированный адрес"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "appChainTips": "Учётная запись Hyperliquid и Polymarket не включена",
-        "netWorth": "Чистые активы"
-      },
       "UpdateButton": {
         "updating": "Обновление данных",
         "updatedAgo": "Данные обновлены <1/> <2>{{timeText}}</2> <3/> назад"
@@ -3681,7 +3571,6 @@
       "confirm": "Подтвердить",
       "closeShort": "Закрыть шорт",
       "withdraw": "Вывести средства",
-      "learnAboutPerps": "Узнать о Perps",
       "price": "Цена",
       "selectTokenToDeposit": "Выберите токен для депозита",
       "takeProfitWhen": "Установить цену тейк-профита",
@@ -3696,12 +3585,10 @@
       "fundingPayments": "Платежи по финансированию",
       "reviewOrder": "Обзор ордера",
       "openShort": "Открыть шорт",
-      "logInPerpsAccount": "Войдите в мой аккаунт Perps.",
       "close": "Закрыть позицию",
       "title": "Perps",
       "openInterest": "Открытый интерес",
       "cross": "Перекрестная маржа",
-      "logInTips": "Войдите с помощью своего адреса и внесите средства, чтобы начать торговать Perps.",
       "size": "Размер",
       "deposit": "Пополнить",
       "stopLossTipsShortLiquidation": "Цена выше ликвидационной цены ({{price}})",
@@ -4130,7 +4017,6 @@
         "hours": "Часы",
         "totalOrders": "Всего заявок",
         "marginIsolated": "Изолированная маржа",
-        "liquidationPrice": "Ликвидационная цена",
         "runtimeTooLong": "Время выполнения должно быть менее 24 часов.",
         "minimumSuborderSize": "Минимальный размер субордера TWAP составляет $10.",
         "marginCross": "кросс-маржа",
@@ -4148,21 +4034,17 @@
         "endPrice": "Конечная цена",
         "sizeSkew": "Коэффициент размера",
         "numberOfOrders": "Количество ордеров",
-        "marginRequired": "Необходимая маржа",
         "runtimeTips": "(5м-24ч)",
         "invalidSlPrice": "Недействительная цена стоп-лосса",
         "slippage": "проскальзывание",
         "atLeastTwoOrders": "Требуется как минимум две заявки.",
         "maximumOrderSize": "Максимальный объём ордера равен {{amount}}",
-        "takeProfitExpectedPnL": "Тейк-профит: ожидаемая PnL",
-        "stopLossExpectedPnL": "Стоп-лосс: ожидаемая PnL",
         "runtime": "Время выполнения",
         "tpSellMustBeHigherThanMidPrice": "Цена ордера на продажу должна быть выше средней цены.",
         "orderValue": "Номинальная стоимость ордера",
         "minimumOrderSize": "Минимальный размер ордера на бессрочный контракт составляет $10",
         "sizePerSuborder": "Размер каждого субордера",
         "aloTooLargeSell": "Цена ордера Alo должна быть выше цены лучшей заявки на покупку.",
-        "liquidationPriceTooltip": "Риск по позиции низок, поэтому на данный момент цена ликвидации отсутствует. Обратите внимание, что увеличение позиции или снижение маржи увеличит риск.",
         "reduceOnlyTooLarge": "Только уменьшение — слишком большой",
         "randomizeTooltip": "Случайным образом меняет время и размер субордеров, снижая предсказуемость.",
         "buyLong": "Купить / лонг",

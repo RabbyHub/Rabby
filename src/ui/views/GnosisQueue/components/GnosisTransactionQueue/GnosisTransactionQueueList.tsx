@@ -56,13 +56,6 @@ interface TransactionConfirmationsProps {
   owners: string[];
 }
 
-export type ConfirmationProps = {
-  owner: string;
-  type: string;
-  hash: string;
-  signature: string | null;
-};
-
 const validateConfirmation = (
   txHash: string,
   signature: string,
