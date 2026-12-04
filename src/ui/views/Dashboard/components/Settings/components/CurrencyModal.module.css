@@ -1,24 +1,5 @@
-.wrapper {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  left: 0;
-  top: 0;
-  display: none;
-  background-color: var(--r-neutral-bg-1, #575b70);
-  transform: translateX(100%);
-  transition: transform 0.3s;
-  padding: 20px 20px 0 20px;
-  border-radius: 16px 16px 0 0;
-}
-
-.wrapper.visible {
-  display: block;
-}
-
-.wrapper.show {
-  transform: translateX(0);
-}
+/* `.wrapper` is the panel root (a SlidePanel, which owns its layout and
+   slide); it only scopes the rules below. */
 
 .wrapper :global(.currency-search) {
   padding: 14px 12px;
@@ -40,12 +21,12 @@
   border-radius: 0;
 }
 
-.wrapper :global(.auto-lock-option-list) {
+.wrapper .list {
   overflow: auto;
   max-height: calc(100% - 106px);
 }
 
-.wrapper :global(.auto-lock-option-list-item) {
+.wrapper .item {
   display: flex;
   height: 52px;
   padding: 17px 15px;
@@ -61,7 +42,7 @@
   cursor: pointer;
 }
 
-.wrapper :global(.auto-lock-option-list-item):hover {
+.wrapper .item:hover {
   background-color: rgba(134, 151, 255, 0.2);
   border: 1px solid var(--r-blue-default, #7084ff);
 }
@@ -86,7 +67,7 @@
   display: block;
 }
 
-.wrapper :global(.auto-lock-option-list-item-icon) {
+.wrapper .itemIcon {
   margin-left: auto;
   width: 16px;
   height: 16px;
