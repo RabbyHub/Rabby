@@ -1,7 +1,7 @@
 import React from 'react';
 import { useRabbyDispatch } from '@/ui/store';
-import { MarginMode, OrderType } from '../../types';
-import { TopModeStatus, MarginModeModal, LeverageModal } from './components';
+import { OrderType } from '../../types';
+import { TopModeStatus } from './components';
 import {
   MarketTradingContainer,
   LimitTradingContainer,

@@ -14,7 +14,6 @@ import { useHistory } from 'react-router-dom';
 import { ReactComponent as RcIconExternal } from 'ui/assets/icon-share-currentcolor.svg';
 import { Copy } from 'ui/component';
 import {
-  ellipsisOverflowedText,
   getUITypeName,
   openInTab,
   splitNumberByStep,
@@ -24,9 +23,7 @@ import {
 import './style.less';
 import { getAddressScanLink } from '@/utils';
 import { BlockedTopTips } from '@/ui/views/Dashboard/components/TokenDetailPopup/BlockedTopTips';
-import { TokenCharts } from '@/ui/component/TokenChart';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
-import TokenChainAndContract from '@/ui/views/Dashboard/components/TokenDetailPopup/TokenInfo';
 
 const PAGE_COUNT = 10;
 const ellipsis = (text: string) => {

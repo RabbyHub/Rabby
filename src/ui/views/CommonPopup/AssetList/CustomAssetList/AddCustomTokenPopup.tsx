@@ -7,7 +7,7 @@ import { formatAmount, useWallet } from '@/ui/utils';
 import { findChain, getChainList } from '@/utils/chain';
 import { CHAINS_ENUM } from '@/types/chain';
 import { useRequest, useSetState } from 'ahooks';
-import { Button, Form, Input, InputRef, Spin, message } from 'antd';
+import { Button, Form, Input, InputRef, message } from 'antd';
 import { useForm } from 'antd/lib/form/Form';
 import React, {
   useCallback,

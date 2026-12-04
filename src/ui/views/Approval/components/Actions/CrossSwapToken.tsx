@@ -1,5 +1,4 @@
-import React, { useMemo, useEffect } from 'react';
-import { BigNumber } from 'bignumber.js';
+import React, { useMemo } from 'react';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import { useTranslation } from 'react-i18next';
 import { Table, Col, Row } from './components/Table';

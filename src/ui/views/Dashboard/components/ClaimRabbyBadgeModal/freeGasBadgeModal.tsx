@@ -21,7 +21,6 @@ import Lottie from 'lottie-react';
 import { CurrentAccount } from '@/ui/component/CurrentAccout';
 import { openInTab, useWallet } from '@/ui/utils';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router';
 import { useAsync, useAsyncFn } from 'react-use';
 import * as animationData from './success.json';
 import { useThemeMode } from '@/ui/hooks/usePreference';

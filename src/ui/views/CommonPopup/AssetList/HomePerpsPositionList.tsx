@@ -11,12 +11,11 @@ import { ReactComponent as RcIconInfo } from 'ui/assets/info-cc.svg';
 import { AssetPosition, OpenOrder } from '@rabby-wallet/hyperliquid-sdk';
 import clsx from 'clsx';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHistory } from 'react-router-dom';
 import { TokenImg } from '../../Perps/components/TokenImg';
 import { usePerpsClearHouseState } from '../../Perps/hooks/usePerpsClearingHouseState';
-import RiskLevelPopup from '../../Perps/popup/RiskLevelPopup';
 import { getPerpsSDK } from '../../Perps/sdkManager';
 import { DistanceRiskTag } from '../../DesktopPerps/components/UserInfoHistory/PositionsInfo/DistanceRiskTag';
 import {

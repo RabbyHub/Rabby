@@ -21,7 +21,7 @@ import { InViewport } from './InViewport';
 import { useMemoizedFn } from 'ahooks';
 import { generateAliasName } from '@/utils/account';
 import { copyTextToClipboard } from '@/ui/utils/clipboard';
-import { uniqBy, values } from 'lodash';
+import { uniqBy } from 'lodash';
 import { ReactComponent as IconInfoCC } from '@/ui/assets/address/info-cc.svg';
 const isWin32 = detectClientOS() === 'win32';
 

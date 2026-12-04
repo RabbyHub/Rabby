@@ -2,12 +2,7 @@ import { IconOpenSea } from '@/ui/assets';
 import { RcIconFindCC } from '@/ui/assets/desktop/common';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { useTokenInfo } from '@/ui/hooks/useTokenInfo';
-import {
-  formatTokenAmount,
-  formatUsdValue,
-  isSameAddress,
-  useWallet,
-} from '@/ui/utils';
+import { formatTokenAmount, formatUsdValue, useWallet } from '@/ui/utils';
 import NFTAvatar from '@/ui/views/Dashboard/components/NFT/NFTAvatar';
 import { findChain } from '@/utils/chain';
 import { calcBestOfferPrice } from '@/utils/nft';

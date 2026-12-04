@@ -1,6 +1,5 @@
 import React from 'react';
 import { AssetApprovalSpenderWithStatus } from './useBatchRevokeTask';
-import ApprovalsNameAndAddr from '../NameAndAddr';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { ReactComponent as RcIconExternal } from '../../icons/icon-share-cc.svg';
 import clsx from 'clsx';

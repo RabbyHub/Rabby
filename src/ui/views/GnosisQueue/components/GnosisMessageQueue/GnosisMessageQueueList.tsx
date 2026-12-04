@@ -1,6 +1,4 @@
-import dayjs from 'dayjs';
-import { groupBy } from 'lodash';
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useGnosisSafeInfo } from '@/ui/hooks/useGnosisSafeInfo';

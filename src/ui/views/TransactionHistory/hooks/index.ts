@@ -9,7 +9,7 @@ import {
 } from '@/ui/utils/token';
 import { findChain, findChainByID } from '@/utils/chain';
 import { getPendingGroupCategory } from '@/utils/tx';
-import { TokenItem, TxRequest } from '@rabby-wallet/rabby-api/dist/types';
+import { TxRequest } from '@rabby-wallet/rabby-api/dist/types';
 import { useRequest } from 'ahooks';
 import { flatten, keyBy } from 'lodash';
 import { useTranslation } from 'react-i18next';

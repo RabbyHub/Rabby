@@ -1,11 +1,10 @@
-import React, { useEffect, useMemo } from 'react';
-import BigNumber from 'bignumber.js';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chain } from 'background/service/openapi';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import { ParsedTypedDataActionData } from '@rabby-wallet/rabby-action';
 import { isSameAddress } from 'ui/utils';
-import { formatAmount, formatUsdValue } from 'ui/utils/number';
+import { formatAmount } from 'ui/utils/number';
 import { useSecurityEngineStore } from '@/ui/state/securityEngine';
 import { useShallow } from 'zustand/react/shallow';
 import { Table, Col, Row } from '../Actions/components/Table';

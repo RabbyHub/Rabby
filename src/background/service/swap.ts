@@ -1,14 +1,14 @@
 import { DEX_ENUM } from '@rabby-wallet/rabby-swap';
 import { CHAINS_ENUM } from '@/types/chain';
 import { createPersistStore, patchPersistStore } from 'background/utils';
-import { GasCache, ChainGas } from './preference';
+import { GasCache } from './preference';
 import { CEX, DEX } from '@/constant';
 import { OpenApiService } from '@rabby-wallet/rabby-api';
 import { openapiService } from 'background/service';
 import { TokenItem } from './openapi';
 import * as Sentry from '@sentry/browser';
 import { getTxMatchData } from '@/utils/tempo';
-import { findChain, findChainByEnum } from '@/utils/chain';
+import { findChainByEnum } from '@/utils/chain';
 import { z } from 'zod';
 
 type ViewKey = keyof typeof CEX | keyof typeof DEX;

@@ -1,5 +1,5 @@
 import { Account } from '@/background/service/preference';
-import { KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
+import { KEYRING_TYPE } from '@/constant';
 import { ReactComponent as RcArrowDownSVG } from '@/ui/assets/dashboard/arrow-down-cc.svg';
 import { RcIconCopyCC } from '@/ui/assets/desktop/common';
 import { RcIconAddWalletCC } from '@/ui/assets/desktop/profile';
@@ -27,7 +27,6 @@ import { getCustomClearinghouseState } from '@/ui/views/DesktopPerps/utils';
 import BigNumber from 'bignumber.js';
 import { useEventBusListener } from '@/ui/hooks/useEventBusListener';
 import { EVENTS } from '@/constant';
-import { usePerpsAccount } from '@/ui/views/Perps/hooks/usePerpsAccount';
 
 interface DesktopAccountSelectorProps {
   value?: Account | null;

@@ -1,23 +1,22 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import { ReactComponent as RcIconHelp } from 'ui/assets/tokenDetail/IconHelp.svg';
 import { ReactComponent as IconCopy } from 'ui/assets/tokenDetail/IconCopy.svg';
 import IconBridged from 'ui/assets/tokenDetail/IconBridged.svg';
 import IconNative from 'ui/assets/tokenDetail/IconNative.svg';
 import IconNoFind from 'ui/assets/tokenDetail/IconNoFind.svg';
 // import { ellipsisAddress } from '@/utils/address';
-import { findChain, findChainByServerID } from '@/utils/chain';
+import { findChain } from '@/utils/chain';
 import { useMemoizedFn } from 'ahooks';
 import { ReactComponent as IconArrowRight } from 'ui/assets/tokenDetail/IconBack.svg';
 import { Popup } from '@/ui/component';
-import { PopupProps } from '@/ui/component/Popup';
 import IconUnknown from 'ui/assets/token-default.svg';
 import { ReactComponent as RcIconExternal } from 'ui/assets/tokenDetail/IconJump.svg';
 import { useTranslation } from 'react-i18next';
 // import { formatUsdValueKMB } from '@/screens/Home/utils/price';
-import { Copy, TokenWithChain } from 'ui/component';
+import { TokenWithChain } from 'ui/component';
 import { getUITypeName, openInTab } from '@/ui/utils';
 import { getAddressScanLink, getChain } from '@/utils';
-import { ellipsis, ellipsisAddress } from '@/ui/utils/address';
+import { ellipsis } from '@/ui/utils/address';
 import { formatUsdValueKMB } from './utils';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import {
@@ -28,8 +27,7 @@ import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnet
 import { getTokenSymbol } from '@/ui/utils/token';
 import { getUiType } from '@/ui/utils';
 import { TokenDetailPopup } from '.';
-import { Skeleton, Tooltip } from 'antd';
-import clsx from 'clsx';
+import { Skeleton } from 'antd';
 import { copyAddress } from '@/ui/utils/clipboard';
 import { usePopupContainer } from '@/ui/hooks/usePopupContainer';
 import { useSearchParams } from '@/ui/hooks/useSearchParams';

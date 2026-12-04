@@ -6,11 +6,8 @@ import BigNumber from 'bignumber.js';
 import {
   calcAssetAmountByNotional,
   calcAssetNotionalByAmount,
-  removeTrailingZeros,
   validateAmountInput,
-  formatAmount,
   validateNotionalInput,
-  formatNotional,
 } from '../utils';
 import { DesktopPerpsInput } from '../../DesktopPerpsInput';
 import { formatPerpsCoin } from '../../../utils';

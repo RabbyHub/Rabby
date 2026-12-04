@@ -6,13 +6,13 @@ import { useHistory } from 'react-router-dom';
 import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { isValidAddress } from '@ethereumjs/util';
 import { useTranslation } from 'react-i18next';
-import { Button, message, Tabs } from 'antd';
+import { Tabs } from 'antd';
 import { groupBy } from 'lodash';
 import PQueue from 'p-queue';
 
 import { findAccountByPriority } from '@/utils/account';
 import { FullscreenContainer } from '@/ui/component/FullscreenContainer';
-import { getUiType, isSameAddress, openInternalPageInTab } from '@/ui/utils';
+import { getUiType, isSameAddress } from '@/ui/utils';
 import { PageHeader } from '@/ui/component';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { useWhitelistStore } from '@/ui/state/whitelist';
@@ -32,12 +32,10 @@ const queue = new PQueue({ interval: 1000, intervalCap: 8, concurrency: 8 }); //
 import './style.less';
 import TabImported from './components/TabImported';
 import { useThemeMode } from '@/ui/hooks/usePreference';
-import { query2obj } from '@/ui/utils/url';
 import {
   PwdForNonWhitelistedTxModal,
   VerifyPwdForNonWhitelisted,
 } from '@/ui/component/Whitelist/Modal';
-import { Account } from '@rabby-wallet/eth-walletconnect-keyring/type';
 import styles from './index.module.css';
 
 const isTab = getUiType().isTab;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { TBody, THeadCell, THeader, Table } from './Table';
+import { TBody, Table } from './Table';
 import { TokenItem, Props as TokenItemProps } from '../TokenItem';
 import { Virtuoso } from 'react-virtuoso';
 import { TokenDetailPopup } from '@/ui/views/Dashboard/components/TokenDetailPopup';

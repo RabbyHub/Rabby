@@ -1,7 +1,6 @@
 import { TransactionHistoryItem } from '@/background/service/transactionHistory';
 import { useRequest } from 'ahooks';
 import { Spin } from 'antd';
-import BigNumber from 'bignumber.js';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWallet } from 'ui/utils';
