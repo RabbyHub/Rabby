@@ -185,14 +185,16 @@ export const SwapBridgeDappPopup = ({
       className="custom-popup is-support-darkmode is-new"
       getContainer={getContainer}
       title={t('component.externalSwapBrideDappPopup.selectADapp')}
-      height={'auto'}
-      visible={visible}
+      size={'auto'}
+      open={visible}
       onCancel={onClose}
       onClose={onClose}
-      destroyOnClose
+      destroyOnHidden
       closable
-      bodyStyle={{
-        paddingTop: 14,
+      styles={{
+        body: {
+          paddingTop: 14,
+        },
       }}
     >
       <SwapBridgeDappPopupInner dappList={dappList} loading={loading} />

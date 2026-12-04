@@ -27,7 +27,7 @@ export default function ModalPreviewNFTItem({
   return (
     <Modal
       {...props}
-      visible={!!nft}
+      open={!!nft}
       centered
       width={330}
       cancelText={null}

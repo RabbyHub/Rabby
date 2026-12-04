@@ -16,7 +16,7 @@ import {
 } from 'consts';
 import { IconImportSuccess } from 'ui/assets';
 import SuccessLogo from 'ui/assets/success-logo.svg';
-import './index.less';
+import './index.css';
 import { useRabbyDispatch } from '@/ui/store';
 import { Chain } from '@/types/chain';
 import { UI_TYPE } from '@/constant/ui';

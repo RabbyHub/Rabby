@@ -217,7 +217,7 @@ export const CreateAddressSuccess: React.FC<{
           secondaryAction.kind === 'backup' ? (
             <Button
               size="large"
-              type="ghost"
+              ghost
               className={clsx(
                 'mt-12',
                 'w-full h-[44px] rounded-[8px] text-[13px] leading-[16px] font-medium',

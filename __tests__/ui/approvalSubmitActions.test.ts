@@ -23,6 +23,7 @@ function loadSubmitActions(): React.ComponentType<any> {
     antd: {
       Button: ({ children, disabled, onClick }: any) =>
         React.createElement('button', { disabled, onClick }, children),
+      Tooltip: childrenOnly,
     },
     './SubmitActions.module.css': styleModuleMock,
     '@/ui/utils/cn': { cn },
@@ -31,7 +32,6 @@ function loadSubmitActions(): React.ComponentType<any> {
     'ui/assets/close-16-cc.svg': { ReactComponent: () => null },
     './ActionsContainer': { ActionsContainer: childrenOnly },
     './GasLessComponents': { GasLessAnimatedWrapper: childrenOnly },
-    '@/ui/component/Tooltip/TooltipV6': { TooltipV6: childrenOnly },
   };
   const compiled = transpileModule(
     readFileSync(

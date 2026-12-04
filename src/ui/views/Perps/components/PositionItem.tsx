@@ -14,7 +14,7 @@ import { formatPerpsCoin } from '../../DesktopPerps/utils';
 import { PerpsDisplayCoinName } from './PerpsDisplayCoinName';
 import { DistanceRiskTag } from '../../DesktopPerps/components/UserInfoHistory/PositionsInfo/DistanceRiskTag';
 import { calculateDistanceToLiquidation, formatPerpsPct } from '../utils';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 
 const formatPct = (v: number) => `${(v * 100).toFixed(2)}%`;
 
@@ -135,8 +135,8 @@ export const PositionItem: React.FC<{
             >
               {side} {leverageText}
             </span>
-            <TooltipWithMagnetArrow
-              overlayClassName="rectangle"
+            <Tooltip
+              classNames={{ root: 'rectangle' }}
               placement="top"
               title={
                 leverageType === 'cross'
@@ -157,7 +157,7 @@ export const PositionItem: React.FC<{
                   />
                 )}
               </span>
-            </TooltipWithMagnetArrow>
+            </Tooltip>
             {!hasStopLoss && (
               <DistanceRiskTag
                 isLong={isLong}

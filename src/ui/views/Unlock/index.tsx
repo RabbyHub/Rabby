@@ -397,18 +397,20 @@ const Unlock = () => {
             </footer>
 
             <Modal
-              visible={biometricSunsetModalVisible}
+              open={biometricSunsetModalVisible}
               onCancel={() => setBiometricSunsetModalVisible(false)}
               className="modal-support-darkmode"
-              bodyStyle={{
-                padding: 0,
-                background: 'var(--r-neutral-bg1, #FFF)',
+              styles={{
+                body: {
+                  padding: 0,
+                  background: 'var(--r-neutral-bg1, #FFF)',
+                },
               }}
               width={360}
               footer={null}
               closable={false}
               centered
-              destroyOnClose
+              destroyOnHidden
             >
               <div className="pt-[30px] px-[20px] text-center">
                 <div className="text-r-neutral-title1 text-[16px] font-medium leading-[20px]">

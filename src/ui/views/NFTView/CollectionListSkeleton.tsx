@@ -8,7 +8,10 @@ export const CollectionListSkeleton: React.FC = () => {
         <Skeleton.Input
           active
           key={index}
-          className="rounded-6px w-full h-[141px]"
+          classNames={{
+            root: 'rounded-6px w-full h-[141px]',
+            content: 'rounded-6px w-full h-[141px]',
+          }}
         />
       ))}
     </div>

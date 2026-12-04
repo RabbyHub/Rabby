@@ -1,6 +1,15 @@
 /* eslint "react-hooks/exhaustive-deps": ["error"] */
 /* eslint-enable react-hooks/exhaustive-deps */
-import { Button, DrawerProps, Form, Input, message, Modal, Switch } from 'antd';
+import {
+  Button,
+  DrawerProps,
+  Form,
+  Input,
+  message,
+  Modal,
+  Switch,
+  Tooltip,
+} from 'antd';
 import clsx from 'clsx';
 import {
   INITIAL_OPENAPI_URL,
@@ -44,7 +53,7 @@ import {
   openInternalPageInTab,
   useWallet,
 } from 'ui/utils';
-import './style.less';
+import './style.css';
 
 import IconCheck from 'ui/assets/check-2.svg';
 import { ReactComponent as RcIconSettingsFeatureConnectedDapps } from 'ui/assets/dashboard/settings/connected-dapps.svg';
@@ -62,7 +71,6 @@ import { ReactComponent as RcIconClearSigningCC } from 'ui/assets/dashboard/sett
 import { ReactComponent as RcIconDataAnalysisCC } from 'ui/assets/dashboard/settings/data-analysis-cc.svg';
 import { ReactComponent as RcIconExtraFeeProtectionCC } from 'ui/assets/dashboard/settings/extra-fee-protection-cc.svg';
 import { ReactComponent as RcIconInfoCC } from 'ui/assets/info-cc.svg';
-import { TooltipV6 } from '@/ui/component/Tooltip/TooltipV6';
 
 import IconIntro from 'ui/assets/dashboard/dapp-account-intro.png';
 
@@ -661,9 +669,9 @@ const TitleWithInfoTooltip = ({
       {head}
       <span className="whitespace-nowrap">
         {tail}
-        <TooltipV6 overlayClassName="rectangle" title={tooltip}>
+        <Tooltip classNames={{ root: 'rectangle' }} title={tooltip}>
           <RcIconInfoCC className="inline-block align-middle ml-[4px] w-[14px] h-[14px] text-r-neutral-foot hover:text-r-blue-default" />
-        </TooltipV6>
+        </Tooltip>
       </span>
     </span>
   );
@@ -1743,12 +1751,12 @@ const Settings = (props: SettingsProps) => {
   return (
     <>
       <Popup
-        visible={visible}
+        open={visible}
         onClose={onClose}
-        height={488}
+        size={488}
         push={false}
-        bodyStyle={{ height: '100%', padding: '20px 20px 0 20px' }}
-        destroyOnClose
+        styles={{ body: { height: '100%', padding: '20px 20px 0 20px' } }}
+        destroyOnHidden
         className="settings-popup-wrapper"
         isSupportDarkMode
       >

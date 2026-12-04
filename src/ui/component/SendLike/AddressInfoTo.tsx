@@ -138,7 +138,7 @@ export function AddressInfoTo({
           >
             <div className="relative flex items-center justify-start">
               <Tooltip
-                overlayClassName="rounded-tooltip"
+                classNames={{ root: 'rounded-tooltip' }}
                 title={
                   toAddressPositiveTips?.inWhitelist
                     ? t('page.whitelist.tips.tooltip')
@@ -184,7 +184,10 @@ export function AddressInfoTo({
               <div className={clsx('flex flex-col items-center', 'ml-[12px]')}>
                 {toAccount?.address ? (
                   <Tooltip
-                    overlayClassName="address-tooltip address-tooltip-transparent rounded-tooltip"
+                    classNames={{
+                      root:
+                        'address-tooltip address-tooltip-transparent rounded-tooltip',
+                    }}
                     title={
                       <div className="flex flex-col justify-center">
                         {showBorderdDesc && (

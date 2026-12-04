@@ -5,7 +5,7 @@ import { useHistory, useLocation } from 'react-router-dom';
 import { AuthenticationModal } from 'ui/component';
 import { useRabbyDispatch, useRabbySelector } from 'ui/store';
 import { useWallet } from 'ui/utils';
-import './style.less';
+import './style.css';
 
 import PendingApproval from './components/PendingApproval';
 

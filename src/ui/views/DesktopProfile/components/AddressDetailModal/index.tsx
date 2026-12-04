@@ -5,7 +5,7 @@ import React from 'react';
 import { ModalCloseIcon } from '../TokenDetailModal';
 
 // fix: wallet connect popup style
-import '@/ui/views/WalletConnect/style.less';
+import '@/ui/views/WalletConnect/style.css';
 
 export const AddressDetailModal: React.FC<ModalProps> = (props) => {
   return (
@@ -17,15 +17,17 @@ export const AddressDetailModal: React.FC<ModalProps> = (props) => {
       closeIcon={ModalCloseIcon}
       className="modal-support-darkmode"
       footer={null}
-      bodyStyle={{
-        maxHeight: 'unset',
-        padding: 0,
+      styles={{
+        body: {
+          maxHeight: 'unset',
+          padding: 0,
+        },
+        mask: {
+          background: 'rgba(0, 0, 0, 0.30)',
+          backdropFilter: 'blur(8px)',
+        },
       }}
-      maskStyle={{
-        background: 'rgba(0, 0, 0, 0.30)',
-        backdropFilter: 'blur(8px)',
-      }}
-      destroyOnClose
+      destroyOnHidden
     >
       <PopupContainer>
         <AddressDetail isInModal />

@@ -1,0 +1,89 @@
+.custom-popup {
+  &.borderless {
+    .ant-drawer-section {
+      border: none;
+    }
+  }
+  &.no-title {
+    .ant-drawer-section {
+      padding-top: 20px;
+    }
+  }
+  .ant-drawer-header {
+    padding: 20px 20px 0px 20px;
+    border: none;
+    text-align: center;
+  }
+  .ant-drawer-header.ant-drawer-header-close-only {
+    padding: 0;
+    border: none;
+  }
+
+  .ant-drawer-title {
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 23px;
+    text-align: center;
+    color: var(--r-neutral-title1, #192945);
+  }
+  .ant-drawer-header {
+    background: transparent;
+  }
+  .ant-drawer-section {
+    flex: 1;
+    background-color: var(--r-neutral-bg-1, #fff);
+    border-radius: 16px 16px 0px 0px;
+    overflow: visible;
+  }
+
+  &.is-new {
+    .ant-drawer-section {
+      background: var(--r-neutral-bg2, #f2f4f7);
+    }
+  }
+
+  &.isConnectView {
+    .ant-drawer-section {
+      background: #f5f6fa;
+    }
+  }
+  &:not(.is-support-darkmode) .popup-input {
+    background-color: var(--r-neutral-bg-2);
+    border-color: var(--r-neutral-line);
+    .ant-input {
+      background-color: var(--r-neutral-bg-2);
+    }
+    .anticon-close-circle {
+      color: var(--r-neutral-foot);
+    }
+    &:focus {
+      border-color: var(--r-blue-default, #7084ff);
+    }
+  }
+  .popup-input {
+    border-radius: 8px;
+
+    input {
+      border-radius: 0;
+      &::placeholder {
+        color: var(--r-neutral-foot, #6a7587);
+      }
+    }
+  }
+  .popup-footer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    bottom: 24px;
+  }
+}
+
+.custom-popup.gas-modal {
+  .popup-footer {
+    bottom: 0;
+    padding-bottom: 18px;
+    padding-top: 18px;
+    border-top: 0.5px solid var(--r-neutral-line, rgba(255, 255, 255, 0.1));
+  }
+}

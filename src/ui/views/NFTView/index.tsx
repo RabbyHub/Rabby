@@ -68,55 +68,57 @@ export const NFTView: React.FC<{
           defaultActiveKey={tab}
           centered
           onChange={setTab}
-        >
-          <Tabs.TabPane tab={t('page.nft.all')} key="all">
-            {isLoading ? (
-              <CollectionListSkeleton />
-            ) : list.length ? (
-              <div className="space-y-12 pb-12">
-                {list.map((item) => (
-                  <CollectionCard
-                    key={`${item.id}${item.chain}`}
-                    collection={item}
-                    onClickNFT={handleShowModal}
-                    isStarred={checkStarred(item)}
-                    onStar={() => onToggleStar(item)}
-                  />
-                ))}
-              </div>
-            ) : (
-              <NFTListEmpty />
-            )}
-          </Tabs.TabPane>
-          <Tabs.TabPane
-            tab={t('page.nft.starred', {
-              count: starredList.length,
-            })}
-            key="starred"
-          >
-            {isLoading ? (
-              <CollectionListSkeleton />
-            ) : starredList.length ? (
-              <div className="space-y-12 pb-12">
-                {starredList.map((item) => (
-                  <CollectionCard
-                    key={item.id}
-                    collection={item}
-                    onClickNFT={handleShowModal}
-                    isStarred
-                    onStar={() => onToggleStar(item)}
-                  />
-                ))}
-              </div>
-            ) : (
-              <NFTStarredListEmpty />
-            )}
-          </Tabs.TabPane>
-        </Tabs>
+          items={[
+            {
+              key: 'all',
+              label: t('page.nft.all'),
+              children: isLoading ? (
+                <CollectionListSkeleton />
+              ) : list.length ? (
+                <div className="space-y-12 pb-12">
+                  {list.map((item) => (
+                    <CollectionCard
+                      key={`${item.id}${item.chain}`}
+                      collection={item}
+                      onClickNFT={handleShowModal}
+                      isStarred={checkStarred(item)}
+                      onStar={() => onToggleStar(item)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <NFTListEmpty />
+              ),
+            },
+            {
+              key: 'starred',
+              label: t('page.nft.starred', {
+                count: starredList.length,
+              }),
+              children: isLoading ? (
+                <CollectionListSkeleton />
+              ) : starredList.length ? (
+                <div className="space-y-12 pb-12">
+                  {starredList.map((item) => (
+                    <CollectionCard
+                      key={item.id}
+                      collection={item}
+                      onClickNFT={handleShowModal}
+                      isStarred
+                      onStar={() => onToggleStar(item)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <NFTStarredListEmpty />
+              ),
+            },
+          ]}
+        />
       </div>
 
       <Modal
-        visible={modalVisible}
+        open={modalVisible}
         centered
         width={336}
         cancelText={null}
@@ -124,8 +126,10 @@ export const NFTView: React.FC<{
         okText={null}
         footer={null}
         className="nft-modal"
-        maskStyle={{
-          backgroundColor: 'rgba(0, 0, 0, 0.6)',
+        styles={{
+          mask: {
+            backgroundColor: 'rgba(0, 0, 0, 0.6)',
+          },
         }}
         onCancel={handleHideModal}
       >

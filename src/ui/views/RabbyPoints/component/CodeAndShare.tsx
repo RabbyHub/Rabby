@@ -86,14 +86,14 @@ const CodeAndShareLoading = () => {
   return (
     <div className="flex items-center justify-between">
       <Skeleton.Input
-        className="rounded-[6px]"
+        classNames={{ root: 'rounded-[6px]', content: 'rounded-[6px]' }}
         style={{
           width: 172,
           height: 40,
         }}
       />
       <Skeleton.Input
-        className="rounded-[6px]"
+        classNames={{ root: 'rounded-[6px]', content: 'rounded-[6px]' }}
         style={{
           width: 172,
           height: 40,

@@ -13,7 +13,7 @@ export const DistanceRiskTag = ({
 
   return (
     <Tooltip
-      overlayClassName="rectangle"
+      classNames={{ root: 'rectangle' }}
       title={
         isLong
           ? t('page.perpsPro.userInfo.distanceRiskTag.goingDown', { percent })

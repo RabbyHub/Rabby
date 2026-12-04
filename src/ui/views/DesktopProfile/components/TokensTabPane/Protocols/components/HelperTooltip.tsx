@@ -4,18 +4,14 @@ import React, { ReactNode } from 'react';
 
 export type HelperTooltipProps = {
   children: ReactNode;
-  help?: boolean;
-  className?: string;
   inParent?: boolean;
   disable?: boolean;
 } & TooltipProps;
 
 export const HelperTooltip = ({
   children,
-  help,
-  className,
   inParent,
-  overlayClassName,
+  rootClassName,
   disable,
   title,
   ...rest
@@ -26,8 +22,7 @@ export const HelperTooltip = ({
     <Tooltip
       title={title}
       getTooltipContainer={inParent ? (dom) => dom : undefined}
-      overlayClassName={cx('rectangle addressType__tooltip', overlayClassName)}
-      className={cx(help && 'toolTipHelp', className)}
+      rootClassName={cx('rectangle addressType__tooltip', rootClassName)}
       mouseEnterDelay={0}
       {...rest}
     >

@@ -1,5 +1,5 @@
 /* Confirm modal for the two-step approve flow; shared by Swap and Bridge. */
-.modal :global(.ant-modal-content) {
+.modal :global(.ant-modal-container) {
   background: #fff;
 }
 

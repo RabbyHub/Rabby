@@ -104,7 +104,7 @@ const GetEncryptionPublicKey = ({
             </Button>
           ) : (
             <Tooltip
-              overlayClassName={clsx('rectangle watcSign__tooltip')}
+              classNames={{ root: clsx('rectangle watcSign__tooltip') }}
               title={
                 'Only addresses with private keys stored in rabby can perform this type of signing.'
               }

@@ -15,7 +15,7 @@ import ViewMore from './components/ViewMore';
 import { ProtocolListItem } from './components/ProtocolListItem';
 import { SecurityListItem } from './components/SecurityListItem';
 import IconQuestionMark from 'ui/assets/sign/tx/question-mark.svg';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 import { isSameAddress } from '@/ui/utils';
 import { SubTable, SubCol, SubRow } from './components/SubTable';
 import styles from './ContractCall.module.css';
@@ -129,9 +129,8 @@ const ContractCall = ({
               <span className="break-all" title={requireData.call.func}>
                 {requireData.call.func || '-'}
               </span>
-              <TooltipWithMagnetArrow
-                inApproval
-                overlayClassName="rectangle w-[max-content]"
+              <Tooltip
+                classNames={{ root: 'rectangle w-[max-content]' }}
                 title={
                   requireData.call.func
                     ? t('page.signTx.contractCall.operationABIDesc')
@@ -139,7 +138,7 @@ const ContractCall = ({
                 }
               >
                 <img src={IconQuestionMark} className="w-12 ml-6" />
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             </div>
           </Row>
         </Col>

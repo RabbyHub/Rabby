@@ -1,5 +1,5 @@
 .globalActive :global(.small-swap-stop-task-modal) {
-  & :global(.ant-modal-content) {
+  & :global(.ant-modal-container) {
     border-radius: 16px;
     border: none;
   }

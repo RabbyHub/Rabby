@@ -379,28 +379,30 @@ export const PositionSizeInputAndSliderV2: React.FC<PositionSizeInputAndSliderV2
       </div>
 
       <Tooltip
-        visible={showTooltip}
+        open={showTooltip}
         placement="topLeft"
-        overlayClassName="rectangle"
+        classNames={{ root: 'rectangle' }}
         title={tooltipContent}
       >
         {/* Input: accepts "1.5" (numeric) or "50%" (percent) */}
-        <DesktopPerpsInputV2
-          className={isSliderMode && percentage > 0 ? 'slider-active' : ''}
-          value={inputText}
-          onChange={handleInputChange}
-          onFocus={handleFocus}
-          onBlur={() => setIsFocused(false)}
-          suffix={
-            <div
-              className="text-15 text-rb-neutral-title-1 px-[8px] h-[28px] flex items-center gap-[6px] cursor-pointer whitespace-nowrap bg-rb-neutral-line rounded-[6px]"
-              onClick={handleChangeUnit}
-            >
-              {unitLabel}
-              <RcIconSwitchCC className="text-r-neutral-foot w-[12px] h-[12px]" />
-            </div>
-          }
-        />
+        <div className="flex">
+          <DesktopPerpsInputV2
+            className={isSliderMode && percentage > 0 ? 'slider-active' : ''}
+            value={inputText}
+            onChange={handleInputChange}
+            onFocus={handleFocus}
+            onBlur={() => setIsFocused(false)}
+            suffix={
+              <div
+                className="text-15 text-rb-neutral-title-1 px-[8px] h-[28px] flex items-center gap-[6px] cursor-pointer whitespace-nowrap bg-rb-neutral-line rounded-[6px]"
+                onClick={handleChangeUnit}
+              >
+                {unitLabel}
+                <RcIconSwitchCC className="text-r-neutral-foot w-[12px] h-[12px]" />
+              </div>
+            }
+          />
+        </div>
       </Tooltip>
 
       {/* Slider — always shows percentage, syncs when input is "XX%" */}
@@ -413,7 +415,7 @@ export const PositionSizeInputAndSliderV2: React.FC<PositionSizeInputAndSliderV2
           step={1}
           marks={SLIDER_MARKS}
           showTooltip
-          tipFormatter={(v) => `${v}%`}
+          tooltip={{ formatter: (v) => `${v}%` }}
         />
       </div>
 

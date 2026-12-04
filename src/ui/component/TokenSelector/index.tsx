@@ -22,7 +22,7 @@ import {
   formatUsdValue,
 } from 'ui/utils/number';
 import { getTokenSymbol } from 'ui/utils/token';
-import './style.less';
+import './style.css';
 import BigNumber from 'bignumber.js';
 import { CHAINS_ENUM, Chain } from '@/types/chain';
 import { findChain, findChainByServerID } from '@/utils/chain';
@@ -84,7 +84,7 @@ export interface TokenSelectorProps {
   chainId?: string;
   disabledTips?: React.ReactNode;
   supportChains?: CHAINS_ENUM[] | undefined;
-  drawerHeight?: number | string;
+  drawerHeight?: number;
   excludeTokens?: TokenItem['id'][];
   getContainer?: DrawerProps['getContainer'];
   showCustomTestnetAssetList?: boolean;
@@ -123,7 +123,7 @@ const TokenSelector = ({
   chainId: chainServerId,
   disabledTips,
   supportChains,
-  drawerHeight = '540px',
+  drawerHeight = 540,
   excludeTokens = defaultExcludeTokens,
   getContainer,
   disableItemCheck,
@@ -474,10 +474,10 @@ const TokenSelector = ({
       value={handleInTokenDetails}
     >
       <Drawer
-        className="token-selector custom-popup is-support-darkmode is-new"
-        height={drawerHeight}
+        rootClassName="token-selector custom-popup is-support-darkmode is-new"
+        size={drawerHeight}
         placement="bottom"
-        visible={visible}
+        open={visible}
         onClose={onCancel}
         closeIcon={
           <RcIconCloseCC className="w-[20px] h-[20px] text-r-neutral-foot" />
@@ -605,16 +605,25 @@ const DefaultLoading = ({ type }: { type: TokenSelectorProps['type'] }) => (
     <div className="gap-x-12 flex">
       <Skeleton.Input
         active
-        className="rounded-full w-[24px] h-[24px] bg-r-neutral-bg-1"
+        classNames={{
+          root: 'rounded-full w-[24px] h-[24px] bg-r-neutral-bg-1',
+          content: 'rounded-full w-[24px] h-[24px] bg-r-neutral-bg-1',
+        }}
       />
       <div className="gap-y-2 flex flex-col">
         <Skeleton.Input
           active
-          className="bg-r-neutral-bg-1 rounded-[2px] w-[72px] h-[15px]"
+          classNames={{
+            root: 'bg-r-neutral-bg-1 rounded-[2px] w-[72px] h-[15px]',
+            content: 'bg-r-neutral-bg-1 rounded-[2px] w-[72px] h-[15px]',
+          }}
         />
         <Skeleton.Input
           active
-          className="bg-r-neutral-bg-1 rounded-[2px] w-[44px] h-[10px]"
+          classNames={{
+            root: 'bg-r-neutral-bg-1 rounded-[2px] w-[44px] h-[10px]',
+            content: 'bg-r-neutral-bg-1 rounded-[2px] w-[44px] h-[10px]',
+          }}
         />
       </div>
     </div>
@@ -622,7 +631,10 @@ const DefaultLoading = ({ type }: { type: TokenSelectorProps['type'] }) => (
     <div>
       <Skeleton.Input
         active
-        className="bg-r-neutral-bg-1 rounded-[2px] w-[72px] h-[20px]"
+        classNames={{
+          root: 'bg-r-neutral-bg-1 rounded-[2px] w-[72px] h-[20px]',
+          content: 'bg-r-neutral-bg-1 rounded-[2px] w-[72px] h-[20px]',
+        }}
       />
     </div>
   </div>
@@ -730,10 +742,10 @@ function CommonTokenItem(props: {
       <Tooltip
         trigger={['click', 'hover']}
         mouseEnterDelay={3}
-        overlayClassName={clsx('rectangle')}
+        classNames={{ root: clsx('rectangle') }}
         placement="top"
         title={tips}
-        visible={disabled ? undefined : false}
+        open={disabled ? undefined : false}
         align={{ targetOffset: [0, -30] }}
       >
         <ExternalTokenRow
@@ -749,10 +761,10 @@ function CommonTokenItem(props: {
     <Tooltip
       trigger={['click', 'hover']}
       mouseEnterDelay={3}
-      overlayClassName={clsx('rectangle')}
+      classNames={{ root: clsx('rectangle') }}
       placement="top"
       title={tips}
-      visible={disabled ? undefined : false}
+      open={disabled ? undefined : false}
       align={{ targetOffset: [0, -30] }}
     >
       <li

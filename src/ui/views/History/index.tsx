@@ -9,7 +9,7 @@ import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { isSupportDBAccount } from '@/utils/account';
 import { PageHeader } from 'ui/component';
 import { HistoryList } from './components/HistoryList';
-import './style.less';
+import './style.css';
 import { TestnetTransactionHistory } from '../TransactionHistory/TestnetTranasctionHistory';
 
 const Null = () => null;
@@ -37,7 +37,7 @@ export const HistoryPage = () => {
             <div className="flex absolute right-0">
               <Tooltip
                 title={t('page.transactions.hideScamTips')}
-                overlayClassName="rectangle"
+                classNames={{ root: 'rectangle' }}
                 placement="bottomLeft"
               >
                 <Switch
@@ -67,18 +67,24 @@ export const HistoryPage = () => {
         className="h-full"
         renderTabBar={renderTabBar}
         activeKey={selectedTab}
-      >
-        <Tabs.TabPane
-          key="mainnet"
-          destroyInactiveTabPane={false}
-          className="h-full"
-        >
-          <HistoryList isFilterScam={isSupportAccount && isHideScam} />
-        </Tabs.TabPane>
-        <Tabs.TabPane key="testnet" className="h-full">
-          <TestnetTransactionHistory />
-        </Tabs.TabPane>
-      </Tabs>
+        items={[
+          {
+            key: 'mainnet',
+            label: null,
+            destroyOnHidden: false,
+            className: 'h-full',
+            children: (
+              <HistoryList isFilterScam={isSupportAccount && isHideScam} />
+            ),
+          },
+          {
+            key: 'testnet',
+            label: null,
+            className: 'h-full',
+            children: <TestnetTransactionHistory />,
+          },
+        ]}
+      />
     </div>
   );
 };

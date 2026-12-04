@@ -12,8 +12,7 @@ import { ReactComponent as RcIconUndoCC } from '@/ui/assets/bridge/IconUndoCC.sv
 import { ReactComponent as RcImgArrowCC } from '@/ui/assets/bridge/ImgArrowCC.svg';
 import IconUnknown from '@/ui/assets/token-default.svg';
 import { SvgIcPending } from 'ui/assets';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { Image } from 'antd';
+import { Image, Tooltip } from 'antd';
 import { getUiType, openInTab } from '@/ui/utils';
 import { formatTokenAmount, formatUsdValue } from '@/ui/utils/number';
 import { getTokenSymbol } from '@/ui/utils/token';
@@ -47,10 +46,7 @@ const TokenWithChain = ({
         width={24}
         height={24}
       />
-      <TooltipWithMagnetArrow
-        title={chainItem?.name}
-        className="rectangle w-max"
-      >
+      <Tooltip title={chainItem?.name} classNames={{ root: 'rectangle w-max' }}>
         <img
           className="absolute left-[14px] top-[-4px] h-[14px] w-[14px] rounded-full object-cover"
           src={chainItem?.logo || IconUnknown}
@@ -58,7 +54,7 @@ const TokenWithChain = ({
           width={14}
           height={14}
         />
-      </TooltipWithMagnetArrow>
+      </Tooltip>
     </div>
   );
 };

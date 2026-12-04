@@ -1,6 +1,6 @@
 .styledModal {
   padding-bottom: 0;
-  & :global(.ant-modal-content) {
+  & :global(.ant-modal-container) {
     border-radius: 16px;
     overflow: initial;
   }

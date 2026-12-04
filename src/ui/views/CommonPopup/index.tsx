@@ -86,6 +86,8 @@ export const CommonPopup: React.FC = () => {
     config.title = title;
   }
 
+  const { styles: popupStyles, ...restPopupProps } = popupProps || {};
+
   return (
     <Popup
       title={
@@ -99,21 +101,23 @@ export const CommonPopup: React.FC = () => {
           </span>
         ) : null
       }
-      mask={height !== 0}
+      mask={{ enabled: height !== 0, closable: config.maskClosable }}
       closable={config.closeable}
-      maskClosable={config.maskClosable}
-      height={height}
+      size={height}
       onClose={() => setVisible(false)}
-      visible={visible && !!componentName}
+      open={visible && !!componentName}
       className={className}
-      destroyOnClose={false}
+      destroyOnHidden={false}
       push={false}
-      bodyStyle={{
-        padding: config.padding,
-      }}
       isSupportDarkMode
       isNew={config.isNew}
-      {...popupProps}
+      {...restPopupProps}
+      styles={{
+        body: {
+          padding: config.padding,
+        },
+        ...(typeof popupStyles === 'function' ? undefined : popupStyles),
+      }}
     >
       {componentName === 'Approval' && <Approval className="h-full" />}
       {componentName === 'WalletConnect' && <ReconnectView />}

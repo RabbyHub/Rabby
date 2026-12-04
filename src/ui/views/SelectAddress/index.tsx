@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { KEYRING_CLASS } from 'consts';
-import './style.less';
+import './style.css';
 import { HDManager } from '../HDManager/HDManager';
 import { useImportMnemonicsStore } from '@/ui/state/importMnemonics';
 import { useMount } from 'ahooks';

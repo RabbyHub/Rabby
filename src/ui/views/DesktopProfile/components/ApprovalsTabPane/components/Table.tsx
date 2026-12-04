@@ -7,16 +7,16 @@ import React, {
 } from 'react';
 import { ConfigProvider, Empty, Table } from 'antd';
 import type { TableProps } from 'antd';
-import type { ColumnGroupType, ColumnType } from 'antd/lib/table';
+import type { ColumnGroupType, ColumnType } from 'antd/es/table';
 
 import clsx from 'clsx';
-import ResizeObserver from 'rc-resize-observer';
-import type { RenderedCell } from 'rc-table/lib/interface';
+import ResizeObserver from '@rc-component/resize-observer';
+import type { RenderedCell } from '@rc-component/table';
 import { Virtuoso } from 'react-virtuoso';
 import { ROW_HEIGHT, SCROLLBAR_WIDTH } from '../constant';
 
 import { ReactComponent as RcIconNoMatchCC } from '../icons/no-match-cc.svg';
-import { SorterResult } from 'antd/lib/table/interface';
+import { SorterResult } from 'antd/es/table/interface';
 import { useTranslation } from 'react-i18next';
 // import { useMutationObserver, useSize } from 'ahooks';
 
@@ -288,13 +288,14 @@ export function VirtualTable<RecordType extends object>({
   const scrollerRef = useRef<HTMLElement | null>(null);
   // rc-table keeps the header's scrollLeft in sync through this object. It is
   // not the scroller element itself: given an element, rc-table would measure
-  // its scrollbar and narrow the header's last column.
+  // its scrollbar and narrow the header's last column. rc-table reads
+  // scrollLeft on mount, before the scroller exists, and needs a number.
   const [connectObject] = useState(() => ({
     get scrollLeft() {
-      return scrollerRef.current ? scrollerRef.current.scrollLeft : null;
+      return scrollerRef.current?.scrollLeft ?? 0;
     },
-    set scrollLeft(scrollLeft: number | null) {
-      if (scrollerRef.current && scrollLeft !== null) {
+    set scrollLeft(scrollLeft: number) {
+      if (scrollerRef.current) {
         scrollerRef.current.scrollLeft = scrollLeft;
       }
     },

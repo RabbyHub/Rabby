@@ -7,7 +7,7 @@ import React, {
   useRef,
 } from 'react';
 import { Button, Input, message } from 'antd';
-import { TextAreaRef } from 'antd/lib/input/TextArea';
+import { TextAreaRef } from 'antd/es/input/TextArea';
 import { useTranslation } from 'react-i18next';
 import { useMount } from 'ahooks';
 
@@ -107,23 +107,25 @@ export default function RateModal() {
   return (
     <Popup
       closable
-      visible={rateModalShown}
+      open={rateModalShown}
       onClose={() => {
         toggleShowRateModal(false, { disableExposureOnClose: true });
       }}
-      height={488}
-      bodyStyle={{
-        height: '100%',
-        padding: 0,
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        background: 'var(--r-neutral-bg2, #F2F4F7)',
-        borderTopLeftRadius: '16px',
-        borderTopRightRadius: '16px',
+      size={488}
+      styles={{
+        body: {
+          height: '100%',
+          padding: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          background: 'var(--r-neutral-bg2, #F2F4F7)',
+          borderTopLeftRadius: '16px',
+          borderTopRightRadius: '16px',
+        },
       }}
-      destroyOnClose
+      destroyOnHidden
       className="settings-popup-wrapper"
       isSupportDarkMode
     >

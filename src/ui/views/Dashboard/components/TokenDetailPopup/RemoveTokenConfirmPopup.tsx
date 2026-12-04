@@ -9,7 +9,7 @@ import { useRemovedTokens } from '@/ui/hooks/useRemovedTokens';
 import { usePopupContainer } from '@/ui/hooks/usePopupContainer';
 import { getTokenSymbol } from '@/ui/utils/token';
 import { ReactComponent as RcIconBack } from '@/ui/assets/icon-back-cc.svg';
-import './style.less';
+import './style.css';
 
 /** Confirms removal before saving the token to the shared removed-token list. */
 export const RemoveTokenConfirmPopup = ({
@@ -45,13 +45,13 @@ export const RemoveTokenConfirmPopup = ({
 
   return (
     <Popup
-      visible
-      height={490}
+      open
+      size={490}
       title={t('page.dashboard.tokenDetail.removed.confirmTitle')}
       closable
       closeIcon={<RcIconBack />}
       onClose={handleClose}
-      maskClosable={!removing}
+      mask={{ closable: !removing }}
       keyboard={!removing}
       push={false}
       isSupportDarkMode

@@ -15,6 +15,13 @@
     top: 1px;
     left: 1px;
   }
+  /* antd 6 pads the track for the theme's 12px handle; antd 4 left 5px and 18px. */
+  & :global(.ant-switch-inner) {
+    padding-inline: 18px 5px;
+  }
+  &:global(.ant-switch-checked) :global(.ant-switch-inner) {
+    padding-inline: 5px 18px;
+  }
 }
 
 .infoCardWrapper {

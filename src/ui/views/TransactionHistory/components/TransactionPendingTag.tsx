@@ -1,7 +1,6 @@
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { checkIsPendingTxGroup, findMaxGasTx } from '@/utils/tx';
 import { TxRequest } from '@rabby-wallet/rabby-api/dist/types';
-import { Popover } from 'antd';
+import { Popover, Tooltip } from 'antd';
 import {
   TransactionGroup,
   TransactionHistoryItem,
@@ -44,9 +43,10 @@ export const TransactionPendingTag = ({
   if (maxGasTx.hash) {
     return (
       <Popover
-        overlayClassName="mempool-list-popover"
+        classNames={{ root: 'mempool-list-popover' }}
         placement="bottomLeft"
-        destroyTooltipOnHide
+        arrow={false}
+        destroyOnHidden
         content={
           <MempoolList
             tx={maxGasTx}
@@ -74,8 +74,8 @@ export const TransactionPendingTag = ({
       <div className="pending">
         <SvgPendingSpin className="icon icon-pending-spin" />
         {t('page.activities.signedTx.status.pendingBroadcastFailed')}{' '}
-        <TooltipWithMagnetArrow
-          overlayClassName="rectangle w-[max-content]"
+        <Tooltip
+          classNames={{ root: 'rectangle w-[max-content]' }}
           placement="top"
           align={{
             offset: [20, 0],
@@ -97,7 +97,7 @@ export const TransactionPendingTag = ({
           }
         >
           <img src={IconInfo} alt="" />
-        </TooltipWithMagnetArrow>
+        </Tooltip>
       </div>
     );
   }
@@ -106,8 +106,8 @@ export const TransactionPendingTag = ({
     <div className="pending">
       <SvgPendingSpin className="icon icon-pending-spin" />
       {t('page.activities.signedTx.status.pendingBroadcast')}{' '}
-      <TooltipWithMagnetArrow
-        overlayClassName="rectangle w-[max-content]"
+      <Tooltip
+        classNames={{ root: 'rectangle w-[max-content]' }}
         placement="top"
         align={{
           offset: [20, 0],
@@ -129,7 +129,7 @@ export const TransactionPendingTag = ({
         }
       >
         <img src={IconInfo} alt="" />
-      </TooltipWithMagnetArrow>
+      </Tooltip>
     </div>
   );
 };

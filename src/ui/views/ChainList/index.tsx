@@ -1,10 +1,10 @@
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 import { getChainList, getMainnetChainList } from '@/utils/chain';
 import { Chain } from '@/types/chain';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from 'ui/component';
-import './style.less';
+import './style.css';
 
 const List = ({ list }: { list: Chain[] }) => {
   return (
@@ -14,14 +14,14 @@ const List = ({ list }: { list: Chain[] }) => {
           return (
             <div className="chain-list-item" key={item.id}>
               <img src={item.logo} alt="" />
-              <TooltipWithMagnetArrow
+              <Tooltip
                 title={item.name}
-                className="rectangle w-[max-content]"
+                classNames={{ root: 'rectangle w-[max-content]' }}
               >
                 <span className="overflow-hidden text-ellipsis">
                   {item.name}
                 </span>
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             </div>
           );
         })}

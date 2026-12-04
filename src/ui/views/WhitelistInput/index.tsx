@@ -30,7 +30,7 @@ import { ReactComponent as RcIconContactCC } from '@/ui/assets/contact-cc.svg';
 import { useExchangeStore } from '@/ui/state/exchange';
 import { getNormalizedAddressInputAfterPaste } from '@/ui/utils/addressInput';
 
-import './styles.less';
+import './styles.css';
 import styles from './index.module.css';
 
 const isTab = getUiType().isTab;

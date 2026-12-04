@@ -200,7 +200,7 @@ export const QRCodeManager: React.FC<Props> = ({ brand }) => {
       okCancel: false,
       centered: true,
       closable: true,
-      maskClosable: true,
+      mask: { closable: true },
       className: 'hd-manager-switch-modal modal-support-darkmode',
     });
   }, [brand, history, removeAddressAndForgetDevice, t]);
@@ -230,10 +230,10 @@ export const QRCodeManager: React.FC<Props> = ({ brand }) => {
       />
 
       <CustomModal
-        destroyOnClose
+        destroyOnHidden
         className="AdvancedModal modal-support-darkmode"
         title={t('page.newAddress.hd.customAddressHdPath')}
-        visible={visibleAdvanced}
+        open={visibleAdvanced}
         centered
         width={840}
         footer={[]}

@@ -4,7 +4,7 @@ import { getPerpsSDK } from '@/ui/views/Perps/sdkManager';
 import { CancelOrderParams, OpenOrder } from '@rabby-wallet/hyperliquid-sdk';
 import { useMemoizedFn } from 'ahooks';
 import { Button, message, Modal } from 'antd';
-import { ColumnType } from 'antd/lib/table';
+import { ColumnType } from 'antd/es/table';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
 import dayjs from 'dayjs';

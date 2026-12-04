@@ -131,9 +131,9 @@ export const MiniSignPersonalMessage = ({
   return (
     <>
       <Popup
-        height={'fit-content'}
-        visible={!!task.error}
-        bodyStyle={{ padding: 0 }}
+        size={'fit-content'}
+        open={!!task.error}
+        styles={{ body: { padding: 0 } }}
         getContainer={getContainer}
         push={false}
       >

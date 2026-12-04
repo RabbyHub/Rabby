@@ -135,7 +135,7 @@ export const useLoginDepositConfirm = (params: {
         className: styles.depositModal,
         title: title,
         content: null,
-        focusTriggerAfterClose: false,
+        focusable: { focusTriggerAfterClose: false },
         okButtonProps: {
           autoFocus: false,
         },

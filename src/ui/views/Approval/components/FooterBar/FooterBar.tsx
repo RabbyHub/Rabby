@@ -3,7 +3,7 @@ import { FallbackSiteLogo } from '@/ui/component';
 import { useSecurityEngineStore } from '@/ui/state/securityEngine';
 import { useShallow } from 'zustand/react/shallow';
 import { useWallet } from '@/ui/utils';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 import { Chain } from '@/types/chain';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import { Level } from '@rabby-wallet/rabby-security-engine/dist/rules';

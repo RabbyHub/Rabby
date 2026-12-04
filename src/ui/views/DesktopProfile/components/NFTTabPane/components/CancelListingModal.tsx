@@ -290,19 +290,21 @@ export const CancelListingModal: React.FC<Props> = (props) => {
       width={440}
       centered
       footer={null}
-      bodyStyle={{
-        maxHeight: 'unset',
-        padding: 0,
-      }}
-      maskStyle={{
-        background: 'rgba(0, 0, 0, 0.30)',
-        backdropFilter: 'blur(8px)',
+      styles={{
+        body: {
+          maxHeight: 'unset',
+          padding: 0,
+        },
+        mask: {
+          background: 'rgba(0, 0, 0, 0.30)',
+          backdropFilter: 'blur(8px)',
+        },
       }}
       className="modal-support-darkmode"
       closeIcon={
         <RcIconCloseCC className="w-[20px] h-[20px] text-r-neutral-foot" />
       }
-      destroyOnClose
+      destroyOnHidden
     >
       <Content {...props} />
     </Modal>

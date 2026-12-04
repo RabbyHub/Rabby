@@ -128,20 +128,21 @@ export const SetReferralCode = ({
         {t('page.rabbyPoints.referralCode.set-my-code')}
       </Button>
       <Popup
-        visible={visible}
+        open={visible}
         onCancel={closePopup}
         title={t('page.rabbyPoints.referralCode.set-my-referral-code')}
-        height={336}
+        size={336}
         isSupportDarkMode
-        bodyStyle={{
-          overflow: 'hidden',
-          paddingBottom: 20,
+        styles={{
+          body: {
+            overflow: 'hidden',
+            paddingBottom: 20,
+          },
         }}
-        destroyOnClose
+        destroyOnHidden
       >
         <div className="flex flex-col h-full">
           <Input
-            bordered
             autoCapitalize="false"
             autoComplete="false"
             autoCorrect="false"

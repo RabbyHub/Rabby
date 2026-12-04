@@ -181,7 +181,7 @@ export const TransferToPerpsModal: React.FC<TransferToPerpsModalProps> = ({
 
   return (
     <Modal
-      visible={visible}
+      open={visible}
       onCancel={submitting ? undefined : onClose}
       footer={null}
       centered
@@ -189,13 +189,15 @@ export const TransferToPerpsModal: React.FC<TransferToPerpsModalProps> = ({
       zIndex={zIndex}
       closable={!submitting}
       closeIcon={<RcIconCloseCC className="w-14 text-rb-neutral-title-1" />}
-      bodyStyle={{ padding: 0, height: '540px', maxHeight: '540px' }}
-      maskStyle={{
-        zIndex: zIndex ?? 1000,
-        backdropFilter: 'blur(8px)',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+      styles={{
+        body: { padding: 0, height: '540px', maxHeight: '540px' },
+        mask: {
+          zIndex: zIndex ?? 1000,
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
       }}
-      maskClosable={!submitting}
+      mask={{ closable: !submitting }}
       keyboard={!submitting}
       className="modal-support-darkmode desktop-perps-modal-surface desktop-perps-transfer-to-perps-modal"
     >
@@ -243,7 +245,7 @@ export const TransferToPerpsModal: React.FC<TransferToPerpsModalProps> = ({
             <div className="bg-rb-neutral-bg-2 rounded-[12px] px-16 py-14 mb-16">
               <div className="flex items-center gap-8">
                 <ThousandsInput
-                  bordered={false}
+                  variant="borderless"
                   size="large"
                   value={amount}
                   onChange={(e) => {

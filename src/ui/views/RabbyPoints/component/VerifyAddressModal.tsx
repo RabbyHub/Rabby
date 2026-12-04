@@ -6,8 +6,6 @@ import { useWallet } from '@/ui/utils';
 import clsx from 'clsx';
 import styles from './VerifyAddressModal.module.css';
 
-const NoIcon = () => null;
-
 export const ClaimRabbyVerifyModal = ({
   visible,
   onCancel,
@@ -20,11 +18,11 @@ export const ClaimRabbyVerifyModal = ({
   return (
     <Modal
       className={styles.styledModal}
-      visible={visible}
+      open={visible}
       title={null}
       onCancel={onCancel}
-      destroyOnClose
-      closeIcon={NoIcon}
+      destroyOnHidden
+      closeIcon={null}
     >
       <Inner onCancel={onCancel} onConfirm={onConfirm} />
     </Modal>
@@ -52,7 +50,7 @@ const Inner = ({
       </div>
       <div className="mt-[48px]  flex justify-center items-center gap-16">
         <Button
-          type="ghost"
+          ghost
           onClick={onCancel}
           className={clsx(
             'flex-1 h-[44px] text-[15px] font-medium border-r-blue-default text-r-blue-default',

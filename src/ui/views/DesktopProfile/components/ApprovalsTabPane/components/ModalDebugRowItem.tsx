@@ -29,12 +29,14 @@ export function ModalInspectContract({
         styles.modalStyled,
         modalProps.className ?? 'modal-debug-row-item'
       )}
-      visible={!!approvalContract}
-      bodyStyle={{
-        height: '640px',
-        maxHeight: '640px',
+      open={!!approvalContract}
+      styles={{
+        body: {
+          height: '640px',
+          maxHeight: '640px',
+        },
       }}
-      destroyOnClose
+      destroyOnHidden
       footer={null}
     >
       <div className="pb-[12px]">
@@ -71,12 +73,14 @@ export function ModalInspectSpender({
         styles.modalStyled,
         modalProps.className ?? 'modal-debug-row-item'
       )}
-      visible={!!spender}
-      bodyStyle={{
-        height: '640px',
-        maxHeight: '640px',
+      open={!!spender}
+      styles={{
+        body: {
+          height: '640px',
+          maxHeight: '640px',
+        },
       }}
-      destroyOnClose
+      destroyOnHidden
       footer={null}
     >
       <div className="pb-[12px]">

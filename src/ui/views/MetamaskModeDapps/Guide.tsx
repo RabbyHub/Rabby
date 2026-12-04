@@ -11,7 +11,7 @@ import { ReactComponent as RcIconDown } from 'ui/assets/metamask-mode-dapps/arro
 import { Empty, FallbackSiteLogo, PageHeader } from 'ui/component';
 import { getCurrentTab, useWallet } from 'ui/utils';
 import { Link } from 'react-router-dom';
-import './style.less';
+import './style.css';
 import { getOriginFromUrl } from '@/utils';
 import clsx from 'clsx';
 import IconDapps from 'ui/assets/dapps.svg';

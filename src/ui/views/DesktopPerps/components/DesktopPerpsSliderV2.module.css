@@ -21,7 +21,8 @@
   }
 
   & :global(.ant-slider-handle) {
-    margin-top: -12px;
+    /* Centered on the rail, which sits below the slider's 4px padding. */
+    top: -8px;
     width: 24px;
     height: 24px;
     background-color: transparent;
@@ -44,6 +45,8 @@
       background-color: var(--rb-brand-default, #7084ff);
       border: 1.3px solid var(--r-neutral-body, #d3d8e0);
       box-shadow: 0px 2px 4px rgba(112, 132, 255, 0.4);
+      /* antd 6 outlines the dot on hover and focus. */
+      outline: none;
     }
 
     &:hover {

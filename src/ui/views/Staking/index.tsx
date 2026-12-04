@@ -29,7 +29,7 @@ import {
 import { useStakingFilters } from './hooks/useStakingFilters';
 import { useStakingPools } from './hooks/useStakingPools';
 import type { StakingFilterItem, StakingProtocol } from './types';
-import './style.less';
+import './style.css';
 
 const PAGE_LIMIT = 50;
 type StakingRouteState = {

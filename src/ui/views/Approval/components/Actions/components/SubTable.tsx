@@ -1,6 +1,6 @@
 import React, { ReactNode } from 'react';
 import IconQuestionMark from 'ui/assets/sign/tx/question-mark.svg';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 import { ReactComponent as IconTableArrow } from 'ui/assets/sign/table-arrow.svg';
 import clsx from 'clsx';
 import { cn } from '@/ui/utils/cn';
@@ -96,16 +96,12 @@ export const SubRow = ({
     >
       {children}
       {tip && (
-        <TooltipWithMagnetArrow
-          inApproval
-          title={tip}
-          overlayClassName="rectangle w-[max-content]"
-        >
+        <Tooltip title={tip} classNames={{ root: 'rectangle w-[max-content]' }}>
           <img
             src={IconQuestionMark}
             className="icon icon-tip ml-6 inline -mt-2"
           />
-        </TooltipWithMagnetArrow>
+        </Tooltip>
       )}
     </div>
   );

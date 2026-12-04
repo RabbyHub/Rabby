@@ -1,6 +1,5 @@
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { Button } from 'antd';
-import SkeletonInput from 'antd/lib/skeleton/Input';
+import { Button, Tooltip } from 'antd';
+import SkeletonInput from 'antd/es/skeleton/Input';
 import clsx from 'clsx';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -44,19 +43,21 @@ export const ClaimItem = (props: ClaimItemProps) => {
         <div className="text-[15px] font-medium text-r-neutral-title1">
           {props.title}
         </div>
-        <TooltipWithMagnetArrow
+        <Tooltip
           placement="top"
-          arrowPointAtCenter
-          overlayInnerStyle={{
-            position: 'relative',
-            left: '-20px',
+          arrow={{ pointAtCenter: true }}
+          styles={{
+            container: {
+              position: 'relative',
+              left: '-20px',
+            },
           }}
           align={{
             targetOffset: [0, -8],
           }}
-          overlayClassName="rectangle w-[max-content]"
+          classNames={{ root: 'rectangle w-[max-content]' }}
           title={t('page.rabbyPoints.claimItem.disabledTip')}
-          visible={showDisabledTip ? undefined : false}
+          open={showDisabledTip ? undefined : false}
         >
           <div>
             <Button
@@ -93,7 +94,7 @@ export const ClaimItem = (props: ClaimItemProps) => {
               </div>
             </Button>
           </div>
-        </TooltipWithMagnetArrow>
+        </Tooltip>
       </div>
       <div className="pt-[12px] text-r-neutral-foot text-[12px] font-normal px-[16px]">
         {props.description}

@@ -18,7 +18,6 @@ import {
 } from '../hooks/quote';
 import { useSetQuoteVisible } from '../hooks';
 import { getTokenSymbol } from '@/ui/utils/token';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { useTranslation } from 'react-i18next';
 import { TokenWithChain } from '@/ui/component';
 import { Tooltip } from 'antd';
@@ -310,16 +309,16 @@ export const DexQuoteItem = (
 
   return (
     <Tooltip
-      overlayClassName="rectangle w-[max-content]"
+      classNames={{ root: 'rectangle w-[max-content]' }}
       placement="top"
       title={
         gasFeeTooHigh
           ? t('page.swap.Gas-fee-too-high')
           : t('page.swap.insufficient-balance')
       }
-      visible={tooltipVisible}
+      open={tooltipVisible}
       align={{ offset: [0, 30] }}
-      arrowPointAtCenter
+      arrow={{ pointAtCenter: true }}
     >
       <div
         onClick={onlyShow ? undefined : handleClick}
@@ -365,16 +364,16 @@ export const DexQuoteItem = (
                 {quoteProviderInfo.name}
               </span>
               {!!preExecResult?.shouldApproveToken && (
-                <TooltipWithMagnetArrow
-                  arrowPointAtCenter
-                  overlayClassName="rectangle w-[max-content]"
+                <Tooltip
+                  arrow={{ pointAtCenter: true }}
+                  classNames={{ root: 'rectangle w-[max-content]' }}
                   title={t('page.swap.need-to-approve-token-before-swap')}
                 >
                   <img
                     src={ImgLock}
                     className={clsx(props.combined ? 'h-14 w-14' : 'h-16 w-16')}
                   />
-                </TooltipWithMagnetArrow>
+                </Tooltip>
               )}
             </div>
             {/* receive token */}
@@ -488,12 +487,12 @@ export const DexQuoteItem = (
 function CheckedIcon({ size = 16 }: { size?: number }) {
   const { t } = useTranslation();
   return (
-    <TooltipWithMagnetArrow
-      arrowPointAtCenter
-      overlayClassName={clsx('rectangle', 'w-[max-content]')}
+    <Tooltip
+      arrow={{ pointAtCenter: true }}
+      classNames={{ root: clsx('rectangle', 'w-[max-content]') }}
       title={t('page.swap.by-transaction-simulation-the-quote-is-valid')}
     >
       <img src={ImgVerified} style={{ width: size, height: size }} />
-    </TooltipWithMagnetArrow>
+    </Tooltip>
   );
 }

@@ -150,21 +150,17 @@ export const TpSlSideInputs: React.FC<TpSlSideInputsProps> = ({
             trigger={['click']}
             transitionName=""
             disabled={disabled}
-            overlay={
+            popupRender={() => (
               <Menu
                 className="bg-r-neutral-bg1"
                 onClick={({ key }) => onModeChange(key as TpSlInputMode)}
-              >
-                {modeOptions.map((option) => (
-                  <Menu.Item
-                    key={option.value}
-                    className="text-r-neutral-title1 hover:bg-r-blue-light1"
-                  >
-                    {option.label}
-                  </Menu.Item>
-                ))}
-              </Menu>
-            }
+                items={modeOptions.map((option) => ({
+                  key: option.value,
+                  className: 'text-r-neutral-title1 hover:bg-r-blue-light1',
+                  label: option.label,
+                }))}
+              />
+            )}
           >
             <button
               type="button"

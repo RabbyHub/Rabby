@@ -19,7 +19,7 @@ import {
 import BigNumber from 'bignumber.js';
 import { MaxButton } from '../../SendToken/components/MaxButton';
 import { tokenAmountBn } from '@/ui/utils/token';
-import SkeletonInput from 'antd/lib/skeleton/Input';
+import SkeletonInput from 'antd/es/skeleton/Input';
 import BridgeToTokenSelect from './BridgeToTokenSelect';
 import { useRabbySelector } from '@/ui/store';
 import { useAsync } from 'react-use';
@@ -503,18 +503,12 @@ export const BridgeToken = ({
               </span>
             </div>
             {isFromToken && (
-              // <TooltipWithMagnetArrow
-              //   visible={fromTokenIsNativeToken ? undefined : false}
-              //   className="rectangle w-[max-content]"
-              //   title={t('page.bridge.max-tips')}
-              // >
               <MaxButton
                 className={clsx('ml-0', disabled && 'pointer-events-none')}
                 onClick={handleMax}
               >
                 {t('page.swap.max')}
               </MaxButton>
-              // </TooltipWithMagnetArrow>
             )}
           </div>
         </div>

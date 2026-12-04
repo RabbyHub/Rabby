@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Button } from 'antd';
+import { Button, Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Popup } from 'ui/component';
 import {
@@ -10,7 +10,6 @@ import { SecurityEngineLevel } from 'consts';
 import { useHover } from '@/ui/utils';
 import { ReactComponent as IconError } from 'ui/assets/sign/security-engine/error-big.svg';
 import IconQuestionMark from 'ui/assets/sign/tx/question-mark.svg';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { cn } from '@/ui/utils/cn';
 import styles from './RuleDrawer.module.css';
 
@@ -136,13 +135,12 @@ const RuleDrawer = ({
           <div className="relative">
             {currentDescription}
             {valueTooltip ? (
-              <TooltipWithMagnetArrow
-                inApproval
-                className="rectangle w-[max-content]"
+              <Tooltip
+                classNames={{ root: 'rectangle w-[max-content]' }}
                 title={valueTooltip}
               >
                 <img src={IconQuestionMark} className="inline-block ml-[3px]" />
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             ) : null}
           </div>
         </div>
@@ -152,14 +150,14 @@ const RuleDrawer = ({
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       onClose={handleClose}
-      height="auto"
+      size="auto"
       className="rule-detail-modal"
       closable
       title={t('page.securityEngine.ruleDetailTitle')}
       isSupportDarkMode
-      bodyStyle={{ padding: 0, minHeight: '136px' }}
+      styles={{ body: { padding: 0, minHeight: '136px' } }}
     >
       {selectRule && (
         <div

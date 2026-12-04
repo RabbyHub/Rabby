@@ -1,11 +1,11 @@
 import React from 'react';
+import { Tooltip } from 'antd';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 
 import { findChainByServerID } from '@/utils/chain';
 
 import type { StakingPool, StakingProtocol, StakingToken } from '../types';
-import TooltipV6 from '@/ui/component/Tooltip/TooltipV6';
 
 const tokenLogoFallback = (event: React.SyntheticEvent<HTMLImageElement>) => {
   event.currentTarget.style.display = 'none';
@@ -109,9 +109,9 @@ export const TokenLogos = ({
         </div>
       ))}
       {chain?.logo ? (
-        <TooltipV6
+        <Tooltip
           title={chain?.name}
-          overlayClassName={clsx('rectangle w-[max-content]')}
+          classNames={{ root: clsx('rectangle w-[max-content]') }}
           placement="top"
         >
           <div
@@ -129,7 +129,7 @@ export const TokenLogos = ({
               className="block w-full h-full rounded-full object-cover"
             />
           </div>
-        </TooltipV6>
+        </Tooltip>
       ) : null}
     </div>
   );

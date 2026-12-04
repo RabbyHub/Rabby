@@ -23,13 +23,13 @@
     justify-content: space-around;
   }
 
-  & :global(.ant-tabs .ant-tabs-content-holder) {
+  & :global(.ant-tabs .ant-tabs-body-holder) {
     flex: 1;
     min-height: 0;
     overflow: auto;
   }
 
-  & :global(.ant-tabs .ant-tabs-tabpane) {
+  & :global(.ant-tabs .ant-tabs-content) {
     padding-top: 16px;
     padding-left: 20px;
     padding-right: 20px;

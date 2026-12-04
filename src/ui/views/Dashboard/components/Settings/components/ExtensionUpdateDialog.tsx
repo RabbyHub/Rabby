@@ -16,15 +16,15 @@ export const ExtensionUpdateDialog = ({
   onUpdate: () => Promise<void>;
 }) => (
   <Modal
-    visible={visible}
+    open={visible}
     onCancel={onClose}
     centered
     width={360}
     footer={null}
     closable={false}
-    destroyOnClose
-    maskClosable
-    maskStyle={{ background: 'rgba(0, 0, 0, 0.4)' }}
+    destroyOnHidden
+    mask={{ closable: true }}
+    styles={{ mask: { background: 'rgba(0, 0, 0, 0.4)' } }}
     className="extension-update-dialog"
   >
     <div className="popup-settings extension-update-dialog-content">

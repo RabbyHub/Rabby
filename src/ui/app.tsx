@@ -18,11 +18,18 @@ import { initializeBizStores } from './state/initializeBizStores';
 import { isManifestV3 } from '@/utils/env';
 import { updateChainStore } from '@/utils/chain';
 import { getSentryConfig } from '@/utils/sentry-config';
-import { Button } from 'antd';
+import { Button, ConfigProvider } from 'antd';
+import { antdConfig, antdTheme } from './style/antdTheme';
 import { wallet } from './wallet';
 import { queryClient } from './query';
 
 BigNumber.config({ EXPONENTIAL_AT: [-20, 100] });
+ConfigProvider.config({
+  theme: antdTheme,
+  holderRender: (children) => (
+    <ConfigProvider {...antdConfig}>{children}</ConfigProvider>
+  ),
+});
 
 Sentry.init(getSentryConfig());
 
@@ -230,16 +237,18 @@ const main = async () => {
 
   bootstrapStatus.step = 'render';
   root?.render(
-    <Sentry.ErrorBoundary
-      fallback={renderSentryErrorFallback}
-      beforeCapture={(scope) => {
-        scope.setTag('error_boundary', 'root');
-      }}
-    >
-      <QueryClientProvider client={queryClient}>
-        <Views wallet={wallet} />
-      </QueryClientProvider>
-    </Sentry.ErrorBoundary>
+    <ConfigProvider {...antdConfig}>
+      <Sentry.ErrorBoundary
+        fallback={renderSentryErrorFallback}
+        beforeCapture={(scope) => {
+          scope.setTag('error_boundary', 'root');
+        }}
+      >
+        <QueryClientProvider client={queryClient}>
+          <Views wallet={wallet} />
+        </QueryClientProvider>
+      </Sentry.ErrorBoundary>
+    </ConfigProvider>
   );
   clearTimeout(bootstrapTimeoutTimer);
   bootstrapStatus.step = 'done';
@@ -284,7 +293,11 @@ const BootstrapTimeoutFallback = () => {
 const bootstrapTimeoutTimer = setTimeout(() => {
   bootstrapStatus.timedOut = true;
   Sentry.captureMessage('bootstrap timeout', getBootstrapDiagnostics());
-  root?.render(<BootstrapTimeoutFallback />);
+  root?.render(
+    <ConfigProvider {...antdConfig}>
+      <BootstrapTimeoutFallback />
+    </ConfigProvider>
+  );
 }, BOOTSTRAP_TIMEOUT);
 
 const runMain = () => {

@@ -190,7 +190,7 @@ export const ChainSelectorLargeModal = ({
     <Modal
       width={400}
       footer={null}
-      visible={visible}
+      open={visible}
       onCancel={handleCancel}
       className={clsx(
         'custom-popup is-support-darkmode',
@@ -201,7 +201,7 @@ export const ChainSelectorLargeModal = ({
       )}
       closeIcon={closeIcon}
       centered
-      destroyOnClose
+      destroyOnHidden
       {...rest}
     >
       <div className={styles.wrapper}>

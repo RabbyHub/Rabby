@@ -2,7 +2,7 @@ import { Modal } from '@/ui/component';
 import React, { useMemo, useState } from 'react';
 import { Button, Input } from 'antd';
 import { useTranslation } from 'react-i18next';
-import SkeletonInput from 'antd/lib/skeleton/Input';
+import SkeletonInput from 'antd/es/skeleton/Input';
 import clsx from 'clsx';
 import { useInterval } from 'ahooks';
 import { ReactComponent as IconInputLoading } from 'ui/assets/rabby-points/loading.svg';
@@ -25,8 +25,6 @@ dayjs.extend(utc);
 // import Lottie from 'lottie-react';
 // import * as animationData from '../../Dashboard/components/ClaimRabbyBadgeModal/success.json';
 
-const NoIcon = () => null;
-
 export const ClaimRabbyPointsModal = (
   props: {
     visible: boolean;
@@ -37,11 +35,11 @@ export const ClaimRabbyPointsModal = (
   return (
     <Modal
       className={styles.styledModal}
-      visible={visible}
+      open={visible}
       title={null}
       onCancel={onCancel}
-      destroyOnClose
-      closeIcon={NoIcon}
+      destroyOnHidden
+      closeIcon={null}
     >
       <ClaimPoints {...other} />
     </Modal>

@@ -1,7 +1,7 @@
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import React, { useCallback, useMemo, useState } from 'react';
 import { CommonTable } from '../CommonTable';
-import { ColumnType } from 'antd/lib/table';
+import { ColumnType } from 'antd/es/table';
 import {
   UserTwapHistory,
   UserTwapSliceFill,
@@ -748,7 +748,7 @@ export const Twap: React.FC = () => {
             expandable={{
               expandedRowKeys,
               expandedRowRender,
-              expandIconColumnIndex: -1,
+              showExpandColumn: false,
             }}
           />
         )}

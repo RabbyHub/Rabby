@@ -1,4 +1,4 @@
-.depositModal :global(.ant-modal-content) {
+.depositModal :global(.ant-modal-container) {
   background: var(--r-neutral-bg1, #fff);
   border-radius: 16px;
 }

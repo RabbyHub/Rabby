@@ -107,7 +107,7 @@ export const HistoryPage: React.FC = () => {
       )}
 
       <HistoryDetailPopup
-        visible={detailVisible}
+        open={detailVisible}
         orderTpOrSl={
           selectedFill?.oid && fillsOrderTpOrSl[selectedFill.oid]
             ? fillsOrderTpOrSl[selectedFill.oid]
@@ -118,7 +118,7 @@ export const HistoryPage: React.FC = () => {
       />
 
       <HistoryTransferDetailPopup
-        visible={transferDetailVisible}
+        open={transferDetailVisible}
         item={transferItem}
         onCancel={handleCloseTransferDetail}
       />

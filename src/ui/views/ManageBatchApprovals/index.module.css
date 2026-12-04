@@ -1,5 +1,5 @@
 .globalActive :global(.global-stop-revoke-modal) {
-  & :global(.ant-modal-content) {
+  & :global(.ant-modal-container) {
     border-radius: 12px !important;
     border: none !important;
     background-color: var(--r-neutral-bg-2, #f5f6fa) !important;

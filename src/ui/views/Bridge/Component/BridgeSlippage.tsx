@@ -345,11 +345,11 @@ export const BridgeSlippage = memo((props: BridgeSlippageProps) => {
 
       <Popup
         className={styles.slippagePopup}
-        visible={popupVisible}
+        open={popupVisible}
         onCancel={closePopup}
-        afterVisibleChange={handleAfterVisibleChange}
-        height="fit-content"
-        bodyStyle={{ padding: 0 }}
+        afterOpenChange={handleAfterVisibleChange}
+        size="fit-content"
+        styles={{ body: { padding: 0 } }}
         closable={false}
         isNew
         isSupportDarkMode
@@ -435,7 +435,7 @@ export const BridgeSlippage = memo((props: BridgeSlippageProps) => {
                       hasDraftTips &&
                       'text-r-red-default'
                   )}
-                  bordered={false}
+                  variant="borderless"
                   value={draftValue}
                   onChange={onInputChange}
                   onFocus={() => {

@@ -1,7 +1,6 @@
 import { CustomTestnetToken } from '@/background/service/customTestnet';
 import IconUnknown from '@/ui/assets/token-default.svg';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { useRabbySelector } from '@/ui/store';
 import IconNoFind from 'ui/assets/tokenDetail/IconNoFind.svg';
 import { findChain } from '@/utils/chain';
@@ -22,7 +21,7 @@ import {
   useWallet,
 } from 'ui/utils';
 import { CustomizedButton } from './CustomizedButton';
-import './style.less';
+import './style.css';
 import { getAddressScanLink } from '@/utils';
 import { BlockedTopTips } from '@/ui/views/Dashboard/components/TokenDetailPopup/BlockedTopTips';
 import { TokenCharts } from '@/ui/component/TokenChart';
@@ -110,15 +109,15 @@ export const CustomTestnetTokenDetail = ({
                 fallback={IconUnknown}
                 preview={false}
               />
-              <TooltipWithMagnetArrow
+              <Tooltip
                 title={chain?.name}
-                className="rectangle w-[max-content]"
+                classNames={{ root: 'rectangle w-[max-content]' }}
               >
                 <img
                   className="w-14 h-14 absolute right-[-2px] bottom-[-2px] rounded-full"
                   src={chain?.logo || IconUnknown}
                 />
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             </div>
 
             <div className="token-symbol ml-8" title={token.symbol}>
@@ -263,7 +262,7 @@ export const CustomTestnetTokenDetail = ({
       ) : (
         <div className="flex flex-row justify-between J_buttons_area relative height-[70px] px-20 py-14 ">
           <Tooltip
-            overlayClassName="rectangle token_swap__tooltip"
+            classNames={{ root: 'rectangle token_swap__tooltip' }}
             placement="topLeft"
             title={t('page.dashboard.tokenDetail.notSupported')}
           >

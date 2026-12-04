@@ -163,7 +163,7 @@ export const SignMainnetShowMoreGasModal = ({
         trigger={['click']}
         open={visible}
         onOpenChange={onVisibleChange}
-        overlay={
+        popupRender={() => (
           <div
             className={clsx(
               'w-[256px] rounded-[8px]',
@@ -189,7 +189,7 @@ export const SignMainnetShowMoreGasModal = ({
 
                 <Tooltip
                   placement="top"
-                  overlayClassName="rectangle w-[max-content]"
+                  classNames={{ root: 'rectangle w-[max-content]' }}
                   title={
                     !noCustomRPCEnabled
                       ? t('page.signTx.BroadcastMode.tips.customRPC')
@@ -435,18 +435,18 @@ export const SignMainnetShowMoreGasModal = ({
               })}
             </div>
           </div>
-        }
+        )}
       >
         {children}
       </Dropdown>
       <Popup
         isNew
-        visible={tempoGasTokenVisible}
+        open={tempoGasTokenVisible}
         title={t('page.gasAccount.gasToken')}
         onCancel={() => setTempoGasTokenVisible(false)}
-        destroyOnClose
+        destroyOnHidden
         closable
-        height="auto"
+        size="auto"
         isSupportDarkMode
         className={clsx(uiType.isPop && 'is-popup')}
         getContainer={getContainer}

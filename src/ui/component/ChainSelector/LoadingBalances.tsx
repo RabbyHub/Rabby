@@ -58,7 +58,12 @@ export function LoadingBalances({ loading }: LoadingProps) {
           <div className="ml-[12px] w-[108px] h-[28px]">
             <Skeleton.Input
               active
-              className="w-[100%] h-[100%] rounded-[4px] bg-r-neutral-line leading-normal"
+              classNames={{
+                root:
+                  'w-[100%] h-[100%] rounded-[4px] bg-r-neutral-line leading-normal',
+                content:
+                  'w-[100%] h-[100%] rounded-[4px] bg-r-neutral-line leading-normal',
+              }}
             />
           </div>
         </div>

@@ -2,7 +2,7 @@ import { PositionAndOpenOrder } from '@/ui/state/perps';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
 import { message, Table, Tooltip } from 'antd';
-import { ColumnType } from 'antd/lib/table';
+import { ColumnType } from 'antd/es/table';
 import clsx from 'clsx';
 import React, { useCallback, useMemo, useState } from 'react';
 import { CommonTable } from '../CommonTable';

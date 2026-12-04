@@ -10,7 +10,7 @@ import { useRabbySelector } from '@/ui/store';
 import { useSwapStore } from '@/ui/state/swap';
 import { CHAINS_ENUM } from '@/types/chain';
 import { useDetectLoss, useTokenPair } from '../hooks/token';
-import { Alert, Button, InputRef, Modal } from 'antd';
+import { Alert, Button, InputRef, Modal, Tooltip } from 'antd';
 import BigNumber from 'bignumber.js';
 import { getUiType, isSameAddress, useWallet } from '@/ui/utils';
 import clsx from 'clsx';
@@ -45,7 +45,6 @@ import { ReactComponent as RcIconWarningCC } from '@/ui/assets/warning-cc.svg';
 import { ReactComponent as RcIconArrowRightCC } from '@/ui/assets/dashboard/arrow-right-cc.svg';
 import { Header } from './Header';
 import { obj2query } from '@/ui/utils/url';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { useExternalSwapBridgeDapps } from '@/ui/component/ExternalSwapBridgeDappPopup/hooks';
 import {
   ExternalSwapBridgeDappTips,
@@ -1302,7 +1301,7 @@ export const Main = () => {
               />
             }
             banner
-            message={
+            title={
               <span
                 className={clsx(
                   'text-13 leading-[16px]',
@@ -1408,14 +1407,14 @@ export const Main = () => {
                 swapQuotesLoading={quoteLoading}
               />
             )}
-            <TooltipWithMagnetArrow
-              overlayClassName="rectangle w-[max-content]"
+            <Tooltip
+              classNames={{ root: 'rectangle w-[max-content]' }}
               title={
                 !isSupportedChain && externalDapps.length < 1
                   ? t('component.externalSwapBrideDappPopup.noDapps')
                   : t('page.swap.insufficient-balance')
               }
-              visible={showSubmitTooltip ? undefined : false}
+              open={showSubmitTooltip ? undefined : false}
             >
               {showDirectSignButton ? (
                 <DirectSignToConfirmBtn
@@ -1492,7 +1491,7 @@ export const Main = () => {
                   )}
                 </RiskTipsWrapper>
               )}
-            </TooltipWithMagnetArrow>
+            </Tooltip>
           </div>
         </div>
 

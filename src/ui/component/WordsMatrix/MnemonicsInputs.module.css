@@ -264,15 +264,12 @@
 .suggestionsPopover {
   pointer-events: auto !important;
 }
-.suggestionsPopover :global(.ant-popover-arrow) {
-  display: none;
-}
-.suggestionsPopover :global(.ant-popover-inner) {
+.suggestionsPopover :global(.ant-popover-container) {
   border-radius: 8px;
   border: 0.5px solid var(--r-neutral-line, #e0e5ec);
   background: var(--r-neutral-bg1, #fff);
   box-shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.17);
 }
-.suggestionsPopover :global(.ant-popover-inner-content) {
+.suggestionsPopover :global(.ant-popover-content) {
   padding: 4px;
 }

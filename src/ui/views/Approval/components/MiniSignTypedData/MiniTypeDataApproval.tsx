@@ -104,22 +104,26 @@ export const MiniTypedDataApproval = ({
     <>
       <Popup
         placement="bottom"
-        height="fit-content"
+        size="fit-content"
         className="is-support-darkmode"
-        visible={innerVisible}
+        open={innerVisible}
         onClose={handleClose}
-        maskClosable={status === 'idle'}
+        mask={{ closable: status === 'idle' }}
         closable={false}
-        bodyStyle={{
-          padding: 0,
-          // maxHeight: 160,
+        styles={{
+          body: {
+            padding: 0,
+            // maxHeight: 160,
+          },
+          mask: {
+            backgroundColor: !isDarkTheme
+              ? 'rgba(0,0,0,0.2)'
+              : 'rgba(0,0,0,0.6)',
+          },
         }}
         push={false}
         forceRender
-        destroyOnClose={false}
-        maskStyle={{
-          backgroundColor: !isDarkTheme ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.6)',
-        }}
+        destroyOnHidden={false}
         getContainer={getContainer}
         key={`${currentAccount?.address}-${currentAccount?.type}`}
       >
@@ -148,15 +152,15 @@ export const MiniTypedDataApproval = ({
         !supportedHardwareDirectSign(currentAccount?.type || '')) ? (
         <Modal
           transitionName=""
-          visible={isSigningLoading || isPreparingSign}
-          maskClosable={false}
+          open={isSigningLoading || isPreparingSign}
+          mask={{ closable: false }}
           centered
           cancelText={null}
           okText={null}
           footer={null}
           width={'auto'}
           closable={false}
-          bodyStyle={{ padding: 0 }}
+          styles={{ body: { padding: 0 } }}
         >
           <div className="w-[52px] h-[52px] p-[14px] flex items-center justify-center">
             <RCIconLoadingCC className="text-r-neutral-body animate-spin" />

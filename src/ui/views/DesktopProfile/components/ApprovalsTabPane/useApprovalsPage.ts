@@ -40,7 +40,8 @@ import { Chain, CHAINS_ENUM } from '@/types/chain';
 import { findChainByServerID } from '@/utils/chain';
 
 /**
- * @see `@sticky-top-height-*`, `@sticky-footer-height` in ./style.less
+ * The table gets the window height minus the page chrome above it (200px,
+ * 250px with the testnet tabs) and `.sticky-footer` (148px) in ./style.css.
  */
 function getYValue(isShowTestnet = false) {
   return window.innerHeight - (isShowTestnet ? 250 : 200) - 148;

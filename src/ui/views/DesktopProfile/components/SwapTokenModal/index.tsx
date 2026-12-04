@@ -32,18 +32,20 @@ export const SwapTokenModal: React.FC<
       className="desktop-swap-token-modal modal-support-darkmode"
       width={400}
       title={null}
-      bodyStyle={{ background: 'transparent', maxHeight: 'unset', padding: 0 }}
-      maskClosable={true}
+      styles={{
+        body: { background: 'transparent', maxHeight: 'unset', padding: 0 },
+        mask: {
+          zIndex: 1000,
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
+      }}
+      mask={{ closable: true }}
       centered
       footer={null}
       zIndex={1000}
       closeIcon={ModalCloseIcon}
-      destroyOnClose
-      maskStyle={{
-        zIndex: 1000,
-        backdropFilter: 'blur(8px)',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
-      }}
+      destroyOnHidden
     >
       <PopupContainer>
         <div className="js-rabby-desktop-swap-container bg-r-neutral-bg-2 rounded-[20px]">

@@ -273,10 +273,13 @@ export const QuoteList = (props: Omit<QuotesProps, 'sortIncludeGasFee'>) => {
       closeIcon={
         <SvgIconCross className="w-14 fill-current text-r-neutral-foot pt-[2px]" />
       }
-      headerStyle={{
-        paddingTop: 16,
+      styles={{
+        header: {
+          paddingTop: 16,
+        },
+        body: bodyStyle,
       }}
-      visible={visible}
+      open={visible}
       title={
         <div className="mb-[-2px] pb-10">
           <div className="relative pr-24 text-left text-r-neutral-title-1 text-[16px] font-medium">
@@ -303,12 +306,11 @@ export const QuoteList = (props: Omit<QuotesProps, 'sortIncludeGasFee'>) => {
           </div>
         </div>
       }
-      height={height}
+      size={height}
       onClose={onClose}
       closable={false}
-      destroyOnClose
+      destroyOnHidden
       className="isConnectView z-[999]"
-      bodyStyle={bodyStyle}
       isSupportDarkMode
       getContainer={getContainer}
     >

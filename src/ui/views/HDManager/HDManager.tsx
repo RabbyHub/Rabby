@@ -1,4 +1,4 @@
-import './index.less';
+import './index.css';
 import { useWallet } from '@/ui/utils';
 import React from 'react';
 import {

@@ -40,7 +40,7 @@
     display: none;
   }
 
-  & :global(.ant-tabs-tabpane) {
+  & :global(.ant-tabs-content) {
     /* height: calc(100vh - 100px); */
     height: 500px;
     overflow: auto;

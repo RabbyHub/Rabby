@@ -1,6 +1,6 @@
 import { INTERNAL_REQUEST_ORIGIN } from '@/constant';
 import { FallbackSiteLogo } from '@/ui/component';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 import { findChain, getEthChain } from '@/utils/chain';
 import { Chain } from '@/types/chain';
 import React, { useEffect, useMemo } from 'react';
@@ -112,16 +112,15 @@ export const OriginInfo: React.FC<Props> = ({
             width="24px"
             height="24px"
           />
-          <TooltipWithMagnetArrow
-            inApproval
-            className="rectangle w-[max-content]"
+          <Tooltip
+            classNames={{ root: 'rectangle w-[max-content]' }}
             title={currentChain.name}
           >
             <img
               className="absolute bottom-[-4px] right-[-4px] w-14 h-14 rounded-full"
               src={currentChain.logo}
             />
-          </TooltipWithMagnetArrow>
+          </Tooltip>
         </div>
       )}
       <span className="origin text-r-neutral-title-1 overflow-hidden text-ellipsis whitespace-nowrap text-[16px] leading-[18px]">

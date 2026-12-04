@@ -1,0 +1,12 @@
+.lang-selector-popover {
+  pointer-events: auto !important;
+
+  .ant-popover-container {
+    border-radius: 8px;
+    background: var(--r-neutral-card1, #fff);
+    overflow: hidden;
+  }
+  .ant-popover-content {
+    padding: 0px;
+  }
+}

@@ -21,13 +21,21 @@ export const DappCardSkeleton = () => {
             <div className="text-r-neutral-title1 font-medium text-[16px] leading-[19px] mb-[2px]">
               <Skeleton.Input
                 active={true}
-                className="bg-r-neutral-card3, rounded-[2px] w-[107px] h-[18px]"
+                classNames={{
+                  root: 'bg-r-neutral-card3, rounded-[2px] w-[107px] h-[18px]',
+                  content:
+                    'bg-r-neutral-card3, rounded-[2px] w-[107px] h-[18px]',
+                }}
               ></Skeleton.Input>
             </div>
             <div className="text-r-neutral-foot text-[13px] leading-[16px]">
               <Skeleton.Input
                 active={true}
-                className="bg-r-neutral-card3, rounded-[2px] w-[85px] h-[14px]"
+                classNames={{
+                  root: 'bg-r-neutral-card3, rounded-[2px] w-[85px] h-[14px]',
+                  content:
+                    'bg-r-neutral-card3, rounded-[2px] w-[85px] h-[14px]',
+                }}
               ></Skeleton.Input>
             </div>
           </div>
@@ -35,7 +43,10 @@ export const DappCardSkeleton = () => {
       </div>
       <Skeleton.Input
         active={true}
-        className="bg-r-neutral-card3, rounded-[2px] w-full h-[20px]"
+        classNames={{
+          root: 'bg-r-neutral-card3, rounded-[2px] w-full h-[20px]',
+          content: 'bg-r-neutral-card3, rounded-[2px] w-full h-[20px]',
+        }}
       ></Skeleton.Input>
     </div>
   );

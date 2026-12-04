@@ -69,19 +69,21 @@ export const ProtocolLowValueItem: React.FC<Props> = ({
           </div>
         }
         isNew
-        height={500}
-        visible={visible}
+        size={500}
+        open={visible}
         closable
         push={false}
         onClose={(e) => {
           e?.stopPropagation();
           setVisible(false);
         }}
-        bodyStyle={{
-          padding: '20px 20px 12px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
+        styles={{
+          body: {
+            padding: '20px 20px 12px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+          },
         }}
         isSupportDarkMode
       >

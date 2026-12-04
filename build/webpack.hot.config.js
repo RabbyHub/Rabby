@@ -8,7 +8,6 @@ const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const TSConfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
 const ESLintWebpackPlugin = require('eslint-webpack-plugin');
-const tsImportPluginFactory = require('ts-import-plugin');
 const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 // const AssetReplacePlugin = require('./plugins/AssetReplacePlugin');
 const CopyPlugin = require('copy-webpack-plugin');
@@ -238,98 +237,12 @@ const uiConfig = {
         exclude: /node_modules/,
         oneOf: [
           {
-            test: /[\\/]ui[\\/]index.tsx/,
-            use: [
-              {
-                loader: 'ts-loader',
-                options: {
-                  transpileOnly: true,
-                  getCustomTransformers: () => ({
-                    before: [
-                      tsImportPluginFactory({
-                        libraryName: 'antd',
-                        libraryDirectory: 'lib',
-                        style: true,
-                      }),
-                      isHot && ReactRefreshTypeScript(),
-                    ].filter(Boolean),
-                  }),
-                  compilerOptions: {
-                    module: 'es2015',
-                  },
-                },
-              },
-              {
-                loader: paths.rootResolve(
-                  'node_modules/antd-dayjs-webpack-plugin/src/init-loader'
-                ),
-                options: {
-                  plugins: [
-                    'isSameOrBefore',
-                    'isSameOrAfter',
-                    'advancedFormat',
-                    'customParseFormat',
-                    'weekday',
-                    'weekYear',
-                    'weekOfYear',
-                    'isMoment',
-                    'localeData',
-                    'localizedFormat',
-                  ],
-                },
-              },
-            ],
-          },
-          {
             loader: 'ts-loader',
             options: {
               ...(useForkTsChecker ? { transpileOnly: true } : {}),
               getCustomTransformers: () => ({
                 before: [isHot && ReactRefreshTypeScript()].filter(Boolean),
               }),
-            },
-          },
-        ],
-      },
-      {
-        test: /\.less$/,
-        use: [
-          'style-loader',
-          {
-            loader: 'css-loader',
-            options: {
-              importLoaders: 1,
-            },
-          },
-          {
-            loader: 'postcss-loader',
-            options: {
-              postcssOptions: {
-                plugins: [
-                  require('postcss-nested'),
-                  require('postcss-custom-properties'),
-                  require('autoprefixer'),
-                  require('./postcss-cascade-layer'),
-                ],
-              },
-            },
-          },
-          {
-            loader: 'less-loader',
-            options: {
-              lessOptions: {
-                javascriptEnabled: true,
-              },
-            },
-          },
-          {
-            loader: 'style-resources-loader',
-            options: {
-              patterns: [
-                path.resolve(__dirname, '../src/ui/style/var.less'),
-                path.resolve(__dirname, '../src/ui/style/mixin.less'),
-              ],
-              injector: 'append',
             },
           },
         ],
@@ -354,7 +267,11 @@ const uiConfig = {
       {
         test: /\.svg$/,
         use: [
-          '@svgr/webpack',
+          {
+            // antd 6 anchors popups to the trigger child's ref, not findDOMNode.
+            loader: '@svgr/webpack',
+            options: { ref: true },
+          },
           {
             loader: 'url-loader',
             options: {
@@ -459,39 +376,6 @@ const otherConfig = {
         ],
       },
       {
-        test: /\.less$/,
-        use: [
-          'style-loader',
-          {
-            loader: 'css-loader',
-            options: {
-              importLoaders: 1,
-            },
-          },
-          {
-            loader: 'postcss-loader',
-          },
-          {
-            loader: 'less-loader',
-            options: {
-              lessOptions: {
-                javascriptEnabled: true,
-              },
-            },
-          },
-          {
-            loader: 'style-resources-loader',
-            options: {
-              patterns: [
-                path.resolve(__dirname, '../src/ui/style/var.less'),
-                path.resolve(__dirname, '../src/ui/style/mixin.less'),
-              ],
-              injector: 'append',
-            },
-          },
-        ],
-      },
-      {
         test: /\.css$/,
         use: [
           {
@@ -511,7 +395,11 @@ const otherConfig = {
       {
         test: /\.svg$/,
         use: [
-          '@svgr/webpack',
+          {
+            // antd 6 anchors popups to the trigger child's ref, not findDOMNode.
+            loader: '@svgr/webpack',
+            options: { ref: true },
+          },
           {
             loader: 'url-loader',
             options: {

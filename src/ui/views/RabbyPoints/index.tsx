@@ -423,63 +423,73 @@ const RabbyPoints = () => {
           )}
         </div>
 
-        <Tabs centered defaultActiveKey="1" className="rabby-points-tabs">
-          <Tabs.TabPane
-            tab={
-              <div className="w-[192px] pl-[20px]  text-[16px] leading-normal font-medium text-center">
-                {t('page.rabbyPoints.earn-points')}
-              </div>
-            }
-            key={'1'}
-          >
-            {ended && (
-              <div className="mx-20 mt-20 mb-4 flex justify-center rounded-[6px] bg-r-neutral-card-2 py-12 text-13 text-r-neutral-title-1 font-medium">
-                {t('page.rabbyPoints.secondRoundEnded')}
-              </div>
-            )}
-            <div className="flex flex-col gap-[12px] py-[16px] px-[20px] ">
-              {activitiesLoading ? (
-                <ClaimLoading />
-              ) : (
-                activities?.map((item) => (
-                  <ClaimItem
-                    {...item}
-                    onClaim={claimItem}
-                    claimLoading={claimItemLoading[item.id]}
-                    key={item.id}
-                    claimable={
-                      item.claimable_points > 0 && !claimedIds.includes(item.id)
-                    }
-                  />
-                ))
-              )}
-            </div>
-          </Tabs.TabPane>
-          <Tabs.TabPane
-            tab={
-              <div className="pr-[10px]  text-[16px] leading-normal font-medium text-center">
-                {t('page.rabbyPoints.top-100')}
-              </div>
-            }
-            key={'2'}
-          >
-            <div className=" flex flex-col  pt-[16px] pb-[66px]">
-              {topUsers?.map((item, index) => (
-                <TopUserItem {...item} index={index} key={item.id} />
-              ))}
-              {topUsers &&
-                userPointsDetail &&
-                userPointsDetail.claimed_points !== null && (
-                  <TopUserItem
-                    {...userPointsDetail}
-                    index={currentUserIdx}
-                    showCurrentUser
-                  />
-                )}
-              <div className="h-[16]" />
-            </div>
-          </Tabs.TabPane>
-        </Tabs>
+        <Tabs
+          centered
+          defaultActiveKey="1"
+          className="rabby-points-tabs"
+          items={[
+            {
+              key: '1',
+              label: (
+                <div className="w-[192px] pl-[20px]  text-[16px] leading-normal font-medium text-center">
+                  {t('page.rabbyPoints.earn-points')}
+                </div>
+              ),
+              children: (
+                <>
+                  {ended && (
+                    <div className="mx-20 mt-20 mb-4 flex justify-center rounded-[6px] bg-r-neutral-card-2 py-12 text-13 text-r-neutral-title-1 font-medium">
+                      {t('page.rabbyPoints.secondRoundEnded')}
+                    </div>
+                  )}
+                  <div className="flex flex-col gap-[12px] py-[16px] px-[20px] ">
+                    {activitiesLoading ? (
+                      <ClaimLoading />
+                    ) : (
+                      activities?.map((item) => (
+                        <ClaimItem
+                          {...item}
+                          onClaim={claimItem}
+                          claimLoading={claimItemLoading[item.id]}
+                          key={item.id}
+                          claimable={
+                            item.claimable_points > 0 &&
+                            !claimedIds.includes(item.id)
+                          }
+                        />
+                      ))
+                    )}
+                  </div>
+                </>
+              ),
+            },
+            {
+              key: '2',
+              label: (
+                <div className="pr-[10px]  text-[16px] leading-normal font-medium text-center">
+                  {t('page.rabbyPoints.top-100')}
+                </div>
+              ),
+              children: (
+                <div className=" flex flex-col  pt-[16px] pb-[66px]">
+                  {topUsers?.map((item, index) => (
+                    <TopUserItem {...item} index={index} key={item.id} />
+                  ))}
+                  {topUsers &&
+                    userPointsDetail &&
+                    userPointsDetail.claimed_points !== null && (
+                      <TopUserItem
+                        {...userPointsDetail}
+                        index={currentUserIdx}
+                        showCurrentUser
+                      />
+                    )}
+                  <div className="h-[16]" />
+                </div>
+              ),
+            },
+          ]}
+        />
       </div>
 
       <ClaimRabbyPointsModal

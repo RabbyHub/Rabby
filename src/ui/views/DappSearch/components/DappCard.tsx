@@ -3,7 +3,7 @@ import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { openInTab } from '@/ui/utils';
 import { BasicDappInfo } from '@rabby-wallet/rabby-api/dist/types';
 import { Divider, Tooltip } from 'antd';
-import Paragraph from 'antd/lib/typography/Paragraph';
+import Paragraph from 'antd/es/typography/Paragraph';
 import clsx from 'clsx';
 import { range } from 'lodash';
 import React, { useRef } from 'react';
@@ -66,7 +66,7 @@ export const DappCard = ({
               {data.collected_list?.length ? (
                 <Tooltip
                   getPopupContainer={() => ref.current || document.body}
-                  overlayClassName="rectangle dapp-search-card-tooltip"
+                  classNames={{ root: 'rectangle dapp-search-card-tooltip' }}
                   title={
                     <div>
                       <div className="text-[12px] leading-[14px] text-r-neutral-title2 mb-[6px]">

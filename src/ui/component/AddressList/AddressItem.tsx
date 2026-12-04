@@ -22,7 +22,7 @@ import IconEditPen from 'ui/assets/editpen.svg';
 import IconCorrect from 'ui/assets/dashboard/contacts/correct.png';
 import { useDebounceEffect } from 'ahooks';
 // Global styles: also used by AddressManagement's .address-wrap-with-padding rows.
-import './style.less';
+import './style.css';
 
 export interface AddressItemProps {
   account: {
@@ -192,7 +192,7 @@ const AddressItemContent = memo(
           >
             {showImportIcon && (
               <Tooltip
-                overlayClassName="rectangle addressType__tooltip"
+                classNames={{ root: 'rectangle addressType__tooltip' }}
                 placement="topRight"
                 align={{ offset: [12, 5] }}
                 title={formatAddressTooltip(

@@ -75,7 +75,7 @@ export const LowCreditModal = ({
   }
   return (
     <Modal
-      visible={visible}
+      open={visible}
       width={320}
       cancelText={null}
       okText={null}
@@ -83,11 +83,13 @@ export const LowCreditModal = ({
       onCancel={onCancel}
       closable={false}
       className={clsx('modal-support-darkmode', className)}
-      bodyStyle={{
-        paddingLeft: 20,
-        paddingRight: 20,
+      styles={{
+        body: {
+          paddingLeft: 20,
+          paddingRight: 20,
+        },
       }}
-      focusTriggerAfterClose={false}
+      focusable={{ focusTriggerAfterClose: false }}
     >
       <div className="flex flex-col">
         <div className="flex items-center justify-center">

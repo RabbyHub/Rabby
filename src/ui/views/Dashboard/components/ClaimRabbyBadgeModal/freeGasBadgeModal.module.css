@@ -268,7 +268,7 @@
   padding-bottom: 0;
 }
 
-.modal :global(.ant-modal-content) {
+.modal :global(.ant-modal-container) {
   border-radius: 16px;
   overflow: initial;
 }

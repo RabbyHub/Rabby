@@ -1,5 +1,4 @@
 import Popup from '@/ui/component/Popup';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { MarketData } from '@/ui/state/perps';
 import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
 import { WsActiveAssetCtx } from '@rabby-wallet/hyperliquid-sdk';
@@ -218,13 +217,13 @@ export const AddPositionPopup: React.FC<AddPositionPopupProps> = ({
   return (
     <Popup
       placement="bottom"
-      height={544}
+      size={544}
       isSupportDarkMode
-      bodyStyle={{ padding: 0 }}
-      destroyOnClose
+      styles={{ body: { padding: 0 } }}
+      destroyOnHidden
       push={false}
       closable
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
     >
       <div className="flex flex-col h-full bg-r-neutral-bg2 rounded-t-[16px]">
@@ -271,7 +270,7 @@ export const AddPositionPopup: React.FC<AddPositionPopupProps> = ({
                     : t('page.perps.isolated')}
                   {leverageType === 'cross' && (
                     <Tooltip
-                      overlayClassName="rectangle"
+                      classNames={{ root: 'rectangle' }}
                       placement="top"
                       title={t('page.perps.crossMarginLiqPriceTip')}
                     >
@@ -356,13 +355,13 @@ export const AddPositionPopup: React.FC<AddPositionPopupProps> = ({
             <div className="flex items-center justify-between px-[16px] py-[12px] min-[48px]">
               <span className="text-r-neutral-body text-[13px] leading-[16px] flex items-center gap-4">
                 {t('page.perpsDetail.PerpsAddPositionPopup.totalSize')}
-                <TooltipWithMagnetArrow
-                  overlayClassName="rectangle w-[max-content]"
+                <Tooltip
+                  classNames={{ root: 'rectangle w-[max-content]' }}
                   placement="top"
                   title={t('page.perpsDetail.PerpsAddPositionPopup.sizeTips')}
                 >
                   <RcIconInfo className="text-rabby-neutral-foot w-14 h-14" />
-                </TooltipWithMagnetArrow>
+                </Tooltip>
               </span>
               <div className="text-r-neutral-title-1 font-medium text-[13px] leading-[16px]">
                 {formatUsdValue(
@@ -375,15 +374,15 @@ export const AddPositionPopup: React.FC<AddPositionPopupProps> = ({
             <div className="flex items-center justify-between px-[16px] py-[12px] min-[48px]">
               <span className="text-r-neutral-body text-[13px] leading-[16px] flex items-center gap-4">
                 {t('page.perpsDetail.PerpsEditMarginPopup.liqPrice')}
-                <TooltipWithMagnetArrow
-                  overlayClassName="rectangle w-[max-content]"
+                <Tooltip
+                  classNames={{ root: 'rectangle w-[max-content]' }}
                   placement="top"
                   title={t(
                     'page.perpsDetail.PerpsAddPositionPopup.liquidationPriceTips'
                   )}
                 >
                   <RcIconInfo className="text-rabby-neutral-foot w-14 h-14" />
-                </TooltipWithMagnetArrow>
+                </Tooltip>
               </span>
               <div className="text-r-neutral-title-1 font-medium text-[13px] leading-[16px]">
                 ${splitNumberByStep(Number(estimatedLiquidationPrice))}

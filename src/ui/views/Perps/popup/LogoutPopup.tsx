@@ -118,12 +118,14 @@ export const PerpsLogoutPopup = (
   return (
     <Popup
       placement="bottom"
-      height={280}
+      size={280}
       isSupportDarkMode
-      bodyStyle={{
-        padding: 0,
+      styles={{
+        body: {
+          padding: 0,
+        },
       }}
-      destroyOnClose
+      destroyOnHidden
       push={false}
       closable={false}
       {...rest}

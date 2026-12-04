@@ -47,24 +47,22 @@ export const PerpsDropdown: React.FC<PerpsDropdownProps> = ({
       transitionName=""
       placement={placement}
       align={PERPS_DROPDOWN_ALIGN}
-      overlay={
+      popupRender={() => (
         <Menu
           className={PERPS_DROPDOWN_MENU_CLASS}
           onClick={(info) => onSelect(info.key as string)}
-        >
-          {options.map((option) => (
-            <Menu.Item key={option.key}>
-              {option.title ? (
-                <PerpsTooltip title={option.title} placement="left">
-                  <span className="block mx-[-8px] px-8">{option.label}</span>
-                </PerpsTooltip>
-              ) : (
-                option.label
-              )}
-            </Menu.Item>
-          ))}
-        </Menu>
-      }
+          items={options.map((option) => ({
+            key: option.key,
+            label: option.title ? (
+              <PerpsTooltip title={option.title} placement="left">
+                <span className="block mx-[-8px] px-8">{option.label}</span>
+              </PerpsTooltip>
+            ) : (
+              option.label
+            ),
+          }))}
+        />
+      )}
     >
       {children}
     </Dropdown>

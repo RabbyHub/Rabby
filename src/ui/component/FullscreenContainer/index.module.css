@@ -31,7 +31,7 @@
   & :global(.ant-drawer-mask) {
     border-radius: 8px;
   }
-  & :global(.custom-popup .ant-drawer-content) {
+  & :global(.custom-popup .ant-drawer-section) {
     border-radius: 8px;
   }
 }

@@ -75,7 +75,7 @@
 }
 
 .slippagePopup {
-  & :global(.ant-drawer-content) {
+  & :global(.ant-drawer-section) {
     border-radius: 16px !important;
     border-top: 0 !important;
   }

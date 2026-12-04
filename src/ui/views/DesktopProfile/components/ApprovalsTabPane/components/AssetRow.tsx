@@ -34,8 +34,8 @@ export const AssetRow: React.FC<{
         noRound={false}
       />
       <Tooltip
-        overlayClassName="J-table__tooltip disable-ant-overwrite"
-        overlay={fullName}
+        classNames={{ root: 'J-table__tooltip disable-ant-overwrite' }}
+        title={fullName}
       >
         <span className="ml-[8px] asset-name">{fullName}</span>
       </Tooltip>

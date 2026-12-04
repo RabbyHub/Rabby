@@ -27,19 +27,16 @@
   max-width: 360px;
 }
 
+/* DecodeTooltip aims the arrow at the icon from wherever this leaves the popup. */
 .wrapper :global(.action-header .decode-tooltip:not(.ant-tooltip-hidden)) {
   left: -17px !important;
 }
 
-.wrapper :global(.action-header .decode-tooltip:not(.ant-tooltip-hidden) .ant-tooltip-arrow) {
-  left: 212px;
+.wrapper :global(.action-header .decode-tooltip .ant-tooltip-arrow) {
+  --ant-tooltip-arrow-background-color: var(--r-neutral-bg-1, #fff);
 }
 
-.wrapper :global(.action-header .decode-tooltip .ant-tooltip-arrow-content) {
-  background-color: var(--r-neutral-bg-1, #fff);
-}
-
-.wrapper :global(.action-header .decode-tooltip .ant-tooltip-inner) {
+.wrapper :global(.action-header .decode-tooltip .ant-tooltip-container) {
   background-color: var(--r-neutral-bg-1, #fff);
   padding: 0;
   font-size: 13px;

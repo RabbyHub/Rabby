@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { PageHeader } from 'ui/component';
 import { useWallet } from 'ui/utils';
 import { GnosisTransactionQueue } from './components/GnosisTransactionQueue';
-import './style.less';
+import './style.css';
 import { GnosisMessageQueue } from './components/GnosisMessageQueue';
 import { useGnosisPendingMessages } from '@/ui/hooks/useGnosisPendingMessages';
 import { useSyncGnosisNetworks } from '@/ui/hooks/useSyncGnonisNetworks';
@@ -92,14 +92,15 @@ export const GnosisQueue: React.FC<{
         activeKey={activeKey}
         onChange={(v: any) => setActiveKey(v)}
         className="h-full"
-      >
-        <Tabs.TabPane key={'transaction'}>
-          <GnosisTransactionQueue />
-        </Tabs.TabPane>
-        <Tabs.TabPane key={'message'}>
-          <GnosisMessageQueue />
-        </Tabs.TabPane>
-      </Tabs>
+        items={[
+          {
+            key: 'transaction',
+            label: null,
+            children: <GnosisTransactionQueue />,
+          },
+          { key: 'message', label: null, children: <GnosisMessageQueue /> },
+        ]}
+      />
     </div>
   );
 };

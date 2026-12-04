@@ -83,7 +83,7 @@ export const AssetAvatar: React.FC<AssetAvatarProps> = ({
       </div>
 
       {chainSrc ? (
-        <Tooltip title={chainInfo?.name} overlayClassName="rectangle">
+        <Tooltip title={chainInfo?.name} classNames={{ root: 'rectangle' }}>
           <img
             src={chainSrc}
             alt=""

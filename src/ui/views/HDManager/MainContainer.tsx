@@ -60,31 +60,34 @@ export const MainContainer: React.FC<Props> = ({
       activeKey={tab}
       onChange={(active) => setTab(active as any)}
       className="tabs"
-    >
-      <Tabs.TabPane
-        tab={t('page.newAddress.hd.addressesIn', [HDName])}
-        key="hd"
-      >
-        <AddressesInHD
-          setting={setting}
-          loading={loading}
-          preventLoading={preventLoading}
-        />
-      </Tabs.TabPane>
-      <Tabs.TabPane
-        tab={t('page.newAddress.hd.addressesInRabby', [
-          loading ? '' : ` (${filterCurrentAccounts.length})`,
-        ])}
-        key="rabby"
-        disabled={loading}
-      >
-        <AddressesInRabby
-          type={setting.type}
-          startNo={setting.startNo}
-          loading={loading}
-          data={filterCurrentAccounts}
-        />
-      </Tabs.TabPane>
-    </Tabs>
+      items={[
+        {
+          key: 'hd',
+          label: t('page.newAddress.hd.addressesIn', [HDName]),
+          children: (
+            <AddressesInHD
+              setting={setting}
+              loading={loading}
+              preventLoading={preventLoading}
+            />
+          ),
+        },
+        {
+          key: 'rabby',
+          label: t('page.newAddress.hd.addressesInRabby', [
+            loading ? '' : ` (${filterCurrentAccounts.length})`,
+          ]),
+          disabled: loading,
+          children: (
+            <AddressesInRabby
+              type={setting.type}
+              startNo={setting.startNo}
+              loading={loading}
+              data={filterCurrentAccounts}
+            />
+          ),
+        },
+      ]}
+    />
   );
 };

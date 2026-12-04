@@ -313,7 +313,7 @@ export const AccountList: React.FC<Props> = ({
         loading={
           !preventLoading && loading
             ? {
-                tip:
+                description:
                   t('page.newAddress.hd.waiting') +
                   (loadNum ? ` - ${loadNum}%` : ''),
               }

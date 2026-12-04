@@ -204,12 +204,12 @@ export const TokenSelectPopup: React.FC<TokenSelectPopupProps> = ({
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
-      height={popupHeight}
+      size={popupHeight}
       isSupportDarkMode
-      bodyStyle={{ padding: 0 }}
-      destroyOnClose
+      styles={{ body: { padding: 0 } }}
+      destroyOnHidden
       closable
       closeIcon={
         <SvgIconCross className="w-14 fill-current text-r-neutral-title-1" />
@@ -244,14 +244,20 @@ export const TokenSelectPopup: React.FC<TokenSelectPopupProps> = ({
                     <Skeleton.Avatar active={true} size={24} shape="circle" />
                     <Skeleton.Button
                       active={true}
-                      className="h-[16px] block rounded-[8px]"
+                      classNames={{
+                        root: 'h-[16px] block rounded-[8px]',
+                        content: 'h-[16px] block rounded-[8px]',
+                      }}
                       style={{ width: 80 }}
                     />
                   </div>
                   <div className="flex flex-col gap-4 items-end">
                     <Skeleton.Button
                       active={true}
-                      className="h-[16px] block rounded-[8px]"
+                      classNames={{
+                        root: 'h-[16px] block rounded-[8px]',
+                        content: 'h-[16px] block rounded-[8px]',
+                      }}
                       style={{ width: 80 }}
                     />
                   </div>

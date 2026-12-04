@@ -52,7 +52,7 @@ export const ListItemStatus: React.FC<{
         )}
         {data.$status?.status === 'fail' && (
           <Tooltip
-            overlayClassName="rectangle"
+            classNames={{ root: 'rectangle' }}
             align={{
               offset: [16, 0],
             }}

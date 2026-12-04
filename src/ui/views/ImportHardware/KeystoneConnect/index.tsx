@@ -59,7 +59,7 @@ export const KeystoneConnect = () => {
         content: t('page.newAddress.unableToImport.description', [brand]),
         okText: t('global.ok'),
         centered: true,
-        maskClosable: true,
+        mask: { closable: true },
         className: 'text-center modal-support-darkmode',
       });
       return false;

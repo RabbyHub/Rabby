@@ -1,6 +1,6 @@
 import React, { ReactNode } from 'react';
 import IconQuestionMark from 'ui/assets/sign/tx/question-mark.svg';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 import clsx from 'clsx';
 import styles from './Table.module.css';
 
@@ -56,13 +56,9 @@ const Row = ({
     >
       {children}
       {tip && (
-        <TooltipWithMagnetArrow
-          inApproval
-          title={tip}
-          overlayClassName="rectangle w-[max-content]"
-        >
+        <Tooltip title={tip} classNames={{ root: 'rectangle w-[max-content]' }}>
           <img src={IconQuestionMark} className="icon icon-tip ml-6 inline" />
-        </TooltipWithMagnetArrow>
+        </Tooltip>
       )}
     </div>
   );

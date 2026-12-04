@@ -62,16 +62,18 @@ export const TokenLowValueItem: React.FC<Props> = ({ className, list }) => {
           </div>
         }
         isNew
-        height={500}
-        visible={visible}
+        size={500}
+        open={visible}
         closable
         push={false}
         onClose={(e) => {
           e?.stopPropagation();
           setVisible(false);
         }}
-        bodyStyle={{
-          padding: '20px 20px 0',
+        styles={{
+          body: {
+            padding: '20px 20px 0',
+          },
         }}
         isSupportDarkMode
       >

@@ -588,7 +588,7 @@ const SignTypedData = ({
       return;
     const evaluation = securityEvaluation;
     const modal = Modal.info({
-      maskClosable: false,
+      mask: { closable: false },
       closable: false,
       width: 320,
       centered: true,
@@ -898,9 +898,7 @@ const SignTypedData = ({
         },
         extra: {
           popupProps: {
-            maskStyle: {
-              backgroundColor: 'transparent',
-            },
+            styles: { mask: { backgroundColor: 'transparent' } },
           },
         },
       });
@@ -1116,11 +1114,11 @@ const SignTypedData = ({
         {isGnosisAccount && safeInfo && (
           <Drawer
             placement="bottom"
-            height="400px"
-            className="gnosis-drawer is-support-darkmode"
-            visible={drawerVisible}
+            size="400px"
+            rootClassName="gnosis-drawer is-support-darkmode"
+            open={drawerVisible}
             onClose={() => setDrawerVisible(false)}
-            maskClosable
+            mask={{ closable: true }}
           >
             <GnosisDrawer
               safeInfo={safeInfo}
@@ -1138,14 +1136,16 @@ const SignTypedData = ({
         {isGnosisAccount && safeInfo && currentGnosisAdmin && (
           <Drawer
             placement="bottom"
-            height="fit-content"
-            className="gnosis-footer-bar is-support-darkmode"
-            visible={gnosisFooterBarVisible}
+            size="fit-content"
+            rootClassName="gnosis-footer-bar is-support-darkmode"
+            open={gnosisFooterBarVisible}
             onClose={() => setGnosisFooterBarVisible(false)}
-            maskClosable
+            mask={{ closable: true }}
             closable={false}
-            bodyStyle={{
-              padding: 0,
+            styles={{
+              body: {
+                padding: 0,
+              },
             }}
           >
             <FooterBar

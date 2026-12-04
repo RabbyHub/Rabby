@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Popup } from 'ui/component';
 import { useWallet } from 'ui/utils';
-import './style.less';
+import './style.css';
 import { ReactComponent as IconArrowRight } from 'ui/assets/arrow-right-gray.svg';
 import { Button, message } from 'antd';
 import {
@@ -163,9 +163,9 @@ const AddressDeleteModal = ({
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       title={t('page.addressDetail.delete-address')}
-      height={240}
+      size={240}
       className="address-delete-modal"
       onClose={onClose}
       isSupportDarkMode

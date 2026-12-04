@@ -3,7 +3,6 @@ import React, { useMemo } from 'react';
 
 import IconUnknown from '@/ui/assets/token-default.svg';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { formatAmount, formatUsdValue } from '@/ui/utils';
 import {
   defaultTokenFilter,
@@ -134,7 +133,7 @@ export const LowValueTokenSelector: React.FC<LowValueTokenSelectorProps> = ({
     return (
       <div className="flex justify-end">
         <Tooltip
-          overlayClassName="rectangle"
+          classNames={{ root: 'rectangle' }}
           title={item.message}
           placement="top"
         >
@@ -292,16 +291,16 @@ export const LowValueTokenSelector: React.FC<LowValueTokenSelectorProps> = ({
                           fallback={IconUnknown}
                           preview={false}
                         />
-                        <TooltipWithMagnetArrow
+                        <Tooltip
                           title={chain?.name}
-                          className="rectangle w-[max-content]"
+                          classNames={{ root: 'rectangle w-[max-content]' }}
                         >
                           <img
                             className="w-[14px] h-[14px] absolute right-[-2px] bottom-[-2px] rounded-full"
                             src={chain?.logo || IconUnknown}
                             alt={record.chain}
                           />
-                        </TooltipWithMagnetArrow>
+                        </Tooltip>
                       </div>
                       <div
                         title={getTokenSymbol(record)}

@@ -32,8 +32,7 @@ import type {
   SendNftTxHistoryItem,
   ApproveTokenTxHistoryItem,
 } from '@/background/service/transactionHistory';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { DrawerProps, Image } from 'antd';
+import { DrawerProps, Image, Tooltip } from 'antd';
 import { BridgeHistory, TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { getUiType } from '@/ui/utils';
 import NFTAvatar from '../../Dashboard/components/NFT/NFTAvatar';
@@ -81,16 +80,16 @@ const TokenWithChain = ({ token, chain }: { token: string; chain: string }) => {
         fallback={IconUnknown}
         preview={false}
       />
-      <TooltipWithMagnetArrow
+      <Tooltip
         title={chainItem?.name}
-        className="rectangle w-[max-content]"
+        classNames={{ root: 'rectangle w-[max-content]' }}
       >
         <img
           className="w-12 h-12 absolute right-[-4px] bottom-[-4px] rounded-full"
           src={chainItem?.logo || IconUnknown}
           alt={chainItem?.name}
         />
-      </TooltipWithMagnetArrow>
+      </Tooltip>
     </div>
   );
 };
@@ -292,16 +291,16 @@ export const PendingTxItem = forwardRef<
                         }
                         className="w-[20px] h-[20px]"
                       />
-                      <TooltipWithMagnetArrow
+                      <Tooltip
                         title={sendChainItem?.name}
-                        className="rectangle w-[max-content]"
+                        classNames={{ root: 'rectangle w-[max-content]' }}
                       >
                         <img
                           className="w-12 h-12 absolute right-[-4px] bottom-[-4px] rounded-full"
                           src={sendChainItem?.logo || IconUnknown}
                           alt={sendChainItem?.name}
                         />
-                      </TooltipWithMagnetArrow>
+                      </Tooltip>
                     </div>
                   ) : (
                     <TokenWithChain

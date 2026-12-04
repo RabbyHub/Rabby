@@ -487,7 +487,7 @@ const GnosisTransactionItem = ({
         />
         <div className="queue-item__footer">
           <Tooltip
-            overlayClassName="rectangle"
+            classNames={{ root: 'rectangle' }}
             title={
               +data.nonce !== +safeInfo.nonce ? (
                 <Trans

@@ -229,27 +229,52 @@ export const SelectAddressList = ({
                   <div className="gap-x-12 flex items-center">
                     <Skeleton.Input
                       active
-                      className="rounded-full w-[24px] h-[24px] bg-r-neutral-bg-1"
+                      classNames={{
+                        root:
+                          'rounded-full w-[24px] h-[24px] bg-r-neutral-bg-1',
+                        content:
+                          'rounded-full w-[24px] h-[24px] bg-r-neutral-bg-1',
+                      }}
                     />
                     <div className="gap-y-[4px] flex flex-col">
                       <Skeleton.Input
                         active
-                        className="bg-r-neutral-bg-1 rounded-[2px] w-[84px] h-[13px]"
+                        classNames={{
+                          root:
+                            'bg-r-neutral-bg-1 rounded-[2px] w-[84px] h-[13px]',
+                          content:
+                            'bg-r-neutral-bg-1 rounded-[2px] w-[84px] h-[13px]',
+                        }}
                       />
                       <Skeleton.Input
                         active
-                        className="bg-r-neutral-bg-1 rounded-[2px] w-[52px] h-[13px]"
+                        classNames={{
+                          root:
+                            'bg-r-neutral-bg-1 rounded-[2px] w-[52px] h-[13px]',
+                          content:
+                            'bg-r-neutral-bg-1 rounded-[2px] w-[52px] h-[13px]',
+                        }}
                       />
                     </div>
                   </div>
                   <div className="gap-y-[4px] flex flex-col items-end">
                     <Skeleton.Input
                       active
-                      className="bg-r-neutral-bg-1 rounded-[2px] w-[84px] h-[13px]"
+                      classNames={{
+                        root:
+                          'bg-r-neutral-bg-1 rounded-[2px] w-[84px] h-[13px]',
+                        content:
+                          'bg-r-neutral-bg-1 rounded-[2px] w-[84px] h-[13px]',
+                      }}
                     />
                     <Skeleton.Input
                       active
-                      className="bg-r-neutral-bg-1 rounded-[2px] w-[52px] h-[13px]"
+                      classNames={{
+                        root:
+                          'bg-r-neutral-bg-1 rounded-[2px] w-[52px] h-[13px]',
+                        content:
+                          'bg-r-neutral-bg-1 rounded-[2px] w-[52px] h-[13px]',
+                      }}
                     />
                   </div>
                 </div>

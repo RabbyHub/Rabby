@@ -88,9 +88,9 @@ export const AccountInfo: React.FC<Props> = ({
           <img src={brandIcon} className="w-18 h-18" />
 
           <Tooltip
-            overlayClassName="rectangle w-[max-content]"
+            classNames={{ root: 'rectangle w-[max-content]' }}
             title={nickname}
-            trigger={enableTooltip ? 'hover' : ''}
+            trigger={enableTooltip ? 'hover' : []}
           >
             <div
               ref={nicknameRef}

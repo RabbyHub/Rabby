@@ -31,7 +31,7 @@ export const PerpsLimitOrdersSection: React.FC<{
     const modal = Modal.info({
       width: 360,
       closable: false,
-      maskClosable: true,
+      mask: { closable: true },
       centered: true,
       title: null,
       className: clsx(
@@ -40,7 +40,7 @@ export const PerpsLimitOrdersSection: React.FC<{
           ? 'perps-bridge-swap-modal-dark'
           : 'perps-bridge-swap-modal-light'
       ),
-      bodyStyle: { padding: 0 },
+      styles: { body: { padding: 0 } },
       content: (
         <div
           className={clsx(

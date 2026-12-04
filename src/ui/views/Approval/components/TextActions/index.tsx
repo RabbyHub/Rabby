@@ -6,8 +6,7 @@ import { getActionTypeText } from './utils';
 import { ReactComponent as RcIconArrowRight } from 'ui/assets/approval/edit-arrow-right.svg';
 import CreateKey from './CreateKey';
 import VerifyAddress from './VerifyAddress';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { ReactComponent as IconQuestionMark } from 'ui/assets/sign/question-mark.svg';
+import { DecodeTooltip } from '@/ui/views/Approval/components/DecodeTooltip';
 import clsx from 'clsx';
 import { Copy, Popup } from 'ui/component';
 import { NoActionAlert } from '../NoActionAlert/NoActionAlert';
@@ -34,8 +33,6 @@ import {
 import { getSignMessageAddressTagLayouts } from '../signMessageAddressTagLayout';
 import { cn } from '@/ui/utils/cn';
 import styles from './index.module.css';
-
-const { TabPane } = Tabs;
 
 export const MessageWrapper = React.forwardRef<
   HTMLDivElement,
@@ -254,16 +251,13 @@ const Actions = ({
   const handleViewRawClick = () => {
     Popup.info({
       closable: true,
-      height: 520,
+      size: 520,
       isNew: true,
       content: (
-        <Tabs defaultActiveKey="raw">
-          {raw && (
-            <TabPane tab="DATA" key="raw">
-              {raw}
-            </TabPane>
-          )}
-        </Tabs>
+        <Tabs
+          defaultActiveKey="raw"
+          items={raw ? [{ key: 'raw', label: 'DATA', children: raw }] : []}
+        />
       ),
       className: 'view-raw-detail',
     });
@@ -292,10 +286,7 @@ const Actions = ({
             <div className="left">
               <span>{actionName}</span>
               {isUnknown && (
-                <TooltipWithMagnetArrow
-                  inApproval
-                  placement="bottom"
-                  overlayClassName="rectangle w-[max-content] decode-tooltip"
+                <DecodeTooltip
                   title={
                     <NoActionAlert
                       account={account}
@@ -305,9 +296,7 @@ const Actions = ({
                       }}
                     />
                   }
-                >
-                  <IconQuestionMark className="mt-2 ml-2 w-14 text-r-neutral-foot" />
-                </TooltipWithMagnetArrow>
+                />
               )}
             </div>
             <div className="right">

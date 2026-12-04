@@ -1,4 +1,4 @@
-import { Button } from 'antd';
+import { Button, Tooltip } from 'antd';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActionsContainer, Props } from './ActionsContainer';
@@ -6,7 +6,6 @@ import clsx from 'clsx';
 import { ReactComponent as IconClose } from 'ui/assets/close-16-cc.svg';
 import { GasLessAnimatedWrapper } from './GasLessComponents';
 import { LoadingOutlined } from '@ant-design/icons';
-import { TooltipV6 } from '@/ui/component/Tooltip/TooltipV6';
 import { useDirectSigning } from '@/ui/hooks/useMiniApprovalDirectSign';
 import { cn } from '@/ui/utils/cn';
 import styles from './SubmitActions.module.css';
@@ -90,15 +89,12 @@ export const SubmitActions: React.FC<Props> = ({
           </button>
         </div>
       ) : (
-        <TooltipV6
-          overlayClassName="rectangle sign-tx-forbidden-tooltip"
-          // keep a 20px gap to the window edges (patched dom-align)
-          align={{ viewportOffset: [20, -20, -20, 20] }}
+        <Tooltip
+          classNames={{ root: 'rectangle sign-tx-forbidden-tooltip' }}
           // below Popup / Modal (1000) so an open drawer covers the always-on tooltip
           zIndex={999}
           title={tooltipContent}
-          // rc-tooltip shows an empty popup for an empty title, unlike antd
-          visible={
+          open={
             tooltipVisible ||
             (enableTooltip && tooltipContent ? undefined : false)
           }
@@ -130,7 +126,7 @@ export const SubmitActions: React.FC<Props> = ({
               {t('page.signFooterBar.signAndSubmitButton')}
             </Button>
           </GasLessAnimatedWrapper>
-        </TooltipV6>
+        </Tooltip>
       )}
     </ActionsContainer>
   );

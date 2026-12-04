@@ -66,7 +66,7 @@ export const ActionsContainer: React.FC<
     <div className="flex gap-[12px] relative justify-end">
       {children}
       <Button
-        type="ghost"
+        ghost
         className={clsx(
           'w-[102px] h-[48px] border-r-blue-default text-r-blue-default',
           'hover:bg-r-blue-light-1 active:bg-r-neutral-black/10',

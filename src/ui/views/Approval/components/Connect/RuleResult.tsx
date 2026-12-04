@@ -112,7 +112,7 @@ const RuleResult = ({
                   <Tooltip
                     title={item.name}
                     placement="top"
-                    overlayClassName="rectangle"
+                    classNames={{ root: 'rectangle' }}
                   >
                     <img src={item.logo_url} />
                   </Tooltip>

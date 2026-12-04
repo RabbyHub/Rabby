@@ -2,7 +2,6 @@ import { Account } from '@/background/service/preference';
 import { KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
 import { RcIconWaringCC } from '@/ui/assets/desktop/common';
 import IconUnknown from '@/ui/assets/token-default.svg';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { formatAmount, formatUsdValue } from '@/ui/utils';
 import { Chain } from '@/types/chain';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
@@ -125,16 +124,16 @@ export const ReceiveSummary: React.FC<ReceiveSummaryProps> = ({
                     fallback={IconUnknown}
                     preview={false}
                   />
-                  <TooltipWithMagnetArrow
+                  <Tooltip
                     title={chain?.name}
-                    className="rectangle w-[max-content]"
+                    classNames={{ root: 'rectangle w-[max-content]' }}
                   >
                     <img
                       className="w-[10px] h-[10px] absolute right-[-1px] bottom-[-1px] rounded-full"
                       src={chain?.logo || IconUnknown}
                       alt={chain?.name}
                     />
-                  </TooltipWithMagnetArrow>
+                  </Tooltip>
                 </div>
                 {formatUsdValue(task?.finalReceive?.usd)}{' '}
                 <span className="font-normal">
@@ -186,16 +185,16 @@ export const ReceiveSummary: React.FC<ReceiveSummaryProps> = ({
                   preview={false}
                 />
                 {chain?.logo ? (
-                  <TooltipWithMagnetArrow
+                  <Tooltip
                     title={chain?.name}
-                    className="rectangle w-[max-content]"
+                    classNames={{ root: 'rectangle w-[max-content]' }}
                   >
                     <img
                       className="w-[18px] h-[18px] absolute right-[-1px] bottom-[-1px] rounded-full"
                       src={chain?.logo || IconUnknown}
                       alt={chain?.name}
                     />
-                  </TooltipWithMagnetArrow>
+                  </Tooltip>
                 ) : null}
               </div>
               {task?.status === 'idle' ? (

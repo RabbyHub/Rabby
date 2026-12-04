@@ -87,18 +87,20 @@ export const PerpsLoginPopup = (
   return (
     <Popup
       placement="bottom"
-      height={520}
+      size={520}
       isSupportDarkMode
-      bodyStyle={{
-        padding: 0,
+      styles={{
+        body: {
+          padding: 0,
+        },
       }}
-      destroyOnClose
+      destroyOnHidden
       push={false}
       closable
       {...rest}
     >
       <PerpsLoginContent
-        visible={rest.visible || false}
+        visible={rest.open || false}
         onLogin={async (account) => {
           await props.onLogin?.(account);
         }}

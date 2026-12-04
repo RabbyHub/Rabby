@@ -13,7 +13,7 @@ const UnknownTag = ({ className }: UnknownTagProps) => {
   return (
     <Tooltip
       title={t('component.UnknownTag.tooltip')}
-      overlayClassName="rectangle"
+      classNames={{ root: 'rectangle' }}
       mouseEnterDelay={0}
     >
       <span

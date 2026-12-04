@@ -43,7 +43,7 @@ export const SwapActionButton: React.FC<{
           <Tooltip
             title={t('page.desktopSmallSwap.unsupportedWalletType')}
             placement="top"
-            overlayClassName="rectangle"
+            classNames={{ root: 'rectangle' }}
           >
             <div className="flex-1">
               <Button

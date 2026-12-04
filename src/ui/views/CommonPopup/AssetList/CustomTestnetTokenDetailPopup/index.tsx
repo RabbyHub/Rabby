@@ -3,7 +3,7 @@ import { Popup } from '@/ui/component';
 import { isSameAddress, useWallet } from '@/ui/utils';
 import React from 'react';
 import { useRabbyDispatch } from 'ui/store';
-import './style.less';
+import './style.css';
 import { CustomTestnetTokenDetail } from './CustomTestnetTokenDetail';
 import { useMemoizedFn, useRequest } from 'ahooks';
 
@@ -54,9 +54,9 @@ export const CustomTestnetTokenDetailPopup = ({
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       closable={true}
-      height={500}
+      size={500}
       onClose={onClose}
       className="custom-testnet-token-detail-popup"
       push={false}

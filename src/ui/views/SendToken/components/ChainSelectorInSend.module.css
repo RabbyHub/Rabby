@@ -20,7 +20,7 @@
       font-size: 13px !important;
       font-weight: 500;
     }
-    & :global(.ant-btn-ghost) {
+    & :global(.ant-btn-background-ghost) {
       border-color: var(--r-blue-default);
       color: var(--r-blue-default);
       &:hover {

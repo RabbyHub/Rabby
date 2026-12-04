@@ -1,9 +1,9 @@
 import { Table } from 'antd';
-import { TableProps, ColumnType } from 'antd/lib/table';
+import { TableProps, ColumnType } from 'antd/es/table';
 import React, { useState, useMemo, useRef, useCallback } from 'react';
 import { ReactComponent as RcIconEmpty } from '@/ui/assets/perps/IconHistoryEmpty.svg';
 import { Virtuoso } from 'react-virtuoso';
-import ResizeObserver from 'rc-resize-observer';
+import ResizeObserver from '@rc-component/resize-observer';
 import { useThemeMode } from '@/ui/hooks/usePreference';
 import clsx from 'clsx';
 import styles from './index.module.css';

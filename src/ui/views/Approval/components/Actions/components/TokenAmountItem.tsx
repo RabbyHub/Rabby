@@ -3,7 +3,7 @@ import React from 'react';
 import LogoWithText from './LogoWithText';
 import { ReactComponent as IconEditPen } from 'ui/assets/edit-pen-cc.svg';
 import * as Values from './Values';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 import { isNil } from 'lodash';
 import { useTranslation } from 'react-i18next';
 import BigNumber from 'bignumber.js';
@@ -27,9 +27,8 @@ export const TokenAmountItem: React.FC<Props> = ({
   const { t } = useTranslation();
 
   return (
-    <TooltipWithMagnetArrow
-      inApproval
-      overlayClassName="rectangle w-[max-content]"
+    <Tooltip
+      classNames={{ root: 'rectangle w-[max-content]' }}
       title={
         hideTooltip ? (
           false
@@ -86,6 +85,6 @@ export const TokenAmountItem: React.FC<Props> = ({
           }}
         />
       </div>
-    </TooltipWithMagnetArrow>
+    </Tooltip>
   );
 };

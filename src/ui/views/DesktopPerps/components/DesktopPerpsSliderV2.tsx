@@ -10,14 +10,14 @@ export const DesktopPerpsSliderV2 = (
 ) => {
   const { isDarkTheme } = useThemeMode();
   const { showTooltip, ...sliderProps } = props;
-  const { onAfterChange } = sliderProps;
+  const { onChangeComplete } = sliderProps;
   const [hovered, setHovered] = React.useState(false);
   const [dragging, setDragging] = React.useState(false);
   const wrapperRef = React.useRef<HTMLDivElement>(null);
 
   const tooltipVisible = showTooltip ? hovered || dragging : false;
 
-  const handleAfterChange = React.useCallback(
+  const handleChangeComplete = React.useCallback(
     (value: number) => {
       setDragging(false);
       // Check if mouse is still inside the wrapper
@@ -33,9 +33,9 @@ export const DesktopPerpsSliderV2 = (
           setHovered(false);
         }
       }
-      onAfterChange?.(value);
+      onChangeComplete?.(value);
     },
-    [onAfterChange]
+    [onChangeComplete]
   );
 
   const lastMousePos = React.useRef({ x: 0, y: 0 });
@@ -88,8 +88,11 @@ export const DesktopPerpsSliderV2 = (
         tooltip={{
           open: tooltipVisible,
           prefixCls: showTooltip ? 'perps-slider-tip' : undefined,
+          // antd 6 leaves 8px more room for its own arrow; this tooltip draws
+          // its arrow in its padding, so keep antd 4's 4px offset.
+          align: { offset: [0, -4] },
         }}
-        onAfterChange={handleAfterChange}
+        onChangeComplete={handleChangeComplete}
         onChange={(value) => {
           setDragging(true);
           sliderProps.onChange?.(value);

@@ -519,7 +519,7 @@ export const SignTestnetTx = ({
           title: 'Error',
           content: e.details || e.message || JSON.stringify(e),
           closable: false,
-          maskClosable: false,
+          mask: { closable: false },
           onOk() {
             rejectApproval('');
           },

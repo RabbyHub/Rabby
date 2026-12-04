@@ -92,7 +92,7 @@ export const EditLimitPriceTag: React.FC<EditLimitPriceTagProps> = ({
     const confirmModal = Modal.info({
       width: 320,
       closable: false,
-      maskClosable: true,
+      mask: { closable: true },
       centered: true,
       title: null,
       icon: null,
@@ -102,7 +102,7 @@ export const EditLimitPriceTag: React.FC<EditLimitPriceTagProps> = ({
           ? 'perps-bridge-swap-modal-dark'
           : 'perps-bridge-swap-modal-light'
       ),
-      bodyStyle: { padding: 0 },
+      styles: { body: { padding: 0 } },
       content: (
         <div
           className={clsx(
@@ -159,18 +159,20 @@ export const EditLimitPriceTag: React.FC<EditLimitPriceTagProps> = ({
       <Popup
         closable
         placement="bottom"
-        visible={popupVisible}
+        open={popupVisible}
         onCancel={() => setPopupVisible(false)}
-        height={'fit-content'}
-        bodyStyle={{
-          padding: 0,
-          background: 'var(--r-neutral-bg1, #FFF)',
-          borderRadius: '16px 16px 0 0',
+        size={'fit-content'}
+        styles={{
+          body: {
+            padding: 0,
+            background: 'var(--r-neutral-bg1, #FFF)',
+            borderRadius: '16px 16px 0 0',
+          },
         }}
         closeIcon={
           <RcIconCloseCC className="w-[20px] h-[20px] text-r-neutral-body mt-[-2px]" />
         }
-        destroyOnClose
+        destroyOnHidden
         isSupportDarkMode
       >
         <div className="flex flex-col px-[20px] pb-[24px]">

@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useAsync } from 'react-use';
 import { ReactComponent as RcIconInfoCC } from '@/ui/assets/dashboard/info-cc.svg';
 import { ReactComponent as RcIconCloseCC } from '@/ui/assets/component/close-cc.svg';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 import { KEYRING_CLASS } from '@/constant';
 import { pick } from 'lodash';
 import { useRequest } from 'ahooks';
@@ -138,9 +138,9 @@ export const OfflineChainNotify = ({
               })}
             </span>
 
-            <TooltipWithMagnetArrow
+            <Tooltip
               placement="bottom"
-              overlayClassName="rectangle w-[max-content]"
+              classNames={{ root: 'rectangle w-[max-content]' }}
               title={t('page.dashboard.offlineChain.tips', {
                 chain: chainInfo.name,
                 date: dayjs.unix(e.offline_at).format('YYYY/MM/DD'),
@@ -150,7 +150,7 @@ export const OfflineChainNotify = ({
                 viewBox="0 0 16 16"
                 className="w-16 h-16 text-r-neutral-body ml-auto"
               />
-            </TooltipWithMagnetArrow>
+            </Tooltip>
             <RcIconCloseCC
               viewBox="0 0 20 20"
               className="w-16 h-16 text-r-neutral-body ml-12 cursor-pointer"

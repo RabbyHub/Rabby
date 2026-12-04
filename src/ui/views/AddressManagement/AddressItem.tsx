@@ -26,7 +26,7 @@ import { useRabbyDispatch } from '@/ui/store';
 import IconCheck from 'ui/assets/check.svg';
 
 import { CopyChecked } from '@/ui/component/CopyChecked';
-import SkeletonInput from 'antd/lib/skeleton/Input';
+import SkeletonInput from 'antd/es/skeleton/Input';
 import { CommonSignal } from '@/ui/component/ConnectStatus/CommonSignal';
 import { useBrandIcon } from '@/ui/hooks/useBrandIcon';
 import { useHandleDeleteHdKeyringAndSimpleKeyringAccount } from '@/ui/hooks/useDeleteHdOrPrivateKeyringAddress';
@@ -196,7 +196,7 @@ const AddressItem = memo(
               )}
             >
               <Tooltip
-                overlayClassName="rectangle"
+                classNames={{ root: 'rectangle' }}
                 placement="topRight"
                 align={{ offset: [12, 5] }}
                 title={formatAddressTooltip(

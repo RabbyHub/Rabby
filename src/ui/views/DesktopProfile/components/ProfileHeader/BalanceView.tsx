@@ -6,7 +6,6 @@ import { SvgIconOffline } from '@/ui/assets';
 import ArrowNextSVG from '@/ui/assets/dashboard/arrow-next.svg';
 import { ReactComponent as UpdateSVG } from '@/ui/assets/dashboard/update.svg';
 import { ReactComponent as WarningSVG } from '@/ui/assets/dashboard/warning-1.svg';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import useCurrentBalance from '@/ui/hooks/useCurrentBalance';
 import { useRabbySelector } from '@/ui/store';
 import { IExtractFromPromise } from '@/ui/utils/type';
@@ -169,7 +168,10 @@ export const BalanceView: React.FC<{
                 {isLoading ? (
                   <Skeleton.Input
                     active
-                    className="w-[200px] h-[53px] rounded block"
+                    classNames={{
+                      root: 'w-[200px] h-[53px] rounded block',
+                      content: 'w-[200px] h-[53px] rounded block',
+                    }}
                   />
                 ) : (
                   <div>
@@ -256,7 +258,10 @@ export const BalanceView: React.FC<{
               <div className="flex mt-[14px]">
                 <Skeleton.Input
                   active
-                  className="m-auto w-[400px] h-[104px] rounded block"
+                  classNames={{
+                    root: 'm-auto w-[400px] h-[104px] rounded block',
+                    content: 'm-auto w-[400px] h-[104px] rounded block',
+                  }}
                 />
               </div>
             )}

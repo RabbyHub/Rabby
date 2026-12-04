@@ -6,7 +6,7 @@
   flex-direction: column;
 }
 
-.modal :global(.ant-modal-content) {
+.modal :global(.ant-modal-container) {
   border-radius: 16px;
   display: flex;
   flex-direction: column;

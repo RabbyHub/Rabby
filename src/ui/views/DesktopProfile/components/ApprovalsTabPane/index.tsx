@@ -8,11 +8,11 @@ import React, {
   useRef,
 } from 'react';
 import { Alert, Tooltip } from 'antd';
-import type { ColumnType, TableProps } from 'antd/lib/table';
+import type { ColumnType, TableProps } from 'antd/es/table';
 import { InfoCircleOutlined } from '@ant-design/icons';
 
 import { formatUsdValue, isSameAddress, useWallet } from 'ui/utils';
-import './style.less';
+import './style.css';
 
 import { Chain, CHAINS_ENUM } from '@/types/chain';
 import { getEIP7702RevokeSupportedChains } from '@/constant/eip7702';
@@ -64,7 +64,7 @@ import {
   TableSelectResult,
 } from './utils';
 import { IconWithChain } from '@/ui/component/TokenWithChain';
-import { SorterResult } from 'antd/lib/table/interface';
+import { SorterResult } from 'antd/es/table/interface';
 import { RevokeApprovalModal } from './components/RevokeApprovalModal';
 import { RISKY_ROW_HEIGHT, ROW_HEIGHT } from './constant';
 import { RevokeButton, RevokeEIP7702Button } from './components/RevokeButton';
@@ -221,8 +221,10 @@ function getColumnsForContract({
                 addressSuffix={
                   <>
                     <Tooltip
-                      overlayClassName="J-table__tooltip disable-ant-overwrite"
-                      overlay={contractName}
+                      classNames={{
+                        root: 'J-table__tooltip disable-ant-overwrite',
+                      }}
+                      title={contractName}
                     >
                       <span className="contract-name ml-[4px]">
                         ({row.name || 'Unknown'})
@@ -259,7 +261,7 @@ function getColumnsForContract({
                     <InfoCircleOutlined className="text-white pt-[4px] self-start" />
                   }
                   banner
-                  message={
+                  title={
                     <span className="text-12 text-white">{row.risk_alert}</span>
                   }
                   type={'error'}
@@ -281,8 +283,11 @@ function getColumnsForContract({
               'page.approvals.tableConfig.byContracts.columnTitle.contractTrustValue'
             )}
             <Tooltip
-              overlayClassName="J-table__tooltip tip-column-contract-trust-value disable-ant-overwrite"
-              overlay={
+              classNames={{
+                root:
+                  'J-table__tooltip tip-column-contract-trust-value disable-ant-overwrite',
+              }}
+              title={
                 <div className="text-[12px]">
                   <p>
                     {/* Trust value refers to the total asset value approved and
@@ -344,14 +349,16 @@ function getColumnsForContract({
 
         return (
           <Tooltip
-            overlayClassName={clsx(
-              'J-risk-cell__tooltip disable-ant-overwrite tip-trust-value',
-              {
-                'is-warning': isWarning,
-                'is-danger': isDanger,
-              }
-            )}
-            overlay={
+            classNames={{
+              root: clsx(
+                'J-risk-cell__tooltip disable-ant-overwrite tip-trust-value',
+                {
+                  'is-warning': isWarning,
+                  'is-danger': isDanger,
+                }
+              ),
+            }}
+            title={
               <div className="text-[12px]">
                 {isWarning && (
                   <p>
@@ -437,14 +444,16 @@ function getColumnsForContract({
 
         return (
           <Tooltip
-            overlayClassName={clsx(
-              'J-risk-cell__tooltip disable-ant-overwrite tip-recent-revokes',
-              {
-                'is-warning': isWarning,
-                'is-danger': isDanger,
-              }
-            )}
-            overlay={
+            classNames={{
+              root: clsx(
+                'J-risk-cell__tooltip disable-ant-overwrite tip-recent-revokes',
+                {
+                  'is-warning': isWarning,
+                  'is-danger': isDanger,
+                }
+              ),
+            }}
+            title={
               <div className="text-[12px]">
                 {isWarning && (
                   <p>
@@ -739,13 +748,13 @@ function getColumnsForAsset({
           <div className="text-14 overflow-hidden">
             <div>
               <Tooltip
-                overlayClassName="J-table__tooltip disable-ant-overwrite"
+                classNames={{ root: 'J-table__tooltip disable-ant-overwrite' }}
                 // Approved Amount
-                overlay={t(
+                title={t(
                   'page.approvals.tableConfig.byAssets.columnCell.approvedAmount.tipApprovedAmount'
                 )}
                 align={{ offset: [0, 3] }}
-                arrowPointAtCenter
+                arrow={{ pointAtCenter: true }}
               >
                 <span className="text-r-neutral-title-1 truncate block">
                   {spendValues.displayAmountText}
@@ -754,13 +763,13 @@ function getColumnsForAsset({
             </div>
             <div className="mt-4">
               <Tooltip
-                overlayClassName="J-table__tooltip disable-ant-overwrite"
+                classNames={{ root: 'J-table__tooltip disable-ant-overwrite' }}
                 // My Balance
-                overlay={t(
+                title={t(
                   'page.approvals.tableConfig.byAssets.columnCell.approvedAmount.tipMyBalance'
                 )}
                 align={{ offset: [0, 3] }}
-                arrowPointAtCenter
+                arrow={{ pointAtCenter: true }}
               >
                 <span className="text-r-neutral-foot">
                   {spendValues.displayBalanceText}
@@ -1191,7 +1200,7 @@ function TableByEIP7702({
                     chain={e}
                     size="small"
                     tooltipProps={{
-                      visible: false,
+                      open: false,
                     }}
                   />
                   {chainInfo.name}

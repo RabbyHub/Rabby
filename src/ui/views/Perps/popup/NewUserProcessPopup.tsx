@@ -17,7 +17,7 @@ interface NewUserProcessProps extends Omit<PopupProps, 'onConfirm'> {
 const STEPS_LENGTH = 5;
 
 export const NewUserProcessPopup: React.FC<NewUserProcessProps> = ({
-  visible,
+  open: visible,
   onCancel,
   onComplete,
 }) => {
@@ -164,13 +164,13 @@ export const NewUserProcessPopup: React.FC<NewUserProcessProps> = ({
   return (
     <Popup
       placement="bottom"
-      height={460}
+      size={460}
       isSupportDarkMode
-      bodyStyle={{ padding: 0 }}
-      destroyOnClose
+      styles={{ body: { padding: 0 } }}
+      destroyOnHidden
       push={true}
       closable={false}
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
     >
       <div className="flex flex-col h-full bg-r-neutral-bg2 rounded-t-[16px]">

@@ -77,9 +77,9 @@ const AddressItem = ({ data }: { data: WalletBrandItem }) => {
         <Tooltip
           title={data.tipI18nKey ? t(data.tipI18nKey) : undefined}
           placement="topLeft"
-          visible={!!data.tipI18nKey && visible}
-          arrowPointAtCenter
-          overlayClassName="rectangle w-[max-content]"
+          open={!!data.tipI18nKey && visible}
+          arrow={{ pointAtCenter: true }}
+          classNames={{ root: 'rectangle w-[max-content]' }}
         >
           {leftNode}
         </Tooltip>

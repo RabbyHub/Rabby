@@ -8,14 +8,13 @@ import {
 } from '@/ui/assets/dashboard';
 import { ReactComponent as UpdateSVG } from '@/ui/assets/dashboard/update.svg';
 import { ReactComponent as WarningSVG } from '@/ui/assets/dashboard/warning-1.svg';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { useCurrency } from '@/ui/hooks/useCurrency';
 import useCurrentBalance from '@/ui/hooks/useCurrentBalance';
 import { useRabbySelector } from '@/ui/store';
 import { IExtractFromPromise } from '@/ui/utils/type';
 import { findChain } from '@/utils/chain';
 import { Chain } from '@/types/chain';
-import { Skeleton } from 'antd';
+import { Skeleton, Tooltip } from 'antd';
 import clsx from 'clsx';
 import { KEYRING_TYPE } from 'consts';
 import React, {
@@ -407,7 +406,10 @@ export const BalanceView = ({
             {shouldShowBalanceLoading ? (
               <Skeleton.Input
                 active
-                className="w-[200px] h-[36px] rounded block"
+                classNames={{
+                  root: 'w-[200px] h-[36px] rounded block',
+                  content: 'w-[200px] h-[36px] rounded block',
+                }}
               />
             ) : (
               <BalanceLabel
@@ -441,8 +443,10 @@ export const BalanceView = ({
               ) : null}
             </div>
             {missingList?.length ? (
-              <TooltipWithMagnetArrow
-                overlayClassName="rectangle font-normal whitespace-pre-wrap"
+              <Tooltip
+                classNames={{
+                  root: 'rectangle font-normal whitespace-pre-wrap',
+                }}
                 title={t('page.dashboard.home.missingDataTooltip', {
                   text:
                     missingList.join(t('page.dashboard.home.chain')) +
@@ -452,7 +456,7 @@ export const BalanceView = ({
                 <div onClick={(evt) => evt.stopPropagation()}>
                   <WarningSVG />
                 </div>
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             ) : null}
             <div
               className={clsx({
@@ -530,7 +534,11 @@ export const BalanceView = ({
               <div className="flex">
                 <Skeleton.Input
                   active
-                  className="mx-auto mt-[4px] w-[344px] h-[66px] rounded block"
+                  classNames={{
+                    root: 'mx-auto mt-[4px] w-[344px] h-[66px] rounded block',
+                    content:
+                      'mx-auto mt-[4px] w-[344px] h-[66px] rounded block',
+                  }}
                 />
               </div>
             )}

@@ -1,0 +1,8 @@
+.whitelist-confirm-modal {
+  .ant-drawer-section {
+    background: var(--r-neutral-bg2, #f2f4f7) !important;
+  }
+  #password {
+    background-color: var(--r-neutral-card1, #fff) !important;
+  }
+}

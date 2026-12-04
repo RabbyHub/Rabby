@@ -22,7 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 import { AddressViewer } from 'ui/component';
 import { CopyChecked } from '../CopyChecked';
-import './styles.less';
+import './styles.css';
 import { getCustomClearinghouseState } from '@/ui/views/DesktopPerps/utils';
 import BigNumber from 'bignumber.js';
 import { useEventBusListener } from '@/ui/hooks/useEventBusListener';
@@ -81,8 +81,9 @@ export const DesktopAccountSelector: React.FC<DesktopAccountSelectorProps> = ({
     <>
       <Popover
         placement="bottomRight"
+        arrow={false}
         trigger={['hover']}
-        overlayClassName={'desktop-account-selector-popover'}
+        classNames={{ root: 'desktop-account-selector-popover' }}
         content={
           <AccountList
             scene={scene}
@@ -93,14 +94,14 @@ export const DesktopAccountSelector: React.FC<DesktopAccountSelectorProps> = ({
             }}
           />
         }
-        visible={disabled ? false : isOpen}
-        onVisibleChange={(visible) => {
+        open={disabled ? false : isOpen}
+        onOpenChange={(visible) => {
           if (disabled) {
             return;
           }
           setIsOpen(visible);
         }}
-        destroyTooltipOnHide
+        destroyOnHidden
       >
         <div
           aria-disabled={disabled}
@@ -415,7 +416,7 @@ const AccountItem: React.FC<{
   }, [clearinghouseState]);
 
   return (
-    <Tooltip title={tips} overlayClassName="rectangle">
+    <Tooltip title={tips} classNames={{ root: 'rectangle' }}>
       <div className={clsx(!isLast ? 'pb-[12px]' : '', 'group min-h-[1px]')}>
         <div
           className={cn(

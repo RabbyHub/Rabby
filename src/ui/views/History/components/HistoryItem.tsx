@@ -23,7 +23,6 @@ import {
 } from '@/ui/hooks/useParseAddress';
 import { formatTxInputDataOnERC20 } from '@/ui/utils/transaction';
 import { findChainByServerID } from '@/utils/chain';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { TxHistoryItemRow } from '@/db/schema/history';
 
 export type HistoryItemActionContext = {
@@ -60,9 +59,11 @@ function ViewMessageTriggerForEoa({
 
   return (
     <Tooltip
-      overlayClassName="rectangle J_tipInputData text-r-neutral-title-2 text-[12px]"
+      classNames={{
+        root: 'rectangle J_tipInputData text-r-neutral-title-2 text-[12px]',
+      }}
       placement="topLeft"
-      arrowPointAtCenter
+      arrow={{ pointAtCenter: true }}
       // The transaction includes a message
       title={t('page.transactions.txHistory.tipInputData')}
     >
@@ -113,13 +114,21 @@ function ViewMessageTriggerForContract({
   return (
     <>
       {isLoadingExplain && (
-        <Skeleton.Button active className="ml-[8px] w-14 h-14 inline-block" />
+        <Skeleton.Button
+          active
+          classNames={{
+            root: 'ml-[8px] w-14 h-14 inline-block',
+            content: 'ml-[8px] w-14 h-14 inline-block',
+          }}
+        />
       )}
       {!isLoadingExplain && explain?.abi && (
         <Tooltip
-          overlayClassName="rectangle J_tipInputData text-r-neutral-title-2 text-[12px]"
+          classNames={{
+            root: 'rectangle J_tipInputData text-r-neutral-title-2 text-[12px]',
+          }}
           placement="topLeft"
-          arrowPointAtCenter
+          arrow={{ pointAtCenter: true }}
           // The transaction includes a message
           title={
             loadingExplainError
@@ -241,12 +250,12 @@ export const HistoryItem = ({ data, onViewInputData }: HistoryItemProps) => {
     <div className={clsx('txs-history-card')}>
       <div className="txs-history-card-header">
         {isScam && (
-          <TooltipWithMagnetArrow
+          <Tooltip
             title={t('page.transactions.txHistory.scamToolTip')}
-            className="rectangle w-[max-content]"
+            classNames={{ root: 'rectangle w-[max-content]' }}
           >
             <div className="tag-scam opacity-50">{t('global.scamTx')}</div>
-          </TooltipWithMagnetArrow>
+          </Tooltip>
         )}
         <div
           className={clsx(

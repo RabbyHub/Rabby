@@ -1,4 +1,3 @@
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { DisplayChainWithWhiteLogo } from '@/ui/hooks/useCurrentBalance';
 import { splitNumberByStep } from '@/ui/utils';
 import clsx from 'clsx';
@@ -39,7 +38,7 @@ export const ChainItem: React.FC<Props> = ({
         className
       )}
     >
-      <TooltipWithMagnetArrow className="rectangle" title={name}>
+      <Tooltip classNames={{ root: 'rectangle' }} title={name}>
         <img
           className={clsx('w-16 h-16', {
             'opacity-30': inactive,
@@ -49,7 +48,7 @@ export const ChainItem: React.FC<Props> = ({
           src={logo_url}
           alt={name}
         />
-      </TooltipWithMagnetArrow>
+      </Tooltip>
       <span
         className={clsx(
           'text-13 leading-16 font-medium text-r-neutral-title-1 hover:text-r-blue-default',
@@ -62,7 +61,7 @@ export const ChainItem: React.FC<Props> = ({
       </span>
       {isAppChain ? (
         <Tooltip
-          overlayClassName="app-chain-tooltip"
+          classNames={{ root: 'app-chain-tooltip' }}
           title={t('component.ChainItem.appChain', { chain: name })}
         >
           <div

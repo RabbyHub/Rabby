@@ -204,7 +204,7 @@ export const BridgeShowMore = ({
         {quoteLoading ? (
           <Skeleton.Input
             active
-            className="rounded"
+            classNames={{ root: 'rounded', content: 'rounded' }}
             style={{
               width: 52,
               height: 12,
@@ -301,7 +301,7 @@ export const BridgeShowMore = ({
                     offset: [10, 0],
                   }}
                   placement={'topRight'}
-                  overlayClassName="rectangle"
+                  classNames={{ root: 'rectangle' }}
                   title={
                     <div className="flex flex-col gap-4 py-[5px] text-13">
                       <div>
@@ -405,7 +405,7 @@ export const BridgeShowMore = ({
             name={
               <Tooltip
                 placement={'topLeft'}
-                overlayClassName="rectangle"
+                classNames={{ root: 'rectangle' }}
                 title={t('page.swap.preferMEVTip')}
               >
                 <span>{t('page.swap.preferMEV')}</span>
@@ -415,10 +415,10 @@ export const BridgeShowMore = ({
           >
             <Tooltip
               placement={'topRight'}
-              arrowPointAtCenter
+              arrow={{ pointAtCenter: true }}
               // Arrow center: 13px right inset + half its 22px container.
               align={{ offset: [24, -4] }}
-              overlayClassName="rectangle"
+              classNames={{ root: 'rectangle' }}
               title={t('page.swap.preferMEVTip')}
             >
               <Switch
@@ -1224,7 +1224,7 @@ export const DirectSignGasInfo = ({
           {fallbackSourceSelector ?? sourceSelector}
           <Skeleton.Input
             active
-            className="rounded"
+            classNames={{ root: 'rounded', content: 'rounded' }}
             style={{
               width: 52,
               height: 12,

@@ -128,7 +128,7 @@ export const StepInput: React.FC<StepInputProps> = ({
         >
           <Tooltip
             placement="top"
-            overlayClassName={clsx('rectangle')}
+            classNames={{ root: clsx('rectangle') }}
             title={maxTooltip}
           >
             <RcIconPlusCC className="opacity-50" />

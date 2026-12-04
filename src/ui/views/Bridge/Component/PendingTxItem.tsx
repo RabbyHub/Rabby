@@ -6,8 +6,7 @@ import { isSameAddress, useWallet } from '@/ui/utils';
 import IconUnknown from '@/ui/assets/token-default.svg';
 import { useRabbySelector } from '@/ui/store';
 import type { BridgeTxHistoryItem } from '@/background/service/transactionHistory';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { Image } from 'antd';
+import { Image, Tooltip } from 'antd';
 import { BridgeHistory } from '@rabby-wallet/rabby-api/dist/types';
 import { DrawerProps } from 'antd';
 import { Popup } from '@/ui/component';
@@ -37,10 +36,7 @@ const TokenWithChain = ({ token, chain }: { token: string; chain: string }) => {
         width={20}
         height={20}
       />
-      <TooltipWithMagnetArrow
-        title={chainItem?.name}
-        className="rectangle w-max"
-      >
+      <Tooltip title={chainItem?.name} classNames={{ root: 'rectangle w-max' }}>
         <img
           className="absolute left-[10px] top-[-2px] h-12 w-12 rounded-full object-cover"
           src={chainItem?.logo || IconUnknown}
@@ -48,7 +44,7 @@ const TokenWithChain = ({ token, chain }: { token: string; chain: string }) => {
           width={12}
           height={12}
         />
-      </TooltipWithMagnetArrow>
+      </Tooltip>
     </div>
   );
 };
@@ -272,23 +268,25 @@ export const BridgePendingTxItem = ({
       </BridgeProgressCard>
       <Popup
         placement="bottom"
-        visible={detailVisible}
+        open={detailVisible}
         onClose={() => setDetailVisible(false)}
         closable={true}
-        contentWrapperStyle={{
-          height: '440px',
+        styles={{
+          wrapper: {
+            height: '440px',
+          },
+          body: {
+            padding: 0,
+            height: '440px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            background: 'var(--r-neutral-bg2, #F2F4F7)',
+            borderTopLeftRadius: '16px',
+            borderTopRightRadius: '16px',
+          },
         }}
-        destroyOnClose
-        bodyStyle={{
-          padding: 0,
-          height: '440px',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          background: 'var(--r-neutral-bg2, #F2F4F7)',
-          borderTopLeftRadius: '16px',
-          borderTopRightRadius: '16px',
-        }}
+        destroyOnHidden
         isSupportDarkMode
         isNew
         getContainer={getContainer}

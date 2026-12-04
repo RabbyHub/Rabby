@@ -91,7 +91,7 @@ export const useInitCheck = (addressDesc?: AddrDescResponse['desc']) => {
           okText: t('global.proceedButton'),
           cancelText: t('global.cancelButton'),
           cancelButtonProps: {
-            type: 'ghost',
+            ghost: true,
             className: 'text-r-blue-default border-r-blue-default',
           },
           onOk() {

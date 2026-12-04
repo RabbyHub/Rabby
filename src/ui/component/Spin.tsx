@@ -35,7 +35,7 @@ export default ({
         />
       }
       spinning={spinning}
-      wrapperClassName={className}
+      classNames={{ root: className }}
       size={size}
     >
       {children}

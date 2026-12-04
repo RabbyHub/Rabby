@@ -311,8 +311,8 @@ export const ProtocolSelectorPopup = ({
 
   return (
     <Popup
-      visible={visible}
-      height={540}
+      open={visible}
+      size={540}
       isNew
       isSupportDarkMode
       className="staking-selector-popup"
@@ -414,8 +414,8 @@ export const ChainSelectorPopup = ({
 
   return (
     <Popup
-      visible={visible}
-      height={540}
+      open={visible}
+      size={540}
       isNew
       isSupportDarkMode
       className="staking-selector-popup"

@@ -3,7 +3,7 @@ import { getGasLevelI18nKey } from '@/ui/utils/trans';
 import { findChain } from '@/utils/chain';
 import type { TempoFeeTokenOption } from '@/utils/tempo';
 import { calcMaxPriorityFee } from '@/utils/transaction';
-import { Skeleton } from 'antd';
+import { Skeleton, Tooltip } from 'antd';
 import clsx from 'clsx';
 import type { ComponentProps } from 'react';
 import React, {
@@ -15,7 +15,6 @@ import React, {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReactComponent as RcIconInfo } from 'ui/assets/info-cc.svg';
-import { TooltipV6 } from '@/ui/component/Tooltip/TooltipV6';
 
 import { buildDirectSignSummary, calcGasAccountUsd } from './directSignSummary';
 import { SignMainnetCustomGasSheet } from './SignMainnetCustomGasSheet';
@@ -630,9 +629,9 @@ export const SignMainnetGasSelectorHeader = ({
   const levelText = t(getGasLevelI18nKey(selectedGas?.level || 'normal'));
   const gasAccountInfoTooltip =
     displayGasMethod === 'gasAccount' ? (
-      <TooltipV6
+      <Tooltip
         placement="top"
-        overlayClassName="rectangle w-[max-content]"
+        classNames={{ root: 'rectangle w-[max-content]' }}
         title={
           <div onClick={(e) => e.stopPropagation()}>
             <div>{t('page.signTx.gasAccount.description')}</div>
@@ -663,7 +662,7 @@ export const SignMainnetGasSelectorHeader = ({
             onClick={(e) => e.stopPropagation()}
           />
         </span>
-      </TooltipV6>
+      </Tooltip>
     ) : null;
   const gasMethodQuickSwitch =
     gasMethod && props.onChangeGasMethod && !props.disabled ? (
@@ -775,7 +774,7 @@ export const SignMainnetGasSelectorHeader = ({
       {!props.isReady ? (
         <Skeleton.Input
           active
-          className="rounded"
+          classNames={{ root: 'rounded', content: 'rounded' }}
           style={{
             width: 84,
             height: 16,
@@ -801,7 +800,7 @@ export const SignMainnetGasSelectorHeader = ({
       {!props.isReady ? (
         <Skeleton.Input
           active
-          className="rounded"
+          classNames={{ root: 'rounded', content: 'rounded' }}
           style={{
             width: 84,
             height: 16,
@@ -854,7 +853,7 @@ export const SignMainnetGasSelectorHeader = ({
   const rightNode = !props.isReady ? (
     <Skeleton.Input
       active
-      className="rounded"
+      classNames={{ root: 'rounded', content: 'rounded' }}
       style={{
         width: 60,
         height: 16,

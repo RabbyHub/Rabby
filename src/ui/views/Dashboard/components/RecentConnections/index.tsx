@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { openInTab } from 'ui/utils';
 import ConnectionList from './ConnectionList';
-import './style.less';
+import './style.css';
 import clsx from 'clsx';
 import { SvgIconCross } from '@/ui/assets';
 import { usePermissionStore } from '@/ui/state/permission';
@@ -92,7 +92,7 @@ const RecentConnections = ({
       okText: t('global.Confirm'),
       width: 360,
       onOk: removeAll,
-      autoFocusButton: null,
+      focusable: { autoFocusButton: null },
       closeIcon: (
         <SvgIconCross className="w-14 fill-current text-r-neutral-body" />
       ),
@@ -197,11 +197,11 @@ export const RecentConnectionsPopup: React.FC<RecentConnectionsProps> = ({
 }) => {
   return (
     <Popup
-      visible={visible}
+      open={visible}
       onClose={onClose}
-      height={488}
-      bodyStyle={{ height: '100%', padding: '0 20px 0 20px' }}
-      destroyOnClose
+      size={488}
+      styles={{ body: { height: '100%', padding: '0 20px 0 20px' } }}
+      destroyOnHidden
       className="settings-popup-wrapper"
       isSupportDarkMode
     >

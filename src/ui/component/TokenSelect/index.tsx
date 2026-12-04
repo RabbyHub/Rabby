@@ -52,7 +52,7 @@ interface CommonProps {
       }) => React.ReactNode)
     | React.ReactNode;
   disabledTips?: React.ReactNode;
-  drawerHeight?: string | number;
+  drawerHeight?: number;
   supportChains?: CHAINS_ENUM[];
   getContainer?: DrawerProps['getContainer'];
   onStartSelectChain?: () => void;

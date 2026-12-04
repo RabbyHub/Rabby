@@ -206,16 +206,18 @@ export const EditMarginModal: React.FC<EditMarginPopupProps> = ({
 
   return (
     <Modal
-      bodyStyle={{ padding: 0, maxHeight: 'unset' }}
-      centered
-      destroyOnClose
-      closable
-      maskStyle={{
-        zIndex: 1000,
-        backdropFilter: 'blur(8px)',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+      styles={{
+        body: { padding: 0, maxHeight: 'unset' },
+        mask: {
+          zIndex: 1000,
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
       }}
-      visible={visible}
+      centered
+      destroyOnHidden
+      closable
+      open={visible}
       onCancel={onCancel}
       footer={null}
       width={400}

@@ -501,12 +501,12 @@ export const SignMainnetCustomGasSheet = ({
   return (
     <Popup
       isNew
-      height="auto"
-      visible={visible}
+      size="auto"
+      open={visible}
       title={t('page.signTx.gasSelectorTitle')}
       className={clsx('gas-modal', uiType.isPop && 'is-popup')}
       onCancel={handleClose}
-      destroyOnClose
+      destroyOnHidden
       closable
       isSupportDarkMode
       getContainer={getContainer}
@@ -556,7 +556,7 @@ export const SignMainnetCustomGasSheet = ({
           {t('page.signTx.gasPriceTitle')}
         </div>
         <Tooltip
-          overlayClassName="rectangle"
+          classNames={{ root: 'rectangle' }}
           title={
             disabled ? t('page.signTx.gasNotRequireForSafeTransaction') : null
           }
@@ -593,14 +593,14 @@ export const SignMainnetCustomGasSheet = ({
                         ref={customerInputRef}
                         autoFocus={selectedGas?.level === item.level}
                         min={0}
-                        bordered={false}
+                        variant="borderless"
                         disabled={disabled}
                       />
                     )
                   ) : (
                     <Tooltip
                       title={new BigNumber(item.price / 1e9).toFixed()}
-                      overlayClassName="rectangle"
+                      classNames={{ root: 'rectangle' }}
                     >
                       <div>
                         {new BigNumber(item.price / 1e9).toFixed().slice(0, 8)}
@@ -612,7 +612,10 @@ export const SignMainnetCustomGasSheet = ({
                   {item.level === 'custom' ? (
                     notSelectCustomGasAndIsNil ? null : isLoadingGas ? (
                       <Skeleton.Input
-                        className="w-[44px] h-[12px] rounded"
+                        classNames={{
+                          root: 'w-[44px] h-[12px] rounded',
+                          content: 'w-[44px] h-[12px] rounded',
+                        }}
                         active
                       />
                     ) : (
@@ -671,7 +674,7 @@ export const SignMainnetCustomGasSheet = ({
                       <li>{t('page.signTx.eip1559Desc2')}</li>
                     </ol>
                   }
-                  overlayClassName="rectangle"
+                  classNames={{ root: 'rectangle' }}
                 >
                   <IconInfoSVG className="mt-2 ml-2 text-r-neutral-foot" />
                 </Tooltip>
@@ -683,7 +686,7 @@ export const SignMainnetCustomGasSheet = ({
                     ? t('page.signTx.maxPriorityFeeDisabledAlert')
                     : undefined
                 }
-                overlayClassName="rectangle"
+                classNames={{ root: 'rectangle' }}
               >
                 <div className="priority-slider-body">
                   <Input

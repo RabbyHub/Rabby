@@ -12,14 +12,13 @@ import { TxId, TxInterAddressExplain } from '@/ui/component';
 import { DesktopTokenChange } from './DesktopTokenChange';
 import { useTranslation } from 'react-i18next';
 import { useRabbySelector } from '@/ui/store';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import IconUnknown from 'ui/assets/token-default.svg';
 import { ellipsis } from '@/ui/utils/address';
 import { DesktopTxExplain } from './DesktopTxExplain';
 import { TxHistoryItemRow } from '@/db/schema/history';
 import { ReactComponent as RcIconCopyCC } from 'ui/assets/icon-copy-cc.svg';
 import { copyTextToClipboard } from '@/ui/utils/clipboard';
-import { message } from 'antd';
+import { message, Tooltip } from 'antd';
 
 type HistoryItemProps = {
   data: TxHistoryItemRow & { isGasDeposit?: boolean };
@@ -49,9 +48,9 @@ export const DesktopHistoryItem = ({ data }: HistoryItemProps) => {
       )}
     >
       {isScam && (
-        <TooltipWithMagnetArrow
+        <Tooltip
           title={t('page.transactions.txHistory.scamToolTip')}
-          className="rectangle w-[max-content]"
+          classNames={{ root: 'rectangle w-[max-content]' }}
         >
           <div
             className="tag-scam absolute top-0 text-[12px] leading-[14px] text-r-neutral-foot left-0 px-[6px] py-[3px] bg-r-neutral-card2"
@@ -59,7 +58,7 @@ export const DesktopHistoryItem = ({ data }: HistoryItemProps) => {
           >
             {t('global.scamTx')}
           </div>
-        </TooltipWithMagnetArrow>
+        </Tooltip>
       )}
 
       {/* Column 1 - Time */}

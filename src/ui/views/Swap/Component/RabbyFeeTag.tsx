@@ -53,10 +53,11 @@ export const RabbyFeeTag = ({
         placement="topRight"
         // Anchor to the tag's right edge: the question center is 12px inward
         // and its top is 2px below the tag. Preserve the existing arrow position.
-        align={{ points: ['br', 'tr'], offset: [11, -4] }}
+        // The bubble sits 11px above the tag, leaving room for its 7px arrow.
+        align={{ points: ['br', 'tr'], offset: [11, -11] }}
         autoAdjustOverflow={false}
         trigger={['hover', 'focus', 'click']}
-        overlayClassName="rabby-fee-discount-popover"
+        classNames={{ root: 'rabby-fee-discount-popover' }}
         content={
           <>
             <div className="px-8 mb-8 text-13 font-medium leading-[normal] text-r-neutral-title-1">

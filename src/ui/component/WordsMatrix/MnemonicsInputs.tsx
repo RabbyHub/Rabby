@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { Dropdown, Input, Menu, message, Popover } from 'antd';
+import { Dropdown, Input, Menu, message, Popover, Tooltip } from 'antd';
 import type { MenuProps } from 'antd';
 import { wordlist } from '@scure/bip39/wordlists/english';
 
@@ -11,7 +11,6 @@ import clsx from 'clsx';
 import { cn } from '@/ui/utils/cn';
 import useTypingMnemonics from '@/ui/hooks/useTypingMnemonics';
 import DebouncedInput from '../DebouncedInput';
-import { TooltipWithMagnetArrow } from '../Tooltip/TooltipWithMagnetArrow';
 
 import styles from './MnemonicsInputs.module.css';
 import { Trans, useTranslation } from 'react-i18next';
@@ -310,29 +309,28 @@ function MnemonicsInputs({
         <Dropdown
           placement="bottomLeft"
           trigger={['click']}
-          visible={dropdownVisible}
-          onVisibleChange={handleDropdownVisibleChange}
+          open={dropdownVisible}
+          onOpenChange={handleDropdownVisibleChange}
           getPopupContainer={() => dropdownTriggerRef.current || document.body}
-          overlay={
+          popupRender={() => (
             <Menu
               className={clsx(
                 styles.inputMenu,
                 'py-8px rounded-[8px] bg-r-neutral-bg-1',
                 UI_TYPE.isPop && 'max-h-[334px] overflow-y-auto'
               )}
-            >
-              {(showAllMenuOptions
-                ? [...DISPLAYED_MNEMONICS_COUNTS, ...MORE_MNEMONICS_COUNTS]
-                : DISPLAYED_MNEMONICS_COUNTS
-              ).map((count) => {
-                return (
-                  <Menu.Item
-                    className="h-[38px] py-0 px-[8px] text-r-neutral-title-1 hover:bg-transparent"
-                    key={`countSelector-${count}`}
-                    onClick={() => {
-                      applyMnemonicsCount(count);
-                    }}
-                  >
+              items={[
+                ...(showAllMenuOptions
+                  ? [...DISPLAYED_MNEMONICS_COUNTS, ...MORE_MNEMONICS_COUNTS]
+                  : DISPLAYED_MNEMONICS_COUNTS
+                ).map((count) => ({
+                  key: `countSelector-${count}`,
+                  className:
+                    'h-[38px] py-0 px-[8px] text-r-neutral-title-1 hover:bg-transparent',
+                  onClick: () => {
+                    applyMnemonicsCount(count);
+                  },
+                  label: (
                     <div className="text-wrapper whitespace-nowrap">
                       <Trans
                         t={t}
@@ -350,116 +348,110 @@ function MnemonicsInputs({
                         words
                       </Trans>
                     </div>
-                  </Menu.Item>
-                );
-              })}
-
-              {showAllMenuOptions && (
-                <>
-                  {NEED_PASSPHRASE_MNEMONICS_COUNTS.map((count) => {
-                    return (
-                      <Menu.Item
-                        className="h-[38px] py-0 px-[8px] hover:bg-transparent"
-                        key={`countSelector-need-passphrase-${count}`}
-                        style={{ color: 'var(--r-neutral-body)' }}
-                        onClick={() => {
+                  ),
+                })),
+                ...(showAllMenuOptions
+                  ? [
+                      ...NEED_PASSPHRASE_MNEMONICS_COUNTS.map((count) => ({
+                        key: `countSelector-need-passphrase-${count}`,
+                        className:
+                          'h-[38px] py-0 px-[8px] hover:bg-transparent',
+                        style: { color: 'var(--r-neutral-body)' },
+                        onClick: () => {
                           applyMnemonicsCount(count, {
                             needPassphrase: true,
                           });
-                        }}
-                      >
-                        <div className="text-wrapper whitespace-nowrap">
-                          <Trans
-                            t={t}
-                            i18nKey="page.newAddress.seedPhrase.wordPhraseAndPassphrase"
-                            values={{ count }}
-                          >
-                            My seed phrase has
-                            <b
-                              style={{
-                                color: 'var(--r-blue-default, #7084ff)',
-                              }}
+                        },
+                        label: (
+                          <div className="text-wrapper whitespace-nowrap">
+                            <Trans
+                              t={t}
+                              i18nKey="page.newAddress.seedPhrase.wordPhraseAndPassphrase"
+                              values={{ count }}
                             >
-                              {{ count } as any}
-                            </b>
-                            with password
-                          </Trans>
-                        </div>
-                      </Menu.Item>
-                    );
-                  })}
-
-                  {SLIP39_MNEMONICS_COUNTS.map(({ passphrase }) => {
-                    return (
-                      <Menu.Item
-                        className="h-[38px] py-0 px-[8px] hover:bg-transparent"
-                        key={`countSelector-need-passphrase-${passphrase}`}
-                        style={{ color: 'var(--r-neutral-body)' }}
-                        onClick={() => {
+                              My seed phrase has
+                              <b
+                                style={{
+                                  color: 'var(--r-blue-default, #7084ff)',
+                                }}
+                              >
+                                {{ count } as any}
+                              </b>
+                              with password
+                            </Trans>
+                          </div>
+                        ),
+                      })),
+                      ...SLIP39_MNEMONICS_COUNTS.map(({ passphrase }) => ({
+                        key: `countSelector-need-passphrase-${passphrase}`,
+                        className:
+                          'h-[38px] py-0 px-[8px] hover:bg-transparent',
+                        style: { color: 'var(--r-neutral-body)' },
+                        onClick: () => {
                           applyMnemonicsCount(DEFAULT_MEMONICS_COUNT, {
                             needPassphrase: passphrase,
                             isSlip39: true,
                           });
-                        }}
-                      >
-                        <div className="text-wrapper whitespace-nowrap">
-                          {passphrase ? (
-                            <Trans
-                              t={t}
-                              i18nKey="page.newAddress.seedPhrase.slip39SeedPhraseWithPassphrase"
-                              values={{ SLIP39: 'SLIP 39' }}
-                            >
-                              My seed phrase is
-                              <b
-                                style={{
-                                  color: 'var(--r-blue-default, #7084ff)',
-                                }}
-                              ></b>
-                              with password
-                            </Trans>
-                          ) : (
-                            <Trans
-                              t={t}
-                              i18nKey="page.newAddress.seedPhrase.slip39SeedPhrase"
-                              values={{ SLIP39: 'SLIP 39' }}
-                            >
-                              My seed phrase is
-                              <b
-                                style={{
-                                  color: 'var(--r-blue-default, #7084ff)',
-                                }}
-                              ></b>
-                            </Trans>
-                          )}
-                        </div>
-                      </Menu.Item>
-                    );
-                  })}
-                </>
-              )}
-
-              {!showAllMenuOptions && (
-                <Menu.Item
-                  key="mnemonics-menu-show-more"
-                  className="mnemonics-show-more-item h-auto py-0 px-[8px] hover:bg-transparent text-12"
-                  onClick={handleToggleShowMore}
-                >
-                  <div className="text-wrapper show-more flex items-center justify-start text-r-neutral-foot">
-                    <span>
-                      {t('page.newAddress.seedPhrase.showMoreOptions')}
-                    </span>
-                    <RcIconArrowCC
-                      className={clsx(
-                        'ml-[6px] w-[12px] h-[12px] text-r-neutral-foot transition-transform',
-                        showAllMenuOptions && 'rotate-180'
-                      )}
-                      viewBox="0 0 16 16"
-                    />
-                  </div>
-                </Menu.Item>
-              )}
-            </Menu>
-          }
+                        },
+                        label: (
+                          <div className="text-wrapper whitespace-nowrap">
+                            {passphrase ? (
+                              <Trans
+                                t={t}
+                                i18nKey="page.newAddress.seedPhrase.slip39SeedPhraseWithPassphrase"
+                                values={{ SLIP39: 'SLIP 39' }}
+                              >
+                                My seed phrase is
+                                <b
+                                  style={{
+                                    color: 'var(--r-blue-default, #7084ff)',
+                                  }}
+                                ></b>
+                                with password
+                              </Trans>
+                            ) : (
+                              <Trans
+                                t={t}
+                                i18nKey="page.newAddress.seedPhrase.slip39SeedPhrase"
+                                values={{ SLIP39: 'SLIP 39' }}
+                              >
+                                My seed phrase is
+                                <b
+                                  style={{
+                                    color: 'var(--r-blue-default, #7084ff)',
+                                  }}
+                                ></b>
+                              </Trans>
+                            )}
+                          </div>
+                        ),
+                      })),
+                    ]
+                  : [
+                      {
+                        key: 'mnemonics-menu-show-more',
+                        className:
+                          'mnemonics-show-more-item h-auto py-0 px-[8px] hover:bg-transparent text-12',
+                        onClick: handleToggleShowMore,
+                        label: (
+                          <div className="text-wrapper show-more flex items-center justify-start text-r-neutral-foot">
+                            <span>
+                              {t('page.newAddress.seedPhrase.showMoreOptions')}
+                            </span>
+                            <RcIconArrowCC
+                              className={clsx(
+                                'ml-[6px] w-[12px] h-[12px] text-r-neutral-foot transition-transform',
+                                showAllMenuOptions && 'rotate-180'
+                              )}
+                              viewBox="0 0 16 16"
+                            />
+                          </div>
+                        ),
+                      },
+                    ]),
+              ]}
+            />
+          )}
         >
           <div
             ref={dropdownTriggerRef}
@@ -570,7 +562,8 @@ function MnemonicsInputs({
           return (
             <Popover
               key={`word-item-${idx}`}
-              overlayClassName={styles.suggestionsPopover}
+              classNames={{ root: styles.suggestionsPopover }}
+              arrow={false}
               align={{
                 offset: [0, -4],
               }}
@@ -601,7 +594,7 @@ function MnemonicsInputs({
                 </div>
               }
               placement="bottomRight"
-              visible={isCurrentFocusing && suggestionList.length > 0 && !valid}
+              open={isCurrentFocusing && suggestionList.length > 0 && !valid}
             >
               <div
                 key={`word-item-${idx}`}
@@ -622,13 +615,12 @@ function MnemonicsInputs({
                 onMouseEnter={() => handleMouseEnter(idx)}
                 onMouseLeave={() => handleMouseLeave(idx)}
               >
-                <TooltipWithMagnetArrow
-                  overlayClassName="rectangle w-[max-content]"
+                <Tooltip
+                  classNames={{ root: 'rectangle w-[max-content]' }}
                   align={{ offset: [0, 20] }}
                   title={word}
-                  disableLeft
                   placement="top"
-                  visible={
+                  open={
                     !!(
                       word &&
                       (focusing.index === idx ||
@@ -681,7 +673,7 @@ function MnemonicsInputs({
                       onWordUpdated(idx, newVal);
                     }}
                   />
-                </TooltipWithMagnetArrow>
+                </Tooltip>
                 <div
                   className={cn(styles.numberFlag, {
                     'opacity-50':

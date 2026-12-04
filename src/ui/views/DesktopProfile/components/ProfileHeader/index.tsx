@@ -49,7 +49,8 @@ export const ProfileHeader: React.FC<{
             </div>
             <Popover
               placement="bottom"
-              overlayClassName="global-qr-code-popover"
+              arrow={false}
+              classNames={{ root: 'global-qr-code-popover' }}
               trigger={'click'}
               content={
                 <div>

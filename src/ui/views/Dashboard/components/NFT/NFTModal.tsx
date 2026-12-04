@@ -126,7 +126,7 @@ const NFTModal = ({ onClose, data, collectionName }: ContentProps) => {
             ? t('page.dashboard.nft.modal.sendTooltip')
             : null
         }
-        overlayClassName="rectangle"
+        classNames={{ root: 'rectangle' }}
       >
         <Button
           block

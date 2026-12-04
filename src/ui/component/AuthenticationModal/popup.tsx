@@ -154,10 +154,10 @@ const AuthenticationPopup = ({
         { 'has-desc': !!description },
         containerClassName
       )}
-      visible={visible}
+      open={visible}
       title={title}
       onCancel={handleCancel}
-      height={height}
+      size={height}
       isSupportDarkMode
       getContainer={getContainer}
       push={false}

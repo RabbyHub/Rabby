@@ -207,7 +207,10 @@ const Content: React.FC<Props> = (props) => {
                   {loading ? (
                     <Skeleton.Input
                       active
-                      className="w-[120px] h-[16px] rounded-[4px] block"
+                      classNames={{
+                        root: 'w-[120px] h-[16px] rounded-[4px] block',
+                        content: 'w-[120px] h-[16px] rounded-[4px] block',
+                      }}
                     />
                   ) : (
                     <>
@@ -249,7 +252,10 @@ const Content: React.FC<Props> = (props) => {
                   {loading ? (
                     <Skeleton.Input
                       active
-                      className="w-[120px] h-[16px] rounded-[4px] block"
+                      classNames={{
+                        root: 'w-[120px] h-[16px] rounded-[4px] block',
+                        content: 'w-[120px] h-[16px] rounded-[4px] block',
+                      }}
                     />
                   ) : (
                     <>
@@ -268,7 +274,10 @@ const Content: React.FC<Props> = (props) => {
                   {loading ? (
                     <Skeleton.Input
                       active
-                      className="w-[120px] h-[16px] rounded-[4px] block"
+                      classNames={{
+                        root: 'w-[120px] h-[16px] rounded-[4px] block',
+                        content: 'w-[120px] h-[16px] rounded-[4px] block',
+                      }}
                     />
                   ) : (
                     <>
@@ -321,7 +330,10 @@ const Content: React.FC<Props> = (props) => {
                       {t('page.desktopProfile.nft.detail.supportPlatform')}{' '}
                     </div>
                     <div>
-                      <Tooltip title="OpenSea" overlayClassName="rectangle">
+                      <Tooltip
+                        title="OpenSea"
+                        classNames={{ root: 'rectangle' }}
+                      >
                         <img
                           src={IconOpenSea}
                           className="w-[16px] h-[16px]"
@@ -343,7 +355,10 @@ const Content: React.FC<Props> = (props) => {
                   <div className="flex items-center h-full">
                     <Skeleton.Input
                       active
-                      className="w-[120px] h-[16px] rounded-[4px] block"
+                      classNames={{
+                        root: 'w-[120px] h-[16px] rounded-[4px] block',
+                        content: 'w-[120px] h-[16px] rounded-[4px] block',
+                      }}
                     />
                   </div>
                 ) : nftDetail?.best_offer_order ? (
@@ -617,19 +632,21 @@ export const NFTDetailModal: React.FC<Props> = (props) => {
       width={796}
       centered
       footer={null}
-      bodyStyle={{
-        maxHeight: 'unset',
-        padding: 0,
-      }}
-      maskStyle={{
-        background: 'rgba(0, 0, 0, 0.30)',
-        backdropFilter: 'blur(8px)',
+      styles={{
+        body: {
+          maxHeight: 'unset',
+          padding: 0,
+        },
+        mask: {
+          background: 'rgba(0, 0, 0, 0.30)',
+          backdropFilter: 'blur(8px)',
+        },
       }}
       className="modal-support-darkmode"
       closeIcon={
         <RcIconCloseCC className="w-[20px] h-[20px] text-r-neutral-foot" />
       }
-      destroyOnClose
+      destroyOnHidden
     >
       <Content {...props}></Content>
     </Modal>

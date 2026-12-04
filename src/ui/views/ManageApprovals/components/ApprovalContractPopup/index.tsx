@@ -47,16 +47,18 @@ export const ApprovalContractPopup: React.FC = () => {
     items.length > 0 && items.every((item) => contractDraftMap[item.key]);
   return (
     <Popup
-      visible={Boolean(focusedContract)}
+      open={Boolean(focusedContract)}
       onCancel={() => {
         setFocusedContract(null);
         setContractDraftMap({});
       }}
       closable={false}
-      height={540}
+      size={540}
       isSupportDarkMode
-      bodyStyle={{
-        padding: 0,
+      styles={{
+        body: {
+          padding: 0,
+        },
       }}
     >
       <div className="bg-r-neutral-bg-2 rounded-t-[16px] h-full pt-[20px] px-[20px]">

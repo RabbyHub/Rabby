@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ReactComponent as RcIconInfo } from 'ui/assets/info-cc.svg';
 import { useWallet } from 'ui/utils';
 import { perpsToast } from '../PerpsToast';
-import './FloatingWidgetToggle.less';
+import './FloatingWidgetToggle.css';
 
 const CheckboxIcon = ({ checked }: { checked: boolean }) =>
   checked ? (
@@ -137,7 +137,7 @@ export const FloatingWidgetToggle = () => {
       <Tooltip
         placement="top"
         trigger="hover"
-        overlayClassName="desktop-perps-floating-widget-tooltip rectangle"
+        classNames={{ root: 'desktop-perps-floating-widget-tooltip rectangle' }}
         title={t('page.perpsPro.userInfo.floatingWidget.tooltip')}
       >
         <span className="desktop-perps-floating-widget-info">

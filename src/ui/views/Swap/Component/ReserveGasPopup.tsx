@@ -236,7 +236,7 @@ export const ReserveGasPopup = (props: ReserveGasContentProps & PopupProps) => {
   return (
     <Popup
       title={t('component.ReserveGasPopup.title')}
-      height={454}
+      size={454}
       isSupportDarkMode
       isNew
       {...otherPopupProps}
@@ -289,10 +289,10 @@ export const SendReserveGasPopup = (
   return (
     <Popup
       title={t('component.ReserveGasPopup.title')}
-      height={454}
+      size={454}
       isSupportDarkMode
       isNew
-      maskClosable
+      mask={{ closable: true }}
       {...otherPopupProps}
       onClose={handleClose}
     >
@@ -304,28 +304,40 @@ export const SendReserveGasPopup = (
               style={{
                 height: 66,
               }}
-              className="h-[66px] rounded-[8px]"
+              classNames={{
+                root: 'h-[66px] rounded-[8px]',
+                content: 'h-[66px] rounded-[8px]',
+              }}
             />
             <Skeleton.Input
               active
               style={{
                 height: 66,
               }}
-              className="h-[66px] rounded-[8px]"
+              classNames={{
+                root: 'h-[66px] rounded-[8px]',
+                content: 'h-[66px] rounded-[8px]',
+              }}
             />
             <Skeleton.Input
               active
               style={{
                 height: 66,
               }}
-              className="h-[66px] rounded-[8px]"
+              classNames={{
+                root: 'h-[66px] rounded-[8px]',
+                content: 'h-[66px] rounded-[8px]',
+              }}
             />
             <Skeleton.Input
               active
               style={{
                 height: 66,
               }}
-              className="h-[66px] rounded-[8px]"
+              classNames={{
+                root: 'h-[66px] rounded-[8px]',
+                content: 'h-[66px] rounded-[8px]',
+              }}
             />
             <div
               className={clsx(

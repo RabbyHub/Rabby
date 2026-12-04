@@ -59,7 +59,7 @@ export type PerpsDepositAmountPopupProps = PopupProps & {
 };
 
 export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = ({
-  visible,
+  open: visible,
   quoteLoading,
   bridgeQuote,
   isPreparingSign,
@@ -371,13 +371,13 @@ export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = (
   return (
     <Popup
       placement="bottom"
-      height={400}
+      size={400}
       isSupportDarkMode
-      bodyStyle={{ padding: 0 }}
-      destroyOnClose
+      styles={{ body: { padding: 0 } }}
+      destroyOnHidden
       push={false}
       closable
-      visible={visible}
+      open={visible}
       onCancel={onClose}
     >
       <div className="flex flex-col h-full bg-r-neutral-bg2 rounded-t-[16px]">
@@ -502,7 +502,10 @@ export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = (
               <div className="mb-10 h-[18px] flex flex-row items-center justify-center">
                 <Skeleton.Button
                   active={true}
-                  className="h-[16px] mb-8 block rounded-[4px]"
+                  classNames={{
+                    root: 'h-[16px] mb-8 block rounded-[4px]',
+                    content: 'h-[16px] mb-8 block rounded-[4px]',
+                  }}
                   style={{ width: 128 }}
                 />
               </div>
@@ -514,7 +517,7 @@ export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = (
                   })}
                 </div>
                 <Tooltip
-                  overlayClassName={clsx('rectangle')}
+                  classNames={{ root: clsx('rectangle') }}
                   placement="top"
                   title={t(
                     'page.perps.depositAmountPopup.estReceiveTooltipV2',
@@ -602,7 +605,7 @@ export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = (
       </div>
 
       <TokenSelectPopup
-        visible={tokenVisible}
+        open={tokenVisible}
         tokenListLoading={tokenListLoading}
         changeAccount={async () => {
           if (currentPerpsAccount) {

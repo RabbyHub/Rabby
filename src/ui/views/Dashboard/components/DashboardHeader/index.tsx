@@ -269,11 +269,11 @@ const FeedbackResponsePopup = ({
     <Popup
       open={visible}
       title={t('component.feedbackPopup.title')}
-      height={'fit-content'}
+      size={'fit-content'}
       closable={false}
       onCancel={finishViewFeedback}
       onClose={finishViewFeedback}
-      bodyStyle={{ padding: '20px 24px 24px 24px' }}
+      styles={{ body: { padding: '20px 24px 24px 24px' } }}
     >
       <div className="flex max-h-[460px] flex-col">
         <div className="relative flex-1 min-h-0 pl-[8px] overflow-auto">
@@ -385,7 +385,7 @@ const GasAccountEntry = () => {
     <Tooltip
       title={t('page.gasAccount.title')}
       placement="bottom"
-      overlayClassName="rectangle"
+      classNames={{ root: 'rectangle' }}
       align={{
         offset: [0, -6],
       }}

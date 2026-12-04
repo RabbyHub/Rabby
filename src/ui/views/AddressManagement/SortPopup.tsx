@@ -65,8 +65,8 @@ export const AddressSortPopup = ({
         </span>
       }
       closable
-      visible={open}
-      height={258}
+      open={open}
+      size={258}
       onCancel={onCancel}
       isSupportDarkMode
     >

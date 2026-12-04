@@ -37,15 +37,11 @@
     border: 1px solid var(--r-blue-default, #7084ff);
   }
 
-  & :global(.ant-input-group-addon) {
-    border-radius: 0px 8px 8px 0px !important;
-  }
-
   & :global(.anticon-close-circle) {
     font-size: 16px;
   }
 
-  & :global(.ant-btn-primary) {
+  & :global(.ant-input-search-btn) {
     height: 52px;
     min-width: 120px;
     border-radius: 0px 8px 8px 0px !important;

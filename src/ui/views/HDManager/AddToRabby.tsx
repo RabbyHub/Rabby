@@ -1,5 +1,5 @@
 import React from 'react';
-import RcSwitch from 'rc-switch';
+import RcSwitch from '@rc-component/switch';
 import { ReactComponent as RabbySVG } from 'ui/assets/ledger/rabby.svg';
 import { ReactComponent as RabbyGraySVG } from 'ui/assets/ledger/rabby-gray.svg';
 import { ReactComponent as LoadingSVG } from '@/ui/assets/swap/loading.svg';

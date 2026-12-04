@@ -9,7 +9,7 @@ import { pickKeyringThemeIcon } from '@/utils/account';
 import { useWallet, isSameAddress, formatTokenAmount } from 'ui/utils';
 import { useThemeMode } from '@/ui/hooks/usePreference';
 import { KEYRING_TYPE, WALLET_BRAND_CONTENT } from 'consts';
-import './style.less';
+import './style.css';
 import { CommonSignal } from '../ConnectStatus/CommonSignal';
 import { useWalletConnectIcon } from '../WalletConnect/useWalletConnectIcon';
 import { findChain } from '@/utils/chain';
@@ -215,11 +215,11 @@ const AccountSelectDrawer = ({
 
   return (
     <Drawer
-      height={440}
-      className="account-select custom-popup is-support-darkmode"
-      visible={visible}
+      size={440}
+      rootClassName="account-select custom-popup is-support-darkmode"
+      open={visible}
       placement="bottom"
-      maskClosable
+      mask={{ closable: true }}
       onClose={onCancel}
       getContainer={getContainer}
     >
@@ -254,7 +254,7 @@ const AccountSelectDrawer = ({
       <div className="footer">
         <Button
           onClick={onCancel}
-          type="ghost"
+          ghost
           className={clsx(
             'text-r-blue-default',
             'border-r-blue-default',

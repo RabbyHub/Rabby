@@ -82,8 +82,8 @@ export function Permit2Badge({
   return (
     <Tooltip
       // visible
-      overlayClassName="disable-ant-overwrite J_permit2-tooltip"
-      overlay={
+      classNames={{ root: 'disable-ant-overwrite J_permit2-tooltip' }}
+      title={
         <span>
           {/* This approval is approved via Permit2 contract: <br/>{permit2Id} */}
           {t('page.approvals.RevokeApprovalModal.tooltipPermit2', {

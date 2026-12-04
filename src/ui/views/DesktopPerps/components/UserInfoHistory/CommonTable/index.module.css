@@ -11,7 +11,7 @@
     flex-direction: column;
   }
 
-  & :global(.ant-spin-nested-loading) {
+  & :global(.ant-spin) {
     flex: 1;
     overflow: hidden;
     display: flex;

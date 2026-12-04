@@ -93,10 +93,10 @@ export const MnemonicManager: React.FC = () => {
       <MainContainer setting={setting} loading={loading} HDName="Seed Phrase" />
 
       <Modal
-        destroyOnClose
+        destroyOnHidden
         className="AdvancedModal modal-support-darkmode"
         title={t('page.newAddress.hd.customAddressHdPath')}
-        visible={visibleAdvanced}
+        open={visibleAdvanced}
         centered
         width={840}
         footer={[]}

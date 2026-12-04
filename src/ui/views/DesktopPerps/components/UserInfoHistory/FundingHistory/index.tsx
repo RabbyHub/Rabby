@@ -1,7 +1,7 @@
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { splitNumberByStep } from '@/ui/utils';
 import { UserFunding, WsUserFunding } from '@rabby-wallet/hyperliquid-sdk';
-import { ColumnType } from 'antd/lib/table';
+import { ColumnType } from 'antd/es/table';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
 import dayjs from 'dayjs';

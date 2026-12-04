@@ -57,23 +57,25 @@ export const MarginModeModal: React.FC<MarginModeModalProps> = ({
 
   return (
     <Modal
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
       footer={null}
       width={400}
       centered={!positionStyle}
       style={positionStyle}
-      bodyStyle={{
-        padding: 0,
-      }}
-      maskStyle={{
-        zIndex: 1000,
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+      styles={{
+        body: {
+          padding: 0,
+        },
+        mask: {
+          zIndex: 1000,
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
       }}
       closeIcon={
         <SvgIconCross className="w-14 fill-current text-rb-neutral-body" />
       }
-      destroyOnClose
+      destroyOnHidden
       className="modal-support-darkmode desktop-perps-modal-surface  desktop-perps-margin-mode-modal"
     >
       <div className="bg-rb-neutral-bg-0 flex flex-col h-full">

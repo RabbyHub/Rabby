@@ -534,9 +534,9 @@ export const InlineLimitClose: React.FC<InlineLimitCloseProps> = ({
 
       {/* Price input */}
       <ScrollAwareTooltip
-        visible={showPriceTooltip && isPriceValid && !!priceTooltipContent}
+        open={showPriceTooltip && isPriceValid && !!priceTooltipContent}
         placement="top"
-        overlayClassName="rectangle"
+        classNames={{ root: 'rectangle' }}
         title={priceTooltipContent}
       >
         <ThousandsNativeInput
@@ -566,20 +566,20 @@ export const InlineLimitClose: React.FC<InlineLimitCloseProps> = ({
 
       {/* Size input — top: info tooltip, bottom: percentage buttons */}
       <ScrollAwareTooltip
-        visible={
+        open={
           showSizeTooltip &&
           !!sizeTooltipContent &&
           !isSizeOverMax &&
           !(showValidation && sizeNum <= 0)
         }
         placement="top"
-        overlayClassName="rectangle"
+        classNames={{ root: 'rectangle' }}
         title={sizeTooltipContent}
       >
         <ScrollAwareTooltip
-          visible={sizeFocused}
+          open={sizeFocused}
           placement="bottom"
-          overlayClassName="rectangle"
+          classNames={{ root: 'rectangle' }}
           title={
             <div className="flex items-center gap-[6px]">
               {CLOSE_PERCENTAGES.map((pct) => (

@@ -20,13 +20,15 @@ export const EIP7702SupportedChainsPopup: React.FC<EIP7702SupportedChainsPopupPr
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
       closable
-      height={474}
+      size={474}
       isSupportDarkMode
-      bodyStyle={{
-        padding: 0,
+      styles={{
+        body: {
+          padding: 0,
+        },
       }}
     >
       <div

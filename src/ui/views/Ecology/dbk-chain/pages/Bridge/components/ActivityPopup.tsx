@@ -414,12 +414,12 @@ export const ActivityPopup = ({
           {t('page.ecology.dbk.bridge.ActivityPopup.title')}
         </div>
       }
-      visible={visible}
-      height={540}
+      open={visible}
+      size={540}
       closable
       onClose={onClose}
       style={{ fontFamily: "'Lato', sans-serif" }}
-      bodyStyle={{ paddingBottom: 0 }}
+      styles={{ body: { paddingBottom: 0 } }}
     >
       <div className="flex flex-col h-full">
         {isEmpty ? (

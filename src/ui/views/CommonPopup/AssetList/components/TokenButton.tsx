@@ -40,8 +40,8 @@ export function SpecialTokenListPopup({
 
   return (
     <Popup
-      height={494}
-      visible={visible}
+      size={494}
+      open={visible}
       closable
       push={false}
       isNew

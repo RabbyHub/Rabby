@@ -1,8 +1,7 @@
 import { TransactionHistoryItem } from '@/background/service/transactionHistory';
 import { CANCEL_TX_TYPE } from '@/constant';
 import { PageHeader, Popup } from '@/ui/component';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { Button } from 'antd';
+import { Button, Tooltip } from 'antd';
 import clsx from 'clsx';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -62,20 +61,20 @@ export const CancelTxPopup = ({ visible, onClose, onCancelTx, tx }: Props) => {
     <>
       <Popup
         title={t('page.activities.signedTx.CancelTxPopup.title')}
-        visible={visible}
+        open={visible}
         onClose={onClose}
         closable
-        height={232}
+        size={232}
         isSupportDarkMode
         getContainer={getContainer}
       >
         <div className={styles.optionsList}>
           {options.map((item) => {
             return (
-              <TooltipWithMagnetArrow
+              <Tooltip
                 title={item.disabled ? item.tips || '' : ''}
                 key={item.value}
-                className="rectangle w-[max-content]"
+                classNames={{ root: 'rectangle w-[max-content]' }}
               >
                 <div
                   className={clsx(
@@ -99,7 +98,7 @@ export const CancelTxPopup = ({ visible, onClose, onCancelTx, tx }: Props) => {
                   </div>
                   <img src="" alt="" />
                 </div>
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             );
           })}
         </div>

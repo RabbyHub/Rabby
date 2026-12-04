@@ -1,7 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Dropdown, Menu, Tooltip } from 'antd';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
 import { Popup } from '@/ui/component';
@@ -75,26 +74,21 @@ const Content: React.FC<SpotSwapContentProps> = ({
     <Menu
       className="bg-r-neutral-bg-1 min-w-[180px]"
       onClick={(info) => onSelect(info.key as PerpsQuoteAsset)}
-    >
-      {sortedCoins.map((c) => {
-        const bal = getSpotBalance(c);
-        return (
-          <Menu.Item
-            key={c}
-            className="text-r-neutral-title-1 hover:bg-r-blue-light-1"
-          >
-            <div className="flex items-center justify-between gap-12">
-              <CoinOption coin={c} />
-              <span className="text-r-neutral-title-1 font-medium text-13">
-                {new BigNumber(bal)
-                  .decimalPlaces(2, BigNumber.ROUND_DOWN)
-                  .toFixed()}
-              </span>
-            </div>
-          </Menu.Item>
-        );
-      })}
-    </Menu>
+      items={sortedCoins.map((c) => ({
+        key: c,
+        className: 'text-r-neutral-title-1 hover:bg-r-blue-light-1',
+        label: (
+          <div className="flex items-center justify-between gap-12">
+            <CoinOption coin={c} />
+            <span className="text-r-neutral-title-1 font-medium text-13">
+              {new BigNumber(getSpotBalance(c))
+                .decimalPlaces(2, BigNumber.ROUND_DOWN)
+                .toFixed()}
+            </span>
+          </div>
+        ),
+      }))}
+    />
   );
 
   const coinPillClassName = clsx(
@@ -121,7 +115,7 @@ const Content: React.FC<SpotSwapContentProps> = ({
           transitionName=""
           forceRender
           disabled={!!disableSwitch || submitting}
-          overlay={renderCoinMenu(handleToChange)}
+          popupRender={() => renderCoinMenu(handleToChange)}
         >
           <button
             type="button"
@@ -185,7 +179,7 @@ const Content: React.FC<SpotSwapContentProps> = ({
             transitionName=""
             forceRender
             disabled={disableSwitch || submitting}
-            overlay={renderCoinMenu(handleFromChange)}
+            popupRender={() => renderCoinMenu(handleFromChange)}
           >
             <button
               type="button"
@@ -228,7 +222,7 @@ const Content: React.FC<SpotSwapContentProps> = ({
             {t('page.perps.PerpsSpotSwap.estReceive')}:{receiveAmountStr}{' '}
             {toCoin}
             <Tooltip
-              overlayClassName="rectangle w-[max-content]"
+              classNames={{ root: 'rectangle w-[max-content]' }}
               placement="top"
               title={t('page.perps.PerpsSpotSwap.estReceiveTooltip')}
             >
@@ -275,16 +269,16 @@ export const SpotSwapPopup = (
   return (
     <Popup
       placement="bottom"
-      height={450}
+      size={450}
       isSupportDarkMode
-      bodyStyle={{ padding: 0 }}
-      destroyOnClose
+      styles={{ body: { padding: 0 } }}
+      destroyOnHidden
       push={false}
       closable
       {...rest}
     >
       <Content
-        visible={!!props.visible}
+        visible={!!props.open}
         targetAsset={targetAsset}
         sourceAsset={sourceAsset}
         disableSwitch={disableSwitch}

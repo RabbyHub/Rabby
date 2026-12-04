@@ -200,8 +200,8 @@ export const MiniLedgerAction: React.FC<Props> = ({
     return (
       <>
         <Popup
-          height={320}
-          visible={visibleLedgerConnectModal}
+          size={320}
+          open={visibleLedgerConnectModal}
           closable
           onCancel={() => {
             setDirectSigning(false);
@@ -209,8 +209,10 @@ export const MiniLedgerAction: React.FC<Props> = ({
             // props.onCancel?.();
           }}
           title={pendingText}
-          maskStyle={{
-            backgroundColor: 'transparent',
+          styles={{
+            mask: {
+              backgroundColor: 'transparent',
+            },
           }}
           getContainer={getContainer}
           push={false}
@@ -264,8 +266,8 @@ export const MiniLedgerAction: React.FC<Props> = ({
   return (
     <>
       <Popup
-        height={320}
-        visible={visibleLedgerConnectModal}
+        size={320}
+        open={visibleLedgerConnectModal}
         closable
         onCancel={() => {
           setDirectSigning(false);
@@ -273,8 +275,10 @@ export const MiniLedgerAction: React.FC<Props> = ({
           props.onCancel?.();
         }}
         title={pendingText}
-        maskStyle={{
-          backgroundColor: 'transparent',
+        styles={{
+          mask: {
+            backgroundColor: 'transparent',
+          },
         }}
         getContainer={getContainer}
       >

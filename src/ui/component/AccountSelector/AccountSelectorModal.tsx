@@ -169,21 +169,25 @@ export const AccountSelectorModal = ({
     <>
       <Drawer
         title={title}
-        width="400px"
-        height={height}
+        size={height}
         closable={showClosableIcon && !!title}
         placement={'bottom'}
-        visible={visible}
+        open={visible}
         onClose={handleCancel}
-        className={clsx('custom-popup is-support-darkmode is-new', className)}
+        rootClassName={clsx(
+          'custom-popup is-support-darkmode is-new',
+          className
+        )}
         zIndex={zIndex}
-        destroyOnClose
+        destroyOnHidden
         closeIcon={
           <RcIconCloseCC className="w-[20px] h-[20px] text-r-neutral-foot" />
         }
         getContainer={getContainer}
-        bodyStyle={{
-          paddingBottom: 0,
+        styles={{
+          body: {
+            paddingBottom: 0,
+          },
         }}
       >
         <div className={styles.wrapper}>

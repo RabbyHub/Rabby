@@ -25,7 +25,6 @@ import {
   TokenEntityDetail,
   TokenItem,
 } from '@rabby-wallet/rabby-api/dist/types';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { getTokenSymbol } from '@/ui/utils/token';
 import { getUiType } from '@/ui/utils';
 import { TokenDetailPopup } from '.';
@@ -240,15 +239,15 @@ const ChainAndName = ({
             {'FDV'}
           </span>
           <div className="relative">
-            <TooltipWithMagnetArrow
-              className="rectangle w-[max-content]"
+            <Tooltip
+              classNames={{ root: 'rectangle w-[max-content]' }}
               title={t('page.dashboard.tokenDetail.fdvTips')}
             >
               <ThemeIcon
                 src={RcIconHelp}
                 className="w-14 text-r-neutral-foot"
               ></ThemeIcon>
-            </TooltipWithMagnetArrow>
+            </Tooltip>
           </div>
         </div>
         <span className="text-r-neutral-title-1 text-13 font-medium">
@@ -305,8 +304,8 @@ const ListSiteAndCex = ({
           <div className="flex flex-row items-center gap-6">
             {newArr.map((item, index) => (
               <div key={index} className="relative">
-                <TooltipWithMagnetArrow
-                  className="rectangle"
+                <Tooltip
+                  classNames={{ root: 'rectangle' }}
                   title={
                     <div className="flex flex-row items-center gap-4">
                       <div className="text-r-neutral-title-2 text-13">
@@ -330,7 +329,7 @@ const ListSiteAndCex = ({
                       className="w-20 h-20 rounded-full"
                     ></img>
                   </div>
-                </TooltipWithMagnetArrow>
+                </Tooltip>
               </div>
             ))}
             {siteArr.length > 5 && (
@@ -380,13 +379,13 @@ const ListSiteAndCex = ({
         </div>
       </div>
       <Popup
-        visible={detailVisible}
-        maskClosable
+        open={detailVisible}
+        mask={{ closable: true }}
         closable={true}
         onClose={() => setDetailVisible(false)}
         placement="bottom"
         getContainer={getContainer}
-        height={popupHeight}
+        size={popupHeight}
         push={false}
         className="token-detail-popup"
         title={
@@ -399,7 +398,7 @@ const ListSiteAndCex = ({
             {title}
           </div>
         }
-        destroyOnClose
+        destroyOnHidden
       >
         <div className="flex flex-1 flex-col py-12 px-20 gap-12 overflow-y-auto">
           {siteArr?.map((item, index) => (

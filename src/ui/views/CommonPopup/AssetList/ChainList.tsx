@@ -98,7 +98,10 @@ export const ChainList = ({
     return (
       <Skeleton.Input
         active
-        className="block rounded-[6px] w-[360px] h-[68px] bg-r-neutral-card-2"
+        classNames={{
+          root: 'block rounded-[6px] w-[360px] h-[68px] bg-r-neutral-card-2',
+          content: 'block rounded-[6px] w-[360px] h-[68px] bg-r-neutral-card-2',
+        }}
       />
     );
   }
