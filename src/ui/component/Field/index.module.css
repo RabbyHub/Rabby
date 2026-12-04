@@ -1,5 +1,0 @@
-/* Stacked fields; kept as a legacy rule so a page's own sibling margin
-   (a Less `.x .field + .field` rule, or a Tailwind `mt-*` class) still wins. */
-.field + .field {
-  margin-top: 12px;
-}

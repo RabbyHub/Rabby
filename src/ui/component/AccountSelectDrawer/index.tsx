@@ -132,7 +132,8 @@ export const AccountItem = ({
 
   return (
     <FieldCheckbox
-      className={clsx('item', className)}
+      // The list spaces its rows, so drop Field's gap between stacked Fields.
+      className={clsx('item mt-0', className)}
       showCheckbox={!!account.type}
       onChange={(checked) => checked && onSelect(account)}
       checked={checked}
