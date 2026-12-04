@@ -1,27 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Input } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { PageHeader } from 'ui/component';
 import IconCheck from 'ui/assets/check-2.svg';
 import IconSearch from 'ui/assets/search.svg';
 import { CurrencyItem } from '@/background/service/openapi';
 import { useCurrency } from '@/ui/hooks/useCurrency';
 import clsx from 'clsx';
-import { useDelayedVisible } from '../hooks/useDelayedVisible';
 import styles from './CurrencyModal.module.css';
-import { SlidePanel } from './SlidePanel';
+import { SlidePanel, useSlideIn } from './SlidePanel';
 
-export const CurrencyModal = ({
-  visible,
-  onFinish,
-  onCancel,
-}: {
-  visible: boolean;
-  onFinish(): void;
-  onCancel(): void;
-}) => {
+export const CurrencyModal = ({ onClose }: { onClose(): void }) => {
   const { t } = useTranslation();
-  const { isVisible, hideThen } = useDelayedVisible(visible);
+  const { show, hideThen } = useSlideIn();
   const [keyword, setKeyword] = useState('');
   const {
     currency,
@@ -29,10 +19,6 @@ export const CurrencyModal = ({
     setCurrentCurrency,
     syncCurrencyList,
   } = useCurrency();
-
-  const handleCancel = () => {
-    hideThen(onCancel);
-  };
 
   const sortedList = useMemo(() => {
     const topCodes = Array.from(
@@ -65,7 +51,7 @@ export const CurrencyModal = ({
   }, [keyword, sortedList]);
 
   const handleSelect = async (item: CurrencyItem) => {
-    hideThen(onFinish);
+    hideThen(onClose);
 
     if (item.code !== currency.code) {
       setCurrentCurrency(item.code);
@@ -73,25 +59,16 @@ export const CurrencyModal = ({
   };
 
   useEffect(() => {
-    if (visible) {
-      setKeyword('');
-      syncCurrencyList();
-    }
-  }, [visible, syncCurrencyList]);
+    syncCurrencyList();
+  }, [syncCurrencyList]);
 
   return (
     <SlidePanel
-      visible={visible}
-      show={isVisible}
+      show={show}
+      title={t('page.dashboard.settings.settings.currency')}
+      onBack={() => hideThen(onClose)}
       className={clsx(styles.wrapper, 'pb-0')}
     >
-      <PageHeader
-        forceShowBack
-        onBack={handleCancel}
-        className="pt-0 mb-[28px]"
-      >
-        {t('page.dashboard.settings.settings.currency')}
-      </PageHeader>
       <Input
         prefix={<img src={IconSearch} />}
         className="currency-search"

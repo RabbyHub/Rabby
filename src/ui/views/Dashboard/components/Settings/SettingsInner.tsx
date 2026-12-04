@@ -1,12 +1,9 @@
-import React from 'react';
-import { INITIAL_OPENAPI_URL } from 'consts';
+import React, { useState } from 'react';
 import LogoRabby from 'ui/assets/logo-rabby-large.svg';
 import { openInTab } from 'ui/utils';
 import RateModalTriggerOnSettings from '@/ui/component/RateModal/RateModalTriggerOnSettings';
-import { useOpenapiStore } from '@/ui/state/openapi';
 
 import RecentConnections from '../RecentConnections';
-import SwitchThemeModal from './components/SwitchThemeModal';
 import { CurrencyModal } from './components/CurrencyModal';
 import { useRemovedTokenPopup } from './components/RemovedTokenPopup';
 import { EcosystemBanner } from './components/EcosystemBanner';
@@ -16,15 +13,13 @@ import { SettingGroupBlock } from './components/SettingGroupBlock';
 import { DappAccountModal } from './components/DappAccountModal';
 import { OpenApiModal } from './components/OpenApiModal';
 import { ResetAccountModal } from './components/ResetAccountModal';
-import { AutoLockModal } from './components/AutoLockModal';
-import { SwitchLangModal } from './components/SwitchLangModal';
-import { useSettingsPanels } from './hooks/useSettingsPanels';
+import {
+  AutoLockPanel,
+  LanguagePanel,
+  ThemeModePanel,
+} from './components/OptionPanels';
 import { useSettingsExtensionUpdate } from './hooks/useSettingsExtensionUpdate';
-import { useBiometricUnlock } from './hooks/useBiometricUnlock';
-import { useFeatureGroup } from './groups/useFeatureGroup';
-import { usePreferenceGroup } from './groups/usePreferenceGroup';
-import { useDebugKitsGroup } from './groups/useDebugKitsGroup';
-import { useAboutGroup } from './groups/useAboutGroup';
+import { useSettingGroups } from './useSettingGroups';
 import type { SettingsPanelKey } from './types';
 
 export const SettingsInner = ({
@@ -34,48 +29,32 @@ export const SettingsInner = ({
   visible?: boolean;
   onOpenNonWhitelistedTxPwdModal: () => void;
 }) => {
-  const panels = useSettingsPanels();
+  const [openPanels, setOpenPanels] = useState<
+    Partial<Record<SettingsPanelKey, boolean>>
+  >({});
+  const setPanelOpen = (key: SettingsPanelKey, open: boolean) =>
+    setOpenPanels((prev) => ({ ...prev, [key]: open }));
+
   const {
     removedTokenCount,
     openRemovedTokenPopup,
     removedTokenPopup,
   } = useRemovedTokenPopup();
   const extensionUpdate = useSettingsExtensionUpdate();
-  const openapiStore = useOpenapiStore();
-  // Shared by the settings switch and the Debug Kits one.
-  const biometric = useBiometricUnlock();
-
-  const featureGroup = useFeatureGroup({ openPanel: panels.open });
-  const preferenceGroup = usePreferenceGroup({
+  const groups = useSettingGroups({
     visible,
-    openPanel: panels.open,
-    biometric,
+    openPanel: (key) => setPanelOpen(key, true),
     onOpenNonWhitelistedTxPwdModal,
     removedTokenCount,
     openRemovedTokenPopup,
-  });
-  const debugKitsGroup = useDebugKitsGroup({
-    openPanel: panels.open,
-    biometric,
-  });
-  const aboutGroup = useAboutGroup({
     hasNewVersion: extensionUpdate.hasNewVersion,
     onCheckUpdate: extensionUpdate.checkUpdate,
   });
 
-  // Props for a panel that is rendered only while it is open.
-  const panelProps = (key: SettingsPanelKey) => ({
-    visible: true,
-    onFinish: () => panels.close(key),
-    onCancel: () => panels.close(key),
-  });
-
-  const groups = [
-    featureGroup,
-    preferenceGroup,
-    ...(process.env.DEBUG ? [debugKitsGroup] : []),
-    aboutGroup,
-  ];
+  const panel = (
+    key: SettingsPanelKey,
+    Panel: React.ComponentType<{ onClose(): void }>
+  ) => openPanels[key] && <Panel onClose={() => setPanelOpen(key, false)} />;
 
   return (
     // `popup-settings` scopes SlidePanel's paragraph reset.
@@ -115,36 +94,11 @@ export const SettingsInner = ({
         </footer>
       </div>
 
-      {/*
-        The panels below slide over the list, so they stay outside the
-        scrolling container above. Each one is rendered only while it is open:
-        a panel reports itself closed only after its slide-out has finished,
-        so unmounting it then does not cut the animation short.
-      */}
-      {panels.isOpen('ecosystem') && (
-        <EcosystemBanner isVisible onClose={() => panels.close('ecosystem')} />
-      )}
-      {panels.isOpen('dappAccount') && (
-        <DappAccountModal {...panelProps('dappAccount')} />
-      )}
-      {panels.isOpen('openApi') && (
-        <OpenApiModal
-          visible
-          value={openapiStore.host}
-          defaultValue={INITIAL_OPENAPI_URL}
-          onFinish={(host) => {
-            openapiStore.setHost(host);
-            panels.close('openApi');
-          }}
-          onCancel={() => panels.close('openApi')}
-        />
-      )}
-      {panels.isOpen('resetAccount') && (
-        <ResetAccountModal {...panelProps('resetAccount')} />
-      )}
-      {panels.isOpen('autoLock') && (
-        <AutoLockModal {...panelProps('autoLock')} />
-      )}
+      {panel('ecosystem', EcosystemBanner)}
+      {panel('dappAccount', DappAccountModal)}
+      {panel('openApi', OpenApiModal)}
+      {panel('resetAccount', ResetAccountModal)}
+      {panel('autoLock', AutoLockPanel)}
       <ExtensionUpdateDialog
         visible={
           !!visible &&
@@ -156,19 +110,14 @@ export const SettingsInner = ({
         onClose={extensionUpdate.closeUpdateDialog}
         onUpdate={extensionUpdate.reloadForUpdate}
       />
-      {panels.isOpen('lang') && <SwitchLangModal {...panelProps('lang')} />}
-      {panels.isOpen('currency') && (
-        <CurrencyModal {...panelProps('currency')} />
-      )}
+      {panel('lang', LanguagePanel)}
+      {panel('currency', CurrencyModal)}
       {removedTokenPopup}
-      {panels.isOpen('themeMode') && (
-        <SwitchThemeModal {...panelProps('themeMode')} />
-      )}
-      {panels.isOpen('connectedDapps') && (
+      {panel('themeMode', ThemeModePanel)}
+      {openPanels.connectedDapps && (
         <RecentConnections
-          canBack={true}
-          visible
-          onClose={() => panels.close('connectedDapps')}
+          canBack
+          onClose={() => setPanelOpen('connectedDapps', false)}
         />
       )}
     </div>

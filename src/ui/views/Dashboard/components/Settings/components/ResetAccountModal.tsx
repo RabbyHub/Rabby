@@ -1,34 +1,25 @@
 import React, { useState } from 'react';
 import { Button, message } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { Checkbox, PageHeader } from 'ui/component';
+import { Checkbox } from 'ui/component';
 import { useWallet } from 'ui/utils';
 import { cn } from '@/ui/utils/cn';
 import IconSuccess from 'ui/assets/success.svg';
 import { ReactComponent as RcIconWarning } from 'ui/assets/warning-cc.svg';
-import { useDelayedVisible } from '../hooks/useDelayedVisible';
-import { SlidePanel } from './SlidePanel';
+import { SlidePanel, useSlideIn } from './SlidePanel';
 
 const CONTENT_CLASS_NAME =
   'text-14 leading-[20px] text-r-neutral-body whitespace-pre-wrap';
 
-export const ResetAccountModal = ({
-  visible,
-  onFinish,
-  onCancel,
-}: {
-  visible: boolean;
-  onFinish(): void;
-  onCancel(): void;
-}) => {
-  const { isVisible, hideThen } = useDelayedVisible(visible);
+export const ResetAccountModal = ({ onClose }: { onClose(): void }) => {
+  const { show, hideThen } = useSlideIn();
   const [clearNonce, setClearNonce] = useState(false);
   const wallet = useWallet();
   const { t } = useTranslation();
 
   const handleCancel = () => {
     setClearNonce(false);
-    hideThen(onCancel);
+    hideThen(onClose);
   };
 
   const handleResetAccount = async () => {
@@ -42,18 +33,15 @@ export const ResetAccountModal = ({
       content: t('page.dashboard.settings.pendingTransactionCleared'),
       duration: 1,
     });
-    hideThen(onFinish);
+    hideThen(onClose);
   };
 
   return (
-    <SlidePanel visible={visible} show={isVisible}>
-      <PageHeader
-        forceShowBack
-        onBack={handleCancel}
-        className="pt-0 mb-[28px]"
-      >
-        {t('page.dashboard.settings.clearPending')}
-      </PageHeader>
+    <SlidePanel
+      show={show}
+      title={t('page.dashboard.settings.clearPending')}
+      onBack={handleCancel}
+    >
       <div>
         <p className={cn(CONTENT_CLASS_NAME, 'mb-16')}>
           {t('page.dashboard.settings.clearPendingTip1')}

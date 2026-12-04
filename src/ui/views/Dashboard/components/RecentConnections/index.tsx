@@ -9,32 +9,23 @@ import './style.less';
 import clsx from 'clsx';
 import { SvgIconCross } from '@/ui/assets';
 import { usePermissionStore } from '@/ui/state/permission';
-import { SlidePanel } from '../Settings/components/SlidePanel';
-import { useDelayedVisible } from '../Settings/hooks/useDelayedVisible';
+import { SlidePanel, useSlideIn } from '../Settings/components/SlidePanel';
 
-// Outside settings (the dashboard popup) the list is a plain block.
 const PlainPanel = ({
-  visible,
   className,
   children,
 }: {
-  visible: boolean;
   show: boolean;
   className?: string;
   children?: React.ReactNode;
-}) => <div className={clsx(className, !visible && 'hidden')}>{children}</div>;
+}) => <div className={className}>{children}</div>;
 
 interface RecentConnectionsProps {
-  visible?: boolean;
   onClose?(): void;
   canBack?: boolean;
 }
 
-const RecentConnections = ({
-  visible = false,
-  onClose,
-  canBack,
-}: RecentConnectionsProps) => {
+const RecentConnections = ({ onClose, canBack }: RecentConnectionsProps) => {
   const { t } = useTranslation();
   const {
     websites: connections,
@@ -126,20 +117,17 @@ const RecentConnections = ({
   useEffect(() => {
     void getWebsites();
   }, [getWebsites]);
-  const { isVisible, hideThen } = useDelayedVisible(visible);
+  const { show, hideThen } = useSlideIn();
 
   const handleCancel = () => {
     hideThen(() => onClose?.());
   };
 
-  // Settings, the only caller with a back button, shows it as a panel that
-  // slides over the settings list.
   const Panel = canBack ? SlidePanel : PlainPanel;
 
   return (
     <Panel
-      visible={visible}
-      show={isVisible}
+      show={show}
       className="recent-connections-popup h-full flex flex-col pb-0"
     >
       <PageHeader
@@ -148,7 +136,6 @@ const RecentConnections = ({
         onBack={handleCancel}
         className={clsx(
           'bg-r-neutral-bg1 sticky top-0 z-10 mb-0',
-          // Settings opens it with a back button, flush with the top.
           canBack ? 'pt-0 mb-[16px]' : 'pb-[16px]'
         )}
       >
@@ -199,9 +186,12 @@ const RecentConnections = ({
   );
 };
 
-export const RecentConnectionsPopup: React.FC<RecentConnectionsProps> = ({
+export const RecentConnectionsPopup = ({
   visible,
   onClose,
+}: {
+  visible?: boolean;
+  onClose?(): void;
 }) => {
   return (
     <Popup
@@ -213,7 +203,7 @@ export const RecentConnectionsPopup: React.FC<RecentConnectionsProps> = ({
       className="settings-popup-wrapper"
       isSupportDarkMode
     >
-      <RecentConnections visible={true} onClose={onClose} canBack={false} />
+      <RecentConnections onClose={onClose} canBack={false} />
     </Popup>
   );
 };

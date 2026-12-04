@@ -1,38 +1,21 @@
 import React from 'react';
-import { EcologyContent } from '../../EcologyPopup/EcologyContent';
-import { PageHeader } from '@/ui/component';
 import { useTranslation } from 'react-i18next';
-import { useDelayedVisible } from '../hooks/useDelayedVisible';
-import { SlidePanel } from './SlidePanel';
+import { EcologyContent } from '../../EcologyPopup/EcologyContent';
+import { SlidePanel, useSlideIn } from './SlidePanel';
 
-export const EcosystemBanner = ({
-  isVisible: propIsVisible = false,
-  onClose,
-}: {
-  isVisible?: boolean;
-  onClose?: () => void;
-}) => {
+export const EcosystemBanner = ({ onClose }: { onClose(): void }) => {
   const { t } = useTranslation();
-  const { isVisible, hideThen } = useDelayedVisible(propIsVisible);
-
-  // Slide out first and report closed afterwards, like the other settings
-  // panels, so the parent can unmount it on close.
-  const handleCancel = () => {
-    hideThen(() => onClose?.());
-  };
+  const { show, hideThen } = useSlideIn();
 
   return (
-    <>
-      <SlidePanel visible={propIsVisible} show={isVisible} className="z-10">
-        <PageHeader
-          forceShowBack
-          onBack={handleCancel}
-          className="bg-neutral-bg1 sticky top-0 pt-0 mb-[28px]"
-        >
-          {t('page.dashboard.settings.features.ecosystem')}
-        </PageHeader>
-        <EcologyContent />
-      </SlidePanel>
-    </>
+    <SlidePanel
+      show={show}
+      title={t('page.dashboard.settings.features.ecosystem')}
+      onBack={() => hideThen(onClose)}
+      headerClassName="bg-neutral-bg1 sticky top-0"
+      className="z-10"
+    >
+      <EcologyContent />
+    </SlidePanel>
   );
 };

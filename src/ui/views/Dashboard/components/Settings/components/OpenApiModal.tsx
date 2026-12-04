@@ -5,63 +5,36 @@ import { Button, Form, Input } from 'antd';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { INITIAL_OPENAPI_URL } from 'consts';
-import { PageHeader } from 'ui/component';
-import { useDelayedVisible } from '../hooks/useDelayedVisible';
-import { SlidePanel } from './SlidePanel';
+import { useOpenapiStore } from '@/ui/state/openapi';
+import { SlidePanel, useSlideIn } from './SlidePanel';
 import styles from './OpenApiModal.module.css';
 
-export const OpenApiModal = ({
-  visible,
-  onFinish,
-  onCancel,
-  value,
-  title,
-  defaultValue = INITIAL_OPENAPI_URL,
-}: {
-  title?: string;
-  visible: boolean;
-  onFinish(host: string): void;
-  value: string;
-  defaultValue: string;
-  onCancel(): void;
-}) => {
-  const { useForm } = Form;
-  const { isVisible, hideThen } = useDelayedVisible(visible);
-  const [form] = useForm<{ host: string }>();
+export const OpenApiModal = ({ onClose }: { onClose(): void }) => {
+  const { show, hideThen } = useSlideIn();
+  const [form] = Form.useForm<{ host: string }>();
   const { t } = useTranslation();
-
-  title = title || t('page.dashboard.settings.backendServiceUrl');
-
-  const handleSubmit = async ({ host }: { host: string }) => {
-    hideThen(() => onFinish(host));
-  };
-
-  const restoreInitial = () => {
-    form.setFieldsValue({
-      host: defaultValue,
-    });
-  };
-
-  const handleCancel = () => {
-    hideThen(onCancel);
-  };
+  const { host, setHost } = useOpenapiStore();
 
   useEffect(() => {
-    form.setFieldsValue({
-      host: value,
-    });
-  }, [form, value]);
+    form.setFieldsValue({ host });
+  }, [form, host]);
 
   return (
-    <SlidePanel visible={visible} show={isVisible} className={styles.panel}>
-      <PageHeader
-        forceShowBack
-        onBack={handleCancel}
-        className="pt-0 mb-[28px]"
+    <SlidePanel
+      show={show}
+      title={t('page.dashboard.settings.backendServiceUrl')}
+      onBack={() => hideThen(onClose)}
+      className={styles.panel}
+    >
+      <Form
+        form={form}
+        onFinish={(values: { host: string }) =>
+          hideThen(() => {
+            setHost(values.host);
+            onClose();
+          })
+        }
       >
-        {title}
-      </PageHeader>
-      <Form onFinish={handleSubmit} form={form}>
         <Form.Item
           name="host"
           rules={[
@@ -88,7 +61,7 @@ export const OpenApiModal = ({
           <div className="flex justify-end">
             <Button
               type="link"
-              onClick={restoreInitial}
+              onClick={() => form.setFieldsValue({ host: INITIAL_OPENAPI_URL })}
               className={clsx(
                 'h-auto p-0 leading-none before:hidden',
                 '[&_span]:text-12 [&_span]:leading-[14px] [&_span]:font-normal [&_span]:text-[#707880] [&_span]:underline'

@@ -18,10 +18,6 @@ export type SettingGroup = {
   items: SettingItem[];
 };
 
-/**
- * Panels that slide over the settings list. Each one has its own independent
- * open flag (see `useSettingsPanels`).
- */
 export type SettingsPanelKey =
   | 'ecosystem'
   | 'connectedDapps'
@@ -32,5 +28,3 @@ export type SettingsPanelKey =
   | 'lang'
   | 'currency'
   | 'themeMode';
-
-export type OpenSettingsPanel = (key: SettingsPanelKey) => void;
