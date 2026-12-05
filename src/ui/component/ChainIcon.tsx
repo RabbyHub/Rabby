@@ -143,7 +143,7 @@ const ChainIcon = ({
           classNames={{ root: clsx('rectangle') }}
           title={chainItem?.name}
           align={{
-            offset: [0, 2],
+            offset: [0, -6],
           }}
           {...tooltipProps}
         >

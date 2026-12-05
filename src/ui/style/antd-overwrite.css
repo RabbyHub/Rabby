@@ -92,6 +92,8 @@
 .ant-message {
   top: 55px;
   z-index: 1500;
+  /* antd 6 pads the list by 24px; antd 4 padded each notice by 8px. */
+  --notification-margin-edge: 8px;
   &:has(.toast-message-2025-center) {
     top: 50%;
     transform: translateY(-50%);
@@ -104,7 +106,6 @@
     bottom: 36px;
     left: auto;
     height: auto;
-    padding: 0;
     transform: none;
 
     .ant-message-notice {
@@ -500,6 +501,43 @@ textarea {
 /*---------------------
       Tooltip
 ---------------------*/
+/*
+ * antd 4 placed a tooltip 4px from its trigger and padded its arrow side by
+ * 14.31px, or 8px for `top` outside `.disable-ant-overwrite`. antd 6 places it
+ * 12px away with no padding. Pad the missing 6.31px back and move the arrow,
+ * which rc-trigger pins to the popup edge inline, with the bubble. A tooltip
+ * with its own `builtinPlacements` sets `--tooltip-arrow-zone: 0px`.
+ */
+:where(.ant-tooltip) {
+  --tooltip-arrow-zone: 6.31px;
+}
+.ant-tooltip {
+  &:where(.disable-ant-overwrite[class*='-placement-top']) {
+    padding-bottom: var(--tooltip-arrow-zone);
+    & > .ant-tooltip-arrow {
+      margin-bottom: var(--tooltip-arrow-zone);
+    }
+  }
+  &:where([class*='-placement-bottom']) {
+    padding-top: var(--tooltip-arrow-zone);
+    & > .ant-tooltip-arrow {
+      margin-top: var(--tooltip-arrow-zone);
+    }
+  }
+  &:where([class*='-placement-left']) {
+    padding-right: var(--tooltip-arrow-zone);
+    & > .ant-tooltip-arrow {
+      margin-right: var(--tooltip-arrow-zone);
+    }
+  }
+  &:where([class*='-placement-right']) {
+    padding-left: var(--tooltip-arrow-zone);
+    & > .ant-tooltip-arrow {
+      margin-left: var(--tooltip-arrow-zone);
+    }
+  }
+}
+
 .ant-tooltip:not(.disable-ant-overwrite) {
   max-width: 300px;
   .ant-tooltip-container {

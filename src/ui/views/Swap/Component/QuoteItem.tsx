@@ -317,7 +317,7 @@ export const DexQuoteItem = (
           : t('page.swap.insufficient-balance')
       }
       open={tooltipVisible}
-      align={{ offset: [0, 30] }}
+      align={{ offset: [0, 22] }}
       arrow={{ pointAtCenter: true }}
     >
       <div

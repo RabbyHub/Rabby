@@ -753,7 +753,7 @@ function getColumnsForAsset({
                 title={t(
                   'page.approvals.tableConfig.byAssets.columnCell.approvedAmount.tipApprovedAmount'
                 )}
-                align={{ offset: [0, 3] }}
+                align={{ offset: [0, -5] }}
                 arrow={{ pointAtCenter: true }}
               >
                 <span className="text-r-neutral-title-1 truncate block">
@@ -768,7 +768,7 @@ function getColumnsForAsset({
                 title={t(
                   'page.approvals.tableConfig.byAssets.columnCell.approvedAmount.tipMyBalance'
                 )}
-                align={{ offset: [0, 3] }}
+                align={{ offset: [0, -5] }}
                 arrow={{ pointAtCenter: true }}
               >
                 <span className="text-r-neutral-foot">

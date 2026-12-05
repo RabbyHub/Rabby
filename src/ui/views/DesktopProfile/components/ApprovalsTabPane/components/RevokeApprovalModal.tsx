@@ -77,7 +77,7 @@ function ApprovalAmountInfo({
             title={t(
               'page.approvals.tableConfig.byAssets.columnCell.approvedAmount.tipApprovedAmount'
             )}
-            align={{ offset: [0, 3] }}
+            align={{ offset: [0, -5] }}
             arrow={{ pointAtCenter: true }}
           >
             <span className="text-12 font-medium text-r-neutral-body block max-w-[200px] truncate">
@@ -99,7 +99,7 @@ function ApprovalAmountInfo({
           title={`${t(
             'page.approvals.tableConfig.byAssets.columnCell.approvedAmount.tipMyBalance'
           )}: ${balanceText}`}
-          align={{ offset: [0, 3] }}
+          align={{ offset: [0, -5] }}
           arrow={{ pointAtCenter: true }}
         >
           <div className="text-12 font-normal text-r-neutral-foot inline-flex justify-end">

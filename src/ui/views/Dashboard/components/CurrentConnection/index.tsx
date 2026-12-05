@@ -186,7 +186,7 @@ export const CurrentConnection = memo((props: CurrentConnectionProps) => {
                       placement="top"
                       classNames={{ root: 'rectangle' }}
                       align={{
-                        offset: [0, 4],
+                        offset: [0, -4],
                       }}
                       title={t(
                         'page.dashboard.recentConnection.metamaskModeTooltipNew'
@@ -271,7 +271,7 @@ export const CurrentConnection = memo((props: CurrentConnectionProps) => {
                     placement="top"
                     classNames={{ root: 'rectangle' }}
                     align={{
-                      offset: [0, 4],
+                      offset: [0, -4],
                     }}
                     title={t(
                       'page.dashboard.recentConnection.metamaskModeTooltipNew'

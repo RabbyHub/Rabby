@@ -258,7 +258,7 @@ const CustomTestnetList = ({
               classNames={{ root: 'rectangle w-[max-content]' }}
               trigger={['click']}
               align={{
-                offset: [0, 30],
+                offset: [0, 22],
               }}
               placement="top"
               title={

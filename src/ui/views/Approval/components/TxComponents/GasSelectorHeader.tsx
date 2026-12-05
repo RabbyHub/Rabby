@@ -59,6 +59,7 @@ import {
 import { getUiType, useHover, useWallet } from '@/ui/utils';
 import IconUnknown from '@/ui/assets/token-default.svg';
 import { noop } from 'lodash';
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
 
 export interface GasSelectorResponse extends GasLevel {
   gasLimit: number;
@@ -947,6 +948,7 @@ const GasSelectorHeader = ({
                     !CAN_ESTIMATE_L1_FEE_CHAINS.includes(chain.enum) && (
                       <span className="relative ml-6">
                         <Tooltip
+                          align={APPROVAL_TOOLTIP_ALIGN}
                           title={t('page.signTx.l2GasEstimateTooltip')}
                           classNames={{ root: 'rectangle w-[max-content]' }}
                         >
@@ -1260,7 +1262,7 @@ export const GasMethod = (props: {
       open={tips ? undefined : false}
       placement="topLeft"
       align={{
-        offset: [-4, 0],
+        offset: [-4, -8],
       }}
     >
       <div

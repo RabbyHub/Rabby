@@ -78,7 +78,7 @@ export const TransactionPendingTag = ({
           classNames={{ root: 'rectangle w-[max-content]' }}
           placement="top"
           align={{
-            offset: [20, 0],
+            offset: [20, -8],
           }}
           title={
             <>
@@ -110,7 +110,7 @@ export const TransactionPendingTag = ({
         classNames={{ root: 'rectangle w-[max-content]' }}
         placement="top"
         align={{
-          offset: [20, 0],
+          offset: [20, -8],
         }}
         title={
           <>

@@ -12,6 +12,7 @@ import { ReactComponent as IconError } from 'ui/assets/sign/security-engine/erro
 import IconQuestionMark from 'ui/assets/sign/tx/question-mark.svg';
 import { cn } from '@/ui/utils/cn';
 import styles from './RuleDrawer.module.css';
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
 
 interface Props {
   selectRule: {
@@ -136,6 +137,7 @@ const RuleDrawer = ({
             {currentDescription}
             {valueTooltip ? (
               <Tooltip
+                align={APPROVAL_TOOLTIP_ALIGN}
                 classNames={{ root: 'rectangle w-[max-content]' }}
                 title={valueTooltip}
               >

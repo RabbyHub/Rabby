@@ -9,6 +9,7 @@ import { LoadingOutlined } from '@ant-design/icons';
 import { useDirectSigning } from '@/ui/hooks/useMiniApprovalDirectSign';
 import { cn } from '@/ui/utils/cn';
 import styles from './SubmitActions.module.css';
+import { SIGN_BUTTON_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
 
 export const SubmitActions: React.FC<Props> = ({
   disabledProcess,
@@ -91,6 +92,7 @@ export const SubmitActions: React.FC<Props> = ({
       ) : (
         <Tooltip
           classNames={{ root: 'rectangle sign-tx-forbidden-tooltip' }}
+          align={SIGN_BUTTON_TOOLTIP_ALIGN}
           // below Popup / Modal (1000) so an open drawer covers the always-on tooltip
           zIndex={999}
           title={tooltipContent}

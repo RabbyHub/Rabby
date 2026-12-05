@@ -3,6 +3,7 @@ import IconQuestionMark from 'ui/assets/sign/tx/question-mark.svg';
 import { Tooltip } from 'antd';
 import clsx from 'clsx';
 import styles from './Table.module.css';
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
 
 const Table = ({
   children,
@@ -56,7 +57,11 @@ const Row = ({
     >
       {children}
       {tip && (
-        <Tooltip title={tip} classNames={{ root: 'rectangle w-[max-content]' }}>
+        <Tooltip
+          align={APPROVAL_TOOLTIP_ALIGN}
+          title={tip}
+          classNames={{ root: 'rectangle w-[max-content]' }}
+        >
           <img src={IconQuestionMark} className="icon icon-tip ml-6 inline" />
         </Tooltip>
       )}

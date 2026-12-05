@@ -298,7 +298,7 @@ export const BridgeShowMore = ({
                 -{data.diff}%
                 <Tooltip
                   align={{
-                    offset: [10, 0],
+                    offset: [10, -8],
                   }}
                   placement={'topRight'}
                   classNames={{ root: 'rectangle' }}
@@ -417,7 +417,7 @@ export const BridgeShowMore = ({
               placement={'topRight'}
               arrow={{ pointAtCenter: true }}
               // Arrow center: 13px right inset + half its 22px container.
-              align={{ offset: [24, -4] }}
+              align={{ offset: [24, -12] }}
               classNames={{ root: 'rectangle' }}
               title={t('page.swap.preferMEVTip')}
             >

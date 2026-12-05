@@ -41,6 +41,7 @@ import { getTokenSymbol } from 'ui/utils/token';
 import { HistoryItem } from 'ui/views/Dashboard/components/TokenDetailPopup/HistoryItem';
 import TokenChainAndContract from '../../Dashboard/components/TokenDetailPopup/TokenInfo';
 import styles from './AddAsset.module.css';
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
 
 interface AddAssetProps {
   params: {
@@ -592,6 +593,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
               {t('global.cancelButton')}
             </Button>
             <Tooltip
+              align={APPROVAL_TOOLTIP_ALIGN}
               classNames={{ root: 'rectangle w-[max-content]' }}
               title={addButtonStatus.reason}
             >

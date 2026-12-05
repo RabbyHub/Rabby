@@ -4,6 +4,7 @@ import { ActionsContainer, Props } from './ActionsContainer';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { GasLessAnimatedWrapper } from './GasLessComponents';
+import { SIGN_BUTTON_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
 
 export const ProcessActions: React.FC<Props> = ({
   onSubmit,
@@ -21,6 +22,7 @@ export const ProcessActions: React.FC<Props> = ({
     <ActionsContainer onCancel={onCancel}>
       <Tooltip
         classNames={{ root: 'rectangle sign-tx-forbidden-tooltip' }}
+        align={SIGN_BUTTON_TOOLTIP_ALIGN}
         // below Popup / Modal (1000) so an open drawer covers the always-on tooltip
         zIndex={999}
         title={tooltipContent}

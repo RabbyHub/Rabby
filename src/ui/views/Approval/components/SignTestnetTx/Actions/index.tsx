@@ -28,6 +28,7 @@ import { TestnetUnknownAction } from './UnknownAction';
 import { Account } from '@/background/service/preference';
 import { cn } from '@/ui/utils/cn';
 import styles from './index.module.css';
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
 
 export const SignTitle = React.forwardRef<
   HTMLDivElement,
@@ -95,6 +96,7 @@ export const TestnetActions = ({
             <div className="left">
               {isSpeedUp && (
                 <Tooltip
+                  align={APPROVAL_TOOLTIP_ALIGN}
                   placement="bottom"
                   classNames={{ root: 'rectangle w-[max-content]' }}
                   title={t('page.signTx.speedUpTooltip')}

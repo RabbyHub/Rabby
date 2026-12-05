@@ -238,7 +238,7 @@ export const BroadcastMode = ({
               title={option.tips || ''}
               classNames={{ root: 'rectangle w-[max-content]' }}
               align={{
-                offset: [0, 34],
+                offset: [0, 26],
               }}
               placement="top"
               arrow={{ pointAtCenter: true }}

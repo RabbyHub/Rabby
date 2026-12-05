@@ -387,7 +387,7 @@ const GasAccountEntry = () => {
       placement="bottom"
       classNames={{ root: 'rectangle' }}
       align={{
-        offset: [0, -6],
+        offset: [0, 2],
       }}
     >
       <div

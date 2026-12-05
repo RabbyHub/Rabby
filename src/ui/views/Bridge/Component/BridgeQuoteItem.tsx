@@ -97,7 +97,7 @@ export const BridgeQuoteItem = (props: QuoteItemProps) => {
       placement="top"
       title={'Insufficient balance'}
       open={props.inSufficient && !props.onlyShow ? undefined : false}
-      align={{ offset: [0, 30] }}
+      align={{ offset: [0, 22] }}
       arrow={{ pointAtCenter: true }}
     >
       <div

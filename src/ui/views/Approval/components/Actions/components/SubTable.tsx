@@ -5,6 +5,7 @@ import { ReactComponent as IconTableArrow } from 'ui/assets/sign/table-arrow.svg
 import clsx from 'clsx';
 import { cn } from '@/ui/utils/cn';
 import styles from './SubTable.module.css';
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
 
 export const SubTable = ({
   children,
@@ -96,7 +97,11 @@ export const SubRow = ({
     >
       {children}
       {tip && (
-        <Tooltip title={tip} classNames={{ root: 'rectangle w-[max-content]' }}>
+        <Tooltip
+          align={APPROVAL_TOOLTIP_ALIGN}
+          title={tip}
+          classNames={{ root: 'rectangle w-[max-content]' }}
+        >
           <img
             src={IconQuestionMark}
             className="icon icon-tip ml-6 inline -mt-2"

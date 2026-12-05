@@ -509,7 +509,7 @@ export const InlineLimitClose: React.FC<InlineLimitCloseProps> = ({
         {/* Limit link — click to submit */}
         <Tooltip
           title={limitOrdersTooltip}
-          align={{ offset: [0, -4] }}
+          align={{ offset: [0, 4] }}
           placement="bottomRight"
           // overlayClassName="rectangle"
         >

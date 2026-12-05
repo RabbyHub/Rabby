@@ -15,6 +15,7 @@ import { isSameAddress } from '@/ui/utils';
 import { SubCol, SubRow, SubTable } from '../Actions/components/SubTable';
 import { ContractRequireData } from '@rabby-wallet/rabby-action';
 import styles from './ContractCall.module.css';
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
 
 const ContractCall = ({
   requireData,
@@ -126,6 +127,7 @@ const ContractCall = ({
                 {operation || '-'}
               </span>
               <Tooltip
+                align={APPROVAL_TOOLTIP_ALIGN}
                 classNames={{ root: 'rectangle w-[max-content]' }}
                 title={
                   operation

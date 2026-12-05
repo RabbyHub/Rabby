@@ -54,7 +54,7 @@ export const ListItemStatus: React.FC<{
           <Tooltip
             classNames={{ root: 'rectangle' }}
             align={{
-              offset: [16, 0],
+              offset: [16, -8],
             }}
             title={
               <div>

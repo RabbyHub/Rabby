@@ -1,3 +1,8 @@
+/* PLACEMENTS already leave room for the arrow (antd-overwrite.css). */
+.tooltip {
+  --tooltip-arrow-zone: 0px;
+}
+
 /* Edge placements: center the arrow 14px in from the bubble's edge, over the
    trigger's center (see PLACEMENTS in ./index.tsx). */
 .tooltip:global(.ant-tooltip-placement-topLeft) > :global(.ant-tooltip-arrow),

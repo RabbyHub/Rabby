@@ -600,6 +600,7 @@ const TokenDetail = ({
                 />
                 <div className="relative">
                   <Tooltip
+                    align={{ viewportOffset: [50, 0, 0, 0] }}
                     destroyOnHidden
                     classNames={{ root: 'rectangle w-[max-content]' }}
                     title={(tokenWithAmount.amount || 0).toString()}
@@ -617,6 +618,7 @@ const TokenDetail = ({
               {tokenWithAmount.amount ? (
                 <div className="relative">
                   <Tooltip
+                    align={{ viewportOffset: [50, 0, 0, 0] }}
                     destroyOnHidden
                     title={`≈ $${(
                       tokenWithAmount.amount * token.price || 0

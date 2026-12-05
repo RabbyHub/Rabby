@@ -198,7 +198,7 @@ const AddressItem = memo(
               <Tooltip
                 classNames={{ root: 'rectangle' }}
                 placement="topRight"
-                align={{ offset: [12, 5] }}
+                align={{ offset: [12, -3] }}
                 title={formatAddressTooltip(
                   type,
                   BRAND_ALIAN_TYPE_TEXT[brandName] || brandName

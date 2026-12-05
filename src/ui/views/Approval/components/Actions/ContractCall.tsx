@@ -19,6 +19,7 @@ import { Tooltip } from 'antd';
 import { isSameAddress } from '@/ui/utils';
 import { SubTable, SubCol, SubRow } from './components/SubTable';
 import styles from './ContractCall.module.css';
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
 
 const ContractCall = ({
   requireData,
@@ -130,6 +131,7 @@ const ContractCall = ({
                 {requireData.call.func || '-'}
               </span>
               <Tooltip
+                align={APPROVAL_TOOLTIP_ALIGN}
                 classNames={{ root: 'rectangle w-[max-content]' }}
                 title={
                   requireData.call.func

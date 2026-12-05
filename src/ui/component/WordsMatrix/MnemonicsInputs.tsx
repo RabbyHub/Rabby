@@ -617,7 +617,7 @@ function MnemonicsInputs({
               >
                 <Tooltip
                   classNames={{ root: 'rectangle w-[max-content]' }}
-                  align={{ offset: [0, 20] }}
+                  align={{ offset: [0, 12] }}
                   title={word}
                   placement="top"
                   open={
