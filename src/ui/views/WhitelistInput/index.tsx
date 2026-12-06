@@ -338,6 +338,7 @@ const WhitelistInput = () => {
                 onChange={(v) => handleInputChangeAddress(v.target.value)}
                 onPaste={handlePasteAddress}
                 className="rounded-[12px] leading-normal"
+                classNames={{ textarea: styles.textarea }}
               />
               <div className="absolute w-[20px] h-[20px] right-[16px] bottom-[16px]">
                 <IconClearCC
@@ -381,6 +382,7 @@ const WhitelistInput = () => {
                 onBlur={() => setIsFocusAlias(false)}
                 onChange={(v) => setInputAlias(v.target.value)}
                 className="border-bright-on-active bg-r-neutral-card1 rounded-[12px] leading-normal"
+                classNames={{ input: styles.input }}
               />
               <div className="absolute w-[20px] h-[20px] right-[16px] bottom-[16px]">
                 <IconClearCC

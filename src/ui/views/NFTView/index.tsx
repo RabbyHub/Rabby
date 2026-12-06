@@ -65,6 +65,12 @@ export const NFTView: React.FC<{
       <div>
         <Tabs
           className={styles.tabs}
+          classNames={{
+            item: styles.item,
+            header: styles.header,
+            indicator: 'hidden',
+            content: 'h-[500px] overflow-auto',
+          }}
           defaultActiveKey={tab}
           centered
           onChange={setTab}

@@ -21,6 +21,8 @@ import { useTranslation } from 'react-i18next';
 // import { useMutationObserver, useSize } from 'ahooks';
 
 const DEFAULT_SCROLL = { y: 300, x: '100vw' };
+// Module-level so ConfigProvider's context keeps its identity across renders.
+const SPIN_CONFIG = { classNames: { root: 'am-virtual-table-spin' } };
 
 function TableBodyEmpty({
   isLoading,
@@ -34,6 +36,11 @@ function TableBodyEmpty({
   return (
     <Empty
       className="am-virtual-table-empty"
+      classNames={{
+        root: 'am-virtual-table-empty-root',
+        image: 'am-virtual-table-empty-image',
+        description: 'am-virtual-table-empty-description',
+      }}
       image={
         <RcIconNoMatchCC className="w-[52px] h-[52px] text-r-neutral-body" />
       }
@@ -428,7 +435,7 @@ export function VirtualTable<RecordType extends object>({
   }, [isDesktop]);
 
   return (
-    <ConfigProvider renderEmpty={renderEmpty}>
+    <ConfigProvider renderEmpty={renderEmpty} spin={SPIN_CONFIG}>
       <ResizeObserver
         onResize={({ width }) => {
           if (!isDesktop) {
@@ -452,6 +459,7 @@ export function VirtualTable<RecordType extends object>({
                   props.className
                 )
           }
+          classNames={{ section: 'am-virtual-table-section' }}
           columns={mergedColumns}
           pagination={false}
           showHeader={!!props?.dataSource?.length}

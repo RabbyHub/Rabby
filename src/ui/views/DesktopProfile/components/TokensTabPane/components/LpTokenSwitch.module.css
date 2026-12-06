@@ -6,7 +6,7 @@
   background-color: var(--r-green-default) !important;
 }
 
-.lpTokenSwitchWrapper :global(.ant-switch:focus) {
+.lpTokenSwitchWrapper .switch:focus {
   box-shadow: none !important;
 }
 

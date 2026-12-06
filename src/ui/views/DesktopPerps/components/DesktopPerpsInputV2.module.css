@@ -20,7 +20,7 @@
       border-color: var(--rb-brand-default, #7084ff);
     }
 
-    & :global(.ant-input) {
+    & .field {
       background: transparent;
       border: none;
       border-radius: 0;

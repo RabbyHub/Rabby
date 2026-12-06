@@ -11,9 +11,7 @@
   height: 100vh;
   overflow: auto;
 
-  .ant-tabs,
   .ant-tabs-body-holder,
-  .ant-tabs-body,
   .tabpanel {
     height: 100%;
   }

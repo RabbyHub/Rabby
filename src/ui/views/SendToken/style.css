@@ -68,7 +68,7 @@
         align-items: center;
         justify-content: center;
       }
-      .right .ant-input {
+      .right .token-amount-input__input {
         font-weight: 700;
         font-size: 28px;
       }

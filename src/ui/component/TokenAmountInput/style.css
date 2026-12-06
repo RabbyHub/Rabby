@@ -111,7 +111,7 @@
     flex: 1;
     display: flex;
     justify-content: flex-start;
-    .ant-input {
+    .token-amount-input__input {
       padding: 0;
       font-weight: 700;
       font-size: 28px;

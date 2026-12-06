@@ -79,7 +79,12 @@ const ManageApprovalsContent: React.FC = () => {
           );
         }}
         centered
-        className="flex-1 min-h-0 overflow-auto"
+        className="flex-1 min-h-0 overflow-auto flex flex-col h-full"
+        classNames={{
+          header: cn(styles.tabsHeader, 'mb-0'),
+          content: 'pt-16 px-20',
+          item: 'text-r-neutral-body text-13 font-medium leading-[16px] m-0',
+        }}
         items={[
           {
             key: FILTER_TYPES.contract,

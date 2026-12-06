@@ -390,7 +390,7 @@
   &:has(> .search-input.ant-input-affix-wrapper-focused) {
     width: 200px;
     border-color: var(--r-blue-default, #7084ff);
-    .ant-input-suffix {
+    .sort-input-suffix {
       opacity: 1;
     }
   }
@@ -418,21 +418,20 @@
     border: none;
 
     &,
-    & .ant-input {
+    & .sort-input-field {
       background: transparent;
     }
 
-    .ant-input {
+    .sort-input-field {
       font-size: 13px;
       font-weight: 500;
-
-      &:placeholder-shown {
-        font-size: 12px;
-        font-weight: 400;
-        color: var(--r-neutral-foot);
-      }
     }
-    .ant-input-suffix {
+    .ant-input:placeholder-shown {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--r-neutral-foot);
+    }
+    .sort-input-suffix {
       opacity: 0;
     }
   }

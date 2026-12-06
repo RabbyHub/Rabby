@@ -25,6 +25,10 @@ interface PerpsDropdownProps {
 // Menu sits 2px under its trigger (Figma 165065:93924); antd's default is 4px.
 export const PERPS_DROPDOWN_ALIGN = { offset: [0, 2] as [number, number] };
 export const PERPS_DROPDOWN_MENU_CLASS = styles.menu;
+export const PERPS_DROPDOWN_MENU_CLASS_NAMES = {
+  root: styles.root,
+  item: styles.item,
+};
 // Compact text trigger from the same Figma node: 24px tall, 6px side padding
 // (5px + the 1px border), borderless until hovered or open. antd tags the
 // trigger with `ant-dropdown-open` while its menu is showing.
@@ -50,6 +54,7 @@ export const PerpsDropdown: React.FC<PerpsDropdownProps> = ({
       popupRender={() => (
         <Menu
           className={PERPS_DROPDOWN_MENU_CLASS}
+          classNames={PERPS_DROPDOWN_MENU_CLASS_NAMES}
           onClick={(info) => onSelect(info.key as string)}
           items={options.map((option) => ({
             key: option.key,

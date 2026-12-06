@@ -357,6 +357,12 @@ const SelectToAddress = () => {
         {!inputingAddress && (
           <Tabs
             className="w-full select-to-address-tabs overflow-hidden"
+            classNames={{
+              header: 'select-to-address-tabs-header',
+              item: 'select-to-address-tabs-item pt-4 pb-8 px-0',
+              body: 'static',
+              indicator: 'h-2 rounded-t-[4px]',
+            }}
             centered
             activeKey={focusTab}
             onChange={(key: any) => setFocusTab(key)}

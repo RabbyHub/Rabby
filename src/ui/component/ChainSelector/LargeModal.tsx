@@ -199,6 +199,10 @@ export const ChainSelectorLargeModal = ({
         connection && 'connection',
         className
       )}
+      classNames={{
+        container: 'chain-selector-large-modal-container',
+        body: 'chain-selector-large-modal-body',
+      }}
       closeIcon={closeIcon}
       centered
       destroyOnHidden
@@ -222,6 +226,13 @@ export const ChainSelectorLargeModal = ({
             value={search}
             allowClear
             className="bg-r-neutral-card-1 hover:border-rabby-blue-default"
+            classNames={{
+              root: 'chain-selector-large-modal-search',
+              input: clsx(
+                'chain-selector-large-modal-search-input',
+                styles.searchInput
+              ),
+            }}
           />
         </header>
         {isLoading ? (

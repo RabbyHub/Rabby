@@ -27,6 +27,7 @@ import { formatPerpsCoin, formatPerpsValueKMB } from '../../../utils';
 import {
   PERPS_DROPDOWN_ALIGN,
   PERPS_DROPDOWN_MENU_CLASS,
+  PERPS_DROPDOWN_MENU_CLASS_NAMES,
   PERPS_DROPDOWN_TRIGGER_CLASS,
 } from '../../TradingPanel/components/PerpsDropdown';
 // View modes
@@ -591,6 +592,7 @@ export const OrderBook: React.FC<{ latestTrade?: Trade }> = ({
             popupRender={() => (
               <Menu
                 className={PERPS_DROPDOWN_MENU_CLASS}
+                classNames={PERPS_DROPDOWN_MENU_CLASS_NAMES}
                 onClick={(info) =>
                   dispatch.perps.updateQuoteUnit(info.key as 'base' | 'usd')
                 }
@@ -618,6 +620,7 @@ export const OrderBook: React.FC<{ latestTrade?: Trade }> = ({
             popupRender={() => (
               <Menu
                 className={PERPS_DROPDOWN_MENU_CLASS}
+                classNames={PERPS_DROPDOWN_MENU_CLASS_NAMES}
                 onClick={(info) =>
                   setAggregationIndex((info.key as unknown) as number)
                 }

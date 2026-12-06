@@ -24,7 +24,6 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
 import { ReactComponent as RcIconEmpty } from '@/ui/assets/empty-cc.svg';
-import styles from './index.module.css';
 
 const buildRemoveAddressPayload = (
   item: IDisplayedAccountWithBalance,
@@ -249,8 +248,12 @@ const ManageAddress = () => {
 
   return (
     <div className="page-address-management px-0 pb-0 bg-r-neutral-bg-2 overflow-hidden">
-      <div className={`${styles.spinWrapper} h-full`}>
-        <Spin spinning={batchDeleting} className="h-full">
+      <div className="h-full">
+        <Spin
+          spinning={batchDeleting}
+          className="h-full"
+          classNames={{ container: 'h-full' }}
+        >
           <div className="h-full flex flex-col">
             <div className="px-20">
               <PageHeader

@@ -1,10 +1,6 @@
 /* Was a createGlobalStyle; applies while ProfileHeader is mounted. */
-.globalActive :global(.global-qr-code-popover .ant-popover-container) {
+.globalActive :global(.global-qr-code-popover) .qrContainer {
   border-radius: 8px;
   border: 1px solid var(--r-neutral-line, #e0e5ec);
   box-shadow: none;
-}
-
-.globalActive :global(.global-qr-code-popover .ant-popover-content) {
-  padding: 14px;
 }

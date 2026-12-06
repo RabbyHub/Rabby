@@ -231,6 +231,7 @@ export const SwapTokenItem = (props: SwapTokenItemProps) => {
                   valueLoading && 'opacity-50',
                   disabled && 'pointer-events-none'
                 )}
+                classNames={{ input: styles.inner }}
               />
             )}
           </AutoSizeAmountInput>

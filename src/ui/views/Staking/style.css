@@ -333,32 +333,27 @@ body.dark .staking-selector-popup {
   font-weight: 400;
 }
 
-.staking-list-page .staking-search.ant-input-affix-wrapper {
+.staking-list-page .staking-search.staking-search-root {
   border-radius: 8px !important;
   border-color: var(--staking-search-border) !important;
   background: var(--staking-search-bg) !important;
   box-shadow: none !important;
 }
 
-.staking-list-page .staking-search.ant-input-affix-wrapper:hover,
+.staking-list-page .staking-search.staking-search-root:hover,
 .staking-list-page .staking-search.ant-input-affix-wrapper-focused,
-.staking-list-page .staking-search.ant-input-affix-wrapper:focus,
-.staking-list-page .staking-search.ant-input-affix-wrapper:focus-within {
+.staking-list-page .staking-search.staking-search-root:focus,
+.staking-list-page .staking-search.staking-search-root:focus-within {
   border-color: var(--r-blue-default) !important;
 }
 
-.staking-list-page .staking-search .ant-input {
+.staking-list-page .staking-search .staking-search-input {
   background: transparent !important;
   color: var(--r-neutral-title1);
   font-size: 13px;
 }
 
-.staking-list-page .staking-search .ant-input-prefix,
-.staking-list-page .staking-search .ant-input-clear-icon {
-  color: var(--r-neutral-foot);
-}
-
-.staking-list-page .staking-search .ant-input::placeholder {
+.staking-list-page .staking-search .staking-search-input::placeholder {
   color: var(--r-neutral-foot);
 }
 
@@ -387,7 +382,9 @@ body.dark .staking-selector-popup {
   background: var(--r-blue-default) !important;
 }
 
-.staking-list-page .staking-holding-switch.ant-switch-small .ant-switch-handle {
+.staking-list-page
+  .staking-holding-switch.ant-switch-small
+  .staking-holding-switch-handle {
   width: 14px;
   height: 14px;
   top: 1px;

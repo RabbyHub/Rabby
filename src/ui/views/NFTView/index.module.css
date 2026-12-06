@@ -1,5 +1,5 @@
 .tabs {
-  & :global(.ant-tabs-tab) {
+  & .item {
     border-radius: 4px;
     color: var(--r-neutral-body, #3e495e);
     font-size: 12px;
@@ -25,7 +25,7 @@
     margin: auto;
   }
 
-  &:global(.ant-tabs-top) > :global(.ant-tabs-nav)::before {
+  &:global(.ant-tabs-top) > .header::before {
     border-bottom-color: transparent;
   }
 
@@ -34,15 +34,5 @@
     background: var(--r-neutral-line, #d3d8e0);
     border-radius: 6px;
     padding: 2px;
-  }
-
-  & :global(.ant-tabs-ink-bar) {
-    display: none;
-  }
-
-  & :global(.ant-tabs-content) {
-    /* height: calc(100vh - 100px); */
-    height: 500px;
-    overflow: auto;
   }
 }

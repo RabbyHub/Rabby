@@ -65,6 +65,7 @@ export const HistoryPage = () => {
       )}
       <Tabs
         className="h-full"
+        classNames={{ body: 'h-full' }}
         renderTabBar={renderTabBar}
         activeKey={selectedTab}
         items={[

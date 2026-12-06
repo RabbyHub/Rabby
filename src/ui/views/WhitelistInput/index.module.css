@@ -1,7 +1,7 @@
 .inputWrapper {
   border-radius: 12px;
   overflow: hidden;
-  & :global(.ant-input) {
+  & .textarea {
     font-size: 16px !important;
     background: var(--r-neutral-card1, #ffffff) !important;
     &:hover,
@@ -19,6 +19,6 @@
   }
 }
 
-.aliasInputWrapper :global(.ant-input) {
+.aliasInputWrapper .input {
   font-size: 15px !important;
 }

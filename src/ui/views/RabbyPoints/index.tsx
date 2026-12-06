@@ -426,7 +426,11 @@ const RabbyPoints = () => {
         <Tabs
           centered
           defaultActiveKey="1"
-          className="rabby-points-tabs"
+          className="rabby-points-tabs overflow-visible"
+          classNames={{
+            header: clsx(styles.tabsHeader, 'mb-0'),
+            item: clsx(styles.tabsItem, 'flex-1 justify-center pt-10 pb-[7px]'),
+          }}
           items={[
             {
               key: '1',

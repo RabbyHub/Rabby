@@ -18,6 +18,7 @@ export const ClaimRabbyVerifyModal = ({
   return (
     <Modal
       className={styles.styledModal}
+      classNames={{ container: styles.container, body: styles.body }}
       open={visible}
       title={null}
       onCancel={onCancel}

@@ -1,5 +1,5 @@
 .searchWrapper {
-  & :global(.ant-input) {
+  & .input {
     height: 24px;
     line-height: 24px !important;
     font-size: 17px;
@@ -17,13 +17,6 @@
       color: var(--r-neutral-foot, #6a7587);
     }
 
-    & :global(.ant-input-clear-icon) {
-      color: var(--r-neutral-foot, #6a7587);
-    }
-
-    & :global(.ant-input-prefix) {
-      margin-right: 12px;
-    }
     & :global(.ant-input) {
       background-color: transparent;
       color: var(--r-neutral-title1, #192945);
@@ -41,7 +34,7 @@
     font-size: 16px;
   }
 
-  & :global(.ant-input-search-btn) {
+  & .searchBtn {
     height: 52px;
     min-width: 120px;
     border-radius: 0px 8px 8px 0px !important;

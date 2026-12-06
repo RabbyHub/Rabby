@@ -229,7 +229,7 @@ const ImportWatchAddress: React.FC<{
       <div className="rabby-container widget-has-ant-input">
         <div className="relative">
           <Form.Item
-            className="pt-32 px-20"
+            className="import-watchmode-form-item pt-32 px-20"
             name="address"
             validateStatus={isNameNotFound ? 'error' : undefined}
             help={

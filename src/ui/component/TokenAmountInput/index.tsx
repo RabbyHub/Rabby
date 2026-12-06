@@ -450,6 +450,7 @@ const TokenAmountInput = ({
                     'h-[36px]',
                     insufficientError && 'text-rabby-red-default'
                   )}
+                  classNames={{ input: 'token-amount-input__input' }}
                   autoFocus
                   value={actualInputValue}
                   size="large"

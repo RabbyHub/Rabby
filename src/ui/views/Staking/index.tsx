@@ -242,6 +242,12 @@ const Staking = () => {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           allowClear
+          classNames={{
+            root: 'staking-search-root',
+            input: 'staking-search-input',
+            prefix: 'text-r-neutral-foot',
+            clear: 'text-r-neutral-foot',
+          }}
         />
 
         <div className="mt-[12px] flex h-[32px] items-center justify-between">
@@ -286,6 +292,7 @@ const Staking = () => {
             <Switch
               size="small"
               className="staking-holding-switch"
+              classNames={{ indicator: 'staking-holding-switch-handle' }}
               checked={myHoldingOnly}
               disabled={!account?.address}
               onChange={handleMyHoldingOnlyChange}

@@ -171,7 +171,7 @@ button:focus {
     background-color: var(--r-neutral-card-1, #fff);
     border-top: 0.5px solid var(--r-neutral-line, #d3d8e0);
 
-    .ant-btn {
+    .stray-footer-nav-btn {
       padding-left: 40px;
       padding-right: 40px;
       font-weight: 500;
@@ -329,7 +329,7 @@ button:focus {
       color: #707880;
     }
   }
-  .ant-form-item {
+  .import-watchmode-form-item {
     margin-bottom: 16px;
   }
   &__button {

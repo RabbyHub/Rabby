@@ -85,6 +85,11 @@ export const DesktopPerpsSliderV2 = (
           isDarkTheme && styles.dark,
           sliderProps.className
         )}
+        classNames={{
+          rail: styles.rail,
+          track: styles.track,
+          handle: styles.handle,
+        }}
         tooltip={{
           open: tooltipVisible,
           prefixCls: showTooltip ? 'perps-slider-tip' : undefined,

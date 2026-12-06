@@ -1,22 +1,22 @@
 .slider {
-  & :global(.ant-slider-rail) {
+  & .rail {
     background-color: var(--r-blue-light-1, #eef1ff);
   }
 
-  &:hover :global(.ant-slider-rail) {
+  &:hover .rail {
     background-color: var(--r-blue-light-2);
   }
 
-  & :global(.ant-slider-track),
-  &:hover :global(.ant-slider-track) {
+  & .track,
+  &:hover .track {
     background: var(--r-blue-default, #7084ff);
   }
 
-  &:hover > :global(.ant-slider-handle) {
+  &:hover > .handle {
     border: none !important;
     box-shadow: none !important;
   }
-  & :global(.ant-slider-handle) {
+  & .handle {
     /* Centered on the rail, which sits below the slider's 4px padding. */
     top: -10px;
     width: 32px;

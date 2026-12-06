@@ -50,7 +50,11 @@ export const ProfileHeader: React.FC<{
             <Popover
               placement="bottom"
               arrow={false}
-              classNames={{ root: 'global-qr-code-popover' }}
+              classNames={{
+                root: 'global-qr-code-popover',
+                container: styles.qrContainer,
+                content: 'p-14',
+              }}
               trigger={'click'}
               content={
                 <div>

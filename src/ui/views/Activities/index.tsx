@@ -102,7 +102,7 @@ const Activities: React.FC<{
 
       <Tabs
         centered
-        className="activities_tabs"
+        className="activities_tabs overflow-visible"
         activeKey={selectedTab}
         animated={{ inkBar: false, tabPane: false }}
         renderTabBar={() => <></>}
