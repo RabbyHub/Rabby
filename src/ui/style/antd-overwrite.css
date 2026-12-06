@@ -646,6 +646,15 @@ html.dark
 .ant-skeleton-element {
   line-height: 1;
 }
+/*
+ * antd 4 drew an active Skeleton.Avatar, .Button, .Input or .Image twice: its
+ * background under an `::after` sweep of the same colors. These are the two
+ * layers combined. Other skeletons had one layer, the tokens in antdTheme.ts.
+ */
+.ant-skeleton-element.ant-skeleton-active > * {
+  --ant-skeleton-gradient-from-color: rgba(190, 190, 190, 0.36);
+  --ant-skeleton-gradient-to-color: rgba(153, 153, 153, 0.39);
+}
 
 /*
  * antd 6 sets `scrollbar-color` on tables. Chrome then ignores the

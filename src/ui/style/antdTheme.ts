@@ -22,6 +22,9 @@ export const antdTheme: ThemeConfig = {
     colorText: 'rgba(0, 0, 0, 0.85)',
     colorTextSecondary: 'rgba(0, 0, 0, 0.45)',
     colorTextTertiary: 'rgba(0, 0, 0, 0.45)',
+    // antd 4's opaque gray. antd 6's rgba(0, 0, 0, 0.25) disappears on the
+    // dark theme's backgrounds.
+    colorTextPlaceholder: '#bfbfbf',
     fontSizeLG: 14,
     controlOutlineWidth: 0,
   },
@@ -48,6 +51,13 @@ export const antdTheme: ThemeConfig = {
       colorBorder: '#fff',
       paddingBlockLG: 15,
       paddingInlineLG: 16,
+    },
+    // antd 4's light grays, which show on both themes. antd 6's rgba(0, 0, 0,
+    // 0.06) and rgba(0, 0, 0, 0.15) disappear on the dark theme's backgrounds.
+    // antd-overwrite.css doubles them for active Skeleton.Input and siblings.
+    Skeleton: {
+      gradientFromColor: 'rgba(190, 190, 190, 0.2)',
+      gradientToColor: 'rgba(129, 129, 129, 0.24)',
     },
     Switch: {
       trackMinWidth: 32,
