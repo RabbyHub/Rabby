@@ -1,16 +1,33 @@
 import type { ConfigProviderProps, ThemeConfig } from 'antd';
+// Relative import: theme-colors is a .js file and the `@/*` alias only
+// resolves .ts/.tsx.
+import { themeColors } from '../../constant/theme-colors';
+
+type Palette = typeof themeColors.light;
+
+export type AntdThemeName = keyof typeof themeColors;
 
 /**
- * The antd theme for every React root and for antd's static methods.
+ * The antd theme of one Rabby theme, for every React root and for antd's static
+ * methods (`AntdProvider`).
  *
  * `zeroRuntime`: component styles come from `antd/dist/antd.css`, imported by
  * `ui/index.tsx`, and land in `@layer antd`, below the project's
  * `@layer legacy`. At runtime antd only writes the CSS variables of these tokens.
  *
  * The tokens keep antd v4's look (wireframe, 2px radius, v4 text colors) and
- * carry the values the project used to pass to antd v4's Less build.
+ * carry the values the project used to pass to antd v4's Less build. Colors
+ * that differ between the light and dark themes come from `theme-colors.js`,
+ * the palette of the `--r-*` variables. They must be literal values, never
+ * `var(--r-*)`: antd derives other colors from some tokens in JS, and a `var()`
+ * there yields a wrong color without an error.
+ *
+ * Under `components`, set only tokens of that component (`Modal.titleColor`).
+ * antd writes a global token set there (`Modal.colorIcon`) as the global CSS
+ * variable on the component's root, so every antd component inside it gets the
+ * value too.
  */
-export const antdTheme: ThemeConfig = {
+const makeAntdTheme = (palette: Palette): ThemeConfig => ({
   zeroRuntime: true,
   hashed: false,
   token: {
@@ -47,10 +64,24 @@ export const antdTheme: ThemeConfig = {
       colorBgContainerDisabled: '#e5e9ef',
       colorBorderDisabled: '#e5e9ef',
     },
+    Form: {
+      itemMarginBottom: 32,
+    },
     Input: {
       colorBorder: '#fff',
       paddingBlockLG: 15,
       paddingInlineLG: 16,
+    },
+    Message: {
+      contentBg: 'rgba(45, 48, 51, 0.95)',
+      contentPadding: '8px 12px',
+    },
+    Modal: {
+      headerBg: palette['neutral-bg-2'],
+      contentBg: palette['neutral-bg-2'],
+      titleColor: palette['neutral-title-1'],
+      titleFontSize: 20,
+      titleLineHeight: 23 / 20,
     },
     // antd 4's light grays, which show on both themes. antd 6's rgba(0, 0, 0,
     // 0.06) and rgba(0, 0, 0, 0.15) disappear on the dark theme's backgrounds.
@@ -69,15 +100,17 @@ export const antdTheme: ThemeConfig = {
       innerMaxMargin: 18,
     },
   },
-};
+});
 
-/**
- * Props for every antd `ConfigProvider` root, and for antd's static methods
- * through `ConfigProvider.config({ holderRender })`.
- */
-export const antdConfig: ConfigProviderProps = {
-  theme: antdTheme,
+const makeAntdConfig = (palette: Palette): ConfigProviderProps => ({
+  theme: makeAntdTheme(palette),
   // antd 6 moves focus to the first button or input of a modal when it opens,
   // which shows its `:focus` style. antd 4 focused the dialog itself.
   modal: { focusable: { trap: false } },
+});
+
+/** Props for antd's `ConfigProvider`, per Rabby theme. */
+export const antdConfigs: Record<AntdThemeName, ConfigProviderProps> = {
+  light: makeAntdConfig(themeColors.light),
+  dark: makeAntdConfig(themeColors.dark),
 };

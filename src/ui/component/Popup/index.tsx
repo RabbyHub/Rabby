@@ -1,8 +1,8 @@
-import { ConfigProvider, Drawer, DrawerProps } from 'antd';
+import { Drawer, DrawerProps } from 'antd';
 import clsx from 'clsx';
 import React, { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { antdConfig } from '@/ui/style/antdTheme';
+import { AntdProvider } from '@/ui/style/AntdProvider';
 import './index.css';
 import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.svg';
 
@@ -77,20 +77,20 @@ const open = (
         onCancel && onCancel();
       };
       root.render(
-        <ConfigProvider {...antdConfig}>
+        <AntdProvider>
           <Popup open={false} onClose={handleCancel} {...props}>
             {content}
           </Popup>
-        </ConfigProvider>
+        </AntdProvider>
       );
       if (open) {
         setTimeout(() => {
           root.render(
-            <ConfigProvider {...antdConfig}>
+            <AntdProvider>
               <Popup open={open} onClose={handleCancel} {...props}>
                 {content}
               </Popup>
-            </ConfigProvider>
+            </AntdProvider>
           );
         });
       }

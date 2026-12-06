@@ -1,7 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { ConfigProvider } from 'antd';
-import { antdConfig } from '@/ui/style/antdTheme';
+import { AntdProvider } from '@/ui/style/AntdProvider';
 
 // eslint-disable-next-line @typescript-eslint/ban-types
 export type WrappedComponentProps<T = {}> = {
@@ -30,14 +29,14 @@ export const wrapModalPromise = <T extends WrappedComponentProps>(
     };
 
     root.render(
-      <ConfigProvider {...antdConfig}>
+      <AntdProvider>
         {/* @ts-expect-error we know T would be valid */}
         <Component
           onFinished={resolve as () => void}
           onCancel={handleCancel}
           {...props}
         />
-      </ConfigProvider>
+      </AntdProvider>
     );
   });
 };

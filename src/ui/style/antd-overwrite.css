@@ -116,9 +116,6 @@
   }
 }
 .ant-message-notice {
-  padding: 8px 12px;
-  background: rgba(45, 48, 51, 0.95);
-  border-radius: 2px;
   /* v4 spaced only .anticon icons, so a custom icon such as <i /> took no room. */
   .ant-message-notice-wrapper {
     gap: 0;
@@ -175,7 +172,7 @@
 ---------------------*/
 /* antd v4's modal paddings. */
 .ant-modal-header {
-  padding: 16px;
+  padding: 16px 16px 0;
 }
 .ant-modal-body,
 .ant-modal-confirm .ant-modal-body {
@@ -194,11 +191,6 @@
 .ant-modal:focus-visible {
   outline: none;
 }
-.ant-modal-header,
-.ant-modal-container {
-  background: var(--r-neutral-bg-2);
-}
-
 .rabby-modal {
   .ant-modal-header,
   .ant-modal-container {
@@ -272,16 +264,13 @@
   height: 54px;
   line-height: 54px;
 }
+/*
+ * The title's color and size are Modal tokens (antdTheme.ts). Its weight is the
+ * global `fontWeightStrong`, which set on Modal would reach the modal's content.
+ */
 .ant-modal-title {
   font-weight: 500;
-  font-size: 20px;
-  line-height: 23px;
   text-align: center;
-
-  color: var(--r-neutral-title-1);
-}
-.ant-modal-header {
-  padding-bottom: 0;
 }
 .ant-modal-confirm-body {
   .anticon.anticon-info-circle,
@@ -380,7 +369,6 @@
         form
 ---------------------*/
 .ant-form-item {
-  margin-bottom: 32px;
   &.ant-form-item-with-help {
     margin-bottom: 0;
   }
