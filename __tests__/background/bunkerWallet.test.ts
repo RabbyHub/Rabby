@@ -15,6 +15,7 @@ const NAMES = [
   'getBunkerStatus',
   'scanBunkerExposure',
   'retireBunkerAddress',
+  'resetBunkerRecord',
   'setBunkerEnabled',
   'verifyPassword',
   'getEncryptionPublicKey',
@@ -42,8 +43,8 @@ visit(source);
 
 const address = `0x${'11'.repeat(20)}`;
 
-const setup = async () => {
-  const disk: any = {};
+const setup = async (saved?: unknown) => {
+  const disk: any = { bunker: saved };
   const bunkerService = new BunkerService({
     get: async (key) => disk[key],
     set: async (key, value) => {
@@ -118,7 +119,9 @@ test('messages signed for websites are reported, and do not unseal', async () =>
   const { wallet, bunkerService, signed } = await setup();
   signed.push({ text: 'Sign in' });
   expect(wallet.getBunkerStatus(address)).toEqual({
+    damaged: false,
     enabled: false,
+    sealed: false,
     reason: undefined,
     messages: 1,
     historyFull: false,
@@ -163,5 +166,43 @@ test('the encryption key is refused when sealed and recorded when not', async ()
   expect(keyring.getEncryptionPublicKey).not.toHaveBeenCalled();
   await bunkerService.setEnabled(false);
   await expect(ask()).resolves.toBe('key');
-  expect(bunkerService.reasonFor(address)).toBe('attempted');
+  expect(bunkerService.reasonFor(address)).toBe('signed');
+});
+
+test('the status says whether a signature would be refused', async () => {
+  const { wallet } = await setup();
+  expect(wallet.getBunkerStatus(address)).toMatchObject({
+    damaged: false,
+    sealed: false,
+  });
+  await wallet.setBunkerEnabled('right', true);
+  expect(wallet.getBunkerStatus(address).sealed).toBe(true);
+  await wallet.retireBunkerAddress('right', address);
+  expect(wallet.getBunkerStatus(address).sealed).toBe(false);
+});
+
+test('a damaged record is reported, and only the password replaces it', async () => {
+  const error = jest
+    .spyOn(console, 'error')
+    .mockImplementation(() => undefined);
+  const { wallet, bunkerService } = await setup({ enabled: 'yes' });
+  expect(wallet.getBunkerStatus(address)).toMatchObject({
+    damaged: true,
+    sealed: true,
+  });
+  await expect(wallet.resetBunkerRecord('wrong')).rejects.toThrow();
+  expect(bunkerService.isLoaded()).toBe(false);
+  await wallet.resetBunkerRecord('right');
+  expect(wallet.getBunkerStatus(address)).toMatchObject({
+    damaged: false,
+    enabled: true,
+    sealed: true,
+  });
+  error.mockRestore();
+});
+
+test('a published encryption key counts as a signature', async () => {
+  const { wallet, bunkerService } = await setup();
+  await wallet.getEncryptionPublicKey({ address, type: 'HD Key Tree' });
+  expect(bunkerService.reasonFor(address)).toBe('signed');
 });

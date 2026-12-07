@@ -576,12 +576,30 @@ export class WalletController extends BaseController {
    * `historyFull`: the history is at its limit, so older messages were
    * dropped and a count of zero says little.
    */
-  getBunkerStatus = (address: string) => ({
-    enabled: bunkerService.isEnabled(),
-    reason: bunkerService.reasonFor(address),
-    messages: signTextHistoryService.getHistory(address).length,
-    historyFull: signTextHistoryService.isFull(),
-  });
+  getBunkerStatus = (address: string) => {
+    // `sealed`: a signature from this address would be refused right now.
+    // Contract accounts are the caller's concern, as in the keyring guard.
+    // `damaged`: the stored record could not be read, so nothing signs until
+    // the owner replaces it with `resetBunkerRecord`.
+    if (!bunkerService.isLoaded()) {
+      return {
+        damaged: true,
+        enabled: true,
+        sealed: true,
+        reason: undefined,
+        messages: 0,
+        historyFull: false,
+      };
+    }
+    return {
+      damaged: false,
+      enabled: bunkerService.isEnabled(),
+      sealed: bunkerService.isSealed(address),
+      reason: bunkerService.reasonFor(address),
+      messages: signTextHistoryService.getHistory(address).length,
+      historyFull: signTextHistoryService.isFull(),
+    };
+  };
 
   /**
    * Asks every built-in network for this address's transaction count.
@@ -604,6 +622,16 @@ export class WalletController extends BaseController {
   retireBunkerAddress = async (password: string, address: string) => {
     await this.verifyPassword(password);
     await bunkerService.markExposed(address, 'retired');
+  };
+
+  /**
+   * For a record that could not be read. The new record has the mode on and
+   * nothing recorded: addresses used on chain are found again by a scan, and
+   * the rest stay sealed until the owner unseals them or switches the mode off.
+   */
+  resetBunkerRecord = async (password: string) => {
+    await this.verifyPassword(password);
+    await bunkerService.reset();
   };
 
   setBunkerEnabled = async (password: string, enabled: boolean) => {
@@ -5335,7 +5363,9 @@ export class WalletController extends BaseController {
     // This key comes from the same secret as the address.
     await bunkerService.beforeSign(address);
     const keyring = await keyringService.getKeyringForAccount(address, type);
-    return keyring.getEncryptionPublicKey(address, options);
+    const key = await keyring.getEncryptionPublicKey(address, options);
+    await bunkerService.afterSign(address).catch(() => undefined);
+    return key;
   };
 
   requestKeyring = async (

@@ -143,3 +143,74 @@ test('a record saved before a field existed still loads', async () => {
   const { service } = await setup({ enabled: true });
   await assert.rejects(service.beforeSign(A), SEALED);
 });
+
+test('a signature this wallet produced counts as exposed afterwards', async () => {
+  const { service, ctl } = await setup();
+  await service.beforeSign(A);
+  assert.equal(service.reasonFor(A), 'attempted');
+  await service.afterSign(A);
+  assert.equal(service.reasonFor(A), 'signed');
+  assert.equal(ctl.disk.bunker.seen[A.toLowerCase()].reason, 'signed');
+  await service.setEnabled(true);
+  assert.equal(service.isSealed(A), false);
+  await service.beforeSign(A);
+});
+
+test('a firm reason is not replaced by "signed"', async () => {
+  const { service } = await setup();
+  await service.markExposed(A, 'retired');
+  await service.afterSign(A);
+  assert.equal(service.reasonFor(A), 'retired');
+});
+
+test('a signature that cannot be saved is still remembered', async () => {
+  const error = jest
+    .spyOn(console, 'error')
+    .mockImplementation(() => undefined);
+  const { service, ctl } = await setup();
+  ctl.fail = true;
+  await service.afterSign(A);
+  assert.equal(service.reasonFor(A), 'signed');
+  error.mockRestore();
+});
+
+test('isSealed says what beforeSign would do', async () => {
+  const { service } = await setup();
+  assert.equal(service.isSealed(A), false);
+  await service.beforeSign(B);
+  await service.setEnabled(true);
+  assert.equal(service.isSealed(A), true);
+  assert.equal(service.isSealed(B), true);
+  await service.markExposed(B, 'nonce');
+  assert.equal(service.isSealed(B), false);
+});
+
+test('the refusal carries a tag the UI can recognise', async () => {
+  const { service } = await setup();
+  await service.setEnabled(true);
+  await assert.rejects(service.beforeSign(A), (e: any) => {
+    assert.equal(e.data?.bunker, 'sealed');
+    return true;
+  });
+});
+
+test('a damaged record can be replaced, and comes back with the mode on', async () => {
+  const error = jest
+    .spyOn(console, 'error')
+    .mockImplementation(() => undefined);
+  const { service, ctl } = await setup({ enabled: 'yes' });
+  assert.equal(service.isLoaded(), false);
+  await service.reset();
+  assert.equal(service.isLoaded(), true);
+  assert.equal(service.isEnabled(), true);
+  assert.equal(service.isSealed(A), true);
+  assert.deepEqual(ctl.disk.bunker, { enabled: true, seen: {} });
+  error.mockRestore();
+});
+
+test('reset never replaces a record that loaded', async () => {
+  const { service } = await setup();
+  await service.markExposed(A, 'retired');
+  await assert.rejects(service.reset(), /readable/);
+  assert.equal(service.reasonFor(A), 'retired');
+});
