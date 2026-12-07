@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useHistory } from 'react-router-dom';
 import { Button, message, Switch } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { uniqBy } from 'lodash';
+import { ReactComponent as IconArrowRight } from 'ui/assets/arrow-right-gray.svg';
 import AuthenticationModalPromise from 'ui/component/AuthenticationModal';
 import { useWallet } from 'ui/utils';
 import { KEYRING_TYPE } from '@/constant';
 import { usePopupContainer } from '@/ui/hooks/usePopupContainer';
 import { createQueryKey } from '@/ui/query/queryKey';
+import { obj2query } from '@/ui/utils/url';
 
 // These hold no key of their own, so there is nothing to seal.
 const NOT_COVERED: string[] = [
@@ -21,6 +24,7 @@ type Props = { address: string; type: string };
 export const BunkerBar = ({ address, type }: Props) => {
   const { t } = useTranslation();
   const wallet = useWallet();
+  const history = useHistory();
   const { getContainer } = usePopupContainer();
   const [progress, setProgress] = useState('');
   const [scan, setScan] = useState<{ checked: number; failed: string[] }>();
@@ -235,6 +239,27 @@ export const BunkerBar = ({ address, type }: Props) => {
           )}
         </div>
       </div>
+      {/* The mover needs the seal, and for now a seed phrase address. */}
+      {isExposed && status.enabled && type === KEYRING_TYPE.HdKeyring ? (
+        <div
+          className="rabby-list-item cursor-pointer"
+          onClick={() =>
+            history.push({
+              pathname: '/settings/move-funds',
+              search: `?${obj2query({ address })}`,
+            })
+          }
+        >
+          <div className="rabby-list-item-content">
+            <div className="rabby-list-item-label">
+              {t('page.bunker.move.entry')}
+            </div>
+            <div className="rabby-list-item-arrow">
+              <IconArrowRight width={16} height={16} viewBox="0 0 12 12" />
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 };

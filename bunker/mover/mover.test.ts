@@ -3,8 +3,18 @@
 // Everything runs on a local chain with anvil's published development keys.
 import test, { after, before, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { Mover, Destination, encode } from './mover.ts';
-import type { Asset, Deps, Fees, Request, Step } from './mover.ts';
+import {
+  Mover,
+  Destination,
+  encode,
+} from '../../src/background/utils/mover/mover.ts';
+import type {
+  Asset,
+  Deps,
+  Fees,
+  Request,
+  Step,
+} from '../../src/background/utils/mover/mover.ts';
 import { BunkerService } from './test/seal.ts';
 import {
   accounts,

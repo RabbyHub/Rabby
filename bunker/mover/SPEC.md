@@ -19,7 +19,7 @@ That one operation does both jobs:
 
 The second row is the main idea. Other designs send the payment and then rescue the change. Here **the payment stays and the savings leave**, so this code never pays anyone. It has no recipient field, so a pasted lookalike, a poisoned history entry, an exchange address or a phishing address cannot get in. A repeated transfer cannot pay anyone twice.
 
-The code is [mover.ts](mover.ts): 392 lines, 314 of them code, no imports, no contract, nothing stored. A second file, [defi.ts](defi.ts), holds what it must know about Aave and Liquity.
+The code is [mover.ts](../../src/background/utils/mover/mover.ts): 392 lines, 314 of them code, no imports, no contract, nothing stored. A second file, [defi.ts](../../src/background/utils/mover/defi.ts), holds what it must know about Aave and Liquity.
 
 ## How it works
 
@@ -36,7 +36,7 @@ The code is [mover.ts](mover.ts): 392 lines, 314 of them code, no imports, no co
 
 ## Aave and Liquity
 
-Many DeFi positions are ordinary tokens or NFTs, so the same transfer moves them. Some are tied to the address and cannot move. A few can move and should not yet. [defi.ts](defi.ts) handles the last two groups for **Aave v3 and Liquity V2 on Ethereum**. It never repays, withdraws or swaps anything. The user does that on the protocol's own site, from the old address.
+Many DeFi positions are ordinary tokens or NFTs, so the same transfer moves them. Some are tied to the address and cannot move. A few can move and should not yet. [defi.ts](../../src/background/utils/mover/defi.ts) handles the last two groups for **Aave v3 and Liquity V2 on Ethereum**. It never repays, withdraws or swaps anything. The user does that on the protocol's own site, from the old address.
 
 | Position | What happens |
 |---|---|

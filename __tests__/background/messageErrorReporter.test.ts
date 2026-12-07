@@ -113,6 +113,7 @@ describe('errors from methods that handle secrets', () => {
     'setBunkerEnabled',
     'retireBunkerAddress',
     'resetBunkerRecord',
+    'moverFindDestination',
   ])('treats %s as handling secrets', (method) => {
     reportMessageError(quotingError(PRIVATE_KEY), { method, params: [] });
 

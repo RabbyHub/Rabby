@@ -23,6 +23,7 @@ const SECRET_METHODS = new Set([
   'setBunkerEnabled',
   'retireBunkerAddress',
   'resetBunkerRecord',
+  'moverFindDestination',
   'setBiometricUnlock',
 ]);
 // requestKeyring calls straight into a keyring; the software ones hold the

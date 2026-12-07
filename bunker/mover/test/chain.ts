@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Tx } from '../mover.ts';
+import type { Tx } from '../../../src/background/utils/mover/mover.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const { TransactionFactory } = createRequire(

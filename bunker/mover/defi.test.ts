@@ -3,9 +3,9 @@
 // (or FORK_RPC) and sends nothing to it. Every transaction stays in local anvil.
 import test, { after, before, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { Mover, Destination } from './mover.ts';
-import type { Asset, Deps } from './mover.ts';
-import { refuse, tiedTo } from './defi.ts';
+import { Mover, Destination } from '../../src/background/utils/mover/mover.ts';
+import type { Asset, Deps } from '../../src/background/utils/mover/mover.ts';
+import { refuse, tiedTo } from '../../src/background/utils/mover/defi.ts';
 import {
   calldata,
   decodeFor,
@@ -524,7 +524,7 @@ test('Liquity: a Stability Pool deposit is listed; BOLD itself moves', async () 
 
 test('the address lists match the contracts, for every market and branch', async () => {
   const source = (await import('node:fs')).readFileSync(
-    new URL('./defi.ts', import.meta.url),
+    new URL('../../src/background/utils/mover/defi.ts', import.meta.url),
     'utf8'
   );
   const branches = [

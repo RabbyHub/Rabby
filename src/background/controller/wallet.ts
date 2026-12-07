@@ -36,6 +36,7 @@ import {
   signTextHistoryService,
   whitelistService,
   bunkerService,
+  moverService,
   swapService,
   RPCService,
   unTriggerTxCounter,
@@ -211,6 +212,7 @@ import {
 } from '@/utils/tempo';
 import { getRecommendGas, getRecommendNonce } from './walletUtils/sign';
 import { scanExposure } from '../utils/exposure';
+import type { MoveChoice } from '../service/mover';
 import { bootWallet } from './walletUtils/boot';
 import { addCustomTestnetFromApproval } from './walletUtils/addChain';
 import {
@@ -645,6 +647,27 @@ export class WalletController extends BaseController {
     );
     new Keystone().getInteraction().cancelRequestSignature();
   };
+
+  /**
+   * Moving funds out of an exposed address. The UI sends choices only. The
+   * destination and the plan stay in moverService.
+   */
+  moverFindDestination = async (
+    password: string,
+    from: string,
+    accepted?: number[]
+  ) => {
+    await this.verifyPassword(password);
+    return moverService.findDestination(from, accepted);
+  };
+
+  moverPlan = (choice: MoveChoice) => moverService.plan(choice);
+
+  moverSend = () => moverService.send();
+
+  moverOutcome = () => moverService.outcome();
+
+  moverTied = (chainId: number) => moverService.tied(chainId);
 
   isWhitelistEnabled = () => {
     return whitelistService.isWhitelistEnabled();

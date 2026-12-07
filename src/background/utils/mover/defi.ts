@@ -13,7 +13,7 @@
  * NOT covered: Aave v2 and V4, Liquity V1 and the first V2 deployment, other
  * protocols, other networks. An empty list from tiedTo says nothing about those.
  */
-import type { Deps, Rpc } from './mover.ts';
+import type { Deps, Rpc } from './mover';
 
 // PoolAddressesProvider of each market, from bgd-labs/aave-address-book.
 const AAVE = {
