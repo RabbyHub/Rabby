@@ -1,4 +1,4 @@
-.modalStyled :global(.ant-modal-header) {
+.modalStyled :global(.rabby-modal-header) {
   border-bottom: none;
   padding-bottom: 8px;
 }

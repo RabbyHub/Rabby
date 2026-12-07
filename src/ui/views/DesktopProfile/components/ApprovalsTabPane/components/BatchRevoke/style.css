@@ -1,5 +1,5 @@
 .confirm-revoke-modal {
-  .ant-modal-container {
+  .rabby-modal-container {
     border-radius: 12px;
   }
   .ant-modal-confirm-content {
@@ -30,19 +30,19 @@
     }
   }
 
-  .ant-modal-header,
-  .ant-modal-container {
+  .rabby-modal-header,
+  .rabby-modal-container {
     background: var(--r-neutral-bg1, #fff);
     border-bottom: none;
   }
 
   &.ledger-modal {
-    .ant-modal-header,
-    .ant-modal-container {
+    .rabby-modal-header,
+    .rabby-modal-container {
       background: var(--r-neutral-bg2, #f2f4f7);
     }
 
-    .ant-modal-title {
+    .rabby-modal-title {
       font-size: 20px;
       line-height: 24px;
     }
@@ -135,7 +135,7 @@
     margin: auto;
   }
 
-  .ant-modal-title {
+  .rabby-modal-title {
     font-size: 24px;
     line-height: 30px;
   }

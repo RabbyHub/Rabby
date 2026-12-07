@@ -387,7 +387,7 @@ button:focus {
 }
 
 .walletconnect-modal {
-  .ant-modal-container {
+  .rabby-modal-container {
     background-color: #fff;
     height: 365px;
   }
@@ -705,10 +705,10 @@ button:focus {
     padding: 0;
   }
   .ant-modal-confirm-content,
-  .ant-modal-container {
+  .rabby-modal-container {
     background: var(--r-neutral-bg-1);
   }
-  .ant-modal-container {
+  .rabby-modal-container {
     box-shadow: none;
   }
   .ant-modal-body {

@@ -425,7 +425,7 @@ button.desktop-perps-topbar-deposit-button {
  * .desktop-perps-modal-surface — only the surface colour and radius differ.
  */
 .desktop-perps-confirm-modal {
-  .ant-modal-container {
+  .rabby-modal-container {
     background: var(--rb-neutral-bg-0);
     border-radius: 6px;
   }

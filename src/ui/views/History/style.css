@@ -152,21 +152,21 @@
 }
 
 .view-tx-message-modal {
-  .ant-modal-header {
+  .rabby-modal-header {
     border-bottom-color: transparent;
   }
 
-  .ant-modal-header,
-  .ant-modal-container {
+  .rabby-modal-header,
+  .rabby-modal-container {
     background: var(--r-neutral-card-1, #fff);
   }
 
-  .ant-modal-container {
+  .rabby-modal-container {
     min-height: 110px;
     padding-bottom: 16px;
   }
 
-  .ant-modal-title {
+  .rabby-modal-title {
     text-align: center;
     color: var(--r-neutral-title-1, #192945);
   }

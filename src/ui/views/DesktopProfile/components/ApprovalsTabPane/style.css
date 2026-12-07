@@ -1286,7 +1286,7 @@ html.dark {
 }
 
 .am-revoke-info-modal {
-  .ant-modal-container {
+  .rabby-modal-container {
     width: 400px;
     height: 232px;
   }

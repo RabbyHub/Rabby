@@ -171,17 +171,17 @@
         modal
 ---------------------*/
 /* antd v4's modal paddings. */
-.ant-modal-header {
+.rabby-modal-header {
   padding: 16px 16px 0;
 }
 .ant-modal-body,
 .ant-modal-confirm .ant-modal-body {
   padding: 20px 16px 24px;
 }
-.ant-modal-footer {
+.rabby-modal-footer {
   padding: 10px 16px;
 }
-.ant-modal-mask {
+.rabby-modal-mask {
   background-color: var(--rabby-custom-ant-modal-mask);
 }
 /*
@@ -194,8 +194,8 @@
 
 .modal-support-darkmode,
 .modal-support-darkmode.ant-modal-confirm-error {
-  .ant-modal-header,
-  .ant-modal-container {
+  .rabby-modal-header,
+  .rabby-modal-container {
     background: var(--r-neutral-bg-1, #3d4251);
   }
 
@@ -217,7 +217,7 @@
   }
 }
 
-.ant-modal-container {
+.rabby-modal-container {
   border: 1.5px solid var(--r-neutral-line);
   border-radius: 6px;
   overflow: hidden;
@@ -233,7 +233,7 @@
  * modal styles here resize that box. antd 6 fixes a 32px button 12px in and
  * fills it on hover.
  */
-.ant-modal-close {
+.rabby-modal-close {
   top: 0;
   inset-inline-end: 0;
   width: auto;
@@ -252,7 +252,7 @@
  * The title's color and size are Modal tokens (antdTheme.ts). Its weight is the
  * global `fontWeightStrong`, which set on Modal would reach the modal's content.
  */
-.ant-modal-title {
+.rabby-modal-title {
   font-weight: 500;
   text-align: center;
 }
@@ -328,7 +328,7 @@
 }
 
 .ant-modal-confirm-error {
-  .ant-modal-container {
+  .rabby-modal-container {
     background: var(--r-neutral-bg-1, #fff);
   }
   .anticon-close-circle {
@@ -724,13 +724,13 @@ html.dark .ant-tooltip:not(.disable-ant-overwrite) {
 }
 
 .perps-bridge-swap-modal-dark {
-  .ant-modal-container {
+  .rabby-modal-container {
     border: 1.5px solid #505562 !important;
   }
 }
 
 .perps-close-all-position-modal.perps-bridge-swap-modal {
-  .ant-modal-container {
+  .rabby-modal-container {
     border: none !important;
     background-color: var(--rb-neutral-bg-0, #f5f6fa) !important;
   }
@@ -761,7 +761,7 @@ html.dark .ant-tooltip:not(.disable-ant-overwrite) {
 
 .perps-edit-tp-sl-modal,
 .perps-close-all-position-modal {
-  .ant-modal-container {
+  .rabby-modal-container {
     border-radius: 16px;
   }
 
@@ -786,7 +786,7 @@ html.dark .ant-tooltip:not(.disable-ant-overwrite) {
       display: none !important;
     }
   }
-  .ant-modal-container {
+  .rabby-modal-container {
     border-radius: 8px;
     border-radius: 20px;
     overflow: visible;

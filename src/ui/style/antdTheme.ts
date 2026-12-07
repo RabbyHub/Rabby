@@ -116,11 +116,24 @@ const DRAWER_CLASS_NAMES = {
   footer: 'rabby-drawer-footer',
 };
 
+// The same for every Modal. No `body`: a confirm dialog (`Modal.confirm`,
+// `Modal.info`, ...) puts the body class on `.ant-modal-confirm-content`, not
+// on its `.ant-modal-body`, so rules for the body keep antd's class.
+const MODAL_CLASS_NAMES = {
+  wrapper: 'rabby-modal-wrapper',
+  mask: 'rabby-modal-mask',
+  container: 'rabby-modal-container',
+  header: 'rabby-modal-header',
+  title: 'rabby-modal-title',
+  close: 'rabby-modal-close',
+  footer: 'rabby-modal-footer',
+};
+
 const makeAntdConfig = (palette: Palette): ConfigProviderProps => ({
   theme: makeAntdTheme(palette),
   // antd 6 moves focus to the first button or input of a modal when it opens,
   // which shows its `:focus` style. antd 4 focused the dialog itself.
-  modal: { focusable: { trap: false } },
+  modal: { focusable: { trap: false }, classNames: MODAL_CLASS_NAMES },
   drawer: { classNames: DRAWER_CLASS_NAMES },
 });
 

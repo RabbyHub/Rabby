@@ -268,7 +268,7 @@
   padding-bottom: 0;
 }
 
-.modal :global(.ant-modal-container) {
+.modal :global(.rabby-modal-container) {
   border-radius: 16px;
   overflow: initial;
 }
@@ -278,7 +278,7 @@
   max-height: 526px;
 }
 
-.modal :global(.ant-modal-close) {
+.modal :global(.rabby-modal-close) {
   top: -10px;
   right: -10px;
 }

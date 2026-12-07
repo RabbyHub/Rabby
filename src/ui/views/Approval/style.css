@@ -1284,16 +1284,16 @@
 }
 
 .gas-modal {
-  .gas-modal-wrapper {
+  .rabby-drawer-wrapper {
     /* max-height: calc(100vh - 80px); */
     max-height: calc(100vh - 60px);
   }
   &.is-popup {
-    .gas-modal-wrapper {
+    .rabby-drawer-wrapper {
       max-height: 100vh;
     }
   }
-  .gas-modal-body {
+  .rabby-drawer-body {
     padding-bottom: 100px;
   }
   .gas-selector-modal {
@@ -2080,7 +2080,7 @@
 }
 
 .same-safe-message-modal {
-  .ant-modal-container {
+  .rabby-modal-container {
     border-radius: 16px;
   }
 

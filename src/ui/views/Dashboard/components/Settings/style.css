@@ -1,5 +1,5 @@
 .extension-update-dialog {
-  .ant-modal-container {
+  .rabby-modal-container {
     overflow: hidden;
     border-radius: 8px;
     background: var(--r-neutral-card-1);

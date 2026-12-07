@@ -75,7 +75,7 @@
     padding: 0;
   }
 
-  .ant-modal-container {
+  .rabby-modal-container {
     border-radius: 12px;
     background: var(--r-neutral-bg-1, #3d4251);
   }

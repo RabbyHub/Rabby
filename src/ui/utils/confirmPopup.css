@@ -5,7 +5,7 @@
       border-color: transparent !important;
     }
   }
-  .ant-modal-container {
+  .rabby-modal-container {
     background: var(--r-neutral-bg-1, #fff);
   }
   .ant-modal-body {

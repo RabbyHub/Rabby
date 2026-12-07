@@ -935,7 +935,7 @@
   z-index: 99;
 }
 .first-notice {
-  .ant-modal-container {
+  .rabby-modal-container {
     border: 0;
     border-radius: 8px;
     overflow: hidden;
@@ -946,13 +946,13 @@
     color: var(--r-neutral-title-1);
   }
 
-  .ant-modal-header {
+  .rabby-modal-header {
     padding: 20px 48px 0 20px;
     background: transparent;
     border-bottom: 0;
   }
 
-  .ant-modal-title {
+  .rabby-modal-title {
     text-align: left;
   }
 
@@ -971,7 +971,7 @@
     line-height: 17px;
   }
 
-  .ant-modal-close {
+  .rabby-modal-close {
     top: 16px;
     right: 16px;
     border-radius: 4px;
@@ -1015,7 +1015,7 @@
     }
   }
 
-  .ant-modal-footer {
+  .rabby-modal-footer {
     padding: 0 20px 20px;
     border-top: 0;
   }
