@@ -1,6 +1,7 @@
 import { Modal } from 'antd';
 import React from 'react';
 import {
+  ADVANCED_MODAL_CLASS_NAMES,
   AdvancedSettings,
   DEFAULT_SETTING_DATA,
   SettingData,
@@ -104,6 +105,7 @@ export const BitBox02Manager: React.FC = () => {
       <CustomModal
         destroyOnHidden
         className="AdvancedModal modal-support-darkmode"
+        classNames={ADVANCED_MODAL_CLASS_NAMES}
         title={t('page.newAddress.hd.customAddressHdPath')}
         open={visibleAdvanced}
         centered

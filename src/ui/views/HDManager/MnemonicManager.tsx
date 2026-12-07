@@ -2,6 +2,7 @@ import React from 'react';
 import { MainContainer } from './MainContainer';
 import { ReactComponent as RcSettingSVG } from 'ui/assets/setting-outline-cc.svg';
 import {
+  ADVANCED_MODAL_CLASS_NAMES,
   AdvancedSettings,
   SettingData,
   DEFAULT_SETTING_DATA,
@@ -95,6 +96,7 @@ export const MnemonicManager: React.FC = () => {
       <Modal
         destroyOnHidden
         className="AdvancedModal modal-support-darkmode"
+        classNames={ADVANCED_MODAL_CLASS_NAMES}
         title={t('page.newAddress.hd.customAddressHdPath')}
         open={visibleAdvanced}
         centered

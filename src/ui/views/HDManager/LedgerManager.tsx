@@ -5,6 +5,7 @@ import { HARDWARE_KEYRING_TYPES } from '@/constant';
 import { Modal } from 'antd';
 import { ReactComponent as RcSettingSVG } from 'ui/assets/setting-outline.svg';
 import {
+  ADVANCED_MODAL_CLASS_NAMES,
   AdvancedSettings,
   SettingData,
   DEFAULT_SETTING_DATA,
@@ -152,6 +153,7 @@ export const LedgerManager: React.FC = () => {
       <CustomModal
         destroyOnHidden
         className="AdvancedModal modal-support-darkmode"
+        classNames={ADVANCED_MODAL_CLASS_NAMES}
         title={t('page.newAddress.hd.customAddressHdPath')}
         open={visibleAdvanced}
         centered

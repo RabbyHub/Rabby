@@ -57,10 +57,10 @@
   }
 
   .tabs {
-    .ant-tabs-nav {
+    .hd-manager-tabs-header {
       margin-bottom: 24px;
     }
-    .ant-tabs-nav::before {
+    .hd-manager-tabs-header::before {
       display: none;
     }
     .ant-tabs-nav-list {
@@ -69,10 +69,10 @@
       border-radius: 8px;
       padding: 4px;
     }
-    .ant-tabs-ink-bar {
+    .hd-manager-tabs-indicator {
       display: none;
     }
-    .ant-tabs-tab {
+    .hd-manager-tabs-item {
       padding: 7px 34px;
       border-radius: 6px;
       color: var(--r-neutral-body);
@@ -101,7 +101,7 @@
   .ant-table {
     background: var(--r-neutral-bg-2);
   }
-  .ant-table-cell {
+  .account-list-cell {
     height: 55px;
     padding: 0 16px;
     background-color: var(--r-neutral-card-1);
@@ -132,12 +132,12 @@
       border-radius: 4px;
     }
   }
-  .ant-table-thead {
+  .account-list-thead {
     font-size: 12px;
     line-height: 14px;
     background: var(--r-neutral-card-3);
 
-    .ant-table-cell {
+    .account-list-cell {
       padding: 8px 16px;
       background: var(--r-neutral-card-3);
       border-bottom: none;
@@ -166,7 +166,7 @@
       }
     }
   }
-  .ant-table-tbody {
+  .account-list-tbody {
     background-color: var(--r-neutral-bg-2);
     .ant-empty-description {
       color: var(--r-neutral-foot);
@@ -178,11 +178,11 @@
    * from the popup, matches :hover and antd's row-hover class without any
    * user action. Both selectors must beat antd's #fafafa defaults.
    */
-  .ant-table-tbody > tr > td.ant-table-cell-row-hover,
-  .ant-table-tbody > tr.ant-table-row:hover > td {
+  .account-list-tbody > tr > td.ant-table-cell-row-hover,
+  .account-list-tbody > tr.account-list-row:hover > td {
     background-color: var(--r-neutral-card-1);
   }
-  &.hover-enabled .ant-table-tbody > tr.ant-table-row:hover > td {
+  &.hover-enabled .account-list-tbody > tr.account-list-row:hover > td {
     background-color: var(--r-blue-light-1);
   }
   .ant-table-cell-scrollbar {
@@ -317,7 +317,7 @@
       font-weight: 500;
     }
 
-    .ant-input-number {
+    .advanced-settings-number {
       border-radius: 6px;
     }
 
@@ -333,11 +333,11 @@
       width: 100%;
       display: flex;
 
-      .ant-input-number-actions {
+      .advanced-settings-number-actions {
         display: none;
       }
 
-      .ant-input-number-input {
+      .advanced-settings-number-input {
         width: 100%;
       }
     }
@@ -345,26 +345,26 @@
 }
 
 .AdvancedModal {
-  .ant-modal-footer {
+  .advanced-modal-footer {
     border-top: none;
     padding: 0;
   }
 
-  .ant-modal-header {
+  .advanced-modal-header {
     border-bottom: none;
     padding: 40px 0;
     background: var(--r-neutral-bg-1);
   }
 
-  .ant-modal-title {
+  .advanced-modal-title {
     color: var(--r-neutral-title-1);
   }
 
-  .ant-modal-body {
+  .advanced-modal-body {
     padding: 0 74px;
   }
 
-  .ant-modal-container {
+  .advanced-modal-container {
     background: var(--r-neutral-bg-1);
     border-radius: 12px;
   }

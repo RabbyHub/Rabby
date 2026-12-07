@@ -26,6 +26,17 @@ import { uniqBy, values } from 'lodash';
 import { ReactComponent as IconInfoCC } from '@/ui/assets/address/info-cc.svg';
 const isWin32 = detectClientOS() === 'win32';
 
+// The slots `.AccountList` in index.css styles. `.ant-table`, the scroll
+// header and body, and the scrollbar cell have no slot and keep antd's class.
+const TABLE_CLASS_NAMES = {
+  header: { wrapper: 'account-list-thead', cell: 'account-list-cell' },
+  body: {
+    wrapper: 'account-list-tbody',
+    row: 'account-list-row',
+    cell: 'account-list-cell',
+  },
+};
+
 export interface Account {
   address: string;
   balance?: number;
@@ -297,6 +308,7 @@ export const AccountList: React.FC<Props> = ({
           isWin32 && 'is-win32',
           hoverEnabled && 'hover-enabled'
         )}
+        classNames={TABLE_CLASS_NAMES}
         onRow={() => ({
           // ignore synthetic moves from rows remounting under a still cursor
           onMouseMove: hoverEnabled

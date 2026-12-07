@@ -7,6 +7,13 @@ import { SettingData, MAX_ACCOUNT_COUNT } from './AdvancedSettings';
 import { HDManagerStateContext } from './utils';
 import { useTranslation } from 'react-i18next';
 
+// The slots `.HDManager .tabs` in index.css styles.
+const TABS_CLASS_NAMES = {
+  header: 'hd-manager-tabs-header',
+  item: 'hd-manager-tabs-item',
+  indicator: 'hd-manager-tabs-indicator',
+};
+
 interface Props {
   setting: SettingData;
   loading: boolean;
@@ -60,6 +67,7 @@ export const MainContainer: React.FC<Props> = ({
       activeKey={tab}
       onChange={(active) => setTab(active as any)}
       className="tabs"
+      classNames={TABS_CLASS_NAMES}
       items={[
         {
           key: 'hd',
