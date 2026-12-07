@@ -9,14 +9,6 @@
       border-color: var(--r-blue-default) !important;
     }
   }
-  & :global(.ant-input-clear-icon) {
-    top: unset !important;
-    bottom: 8px !important;
-    & svg {
-      width: 20px;
-      height: 20px;
-    }
-  }
 }
 
 .aliasInputWrapper .input {

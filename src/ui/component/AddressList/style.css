@@ -12,39 +12,6 @@
         margin-left: 2px;
       }
     }
-    .addresses {
-      & > li {
-        background-color: #fff;
-        padding: 12px;
-        position: relative;
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: 8px;
-        border-radius: 6px;
-        .ant-skeleton-element {
-          position: absolute;
-          left: 0;
-          top: 0;
-          width: 100%;
-        }
-        .icon-hardware {
-          width: 24px;
-          height: 24px;
-        }
-        &:nth-last-child(1) {
-          margin-bottom: 0;
-        }
-      }
-    }
-  }
-  &.switch {
-    & > li {
-      .addresses {
-        & > li {
-          cursor: pointer;
-        }
-      }
-    }
   }
 }
 .edit-name {
@@ -118,30 +85,5 @@
   }
   &:nth-last-child(1) {
     padding-bottom: 200px;
-  }
-}
-.addresses {
-  height: 64px;
-  background: var(--r-neutral-bg-2);
-  & > li {
-    background-color: #fff;
-    padding: 10px;
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-    border-radius: 6px;
-    .ant-skeleton-element {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 100%;
-    }
-    .icon-hardware {
-      width: 32px;
-      height: 32px;
-    }
-    &:nth-last-child(1) {
-      margin-bottom: 0;
-    }
   }
 }

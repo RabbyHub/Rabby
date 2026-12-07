@@ -336,23 +336,6 @@
   }
 }
 
-.token-detail-remove-modal {
-  .ant-modal-body {
-    background-color: #fff !important;
-  }
-  .ant-modal-confirm-content.ant-modal-confirm-content {
-    padding-top: 14px;
-    padding-bottom: 4px;
-    margin-bottom: 0;
-    font-weight: 400;
-    font-size: 14px;
-    line-height: 18px;
-    text-align: center;
-
-    color: #4b4d59;
-  }
-}
-
 .remove-token-confirm-popup.ant-drawer {
   .ant-drawer-section {
     border: 0;

@@ -203,11 +203,6 @@
     transform: translateX(60px);
   }
 }
-.cant-cancel__tooltip {
-  .ant-tooltip-arrow {
-    transform: translateX(-7px);
-  }
-}
 
 .header-view-all-transaction,
 .bottom-view-all-transaction {
