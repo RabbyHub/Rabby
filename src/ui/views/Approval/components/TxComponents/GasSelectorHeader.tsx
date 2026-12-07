@@ -51,6 +51,7 @@ import { Divide } from '../Divide';
 import { ReactComponent as RcIconAlert } from 'ui/assets/sign/tx/alert-currentcolor.svg';
 import { calcGasEstimated } from '@/utils/time';
 import {
+  GAS_MODAL_CLASS_NAMES,
   GasCardBody,
   GasPriceDesc as SharedGasPriceDesc,
   GasPriceBold as SharedGasPriceBold,
@@ -998,6 +999,7 @@ const GasSelectorHeader = ({
         open={modalVisible}
         title={t('page.signTx.gasSelectorTitle')}
         className={clsx('gas-modal', uiType.isPop && 'is-popup')}
+        classNames={GAS_MODAL_CLASS_NAMES}
         onCancel={handleClosePopup}
         destroyOnHidden
         closable

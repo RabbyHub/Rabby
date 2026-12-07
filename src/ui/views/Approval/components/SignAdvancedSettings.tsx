@@ -8,6 +8,7 @@ import React, { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Popup } from 'ui/component';
 import styles from './SignAdvancedSettings.module.css';
+import { GAS_MODAL_CLASS_NAMES } from './TxComponents/GasSelector/gasCardStyles';
 
 export interface GasSelectorResponse {
   gasLimit: number;
@@ -175,6 +176,7 @@ export const SignAdvancedSettings = ({
         isSupportDarkMode
         onClose={closeSettings}
         className="gas-modal"
+        classNames={GAS_MODAL_CLASS_NAMES}
         title={t('page.signTx.advancedSettings')}
       >
         <div className={styles.div}>

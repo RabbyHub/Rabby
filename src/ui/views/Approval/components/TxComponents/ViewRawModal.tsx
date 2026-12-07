@@ -7,6 +7,15 @@ interface ContentProps {
   raw: Record<string, string | number>;
 }
 
+// The slots `.view-raw-detail` in Approval/style.css styles. TextActions
+// opens the same popup and passes them too.
+export const VIEW_RAW_TABS_CLASS_NAMES = {
+  header: 'view-raw-tabs-header',
+  item: 'view-raw-tabs-item',
+  indicator: 'view-raw-tabs-indicator',
+  content: 'view-raw-tabs-content',
+};
+
 const stringify = (val: any) => {
   try {
     return JSON.stringify(val, null, 4);
@@ -19,6 +28,7 @@ const Content = ({ abi, raw }: ContentProps) => {
   return (
     <Tabs
       defaultActiveKey="raw"
+      classNames={VIEW_RAW_TABS_CLASS_NAMES}
       items={[
         ...(raw
           ? [{ key: 'raw', label: 'DATA', children: stringify(raw) }]

@@ -3,6 +3,13 @@ import React, { useEffect, useState } from 'react';
 import { cn } from '@/ui/utils/cn';
 import styles from './gasCardStyles.module.css';
 
+// The slots `.gas-modal` in Approval/style.css styles. Every popup with that
+// class passes them.
+export const GAS_MODAL_CLASS_NAMES = {
+  wrapper: 'gas-modal-wrapper',
+  body: 'gas-modal-body',
+};
+
 export const GasCardBody = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & {

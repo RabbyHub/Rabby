@@ -24,6 +24,7 @@ import React, {
 import { useTranslation } from 'react-i18next';
 import { useDebounceEffect } from 'ahooks';
 import {
+  GAS_MODAL_CLASS_NAMES,
   GasCardBody,
   GasPriceDesc,
   GasPriceBold,
@@ -505,6 +506,7 @@ export const SignMainnetCustomGasSheet = ({
       open={visible}
       title={t('page.signTx.gasSelectorTitle')}
       className={clsx('gas-modal', uiType.isPop && 'is-popup')}
+      classNames={GAS_MODAL_CLASS_NAMES}
       onCancel={handleClose}
       destroyOnHidden
       closable

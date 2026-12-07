@@ -32,11 +32,11 @@
   left: -17px !important;
 }
 
-.wrapper :global(.action-header .decode-tooltip .ant-tooltip-arrow) {
+.wrapper :global(.action-header .decode-tooltip .decode-tooltip-arrow) {
   --ant-tooltip-arrow-background-color: var(--r-neutral-bg-1, #fff);
 }
 
-.wrapper :global(.action-header .decode-tooltip .ant-tooltip-container) {
+.wrapper :global(.action-header .decode-tooltip .decode-tooltip-container) {
   background-color: var(--r-neutral-bg-1, #fff);
   padding: 0;
   font-size: 13px;

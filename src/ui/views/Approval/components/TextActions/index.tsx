@@ -32,6 +32,7 @@ import {
 } from '../signMessageAddressData';
 import { getSignMessageAddressTagLayouts } from '../signMessageAddressTagLayout';
 import { cn } from '@/ui/utils/cn';
+import { VIEW_RAW_TABS_CLASS_NAMES } from '../TxComponents/ViewRawModal';
 import styles from './index.module.css';
 
 export const MessageWrapper = React.forwardRef<
@@ -256,6 +257,7 @@ const Actions = ({
       content: (
         <Tabs
           defaultActiveKey="raw"
+          classNames={VIEW_RAW_TABS_CLASS_NAMES}
           items={raw ? [{ key: 'raw', label: 'DATA', children: raw }] : []}
         />
       ),
