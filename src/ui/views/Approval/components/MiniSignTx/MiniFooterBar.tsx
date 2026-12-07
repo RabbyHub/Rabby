@@ -2,6 +2,7 @@ import { Account } from '@/background/service/preference';
 import { useThemeMode } from '@/ui/hooks/usePreference';
 import { useSecurityEngineStore } from '@/ui/state/securityEngine';
 import { useShallow } from 'zustand/react/shallow';
+import { BunkerSealedTip, useBunkerSealed } from '@/ui/hooks/useBunkerSealed';
 import { useWallet } from '@/ui/utils';
 import { findChain, getEthChain } from '@/utils/chain';
 import { Chain } from '@/types/chain';
@@ -151,6 +152,7 @@ export const MiniFooterBar: React.FC<Props> = ({
   ] = React.useState<ConnectedSite | null>(null);
   const wallet = useWallet();
   const { t } = useTranslation();
+  const bunkerSealed = useBunkerSealed(account);
 
   const { rules, processedRules, openRuleDrawer } = useSecurityEngineStore(
     useShallow((s) => ({
@@ -388,13 +390,14 @@ export const MiniFooterBar: React.FC<Props> = ({
       ? MiniLedgerAction
       : MiniOneKeyAction;
 
-  const overWriteDisabledProcess = disableSignBtn
-    ? true
-    : payGasByGasAccount
-    ? !gasAccountCanPay
-    : useGasLess
-    ? false
-    : props.disabledProcess;
+  const overWriteDisabledProcess =
+    disableSignBtn || bunkerSealed
+      ? true
+      : payGasByGasAccount
+      ? !gasAccountCanPay
+      : useGasLess
+      ? false
+      : props.disabledProcess;
 
   return (
     <div className="relative">
@@ -465,6 +468,7 @@ export const MiniFooterBar: React.FC<Props> = ({
               footer={footer}
             />
           )}
+          {bunkerSealed ? <BunkerSealedTip /> : null}
         </div>
       </section>
     </div>

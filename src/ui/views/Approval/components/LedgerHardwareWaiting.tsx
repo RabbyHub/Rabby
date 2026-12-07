@@ -31,6 +31,7 @@ import {
   isLedgerLockError,
 } from '@/ui/utils/ledger';
 import { useGetTxFailedResultInWaiting } from '@/ui/hooks/useMiniApprovalDirectSign';
+import { useIsBunkerRefusal } from '@/ui/hooks/useBunkerSealed';
 
 interface ApprovalParams {
   address: string;
@@ -353,6 +354,7 @@ const LedgerHardwareWaiting = ({
   });
 
   const failedRetryType = txFailedResult?.[1];
+  const isBunkerRefusal = useIsBunkerRefusal();
   React.useEffect(() => {
     if (
       [
@@ -361,12 +363,14 @@ const LedgerHardwareWaiting = ({
       ].includes(connectStatus)
     ) {
       setContent(
-        failedRetryType
+        isBunkerRefusal(description)
+          ? t('page.bunker.notSigned')
+          : failedRetryType
           ? t('page.signFooterBar.qrcode.txFailedRetry')
           : t('page.signFooterBar.qrcode.txFailed')
       );
     }
-  }, [failedRetryType, connectStatus]);
+  }, [failedRetryType, connectStatus, description, isBunkerRefusal]);
 
   return (
     <ApprovalPopupContainer

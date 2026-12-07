@@ -1,3 +1,4 @@
+import { useIsBunkerRefusal } from '@/ui/hooks/useBunkerSealed';
 import { GasLevel } from '@rabby-wallet/rabby-api/dist/types';
 import { useCallback } from 'react';
 import { createContextState } from './contextState';
@@ -124,8 +125,11 @@ export const useGetTxFailedResultInWaiting = ({
 }) => {
   const wallet = useWallet();
   const [getApproval] = useApproval(null);
+  const isBunkerRefusal = useIsBunkerRefusal();
 
   return useAsync<() => Promise<[string, RetryUpdateType]>>(async () => {
+    // A sealed address refuses every time, so there is nothing to retry.
+    if (isBunkerRefusal(description)) return [description || '', false];
     const originDesc = showOriginDesc?.();
     if (originDesc) {
       return [originDesc, 'origin'];

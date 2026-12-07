@@ -26,6 +26,7 @@ import {
 import { GasAccountCheckResult } from '@/background/service/openapi';
 import { shouldShowGasLessNotEnough } from './gasAccountDecision';
 import { isApprovalProcessDisabled } from './securityGate';
+import { BunkerSealedTip, useBunkerSealed } from '@/ui/hooks/useBunkerSealed';
 import { cn } from '@/ui/utils/cn';
 import styles from './FooterBar.module.css';
 
@@ -127,6 +128,7 @@ export const FooterBar: React.FC<Props> = ({
   const account = gnosisAccount || currentAccount;
   const wallet = useWallet();
   const { t } = useTranslation();
+  const bunkerSealed = useBunkerSealed(account);
 
   const { rules, processedRules, openRuleDrawer } = useSecurityEngineStore(
     useShallow((s) => ({
@@ -206,6 +208,7 @@ export const FooterBar: React.FC<Props> = ({
     gasAccountCanPay,
     useGasLess,
     disabledProcess: props.disabledProcess,
+    bunkerSealed,
   });
   const tooltipEnabled =
     payGasByGasAccount || useGasLess ? false : props.enableTooltip;
@@ -246,6 +249,7 @@ export const FooterBar: React.FC<Props> = ({
             isDarkTheme ? gasLessConfig?.dark_color : gasLessConfig?.theme_color
           }
         />
+        {bunkerSealed ? <BunkerSealedTip /> : null}
         {securityLevel && hasUnProcessSecurityResult && (
           <div
             className="security-level-tip"

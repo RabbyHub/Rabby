@@ -126,6 +126,42 @@ export const BunkerBar = ({ address, type }: Props) => {
 
   if (!status || NOT_COVERED.includes(type)) return null;
 
+  // The stored record could not be read, so the background signs nothing.
+  // Say so, and offer the one way out.
+  if (status.damaged) {
+    return (
+      <div className="rabby-list">
+        <div className="rabby-list-item no-hover">
+          <div className="py-12 pr-16">
+            <div className="text-[14px] font-medium text-r-neutral-title-1">
+              {t('page.bunker.title')}
+            </div>
+            <div className="mt-4 text-[13px] text-r-neutral-body">
+              {t('page.bunker.damaged')}
+            </div>
+            <div className="mt-12">
+              <Button
+                size="small"
+                onClick={() =>
+                  confirm(
+                    t('page.bunker.repairTitle'),
+                    [
+                      t('page.bunker.repairResult'),
+                      t('page.bunker.repairLimit'),
+                    ],
+                    (password) => wallet.resetBunkerRecord(password)
+                  )
+                }
+              >
+                {t('page.bunker.repair')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const isExposed = !!status.reason && status.reason !== 'attempted';
 
   const describe = () => {
