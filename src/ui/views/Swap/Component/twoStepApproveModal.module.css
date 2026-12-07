@@ -15,7 +15,7 @@
   justify-content: center;
 }
 
-.modal :global(.ant-modal-confirm-btns) :global(.ant-btn-primary) {
+.modal :global(.ant-modal-confirm-btns) :global(.rabby-button-primary) {
   width: 260px;
   height: 40px;
 }

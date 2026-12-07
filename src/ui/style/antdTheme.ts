@@ -266,10 +266,23 @@ export const mergeSlotClassNames = <T extends SlotClassNames>(
 
 const S = SLOT_CLASS_NAMES;
 
+/**
+ * A primary Button's root also gets `rabby-button-primary`, for the project's
+ * rules to select instead of `.ant-btn-primary`. antd sets that class from the
+ * resolved `type` it passes here, and keeps it only for code written for antd
+ * 5.20 and earlier.
+ */
+const PRIMARY_BUTTON_CLASS_NAMES = {
+  root: `${S.button.root} rabby-button-primary`,
+};
+
 const makeAntdConfig = (palette: Palette): ConfigProviderProps => ({
   theme: makeAntdTheme(palette),
   badge: { classNames: S.badge },
-  button: { classNames: S.button },
+  button: {
+    classNames: ({ props }) =>
+      props.type === 'primary' ? PRIMARY_BUTTON_CLASS_NAMES : S.button,
+  },
   checkbox: { classNames: S.checkbox },
   drawer: { classNames: S.drawer },
   dropdown: { classNames: S.dropdown },

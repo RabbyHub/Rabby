@@ -48,7 +48,7 @@
    * in antd 4. `:where()` leaves those buttons to antd without raising the
    * specificity that feature styles override.
    */
-  &:where(:not(.ant-btn-primary.ant-btn-background-ghost)):hover {
+  &:where(:not(.rabby-button-primary.ant-btn-background-ghost)):hover {
     color: #fff;
     border-color: transparent;
   }
@@ -67,7 +67,7 @@
   }
 }
 
-.ant-btn-primary:where(:not(.ant-btn-background-ghost, .ant-btn-dangerous)) {
+.rabby-button-primary:where(:not(.ant-btn-background-ghost, .ant-btn-dangerous)) {
   background-color: var(--r-blue-default, #7084ff);
   border-color: var(--r-blue-default);
   &:hover,

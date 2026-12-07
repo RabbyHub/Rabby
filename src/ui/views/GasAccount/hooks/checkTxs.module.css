@@ -24,7 +24,7 @@
   justify-content: center;
 }
 
-.depositModal :global(.ant-modal-confirm-btns) :global(.ant-btn-primary) {
+.depositModal :global(.ant-modal-confirm-btns) :global(.rabby-button-primary) {
   width: 260px;
   height: 40px;
 }

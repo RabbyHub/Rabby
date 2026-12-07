@@ -55,7 +55,7 @@
     color: var(--r-neutral-foot, #6a7587);
   }
 
-  & :global(button.rabby-button-root.ant-btn-primary.ant-btn-loading) {
+  & :global(button.rabby-button-root.rabby-button-primary.ant-btn-loading) {
     border-color: #5a6acc;
     background: #5a6acc;
   }

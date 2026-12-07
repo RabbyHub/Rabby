@@ -942,9 +942,9 @@ body.dark .staking-lp-action-popup {
   font-weight: 500;
 }
 
-.staking-lp-submit.ant-btn-primary[disabled],
-.staking-lp-submit.ant-btn-primary[disabled]:hover,
-.staking-lp-submit.ant-btn-primary[disabled]:focus {
+.staking-lp-submit.rabby-button-primary[disabled],
+.staking-lp-submit.rabby-button-primary[disabled]:hover,
+.staking-lp-submit.rabby-button-primary[disabled]:focus {
   border-color: #a5b2ff !important;
   background: #a5b2ff !important;
   color: #ffffff !important;
