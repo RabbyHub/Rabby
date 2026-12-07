@@ -1,4 +1,13 @@
-import { Button, DrawerProps, Input, InputRef, Skeleton, Tooltip } from 'antd';
+import {
+  Button,
+  ConfigProvider,
+  DrawerProps,
+  Input,
+  InputRef,
+  Skeleton,
+  Tooltip,
+} from 'antd';
+import { NO_SLOT_CLASSES } from '@/ui/style/antdTheme';
 import { ValidateStatus } from 'antd/es/form/FormItem';
 import {
   GasAccountCheckResult,
@@ -1183,25 +1192,28 @@ const GasSelectorHeader = ({
                   }
                 >
                   <div className="priority-slider-body">
-                    <Input
-                      onFocus={(e) => e.target.select()}
-                      value={
-                        maxPriorityFee && typeof maxPriorityFee === 'number'
-                          ? new BigNumber(maxPriorityFee).toFormat({
-                              decimalSeparator: '.',
-                            })
-                          : maxPriorityFee
-                      }
-                      onChange={(e) =>
-                        handleMaxPriorityFeeChange(e.target.value)
-                      }
-                      prefixCls="priority-slider-input h-[52px]"
-                      type="number"
-                      min={0}
-                      max={priorityFeeMax}
-                      step={0.01}
-                      disabled={isSelectCustom && isNilCustomGas}
-                    />
+                    {/* Its own prefixCls keeps this input out of antd's and the project's input styles, so it drops the global input classes too. */}
+                    <ConfigProvider input={NO_SLOT_CLASSES}>
+                      <Input
+                        onFocus={(e) => e.target.select()}
+                        value={
+                          maxPriorityFee && typeof maxPriorityFee === 'number'
+                            ? new BigNumber(maxPriorityFee).toFormat({
+                                decimalSeparator: '.',
+                              })
+                            : maxPriorityFee
+                        }
+                        onChange={(e) =>
+                          handleMaxPriorityFeeChange(e.target.value)
+                        }
+                        prefixCls="priority-slider-input h-[52px]"
+                        type="number"
+                        min={0}
+                        max={priorityFeeMax}
+                        step={0.01}
+                        disabled={isSelectCustom && isNilCustomGas}
+                      />
+                    </ConfigProvider>
                   </div>
                 </Tooltip>
               </div>

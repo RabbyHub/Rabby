@@ -35,7 +35,7 @@
         display: flex;
         gap: 12px;
 
-        .ant-btn {
+        .rabby-button-root {
           height: 40px;
         }
       }

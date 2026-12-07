@@ -149,7 +149,7 @@
     }
   }
 
-  & :global(.ant-table-tbody) > tr > td {
+  & :global(.rabby-table-body-wrapper) > tr > td {
     & :global(.is-long-bg) {
       background: linear-gradient(
         to right,
@@ -168,7 +168,10 @@
     }
   }
 
-  & :global(.ant-table-tbody) > tr > td:global(.ant-table-cell-row-hover) {
+  &
+    :global(.rabby-table-body-wrapper)
+    > tr
+    > td:global(.ant-table-cell-row-hover) {
     /* background-color: transparent; */
     background-color: var(--rb-neutral-bg-3, #e0e5ec);
   }
@@ -194,13 +197,13 @@
   & :global(.virtual-table-header) {
     flex-shrink: 0;
 
-    & :global(.ant-table-wrapper) {
+    & :global(.rabby-table-root) {
       & :global(.ant-table) {
         background-color: transparent;
       }
     }
 
-    & :global(.ant-table-thead) > tr > th {
+    & :global(.rabby-table-header-wrapper) > tr > th {
       color: var(--rb-neutral-secondary, #9a9ca9);
       font-size: 12px;
       line-height: 14px;
@@ -269,7 +272,7 @@
     }
 
     /* Hide the empty body in header-only table */
-    & :global(.ant-table-tbody) {
+    & :global(.rabby-table-body-wrapper) {
       display: none;
     }
   }

@@ -29,10 +29,10 @@
       color: var(--r-blue-default, #4c65ff);
     }
   }
-  & :global(.ant-tabs > .ant-tabs-nav .ant-tabs-nav-wrap) {
+  & :global(.rabby-tabs-root > .rabby-tabs-header .ant-tabs-nav-wrap) {
     padding-left: 20px;
   }
-  & :global(.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn) {
+  & :global(.rabby-tabs-item.ant-tabs-tab-active .ant-tabs-tab-btn) {
     color: var(--r-blue-default, #4c65ff);
     font-weight: 700;
     font-size: 18px;

@@ -36,7 +36,7 @@
   }
   &
     :global(.rabby-points-tabs
-      .ant-tabs-tab.ant-tabs-tab-active
+      .rabby-tabs-item.ant-tabs-tab-active
       .ant-tabs-tab-btn) {
     color: var(--r-blue-default, #7084ff);
   }

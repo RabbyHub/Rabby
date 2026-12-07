@@ -378,7 +378,8 @@ body.dark .staking-selector-popup {
   background: var(--r-neutral-line) !important;
 }
 
-.staking-list-page .staking-holding-switch.ant-switch-small.ant-switch-checked {
+.staking-list-page
+  .staking-holding-switch.ant-switch-small[aria-checked='true'] {
   background: var(--r-blue-default) !important;
 }
 
@@ -392,8 +393,8 @@ body.dark .staking-selector-popup {
 }
 
 .staking-list-page
-  .staking-holding-switch.ant-switch-small.ant-switch-checked
-  .ant-switch-handle {
+  .staking-holding-switch.ant-switch-small[aria-checked='true']
+  .rabby-switch-indicator {
   left: calc(100% - 15px);
 }
 

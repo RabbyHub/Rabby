@@ -14,7 +14,7 @@
     font-weight: 500;
   }
 
-  .address-info .ant-input {
+  .address-info .rabby-input-input {
     height: 40px;
     background: var(--r-neutral-card-2, #f2f4f7);
     color: var(--r-neutral-title-1, #192945);

@@ -16,7 +16,7 @@
   }
   & :global(.ant-modal-confirm-btns) {
     margin-top: 35px !important;
-    & :global(.ant-btn) {
+    & :global(.rabby-button-root) {
       font-size: 13px !important;
       font-weight: 500;
     }

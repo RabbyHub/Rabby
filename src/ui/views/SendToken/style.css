@@ -114,7 +114,7 @@
       }
     }
   }
-  .ant-input {
+  .rabby-input-input {
     border: 1px solid var(--r-neutral-line, #d3d8e0);
     background: transparent;
     border-radius: 4px;
@@ -132,7 +132,7 @@
   .ant-form-item {
     margin: 0;
     &.ant-form-item-has-error {
-      .ant-input {
+      .rabby-input-input {
         border-color: #f24822 !important;
         &:hover {
           border: 1px solid #f24822;
@@ -140,11 +140,11 @@
       }
     }
   }
-  .ant-form-item-has-error .ant-input:hover {
+  .ant-form-item-has-error .rabby-input-input:hover {
     background: var(--r-neutral-card-1, #fff);
   }
-  .ant-form-item-explain,
-  .ant-form-item-extra {
+  .rabby-form-help,
+  .rabby-form-extra {
     min-height: auto;
   }
   .section-title__to {
@@ -229,7 +229,7 @@
       display: flex;
       justify-content: flex-end;
       align-items: center;
-      .ant-input {
+      .rabby-input-input {
         padding: 0;
         text-align: right;
         font-weight: 500;

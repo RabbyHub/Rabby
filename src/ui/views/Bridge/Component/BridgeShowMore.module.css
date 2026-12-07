@@ -2,7 +2,7 @@
   min-width: 20px;
   height: 12px;
 
-  &:global(.ant-switch-checked) {
+  &[aria-checked='true'] {
     background-color: var(--r-blue-default, #7084ff);
     & .preferMEVGuardSwitchHandle {
       left: calc(100% - 10px - 1px);
@@ -19,7 +19,7 @@
   & :global(.ant-switch-inner) {
     padding-inline: 18px 5px;
   }
-  &:global(.ant-switch-checked) :global(.ant-switch-inner) {
+  &[aria-checked='true'] :global(.ant-switch-inner) {
     padding-inline: 5px 18px;
   }
 }
@@ -63,7 +63,7 @@
       font-weight: 400;
       line-height: normal;
 
-      & :global(.ant-btn) {
+      & :global(.rabby-button-root) {
         min-width: 72px;
         height: 24px;
         padding: 5px 12px;

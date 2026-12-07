@@ -321,7 +321,7 @@
     display: flex !important;
     justify-content: center;
 
-    .ant-btn {
+    .rabby-button-root {
       height: 48px;
       width: 200px;
     }

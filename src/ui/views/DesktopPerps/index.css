@@ -431,19 +431,19 @@ button.desktop-perps-topbar-deposit-button {
   }
 }
 
-.desktop-perps-manage-margin-slider.ant-slider {
+.desktop-perps-manage-margin-slider.rabby-slider-root {
   margin: 0;
   padding: 5px 0;
 
-  .ant-slider-rail,
-  &:hover .ant-slider-rail {
+  .rabby-slider-rail,
+  &:hover .rabby-slider-rail {
     height: 6px;
     border-radius: 999px;
     background-color: var(--rb-neutral-bg-4) !important;
   }
 
-  .ant-slider-track,
-  &:hover .ant-slider-track {
+  .rabby-slider-track,
+  &:hover .rabby-slider-track {
     height: 6px;
     border-radius: 999px;
     background-color: var(--rb-brand-default) !important;
@@ -453,9 +453,9 @@ button.desktop-perps-topbar-deposit-button {
     height: 6px;
   }
 
-  .ant-slider-handle,
-  &:hover > .ant-slider-handle,
-  .ant-slider-handle:hover {
+  .rabby-slider-handle,
+  &:hover > .rabby-slider-handle,
+  .rabby-slider-handle:hover {
     width: 16px !important;
     height: 16px !important;
     /* antd 6 pins the handle to the top; this centers it on the rail below the 5px padding. */
@@ -467,8 +467,8 @@ button.desktop-perps-topbar-deposit-button {
     overflow: visible !important;
   }
 
-  .ant-slider-handle::before,
-  .ant-slider-handle::after {
+  .rabby-slider-handle::before,
+  .rabby-slider-handle::after {
     display: none !important;
     content: none !important;
   }
@@ -486,20 +486,20 @@ button.desktop-perps-topbar-deposit-button {
  * TP/SL amount slider (Figma 164267:124657): 4px rail, title-1 fill, hollow
  * 8px marks and a hollow 16px handle.
  */
-.desktop-perps-tpsl-slider.ant-slider {
+.desktop-perps-tpsl-slider.rabby-slider-root {
   margin: 0;
   padding: 8px 0;
   height: 20px;
 
-  .ant-slider-rail,
-  &:hover .ant-slider-rail {
+  .rabby-slider-rail,
+  &:hover .rabby-slider-rail {
     height: 4px;
     border-radius: 999px;
     background-color: var(--rb-neutral-line) !important;
   }
 
-  .ant-slider-track,
-  &:hover .ant-slider-track {
+  .rabby-slider-track,
+  &:hover .rabby-slider-track {
     height: 4px;
     border-radius: 999px;
     background-color: var(--rb-neutral-title-1) !important;
@@ -529,10 +529,10 @@ button.desktop-perps-topbar-deposit-button {
     border-color: var(--rb-neutral-title-1) !important;
   }
 
-  .ant-slider-handle,
-  &:hover > .ant-slider-handle,
-  .ant-slider-handle:hover,
-  .ant-slider-handle:focus {
+  .rabby-slider-handle,
+  &:hover > .rabby-slider-handle,
+  .rabby-slider-handle:hover,
+  .rabby-slider-handle:focus {
     width: 16px !important;
     height: 16px !important;
     /* antd 6 pins the handle to the top; this centers it on the rail below the 8px padding. */
@@ -544,8 +544,8 @@ button.desktop-perps-topbar-deposit-button {
   }
 
   /* antd 6 draws its own dot inside the handle. */
-  .ant-slider-handle::before,
-  .ant-slider-handle::after {
+  .rabby-slider-handle::before,
+  .rabby-slider-handle::after {
     display: none;
   }
 
@@ -572,7 +572,7 @@ button.desktop-perps-topbar-deposit-button {
 
 html.dark {
   .perps-slider-tip-container,
-  .ant-tooltip-container {
+  .rabby-tooltip-container {
     background-color: var(--rb-neutral-bg-4);
     color: var(--r-neutral-title-2);
   }
@@ -581,7 +581,7 @@ html.dark {
     border-top-color: var(--rb-neutral-bg-4);
   }
 
-  .ant-tooltip-arrow {
+  .rabby-tooltip-arrow {
     --ant-tooltip-arrow-background-color: var(--rb-neutral-bg-4);
   }
 }
@@ -594,21 +594,21 @@ html.dark {
  */
 html.dark body.perps-pro-page,
 body.dark.perps-pro-page {
-  .ant-tooltip:not(.disable-ant-overwrite) {
-    .ant-tooltip-container {
+  .rabby-tooltip-root:not(.disable-ant-overwrite) {
+    .rabby-tooltip-container {
       background-color: var(--rb-neutral-bg-2);
     }
 
-    .ant-tooltip-arrow {
+    .rabby-tooltip-arrow {
       --ant-tooltip-arrow-background-color: var(--rb-neutral-bg-2);
     }
   }
 }
 
 /*
- * `html[desktop] .ant-switch-checked` in style/antd-overwrite.css paints these
- * green and outranks a plain two-class selector, so match its shape to win.
+ * style/antd-overwrite.css paints checked switches green under `html[desktop]`,
+ * which outranks a plain two-class selector, so match its shape to win.
  */
-html[desktop] .desktop-perps-settings-switch.ant-switch-checked {
+html[desktop] .desktop-perps-settings-switch[aria-checked='true'] {
   background: var(--rb-blue-default, #7084ff);
 }

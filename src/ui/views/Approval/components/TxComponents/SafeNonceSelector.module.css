@@ -11,7 +11,9 @@
   margin-bottom: 8px;
 }
 
-.wrapper :global(.nonce-select) :global(.ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled):hover) {
+.wrapper
+  :global(.nonce-select)
+  :global(.ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled):hover) {
   border-color: var(--r-blue-default, #7084ff);
   border-right-width: 1px !important;
   z-index: 1;
@@ -26,7 +28,7 @@
   background: var(--r-neutral-bg-3, #f7fafc);
 }
 
-.wrapper :global(.nonce-select .nonce-input .ant-input) {
+.wrapper :global(.nonce-select .nonce-input .rabby-input-input) {
   background: var(--r-neutral-bg-3, #f7fafc);
   color: var(--r-neutral-title-1);
 }
@@ -88,8 +90,8 @@
   border-color: var(--r-red-default, #e34935) !important;
 }
 
-.wrapper :global(.ant-form-item-explain),
-.wrapper :global(.ant-form-item-extra) {
+.wrapper :global(.rabby-form-help),
+.wrapper :global(.rabby-form-extra) {
   min-height: unset;
 }
 
@@ -97,7 +99,7 @@
   margin-bottom: 0;
 }
 
-.wrapper :global(.ant-form-item-explain.ant-form-item-explain-error) {
+.wrapper :global(.rabby-form-help.ant-form-item-explain-error) {
   color: var(--r-red-default, #e34935);
   font-size: 12px;
   font-weight: 400;

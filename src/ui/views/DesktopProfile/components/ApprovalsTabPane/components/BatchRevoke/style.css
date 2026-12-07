@@ -107,8 +107,8 @@
     }
   }
 
-  .ant-table-container:before,
-  .ant-table-container:after {
+  .rabby-table-section:before,
+  .rabby-table-section:after {
     display: none;
   }
 

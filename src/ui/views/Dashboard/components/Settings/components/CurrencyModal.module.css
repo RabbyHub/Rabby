@@ -35,7 +35,7 @@
   border: 1px solid var(--r-blue-default, #4c65ff) !important;
 }
 
-.wrapper :global(.currency-search) :global(.ant-input) {
+.wrapper :global(.currency-search) :global(.rabby-input-input) {
   color: var(--r-neutral-title-1, #f7fafc);
   border-radius: 0;
 }

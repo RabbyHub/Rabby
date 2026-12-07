@@ -6,7 +6,7 @@
   font-weight: 500;
   text-align: left;
   background: var(--r-neutral-bg1, #fff);
-  & > :global(input.ant-input) {
+  & > :global(input.rabby-input-input) {
     background: var(--r-neutral-bg1, #fff);
     color: var(--r-neutral-title1, #192945);
   }

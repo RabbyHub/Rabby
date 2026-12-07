@@ -1,4 +1,5 @@
 import { ConfigProvider, Table } from 'antd';
+import { mergeSlotClassNames, SLOT_CLASS_NAMES } from '@/ui/style/antdTheme';
 import { TableProps, ColumnType } from 'antd/es/table';
 import React, { useState, useMemo, useRef, useCallback } from 'react';
 import { ReactComponent as RcIconEmpty } from '@/ui/assets/perps/IconHistoryEmpty.svg';
@@ -140,7 +141,10 @@ interface SortedColumnType<T> extends ColumnType<T> {
 // identity across renders. Table has no slot for its Spin, so it gets its
 // classes from the ConfigProvider.
 const SPIN_CONFIG = {
-  classNames: { root: styles.spin, container: styles.spinContainer },
+  classNames: mergeSlotClassNames(SLOT_CLASS_NAMES.spin, {
+    root: styles.spin,
+    container: styles.spinContainer,
+  }),
 };
 const TABLE_CLASS_NAMES = {
   root: 'flex-1 overflow-hidden flex flex-col',
@@ -268,7 +272,7 @@ export const CommonTable = <T extends object>({
     if (!headerRef.current) return;
 
     const headerCells = headerRef.current.querySelectorAll(
-      '.ant-table-thead > tr > th'
+      '.rabby-table-header-wrapper > tr > th'
     );
     const widths: number[] = [];
     headerCells.forEach((cell) => {

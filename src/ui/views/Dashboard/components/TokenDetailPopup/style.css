@@ -211,7 +211,7 @@
   }
 }
 
-.token-detail-more-menu.ant-dropdown {
+.token-detail-more-menu.rabby-dropdown-root {
   .token-detail-more-menu-list {
     padding: 8px 12px;
     border-radius: 8px;
@@ -362,7 +362,7 @@
       line-height: 18px;
     }
 
-    .ant-btn:disabled {
+    .rabby-button-root:disabled {
       opacity: 0.5;
     }
 

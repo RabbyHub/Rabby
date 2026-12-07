@@ -9,9 +9,9 @@
   height: 100vh;
   overflow: auto;
 
-  .ant-tabs,
+  .rabby-tabs-root,
   .ant-tabs-body-holder,
-  .ant-tabs-body,
+  .rabby-tabs-body,
   .tabpanel {
     height: 100%;
   }

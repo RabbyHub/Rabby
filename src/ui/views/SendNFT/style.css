@@ -4,7 +4,7 @@
   flex-direction: column;
   padding-bottom: 0;
 
-  .ant-form {
+  .rabby-form-root {
     margin-left: -20px;
     margin-right: -20px;
     padding: 0 20px;
@@ -95,7 +95,7 @@
     color: var(--r-neutral-body, #d3d8e0);
     border-top: 0.5px solid var(--r-neutral-line, #d3d8e0);
     padding-top: 12px;
-    .ant-input {
+    .rabby-input-input {
       padding: 0;
       text-align: center;
       border: 0.5px solid var(--r-neutral-line, #d3d8e0);

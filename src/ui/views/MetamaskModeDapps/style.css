@@ -12,10 +12,10 @@
   overflow: auto;
   background: var(--r-neutral-bg-2, #3d4251);
   position: relative;
-  .ant-switch {
+  .rabby-switch-root {
     background-color: var(--r-neutral-line, #e0e5ec);
   }
-  .ant-switch-checked {
+  :where(.rabby-switch-root)[aria-checked='true'] {
     background-color: var(--r-blue-default, #7084ff) !important;
   }
 }
@@ -110,7 +110,7 @@
     border-top: 0.5px solid var(--r-neutral-line, rgba(255, 255, 255, 0.1));
     background: var(--r-neutral-bg1, rgba(255, 255, 255, 0.06));
 
-    .ant-btn {
+    .rabby-button-root {
       height: 44px;
       font-weight: 500;
       font-size: 15px;

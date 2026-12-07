@@ -154,7 +154,7 @@
       color: var(--r-neutral-title-1, #f7fafc);
     }
     .footer {
-      .ant-btn {
+      .rabby-button-root {
         width: 172px;
       }
     }
@@ -219,7 +219,7 @@
       }
     }
     .footer {
-      .ant-btn {
+      .rabby-button-root {
         width: 172px;
       }
     }
@@ -1454,7 +1454,7 @@
     .gas-limit-panel {
       margin-top: 8px;
       overflow: hidden;
-      .ant-input {
+      .rabby-input-input {
         width: 100%;
         padding: 15px;
         outline: none;
@@ -1473,7 +1473,7 @@
           border-color: var(--r-blue-default, #7084ff);
         }
       }
-      &.ant-form-item-has-error .ant-input {
+      &.ant-form-item-has-error .rabby-input-input {
         border-color: #f24822 !important;
       }
       &.disabled {
@@ -1589,7 +1589,7 @@
       p {
         margin-bottom: 8px;
       }
-      .ant-input {
+      .rabby-input-input {
         background-color: var(--r-neutral-bg-2);
         height: 44px;
       }
@@ -1598,7 +1598,7 @@
       margin-top: 20px;
       display: flex;
       justify-content: space-between;
-      .ant-btn {
+      .rabby-button-root {
         width: 172px;
       }
     }
@@ -1966,7 +1966,7 @@
   width: 360px;
   max-width: 360px !important;
   filter: drop-shadow(0px 8px 24px rgba(19, 20, 26, 0.2));
-  .ant-tooltip-container {
+  .rabby-tooltip-container {
     background-color: #fff !important;
     border-radius: 6px;
     font-weight: 400;
@@ -1975,7 +1975,7 @@
     color: var(--r-neutral-title-1);
     padding: 16px;
   }
-  .ant-tooltip-arrow {
+  .rabby-tooltip-arrow {
     --ant-tooltip-arrow-background-color: #fff !important;
     right: 40px;
   }
@@ -2035,7 +2035,7 @@
       padding: 20px 0 0;
       display: flex;
       justify-content: space-between;
-      .ant-btn {
+      .rabby-button-root {
         width: 172px;
         font-weight: 500;
         font-size: 15px;

@@ -1,5 +1,5 @@
 .container {
-  & :global(.ant-input) {
+  & :global(.rabby-input-input) {
     border-radius: 8px;
     border: 1px solid var(--r-neutral-line, #e0e5ec);
     font-size: 15px;
@@ -14,15 +14,15 @@
     }
   }
 
-  & :global(.ant-input:focus),
+  & :global(.rabby-input-input:focus),
   & :global(.ant-input-focused) {
     border-color: var(--r-blue-default, #7084ff);
   }
 
-  & :global(.ant-form-item-has-error .ant-input) {
+  & :global(.ant-form-item-has-error .rabby-input-input) {
     border: 1px solid var(--r-red-default, #e34935);
   }
-  & :global(.ant-form-item-explain.ant-form-item-explain-error) {
+  & :global(.rabby-form-help.ant-form-item-explain-error) {
     font-size: 14px !important;
   }
 }

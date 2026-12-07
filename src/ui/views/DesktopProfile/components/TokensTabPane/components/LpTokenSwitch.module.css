@@ -10,7 +10,7 @@
   box-shadow: none !important;
 }
 
-.lpTokenSwitchWrapper :global(.ant-switch:focus-visible) {
+.lpTokenSwitchWrapper :global(.rabby-switch-root:focus-visible) {
   outline: none !important;
   box-shadow: none !important;
 }

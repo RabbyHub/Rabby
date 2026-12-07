@@ -1,4 +1,4 @@
-.inputForm :global(.ant-form-item-explain) {
+.inputForm :global(.rabby-form-help) {
   font-size: 13px;
   line-height: 16px;
   margin-top: 16px;

@@ -3,21 +3,21 @@
  * `.ant-spin-nested-loading`) and resets its text there. The indicator is
  * `.ant-spin-section`; the wrapper inherits like antd 4's did.
  */
-.ant-spin:not(.ant-spin-section) {
+.rabby-spin-root:not(.rabby-spin-section) {
   color: inherit;
   font-family: inherit;
   font-size: inherit;
   line-height: inherit;
 }
 
-.ant-spin-section {
+.rabby-spin-section {
   line-height: 1;
   .ant-spin-dot {
     display: block;
   }
 }
 
-.ant-input {
+.rabby-input-input {
   border-radius: 6px;
   &[type='password'] {
     letter-spacing: 4px;
@@ -31,7 +31,7 @@
         btn
 ---------------------*/
 
-.ant-btn {
+.rabby-button-root {
   border-radius: 6px;
 
   & > .ant-btn-loading-icon .anticon {
@@ -89,7 +89,7 @@
 /*---------------------
         message
 ---------------------*/
-.ant-message {
+.rabby-message-list {
   top: 55px;
   z-index: 1500;
   /* antd 6 pads the list by 24px; antd 4 padded each notice by 8px. */
@@ -108,23 +108,23 @@
     height: auto;
     transform: none;
 
-    .ant-message-notice {
+    .rabby-message-root {
       right: 0;
       left: auto;
       transform: none;
     }
   }
 }
-.ant-message-notice {
+.rabby-message-root {
   /* v4 spaced only .anticon icons, so a custom icon such as <i /> took no room. */
-  .ant-message-notice-wrapper {
+  .rabby-message-wrapper {
     gap: 0;
   }
-  .ant-message-notice-icon .anticon {
+  .rabby-message-icon .anticon {
     margin-right: 8px;
   }
   /* antd 6 sets the title's own color and size; v4 text took the type's. */
-  .ant-message-notice-title {
+  .rabby-message-title {
     color: inherit;
     font-size: inherit;
     line-height: inherit;
@@ -141,12 +141,12 @@
   }
   .ant-message-error {
     color: #fff;
-    .ant-message-notice-title {
+    .rabby-message-title {
       word-break: break-all;
     }
   }
 }
-.ant-message-notice.toast-message-2025 {
+.rabby-message-root.toast-message-2025 {
   display: inline-flex;
   justify-content: center;
   padding-top: 8px;
@@ -159,7 +159,7 @@
     top: 0;
   }
 
-  .ant-message-notice-title {
+  .rabby-message-title {
     line-height: 1;
     font-size: 13px;
     font-weight: 400;
@@ -297,7 +297,7 @@
     display: flex;
     justify-content: space-between;
     width: 100%;
-    .ant-btn {
+    .rabby-button-root {
       min-width: 144px;
       font-size: 15px;
       font-weight: 500;
@@ -357,8 +357,8 @@
     margin-bottom: 0;
   }
 }
-.ant-form-item-explain,
-.ant-form-item-extra {
+.rabby-form-help,
+.rabby-form-extra {
   font-size: 12px;
   line-height: 12px;
   margin-top: 8px;
@@ -371,37 +371,37 @@
 /*---------------------
         Switch
 ---------------------*/
-.ant-switch {
+.rabby-switch-root {
   background: #b4bdcc;
 
   &.ant-switch-small {
     height: 14px;
     line-height: 14px;
-    .ant-switch-handle {
+    .rabby-switch-indicator {
       top: 1px;
       left: 1px;
     }
 
-    &.ant-switch-checked .ant-switch-handle {
+    &[aria-checked='true'] .rabby-switch-indicator {
       left: calc(100% - 12px - 1px);
     }
   }
 }
 
-.ant-switch-disabled {
+:where(.rabby-switch-root):disabled {
   background: rgba(180, 189, 204, 0.3);
   /* antd 4's value. antd 6 uses its global opacityLoading (0.65) here. */
   opacity: 0.4;
 }
 
-.ant-switch-checked {
+:where(.rabby-switch-root)[aria-checked='true'] {
   background-color: #27c193;
 }
 
 /*---------------------
       Checkbox
 ---------------------*/
-.ant-checkbox {
+.rabby-checkbox-icon {
   border-radius: 100%;
   overflow: hidden;
   border: none;
@@ -415,7 +415,7 @@
 /*---------------------
       Input
 ---------------------*/
-.ant-input {
+.rabby-input-input {
   line-height: 1;
 
   &.border-bright-on-active {
@@ -443,11 +443,11 @@ textarea {
 /*---------------------
       Popover
 ---------------------*/
-.ant-popover-container {
+.rabby-popover-container {
   border-radius: 6px;
 }
 
-.ant-popover-arrow {
+.rabby-popover-arrow {
   box-shadow: none !important;
 }
 
@@ -457,7 +457,7 @@ textarea {
  * `arrow={false}` restores the 4px and this restores the padding. `:where`
  * lets a popover's own padding win.
  */
-:where(.ant-popover:not(:has(> .ant-popover-arrow))) {
+:where(.rabby-popover-root:not(:has(> .rabby-popover-arrow))) {
   &:where([class*='-placement-top']) {
     padding-bottom: 15.31px;
   }
@@ -482,39 +482,39 @@ textarea {
  * which rc-trigger pins to the popup edge inline, with the bubble. A tooltip
  * with its own `builtinPlacements` sets `--tooltip-arrow-zone: 0px`.
  */
-:where(.ant-tooltip) {
+:where(.rabby-tooltip-root) {
   --tooltip-arrow-zone: 6.31px;
 }
-.ant-tooltip {
+.rabby-tooltip-root {
   &:where(.disable-ant-overwrite[class*='-placement-top']) {
     padding-bottom: var(--tooltip-arrow-zone);
-    & > .ant-tooltip-arrow {
+    & > .rabby-tooltip-arrow {
       margin-bottom: var(--tooltip-arrow-zone);
     }
   }
   &:where([class*='-placement-bottom']) {
     padding-top: var(--tooltip-arrow-zone);
-    & > .ant-tooltip-arrow {
+    & > .rabby-tooltip-arrow {
       margin-top: var(--tooltip-arrow-zone);
     }
   }
   &:where([class*='-placement-left']) {
     padding-right: var(--tooltip-arrow-zone);
-    & > .ant-tooltip-arrow {
+    & > .rabby-tooltip-arrow {
       margin-right: var(--tooltip-arrow-zone);
     }
   }
   &:where([class*='-placement-right']) {
     padding-left: var(--tooltip-arrow-zone);
-    & > .ant-tooltip-arrow {
+    & > .rabby-tooltip-arrow {
       margin-left: var(--tooltip-arrow-zone);
     }
   }
 }
 
-.ant-tooltip:not(.disable-ant-overwrite) {
+.rabby-tooltip-root:not(.disable-ant-overwrite) {
   max-width: 300px;
-  .ant-tooltip-container {
+  .rabby-tooltip-container {
     font-size: 12px;
     border-radius: 6px;
     padding: 8px 12px;
@@ -525,7 +525,7 @@ textarea {
    * pass `classNames={{ arrow: 'hidden' }}`: `arrow={false}` also drops the
    * room antd leaves for it and moves the bubble 8px closer.
    */
-  .ant-tooltip-arrow {
+  .rabby-tooltip-arrow {
     --ant-tooltip-arrow-background-color: black;
   }
   /*
@@ -534,7 +534,7 @@ textarea {
    * these colours and gives it the dark tooltip surface.
    */
   &.perps-portfolio-breakdown {
-    .ant-tooltip-container {
+    .rabby-tooltip-container {
       background-color: var(--r-neutral-bg-1);
       color: inherit;
       border: 1px solid var(--r-neutral-line);
@@ -543,38 +543,38 @@ textarea {
       box-shadow: 0 4px 6.5px rgba(0, 0, 0, 0.05),
         0 13px 15px rgba(0, 0, 0, 0.05);
     }
-    .ant-tooltip-arrow {
+    .rabby-tooltip-arrow {
       --ant-tooltip-arrow-background-color: var(--r-neutral-bg-1);
     }
   }
   &.address-tooltip.address-tooltip-light {
-    .ant-tooltip-container {
+    .rabby-tooltip-container {
       background: var(--r-neutral-bg1);
       color: var(--r-neutral-title1);
     }
 
-    .ant-tooltip-arrow {
+    .rabby-tooltip-arrow {
       --ant-tooltip-arrow-background-color: var(--r-neutral-bg1);
     }
   }
   &.address-tooltip.address-tooltip-transparent {
-    .ant-tooltip-container {
+    .rabby-tooltip-container {
       background: transparent;
     }
 
-    .ant-tooltip-arrow {
+    .rabby-tooltip-arrow {
       --ant-tooltip-arrow-background-color: transparent;
     }
   }
 }
 
-html.dark .ant-tooltip:not(.disable-ant-overwrite) {
-  .ant-tooltip-container {
+html.dark .rabby-tooltip-root:not(.disable-ant-overwrite) {
+  .rabby-tooltip-container {
     background-color: var(--rb-neutral-bg-4);
     color: var(--r-neutral-title-2);
   }
 
-  .ant-tooltip-arrow {
+  .rabby-tooltip-arrow {
     --ant-tooltip-arrow-background-color: var(--rb-neutral-bg-4);
   }
 }
@@ -582,7 +582,7 @@ html.dark .ant-tooltip:not(.disable-ant-overwrite) {
 /*---------------------
       Dropdown
 ---------------------*/
-.ant-dropdown-menu-root {
+.rabby-menu-root {
   border-radius: 6px;
 }
 
@@ -608,7 +608,7 @@ html.dark .ant-tooltip:not(.disable-ant-overwrite) {
   scrollbar-color: auto;
 }
 /* antd 4 set header cells in 500; antd 6 uses its 600 strong weight. */
-.ant-table-thead > tr > th {
+.rabby-table-header-wrapper > tr > th {
   font-weight: 500;
 }
 /* antd 4 drew the sort arrows at 11px; antd 6 uses the 12px icon size. */
@@ -679,28 +679,28 @@ html.dark .ant-tooltip:not(.disable-ant-overwrite) {
   box-shadow: none;
 }
 
-.ant-slider {
+.rabby-slider-root {
   margin: 0;
-  .ant-slider-rail {
+  .rabby-slider-rail {
     background-color: #e5e9ef;
   }
-  .ant-slider-track {
+  .rabby-slider-track {
     background-color: #b4bdcc;
   }
-  .ant-slider-handle {
+  .rabby-slider-handle {
     border-color: #b4bdcc;
     transition: box-shadow 0.3s;
   }
   &:hover {
-    .ant-slider-handle,
-    .ant-slider-handle:not(.ant-tooltip-open) {
+    .rabby-slider-handle,
+    .rabby-slider-handle:not(.ant-tooltip-open) {
       border-color: #b4bdcc;
       box-shadow: 0px 2px 6px rgba(28, 31, 53, 0.2);
     }
-    .ant-slider-rail {
+    .rabby-slider-rail {
       background-color: #e5e9ef;
     }
-    .ant-slider-track {
+    .rabby-slider-track {
       background-color: #b4bdcc;
     }
   }
@@ -844,7 +844,7 @@ html.perps-pro-theme {
 }
 
 html[desktop] {
-  .ant-switch {
+  .rabby-switch-root {
     background: var(--rb-neutral-line, #e0e5ec);
 
     &:focus {
@@ -852,15 +852,15 @@ html[desktop] {
     }
   }
 
-  .ant-switch-checked {
+  :where(.rabby-switch-root)[aria-checked='true'] {
     background: var(--rb-green-default, #27c193);
   }
 
-  .ant-select {
+  .rabby-select-root {
     border-radius: 6px;
     background-color: var(--rb-neutral-bg-1 #fff);
     border-color: var(--rb-neutral-line, #e0e5ec);
-    .ant-select-suffix {
+    .rabby-select-suffix {
       color: var(--rb-neutral-foot, #6a7587);
     }
   }
@@ -896,7 +896,7 @@ html[desktop] {
       background: var(--r-neutral-bg2, #f2f4f7);
     }
 
-    .ant-input {
+    .rabby-input-input {
       background: var(--r-neutral-card1, #fff) !important;
 
       &.ant-input-affix-wrapper {
@@ -918,21 +918,21 @@ html[desktop] {
     }
   }
 
-  .ant-input {
+  .rabby-input-input {
     border-color: transparent;
     background: var(--r-neutral-card-1, #fff);
     color: var(--r-neutral-title-1, #192945);
   }
   /* ant-input with addonAfter */
-  .ant-form-item-control-input-content .ant-input-group-wrapper .ant-input {
+  .rabby-form-content .ant-input-group-wrapper .rabby-input-input {
     background: transparent;
   }
-  .ant-input-number {
+  .rabby-input-number-root {
     border-color: transparent;
     background: var(--r-neutral-card-1, #fff);
     color: var(--r-neutral-title-1, #192945);
 
-    .ant-input-number-input {
+    .rabby-input-number-input {
       background-color: transparent;
     }
   }
@@ -941,7 +941,7 @@ html[desktop] {
     border-color: var(--r-neutral-line, rgba(255, 255, 255, 0.1));
     background: var(--r-neutral-card-2, #f2f4f7);
 
-    .ant-input {
+    .rabby-input-input {
       background: transparent;
     }
 
@@ -951,7 +951,7 @@ html[desktop] {
     }
   }
 
-  .ant-input-suffix {
+  .rabby-input-suffix {
     color: var(--r-neutral-foot);
     .anticon-close-circle {
       color: var(--r-neutral-foot);
@@ -959,8 +959,8 @@ html[desktop] {
   }
 
   /* The border color is antd's, which no longer outranks the ones above. */
-  .ant-input-status-error:not(.ant-input-disabled):not(.ant-input-borderless).ant-input,
-  .ant-input-status-error:not(.ant-input-disabled):not(.ant-input-borderless).ant-input:hover {
+  .ant-input-status-error:not(:disabled):not(.ant-input-borderless).rabby-input-input,
+  .ant-input-status-error:not(:disabled):not(.ant-input-borderless).rabby-input-input:hover {
     background-color: var(--r-neutral-card-1, #fff);
     border-color: var(--ant-color-error);
   }
@@ -968,12 +968,12 @@ html[desktop] {
     border-color: var(--ant-color-error);
   }
   /*
-   * .ant-form-item-explain:not(.ant-form-item-explain-error) {
+   * .rabby-form-help:not(.ant-form-item-explain-error) {
    * color: var(--r-neutral-title-1);
    * }
    */
 
-  .ant-input {
+  .rabby-input-input {
     background: var(--r-neutral-card-2, rgba(255, 255, 255, 0.06));
 
     &.ant-input-affix-wrapper {
@@ -994,7 +994,7 @@ html[desktop] {
       border-width: 1px;
       border-color: var(--r-blue-default, #7084ff);
     }
-    .ant-input {
+    .rabby-input-input {
       background: transparent !important;
     }
   }

@@ -1,11 +1,11 @@
 /* Perps Professional Toast Styles */
-.ant-message-notice.perps-toast-wrapper {
+.rabby-message-root.perps-toast-wrapper {
   padding: 0;
   background: var(--rb-neutral-bg-1, #fff);
   box-shadow: none;
 
   /* Hide default antd icon */
-  .ant-message-notice-icon {
+  .rabby-message-icon {
     display: none;
   }
 }

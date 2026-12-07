@@ -102,39 +102,198 @@ const makeAntdTheme = (palette: Palette): ThemeConfig => ({
   },
 });
 
-// Every Drawer gets these classes on its slots, so the project's CSS selects
-// them instead of antd's internal `.ant-drawer-*` class names.
-const DRAWER_CLASS_NAMES = {
-  wrapper: 'rabby-drawer-wrapper',
-  mask: 'rabby-drawer-mask',
-  section: 'rabby-drawer-section',
-  header: 'rabby-drawer-header',
-  title: 'rabby-drawer-title',
-  extra: 'rabby-drawer-extra',
-  close: 'rabby-drawer-close',
-  body: 'rabby-drawer-body',
-  footer: 'rabby-drawer-footer',
+// The input, its prefix, suffix and clear icon, shared by every Input variant.
+// TextArea's textarea gets the input's class because antd gives it `.ant-input`
+// too.
+const INPUT_CLASS_NAMES = {
+  input: 'rabby-input-input',
+  prefix: 'rabby-input-prefix',
+  suffix: 'rabby-input-suffix',
+  clear: 'rabby-input-clear',
 };
 
-// The same for every Modal. No `body`: a confirm dialog (`Modal.confirm`,
-// `Modal.info`, ...) puts the body class on `.ant-modal-confirm-content`, not
-// on its `.ant-modal-body`, so rules for the body keep antd's class.
-const MODAL_CLASS_NAMES = {
-  wrapper: 'rabby-modal-wrapper',
-  mask: 'rabby-modal-mask',
-  container: 'rabby-modal-container',
-  header: 'rabby-modal-header',
-  title: 'rabby-modal-title',
-  close: 'rabby-modal-close',
-  footer: 'rabby-modal-footer',
+/**
+ * Classes every antd component of these kinds gets on its semantic slots,
+ * keyed like ConfigProvider's props. The project's CSS selects them instead of
+ * antd's `.ant-*` class names, which antd can rename between versions.
+ *
+ * A slot is listed only when its class lands on exactly the elements that carry
+ * one antd class. Not listed:
+ * - Modal's `body`: a confirm dialog (`Modal.confirm`, `Modal.info`, ...) puts
+ *   the body class on `.ant-modal-confirm-content`, not on its `.ant-modal-body`.
+ * - Input's `root`: it is the affix wrapper, the group wrapper or the bare
+ *   `<input>`, depending on the props.
+ *
+ * A nested ConfigProvider that sets one of these keys replaces the whole entry,
+ * so it must merge these classes into its own (`mergeSlotClassNames`).
+ */
+export const SLOT_CLASS_NAMES = {
+  badge: { root: 'rabby-badge-root', indicator: 'rabby-badge-indicator' },
+  button: { root: 'rabby-button-root' },
+  checkbox: { icon: 'rabby-checkbox-icon' },
+  drawer: {
+    wrapper: 'rabby-drawer-wrapper',
+    mask: 'rabby-drawer-mask',
+    section: 'rabby-drawer-section',
+    header: 'rabby-drawer-header',
+    title: 'rabby-drawer-title',
+    extra: 'rabby-drawer-extra',
+    close: 'rabby-drawer-close',
+    body: 'rabby-drawer-body',
+    footer: 'rabby-drawer-footer',
+  },
+  dropdown: { root: 'rabby-dropdown-root' },
+  empty: {
+    image: 'rabby-empty-image',
+    description: 'rabby-empty-description',
+  },
+  form: {
+    root: 'rabby-form-root',
+    content: 'rabby-form-content',
+    help: 'rabby-form-help',
+    extra: 'rabby-form-extra',
+  },
+  image: { root: 'rabby-image-root' },
+  input: INPUT_CLASS_NAMES,
+  inputPassword: INPUT_CLASS_NAMES,
+  inputSearch: INPUT_CLASS_NAMES,
+  textArea: {
+    textarea: INPUT_CLASS_NAMES.input,
+    clear: INPUT_CLASS_NAMES.clear,
+  },
+  inputNumber: {
+    root: 'rabby-input-number-root',
+    input: 'rabby-input-number-input',
+  },
+  // Every Menu, including the one a Dropdown renders for its `menu` prop and
+  // the ones the project returns from `popupRender`. Dropdown's own menu slots
+  // only reach the first.
+  menu: {
+    root: 'rabby-menu-root',
+    list: 'rabby-menu-list',
+    item: 'rabby-menu-item',
+    itemTitle: 'rabby-menu-item-title',
+    itemContent: 'rabby-menu-item-content',
+  },
+  message: {
+    list: 'rabby-message-list',
+    root: 'rabby-message-root',
+    wrapper: 'rabby-message-wrapper',
+    icon: 'rabby-message-icon',
+    title: 'rabby-message-title',
+  },
+  modal: {
+    wrapper: 'rabby-modal-wrapper',
+    mask: 'rabby-modal-mask',
+    container: 'rabby-modal-container',
+    header: 'rabby-modal-header',
+    title: 'rabby-modal-title',
+    close: 'rabby-modal-close',
+    footer: 'rabby-modal-footer',
+  },
+  popover: {
+    root: 'rabby-popover-root',
+    container: 'rabby-popover-container',
+    arrow: 'rabby-popover-arrow',
+    content: 'rabby-popover-content',
+  },
+  select: {
+    root: 'rabby-select-root',
+    content: 'rabby-select-content',
+    suffix: 'rabby-select-suffix',
+  },
+  slider: {
+    root: 'rabby-slider-root',
+    rail: 'rabby-slider-rail',
+    track: 'rabby-slider-track',
+    handle: 'rabby-slider-handle',
+  },
+  spin: {
+    root: 'rabby-spin-root',
+    section: 'rabby-spin-section',
+    description: 'rabby-spin-description',
+    container: 'rabby-spin-container',
+  },
+  switch: { root: 'rabby-switch-root', indicator: 'rabby-switch-indicator' },
+  table: {
+    root: 'rabby-table-root',
+    section: 'rabby-table-section',
+    header: { wrapper: 'rabby-table-header-wrapper' },
+    body: { wrapper: 'rabby-table-body-wrapper' },
+  },
+  tabs: {
+    root: 'rabby-tabs-root',
+    header: 'rabby-tabs-header',
+    item: 'rabby-tabs-item',
+    body: 'rabby-tabs-body',
+    content: 'rabby-tabs-content',
+  },
+  tooltip: {
+    root: 'rabby-tooltip-root',
+    container: 'rabby-tooltip-container',
+    arrow: 'rabby-tooltip-arrow',
+  },
 };
+
+/**
+ * For a nested ConfigProvider around a component that sets its own
+ * `prefixCls` to stay out of antd's and the project's styles. It drops that
+ * component's slot classes too, which the project's rules select
+ * (`<ConfigProvider input={NO_SLOT_CLASSES}>`).
+ */
+export const NO_SLOT_CLASSES = {};
+
+type SlotClassNames = { [slot: string]: string | SlotClassNames };
+
+/** `global`'s classes plus `local`'s, slot by slot. */
+export const mergeSlotClassNames = <T extends SlotClassNames>(
+  global: SlotClassNames,
+  local: T
+): T => {
+  const out: SlotClassNames = { ...global };
+  for (const [slot, value] of Object.entries(local)) {
+    const base = out[slot];
+    out[slot] =
+      typeof value === 'string'
+        ? [base, value].filter(Boolean).join(' ')
+        : mergeSlotClassNames(
+            typeof base === 'object' ? base : {},
+            value as SlotClassNames
+          );
+  }
+  return out as T;
+};
+
+const S = SLOT_CLASS_NAMES;
 
 const makeAntdConfig = (palette: Palette): ConfigProviderProps => ({
   theme: makeAntdTheme(palette),
+  badge: { classNames: S.badge },
+  button: { classNames: S.button },
+  checkbox: { classNames: S.checkbox },
+  drawer: { classNames: S.drawer },
+  dropdown: { classNames: S.dropdown },
+  empty: { classNames: S.empty },
+  form: { classNames: S.form },
+  image: { classNames: S.image },
+  input: { classNames: S.input },
+  inputPassword: { classNames: S.inputPassword },
+  inputSearch: { classNames: S.inputSearch },
+  textArea: { classNames: S.textArea },
+  inputNumber: { classNames: S.inputNumber },
+  menu: { classNames: S.menu },
+  message: { classNames: S.message },
   // antd 6 moves focus to the first button or input of a modal when it opens,
   // which shows its `:focus` style. antd 4 focused the dialog itself.
-  modal: { focusable: { trap: false }, classNames: MODAL_CLASS_NAMES },
-  drawer: { classNames: DRAWER_CLASS_NAMES },
+  modal: { classNames: S.modal, focusable: { trap: false } },
+  popover: { classNames: S.popover },
+  select: { classNames: S.select },
+  slider: { classNames: S.slider },
+  spin: { classNames: S.spin },
+  switch: { classNames: S.switch },
+  table: { classNames: S.table },
+  tabs: { classNames: S.tabs },
+  tooltip: { classNames: S.tooltip },
 });
 
 /** Props for antd's `ConfigProvider`, per Rabby theme. */

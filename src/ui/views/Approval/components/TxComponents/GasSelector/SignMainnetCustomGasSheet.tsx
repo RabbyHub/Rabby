@@ -10,7 +10,15 @@ import { ReactComponent as IconInfoSVG } from '@/ui/assets/info-cc.svg';
 import { ReactComponent as RcIconAlert } from 'ui/assets/sign/tx/alert-currentcolor.svg';
 import { calcMaxPriorityFee } from '@/utils/transaction';
 import { Divide } from '../../Divide';
-import { Button, Input, InputRef, Skeleton, Tooltip } from 'antd';
+import {
+  Button,
+  ConfigProvider,
+  Input,
+  InputRef,
+  Skeleton,
+  Tooltip,
+} from 'antd';
+import { NO_SLOT_CLASSES } from '@/ui/style/antdTheme';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
 import type { ComponentProps } from 'react';
@@ -683,15 +691,20 @@ export const SignMainnetCustomGasSheet = ({
                 }
               >
                 <div className="priority-slider-body">
-                  <Input
-                    onFocus={(e) => e.target.select()}
-                    value={maxPriorityFeeInput}
-                    onChange={(e) => handleMaxPriorityFeeChange(e.target.value)}
-                    prefixCls="priority-slider-input h-[52px]"
-                    type="text"
-                    inputMode="decimal"
-                    disabled={isSelectCustom && isNilCustomGas}
-                  />
+                  {/* Its own prefixCls keeps this input out of antd's and the project's input styles, so it drops the global input classes too. */}
+                  <ConfigProvider input={NO_SLOT_CLASSES}>
+                    <Input
+                      onFocus={(e) => e.target.select()}
+                      value={maxPriorityFeeInput}
+                      onChange={(e) =>
+                        handleMaxPriorityFeeChange(e.target.value)
+                      }
+                      prefixCls="priority-slider-input h-[52px]"
+                      type="text"
+                      inputMode="decimal"
+                      disabled={isSelectCustom && isNilCustomGas}
+                    />
+                  </ConfigProvider>
                 </div>
               </Tooltip>
             </div>

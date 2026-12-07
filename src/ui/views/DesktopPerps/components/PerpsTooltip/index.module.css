@@ -5,9 +5,9 @@
 
 /* Edge placements: center the arrow 14px in from the bubble's edge, over the
    trigger's center (see PLACEMENTS in ./index.tsx). */
-.tooltip:global(.ant-tooltip-placement-topLeft) > :global(.ant-tooltip-arrow),
+.tooltip:global(.ant-tooltip-placement-topLeft) > :global(.rabby-tooltip-arrow),
 .tooltip:global(.ant-tooltip-placement-bottomLeft)
-  > :global(.ant-tooltip-arrow) {
+  > :global(.rabby-tooltip-arrow) {
   left: calc(14px - var(--ant-size-popup-arrow) / 2);
 }
 

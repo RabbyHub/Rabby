@@ -108,7 +108,7 @@ body.dark .staking-lp-action-popup {
   gap: 4px;
 }
 
-.staking-action-popup .staking-action-amount-input.ant-input {
+.staking-action-popup .staking-action-amount-input.rabby-input-input {
   width: 100%;
   height: 38px;
   padding: 0;
@@ -123,17 +123,18 @@ body.dark .staking-lp-action-popup {
 }
 
 .custom-popup.staking-action-popup.is-support-darkmode.is-new
-  .staking-action-amount-input.ant-input {
+  .staking-action-amount-input.rabby-input-input {
   background: transparent !important;
 }
 
-.staking-action-popup .staking-action-amount-input.ant-input::placeholder {
+.staking-action-popup
+  .staking-action-amount-input.rabby-input-input::placeholder {
   color: var(--r-neutral-title1);
 }
 
 .staking-action-popup
   .staking-action-amount-row.is-error
-  .staking-action-amount-input.ant-input {
+  .staking-action-amount-input.rabby-input-input {
   color: var(--r-red-default);
 }
 
@@ -244,15 +245,15 @@ body.dark .staking-lp-action-popup {
   color: var(--r-neutral-foot);
 }
 
-.staking-action-popup .staking-action-percent-slider.ant-slider {
+.staking-action-popup .staking-action-percent-slider.rabby-slider-root {
   width: 360px;
   margin: 8px 0 0;
   padding: 14px 0;
 }
 
 .staking-action-popup
-  .staking-action-percent-slider.ant-slider
-  .ant-slider-handle {
+  .staking-action-percent-slider.rabby-slider-root
+  .rabby-slider-handle {
   width: 16px;
   height: 16px;
   /* antd 6 pins the handle to the top; this centers it on the rail below the 14px padding. */
@@ -262,14 +263,14 @@ body.dark .staking-lp-action-popup {
 }
 
 .staking-action-popup
-  .staking-action-percent-slider.ant-slider
-  .ant-slider-handle::before {
+  .staking-action-percent-slider.rabby-slider-root
+  .rabby-slider-handle::before {
   display: none;
 }
 
 .staking-action-popup
-  .staking-action-percent-slider.ant-slider
-  .ant-slider-handle::after {
+  .staking-action-percent-slider.rabby-slider-root
+  .rabby-slider-handle::after {
   width: 16px;
   height: 16px;
   background: var(--r-blue-default);
@@ -277,46 +278,46 @@ body.dark .staking-lp-action-popup {
 }
 
 .staking-action-popup
-  .staking-action-percent-slider.ant-slider
-  .ant-slider-rail,
+  .staking-action-percent-slider.rabby-slider-root
+  .rabby-slider-rail,
 .staking-action-popup
-  .staking-action-percent-slider.ant-slider:hover
-  .ant-slider-rail {
+  .staking-action-percent-slider.rabby-slider-root:hover
+  .rabby-slider-rail {
   height: 2px;
   border-radius: 1px;
   background-color: var(--staking-action-slider-rail-bg);
 }
 
 .staking-action-popup
-  .staking-action-percent-slider.ant-slider
-  .ant-slider-track,
+  .staking-action-percent-slider.rabby-slider-root
+  .rabby-slider-track,
 .staking-action-popup
-  .staking-action-percent-slider.ant-slider:hover
-  .ant-slider-track {
+  .staking-action-percent-slider.rabby-slider-root:hover
+  .rabby-slider-track {
   height: 2px;
   border-radius: 1px;
   background-color: var(--staking-action-slider-track-bg);
 }
 
 .staking-action-popup
-  .staking-action-percent-slider.ant-slider
-  .ant-slider-handle,
+  .staking-action-percent-slider.rabby-slider-root
+  .rabby-slider-handle,
 .staking-action-popup
-  .staking-action-percent-slider.ant-slider
-  .ant-slider-handle:not(.ant-tooltip-open),
+  .staking-action-percent-slider.rabby-slider-root
+  .rabby-slider-handle:not(.ant-tooltip-open),
 .staking-action-popup
-  .staking-action-percent-slider.ant-slider:hover
-  .ant-slider-handle,
+  .staking-action-percent-slider.rabby-slider-root:hover
+  .rabby-slider-handle,
 .staking-action-popup
-  .staking-action-percent-slider.ant-slider:hover
-  .ant-slider-handle:not(.ant-tooltip-open) {
+  .staking-action-percent-slider.rabby-slider-root:hover
+  .rabby-slider-handle:not(.ant-tooltip-open) {
   border-color: var(--staking-action-slider-track-bg);
   box-shadow: var(--staking-action-slider-handle-shadow);
 }
 
 .staking-action-popup
-  .staking-action-percent-slider.ant-slider:hover
-  .ant-slider-handle::after {
+  .staking-action-percent-slider.rabby-slider-root:hover
+  .rabby-slider-handle::after {
   width: 16px;
   height: 16px;
 }
@@ -520,7 +521,7 @@ body.dark .staking-lp-action-popup {
   background: transparent;
 }
 
-.staking-lp-token-input.is-error .staking-lp-input.ant-input {
+.staking-lp-token-input.is-error .staking-lp-input.rabby-input-input {
   color: var(--r-red-default);
 }
 
@@ -528,14 +529,15 @@ body.dark .staking-lp-action-popup {
   opacity: 0.4;
 }
 
-.staking-lp-token-input.is-disabled .staking-lp-input.ant-input[disabled] {
+.staking-lp-token-input.is-disabled
+  .staking-lp-input.rabby-input-input[disabled] {
   color: var(--r-neutral-title1);
   -webkit-text-fill-color: var(--r-neutral-title1);
   cursor: not-allowed;
 }
 
 .staking-lp-token-input.is-error.is-disabled
-  .staking-lp-input.ant-input[disabled] {
+  .staking-lp-input.rabby-input-input[disabled] {
   color: var(--r-red-default);
   -webkit-text-fill-color: var(--r-red-default);
 }
@@ -592,7 +594,7 @@ body.dark .staking-lp-action-popup {
   flex: 1 1 0;
 }
 
-.staking-lp-input.ant-input {
+.staking-lp-input.rabby-input-input {
   width: 100%;
   height: 32px;
   padding: 0;
@@ -607,7 +609,7 @@ body.dark .staking-lp-action-popup {
 }
 
 .custom-popup.staking-lp-action-popup.is-support-darkmode.is-new
-  .staking-lp-input.ant-input {
+  .staking-lp-input.rabby-input-input {
   background: transparent !important;
 }
 
@@ -734,13 +736,13 @@ body.dark .staking-lp-action-popup {
   color: var(--r-neutral-foot);
 }
 
-.staking-lp-percent-slider.ant-slider {
+.staking-lp-percent-slider.rabby-slider-root {
   width: 360px;
   margin: 8px 0 0;
   padding: 14px 0;
 }
 
-.staking-lp-percent-slider.ant-slider .ant-slider-handle {
+.staking-lp-percent-slider.rabby-slider-root .rabby-slider-handle {
   width: 16px;
   height: 16px;
   /* antd 6 pins the handle to the top; this centers it on the rail below the 14px padding. */
@@ -749,41 +751,42 @@ body.dark .staking-lp-action-popup {
   border-radius: 50%;
 }
 
-.staking-lp-percent-slider.ant-slider .ant-slider-handle::before {
+.staking-lp-percent-slider.rabby-slider-root .rabby-slider-handle::before {
   display: none;
 }
 
-.staking-lp-percent-slider.ant-slider .ant-slider-handle::after {
+.staking-lp-percent-slider.rabby-slider-root .rabby-slider-handle::after {
   width: 16px;
   height: 16px;
   background: var(--r-blue-default);
   box-shadow: none;
 }
 
-.staking-lp-percent-slider.ant-slider .ant-slider-rail,
-.staking-lp-percent-slider.ant-slider:hover .ant-slider-rail {
+.staking-lp-percent-slider.rabby-slider-root .rabby-slider-rail,
+.staking-lp-percent-slider.rabby-slider-root:hover .rabby-slider-rail {
   height: 2px;
   border-radius: 1px;
   background-color: var(--staking-action-slider-rail-bg);
 }
 
-.staking-lp-percent-slider.ant-slider .ant-slider-track,
-.staking-lp-percent-slider.ant-slider:hover .ant-slider-track {
+.staking-lp-percent-slider.rabby-slider-root .rabby-slider-track,
+.staking-lp-percent-slider.rabby-slider-root:hover .rabby-slider-track {
   height: 2px;
   border-radius: 1px;
   background-color: var(--staking-action-slider-track-bg);
 }
 
-.staking-lp-percent-slider.ant-slider .ant-slider-handle,
-.staking-lp-percent-slider.ant-slider .ant-slider-handle:not(.ant-tooltip-open),
-.staking-lp-percent-slider.ant-slider:hover .ant-slider-handle,
-.staking-lp-percent-slider.ant-slider:hover
-  .ant-slider-handle:not(.ant-tooltip-open) {
+.staking-lp-percent-slider.rabby-slider-root .rabby-slider-handle,
+.staking-lp-percent-slider.rabby-slider-root
+  .rabby-slider-handle:not(.ant-tooltip-open),
+.staking-lp-percent-slider.rabby-slider-root:hover .rabby-slider-handle,
+.staking-lp-percent-slider.rabby-slider-root:hover
+  .rabby-slider-handle:not(.ant-tooltip-open) {
   border-color: var(--staking-action-slider-track-bg);
   box-shadow: var(--staking-action-slider-handle-shadow);
 }
 
-.staking-lp-percent-slider.ant-slider:hover .ant-slider-handle::after {
+.staking-lp-percent-slider.rabby-slider-root:hover .rabby-slider-handle::after {
   width: 16px;
   height: 16px;
 }

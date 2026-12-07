@@ -90,11 +90,11 @@
 }
 
 .AccountList {
-  .ant-spin-spinning > .ant-spin-container::after {
+  .ant-spin-spinning > .rabby-spin-container::after {
     background: var(--r-neutral-bg-1, #fff);
   }
 
-  .ant-spin.ant-spin-spinning .ant-spin-description {
+  .rabby-spin-root.ant-spin-spinning .rabby-spin-description {
     text-shadow: 0 1px 2px var(--r-neutral-bg-1);
   }
 
@@ -168,7 +168,7 @@
   }
   .account-list-tbody {
     background-color: var(--r-neutral-bg-2);
-    .ant-empty-description {
+    .rabby-empty-description {
       color: var(--r-neutral-foot);
     }
   }
@@ -437,9 +437,9 @@
       stroke: var(--r-blue-default, #7084ff);
     }
   }
-  &.ant-switch-checked {
+  &[aria-checked='true'] {
     background-color: var(--r-blue-default, #7084ff);
-    .ant-switch-handle {
+    .rabby-switch-indicator {
       left: calc(100% - 22px);
       &::before {
         border-color: rgba(134, 151, 255, 0.2);
@@ -447,7 +447,7 @@
       }
     }
   }
-  .ant-switch-handle {
+  .rabby-switch-indicator {
     width: 24px;
     height: 24px;
     top: -2px;

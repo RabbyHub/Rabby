@@ -6,6 +6,7 @@ import React, {
   useLayoutEffect,
 } from 'react';
 import { ConfigProvider, Empty, Table } from 'antd';
+import { mergeSlotClassNames, SLOT_CLASS_NAMES } from '@/ui/style/antdTheme';
 import type { TableProps } from 'antd';
 import type { ColumnGroupType, ColumnType } from 'antd/es/table';
 
@@ -23,10 +24,10 @@ import { useTranslation } from 'react-i18next';
 const DEFAULT_SCROLL = { y: 300, x: '100vw' };
 // Module-level so ConfigProvider's context keeps its identity across renders.
 const SPIN_CONFIG = {
-  classNames: {
+  classNames: mergeSlotClassNames(SLOT_CLASS_NAMES.spin, {
     root: 'am-virtual-table-spin',
     container: 'am-virtual-table-spin-container',
-  },
+  }),
 };
 
 function TableBodyEmpty({

@@ -36,13 +36,13 @@
   }
 
   &:global(.ant-input-affix-wrapper) {
-    &:global(.text-right) :global(.ant-input) {
+    &:global(.text-right) :global(.rabby-input-input) {
       text-align: right;
     }
   }
 
   /* Without prefix/suffix (plain input) */
-  &:global(.ant-input) {
+  &:global(.rabby-input-input) {
     border-radius: 6px;
     border: none;
     background: var(--rb-neutral-bg-5, #fff);

@@ -191,7 +191,7 @@
         background: transparent;
       }
 
-      &.ant-table-empty .ant-table-container {
+      &.ant-table-empty .rabby-table-section {
         overflow: hidden;
         border-radius: 10px;
         background-color: var(--r-neutral-card1);
@@ -495,7 +495,7 @@
         margin-bottom: 10px;
       }
 
-      .ant-empty-image {
+      .rabby-empty-image {
         > img {
           width: 52px;
           height: 52px;
@@ -641,7 +641,7 @@ html.dark {
   .J-risk-cell__tooltip,
   .J-table__tooltip,
   .J_permit2-tooltip {
-    .ant-tooltip-arrow {
+    .rabby-tooltip-arrow {
       --ant-tooltip-arrow-background-color: var(--rb-neutral-bg-4);
     }
   }
@@ -668,13 +668,13 @@ html.dark {
   }
 }
 
-.J_permit2-tooltip.ant-tooltip {
+.J_permit2-tooltip.rabby-tooltip-root {
   width: 370px;
   max-width: none;
 }
 
 .J-modal-item__tooltip.min-width-limit {
-  .ant-tooltip-container {
+  .rabby-tooltip-container {
     word-wrap: normal;
     min-width: 300px;
   }
@@ -686,10 +686,10 @@ html.dark {
     text-align: center;
   }
 
-  &.is-danger.tip-recent-revokes .ant-tooltip-container {
+  &.is-danger.tip-recent-revokes .rabby-tooltip-container {
     min-width: 460px;
   }
-  &.is-warning.tip-recent-revokes .ant-tooltip-container {
+  &.is-warning.tip-recent-revokes .rabby-tooltip-container {
     min-width: 460px;
   }
 }
@@ -803,7 +803,7 @@ html.dark {
       overflow: hidden;
     }
 
-    .ant-spin-spinning > .ant-spin-container::after {
+    .ant-spin-spinning > .rabby-spin-container::after {
       background-color: var(--r-neutral-bg-1, #fff);
     }
 
@@ -811,7 +811,7 @@ html.dark {
       background: transparent;
     }
 
-    &.ant-table-empty .ant-table-container {
+    &.ant-table-empty .rabby-table-section {
       overflow: hidden;
       border-radius: 6px;
       background-color: var(--r-neutral-card1);
@@ -1110,7 +1110,7 @@ html.dark {
       margin-bottom: 10px;
     }
 
-    .ant-empty-image {
+    .rabby-empty-image {
       > img {
         width: 52px;
         height: 52px;
@@ -1188,7 +1188,7 @@ html.dark {
     font-size: 12px;
     font-weight: 400;
 
-    .ant-tooltip-container {
+    .rabby-tooltip-container {
       line-height: 18px;
       border-radius: 2px;
       background-color: var(--r-neutral-black);
@@ -1198,33 +1198,33 @@ html.dark {
       }
     }
 
-    &.tip-column-contract-trust-value .ant-tooltip-container {
+    &.tip-column-contract-trust-value .rabby-tooltip-container {
       width: 350px;
     }
   }
 
-  .J_permit2-tooltip.ant-tooltip {
+  .J_permit2-tooltip.rabby-tooltip-root {
     width: 370px;
     max-width: none;
   }
 
   .J-modal-item__tooltip.min-width-limit {
-    .ant-tooltip-container {
+    .rabby-tooltip-container {
       word-wrap: normal;
       min-width: 300px;
     }
   }
 
   .J-risk-cell__tooltip {
-    &.tip-trust-value .ant-tooltip-container {
+    &.tip-trust-value .rabby-tooltip-container {
       line-height: 20px;
       text-align: center;
     }
 
-    &.is-danger.tip-recent-revokes .ant-tooltip-container {
+    &.is-danger.tip-recent-revokes .rabby-tooltip-container {
       min-width: 460px;
     }
-    &.is-warning.tip-recent-revokes .ant-tooltip-container {
+    &.is-warning.tip-recent-revokes .rabby-tooltip-container {
       min-width: 460px;
     }
   }

@@ -158,7 +158,7 @@ button:focus {
         width: 400px;
         margin: 0 auto;
         border-top: 0;
-        .ant-btn {
+        .rabby-button-root {
           height: 42px;
         }
       }
@@ -182,22 +182,22 @@ button:focus {
     }
   }
 
-  .ant-input {
-    .ant-input {
+  .rabby-input-input {
+    .rabby-input-input {
       border-color: transparent;
       background: var(--r-neutral-card-1, #fff);
       color: var(--r-neutral-title-1, #192945);
     }
     /* ant-input with addonAfter */
-    .ant-form-item-control-input-content .ant-input-group-wrapper .ant-input {
+    .rabby-form-content .ant-input-group-wrapper .rabby-input-input {
       background: transparent;
     }
-    .ant-input-number {
+    .rabby-input-number-root {
       border-color: transparent;
       background: var(--r-neutral-card-1, #fff);
       color: var(--r-neutral-title-1, #192945);
 
-      .ant-input-number-input {
+      .rabby-input-number-input {
         background-color: transparent;
       }
     }
@@ -206,7 +206,7 @@ button:focus {
       border-color: var(--r-neutral-line, rgba(255, 255, 255, 0.1));
       background: var(--r-neutral-card-2, #f2f4f7);
 
-      .ant-input {
+      .rabby-input-input {
         background: transparent;
       }
 
@@ -216,7 +216,7 @@ button:focus {
       }
     }
 
-    .ant-input-suffix {
+    .rabby-input-suffix {
       color: var(--r-neutral-foot);
       .anticon-close-circle {
         color: var(--r-neutral-foot);
@@ -224,8 +224,8 @@ button:focus {
     }
 
     /* The border color is antd's, which no longer outranks the ones above. */
-    .ant-input-status-error:not(.ant-input-disabled):not(.ant-input-borderless).ant-input,
-    .ant-input-status-error:not(.ant-input-disabled):not(.ant-input-borderless).ant-input:hover {
+    .ant-input-status-error:not(:disabled):not(.ant-input-borderless).rabby-input-input,
+    .ant-input-status-error:not(:disabled):not(.ant-input-borderless).rabby-input-input:hover {
       background-color: var(--r-neutral-card-1, #fff);
       border-color: var(--ant-color-error);
     }
@@ -233,7 +233,7 @@ button:focus {
       border-color: var(--ant-color-error);
     }
     /*
-     * .ant-form-item-explain:not(.ant-form-item-explain-error) {
+     * .rabby-form-help:not(.ant-form-item-explain-error) {
      * color: var(--r-neutral-title-1);
      * }
      */
@@ -380,7 +380,7 @@ button:focus {
   .ant-input-affix-wrapper {
     line-height: 1;
     border-radius: 6px;
-    .ant-input {
+    .rabby-input-input {
       border-radius: 0;
     }
   }
@@ -440,7 +440,7 @@ button:focus {
   }
 }
 
-.ant-message-notice.rectangle-toast {
+.rabby-message-root.rectangle-toast {
   border-radius: 2px;
 }
 
@@ -453,7 +453,7 @@ button:focus {
 }
 
 .welcome {
-  .ant-btn {
+  .rabby-button-root {
     &:hover {
       box-shadow: 0px 16px 20px rgba(37, 51, 137, 0.12);
     }
@@ -518,21 +518,21 @@ button:focus {
 
 .page-has-ant-input,
 .widget-has-ant-input {
-  .ant-input {
+  .rabby-input-input {
     border-color: transparent;
     background: var(--r-neutral-card-1, #fff);
     color: var(--r-neutral-title-1, #192945);
   }
   /* ant-input with addonAfter */
-  .ant-form-item-control-input-content .ant-input-group-wrapper .ant-input {
+  .rabby-form-content .ant-input-group-wrapper .rabby-input-input {
     background: transparent;
   }
-  .ant-input-number {
+  .rabby-input-number-root {
     border-color: transparent;
     background: var(--r-neutral-card-1, #fff);
     color: var(--r-neutral-title-1, #192945);
 
-    .ant-input-number-input {
+    .rabby-input-number-input {
       background-color: transparent;
     }
   }
@@ -541,7 +541,7 @@ button:focus {
     border-color: var(--r-neutral-line, rgba(255, 255, 255, 0.1));
     background: var(--r-neutral-card-2, #f2f4f7);
 
-    .ant-input {
+    .rabby-input-input {
       background: transparent;
     }
 
@@ -551,7 +551,7 @@ button:focus {
     }
   }
 
-  .ant-input-suffix {
+  .rabby-input-suffix {
     color: var(--r-neutral-foot);
     .anticon-close-circle {
       color: var(--r-neutral-foot);
@@ -559,8 +559,8 @@ button:focus {
   }
 
   /* The border color is antd's, which no longer outranks the ones above. */
-  .ant-input-status-error:not(.ant-input-disabled):not(.ant-input-borderless).ant-input,
-  .ant-input-status-error:not(.ant-input-disabled):not(.ant-input-borderless).ant-input:hover {
+  .ant-input-status-error:not(:disabled):not(.ant-input-borderless).rabby-input-input,
+  .ant-input-status-error:not(:disabled):not(.ant-input-borderless).rabby-input-input:hover {
     background-color: var(--r-neutral-card-1, #fff);
     border-color: var(--ant-color-error);
   }
@@ -568,55 +568,55 @@ button:focus {
     border-color: var(--ant-color-error);
   }
   /*
-   * .ant-form-item-explain:not(.ant-form-item-explain-error) {
+   * .rabby-form-help:not(.ant-form-item-explain-error) {
    * color: var(--r-neutral-title-1);
    * }
    */
 
   &2 {
-    .ant-input {
+    .rabby-input-input {
       border: 1px solid var(--r-neutral-line, rgba(255, 255, 255, 0.1));
       background: var(--r-neutral-card-2, rgba(255, 255, 255, 0.06));
       color: var(--r-neutral-title-1, #f7fafc);
     }
-    .ant-input-number {
+    .rabby-input-number-root {
       border: 1px solid var(--r-neutral-line, rgba(255, 255, 255, 0.1));
       background: var(--r-neutral-card-2, rgba(255, 255, 255, 0.06));
       color: var(--r-neutral-title-1, #f7fafc);
 
-      .ant-input-number-input {
+      .rabby-input-number-input {
         background-color: transparent;
       }
     }
     /*
-     * .ant-form-item-explain:not(.ant-form-item-explain-error) {
+     * .rabby-form-help:not(.ant-form-item-explain-error) {
      * color: var(--r-neutral-title-1);
      * }
      */
 
-    .ant-form-item-has-error .ant-input,
+    .ant-form-item-has-error .rabby-input-input,
     .ant-form-item-has-error .ant-input-affix-wrapper,
-    .ant-form-item-has-error .ant-input:hover,
+    .ant-form-item-has-error .rabby-input-input:hover,
     .ant-form-item-has-error .ant-input-affix-wrapper:hover {
       background-color: var(--r-neutral-card-2, rgba(255, 255, 255, 0.06));
     }
   }
   &-withborder {
-    .ant-input {
+    .rabby-input-input {
       border-color: transparent;
       background: var(--r-neutral-card-1, #fff);
       color: var(--r-neutral-title-1, #192945);
     }
     /* ant-input with addonAfter */
-    .ant-form-item-control-input-content .ant-input-group-wrapper .ant-input {
+    .rabby-form-content .ant-input-group-wrapper .rabby-input-input {
       background: transparent;
     }
-    .ant-input-number {
+    .rabby-input-number-root {
       border-color: transparent;
       background: var(--r-neutral-card-1, #fff);
       color: var(--r-neutral-title-1, #192945);
 
-      .ant-input-number-input {
+      .rabby-input-number-input {
         background-color: transparent;
       }
     }
@@ -625,7 +625,7 @@ button:focus {
       border-color: var(--r-neutral-line, rgba(255, 255, 255, 0.1));
       background: var(--r-neutral-card-2, #f2f4f7);
 
-      .ant-input {
+      .rabby-input-input {
         background: transparent;
       }
 
@@ -635,7 +635,7 @@ button:focus {
       }
     }
 
-    .ant-input-suffix {
+    .rabby-input-suffix {
       color: var(--r-neutral-foot);
       .anticon-close-circle {
         color: var(--r-neutral-foot);
@@ -643,8 +643,8 @@ button:focus {
     }
 
     /* The border color is antd's, which no longer outranks the ones above. */
-    .ant-input-status-error:not(.ant-input-disabled):not(.ant-input-borderless).ant-input,
-    .ant-input-status-error:not(.ant-input-disabled):not(.ant-input-borderless).ant-input:hover {
+    .ant-input-status-error:not(:disabled):not(.ant-input-borderless).rabby-input-input,
+    .ant-input-status-error:not(:disabled):not(.ant-input-borderless).rabby-input-input:hover {
       background-color: var(--r-neutral-card-1, #fff);
       border-color: var(--ant-color-error);
     }
@@ -652,16 +652,16 @@ button:focus {
       border-color: var(--ant-color-error);
     }
     /*
-     * .ant-form-item-explain:not(.ant-form-item-explain-error) {
+     * .rabby-form-help:not(.ant-form-item-explain-error) {
      * color: var(--r-neutral-title-1);
      * }
      */
 
-    .ant-input {
+    .rabby-input-input {
       border: 1px solid var(--r-neutral-line, #d3d8e0);
     }
 
-    .ant-form-item-has-error .ant-input {
+    .ant-form-item-has-error .rabby-input-input {
       &,
       &:hover {
         background-color: var(--r-neutral-card-1, #fff) !important;
@@ -669,15 +669,15 @@ button:focus {
       }
     }
 
-    .ant-form-item-has-error .ant-input,
+    .ant-form-item-has-error .rabby-input-input,
     .ant-form-item-has-error .ant-input-affix-wrapper,
-    .ant-form-item-has-error .ant-input:hover,
+    .ant-form-item-has-error .rabby-input-input:hover,
     .ant-form-item-has-error .ant-input-affix-wrapper:hover {
       background-color: var(--r-neutral-card-2, rgba(255, 255, 255, 0.06));
     }
   }
 
-  .ant-form-item-has-error .ant-input {
+  .ant-form-item-has-error .rabby-input-input {
     &,
     &:hover {
       background-color: var(--r-neutral-card-1, #fff) !important;

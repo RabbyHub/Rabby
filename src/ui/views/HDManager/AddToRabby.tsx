@@ -27,10 +27,10 @@ export const AddToRabby: React.FC<Props> = ({ checked, onChange }) => {
       disabled={locked}
       onChange={handleOnChange}
       prefixCls="ant-switch"
-      className="AddToRabby"
+      className="AddToRabby rabby-switch-root"
       checked={checked}
       loadingIcon={
-        <div className="ant-switch-handle">
+        <div className="ant-switch-handle rabby-switch-indicator">
           {locked ? (
             <LoadingSVG className="icon-loading animate-spin" />
           ) : checked ? (

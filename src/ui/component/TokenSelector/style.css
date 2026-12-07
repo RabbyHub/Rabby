@@ -280,7 +280,7 @@
   }
   .ant-modal-confirm-btns {
     margin-top: 35px !important;
-    .ant-btn {
+    .rabby-button-root {
       font-size: 13px !important;
       font-weight: 500;
     }

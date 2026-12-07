@@ -16,7 +16,7 @@
     border-radius: 8px;
     border: 1px solid var(--r-neutral-line, #d3d8e0);
   }
-  &:global(.ant-input-affix-wrapper > input.ant-input) {
+  &:global(.ant-input-affix-wrapper > input.rabby-input-input) {
     height: 44px;
     font-size: 15px;
     font-weight: 500;

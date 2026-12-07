@@ -68,8 +68,8 @@
   margin: 6px auto 0;
 }
 
-.gasCardBody :global(.card .cardTitle .ant-input),
-.gasCardBodyDisabled :global(.card .cardTitle .ant-input) {
+.gasCardBody :global(.card .cardTitle .rabby-input-input),
+.gasCardBodyDisabled :global(.card .cardTitle .rabby-input-input) {
   background: transparent !important;
 }
 
@@ -86,13 +86,13 @@
   margin: 6px auto 0;
 }
 
-.gasCardBody :global(.card .custom-input .ant-input),
-.gasCardBodyDisabled :global(.card .custom-input .ant-input) {
+.gasCardBody :global(.card .custom-input .rabby-input-input),
+.gasCardBodyDisabled :global(.card .custom-input .rabby-input-input) {
   padding: 0;
 }
 
-.gasCardBody :global(.card .ant-input),
-.gasCardBodyDisabled :global(.card .ant-input) {
+.gasCardBody :global(.card .rabby-input-input),
+.gasCardBodyDisabled :global(.card .rabby-input-input) {
   text-align: center !important;
   font-size: 15px !important;
   font-weight: 500;
@@ -101,14 +101,14 @@
   transition: none;
 }
 
-.gasCardBody :global(.card .ant-input.active),
-.gasCardBodyDisabled :global(.card .ant-input.active) {
+.gasCardBody :global(.card .rabby-input-input.active),
+.gasCardBodyDisabled :global(.card .rabby-input-input.active) {
   color: var(--r-blue-default, #7084ff) !important;
 }
 
-.gasCardBody :global(.card .ant-input:focus),
+.gasCardBody :global(.card .rabby-input-input:focus),
 .gasCardBody :global(.card .ant-input-focused),
-.gasCardBodyDisabled :global(.card .ant-input:focus),
+.gasCardBodyDisabled :global(.card .rabby-input-input:focus),
 .gasCardBodyDisabled :global(.card .ant-input-focused) {
   color: var(--r-neutral-title-1);
 }

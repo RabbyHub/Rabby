@@ -4,7 +4,7 @@
   & .textarea {
     font-size: 15px;
   }
-  & :global(.ant-input-clear-icon) {
+  & :global(.rabby-input-clear) {
     top: unset !important;
     bottom: 8px !important;
     & svg {

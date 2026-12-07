@@ -5,21 +5,21 @@
     background: var(--r-blue-default, #7084ff);
   }
 
-  .ant-input {
+  .rabby-input-input {
     border-color: transparent;
     background: var(--r-neutral-card-1, #fff);
     color: var(--r-neutral-title-1, #192945);
   }
   /* ant-input with addonAfter */
-  .ant-form-item-control-input-content .ant-input-group-wrapper .ant-input {
+  .rabby-form-content .ant-input-group-wrapper .rabby-input-input {
     background: transparent;
   }
-  .ant-input-number {
+  .rabby-input-number-root {
     border-color: transparent;
     background: var(--r-neutral-card-1, #fff);
     color: var(--r-neutral-title-1, #192945);
 
-    .ant-input-number-input {
+    .rabby-input-number-input {
       background-color: transparent;
     }
   }
@@ -28,7 +28,7 @@
     border-color: var(--r-neutral-line, rgba(255, 255, 255, 0.1));
     background: var(--r-neutral-card-2, #f2f4f7);
 
-    .ant-input {
+    .rabby-input-input {
       background: transparent;
     }
 
@@ -38,7 +38,7 @@
     }
   }
 
-  .ant-input-suffix {
+  .rabby-input-suffix {
     color: var(--r-neutral-foot);
     .anticon-close-circle {
       color: var(--r-neutral-foot);
@@ -46,8 +46,8 @@
   }
 
   /* The border color is antd's, which no longer outranks the ones above. */
-  .ant-input-status-error:not(.ant-input-disabled):not(.ant-input-borderless).ant-input,
-  .ant-input-status-error:not(.ant-input-disabled):not(.ant-input-borderless).ant-input:hover {
+  .ant-input-status-error:not(:disabled):not(.ant-input-borderless).rabby-input-input,
+  .ant-input-status-error:not(:disabled):not(.ant-input-borderless).rabby-input-input:hover {
     background-color: var(--r-neutral-card-1, #fff);
     border-color: var(--ant-color-error);
   }
@@ -55,7 +55,7 @@
     border-color: var(--ant-color-error);
   }
   /*
-   * .ant-form-item-explain:not(.ant-form-item-explain-error) {
+   * .rabby-form-help:not(.ant-form-item-explain-error) {
    * color: var(--r-neutral-title-1);
    * }
    */
@@ -65,14 +65,14 @@
     border-radius: 100%;
   }
   .rabby-container {
-    .ant-input {
+    .rabby-input-input {
       &:focus {
         border-color: var(--r-blue-default, #7084ff);
       }
     }
   }
 
-  .ant-form-item-explain {
+  .rabby-form-help {
     display: none !important;
   }
   .error {
@@ -131,7 +131,7 @@
     background: var(--r-neutral-card-1, #fff);
     text-align: center;
 
-    .ant-btn {
+    .rabby-button-root {
       font-weight: 500;
       font-size: 15px;
       line-height: 18px;
