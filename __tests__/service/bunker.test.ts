@@ -204,7 +204,11 @@ test('a damaged record can be replaced, and comes back with the mode on', async 
   assert.equal(service.isLoaded(), true);
   assert.equal(service.isEnabled(), true);
   assert.equal(service.isSealed(A), true);
-  assert.deepEqual(ctl.disk.bunker, { enabled: true, seen: {} });
+  assert.deepEqual(ctl.disk.bunker, {
+    enabled: true,
+    seen: {},
+    checked: {},
+  });
   error.mockRestore();
 });
 
@@ -213,4 +217,35 @@ test('reset never replaces a record that loaded', async () => {
   await service.markExposed(A, 'retired');
   await assert.rejects(service.reset(), /readable/);
   assert.equal(service.reasonFor(A), 'retired');
+});
+
+test('a check that found nothing is kept, and never unseals', async () => {
+  const { service, ctl } = await setup();
+  await service.setEnabled(true);
+  await service.markChecked(A, 60, 2);
+  assert.deepEqual(
+    { networks: 60, failed: 2 },
+    {
+      networks: service.checkedFor(A.toLowerCase())?.networks,
+      failed: ctl.disk.bunker.checked[A.toLowerCase()].failed,
+    }
+  );
+  assert.equal(service.isSealed(A), true);
+  await assert.rejects(service.beforeSign(A), SEALED);
+});
+
+test('a check result that cannot be saved does not fail the check', async () => {
+  const { service, ctl } = await setup();
+  ctl.fail = true;
+  await service.markChecked(A, 60, 0);
+  assert.equal(service.checkedFor(A)?.networks, 60);
+});
+
+test('a record saved before check results existed still loads', async () => {
+  const { service } = await setup({
+    enabled: true,
+    seen: { [A.toLowerCase()]: { at: 1, reason: 'nonce' } },
+  });
+  assert.equal(service.isSealed(A), false);
+  assert.equal(service.checkedFor(A), undefined);
 });

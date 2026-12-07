@@ -3616,7 +3616,7 @@
     },
     "bunker": {
       "__skip_translation": true,
-      "refused": "This address is sealed by bunker mode. Signing would permanently reveal its public key, so nothing was signed. Use a different address, or retire this one from its address page."
+      "refused": "Sealed by bunker mode. This address can't sign."
     },
     "addressDetail": {
       "add-to-whitelist": "Add to Whitelist",

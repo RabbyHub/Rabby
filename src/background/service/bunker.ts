@@ -17,6 +17,8 @@ import i18n from './i18n';
  *  4. If the record is not loaded, or is damaged, nothing signs.
  *  5. A signature that this wallet produced is recorded as `signed`. That is
  *     knowledge, not a guess, so the address counts as exposed afterwards.
+ *  6. `checked` keeps the last network check that found nothing, so the page
+ *     can say what was checked and when. It never unseals anything.
  *
  * Absence from `seen` means "nothing recorded". It never means "safe".
  *
@@ -31,6 +33,12 @@ const bunkerStateSchema = z.object({
   enabled: z.boolean().default(false),
   seen: z
     .record(z.string(), z.object({ at: z.number(), reason: reasonSchema }))
+    .default(() => ({})),
+  checked: z
+    .record(
+      z.string(),
+      z.object({ at: z.number(), networks: z.number(), failed: z.number() })
+    )
     .default(() => ({})),
 });
 
@@ -79,12 +87,34 @@ export class BunkerService {
   reset = () =>
     this.inTurn(async () => {
       if (this.state) throw new Error('Bunker record is readable');
-      await this.save({ enabled: true, seen: {} });
+      await this.save({ enabled: true, seen: {}, checked: {} });
     });
 
   /** Why this address is recorded, or undefined if nothing is recorded. */
   reasonFor = (address: string): Reason | undefined =>
     this.loaded().seen[address.toLowerCase()]?.reason;
+
+  /** The last network check that found nothing, if there was one. */
+  checkedFor = (address: string) =>
+    this.loaded().checked[address.toLowerCase()];
+
+  /** A check found no transaction. `failed`: networks that did not answer. */
+  markChecked = (address: string, networks: number, failed: number) =>
+    this.inTurn(async () => {
+      const s = this.loaded();
+      const entry = { at: Date.now(), networks, failed };
+      const next = {
+        ...s,
+        checked: { ...s.checked, [address.toLowerCase()]: entry },
+      };
+      try {
+        await this.save(next);
+      } catch (e) {
+        // Only a note for the screen. Keep it in memory.
+        console.error('[bunker] check result not saved yet', e);
+        this.state = next;
+      }
+    });
 
   setEnabled = (enabled: boolean) =>
     this.inTurn(() => this.save({ ...this.loaded(), enabled }));

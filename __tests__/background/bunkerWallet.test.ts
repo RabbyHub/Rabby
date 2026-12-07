@@ -106,6 +106,11 @@ test('an added network cannot unseal an address', async () => {
   const scan = await wallet.scanBunkerExposure(address);
   expect(scan).toEqual({ exposed: false, checked: 1, failed: [] });
   expect(bunkerService.reasonFor(address)).toBeUndefined();
+  // The page can say what was checked without asking again.
+  expect(wallet.getBunkerStatus(address).checked).toMatchObject({
+    networks: 1,
+    failed: 0,
+  });
 });
 
 test('a transaction on a built-in network is recorded', async () => {
@@ -123,6 +128,7 @@ test('messages signed for websites are reported, and do not unseal', async () =>
     enabled: false,
     sealed: false,
     reason: undefined,
+    checked: undefined,
     messages: 1,
     historyFull: false,
   });
