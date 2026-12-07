@@ -93,7 +93,7 @@ import rpcCache from './utils/rpcCache';
 import { reportMessageError } from './utils/messageErrorReporter';
 import { storage } from './webapi';
 import { metamaskModeService } from './service/metamaskModeService';
-import { ga4 } from '@/utils/ga4';
+import { track } from '@/utils/analytics';
 import { ALARMS_SYNC_DEFAULT_RPC, ALARMS_USER_ENABLE } from './utils/alarms';
 import { subscribeTxCompleted } from './subscriptions/rateGuidance';
 import extensionUpdateService from './service/extensionUpdate';
@@ -564,7 +564,7 @@ function startEnableUser() {
     return;
   }
   browser.action.getUserSettings().then((res) => {
-    ga4.fireEvent(`User_Enable_${res.isOnToolbar ? 'Pin' : 'unPin'}`, {
+    track(`User_Enable_${res.isOnToolbar ? 'Pin' : 'unPin'}`, {
       event_category: 'User Enable',
     });
   });

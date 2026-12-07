@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import browser from 'webextension-polyfill';
-import { ga4 } from '@/utils/ga4';
+import { ga4 } from '@/utils/analytics/ga4';
 import { resetUserDataTrackingCache } from '@/utils/user-data-tracking';
 import { getPageViewPath } from '@/ui/utils/ga-event';
 
@@ -45,6 +45,7 @@ describe('GA page_view', () => {
     });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][1].keepalive).toBe(true);
     const body = fetchMock.mock.calls[0][1].body as string;
     const [event] = JSON.parse(body).events;
     expect(event.name).toBe('page_view');

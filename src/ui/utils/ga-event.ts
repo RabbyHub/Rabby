@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
 import { query2obj } from './url';
-import { ga4 } from '@/utils/ga4';
+import { track } from '@/utils/analytics';
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace IGAEventSource {
@@ -64,7 +64,7 @@ export const getPageViewPath = (hash: string) =>
   hash.replace(/^#/, '').split('?', 1)[0];
 
 export const reportWebPageView = (pathname: string) => {
-  ga4.fireEvent('RabbyWeb_PageView', {
+  track('RabbyWeb_PageView', {
     event_category: 'RabbyWeb_Active',
     event_label: pathname,
   });
