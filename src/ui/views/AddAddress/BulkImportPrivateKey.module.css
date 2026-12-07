@@ -1,5 +1,5 @@
 .passwordInput {
-  &:global(.ant-input) {
+  &:global(.rabby-input-input) {
     height: 52px;
     border-radius: 8px;
     border: 1px solid var(--r-neutral-line, #e0e5ec);
@@ -11,19 +11,19 @@
     box-shadow: none;
   }
 
-  &:global(.ant-input)::placeholder {
+  &:global(.rabby-input-input)::placeholder {
     color: var(--r-neutral-foot, #6a7587);
   }
 
-  &:global(.ant-input:focus),
+  &:global(.rabby-input-input:focus),
   &:global(.ant-input-focused) {
     border-color: var(--r-blue-default, #4c65ff);
     box-shadow: none;
   }
-  &:global(.ant-input-status-error:not(.ant-input-disabled):not(.ant-input-borderless).ant-input),
-  &:global(.ant-input-status-error:not(.ant-input-disabled):not(.ant-input-borderless).ant-input:hover),
-  &:global(.ant-input:hover),
-  &:global(.ant-input:focus),
+  &:global(.ant-input-status-error:not(:disabled):not(.ant-input-borderless).rabby-input-input),
+  &:global(.ant-input-status-error:not(:disabled):not(.ant-input-borderless).rabby-input-input:hover),
+  &:global(.rabby-input-input:hover),
+  &:global(.rabby-input-input:focus),
   &:global(.ant-input-focused) {
     background: var(--r-neutral-card-1, #fff);
   }

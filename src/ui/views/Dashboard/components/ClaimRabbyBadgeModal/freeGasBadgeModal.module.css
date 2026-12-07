@@ -155,16 +155,16 @@
   transition: none !important;
 }
 
-.wrapper :global(.btn.ant-btn)[disabled],
-.wrapper :global(.btn.ant-btn)[disabled]:hover {
+.wrapper :global(.btn.rabby-button-root)[disabled],
+.wrapper :global(.btn.rabby-button-root)[disabled]:hover {
   background: #109d63;
   border-color: transparent;
   opacity: 0.4;
 }
 
-.wrapper :global(.btn.ant-btn):hover,
-.wrapper :global(.btn.ant-btn):focus,
-.wrapper :global(.btn.ant-btn):active {
+.wrapper :global(.btn.rabby-button-root):hover,
+.wrapper :global(.btn.rabby-button-root):focus,
+.wrapper :global(.btn.rabby-button-root):active {
   color: var(--r-neutral-title2, #fff);
   background: #109d63;
   border-color: transparent;
@@ -253,7 +253,7 @@
   border: none;
 }
 
-.claimSuccess :global(.btn.ant-btn):hover {
+.claimSuccess :global(.btn.rabby-button-root):hover {
   box-shadow: 0px 8px 16px 0px rgba(58, 178, 128, 0.16);
 }
 
@@ -268,7 +268,7 @@
   padding-bottom: 0;
 }
 
-.modal :global(.ant-modal-content) {
+.modal :global(.rabby-modal-container) {
   border-radius: 16px;
   overflow: initial;
 }
@@ -278,7 +278,7 @@
   max-height: 526px;
 }
 
-.modal :global(.ant-modal-close) {
+.modal :global(.rabby-modal-close) {
   top: -10px;
   right: -10px;
 }

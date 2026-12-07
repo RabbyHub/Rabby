@@ -85,10 +85,9 @@ export const SelectChainItem = forwardRef(
       <Tooltip
         trigger={['click', 'hover']}
         mouseEnterDelay={3}
-        overlayClassName={clsx('rectangle')}
         placement="top"
         title={finalDisabledTips}
-        visible={disabled ? undefined : false}
+        open={disabled ? undefined : false}
         align={{ targetOffset: [0, -30] }}
       >
         <div

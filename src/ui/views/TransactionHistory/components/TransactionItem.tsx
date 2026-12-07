@@ -457,10 +457,9 @@ export const TransactionItem = ({
                     ? null
                     : t('page.activities.signedTx.tips.canNotCancel')
                 }
-                overlayClassName="rectangle"
                 placement="topRight"
                 autoAdjustOverflow={false}
-                arrowPointAtCenter
+                arrow={{ pointAtCenter: true }}
               >
                 <div className="flex items-center">
                   <Tooltip
@@ -469,7 +468,6 @@ export const TransactionItem = ({
                         ? t('page.activities.signedTx.common.speedUp')
                         : null
                     }
-                    overlayClassName="rectangle"
                   >
                     <ThemeIcon
                       className={clsx('icon icon-action size-[20px]', {
@@ -486,7 +484,6 @@ export const TransactionItem = ({
                         ? t('page.activities.signedTx.common.cancel')
                         : null
                     }
-                    overlayClassName="rectangle"
                   >
                     <ThemeIcon
                       className={clsx('icon icon-action size-[20px]', {
@@ -559,7 +556,7 @@ export const TransactionItem = ({
               {t('page.activities.signedTx.common.pendingDetail')}
               <Tooltip
                 title={t('page.activities.signedTx.tips.pendingDetail')}
-                overlayClassName="rectangle pending-detail__tooltip"
+                classNames={{ root: 'pending-detail__tooltip' }}
                 autoAdjustOverflow={false}
               >
                 <img

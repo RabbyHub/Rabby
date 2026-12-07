@@ -8,7 +8,7 @@
   line-height: 16px;
 }
 
-.wrapper :global(.ant-input) {
+.wrapper :global(.rabby-input-input) {
   height: 52px;
   width: 100%;
   margin-left: auto;
@@ -22,31 +22,30 @@
   font-weight: 500;
 }
 
-.wrapper :global(.ant-input):focus {
+.wrapper :global(.rabby-input-input):focus {
   border-color: var(--r-blue-default, #7084ff);
 }
 
-.wrapper :global(.ant-input)::placeholder {
+.wrapper :global(.rabby-input-input)::placeholder {
   font-size: 14px;
   font-weight: 400;
 }
 
-.wrapper :global(.ant-input)[disabled] {
+.wrapper :global(.rabby-input-input)[disabled] {
   background: var(--r-neutral-card2, #f2f4f7);
   border-color: transparent;
 }
 
-.wrapper :global(.ant-input)[disabled]:hover {
+.wrapper :global(.rabby-input-input)[disabled]:hover {
   border-color: transparent;
 }
 
-.wrapper :global(.ant-form-item-has-error) :global(.ant-input),
-.wrapper :global(.ant-form-item-has-error) :global(.ant-input):hover {
+.wrapper :global(.ant-form-item-has-error) :global(.rabby-input-input),
+.wrapper :global(.ant-form-item-has-error) :global(.rabby-input-input):hover {
   border: 1px solid var(--r-red-default, #e34935);
 }
 
-.wrapper
-  :global(.ant-form-item-explain):global(.ant-form-item-explain-error) {
+.wrapper :global(.rabby-form-help):global(.ant-form-item-explain-error) {
   color: var(--r-red-default, #e34935);
   font-size: 13px;
   line-height: 16px;

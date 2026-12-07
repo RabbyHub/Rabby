@@ -10,7 +10,15 @@ import { ReactComponent as IconInfoSVG } from '@/ui/assets/info-cc.svg';
 import { ReactComponent as RcIconAlert } from 'ui/assets/sign/tx/alert-currentcolor.svg';
 import { calcMaxPriorityFee } from '@/utils/transaction';
 import { Divide } from '../../Divide';
-import { Button, Input, InputRef, Skeleton, Tooltip } from 'antd';
+import {
+  Button,
+  ConfigProvider,
+  Input,
+  InputRef,
+  Skeleton,
+  Tooltip,
+} from 'antd';
+import { NO_SLOT_CLASSES } from '@/ui/style/antdTheme';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
 import type { ComponentProps } from 'react';
@@ -501,12 +509,12 @@ export const SignMainnetCustomGasSheet = ({
   return (
     <Popup
       isNew
-      height="auto"
-      visible={visible}
+      size="auto"
+      open={visible}
       title={t('page.signTx.gasSelectorTitle')}
       className={clsx('gas-modal', uiType.isPop && 'is-popup')}
       onCancel={handleClose}
-      destroyOnClose
+      destroyOnHidden
       closable
       isSupportDarkMode
       getContainer={getContainer}
@@ -556,7 +564,6 @@ export const SignMainnetCustomGasSheet = ({
           {t('page.signTx.gasPriceTitle')}
         </div>
         <Tooltip
-          overlayClassName="rectangle"
           title={
             disabled ? t('page.signTx.gasNotRequireForSafeTransaction') : null
           }
@@ -593,15 +600,12 @@ export const SignMainnetCustomGasSheet = ({
                         ref={customerInputRef}
                         autoFocus={selectedGas?.level === item.level}
                         min={0}
-                        bordered={false}
+                        variant="borderless"
                         disabled={disabled}
                       />
                     )
                   ) : (
-                    <Tooltip
-                      title={new BigNumber(item.price / 1e9).toFixed()}
-                      overlayClassName="rectangle"
-                    >
+                    <Tooltip title={new BigNumber(item.price / 1e9).toFixed()}>
                       <div>
                         {new BigNumber(item.price / 1e9).toFixed().slice(0, 8)}
                       </div>
@@ -612,7 +616,10 @@ export const SignMainnetCustomGasSheet = ({
                   {item.level === 'custom' ? (
                     notSelectCustomGasAndIsNil ? null : isLoadingGas ? (
                       <Skeleton.Input
-                        className="w-[44px] h-[12px] rounded"
+                        classNames={{
+                          root: 'w-[44px] h-[12px] rounded',
+                          content: 'w-[44px] h-[12px] rounded',
+                        }}
                         active
                       />
                     ) : (
@@ -671,7 +678,6 @@ export const SignMainnetCustomGasSheet = ({
                       <li>{t('page.signTx.eip1559Desc2')}</li>
                     </ol>
                   }
-                  overlayClassName="rectangle"
                 >
                   <IconInfoSVG className="mt-2 ml-2 text-r-neutral-foot" />
                 </Tooltip>
@@ -683,18 +689,22 @@ export const SignMainnetCustomGasSheet = ({
                     ? t('page.signTx.maxPriorityFeeDisabledAlert')
                     : undefined
                 }
-                overlayClassName="rectangle"
               >
                 <div className="priority-slider-body">
-                  <Input
-                    onFocus={(e) => e.target.select()}
-                    value={maxPriorityFeeInput}
-                    onChange={(e) => handleMaxPriorityFeeChange(e.target.value)}
-                    prefixCls="priority-slider-input h-[52px]"
-                    type="text"
-                    inputMode="decimal"
-                    disabled={isSelectCustom && isNilCustomGas}
-                  />
+                  {/* Its own prefixCls keeps this input out of antd's and the project's input styles, so it drops the global input classes too. */}
+                  <ConfigProvider input={NO_SLOT_CLASSES}>
+                    <Input
+                      onFocus={(e) => e.target.select()}
+                      value={maxPriorityFeeInput}
+                      onChange={(e) =>
+                        handleMaxPriorityFeeChange(e.target.value)
+                      }
+                      prefixCls="priority-slider-input h-[52px]"
+                      type="text"
+                      inputMode="decimal"
+                      disabled={isSelectCustom && isNilCustomGas}
+                    />
+                  </ConfigProvider>
                 </div>
               </Tooltip>
             </div>

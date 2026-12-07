@@ -106,7 +106,7 @@ export const SignMainnetSwapGasQuotePopup = ({
     return (
       <Tooltip
         placement="top"
-        overlayClassName="rectangle w-[max-content]"
+        classNames={{ root: 'w-[max-content]' }}
         title={
           disabledByCustomRPC
             ? t('page.signTx.BroadcastMode.tips.customRPC')
@@ -311,13 +311,13 @@ export const SignMainnetSwapGasQuotePopup = ({
   return (
     <>
       <Popup
-        visible={visible}
+        open={visible}
         onCancel={() => onVisibleChange(false)}
-        height={571}
+        size={571}
         closable={false}
-        maskClosable
-        destroyOnClose
-        bodyStyle={{ padding: 0 }}
+        mask={{ closable: true }}
+        destroyOnHidden
+        styles={{ body: { padding: 0 } }}
         isNew
         isSupportDarkMode
         className="z-[999]"
@@ -420,12 +420,12 @@ export const SignMainnetSwapGasQuotePopup = ({
 
       <Popup
         isNew
-        visible={tempoGasTokenVisible}
+        open={tempoGasTokenVisible}
         title={t('page.gasAccount.gasToken')}
         onCancel={() => setTempoGasTokenVisible(false)}
-        destroyOnClose
+        destroyOnHidden
         closable
-        height="auto"
+        size="auto"
         isSupportDarkMode
         className={clsx(uiType.isPop && 'is-popup')}
         getContainer={getContainer}

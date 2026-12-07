@@ -60,8 +60,12 @@ export const SpenderRow: React.FC<{
         addressSuffix={
           <>
             <Tooltip
-              overlayClassName="J-table__tooltip disable-ant-overwrite"
-              overlay={protocolName}
+              classNames={{
+                root: 'J-table__tooltip disable-ant-overwrite',
+                container: 'J-tooltip-container',
+                arrow: 'J-tooltip-arrow',
+              }}
+              title={protocolName}
             >
               <span className="contract-name ml-[4px]">({protocolName})</span>
             </Tooltip>

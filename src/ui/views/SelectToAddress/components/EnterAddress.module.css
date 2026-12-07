@@ -1,10 +1,10 @@
 .inputWrapper {
   border-radius: 12px;
   overflow: hidden;
-  & :global(.ant-input) {
+  & .textarea {
     font-size: 15px;
   }
-  & :global(.ant-input-clear-icon) {
+  & :global(.rabby-input-clear) {
     top: unset !important;
     bottom: 8px !important;
     & svg {
@@ -14,6 +14,6 @@
   }
 }
 
-.hasError :global(.ant-input) {
+.hasError .textarea {
   border-color: var(--r-red-default) !important;
 }

@@ -1,5 +1,5 @@
 import { PageHeader } from '@/ui/component';
-import { Input, Skeleton } from 'antd';
+import { Input, Skeleton, Tooltip } from 'antd';
 import React, { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import IconSearch from 'ui/assets/search.svg';
@@ -21,7 +21,6 @@ import {
 } from '@/background/service/customTestnet';
 import { Emtpy } from './Empty';
 import { findChain } from '@/utils/chain';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { sortBy } from 'lodash';
 import { useRPCData } from '../hooks/useRPCData';
 import styles from './AddFromChainList.module.css';
@@ -163,6 +162,10 @@ export const AddFromChainList = ({
           {t('page.customTestnet.AddFromChainList.title')}
         </PageHeader>
         <Input
+          classNames={{
+            root: styles.search,
+            input: 'bg-transparent text-r-neutral-title1',
+          }}
           prefix={<img src={IconSearch} />}
           placeholder={t('page.customTestnet.AddFromChainList.search')}
           onChange={(e) => setSearch(e.target.value)}
@@ -253,11 +256,11 @@ const CustomTestnetList = ({
 
         return chain ? (
           <div className="chain-list-item relative" key={item.id + 'tooltip'}>
-            <TooltipWithMagnetArrow
-              className="rectangle w-[max-content]"
+            <Tooltip
+              classNames={{ root: 'w-[max-content]' }}
               trigger={['click']}
               align={{
-                offset: [0, 30],
+                offset: [0, 22],
               }}
               placement="top"
               title={
@@ -267,7 +270,7 @@ const CustomTestnetList = ({
               }
             >
               <CustomTestnetItem item={item} disabled />
-            </TooltipWithMagnetArrow>
+            </Tooltip>
           </div>
         ) : (
           <CustomTestnetItem
@@ -290,15 +293,39 @@ const Loading = () => {
       <div className="chain-list-item relative flex items-center px-[16px] py-[11px] gap-[12px] bg-r-neutral-card2 rounded-[6px]">
         <Skeleton.Avatar active />
         <div className="flex flex-col gap-[4px]">
-          <Skeleton.Input active className="w-[80px] h-[16px]" />
-          <Skeleton.Input active className="w-[145px] h-[14px]" />
+          <Skeleton.Input
+            active
+            classNames={{
+              root: 'w-[80px] h-[16px]',
+              content: 'w-[80px] h-[16px]',
+            }}
+          />
+          <Skeleton.Input
+            active
+            classNames={{
+              root: 'w-[145px] h-[14px]',
+              content: 'w-[145px] h-[14px]',
+            }}
+          />
         </div>
       </div>
       <div className="chain-list-item relative flex items-center px-[16px] py-[11px] gap-[12px] bg-r-neutral-card2 rounded-[6px]">
         <Skeleton.Avatar active />
         <div className="flex flex-col gap-[4px]">
-          <Skeleton.Input active className="w-[80px] h-[16px]" />
-          <Skeleton.Input active className="w-[145px] h-[14px]" />
+          <Skeleton.Input
+            active
+            classNames={{
+              root: 'w-[80px] h-[16px]',
+              content: 'w-[80px] h-[16px]',
+            }}
+          />
+          <Skeleton.Input
+            active
+            classNames={{
+              root: 'w-[145px] h-[14px]',
+              content: 'w-[145px] h-[14px]',
+            }}
+          />
         </div>
       </div>
     </>

@@ -104,26 +104,28 @@ export const PendingTxStatusPopup = ({
       closeIcon={
         <SvgIconCross className="w-14 fill-current text-r-neutral-foot pt-[2px]" />
       }
-      visible={visible}
+      open={visible}
       closable={true}
       title={null}
       isSupportDarkMode
       isNew
-      contentWrapperStyle={{
-        height: 'auto',
+      styles={{
+        wrapper: {
+          height: 'auto',
+        },
+        body: {
+          padding: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          background: 'var(--r-neutral-bg2, #F2F4F7)',
+          borderTopLeftRadius: '16px',
+          borderTopRightRadius: '16px',
+        },
       }}
       onCancel={onClose}
-      destroyOnClose
-      bodyStyle={{
-        padding: 0,
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        background: 'var(--r-neutral-bg2, #F2F4F7)',
-        borderTopLeftRadius: '16px',
-        borderTopRightRadius: '16px',
-      }}
+      destroyOnHidden
       getContainer={getContainer}
     >
       <div className="flex flex-col px-20 w-full pt-12 pb-24">

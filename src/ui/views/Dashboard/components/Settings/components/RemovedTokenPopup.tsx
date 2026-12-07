@@ -125,15 +125,14 @@ export const RemovedTokenPopup = ({
 
   return (
     <Popup
-      visible
-      height="auto"
+      open
+      size="auto"
       push={false}
       isNew
       isSupportDarkMode
       onClose={onClose}
       getContainer={getContainerByScreen}
-      bodyStyle={{ padding: 0 }}
-      contentWrapperStyle={{ maxHeight: 500 }}
+      styles={{ body: { padding: 0 }, wrapper: { maxHeight: 500 } }}
     >
       <div className="flex max-h-[500px] flex-col overflow-hidden">
         <div className="relative h-60 shrink-0 flex items-center justify-center">

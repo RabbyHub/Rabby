@@ -16,6 +16,23 @@ const MAX_START_NO = HARDENED_OFFSET + MIN_START_NO;
 
 export const MAX_ACCOUNT_COUNT = 50;
 
+// The slots `.AdvancedModal` in index.css styles. Every manager page passes
+// them to the modal that holds these settings.
+export const ADVANCED_MODAL_CLASS_NAMES = {
+  header: 'advanced-modal-header',
+  title: 'advanced-modal-title',
+  body: 'advanced-modal-body',
+  footer: 'advanced-modal-footer',
+  container: 'advanced-modal-container',
+};
+
+// The slots `.AdvancedSettings .group` in index.css styles.
+const START_NO_CLASS_NAMES = {
+  root: 'advanced-settings-number',
+  actions: 'advanced-settings-number-actions',
+  input: 'advanced-settings-number-input',
+};
+
 const HDPathTypeTips = {
   [KEYRING_CLASS.HARDWARE.LEDGER]: {
     [HDPathType.LedgerLive]: t(
@@ -330,6 +347,7 @@ export const AdvancedSettings: React.FC<Props> = ({
         <InputNumber
           onChange={onInputChange}
           className="group-field"
+          classNames={START_NO_CLASS_NAMES}
           size="large"
           type="number"
           value={startNo}

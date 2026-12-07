@@ -128,7 +128,7 @@ export const EIP7702Panel: React.FC<EIP7702PanelProps> = ({
                       chain={chain}
                       key={chain}
                       tooltipProps={{
-                        visible: false,
+                        open: false,
                       }}
                       innerClassName="w-[18px] h-[18px]"
                     />

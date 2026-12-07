@@ -12,7 +12,6 @@ import {
 import React, { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-import { useDocumentClass } from '@/ui/hooks/useDocumentClass';
 import styles from './index.module.css';
 
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
@@ -37,7 +36,7 @@ import { Popup } from 'ui/component';
 import { ReactComponent as RcWhitelistGuardBordered } from '@/ui/assets/component/whitelist-guard-bordered.svg';
 import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.svg';
 import { ReactComponent as IconEditPen } from 'ui/assets/edit-pen-cc.svg';
-import { useForm } from 'antd/lib/form/Form';
+import { useForm } from 'antd/es/form/Form';
 import { useShallow } from 'zustand/react/shallow';
 
 interface AddressRiskAlertProps {
@@ -96,7 +95,6 @@ export const AddressTypeCard = ({
   const [form] = useForm();
   const [_alias, setAlias] = useAlias(address);
   const inputRef = useRef<InputRef>(null);
-  useDocumentClass(styles.tooltipGlobalActive);
   const showCexInfo = useMemo(() => {
     return cexInfo.id && cexInfo.isDeposit && type === KEYRING_CLASS.WATCH;
   }, [cexInfo, type]);
@@ -121,7 +119,7 @@ export const AddressTypeCard = ({
     const { destroy } = Popup.info({
       title: t('page.addressDetail.edit-memo-title'),
       isSupportDarkMode: true,
-      height: 215,
+      size: 215,
       isNew: true,
       getContainer,
       content: (
@@ -168,7 +166,7 @@ export const AddressTypeCard = ({
             <div className="text-center flex gap-x-16">
               <Button
                 size="large"
-                type="ghost"
+                ghost
                 onClick={() => destroy()}
                 className={clsx(
                   'w-[200px]',
@@ -209,12 +207,17 @@ export const AddressTypeCard = ({
               className="bg-r-neutral-line w-[20px] h-[20px] rounded-full"
               size={20}
             />
-            <Skeleton.Input className="bg-r-neutral-line w-[94px] h-[16px] rounded-[2px]" />
+            <Skeleton.Input
+              classNames={{
+                root: 'bg-r-neutral-line w-[94px] h-[16px] rounded-[2px]',
+                content: 'bg-r-neutral-line w-[94px] h-[16px] rounded-[2px]',
+              }}
+            />
           </>
         ) : (
           <>
             <Tooltip
-              overlayClassName="alias-tooltip"
+              classNames={{ root: 'alias-tooltip' }}
               title={inWhitelist ? t('page.whitelist.tips.tooltip') : ''}
             >
               <div className="relative w-[20px] h-[20px]">
@@ -244,7 +247,7 @@ export const AddressTypeCard = ({
               </div>
             </Tooltip>
 
-            <Tooltip overlayClassName="alias-tooltip" title={aliasName}>
+            <Tooltip classNames={{ root: 'alias-tooltip' }} title={aliasName}>
               <div
                 className={clsx(
                   'font-medium text-[13px] text-r-neutral-title1 truncate ',
@@ -419,21 +422,22 @@ export const AddressRiskAlert = ({
   return (
     <Drawer
       title={title || t('page.sendPoly.riskAlert.title')}
-      width="400px"
-      height={height}
+      size={height}
       closable={showClosableIcon}
       placement={'bottom'}
-      visible={visible}
+      open={visible}
       onClose={onCancel}
-      className={clsx('custom-popup is-support-darkmode is-new', className)}
+      rootClassName={clsx('custom-popup is-support-darkmode is-new', className)}
       zIndex={zIndex}
-      destroyOnClose
+      destroyOnHidden
       closeIcon={
         <RcIconCloseCC className="w-[20px] h-[20px] text-r-neutral-foot" />
       }
       getContainer={getContainer}
-      bodyStyle={{
-        paddingBottom: 0,
+      styles={{
+        body: {
+          paddingBottom: 0,
+        },
       }}
     >
       <div className="flex flex-col h-full">
@@ -447,7 +451,13 @@ export const AddressRiskAlert = ({
           )}
         >
           {riskInfos.loadingAddrDesc ? (
-            <Skeleton.Input className="w-full h-[44px] rounded-[8px]" active />
+            <Skeleton.Input
+              classNames={{
+                root: 'w-full h-[44px] rounded-[8px]',
+                content: 'w-full h-[44px] rounded-[8px]',
+              }}
+              active
+            />
           ) : (
             <div className="text-[16px] w-full text-center break-all">
               <span className="font-medium text-r-neutral-title1">
@@ -461,7 +471,10 @@ export const AddressRiskAlert = ({
           )}
           {riskInfos.loadingAddrDesc ? (
             <Skeleton.Input
-              className="w-[100px] h-[32px] rounded-[8px] mt-[3px]"
+              classNames={{
+                root: 'w-[100px] h-[32px] rounded-[8px] mt-[3px]',
+                content: 'w-[100px] h-[32px] rounded-[8px] mt-[3px]',
+              }}
               active
             />
           ) : (
@@ -527,7 +540,13 @@ export const AddressRiskAlert = ({
                 size={16}
                 className="w-[16px] h-[16px] rounded-full"
               />
-              <Skeleton.Input className="w-[158px] rounded-[4px]" active />
+              <Skeleton.Input
+                classNames={{
+                  root: 'w-[158px] rounded-[4px]',
+                  content: 'w-[158px] rounded-[4px]',
+                }}
+                active
+              />
             </div>
           </div>
         ) : (

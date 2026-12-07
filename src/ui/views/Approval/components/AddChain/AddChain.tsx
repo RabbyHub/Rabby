@@ -2,7 +2,7 @@ import { TestnetChainBase } from '@/background/service/customTestnet';
 import { CustomTestnetForm } from '@/ui/views/CustomTestnet/components/CustomTestnetForm';
 import { useRequest } from 'ahooks';
 import { Button } from 'antd';
-import { useForm } from 'antd/lib/form/Form';
+import { useForm } from 'antd/es/form/Form';
 import clsx from 'clsx';
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -56,7 +56,7 @@ const AddChain = ({
       if ('error' in res) {
         form.setFields([
           {
-            name: res.error.key,
+            name: res.error.key as keyof TestnetChainBase,
             errors: [res.error.message],
           },
         ]);

@@ -101,7 +101,7 @@
   top: 7px;
 }
 
-.container :global(.ant-badge) :global(.ant-badge-count) {
+.container :global(.rabby-badge-root) :global(.rabby-badge-indicator) {
   background-color: var(--r-blue-default, #7084ff);
   padding: 2px 6px;
   font-size: 13px;
@@ -111,10 +111,10 @@
   box-shadow: none;
 }
 
-.container :global(.ant-badge.alert) :global(.ant-badge-count) {
+.container :global(.rabby-badge-root.alert) :global(.rabby-badge-indicator) {
   background-color: #ec5151;
 }
 
-.container :global(.ant-badge.round) :global(.ant-badge-count) {
+.container :global(.rabby-badge-root.round) :global(.rabby-badge-indicator) {
   padding: 2px 4.5px !important;
 }

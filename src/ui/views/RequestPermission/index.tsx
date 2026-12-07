@@ -10,7 +10,7 @@ import { HARDWARE_KEYRING_TYPES, WALLET_BRAND_TYPES } from 'consts';
 import IconSuccess from 'ui/assets/success-large.svg';
 import { LedgerHDPathType as HDPathType } from '@/ui/utils/ledger';
 const KEYSTONE_TYPE = HARDWARE_KEYRING_TYPES.Keystone.type;
-import './style.less';
+import './style.css';
 import { useKeystoneUSBErrorCatcher } from '@/ui/utils/keystone';
 import { getImKeyFirstImKeyDevice } from '@/ui/utils/imKey';
 import { getOneKeyFirstOneKeyDevice } from '@/ui/utils/onekey';

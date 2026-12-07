@@ -11,9 +11,9 @@ import {
 import QRCode from 'qrcode.react';
 import IconCopy from 'ui/assets/component/icon-copy.svg';
 import IconPen from 'ui/assets/editpen.svg';
-import './style.less';
+import './style.css';
 import { copyAddress } from '@/ui/utils/clipboard';
-import { useForm } from 'antd/lib/form/Form';
+import { useForm } from 'antd/es/form/Form';
 import {
   HARDWARE_KEYRING_TYPES,
   KEYRING_CLASS,
@@ -63,7 +63,7 @@ const AddressInfo1 = ({ address, type, brandName, source }: Props) => {
     const { destroy } = Popup.info({
       title: t('page.addressDetail.edit-memo-title'),
       isSupportDarkMode: true,
-      height: 215,
+      size: 215,
       isNew: true,
       getContainer,
       content: (
@@ -110,7 +110,7 @@ const AddressInfo1 = ({ address, type, brandName, source }: Props) => {
             <div className="text-center flex gap-x-16">
               <Button
                 size="large"
-                type="ghost"
+                ghost
                 onClick={() => destroy()}
                 className={clsx(
                   'w-[200px]',
@@ -198,17 +198,16 @@ const AddressInfo1 = ({ address, type, brandName, source }: Props) => {
             <Popover
               placement="bottomLeft"
               // trigger="click"
-              overlayClassName="page-address-detail-qrcode-popover"
+              classNames={{ root: 'page-address-detail-qrcode-popover' }}
+              // antd 4 added 15px of arrow padding to this 6px offset.
               align={{
-                offset: [-16, 6],
+                offset: [-16, 21],
               }}
               content={<QRCode value={address} size={140}></QRCode>}
             >
-              <QRCode
-                value={address}
-                size={28}
-                className="cursor-pointer"
-              ></QRCode>
+              <div className="cursor-pointer">
+                <QRCode value={address} size={28} />
+              </div>
             </Popover>
           </div>
         </div>

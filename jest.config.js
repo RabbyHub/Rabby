@@ -8,7 +8,6 @@ const IGNORE_MODULES = [
   'nanoid',
   'uuid',
   '@ethereumjs',
-  'dom-align',
 ].join('|');
 
 // ts-jest only transpiles; `yarn typecheck` (whose tsconfig includes __tests__)
@@ -41,6 +40,8 @@ module.exports = {
     '^utils': '<rootDir>/src/utils',
     '^consts/(.*)$': '<rootDir>/src/constant/$1',
     '^consts': '<rootDir>/src/constant',
+    // antd's ES build; `antd` itself resolves to the CommonJS one in Jest.
+    '^antd/es/(.*)$': '<rootDir>/node_modules/antd/lib/$1',
     '^@/(.*)$': '<rootDir>/src/$1',
     '^ui/(.*)$': '<rootDir>/src/ui/$1',
     '^background/(.*)$': '<rootDir>/src/background/$1',

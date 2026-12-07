@@ -1,6 +1,7 @@
 import ChainIcon from '@/ui/component/ChainIcon';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
+import { DecodeTooltip } from '@/ui/views/Approval/components/DecodeTooltip';
 import { useWallet } from '@/ui/utils';
 import {
   ActionRequireData,
@@ -12,7 +13,6 @@ import clsx from 'clsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReactComponent as RcIconArrowRight } from 'ui/assets/approval/edit-arrow-right.svg';
-import { ReactComponent as IconQuestionMark } from 'ui/assets/sign/question-mark.svg';
 import IconSpeedUp from 'ui/assets/sign/tx/speedup.svg';
 import { ActionWrapper } from '../ActionWrapper';
 import { Card } from '../Card';
@@ -27,6 +27,7 @@ import { BalanceChangeWrapper } from '../TxComponents/BalanceChangeWrapper';
 import { Account } from '@/background/service/preference';
 import { MultiActionProps } from '../TypedDataActions';
 import { SecurityEngineScopeProvider } from '@/ui/state/securityEngine';
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
 
 const ActionItem = ({
   isSpeedUp,
@@ -81,25 +82,21 @@ const ActionItem = ({
       >
         <div className="left">
           {isSpeedUp && (
-            <TooltipWithMagnetArrow
-              inApproval
+            <Tooltip
+              align={APPROVAL_TOOLTIP_ALIGN}
               placement="bottom"
-              overlayClassName="rectangle w-[max-content]"
+              classNames={{ root: 'w-[max-content]' }}
               title={t('page.signTx.speedUpTooltip')}
-              viewportOffset={[0, -16, 0, 16]}
             >
               <img
                 src={IconSpeedUp}
                 className="icon icon-speedup mr-2 w-16 h-16"
               />
-            </TooltipWithMagnetArrow>
+            </Tooltip>
           )}
           <span>{actionName}</span>
           {isUnknown && (
-            <TooltipWithMagnetArrow
-              inApproval
-              placement="bottom"
-              overlayClassName="rectangle w-[max-content] decode-tooltip"
+            <DecodeTooltip
               title={
                 <NoActionAlert
                   account={account}
@@ -113,9 +110,7 @@ const ActionItem = ({
                   }}
                 />
               }
-            >
-              <IconQuestionMark className="w-14 text-r-neutral-foot ml-2 mt-2" />
-            </TooltipWithMagnetArrow>
+            />
           )}
         </div>
         <div className="right">

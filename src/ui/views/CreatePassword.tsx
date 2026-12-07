@@ -83,7 +83,7 @@ const CreatePassword = () => {
   });
 
   return (
-    <Spin spinning={loading} wrapperClassName={styles.spin} size="large">
+    <Spin spinning={loading} classNames={{ root: styles.spin }} size="large">
       <div className="rabby-container h-full bg-r-neutral-card2">
         <Form
           className="h-full"

@@ -337,9 +337,9 @@ export const TPSLSettings: React.FC<TPSLSettingsProps> = ({
 
         {/* Input with mode dropdown, trigger prices shown as tooltip */}
         <Tooltip
-          visible={!!showTriggerPrices && focusedField === type}
+          open={!!showTriggerPrices && focusedField === type}
           placement="topLeft"
-          overlayClassName="rectangle w-[max-content]"
+          classNames={{ root: 'w-[max-content]' }}
           title={
             <div className="text-13 px-4 py-2 flex flex-col justify-start text-left gap-2">
               {item.buyTriggerPrice && (
@@ -363,30 +363,32 @@ export const TPSLSettings: React.FC<TPSLSettingsProps> = ({
             </div>
           }
         >
-          <DesktopPerpsInput
-            value={item.value}
-            onChange={handleValueChange(type)}
-            onFocus={() => setFocusedField(type)}
-            placeholder={modeLabel}
-            onBlur={() => setFocusedField(null)}
-            className={`text-left${hasError ? ' perps-input-error' : ''}`}
-            suffix={
-              <PerpsDropdown
-                options={MODE_OPTIONS.map((o) => ({
-                  key: o.value,
-                  label: `${o.label}`,
-                }))}
-                onSelect={(mode) =>
-                  handleModeChange(type, mode as TPSLSettingMode)
-                }
-              >
-                <span className="text-15 text-rb-neutral-title-1 flex items-center gap-[6px] cursor-pointer whitespace-nowrap">
-                  {unitLabel}
-                  <RcIconArrowDownPerpsCC className="text-rb-neutral-secondary w-[12px] h-[12px]" />
-                </span>
-              </PerpsDropdown>
-            }
-          />
+          <div className="flex">
+            <DesktopPerpsInput
+              value={item.value}
+              onChange={handleValueChange(type)}
+              onFocus={() => setFocusedField(type)}
+              placeholder={modeLabel}
+              onBlur={() => setFocusedField(null)}
+              className={`text-left${hasError ? ' perps-input-error' : ''}`}
+              suffix={
+                <PerpsDropdown
+                  options={MODE_OPTIONS.map((o) => ({
+                    key: o.value,
+                    label: `${o.label}`,
+                  }))}
+                  onSelect={(mode) =>
+                    handleModeChange(type, mode as TPSLSettingMode)
+                  }
+                >
+                  <span className="text-15 text-rb-neutral-title-1 flex items-center gap-[6px] cursor-pointer whitespace-nowrap">
+                    {unitLabel}
+                    <RcIconArrowDownPerpsCC className="text-rb-neutral-secondary w-[12px] h-[12px]" />
+                  </span>
+                </PerpsDropdown>
+              }
+            />
+          </div>
         </Tooltip>
 
         {/* Estimated PnL for Price mode - shown below input */}

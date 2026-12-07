@@ -18,7 +18,7 @@ export const openDeleteAgentModal = ({
   const modal = Modal.info({
     width: 360,
     closable: false,
-    maskClosable: true,
+    mask: { closable: true },
     centered: true,
     title: null,
     className: clsx(

@@ -119,6 +119,7 @@ export const TokenTab = ({
               'border   rounded-[12px]',
               inputActive ? 'border-rb-brand-default' : 'border-rb-neutral-line'
             )}
+            classNames={{ input: styles.field }}
             placeholder={t('page.dashboard.assets.table.searchToken')}
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}

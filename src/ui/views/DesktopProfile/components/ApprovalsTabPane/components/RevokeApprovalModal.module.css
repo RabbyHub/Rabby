@@ -1,8 +1,8 @@
-.modalStyled :global(.ant-modal-header) {
+.modalStyled .header {
   border-bottom: none;
 }
 
-.modalStyled :global(.ant-modal-body) {
+.modalStyled .body {
   padding-top: 16px;
   /* BOTTOM_BUTTON_AREA in RevokeApprovalModal.tsx */
   padding-bottom: 76px;

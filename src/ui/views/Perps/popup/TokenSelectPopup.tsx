@@ -38,7 +38,7 @@ export type TokenSelectPopupProps = PopupProps & {
 };
 
 export const TokenSelectPopup: React.FC<TokenSelectPopupProps> = ({
-  visible,
+  open: visible,
   onCancel,
   onSelect,
   tokenListLoading,
@@ -123,7 +123,7 @@ export const TokenSelectPopup: React.FC<TokenSelectPopupProps> = ({
           const modal = Modal.confirm({
             width: 360,
             closable: false,
-            maskClosable: true,
+            mask: { closable: true },
             centered: true,
             title: null,
             className: clsx(
@@ -189,7 +189,7 @@ export const TokenSelectPopup: React.FC<TokenSelectPopupProps> = ({
           const modal = Modal.info({
             width: 360,
             closable: false,
-            maskClosable: true,
+            mask: { closable: true },
             centered: true,
             title: null,
             className: clsx(
@@ -336,19 +336,20 @@ export const TokenSelectPopup: React.FC<TokenSelectPopupProps> = ({
   return (
     <Popup
       placement="bottom"
-      width={'100%'}
-      visible={visible}
+      open={visible}
       onClose={onCancel}
       onCancel={onCancel}
       getContainer={false}
-      bodyStyle={{
-        padding: 0,
-      }}
-      contentWrapperStyle={{
-        boxShadow: '0px -12px 20px rgba(82, 86, 115, 0.1)',
-        borderRadius: '16px 16px 0px 0',
-        height: 500,
-        overflow: 'hidden',
+      styles={{
+        body: {
+          padding: 0,
+        },
+        wrapper: {
+          boxShadow: '0px -12px 20px rgba(82, 86, 115, 0.1)',
+          borderRadius: '16px 16px 0px 0',
+          height: 500,
+          overflow: 'hidden',
+        },
       }}
       closable
     >
@@ -370,14 +371,20 @@ export const TokenSelectPopup: React.FC<TokenSelectPopupProps> = ({
                     <Skeleton.Avatar active={true} size={24} shape="circle" />
                     <Skeleton.Button
                       active={true}
-                      className="h-[16px] block rounded-[8px]"
+                      classNames={{
+                        root: 'h-[16px] block rounded-[8px]',
+                        content: 'h-[16px] block rounded-[8px]',
+                      }}
                       style={{ width: 80 }}
                     />
                   </div>
                   <div className="flex flex-col gap-4 items-end">
                     <Skeleton.Button
                       active={true}
-                      className="h-[16px] block rounded-[8px]"
+                      classNames={{
+                        root: 'h-[16px] block rounded-[8px]',
+                        content: 'h-[16px] block rounded-[8px]',
+                      }}
                       style={{ width: 80 }}
                     />
                   </div>

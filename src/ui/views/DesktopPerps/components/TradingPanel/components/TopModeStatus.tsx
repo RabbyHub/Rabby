@@ -247,7 +247,7 @@ export const TopModeStatus: React.FC<TopModeStatusProps> = ({
           <PerpsTooltip
             title={marginModeDisabledReason}
             placement="top"
-            overlayClassName="w-[max-content]"
+            classNames={{ root: 'w-[max-content]' }}
           >
             <div
               ref={marginBoxRef}

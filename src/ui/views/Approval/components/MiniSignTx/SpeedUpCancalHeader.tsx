@@ -41,7 +41,7 @@ export const SpeedUpCancelHeader = ({
             marginBottom: 28,
             padding: '18px 12px',
           }}
-          className="w-full"
+          classNames={{ root: 'w-full', content: 'w-full' }}
         />
       ) : (
         <div

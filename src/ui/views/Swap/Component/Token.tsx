@@ -10,7 +10,7 @@ import BigNumber from 'bignumber.js';
 import { ReactComponent as RcIconWalletCC } from '@/ui/assets/swap/wallet-cc.svg';
 import { tokenAmountBn } from '@/ui/utils/token';
 import clsx from 'clsx';
-import SkeletonInput from 'antd/lib/skeleton/Input';
+import SkeletonInput from 'antd/es/skeleton/Input';
 import { QuoteProvider } from '../hooks';
 import { AutoSizeAmountInput } from '@/ui/component/AutoSizeAmountInput';
 import styles from './Token.module.css';
@@ -153,10 +153,10 @@ export const SwapTokenItem = (props: SwapTokenItemProps) => {
               className="w-[125px]"
               value={slider}
               onChange={onChangeSlider}
-              onAfterChange={onAfterChangeSlider}
+              onChangeComplete={onAfterChangeSlider}
               min={0}
               max={100}
-              tooltipVisible={false}
+              tooltip={{ open: false }}
               disabled={!token || disabled}
             />
             <span className="absolute top-1/2 -right-12 transform -translate-y-1/2 w-[38px] text-13 text-r-blue-default font-medium">
@@ -231,6 +231,7 @@ export const SwapTokenItem = (props: SwapTokenItemProps) => {
                   valueLoading && 'opacity-50',
                   disabled && 'pointer-events-none'
                 )}
+                classNames={{ input: styles.inner }}
               />
             )}
           </AutoSizeAmountInput>

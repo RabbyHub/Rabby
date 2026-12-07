@@ -1,5 +1,5 @@
 /* antd Modal internals for the update dialog. */
-.dialog :global(.ant-modal-content) {
+.dialog :global(.rabby-modal-container) {
   overflow: hidden;
   border-radius: 8px;
   background: var(--r-neutral-card-1);

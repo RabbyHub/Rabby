@@ -51,11 +51,11 @@
     background: var(--r-neutral-card2, #f2f4f7);
   }
 
-  & :global(input.ant-input::placeholder) {
+  & :global(input.rabby-input-input::placeholder) {
     color: var(--r-neutral-foot, #6a7587);
   }
 
-  & :global(button.ant-btn.ant-btn-primary.ant-btn-loading) {
+  & :global(button.rabby-button-root.rabby-button-primary.ant-btn-loading) {
     border-color: #5a6acc;
     background: #5a6acc;
   }

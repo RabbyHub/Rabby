@@ -23,11 +23,10 @@ import {
   TokenEntityDetail,
   TokenItem,
 } from '@rabby-wallet/rabby-api/dist/types';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { getTokenSymbol } from '@/ui/utils/token';
 import { getUiType } from '@/ui/utils';
 import { TokenDetailPopup } from '.';
-import { Skeleton } from 'antd';
+import { Skeleton, Tooltip } from 'antd';
 import { copyAddress } from '@/ui/utils/clipboard';
 import { usePopupContainer } from '@/ui/hooks/usePopupContainer';
 import { useSearchParams } from '@/ui/hooks/useSearchParams';
@@ -237,15 +236,15 @@ const ChainAndName = ({
             {'FDV'}
           </span>
           <div className="relative">
-            <TooltipWithMagnetArrow
-              className="rectangle w-[max-content]"
+            <Tooltip
+              classNames={{ root: 'w-[max-content]' }}
               title={t('page.dashboard.tokenDetail.fdvTips')}
             >
               <ThemeIcon
                 src={RcIconHelp}
                 className="w-14 text-r-neutral-foot"
               ></ThemeIcon>
-            </TooltipWithMagnetArrow>
+            </Tooltip>
           </div>
         </div>
         <span className="text-r-neutral-title-1 text-13 font-medium">
@@ -302,8 +301,7 @@ const ListSiteAndCex = ({
           <div className="flex flex-row items-center gap-6">
             {newArr.map((item, index) => (
               <div key={index} className="relative">
-                <TooltipWithMagnetArrow
-                  className="rectangle"
+                <Tooltip
                   title={
                     <div className="flex flex-row items-center gap-4">
                       <div className="text-r-neutral-title-2 text-13">
@@ -327,7 +325,7 @@ const ListSiteAndCex = ({
                       className="w-20 h-20 rounded-full"
                     ></img>
                   </div>
-                </TooltipWithMagnetArrow>
+                </Tooltip>
               </div>
             ))}
             {siteArr.length > 5 && (
@@ -377,15 +375,19 @@ const ListSiteAndCex = ({
         </div>
       </div>
       <Popup
-        visible={detailVisible}
-        maskClosable
+        open={detailVisible}
+        mask={{ closable: true }}
         closable={true}
         onClose={() => setDetailVisible(false)}
         placement="bottom"
         getContainer={getContainer}
-        height={popupHeight}
+        size={popupHeight}
         push={false}
         className="token-detail-popup"
+        classNames={{
+          body: 'token-detail-popup-body',
+          section: 'token-detail-popup-section',
+        }}
         title={
           <div className="text-r-neutral-title-1 text-20 font-medium">
             {/* <ThemeIcon
@@ -396,7 +398,7 @@ const ListSiteAndCex = ({
             {title}
           </div>
         }
-        destroyOnClose
+        destroyOnHidden
       >
         <div className="flex flex-1 flex-col py-12 px-20 gap-12 overflow-y-auto">
           {siteArr?.map((item, index) => (

@@ -89,14 +89,23 @@ const ApproveAmountModal = ({
         <Input
           value={customAmount}
           onChange={(e) => handleChange(e.target.value)}
-          bordered={false}
+          variant="borderless"
           className={clsx(
-            'popup-input h-[52px] flex items-center px-[12px]',
+            'popup-input h-[52px] flex items-center gap-[8px] px-[12px]',
             'bg-r-neutral-card-1',
             'border border-rabby-neutral-line focus-within:border-rabby-blue-default',
             'transition-all duration-300'
           )}
-          addonAfter={
+          classNames={{
+            input:
+              'text-[15px] leading-[18px] text-r-neutral-title-1 bg-transparent',
+            prefix: 'm-0',
+            suffix: 'm-0',
+          }}
+          prefix={
+            <img src={token.logo_url || IconUnknown} className="w-20 h-20" />
+          }
+          suffix={
             <span
               className="est-approve-price truncate"
               title={formatUsdValue(new BigNumber(tokenPrice).toFixed(2))}
@@ -108,9 +117,6 @@ const ApproveAmountModal = ({
                 true
               )}
             </span>
-          }
-          addonBefore={
-            <img src={token.logo_url || IconUnknown} className="w-20 h-20" />
           }
           ref={inputRef}
         />
@@ -134,7 +140,7 @@ const ApproveAmountModal = ({
       <div className="text-center flex gap-x-16 pt-18">
         <Button
           size="large"
-          type="ghost"
+          ghost
           onClick={onCancel}
           className={clsx(
             'w-[200px]',
@@ -354,16 +360,18 @@ const TokenApprove = ({
         )}
       </Table>
       <Popup
-        visible={editApproveModalVisible}
+        open={editApproveModalVisible}
         className="edit-approve-amount-modal"
-        height={262}
+        size={262}
         title={t('page.signTx.tokenApprove.amountPopupTitle')}
         onCancel={() => setEditApproveModalVisible(false)}
-        destroyOnClose
+        destroyOnHidden
         isSupportDarkMode
         isNew
-        bodyStyle={{
-          padding: '0 20px',
+        styles={{
+          body: {
+            padding: '0 20px',
+          },
         }}
       >
         <ApproveAmountModal

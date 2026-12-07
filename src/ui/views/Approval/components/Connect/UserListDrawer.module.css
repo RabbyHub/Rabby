@@ -62,7 +62,7 @@
   display: none;
 }
 
-.globalActive :global(.user-list-drawer .ant-drawer-title) {
+.globalActive :global(.user-list-drawer .rabby-drawer-title) {
   text-align: left;
   font-weight: 700;
   font-size: 15px;

@@ -180,7 +180,6 @@ const PositionItem: React.FC<{
                   : t('page.perps.isolated')}
                 {leverageType === 'cross' && (
                   <Tooltip
-                    overlayClassName="rectangle"
                     placement="top"
                     title={t('page.perps.crossMarginLiqPriceTip')}
                   >

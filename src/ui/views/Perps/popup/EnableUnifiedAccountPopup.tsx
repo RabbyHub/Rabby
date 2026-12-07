@@ -79,10 +79,10 @@ export const EnableUnifiedAccountPopup = (
   return (
     <Popup
       placement="bottom"
-      height={350}
+      size={350}
       isSupportDarkMode
-      bodyStyle={{ padding: 0 }}
-      destroyOnClose
+      styles={{ body: { padding: 0 } }}
+      destroyOnHidden
       push={false}
       closable
       {...rest}

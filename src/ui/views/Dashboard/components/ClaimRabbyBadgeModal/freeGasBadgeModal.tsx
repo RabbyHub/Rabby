@@ -196,8 +196,20 @@ const ClaimRabbyBadge = ({ onClaimed }: { onClaimed?: () => void }) => {
       {noCode ? (
         loading ? (
           <>
-            <Skeleton.Input active className="w-[306px] h-[43px] mb-[21px]" />
-            <Skeleton.Input active className="w-[234px] h-[48px]" />
+            <Skeleton.Input
+              active
+              classNames={{
+                root: 'w-[306px] h-[43px] mb-[21px]',
+                content: 'w-[306px] h-[43px] mb-[21px]',
+              }}
+            />
+            <Skeleton.Input
+              active
+              classNames={{
+                root: 'w-[234px] h-[48px]',
+                content: 'w-[234px] h-[48px]',
+              }}
+            />
           </>
         ) : (
           <>
@@ -254,10 +266,10 @@ export const ClaimRabbyFreeGasBadgeModal = ({
   return (
     <Modal
       className={clsx(styles.modal, 'modal-support-darkmode')}
-      visible={visible}
+      open={visible}
       title={null}
       onCancel={onCancel}
-      destroyOnClose
+      destroyOnHidden
       closeIcon={<RcIconClose />}
     >
       <ClaimRabbyBadge onClaimed={onClaimed} />

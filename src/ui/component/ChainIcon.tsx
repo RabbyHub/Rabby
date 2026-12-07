@@ -1,10 +1,8 @@
 import { Tooltip, TooltipProps } from 'antd';
 import { CHAINS_ENUM } from '@/types/chain';
-import clsx from 'clsx';
 import React, { useEffect, useState, useRef } from 'react';
 import { useWallet } from '@/ui/utils';
 import { findChain } from '@/utils/chain';
-import { TooltipWithMagnetArrow } from './Tooltip/TooltipWithMagnetArrow';
 import { cn } from '@/ui/utils/cn';
 import styles from './ChainIcon.module.css';
 
@@ -97,7 +95,6 @@ const ChainIcon = ({
     return (
       <Tooltip
         placement="top"
-        overlayClassName={clsx('rectangle')}
         {...tooltipProps}
         title={
           customRPC && showCustomRPCToolTip ? (
@@ -140,10 +137,9 @@ const ChainIcon = ({
       <div className="chain-icon-comp relative">
         <Tooltip
           placement="top"
-          overlayClassName={clsx('rectangle')}
           title={chainItem?.name}
           align={{
-            offset: [0, 2],
+            offset: [0, -6],
           }}
           {...tooltipProps}
         >
@@ -154,9 +150,8 @@ const ChainIcon = ({
             />
           </div>
         </Tooltip>
-        <TooltipWithMagnetArrow
+        <Tooltip
           placement="top"
-          overlayClassName={clsx('rectangle')}
           {...tooltipProps}
           title={
             customRPC && showCustomRPCToolTip ? (
@@ -186,7 +181,7 @@ const ChainIcon = ({
                 )}
               />
             ))}
-        </TooltipWithMagnetArrow>
+        </Tooltip>
       </div>
     );
   }

@@ -27,6 +27,11 @@ const SearchInput = function (props: InputProps) {
     <div className={clsx('search-input-wrapper', isFocusing && 'is-focusing')}>
       <Input
         {...props}
+        classNames={{
+          root: 'am-search-input-root',
+          input: 'am-search-input-field',
+          prefix: 'am-search-input-prefix',
+        }}
         // ref={ref as any}
         onFocus={handleFocus}
         onBlur={handleBlur}

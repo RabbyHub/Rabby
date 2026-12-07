@@ -1,6 +1,7 @@
 import { Modal } from 'antd';
 import React from 'react';
 import {
+  ADVANCED_MODAL_CLASS_NAMES,
   AdvancedSettings,
   DEFAULT_SETTING_DATA,
   SettingData,
@@ -166,7 +167,7 @@ export const GridPlusManager: React.FC = () => {
       okCancel: false,
       centered: true,
       closable: true,
-      maskClosable: true,
+      mask: { closable: true },
       className: 'hd-manager-switch-modal modal-support-darkmode',
     });
   }, [keyringId, t, wallet]);
@@ -191,10 +192,11 @@ export const GridPlusManager: React.FC = () => {
       <MainContainer setting={setting} loading={loading} HDName={'GridPlus'} />
 
       <CustomModal
-        destroyOnClose
+        destroyOnHidden
         className="AdvancedModal modal-support-darkmode"
+        classNames={ADVANCED_MODAL_CLASS_NAMES}
         title={t('page.newAddress.hd.customAddressHdPath')}
-        visible={visibleAdvanced}
+        open={visibleAdvanced}
         centered
         width={840}
         footer={[]}

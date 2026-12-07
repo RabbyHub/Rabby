@@ -6,7 +6,7 @@
   align-items: center;
   cursor: pointer;
 
-  & :global(.ant-input) {
+  & :global(.rabby-input-input) {
     background-color: transparent;
     border-color: transparent;
     color: #161819;

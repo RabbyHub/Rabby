@@ -86,11 +86,11 @@ export const SelectAddressModal: React.FC<Props> = ({
   return (
     <Modal
       className={styles.modal}
-      visible={visible}
+      open={visible}
       onCancel={onClose}
       onOk={() => onConfirm?.(selected)}
       width={400}
-      destroyOnClose
+      destroyOnHidden
     >
       <h1
         className={clsx(

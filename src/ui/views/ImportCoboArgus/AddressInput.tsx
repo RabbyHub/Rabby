@@ -41,7 +41,7 @@ export const AddressInput: React.FC<Props> = ({
 
         <Input.TextArea
           spellCheck={false}
-          bordered={false}
+          variant="borderless"
           autoFocus
           onChange={(v) => onChange(v.target.value)}
           value={value}

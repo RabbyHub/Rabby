@@ -32,7 +32,7 @@ interface TokenSelectProps {
         openTokenModal: () => void;
       }) => React.ReactNode)
     | React.ReactNode;
-  drawerHeight?: string | number;
+  drawerHeight?: number;
   getContainer?: DrawerProps['getContainer'];
 }
 

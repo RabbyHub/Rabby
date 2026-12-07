@@ -3,11 +3,12 @@ import React from 'react';
 import LogoWithText from './LogoWithText';
 import { ReactComponent as IconEditPen } from 'ui/assets/edit-pen-cc.svg';
 import * as Values from './Values';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 import { isNil } from 'lodash';
 import { useTranslation } from 'react-i18next';
 import BigNumber from 'bignumber.js';
 import { ReactComponent as WarningSVG } from '@/ui/assets/warning-1.svg';
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
 
 interface Props {
   amount: number | string;
@@ -27,9 +28,9 @@ export const TokenAmountItem: React.FC<Props> = ({
   const { t } = useTranslation();
 
   return (
-    <TooltipWithMagnetArrow
-      inApproval
-      overlayClassName="rectangle w-[max-content]"
+    <Tooltip
+      align={APPROVAL_TOOLTIP_ALIGN}
+      classNames={{ root: 'w-[max-content]' }}
       title={
         hideTooltip ? (
           false
@@ -86,6 +87,6 @@ export const TokenAmountItem: React.FC<Props> = ({
           }}
         />
       </div>
-    </TooltipWithMagnetArrow>
+    </Tooltip>
   );
 };

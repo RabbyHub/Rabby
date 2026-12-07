@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { Button, Menu, message } from 'antd';
+import { Button, Menu, message, Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { useRemovedTokens } from '@/ui/hooks/useRemovedTokens';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import DropdownWithMask from '@/ui/component/DropdownWithMask';
 import { ReactComponent as RcIconMore } from '@/ui/assets/desktop/profile/more-cc.svg';
 import styles from './RemovedTokenActions.module.css';
@@ -63,7 +62,7 @@ export const RemovedTokenActions = ({
         align={{ offset: [0, -8] }}
         open={moreOpen}
         onOpenChange={setMoreOpen}
-        overlay={
+        popupRender={() => (
           <Menu
             className={clsx(
               styles.moreActionsMenu,
@@ -83,10 +82,10 @@ export const RemovedTokenActions = ({
                 action.onClick();
               },
               label: (
-                <TooltipWithMagnetArrow
+                <Tooltip
                   title={action.disabledReason || ''}
-                  visible={action.disabledReason ? undefined : false}
-                  overlayClassName="rectangle w-[max-content]"
+                  open={action.disabledReason ? undefined : false}
+                  classNames={{ root: 'w-[max-content]' }}
                 >
                   <span className="flex items-center gap-16">
                     <span className="shrink-0 w-20 h-20">
@@ -102,11 +101,11 @@ export const RemovedTokenActions = ({
                     </span>
                     <span>{action.title}</span>
                   </span>
-                </TooltipWithMagnetArrow>
+                </Tooltip>
               ),
             }))}
           />
-        }
+        )}
       >
         <button
           type="button"

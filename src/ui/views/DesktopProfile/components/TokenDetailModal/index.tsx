@@ -52,23 +52,25 @@ export const TokenDetailModal: React.FC<TokenDetailModalProps> = ({
 
   return (
     <Modal
-      visible={visible}
+      open={visible}
       onCancel={onClose}
       width={403}
       title={null}
-      bodyStyle={{ background: 'transparent', maxHeight: '600px', padding: 0 }}
-      maskClosable={true}
+      styles={{
+        body: { background: 'transparent', maxHeight: '600px', padding: 0 },
+        mask: {
+          zIndex: 1000,
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
+      }}
+      mask={{ closable: true }}
       footer={null}
       zIndex={1000}
       className="modal-support-darkmode"
       closeIcon={ModalCloseIcon}
       centered
-      maskStyle={{
-        zIndex: 1000,
-        backdropFilter: 'blur(8px)',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
-      }}
-      destroyOnClose
+      destroyOnHidden
     >
       {visible && token && (
         <PopupContainer className="h-[600px] bg-r-neutral-bg-2">

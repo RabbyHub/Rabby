@@ -14,7 +14,7 @@
     <title>Rabby Wallet</title>
     <style>
       /* Same layers as the bundled CSS (build/postcss-cascade-layer.js). */
-      @layer properties, theme, base, legacy, components, utilities;
+      @layer properties, theme, base, antd, legacy, components, utilities;
       @layer legacy {
         ::-webkit-scrollbar {
           background-color: transparent;
@@ -29,7 +29,7 @@
       }
     </style>
     <!-- @ant-design/icons injects a copy of antd's .anticon base styles at
-         runtime. Unlayered, it would beat every @layer; antd.less already has
+         runtime. Unlayered, it would beat every @layer; antd's own stylesheet already has
          the same rules, so its node is pre-created and kept disabled. -->
     <style rc-util-key="@ant-design-icons" media="not all"></style>
   </head>

@@ -1,5 +1,5 @@
 import { useInfiniteScroll } from 'ahooks';
-import { Button, Dropdown, Menu } from 'antd';
+import { Button, Dropdown, Menu, Tooltip } from 'antd';
 import type { DrawerProps } from 'antd';
 import { TokenEntityDetail, TokenItem } from 'background/service/openapi';
 import clsx from 'clsx';
@@ -20,10 +20,9 @@ import { getChain } from '@/utils';
 import { findChain } from '@/utils/chain';
 import { HistoryItem } from './HistoryItem';
 import { Loading } from './Loading';
-import './style.less';
+import './style.css';
 import { ellipsisOverflowedText } from 'ui/utils';
 import { getTokenSymbol } from '@/ui/utils/token';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { UnknownTag } from '@/ui/component';
 import TokenChainAndContract from './TokenInfo';
 import { TokenCharts } from '@/ui/component/TokenChart';
@@ -324,12 +323,12 @@ const TokenDetail = ({
     if (footerScene === 'confirm') {
       return (
         <div className="flex flex-row justify-between J_buttons_area relative height-[70px] px-20 py-14 ">
-          <TooltipWithMagnetArrow
-            overlayClassName="rectangle w-[max-content]"
+          <Tooltip
+            classNames={{ root: 'w-[max-content]' }}
             placement="top"
-            arrowPointAtCenter
+            arrow={{ pointAtCenter: true }}
             title={tipsFromTokenSelect || ''}
-            visible={!tipsFromTokenSelect ? false : undefined}
+            open={!tipsFromTokenSelect ? false : undefined}
           >
             <Button
               type="primary"
@@ -345,7 +344,7 @@ const TokenDetail = ({
             >
               {t('global.confirm')}
             </Button>
-          </TooltipWithMagnetArrow>
+          </Tooltip>
         </div>
       );
     }
@@ -469,13 +468,17 @@ const TokenDetail = ({
             trigger={['click']}
             placement="bottomRight"
             align={{ offset: [12, 4] }}
-            overlayClassName="token-detail-more-menu"
-            visible={moreMenuVisible}
-            onVisibleChange={setMoreMenuVisible}
+            classNames={{ root: 'token-detail-more-menu w-[180px]' }}
+            open={moreMenuVisible}
+            onOpenChange={setMoreMenuVisible}
             disabled={!removedTokensReady}
             getPopupContainer={(trigger) => trigger.parentElement!}
-            overlay={
+            popupRender={() => (
               <Menu
+                classNames={{
+                  root: 'token-detail-more-menu-list',
+                  item: 'token-detail-more-menu-option',
+                }}
                 onClick={() => {
                   setMoreMenuVisible(false);
                   setRemoveConfirmToken(token);
@@ -484,19 +487,19 @@ const TokenDetail = ({
                   {
                     key: 'remove',
                     label: (
-                      <span className="token-detail-more-menu-item">
+                      <span className="token-detail-more-menu-item flex items-center justify-between">
                         <span>
                           {t('page.dashboard.tokenDetail.removed.removeToken')}
                         </span>
                         <span className="token-detail-more-menu-arrow">
-                          <RcArrowRight />
+                          <RcArrowRight className="block [&_path]:stroke-2" />
                         </span>
                       </span>
                     ),
                   },
                 ]}
               />
-            }
+            )}
           >
             <button
               type="button"
@@ -520,15 +523,15 @@ const TokenDetail = ({
                 preview={false}
               />
               {chain?.logo ? (
-                <TooltipWithMagnetArrow
+                <Tooltip
                   title={chain?.name || ''}
-                  className="rectangle w-[max-content]"
+                  classNames={{ root: 'w-[max-content]' }}
                 >
                   <img
                     className="w-14 h-14 absolute right-[-2px] bottom-[-2px] rounded-full"
                     src={chain?.logo}
                   />
-                </TooltipWithMagnetArrow>
+                </Tooltip>
               ) : null}
             </div>
 
@@ -600,10 +603,10 @@ const TokenDetail = ({
                   preview={false}
                 />
                 <div className="relative">
-                  <TooltipWithMagnetArrow
-                    destroyTooltipOnHide
-                    viewportOffset={[50, 0, 0, 0]}
-                    className="rectangle w-[max-content]"
+                  <Tooltip
+                    align={{ viewportOffset: [50, 0, 0, 0] }}
+                    destroyOnHidden
+                    classNames={{ root: 'w-[max-content]' }}
                     title={(tokenWithAmount.amount || 0).toString()}
                     placement="bottom"
                   >
@@ -613,22 +616,19 @@ const TokenDetail = ({
                       )}{' '}
                       {ellipsisOverflowedText(getTokenSymbol(token), 8)}
                     </div>
-                  </TooltipWithMagnetArrow>
+                  </Tooltip>
                 </div>
               </div>
               {tokenWithAmount.amount ? (
                 <div className="relative">
-                  <TooltipWithMagnetArrow
-                    viewportOffset={[50, 0, 0, 0]}
-                    destroyTooltipOnHide
+                  <Tooltip
+                    align={{ viewportOffset: [50, 0, 0, 0] }}
+                    destroyOnHidden
                     title={`≈ $${(
                       tokenWithAmount.amount * token.price || 0
                     ).toString()}`}
                     placement="bottom"
-                    className={clsx(
-                      'rectangle w-[max-content]',
-                      !tokenWithAmount.amount && ''
-                    )}
+                    classNames={{ root: 'w-[max-content]' }}
                   >
                     <div className="balance-value-usd truncate">
                       ≈ $
@@ -636,7 +636,7 @@ const TokenDetail = ({
                         (tokenWithAmount.amount * token.price || 0)?.toFixed(2)
                       )}
                     </div>
-                  </TooltipWithMagnetArrow>
+                  </Tooltip>
                 </div>
               ) : (
                 <div></div>

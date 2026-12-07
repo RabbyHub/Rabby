@@ -102,3 +102,17 @@ export const resetMockExtensionStorage = () => {
 
 // https://stackoverflow.com/questions/68468203/why-am-i-getting-textencoder-is-not-defined-in-jest
 Object.assign(global, { TextDecoder, TextEncoder });
+
+// jsdom has no MessageChannel; antd 6's Form (`@rc-component/form`) posts a
+// message on one to batch `Form.useWatch` updates into a macrotask.
+if (typeof (global as any).MessageChannel === 'undefined') {
+  (global as any).MessageChannel = class {
+    port1: { onmessage: ((event: { data: unknown }) => void) | null } = {
+      onmessage: null,
+    };
+    port2 = {
+      postMessage: (data: unknown) =>
+        setTimeout(() => this.port1.onmessage?.({ data })),
+    };
+  };
+}

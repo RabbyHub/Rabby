@@ -145,7 +145,7 @@ const ImportWatchAddress: React.FC<{
   const handleImportByQrcode = () => {
     setQRScanModalVisible(true);
   };
-  const handleValuesChange = ({ address }: { address: string }) => {
+  const handleValuesChange = ({ address = '' }: { address?: string }) => {
     setTags([]);
     const trimmedAddress = address?.trim();
     if (isValidAddress(trimmedAddress)) {
@@ -228,7 +228,7 @@ const ImportWatchAddress: React.FC<{
       <div className="rabby-container widget-has-ant-input">
         <div className="relative">
           <Form.Item
-            className="pt-32 px-20"
+            className="import-watchmode-form-item pt-32 px-20"
             name="address"
             validateStatus={isNameNotFound ? 'error' : undefined}
             help={
@@ -277,12 +277,13 @@ const ImportWatchAddress: React.FC<{
       </div>
       <ModalComponent
         closable={false}
-        height={448}
+        // Modal's `height` was a style on its root; Popup sizes from `size`.
+        {...(isWide ? { style: { height: 448 } } : { size: 448 })}
         className="walletconnect-modal"
-        visible={QRScanModalVisible}
+        open={QRScanModalVisible}
         onCancel={handleQRScanModalCancel}
         // width={360}
-        destroyOnClose
+        destroyOnHidden
       >
         <p className="guide text-20 font-medium text-r-neutral-title1">
           {t('page.newAddress.addContacts.cameraTitle')}

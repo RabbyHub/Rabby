@@ -1,6 +1,6 @@
 import { Button } from 'antd';
 import React from 'react';
-import './style.less';
+import './style.css';
 import clsx from 'clsx';
 import { Modal } from '@/ui/component';
 import { useTranslation } from 'react-i18next';
@@ -26,12 +26,14 @@ export const useConfirmRevokeModal = (props: {
       centered: true,
       width: 420,
       okCancel: false,
-      maskStyle: props.isDesktop
-        ? {
-            background: 'rgba(0, 0, 0, 0.30)',
-            backdropFilter: 'blur(8px)',
-          }
-        : undefined,
+      styles: {
+        mask: props.isDesktop
+          ? {
+              background: 'rgba(0, 0, 0, 0.30)',
+              backdropFilter: 'blur(8px)',
+            }
+          : undefined,
+      },
       content: (
         <div>
           <div className="text-r-neutral-body text-15 leading-[22px]">
@@ -59,7 +61,7 @@ export const useConfirmRevokeModal = (props: {
               {t('page.approvals.revokeModal.batchRevoke')}
             </Button>
             <Button
-              type="ghost"
+              ghost
               className={clsx(
                 'w-[260px] h-[44px] border-r-blue-default text-r-blue-default',
                 'hover:bg-r-blue-light-1 active:bg-r-neutral-black/10',

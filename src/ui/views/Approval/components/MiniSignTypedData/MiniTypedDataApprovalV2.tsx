@@ -121,9 +121,9 @@ export const MiniTypedDataApprovalV2: React.FC<{
     return (
       <>
         <Popup
-          height={'fit-content'}
-          visible={status === 'error' && !!error}
-          bodyStyle={{ padding: 0 }}
+          size={'fit-content'}
+          open={status === 'error' && !!error}
+          styles={{ body: { padding: 0 } }}
           getContainer={desktopMiniSignerGetContainer}
           push={false}
         >
@@ -140,21 +140,21 @@ export const MiniTypedDataApprovalV2: React.FC<{
           />
         </Popup>
         <Modal
-          visible={showPopup}
-          onClose={() => handleClose()}
-          maskClosable={false}
+          open={showPopup}
+          mask={{ closable: false }}
           closable={false}
-          bodyStyle={{ padding: 0, maxHeight: 600, height: 600 }}
-          destroyOnClose={false}
-          forceRender
-          maskStyle={{
-            background: 'rgba(0,0,0,0.3)',
-            backdropFilter: 'blur(8px)',
+          styles={{
+            body: { padding: 0, maxHeight: 600, height: 600 },
+            mask: {
+              background: 'rgba(0,0,0,0.3)',
+              backdropFilter: 'blur(8px)',
+            },
           }}
+          destroyOnHidden={false}
+          forceRender
           key={`typedDate-${currentAccount?.address}-${currentAccount?.type}`}
           width={400}
           centered
-          content
           className="modal-support-darkmode"
         >
           <PopupContainer>
@@ -198,9 +198,9 @@ export const MiniTypedDataApprovalV2: React.FC<{
   return (
     <>
       <Popup
-        height={'fit-content'}
-        visible={status === 'error' && !!error}
-        bodyStyle={{ padding: 0 }}
+        size={'fit-content'}
+        open={status === 'error' && !!error}
+        styles={{ body: { padding: 0 } }}
         getContainer={config?.getContainer}
         push={false}
       >
@@ -218,22 +218,26 @@ export const MiniTypedDataApprovalV2: React.FC<{
       </Popup>
       <Popup
         placement="bottom"
-        height="fit-content"
+        size="fit-content"
         className="is-support-darkmode"
-        visible={showPopup}
+        open={showPopup}
         onClose={handleClose}
-        maskClosable={false}
+        mask={{ closable: false }}
         closable={false}
-        bodyStyle={{
-          padding: 0,
-          // maxHeight: 160,
+        styles={{
+          body: {
+            padding: 0,
+            // maxHeight: 160,
+          },
+          mask: {
+            backgroundColor: !isDarkTheme
+              ? 'rgba(0,0,0,0.2)'
+              : 'rgba(0,0,0,0.6)',
+          },
         }}
         push={false}
         forceRender
-        destroyOnClose={false}
-        maskStyle={{
-          backgroundColor: !isDarkTheme ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.6)',
-        }}
+        destroyOnHidden={false}
         getContainer={request.config.getContainer}
         key={`${currentAccount?.address}-${currentAccount?.type}`}
       >

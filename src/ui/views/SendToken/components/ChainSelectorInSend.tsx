@@ -94,7 +94,7 @@ export const ChainSelectorInSend = React.forwardRef<
               okText: t('global.proceedButton'),
               cancelText: t('global.cancelButton'),
               cancelButtonProps: {
-                type: 'ghost',
+                ghost: true,
                 className: 'text-r-blue-default border-r-blue-default',
               },
               onOk() {

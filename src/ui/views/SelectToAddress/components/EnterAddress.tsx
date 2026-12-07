@@ -216,6 +216,7 @@ export const EnterAddress = ({
               size="large"
               spellCheck={false}
               rows={4}
+              classNames={{ textarea: styles.textarea }}
               className={clsx(
                 'border-bright-on-active bg-r-neutral-card1 rounded-[12px] leading-normal pt-[14px] pl-[15px] h-[80px]'
               )}

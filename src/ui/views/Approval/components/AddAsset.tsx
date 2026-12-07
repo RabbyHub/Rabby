@@ -15,7 +15,7 @@ import {
   TxHistoryItem,
   TxHistoryResult,
 } from '@rabby-wallet/rabby-api/dist/types';
-import { Button, Image } from 'antd';
+import { Button, Image, Tooltip } from 'antd';
 import { Account, Token } from 'background/service/preference';
 import clsx from 'clsx';
 import { CHAINS_ENUM } from 'consts';
@@ -27,7 +27,6 @@ import IconUnknown from 'ui/assets/icon-unknown-1.svg';
 import IconNoFind from 'ui/assets/tokenDetail/IconNoFind.svg';
 import { Copy, Spin } from 'ui/component';
 import ChainSelectorModal from 'ui/component/ChainSelector/Modal';
-import { TooltipWithMagnetArrow } from 'ui/component/Tooltip/TooltipWithMagnetArrow';
 import {
   ellipsisOverflowedText,
   isSameAddress,
@@ -42,6 +41,7 @@ import { getTokenSymbol } from 'ui/utils/token';
 import { HistoryItem } from 'ui/views/Dashboard/components/TokenDetailPopup/HistoryItem';
 import TokenChainAndContract from '../../Dashboard/components/TokenDetailPopup/TokenInfo';
 import styles from './AddAsset.module.css';
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
 
 interface AddAssetProps {
   params: {
@@ -335,15 +335,15 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
                       fallback={IconUnknown}
                       preview={false}
                     />
-                    <TooltipWithMagnetArrow
+                    <Tooltip
                       title={currentChain?.name}
-                      className="rectangle w-[max-content]"
+                      classNames={{ root: 'w-[max-content]' }}
                     >
                       <img
                         className="w-14 h-14 absolute right-[-2px] bottom-[-2px] rounded-full"
                         src={currentChain?.logo || IconUnknown}
                       />
-                    </TooltipWithMagnetArrow>
+                    </Tooltip>
                   </div>
 
                   <div
@@ -371,8 +371,8 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
                         fallback={IconUnknown}
                         preview={false}
                       />
-                      <TooltipWithMagnetArrow
-                        className="rectangle w-[max-content]"
+                      <Tooltip
+                        classNames={{ root: 'w-[max-content]' }}
                         title={(token.amount || 0).toString()}
                         placement="bottom"
                       >
@@ -380,14 +380,14 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
                           {splitNumberByStep((token.amount || 0)?.toFixed(8))}{' '}
                           {ellipsisOverflowedText(getTokenSymbol(token), 8)}
                         </div>
-                      </TooltipWithMagnetArrow>
+                      </Tooltip>
                     </div>
                     {token.amount ? (
-                      <TooltipWithMagnetArrow
+                      <Tooltip
                         title={`≈ $${(
                           token.amount * token.price || 0
                         ).toString()}`}
-                        className="rectangle w-[max-content]"
+                        classNames={{ root: 'w-[max-content]' }}
                         placement="bottom"
                       >
                         <div className="balance-value-usd truncate text-r-neutral-body text-15 font-normal">
@@ -396,7 +396,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
                             (token.amount * token.price || 0)?.toFixed(2)
                           )}
                         </div>
-                      </TooltipWithMagnetArrow>
+                      </Tooltip>
                     ) : (
                       <div></div>
                     )}
@@ -438,15 +438,15 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
                       fallback={IconUnknown}
                       preview={false}
                     />
-                    <TooltipWithMagnetArrow
+                    <Tooltip
                       title={currentChain?.name}
-                      className="rectangle w-[max-content]"
+                      classNames={{ root: 'w-[max-content]' }}
                     >
                       <img
                         className="w-14 h-14 absolute right-[-2px] bottom-[-2px] rounded-full"
                         src={currentChain?.logo || IconUnknown}
                       />
-                    </TooltipWithMagnetArrow>
+                    </Tooltip>
                   </div>
 
                   <div
@@ -586,15 +586,15 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
             className={'action-buttons w-[100%] flex justify-center gap-[16px]'}
           >
             <Button
-              type="ghost"
+              ghost
               className="w-[172px] h-[44px] border-r-blue-default text-r-blue-default hover:bg-r-blue-light-1 active:bg-r-neutral-black/10 rounded-[8px]"
               onClick={() => rejectApproval('User rejected the request.')}
             >
               {t('global.cancelButton')}
             </Button>
-            <TooltipWithMagnetArrow
-              inApproval
-              overlayClassName="rectangle w-[max-content]"
+            <Tooltip
+              align={APPROVAL_TOOLTIP_ALIGN}
+              classNames={{ root: 'w-[max-content]' }}
               title={addButtonStatus.reason}
             >
               <Button
@@ -606,7 +606,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
               >
                 {t('global.addButton')}
               </Button>
-            </TooltipWithMagnetArrow>
+            </Tooltip>
           </div>
           <ChainSelectorModal
             title={t('page.addToken.tokenOnMultiChains')}

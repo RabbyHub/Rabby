@@ -572,11 +572,11 @@ export const CoinDropdown: React.FC<CoinDropdownProps> = ({
         )}
       </div>
       <Dropdown
-        overlay={dropdownMenu}
+        popupRender={() => dropdownMenu}
         // trigger={['click']}
         transitionName=""
-        visible={dropdownVisible}
-        onVisibleChange={setDropdownVisible}
+        open={dropdownVisible}
+        onOpenChange={setDropdownVisible}
         placement="bottomLeft"
       >
         <div className="flex items-center gap-[6px] cursor-pointer transition-colors rounded-[6px]">

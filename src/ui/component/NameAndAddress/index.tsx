@@ -124,8 +124,9 @@ const NameAndAddress = ({
     >
       {localName && (
         <Tooltip
-          {...(!tooltipAliasName && { visible: false })}
-          overlay={<>{localName}</>}
+          classNames={{ arrow: 'hidden' }}
+          {...(!tooltipAliasName && { open: false })}
+          title={<>{localName}</>}
         >
           <div
             className={cn(

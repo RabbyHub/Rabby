@@ -9,7 +9,7 @@ import { TokenImg } from '../components/TokenImg';
 import { ReactComponent as RcIconInfo } from 'ui/assets/info-cc.svg';
 import IconHyperliquid from 'ui/assets/perps/IconHyperLogo.svg';
 import IconRabby from 'ui/assets/rabby-logo-circle.svg';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 import { formatPerpsCoin } from '../../DesktopPerps/utils';
 import { PerpsDisplayCoinName } from '../components/PerpsDisplayCoinName';
 import { SPOT_STABLE_COIN_NAME, PerpsQuoteAsset } from '../constants';
@@ -34,7 +34,7 @@ interface HistoryDetailPopupProps extends Omit<PopupProps, 'onCancel'> {
 }
 
 export const HistoryDetailPopup: React.FC<HistoryDetailPopupProps> = ({
-  visible,
+  open: visible,
   fill,
   onCancel,
   orderTpOrSl,
@@ -110,13 +110,13 @@ export const HistoryDetailPopup: React.FC<HistoryDetailPopupProps> = ({
     <>
       <Popup
         placement="bottom"
-        height={460}
+        size={460}
         isSupportDarkMode
-        bodyStyle={{ padding: 0 }}
-        destroyOnClose
+        styles={{ body: { padding: 0 } }}
+        destroyOnHidden
         push={true}
         closable
-        visible={visible}
+        open={visible}
         onCancel={onCancel}
       >
         <div className="flex flex-col h-full bg-r-neutral-bg2 rounded-t-[16px]">
@@ -261,13 +261,13 @@ export const HistoryDetailPopup: React.FC<HistoryDetailPopupProps> = ({
                   <div className="flex justify-between items-center py-16">
                     <div className="text-13 text-r-neutral-body flex items-center gap-4 relative">
                       {t('page.perps.size')}
-                      <TooltipWithMagnetArrow
-                        overlayClassName="rectangle w-[max-content]"
+                      <Tooltip
+                        classNames={{ root: 'w-[max-content]' }}
                         placement="top"
                         title={t('page.perps.sizeTips')}
                       >
                         <RcIconInfo className="text-rabby-neutral-foot w-14 h-14" />
-                      </TooltipWithMagnetArrow>
+                      </Tooltip>
                     </div>
                     <span className="text-13 text-r-neutral-title-1 font-medium">
                       ${splitNumberByStep(tradeValue.toFixed(2))} = {sz}{' '}
@@ -310,19 +310,21 @@ export const HistoryDetailPopup: React.FC<HistoryDetailPopupProps> = ({
       {/* Fee Detail Popup — sibling to avoid push */}
       <Popup
         placement="bottom"
-        height={240}
+        size={240}
         isSupportDarkMode
-        bodyStyle={{ padding: 0 }}
-        destroyOnClose
+        styles={{
+          body: { padding: 0 },
+          wrapper: {
+            boxShadow: '0px -12px 20px rgba(82, 86, 115, 0.1)',
+            borderRadius: '16px 16px 0px 0',
+            overflow: 'hidden',
+          },
+        }}
+        destroyOnHidden
         push={true}
         closable
-        visible={feeDetailVisible}
+        open={feeDetailVisible}
         onCancel={() => setFeeDetailVisible(false)}
-        contentWrapperStyle={{
-          boxShadow: '0px -12px 20px rgba(82, 86, 115, 0.1)',
-          borderRadius: '16px 16px 0px 0',
-          overflow: 'hidden',
-        }}
       >
         <div className="flex flex-col h-full bg-r-neutral-bg2 rounded-t-[16px] px-20 pt-16 pb-20">
           <div className="text-18 font-medium text-r-neutral-title-1 text-center mb-12">

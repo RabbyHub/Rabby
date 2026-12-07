@@ -65,6 +65,10 @@ export const SortInput = ({
           onChange={onChange}
           value={value}
           allowClear
+          classNames={{
+            input: 'sort-input-field',
+            suffix: 'sort-input-suffix',
+          }}
         />
       </div>
       <AddressSortPopup open={on} onCancel={turnOff} />

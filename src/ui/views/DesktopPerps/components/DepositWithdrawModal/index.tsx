@@ -178,7 +178,7 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
 
   return (
     <Modal
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
       footer={null}
       width={400}
@@ -186,13 +186,15 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
       // Remount the whole content (popups included) fresh on every open, so
       // nothing — frozen Drawer motion, stale scroll, half-played leave —
       // can survive a close and bleed into the next open.
-      destroyOnClose
+      destroyOnHidden
       zIndex={zIndex}
-      bodyStyle={{ padding: 0, height: '540px', maxHeight: '540px' }}
-      maskStyle={{
-        zIndex: zIndex ?? 1000,
-        backdropFilter: 'blur(8px)',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+      styles={{
+        body: { padding: 0, height: '540px', maxHeight: '540px' },
+        mask: {
+          zIndex: zIndex ?? 1000,
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
       }}
       // closeIcon={
       //   historyVisible ? null : (
@@ -201,6 +203,10 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
       // }
       closable={false}
       className="modal-support-darkmode desktop-perps-modal-surface desktop-perps-deposit-withdraw-modal"
+      classNames={{
+        container: 'desktop-perps-modal-surface-container',
+        close: 'desktop-perps-modal-surface-close',
+      }}
     >
       <PopupContainer>
         <div className="bg-rb-neutral-bg-0 h-[540px] flex flex-col relative overflow-hidden desktop-perps-deposit-withdraw-content">
@@ -288,7 +294,6 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
                     </span>
                     {isHypeWithdraw && Number(hypeTransferFee) > 0 && (
                       <Tooltip
-                        overlayClassName={clsx('rectangle')}
                         placement="top"
                         title={t(
                           'page.perps.depositAmountPopup.hypeActivationFeeTip',
@@ -466,7 +471,6 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
                 <>
                   <div className="flex items-center justify-between text-13">
                     <Tooltip
-                      overlayClassName={clsx('rectangle')}
                       placement="top"
                       title={t(
                         isHypeWithdraw
@@ -521,7 +525,6 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
                       </span>
                     ) : (
                       <Tooltip
-                        overlayClassName={clsx('rectangle')}
                         placement="top"
                         title={t(
                           'page.perps.depositAmountPopup.estReceiveTooltipNoTimeV2',
@@ -536,7 +539,10 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
                     {quoteLoading ? (
                       <Skeleton.Button
                         active
-                        className="h-[16px] rounded-[3px]"
+                        classNames={{
+                          root: 'h-[16px] rounded-[3px]',
+                          content: 'h-[16px] rounded-[3px]',
+                        }}
                         style={{ width: 60 }}
                       />
                     ) : (
@@ -552,7 +558,10 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
                     {quoteLoading ? (
                       <Skeleton.Button
                         active
-                        className="h-[16px] rounded-[3px]"
+                        classNames={{
+                          root: 'h-[16px] rounded-[3px]',
+                          content: 'h-[16px] rounded-[3px]',
+                        }}
                         style={{ width: 60 }}
                       />
                     ) : (

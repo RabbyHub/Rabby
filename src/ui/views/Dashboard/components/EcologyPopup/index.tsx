@@ -12,8 +12,8 @@ export const EcologyPopup = ({ visible, onClose }: Props) => {
 
   return (
     <Popup
-      visible={visible}
-      height={'fit-content'}
+      open={visible}
+      size={'fit-content'}
       onClose={onClose}
       push={false}
       title={t('page.dashboard.echologyPopup.title')}

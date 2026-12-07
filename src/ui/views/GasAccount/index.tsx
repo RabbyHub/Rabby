@@ -331,13 +331,13 @@ const GasAccountInner = () => {
       </div>
 
       <GasAccountLoginPopup
-        visible={loginVisible}
+        open={loginVisible}
         onCancel={() => {
           setLoginVisible(false);
         }}
       />
       <GasAccountLogoutPopup
-        visible={logoutVisible}
+        open={logoutVisible}
         onCancel={() => {
           setLogoutVisible(false);
         }}
@@ -349,7 +349,7 @@ const GasAccountInner = () => {
       />
 
       <WithdrawPopup
-        visible={withdrawVisible}
+        open={withdrawVisible}
         onCancel={() => setWithdrawVisible(false)}
         handleRefreshHistory={handleRefreshHistory}
         balance={gasAccount?.account.withdrawable_balance || 0}

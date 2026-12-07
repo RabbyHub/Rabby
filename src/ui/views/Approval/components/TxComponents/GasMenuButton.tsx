@@ -91,89 +91,98 @@ export const GasMenuButton: React.FC<Props> = ({
 
   return (
     <Dropdown
-      placement="topCenter"
+      placement="top"
       trigger={['click']}
-      overlay={
-        <Menu className={styles.menu}>
-          <Menu.ItemGroup
-            title={
-              <div className="pt-8 px-20 pb-12 text-r-neutral-title1 text-center text-13 not-italic font-semibold relative whitespace-nowrap">
-                <div>{t('page.sign.transactionSpeed')}</div>
-                <Divide className="absolute left-16 right-16 w-auto bottom-4" />
-              </div>
-            }
-          >
-            {showTempoGasTokenSelector ? (
-              <>
-                <Menu.Item
-                  className={cn(styles.menuItem, 'justify-between')}
-                  key="tempo-gas-token"
-                  onClick={(e) => {
-                    e.domEvent.stopPropagation();
-                    onOpenTempoGasToken?.();
-                  }}
-                >
-                  <span className="text-r-neutral-title-1 text-[13px]">
-                    {t('page.gasAccount.gasToken')}
-                  </span>
-                  <div className="flex items-center flex-1">
-                    <img
-                      src={tempoGasToken?.logoUrl || IconUnknown}
-                      className="w-14 h-14 rounded-full mr-6"
-                    />
-                    <span className="text-[13px] text-r-neutral-title1 font-medium mr-2">
-                      {tempoGasToken?.symbol || '-'}
-                    </span>
-                    <IconArrowDownCC className="text-r-neutral-foot" />
-                  </div>
-                </Menu.Item>
-              </>
-            ) : null}
-            {orderedGasList.map((gas) => {
-              const isSelected = selectedGas?.level === gas.level;
-
-              return (
-                <Menu.Item
-                  key={gas.level}
-                  onClick={(e) => {
-                    e.domEvent.stopPropagation();
-                    onSelect(gas);
-                    if (gas.level === 'custom') {
-                      onCustom();
+      popupRender={() => (
+        <Menu
+          className={styles.menu}
+          items={[
+            {
+              type: 'group',
+              label: (
+                <div className="pt-8 px-20 pb-12 text-r-neutral-title1 text-center text-13 not-italic font-semibold relative whitespace-nowrap">
+                  <div>{t('page.sign.transactionSpeed')}</div>
+                  <Divide className="absolute left-16 right-16 w-auto bottom-4" />
+                </div>
+              ),
+              children: [
+                showTempoGasTokenSelector
+                  ? {
+                      key: 'tempo-gas-token',
+                      className: cn(styles.menuItem, 'justify-between'),
+                      onClick: (e) => {
+                        e.domEvent.stopPropagation();
+                        onOpenTempoGasToken?.();
+                      },
+                      label: (
+                        <>
+                          <span className="text-r-neutral-title-1 text-[13px]">
+                            {t('page.gasAccount.gasToken')}
+                          </span>
+                          <div className="flex items-center flex-1">
+                            <img
+                              src={tempoGasToken?.logoUrl || IconUnknown}
+                              className="w-14 h-14 rounded-full mr-6"
+                            />
+                            <span className="text-[13px] text-r-neutral-title1 font-medium mr-2">
+                              {tempoGasToken?.symbol || '-'}
+                            </span>
+                            <IconArrowDownCC className="text-r-neutral-foot" />
+                          </div>
+                        </>
+                      ),
                     }
-                  }}
-                  className={cn(styles.menuItem, {
-                    'bg-r-blue-light-1 border-r-blue-default': isSelected,
-                  })}
-                >
-                  <GasLevelIcon isActive={isSelected} level={gas.level} />
-                  <div className="flex flex-col gap-2 flex-1">
-                    <div className="text-13 leading-[16px] text-r-neutral-title1 font-medium">
-                      {t(getGasLevelI18nKey(gas.level))}
-                    </div>
-                    {(gas.level !== 'custom' || showCustomGasPrice) && (
-                      <div className="text-12 text-r-neutral-foot">
-                        {new BigNumber(
-                          (gas.level === 'custom'
-                            ? customGasInfo.price
-                            : gas.price) / 1e9
-                        )
-                          .toFixed()
-                          .slice(0, 8)}{' '}
-                        Gwei
-                      </div>
-                    )}
-                  </div>
-                  {isSelected && <CheckSVG className="text-r-blue-default" />}
-                  {!isSelected && gas.level === 'custom' && (
-                    <RcIconArrowRight className="text-r-neutral-foot" />
-                  )}
-                </Menu.Item>
-              );
-            })}
-          </Menu.ItemGroup>
-        </Menu>
-      }
+                  : null,
+                ...orderedGasList.map((gas) => {
+                  const isSelected = selectedGas?.level === gas.level;
+
+                  return {
+                    key: gas.level,
+                    onClick: (e) => {
+                      e.domEvent.stopPropagation();
+                      onSelect(gas);
+                      if (gas.level === 'custom') {
+                        onCustom();
+                      }
+                    },
+                    className: cn(styles.menuItem, {
+                      'bg-r-blue-light-1 border-r-blue-default': isSelected,
+                    }),
+                    label: (
+                      <>
+                        <GasLevelIcon isActive={isSelected} level={gas.level} />
+                        <div className="flex flex-col gap-2 flex-1">
+                          <div className="text-13 leading-[16px] text-r-neutral-title1 font-medium">
+                            {t(getGasLevelI18nKey(gas.level))}
+                          </div>
+                          {(gas.level !== 'custom' || showCustomGasPrice) && (
+                            <div className="text-12 text-r-neutral-foot">
+                              {new BigNumber(
+                                (gas.level === 'custom'
+                                  ? customGasInfo.price
+                                  : gas.price) / 1e9
+                              )
+                                .toFixed()
+                                .slice(0, 8)}{' '}
+                              Gwei
+                            </div>
+                          )}
+                        </div>
+                        {isSelected && (
+                          <CheckSVG className="text-r-blue-default" />
+                        )}
+                        {!isSelected && gas.level === 'custom' && (
+                          <RcIconArrowRight className="text-r-neutral-foot" />
+                        )}
+                      </>
+                    ),
+                  };
+                }),
+              ],
+            },
+          ]}
+        />
+      )}
       // getPopupContainer={() =>
       //   document.querySelector('.js-rabby-popup-container') || document.body
       // }
@@ -189,7 +198,13 @@ export const GasMenuButton: React.FC<Props> = ({
           <ArrowSVG className="text-r-neutral-foot ml-2" />
         </MenuButtonStyled>
       ) : (
-        <Skeleton.Input className="rounded w-[100px] h-[20px]" active />
+        <Skeleton.Input
+          classNames={{
+            root: 'rounded w-[100px] h-[20px]',
+            content: 'rounded w-[100px] h-[20px]',
+          }}
+          active
+        />
       )}
     </Dropdown>
   );

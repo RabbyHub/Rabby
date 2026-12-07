@@ -27,7 +27,7 @@ import IconEye from 'ui/assets/icon-eye.svg';
 import { ReactComponent as RcIconWarning } from 'ui/assets/icon-warning-large.svg';
 import { splitNumberByStep, useWallet } from 'ui/utils';
 import { useSearchParams } from '@/ui/hooks/useSearchParams';
-import './style.less';
+import './style.css';
 import { sortBy } from 'lodash';
 import { EditCustomTestnetModal } from '../CustomTestnet/components/EditTestnetModal';
 import { useThemeMode } from '@/ui/hooks/usePreference';
@@ -164,7 +164,7 @@ const Receive = () => {
       return;
     }
     const modal = Modal.info({
-      maskClosable: false,
+      mask: { closable: false },
       closable: false,
       className: 'page-receive-modal modal-support-darkmode',
       content: (

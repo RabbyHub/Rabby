@@ -4,7 +4,7 @@ import { cn } from '@/ui/utils/cn';
 import styles from './BlueBorderedButton.module.css';
 
 export const PerpsBlueBorderedButton = React.forwardRef<
-  HTMLElement,
+  HTMLButtonElement | HTMLAnchorElement,
   React.ComponentProps<typeof Button>
 >(({ className, ...rest }, ref) => (
   <Button

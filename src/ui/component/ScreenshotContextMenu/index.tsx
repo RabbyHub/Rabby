@@ -325,13 +325,13 @@ export const ScreenshotContextMenu = () => {
         centered
         className="rabby-screenshot-modal modal-support-darkmode"
         footer={false}
-        visible={modalVisible}
+        open={modalVisible}
         width={360}
         zIndex={SCREENSHOT_MODAL_Z_INDEX}
         onCancel={handleCancel}
         closable={false}
-        bodyStyle={{ padding: 0 }}
-        destroyOnClose
+        styles={{ body: { padding: 0 } }}
+        destroyOnHidden
       >
         <div className="flex flex-col h-[500px]">
           <header className="px-[20px]">

@@ -38,8 +38,10 @@ export const CustomTestnetForm = ({
         form={form}
         requiredMark={false}
         onFieldsChange={onFieldsChange}
+        classNames={{ label: 'text-r-neutral-body text-[13px] leading-[16px]' }}
       >
         <Form.Item
+          className="mb-16"
           label={t('page.customTestnet.CustomTestnetForm.id')}
           name="id"
           rules={[
@@ -52,11 +54,13 @@ export const CustomTestnetForm = ({
         >
           <Input
             ref={inputRef}
+            classNames={{ input: styles.input }}
             autoComplete="off"
             disabled={disabled || idDisabled || isEdit}
           />
         </Form.Item>
         <Form.Item
+          className="mb-16"
           label={t('page.customTestnet.CustomTestnetForm.name')}
           name="name"
           rules={[
@@ -66,9 +70,14 @@ export const CustomTestnetForm = ({
             },
           ]}
         >
-          <Input autoComplete="off" disabled={disabled} />
+          <Input
+            classNames={{ input: styles.input }}
+            autoComplete="off"
+            disabled={disabled}
+          />
         </Form.Item>
         <Form.Item
+          className="mb-16"
           label={t('page.customTestnet.CustomTestnetForm.rpcUrl')}
           name="rpcUrl"
           rules={[
@@ -79,9 +88,15 @@ export const CustomTestnetForm = ({
             },
           ]}
         >
-          <Input autoComplete="off" type="url" disabled={disabled} />
+          <Input
+            classNames={{ input: styles.input }}
+            autoComplete="off"
+            type="url"
+            disabled={disabled}
+          />
         </Form.Item>
         <Form.Item
+          className="mb-16"
           label={t('page.customTestnet.CustomTestnetForm.nativeTokenSymbol')}
           name="nativeTokenSymbol"
           rules={[
@@ -93,13 +108,22 @@ export const CustomTestnetForm = ({
             },
           ]}
         >
-          <Input autoComplete="off" disabled={disabled} />
+          <Input
+            classNames={{ input: styles.input }}
+            autoComplete="off"
+            disabled={disabled}
+          />
         </Form.Item>
         <Form.Item
+          className="mb-16"
           label={t('page.customTestnet.CustomTestnetForm.blockExplorerUrl')}
           name="scanLink"
         >
-          <Input autoComplete="off" disabled={disabled} />
+          <Input
+            classNames={{ input: styles.input }}
+            autoComplete="off"
+            disabled={disabled}
+          />
         </Form.Item>
       </Form>
     </div>

@@ -44,13 +44,13 @@ export const MarginModePopup: React.FC<MarginModePopupProps> = ({
   return (
     <Popup
       placement="bottom"
-      height={380}
+      size={380}
       isSupportDarkMode
-      bodyStyle={{ padding: 0 }}
-      destroyOnClose
+      styles={{ body: { padding: 0 } }}
+      destroyOnHidden
       push={true}
       closable
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
     >
       <div className="flex flex-col h-full bg-r-neutral-bg2 rounded-t-[16px]">

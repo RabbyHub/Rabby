@@ -129,8 +129,8 @@ export const MiniOneKeyAction: React.FC<Props> = ({
     return (
       <>
         <Popup
-          height={320}
-          visible={disconnectTipsModal}
+          size={320}
+          open={disconnectTipsModal}
           closable
           onCancel={() => {
             setDirectSigning(false);
@@ -138,8 +138,10 @@ export const MiniOneKeyAction: React.FC<Props> = ({
             // props.onCancel?.();
           }}
           title={t('page.dashboard.hd.onekeyIsDisconnected')}
-          maskStyle={{
-            backgroundColor: 'transparent',
+          styles={{
+            mask: {
+              backgroundColor: 'transparent',
+            },
           }}
           getContainer={getContainer}
         >
@@ -206,8 +208,8 @@ export const MiniOneKeyAction: React.FC<Props> = ({
   return (
     <>
       <Popup
-        height={'auto'}
-        visible={disconnectTipsModal}
+        size={'auto'}
+        open={disconnectTipsModal}
         closable
         onCancel={() => {
           setDirectSigning(false);

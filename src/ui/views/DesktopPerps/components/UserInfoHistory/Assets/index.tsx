@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ColumnType } from 'antd/lib/table';
+import { ColumnType } from 'antd/es/table';
 import BigNumber from 'bignumber.js';
 import { usePerpsAccount } from '@/ui/views/Perps/hooks/usePerpsAccount';
 import { useRabbySelector } from '@/ui/store';

@@ -309,7 +309,7 @@ export const ImportOrCreatedSuccess = () => {
           isCreated && isSeedPhrase && store.seedPhrase ? (
             <Button
               size="large"
-              type="ghost"
+              ghost
               onClick={handleBackup}
               className={clsx(
                 'mt-12',

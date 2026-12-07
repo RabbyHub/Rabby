@@ -1,13 +1,12 @@
 import IconUnknown from '@/ui/assets/token-default.svg';
 import { Popup } from '@/ui/component';
 import ChainSelectorModal from '@/ui/component/ChainSelector/Modal';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { formatAmount, useWallet } from '@/ui/utils';
 import { findChain, getChainList } from '@/utils/chain';
 import { CHAINS_ENUM } from '@/types/chain';
 import { useRequest, useSetState } from 'ahooks';
-import { Button, Form, Input, InputRef, message } from 'antd';
-import { useForm } from 'antd/lib/form/Form';
+import { Button, Form, Input, InputRef, message, Tooltip } from 'antd';
+import { useForm } from 'antd/es/form/Form';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loading3QuartersOutlined } from '@ant-design/icons';
@@ -220,16 +219,16 @@ export const AddCustomTestnetTokenContent = ({
                         alt=""
                         className="w-[24px] h-[24px] rounded-full"
                       />
-                      <TooltipWithMagnetArrow
+                      <Tooltip
                         title={chain?.name}
-                        className="rectangle w-[max-content]"
+                        classNames={{ root: 'w-[max-content]' }}
                       >
                         <img
                           className="w-14 h-14 absolute right-[-2px] bottom-[-2px] rounded-full"
                           src={chain?.logo || IconUnknown}
                           alt={chain?.name}
                         />
-                      </TooltipWithMagnetArrow>
+                      </Tooltip>
                     </div>
                     <div className="text-r-neutral-title1 text-[13px] leading-[16px] font-medium">
                       {formatAmount(token.amount || 0)} {token.symbol}
@@ -303,9 +302,9 @@ export const AddCustomTestnetTokenPopup = ({
   return (
     <>
       <Popup
-        visible={visible}
+        open={visible}
         closable={false}
-        height={500}
+        size={500}
         onClose={onClose}
         className="add-custom-token-popup"
         push={false}
@@ -314,13 +313,13 @@ export const AddCustomTestnetTokenPopup = ({
             {t('page.dashboard.assets.AddTestnetToken.title')}
           </div>
         }
-        maskStyle={
-          isDarkTheme
+        styles={{
+          mask: isDarkTheme
             ? {
                 backgroundColor: 'transparent',
               }
-            : undefined
-        }
+            : undefined,
+        }}
       >
         <AddCustomTestnetTokenContent
           visible={visible}

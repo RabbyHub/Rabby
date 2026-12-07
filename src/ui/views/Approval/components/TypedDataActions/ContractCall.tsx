@@ -10,11 +10,12 @@ import ViewMore from '../Actions/components/ViewMore';
 import { ProtocolListItem } from '../Actions/components/ProtocolListItem';
 import { SecurityListItem } from '../Actions/components/SecurityListItem';
 import IconQuestionMark from 'ui/assets/sign/tx/question-mark.svg';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 import { isSameAddress } from '@/ui/utils';
 import { SubCol, SubRow, SubTable } from '../Actions/components/SubTable';
 import { ContractRequireData } from '@rabby-wallet/rabby-action';
 import styles from './ContractCall.module.css';
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
 
 const ContractCall = ({
   requireData,
@@ -125,9 +126,9 @@ const ContractCall = ({
               <span className="break-all" title={operation || '-'}>
                 {operation || '-'}
               </span>
-              <TooltipWithMagnetArrow
-                inApproval
-                overlayClassName="rectangle w-[max-content]"
+              <Tooltip
+                align={APPROVAL_TOOLTIP_ALIGN}
+                classNames={{ root: 'w-[max-content]' }}
                 title={
                   operation
                     ? t('page.signTypedData.contractCall.operationDecoded')
@@ -135,7 +136,7 @@ const ContractCall = ({
                 }
               >
                 <img src={IconQuestionMark} className="w-12 ml-6" />
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             </div>
           </Row>
         </Col>

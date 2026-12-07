@@ -9,7 +9,8 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.svg';
 
-type Props = ModalProps & {
+type Props = Omit<ModalProps, 'onCancel'> & {
+  onCancel?(): void;
   nftDetail?: NFTDetail;
   status?: 'success' | 'failed' | 'pending';
   pendingPromise?: Promise<any>;
@@ -131,18 +132,20 @@ export const ResultModal: React.FC<Props> = (props) => {
       width={400}
       centered
       footer={null}
-      bodyStyle={{
-        maxHeight: 'unset',
-        padding: 0,
-      }}
-      maskStyle={{
-        background: 'rgba(0, 0, 0, 0.30)',
-        backdropFilter: 'blur(8px)',
+      styles={{
+        body: {
+          maxHeight: 'unset',
+          padding: 0,
+        },
+        mask: {
+          background: 'rgba(0, 0, 0, 0.30)',
+          backdropFilter: 'blur(8px)',
+        },
       }}
       closable={false}
       className="modal-support-darkmode"
       closeIcon={<RcIconCloseCC className="w-[20px] h-[20px]" />}
-      destroyOnClose
+      destroyOnHidden
     >
       <Content {...props} />
     </Modal>

@@ -4,21 +4,14 @@
   flex-direction: column;
   overflow: hidden;
 
-  & :global(.ant-table-wrapper) {
+  & .spin {
     flex: 1;
     overflow: hidden;
     display: flex;
     flex-direction: column;
   }
 
-  & :global(.ant-spin-nested-loading) {
-    flex: 1;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-
-  & :global(.ant-spin-container) {
+  & .spinContainer {
     flex: 1;
     overflow: hidden;
     display: flex;
@@ -40,24 +33,14 @@
     min-width: 100%;
   }
 
-  & :global(.ant-table-container) {
-    flex: 1;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-
-  & :global(.ant-table-container):after {
+  & .section:after {
     box-shadow: none !important;
   }
 
   & :global(.ant-table-header) {
     flex-shrink: 0;
 
-    &
-      :global(.ant-table-thead)
-      > tr
-      > th:global(.ant-table-cell-scrollbar):last-child {
+    & .thead > tr > th:global(.ant-table-cell-scrollbar):last-child {
       padding: 0;
       border: none;
       background: transparent;
@@ -76,7 +59,7 @@
     }
   }
 
-  & :global(.ant-table-thead) > tr > th {
+  & .thead > tr > th {
     color: var(--rb-neutral-secondary, #9a9ca9);
     font-size: 12px;
     line-height: 14px;
@@ -148,7 +131,7 @@
     }
   }
 
-  & :global(.ant-table-tbody) > tr > td {
+  & .tbody > tr > td {
     /* Set from the rowHeight prop. */
     height: var(--common-table-row-height);
     vertical-align: middle;
@@ -164,7 +147,9 @@
     &:last-child {
       padding-right: 12px;
     }
+  }
 
+  & :global(.rabby-table-body-wrapper) > tr > td {
     & :global(.is-long-bg) {
       background: linear-gradient(
         to right,
@@ -183,15 +168,18 @@
     }
   }
 
-  & :global(.ant-table-tbody) > tr > td:global(.ant-table-cell-row-hover) {
+  &
+    :global(.rabby-table-body-wrapper)
+    > tr
+    > td:global(.ant-table-cell-row-hover) {
     /* background-color: transparent; */
     background-color: var(--rb-neutral-bg-3, #e0e5ec);
   }
-  & :global(.ant-table-tbody) > tr:global(.ant-table-row):hover > td {
+  & .tbody > tr.bodyRow:hover > td {
     background-color: var(--rb-neutral-bg-3, #e0e5ec);
   }
 
-  & :global(.ant-table-tbody) {
+  & .tbody {
     & td:global(.ant-table-column-sort) {
       background-color: transparent;
     }
@@ -209,13 +197,13 @@
   & :global(.virtual-table-header) {
     flex-shrink: 0;
 
-    & :global(.ant-table-wrapper) {
+    & :global(.rabby-table-root) {
       & :global(.ant-table) {
         background-color: transparent;
       }
     }
 
-    & :global(.ant-table-thead) > tr > th {
+    & :global(.rabby-table-header-wrapper) > tr > th {
       color: var(--rb-neutral-secondary, #9a9ca9);
       font-size: 12px;
       line-height: 14px;
@@ -284,7 +272,7 @@
     }
 
     /* Hide the empty body in header-only table */
-    & :global(.ant-table-tbody) {
+    & :global(.rabby-table-body-wrapper) {
       display: none;
     }
   }

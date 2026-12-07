@@ -59,23 +59,22 @@ export const useBatchRevokeModal = ({
   const node = React.useMemo(() => {
     return (
       <Modal
-        visible={visible}
+        open={visible}
         className="confirm-revoke-modal"
         closable={false}
-        maskClosable={true}
+        mask={{ closable: true }}
         centered={true}
         width={964}
-        okCancel={false}
-        destroyOnClose
+        destroyOnHidden
         onCancel={handleCancel}
-        maskStyle={
-          isDesktop
+        styles={{
+          mask: isDesktop
             ? {
                 background: 'rgba(0, 0, 0, 0.30)',
                 backdropFilter: 'blur(8px)',
               }
-            : undefined
-        }
+            : undefined,
+        }}
       >
         <RevokeTable
           {...props}

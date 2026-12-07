@@ -42,7 +42,7 @@ export const RevokeActionButton: React.FC<{
 
       {task.status === 'active' && (
         <Button
-          type="ghost"
+          ghost
           className={clsx(
             buttonBaseClass,
             'border-r-blue-default text-r-blue-default',
