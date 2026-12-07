@@ -3616,7 +3616,37 @@
     },
     "bunker": {
       "__skip_translation": true,
-      "refused": "This address is sealed by bunker mode. Signing would permanently reveal its public key, so nothing was signed. Use a different address, or retire this one from its address page."
+      "title": "Bunker mode (all addresses)",
+      "refused": "This address is sealed by bunker mode. Signing would permanently reveal its public key, so nothing was signed. Use a different address, or retire this one from its address page.",
+      "exposed": "Public key visible",
+      "sealed": "Sealed",
+      "noExposure": "No exposure recorded",
+      "maybeExposed": "May have signed before",
+      "reason": {
+        "attempted": "A signature was started with this address. Check it, or retire it to use it in bunker mode.",
+        "nonce": "This address has sent a transaction, so its public key can be worked out. This does not mean your funds are at risk today.",
+        "retired": "You retired this address. Treat its public key as visible on every network."
+      },
+      "notChecked": "Not checked yet. Checking asks Rabby's servers about this address on each built-in network. Networks you added are not checked.",
+      "incomplete": "Could not finish the check: {{count}} networks did not answer. {{names}}",
+      "noneFound": "No transactions found on {{count}} networks, and no signed messages in Rabby's history. We cannot see what other wallets signed with this address.",
+      "noneFoundHistoryFull": "No transactions found on {{count}} networks. Rabby's history of signed messages is full, so older ones were dropped and this address may have signed for a website. We also cannot see what other wallets signed.",
+      "signedMessages": "Rabby's history shows {{count}} messages signed for websites with this address. Those sites can work out its public key. Retire it to use it in bunker mode.",
+      "check": "Check networks",
+      "checking": "Checking networks...",
+      "checkingMany": "Checking address {{current}} of {{total}}...",
+      "checkFailed": "The check failed. Try again.",
+      "enableTitle": "Turn on bunker mode",
+      "enableResult": "Addresses found in use: {{exposed}}. They keep working. Addresses that will be sealed: {{sealed}}.",
+      "enableResultIncomplete": "Found in use: {{exposed}}. Will be sealed: {{sealed}}, including {{incomplete}} not fully checked (some networks did not answer).",
+      "enableRefuse": "A sealed address cannot sign anything, including website logins, until I retire it.",
+      "enableLimit": "This only covers this copy of Rabby. It does not move funds or protect addresses already in use.",
+      "disableTitle": "Turn off bunker mode",
+      "disableWarning": "Every sealed address will be able to sign again. One signature reveals its public key for good.",
+      "retire": "Retire address",
+      "retireTitle": "Retire address ending in {{tail}}",
+      "retireExposed": "After its next signature, this address's public key is visible on every network.",
+      "retirePermanent": "This cannot be reversed. I should use a new address for future deposits."
     },
     "addressDetail": {
       "add-to-whitelist": "Add to Whitelist",

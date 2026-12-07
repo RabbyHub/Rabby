@@ -80838,6 +80838,7 @@
   "src/ui/views/AddressDetail/index.tsx": {
     "enable": true,
     "require": [
+      "node_modules/@tanstack/react-query/build/modern/useQuery.js",
       "node_modules/ahooks/es/useMemoizedFn/index.js",
       "node_modules/antd/es/button/index.js",
       "node_modules/antd/es/form/index.js",
@@ -80874,6 +80875,7 @@
       "src/ui/hooks/usePopupContainer.tsx",
       "src/ui/hooks/usePreference.ts",
       "src/ui/hooks/useSearchParams.ts",
+      "src/ui/query/queryKey.ts",
       "src/ui/state/whitelist.ts",
       "src/ui/store.ts",
       "src/ui/utils/account.ts",
