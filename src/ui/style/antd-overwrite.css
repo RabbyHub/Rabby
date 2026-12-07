@@ -406,6 +406,8 @@
 
 .ant-switch-disabled {
   background: rgba(180, 189, 204, 0.3);
+  /* antd 4's value. antd 6 uses its global opacityLoading (0.65) here. */
+  opacity: 0.4;
 }
 
 .ant-switch-checked {

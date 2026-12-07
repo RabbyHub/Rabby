@@ -452,7 +452,12 @@
     height: 24px;
     top: -2px;
     left: -2px;
+    /*
+     * antd colors the handle with `--ant-switch-handle-bg`, which it defines
+     * only on the class its own Switch adds. This RcSwitch has no such class.
+     */
     &::before {
+      background-color: #fff;
       border-radius: 50%;
       border: 1px solid #d9dee5;
       box-shadow: 0px 1px 2px rgba(29, 40, 109, 0.1);
