@@ -8,11 +8,49 @@ const MIXPANEL_TOKEN = process.env.RABBY_MIXPANEL_TOKEN;
 // cannot run in the MV3 service worker, and it loads modules from Mixpanel's
 // CDN, which MV3 forbids. This host is for US-resident projects; EU and India
 // projects use api-eu.mixpanel.com and api-in.mixpanel.com.
-const TRACK_ENDPOINT = 'https://api.mixpanel.com/track';
+// ip=1 has Mixpanel derive City, Region and Country from the request's IP
+// address, as the SDK does by default. Mixpanel does not store the address.
+const TRACK_ENDPOINT = 'https://api.mixpanel.com/track?ip=1';
 
 const DISTINCT_ID_STORAGE_KEY = 'mixpanelDistinctId';
 
 type EventProperties = Record<string, string | number | boolean | undefined>;
+
+// First match wins. Android user agents also contain "Linux".
+const OPERATING_SYSTEMS: Array<[string, RegExp]> = [
+  ['Windows', /Windows/],
+  ['Android', /Android/],
+  ['Chrome OS', /CrOS/],
+  ['Mac OS X', /Mac/],
+  ['Linux', /Linux/],
+];
+
+// First match wins. Edge and Opera user agents also contain "Chrome/".
+const BROWSERS: Array<[string, RegExp]> = [
+  ['Opera', /OPR\/(\d+)/],
+  ['Microsoft Edge', /Edg\/(\d+)/],
+  ['Firefox', /Firefox\/(\d+)/],
+  ['Chrome', /Chrome\/(\d+)/],
+];
+
+// /track does not read the User-Agent header, so the client sends these, as
+// the SDK does. The names match the SDK's so reports group them the same way.
+export const getClientProperties = (userAgent: string) => {
+  const properties: EventProperties = {};
+  const os = OPERATING_SYSTEMS.find(([, pattern]) => pattern.test(userAgent));
+  if (os) {
+    properties.$os = os[0];
+  }
+  for (const [name, pattern] of BROWSERS) {
+    const match = userAgent.match(pattern);
+    if (match) {
+      properties.$browser = name;
+      properties.$browser_version = Number(match[1]);
+      break;
+    }
+  }
+  return properties;
+};
 
 export class MixpanelAnalytics {
   private token?: string;
@@ -45,6 +83,7 @@ export class MixpanelAnalytics {
           event: name,
           properties: {
             ...properties,
+            ...getClientProperties(navigator.userAgent),
             token: this.token,
             distinct_id: await this.getOrCreateDistinctId(),
             time,
