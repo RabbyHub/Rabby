@@ -380,7 +380,7 @@ function getColumnsForContract({
             }
             {...(!isDanger &&
               !isWarning && {
-                visible: false,
+                open: false,
               })}
             // // leave here for debug
             // {...(isDanger || isWarning) && {
@@ -478,7 +478,7 @@ function getColumnsForContract({
             }
             {...(!isDanger &&
               !isWarning && {
-                visible: false,
+                open: false,
               })}
             // // leave here for debug
             // {...(isDanger || isWarning) && {

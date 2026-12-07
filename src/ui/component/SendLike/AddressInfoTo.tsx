@@ -145,7 +145,7 @@ export function AddressInfoTo({
                     : ''
                 }
                 {...(!toAddressPositiveTips?.inWhitelist && {
-                  visible: false,
+                  open: false,
                 })}
               >
                 <div className="relative">
@@ -205,7 +205,7 @@ export function AddressInfoTo({
                       </div>
                     }
                     {...(!showBorderdDesc && {
-                      visible: false,
+                      open: false,
                     })}
                   >
                     <div className="flex flex-col justify-center items-start">

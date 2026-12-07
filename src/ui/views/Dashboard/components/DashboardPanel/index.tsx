@@ -124,7 +124,7 @@ const SortablePanelItem: React.FC<{
     >
       {item.disabled ? (
         <Tooltip
-          {...(item.commingSoonBadge && { visible: false })}
+          {...(item.commingSoonBadge && { open: false })}
           title={item.disableReason || t('page.dashboard.home.comingSoon')}
           classNames={{ root: 'rectangle direction-tooltip' }}
           autoAdjustOverflow={false}
