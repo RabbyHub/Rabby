@@ -1,6 +1,6 @@
 # Bunker mode for Rabby: design spec
 
-Draft 3, 4 December 2026, after a red-team review and a review of the built code. Written against Rabby v0.94.19, commit `e1931e2c`.
+Draft 3, 4 December 2026, after a red-team review and a review of the built code. Updated 7 December 2026 after a review of the screens: completed signatures are recorded, the refusal shows before the Sign button, and a damaged record can be replaced. Written against Rabby v0.94.19, commit `e1931e2c`.
 Status: Part 1 is built and tested, not audited. Parts 2 and 3 below are the first design. They were replaced by the mover, in [../mover/SPEC.md](../mover/SPEC.md), which is a separate pull request.
 
 ## The idea
@@ -40,27 +40,31 @@ So the interface never says "safe". It says "exposed", "no signature found" or "
 
 ### The record
 
-[`bunker.ts`](../../src/background/service/bunker.ts): 121 lines, 14 passing tests of its own. It stores `enabled` and a reason for each recorded address. Entries are never removed, including when an account is deleted.
+[`bunker.ts`](../../src/background/service/bunker.ts): 162 lines, 21 passing tests of its own. It stores `enabled` and a reason for each recorded address. Entries are never removed, including when an account is deleted.
 
 | What is recorded for the address | Mode off | Mode on |
 |---|---|---|
-| Nothing | Recorded as "attempted", then signs | **Refused** |
+| Nothing | Recorded as "attempted" before the key is used, then signs | **Refused** |
 | Attempted (may have been cancelled) | Signs | **Refused** until retired or found exposed |
+| Signed: a keyring returned a signature | Signs | Signs |
 | Exposed: used on chain, or retired | Signs | Signs |
 
 Messages signed for websites also reveal the key, to that site. Rabby keeps a short history of them (the last 100, in this copy of Rabby only). The status reports how many it holds for the address, and whether the history is at its limit (older messages were then dropped), so the screen can say so. It does not unseal: a window can write that history without the password, so the owner retires the address instead. Messages signed in another wallet cannot be seen at all.
 
 - The storage write completes before the key is used. Rabby's usual store does not wait for its write (`src/background/utils/persistStore.ts`, `persistStorage`), so this module awaits `storage.set` itself.
 - A cancelled signature never unseals an address. It only stops the address being offered as a fresh destination.
+- A completed one does. After the keyring returns a signature, `afterSign` records the address as "signed", and it keeps signing when the mode is switched on. Its public key is already out, so sealing it would protect nothing and would lock the owner out of an address in daily use. If that write fails, the entry stays in memory until the wallet restarts.
+- "Signed" is only known from the moment this code runs. An address that signed before that, or in another wallet, has no entry until the scan finds it or its owner retires it.
 - With the mode off, a failed write does not stop ordinary users from signing. The entry stays in memory, and switching the mode on fails until it is saved. A browser restart before that loses it.
 - Each check and its write run as one step, so a mode switch cannot slip between them.
 - `init()` runs in `restoreAppState` before `tryUnlock()`. If it has not completed, nothing signs.
+- A record that fails validation loads nothing, so nothing signs. The status then reports `damaged` and every address as sealed. The address page offers "Replace record" behind the password (`resetBunkerRecord`). It works only while the record cannot be loaded, and it writes an empty record with the mode on: every address is sealed until it is checked or retired, and addresses retired before must be retired again.
 - If storage was wiped, the record starts empty with the mode off. Not built: when a vault exists without a record, Rabby should say so and offer a new scan.
 - With the mode on and storage full, retiring and switching off both fail. Not built: the message should say to free space, because the funds are not lost.
 
 ### The guard
 
-Every signing method in `keyringService` already goes through `signWithPairingCredsPersistence` (`src/background/service/keyring/index.ts:885`): transactions, messages, personal messages, typed data and EIP-7702 authorizations. The guard goes at its top:
+Every signing method in `keyringService` already goes through `signWithPairingCredsPersistence` (`src/background/service/keyring/index.ts:885`): transactions, messages, personal messages, typed data and EIP-7702 authorizations. The guard goes at its top, and `afterSign` is called once the keyring has answered:
 
 ```ts
 if (!KEYRINGS_WITHOUT_OWN_KEY.includes(keyring?.type)) {
@@ -80,7 +84,7 @@ Changes outside the guard:
 | Keystone over USB can sign through `requestKeyring('signTransactionUrViaUSB')`, which skips the guard | It accepts only the request that a guarded signing call already put in Keystone's store |
 | A Keystone request made before the mode was switched on could still reach the device | Switching the mode on cancels any waiting Keystone request |
 | `requestHDKeyringByMnemonics` calls any method by name on the live seed keyring. A Rabby page that holds the seed phrase could sign through it; websites cannot reach it | It uses the same allowlist as `requestKeyring` |
-| `eth_getEncryptionPublicKey` publishes another elliptic curve key made from the same secret | Treated like a signature: refused when sealed, recorded when the mode is off |
+| `eth_getEncryptionPublicKey` publishes another elliptic curve key made from the same secret | Treated like a signature: refused when sealed, recorded as attempted before and as signed after |
 
 **Cut for size:** an earlier build recorded a Safe owner as exposed when its signature, made in another wallet, was imported. It was about 50 lines for a rare case. Without it such an owner stays sealed until retired, which is the cautious outcome.
 
@@ -90,7 +94,7 @@ Changes outside the guard:
 
 ### Gas Account
 
-While testing, Rabby signed a Gas Account login by itself, with no prompt, after an address with a gas balance was imported. That login reveals the public key. It goes through the guard, so with the mode on a sealed address is refused. With the mode off it is recorded as attempted.
+While testing, Rabby signed a Gas Account login by itself, with no prompt, after an address with a gas balance was imported. That login reveals the public key. It goes through the guard, so with the mode on a sealed address is refused. With the mode off it is recorded as attempted, then as signed once the login is made. So an address that Rabby logged in to Gas Account is not sealed when the mode is switched on later, and its page says it has signed.
 
 ### Finding exposed addresses
 
@@ -112,11 +116,19 @@ Switching the mode off also lets any sealed address sign, so it needs the passwo
 
 ### Copy
 
-All text is in `page.bunker` in `_raw/locales/en/messages.json`. It is English only for now, and other languages fall back to it. A website signature from a sealed address shows:
+All text is in `page.bunker` in `_raw/locales/en/messages.json`. It is English only for now, and other languages fall back to it. A signing request for a sealed address opens with the Sign button off and one line under it:
+
+> Sealed by bunker mode. This address can't sign.
+
+Cancel is the only action, and the website gets the usual user rejection. The screen reads `sealed` from `getBunkerStatus` and checks it before every other reason the button may be off, so gasless and Gas Account cannot switch it back on. The signing screen does not offer to retire the address: a website opens that screen, so the way out stays on the address page.
+
+The guard still refuses in the background whatever the screen shows. Its error is `transactionRejected` with `data: { bunker: 'sealed' }` and this message:
 
 > This address is sealed by bunker mode. Signing would permanently reveal its public key, so nothing was signed. Use a different address, or retire this one from its address page.
 
-Rabby puts this inside its standard failure window, titled "Fail to create: Please Retry" with a Retry button. Retrying is refused again until the address is retired. A window of its own would read better.
+If that reaches a waiting screen (private key, Ledger, imKey, the common hardware one), the title is "Not signed" with one button and no Retry. An earlier build showed it in Rabby's standard failure window, titled "Fail to create: Please Retry", where Retry could never work.
+
+**Limit:** flows that sign without the approval screen, such as the Gas Account login and Perps, are refused in the background and show whatever error they showed before.
 
 ## Part 2: Evacuate
 
@@ -215,7 +227,7 @@ Part 1 is measured. Parts 2 and 3 are estimates.
 
 | Change | Contents | Lines |
 |---|---|---|
-| 1. Seal (built) | `bunker.ts` 121, `exposure.ts` 60, `BunkerBar.tsx` 194, and 119 lines added to existing files, including 32 of text and 2 in the build's import list | 494, plus tests |
+| 1. Seal (built) | `bunker.ts` 162, `exposure.ts` 60, `BunkerBar.tsx` 240, `useBunkerSealed.tsx` 58, and the rest added to existing files: the guard, the controller methods, the signing screens and the text | 752 added in 21 files, plus tests |
 | 2. Evacuate | destination picker, backup check, plan screen, queue | about 400, plus tests |
 | 3. Spend and rotate | reuses the queue from 2 | about 150, plus tests |
 
@@ -229,11 +241,14 @@ Passing now, for Part 1:
 - The storage write finishes before the keyring is called.
 - Keystone USB cannot sign without a guarded request, and switching the mode on cancels a waiting one.
 - An added network cannot unseal an address.
-- A wrong password cannot switch the mode or retire an address.
+- A wrong password cannot switch the mode, retire an address or replace the record.
+- A completed signature is recorded as signed and that address signs with the mode on. A cancelled one stays attempted and sealed.
+- A damaged record reports every address as sealed, and the reset never replaces a record that loaded.
+- A sealed address keeps the Sign button off for every way of paying gas.
 - A static test fails if any background code outside the keyring folder calls a signing method on anything except `keyringService` or the wallet controller itself.
-- In a browser with a throwaway seed: sealed, website signature refused, retired, website signature accepted.
+- In a browser with a throwaway seed: sealed, website signature request opens with Sign off, retired, website signature accepted. An address that signed with the mode off signs after switching on. A record damaged by hand is replaced and comes back sealed.
 
-Not tested: any real hardware wallet.
+Not tested: any real hardware wallet. The "Not signed" title on the waiting screens has no test of its own and was not seen on a device. Only the tag on the refusal, which those screens read, is tested.
 
 Still to write, for Parts 2 and 3:
 
