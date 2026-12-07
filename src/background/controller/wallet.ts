@@ -575,6 +575,8 @@ export class WalletController extends BaseController {
    * and it only covers this copy of Rabby. The owner retires the address.
    * `historyFull`: the history is at its limit, so older messages were
    * dropped and a count of zero says little.
+   * `checked`: the last network check that found nothing, with how many
+   * networks answered and how many did not.
    */
   getBunkerStatus = (address: string) => {
     // `sealed`: a signature from this address would be refused right now.
@@ -587,6 +589,7 @@ export class WalletController extends BaseController {
         enabled: true,
         sealed: true,
         reason: undefined,
+        checked: undefined,
         messages: 0,
         historyFull: false,
       };
@@ -596,6 +599,7 @@ export class WalletController extends BaseController {
       enabled: bunkerService.isEnabled(),
       sealed: bunkerService.isSealed(address),
       reason: bunkerService.reasonFor(address),
+      checked: bunkerService.checkedFor(address),
       messages: signTextHistoryService.getHistory(address).length,
       historyFull: signTextHistoryService.isFull(),
     };
@@ -615,6 +619,14 @@ export class WalletController extends BaseController {
       })
     );
     if (result.exposed) await bunkerService.markExposed(address, 'nonce');
+    // Kept so the page can say what was checked without asking again.
+    else {
+      await bunkerService.markChecked(
+        address,
+        result.checked,
+        result.failed.length
+      );
+    }
     return result;
   };
 
