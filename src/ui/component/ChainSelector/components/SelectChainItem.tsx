@@ -91,7 +91,6 @@ export const SelectChainItem = forwardRef(
       <Tooltip
         trigger={['click', 'hover']}
         mouseEnterDelay={3}
-        classNames={{ root: clsx('rectangle') }}
         placement="top"
         title={finalDisabledTips}
         open={disabled ? undefined : false}

@@ -517,7 +517,6 @@ export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = (
                   })}
                 </div>
                 <Tooltip
-                  classNames={{ root: clsx('rectangle') }}
                   placement="top"
                   title={t(
                     'page.perps.depositAmountPopup.estReceiveTooltipV2',

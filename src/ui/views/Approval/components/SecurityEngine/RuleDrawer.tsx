@@ -138,7 +138,7 @@ const RuleDrawer = ({
             {valueTooltip ? (
               <Tooltip
                 align={APPROVAL_TOOLTIP_ALIGN}
-                classNames={{ root: 'rectangle w-[max-content]' }}
+                classNames={{ root: 'w-[max-content]' }}
                 title={valueTooltip}
               >
                 <img src={IconQuestionMark} className="inline-block ml-[3px]" />

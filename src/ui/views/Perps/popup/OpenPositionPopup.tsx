@@ -541,7 +541,7 @@ export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
             <div className="text-14 text-r-neutral-foot flex items-center gap-4 relative">
               {t('page.perps.size')}
               <Tooltip
-                classNames={{ root: 'rectangle w-[max-content]' }}
+                classNames={{ root: 'w-[max-content]' }}
                 placement="top"
                 title={t('page.perps.sizeTips')}
               >
@@ -696,7 +696,7 @@ export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
               <div className="text-13 text-r-neutral-body flex items-center gap-4 relative">
                 {t('page.perps.size')}
                 <Tooltip
-                  classNames={{ root: 'rectangle w-[max-content]' }}
+                  classNames={{ root: 'w-[max-content]' }}
                   placement="top"
                   title={t('page.perps.sizeTips')}
                 >
@@ -777,7 +777,6 @@ export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
               <div className="text-13 text-r-neutral-body flex items-center gap-4">
                 {t('page.perps.estimatedLiquidationPrice')}
                 <Tooltip
-                  classNames={{ root: clsx('rectangle') }}
                   placement="top"
                   title={t('page.perps.liquidationPriceTips')}
                   align={{ targetOffset: [0, 0] }}

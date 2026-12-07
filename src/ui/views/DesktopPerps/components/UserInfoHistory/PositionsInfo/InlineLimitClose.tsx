@@ -511,7 +511,7 @@ export const InlineLimitClose: React.FC<InlineLimitCloseProps> = ({
           title={limitOrdersTooltip}
           align={{ offset: [0, 4] }}
           placement="bottomRight"
-          // overlayClassName="rectangle"
+          classNames={{ arrow: 'hidden' }}
         >
           <span
             className={clsx(
@@ -536,7 +536,6 @@ export const InlineLimitClose: React.FC<InlineLimitCloseProps> = ({
       <ScrollAwareTooltip
         open={showPriceTooltip && isPriceValid && !!priceTooltipContent}
         placement="top"
-        classNames={{ root: 'rectangle' }}
         title={priceTooltipContent}
       >
         <ThousandsNativeInput
@@ -573,13 +572,11 @@ export const InlineLimitClose: React.FC<InlineLimitCloseProps> = ({
           !(showValidation && sizeNum <= 0)
         }
         placement="top"
-        classNames={{ root: 'rectangle' }}
         title={sizeTooltipContent}
       >
         <ScrollAwareTooltip
           open={sizeFocused}
           placement="bottom"
-          classNames={{ root: 'rectangle' }}
           title={
             <div className="flex items-center gap-[6px]">
               {CLOSE_PERCENTAGES.map((pct) => (

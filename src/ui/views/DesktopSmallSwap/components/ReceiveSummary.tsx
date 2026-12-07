@@ -126,7 +126,7 @@ export const ReceiveSummary: React.FC<ReceiveSummaryProps> = ({
                   />
                   <Tooltip
                     title={chain?.name}
-                    classNames={{ root: 'rectangle w-[max-content]' }}
+                    classNames={{ root: 'w-[max-content]' }}
                   >
                     <img
                       className="w-[10px] h-[10px] absolute right-[-1px] bottom-[-1px] rounded-full"
@@ -187,7 +187,7 @@ export const ReceiveSummary: React.FC<ReceiveSummaryProps> = ({
                 {chain?.logo ? (
                   <Tooltip
                     title={chain?.name}
-                    classNames={{ root: 'rectangle w-[max-content]' }}
+                    classNames={{ root: 'w-[max-content]' }}
                   >
                     <img
                       className="w-[18px] h-[18px] absolute right-[-1px] bottom-[-1px] rounded-full"

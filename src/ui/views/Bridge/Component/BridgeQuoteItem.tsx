@@ -93,7 +93,7 @@ export const BridgeQuoteItem = (props: QuoteItemProps) => {
   };
   return (
     <Tooltip
-      classNames={{ root: 'rectangle w-[max-content]' }}
+      classNames={{ root: 'w-[max-content]' }}
       placement="top"
       title={'Insufficient balance'}
       open={props.inSufficient && !props.onlyShow ? undefined : false}
@@ -140,7 +140,7 @@ export const BridgeQuoteItem = (props: QuoteItemProps) => {
               title={t('page.bridge.via-bridge', {
                 bridge: props.bridge.name,
               })}
-              classNames={{ root: 'rectangle w-max' }}
+              classNames={{ root: 'w-max' }}
               arrow={{ pointAtCenter: true }}
               open={props.onlyShow ? undefined : false}
             >
@@ -159,7 +159,7 @@ export const BridgeQuoteItem = (props: QuoteItemProps) => {
             {/* {props.shouldApproveToken &&  */}
             {props.shouldApproveToken && (
               <Tooltip
-                classNames={{ root: 'rectangle w-[max-content]' }}
+                classNames={{ root: 'w-[max-content]' }}
                 title={t('page.bridge.need-to-approve-token-before-bridge')}
                 arrow={{ pointAtCenter: true }}
                 placement="top"

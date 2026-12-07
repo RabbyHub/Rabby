@@ -173,10 +173,7 @@ export const TokenList = ({
             >
               <span>{l._netWorthStr}</span>
               {l.tip ? (
-                <Tooltip
-                  classNames={{ root: 'rectangle w-[max-content]' }}
-                  title={l.tip}
-                >
+                <Tooltip classNames={{ root: 'w-[max-content]' }} title={l.tip}>
                   <img src={IconTokenTip} className="w-12 ml-4" />
                 </Tooltip>
               ) : null}

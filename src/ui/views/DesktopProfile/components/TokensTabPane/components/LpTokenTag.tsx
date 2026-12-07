@@ -37,7 +37,6 @@ export const LpTokenTag = ({
 }) => {
   return (
     <Tooltip
-      classNames={{ root: 'rectangle' }}
       title={<Overlay protocolName={protocolName} />}
       mouseEnterDelay={0}
     >

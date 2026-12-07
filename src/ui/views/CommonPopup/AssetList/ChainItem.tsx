@@ -5,8 +5,6 @@ import React from 'react';
 import { ReactComponent as RcIconInfoCC } from '@/ui/assets/info-cc.svg';
 import { useTranslation } from 'react-i18next';
 import { Tooltip } from 'antd';
-import { useDocumentClass } from '@/ui/hooks/useDocumentClass';
-import styles from './ChainItem.module.css';
 
 export interface ChainItemType extends DisplayChainWithWhiteLogo {
   percent: number;
@@ -27,7 +25,6 @@ export const ChainItem: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation();
   const currentBalance = splitNumberByStep(usd_value.toFixed(2));
-  useDocumentClass(styles.globalActive);
 
   return (
     <div
@@ -38,7 +35,7 @@ export const ChainItem: React.FC<Props> = ({
         className
       )}
     >
-      <Tooltip classNames={{ root: 'rectangle' }} title={name}>
+      <Tooltip title={name}>
         <img
           className={clsx('w-16 h-16', {
             'opacity-30': inactive,

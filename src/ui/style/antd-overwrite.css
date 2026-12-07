@@ -534,23 +534,20 @@ textarea {
     padding: 8px 12px;
     background-color: black;
   }
-  /* antd draws the arrow (16px wide, an 8px tip) in this color. */
+  /*
+   * antd draws the arrow (16px wide, an 8px tip) in this color. To hide it,
+   * pass `classNames={{ arrow: 'hidden' }}`: `arrow={false}` also drops the
+   * room antd leaves for it and moves the bubble 8px closer.
+   */
   .ant-tooltip-arrow {
     --ant-tooltip-arrow-background-color: black;
-    display: none;
-  }
-  &.rectangle {
-    .ant-tooltip-arrow {
-      display: block;
-    }
   }
   /*
    * Perps popup portfolio breakdown: a light card per the design, not the
-   * black default. Scoped to .rectangle so the radius beats .rectangle's own
-   * rule regardless of source order. Dark colours are set by the explicit
-   * `html.dark` override below, not by a specificity tie.
+   * black default. In the dark theme the `html.dark` rule below outranks
+   * these colours and gives it the dark tooltip surface.
    */
-  &.rectangle.perps-portfolio-breakdown {
+  &.perps-portfolio-breakdown {
     .ant-tooltip-container {
       background-color: var(--r-neutral-bg-1);
       color: inherit;
@@ -562,17 +559,6 @@ textarea {
     }
     .ant-tooltip-arrow {
       --ant-tooltip-arrow-background-color: var(--r-neutral-bg-1);
-    }
-  }
-  &.hide-arrow {
-    .ant-tooltip-arrow {
-      display: none !important;
-    }
-  }
-
-  &.rounded-tooltip {
-    .ant-tooltip-arrow {
-      display: block !important;
     }
   }
   &.address-tooltip.address-tooltip-light {
@@ -602,23 +588,6 @@ html.dark .ant-tooltip:not(.disable-ant-overwrite) {
     color: var(--r-neutral-title-2);
   }
 
-  .ant-tooltip-arrow {
-    --ant-tooltip-arrow-background-color: var(--rb-neutral-bg-4);
-  }
-}
-
-/*
- * Dark mode for the same popover. Declared explicitly because the class
- * bump above (needed to beat .rectangle on radius) also outranks the
- * generic `html.dark` tooltip rule — a specificity tie can no longer
- * pick the dark colours for us. Tokens mirror that generic dark rule.
- */
-html.dark
-  .ant-tooltip:not(.disable-ant-overwrite).rectangle.perps-portfolio-breakdown {
-  .ant-tooltip-container {
-    background-color: var(--rb-neutral-bg-4);
-    color: var(--r-neutral-title-2);
-  }
   .ant-tooltip-arrow {
     --ant-tooltip-arrow-background-color: var(--rb-neutral-bg-4);
   }

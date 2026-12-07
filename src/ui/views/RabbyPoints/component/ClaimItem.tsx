@@ -55,7 +55,7 @@ export const ClaimItem = (props: ClaimItemProps) => {
           align={{
             targetOffset: [0, -8],
           }}
-          classNames={{ root: 'rectangle w-[max-content]' }}
+          classNames={{ root: 'w-[max-content]' }}
           title={t('page.rabbyPoints.claimItem.disabledTip')}
           open={showDisabledTip ? undefined : false}
         >

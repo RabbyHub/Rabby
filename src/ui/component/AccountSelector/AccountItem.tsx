@@ -244,7 +244,7 @@ export const AccountItem = memo(
         onClick={handleClick}
       >
         <Tooltip
-          classNames={{ root: 'rectangle addressType__tooltip' }}
+          classNames={{ root: 'addressType__tooltip' }}
           placement="topRight"
           title={
             !showWhitelistIcon
@@ -262,7 +262,7 @@ export const AccountItem = memo(
             />
             {showWhitelistIcon ? (
               <Tooltip
-                classNames={{ root: 'rectangle addressType__tooltip' }}
+                classNames={{ root: 'addressType__tooltip' }}
                 title="Whitelist Address"
               >
                 <div className="absolute w-[18px] h-[18px] whitelist-guard-bordered-view text-r-blue-default">

@@ -22,7 +22,7 @@ export const HelperTooltip = ({
     <Tooltip
       title={title}
       getTooltipContainer={inParent ? (dom) => dom : undefined}
-      rootClassName={cx('rectangle addressType__tooltip', rootClassName)}
+      rootClassName={cx('addressType__tooltip', rootClassName)}
       mouseEnterDelay={0}
       {...rest}
     >

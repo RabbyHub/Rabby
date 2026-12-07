@@ -69,7 +69,7 @@ export const PerpsTooltip: React.FC<PerpsTooltipProps> = ({
   ...rest
 }) => (
   <Tooltip
-    rootClassName={clsx('rectangle', styles.tooltip, rootClassName)}
+    rootClassName={clsx(styles.tooltip, rootClassName)}
     classNames={{ ...classNames, arrow: clsx(styles.arrow, classNames?.arrow) }}
     builtinPlacements={PLACEMENTS}
     {...rest}

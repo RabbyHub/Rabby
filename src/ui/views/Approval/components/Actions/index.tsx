@@ -85,7 +85,7 @@ const ActionItem = ({
             <Tooltip
               align={APPROVAL_TOOLTIP_ALIGN}
               placement="bottom"
-              classNames={{ root: 'rectangle w-[max-content]' }}
+              classNames={{ root: 'w-[max-content]' }}
               title={t('page.signTx.speedUpTooltip')}
             >
               <img

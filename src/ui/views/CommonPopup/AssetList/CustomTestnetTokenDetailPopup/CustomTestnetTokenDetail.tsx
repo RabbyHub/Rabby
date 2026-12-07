@@ -111,7 +111,7 @@ export const CustomTestnetTokenDetail = ({
               />
               <Tooltip
                 title={chain?.name}
-                classNames={{ root: 'rectangle w-[max-content]' }}
+                classNames={{ root: 'w-[max-content]' }}
               >
                 <img
                   className="w-14 h-14 absolute right-[-2px] bottom-[-2px] rounded-full"
@@ -262,7 +262,7 @@ export const CustomTestnetTokenDetail = ({
       ) : (
         <div className="flex flex-row justify-between J_buttons_area relative height-[70px] px-20 py-14 ">
           <Tooltip
-            classNames={{ root: 'rectangle token_swap__tooltip' }}
+            classNames={{ root: 'token_swap__tooltip' }}
             placement="topLeft"
             title={t('page.dashboard.tokenDetail.notSupported')}
           >

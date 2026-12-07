@@ -74,7 +74,7 @@ export const CancelTxPopup = ({ visible, onClose, onCancelTx, tx }: Props) => {
               <Tooltip
                 title={item.disabled ? item.tips || '' : ''}
                 key={item.value}
-                classNames={{ root: 'rectangle w-[max-content]' }}
+                classNames={{ root: 'w-[max-content]' }}
               >
                 <div
                   className={clsx(

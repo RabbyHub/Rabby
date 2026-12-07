@@ -111,7 +111,7 @@ export const TokenLogos = ({
       {chain?.logo ? (
         <Tooltip
           title={chain?.name}
-          classNames={{ root: clsx('rectangle w-[max-content]') }}
+          classNames={{ root: 'w-[max-content]' }}
           placement="top"
         >
           <div

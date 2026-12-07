@@ -15,7 +15,7 @@ export const PerpsTipLabel = ({
   children: React.ReactNode;
   placement?: TooltipProps['placement'];
 }) => (
-  <Tooltip classNames={{ root: 'rectangle' }} placement={placement} title={tip}>
+  <Tooltip placement={placement} title={tip}>
     <DashedUnderlineText needCursor={false}>{children}</DashedUnderlineText>
   </Tooltip>
 );

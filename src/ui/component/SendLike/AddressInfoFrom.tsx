@@ -70,8 +70,7 @@ export function AddressInfoFrom({
               {!!account && (
                 <Tooltip
                   classNames={{
-                    root:
-                      'address-tooltip address-tooltip-light rounded-tooltip',
+                    root: 'address-tooltip address-tooltip-light',
                   }}
                   title={<MarkedHeadTailAddress address={account.address} />}
                 >

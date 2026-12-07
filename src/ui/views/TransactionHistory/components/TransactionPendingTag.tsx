@@ -75,7 +75,7 @@ export const TransactionPendingTag = ({
         <SvgPendingSpin className="icon icon-pending-spin" />
         {t('page.activities.signedTx.status.pendingBroadcastFailed')}{' '}
         <Tooltip
-          classNames={{ root: 'rectangle w-[max-content]' }}
+          classNames={{ root: 'w-[max-content]' }}
           placement="top"
           align={{
             offset: [20, -8],
@@ -107,7 +107,7 @@ export const TransactionPendingTag = ({
       <SvgPendingSpin className="icon icon-pending-spin" />
       {t('page.activities.signedTx.status.pendingBroadcast')}{' '}
       <Tooltip
-        classNames={{ root: 'rectangle w-[max-content]' }}
+        classNames={{ root: 'w-[max-content]' }}
         placement="top"
         align={{
           offset: [20, -8],

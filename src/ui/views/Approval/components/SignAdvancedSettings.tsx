@@ -189,7 +189,6 @@ export const SignAdvancedSettings = ({
               </p>
               <div className="expanded gas-limit-panel-wrapper widget-has-ant-input">
                 <Tooltip
-                  classNames={{ root: 'rectangle' }}
                   title={
                     disabled
                       ? t('page.signTx.gasNotRequireForSafeTransaction')

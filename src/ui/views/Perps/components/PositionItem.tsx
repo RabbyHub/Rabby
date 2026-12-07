@@ -136,7 +136,6 @@ export const PositionItem: React.FC<{
               {side} {leverageText}
             </span>
             <Tooltip
-              classNames={{ root: 'rectangle' }}
               placement="top"
               title={
                 leverageType === 'cross'

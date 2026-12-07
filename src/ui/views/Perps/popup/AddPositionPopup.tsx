@@ -270,7 +270,6 @@ export const AddPositionPopup: React.FC<AddPositionPopupProps> = ({
                     : t('page.perps.isolated')}
                   {leverageType === 'cross' && (
                     <Tooltip
-                      classNames={{ root: 'rectangle' }}
                       placement="top"
                       title={t('page.perps.crossMarginLiqPriceTip')}
                     >
@@ -356,7 +355,7 @@ export const AddPositionPopup: React.FC<AddPositionPopupProps> = ({
               <span className="text-r-neutral-body text-[13px] leading-[16px] flex items-center gap-4">
                 {t('page.perpsDetail.PerpsAddPositionPopup.totalSize')}
                 <Tooltip
-                  classNames={{ root: 'rectangle w-[max-content]' }}
+                  classNames={{ root: 'w-[max-content]' }}
                   placement="top"
                   title={t('page.perpsDetail.PerpsAddPositionPopup.sizeTips')}
                 >
@@ -375,7 +374,7 @@ export const AddPositionPopup: React.FC<AddPositionPopupProps> = ({
               <span className="text-r-neutral-body text-[13px] leading-[16px] flex items-center gap-4">
                 {t('page.perpsDetail.PerpsEditMarginPopup.liqPrice')}
                 <Tooltip
-                  classNames={{ root: 'rectangle w-[max-content]' }}
+                  classNames={{ root: 'w-[max-content]' }}
                   placement="top"
                   title={t(
                     'page.perpsDetail.PerpsAddPositionPopup.liquidationPriceTips'

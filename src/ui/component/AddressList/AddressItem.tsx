@@ -192,7 +192,7 @@ const AddressItemContent = memo(
           >
             {showImportIcon && (
               <Tooltip
-                classNames={{ root: 'rectangle addressType__tooltip' }}
+                classNames={{ root: 'addressType__tooltip' }}
                 placement="topRight"
                 align={{ offset: [12, -3] }}
                 title={formatAddressTooltip(

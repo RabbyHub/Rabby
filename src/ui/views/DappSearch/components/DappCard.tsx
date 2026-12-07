@@ -67,7 +67,7 @@ export const DappCard = ({
                 <Tooltip
                   getPopupContainer={() => ref.current || document.body}
                   classNames={{
-                    root: 'rectangle dapp-search-card-tooltip',
+                    root: 'dapp-search-card-tooltip',
                     container: styles.tooltipContainer,
                     arrow: styles.tooltipArrow,
                   }}

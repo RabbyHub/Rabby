@@ -669,7 +669,7 @@ const TitleWithInfoTooltip = ({
       {head}
       <span className="whitespace-nowrap">
         {tail}
-        <Tooltip classNames={{ root: 'rectangle' }} title={tooltip}>
+        <Tooltip title={tooltip}>
           <RcIconInfoCC className="inline-block align-middle ml-[4px] w-[14px] h-[14px] text-r-neutral-foot hover:text-r-blue-default" />
         </Tooltip>
       </span>

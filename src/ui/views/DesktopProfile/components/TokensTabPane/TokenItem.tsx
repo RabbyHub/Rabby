@@ -102,7 +102,6 @@ export const TokenItemAsset: React.FC<Props> = ({
         />
         <Tooltip
           title={chain?.name}
-          classNames={{ root: 'rectangle' }}
           styles={{
             root: {
               padding: 0,
@@ -179,7 +178,6 @@ export const TestnetTokenItemAsset: React.FC<TestnetTokenItemProps> = ({
         />
         <Tooltip
           title={chain?.name}
-          classNames={{ root: 'rectangle' }}
           styles={{
             root: {
               padding: 0,

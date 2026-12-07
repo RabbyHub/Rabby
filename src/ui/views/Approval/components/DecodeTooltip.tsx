@@ -17,7 +17,7 @@ export const DecodeTooltip = ({ title }: { title: React.ReactNode }) => {
       ref={ref}
       placement="bottom"
       getPopupContainer={(trigger) => trigger.parentElement ?? document.body}
-      classNames={{ root: 'rectangle w-[max-content] decode-tooltip' }}
+      classNames={{ root: 'w-[max-content] decode-tooltip' }}
       styles={
         arrowLeft === undefined ? undefined : { arrow: { left: arrowLeft } }
       }

@@ -1,6 +1,5 @@
 import { Tooltip, TooltipProps } from 'antd';
 import { CHAINS_ENUM } from '@/types/chain';
-import clsx from 'clsx';
 import React, { useEffect, useState, useRef } from 'react';
 import { useWallet } from '@/ui/utils';
 import { findChain, findChainByEnum } from '@/utils/chain';
@@ -97,7 +96,6 @@ const ChainIcon = ({
     return (
       <Tooltip
         placement="top"
-        classNames={{ root: clsx('rectangle') }}
         {...tooltipProps}
         title={
           customRPC && showCustomRPCToolTip ? (
@@ -140,7 +138,6 @@ const ChainIcon = ({
       <div className="chain-icon-comp relative">
         <Tooltip
           placement="top"
-          classNames={{ root: clsx('rectangle') }}
           title={chainItem?.name}
           align={{
             offset: [0, -6],
@@ -156,7 +153,6 @@ const ChainIcon = ({
         </Tooltip>
         <Tooltip
           placement="top"
-          classNames={{ root: clsx('rectangle') }}
           {...tooltipProps}
           title={
             customRPC && showCustomRPCToolTip ? (

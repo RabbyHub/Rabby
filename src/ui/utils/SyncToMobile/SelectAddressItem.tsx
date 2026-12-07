@@ -47,7 +47,6 @@ export const SelectAddressItem: React.FC<{
 
   return (
     <Tooltip
-      classNames={{ root: 'rectangle' }}
       title={
         disabled === BAN_REASONS.NOT_ALLOWED
           ? t('page.syncToMobile.disableSelectAddress', {
@@ -107,7 +106,6 @@ export const SelectAddressItem: React.FC<{
               )}
               {onClick && whitelistEnable && isInWhiteList && (
                 <Tooltip
-                  classNames={{ root: 'rectangle' }}
                   placement="top"
                   title={t('component.Contact.AddressItem.whitelistedTip')}
                 >

@@ -80,10 +80,7 @@ const TokenWithChain = ({ token, chain }: { token: string; chain: string }) => {
         fallback={IconUnknown}
         preview={false}
       />
-      <Tooltip
-        title={chainItem?.name}
-        classNames={{ root: 'rectangle w-[max-content]' }}
-      >
+      <Tooltip title={chainItem?.name} classNames={{ root: 'w-[max-content]' }}>
         <img
           className="w-12 h-12 absolute right-[-4px] bottom-[-4px] rounded-full"
           src={chainItem?.logo || IconUnknown}
@@ -293,7 +290,7 @@ export const PendingTxItem = forwardRef<
                       />
                       <Tooltip
                         title={sendChainItem?.name}
-                        classNames={{ root: 'rectangle w-[max-content]' }}
+                        classNames={{ root: 'w-[max-content]' }}
                       >
                         <img
                           className="w-12 h-12 absolute right-[-4px] bottom-[-4px] rounded-full"

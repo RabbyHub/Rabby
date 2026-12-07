@@ -33,10 +33,7 @@ export const TokenItemAsset: React.FC<Props> = ({ item, hideChain }) => {
           fallback={IconUnknown}
           preview={false}
         />
-        <Tooltip
-          title={chain?.name}
-          classNames={{ root: 'rectangle w-[max-content]' }}
-        >
+        <Tooltip title={chain?.name} classNames={{ root: 'w-[max-content]' }}>
           <img
             className="w-16 h-16 absolute right-[-2px] bottom-[-2px] rounded-full"
             src={chain?.logo || IconUnknown}

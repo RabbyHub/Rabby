@@ -115,7 +115,7 @@ export const OriginInfo: React.FC<Props> = ({
           />
           <Tooltip
             align={APPROVAL_TOOLTIP_ALIGN}
-            classNames={{ root: 'rectangle w-[max-content]' }}
+            classNames={{ root: 'w-[max-content]' }}
             title={currentChain.name}
           >
             <img

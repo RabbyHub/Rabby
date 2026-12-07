@@ -132,7 +132,7 @@ const ContractCall = ({
               </span>
               <Tooltip
                 align={APPROVAL_TOOLTIP_ALIGN}
-                classNames={{ root: 'rectangle w-[max-content]' }}
+                classNames={{ root: 'w-[max-content]' }}
                 title={
                   requireData.call.func
                     ? t('page.signTx.contractCall.operationABIDesc')

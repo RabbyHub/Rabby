@@ -184,7 +184,6 @@ export const CurrentConnection = memo((props: CurrentConnectionProps) => {
                   {site.isMetamaskMode ? (
                     <Tooltip
                       placement="top"
-                      classNames={{ root: 'rectangle' }}
                       align={{
                         offset: [0, -4],
                       }}
@@ -269,7 +268,6 @@ export const CurrentConnection = memo((props: CurrentConnectionProps) => {
                 {site.isMetamaskMode ? (
                   <Tooltip
                     placement="top"
-                    classNames={{ root: 'rectangle' }}
                     align={{
                       offset: [0, -4],
                     }}

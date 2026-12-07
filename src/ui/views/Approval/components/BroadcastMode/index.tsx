@@ -236,7 +236,7 @@ export const BroadcastMode = ({
           {options.map((option) => (
             <Tooltip
               title={option.tips || ''}
-              classNames={{ root: 'rectangle w-[max-content]' }}
+              classNames={{ root: 'w-[max-content]' }}
               align={{
                 offset: [0, 26],
               }}

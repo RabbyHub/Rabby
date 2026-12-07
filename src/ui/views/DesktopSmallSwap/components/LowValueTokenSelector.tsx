@@ -132,11 +132,7 @@ export const LowValueTokenSelector: React.FC<LowValueTokenSelectorProps> = ({
     }
     return (
       <div className="flex justify-end">
-        <Tooltip
-          classNames={{ root: 'rectangle' }}
-          title={item.message}
-          placement="top"
-        >
+        <Tooltip title={item.message} placement="top">
           {item.status === 'idle' && <ThemeIcon src={RcIconStatusIdle} />}
           {item.status === 'pending' && <ThemeIcon src={RcIconStatusPending} />}
           {item.status === 'success' && <ThemeIcon src={RcIconStatusSuccess} />}
@@ -293,7 +289,7 @@ export const LowValueTokenSelector: React.FC<LowValueTokenSelectorProps> = ({
                         />
                         <Tooltip
                           title={chain?.name}
-                          classNames={{ root: 'rectangle w-[max-content]' }}
+                          classNames={{ root: 'w-[max-content]' }}
                         >
                           <img
                             className="w-[14px] h-[14px] absolute right-[-2px] bottom-[-2px] rounded-full"

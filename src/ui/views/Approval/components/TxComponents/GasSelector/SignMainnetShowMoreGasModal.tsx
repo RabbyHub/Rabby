@@ -189,7 +189,7 @@ export const SignMainnetShowMoreGasModal = ({
 
                 <Tooltip
                   placement="top"
-                  classNames={{ root: 'rectangle w-[max-content]' }}
+                  classNames={{ root: 'w-[max-content]' }}
                   title={
                     !noCustomRPCEnabled
                       ? t('page.signTx.BroadcastMode.tips.customRPC')

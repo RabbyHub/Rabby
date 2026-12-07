@@ -91,7 +91,7 @@ export const SubmitActions: React.FC<Props> = ({
         </div>
       ) : (
         <Tooltip
-          classNames={{ root: 'rectangle sign-tx-forbidden-tooltip' }}
+          classNames={{ root: 'sign-tx-forbidden-tooltip' }}
           align={SIGN_BUTTON_TOOLTIP_ALIGN}
           // below Popup / Modal (1000) so an open drawer covers the always-on tooltip
           zIndex={999}

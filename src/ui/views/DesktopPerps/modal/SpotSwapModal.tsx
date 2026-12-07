@@ -372,7 +372,7 @@ export const SpotSwapModal: React.FC<SpotSwapModalProps> = ({
                   <span className="text-13 text-rb-neutral-foot gap-4 flex items-center">
                     {t('page.perps.PerpsSpotSwap.estReceive')}
                     <Tooltip
-                      classNames={{ root: 'rectangle w-[max-content]' }}
+                      classNames={{ root: 'w-[max-content]' }}
                       placement="top"
                       title={t('page.perps.PerpsSpotSwap.estReceiveTooltip')}
                     >

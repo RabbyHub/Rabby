@@ -60,7 +60,7 @@ function ViewMessageTriggerForEoa({
   return (
     <Tooltip
       classNames={{
-        root: 'rectangle J_tipInputData text-r-neutral-title-2 text-[12px]',
+        root: 'J_tipInputData text-r-neutral-title-2 text-[12px]',
       }}
       placement="topLeft"
       arrow={{ pointAtCenter: true }}
@@ -125,7 +125,7 @@ function ViewMessageTriggerForContract({
       {!isLoadingExplain && explain?.abi && (
         <Tooltip
           classNames={{
-            root: 'rectangle J_tipInputData text-r-neutral-title-2 text-[12px]',
+            root: 'J_tipInputData text-r-neutral-title-2 text-[12px]',
           }}
           placement="topLeft"
           arrow={{ pointAtCenter: true }}
@@ -252,7 +252,7 @@ export const HistoryItem = ({ data, onViewInputData }: HistoryItemProps) => {
         {isScam && (
           <Tooltip
             title={t('page.transactions.txHistory.scamToolTip')}
-            classNames={{ root: 'rectangle w-[max-content]' }}
+            classNames={{ root: 'w-[max-content]' }}
           >
             <div className="tag-scam opacity-50">{t('global.scamTx')}</div>
           </Tooltip>

@@ -36,7 +36,7 @@ const TokenWithChain = ({ token, chain }: { token: string; chain: string }) => {
         width={20}
         height={20}
       />
-      <Tooltip title={chainItem?.name} classNames={{ root: 'rectangle w-max' }}>
+      <Tooltip title={chainItem?.name} classNames={{ root: 'w-max' }}>
         <img
           className="absolute left-[10px] top-[-2px] h-12 w-12 rounded-full object-cover"
           src={chainItem?.logo || IconUnknown}

@@ -44,7 +44,7 @@ export const HistoryItem = ({
         {isScam && (
           <Tooltip
             title={t('page.transactions.txHistory.scamToolTip')}
-            classNames={{ root: 'rectangle w-[max-content]' }}
+            classNames={{ root: 'w-[max-content]' }}
           >
             <div className="tag-scam opacity-50">{t('global.scamTx')}</div>
           </Tooltip>

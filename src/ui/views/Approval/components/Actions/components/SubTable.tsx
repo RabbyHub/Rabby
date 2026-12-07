@@ -100,7 +100,7 @@ export const SubRow = ({
         <Tooltip
           align={APPROVAL_TOOLTIP_ALIGN}
           title={tip}
-          classNames={{ root: 'rectangle w-[max-content]' }}
+          classNames={{ root: 'w-[max-content]' }}
         >
           <img
             src={IconQuestionMark}

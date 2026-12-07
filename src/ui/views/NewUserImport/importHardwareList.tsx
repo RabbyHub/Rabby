@@ -123,7 +123,6 @@ export const ImportHardwareList = () => {
             <Tooltip
               title={item.tipI18nKey ? t(item.tipI18nKey) : undefined}
               key={item.type + index}
-              classNames={{ root: 'rectangle' }}
             >
               <Item
                 key={item.type + index}

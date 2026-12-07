@@ -337,7 +337,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
                     />
                     <Tooltip
                       title={currentChain?.name}
-                      classNames={{ root: 'rectangle w-[max-content]' }}
+                      classNames={{ root: 'w-[max-content]' }}
                     >
                       <img
                         className="w-14 h-14 absolute right-[-2px] bottom-[-2px] rounded-full"
@@ -372,7 +372,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
                         preview={false}
                       />
                       <Tooltip
-                        classNames={{ root: 'rectangle w-[max-content]' }}
+                        classNames={{ root: 'w-[max-content]' }}
                         title={(token.amount || 0).toString()}
                         placement="bottom"
                       >
@@ -387,7 +387,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
                         title={`≈ $${(
                           token.amount * token.price || 0
                         ).toString()}`}
-                        classNames={{ root: 'rectangle w-[max-content]' }}
+                        classNames={{ root: 'w-[max-content]' }}
                         placement="bottom"
                       >
                         <div className="balance-value-usd truncate text-r-neutral-body text-15 font-normal">
@@ -440,7 +440,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
                     />
                     <Tooltip
                       title={currentChain?.name}
-                      classNames={{ root: 'rectangle w-[max-content]' }}
+                      classNames={{ root: 'w-[max-content]' }}
                     >
                       <img
                         className="w-14 h-14 absolute right-[-2px] bottom-[-2px] rounded-full"
@@ -594,7 +594,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
             </Button>
             <Tooltip
               align={APPROVAL_TOOLTIP_ALIGN}
-              classNames={{ root: 'rectangle w-[max-content]' }}
+              classNames={{ root: 'w-[max-content]' }}
               title={addButtonStatus.reason}
             >
               <Button

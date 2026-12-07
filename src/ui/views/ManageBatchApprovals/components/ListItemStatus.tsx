@@ -52,7 +52,6 @@ export const ListItemStatus: React.FC<{
         )}
         {data.$status?.status === 'fail' && (
           <Tooltip
-            classNames={{ root: 'rectangle' }}
             align={{
               offset: [16, -8],
             }}

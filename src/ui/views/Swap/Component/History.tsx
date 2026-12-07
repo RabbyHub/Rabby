@@ -146,7 +146,10 @@ const Transaction = forwardRef<HTMLDivElement, TransactionProps>(
         <div className="flex justify-between items-center pb-8 border-b-[0.5px] border-solid border-rabby-neutral-line">
           <div className="flex items-center text-12 font-medium text-r-neutral-title-1">
             {isPending && (
-              <Tooltip title={t('page.swap.pendingTip')}>
+              <Tooltip
+                title={t('page.swap.pendingTip')}
+                classNames={{ arrow: 'hidden' }}
+              >
                 <div className="flex items-center">
                   <img
                     src={ImgPending}
@@ -160,7 +163,10 @@ const Transaction = forwardRef<HTMLDivElement, TransactionProps>(
               </Tooltip>
             )}
             {isCompleted && (
-              <Tooltip title={t('page.swap.completedTip')}>
+              <Tooltip
+                title={t('page.swap.completedTip')}
+                classNames={{ arrow: 'hidden' }}
+              >
                 <div className="flex items-center mr-6">
                   <img src={ImgCompleted} className="w-[14px] h-[14px] mr-6" />
                   <span>{t('page.swap.Completed')}</span>

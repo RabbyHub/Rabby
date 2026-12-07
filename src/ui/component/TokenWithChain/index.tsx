@@ -70,7 +70,7 @@ const TokenWithChain = ({
           <Tooltip
             title={chain?.name}
             classNames={{
-              root: clsx('rectangle w-[max-content]', chainClassName),
+              root: clsx('w-[max-content]', chainClassName),
             }}
             placement="top"
           >
@@ -144,10 +144,7 @@ export const IconWithChain = ({
       {!hideChainIcon &&
         (!hideConer || chain?.id) &&
         (isShowChainTooltip ? (
-          <Tooltip
-            title={chain?.name}
-            classNames={{ root: 'rectangle w-[max-content]' }}
-          >
+          <Tooltip title={chain?.name} classNames={{ root: 'w-[max-content]' }}>
             <img
               className={cn(CHAIN_SYMBOL, chainClassName)}
               src={chain?.logo || IconUnknown}

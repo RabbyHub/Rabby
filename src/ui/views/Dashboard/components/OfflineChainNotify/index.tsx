@@ -140,7 +140,7 @@ export const OfflineChainNotify = ({
 
             <Tooltip
               placement="bottom"
-              classNames={{ root: 'rectangle w-[max-content]' }}
+              classNames={{ root: 'w-[max-content]' }}
               title={t('page.dashboard.offlineChain.tips', {
                 chain: chainInfo.name,
                 date: dayjs.unix(e.offline_at).format('YYYY/MM/DD'),

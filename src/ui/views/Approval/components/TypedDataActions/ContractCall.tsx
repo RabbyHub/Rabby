@@ -128,7 +128,7 @@ const ContractCall = ({
               </span>
               <Tooltip
                 align={APPROVAL_TOOLTIP_ALIGN}
-                classNames={{ root: 'rectangle w-[max-content]' }}
+                classNames={{ root: 'w-[max-content]' }}
                 title={
                   operation
                     ? t('page.signTypedData.contractCall.operationDecoded')

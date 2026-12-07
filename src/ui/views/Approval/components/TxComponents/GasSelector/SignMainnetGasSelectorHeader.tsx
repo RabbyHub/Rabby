@@ -631,7 +631,7 @@ export const SignMainnetGasSelectorHeader = ({
     displayGasMethod === 'gasAccount' ? (
       <Tooltip
         placement="top"
-        classNames={{ root: 'rectangle w-[max-content]' }}
+        classNames={{ root: 'w-[max-content]' }}
         title={
           <div onClick={(e) => e.stopPropagation()}>
             <div>{t('page.signTx.gasAccount.description')}</div>

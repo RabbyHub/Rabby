@@ -12,7 +12,6 @@ import {
 import React, { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-import { useDocumentClass } from '@/ui/hooks/useDocumentClass';
 import styles from './index.module.css';
 
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
@@ -96,7 +95,6 @@ export const AddressTypeCard = ({
   const [form] = useForm();
   const [_alias, setAlias] = useAlias(address);
   const inputRef = useRef<InputRef>(null);
-  useDocumentClass(styles.tooltipGlobalActive);
   const showCexInfo = useMemo(() => {
     return cexInfo.id && cexInfo.isDeposit && type === KEYRING_CLASS.WATCH;
   }, [cexInfo, type]);

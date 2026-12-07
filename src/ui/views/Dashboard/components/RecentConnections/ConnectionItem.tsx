@@ -42,7 +42,7 @@ export const Item = memo(
               />
               <Tooltip
                 title={chainItem?.name}
-                classNames={{ root: 'rectangle w-[max-content]' }}
+                classNames={{ root: 'w-[max-content]' }}
               >
                 <img
                   className="connect-chain"

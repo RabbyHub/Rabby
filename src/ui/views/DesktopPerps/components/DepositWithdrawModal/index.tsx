@@ -300,7 +300,6 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
                     </span>
                     {isHypeWithdraw && Number(hypeTransferFee) > 0 && (
                       <Tooltip
-                        classNames={{ root: clsx('rectangle') }}
                         placement="top"
                         title={t(
                           'page.perps.depositAmountPopup.hypeActivationFeeTip',
@@ -478,7 +477,6 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
                 <>
                   <div className="flex items-center justify-between text-13">
                     <Tooltip
-                      classNames={{ root: clsx('rectangle') }}
                       placement="top"
                       title={t(
                         isHypeWithdraw
@@ -533,7 +531,6 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
                       </span>
                     ) : (
                       <Tooltip
-                        classNames={{ root: clsx('rectangle') }}
                         placement="top"
                         title={t(
                           'page.perps.depositAmountPopup.estReceiveTooltipNoTimeV2',

@@ -483,7 +483,6 @@ const Content: React.FC<Props> = (props) => {
               })}
               <Tooltip
                 title={t('page.desktopProfile.nft.acceptModal.platformFeeTips')}
-                classNames={{ root: 'rectangle' }}
               >
                 <RcIconInfoCC />
               </Tooltip>
@@ -525,7 +524,6 @@ const Content: React.FC<Props> = (props) => {
                       ? t('page.desktopProfile.nft.acceptModal.creatorFeeTips1')
                       : t('page.desktopProfile.nft.acceptModal.creatorFeeTips')
                   }
-                  classNames={{ root: 'rectangle' }}
                 >
                   <RcIconInfoCC className="ml-[2px] mr-[4px]" />
                 </Tooltip>

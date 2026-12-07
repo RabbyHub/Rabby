@@ -378,12 +378,7 @@ export const PositionSizeInputAndSliderV2: React.FC<PositionSizeInputAndSliderV2
         </span>
       </div>
 
-      <Tooltip
-        open={showTooltip}
-        placement="topLeft"
-        classNames={{ root: 'rectangle' }}
-        title={tooltipContent}
-      >
+      <Tooltip open={showTooltip} placement="topLeft" title={tooltipContent}>
         {/* Input: accepts "1.5" (numeric) or "50%" (percent) */}
         <div className="flex">
           <DesktopPerpsInputV2

@@ -363,7 +363,6 @@ const PositionTpSlContent: React.FC<ContentProps> = ({
 
   const positionHint = (
     <Tooltip
-      classNames={{ root: 'rectangle' }}
       placement="top"
       title={t('page.perpsPro.positionTpSl.introPositionDesc')}
     >

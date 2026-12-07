@@ -74,6 +74,5 @@
 
   .desktop-perps-floating-widget-tooltip-arrow {
     --ant-tooltip-arrow-background-color: var(--rb-neutral-bg-2) !important;
-    display: block !important;
   }
 }

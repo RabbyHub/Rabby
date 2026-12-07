@@ -50,7 +50,7 @@ export const DesktopHistoryItem = ({ data }: HistoryItemProps) => {
       {isScam && (
         <Tooltip
           title={t('page.transactions.txHistory.scamToolTip')}
-          classNames={{ root: 'rectangle w-[max-content]' }}
+          classNames={{ root: 'w-[max-content]' }}
         >
           <div
             className="tag-scam absolute top-0 text-[12px] leading-[14px] text-r-neutral-foot left-0 px-[6px] py-[3px] bg-r-neutral-card2"

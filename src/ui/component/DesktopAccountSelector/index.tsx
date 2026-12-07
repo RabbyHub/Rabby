@@ -420,7 +420,7 @@ const AccountItem: React.FC<{
   }, [clearinghouseState]);
 
   return (
-    <Tooltip title={tips} classNames={{ root: 'rectangle' }}>
+    <Tooltip title={tips}>
       <div className={clsx(!isLast ? 'pb-[12px]' : '', 'group min-h-[1px]')}>
         <div
           className={cn(

@@ -285,7 +285,7 @@ const TokenLabel = ({
       {isFake && (
         <Tooltip
           align={APPROVAL_TOOLTIP_ALIGN}
-          classNames={{ root: 'rectangle w-[max-content]' }}
+          classNames={{ root: 'w-[max-content]' }}
           title={t('page.signTx.fakeTokenAlert')}
         >
           <img src={IconFake} className="icon icon-fake w-12" />
@@ -294,7 +294,7 @@ const TokenLabel = ({
       {isScam && (
         <Tooltip
           align={APPROVAL_TOOLTIP_ALIGN}
-          classNames={{ root: 'rectangle w-[max-content]' }}
+          classNames={{ root: 'w-[max-content]' }}
           title={t('page.signTx.scamTokenAlert')}
         >
           <img src={IconScam} className="icon icon-scam w-14" />
@@ -322,7 +322,7 @@ const Address = ({
       <Tooltip
         align={APPROVAL_TOOLTIP_ALIGN}
         title={address}
-        classNames={{ root: 'rectangle w-[max-content]' }}
+        classNames={{ root: 'w-[max-content]' }}
       >
         <div className="address-box" id={id}>
           {ellipsis(address)}
@@ -362,7 +362,7 @@ const AddressWithCopy = ({
       <Tooltip
         align={APPROVAL_TOOLTIP_ALIGN}
         title={address}
-        classNames={{ root: 'rectangle w-[max-content]' }}
+        classNames={{ root: 'w-[max-content]' }}
       >
         <span
           className={clsx({

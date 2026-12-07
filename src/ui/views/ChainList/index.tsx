@@ -16,7 +16,7 @@ const List = ({ list }: { list: Chain[] }) => {
               <img src={item.logo} alt="" />
               <Tooltip
                 title={item.name}
-                classNames={{ root: 'rectangle w-[max-content]' }}
+                classNames={{ root: 'w-[max-content]' }}
               >
                 <span className="overflow-hidden text-ellipsis">
                   {item.name}

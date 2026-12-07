@@ -85,7 +85,7 @@ export const RemovedTokenActions = ({
                 <Tooltip
                   title={action.disabledReason || ''}
                   open={action.disabledReason ? undefined : false}
-                  classNames={{ root: 'rectangle w-[max-content]' }}
+                  classNames={{ root: 'w-[max-content]' }}
                 >
                   <span className="flex items-center gap-16">
                     <span className="shrink-0 w-20 h-20">

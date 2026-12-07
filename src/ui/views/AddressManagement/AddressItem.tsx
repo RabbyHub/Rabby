@@ -196,7 +196,6 @@ const AddressItem = memo(
               )}
             >
               <Tooltip
-                classNames={{ root: 'rectangle' }}
                 placement="topRight"
                 align={{ offset: [12, -3] }}
                 title={formatAddressTooltip(

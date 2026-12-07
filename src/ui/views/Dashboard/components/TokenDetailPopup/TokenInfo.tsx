@@ -240,7 +240,7 @@ const ChainAndName = ({
           </span>
           <div className="relative">
             <Tooltip
-              classNames={{ root: 'rectangle w-[max-content]' }}
+              classNames={{ root: 'w-[max-content]' }}
               title={t('page.dashboard.tokenDetail.fdvTips')}
             >
               <ThemeIcon
@@ -305,7 +305,6 @@ const ListSiteAndCex = ({
             {newArr.map((item, index) => (
               <div key={index} className="relative">
                 <Tooltip
-                  classNames={{ root: 'rectangle' }}
                   title={
                     <div className="flex flex-row items-center gap-4">
                       <div className="text-r-neutral-title-2 text-13">

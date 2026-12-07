@@ -616,7 +616,7 @@ function MnemonicsInputs({
                 onMouseLeave={() => handleMouseLeave(idx)}
               >
                 <Tooltip
-                  classNames={{ root: 'rectangle w-[max-content]' }}
+                  classNames={{ root: 'w-[max-content]' }}
                   align={{ offset: [0, 12] }}
                   title={word}
                   placement="top"

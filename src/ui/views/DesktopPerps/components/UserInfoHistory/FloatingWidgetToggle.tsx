@@ -138,7 +138,7 @@ export const FloatingWidgetToggle = () => {
         placement="top"
         trigger="hover"
         classNames={{
-          root: 'desktop-perps-floating-widget-tooltip rectangle',
+          root: 'desktop-perps-floating-widget-tooltip',
           container: 'desktop-perps-floating-widget-tooltip-container',
           arrow: 'desktop-perps-floating-widget-tooltip-arrow',
         }}

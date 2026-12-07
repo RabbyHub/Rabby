@@ -88,7 +88,6 @@ const HistoryItem = ({
       <div className="text-14 font-medium text-r-neutral-title-1 flex items-center gap-4 justify-center">
         {source === 'gas_account_airdrop' && (
           <Tooltip
-            classNames={{ root: clsx('rectangle') }}
             align={{ targetOffset: [0, 0] }}
             title="Gas Reward for active users"
           >

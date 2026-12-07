@@ -556,7 +556,6 @@ export const SignMainnetCustomGasSheet = ({
           {t('page.signTx.gasPriceTitle')}
         </div>
         <Tooltip
-          classNames={{ root: 'rectangle' }}
           title={
             disabled ? t('page.signTx.gasNotRequireForSafeTransaction') : null
           }
@@ -598,10 +597,7 @@ export const SignMainnetCustomGasSheet = ({
                       />
                     )
                   ) : (
-                    <Tooltip
-                      title={new BigNumber(item.price / 1e9).toFixed()}
-                      classNames={{ root: 'rectangle' }}
-                    >
+                    <Tooltip title={new BigNumber(item.price / 1e9).toFixed()}>
                       <div>
                         {new BigNumber(item.price / 1e9).toFixed().slice(0, 8)}
                       </div>
@@ -674,7 +670,6 @@ export const SignMainnetCustomGasSheet = ({
                       <li>{t('page.signTx.eip1559Desc2')}</li>
                     </ol>
                   }
-                  classNames={{ root: 'rectangle' }}
                 >
                   <IconInfoSVG className="mt-2 ml-2 text-r-neutral-foot" />
                 </Tooltip>
@@ -686,7 +681,6 @@ export const SignMainnetCustomGasSheet = ({
                     ? t('page.signTx.maxPriorityFeeDisabledAlert')
                     : undefined
                 }
-                classNames={{ root: 'rectangle' }}
               >
                 <div className="priority-slider-body">
                   <Input

@@ -309,7 +309,7 @@ export const DexQuoteItem = (
 
   return (
     <Tooltip
-      classNames={{ root: 'rectangle w-[max-content]' }}
+      classNames={{ root: 'w-[max-content]' }}
       placement="top"
       title={
         gasFeeTooHigh
@@ -366,7 +366,7 @@ export const DexQuoteItem = (
               {!!preExecResult?.shouldApproveToken && (
                 <Tooltip
                   arrow={{ pointAtCenter: true }}
-                  classNames={{ root: 'rectangle w-[max-content]' }}
+                  classNames={{ root: 'w-[max-content]' }}
                   title={t('page.swap.need-to-approve-token-before-swap')}
                 >
                   <img
@@ -489,7 +489,7 @@ function CheckedIcon({ size = 16 }: { size?: number }) {
   return (
     <Tooltip
       arrow={{ pointAtCenter: true }}
-      classNames={{ root: clsx('rectangle', 'w-[max-content]') }}
+      classNames={{ root: 'w-[max-content]' }}
       title={t('page.swap.by-transaction-simulation-the-quote-is-valid')}
     >
       <img src={ImgVerified} style={{ width: size, height: size }} />

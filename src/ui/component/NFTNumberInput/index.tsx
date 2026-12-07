@@ -69,7 +69,6 @@ const NumberInput = forwardRef<InputRef, Props>(
           ref={inputEl}
         />
         <Tooltip
-          classNames={{ root: 'rectangle' }}
           placement="bottomRight"
           arrow={{ pointAtCenter: true }}
           title={

@@ -222,7 +222,7 @@ const Content: React.FC<SpotSwapContentProps> = ({
             {t('page.perps.PerpsSpotSwap.estReceive')}:{receiveAmountStr}{' '}
             {toCoin}
             <Tooltip
-              classNames={{ root: 'rectangle w-[max-content]' }}
+              classNames={{ root: 'w-[max-content]' }}
               placement="top"
               title={t('page.perps.PerpsSpotSwap.estReceiveTooltip')}
             >

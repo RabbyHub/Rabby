@@ -1408,7 +1408,7 @@ export const Main = () => {
               />
             )}
             <Tooltip
-              classNames={{ root: 'rectangle w-[max-content]' }}
+              classNames={{ root: 'w-[max-content]' }}
               title={
                 !isSupportedChain && externalDapps.length < 1
                   ? t('component.externalSwapBrideDappPopup.noDapps')

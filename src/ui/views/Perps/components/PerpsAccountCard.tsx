@@ -292,7 +292,7 @@ export const PerpsAccountCard: React.FC<PerpsAccountCardProps> = ({
                   所以两者包在同一个 span 里作为触发元素，色类放在 span 上让 -cc 图标继承。 */}
               <div className="flex items-center relative">
                 <Tooltip
-                  classNames={{ root: 'rectangle perps-portfolio-breakdown' }}
+                  classNames={{ root: 'perps-portfolio-breakdown' }}
                   // Popover flush with the label's left edge (Figma); the
                   // arrow still points at the trigger's centre.
                   placement="bottomLeft"

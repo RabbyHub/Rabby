@@ -301,7 +301,6 @@ export const BridgeShowMore = ({
                     offset: [10, -8],
                   }}
                   placement={'topRight'}
-                  classNames={{ root: 'rectangle' }}
                   title={
                     <div className="flex flex-col gap-4 py-[5px] text-13">
                       <div>
@@ -405,7 +404,6 @@ export const BridgeShowMore = ({
             name={
               <Tooltip
                 placement={'topLeft'}
-                classNames={{ root: 'rectangle' }}
                 title={t('page.swap.preferMEVTip')}
               >
                 <span>{t('page.swap.preferMEV')}</span>
@@ -418,7 +416,6 @@ export const BridgeShowMore = ({
               arrow={{ pointAtCenter: true }}
               // Arrow center: 13px right inset + half its 22px container.
               align={{ offset: [24, -12] }}
-              classNames={{ root: 'rectangle' }}
               title={t('page.swap.preferMEVTip')}
             >
               <Switch

@@ -333,7 +333,6 @@ export const PerpsWithdrawPopup: React.FC<PerpsWithdrawPopupProps> = ({
               })}
               {isHypeWithdraw && Number(hypeTransferFee) > 0 && (
                 <Tooltip
-                  classNames={{ root: 'rectangle' }}
                   placement="topLeft"
                   title={t(
                     'page.perps.depositAmountPopup.hypeActivationFeeTip',
@@ -443,7 +442,6 @@ export const PerpsWithdrawPopup: React.FC<PerpsWithdrawPopupProps> = ({
                 })}
               </span>
               <Tooltip
-                classNames={{ root: 'rectangle' }}
                 placement="top"
                 title={t(
                   isHypeWithdraw
@@ -477,7 +475,6 @@ export const PerpsWithdrawPopup: React.FC<PerpsWithdrawPopupProps> = ({
                 : `${t('page.perps.fee')} : $1.00`}
             </div>
             <Tooltip
-              classNames={{ root: 'rectangle' }}
               placement="top"
               title={t(
                 isHypeWithdraw

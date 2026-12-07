@@ -223,7 +223,7 @@ export const AddCustomTestnetTokenContent = ({
                       />
                       <Tooltip
                         title={chain?.name}
-                        classNames={{ root: 'rectangle w-[max-content]' }}
+                        classNames={{ root: 'w-[max-content]' }}
                       >
                         <img
                           className="w-14 h-14 absolute right-[-2px] bottom-[-2px] rounded-full"

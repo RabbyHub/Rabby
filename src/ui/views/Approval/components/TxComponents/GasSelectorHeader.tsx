@@ -876,7 +876,7 @@ const GasSelectorHeader = ({
                     </span>
                   </div>
                   <Tooltip
-                    classNames={{ root: 'rectangle max-w-max' }}
+                    classNames={{ root: 'max-w-max' }}
                     open={isGasAccountHovering}
                     title={
                       <>
@@ -950,7 +950,7 @@ const GasSelectorHeader = ({
                         <Tooltip
                           align={APPROVAL_TOOLTIP_ALIGN}
                           title={t('page.signTx.l2GasEstimateTooltip')}
-                          classNames={{ root: 'rectangle w-[max-content]' }}
+                          classNames={{ root: 'w-[max-content]' }}
                         >
                           <img
                             src={IconQuestionMark}
@@ -1048,7 +1048,6 @@ const GasSelectorHeader = ({
             {t('page.signTx.gasPriceTitle')}
           </div>
           <Tooltip
-            classNames={{ root: 'rectangle' }}
             title={
               disabled ? t('page.signTx.gasNotRequireForSafeTransaction') : null
             }
@@ -1097,7 +1096,6 @@ const GasSelectorHeader = ({
                     ) : (
                       <Tooltip
                         title={new BigNumber(item.price / 1e9).toFixed()}
-                        classNames={{ root: clsx('rectangle') }}
                       >
                         <div>
                           {new BigNumber(item.price / 1e9)
@@ -1173,7 +1171,6 @@ const GasSelectorHeader = ({
                         <li>{t('page.signTx.eip1559Desc2')}</li>
                       </ol>
                     }
-                    classNames={{ root: 'rectangle' }}
                   >
                     <IconInfoSVG className="mt-2 ml-2 text-r-neutral-foot" />
                   </Tooltip>
@@ -1184,7 +1181,6 @@ const GasSelectorHeader = ({
                       ? t('page.signTx.maxPriorityFeeDisabledAlert')
                       : undefined
                   }
-                  classNames={{ root: 'rectangle' }}
                 >
                   <div className="priority-slider-body">
                     <Input
@@ -1257,7 +1253,6 @@ export const GasMethod = (props: {
   } = props;
   return (
     <Tooltip
-      classNames={{ root: 'rectangle' }}
       title={tips}
       open={tips ? undefined : false}
       placement="topLeft"

@@ -259,7 +259,7 @@ const CustomTestnetList = ({
         return chain ? (
           <div className="chain-list-item relative" key={item.id + 'tooltip'}>
             <Tooltip
-              classNames={{ root: 'rectangle w-[max-content]' }}
+              classNames={{ root: 'w-[max-content]' }}
               trigger={['click']}
               align={{
                 offset: [0, 22],

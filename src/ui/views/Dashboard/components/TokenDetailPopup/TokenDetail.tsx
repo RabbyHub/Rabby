@@ -324,7 +324,7 @@ const TokenDetail = ({
       return (
         <div className="flex flex-row justify-between J_buttons_area relative height-[70px] px-20 py-14 ">
           <Tooltip
-            classNames={{ root: 'rectangle w-[max-content]' }}
+            classNames={{ root: 'w-[max-content]' }}
             placement="top"
             arrow={{ pointAtCenter: true }}
             title={tipsFromTokenSelect || ''}
@@ -525,7 +525,7 @@ const TokenDetail = ({
               {chain?.logo ? (
                 <Tooltip
                   title={chain?.name || ''}
-                  classNames={{ root: 'rectangle w-[max-content]' }}
+                  classNames={{ root: 'w-[max-content]' }}
                 >
                   <img
                     className="w-14 h-14 absolute right-[-2px] bottom-[-2px] rounded-full"
@@ -606,7 +606,7 @@ const TokenDetail = ({
                   <Tooltip
                     align={{ viewportOffset: [50, 0, 0, 0] }}
                     destroyOnHidden
-                    classNames={{ root: 'rectangle w-[max-content]' }}
+                    classNames={{ root: 'w-[max-content]' }}
                     title={(tokenWithAmount.amount || 0).toString()}
                     placement="bottom"
                   >
@@ -628,12 +628,7 @@ const TokenDetail = ({
                       tokenWithAmount.amount * token.price || 0
                     ).toString()}`}
                     placement="bottom"
-                    classNames={{
-                      root: clsx(
-                        'rectangle w-[max-content]',
-                        !tokenWithAmount.amount && ''
-                      ),
-                    }}
+                    classNames={{ root: 'w-[max-content]' }}
                   >
                     <div className="balance-value-usd truncate">
                       ≈ $

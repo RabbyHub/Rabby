@@ -445,7 +445,7 @@ export const BalanceView = ({
             {missingList?.length ? (
               <Tooltip
                 classNames={{
-                  root: 'rectangle font-normal whitespace-pre-wrap',
+                  root: 'font-normal whitespace-pre-wrap',
                 }}
                 title={t('page.dashboard.home.missingDataTooltip', {
                   text:

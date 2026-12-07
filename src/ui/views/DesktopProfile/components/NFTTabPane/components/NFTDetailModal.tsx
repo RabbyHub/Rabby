@@ -330,10 +330,7 @@ const Content: React.FC<Props> = (props) => {
                       {t('page.desktopProfile.nft.detail.supportPlatform')}{' '}
                     </div>
                     <div>
-                      <Tooltip
-                        title="OpenSea"
-                        classNames={{ root: 'rectangle' }}
-                      >
+                      <Tooltip title="OpenSea">
                         <img
                           src={IconOpenSea}
                           className="w-[16px] h-[16px]"

@@ -455,7 +455,6 @@ export const PositionsInfo: React.FC = () => {
             <div className="flex items-center gap-[4px]">
               {new BigNumber(record.liquidationPx).gt(0) ? (
                 <Tooltip
-                  classNames={{ root: 'rectangle' }}
                   title={
                     record.direction === 'Long'
                       ? t('page.perpsPro.userInfo.distanceRiskTag.goingDown', {

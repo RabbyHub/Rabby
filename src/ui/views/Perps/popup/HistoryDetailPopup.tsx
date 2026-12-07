@@ -268,7 +268,7 @@ export const HistoryDetailPopup: React.FC<HistoryDetailPopupProps> = ({
                     <div className="text-13 text-r-neutral-body flex items-center gap-4 relative">
                       {t('page.perps.size')}
                       <Tooltip
-                        classNames={{ root: 'rectangle w-[max-content]' }}
+                        classNames={{ root: 'w-[max-content]' }}
                         placement="top"
                         title={t('page.perps.sizeTips')}
                       >

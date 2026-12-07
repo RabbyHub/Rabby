@@ -106,7 +106,7 @@ export const SignMainnetSwapGasQuotePopup = ({
     return (
       <Tooltip
         placement="top"
-        classNames={{ root: 'rectangle w-[max-content]' }}
+        classNames={{ root: 'w-[max-content]' }}
         title={
           disabledByCustomRPC
             ? t('page.signTx.BroadcastMode.tips.customRPC')

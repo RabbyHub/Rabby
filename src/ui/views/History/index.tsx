@@ -37,7 +37,6 @@ export const HistoryPage = () => {
             <div className="flex absolute right-0">
               <Tooltip
                 title={t('page.transactions.hideScamTips')}
-                classNames={{ root: 'rectangle' }}
                 placement="bottomLeft"
               >
                 <Switch

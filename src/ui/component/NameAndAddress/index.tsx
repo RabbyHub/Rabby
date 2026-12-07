@@ -124,6 +124,7 @@ const NameAndAddress = ({
     >
       {localName && (
         <Tooltip
+          classNames={{ arrow: 'hidden' }}
           {...(!tooltipAliasName && { open: false })}
           title={<>{localName}</>}
         >

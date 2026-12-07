@@ -76,7 +76,6 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
         ) : (
           <Tooltip
             title={t('page.perpsPro.tradingPanel.liquidationPriceTooltip')}
-            classNames={{ root: 'rectangle' }}
             placement="top"
             trigger="hover"
           >

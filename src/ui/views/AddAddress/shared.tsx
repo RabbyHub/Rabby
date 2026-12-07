@@ -79,7 +79,7 @@ const AddressItem = ({ data }: { data: WalletBrandItem }) => {
           placement="topLeft"
           open={!!data.tipI18nKey && visible}
           arrow={{ pointAtCenter: true }}
-          classNames={{ root: 'rectangle w-[max-content]' }}
+          classNames={{ root: 'w-[max-content]' }}
         >
           {leftNode}
         </Tooltip>

@@ -138,7 +138,6 @@ export function AddressInfoTo({
           >
             <div className="relative flex items-center justify-start">
               <Tooltip
-                classNames={{ root: 'rounded-tooltip' }}
                 title={
                   toAddressPositiveTips?.inWhitelist
                     ? t('page.whitelist.tips.tooltip')
@@ -185,8 +184,7 @@ export function AddressInfoTo({
                 {toAccount?.address ? (
                   <Tooltip
                     classNames={{
-                      root:
-                        'address-tooltip address-tooltip-transparent rounded-tooltip',
+                      root: 'address-tooltip address-tooltip-transparent',
                     }}
                     title={
                       <div className="flex flex-col justify-center">

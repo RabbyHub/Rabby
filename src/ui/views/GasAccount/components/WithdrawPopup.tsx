@@ -230,7 +230,6 @@ const Selector = ({
               <div className="flex items-center flex-row gap-4">
                 {t('page.gasAccount.withdrawPopup.withdrawalLimit')}
                 <Tooltip
-                  classNames={{ root: 'rectangle' }}
                   placement="top"
                   title={
                     isSelectChain
@@ -470,7 +469,6 @@ const WithdrawContent = ({
         {gasAccountInfo?.non_withdrawable_balance &&
         gasAccountInfo.non_withdrawable_balance > 0 ? (
           <Tooltip
-            classNames={{ root: 'rectangle' }}
             placement="top"
             title={
               <span>
@@ -612,7 +610,6 @@ const WithdrawContent = ({
           </div>
         )}
         <Tooltip
-          classNames={{ root: clsx('rectangle') }}
           placement="top"
           title={withdrawBtnDisabledTips ? withdrawBtnDisabledTips : undefined}
           align={{ targetOffset: [0, 0] }}

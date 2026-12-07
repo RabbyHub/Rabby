@@ -1433,7 +1433,6 @@ const GasAccountDepositTokenFormInner: React.FC<
                     {selectedToken.gasAccountDepositType === 'bridge' &&
                     !quoteLoading ? (
                       <Tooltip
-                        classNames={{ root: clsx('rectangle') }}
                         placement="top"
                         title={
                           <div className="max-w-[300px]">

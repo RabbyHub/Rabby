@@ -34,7 +34,7 @@ export const ExchangeLogos = ({ cexIds }: Props) => {
             name: name,
           })}
           trigger={['hover']}
-          classNames={{ root: 'rectangle w-[max-content]' }}
+          classNames={{ root: 'w-[max-content]' }}
         >
           <div className="w-[12px] h-[12px] rounded-full overflow-hidden">
             <img key={logo} src={logo} alt="" className="w-full h-full" />
@@ -51,7 +51,7 @@ export const ExchangeLogos = ({ cexIds }: Props) => {
               .join(','),
           })}
           trigger={['hover']}
-          classNames={{ root: 'rectangle w-[max-content]' }}
+          classNames={{ root: 'w-[max-content]' }}
         >
           <span className="text-r-neutral-foot text-[11px] font-medium whitespace-nowrap">
             +{logos.length - MAX_LOGOS}

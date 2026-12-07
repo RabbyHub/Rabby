@@ -385,7 +385,6 @@ const GasAccountEntry = () => {
     <Tooltip
       title={t('page.gasAccount.title')}
       placement="bottom"
-      classNames={{ root: 'rectangle' }}
       align={{
         offset: [0, 2],
       }}

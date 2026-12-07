@@ -750,7 +750,6 @@ function CommonTokenItem(props: {
       <Tooltip
         trigger={['click', 'hover']}
         mouseEnterDelay={3}
-        classNames={{ root: clsx('rectangle') }}
         placement="top"
         title={tips}
         open={disabled ? undefined : false}
@@ -769,7 +768,6 @@ function CommonTokenItem(props: {
     <Tooltip
       trigger={['click', 'hover']}
       mouseEnterDelay={3}
-      classNames={{ root: clsx('rectangle') }}
       placement="top"
       title={tips}
       open={disabled ? undefined : false}

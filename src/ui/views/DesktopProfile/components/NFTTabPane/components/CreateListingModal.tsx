@@ -1067,7 +1067,6 @@ export const Content: React.FC<Props> = (props) => {
                 title={t(
                   'page.desktopProfile.nft.listingModal.platformFeeTips'
                 )}
-                classNames={{ root: 'rectangle' }}
               >
                 <RcIconInfoCC />
               </Tooltip>
@@ -1112,7 +1111,6 @@ export const Content: React.FC<Props> = (props) => {
                         )
                       : t('page.desktopProfile.nft.listingModal.creatorFeeTips')
                   }
-                  classNames={{ root: 'rectangle' }}
                 >
                   <RcIconInfoCC className="ml-[2px] mr-[4px]" />
                 </Tooltip>
