@@ -3,7 +3,10 @@
  */
 import { randomUUID } from 'crypto';
 import browser from 'webextension-polyfill';
-import { MixpanelAnalytics } from '@/utils/analytics/mixpanel';
+import {
+  getClientProperties,
+  MixpanelAnalytics,
+} from '@/utils/analytics/mixpanel';
 import { resetUserDataTrackingCache } from '@/utils/user-data-tracking';
 import { getPageViewPath } from '@/ui/utils/ga-event';
 
@@ -63,7 +66,10 @@ describe('Mixpanel tracking', () => {
     });
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock.mock.calls[0][0]).toBe('https://api.mixpanel.com/track');
+    // ip=1 turns on City and Country.
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://api.mixpanel.com/track?ip=1'
+    );
     const init = fetchMock.mock.calls[0][1];
     expect(init.method).toBe('POST');
     expect(init.keepalive).toBe(true);
@@ -90,6 +96,49 @@ describe('Mixpanel tracking', () => {
 
     expect(first.properties.$insert_id).toMatch(/^[0-9a-f-]{36}$/);
     expect(second.properties.$insert_id).not.toBe(first.properties.$insert_id);
+  });
+
+  test('sends the OS and browser from the user agent', async () => {
+    const userAgent = jest
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue(
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+      );
+
+    await new MixpanelAnalytics('test-token').track('page_view');
+
+    expect(sentEvents()[0].properties).toMatchObject({
+      $os: 'Mac OS X',
+      $browser: 'Chrome',
+      $browser_version: 131,
+    });
+    userAgent.mockRestore();
+  });
+
+  test.each([
+    [
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0',
+      { $os: 'Windows', $browser: 'Microsoft Edge', $browser_version: 131 },
+    ],
+    [
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0',
+      { $os: 'Windows', $browser: 'Opera', $browser_version: 115 },
+    ],
+    [
+      'Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0',
+      { $os: 'Linux', $browser: 'Firefox', $browser_version: 133 },
+    ],
+    [
+      'Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+      { $os: 'Chrome OS', $browser: 'Chrome', $browser_version: 131 },
+    ],
+    [
+      'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+      { $os: 'Android', $browser: 'Chrome', $browser_version: 131 },
+    ],
+    ['Mozilla/5.0 (darwin) AppleWebKit/537.36 (KHTML, like Gecko) jsdom', {}],
+  ])('reads %s', (userAgent, expected) => {
+    expect(getClientProperties(userAgent)).toEqual(expected);
   });
 
   test('does not send the account in page_location', async () => {
