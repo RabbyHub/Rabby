@@ -35,18 +35,18 @@ body.dark .staking-lp-action-popup {
   --staking-action-slider-handle-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
 }
 
-.staking-action-popup .ant-drawer-section {
+.staking-action-popup .rabby-drawer-section {
   background: var(--staking-action-popup-bg) !important;
   border-radius: 16px 16px 0 0;
   box-shadow: var(--staking-action-popup-shadow);
 }
 
-.staking-action-popup .ant-drawer-header {
+.staking-action-popup .rabby-drawer-header {
   height: 60px;
   padding: 0;
 }
 
-.staking-action-popup .ant-drawer-title {
+.staking-action-popup .rabby-drawer-title {
   height: 60px;
   width: 100%;
   color: var(--r-neutral-title1);
@@ -79,7 +79,7 @@ body.dark .staking-lp-action-popup {
   color: var(--r-neutral-title1);
 }
 
-.staking-action-popup .ant-drawer-close {
+.staking-action-popup .rabby-drawer-close {
   right: 20px;
   top: 20px;
   width: 20px;
@@ -87,7 +87,7 @@ body.dark .staking-lp-action-popup {
   padding: 0;
 }
 
-.staking-action-popup .ant-drawer-body {
+.staking-action-popup .rabby-drawer-body {
   padding: 0;
 }
 
@@ -384,18 +384,18 @@ body.dark .staking-lp-action-popup {
   line-height: 16px;
 }
 
-.staking-lp-action-popup .ant-drawer-section {
+.staking-lp-action-popup .rabby-drawer-section {
   background: var(--staking-action-popup-bg) !important;
   border-radius: 16px 16px 0 0;
   box-shadow: var(--staking-action-popup-shadow);
 }
 
-.staking-lp-action-popup .ant-drawer-header {
+.staking-lp-action-popup .rabby-drawer-header {
   height: 60px;
   padding: 0;
 }
 
-.staking-lp-action-popup .ant-drawer-title {
+.staking-lp-action-popup .rabby-drawer-title {
   height: 60px;
   width: 100%;
   color: var(--r-neutral-title1);
@@ -428,13 +428,13 @@ body.dark .staking-lp-action-popup {
   color: var(--r-neutral-title1);
 }
 
-.staking-lp-action-popup .ant-drawer-body {
+.staking-lp-action-popup .rabby-drawer-body {
   padding: 0;
   height: calc(100% - 60px);
   overflow: hidden;
 }
 
-.staking-lp-action-popup .ant-drawer-close {
+.staking-lp-action-popup .rabby-drawer-close {
   right: 20px;
   top: 20px;
   width: 20px;

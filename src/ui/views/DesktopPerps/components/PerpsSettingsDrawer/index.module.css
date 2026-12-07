@@ -1,4 +1,4 @@
-/* style/antd-overwrite.css gives every `.ant-drawer-section` a 1.5px top
+/* style/antd-overwrite.css gives every `.rabby-drawer-section` a 1.5px top
    border, the seam the app's bottom-sheet drawers need against the page behind
    them. This drawer slides in from the right at full height, so that seam lands
    as a stray light line across the top. Two classes deep, same as the rule it

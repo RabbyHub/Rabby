@@ -197,7 +197,7 @@ export const ClosePositionPopup: React.FC<ClosePositionPopupProps> = ({
       placement="bottom"
       size={CLOSE_POPUP_HEIGHT}
       isSupportDarkMode
-      // Drops the global 1.5px top border on .ant-drawer-section.
+      // Drops the global 1.5px top border on .rabby-drawer-section.
       className="borderless"
       styles={{ body: { padding: 0 } }}
       destroyOnHidden

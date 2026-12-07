@@ -387,11 +387,11 @@
   }
 }
 
-.settings-popup-wrapper .ant-drawer-section {
+.settings-popup-wrapper .rabby-drawer-section {
   background: var(--r-neutral-bg-1, #575b70);
 }
 .whitelist-confirm-modal {
-  .ant-drawer-section {
+  .rabby-drawer-section {
     background: var(--r-neutral-bg2, #f2f4f7) !important;
   }
   #password {

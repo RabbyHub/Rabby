@@ -1,35 +1,35 @@
 .custom-popup {
   &.borderless {
-    .ant-drawer-section {
+    .rabby-drawer-section {
       border: none;
     }
   }
   &.no-title {
-    .ant-drawer-section {
+    .rabby-drawer-section {
       padding-top: 20px;
     }
   }
-  .ant-drawer-header {
+  .rabby-drawer-header {
     padding: 20px 20px 0px 20px;
     border: none;
     text-align: center;
   }
-  .ant-drawer-header.ant-drawer-header-close-only {
+  .rabby-drawer-header.ant-drawer-header-close-only {
     padding: 0;
     border: none;
   }
 
-  .ant-drawer-title {
+  .rabby-drawer-title {
     font-weight: 500;
     font-size: 20px;
     line-height: 23px;
     text-align: center;
     color: var(--r-neutral-title1, #192945);
   }
-  .ant-drawer-header {
+  .rabby-drawer-header {
     background: transparent;
   }
-  .ant-drawer-section {
+  .rabby-drawer-section {
     flex: 1;
     background-color: var(--r-neutral-bg-1, #fff);
     border-radius: 16px 16px 0px 0px;
@@ -37,13 +37,13 @@
   }
 
   &.is-new {
-    .ant-drawer-section {
+    .rabby-drawer-section {
       background: var(--r-neutral-bg2, #f2f4f7);
     }
   }
 
   &.isConnectView {
-    .ant-drawer-section {
+    .rabby-drawer-section {
       background: #f5f6fa;
     }
   }

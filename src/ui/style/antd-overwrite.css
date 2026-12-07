@@ -320,7 +320,7 @@
       display: none !important;
     }
   }
-  .ant-drawer-body {
+  .rabby-drawer-body {
     &::-webkit-scrollbar {
       display: none !important;
     }
@@ -635,14 +635,14 @@ html.dark .ant-tooltip:not(.disable-ant-overwrite) {
       Drawer
 ---------------------*/
 .ant-drawer {
-  .ant-drawer-section {
+  .rabby-drawer-section {
     border-top: 1.5px solid var(--r-neutral-line);
   }
   /*
    * antd 6 sizes the button 22px square, which this padding squeezes the icon
    * out of, and shades it on hover; v4 did neither.
    */
-  .ant-drawer-close {
+  .rabby-drawer-close {
     font-size: 19px;
     line-height: 0;
     position: absolute;
@@ -654,28 +654,28 @@ html.dark .ant-tooltip:not(.disable-ant-overwrite) {
     padding: 21px;
     margin-right: 0;
   }
-  .ant-drawer-body {
+  .rabby-drawer-body {
     padding: 20px 20px 24px;
   }
-  .ant-drawer-close {
+  .rabby-drawer-close {
     color: var(--r-neutral-foot);
   }
-  .ant-drawer-close:focus,
-  .ant-drawer-close:hover {
+  .rabby-drawer-close:focus,
+  .rabby-drawer-close:hover {
     color: var(--r-neutral-body);
   }
-  .ant-drawer-close:hover,
-  .ant-drawer-close:active {
+  .rabby-drawer-close:hover,
+  .rabby-drawer-close:active {
     background-color: transparent;
   }
   &.disable-body-scroll {
-    .ant-drawer-section,
-    .ant-drawer-body {
+    .rabby-drawer-section,
+    .rabby-drawer-body {
       overflow: hidden;
     }
   }
 }
-.ant-drawer-bottom.ant-drawer-open .ant-drawer-content-wrapper {
+.ant-drawer-bottom.ant-drawer-open .rabby-drawer-wrapper {
   box-shadow: none;
 }
 
@@ -802,11 +802,11 @@ html.dark .ant-tooltip:not(.disable-ant-overwrite) {
     .ant-drawer-bottom {
       position: absolute;
     }
-    .ant-drawer-mask {
+    .rabby-drawer-mask {
       border-radius: 8px;
     }
     .custom-popup {
-      .ant-drawer-section {
+      .rabby-drawer-section {
         border-radius: 8px;
       }
     }
@@ -881,18 +881,18 @@ html[desktop] {
 .ant-drawer.is-support-darkmode,
 .custom-popup.is-support-darkmode,
 .custom-popup.chain-selector__modal {
-  .ant-drawer-title {
+  .rabby-drawer-title {
     color: var(--r-neutral-title-1, #192945);
   }
-  .ant-drawer-header {
+  .rabby-drawer-header {
     background: transparent;
   }
-  .ant-drawer-section {
+  .rabby-drawer-section {
     background: var(--r-neutral-bg-1, #3d4251);
   }
 
   &.is-new {
-    .ant-drawer-section {
+    .rabby-drawer-section {
       background: var(--r-neutral-bg2, #f2f4f7);
     }
 
@@ -910,10 +910,10 @@ html[desktop] {
   }
 
   &.isConnectView {
-    .ant-drawer-title {
+    .rabby-drawer-title {
       color: var(--r-neutral-title-1, #192945);
     }
-    .ant-drawer-section {
+    .rabby-drawer-section {
       background: var(--r-neutral-bg-2, #fff);
     }
   }
@@ -1002,7 +1002,7 @@ html[desktop] {
 
 .ant-drawer,
 .custom-popup {
-  .ant-drawer-mask {
+  .rabby-drawer-mask {
     background-color: var(--rabby-custom-ant-drawer-mask);
   }
 }

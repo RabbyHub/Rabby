@@ -5,11 +5,11 @@
   overflow: auto;
 
   &-popup.ant-drawer {
-    .ant-drawer-body {
+    .rabby-drawer-body {
       padding: 0;
     }
 
-    .ant-drawer-section {
+    .rabby-drawer-section {
       background: var(--r-neutral-bg2, #f2f4f7);
     }
   }

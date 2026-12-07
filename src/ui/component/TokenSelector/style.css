@@ -9,7 +9,7 @@
       flex-direction: column;
     }
   }
-  .ant-drawer-close .anticon.anticon-close > svg {
+  .rabby-drawer-close .anticon.anticon-close > svg {
     color: var(--r-neutral-foot, #6a7587);
   }
   .header {

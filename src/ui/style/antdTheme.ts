@@ -102,11 +102,26 @@ const makeAntdTheme = (palette: Palette): ThemeConfig => ({
   },
 });
 
+// Every Drawer gets these classes on its slots, so the project's CSS selects
+// them instead of antd's internal `.ant-drawer-*` class names.
+const DRAWER_CLASS_NAMES = {
+  wrapper: 'rabby-drawer-wrapper',
+  mask: 'rabby-drawer-mask',
+  section: 'rabby-drawer-section',
+  header: 'rabby-drawer-header',
+  title: 'rabby-drawer-title',
+  extra: 'rabby-drawer-extra',
+  close: 'rabby-drawer-close',
+  body: 'rabby-drawer-body',
+  footer: 'rabby-drawer-footer',
+};
+
 const makeAntdConfig = (palette: Palette): ConfigProviderProps => ({
   theme: makeAntdTheme(palette),
   // antd 6 moves focus to the first button or input of a modal when it opens,
   // which shows its `:focus` style. antd 4 focused the dialog itself.
   modal: { focusable: { trap: false } },
+  drawer: { classNames: DRAWER_CLASS_NAMES },
 });
 
 /** Props for antd's `ConfigProvider`, per Rabby theme. */

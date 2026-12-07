@@ -1,12 +1,12 @@
 .account-select {
-  .ant-drawer-content-wrapper {
+  .rabby-drawer-wrapper {
     border-radius: 16px 16px 0px 0px;
     overflow: hidden;
   }
-  .ant-drawer-close {
+  .rabby-drawer-close {
     display: none;
   }
-  .ant-drawer-body {
+  .rabby-drawer-body {
     display: flex;
     flex-direction: column;
     .title {

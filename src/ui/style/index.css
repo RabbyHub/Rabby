@@ -391,7 +391,7 @@ button:focus {
     background-color: #fff;
     height: 365px;
   }
-  .ant-drawer-body {
+  .rabby-drawer-body {
     padding-top: 32px;
   }
   .guide {
@@ -510,7 +510,7 @@ button:focus {
   right: 0;
 
   &.has-desc {
-    .ant-drawer-body {
+    .rabby-drawer-body {
       padding-top: 12px;
     }
   }
