@@ -63,6 +63,7 @@ import {
   transactionWatchService,
   uninstalledService,
   whitelistService,
+  bunkerService,
   OfflineChainsService,
   perpsService,
   transactionsService,
@@ -144,6 +145,7 @@ async function restoreAppState() {
   await contactBookService.init();
   await signTextHistoryService.init();
   await whitelistService.init();
+  await bunkerService.init();
   await swapService.init();
   await RPCService.init();
   await securityEngineService.init();

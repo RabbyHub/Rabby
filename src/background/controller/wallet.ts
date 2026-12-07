@@ -35,6 +35,7 @@ import {
   currencyService,
   signTextHistoryService,
   whitelistService,
+  bunkerService,
   swapService,
   RPCService,
   unTriggerTxCounter,
@@ -209,6 +210,7 @@ import {
   shouldUseTempoBatchTransaction,
 } from '@/utils/tempo';
 import { getRecommendGas, getRecommendNonce } from './walletUtils/sign';
+import { scanExposure } from '../utils/exposure';
 import { bootWallet } from './walletUtils/boot';
 import { addCustomTestnetFromApproval } from './walletUtils/addChain';
 import {
@@ -564,6 +566,56 @@ export class WalletController extends BaseController {
 
   getWhitelist = () => {
     return whitelistService.getWhitelist();
+  };
+
+  /**
+   * `messages`: how many messages Rabby's history shows this address signed
+   * for websites. Each one gave that site the public key. It is shown, but it
+   * does not unseal: a window can write that history without the password,
+   * and it only covers this copy of Rabby. The owner retires the address.
+   * `historyFull`: the history is at its limit, so older messages were
+   * dropped and a count of zero says little.
+   */
+  getBunkerStatus = (address: string) => ({
+    enabled: bunkerService.isEnabled(),
+    reason: bunkerService.reasonFor(address),
+    messages: signTextHistoryService.getHistory(address).length,
+    historyFull: signTextHistoryService.isFull(),
+  });
+
+  /**
+   * Asks every built-in network for this address's transaction count.
+   * A hit unseals the address for good, so networks and RPC URLs that a user
+   * added (a website can propose them) are never asked.
+   */
+  scanBunkerExposure = async (address: string) => {
+    const result = await scanExposure(getChainList('mainnet'), (serverId) =>
+      RPCService.requestDefaultRPC({
+        chainServerId: serverId,
+        method: 'eth_getTransactionCount',
+        params: [address, 'latest'],
+      })
+    );
+    if (result.exposed) await bunkerService.markExposed(address, 'nonce');
+    return result;
+  };
+
+  /** Permanent: the address may sign again and counts as exposed for good. */
+  retireBunkerAddress = async (password: string, address: string) => {
+    await this.verifyPassword(password);
+    await bunkerService.markExposed(address, 'retired');
+  };
+
+  setBunkerEnabled = async (password: string, enabled: boolean) => {
+    await this.verifyPassword(password);
+    await bunkerService.setEnabled(enabled);
+    if (!enabled) return;
+    // A Keystone request made before now would still reach the device. All
+    // Keystone keyrings share one store, so any instance can cancel it.
+    const Keystone = keyringService.getKeyringClassForType(
+      KEYRING_CLASS.HARDWARE.KEYSTONE
+    );
+    new Keystone().getInteraction().cancelRequestSignature();
   };
 
   isWhitelistEnabled = () => {
@@ -5280,6 +5332,8 @@ export class WalletController extends BaseController {
     type: string;
     options?: any;
   }) => {
+    // This key comes from the same secret as the address.
+    await bunkerService.beforeSign(address);
     const keyring = await keyringService.getKeyringForAccount(address, type);
     return keyring.getEncryptionPublicKey(address, options);
   };

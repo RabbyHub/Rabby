@@ -1,5 +1,6 @@
 import { KeyringService } from '@/background/service/keyring';
 import { KEYRING_CLASS } from 'consts';
+import bunkerService from '@/background/service/bunker';
 
 jest.mock('@/background/service/preference', () => ({}));
 jest.mock('@/background/service/contactBook', () => ({}));
@@ -18,6 +19,8 @@ jest.mock(
 );
 
 describe('OneKey signing lifecycle', () => {
+  beforeAll(() => bunkerService.init());
+
   const address = '0x00000000000000000000000000000000000000AB';
   let service: KeyringService;
   beforeEach(() => {

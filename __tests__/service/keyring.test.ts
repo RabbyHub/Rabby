@@ -37,6 +37,7 @@ jest.mock('@/background/utils/password', () => ({
 import { KeyringService } from 'background/service/keyring';
 import sinon from 'sinon';
 import contactBook from '@/background/service/contactBook';
+import bunkerService from '@/background/service/bunker';
 import { normalizeAddress } from '@/background/utils';
 import { Wallet } from '@ethereumjs/wallet';
 import { utils } from '@ethereumjs/rlp';
@@ -50,7 +51,8 @@ const walletOneSeedWords =
 describe('KeyringService setup', () => {
   let keyringService;
 
-  beforeAll(() => {
+  beforeAll(async () => {
+    await bunkerService.init();
     keyringService = new KeyringService();
   });
 
@@ -97,7 +99,8 @@ describe('KeyringService setup', () => {
       '0xabc'
     );
 
-    queueMicrotask(() =>
+    // The bunker check runs first, so the status must arrive after a tick.
+    setTimeout(() =>
       keyring.emit('statusChange', {
         status: WALLETCONNECT_STATUS_MAP.REJECTED,
         account: { address: '0xabc' },
@@ -392,5 +395,107 @@ describe('keyringService', () => {
         new Error('No keyring found for the requested account.')
       );
     });
+  });
+});
+
+describe('bunker mode guard', () => {
+  const address = '0x1111111111111111111111111111111111111111';
+  const safe = '0x2222222222222222222222222222222222222222';
+  const service: any = new KeyringService();
+  const methods = {
+    signTransaction: (k) => service.signTransaction(k, {}, address),
+    signEip7702Authorization: (k) =>
+      service.signEip7702Authorization(k, {
+        from: address,
+        authorization: [1, address, 0],
+      }),
+    signMessage: () => service.signMessage({ from: address, data: '0x' }),
+    signPersonalMessage: (k) =>
+      service.signPersonalMessage(k, { from: address, data: '0x' }),
+    signTypedMessage: (k) =>
+      service.signTypedMessage(k, { from: address, data: {} }),
+  };
+  const keyringMethod = { signTypedMessage: 'signTypedData' };
+  const makeKeyring = (type = 'Simple Key Pair') => {
+    const keyring: any = { type, getEncryptionPublicKey: jest.fn() };
+    Object.keys(methods).forEach((name) => {
+      keyring[keyringMethod[name] || name] = jest.fn(async () => 'signed');
+    });
+    service.getKeyringForAccount = async () => keyring;
+    return keyring;
+  };
+
+  beforeEach(async () => {
+    await (globalThis as any).browser.storage.local.set({ bunker: undefined });
+    await bunkerService.init();
+    (bunkerService as any).state = { enabled: false, seen: {} };
+  });
+  afterAll(() => bunkerService.setEnabled(false));
+
+  it.each(Object.keys(methods))(
+    '%s refuses a sealed address without touching the key',
+    async (name) => {
+      await bunkerService.setEnabled(true);
+      const keyring = makeKeyring();
+      await expect(methods[name](keyring)).rejects.toThrow();
+      expect(keyring[keyringMethod[name] || name]).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(Object.keys(methods))(
+    '%s records the address before the key is used',
+    async (name) => {
+      const keyring = makeKeyring();
+      const order: string[] = [];
+      const set = jest
+        .spyOn((bunkerService as any).storage, 'set')
+        .mockImplementation(async () => {
+          await new Promise((r) => setTimeout(r, 5));
+          order.push('stored');
+        });
+      keyring[keyringMethod[name] || name].mockImplementation(async () => {
+        order.push('signed');
+        return 'signed';
+      });
+      await methods[name](keyring);
+      set.mockRestore();
+      expect(order).toEqual(['stored', 'signed']);
+    }
+  );
+
+  it('signs for a retired address', async () => {
+    await bunkerService.setEnabled(true);
+    await bunkerService.markExposed(address, 'retired');
+    await expect(methods.signPersonalMessage(makeKeyring())).resolves.toBe(
+      'signed'
+    );
+  });
+
+  it('skips contract accounts, which hold no key', async () => {
+    await bunkerService.setEnabled(true);
+    await service.signTransaction(makeKeyring('Gnosis'), {}, safe);
+    expect(bunkerService.reasonFor(safe)).toBeUndefined();
+  });
+
+  it('does not sign if the wallet locks during the check', async () => {
+    const keyring = makeKeyring();
+    service.memStore.updateState({ isUnlocked: true });
+    const check = jest
+      .spyOn(bunkerService, 'beforeSign')
+      .mockImplementation(async () => {
+        service.memStore.updateState({ isUnlocked: false });
+      });
+    await expect(methods.signPersonalMessage(keyring)).rejects.toThrow(
+      'Wallet locked'
+    );
+    check.mockRestore();
+    expect(keyring.signPersonalMessage).not.toHaveBeenCalled();
+  });
+
+  it('refuses the encryption key of a sealed address', async () => {
+    await bunkerService.setEnabled(true);
+    const keyring = makeKeyring();
+    await expect(service.getEncryptionPublicKey(address)).rejects.toThrow();
+    expect(keyring.getEncryptionPublicKey).not.toHaveBeenCalled();
   });
 });

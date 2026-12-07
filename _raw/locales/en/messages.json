@@ -3614,6 +3614,10 @@
       "connectAddress": "Connect Address",
       "connected": "Connected"
     },
+    "bunker": {
+      "__skip_translation": true,
+      "refused": "This address is sealed by bunker mode. Signing would permanently reveal its public key, so nothing was signed. Use a different address, or retire this one from its address page."
+    },
     "addressDetail": {
       "add-to-whitelist": "Add to Whitelist",
       "remove-from-whitelist": "Remove from Whitelist",
