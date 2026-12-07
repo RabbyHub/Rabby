@@ -57,6 +57,33 @@ Many DeFi positions are ordinary tokens or NFTs, so the same transfer moves them
 - Aave would allow moving part of the deposit while a loan is open. We refuse, because less collateral brings the loan closer to liquidation. This also stops a deposit that was not set as collateral.
 - Every token move on Ethereum reads four Aave markets first. If one cannot be read, the move stops and the message names that market. If Aave retires a market, the list must be updated.
 - A loan you cannot repay keeps its Aave deposits behind the exposed key. The code does not change that.
+- **Moving a whole Aave loan, experimental.** Aave lets another account borrow for the new address only after that address approves, which would publish its key. Two contracts in [loans/](../loans/) avoid that. Each runs in one transaction signed by the old address and borrows the debt from Morpho for that transaction, without a fee. The new address signs nothing, and if any step fails, nothing moves.
+
+  | | [Into a new Safe](../loans/LoanShift.sol) | [Into a Liquity loan](../loans/LoanToLiquity.sol) |
+  |---|---|---|
+  | What you end with | The same Aave loan, held by a Safe whose only owner is the new address | A Liquity V2 loan whose NFT is at the new address. No contract holds it |
+  | How | Repay, send the deposits to the Safe's future address, create the Safe. While it is created, and only then, it borrows the same debt | Repay, withdraw the WETH, open a Liquity loan for the new address, sell the BOLD for USDC on Liquity's Curve pool |
+  | Lender, rate, rules | Unchanged: Aave | Liquity's. You choose the rate. Low rates are redeemed first |
+  | Extra cost | None | Curve swap and Liquity's upfront fee (about a week of interest) |
+  | Gas, 10,000 USDC against 10 WETH | 751,000 | 1,337,000 |
+  | Covers | Any single debt asset Morpho holds enough of, including USDT. Not GHO | USDC borrowed against WETH on Aave Core only |
+  | Defend it without the new key | Anyone can repay or supply for the Safe on Aave | Anyone can add collateral or repay |
+  | Later | The Safe can switch to another fresh owner without moving the loan | Moves like any Liquity loan |
+  | Tests on a local mainnet copy | 6, in [shift.test.ts](../loans/shift.test.ts) | 5, in [convert.test.ts](../loans/convert.test.ts) |
+
+  **Reviews.** Eight AI checklist reviewers (the ethskills audit method) read both contracts, and one more tested attacks on a local mainnet copy. None found a way to take anyone's funds, or anything critical or high. What they found, and what changed, is in [loans/AUDIT.md](../loans/AUDIT.md). No human has audited them.
+
+  **Not in the mover.** 90 and 72 lines of unaudited Solidity. They call audited contracts (Aave, Morpho, Safe 1.4.1, Liquity, Curve), but the way they combine them is new. In the Safe route a contract now holds the position, which is the "new trust" the plain-transfer design avoids.
+
+  **Limits for both.** Each reverts, so nothing moves, in these cases:
+  - Aave would refuse a new borrow of that size: collateral with a loan-to-value of 0 (USDC, USDT, DAI and others on Core today), a position above its loan-to-value, or a frozen debt reserve.
+  - The old address owes in more than one asset.
+  - Morpho holds less than the debt.
+  - For the Liquity route: Liquity refuses new loans, the Curve pool is too shallow, or the swap leaves less than the minimum the user signed.
+
+  Send through a private relay. The approval and the move are two transactions, and anyone else holding the old key could act between them.
+
+  **We found no one doing this.** DeFi Saver and Summer.fi move positions into a smart wallet owned by the same person who signs. We found no tool that creates the wallet or opens the loan for an unused owner, so that the owner never signs. The search was short.
 - If you have no money to repay with, Aave's own "repay with collateral" uses a flash loan to sell part of the deposit and close the loan. Only the old address signs. The rest of the deposit can then move. It costs a swap, may be taxed, and ends the loan instead of moving it.
 - **Not covered:** Aave V4 and v2, Liquity V1, the first V2 deployment, other lending protocols, and other networks. `tiedTo` says nothing about them, so an empty list does not mean nothing is tied to the address. For Aave V4, withdraw in Aave's app first.
 - Other receipt tokens, such as vault shares and pool tokens, move if they are ordinary tokens or NFTs. Nobody checked their permissions, as we did for Liquity.
