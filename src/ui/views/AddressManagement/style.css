@@ -275,17 +275,6 @@
     }
   }
 
-  .search-address-wrapper .ant-input-affix-wrapper {
-    width: 160px;
-    border-radius: 6px;
-    border: 0.5px solid var(--r-neutral-line, #d3d8e0);
-  }
-
-  .search-address-wrapper .ant-input-affix-wrapper:hover,
-  .search-address-wrapper .ant-input-affix-wrapper:focus {
-    border: 0.5px solid var(--r-blue-default, #7084ff);
-  }
-
   .no-matched-address {
     display: flex;
     flex-direction: column;

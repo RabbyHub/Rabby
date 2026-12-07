@@ -19,9 +19,6 @@
   .ant-modal-confirm-content {
     padding: 0 !important;
     background: var(--r-neutral-card-2, #f2f4f7);
-    .searched-account-item {
-      cursor: unset !important;
-    }
   }
   .ant-modal-confirm-btns {
     button {

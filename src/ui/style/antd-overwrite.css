@@ -191,25 +191,9 @@
 .ant-modal:focus-visible {
   outline: none;
 }
-.rabby-modal {
-  .ant-modal-header,
-  .ant-modal-container {
-    background-color: #fff;
-  }
-  .ant-modal-header {
-    border-bottom: 0;
-  }
-}
-
-.modal-bg-white {
-  .ant-modal-container {
-    background: white;
-  }
-}
 
 .modal-support-darkmode,
-.modal-support-darkmode.ant-modal-confirm-error,
-.modal-support-darkmode.rabby-modal {
+.modal-support-darkmode.ant-modal-confirm-error {
   .ant-modal-header,
   .ant-modal-container {
     background: var(--r-neutral-bg-1, #3d4251);

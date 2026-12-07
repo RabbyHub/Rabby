@@ -677,13 +677,6 @@ button:focus {
     }
   }
 
-  &.rabby-input-pure-bg {
-    .ant-input,
-    .ant-input-affix-wrapper {
-      background-color: var(--r-neutral-card-1, #fff) !important;
-    }
-  }
-
   .ant-form-item-has-error .ant-input {
     &,
     &:hover {
@@ -729,15 +722,6 @@ button:focus {
 .js-rabby-popup-container {
   ::-webkit-scrollbar {
     display: none;
-  }
-}
-
-.global-desktop-modal {
-  .ant-modal-container {
-    border-radius: 20px;
-  }
-  .ant-modal-body {
-    max-height: unset;
   }
 }
 

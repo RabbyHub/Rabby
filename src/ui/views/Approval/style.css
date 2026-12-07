@@ -1264,47 +1264,6 @@
       font-size: 14px;
     }
   }
-
-  .security-check-bar {
-    display: flex;
-    padding-bottom: 20px;
-    font-weight: 500;
-    font-size: 13px;
-    line-height: 15px;
-    width: 100%;
-    overflow: hidden;
-    align-items: center;
-    .icon-status {
-      width: 16px;
-      height: 16px;
-      margin-right: 8px;
-      flex-shrink: 0;
-    }
-    .alert {
-      flex: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .icon-arrow-right {
-      width: 16px;
-      height: 16px;
-      transform: rotate(-90deg);
-    }
-    .ant-btn {
-      border: 1px solid var(--r-blue-default, #7084ff);
-      border-radius: 12px;
-      background-color: #fff;
-      color: var(--r-blue-default, #7084ff);
-      padding: 4px 12px;
-      font-size: 12px;
-      line-height: 14px;
-      height: 24px;
-    }
-  }
 }
 
 .gas-selector {
@@ -1486,66 +1445,6 @@
     line-height: 14px;
     color: var(--r-neutral-foot);
   }
-
-  .gas-selector-panel {
-    .gas-content {
-      display: flex;
-      align-items: center;
-      width: 100%;
-      .gas-content__info {
-        flex: 1;
-      }
-      .gas-content__price {
-        width: 75px;
-        text-align: right;
-        font-size: 15px;
-        color: var(--r-neutral-title-1);
-        font-weight: 500;
-        padding-right: 16px;
-        line-height: 16px;
-      }
-    }
-    .input-wrapper {
-      .ant-input {
-        padding-right: 0;
-        text-align: right;
-        max-width: 81px;
-        border-radius: 0;
-        outline: none;
-        height: 24px;
-        transition: none;
-        /* border: none; */
-        font-size: 15px;
-        font-weight: 500;
-        color: var(--r-neutral-title-1);
-        padding-left: 0;
-        position: relative;
-        /* border-bottom: 0.5px solid var(--r-neutral-line); */
-        width: 100%;
-        .ant-input-number-actions {
-          display: none;
-        }
-        .ant-input {
-          padding-right: 0;
-          text-align: right;
-          height: auto;
-        }
-        &::placeholder {
-          font-weight: normal;
-          color: var(--r-neutral-foot);
-        }
-      }
-      /*
-       * .ant-input:focus,
-       * .ant-input-focused,
-       * .ant-input:hover,
-       * .ant-input:focus-visible {
-       * border: none;
-       * border-bottom: 0.5px solid var(--r-neutral-line);
-       * }
-       */
-    }
-  }
   .priority-slider {
     &-header {
       display: flex;
@@ -1691,7 +1590,6 @@
   }
 }
 
-.security-check-drawer,
 .signature-qr-checker-drawer {
   .ant-drawer-header {
     border: none;
@@ -1714,7 +1612,6 @@
   }
 }
 
-.security-check-detail,
 .signature-qr-checker-detail {
   display: flex;
   flex-direction: column;
@@ -1994,25 +1891,6 @@
       }
     }
   }
-  &__footer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    .ant-btn-link {
-      color: var(--r-neutral-foot);
-      margin-top: 12px;
-      &:hover {
-        color: var(--r-neutral-foot);
-        background-color: transparent;
-      }
-      &::before {
-        display: none;
-      }
-      span {
-        text-decoration: underline;
-      }
-    }
-  }
 }
 .watchaddress {
   height: 100%;
@@ -2089,35 +1967,6 @@
       margin: 0 auto;
       padding: 16px;
     }
-    &__refresh {
-      display: flex;
-      margin: 24px 0 44px;
-      align-items: center;
-      justify-content: center;
-      .ant-btn-link {
-        padding: 0;
-        color: var(--r-neutral-foot);
-        font-weight: normal;
-        span {
-          text-decoration: underline;
-        }
-        &:hover {
-          color: var(--r-neutral-foot);
-          &::before {
-            display: none;
-          }
-        }
-      }
-      .icon-refresh {
-        margin-right: 6px;
-        width: 14px;
-        height: 14px;
-        cursor: pointer;
-        path {
-          fill: var(--r-neutral-foot);
-        }
-      }
-    }
     &__guide {
       font-size: 15px;
       color: var(--r-neutral-body);
@@ -2149,26 +1998,6 @@
       line-height: 28px;
       text-align: center;
       margin: 0 0 24px;
-    }
-    &__buttons {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin-top: 60px;
-      .ant-btn-link {
-        color: var(--r-neutral-foot);
-        margin-top: 12px;
-        &:hover {
-          color: var(--r-neutral-foot);
-          background-color: transparent;
-        }
-        &::before {
-          display: none;
-        }
-        span {
-          text-decoration: underline;
-        }
-      }
     }
     &__result {
       display: flex;
@@ -2223,14 +2052,6 @@
     display: flex;
   }
 }
-
-.speedup-corner-tooltip {
-  .ant-tooltip-arrow {
-    transform: translateX(0);
-    left: auto;
-    right: 45px;
-  }
-}
 .watcSign__tooltip {
   width: 360px;
   max-width: 360px !important;
@@ -2247,15 +2068,6 @@
   .ant-tooltip-arrow {
     --ant-tooltip-arrow-background-color: #fff !important;
     right: 40px;
-  }
-  &-Proceed .ant-tooltip-arrow {
-    right: 36px;
-  }
-  &-Sign .ant-tooltip-arrow {
-    right: 50px;
-  }
-  &-Continue .ant-tooltip-arrow {
-    right: 34px;
   }
 }
 
@@ -2355,42 +2167,6 @@
 .sign-tx-forbidden-tooltip {
   /* 20px clear of both window edges */
   max-width: min(360px, calc(100vw - 40px)) !important;
-}
-
-.connect-detect-popup {
-  .ant-drawer-header,
-  .ant-drawer-body {
-    padding: 0;
-  }
-}
-
-.sign-permission-check-modal.sign-permission-check-modal {
-  .ant-modal-body {
-    padding: 32px 24px 20px 24px;
-  }
-  .ant-modal-container {
-    background: #fff;
-  }
-  .ant-modal-confirm-content {
-    margin-top: 0;
-    padding: 0;
-  }
-  .ant-modal-confirm-btns {
-    display: none;
-  }
-}
-
-.testnet-check-modal.testnet-check-modal {
-  .ant-modal-body {
-    padding: 32px 24px 32px 24px;
-  }
-  .ant-modal-confirm-content {
-    margin-top: 0;
-    padding: 0;
-  }
-  .ant-modal-confirm-btns {
-    display: none;
-  }
 }
 
 .same-safe-message-modal {

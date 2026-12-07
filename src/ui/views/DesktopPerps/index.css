@@ -50,21 +50,6 @@ body.dark.perps-pro-page {
   display: none;
 }
 
-.perps-slider-tip-container {
-  min-width: 30px;
-  min-height: 24px;
-  padding: 2px 8px;
-  font-size: 12px;
-  line-height: 20px;
-  text-align: left;
-  background-color: black;
-  border-radius: 4px;
-  color: white;
-  max-width: 300px;
-  white-space: normal;
-  word-wrap: break-word;
-}
-
 .perps-slider-tip-arrow {
   position: absolute;
   display: block;
