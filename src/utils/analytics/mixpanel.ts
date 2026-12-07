@@ -1,0 +1,71 @@
+import Browser from 'webextension-polyfill';
+import { shouldReportUserBehaviorData } from '@/utils/user-data-tracking';
+
+// Injected at build time. Builds without it send nothing.
+const MIXPANEL_TOKEN = process.env.RABBY_MIXPANEL_TOKEN;
+
+// Plain HTTP ingestion instead of mixpanel-browser: the SDK needs a DOM, so it
+// cannot run in the MV3 service worker, and it loads modules from Mixpanel's
+// CDN, which MV3 forbids. This host is for US-resident projects; EU and India
+// projects use api-eu.mixpanel.com and api-in.mixpanel.com.
+const TRACK_ENDPOINT = 'https://api.mixpanel.com/track';
+
+const DISTINCT_ID_STORAGE_KEY = 'mixpanelDistinctId';
+
+type EventProperties = Record<string, string | number | boolean | undefined>;
+
+export class MixpanelAnalytics {
+  private token?: string;
+
+  constructor(token?: string) {
+    this.token = token;
+  }
+
+  // A random id that lasts as long as the extension is installed. It must
+  // never be derived from an account address.
+  private async getOrCreateDistinctId(): Promise<string> {
+    const stored = await Browser.storage.local.get(DISTINCT_ID_STORAGE_KEY);
+    if (stored[DISTINCT_ID_STORAGE_KEY]) {
+      return stored[DISTINCT_ID_STORAGE_KEY];
+    }
+    const distinctId = self.crypto.randomUUID();
+    await Browser.storage.local.set({ [DISTINCT_ID_STORAGE_KEY]: distinctId });
+    return distinctId;
+  }
+
+  async track(name: string, properties: EventProperties = {}) {
+    const time = Date.now();
+    if (!this.token || !(await shouldReportUserBehaviorData())) {
+      return;
+    }
+
+    try {
+      const events = [
+        {
+          event: name,
+          properties: {
+            ...properties,
+            token: this.token,
+            distinct_id: await this.getOrCreateDistinctId(),
+            time,
+            $insert_id: self.crypto.randomUUID(),
+            platform: 'extension',
+            extension_version: process.env.release || '0.0.0',
+          },
+        },
+      ];
+      await fetch(TRACK_ENDPOINT, {
+        method: 'POST',
+        // A form body needs no CORS preflight. Mixpanel's preflight allows no
+        // request headers, so a JSON content type fails wherever CORS applies.
+        body: new URLSearchParams({ data: JSON.stringify(events) }),
+        // Lets the request finish after the popup or a notification closes.
+        keepalive: true,
+      });
+    } catch (e) {
+      console.error('Mixpanel request failed with an exception', e);
+    }
+  }
+}
+
+export const mixpanel = new MixpanelAnalytics(MIXPANEL_TOKEN);
