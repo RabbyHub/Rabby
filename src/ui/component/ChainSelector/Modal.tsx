@@ -258,6 +258,11 @@ const ChainSelectorModal = ({
           !title && 'no-title',
           className
         )}
+        classNames={{
+          wrapper: 'max-h-[calc(100vh-40px)]',
+          section: 'chain-selector__modal-section',
+          body: 'chain-selector__modal-body',
+        }}
         zIndex={zIndex}
         destroyOnHidden
         closeIcon={
@@ -277,6 +282,7 @@ const ChainSelectorModal = ({
           unmatteredList.length === 0 &&
           !search ? null : (
             <Input
+              classNames={{ root: 'chain-selector__modal-search' }}
               prefix={<img src={IconSearch} />}
               // Search chain
               placeholder={t('component.ChainSelectorModal.searchPlaceholder')}

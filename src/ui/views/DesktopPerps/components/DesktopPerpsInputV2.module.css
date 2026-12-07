@@ -6,7 +6,7 @@
   }
 
   /* With prefix/suffix (affix wrapper) */
-  &:global(.ant-input-affix-wrapper) {
+  &.affix {
     border-radius: 6px;
     border: none;
     background: var(--rb-neutral-bg-5, #fff);
@@ -33,7 +33,9 @@
         opacity: 1;
       }
     }
+  }
 
+  &:global(.ant-input-affix-wrapper) {
     &:global(.text-right) :global(.ant-input) {
       text-align: right;
     }

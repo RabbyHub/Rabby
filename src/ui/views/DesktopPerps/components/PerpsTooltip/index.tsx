@@ -55,16 +55,22 @@ const PLACEMENTS: NonNullable<TooltipProps['builtinPlacements']> = {
   },
 };
 
+interface PerpsTooltipProps extends Omit<TooltipProps, 'classNames'> {
+  classNames?: { root?: string; container?: string; arrow?: string };
+}
+
 /**
  * Tooltip for the Perps pro page. Same props as antd's Tooltip for the cases
  * used here.
  */
-export const PerpsTooltip: React.FC<TooltipProps> = ({
+export const PerpsTooltip: React.FC<PerpsTooltipProps> = ({
   rootClassName,
+  classNames,
   ...rest
 }) => (
   <Tooltip
     rootClassName={clsx('rectangle', styles.tooltip, rootClassName)}
+    classNames={{ ...classNames, arrow: clsx(styles.arrow, classNames?.arrow) }}
     builtinPlacements={PLACEMENTS}
     {...rest}
   />

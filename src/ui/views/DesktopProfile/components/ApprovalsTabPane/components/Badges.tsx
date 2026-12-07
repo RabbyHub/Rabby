@@ -82,7 +82,11 @@ export function Permit2Badge({
   return (
     <Tooltip
       // visible
-      classNames={{ root: 'disable-ant-overwrite J_permit2-tooltip' }}
+      classNames={{
+        root: 'disable-ant-overwrite J_permit2-tooltip',
+        container: 'J-tooltip-container',
+        arrow: 'J-tooltip-arrow',
+      }}
       title={
         <span>
           {/* This approval is approved via Permit2 contract: <br/>{permit2Id} */}

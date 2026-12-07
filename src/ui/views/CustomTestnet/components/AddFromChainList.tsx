@@ -164,6 +164,10 @@ export const AddFromChainList = ({
           {t('page.customTestnet.AddFromChainList.title')}
         </PageHeader>
         <Input
+          classNames={{
+            root: styles.search,
+            input: 'bg-transparent text-r-neutral-title1',
+          }}
           prefix={<img src={IconSearch} />}
           placeholder={t('page.customTestnet.AddFromChainList.search')}
           onChange={(e) => setSearch(e.target.value)}

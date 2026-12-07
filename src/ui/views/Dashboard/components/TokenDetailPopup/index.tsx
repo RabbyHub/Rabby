@@ -91,6 +91,10 @@ export const TokenDetailPopup = ({
       size={popupHeight}
       onClose={onClose}
       className="token-detail-popup"
+      classNames={{
+        body: 'token-detail-popup-body',
+        section: 'token-detail-popup-section',
+      }}
       push={false}
       getContainer={getContainer}
     >

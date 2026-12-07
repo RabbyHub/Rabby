@@ -158,6 +158,10 @@ export const OrderConfirmModal: React.FC<OrderConfirmModalProps> = ({
         'desktop-perps-modal-surface',
         'desktop-perps-confirm-modal'
       )}
+      classNames={{
+        container: 'desktop-perps-modal-surface-container',
+        close: 'desktop-perps-modal-surface-close',
+      }}
       closeIcon={
         <RcIconCloseCC className="w-[20px] h-[20px] text-rb-neutral-body" />
       }

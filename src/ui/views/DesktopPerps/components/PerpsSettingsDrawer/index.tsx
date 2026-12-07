@@ -62,6 +62,7 @@ export const PerpsSettingsDrawer: React.FC<PerpsSettingsDrawerProps> = ({
         },
       }}
       rootClassName={styles.drawer}
+      classNames={{ root: styles.root, section: styles.section }}
     >
       <div className="flex h-full flex-col bg-rb-neutral-bg-0">
         <div className="flex h-[56px] shrink-0 items-center gap-[7px] px-[20px]">

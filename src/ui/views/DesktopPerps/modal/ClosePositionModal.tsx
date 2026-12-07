@@ -717,6 +717,10 @@ export const ClosePositionModal: React.FC<Props> = ({
       footer={null}
       width={400}
       className={clsx('modal-support-darkmode', 'desktop-perps-modal-surface')}
+      classNames={{
+        container: 'desktop-perps-modal-surface-container',
+        close: 'desktop-perps-modal-surface-close',
+      }}
       closeIcon={
         <RcIconCloseCC className="w-[20px] h-[20px] text-rb-neutral-body" />
       }

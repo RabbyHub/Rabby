@@ -108,6 +108,10 @@ export const LeverageModal: React.FC<LeverageModalProps> = ({
       }
       destroyOnHidden
       className="modal-support-darkmode desktop-perps-modal-surface desktop-perps-margin-mode-modal"
+      classNames={{
+        container: 'desktop-perps-modal-surface-container',
+        close: 'desktop-perps-modal-surface-close',
+      }}
     >
       <div className="bg-rb-neutral-bg-0 flex flex-col h-full">
         <div className="px-20 pt-16 flex-1 pb-24">

@@ -423,6 +423,7 @@ export const BridgeShowMore = ({
             >
               <Switch
                 className={styles.preferMEVGuardSwitch}
+                classNames={{ indicator: styles.preferMEVGuardSwitchHandle }}
                 checked={originPreferMEVGuarded}
                 onChange={switchPreferMEV}
               />

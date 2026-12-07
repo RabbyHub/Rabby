@@ -269,6 +269,10 @@ export const SpotSwapModal: React.FC<SpotSwapModalProps> = ({
       mask={{ closable: !submitting }}
       keyboard={!submitting}
       className="modal-support-darkmode desktop-perps-modal-surface desktop-perps-spot-swap-modal"
+      classNames={{
+        container: 'desktop-perps-modal-surface-container',
+        close: 'desktop-perps-modal-surface-close',
+      }}
     >
       <PopupContainer>
         <div className="bg-rb-neutral-bg-0 h-[540px] flex flex-col relative overflow-hidden">

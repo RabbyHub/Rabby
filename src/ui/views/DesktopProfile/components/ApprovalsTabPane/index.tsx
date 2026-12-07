@@ -223,6 +223,8 @@ function getColumnsForContract({
                     <Tooltip
                       classNames={{
                         root: 'J-table__tooltip disable-ant-overwrite',
+                        container: 'J-tooltip-container',
+                        arrow: 'J-tooltip-arrow',
                       }}
                       title={contractName}
                     >
@@ -286,6 +288,8 @@ function getColumnsForContract({
               classNames={{
                 root:
                   'J-table__tooltip tip-column-contract-trust-value disable-ant-overwrite',
+                container: 'J-tooltip-container w-[350px]',
+                arrow: 'J-tooltip-arrow',
               }}
               title={
                 <div className="text-[12px]">
@@ -357,6 +361,8 @@ function getColumnsForContract({
                   'is-danger': isDanger,
                 }
               ),
+              container: 'J-tooltip-container',
+              arrow: 'J-tooltip-arrow',
             }}
             title={
               <div className="text-[12px]">
@@ -452,6 +458,8 @@ function getColumnsForContract({
                   'is-danger': isDanger,
                 }
               ),
+              container: 'J-tooltip-container',
+              arrow: 'J-tooltip-arrow',
             }}
             title={
               <div className="text-[12px]">
@@ -748,7 +756,11 @@ function getColumnsForAsset({
           <div className="text-14 overflow-hidden">
             <div>
               <Tooltip
-                classNames={{ root: 'J-table__tooltip disable-ant-overwrite' }}
+                classNames={{
+                  root: 'J-table__tooltip disable-ant-overwrite',
+                  container: 'J-tooltip-container',
+                  arrow: 'J-tooltip-arrow',
+                }}
                 // Approved Amount
                 title={t(
                   'page.approvals.tableConfig.byAssets.columnCell.approvedAmount.tipApprovedAmount'
@@ -763,7 +775,11 @@ function getColumnsForAsset({
             </div>
             <div className="mt-4">
               <Tooltip
-                classNames={{ root: 'J-table__tooltip disable-ant-overwrite' }}
+                classNames={{
+                  root: 'J-table__tooltip disable-ant-overwrite',
+                  container: 'J-tooltip-container',
+                  arrow: 'J-tooltip-arrow',
+                }}
                 // My Balance
                 title={t(
                   'page.approvals.tableConfig.byAssets.columnCell.approvedAmount.tipMyBalance'

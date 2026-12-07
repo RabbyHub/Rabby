@@ -193,6 +193,7 @@ export const AccountSelectorModal = ({
         <div className={styles.wrapper}>
           <header className="header">
             <Input
+              classNames={{ root: styles.search }}
               prefix={<img src={IconSearch} />}
               placeholder={t(
                 'component.AccountSelectorModal.searchPlaceholder'

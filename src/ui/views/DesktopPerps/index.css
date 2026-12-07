@@ -412,7 +412,7 @@ button.desktop-perps-topbar-deposit-button {
 }
 
 .desktop-perps-modal-surface {
-  .ant-modal-container {
+  .desktop-perps-modal-surface-container {
     background: var(--rb-neutral-bg-1);
     border: 1px solid var(--r-neutral-line);
     border-radius: 8px;
@@ -420,7 +420,7 @@ button.desktop-perps-topbar-deposit-button {
     overflow: hidden;
   }
 
-  .ant-modal-close {
+  .desktop-perps-modal-surface-close {
     top: 18px;
     right: 20px;
     width: 20px;
@@ -618,17 +618,6 @@ body.dark.perps-pro-page {
       --ant-tooltip-arrow-background-color: var(--rb-neutral-bg-2);
     }
   }
-}
-
-/*
- * The 28x14 pill and its 12px knob already come from `size="small"` plus the
- * height/handle override in style/antd-overwrite.css; pinning the width here
- * only stops the flex row from shrinking it.
- */
-.desktop-perps-settings-switch.ant-switch-small {
-  min-width: 28px;
-  width: 28px;
-  flex-shrink: 0;
 }
 
 /*

@@ -605,6 +605,10 @@ export const PositionTpSlModal: React.FC<PositionTpSlModalProps> = ({
         },
       }}
       className="modal-support-darkmode desktop-perps-modal-surface"
+      classNames={{
+        container: 'desktop-perps-modal-surface-container',
+        close: 'desktop-perps-modal-surface-close',
+      }}
     >
       <div
         onMouseDownCapture={() => {

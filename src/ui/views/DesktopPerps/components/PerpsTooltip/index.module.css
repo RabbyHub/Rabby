@@ -11,8 +11,7 @@
   left: calc(14px - var(--ant-size-popup-arrow) / 2);
 }
 
-.tooltip:global(.ant-tooltip-placement-topRight) > :global(.ant-tooltip-arrow),
-.tooltip:global(.ant-tooltip-placement-bottomRight)
-  > :global(.ant-tooltip-arrow) {
+.tooltip:global(.ant-tooltip-placement-topRight) > .arrow,
+.tooltip:global(.ant-tooltip-placement-bottomRight) > .arrow {
   right: calc(14px - var(--ant-size-popup-arrow) / 2);
 }

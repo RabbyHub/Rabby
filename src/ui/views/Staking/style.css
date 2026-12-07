@@ -397,7 +397,7 @@ body.dark .staking-selector-popup {
   left: calc(100% - 15px);
 }
 
-.staking-selector-popup .ant-drawer-section {
+.staking-selector-popup .staking-selector-popup-section {
   background: var(--staking-popup-bg) !important;
   border-radius: 16px 16px 0 0;
   box-shadow: var(--staking-popup-shadow);
@@ -427,7 +427,7 @@ body.dark .staking-selector-popup {
   padding: 0;
 }
 
-.staking-selector-popup .ant-drawer-body {
+.staking-selector-popup .staking-selector-popup-drawer-body {
   height: 100%;
   padding: 20px 20px 20px;
   overflow: hidden;
@@ -440,7 +440,7 @@ body.dark .staking-selector-popup {
   gap: 12px;
 }
 
-.staking-selector-popup .staking-selector-search.ant-input-affix-wrapper {
+.staking-selector-popup .staking-selector-search.staking-selector-search-root {
   flex: 0 0 auto;
   border-radius: 8px !important;
   border-color: var(--staking-search-border) !important;
@@ -449,46 +449,47 @@ body.dark .staking-selector-popup {
 }
 
 .custom-popup.staking-selector-popup.is-support-darkmode.is-new
-  .staking-selector-search.ant-input-affix-wrapper {
+  .staking-selector-search.staking-selector-search-root {
   border-color: var(--staking-search-border) !important;
   background: var(--staking-search-bg) !important;
 }
 
-.staking-selector-popup .staking-selector-search.ant-input-affix-wrapper:hover,
+.staking-selector-popup
+  .staking-selector-search.staking-selector-search-root:hover,
 .staking-selector-popup
   .staking-selector-search.ant-input-affix-wrapper-focused,
-.staking-selector-popup .staking-selector-search.ant-input-affix-wrapper:focus,
 .staking-selector-popup
-  .staking-selector-search.ant-input-affix-wrapper:focus-within,
+  .staking-selector-search.staking-selector-search-root:focus,
+.staking-selector-popup
+  .staking-selector-search.staking-selector-search-root:focus-within,
 .custom-popup.staking-selector-popup.is-support-darkmode.is-new
-  .staking-selector-search.ant-input-affix-wrapper:hover,
+  .staking-selector-search.staking-selector-search-root:hover,
 .custom-popup.staking-selector-popup.is-support-darkmode.is-new
   .staking-selector-search.ant-input-affix-wrapper-focused,
 .custom-popup.staking-selector-popup.is-support-darkmode.is-new
-  .staking-selector-search.ant-input-affix-wrapper:focus,
+  .staking-selector-search.staking-selector-search-root:focus,
 .custom-popup.staking-selector-popup.is-support-darkmode.is-new
-  .staking-selector-search.ant-input-affix-wrapper:focus-within {
+  .staking-selector-search.staking-selector-search-root:focus-within {
   border-color: var(--r-blue-default) !important;
 }
 
-.staking-selector-popup .staking-selector-search .ant-input {
+.staking-selector-popup
+  .staking-selector-search
+  .staking-selector-search-input {
   background: transparent !important;
   color: var(--r-neutral-title1);
   font-size: 13px;
 }
 
 .custom-popup.staking-selector-popup.is-support-darkmode.is-new
-  .staking-selector-search.ant-input-affix-wrapper
-  .ant-input {
+  .staking-selector-search.staking-selector-search-root
+  .staking-selector-search-input {
   background: transparent !important;
 }
 
-.staking-selector-popup .staking-selector-search .ant-input-prefix,
-.staking-selector-popup .staking-selector-search .ant-input-clear-icon {
-  color: var(--r-neutral-foot);
-}
-
-.staking-selector-popup .staking-selector-search .ant-input::placeholder {
+.staking-selector-popup
+  .staking-selector-search
+  .staking-selector-search-input::placeholder {
   color: var(--r-neutral-foot);
 }
 

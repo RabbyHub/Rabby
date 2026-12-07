@@ -83,7 +83,11 @@ export const DesktopAccountSelector: React.FC<DesktopAccountSelectorProps> = ({
         placement="bottomRight"
         arrow={false}
         trigger={['hover']}
-        classNames={{ root: 'desktop-account-selector-popover' }}
+        classNames={{
+          root: 'desktop-account-selector-popover',
+          container: 'desktop-account-selector-popover-container',
+          content: 'p-0',
+        }}
         content={
           <AccountList
             scene={scene}

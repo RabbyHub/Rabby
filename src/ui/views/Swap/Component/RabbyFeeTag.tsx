@@ -57,7 +57,12 @@ export const RabbyFeeTag = ({
         align={{ points: ['br', 'tr'], offset: [11, -11] }}
         autoAdjustOverflow={false}
         trigger={['hover', 'focus', 'click']}
-        classNames={{ root: 'rabby-fee-discount-popover' }}
+        classNames={{
+          root: 'rabby-fee-discount-popover',
+          container: styles.popoverContainer,
+          arrow: styles.popoverArrow,
+          content: 'w-full py-10 px-8',
+        }}
         content={
           <>
             <div className="px-8 mb-8 text-13 font-medium leading-[normal] text-r-neutral-title-1">

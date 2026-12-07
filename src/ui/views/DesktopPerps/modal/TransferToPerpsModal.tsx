@@ -200,6 +200,10 @@ export const TransferToPerpsModal: React.FC<TransferToPerpsModalProps> = ({
       mask={{ closable: !submitting }}
       keyboard={!submitting}
       className="modal-support-darkmode desktop-perps-modal-surface desktop-perps-transfer-to-perps-modal"
+      classNames={{
+        container: 'desktop-perps-modal-surface-container',
+        close: 'desktop-perps-modal-surface-close',
+      }}
     >
       <PopupContainer>
         <div className="bg-rb-neutral-bg-0 h-[540px] flex flex-col relative overflow-hidden desktop-perps-transfer-to-perps-content">

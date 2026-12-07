@@ -468,13 +468,17 @@ const TokenDetail = ({
             trigger={['click']}
             placement="bottomRight"
             align={{ offset: [12, 4] }}
-            classNames={{ root: 'token-detail-more-menu' }}
+            classNames={{ root: 'token-detail-more-menu w-[180px]' }}
             open={moreMenuVisible}
             onOpenChange={setMoreMenuVisible}
             disabled={!removedTokensReady}
             getPopupContainer={(trigger) => trigger.parentElement!}
             popupRender={() => (
               <Menu
+                classNames={{
+                  root: 'token-detail-more-menu-list',
+                  item: 'token-detail-more-menu-option',
+                }}
                 onClick={() => {
                   setMoreMenuVisible(false);
                   setRemoveConfirmToken(token);
@@ -483,12 +487,12 @@ const TokenDetail = ({
                   {
                     key: 'remove',
                     label: (
-                      <span className="token-detail-more-menu-item">
+                      <span className="token-detail-more-menu-item flex items-center justify-between">
                         <span>
                           {t('page.dashboard.tokenDetail.removed.removeToken')}
                         </span>
                         <span className="token-detail-more-menu-arrow">
-                          <RcArrowRight />
+                          <RcArrowRight className="block [&_path]:stroke-2" />
                         </span>
                       </span>
                     ),

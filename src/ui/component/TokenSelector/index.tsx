@@ -475,6 +475,10 @@ const TokenSelector = ({
     >
       <Drawer
         rootClassName="token-selector custom-popup is-support-darkmode is-new"
+        classNames={{
+          wrapper: 'token-selector-wrapper',
+          body: 'token-selector-body',
+        }}
         size={drawerHeight}
         placement="bottom"
         open={visible}
@@ -528,6 +532,10 @@ const TokenSelector = ({
         >
           <Input
             className={clsx({ active: isInputActive })}
+            classNames={{
+              root: 'token-selector-search',
+              input: 'token-selector-search-input',
+            }}
             size="large"
             prefix={<img src={IconSearch} />}
             // Search by Name / Address

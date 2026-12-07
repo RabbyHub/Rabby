@@ -5,11 +5,11 @@
   /* overflow: auto; */
 
   &-popup.ant-drawer {
-    .ant-drawer-body {
+    .token-detail-popup-body {
       padding: 0;
     }
 
-    .ant-drawer-section {
+    .token-detail-popup-section {
       background: var(--r-neutral-bg2, #f2f4f7);
     }
   }
@@ -212,16 +212,14 @@
 }
 
 .token-detail-more-menu.ant-dropdown {
-  width: 180px;
-
-  .ant-dropdown-menu {
+  .token-detail-more-menu-list {
     padding: 8px 12px;
     border-radius: 8px;
     background: var(--r-neutral-bg-1, #fff);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   }
 
-  .ant-dropdown-menu-item {
+  .token-detail-more-menu-option {
     padding: 8px 0;
     border-radius: 4px;
     color: var(--r-neutral-title-1, #192945);
@@ -241,24 +239,10 @@
     }
   }
 
-  .token-detail-more-menu-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
   .token-detail-more-menu-arrow {
     width: 20px;
     height: 20px;
     color: var(--r-neutral-foot, #6a7587);
-
-    svg {
-      display: block;
-
-      path {
-        stroke-width: 2;
-      }
-    }
   }
 }
 .token-txs-history {
@@ -337,22 +321,22 @@
 }
 
 .remove-token-confirm-popup.ant-drawer {
-  .ant-drawer-section {
+  .remove-token-confirm-popup-section {
     border: 0;
     background: var(--r-neutral-bg-1, #fff);
   }
 
-  .ant-drawer-header {
+  .remove-token-confirm-popup-header {
     height: 60px;
     flex-shrink: 0;
     padding: 18px 48px;
   }
 
-  .ant-drawer-title {
+  .remove-token-confirm-popup-title {
     line-height: 24px;
   }
 
-  .ant-drawer-close {
+  .remove-token-confirm-popup-close {
     top: 18px;
     left: 20px;
     right: auto;
@@ -360,85 +344,29 @@
     height: 20px;
     padding: 0;
     color: var(--r-neutral-title-1, #192945);
-
-    svg {
-      display: block;
-    }
   }
 
-  .ant-drawer-body {
+  .remove-token-confirm-popup-body {
     display: flex;
     flex-direction: column;
     padding: 0;
   }
 
-  .remove-token-confirm-content {
-    flex: 1;
-    padding: 8px 20px 16px;
-  }
-
-  .remove-token-confirm-description {
-    margin-bottom: 16px;
-    color: var(--r-neutral-body, #3e495e);
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 18px;
-
-    p {
-      margin: 0;
-    }
-  }
-
-  .remove-token-confirm-token {
-    display: flex;
-    align-items: center;
-    gap: 11.058px;
-    height: 72px;
-    padding: 16px 24px;
-    border: 1px solid var(--r-neutral-line, #e0e5ec);
-    border-radius: 8px;
-    background: var(--r-neutral-bg-1, #fff);
-
-    .token-with-chain {
-      flex-shrink: 0;
-    }
-  }
-
-  .remove-token-confirm-symbol {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--r-neutral-title-1, #192945);
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 20px;
-  }
-
   .remove-token-confirm-buttons {
-    display: flex;
-    flex-shrink: 0;
-    gap: 12px;
-    padding: 20px;
-
-    .ant-btn {
+    .remove-token-confirm-btn {
       flex: 1;
       height: 48px;
       border-radius: 8px;
       font-size: 15px;
       font-weight: 500;
       line-height: 18px;
-
-      &:disabled {
-        opacity: 0.5;
-      }
     }
 
-    .ant-btn-primary.ant-btn-background-ghost {
-      border-color: var(--r-blue-default, #4c65ff);
-      color: var(--r-blue-default, #4c65ff);
+    .ant-btn:disabled {
+      opacity: 0.5;
     }
 
-    .ant-btn-primary.ant-btn-dangerous {
+    .remove-token-confirm-btn.ant-btn-dangerous {
       border-color: var(--r-red-default, #e34935);
       background: var(--r-red-default, #e34935);
       color: var(--r-neutral-title-2, #fff);

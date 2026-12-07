@@ -381,7 +381,7 @@
 
   &.searching {
     width: 200px;
-    .search-input .ant-input-suffix {
+    .search-input .sort-input-suffix {
       opacity: 1;
     }
   }

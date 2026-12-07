@@ -2,7 +2,7 @@
   width: fit-content;
 }
 
-.lpTokenSwitchWrapper :global(.ant-switch-checked) {
+.lpTokenSwitchWrapper .checked {
   background-color: var(--r-green-default) !important;
 }
 

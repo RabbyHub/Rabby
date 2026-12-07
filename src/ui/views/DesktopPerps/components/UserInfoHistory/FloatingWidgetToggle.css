@@ -61,7 +61,7 @@
 }
 
 .desktop-perps-floating-widget-tooltip {
-  .ant-tooltip-container {
+  .desktop-perps-floating-widget-tooltip-container {
     min-height: 58px;
     background: var(--rb-neutral-bg-2) !important;
     box-shadow: none;
@@ -72,7 +72,7 @@
     white-space: pre-wrap;
   }
 
-  .ant-tooltip-arrow {
+  .desktop-perps-floating-widget-tooltip-arrow {
     --ant-tooltip-arrow-background-color: var(--rb-neutral-bg-2) !important;
     display: block !important;
   }

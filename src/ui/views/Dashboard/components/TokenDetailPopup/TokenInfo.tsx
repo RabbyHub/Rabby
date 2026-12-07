@@ -388,6 +388,10 @@ const ListSiteAndCex = ({
         size={popupHeight}
         push={false}
         className="token-detail-popup"
+        classNames={{
+          body: 'token-detail-popup-body',
+          section: 'token-detail-popup-section',
+        }}
         title={
           <div className="text-r-neutral-title-1 text-20 font-medium">
             {/* <ThemeIcon

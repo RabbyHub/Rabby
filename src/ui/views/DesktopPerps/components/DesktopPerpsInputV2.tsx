@@ -18,7 +18,14 @@ export const DesktopPerpsInputV2: React.FC<DesktopPerpsInputV2Props> = (
       placeholder="0"
       {...props}
       className={cn(styles.input, props.className)}
-      classNames={{ input: styles.field }}
+      classNames={{
+        // antd puts the root slot on its affix wrapper only when it renders one.
+        root:
+          props.prefix || props.suffix || props.allowClear
+            ? styles.affix
+            : undefined,
+        input: styles.field,
+      }}
       value={value}
       onChange={onChange}
       ref={ref}

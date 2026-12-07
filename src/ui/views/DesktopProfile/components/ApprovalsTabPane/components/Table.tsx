@@ -22,7 +22,12 @@ import { useTranslation } from 'react-i18next';
 
 const DEFAULT_SCROLL = { y: 300, x: '100vw' };
 // Module-level so ConfigProvider's context keeps its identity across renders.
-const SPIN_CONFIG = { classNames: { root: 'am-virtual-table-spin' } };
+const SPIN_CONFIG = {
+  classNames: {
+    root: 'am-virtual-table-spin',
+    container: 'am-virtual-table-spin-container',
+  },
+};
 
 function TableBodyEmpty({
   isLoading,
@@ -459,7 +464,10 @@ export function VirtualTable<RecordType extends object>({
                   props.className
                 )
           }
-          classNames={{ section: 'am-virtual-table-section' }}
+          classNames={{
+            section: 'am-virtual-table-section',
+            header: { wrapper: 'am-virtual-table-thead' },
+          }}
           columns={mergedColumns}
           pagination={false}
           showHeader={!!props?.dataSource?.length}

@@ -137,7 +137,11 @@ export const FloatingWidgetToggle = () => {
       <Tooltip
         placement="top"
         trigger="hover"
-        classNames={{ root: 'desktop-perps-floating-widget-tooltip rectangle' }}
+        classNames={{
+          root: 'desktop-perps-floating-widget-tooltip rectangle',
+          container: 'desktop-perps-floating-widget-tooltip-container',
+          arrow: 'desktop-perps-floating-widget-tooltip-arrow',
+        }}
         title={t('page.perpsPro.userInfo.floatingWidget.tooltip')}
       >
         <span className="desktop-perps-floating-widget-info">

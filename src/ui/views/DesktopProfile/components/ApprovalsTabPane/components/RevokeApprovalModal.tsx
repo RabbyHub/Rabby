@@ -505,6 +505,11 @@ export const RevokeApprovalModal = (props: {
         'revoke-approval-modal modal-support-darkmode',
         className
       )}
+      classNames={{
+        header: cn('revoke-approval-modal-header', styles.header),
+        container: 'revoke-approval-modal-container',
+        body: styles.body,
+      }}
       styles={{
         body: {
           height: '640px',

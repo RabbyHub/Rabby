@@ -209,6 +209,10 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
       // }
       closable={false}
       className="modal-support-darkmode desktop-perps-modal-surface desktop-perps-deposit-withdraw-modal"
+      classNames={{
+        container: 'desktop-perps-modal-surface-container',
+        close: 'desktop-perps-modal-surface-close',
+      }}
     >
       <PopupContainer>
         <div className="bg-rb-neutral-bg-0 h-[540px] flex flex-col relative overflow-hidden desktop-perps-deposit-withdraw-content">

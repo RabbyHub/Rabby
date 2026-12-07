@@ -1,4 +1,4 @@
-import { Table } from 'antd';
+import { ConfigProvider, Table } from 'antd';
 import { TableProps, ColumnType } from 'antd/es/table';
 import React, { useState, useMemo, useRef, useCallback } from 'react';
 import { ReactComponent as RcIconEmpty } from '@/ui/assets/perps/IconHistoryEmpty.svg';
@@ -135,6 +135,19 @@ interface SortedColumnType<T> extends ColumnType<T> {
   sortOrder: SortOrder | null;
   sortDirections: SortDirections;
 }
+
+// Module-level so ConfigProvider's context and Table's classNames keep their
+// identity across renders. Table has no slot for its Spin, so it gets its
+// classes from the ConfigProvider.
+const SPIN_CONFIG = {
+  classNames: { root: styles.spin, container: styles.spinContainer },
+};
+const TABLE_CLASS_NAMES = {
+  root: 'flex-1 overflow-hidden flex flex-col',
+  section: clsx(styles.section, 'flex-1 overflow-hidden flex flex-col'),
+  header: { wrapper: styles.thead },
+  body: { wrapper: styles.tbody, row: styles.bodyRow },
+};
 
 export const CommonTable = <T extends object>({
   columns,
@@ -371,13 +384,16 @@ export const CommonTable = <T extends object>({
         } as React.CSSProperties
       }
     >
-      <Table<T>
-        {...restProps}
-        dataSource={sortedData}
-        columns={enhancedColumns as ColumnType<T>[]}
-        onChange={handleTableChange}
-        scroll={{ x: 'max-content', y: bodyHeight || 'auto' }}
-      />
+      <ConfigProvider spin={SPIN_CONFIG}>
+        <Table<T>
+          {...restProps}
+          classNames={TABLE_CLASS_NAMES}
+          dataSource={sortedData}
+          columns={enhancedColumns as ColumnType<T>[]}
+          onChange={handleTableChange}
+          scroll={{ x: 'max-content', y: bodyHeight || 'auto' }}
+        />
+      </ConfigProvider>
     </div>
   );
 };

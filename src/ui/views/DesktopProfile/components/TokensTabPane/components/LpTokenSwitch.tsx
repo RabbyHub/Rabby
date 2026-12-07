@@ -25,7 +25,9 @@ export const LpTokenSwitch = ({
       <Switch
         checked={lpTokenMode}
         onChange={onLpTokenModeChange}
-        classNames={{ root: styles.switch }}
+        classNames={{
+          root: cn(styles.switch, lpTokenMode && styles.checked),
+        }}
       />
       <div className="text-[14px] leading-[16px] font-normal text-rb-neutral-body whitespace-nowrap">
         {t('page.desktopProfile.portfolio.headers.lpToken')}

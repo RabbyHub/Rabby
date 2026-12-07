@@ -222,6 +222,10 @@ export const EditMarginModal: React.FC<EditMarginPopupProps> = ({
       footer={null}
       width={400}
       className="modal-support-darkmode desktop-perps-modal-surface desktop-perps-manage-margin-modal"
+      classNames={{
+        container: 'desktop-perps-modal-surface-container',
+        close: 'desktop-perps-modal-surface-close',
+      }}
       closeIcon={
         <RcIconCloseCC className="w-[20px] h-[20px] text-rb-neutral-body" />
       }

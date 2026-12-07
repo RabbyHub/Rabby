@@ -53,7 +53,7 @@
     &:placeholder-shown {
       color: #707280;
     }
-    & :global(.ant-input) {
+    & .inputField {
       border-radius: 0;
       font-weight: 500;
       font-size: 13px;
@@ -75,7 +75,7 @@
 }
 
 .slippagePopup {
-  & :global(.ant-drawer-section) {
+  & .slippagePopupSection {
     border-radius: 16px !important;
     border-top: 0 !important;
   }

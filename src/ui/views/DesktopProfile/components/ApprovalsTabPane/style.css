@@ -28,8 +28,8 @@
     }
   }
 
-  .ant-modal-header,
-  .ant-modal-container {
+  .revoke-approval-modal-header,
+  .revoke-approval-modal-container {
     background: var(--r-neutral-bg2, #f2f4f7);
   }
 }
@@ -59,20 +59,20 @@
       border: none;
     }
     .am-virtual-table
-      thead.ant-table-thead
+      thead.am-virtual-table-thead
       > tr
       > th.am-virtual-table-head-cell {
       background: var(--rb-neutral-bg-3, #f9f9f9) !important;
     }
 
-    .ant-table-container table > thead > tr:first-child th:first-child {
+    .am-virtual-table-section table > thead > tr:first-child th:first-child {
       border-radius: 10px 0 0 10px;
     }
-    .ant-table-container table > thead > tr:first-child th:last-child {
+    .am-virtual-table-section table > thead > tr:first-child th:last-child {
       border-radius: 0 10px 10px 0;
     }
     .am-virtual-table
-      thead.ant-table-thead
+      thead.am-virtual-table-thead
       > tr
       > th.am-virtual-table-head-cell {
       font-size: 13px;
@@ -183,7 +183,7 @@
         overflow: hidden;
       }
 
-      .ant-spin-spinning > .ant-spin-container::after {
+      .ant-spin-spinning > .am-virtual-table-spin-container::after {
         background-color: var(--r-neutral-bg-1, #fff);
       }
 
@@ -207,7 +207,7 @@
         height: 44px;
       }
 
-      thead.ant-table-thead > tr > th.am-virtual-table-head-cell {
+      thead.am-virtual-table-thead > tr > th.am-virtual-table-head-cell {
         /**
       we need fix the vertical expansion value from <th> element
       */
@@ -269,7 +269,7 @@
         }
       }
 
-      thead.ant-table-thead > tr {
+      thead.am-virtual-table-thead > tr {
         border-radius: 10px;
       }
 
@@ -653,11 +653,11 @@ html.dark {
   font-size: 12px;
   font-weight: 400;
 
-  .ant-tooltip-arrow {
+  .J-tooltip-arrow {
     --ant-tooltip-arrow-background-color: var(--r-neutral-black);
   }
 
-  .ant-tooltip-container {
+  .J-tooltip-container {
     line-height: 18px;
     border-radius: 2px;
     background-color: var(--r-neutral-black);
@@ -665,10 +665,6 @@ html.dark {
     p {
       margin-bottom: 0;
     }
-  }
-
-  &.tip-column-contract-trust-value .ant-tooltip-container {
-    width: 350px;
   }
 }
 
@@ -685,7 +681,7 @@ html.dark {
 }
 
 .J-risk-cell__tooltip {
-  &.tip-trust-value .ant-tooltip-container {
+  &.tip-trust-value .J-tooltip-container {
     line-height: 20px;
     text-align: center;
   }
@@ -831,7 +827,7 @@ html.dark {
       height: 48px;
     }
 
-    thead.ant-table-thead > tr > th.am-virtual-table-head-cell {
+    thead.am-virtual-table-thead > tr > th.am-virtual-table-head-cell {
       /**
       we need fix the vertical expansion value from <th> element
       */
@@ -894,7 +890,7 @@ html.dark {
       }
     }
 
-    thead.ant-table-thead > tr {
+    thead.am-virtual-table-thead > tr {
       border-radius: 6px;
     }
 
