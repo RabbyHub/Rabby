@@ -902,7 +902,7 @@ export class KeyringService extends EventEmitter {
       await bunkerService.beforeSign(signingAddress);
       if (wasUnlocked && !this.isUnlocked()) throw new Error('Wallet locked');
     }
-    return withSigningDiagnostics(
+    const result = await withSigningDiagnostics(
       keyring,
       operation,
       async (attempt) => {
@@ -935,6 +935,11 @@ export class KeyringService extends EventEmitter {
       },
       signingAddress
     );
+    // A signature was produced, so this address has signed. Record it.
+    if (signingAddress && !KEYRINGS_WITHOUT_OWN_KEY.includes(keyring?.type)) {
+      await bunkerService.afterSign(signingAddress).catch(() => undefined);
+    }
+    return result;
   };
 
   /**
@@ -1057,7 +1062,9 @@ export class KeyringService extends EventEmitter {
     const address = normalizeAddress(_address);
     return this.getKeyringForAccount(address).then(async (keyring) => {
       await bunkerService.beforeSign(address);
-      return keyring.getEncryptionPublicKey(address, opts);
+      const key = await keyring.getEncryptionPublicKey(address, opts);
+      await bunkerService.afterSign(address).catch(() => undefined);
+      return key;
     });
   }
 

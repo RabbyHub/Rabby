@@ -112,6 +112,7 @@ describe('errors from methods that handle secrets', () => {
     'setBiometricUnlock',
     'setBunkerEnabled',
     'retireBunkerAddress',
+    'resetBunkerRecord',
   ])('treats %s as handling secrets', (method) => {
     reportMessageError(quotingError(PRIVATE_KEY), { method, params: [] });
 

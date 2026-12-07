@@ -15,6 +15,8 @@ import i18n from './i18n';
  *     fails, signing continues and the entry stays in memory. Every write
  *     saves the whole record, so switching the mode on fails until it is saved.
  *  4. If the record is not loaded, or is damaged, nothing signs.
+ *  5. A signature that this wallet produced is recorded as `signed`. That is
+ *     knowledge, not a guess, so the address counts as exposed afterwards.
  *
  * Absence from `seen` means "nothing recorded". It never means "safe".
  *
@@ -23,7 +25,7 @@ import i18n from './i18n';
  * on disk before a key is used, and only the password-checked methods of the
  * wallet controller may change it.
  */
-const reasonSchema = z.enum(['attempted', 'nonce', 'retired']);
+const reasonSchema = z.enum(['attempted', 'signed', 'nonce', 'retired']);
 
 const bunkerStateSchema = z.object({
   enabled: z.boolean().default(false),
@@ -58,7 +60,27 @@ export class BunkerService {
     else console.error('[bunker] damaged record', saved.error);
   };
 
+  /** False until `init` has read a valid record. Then nothing signs. */
+  isLoaded = () => !!this.state;
+
   isEnabled = () => this.loaded().enabled;
+
+  /** True when `beforeSign` would refuse this address right now. */
+  isSealed = (address: string) => {
+    const known = this.reasonFor(address);
+    return this.isEnabled() && (!known || known === 'attempted');
+  };
+
+  /**
+   * Replaces a record that could not be read. The new record has the mode on
+   * and nothing recorded, so every address is sealed until it is checked or
+   * unsealed again. It never runs over a record that loaded.
+   */
+  reset = () =>
+    this.inTurn(async () => {
+      if (this.state) throw new Error('Bunker record is readable');
+      await this.save({ enabled: true, seen: {} });
+    });
 
   /** Why this address is recorded, or undefined if nothing is recorded. */
   reasonFor = (address: string): Reason | undefined =>
@@ -80,7 +102,11 @@ export class BunkerService {
       const known = this.reasonFor(address);
       if (known && known !== 'attempted') return;
       if (this.isEnabled()) {
-        throw ethErrors.rpc.transactionRejected(i18n.t('page.bunker.refused'));
+        // The tag lets the UI tell this refusal from a failure worth a retry.
+        throw ethErrors.rpc.transactionRejected({
+          message: i18n.t('page.bunker.refused'),
+          data: { bunker: 'sealed' },
+        });
       }
       if (known) return;
       const next = this.withEntry(address, 'attempted');
@@ -89,6 +115,21 @@ export class BunkerService {
       } catch (e) {
         // Mode is off: a full disk must not lock ordinary users out of signing.
         console.error('[bunker] signature attempt not saved yet', e);
+        this.state = next;
+      }
+    });
+
+  /** Call after this wallet produced a signature. The key is public now. */
+  afterSign = (address: string) =>
+    this.inTurn(async () => {
+      const known = this.reasonFor(address);
+      if (known && known !== 'attempted') return;
+      const next = this.withEntry(address, 'signed');
+      try {
+        await this.save(next);
+      } catch (e) {
+        // The signature exists either way. Keep the fact in memory.
+        console.error('[bunker] signature not saved yet', e);
         this.state = next;
       }
     });

@@ -459,7 +459,10 @@ describe('bunker mode guard', () => {
       });
       await methods[name](keyring);
       set.mockRestore();
-      expect(order).toEqual(['stored', 'signed']);
+      // The attempt is on disk before the key is used. Afterwards the
+      // completed signature is recorded too.
+      expect(order).toEqual(['stored', 'signed', 'stored']);
+      expect(bunkerService.reasonFor(address)).toBe('signed');
     }
   );
 
