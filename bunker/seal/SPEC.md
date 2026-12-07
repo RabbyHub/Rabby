@@ -1,13 +1,13 @@
 # Bunker mode for Rabby: design spec
 
-Draft 3, 4 December 2026, after a red-team review and a review of the built code. Updated 7 December 2026 after a review of the screens: completed signatures are recorded, the refusal shows before the Sign button, and a damaged record can be replaced. Written against Rabby v0.94.19, commit `e1931e2c`.
+Draft 3, 4 December 2026, after a red-team review and a review of the built code. Updated 7 December 2026 after a review of the screens: completed signatures are recorded, the refusal shows before the Sign button, and a damaged record can be replaced. A second pass the same day made the words shorter, renamed "retire" to "unseal" on screen, and kept the result of the network check. Written against Rabby v0.94.19, commit `e1931e2c`.
 Status: Part 1 is built and tested, not audited. Parts 2 and 3 below are the first design. They were replaced by the mover, in [../mover/SPEC.md](../mover/SPEC.md), which is a separate pull request.
 
 ## The idea
 
 A signature is what reveals an address's public key. So the wallet should treat signing as something an address can be protected from.
 
-**In bunker mode, an address that has never signed cannot sign.** Rabby refuses, in one place, before the key is touched. To use the address you retire it: a deliberate, permanent step, after which the address counts as exposed forever and its remaining funds should move to the next sealed address.
+**In bunker mode, an address that has never signed cannot sign.** Rabby refuses, in one place, before the key is touched. To use the address you unseal it (the code and the stored record call this "retire"): a deliberate, permanent step, after which the address counts as exposed forever and its remaining funds should move to the next sealed address.
 
 Three parts, shipped separately:
 
@@ -40,7 +40,7 @@ So the interface never says "safe". It says "exposed", "no signature found" or "
 
 ### The record
 
-[`bunker.ts`](../../src/background/service/bunker.ts): 162 lines, 21 passing tests of its own. It stores `enabled` and a reason for each recorded address. Entries are never removed, including when an account is deleted.
+[`bunker.ts`](../../src/background/service/bunker.ts): 192 lines, 24 passing tests of its own. It stores `enabled`, a reason for each recorded address, and the last network check that found nothing for an address (when, how many networks answered, how many did not). That last part is a note for the screens and never unseals anything. Entries are never removed, including when an account is deleted.
 
 | What is recorded for the address | Mode off | Mode on |
 |---|---|---|
@@ -106,29 +106,31 @@ Runs for every covered address, hidden ones included, before the mode is switche
 - **Networks and RPC URLs the user added are never asked.** A website can propose them, and one false answer would unseal an address for good.
 - Tempo keeps separate transaction counters, so a normal count may miss activity there. An address used only on Tempo would be sealed by mistake, and can be retired. Not checked yet.
 
-By default these lookups go through Rabby's servers or its default RPC providers, which then see the addresses together. The address page says that checking asks the RPC providers. **The switch-on flow does not yet say so before its scan starts.**
+By default these lookups go through Rabby's servers or its default RPC providers, which then see the addresses together. The address page says "Asks Rabby's servers." beside the check link. Switching the mode on first shows how many addresses will be checked and what is asked, and starts only after "Check and continue".
 
-### Retire
+**Check before refusing.** An address added after the mode went on, or one whose check could not finish, may already be in use. When a signing screen opens for a sealed address with no complete check on record, the screen runs the check once and says "Checking networks before refusing...". A hit unseals the address as any other check does. Nothing found leaves it sealed, and the result is kept so the next screen does not ask again. A website can cause this check by asking for a signature. It learns nothing from it, and the answer comes from the built-in networks only.
 
-Reached only from the address page, never from a website request. It asks for the password and two ticked warnings, with the last four characters of the address in the title, then records the address as exposed. There is no "sign once" option: one signature is full exposure, and a per-signature exception would need its own approval logic to review.
+### Unseal
+
+On screen the action is "Unseal". "Retire" read as "stop using", and the action does the opposite. The controller method and the stored reason keep the old name (`retireBunkerAddress`, `retired`), so no saved record needs changing.
+
+Reached only from the address page, never from a website request. It is a row of its own, apart from the harmless check link. It asks for the password and one ticked warning, with the last four characters of the address in the title, then records the address as exposed. Every bunker dialog now has one tick, for the one consequence that hurts, and the password. There is no "sign once" option: one signature is full exposure, and a per-signature exception would need its own approval logic to review.
 
 Switching the mode off also lets any sealed address sign, so it needs the password and a plain warning.
 
 ### Copy
 
-All text is in `page.bunker` in `_raw/locales/en/messages.json`. It is English only for now, and other languages fall back to it. A signing request for a sealed address opens with the Sign button off and one line under it:
+All text is in `page.bunker` in `_raw/locales/en/messages.json`. It is English only for now, and other languages fall back to it. No line is longer than two short sentences, and none says "safe". While the mode is off the address page shows the switch and nothing else. With it on, an address is "Sealed" or "Not sealed", with one sentence saying why. A signing request for a sealed address opens with the Sign button off and one line under it:
 
 > Sealed by bunker mode. This address can't sign.
 
 Cancel is the only action, and the website gets the usual user rejection. The screen reads `sealed` from `getBunkerStatus` and checks it before every other reason the button may be off, so gasless and Gas Account cannot switch it back on. The signing screen does not offer to retire the address: a website opens that screen, so the way out stays on the address page.
 
-The guard still refuses in the background whatever the screen shows. Its error is `transactionRejected` with `data: { bunker: 'sealed' }` and this message:
-
-> This address is sealed by bunker mode. Signing would permanently reveal its public key, so nothing was signed. Use a different address, or retire this one from its address page.
+The guard still refuses in the background whatever the screen shows. Its error is `transactionRejected` with `data: { bunker: 'sealed' }` and the same one-line message.
 
 If that reaches a waiting screen (private key, Ledger, imKey, the common hardware one), the title is "Not signed" with one button and no Retry. An earlier build showed it in Rabby's standard failure window, titled "Fail to create: Please Retry", where Retry could never work.
 
-**Limit:** flows that sign without the approval screen, such as the Gas Account login and Perps, are refused in the background and show whatever error they showed before.
+**Flows without the approval screen.** The Gas Account login dropped every error, so a refused login showed nothing. It now shows the one-line message. Perps shows the message through its own error handling on the main path. Some of its background steps log errors to the console only, for the refusal as for any other error, and were left as they are. Neither was run in a browser.
 
 ## Part 2: Evacuate
 
@@ -227,7 +229,7 @@ Part 1 is measured. Parts 2 and 3 are estimates.
 
 | Change | Contents | Lines |
 |---|---|---|
-| 1. Seal (built) | `bunker.ts` 162, `exposure.ts` 60, `BunkerBar.tsx` 240, `useBunkerSealed.tsx` 58, and the rest added to existing files: the guard, the controller methods, the signing screens and the text | 752 added in 21 files, plus tests |
+| 1. Seal (built) | `bunker.ts` 192, `exposure.ts` 60, `BunkerBar.tsx` 307, `useBunkerSealed.tsx` 91, and the rest added to existing files: the guard, the controller methods, the signing screens and the text | 901 added in 22 files, plus tests |
 | 2. Evacuate | destination picker, backup check, plan screen, queue | about 400, plus tests |
 | 3. Spend and rotate | reuses the queue from 2 | about 150, plus tests |
 
@@ -245,8 +247,9 @@ Passing now, for Part 1:
 - A completed signature is recorded as signed and that address signs with the mode on. A cancelled one stays attempted and sealed.
 - A damaged record reports every address as sealed, and the reset never replaces a record that loaded.
 - A sealed address keeps the Sign button off for every way of paying gas.
+- A check that found nothing is kept, survives a failed write, and never unseals.
 - A static test fails if any background code outside the keyring folder calls a signing method on anything except `keyringService` or the wallet controller itself.
-- In a browser with a throwaway seed: sealed, website signature request opens with Sign off, retired, website signature accepted. An address that signed with the mode off signs after switching on. A record damaged by hand is replaced and comes back sealed.
+- In a browser with a throwaway seed: switching on asks first and names the address to be sealed, the check result is still shown after a reload, a sealed address with no check on record is checked before it is refused, website signature request opens with Sign off, unsealed, website signature accepted. An address that signed with the mode off signs after switching on. A record damaged by hand is replaced and comes back sealed.
 
 Not tested: any real hardware wallet. The "Not signed" title on the waiting screens has no test of its own and was not seen on a device. Only the tag on the refusal, which those screens read, is tested.
 
