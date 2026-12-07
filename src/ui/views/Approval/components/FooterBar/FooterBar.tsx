@@ -249,7 +249,7 @@ export const FooterBar: React.FC<Props> = ({
             isDarkTheme ? gasLessConfig?.dark_color : gasLessConfig?.theme_color
           }
         />
-        {bunkerSealed ? <BunkerSealedTip /> : null}
+        {bunkerSealed ? <BunkerSealedTip account={account} /> : null}
         {securityLevel && hasUnProcessSecurityResult && (
           <div
             className="security-level-tip"

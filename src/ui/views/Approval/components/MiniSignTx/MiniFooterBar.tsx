@@ -468,7 +468,7 @@ export const MiniFooterBar: React.FC<Props> = ({
               footer={footer}
             />
           )}
-          {bunkerSealed ? <BunkerSealedTip /> : null}
+          {bunkerSealed ? <BunkerSealedTip account={account} /> : null}
         </div>
       </section>
     </div>
