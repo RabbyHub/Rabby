@@ -1,8 +1,8 @@
-# Review guide: mover.ts
+# Review guide: mover.ts and defi.ts
 
-Read [mover.ts](mover.ts) first: 392 lines, 314 of them code, no imports. Allow about an hour.
+Read [mover.ts](mover.ts) first: 392 lines, 314 of them code, no imports. Allow about an hour. Then [defi.ts](defi.ts): 180 lines, 151 of them code. It only reads, and can only stop a move.
 
-Run the tests from `bunker/mover` with `node --test mover.test.ts` (41 tests, about 3 seconds). They need Node 22.18 or newer, Foundry and this repository's `node_modules`, and use published test keys. Everything runs on a local chain.
+Run the tests from `bunker/mover` with `node --test mover.test.ts` (41 tests, about 3 seconds) and `node --test defi.test.ts` (10 tests, about 10 minutes). They need Node 22.18 or newer, Foundry and this repository's `node_modules`, and use published test keys. The second one works on a local copy of Ethereum mainnet. It reads from a public provider, or `FORK_RPC`, and every transaction stays on this computer.
 
 ## Invariants
 
@@ -22,6 +22,8 @@ Run the tests from `bunker/mover` with `node --test mover.test.ts` (41 tests, ab
 | 12 | A failed reading is never zero | [num](mover.ts:95), [whereIs](mover.ts:372) | "never zero", "empty replies" |
 | 13 | Stopping at any point and starting again gives the right result | [Mover](mover.ts:184) writes nothing to storage | "closed at any point" |
 | 14 | A position `refuse` objects to, or cannot check, does not move | [in plan](mover.ts:261) | "needs care" |
+| 15 | An Aave deposit stays while its market has a loan | [refuse](defi.ts:106) | "with a loan" |
+| 16 | A Liquity loan stays while an outside manager or delegate, or the old address as batch manager, has power over it | [managers](defi.ts:127), [delegate](defi.ts:132), [batch](defi.ts:135) | "a manager set", "hidden inside", "interest rate" |
 
 Number 9 is exact where the gas fields cover the whole fee. On rollups `l1` is an estimate. Numbers 4, 7, 8 and 11 rely on the network source telling the truth.
 
@@ -37,6 +39,7 @@ Number 9 is exact where the gas fields cover the whole fee. On rollups `l1` is a
 - `derive` must really start from the backup, with the passphrase typed again.
 - `reasonFor` must be the seal's record, loaded.
 - A lying network source can cause wrong amounts, failed transfers and fees up to the limit. It can also claim "arrived" falsely, or hide that the destination was used elsewhere. It cannot choose who receives.
+- The contract addresses in `defi.ts`. A test asks the contracts themselves whether they belong together. Compare them with Liquity's and Aave's published lists too.
 - The caller chooses the order, the kept amounts and the list of native coin addresses. Native coin goes last, or early with generous fee money held back.
 
 ## Were the tests tested?

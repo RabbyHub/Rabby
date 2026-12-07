@@ -1,7 +1,7 @@
 # Moving funds: design
 
 4 December 2026. Written for Rabby v0.94.19, commit `e1931e2c`.
-Status: the core is written and tested on a local chain. The code is not integrated into Rabby, not audited, and has never sent anything to a public network.
+Status: the core and the Aave and Liquity checks are written. They are tested on a local chain and on a local copy of Ethereum mainnet. The code is not integrated into Rabby, not audited, and has never sent anything to a public network.
 Decided by the user on 4 December 2026: one asset at a time, and no payee in this code.
 
 This replaces Parts 2 and 3 of [the bunker mode spec](../seal/SPEC.md). Part 1, the seal, stays as it is.
@@ -19,7 +19,7 @@ That one operation does both jobs:
 
 The second row is the main idea. Other designs send the payment and then rescue the change. Here **the payment stays and the savings leave**, so this code never pays anyone. It has no recipient field, so a pasted lookalike, a poisoned history entry, an exchange address or a phishing address cannot get in. A repeated transfer cannot pay anyone twice.
 
-The code is [mover.ts](mover.ts): 392 lines, 314 of them code, no imports, no contract, nothing stored.
+The code is [mover.ts](mover.ts): 392 lines, 314 of them code, no imports, no contract, nothing stored. A second file, [defi.ts](defi.ts), holds what it must know about Aave and Liquity.
 
 ## How it works
 
@@ -34,13 +34,40 @@ The code is [mover.ts](mover.ts): 392 lines, 314 of them code, no imports, no co
 
 **Stopping is always allowed.** Each asset is at the old address or the new one, and the user owns both.
 
+## Aave and Liquity
+
+Many DeFi positions are ordinary tokens or NFTs, so the same transfer moves them. Some are tied to the address and cannot move. A few can move and should not yet. [defi.ts](defi.ts) handles the last two groups for **Aave v3 and Liquity V2 on Ethereum**. It never repays, withdraws or swaps anything. The user does that on the protocol's own site, from the old address.
+
+| Position | What happens |
+|---|---|
+| Aave deposit, no loan in that market | Moves. The new address can withdraw it |
+| Aave deposit, with a loan in that market | Refused: "Repay your Aave loan first" |
+| Aave loan | Cannot move. Listed as "repay it first" |
+| Liquity V2 loan | Moves whole, collateral and debt together, in one transfer |
+| Liquity V2 loan with an outside manager | Refused until that manager is removed. The message names the manager and the contract |
+| Liquity V2 loan whose interest rate a delegate or the old address sets | Refused until that ends. An ordinary batch manager is fine, and about half of all loans have one |
+| BOLD | Moves like any token |
+| Liquity Stability Pool deposit, or collateral left over from a liquidation | Cannot move. Listed as "withdraw it first" or "claim it first" |
+
+**Why Liquity managers matter.** The permission to withdraw belongs to the loan, not to its owner, so it stays when the loan moves. In our test a manager took collateral after the move, and it landed at the old address. Liquity's website also makes its own helper contract the manager of most loans. That is fine, but each helper keeps a second manager of its own, so the code checks all of them. Our reviewer read 184 live loans: 3 would be refused, each with a real outside manager.
+
+**Defending a Liquity loan from a sealed address.** Anyone can normally add collateral or repay, so a spending address can do it and the sealed address signs nothing. For a loan opened on Liquity's website this goes through the helper contract (`addCollWithRawETH`, `repayBold`). It does not work if the owner limited who may add. Changing the rate, borrowing or withdrawing needs the owner's signature, which exposes that address.
+
+**Choices and limits**
+- Aave would allow moving part of the deposit while a loan is open. We refuse, because less collateral brings the loan closer to liquidation. This also stops a deposit that was not set as collateral.
+- Every token move on Ethereum reads four Aave markets first. If one cannot be read, the move stops and the message names that market. If Aave retires a market, the list must be updated.
+- A loan you cannot repay keeps its Aave deposits behind the exposed key. The code does not change that.
+- If you have no money to repay with, Aave's own "repay with collateral" uses a flash loan to sell part of the deposit and close the loan. Only the old address signs. The rest of the deposit can then move. It costs a swap, may be taxed, and ends the loan instead of moving it.
+- **Not covered:** Aave V4 and v2, Liquity V1, the first V2 deployment, other lending protocols, and other networks. `tiedTo` says nothing about them, so an empty list does not mean nothing is tied to the address. For Aave V4, withdraw in Aave's app first.
+- Other receipt tokens, such as vault shares and pool tokens, move if they are ordinary tokens or NFTs. Nobody checked their permissions, as we did for Liquity.
+
 ## Why this one
 
 Five AI agents worked separately, each in one expert role: EVM, cryptography, wallet engineering, user safety and prior art. No human expert has reviewed this yet. The four who judged designs all chose plain transfers for the first version.
 
 | | **Plain transfers (chosen)** | Key-hash vault or ERC-7962 wrapper | EIP-7702 batch | Vault with hash-based signatures |
 |---|---|---|---|---|
-| Lines to review | 314 | About 25 to 250 Solidity, plus the wallet side (estimates) | About 15 to 50 Solidity, plus 150 to 250 (estimates) | 42 to 56 Solidity in prototypes, plus about 300 (estimate) |
+| Lines to review | 314, plus 151 for Aave and Liquity | About 25 to 250 Solidity, plus the wallet side (estimates) | About 15 to 50 Solidity, plus 150 to 250 (estimates) | 42 to 56 Solidity in prototypes, plus about 300 (estimate) |
 | New trust | None | A contract holds the money | Code that runs as your address, and stays after the transaction | A contract holds the money |
 | After a partial failure | The failed asset stays at the old address. The rest have moved | Nothing stranded, or everything reverts with the key now visible | Same | Nothing behind an ECDSA key |
 | While a transaction waits | Key visible | Key visible | Key visible | **A thief gains nothing** |
@@ -115,7 +142,7 @@ About 250 lines in our estimate, not written yet.
 - `rpc`: use `RPCService.defaultRPCRequest` (`src/background/service/rpc.ts:240`). Do not use `requestETHRpc`, which reuses `eth_call` and `eth_getCode` answers for up to about 10 seconds, or `requestCustomRPC`, which returns a whole reply object when the result is empty.
 - `sign`: `keyringService.signTransaction` (`src/background/service/keyring/index.ts:936`). Do not use `ethSendTransaction`, which signs and broadcasts together.
 - `decode`: `TransactionFactory.fromSerializedData`. Reject access lists and authorizations. The version in [test/chain.ts](test/chain.ts) shows this.
-- `refuse`: a check for positions that need care, such as lending deposits. The Aave and Liquity checks are a separate change. Until then, pass a function that refuses nothing.
+- `refuse`: the function in `defi.ts`. Show the list from `tiedTo` before the first move and again at the end, with the networks and protocols it did not check.
 - `nativeTwins`: token addresses that are the network's native coin. Polygon and Celo have one. The list must be checked against each network's documentation.
 - One `Mover` in the background service. Popups send choices, never a plan.
 
