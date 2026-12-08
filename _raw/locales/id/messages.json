@@ -1536,6 +1536,8 @@
         "biometricUnlockSetupTitle": "Aktifkan Pembukaan Kunci Biometrik",
         "biometricUnlockPasswordPlaceholder": "Masukkan Kata Sandi",
         "biometricUnlockDisableFailed": "Gagal menonaktifkan kunci biometrik",
+        "biometricUnlockDisableTitle": "Nonaktifkan Pembukaan Kunci Biometrik",
+        "biometricUnlockDisableDesc": "Konfirmasi kata sandi Anda untuk menonaktifkan pembukaan kunci biometrik.",
         "biometricUnlockUnsupported": "Perangkat ini tidak mendukung pembukaan kunci biometrik.",
         "biometricUnlockSetupDesc": "Konfirmasi kata sandi Anda untuk mengaktifkan pembukaan kunci biometrik.",
         "clearPendingCheckbox": "Atur ulang juga data nonce lokal dan catatan tanda tangan saya",

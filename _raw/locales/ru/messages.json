@@ -1410,6 +1410,8 @@
         "biometricUnlockEnableFailed": "Не удалось включить биометрическую разблокировку",
         "biometricUnlockEnabled": "Включен биометрический доступ.",
         "biometricUnlockDisableFailed": "Не удалось отключить биометрическую разблокировку.",
+        "biometricUnlockDisableTitle": "Отключить биометрическую разблокировку",
+        "biometricUnlockDisableDesc": "Подтвердите свой пароль, чтобы отключить биометрическую разблокировку.",
         "biometricUnlockUnsupported": "Это устройство не поддерживает биометрическую разблокировку.",
         "biometricUnlockSetupDesc": "Подтвердите свой пароль для активации биометрического разблокирования.",
         "clearPendingCheckbox": "Также сбросить локальные данные nonce и историю подписей",

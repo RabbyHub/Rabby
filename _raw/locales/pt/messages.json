@@ -1535,6 +1535,8 @@
         "biometricUnlockEnabled": "Desbloqueio biométrico ativado.",
         "biometricUnlockSetupTitle": "Ativar Desbloqueio Biométrico",
         "biometricUnlockDisableFailed": "Falha ao desativar o desbloqueio biométrico",
+        "biometricUnlockDisableTitle": "Desativar Desbloqueio Biométrico",
+        "biometricUnlockDisableDesc": "Confirme a sua palavra-passe para desativar o desbloqueio biométrico.",
         "biometricUnlockSetupDesc": "Confirme a sua palavra-passe para ativar o desbloqueio biométrico.",
         "clearPendingCheckbox": "Também redefinir meus dados locais de nonce e o registo de assinaturas",
         "biometricUnlockUnsupported": "Este dispositivo não suporta desbloqueio biométrico.",

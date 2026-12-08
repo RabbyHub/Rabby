@@ -349,6 +349,8 @@
         "biometricUnlockPasswordPlaceholder": "輸入密碼",
         "biometricUnlockEnabled": "啟用生物識別解鎖。",
         "biometricUnlockDisableFailed": "無法停用生物識別解鎖",
+        "biometricUnlockDisableTitle": "關閉生物識別解鎖",
+        "biometricUnlockDisableDesc": "確認你的密碼以關閉生物識別解鎖。",
         "biometricUnlockSetupDesc": "確認你的密碼以啟用生物識別解鎖。",
         "clearPendingCheckbox": "同時重設我的本機 nonce 資料和簽名記錄",
         "biometricUnlockDisabled": "已停用生物識別解鎖",

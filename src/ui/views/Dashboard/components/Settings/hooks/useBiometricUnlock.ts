@@ -10,6 +10,7 @@ import {
   cleanupBiometricCredential,
   isBiometricUnlockSupported,
 } from '@/ui/utils/biometric';
+import { AuthenticationPopupPromise } from '@/ui/component/AuthenticationModal';
 
 /**
  * Biometric unlock is being sunset, so the regular settings can only turn it
@@ -32,6 +33,19 @@ export const useBiometricUnlock = () => {
   /** Settings switch: turning it on does nothing; turning it off removes the credential first. */
   const onSettingsChange = useMemoizedFn(async (checked: boolean) => {
     if (checked) {
+      return;
+    }
+
+    // Turning biometric unlock off changes how the wallet is unlocked, so
+    // require the password first. A canceled prompt leaves it enabled.
+    try {
+      await AuthenticationPopupPromise({
+        title: t('page.dashboard.settings.biometricUnlockDisableTitle'),
+        description: t('page.dashboard.settings.biometricUnlockDisableDesc'),
+        confirmText: t('global.confirm'),
+        wallet,
+      });
+    } catch {
       return;
     }
 

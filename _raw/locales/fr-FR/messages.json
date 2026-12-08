@@ -1130,6 +1130,8 @@
         "biometricUnlockPasswordPlaceholder": "Entrer le mot de passe",
         "biometricUnlockDisabled": "Déverrouillage biométrique désactivé",
         "biometricUnlockDisableFailed": "Échec de la désactivation du déverrouillage biométrique",
+        "biometricUnlockDisableTitle": "Désactiver le déverrouillage biométrique",
+        "biometricUnlockDisableDesc": "Confirmez votre mot de passe pour désactiver le déverrouillage biométrique.",
         "biometricUnlockUnsupported": "Cet appareil ne prend pas en charge le déverrouillage biométrique.",
         "biometricUnlockSetupDesc": "Confirmez votre mot de passe pour activer le déverrouillage biométrique.",
         "clearPendingCheckbox": "Réinitialiser également mes données de nonce locales et mon historique de signatures",

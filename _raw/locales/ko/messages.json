@@ -1540,6 +1540,8 @@
         "biometricUnlockSetupDesc": "바이오메트릭 잠금을 활성화하려면 비밀번호를 확인하세요.",
         "clearPendingCheckbox": "로컬 nonce 데이터와 서명 기록도 재설정",
         "biometricUnlockDisableFailed": "생체 인식 잠금 해제를 비활성화하는 데 실패했습니다.",
+        "biometricUnlockDisableTitle": "생체 인식 잠금 해제 비활성화",
+        "biometricUnlockDisableDesc": "생체 인식 잠금 해제를 비활성화하려면 비밀번호를 확인하세요.",
         "removedToken": {
           "title": "삭제된 토큰",
           "description": "삭제된 토큰은 모든 주소의 포트폴리오에서 숨겨지지만 잔액 계산에는 계속 포함됩니다.",
