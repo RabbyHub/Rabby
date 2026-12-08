@@ -269,6 +269,7 @@ import {
 import { nftDbService } from '@/db/services/nftDbService';
 import { BALANCE_SYNC_SCENE, CACHE_VALID_DURATION } from '@/db/constants';
 import { assertGasAccountSignText } from '@/utils/gasAccount';
+import { resolveUnwrapAccessList } from '@/utils/eip7702AccessList';
 import {
   BalanceCacheData,
   normalizeBalanceCacheData,
@@ -814,6 +815,23 @@ export class WalletController extends BaseController {
     }
   };
 
+  private getSwapTxAccessList = ({
+    chainObj,
+    quote,
+    account,
+  }: {
+    chainObj: NonNullable<ReturnType<typeof findChainByEnum>>;
+    quote: QuoteResult;
+    account?: Account;
+  }) =>
+    resolveUnwrapAccessList({
+      tx: quote.tx,
+      chainEnum: chainObj.enum,
+      chainServerId: chainObj.serverId,
+      account,
+      ethRpc: this.requestETHRpc,
+    });
+
   dexSwap = async (
     {
       chain,
@@ -953,6 +971,11 @@ export class WalletController extends BaseController {
           'swap'
         );
       }
+      const accessList = await this.getSwapTxAccessList({
+        chainObj,
+        quote,
+        account,
+      });
       await this.sendRequest({
         $ctx:
           needApprove && pay_token_id !== chainObj.nativeTokenAddress
@@ -976,6 +999,7 @@ export class WalletController extends BaseController {
               : undefined,
             isSwap: true,
             swapPreferMEVGuarded,
+            ...(accessList ? { accessList } : {}),
           },
         ],
       });
@@ -1058,6 +1082,11 @@ export class WalletController extends BaseController {
         unTriggerTxCounter.decrease();
       }
 
+      const accessList = await this.getSwapTxAccessList({
+        chainObj,
+        quote,
+        account,
+      });
       const res = await this.sendRequest(
         {
           $ctx:
@@ -1082,6 +1111,7 @@ export class WalletController extends BaseController {
                 : undefined,
               isSwap: true,
               swapPreferMEVGuarded,
+              ...(accessList ? { accessList } : {}),
             },
           ],
         },
