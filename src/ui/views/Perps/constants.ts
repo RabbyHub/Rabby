@@ -210,7 +210,7 @@ export const loadDefaultAssetCategory = async (): Promise<
     .default as unknown) as PerpTopTokenCategory[];
 
 const INIT_PERPS_BUILD_FEE_RECEIVE_ADDRESS =
-  '0xAd9bE64fD7a35d99a138b87CB212BAefbCDCf045';
+  '0x85F35D8b864139febf47c09a754E89505e33466A';
 export const PERPS_BUILD_FEE_RECEIVE_ADDRESS = INIT_PERPS_BUILD_FEE_RECEIVE_ADDRESS.toLowerCase();
 
 // Hyperliquid builder fees use tenths of a basis point: 40 = 4 bps = 0.04%.
