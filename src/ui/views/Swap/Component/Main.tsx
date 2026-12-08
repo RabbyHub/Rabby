@@ -10,7 +10,7 @@ import { useRabbySelector } from '@/ui/store';
 import { useSwapStore } from '@/ui/state/swap';
 import { CHAINS_ENUM } from '@/types/chain';
 import { useDetectLoss, useTokenPair } from '../hooks/token';
-import { Alert, Button, InputRef, Modal } from 'antd';
+import { Alert, Button, InputRef, message, Modal } from 'antd';
 import BigNumber from 'bignumber.js';
 import { getUiType, isSameAddress, useWallet } from '@/ui/utils';
 import clsx from 'clsx';
@@ -67,6 +67,7 @@ import {
 } from '@/ui/utils/form';
 import { useGasAccountDepositFlowActive } from '@/ui/views/GasAccount/hooks/runtime';
 import { buildFingerprint } from '@/ui/component/MiniSignV2/domain/ctx';
+import { isSwapQuoteExpired } from '@/ui/utils/quote';
 import {
   isMEVProtectionSupported,
   useSwapMainRenderState,
@@ -128,8 +129,8 @@ export const Main = () => {
     slippageState,
     isSlippageHigh,
     isSlippageLow,
-    slippage: _slippage,
     lowSlippageThreshold,
+    slippage: _slippage,
     setSlippage,
     autoSlippage,
     isCustomSlippage,
@@ -162,6 +163,8 @@ export const Main = () => {
     inSufficientCanGetQuote,
     setQuoteRefreshLocked,
     resumeQuoteRefresh,
+    activeQuoteFetchedAt,
+    refreshExpiredQuote,
 
     autoSuggestSlippage,
     setAutoSuggestSlippage,
@@ -821,7 +824,27 @@ export const Main = () => {
     runBuildSwapTxsKeyRef.current = '';
   }, [awaitingTopUpResume, buildTopUpSnapshot, closeSign]);
 
+  const refreshQuoteIfExpired = useMemoizedFn(() => {
+    if (
+      !isSupportedChain ||
+      isWrapToken ||
+      !activeProvider?.quote ||
+      // 两步流程的第一步只签授权，不依赖报价
+      (shouldTwoStepSwap && isApprove) ||
+      !isSwapQuoteExpired(activeQuoteFetchedAt)
+    ) {
+      return false;
+    }
+
+    message.info(t('page.swap.price-expired-refresh-quote'));
+    refreshExpiredQuote();
+    return true;
+  });
+
   const handleSwap = useMemoizedFn(async () => {
+    if (refreshQuoteIfExpired()) {
+      return;
+    }
     submitTxRef.current = true;
     setQuoteRefreshLocked(true);
     if (!isTab && receiveToken) {
@@ -1341,6 +1364,7 @@ export const Main = () => {
                 supportDirectSign={canUseDirectSubmitTx}
                 signatureInstance={instance}
                 autoSuggestSlippage={autoSuggestSlippage}
+                lowSlippageThreshold={lowSlippageThreshold}
                 openFeePopup={openFeePopup}
                 sourceName={sourceName}
                 sourceLogo={sourceLogo}
@@ -1364,7 +1388,6 @@ export const Main = () => {
                 setIsCustomSlippage={setIsCustomSlippage}
                 type="swap"
                 getContainer={getContainer}
-                lowSlippageThreshold={lowSlippageThreshold}
                 isWrapToken={isWrapToken}
                 feeTier={feeTier}
                 isBestQuote={
@@ -1426,7 +1449,11 @@ export const Main = () => {
                   loading={miniSignLoading}
                   title={latestQuoteBtnText || btnText}
                   onConfirm={handleSwap}
-                  onConfirmStart={() => setQuoteRefreshLocked(true)}
+                  onConfirmStart={() => {
+                    if (!refreshQuoteIfExpired()) {
+                      setQuoteRefreshLocked(true);
+                    }
+                  }}
                   onCancel={resumeQuoteRefresh}
                   showRiskTips={showRiskTips && !swapBtnDisabled}
                   accountType={currentAccount?.type}
@@ -1456,6 +1483,9 @@ export const Main = () => {
                           return;
                         }
                         if (activeProvider?.shouldTwoStepApprove) {
+                          if (refreshQuoteIfExpired()) {
+                            return;
+                          }
                           setQuoteRefreshLocked(true);
                           return Modal.confirm({
                             width: 360,

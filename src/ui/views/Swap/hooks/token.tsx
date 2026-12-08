@@ -924,6 +924,21 @@ export const useTokenPair = (userAddress: string) => {
     setRefreshId((id) => id + 1);
   }, [canRunQuoteRequest, setQuoteRefreshLocked, setRefreshId]);
 
+  const activeQuoteFetchedAt = useMemo(
+    () =>
+      quoteList.find((q) => !!q.data && q.data === currentProvider?.quote)
+        ?.fetchedAt,
+    [quoteList, currentProvider?.quote]
+  );
+
+  const refreshExpiredQuote = useCallback(() => {
+    // 旧报价先置为 loading，新报价返回前按钮不可点。
+    setQuotesList((e) =>
+      e.map((q) => ({ ...q, loading: true, isBest: false }))
+    );
+    resumeQuoteRefresh();
+  }, [resumeQuoteRefresh]);
+
   useEffect(() => {
     if (depositFlowActive) {
       setQuoteRefreshCountdown(null);
@@ -1276,6 +1291,8 @@ export const useTokenPair = (userAddress: string) => {
   return {
     setQuoteRefreshLocked,
     resumeQuoteRefresh,
+    activeQuoteFetchedAt,
+    refreshExpiredQuote,
     bestQuoteDex,
     gasLevel,
 
@@ -1331,6 +1348,7 @@ export const useTokenPair = (userAddress: string) => {
     showMoreVisible,
 
     ...slippageObj,
+    lowSlippageThreshold,
 
     autoSuggestSlippage,
     setAutoSuggestSlippage,
@@ -1348,7 +1366,6 @@ export const useDetectLoss = ({
   payAmount,
   payToken,
   receiveToken,
-    lowSlippageThreshold,
 }: {
   payAmount: string;
   receiveRawAmount: string | number;
