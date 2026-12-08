@@ -1,7 +1,7 @@
 // The entry point for Mixpanel event reporting. Call sites import from here,
 // never from ./mixpanel directly, so every event gets checked names and
 // properties and the redaction below. GA4 is separate: its call sites use
-// ./ga4 directly.
+// ./ga4 directly, with their own event names.
 import { mixpanel } from './mixpanel';
 
 type EventProps = Record<string, string | number | boolean | undefined>;
@@ -12,19 +12,7 @@ type EventMap<T extends Record<string, EventProps>> = T;
 // Every event track() accepts, with the properties it must carry. Add new
 // events here; a missing, misspelled or extra property fails to compile. Put
 // what varies in a property, not the event name.
-export type AnalyticsEvents = EventMap<
-  {
-    page_view: { page_location: string };
-    RabbyWeb_PageView: {
-      event_category: 'RabbyWeb_Active';
-      event_label: string;
-    };
-  } & Record<
-    `${'Popup' | 'Request'}_${'HasMM' | 'NoMM'}`,
-    { event_category: 'User Active' }
-  > &
-    Record<`User_Enable_${'Pin' | 'unPin'}`, { event_category: 'User Enable' }>
->;
+export type AnalyticsEvents = EventMap<Record<never, never>>;
 
 export type AnalyticsEvent = keyof AnalyticsEvents;
 
@@ -49,9 +37,4 @@ export const track = <E extends AnalyticsEvent>(
   props: AnalyticsEvents[E]
 ) => {
   mixpanel.track(event, redact(props));
-};
-
-// `path` should come from getPageViewPath(), which drops the query string.
-export const trackPageView = (path: string) => {
-  track('page_view', { page_location: path });
 };
