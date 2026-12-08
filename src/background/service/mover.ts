@@ -3,7 +3,13 @@ import { RLP } from '@ethereumjs/rlp';
 import { TransactionFactory } from '@ethereumjs/tx';
 import type { FeeMarketEIP1559TxData } from '@ethereumjs/tx';
 import { bytesToHex, hexToBytes } from '@ethereumjs/util';
-import { CAN_ESTIMATE_L1_FEE_CHAINS, CHAINS_ENUM, KEYRING_CLASS } from 'consts';
+import {
+  CAN_ESTIMATE_L1_FEE_CHAINS,
+  CHAINS_ENUM,
+  INTERNAL_REQUEST_ORIGIN,
+  KEYRING_CLASS,
+} from 'consts';
+import { storage } from 'background/webapi';
 import { findChain, getChainList } from '@/utils/chain';
 import { isSameAddress } from 'background/utils';
 import { Destination, Mover } from '../utils/mover/mover';
@@ -39,6 +45,15 @@ const NATIVE_TWINS: Record<number, string[]> = {
 const CANDIDATES = 5;
 // The review shows the real worst case. This only bounds a broken estimate.
 const MAX_GAS = 1_000_000n;
+// Where the chosen destination index is kept, by lowercase source address.
+const SAVED = 'bunkerMoveTo';
+const NO_NODE = 'No node is set up for this network';
+const NO_ANSWER = 'The network did not answer, try again';
+
+// A node that answers with an error sends a numeric code and a message. Any
+// other failure (timeout, no connection, a bad reply) is no answer at all.
+const fromNode = (e: any) =>
+  e && typeof e.code === 'number' && typeof e.message === 'string';
 
 export type MoveChoice = {
   chainId: number;
@@ -109,24 +124,37 @@ const seedKeyringOf = (address: string) => {
 };
 
 const deps: Deps = {
-  // Uncached reads from the network's default RPCs, never from one a user or
-  // a website added. The mover checks that its readings share one block.
+  // Uncached reads from the network's default nodes, never from one a user or
+  // a website added. A built-in network with no stored node is read through
+  // Rabby's own server, as RPCService.requestDefaultRPC does. Neither path
+  // goes through RpcCache, so a reading stays at the block it was asked for.
   rpc: (chainId) => async (method, params) => {
     const chain = findChain({ id: chainId });
-    const urls =
-      (chain && !chain.isTestnet && getChainList('mainnet').includes(chain)
-        ? RPCService.getDefaultRPC(chain.serverId)?.rpcUrl
-        : undefined) || [];
-    if (!urls.length) throw new Error('No default RPC for this network');
-    let first: unknown;
-    for (const url of urls) {
-      try {
-        return await RPCService.defaultRPCRequest(url, method, params);
-      } catch (e) {
-        first = first ?? e;
-      }
+    if (!chain || chain.isTestnet || !getChainList('mainnet').includes(chain)) {
+      throw new Error(NO_NODE);
     }
-    throw first;
+    const urls = RPCService.getDefaultRPC(chain.serverId)?.rpcUrl || [];
+    let first: unknown;
+    try {
+      if (!urls.length) {
+        return await openapiService.ethRpc(chain.serverId, {
+          origin: encodeURIComponent(INTERNAL_REQUEST_ORIGIN),
+          method,
+          params,
+        });
+      }
+      for (const url of urls) {
+        try {
+          return await RPCService.defaultRPCRequest(url, method, params);
+        } catch (e) {
+          // An answer from a node outranks another node's silence.
+          if (!first || (fromNode(e) && !fromNode(first))) first = e;
+        }
+      }
+    } catch (e) {
+      first = e;
+    }
+    throw fromNode(first) ? first : new Error(NO_ANSWER);
   },
   nativeTwins: (chainId) => NATIVE_TWINS[chainId] || [],
   reasonFor: (address) => bunkerService.reasonFor(address),
@@ -194,40 +222,95 @@ class MoverService {
       mnemonic: keyring.mnemonic,
       hdPath: keyring.hdPath,
     });
+    const chains = getChainList('mainnet').map((chain) => chain.id);
+    // Proves one index, or says why not. Adds nothing to the wallet.
+    const prove = async (index: number) => {
+      const [loaded] = keyring._addressFromIndex(index);
+      if (knownToWebsites(loaded)) {
+        throw new Error('This address was already used on a website');
+      }
+      const to = await Destination.prove(
+        deps,
+        loaded,
+        async () => backup._addressFromIndex(index)[0],
+        chains,
+        accepted
+      );
+      return { to, loaded };
+    };
+    const use = async (index: number, to: Destination) => {
+      this.to = to;
+      this.from = from;
+      // So its page shows the check that was just made. `accepted` networks
+      // count as not answered. This never unseals anything.
+      await bunkerService.markChecked(
+        to.address,
+        chains.length,
+        accepted.filter((id) => chains.includes(id)).length
+      );
+      return { address: to.address, index: index + 1 };
+    };
+    // Not this address: try another one.
+    const spent = (e: unknown) =>
+      /already used|recorded as exposed/.test((e as Error)?.message || '');
+
+    // The address found last time is proven again instead of adding one more.
+    // The saved number is only a hint: any window can write it, so it must
+    // name an address this wallet already added, and pass the same proof.
+    const saved = await this.savedIndex(from);
+    if (
+      saved !== undefined &&
+      !isSameAddress(keyring._addressFromIndex(saved)[0], from) &&
+      keyring.accounts.some((account: string) =>
+        isSameAddress(account, keyring._addressFromIndex(saved)[0])
+      )
+    ) {
+      try {
+        const { to } = await prove(saved);
+        return await use(saved, to);
+      } catch (e) {
+        if (!spent(e)) throw e;
+      }
+    }
+
     const indexes: number[] = keyring.accounts.map(
       (account: string) => keyring.getInfoByAddress(account)?.index ?? 0
     );
     const start = Math.max(...indexes) + 1;
-    const chains = getChainList('mainnet').map((chain) => chain.id);
     let lastError: unknown;
     for (let index = start; index < start + CANDIDATES; index++) {
-      const [loaded] = keyring._addressFromIndex(index);
-      if (knownToWebsites(loaded)) {
-        lastError = new Error('This address was already used on a website');
-        continue;
-      }
+      let found: { to: Destination; loaded: string };
       try {
-        this.to = await Destination.prove(
-          deps,
-          loaded,
-          async () => backup._addressFromIndex(index)[0],
-          chains,
-          accepted
-        );
+        found = await prove(index);
       } catch (e) {
         lastError = e;
-        // An address someone already used: try the one after it.
-        if (/already used|recorded as exposed/.test((e as Error).message)) {
-          continue;
-        }
+        if (spent(e)) continue;
         throw e;
       }
       keyring.activeAccounts([index]);
       await keyringService.persistAllKeyrings();
-      this.from = from;
-      return { address: loaded, index: index + 1 };
+      await this.saveIndex(from, index);
+      return use(index, found.to);
     }
     throw lastError;
+  };
+
+  private savedIndex = async (from: string) => {
+    const all = await storage.get(SAVED).catch(() => undefined);
+    const index = all?.[from.toLowerCase()];
+    return Number.isSafeInteger(index) && index >= 0
+      ? (index as number)
+      : undefined;
+  };
+
+  private saveIndex = async (from: string, index: number) => {
+    try {
+      const all = (await storage.get(SAVED)) || {};
+      await storage.set(SAVED, { ...all, [from.toLowerCase()]: index });
+    } catch (e) {
+      // Only costs one more address on the next search.
+      console.error('[mover] destination index not saved', e);
+    }
   };
 
   /** Reads the chain and works out one transfer. Signs nothing. */

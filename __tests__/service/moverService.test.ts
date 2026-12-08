@@ -49,15 +49,31 @@ jest.mock('@/background/service/permission', () => ({
   },
 }));
 
-// One built-in network with an RPC, and one whose RPC list is empty.
+// One built-in network with a stored node, one that is read through Rabby's
+// server (matic), and one whose reads through that server fail (xdai).
 const chains = [
   { id: 1, serverId: 'eth', enum: 'ETH' },
   { id: 100, serverId: 'xdai', enum: 'GNOSIS' },
+  { id: 137, serverId: 'matic', enum: 'POLYGON' },
+  // Not built in: the mover has no node for it.
+  { id: 5, serverId: 'goerli', enum: 'GOERLI', isTestnet: true },
 ];
+const server = { calls: [] as any[], down: false, nodeDown: false };
+// Stands in for the extension's storage.
+const disk: Record<string, any> = {};
+jest.mock('background/webapi', () => ({
+  __esModule: true,
+  storage: {
+    get: async (key: string) => disk[key],
+    set: async (key: string, value: any) => {
+      disk[key] = value;
+    },
+  },
+}));
 jest.mock('@/utils/chain', () => ({
   ...jest.requireActual('@/utils/chain'),
   findChain: ({ id }: { id: number }) => chains.find((c) => c.id === id),
-  getChainList: () => chains,
+  getChainList: () => chains.filter((c) => !c.isTestnet),
 }));
 
 jest.mock('@/background/service/openapi', () => ({
@@ -66,6 +82,11 @@ jest.mock('@/background/service/openapi', () => ({
     gasMarketV2: async () => [
       { level: 'normal', price: 3_000_000_000, priority_price: 1_000_000_000 },
     ],
+    ethRpc: async (serverId: string, arg: any) => {
+      server.calls.push({ serverId, ...arg });
+      if (serverId !== 'matic' || server.down) throw new Error('timeout');
+      return answer(arg.method, arg.params);
+    },
   },
 }));
 
@@ -107,8 +128,10 @@ jest.mock('@/background/service/rpc', () => ({
   default: {
     getDefaultRPC: (serverId: string) =>
       serverId === 'eth' ? { rpcUrl: ['https://rpc.example'] } : undefined,
-    defaultRPCRequest: async (_url: string, method: string, params: any[]) =>
-      answer(method, params),
+    defaultRPCRequest: async (_url: string, method: string, params: any[]) => {
+      if (server.nodeDown) throw new Error('timeout of 10000ms exceeded');
+      return answer(method, params);
+    },
   },
 }));
 
@@ -131,6 +154,9 @@ beforeEach(async () => {
   net.sent = [];
   web.signed = [];
   web.connected = [];
+  server.calls = [];
+  server.down = server.nodeDown = false;
+  Object.keys(disk).forEach((key) => delete disk[key]);
   keyring.accounts
     .filter((account: string) => account !== FROM.toLowerCase())
     .forEach((account: string) => keyring.removeAccount(account));
@@ -224,4 +250,61 @@ test('a lock drops the destination and the plan', async () => {
   await expect(
     moverService.plan({ chainId: 1, asset: native, keepNative: '0' })
   ).rejects.toThrow('Find the new address first');
+});
+
+test("a network with no stored node is read through Rabby's server", async () => {
+  await moverService.findDestination(FROM, [100]);
+  const call = server.calls.find((item) => item.serverId === 'matic');
+  expect(call).toMatchObject({
+    method: 'eth_getTransactionCount',
+    params: [SECOND, 'latest'],
+  });
+  expect(call.origin).toBe(encodeURIComponent(location.origin));
+  // A used address there is found too.
+  moverService.reset();
+  server.down = true;
+  await expect(moverService.findDestination(FROM, [100])).rejects.toThrow(
+    'Could not check chains 137'
+  );
+});
+
+test('silence and a missing node are told apart', async () => {
+  await moverService.findDestination(FROM, [100]);
+  server.nodeDown = true;
+  await expect(
+    moverService.plan({ chainId: 1, asset: native, keepNative: '0' })
+  ).rejects.toThrow('The network did not answer, try again');
+  await expect(
+    moverService.plan({ chainId: 5, asset: native, keepNative: '0' })
+  ).rejects.toThrow('No node is set up for this network');
+});
+
+test('a second search proves the same address again and adds none', async () => {
+  const first = await moverService.findDestination(FROM, [100]);
+  moverService.reset(); // a reload, or a lock
+  const again = await moverService.findDestination(FROM, [100]);
+  expect(again).toEqual(first);
+  expect(keyring.accounts).toHaveLength(2);
+  // Once that address is used, the search moves on.
+  net.counts[SECOND.toLowerCase()] = 1;
+  const next = await moverService.findDestination(FROM, [100]);
+  expect(next).toEqual({ address: THIRD, index: 3 });
+});
+
+test('a saved index is only a hint', async () => {
+  // Written by some window: an address this wallet never added.
+  disk.bunkerMoveTo = { [FROM.toLowerCase()]: 7 };
+  const found = await moverService.findDestination(FROM, [100]);
+  expect(found).toEqual({ address: SECOND, index: 2 });
+  disk.bunkerMoveTo = { [FROM.toLowerCase()]: 0 }; // the source itself
+  moverService.reset();
+  expect((await moverService.findDestination(FROM, [100])).index).toBe(3);
+});
+
+test('the new address is recorded as checked, and stays sealed', async () => {
+  const found = await moverService.findDestination(FROM, [100]);
+  expect(
+    (bunkerService as any).state.checked[found.address.toLowerCase()]
+  ).toMatchObject({ networks: 3, failed: 1 });
+  expect(bunkerService.reasonFor(found.address)).toBeUndefined();
 });
