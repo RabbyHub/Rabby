@@ -757,7 +757,9 @@ class LedgerBridgeKeyring {
   accounts: any;
   hasHIDPermission: null | boolean;
   usedHDPathTypeList: Record<string, HDPathType> = {};
-  private unlockPromise: Promise<string> | null = null;
+  // Keyed by what the call derives: callers compare the resolved address with
+  // an account, so a call must never receive another path's address.
+  private unlockPromises = new Map<string, Promise<string>>();
   private hardwareSigningMetadata: HardwareSigningMetadata = {};
   signingDiagnosticsProvider = 'ledger';
   private activeSigningAttempts = new Set<LedgerAttemptState>();
@@ -1171,8 +1173,10 @@ class LedgerBridgeKeyring {
     retryConnectionOpening = true,
     attempt?: LedgerAttemptState
   ): Promise<string> {
-    if (this.unlockPromise) {
-      return this.unlockPromise;
+    const key = this.getUnlockKey(hdPath, force);
+    const pending = this.unlockPromises.get(key);
+    if (pending) {
+      return pending;
     }
 
     const promise = this.unlockInternal(
@@ -1181,14 +1185,21 @@ class LedgerBridgeKeyring {
       retryConnectionOpening,
       attempt
     );
-    this.unlockPromise = promise;
+    this.unlockPromises.set(key, promise);
     try {
       return await promise;
     } finally {
-      if (this.unlockPromise === promise) {
-        this.unlockPromise = null;
+      if (this.unlockPromises.get(key) === promise) {
+        this.unlockPromises.delete(key);
       }
     }
+  }
+
+  // A call without a path only needs the device connected and may resolve to
+  // 'already unlocked', so it never shares with a call that derives a path.
+  private getUnlockKey(hdPath?: string, force?: boolean) {
+    const path = force ? this.hdPath : hdPath;
+    return path ? `path:${this._toLedgerPath(path)}` : 'connect';
   }
 
   private async unlockInternal(
