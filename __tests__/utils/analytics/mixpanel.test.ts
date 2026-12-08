@@ -98,6 +98,22 @@ describe('Mixpanel tracking', () => {
     expect(second.properties.$insert_id).not.toBe(first.properties.$insert_id);
   });
 
+  test('reads the distinct_id once, when created', async () => {
+    const mixpanel = new MixpanelAnalytics('test-token');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const { mixpanelDistinctId } = await browser.storage.local.get(
+      'mixpanelDistinctId'
+    );
+    expect(mixpanelDistinctId).toMatch(/^[0-9a-f-]{36}$/);
+
+    // A click that closes the popup leaves no time for a storage read. Were
+    // track() to read storage, it would create a new id here.
+    await browser.storage.local.remove('mixpanelDistinctId');
+    await mixpanel.track('page_view');
+
+    expect(sentEvents()[0].properties.distinct_id).toBe(mixpanelDistinctId);
+  });
+
   test('sends the OS and browser from the user agent', async () => {
     const userAgent = jest
       .spyOn(navigator, 'userAgent', 'get')

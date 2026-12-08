@@ -55,8 +55,27 @@ export const getClientProperties = (userAgent: string) => {
 export class MixpanelAnalytics {
   private token?: string;
 
+  private distinctId?: Promise<string>;
+
   constructor(token?: string) {
     this.token = token;
+    if (token) {
+      // Many popup clicks close the popup right after calling track(). With
+      // the id already read, track() calls fetch() before the popup closes;
+      // a storage read at click time would still be pending when it does.
+      this.getDistinctId().catch(() => undefined);
+    }
+  }
+
+  private getDistinctId(): Promise<string> {
+    if (!this.distinctId) {
+      this.distinctId = this.getOrCreateDistinctId().catch((e) => {
+        // Try storage again on the next event.
+        this.distinctId = undefined;
+        throw e;
+      });
+    }
+    return this.distinctId;
   }
 
   // A random id that lasts as long as the extension is installed. It must
@@ -85,7 +104,7 @@ export class MixpanelAnalytics {
             ...properties,
             ...getClientProperties(navigator.userAgent),
             token: this.token,
-            distinct_id: await this.getOrCreateDistinctId(),
+            distinct_id: await this.getDistinctId(),
             time,
             $insert_id: self.crypto.randomUUID(),
             platform: 'extension',
