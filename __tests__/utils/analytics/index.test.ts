@@ -22,25 +22,14 @@ describe('analytics', () => {
     jest.clearAllMocks();
   });
 
-  test('track sends the same event to GA4 and Mixpanel', () => {
+  test('track sends the event to Mixpanel only', () => {
     track('Popup_NoMM', { event_category: 'User Active' });
 
-    expect(fireEvent).toHaveBeenCalledWith('Popup_NoMM', {
-      event_category: 'User Active',
-    });
     expect(mixpanelTrack).toHaveBeenCalledWith('Popup_NoMM', {
       event_category: 'User Active',
     });
-  });
-
-  test('fields GA4 writes into its params do not reach Mixpanel', () => {
-    fireEvent.mockImplementationOnce((_name, params) => {
-      params.session_id = 'ga-session';
-    });
-
-    track('User_Enable_Pin', { event_category: 'User Enable' });
-
-    expect(mixpanelTrack.mock.calls[0][1]).not.toHaveProperty('session_id');
+    // GA4 events are sent from their own call sites.
+    expect(fireEvent).not.toHaveBeenCalled();
   });
 
   test('redacts addresses and transaction hashes in every property', () => {
@@ -52,34 +41,27 @@ describe('analytics', () => {
 
     track('RabbyWeb_PageView', props);
 
-    const expected = {
+    expect(mixpanelTrack.mock.calls[0][1]).toEqual({
       event_label: '/desktop/profile/[redacted]',
       note: 'tx [redacted] done',
       count: 3,
-    };
-    expect(fireEvent.mock.calls[0][1]).toEqual(expected);
-    expect(mixpanelTrack.mock.calls[0][1]).toEqual(expected);
+    });
     // The caller's object is left alone.
     expect(props.event_label).toContain(ADDRESS);
   });
 
-  test('trackPageView sends page_view to both vendors', () => {
+  test('trackPageView sends page_view to Mixpanel only', () => {
     trackPageView('/settings/address-detail');
 
-    expect(firePageViewEvent).toHaveBeenCalledWith({
-      pageLocation: '/settings/address-detail',
-    });
     expect(mixpanelTrack).toHaveBeenCalledWith('page_view', {
       page_location: '/settings/address-detail',
     });
+    expect(firePageViewEvent).not.toHaveBeenCalled();
   });
 
   test('trackPageView redacts an address in the path', () => {
     trackPageView(`/token/${ADDRESS}/detail`);
 
-    expect(firePageViewEvent).toHaveBeenCalledWith({
-      pageLocation: '/token/[redacted]/detail',
-    });
     expect(mixpanelTrack).toHaveBeenCalledWith('page_view', {
       page_location: '/token/[redacted]/detail',
     });

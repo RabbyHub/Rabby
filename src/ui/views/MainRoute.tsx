@@ -75,7 +75,7 @@ import {
   MetamaskModeDappsGuide,
   MetamaskModeDappsList,
 } from './MetamaskModeDapps';
-import { track, trackPageView } from '@/utils/analytics';
+import { ga4 } from '@/utils/analytics/ga4';
 import { getPageViewPath } from '../utils/ga-event';
 import { ConnectApproval } from './Approval/components/Connect/SelectWalletApproval';
 import { SyncToMobile } from '../utils/SyncToMobile/SyncToMobile';
@@ -97,7 +97,9 @@ const LogPageView = () => {
   const path = getPageViewPath(window.location.hash);
 
   useEffect(() => {
-    trackPageView(path);
+    ga4.firePageViewEvent({
+      pageLocation: path,
+    });
   }, [path]);
 
   return null;
@@ -114,11 +116,13 @@ const LogUserActive = () => {
       const UIType = getUiType();
       if (UIType.isNotification || UIType.isPop) {
         const hasOtherProvider = await wallet.getHasOtherProvider();
-        track(
+        ga4.fireEvent(
           UIType.isPop
             ? `Popup_${hasOtherProvider ? 'HasMM' : 'NoMM'}`
             : `Request_${hasOtherProvider ? 'HasMM' : 'NoMM'}`,
-          { event_category: 'User Active' }
+          {
+            event_category: 'User Active',
+          }
         );
       }
     })();
