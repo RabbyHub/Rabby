@@ -54,7 +54,11 @@ import {
 } from '@/ui/utils/form';
 import { useGasAccountDepositFlowActive } from '@/ui/views/GasAccount/hooks/runtime';
 import { buildFingerprint } from '@/ui/component/MiniSignV2/domain/ctx';
-import { getBridgeQuoteKey, isSameBridgeQuote } from '../utils/bridgeQuote';
+import {
+  getBridgeQuoteKey,
+  isBridgeQuoteExpired,
+  isSameBridgeQuote,
+} from '../utils/bridgeQuote';
 import {
   buildBridgeTokenSideParams,
   requestBridgeQuoteTx,
@@ -180,6 +184,26 @@ export const BridgeContent = () => {
   const [fetchingBridgeQuote, setFetchingBridgeQuote] = useState(false);
   const history = useHistory();
 
+  const refreshIfBridgeQuoteExpired = useMemoizedFn(() => {
+    if (
+      !selectedBridgeQuote ||
+      (!isBridgeQuoteExpired(selectedBridgeQuote) &&
+        !quoteRefreshCountdown?.expired)
+    ) {
+      return false;
+    }
+    if (buildBridgeTxsTimerRef.current) {
+      clearTimeout(buildBridgeTxsTimerRef.current);
+      buildBridgeTxsTimerRef.current = null;
+    }
+    builtBridgeTxsKeyRef.current = '';
+    prefetchedBridgeTxsKeyRef.current = '';
+    mutateTxs([]);
+    message.info(t('page.bridge.price-expired-refresh-route'));
+    resumeQuoteRefresh();
+    return true;
+  });
+
   const gotoBridge = useMemoizedFn(async () => {
     if (
       !inSufficient &&
@@ -187,6 +211,9 @@ export const BridgeContent = () => {
       toToken &&
       selectedBridgeQuote?.bridge_id
     ) {
+      if (refreshIfBridgeQuoteExpired()) {
+        return;
+      }
       try {
         setFetchingBridgeQuote(true);
         const tx = await requestBridgeQuoteTx({
@@ -579,6 +606,9 @@ export const BridgeContent = () => {
   }, [buildTopUpSnapshot, closeSign]);
 
   const handleBridge = useMemoizedFn(async () => {
+    if (refreshIfBridgeQuoteExpired()) {
+      return;
+    }
     submitTxRef.current = true;
     setQuoteRefreshLocked(true);
     if (canUseDirectSubmitTx) {

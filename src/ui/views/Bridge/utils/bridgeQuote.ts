@@ -12,6 +12,18 @@ export const isSameBridgeQuote = (
 ) => getBridgeQuoteKey(a) === getBridgeQuoteKey(b);
 
 export const BRIDGE_SLIPPAGE_PERCENT_FALLBACK = '1';
+export const BRIDGE_QUOTE_MAX_AGE_MS = 30 * 1000;
+
+export const isBridgeQuoteExpired = (
+  quote?: { fetchedAt?: number } | null,
+  now = Date.now(),
+  maxAgeMs = BRIDGE_QUOTE_MAX_AGE_MS
+) => {
+  if (!quote || typeof quote.fetchedAt !== 'number' || quote.fetchedAt <= 0) {
+    return false;
+  }
+  return now - quote.fetchedAt > maxAgeMs;
+};
 
 export const getBridgePayTokenRawAmount = (amount: string, decimals: number) =>
   new BigNumber(amount)

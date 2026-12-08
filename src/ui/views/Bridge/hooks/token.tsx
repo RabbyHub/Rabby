@@ -50,6 +50,7 @@ export interface SelectedBridgeQuote extends Omit<BridgeQuote, 'tx'> {
   loading?: boolean;
   tx?: BridgeQuote['tx'];
   manualClick?: boolean;
+  fetchedAt?: number;
 }
 
 const isValidBridgeQuote = (quote?: Omit<BridgeQuote, 'tx'>) =>
@@ -412,7 +413,7 @@ export const useBridge = () => {
       if (quoteFetchingRef.current) {
         latestSelectedBridgeQuoteRef.current = quote;
         setOriSelectedBridgeQuote(quote);
-        if (quote && !quote.manualClick && !depositFlowActiveRef.current) {
+        if (quote && !depositFlowActiveRef.current) {
           setQuoteRefreshCountdown((prev) => {
             if (prev?.expired || prev?.frozen) {
               return prev;
@@ -431,7 +432,6 @@ export const useBridge = () => {
       }
       setQuoteRefreshCountdown(null);
       if (
-        !quote?.manualClick &&
         quote &&
         !depositFlowActiveRef.current &&
         !quoteRefreshLockedRef.current
@@ -547,6 +547,7 @@ export const useBridge = () => {
           loading: false,
           shouldTwoStepApprove,
           shouldApproveToken: !tokenApproved,
+          fetchedAt: Date.now(),
         };
 
         setQuotesList((e) => {
