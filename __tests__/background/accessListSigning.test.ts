@@ -265,6 +265,58 @@ describe('access list through signing and broadcast', () => {
     }
   );
 
+  test.each([
+    ['legacy', { gasPrice: '0x3b9aca00' }, '0x1'],
+    [
+      'EIP-1559',
+      { maxFeePerGas: '0x77359400', maxPriorityFeePerGas: '0x3b9aca00' },
+      '0x2',
+    ],
+  ])(
+    'lets the backend rebuild a %s tx with a list from the submitted fields',
+    async (_name, fees, type) => {
+      jest.mocked(RPCService.getDefaultRPC).mockReturnValue({
+        txPushToRPC: false,
+      } as any);
+
+      const { unsigned } = await send({ fees, chain: bsc });
+
+      const submitted = jest.mocked(openapiService.submitTxV2).mock
+        .calls[0][0].context.tx as any;
+      expect(submitted.type).toBe(type);
+      const rebuilt = TransactionFactory.fromTxData(
+        { ...submitted, gasLimit: submitted.gas },
+        { common: unsigned.common }
+      );
+      expect(bytesToHex(rebuilt.getSenderAddress().bytes)).toBe(from);
+      expect(bytesToHex(rebuilt.hash())).toBe(
+        bytesToHex(
+          TransactionFactory.fromTxData(
+            {
+              ...unsigned.toJSON(),
+              r: submitted.r,
+              s: submitted.s,
+              v: submitted.v,
+            },
+            { common: unsigned.common }
+          ).hash()
+        )
+      );
+    }
+  );
+
+  test('does not add a type to a backend submit without a list', async () => {
+    jest.mocked(RPCService.getDefaultRPC).mockReturnValue({
+      txPushToRPC: false,
+    } as any);
+
+    await send({ fees: { gasPrice: '0x3b9aca00' }, chain: bsc, list: [] });
+
+    const submitted = jest.mocked(openapiService.submitTxV2).mock.calls[0][0]
+      .context.tx as any;
+    expect(submitted).not.toHaveProperty('type');
+  });
+
   test('keeps the list in history and in the backend submit', async () => {
     jest.mocked(RPCService.getDefaultRPC).mockReturnValue({
       txPushToRPC: false,

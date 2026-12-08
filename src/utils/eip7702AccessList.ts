@@ -69,6 +69,9 @@ const storageWordToAddress = (word: unknown): string | null => {
 
 const proxyCodeCache = new Map<string, Promise<boolean>>();
 
+/** The unwrap waits for these reads before signing, so a stuck RPC must not hold it. */
+export const UNWRAP_ACCESS_LIST_TIMEOUT_MS = 3000;
+
 const isErc1967ProxyDelegate = (
   delegate: string,
   chainServerId: string,
@@ -86,7 +89,15 @@ const isErc1967ProxyDelegate = (
     account
   ).then(isErc1967ProxyCode);
   proxyCodeCache.set(cacheKey, task);
-  task.catch(() => proxyCodeCache.delete(cacheKey));
+  // Only a positive result is kept: a lagging RPC may return empty code.
+  task.then(
+    (isProxy) => {
+      if (!isProxy) {
+        proxyCodeCache.delete(cacheKey);
+      }
+    },
+    () => proxyCodeCache.delete(cacheKey)
+  );
   return task;
 };
 
@@ -189,18 +200,27 @@ export const resolveUnwrapAccessList = async ({
   ) {
     return undefined;
   }
+  let cancelTimeout = () => {};
   try {
-    return await resolveDelegatedReceiveAccessList({
-      address: tx.from,
-      chainServerId,
-      ethRpc,
-      account,
-    });
+    return await Promise.race([
+      resolveDelegatedReceiveAccessList({
+        address: tx.from,
+        chainServerId,
+        ethRpc,
+        account,
+      }),
+      new Promise<undefined>((resolve) => {
+        const timer = setTimeout(resolve, UNWRAP_ACCESS_LIST_TIMEOUT_MS);
+        cancelTimeout = () => clearTimeout(timer);
+      }),
+    ]);
   } catch (error) {
     console.warn(
       '[eip7702AccessList] resolve unwrap access list failed',
       error
     );
     return undefined;
+  } finally {
+    cancelTimeout();
   }
 };
