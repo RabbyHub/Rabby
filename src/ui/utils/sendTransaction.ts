@@ -44,6 +44,7 @@ import {
   TxWithTempoExtras,
   toTempoCallsTx,
 } from '@/utils/tempo';
+import { hasNonEmptyAccessList } from '@/utils/eip7702Unwrap';
 
 // fail code
 export enum FailedCode {
@@ -343,6 +344,9 @@ export const sendTransaction = async ({
     keyAuthorization: (tx as TxWithTempoExtras<Tx>).keyAuthorization,
     validBefore: (tx as TxWithTempoExtras<Tx>).validBefore,
     validAfter: (tx as TxWithTempoExtras<Tx>).validAfter,
+    ...(hasNonEmptyAccessList(tx as any)
+      ? { accessList: (tx as any).accessList }
+      : {}),
   };
 
   let failedCode;
@@ -735,6 +739,9 @@ export const sendTransactionByMiniSignV2 = async ({
     keyAuthorization: (tx as TxWithTempoExtras<Tx>).keyAuthorization,
     validBefore: (tx as TxWithTempoExtras<Tx>).validBefore,
     validAfter: (tx as TxWithTempoExtras<Tx>).validAfter,
+    ...(hasNonEmptyAccessList(tx as any)
+      ? { accessList: (tx as any).accessList }
+      : {}),
   };
 
   const maxPriorityFee = +(tx.maxPriorityFeePerGas || '');

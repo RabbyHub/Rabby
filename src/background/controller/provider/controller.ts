@@ -52,6 +52,7 @@ import {
   ApprovalRes,
   is7702Tx,
 } from '@/utils/transaction';
+import { hasNonEmptyAccessList } from '@/utils/eip7702Unwrap';
 import BigNumber from 'bignumber.js';
 import { AddEthereumChainParams } from '@/ui/views/Approval/components/AddChain/type';
 import { formatTxMetaForRpcResult } from 'background/utils/tx';
@@ -794,13 +795,15 @@ class ProviderController extends BaseController {
     // so an equal maxFee and tip stays type-2 there. Integrated chains keep
     // the legacy fallback; a chain we cannot find is treated as integrated.
     const isCustomNetwork = !!chainForTx?.isTestnet;
+    const hasAccessList = hasNonEmptyAccessList(approvalRes as any);
     if (
       is1559 &&
       approvalRes.maxFeePerGas === approvalRes.maxPriorityFeePerGas &&
       !eip7702Revoke &&
       !is7702 &&
       !isTempoTx &&
-      !isCustomNetwork
+      !isCustomNetwork &&
+      !hasAccessList
     ) {
       // fallback to legacy transaction if maxFeePerGas is equal to maxPriorityFeePerGas
       approvalRes.gasPrice = approvalRes.maxFeePerGas;
@@ -819,6 +822,8 @@ class ProviderController extends BaseController {
 
     if (is1559 && !isTempoTx) {
       txData.type = '0x2';
+    } else if (hasAccessList && !isTempoTx && !is7702) {
+      txData.type = '0x1';
     }
 
     if (isTempoTx) {
@@ -1214,6 +1219,13 @@ class ProviderController extends BaseController {
               context: {
                 tx: (tempoSubmitTx || {
                   ...approvalRes,
+                  ...(!is1559 &&
+                  hasAccessList &&
+                  !isTempoTx &&
+                  !is7702 &&
+                  approvalRes.type === undefined
+                    ? { type: 1 }
+                    : {}),
                   r: convertToHex(signedTx.r),
                   s: convertToHex(signedTx.s),
                   v: convertToHex(signedTx.v),

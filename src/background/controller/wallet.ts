@@ -139,6 +139,8 @@ import * as Sentry from '@sentry/browser';
 import PQueue from 'p-queue';
 import { ProviderRequest } from './provider/type';
 import { QuoteResult } from '@rabby-wallet/rabby-swap/dist/quote';
+import { WrapTokenAddressMap } from '@rabby-wallet/rabby-swap';
+import { resolveEip7702UnwrapAccessList } from '@/utils/eip7702Unwrap';
 import type {
   PersistedStoreKey,
   PersistedStoreMap,
@@ -953,6 +955,15 @@ export class WalletController extends BaseController {
           'swap'
         );
       }
+      const unwrapAccessList = await resolveEip7702UnwrapAccessList({
+        from: quote.tx.from || account.address,
+        to: quote.tx.to,
+        data: quote.tx.data,
+        chainServerId: chainObj.serverId,
+        wrapTokenAddress: WrapTokenAddressMap[chainObj.enum],
+        requestETHRpc: (req, serverId) =>
+          this.requestETHRpc(req, serverId, account),
+      });
       await this.sendRequest({
         $ctx:
           needApprove && pay_token_id !== chainObj.nativeTokenAddress
@@ -974,6 +985,9 @@ export class WalletController extends BaseController {
             gasPrice: gasPrice
               ? `0x${new BigNumber(gasPrice).toString(16)}`
               : undefined,
+            ...(unwrapAccessList?.length
+              ? { accessList: unwrapAccessList }
+              : {}),
             isSwap: true,
             swapPreferMEVGuarded,
           },
@@ -1058,6 +1072,15 @@ export class WalletController extends BaseController {
         unTriggerTxCounter.decrease();
       }
 
+      const unwrapAccessList = await resolveEip7702UnwrapAccessList({
+        from: quote.tx.from || account?.address,
+        to: quote.tx.to,
+        data: quote.tx.data,
+        chainServerId: chainObj.serverId,
+        wrapTokenAddress: WrapTokenAddressMap[chainObj.enum],
+        requestETHRpc: (req, serverId) =>
+          this.requestETHRpc(req, serverId, account),
+      });
       const res = await this.sendRequest(
         {
           $ctx:
@@ -1080,6 +1103,9 @@ export class WalletController extends BaseController {
               gasPrice: gasPrice
                 ? `0x${new BigNumber(gasPrice).toString(16)}`
                 : undefined,
+              ...(unwrapAccessList?.length
+                ? { accessList: unwrapAccessList }
+                : {}),
               isSwap: true,
               swapPreferMEVGuarded,
             },

@@ -42,8 +42,14 @@ import {
   shouldUseTempoTransaction,
 } from './tempo';
 import { TEMPO_OUSD_TOKEN, TEMPO_PATH_USD_TOKEN } from '@/constant/tempo';
+import {
+  AccessListEntry,
+  hasNonEmptyAccessList,
+  normalizeAccessList,
+} from './eip7702Unwrap';
 
 export interface ApprovalRes extends Tx {
+  accessList?: AccessListEntry[];
   type?: string;
   address?: string;
   uiRequestComponent?: string;
@@ -112,6 +118,14 @@ export const normalizeTxParams = (tx: Tx, isDapp = false) => {
     copy.authorizationList = copy.authorizationList.map((item) =>
       normalizeHex(item)
     );
+  }
+  if (Array.isArray(copy.accessList)) {
+    const normalizedAccessList = normalizeAccessList(copy.accessList);
+    if (normalizedAccessList) {
+      copy.accessList = normalizedAccessList;
+    } else {
+      delete copy.accessList;
+    }
   }
   return (isDapp
     ? omit(copy, [
@@ -198,6 +212,9 @@ export const buildSignTx = ({
       keyAuthorization: signTx.keyAuthorization,
       validBefore: signTx.validBefore,
       validAfter: signTx.validAfter,
+      ...(hasNonEmptyAccessList(signTx)
+        ? { accessList: signTx.accessList }
+        : {}),
       authorizationList: revokeAuthorization || signTx.authorizationList,
     },
     !enable7702 ? ['authorizationList'] : []
@@ -229,6 +246,7 @@ export const convert1559ToLegacy = (tx) => {
     gas: tx.gas,
     gasPrice: tx.maxFeePerGas,
     nonce: tx.nonce,
+    ...(hasNonEmptyAccessList(tx) ? { accessList: tx.accessList } : {}),
   };
 };
 
@@ -243,6 +261,9 @@ export const convertLegacyTo1559 = (tx: Tx) => {
     maxFeePerGas: tx.gasPrice,
     maxPriorityFeePerGas: tx.gasPrice,
     nonce: tx.nonce,
+    ...(hasNonEmptyAccessList(tx as any)
+      ? { accessList: (tx as any).accessList }
+      : {}),
   };
 };
 

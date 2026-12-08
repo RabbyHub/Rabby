@@ -72,6 +72,7 @@ import {
   toTempoCallsTx,
   TxWithTempoExtras,
 } from '@/utils/tempo';
+import { hasNonEmptyAccessList } from '@/utils/eip7702Unwrap';
 
 const pickTempoTxFields = (tx: TxWithTempoExtras<Tx>) => ({
   type: tx.type,
@@ -118,6 +119,9 @@ const buildMiniSignPreExecTx = (params: {
     to: tx.to,
     value: tx.value,
     gasPrice,
+    ...(hasNonEmptyAccessList(tx as any)
+      ? { accessList: (tx as any).accessList }
+      : {}),
     ...(shouldUseTempoTx ? pickTempoTxFields(tx) : {}),
   };
 
