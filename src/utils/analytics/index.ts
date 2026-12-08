@@ -9,10 +9,28 @@ type EventProps = Record<string, string | number | boolean | undefined>;
 // Fails to compile if an event's properties are not EventProps.
 type EventMap<T extends Record<string, EventProps>> = T;
 
+// A click on an entry of the home page. Sent through trackHomeEntryClick in
+// src/ui/views/Dashboard, which lists the entries.
+type HomeEntryClicked = {
+  screen_id: 'home';
+  entry_section:
+    | 'header'
+    | 'balance_card'
+    | 'features'
+    | 'features_web_entry'
+    | 'bottom_bar';
+  entry_id: string;
+  entry_name: string;
+  balance_visibility_after?: 'visible' | 'hidden';
+  dapp_origin?: string;
+};
+
 // Every event track() accepts, with the properties it must carry. Add new
 // events here; a missing, misspelled or extra property fails to compile. Put
 // what varies in a property, not the event name.
-export type AnalyticsEvents = EventMap<Record<never, never>>;
+export type AnalyticsEvents = EventMap<{
+  home_entry_clicked: HomeEntryClicked;
+}>;
 
 export type AnalyticsEvent = keyof AnalyticsEvents;
 

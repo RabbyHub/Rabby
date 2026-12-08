@@ -55,6 +55,7 @@ import { ClaimRabbyFreeGasBadgeModal } from '../ClaimRabbyBadgeModal/freeGasBadg
 import { EcologyPopup } from '../EcologyPopup';
 import { RabbyPointsPopup } from '../RabbyPointsPopup';
 import { RecentConnectionsPopup } from '../RecentConnections';
+import { trackHomeEntryClick } from '../../trackHomeEntryClick';
 import styles from './index.module.css';
 
 export const DragOverlayContext = createContext(false);
@@ -285,9 +286,11 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconSwapCC,
       content: t('page.dashboard.home.panel.swap'),
       onClick: () => {
+        trackHomeEntryClick('swap');
         history.push('/dex-swap?rbisource=dashboard');
       },
       onOpenInDesktop: () => {
+        trackHomeEntryClick('swap_web_entry');
         openPanelInDesktop('/desktop/profile?action=swap&rbisource=dashboard');
       },
     } as IPanelItem,
@@ -295,9 +298,11 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconSendCC,
       content: t('page.dashboard.home.panel.send'),
       onClick: () => {
+        trackHomeEntryClick('send');
         history.push('/send-token?rbisource=dashboard');
       },
       onOpenInDesktop: () => {
+        trackHomeEntryClick('send_web_entry');
         openPanelInDesktop('/desktop/profile?action=send&rbisource=dashboard');
       },
     } as IPanelItem,
@@ -305,9 +310,11 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconBridgeCC,
       content: t('page.dashboard.home.panel.bridge'),
       onClick: () => {
+        trackHomeEntryClick('bridge');
         history.push('/bridge');
       },
       onOpenInDesktop: () => {
+        trackHomeEntryClick('bridge_web_entry');
         openPanelInDesktop(
           '/desktop/profile?action=bridge&rbisource=dashboard'
         );
@@ -317,6 +324,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconReceiveCC,
       content: t('page.dashboard.home.panel.receive'),
       onClick: () => {
+        trackHomeEntryClick('receive');
         history.push('/receive?rbisource=dashboard');
       },
     } as IPanelItem,
@@ -332,9 +340,11 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconTransactionsCC,
       content: t('page.dashboard.home.panel.transactions'),
       onClick: () => {
+        trackHomeEntryClick('transactions');
         history.push('/history');
       },
       onOpenInDesktop: () => {
+        trackHomeEntryClick('transactions_web_entry');
         openPanelInDesktop('/desktop/profile/transactions');
       },
     } as IPanelItem,
@@ -342,6 +352,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconApprovalsCC,
       content: t('page.dashboard.home.panel.approvals'),
       onClick: async (evt) => {
+        trackHomeEntryClick('approvals');
         history.push('/revoke-approvals');
         // openInternalPageInTab('approval-manage');
         // await wallet.openInDesktop('/desktop/profile/approvals');
@@ -351,6 +362,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       badgeAlert: approvalRiskAlert > 0,
       isFullscreen: true,
       onOpenInDesktop: () => {
+        trackHomeEntryClick('approvals_web_entry');
         openPanelInDesktop('/desktop/manage-approvals');
       },
     } as IPanelItem,
@@ -371,6 +383,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconPointsCC,
       content: t('page.dashboard.home.panel.rabbyPoints'),
       onClick: () => {
+        trackHomeEntryClick('rabby_points');
         setIsShowRabbyPoints(true);
       },
     } as IPanelItem,
@@ -378,6 +391,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconMobileSyncCC,
       content: t('page.dashboard.home.panel.mobile'),
       onClick: () => {
+        trackHomeEntryClick('mobile_sync');
         openInternalPageInTab('sync');
       },
       isFullscreen: true,
@@ -388,11 +402,13 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       subContent: perpsSubContentNode,
       content: t('page.dashboard.home.panel.perps'),
       onClick: async () => {
+        trackHomeEntryClick('perps');
         // await wallet.openInDesktop('/desktop/perps');
         history.push('/perps');
         // window.close();
       },
       onOpenInDesktop: () => {
+        trackHomeEntryClick('perps_web_entry');
         openPanelInDesktop('/desktop/perps');
       },
       // isFullscreen: true,
@@ -409,6 +425,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconDappsCC,
       content: t('page.dashboard.home.panel.dapps'),
       onClick: () => {
+        trackHomeEntryClick('dapps');
         setIsShowDappsPopup(true);
       },
     } as IPanelItem,
@@ -423,6 +440,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconConvertDustCC,
       content: t('page.dashboard.home.panel.convertDust'),
       onClick: async () => {
+        trackHomeEntryClick('convert_dust');
         openInTab('desktop.html#/desktop/small-swap', true);
         // await wallet.openInDesktop('/desktop/small-swap');
         // window.close();
@@ -433,6 +451,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconStakingCC,
       content: t('page.dashboard.home.panel.staking'),
       onClick: () => {
+        trackHomeEntryClick('staking');
         history.push('/staking');
       },
     } as IPanelItem,

@@ -12,8 +12,8 @@ jest.mock('@/utils/analytics/mixpanel', () => ({
 const fireEvent = ga4.fireEvent as jest.Mock;
 const mixpanelTrack = mixpanel.track as jest.Mock;
 
-// AnalyticsEvents has no events yet, so the runtime tests go through a loose
-// signature.
+// These tests are about track() itself, not one event, so they use
+// properties no event has, through a loose signature.
 const trackAnyEvent = (track as unknown) as (
   event: string,
   props: Record<string, string | number | boolean>

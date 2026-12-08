@@ -83,6 +83,7 @@ describe('Mixpanel tracking', () => {
       event_category: 'User Active',
       token: 'test-token',
       platform: 'extension',
+      build_type: 'production',
     });
     expect(typeof first.properties.time).toBe('number');
 
@@ -96,6 +97,34 @@ describe('Mixpanel tracking', () => {
 
     expect(first.properties.$insert_id).toMatch(/^[0-9a-f-]{36}$/);
     expect(second.properties.$insert_id).not.toBe(first.properties.$insert_id);
+  });
+
+  test('reads the distinct_id once, when created', async () => {
+    const mixpanel = new MixpanelAnalytics('test-token');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const { mixpanelDistinctId } = await browser.storage.local.get(
+      'mixpanelDistinctId'
+    );
+    expect(mixpanelDistinctId).toMatch(/^[0-9a-f-]{36}$/);
+
+    // A click that closes the popup leaves no time for a storage read. Were
+    // track() to read storage, it would create a new id here.
+    await browser.storage.local.remove('mixpanelDistinctId');
+    await mixpanel.track('page_view');
+
+    expect(sentEvents()[0].properties.distinct_id).toBe(mixpanelDistinctId);
+  });
+
+  test('marks events from debug packages', async () => {
+    // The debug webpack config defines DEBUG, as it does for Sentry.
+    process.env.DEBUG = 'true';
+    try {
+      await new MixpanelAnalytics('test-token').track('page_view');
+    } finally {
+      delete process.env.DEBUG;
+    }
+
+    expect(sentEvents()[0].properties.build_type).toBe('debug');
   });
 
   test('sends the OS and browser from the user agent', async () => {
