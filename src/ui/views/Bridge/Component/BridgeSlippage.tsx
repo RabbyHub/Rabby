@@ -45,6 +45,7 @@ interface BridgeSlippageProps {
   type: 'swap' | 'bridge';
   isWrapToken?: boolean;
   autoSuggestSlippage?: string;
+  lowSlippageThreshold?: number;
   valueClassName?: string;
   getContainer?: DrawerProps['getContainer'];
   validateSlippage?: (
@@ -66,6 +67,7 @@ export const BridgeSlippage = memo((props: BridgeSlippageProps) => {
     type,
     isWrapToken,
     autoSuggestSlippage,
+    lowSlippageThreshold,
     valueClassName,
     getContainer,
     validateSlippage,
@@ -91,6 +93,12 @@ export const BridgeSlippage = memo((props: BridgeSlippageProps) => {
     return [0.2, 3];
   }, [type]);
 
+  // 手动滑点按币对抬高下限，Auto 用的是推荐值，不抬高。
+  const manualMinimumSlippage = Math.max(
+    minimumSlippage,
+    lowSlippageThreshold || 0
+  );
+
   const SLIPPAGE = useMemo(() => {
     if (type === 'swap') {
       return SWAP_SLIPPAGE;
@@ -107,18 +115,34 @@ export const BridgeSlippage = memo((props: BridgeSlippageProps) => {
 
   const [isLow, isHigh] = useMemo(() => {
     return [
-      value?.trim() !== '' && Number(value || 0) < minimumSlippage,
+      value?.trim() !== '' &&
+        Number(value || 0) <
+          (autoSlippage ? minimumSlippage : manualMinimumSlippage),
       value?.trim() !== '' && Number(value || 0) > maximumSlippage,
     ];
-  }, [value, minimumSlippage, maximumSlippage]);
+  }, [
+    value,
+    autoSlippage,
+    minimumSlippage,
+    manualMinimumSlippage,
+    maximumSlippage,
+  ]);
 
   const [isDraftLow, isDraftHigh] = useMemo(() => {
     const draftNumber = Number(draftValue || 0);
     return [
-      draftValue?.trim() !== '' && draftNumber < minimumSlippage,
+      draftValue?.trim() !== '' &&
+        draftNumber <
+          (draftAutoSlippage ? minimumSlippage : manualMinimumSlippage),
       draftValue?.trim() !== '' && draftNumber > maximumSlippage,
     ];
-  }, [draftValue, minimumSlippage, maximumSlippage]);
+  }, [
+    draftValue,
+    draftAutoSlippage,
+    minimumSlippage,
+    manualMinimumSlippage,
+    maximumSlippage,
+  ]);
 
   const displayValue =
     type === 'swap' && autoSlippage

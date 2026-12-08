@@ -26,7 +26,11 @@ import { useAsyncInitializeChainList } from '@/ui/hooks/useChain';
 import { EVENTS, SWAP_SUPPORT_CHAINS } from '@/constant';
 import { findChain, findChainByEnum } from '@/utils/chain';
 import { GasLevelType } from '../Component/ReserveGasPopup';
-import { getSwapAutoSlippageValue, useSwapSlippage } from './slippage';
+import {
+  getSwapAutoSlippageValue,
+  getSwapLowSlippageThreshold,
+  useSwapSlippage,
+} from './slippage';
 import { useLowCreditState } from '../Component/LowCreditModal';
 import eventBus from '@/eventBus';
 import { useAutoSlippageEffect } from './autoSlippageEffect';
@@ -641,6 +645,7 @@ export const useTokenPair = (userAddress: string) => {
   }, [payToken, receiveToken]);
 
   const autoSlippageValue = getSwapAutoSlippageValue(isStableCoin);
+  const lowSlippageThreshold = getSwapLowSlippageThreshold(isStableCoin);
 
   const [isWrapToken, wrapTokenSymbol] = useMemo(() => {
     if (payToken?.id && receiveToken?.id) {
@@ -1343,6 +1348,7 @@ export const useDetectLoss = ({
   payAmount,
   payToken,
   receiveToken,
+    lowSlippageThreshold,
 }: {
   payAmount: string;
   receiveRawAmount: string | number;

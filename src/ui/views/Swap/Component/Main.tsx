@@ -129,6 +129,7 @@ export const Main = () => {
     isSlippageHigh,
     isSlippageLow,
     slippage: _slippage,
+    lowSlippageThreshold,
     setSlippage,
     autoSlippage,
     isCustomSlippage,
@@ -1363,6 +1364,7 @@ export const Main = () => {
                 setIsCustomSlippage={setIsCustomSlippage}
                 type="swap"
                 getContainer={getContainer}
+                lowSlippageThreshold={lowSlippageThreshold}
                 isWrapToken={isWrapToken}
                 feeTier={feeTier}
                 isBestQuote={

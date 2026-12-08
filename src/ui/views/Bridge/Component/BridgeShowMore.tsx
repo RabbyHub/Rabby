@@ -101,6 +101,7 @@ export const BridgeShowMore = ({
   openFeePopup,
   supportDirectSign = false,
   autoSuggestSlippage,
+  lowSlippageThreshold,
   insufficient = false,
   signatureInstance,
   feeTier = 'default',
@@ -141,6 +142,7 @@ export const BridgeShowMore = ({
   recommendValue?: number;
   openFeePopup: () => void;
   autoSuggestSlippage?: string;
+  lowSlippageThreshold?: number;
   supportDirectSign?: boolean;
   signatureInstance: SignatureManager;
   feeTier?: RabbyFeeTier;
@@ -382,6 +384,7 @@ export const BridgeShowMore = ({
 
         <BridgeSlippage
           autoSuggestSlippage={autoSuggestSlippage}
+          lowSlippageThreshold={lowSlippageThreshold}
           value={slippage}
           displaySlippage={displaySlippage}
           onChange={onSlippageChange}

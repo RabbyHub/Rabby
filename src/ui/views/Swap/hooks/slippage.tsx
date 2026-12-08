@@ -70,3 +70,7 @@ export const useSwapSlippage = () => {
 export const getSwapAutoSlippageValue = (isStableCoin: boolean) => {
   return isStableCoin ? '0.1' : '1';
 };
+
+export const getSwapLowSlippageThreshold = (isStableCoin: boolean) => {
+  return isStableCoin ? 0.1 : 0.5;
+};
