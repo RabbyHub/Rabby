@@ -1,4 +1,5 @@
 import Browser from 'webextension-polyfill';
+import { getSentryEnv } from '@/utils/env';
 import { shouldReportUserBehaviorData } from '@/utils/user-data-tracking';
 
 // Injected at build time. Builds without it send nothing.
@@ -109,6 +110,10 @@ export class MixpanelAnalytics {
             $insert_id: self.crypto.randomUUID(),
             platform: 'extension',
             extension_version: process.env.release || '0.0.0',
+            // production, debug or development, as Sentry's environment.
+            // Debug packages share the production token, so this is what
+            // keeps their events apart.
+            build_type: getSentryEnv(),
           },
         },
       ];

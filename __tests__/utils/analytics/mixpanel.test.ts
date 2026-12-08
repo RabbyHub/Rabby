@@ -83,6 +83,7 @@ describe('Mixpanel tracking', () => {
       event_category: 'User Active',
       token: 'test-token',
       platform: 'extension',
+      build_type: 'production',
     });
     expect(typeof first.properties.time).toBe('number');
 
@@ -112,6 +113,18 @@ describe('Mixpanel tracking', () => {
     await mixpanel.track('page_view');
 
     expect(sentEvents()[0].properties.distinct_id).toBe(mixpanelDistinctId);
+  });
+
+  test('marks events from debug packages', async () => {
+    // The debug webpack config defines DEBUG, as it does for Sentry.
+    process.env.DEBUG = 'true';
+    try {
+      await new MixpanelAnalytics('test-token').track('page_view');
+    } finally {
+      delete process.env.DEBUG;
+    }
+
+    expect(sentEvents()[0].properties.build_type).toBe('debug');
   });
 
   test('sends the OS and browser from the user agent', async () => {
