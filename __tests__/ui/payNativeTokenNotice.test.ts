@@ -15,6 +15,9 @@ import {
 jest.mock('@/ui/views/Approval/components/OriginInfo', () => ({
   OriginInfo: () => null,
 }));
+jest.mock('@/ui/views/Approval/components/NoActionAlert/NoActionAlert', () => ({
+  NoActionAlert: () => null,
+}));
 jest.mock('@/ui/views/Approval/components/TxComponents/ViewRawModal', () => ({
   __esModule: true,
   default: { open: jest.fn() },
