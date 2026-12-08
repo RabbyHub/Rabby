@@ -44,6 +44,7 @@ import {
   TxWithTempoExtras,
   toTempoCallsTx,
 } from '@/utils/tempo';
+import { pickAccessList } from '@/utils/accessList';
 
 // fail code
 export enum FailedCode {
@@ -334,6 +335,7 @@ export const sendTransaction = async ({
     value: tx.value,
     chainId: tx.chainId,
     gas: gasLimit,
+    ...pickAccessList(tx),
     type: (tx as TxWithTempoExtras<Tx>).type,
     calls: (tx as TxWithTempoExtras<Tx>).calls,
     feeToken: (tx as TxWithTempoExtras<Tx>).feeToken,
@@ -726,6 +728,7 @@ export const sendTransactionByMiniSignV2 = async ({
     value: tx.value,
     chainId: tx.chainId,
     gas: tx.gas,
+    ...pickAccessList(tx),
     type: (tx as TxWithTempoExtras<Tx>).type,
     calls: (tx as TxWithTempoExtras<Tx>).calls,
     feeToken: (tx as TxWithTempoExtras<Tx>).feeToken,

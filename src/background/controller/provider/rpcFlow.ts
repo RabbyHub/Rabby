@@ -413,6 +413,7 @@ const flowContext = flow
                   tx: normalizedSignTx,
                   chainId: Number(signTx.chainId),
                   gasLimit: normalizedSignTx.gasLimit,
+                  keepAccessList: origin === INTERNAL_REQUEST_ORIGIN,
                 }),
                 origin,
                 address: preparationAddress,

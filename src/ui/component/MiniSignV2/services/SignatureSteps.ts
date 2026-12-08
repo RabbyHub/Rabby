@@ -38,6 +38,7 @@ import {
 } from 'consts';
 import { normalizeTxParams } from '@/ui/views/Approval/components/SignTx';
 import { getCexInfo } from '@/ui/state/exchange';
+import { pickAccessList } from '@/utils/accessList';
 
 import type { OpenApiService } from '@rabby-wallet/rabby-api';
 import { buildFingerprint } from '@/ui/component/MiniSignV2/domain/ctx';
@@ -118,6 +119,7 @@ const buildMiniSignPreExecTx = (params: {
     to: tx.to,
     value: tx.value,
     gasPrice,
+    ...pickAccessList(tx),
     ...(shouldUseTempoTx ? pickTempoTxFields(tx) : {}),
   };
 

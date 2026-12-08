@@ -8,6 +8,7 @@ import type {
 import type { OpenApiService } from '@rabby-wallet/rabby-api';
 import BigNumber from 'bignumber.js';
 import type { GasTokenInfo } from '@/utils/transaction';
+import { accessListFingerprint } from '@/utils/accessList';
 
 export type SignerCtx = {
   fingerprint: string;
@@ -64,6 +65,8 @@ export const buildFingerprint = (txs: Tx[]) =>
       (t) =>
         `${t.chainId}|${(t.from || '').toLowerCase()}|${(
           t.to || ''
-        ).toLowerCase()}|${t.value || ''}|${t.data || ''}`
+        ).toLowerCase()}|${t.value || ''}|${
+          t.data || ''
+        }|${accessListFingerprint(t)}`
     )
     .join(';');

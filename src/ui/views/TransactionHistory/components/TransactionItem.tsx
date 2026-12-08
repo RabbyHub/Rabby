@@ -30,6 +30,7 @@ import { findChain } from '@/utils/chain';
 import { getTxScanLink } from '@/utils';
 import { is7702Tx } from '@/utils/transaction';
 import { toHexQuantity } from '@/utils/hexQuantity';
+import { pickAccessList } from '@/utils/accessList';
 import { omit } from 'lodash';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { supportedDirectSign } from '@/ui/hooks/useMiniApprovalDirectSign';
@@ -320,6 +321,7 @@ export const TransactionItem = ({
       nonce: originTx.rawTx.nonce,
       chainId: originTx.rawTx.chainId,
       to: originTx.rawTx.to,
+      ...pickAccessList(originTx.rawTx),
       gasPrice: toHexQuantity(Math.max(maxGasPrice * 2, maxGasMarketPrice)),
       // @ts-expect-error extend tx metadata
       isSpeedUp: true,
@@ -342,6 +344,7 @@ export const TransactionItem = ({
                 nonce: speedUpTx.nonce,
                 chainId: speedUpTx.chainId,
                 to: speedUpTx.to,
+                ...pickAccessList(speedUpTx),
                 gasPrice: speedUpTx.gasPrice,
                 isSpeedUp: true,
                 reqId: maxGasTx.reqId,

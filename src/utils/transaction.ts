@@ -27,6 +27,8 @@ import type { ChainGas } from 'background/service/preference';
 import { AuthorizationList, AuthorizationListBytes } from '@ethereumjs/common';
 import { TX_GAS_LIMIT_CHAIN_MAPPING } from '@/constant/txGasLimit';
 import { toHexQuantity } from '@/utils/hexQuantity';
+import { pickAccessList } from '@/utils/accessList';
+import type { AccessListItem } from '@/utils/accessList';
 import {
   getHyperEvmGasLimit,
   HYPER_EVM_SMALL_BLOCK_GAS_LIMIT,
@@ -65,6 +67,7 @@ export interface ApprovalRes extends Tx {
   isGasAccount?: boolean;
   logId?: string;
   authorizationList?: AuthorizationListBytes | AuthorizationList | never;
+  accessList?: AccessListItem[];
   sig?: string;
 }
 
@@ -159,6 +162,7 @@ export const buildSignTx = ({
   gasLimit,
   enable7702 = false,
   revokeAuthorization,
+  keepAccessList = false,
 }: {
   /** dapp params already through {@link normalizeTxParams} */
   tx: Tx & Record<string, any>;
@@ -166,6 +170,11 @@ export const buildSignTx = ({
   gasLimit?: string | number;
   enable7702?: boolean;
   revokeAuthorization?: any;
+  /**
+   * Built-in flows attach an access list only for signers verified to keep
+   * it. A dapp-supplied one is ignored, so only internal requests set this.
+   */
+  keepAccessList?: boolean;
 }) => {
   const signTx: Tx & Record<string, any> = shouldUseTempoTransaction({
     tx,
@@ -199,6 +208,7 @@ export const buildSignTx = ({
       validBefore: signTx.validBefore,
       validAfter: signTx.validAfter,
       authorizationList: revokeAuthorization || signTx.authorizationList,
+      ...(keepAccessList ? pickAccessList(tx) : {}),
     },
     !enable7702 ? ['authorizationList'] : []
   ) as Tx;
@@ -229,6 +239,7 @@ export const convert1559ToLegacy = (tx) => {
     gas: tx.gas,
     gasPrice: tx.maxFeePerGas,
     nonce: tx.nonce,
+    ...pickAccessList(tx),
   };
 };
 
@@ -243,6 +254,7 @@ export const convertLegacyTo1559 = (tx: Tx) => {
     maxFeePerGas: tx.gasPrice,
     maxPriorityFeePerGas: tx.gasPrice,
     nonce: tx.nonce,
+    ...pickAccessList(tx),
   };
 };
 

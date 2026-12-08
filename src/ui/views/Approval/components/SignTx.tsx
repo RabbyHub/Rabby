@@ -17,6 +17,7 @@ import {
   shouldUpdateNonce,
   validateGasPriceRange,
 } from '@/utils/transaction';
+import { pickAccessList } from '@/utils/accessList';
 import Safe, { BasicSafeInfo } from '@rabby-wallet/gnosis-sdk';
 import * as Sentry from '@sentry/browser';
 import { Drawer, message, Modal } from 'antd';
@@ -684,6 +685,7 @@ const SignTx = ({
       gasLimit: params.data[0].gasLimit,
       enable7702,
       revokeAuthorization: params?.$ctx?.eip7702RevokeAuthorization,
+      keepAccessList: origin === INTERNAL_REQUEST_ORIGIN,
     })
   );
   const [manualGasMethod, setManualGasMethod] = useState<
@@ -1839,6 +1841,7 @@ const SignTx = ({
       value: tempoTx.value,
       chainId: tempoTx.chainId,
       gas: '',
+      ...pickAccessList(tx),
       type: tempoTx.type,
       calls: tempoTx.calls,
       feeToken: tempoTx.feeToken,

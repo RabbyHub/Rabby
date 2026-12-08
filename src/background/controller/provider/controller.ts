@@ -52,6 +52,7 @@ import {
   ApprovalRes,
   is7702Tx,
 } from '@/utils/transaction';
+import { pickAccessList } from '@/utils/accessList';
 import BigNumber from 'bignumber.js';
 import { AddEthereumChainParams } from '@/ui/views/Approval/components/AddChain/type';
 import { formatTxMetaForRpcResult } from 'background/utils/tx';
@@ -767,6 +768,17 @@ class ProviderController extends BaseController {
     delete approvalRes.sig;
     delete approvalRes.$account;
 
+    // Only built-in flows attach an access list, and only for signers
+    // verified to keep it. A dapp-supplied one is still not signed.
+    const accessList =
+      origin === INTERNAL_REQUEST_ORIGIN
+        ? pickAccessList(approvalRes).accessList
+        : undefined;
+    delete approvalRes.accessList;
+    if (accessList) {
+      approvalRes.accessList = accessList;
+    }
+
     let is1559 = is1559Tx(approvalRes);
     const is7702 = is7702Tx(approvalRes);
     const chainForTx = findChain({
@@ -819,6 +831,10 @@ class ProviderController extends BaseController {
 
     if (is1559 && !isTempoTx) {
       txData.type = '0x2';
+    } else if (!isTempoTx && accessList) {
+      // A legacy tx cannot carry an access list; without the type the
+      // factory would build one and silently drop the list.
+      txData.type = '0x1';
     }
 
     if (isTempoTx) {

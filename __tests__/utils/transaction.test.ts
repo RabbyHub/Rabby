@@ -3,10 +3,13 @@ import { intToHex, isHexString } from '@ethereumjs/util';
 import { omit } from 'lodash';
 
 import {
+  applySelectedGasToTx,
   buildParseTxRequest,
   buildPreExecTxRequest,
   buildSignTx,
   calcGasLimit,
+  convert1559ToLegacy,
+  convertLegacyTo1559,
   normalizeTxParams,
   checkGasAndNonce,
   explainGas,
@@ -670,6 +673,103 @@ describe('buildSignTx', () => {
     expect(tx.to).toBeUndefined();
     expect(tx.value).toBeUndefined();
     expect(tx.data).toBe('0x');
+  });
+});
+
+describe('access list through the built-in tx pipeline', () => {
+  const accessList = [
+    {
+      address: '0xc34cbe021f3b28ca8f949ee8c16cd5d29546f9d2',
+      storageKeys: [
+        '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc',
+      ],
+    },
+    {
+      address: '0x000100abaad02f1cfc8bbe32bd5a564817339e72',
+      storageKeys: [],
+    },
+  ];
+  const tx = {
+    chainId: 8453,
+    from: '0xc34cbe021f3b28ca8f949ee8c16cd5d29546f9d2',
+    to: '0x4200000000000000000000000000000000000006',
+    data: '0x2e1a7d4d',
+    value: '0x0',
+    gasPrice: '0x1',
+    accessList,
+  } as any;
+
+  test('buildSignTx keeps the list only for an internal request', () => {
+    expect(
+      buildSignTx({ tx, chainId: 8453, keepAccessList: true })
+    ).toMatchObject({ accessList });
+    expect(
+      buildSignTx({ tx, chainId: 8453, keepAccessList: false })
+    ).not.toHaveProperty('accessList');
+    expect(buildSignTx({ tx, chainId: 8453 })).not.toHaveProperty('accessList');
+  });
+
+  test('buildSignTx still drops the list a dapp supplied', () => {
+    expect(
+      buildSignTx({
+        tx: normalizeTxParams(tx, true) as any,
+        chainId: 8453,
+      })
+    ).not.toHaveProperty('accessList');
+  });
+
+  test('survives the EIP-1559 whitelist conversion', () => {
+    expect(
+      applySelectedGasToTx({ tx, gasPrice: '0x64', support1559: true })
+    ).toMatchObject({ accessList, maxFeePerGas: '0x64' });
+    expect(convertLegacyTo1559(tx)).toMatchObject({ accessList });
+  });
+
+  test('survives the legacy conversions', () => {
+    expect(
+      applySelectedGasToTx({ tx, gasPrice: '0x64', support1559: false })
+    ).toMatchObject({ accessList, gasPrice: '0x64' });
+    expect(convert1559ToLegacy({ ...tx, maxFeePerGas: '0x64' })).toMatchObject({
+      accessList,
+      gasPrice: '0x64',
+    });
+  });
+
+  test('reaches the parse and pre-exec requests', () => {
+    const signTx = buildSignTx({ tx, chainId: 8453, keepAccessList: true });
+
+    expect(
+      buildParseTxRequest({
+        tx: signTx,
+        chainId: 'base',
+        nonce: '0x1',
+        origin: '',
+        addr: tx.from,
+        support1559: true,
+        enable7702: false,
+      }).tx
+    ).toMatchObject({ accessList });
+    expect(
+      buildPreExecTxRequest({
+        tx: signTx,
+        nonce: '0x1',
+        origin: '',
+        address: tx.from,
+        updateNonce: true,
+        pendingTxList: [],
+        delegateCall: false,
+      }).tx
+    ).toMatchObject({ accessList });
+  });
+
+  test('adds no accessList key to a tx without one', () => {
+    const plain = { ...tx, accessList: undefined };
+
+    expect(convertLegacyTo1559(plain)).not.toHaveProperty('accessList');
+    expect(convert1559ToLegacy(plain)).not.toHaveProperty('accessList');
+    expect(
+      buildSignTx({ tx: plain, chainId: 8453, keepAccessList: true })
+    ).not.toHaveProperty('accessList');
   });
 });
 
