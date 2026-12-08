@@ -1141,12 +1141,20 @@ const SignTx = ({
     const gas = new BigNumber(gasRaw);
     let nextGasLimit: string | undefined;
     let nextRecommendGasLimitRatio: number | undefined;
-    if (
-      shouldCalculateGasLimit &&
-      tx.gas &&
-      origin === INTERNAL_REQUEST_ORIGIN
-    ) {
-      nextGasLimit = intToHex(Number(tx.gas)); // use origin gas as gasLimit when tx is an internal tx with gasLimit(i.e. for SendMax native token)
+    const txIntent = tx as Tx & {
+      isSend?: boolean;
+      isSwap?: boolean;
+      isBridge?: boolean;
+    };
+    const preserveExactInternalGas =
+      !!tx.gas &&
+      origin === INTERNAL_REQUEST_ORIGIN &&
+      !txIntent.isSwap &&
+      !txIntent.isBridge &&
+      (!tx.data || tx.data === '0x' || !!txIntent.isSend);
+    if (shouldCalculateGasLimit && preserveExactInternalGas) {
+      nextGasLimit = intToHex(Number(tx.gas)); // use origin gas as gasLimit when tx is an internal SendMax/fixed transfer
+      nextRecommendGasLimitRatio = 1;
     } else if (shouldCalculateGasLimit) {
       const { gasLimit, recommendGasLimitRatio } = await calcGasLimit({
         chain,
@@ -1189,8 +1197,18 @@ const SignTx = ({
   };
 
   const explainTx = async (address: string, detailEpoch: number) => {
-    const shouldCalculateGasLimit =
-      !(tx.gas && origin === INTERNAL_REQUEST_ORIGIN) && !gasLimit;
+    const txIntent = tx as Tx & {
+      isSend?: boolean;
+      isSwap?: boolean;
+      isBridge?: boolean;
+    };
+    const preserveExactInternalGas =
+      !!tx.gas &&
+      origin === INTERNAL_REQUEST_ORIGIN &&
+      !txIntent.isSwap &&
+      !txIntent.isBridge &&
+      (!tx.data || tx.data === '0x' || !!txIntent.isSend);
+    const shouldCalculateGasLimit = !preserveExactInternalGas && !gasLimit;
     const preparedBlock =
       shouldCalculateGasLimit &&
       (!isHyperEvmChain(chainId) || isGnosisAccount || isCoboArugsAccount)
@@ -1426,7 +1444,7 @@ const SignTx = ({
       getSimulationGas(
         res,
         tx,
-        !gasLimit || !!(tx.gas && origin === INTERNAL_REQUEST_ORIGIN),
+        !gasLimit || preserveExactInternalGas,
         preparedBlock
       ),
     ]);

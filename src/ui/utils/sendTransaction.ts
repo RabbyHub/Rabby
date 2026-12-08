@@ -10,6 +10,7 @@ import { intToHex, WalletControllerType } from '@/ui/utils';
 import { findChain, isTestnet } from '@/utils/chain';
 import {
   calcGasLimit,
+  shouldPreserveExactInternalGas,
   calcMaxPriorityFee,
   checkGasAndNonce,
   explainGas,
@@ -245,7 +246,10 @@ export const sendTransaction = async ({
   let gasLimit = tx.gas || tx.gasLimit;
   let recommendGasLimitRatio = 1;
 
-  if (!gasLimit) {
+  if (
+    !gasLimit ||
+    !shouldPreserveExactInternalGas(tx as any, INTERNAL_REQUEST_ORIGIN, INTERNAL_REQUEST_ORIGIN)
+  ) {
     const {
       gasLimit: _gasLimit,
       recommendGasLimitRatio: _recommendGasLimitRatio,

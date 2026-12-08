@@ -13,6 +13,7 @@ import {
   getGasTokenBalance,
   getPendingTxs,
   resolveTempoProtocolFallbackGasToken,
+  shouldPreserveExactInternalGas,
 } from '@/utils/transaction';
 
 import {
@@ -680,7 +681,10 @@ export class SignatureSteps {
 
       let gasLimit = (buildTx as any).gas || (buildTx as any).gasLimit;
       let recommendGasLimitRatio = 1;
-      if (!gasLimit) {
+      if (
+        !gasLimit ||
+        !shouldPreserveExactInternalGas(buildTx as any, INTERNAL_REQUEST_ORIGIN, INTERNAL_REQUEST_ORIGIN)
+      ) {
         const {
           gasLimit: _gl,
           recommendGasLimitRatio: _ratio,

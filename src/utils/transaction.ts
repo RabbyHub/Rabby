@@ -663,6 +663,18 @@ export type GasTokenBalanceInfo = {
   isTempoUserFeeTokenPreference?: boolean;
 };
 
+export const shouldPreserveExactInternalGas = (
+  tx: Pick<Tx, 'gas' | 'data'> & Partial<ApprovalRes> & Partial<TxIntent>,
+  origin?: string,
+  internalOrigin?: string
+) => {
+  if (!tx?.gas) return false;
+  if (internalOrigin && origin && origin !== internalOrigin) return false;
+  if (tx.isSwap || tx.isBridge) return false;
+  const hasContractCalldata = !!(tx.data && tx.data !== '0x');
+  return !hasContractCalldata || !!tx.isSend;
+};
+
 export async function calcGasLimit({
   chain,
   tx,
@@ -727,7 +739,7 @@ export async function calcGasLimit({
     .plus(sendNativeTokenAmount)
     .isGreaterThan(gasTokenBalanceAmount);
   if (gasNotEnough) {
-    ratio = explainTx.gas.gas_ratio;
+    ratio = Math.max(1, Number(explainTx?.gas?.gas_ratio) || 1);
   }
   const recommendGasLimitRatio = needRatio ? ratio : 1;
   let recommendGasLimit = needRatio
