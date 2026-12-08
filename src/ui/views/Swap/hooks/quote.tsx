@@ -429,6 +429,7 @@ export const useQuoteMethods = () => {
           );
 
         const data = await getData();
+        const quoteFetchedAt = Date.now();
 
         let preExecResult;
         if (data) {
@@ -460,6 +461,7 @@ export const useQuoteMethods = () => {
               data,
               name: dexId,
               isDex: true,
+              fetchedAt: quoteFetchedAt,
               preExecResult: {
                 gasUsd: '0',
                 gasPrice: 0,
@@ -543,6 +545,7 @@ export const useQuoteMethods = () => {
               data,
               name: dexId,
               isDex: true,
+              fetchedAt: quoteFetchedAt,
               preExecResult: null,
             };
             setQuote?.(quote);
@@ -555,6 +558,7 @@ export const useQuoteMethods = () => {
           data,
           name: dexId,
           isDex: true,
+          ...(data ? { fetchedAt: quoteFetchedAt } : {}),
           preExecResult,
         };
         setQuote?.(quote);
@@ -769,6 +773,7 @@ export type TDexQuoteData = {
   preExecResult: QuotePreExecResultInfo;
   loading?: boolean;
   isBest?: boolean;
+  fetchedAt?: number;
 };
 
 export type QuoteProvider = {
@@ -786,4 +791,5 @@ export type QuoteProvider = {
   activeTx?: string;
   actualReceiveAmount: string | number;
   gasUsd?: string;
+  fetchedAt?: number;
 };

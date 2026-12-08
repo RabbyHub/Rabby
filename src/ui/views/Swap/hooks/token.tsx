@@ -27,6 +27,7 @@ import { EVENTS, SWAP_SUPPORT_CHAINS } from '@/constant';
 import { findChain, findChainByEnum } from '@/utils/chain';
 import { GasLevelType } from '../Component/ReserveGasPopup';
 import { getSwapAutoSlippageValue, useSwapSlippage } from './slippage';
+import { isSwapSlippageTooLow, SWAP_QUOTE_MAX_AGE_MS } from './freshness';
 import { useLowCreditState } from '../Component/LowCreditModal';
 import eventBus from '@/eventBus';
 import { useAutoSlippageEffect } from './autoSlippageEffect';
@@ -288,7 +289,7 @@ export const useTokenPair = (userAddress: string) => {
 
     if (p && !depositFlowActiveRef.current) {
       const startedAt = Date.now();
-      const delay = 1000 * 20;
+      const delay = SWAP_QUOTE_MAX_AGE_MS;
       setQuoteRefreshCountdown({ startedAt, deadline: startedAt + delay });
       expiredTimer.current = setTimeout(() => {
         expiredTimer.current = undefined;
@@ -1022,6 +1023,7 @@ export const useTokenPair = (userAddress: string) => {
         ...(manualClick ? { manualClick } : {}),
         name: quote.name,
         quote: quote.data,
+        fetchedAt: quote.fetchedAt || Date.now(),
         preExecResult: quotePreExecResult,
         gasPrice: quotePreExecResult.gasPrice,
         shouldApproveToken: !!quotePreExecResult.shouldApproveToken,
@@ -1326,6 +1328,10 @@ export const useTokenPair = (userAddress: string) => {
     showMoreVisible,
 
     ...slippageObj,
+    isSlippageLow: isSwapSlippageTooLow(
+      slippageObj.slippageState,
+      isStableCoin
+    ),
 
     autoSuggestSlippage,
     setAutoSuggestSlippage,

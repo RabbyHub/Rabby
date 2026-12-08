@@ -71,6 +71,7 @@ import {
   isMEVProtectionSupported,
   useSwapMainRenderState,
 } from '../hooks/render';
+import { isSwapQuoteExpired } from '../hooks/freshness';
 import twoStepApproveStyles from './twoStepApproveModal.module.css';
 
 const isTab = getUiType().isTab;
@@ -231,8 +232,10 @@ export const Main = () => {
       activeProvider.quote.tx?.to || '',
       activeProvider.quote.tx?.value || '',
       activeProvider.quote.tx?.data || '',
+      String(activeProvider.fetchedAt || 0),
     ].join('|');
   }, [
+    activeProvider?.fetchedAt,
     activeProvider?.name,
     activeProvider?.quote,
     activeProvider?.shouldApproveToken,
@@ -259,6 +262,16 @@ export const Main = () => {
   const { runAsync: gotoSwap, loading: isSubmitLoading } = useRequest(
     async () => {
       if (!inSufficient && payToken && receiveToken && activeProvider?.quote) {
+        if (
+          isSwapQuoteExpired({
+            fetchedAt: activeProvider?.fetchedAt,
+            dexId: activeProvider?.name,
+            isWrapToken,
+          })
+        ) {
+          resumeQuoteRefresh();
+          return;
+        }
         try {
           const promise = wallet.dexSwap(
             {
@@ -830,6 +843,24 @@ export const Main = () => {
       setSwapDappOpen(true);
       submitTxRef.current = false;
       setQuoteRefreshLocked(false);
+      return;
+    }
+    if (
+      isSwapQuoteExpired({
+        fetchedAt: activeProvider?.fetchedAt,
+        dexId: activeProvider?.name,
+        isWrapToken,
+      })
+    ) {
+      if (buildSwapTxsTimerRef.current) {
+        clearTimeout(buildSwapTxsTimerRef.current);
+        buildSwapTxsTimerRef.current = null;
+      }
+      builtSwapTxsKeyRef.current = '';
+      prefetchedSwapTxsKeyRef.current = '';
+      mutateTxs([]);
+      submitTxRef.current = false;
+      resumeQuoteRefresh();
       return;
     }
 

@@ -1,5 +1,6 @@
 import { useSwapStore } from '@/ui/state/swap';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { isSwapSlippageTooLow } from './freshness';
 
 const useSlippageStore = () => {
   const autoSlippage = useSwapStore((store) => !!store.autoSlippage);
@@ -29,7 +30,7 @@ const useSlippageStore = () => {
   };
 };
 
-export const useSwapSlippage = () => {
+export const useSwapSlippage = (isStableCoin = false) => {
   const previousSlippage = useSwapStore((s) => s.slippage || '');
   const [slippageState, setSlippageState] = useState(previousSlippage || '0.1');
 
@@ -48,10 +49,10 @@ export const useSwapSlippage = () => {
 
   const [isSlippageLow, isSlippageHigh] = useMemo(() => {
     return [
-      slippageState?.trim() !== '' && Number(slippageState || 0) < 0.1,
+      isSwapSlippageTooLow(slippageState, isStableCoin),
       slippageState?.trim() !== '' && Number(slippageState || 0) > 10,
     ];
-  }, [slippageState]);
+  }, [slippageState, isStableCoin]);
 
   const slippageStore = useSlippageStore();
 
