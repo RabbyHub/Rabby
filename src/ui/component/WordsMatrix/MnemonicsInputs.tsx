@@ -310,7 +310,11 @@ function MnemonicsInputs({
           placement="bottomLeft"
           trigger={['click']}
           open={dropdownVisible}
-          onOpenChange={handleDropdownVisibleChange}
+          // antd 6 also reports menu clicks here. "Show more" must keep the
+          // menu open, and each count option closes it itself.
+          onOpenChange={(open, { source }) => {
+            if (source !== 'menu') handleDropdownVisibleChange(open);
+          }}
           getPopupContainer={() => dropdownTriggerRef.current || document.body}
           popupRender={() => (
             <Menu
