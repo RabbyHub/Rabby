@@ -324,16 +324,11 @@ export const Perps: React.FC = () => {
       centered: true,
       title: null,
       className: clsx(
-        'perps-bridge-swap-modal perps-close-all-position-modal',
+        'perps-bridge-swap-modal perps-close-all-position-modal perps-flush-confirm-modal',
         isDarkTheme
           ? 'perps-bridge-swap-modal-dark'
           : 'perps-bridge-swap-modal-light'
       ),
-      styles: {
-        body: {
-          padding: 0,
-        },
-      },
       content: (
         <>
           <div
