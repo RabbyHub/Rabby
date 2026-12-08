@@ -774,6 +774,15 @@ html.dark .rabby-tooltip-root:not(.disable-ant-overwrite) {
   }
 }
 
+/*
+ * Confirm dialogs whose content draws its own card. antd 6 applies a confirm
+ * dialog's `styles.body` to `.ant-modal-confirm-content`, so it cannot reach
+ * this padding.
+ */
+.perps-flush-confirm-modal .ant-modal-body {
+  padding: 0;
+}
+
 .desktop-swap-token-modal {
   .ant-modal-body {
     max-height: 600px;
