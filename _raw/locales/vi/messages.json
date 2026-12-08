@@ -1538,6 +1538,8 @@
         "biometricUnlockSetupTitle": "Bật mở khóa sinh trắc học",
         "biometricUnlockEnabled": "Khóa sinh trắc học đã được bật.",
         "biometricUnlockDisableFailed": "Không thể tắt mở khóa sinh trắc học",
+        "biometricUnlockDisableTitle": "Tắt mở khóa sinh trắc học",
+        "biometricUnlockDisableDesc": "Xác nhận mật khẩu của bạn để tắt mở khóa sinh trắc học.",
         "biometricUnlockUnsupported": "Thiết bị này không hỗ trợ mở khóa sinh trắc học.",
         "biometricUnlockEnableFailed": "Không thể bật mở khóa sinh trắc học",
         "biometricUnlockSetupDesc": "Xác nhận mật khẩu của bạn để kích hoạt mở khóa sinh trắc học.",

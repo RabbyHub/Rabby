@@ -1412,6 +1412,8 @@
         "biometricUnlockPasswordPlaceholder": "パスワードを入力してください",
         "biometricUnlockEnabled": "バイオメトリックアンロックが有効になりました。",
         "biometricUnlockDisableFailed": "生体認証ロックの無効化に失敗しました",
+        "biometricUnlockDisableTitle": "バイオメトリックロック解除を無効にする",
+        "biometricUnlockDisableDesc": "バイオメトリックロック解除を無効にするには、パスワードを確認してください。",
         "biometricUnlockUnsupported": "このデバイスは生体認証解除をサポートしていません。",
         "biometricUnlockSetupDesc": "バイオメトリックロック解除を有効にするには、パスワードを確認してください。",
         "clearPendingCheckbox": "ローカルの nonce データと署名履歴もリセットする",

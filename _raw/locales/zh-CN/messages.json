@@ -349,6 +349,8 @@
         },
         "biometricUnlockPasswordPlaceholder": "输入密码",
         "biometricUnlockDisableFailed": "无法禁用生物识别解锁",
+        "biometricUnlockDisableTitle": "关闭生物识别解锁",
+        "biometricUnlockDisableDesc": "确认你的密码以关闭生物识别解锁。",
         "biometricUnlockDisabled": "生物识别解锁已禁用",
         "biometricUnlockEnabled": "已启用生物识别解锁。",
         "biometricUnlockEnableFailed": "无法启用生物识别解锁",

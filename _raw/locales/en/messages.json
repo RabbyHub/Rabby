@@ -2901,6 +2901,8 @@
         "biometricUnlockEnableFailed": "Failed to enable biometric unlock",
         "biometricUnlockDisabled": "Biometric unlock disabled",
         "biometricUnlockDisableFailed": "Failed to disable biometric unlock",
+        "biometricUnlockDisableTitle": "Disable Biometric Unlock",
+        "biometricUnlockDisableDesc": "Confirm your password to turn off biometric unlock.",
         "biometricUnlockUnsupported": "This device does not support biometric unlock",
         "biometricUnlockSetupTitle": "Enable Biometric Unlock",
         "biometricUnlockPasswordPlaceholder": "Enter Password",
