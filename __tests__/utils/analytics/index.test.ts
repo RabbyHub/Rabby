@@ -32,19 +32,34 @@ describe('analytics', () => {
     expect(fireEvent).not.toHaveBeenCalled();
   });
 
-  test('redacts addresses and transaction hashes in every property', () => {
+  test('accepts a name built from a conditional template literal', () => {
+    // The shape MainRoute uses for its GA4 events.
+    const reportActive = (isPop: boolean, hasOtherProvider: boolean) =>
+      track(
+        isPop
+          ? `Popup_${hasOtherProvider ? 'HasMM' : 'NoMM'}`
+          : `Request_${hasOtherProvider ? 'HasMM' : 'NoMM'}`,
+        { event_category: 'User Active' }
+      );
+
+    reportActive(false, true);
+
+    expect(mixpanelTrack).toHaveBeenCalledWith('Request_HasMM', {
+      event_category: 'User Active',
+    });
+  });
+
+  test('redacts addresses and transaction hashes', () => {
     const props = {
-      event_label: `/desktop/profile/${ADDRESS}`,
-      note: `tx ${TX_HASH} done`,
-      count: 3,
+      event_category: 'RabbyWeb_Active' as const,
+      event_label: `/desktop/profile/${ADDRESS}/tx/${TX_HASH}`,
     };
 
     track('RabbyWeb_PageView', props);
 
     expect(mixpanelTrack.mock.calls[0][1]).toEqual({
-      event_label: '/desktop/profile/[redacted]',
-      note: 'tx [redacted] done',
-      count: 3,
+      event_category: 'RabbyWeb_Active',
+      event_label: '/desktop/profile/[redacted]/tx/[redacted]',
     });
     // The caller's object is left alone.
     expect(props.event_label).toContain(ADDRESS);
@@ -67,8 +82,17 @@ describe('analytics', () => {
     });
   });
 
-  test('event names are checked at compile time', () => {
+  // `yarn typecheck` enforces these; Jest only transpiles.
+  test('event names and properties are checked at compile time', () => {
     // @ts-expect-error not a known event
-    track('Popup_Typo');
+    track('Popup_Typo', { event_category: 'User Active' });
+    // @ts-expect-error missing a required property
+    track('RabbyWeb_PageView', { event_category: 'RabbyWeb_Active' });
+    // @ts-expect-error misspelled property
+    track('Popup_NoMM', { event_categroy: 'User Active' });
+    // @ts-expect-error not an allowed value
+    track('Popup_NoMM', { event_category: 'User Enable' });
+    // @ts-expect-error extra property
+    track('Popup_NoMM', { event_category: 'User Active', extra: 1 });
   });
 });
