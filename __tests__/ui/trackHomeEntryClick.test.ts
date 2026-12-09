@@ -50,6 +50,21 @@ describe('trackHomeEntryClick', () => {
     });
   });
 
+  // The new-user entries in the spec come as a table, with no example.
+  test.each([
+    ['deposit_assets_card', 'Deposit Assets Card'],
+    ['wallet_backup_banner', 'Wallet Backup Banner'],
+  ] as const)('sends %s as a balance card entry', (entryId, entryName) => {
+    trackHomeEntryClick(entryId);
+
+    expect(trackMock).toHaveBeenCalledWith('home_entry_clicked', {
+      screen_id: 'home',
+      entry_section: 'balance_card',
+      entry_id: entryId,
+      entry_name: entryName,
+    });
+  });
+
   // `yarn typecheck` enforces these; Jest only transpiles. Never called.
   const invalidCalls = () => {
     // @ts-expect-error this entry must send the balance state after the click

@@ -218,7 +218,10 @@ export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
         )
       )}
       {dashboardBalanceCacheInited && <OfflineChainNotify />}
-      <SeedPhraseBackupAlert className="absolute left-0 right-0 bottom-0" />
+      <SeedPhraseBackupAlert
+        className="absolute left-0 right-0 bottom-0"
+        onBackupClick={() => trackHomeEntryClick('wallet_backup_banner')}
+      />
     </div>
   );
 };

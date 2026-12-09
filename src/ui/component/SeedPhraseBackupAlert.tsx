@@ -16,7 +16,8 @@ import browser from 'webextension-polyfill';
 export const SeedPhraseBackupAlert: React.FC<{
   style?: React.CSSProperties;
   className?: string;
-}> = ({ style, className }) => {
+  onBackupClick?: () => void;
+}> = ({ style, className, onBackupClick }) => {
   const { t } = useTranslation();
   const history = useHistory();
   const wallet = useWallet();
@@ -38,6 +39,7 @@ export const SeedPhraseBackupAlert: React.FC<{
     if (!address) {
       return;
     }
+    onBackupClick?.();
     if (UI_TYPE.isDesktop) {
       await wallet.setPageStateCache({
         path: '/dashboard',
