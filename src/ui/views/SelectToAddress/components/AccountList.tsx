@@ -44,7 +44,9 @@ export const AccountList = ({
         const isLast = !next;
 
         return (
-          <div>
+          // The group gap is padding on the row, not a margin on the card: a
+          // margin would collapse out of the row box Virtuoso measures.
+          <div className={isGroupLast ? 'pb-16' : undefined}>
             <div
               style={{
                 borderBottom: '0.5px solid var(--r-neutral-line, #E0E5EC)',
@@ -59,7 +61,6 @@ export const AccountList = ({
                   ? {
                       borderBottomLeftRadius: 12,
                       borderBottomRightRadius: 12,
-                      marginBottom: 16,
                       borderBottom: 'none',
                     }
                   : {}),
