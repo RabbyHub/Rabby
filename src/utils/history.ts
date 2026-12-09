@@ -57,6 +57,22 @@ export const judgeIsSmallUsdTx = (item: TxHistoryItemRow) => {
   return false;
 };
 
+// A small tx stays visible when a trusted address signed it. Only the signer
+// counts: any token contract can emit a transfer whose from_addr is a contact.
+export const isHiddenByScamFilter = (
+  item: Pick<TxHistoryItemRow, 'is_scam' | 'is_small_tx' | 'tx'>,
+  trustedSigners?: ReadonlySet<string>
+) => {
+  if (item.is_scam) {
+    return true;
+  }
+  if (!item.is_small_tx) {
+    return false;
+  }
+  const signer = item.tx?.from_addr?.toLowerCase();
+  return !signer || !trustedSigners?.has(signer);
+};
+
 export const transformToHistory = ({
   data,
   address,

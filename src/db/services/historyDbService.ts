@@ -3,7 +3,7 @@ import type { TxAllHistoryResult, TxHistoryResult } from '@/services/openapi';
 import { db } from '..';
 import { last } from 'lodash';
 import Dexie from 'dexie';
-import { transformToHistory } from '@/utils/history';
+import { isHiddenByScamFilter, transformToHistory } from '@/utils/history';
 import { syncDbService } from './syncDbService';
 import type { TxHistoryItemRow } from '../schema/history';
 import {
@@ -168,17 +168,20 @@ class HistoryDbService {
   async queryRecent({
     address,
     isFilterScam,
+    trustedSigners,
     serverChainId,
     limit,
   }: {
     address: string;
     isFilterScam?: boolean;
+    // Lowercase addresses whose small txs the scam filter keeps.
+    trustedSigners?: ReadonlySet<string>;
     serverChainId?: string;
     limit?: number;
   }) {
     const owner = address.toLowerCase();
     const isShown = (item: TxHistoryItemRow) => {
-      if (isFilterScam && (item.is_scam || item.is_small_tx)) {
+      if (isFilterScam && isHiddenByScamFilter(item, trustedSigners)) {
         return false;
       }
       return !serverChainId || item.chain === serverChainId;
