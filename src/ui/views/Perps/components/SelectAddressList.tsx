@@ -185,25 +185,29 @@ export const SelectAddressList = ({
         return <div className="h-[1px]" />;
       }
       return (
-        <AccountItem
-          loading={
-            loadingAddress?.address === account.address &&
-            loadingAddress?.type === account.type
-          }
-          onChange={handleChange}
-          account={account}
-          info={info}
-          isCurrent={
-            isSameAddress(account.address, currentAccount?.address || '') &&
-            account.type === currentAccount?.type
-          }
-          isLastUsed={
-            !loadingAddress &&
-            isSameAddress(account.address, lastUsedAccount?.address || '') &&
-            account.type === lastUsedAccount?.type
-          }
-          isLogin={!!currentAccount}
-        />
+        // Padding, not a margin on the row. A margin collapses out of the
+        // wrapper Virtuoso measures, which then sizes every row 12px short.
+        <div className="pb-12">
+          <AccountItem
+            loading={
+              loadingAddress?.address === account.address &&
+              loadingAddress?.type === account.type
+            }
+            onChange={handleChange}
+            account={account}
+            info={info}
+            isCurrent={
+              isSameAddress(account.address, currentAccount?.address || '') &&
+              account.type === currentAccount?.type
+            }
+            isLastUsed={
+              !loadingAddress &&
+              isSameAddress(account.address, lastUsedAccount?.address || '') &&
+              account.type === lastUsedAccount?.type
+            }
+            isLogin={!!currentAccount}
+          />
+        </div>
       );
     },
     [data.list, handleChange, currentAccount, lastUsedAccount, loadingAddress]
@@ -371,7 +375,7 @@ function AccountItem(props: {
       py={0}
       right={RightArea}
       bgColor="var(--r-neutral-card1, #FFF)"
-      className="h-[56px] rounded-[6px] mb-12"
+      className="h-[56px] rounded-[6px]"
       left={
         <img
           src={addressTypeIcon}
