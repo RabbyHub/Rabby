@@ -199,12 +199,13 @@ const AddressInfo1 = ({ address, type, brandName, source }: Props) => {
           </div>
           <div className="rabby-list-item-extra">
             <Popover
-              placement="bottomLeft"
+              placement="bottomRight"
               // trigger="click"
               classNames={{ root: 'page-address-detail-qrcode-popover' }}
-              // antd 4 added 15px of arrow padding to this 6px offset.
+              // Ends at the card's edge, 16px right of the code. antd 4 added
+              // 15px of arrow padding to a 6px gap below it.
               align={{
-                offset: [-16, 21],
+                offset: [16, 21],
               }}
               content={<QRCode value={address} size={140}></QRCode>}
             >
