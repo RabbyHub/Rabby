@@ -41,9 +41,9 @@
     .rabby-popover-content {
       padding: 10px;
     }
-    /* Centered 27px from the left edge, as in antd 4. */
+    /* Over the center of the 28px code: 16px + 14px from the right edge. */
     .rabby-popover-arrow {
-      left: 19px;
+      right: 22px;
     }
   }
   .rabby-list {
