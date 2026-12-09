@@ -13,6 +13,14 @@ const HOME_ENTRIES = {
   balance_refresh: { section: 'balance_card', name: 'Balance Refresh' },
   balance_web_entry: { section: 'balance_card', name: 'Balance Web Entry' },
   portfolio_expand: { section: 'balance_card', name: 'Portfolio Expand' },
+  deposit_assets_card: {
+    section: 'balance_card',
+    name: 'Deposit Assets Card',
+  },
+  wallet_backup_banner: {
+    section: 'balance_card',
+    name: 'Wallet Backup Banner',
+  },
 
   swap: { section: 'features', name: 'Swap' },
   bridge: { section: 'features', name: 'Bridge' },
