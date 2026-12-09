@@ -48,6 +48,13 @@ interface SignAction {
   signature: string;
 }
 
+// Module-level coordination shared across all usePerpsState callers in the
+// same window so concurrent init/login/approve flows cannot overwrite an
+// in-flight agent wallet while hardware signing is pending.
+let isHandlingApproveStatus = false;
+let approvingAccountAddress: string | null = null;
+let approveFlowVersion = 0;
+
 export const usePerpsInitial = () => {
   const dispatch = useRabbyDispatch();
   const wallet = useWallet();
@@ -417,47 +424,73 @@ export const usePerpsState = ({
   });
 
   const handleDirectApprove = useCallback(
-    async (signActions: SignAction[]): Promise<void> => {
+    async (
+      signActions: SignAction[]
+    ): Promise<{
+      succeededTypes: SignActionType[];
+      errors: { type: SignActionType; error: unknown }[];
+    }> => {
       const sdk = getPerpsSDK();
 
-      const results = await Promise.all(
+      const settled = await Promise.allSettled(
         signActions.map(async (actionObj) => {
           const { action, type, signature } = actionObj;
 
           if (type === 'approveAgent') {
-            return sdk.exchange?.sendApproveAgent({
+            const res = await sdk.exchange?.sendApproveAgent({
               action: action?.message,
               nonce: action?.nonce || 0,
               signature,
             });
+            console.log('sendApproveAgentRes', res);
+            return { type, res };
           } else if (type === 'approveBuilderFee') {
-            return sdk.exchange?.sendApproveBuilderFee({
+            const res = await sdk.exchange?.sendApproveBuilderFee({
               action: action?.message,
               nonce: action?.nonce || 0,
               signature: signature || '',
             });
+            console.log('sendApproveBuilderFeeRes', res);
+            return { type, res };
           }
+          return { type, res: undefined };
         })
       );
 
-      // wait 100ms for backend to process approve, then setUnifiedAccount
-      await sleep(100);
-      handleSafeSetUnifiedAccount();
-      setTimeout(() => {
-        handleSafeSetReference();
-      }, 100);
-      const [approveAgentRes, approveBuilderFeeRes] = results;
-      console.log('sendApproveAgentRes', approveAgentRes);
-      console.log('sendApproveBuilderFeeRes', approveBuilderFeeRes);
+      const succeededTypes: SignActionType[] = [];
+      const errors: { type: SignActionType; error: unknown }[] = [];
+
+      settled.forEach((result, idx) => {
+        const type = signActions[idx].type;
+        if (result.status === 'fulfilled') {
+          succeededTypes.push(type);
+        } else {
+          errors.push({ type, error: result.reason });
+        }
+      });
+
+      if (errors.length === 0) {
+        // wait 100ms for backend to process approve, then setUnifiedAccount
+        await sleep(100);
+        handleSafeSetUnifiedAccount();
+        setTimeout(() => {
+          handleSafeSetReference();
+        }, 100);
+      }
+
+      return { succeededTypes, errors };
     },
     [handleSafeSetReference, handleSafeSetUnifiedAccount]
   );
 
   const ensureLoginApproveSign = useMemoizedFn(
     async (account: Account, agentAddress: string) => {
+      const flowVersion = approveFlowVersion;
+      const isStale = () =>
+        flowVersion !== approveFlowVersion || isHandlingApproveStatus;
       try {
         // self-sign has no agent; builder fee handled in login.
-        if (isSelfSignPerpsAccount(account.type)) {
+        if (isSelfSignPerpsAccount(account.type) || isStale()) {
           return;
         }
         const sdk = getPerpsSDK();
@@ -468,6 +501,9 @@ export const usePerpsState = ({
           checkExtraAgent(account, agentAddress),
           sdk.info.getMaxBuilderFee(PERPS_BUILD_FEE_RECEIVE_ADDRESS),
         ]);
+        if (isStale()) {
+          return;
+        }
         if (checkResult.needDelete) {
           // 需要删除agent，且重新approve agent和builder fee
           dispatch.perps.setAccountNeedApproveAgent(true);
@@ -480,6 +516,9 @@ export const usePerpsState = ({
             agentAddress: newAgentAddress,
             vault,
           } = await wallet.createPerpsAgentWallet(account.address);
+          if (isStale()) {
+            return;
+          }
           sdk.initOrUpdateAgent(vault, newAgentAddress, PERPS_AGENT_NAME);
           signActions.push({
             action: sdk.exchange?.prepareApproveAgent(),
@@ -497,6 +536,10 @@ export const usePerpsState = ({
             type: 'approveBuilderFee',
             signature: '',
           });
+        }
+
+        if (isStale()) {
+          return;
         }
 
         if (signActions.length === 0) {
@@ -520,7 +563,10 @@ export const usePerpsState = ({
             );
             actionObj.signature = signature;
           }
-          await handleDirectApprove(signActions);
+          const { errors } = await handleDirectApprove(signActions);
+          if (errors.length > 0) {
+            throw errors[0].error;
+          }
           dispatch.perps.setAccountNeedApproveAgent(false);
           dispatch.perps.setAccountNeedApproveBuilderFee(false);
         } else {
@@ -537,6 +583,9 @@ export const usePerpsState = ({
           dispatch.perps.setAccountNeedApproveBuilderFee(needApproveBuilderFee);
         }
       } catch (e) {
+        if (isStale()) {
+          return;
+        }
         // showToast(String(e), 'error');
         dispatch.perps.setAccountNeedApproveAgent(true);
         dispatch.perps.setAccountNeedApproveBuilderFee(true);
@@ -547,72 +596,151 @@ export const usePerpsState = ({
     }
   );
 
-  const isHandlingApproveStatus = useRef(false);
-
   const handleActionApproveStatus = useMemoizedFn(async () => {
-    try {
-      if (isHandlingApproveStatus.current) {
-        throw new Error('Already handling approve status');
+    if (!currentPerpsAccount) {
+        const error = new Error('No currentPerpsAccount');
+        console.error('Failed to handle action approve status:', error);
+        message.error(error.message);
+        capturePerpsError('failed to handle action approve status', error, {
+          accountType: undefined,
+        });
+        throw error;
       }
-      isHandlingApproveStatus.current = true;
 
-      if (!currentPerpsAccount) {
-        throw new Error('No currentPerpsAccount');
-      }
-
-      const signActions: SignAction[] = [];
-      const sdk = getPerpsSDK();
       const isSelfSign = isSelfSignPerpsAccount(currentPerpsAccount.type);
-      // self-sign master is its own signer — never approveAgent.
-      if (accountNeedApproveAgent && !isSelfSign) {
-        signActions.push({
-          action: sdk.exchange?.prepareApproveAgent(),
-          type: 'approveAgent',
-          signature: '',
-        });
-      }
+      const needsApproveAgent = accountNeedApproveAgent && !isSelfSign;
+      const needsApproveBuilderFee = accountNeedApproveBuilderFee;
 
-      if (accountNeedApproveBuilderFee) {
-        await sleep(10);
-        signActions.push({
-          action: sdk.exchange?.prepareApproveBuilderFee({
-            builder: PERPS_BUILD_FEE_RECEIVE_ADDRESS,
-          }),
-          type: 'approveBuilderFee',
-          signature: '',
-        });
-      }
-
-      if (signActions.length === 0) {
+      if (!needsApproveAgent && !needsApproveBuilderFee) {
         // self-sign never needs approveAgent; clear any stale flag.
         if (isSelfSign && accountNeedApproveAgent) {
           dispatch.perps.setAccountNeedApproveAgent(false);
         }
-        isHandlingApproveStatus.current = false;
         return;
       }
 
-      await executeSignatures(signActions, currentPerpsAccount);
-
-      try {
-        await handleDirectApprove(signActions);
-      } catch (error) {
-        // no throw error to show toast in prod env
-        console.error('Failed to handle direct approve:', error);
+      if (isHandlingApproveStatus) {
+        const error = new Error('Already handling approve status');
+        console.error('Failed to handle action approve status:', error);
+        message.error(error.message);
+        throw error;
       }
-      dispatch.perps.setAccountNeedApproveAgent(false);
-      dispatch.perps.setAccountNeedApproveBuilderFee(false);
-      isHandlingApproveStatus.current = false;
-    } catch (error) {
-      isHandlingApproveStatus.current = false;
-      console.error('Failed to handle action approve status:', error);
-      // todo fixme maybe no need show toast in prod
-      message.error('message' in error ? error.message : String(error));
-      capturePerpsError('failed to handle action approve status', error, {
-        accountType: currentPerpsAccount?.type,
-      });
-      throw error;
-    }
+
+      isHandlingApproveStatus = true;
+      approvingAccountAddress = currentPerpsAccount.address;
+      try {
+        const targetAccountAddress = currentPerpsAccount.address;
+        const signActions: SignAction[] = [];
+        const sdk = getPerpsSDK();
+        let signedAgentAddress = '';
+
+        approveFlowVersion += 1;
+        const approveVersion = approveFlowVersion;
+
+        // self-sign master is its own signer — never approveAgent.
+        if (needsApproveAgent) {
+          // Sync SDK with the latest stored agent before preparing signing
+          // data so the user does not sign an already-replaced agent address.
+          const storedAgentWallet = await wallet.getPerpsAgentWallet(
+            targetAccountAddress
+          );
+          if (approveVersion !== approveFlowVersion) {
+            return;
+          }
+          if (
+            storedAgentWallet?.vault &&
+            storedAgentWallet.preference?.agentAddress
+          ) {
+            initPerpsAgentAccount(
+              targetAccountAddress,
+              storedAgentWallet.vault,
+              storedAgentWallet.preference.agentAddress
+            );
+          }
+          const approveAgentAction = sdk.exchange?.prepareApproveAgent();
+          const rawAgentAddress = approveAgentAction?.message?.agentAddress;
+          signedAgentAddress =
+            typeof rawAgentAddress === 'string' ? rawAgentAddress : '';
+          signActions.push({
+            action: approveAgentAction,
+            type: 'approveAgent',
+            signature: '',
+          });
+        }
+
+        if (needsApproveBuilderFee) {
+          await sleep(10);
+          if (approveVersion !== approveFlowVersion) {
+            return;
+          }
+          signActions.push({
+            action: sdk.exchange?.prepareApproveBuilderFee({
+              builder: PERPS_BUILD_FEE_RECEIVE_ADDRESS,
+            }),
+            type: 'approveBuilderFee',
+            signature: '',
+          });
+        }
+
+        await executeSignatures(signActions, currentPerpsAccount);
+        if (approveVersion !== approveFlowVersion) {
+          return;
+        }
+
+        if (signedAgentAddress) {
+          const latestAgentWallet = await wallet.getPerpsAgentWallet(
+            targetAccountAddress
+          );
+          if (approveVersion !== approveFlowVersion) {
+            return;
+          }
+          const latestAgentAddress =
+            latestAgentWallet?.preference?.agentAddress || '';
+          if (
+            !latestAgentAddress ||
+            !isSameAddress(latestAgentAddress, signedAgentAddress)
+          ) {
+            if (latestAgentWallet && latestAgentAddress) {
+              initPerpsAgentAccount(
+                targetAccountAddress,
+                latestAgentWallet.vault,
+                latestAgentAddress
+              );
+            }
+            throw new Error(
+              'Agent address changed during signing, please retry'
+            );
+          }
+        }
+
+        const { succeededTypes, errors } = await handleDirectApprove(
+          signActions
+        );
+        if (approveVersion === approveFlowVersion) {
+          if (succeededTypes.includes('approveAgent')) {
+            dispatch.perps.setAccountNeedApproveAgent(false);
+          }
+          if (succeededTypes.includes('approveBuilderFee')) {
+            dispatch.perps.setAccountNeedApproveBuilderFee(false);
+          }
+        }
+        if (errors.length > 0) {
+          throw errors[0].error instanceof Error
+            ? errors[0].error
+            : new Error(String(errors[0].error));
+        }
+      } catch (error) {
+        console.error('Failed to handle action approve status:', error);
+        // todo fixme maybe no need show toast in prod
+        message.error('message' in error ? error.message : String(error));
+        capturePerpsError('failed to handle action approve status', error, {
+          accountType: currentPerpsAccount?.type,
+        });
+        throw error;
+      } finally {
+        isHandlingApproveStatus = false;
+        approvingAccountAddress = null;
+      }
   });
 
   const handleSetLaterApproveStatus = useMemoizedFn(
@@ -653,7 +781,10 @@ export const usePerpsState = ({
         handleSetLaterApproveStatus(signActions);
       } else {
         await executeSignatures(signActions, account);
-        await handleDirectApprove(signActions);
+        const { errors } = await handleDirectApprove(signActions);
+        if (errors.length > 0) {
+          throw errors[0].error;
+        }
         dispatch.perps.setAccountNeedApproveAgent(false);
         dispatch.perps.setAccountNeedApproveBuilderFee(false);
       }
@@ -680,10 +811,20 @@ export const usePerpsState = ({
 
   const login = useMemoizedFn(async (account: Account) => {
     try {
+      // Do not overwrite an in-flight agent while the same account is waiting
+      // for hardware wallet approval signing.
+      if (
+        isHandlingApproveStatus &&
+        approvingAccountAddress &&
+        isSameAddress(approvingAccountAddress, account.address)
+      ) {
+        return true;
+      }
       const sdk = getPerpsSDK();
       // self-sign (pk/mnemonic): no agent — install externalSign, log in, then
       // silently approve the builder fee if missing.
       if (isSelfSignPerpsAccount(account.type)) {
+        approveFlowVersion += 1;
         await applyPerpsSigner(account, wallet);
         dispatch.perps.setCurrentPerpsAccount(account);
         await dispatch.perps.loginPerpsAccount({ account, isPro: false });
@@ -710,7 +851,10 @@ export const usePerpsState = ({
               signActions[0].action,
               { version: 'V4' }
             );
-            await handleDirectApprove(signActions);
+            const { errors } = await handleDirectApprove(signActions);
+            if (errors.length > 0) {
+              throw errors[0].error;
+            }
             dispatch.perps.setAccountNeedApproveBuilderFee(false);
           }
         } catch (e) {
@@ -730,6 +874,17 @@ export const usePerpsState = ({
         // 先不登录，防止hl服务状态不同步 return
         return false;
       }
+
+      // Check again after async extraAgents query in case signing started.
+      if (
+        isHandlingApproveStatus &&
+        approvingAccountAddress &&
+        isSameAddress(approvingAccountAddress, account.address)
+      ) {
+        return true;
+      }
+
+      approveFlowVersion += 1;
 
       if (res) {
         // 如果存在 agent wallet, 则检查是否过期
@@ -775,6 +930,7 @@ export const usePerpsState = ({
   });
 
   const logout = useMemoizedFn((address: string) => {
+    approveFlowVersion += 1;
     dispatch.perps.logout();
     wallet.setPerpsCurrentAccount(null);
     deleteAgentCbRef.current = null;
