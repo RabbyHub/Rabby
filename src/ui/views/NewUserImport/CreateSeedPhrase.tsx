@@ -7,7 +7,7 @@ import { Button, message } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useWallet } from '@/ui/utils';
 import { useAsync } from 'react-use';
-import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
+import { useNewUserGuideStore } from '@/ui/state/newUserGuide';
 import { ReactComponent as RcIconTips } from '@/ui/assets/new-user-import/tips.svg';
 import { PasswordCard } from './PasswordCard';
 import { useMemoizedFn, useMount } from 'ahooks';
@@ -19,18 +19,18 @@ export const CreateSeedPhrase = () => {
 
   const history = useHistory();
 
-  const { setStore } = useNewUserGuideStore();
-
   const wallet = useWallet();
 
   const handleSubmit = useMemoizedFn(async (password: string) => {
+    const {
+      seedPhraseGeneration,
+      setSeedPhrase,
+    } = useNewUserGuideStore.getState();
     try {
       await wallet.boot(password);
       const seedPhrase = await wallet.generateMnemonic();
       await wallet.createKeyringWithMnemonics(seedPhrase, { hasBackup: false });
       const keyring = await wallet.getKeyringByMnemonic(seedPhrase, '');
-      setStore({ seedPhrase, passphrase: '' });
-
       const stashKeyringId = await wallet.getMnemonicKeyRingIdFromPublicKey(
         keyring!.publicKey!
       );
@@ -50,6 +50,8 @@ export const CreateSeedPhrase = () => {
       await useImportMnemonicsStore
         .getState()
         .confirmAllImportingAccountsAsync();
+
+      if (!setSeedPhrase(seedPhrase, '', seedPhraseGeneration)) return;
 
       history.push({
         pathname: '/new-user/success',

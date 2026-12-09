@@ -2,6 +2,7 @@ import { EVENTS } from '@/constant';
 import eventBus from '@/eventBus';
 import { onWalletReconnect, wallet } from '@/ui/wallet';
 import { create } from 'zustand';
+import { useNewUserGuideStore } from './newUserGuide';
 
 export type WalletStatusState = {
   isBooted: boolean;
@@ -88,6 +89,10 @@ export async function syncWalletStatus() {
     const status = await wallet.getWalletStatus();
     if (request !== latestSyncRequest) return;
 
+    if (status.isBooted && !status.isUnlocked) {
+      useNewUserGuideStore.getState().clearSeedPhrase();
+    }
+
     useWalletStatusStore.setState((state) => ({
       isBooted: status.isBooted,
       isUnlocked: status.isUnlocked,
@@ -113,6 +118,7 @@ const syncAfterWalletEvent = () => {
 };
 
 const syncAfterLock = () => {
+  useNewUserGuideStore.getState().clearSeedPhrase();
   // Hide protected content immediately. The authoritative refresh below also
   // updates booted state and protects against stale or reordered broadcasts.
   useWalletStatusStore.setState({ isUnlocked: false });

@@ -1,6 +1,6 @@
 import React from 'react';
 import clsx from 'clsx';
-import { useHistory } from 'react-router-dom';
+import { Redirect, useHistory } from 'react-router-dom';
 import { Card } from '@/ui/component/NewUserImport';
 import { Button, message } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -22,7 +22,7 @@ export const BackupSeedPhrase = () => {
   const history = useHistory();
   const wallet = useWallet();
 
-  const { store, setStore } = useNewUserGuideStore();
+  const { store } = useNewUserGuideStore();
 
   const mnemonics = React.useMemo(() => store.seedPhrase, [store.seedPhrase]);
   const { address } = useSearchParams();
@@ -60,6 +60,8 @@ export const BackupSeedPhrase = () => {
 
   useHideScreenshotContextMenu();
 
+  if (!mnemonics) return <Redirect to="/" />;
+
   return (
     <>
       <Card
@@ -78,14 +80,12 @@ export const BackupSeedPhrase = () => {
         </div>
 
         <div className="flex-1 flex flex-col items-center">
-          {mnemonics && (
-            <WordsMatrix
-              focusable={false}
-              closable={false}
-              words={mnemonics.split(' ')}
-              className="border-[0.5px] border-rabby-neutral-line"
-            />
-          )}
+          <WordsMatrix
+            focusable={false}
+            closable={false}
+            words={mnemonics.split(' ')}
+            className="border-[0.5px] border-rabby-neutral-line"
+          />
 
           <div
             className={clsx(
