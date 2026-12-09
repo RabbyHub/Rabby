@@ -389,6 +389,15 @@
       }
     },
     "signFooterBar": {
+      "burner": {
+        "sign": "Burner ile imzala",
+        "tapToSign": "Telefonda onaylayın ve kartı telefona dokundurun.",
+        "reading": "Kart okunuyor (PIN gerekmez). Telefonda onaylayın ve kartı telefona dokundurun.",
+        "readFailed": "Kart henüz okunmadı.",
+        "readAgain": "Kartı tekrar oku",
+        "wrongCard": "Bu kartta bu hesap değil, {{address}} bulunuyor. Doğru kartı kullanın; PIN gönderilmedi.",
+        "requestGone": "Bu imzalama isteği artık etkin değil. Karta hiçbir şey gönderilmedi."
+      },
       "requestFrom": "Talep eden",
       "processRiskAlert": "Lütfen imzalamadan önce uyarıya göz atın",
       "ignoreAll": "Hepsini yoksay",
@@ -1651,6 +1660,14 @@
       "noNft": "NFT Yok"
     },
     "newAddress": {
+      "burner": {
+        "title": "Burner'ı bağla",
+        "readTip": "Kartın adresini okuyun. PIN gerekmez: telefonda onaylayın ve kartı telefona dokundurun.",
+        "read": "Kartı oku",
+        "signTip": "Bu kartın sizde olduğunu kanıtlamak için PIN'inizle kısa bir mesaj imzalayın. Telefonda onaylayın ve kartı telefona dokundurun.",
+        "sign": "İmzala ve hesabı ekle",
+        "added": "Burner kartı eklendi"
+      },
       "title": "Adres Ekle",
       "importSeedPhrase": "Kurtarma ifadesini içe aktar",
       "importPrivateKey": "Özel Anahtarı İçe Aktar",
@@ -4749,6 +4766,28 @@
     }
   },
   "component": {
+    "BurnerCard": {
+      "scanQr": "Telefonu kart okuyucu olarak kullanmak için bu QR kodunu telefonunuzun kamerasıyla tarayın (Arx tarafından HaLo Gateway). Bu pencereyi açık tutun.",
+      "connected": "Telefon bağlandı",
+      "disconnected": "Telefon bağlı değil.",
+      "newQr": "Yeni bir QR kodu göster",
+      "slot": "Anahtar yuvası {{keyNo}}",
+      "attempts": "Bu karttaki hatalı PIN denemeleri: {{used}} / {{max}}",
+      "attemptsUnknown": "Kart, hatalı PIN denemesi sayısını bildirmedi.",
+      "pinPlaceholder": "Kart PIN'i",
+      "pinWarning": "{{max}} hatalı PIN girişinden sonra kart kalıcı olarak yok edilir. Rabby PIN'inizi her tıklamada bir kez gönderir ve asla yeniden denemez.",
+      "error": {
+        "wrongPin": "PIN yanlış. Kart PIN'i reddetti ve bir başarısız deneme saydı. Burner kartları {{max}} hatalı PIN girişinden sonra kalıcı olarak devre dışı kalır. Hiçbir şey yeniden denenmedi.",
+        "locked": "Kart, çok fazla hatalı PIN girişinden sonra bu anahtarı kilitledi. Rabby kilidi açamaz. Durun ve kartı Burner ile kontrol edin.",
+        "wrongCard": "Bu, bu hesabın kartı değil. Bu hesaba ait kartı kullanın.",
+        "badSignature": "Karttan gelen imza doğrulanamadı.",
+        "unknownOutcome": "PIN gönderim halindeyken telefon bağlantısı koptu. Kart bu denemeyi saymış olabilir. Hiçbir şey yeniden denenmedi; tekrar denemeden önce başarısız deneme sayacını kontrol edin.",
+        "tapFailed": "Telefon, kart okutma işlemini tamamlamadı. Kart PIN'i almış olabilir; tekrar denemeden önce başarısız deneme sayacını kontrol edin.",
+        "notConnected": "Telefon bağlı değil. Karta hiçbir şey gönderilmedi.",
+        "noKey": "9 veya 8 numaralı yuvada anahtar bulunamadı. Bu bir Burner kartına benzemiyor.",
+        "busy": "PIN'inizi içeren bir istek zaten karta gönderiliyor. Tekrar denemek için yeni bir imzalama başlatın."
+      }
+    },
     "AccountSearchInput": {
       "noMatchAddress": "Eşleşen adres yok",
       "AddressItem": {

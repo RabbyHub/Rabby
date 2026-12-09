@@ -69,6 +69,10 @@ export const ImportWalletType = () => {
         logo: WALLET_BRAND_CONTENT[WALLET_BRAND_TYPES.IMKEY].icon,
       },
       {
+        type: KEYRING_CLASS.HARDWARE.BURNER,
+        logo: WALLET_BRAND_CONTENT[WALLET_BRAND_TYPES.BURNER].icon,
+      },
+      {
         type: KEYRING_CLASS.HARDWARE.BITBOX02,
         logo: WALLET_BRAND_CONTENT[WALLET_BRAND_TYPES.BITBOX02].icon,
       },

@@ -389,6 +389,15 @@
       }
     },
     "signFooterBar": {
+      "burner": {
+        "sign": "Burner로 서명",
+        "tapToSign": "휴대폰에서 확인한 후 카드를 휴대폰에 태그하세요.",
+        "reading": "카드를 읽는 중입니다(PIN 불필요). 휴대폰에서 확인한 후 카드를 휴대폰에 태그하세요.",
+        "readFailed": "아직 카드를 읽지 않았습니다.",
+        "readAgain": "카드 다시 읽기",
+        "wrongCard": "이 카드의 주소는 {{address}}이며 이 계정이 아닙니다. 올바른 카드를 사용하세요. PIN은 전송되지 않았습니다.",
+        "requestGone": "이 서명 요청은 더 이상 유효하지 않습니다. 카드로 전송된 것은 없습니다."
+      },
       "gasless": {
         "notEnough": "가스 잔액이 충분하지 않습니다.",
         "customRpcUnavailableTip": "Free Gas에 대한 사용자 지정 RPC는 지원되지 않습니다.",
@@ -1775,6 +1784,14 @@
       "floorPrice": "/ 바닥 가격:"
     },
     "newAddress": {
+      "burner": {
+        "title": "Burner 연결",
+        "readTip": "카드의 주소를 읽습니다. PIN은 필요하지 않습니다. 휴대폰에서 확인한 후 카드를 휴대폰에 태그하세요.",
+        "read": "카드 읽기",
+        "signTip": "이 카드를 보유하고 있음을 증명하려면 PIN으로 짧은 메시지에 서명하세요. 휴대폰에서 확인한 후 카드를 휴대폰에 태그하세요.",
+        "sign": "서명하고 계정 추가",
+        "added": "Burner 카드가 추가되었습니다"
+      },
       "addContacts": {
         "notAValidAddress": "유효하지 않은 주소입니다",
         "addressEns": "주소 / ENS",
@@ -4743,6 +4760,28 @@
     }
   },
   "component": {
+    "BurnerCard": {
+      "scanQr": "휴대폰 카메라로 이 QR 코드를 스캔하면 휴대폰을 카드 리더기로 사용할 수 있습니다(Arx의 HaLo Gateway). 이 창을 열어 두세요.",
+      "connected": "휴대폰이 연결되었습니다",
+      "disconnected": "휴대폰이 연결되어 있지 않습니다.",
+      "newQr": "새 QR 코드 표시",
+      "slot": "키 슬롯 {{keyNo}}",
+      "attempts": "이 카드의 PIN 오류 횟수: {{used}}/{{max}}",
+      "attemptsUnknown": "카드가 PIN 오류 횟수를 알려주지 않았습니다.",
+      "pinPlaceholder": "카드 PIN",
+      "pinWarning": "PIN을 {{max}}회 잘못 입력하면 카드는 영구적으로 파기됩니다. Rabby는 클릭 한 번에 PIN을 한 번만 전송하며 절대 재시도하지 않습니다.",
+      "error": {
+        "wrongPin": "PIN이 올바르지 않습니다. 카드가 PIN을 거부하고 실패 1회를 기록했습니다. Burner 카드는 PIN을 {{max}}회 잘못 입력하면 영구적으로 비활성화됩니다. 재시도는 하지 않았습니다.",
+        "locked": "PIN을 너무 많이 잘못 입력하여 카드가 이 키를 잠갔습니다. Rabby는 잠금을 해제할 수 없습니다. 작업을 중단하고 Burner에 카드 확인을 요청하세요.",
+        "wrongCard": "이 계정의 카드가 아닙니다. 이 계정에 해당하는 카드를 사용하세요.",
+        "badSignature": "카드의 서명을 검증할 수 없습니다.",
+        "unknownOutcome": "PIN이 전송되는 중에 휴대폰 연결이 실패했습니다. 카드가 이 시도를 횟수에 포함했을 수 있습니다. 재시도는 하지 않았습니다. 다시 시도하기 전에 실패 횟수를 확인하세요.",
+        "tapFailed": "휴대폰에서 카드 태그가 완료되지 않았습니다. 카드가 PIN을 받았을 수 있습니다. 다시 시도하기 전에 실패 횟수를 확인하세요.",
+        "notConnected": "휴대폰이 연결되어 있지 않습니다. 카드로 전송된 것은 없습니다.",
+        "noKey": "슬롯 9와 8에서 키를 찾을 수 없습니다. Burner 카드가 아닌 것 같습니다.",
+        "busy": "PIN이 포함된 요청이 이미 카드로 전송 중입니다. 다시 시도하려면 새 서명을 시작하세요."
+      }
+    },
     "AccountSearchInput": {
       "AddressItem": {
         "whitelistedAddressTip": "허가된 주소"

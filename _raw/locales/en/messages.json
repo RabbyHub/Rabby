@@ -574,6 +574,15 @@
       }
     },
     "signFooterBar": {
+      "burner": {
+        "sign": "Sign with Burner",
+        "tapToSign": "Confirm on the phone and tap the card.",
+        "reading": "Reading the card (no PIN). Confirm on the phone and tap the card.",
+        "readFailed": "The card has not been read yet.",
+        "readAgain": "Read the card again",
+        "wrongCard": "This card holds {{address}}, not this account. Use the right card; no PIN was sent.",
+        "requestGone": "This signing request is no longer active. Nothing was sent to the card."
+      },
       "requestFrom": "Request from",
       "processRiskAlert": "Please process the alert before signing",
       "ignoreAll": "Ignore all",
@@ -3131,6 +3140,14 @@
       "noNft": "No NFT"
     },
     "newAddress": {
+      "burner": {
+        "title": "Connect Burner",
+        "readTip": "Read the card's address. No PIN is needed: confirm on the phone and tap the card.",
+        "read": "Read card",
+        "signTip": "To prove you hold this card, sign a short message with your PIN. Confirm on the phone and tap the card.",
+        "sign": "Sign and add account",
+        "added": "Burner card added"
+      },
       "title": "Add an Address",
       "addNewAddress": "Create New Address",
       "addMoreAddresses": "Add More Addresses",
@@ -4761,6 +4778,28 @@
     }
   },
   "component": {
+    "BurnerCard": {
+      "scanQr": "Scan this QR code with your phone camera to use the phone as the card reader (HaLo Gateway by Arx). Keep this window open.",
+      "connected": "Phone connected",
+      "disconnected": "The phone is not connected.",
+      "newQr": "Show a new QR code",
+      "slot": "Key slot {{keyNo}}",
+      "attempts": "Wrong PIN attempts on this card: {{used}} of {{max}}",
+      "attemptsUnknown": "The card did not report its wrong PIN attempts.",
+      "pinPlaceholder": "Card PIN",
+      "pinWarning": "After {{max}} wrong PINs the card is destroyed for good. Rabby sends your PIN once per click and never retries.",
+      "error": {
+        "wrongPin": "Wrong PIN. The card rejected it and counted one failed attempt. Burner cards are permanently disabled after {{max}} wrong PINs. Nothing was retried.",
+        "locked": "The card locked this key after too many wrong PINs. Rabby cannot unlock it. Stop and check the card with Burner.",
+        "wrongCard": "This is not the card of this account. Use the card that belongs to it.",
+        "badSignature": "The signature from the card could not be verified.",
+        "unknownOutcome": "The connection to the phone failed while the PIN was out. The card may have counted the attempt. Nothing was retried; check the failed-attempt counter before you try again.",
+        "tapFailed": "The phone did not complete the tap. The card may have received the PIN; check the failed-attempt counter before you try again.",
+        "notConnected": "The phone is not connected. Nothing was sent to the card.",
+        "noKey": "No key found in slot 9 or 8. This does not look like a Burner card.",
+        "busy": "A request with your PIN is already on its way to the card. Start a new signature to try again."
+      }
+    },
     "externalSwapBrideDappPopup": {
       "noQuotesForChain": "No quotes available for this chain yet",
       "thirdPartyDappToProceed": "Please use a third-party Dapp to proceed",

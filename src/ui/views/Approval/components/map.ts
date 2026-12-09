@@ -12,6 +12,7 @@ export const WaitingSignComponent = {
   [KEYRING_CLASS.PRIVATE_KEY]: 'PrivatekeyWaiting',
   [KEYRING_CLASS.Coinbase]: 'CoinbaseWaiting',
   [KEYRING_CLASS.HARDWARE.IMKEY]: 'ImKeyHardwareWaiting',
+  [KEYRING_CLASS.HARDWARE.BURNER]: 'BurnerWaiting',
 };
 
 export const WaitingSignMessageComponent = {
@@ -24,6 +25,7 @@ export const WaitingSignMessageComponent = {
   [KEYRING_CLASS.HARDWARE.BITBOX02]: 'CommonWaiting',
   [KEYRING_CLASS.Coinbase]: 'CoinbaseWaiting',
   [KEYRING_CLASS.HARDWARE.IMKEY]: 'ImKeyHardwareWaiting',
+  [KEYRING_CLASS.HARDWARE.BURNER]: 'BurnerWaiting',
   [KEYRING_CLASS.MNEMONIC]: 'PrivatekeyWaiting',
   [KEYRING_CLASS.PRIVATE_KEY]: 'PrivatekeyWaiting',
 };

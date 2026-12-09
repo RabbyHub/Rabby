@@ -389,6 +389,15 @@
       }
     },
     "signFooterBar": {
+      "burner": {
+        "sign": "Firmar con Burner",
+        "tapToSign": "Confirma en el teléfono y acerca la tarjeta al teléfono.",
+        "reading": "Leyendo la tarjeta (sin PIN). Confirma en el teléfono y acerca la tarjeta al teléfono.",
+        "readFailed": "La tarjeta aún no se ha leído.",
+        "readAgain": "Leer la tarjeta de nuevo",
+        "wrongCard": "Esta tarjeta contiene {{address}}, no esta cuenta. Usa la tarjeta correcta; no se envió ningún PIN.",
+        "requestGone": "Esta solicitud de firma ya no está activa. No se envió nada a la tarjeta."
+      },
       "requestFrom": "Solicitud de",
       "processRiskAlert": "Por favor, procesa la alerta antes de firmar",
       "ignoreAll": "Ignorar todo",
@@ -1651,6 +1660,14 @@
       "noNft": "No hay NFT"
     },
     "newAddress": {
+      "burner": {
+        "title": "Conectar Burner",
+        "readTip": "Lee la dirección de la tarjeta. No se necesita PIN: confirma en el teléfono y acerca la tarjeta al teléfono.",
+        "read": "Leer tarjeta",
+        "signTip": "Para demostrar que tienes esta tarjeta, firma un mensaje corto con tu PIN. Confirma en el teléfono y acerca la tarjeta al teléfono.",
+        "sign": "Firmar y añadir cuenta",
+        "added": "Tarjeta Burner añadida"
+      },
       "title": "Agregar una Dirección",
       "importSeedPhrase": "Importar frase de recuperación",
       "importPrivateKey": "Importar clave privada",
@@ -4746,6 +4763,28 @@
     }
   },
   "component": {
+    "BurnerCard": {
+      "scanQr": "Escanea este código QR con la cámara de tu teléfono para usar el teléfono como lector de tarjetas (HaLo Gateway de Arx). Mantén esta ventana abierta.",
+      "connected": "Teléfono conectado",
+      "disconnected": "El teléfono no está conectado.",
+      "newQr": "Mostrar un nuevo código QR",
+      "slot": "Ranura de clave {{keyNo}}",
+      "attempts": "Intentos con PIN incorrecto en esta tarjeta: {{used}} de {{max}}",
+      "attemptsUnknown": "La tarjeta no informó sus intentos con PIN incorrecto.",
+      "pinPlaceholder": "PIN de la tarjeta",
+      "pinWarning": "Tras {{max}} PIN incorrectos, la tarjeta queda destruida para siempre. Rabby envía tu PIN una sola vez por clic y nunca reintenta.",
+      "error": {
+        "wrongPin": "PIN incorrecto. La tarjeta lo rechazó y contó un intento fallido. Las tarjetas Burner se desactivan de forma permanente tras {{max}} PIN incorrectos. No se reintentó nada.",
+        "locked": "La tarjeta bloqueó esta clave tras demasiados PIN incorrectos. Rabby no puede desbloquearla. Detente y revisa la tarjeta con Burner.",
+        "wrongCard": "Esta no es la tarjeta de esta cuenta. Usa la tarjeta que le corresponde.",
+        "badSignature": "No se pudo verificar la firma de la tarjeta.",
+        "unknownOutcome": "La conexión con el teléfono falló mientras el PIN estaba en camino. Es posible que la tarjeta haya contado el intento. No se reintentó nada; revisa el contador de intentos fallidos antes de volver a intentarlo.",
+        "tapFailed": "El teléfono no completó la lectura al acercar la tarjeta. Es posible que la tarjeta haya recibido el PIN; revisa el contador de intentos fallidos antes de volver a intentarlo.",
+        "notConnected": "El teléfono no está conectado. No se envió nada a la tarjeta.",
+        "noKey": "No se encontró ninguna clave en la ranura 9 ni en la 8. Esta no parece ser una tarjeta Burner.",
+        "busy": "Ya hay una solicitud con tu PIN en camino a la tarjeta. Inicia una nueva firma para volver a intentarlo."
+      }
+    },
     "AccountSearchInput": {
       "noMatchAddress": "No hay coincidencia de dirección",
       "AddressItem": {

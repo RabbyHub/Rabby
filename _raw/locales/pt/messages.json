@@ -389,6 +389,15 @@
       }
     },
     "signFooterBar": {
+      "burner": {
+        "sign": "Assinar com Burner",
+        "tapToSign": "Confirme no telemóvel e encoste o cartão ao telemóvel.",
+        "reading": "A ler o cartão (sem PIN). Confirme no telemóvel e encoste o cartão ao telemóvel.",
+        "readFailed": "O cartão ainda não foi lido.",
+        "readAgain": "Ler o cartão novamente",
+        "wrongCard": "Este cartão contém {{address}}, não esta conta. Use o cartão correto; nenhum PIN foi enviado.",
+        "requestGone": "Este pedido de assinatura já não está ativo. Nada foi enviado para o cartão."
+      },
       "gasless": {
         "notEnough": "O saldo de gas não é suficiente",
         "customRpcUnavailableTip": "RPCs personalizados não são suportados para Free Gas",
@@ -1775,6 +1784,14 @@
       "noNft": "Sem NFT"
     },
     "newAddress": {
+      "burner": {
+        "title": "Ligar Burner",
+        "readTip": "Leia o endereço do cartão. Não é necessário PIN: confirme no telemóvel e encoste o cartão ao telemóvel.",
+        "read": "Ler cartão",
+        "signTip": "Para provar que tem este cartão, assine uma mensagem curta com o seu PIN. Confirme no telemóvel e encoste o cartão ao telemóvel.",
+        "sign": "Assinar e adicionar conta",
+        "added": "Cartão Burner adicionado"
+      },
       "addContacts": {
         "notAValidAddress": "Não é um endereço válido",
         "required": "Por favor, introduza o endereço",
@@ -4743,6 +4760,28 @@
     }
   },
   "component": {
+    "BurnerCard": {
+      "scanQr": "Leia este código QR com a câmara do seu telemóvel para usar o telemóvel como leitor de cartões (HaLo Gateway da Arx). Mantenha esta janela aberta.",
+      "connected": "Telemóvel ligado",
+      "disconnected": "O telemóvel não está ligado.",
+      "newQr": "Mostrar um novo código QR",
+      "slot": "Slot de chave {{keyNo}}",
+      "attempts": "Tentativas com PIN errado neste cartão: {{used}} de {{max}}",
+      "attemptsUnknown": "O cartão não indicou as tentativas com PIN errado.",
+      "pinPlaceholder": "PIN do cartão",
+      "pinWarning": "Após {{max}} PIN errados, o cartão é destruído definitivamente. A Rabby envia o seu PIN uma vez por clique e nunca volta a tentar.",
+      "error": {
+        "wrongPin": "PIN errado. O cartão rejeitou-o e contou uma tentativa falhada. Os cartões Burner são desativados permanentemente após {{max}} PIN errados. Não foi feita nenhuma nova tentativa.",
+        "locked": "O cartão bloqueou esta chave após demasiados PIN errados. A Rabby não a consegue desbloquear. Pare e verifique o cartão junto da Burner.",
+        "wrongCard": "Este não é o cartão desta conta. Use o cartão que lhe pertence.",
+        "badSignature": "Não foi possível verificar a assinatura do cartão.",
+        "unknownOutcome": "A ligação ao telemóvel falhou enquanto o PIN estava a ser enviado. O cartão pode ter contado a tentativa. Não foi feita nenhuma nova tentativa; verifique o contador de tentativas falhadas antes de tentar novamente.",
+        "tapFailed": "O telemóvel não concluiu a leitura por aproximação do cartão. O cartão pode ter recebido o PIN; verifique o contador de tentativas falhadas antes de tentar novamente.",
+        "notConnected": "O telemóvel não está ligado. Nada foi enviado para o cartão.",
+        "noKey": "Nenhuma chave encontrada no slot 9 ou 8. Isto não parece ser um cartão Burner.",
+        "busy": "Já há um pedido com o seu PIN a caminho do cartão. Inicie uma nova assinatura para tentar novamente."
+      }
+    },
     "AccountSearchInput": {
       "AddressItem": {
         "whitelistedAddressTip": "Endereço na lista branca"

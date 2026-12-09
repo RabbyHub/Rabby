@@ -389,6 +389,15 @@
       }
     },
     "signFooterBar": {
+      "burner": {
+        "sign": "Mit Burner signieren",
+        "tapToSign": "Bestätigen Sie am Telefon und halten Sie die Karte an das Telefon.",
+        "reading": "Karte wird gelesen (ohne PIN). Bestätigen Sie am Telefon und halten Sie die Karte an das Telefon.",
+        "readFailed": "Die Karte wurde noch nicht gelesen.",
+        "readAgain": "Karte erneut lesen",
+        "wrongCard": "Diese Karte enthält {{address}}, nicht dieses Konto. Verwenden Sie die richtige Karte; es wurde keine PIN gesendet.",
+        "requestGone": "Diese Signaturanfrage ist nicht mehr aktiv. Es wurde nichts an die Karte gesendet."
+      },
       "requestFrom": "Anfrage von",
       "processRiskAlert": "Bitte bearbeiten Sie zuerst den Risiko-Hinweis",
       "ignoreAll": "Alle ignorieren",
@@ -1651,6 +1660,14 @@
       "noNft": "Keine NFTs"
     },
     "newAddress": {
+      "burner": {
+        "title": "Burner verbinden",
+        "readTip": "Lesen Sie die Adresse der Karte aus. Es ist keine PIN nötig: Bestätigen Sie am Telefon und halten Sie die Karte an das Telefon.",
+        "read": "Karte lesen",
+        "signTip": "Um nachzuweisen, dass Sie diese Karte besitzen, signieren Sie eine kurze Nachricht mit Ihrer PIN. Bestätigen Sie am Telefon und halten Sie die Karte an das Telefon.",
+        "sign": "Signieren und Konto hinzufügen",
+        "added": "Burner-Karte hinzugefügt"
+      },
       "title": "Adresse hinzufügen",
       "importSeedPhrase": "Seed-Phrase importieren",
       "importPrivateKey": "Privaten Schlüssel importieren",
@@ -4746,6 +4763,28 @@
     }
   },
   "component": {
+    "BurnerCard": {
+      "scanQr": "Scannen Sie diesen QR-Code mit der Kamera Ihres Telefons, um das Telefon als Kartenleser zu verwenden (HaLo Gateway von Arx). Lassen Sie dieses Fenster geöffnet.",
+      "connected": "Telefon verbunden",
+      "disconnected": "Das Telefon ist nicht verbunden.",
+      "newQr": "Neuen QR-Code anzeigen",
+      "slot": "Schlüsselslot {{keyNo}}",
+      "attempts": "Falsche PIN-Eingaben bei dieser Karte: {{used}} von {{max}}",
+      "attemptsUnknown": "Die Karte hat die Anzahl ihrer falschen PIN-Eingaben nicht gemeldet.",
+      "pinPlaceholder": "Karten-PIN",
+      "pinWarning": "Nach {{max}} falschen PINs ist die Karte endgültig zerstört. Rabby sendet Ihre PIN einmal pro Klick und wiederholt den Versuch nie.",
+      "error": {
+        "wrongPin": "Falsche PIN. Die Karte hat sie abgelehnt und einen Fehlversuch gezählt. Burner-Karten werden nach {{max}} falschen PINs dauerhaft deaktiviert. Es wurde nichts erneut versucht.",
+        "locked": "Die Karte hat diesen Schlüssel nach zu vielen falschen PINs gesperrt. Rabby kann ihn nicht entsperren. Hören Sie auf und lassen Sie die Karte von Burner prüfen.",
+        "wrongCard": "Dies ist nicht die Karte dieses Kontos. Verwenden Sie die Karte, die zu diesem Konto gehört.",
+        "badSignature": "Die Signatur der Karte konnte nicht verifiziert werden.",
+        "unknownOutcome": "Die Verbindung zum Telefon ist abgebrochen, während die PIN unterwegs war. Die Karte hat den Versuch möglicherweise gezählt. Es wurde nichts erneut versucht; prüfen Sie den Zähler für Fehlversuche, bevor Sie es noch einmal versuchen.",
+        "tapFailed": "Das Telefon hat das Antippen der Karte nicht abgeschlossen. Die Karte hat die PIN möglicherweise erhalten; prüfen Sie den Zähler für Fehlversuche, bevor Sie es noch einmal versuchen.",
+        "notConnected": "Das Telefon ist nicht verbunden. Es wurde nichts an die Karte gesendet.",
+        "noKey": "Kein Schlüssel in Slot 9 oder 8 gefunden. Dies scheint keine Burner-Karte zu sein.",
+        "busy": "Eine Anfrage mit Ihrer PIN ist bereits auf dem Weg zur Karte. Starten Sie eine neue Signatur, um es erneut zu versuchen."
+      }
+    },
     "AccountSearchInput": {
       "noMatchAddress": "Keine passende Adresse",
       "AddressItem": {

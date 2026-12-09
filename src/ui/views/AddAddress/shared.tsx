@@ -198,6 +198,10 @@ export const useAddAddressWalletOptions = ({
           item.connectType === BRAND_WALLET_CONNECT_TYPE.ImKeyConnect
         ) {
           openInternalPageInTab('import/hardware/imkey-connect');
+        } else if (
+          item.connectType === BRAND_WALLET_CONNECT_TYPE.BurnerConnect
+        ) {
+          openInternalPageInTab('import/hardware/burner');
         } else {
           go('wallet-connect', '/import/wallet-connect', { brand: item });
         }
