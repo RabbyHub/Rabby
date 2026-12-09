@@ -336,7 +336,7 @@ const ActivityItem = ({
   return (
     <div
       className={clsx(
-        'mb-[20px] p-[16px] rounded-[8px] border-[0.5px]',
+        'p-[16px] rounded-[8px] border-[0.5px]',
         status && status !== 'finalized'
           ? 'border-rabby-orange-DBK'
           : 'border-rabby-neutral-line'
@@ -441,14 +441,18 @@ export const ActivityPopup = ({
             itemContent={(_, item) => {
               const key = `${item.from_chain_id}:${item.tx_id}`;
               const status = statusDict[key]?.status;
+              // The gap is padding, not a margin on the card: a margin would
+              // collapse out of the row box Virtuoso measures.
               return (
-                <ActivityItem
-                  item={item}
-                  status={status}
-                  onWithdrawStep={(status) => {
-                    return onWithdrawStep(item, status);
-                  }}
-                />
+                <div className="pb-20">
+                  <ActivityItem
+                    item={item}
+                    status={status}
+                    onWithdrawStep={(status) => {
+                      return onWithdrawStep(item, status);
+                    }}
+                  />
+                </div>
               );
             }}
             endReached={loadMore}

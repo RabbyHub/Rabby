@@ -223,7 +223,10 @@ export const AccountSelectorModal = ({
               const isLast = !next;
 
               return (
-                <>
+                // The group gap is padding on the row, not a margin on the
+                // card: a margin would collapse out of the row box Virtuoso
+                // measures.
+                <div className={isGroupLast ? 'pb-16' : undefined}>
                   <div
                     style={{
                       borderBottom:
@@ -239,7 +242,6 @@ export const AccountSelectorModal = ({
                         ? {
                             borderBottomLeftRadius: 12,
                             borderBottomRightRadius: 12,
-                            marginBottom: 16,
                             borderBottom: 'none',
                           }
                         : {}),
@@ -288,7 +290,7 @@ export const AccountSelectorModal = ({
                     />
                   </div>
                   {isLast ? <div className="h-[8px]"></div> : null}
-                </>
+                </div>
               );
             }}
             increaseViewportBy={100}
