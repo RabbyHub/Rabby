@@ -131,6 +131,7 @@ const supportedProviders = new Set([
   'trezor',
   'bitbox02',
   'imkey',
+  'burner',
   'gridplus',
   'keystone',
   'ngravezero',

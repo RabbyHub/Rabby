@@ -95,6 +95,9 @@ import LogoImtokenOffline, {
 import IconImKey, {
   ReactComponent as RCIconImKey,
 } from 'ui/assets/walletlogo/imkey.svg';
+import IconBurner, {
+  ReactComponent as RcIconBurner,
+} from 'ui/assets/walletlogo/burner.svg';
 import {
   default as IconImtoken,
   default as LogoImtoken,
@@ -296,6 +299,7 @@ const createHardwareObject = () => {
     KEYSTONE: 'QR Hardware Wallet Device',
     IMKEY: 'imKey Hardware',
     NGRAVEZERO: 'QR Hardware Wallet Device',
+    BURNER: 'Burner Hardware',
   };
 
   return hardware;
@@ -337,6 +341,7 @@ export const SUPPORT_1559_KEYRING_TYPE = [
   KEYRING_CLASS.HARDWARE.TREZOR,
   KEYRING_CLASS.HARDWARE.ONEKEY,
   KEYRING_CLASS.HARDWARE.BITBOX02,
+  KEYRING_CLASS.HARDWARE.BURNER,
 ];
 
 export const KEYRING_TYPE_TEXT = {
@@ -352,6 +357,7 @@ export const KEYRING_TYPE_TEXT = {
   [KEYRING_CLASS.HARDWARE.KEYSTONE]: 'Imported by QRCode Base',
   [KEYRING_CLASS.HARDWARE.NGRAVEZERO]: 'Imported by QRCode Base',
   [KEYRING_CLASS.HARDWARE.IMKEY]: 'Imported by imKey',
+  [KEYRING_CLASS.HARDWARE.BURNER]: 'Imported by Burner',
 };
 
 export const HARDWARE_KEYRING_TYPES = {
@@ -386,6 +392,10 @@ export const HARDWARE_KEYRING_TYPES = {
   ImKey: {
     type: 'imKey Hardware',
     brandName: 'imKey',
+  },
+  Burner: {
+    type: 'Burner Hardware',
+    brandName: 'Burner',
   },
 } as const;
 
@@ -506,6 +516,7 @@ export enum BRAND_WALLET_CONNECT_TYPE {
   CoboArgusConnect = 'CoboArgusConnect',
   CoinbaseConnect = 'CoinbaseConnect',
   ImKeyConnect = 'ImKeyConnect',
+  BurnerConnect = 'BurnerConnect',
 }
 
 export const WALLETCONNECT_STATUS_MAP = {
@@ -564,6 +575,7 @@ export enum WALLET_BRAND_TYPES {
   MPCVault = 'MPCVault',
   Coinbase = 'Coinbase',
   IMKEY = 'IMKEY',
+  BURNER = 'BURNER',
   NGRAVEZERO = 'NGRAVE ZERO',
   Utila = 'Utila',
 }
@@ -976,6 +988,18 @@ export const WALLET_BRAND_CONTENT: {
     connectType: BRAND_WALLET_CONNECT_TYPE.QRCodeBase,
     category: WALLET_BRAND_CATEGORY.HARDWARE,
   },
+  [WALLET_BRAND_TYPES.BURNER]: {
+    id: 32,
+    name: 'Burner',
+    brand: WALLET_BRAND_TYPES.BURNER,
+    icon: IconBurner,
+    lightIcon: IconBurner,
+    image: IconBurner,
+    rcSvg: RcIconBurner,
+    maybeSvg: IconBurner,
+    connectType: BRAND_WALLET_CONNECT_TYPE.BurnerConnect,
+    category: WALLET_BRAND_CATEGORY.HARDWARE,
+  },
 };
 
 export const KEYRING_ICONS = {
@@ -988,6 +1012,7 @@ export const KEYRING_ICONS = {
   [HARDWARE_KEYRING_TYPES.Trezor.type]: IconTrezor24,
   [HARDWARE_KEYRING_TYPES.GridPlus.type]: IconGridPlus,
   [HARDWARE_KEYRING_TYPES.ImKey.type]: IconImKey,
+  [HARDWARE_KEYRING_TYPES.Burner.type]: IconBurner,
   [KEYRING_TYPE.Whitelist]: IconWhiteListWhite,
   // [HARDWARE_KEYRING_TYPES.Keystone.type]: LogoKeystone,
 } as const;
@@ -1014,6 +1039,7 @@ export const KEYRING_ICONS_WHITE: Record<KeyringWithIcon, string> = {
   [HARDWARE_KEYRING_TYPES.Trezor.type]: IconTrezor24,
   [HARDWARE_KEYRING_TYPES.GridPlus.type]: IconGridPlus,
   [HARDWARE_KEYRING_TYPES.ImKey.type]: IconImKey,
+  [HARDWARE_KEYRING_TYPES.Burner.type]: IconBurner,
   [KEYRING_TYPE.Whitelist]: IconWhiteListDark,
   // [HARDWARE_KEYRING_TYPES.Keystone.type]: LogoKeystone,
 };
@@ -1034,6 +1060,7 @@ export const KEYRINGS_LOGOS: Record<KeyringWithIcon, string> = {
   [HARDWARE_KEYRING_TYPES.Trezor.type]: IconTrezor24Border,
   [HARDWARE_KEYRING_TYPES.GridPlus.type]: IconGridPlus,
   [HARDWARE_KEYRING_TYPES.ImKey.type]: IconImKey,
+  [HARDWARE_KEYRING_TYPES.Burner.type]: IconBurner,
 
   [KEYRING_TYPE.Whitelist]: IconWhiteListWhite,
   // [HARDWARE_KEYRING_TYPES.Keystone.type]: LogoKeystone,
@@ -1100,6 +1127,12 @@ export const NEXT_KEYRING_ICONS = {
     dataDark: KEYRING_ICONS[HARDWARE_KEYRING_TYPES.ImKey.type],
     rcLight: RCIconImKey,
     rcDark: RCIconImKey,
+  } as NextKeyringIconType,
+  [HARDWARE_KEYRING_TYPES.Burner.type]: {
+    dataLight: KEYRING_ICONS_WHITE[HARDWARE_KEYRING_TYPES.Burner.type],
+    dataDark: KEYRING_ICONS[HARDWARE_KEYRING_TYPES.Burner.type],
+    rcLight: RcIconBurner,
+    rcDark: RcIconBurner,
   } as NextKeyringIconType,
 };
 
@@ -1192,6 +1225,7 @@ export const KEYRING_CATEGORY_MAP = {
   [KEYRING_CLASS.Coinbase]: KEYRING_CATEGORY.WalletConnect,
   [KEYRING_CLASS.GNOSIS]: KEYRING_CATEGORY.Contract,
   [KEYRING_CLASS.HARDWARE.IMKEY]: KEYRING_CATEGORY.Hardware,
+  [KEYRING_CLASS.HARDWARE.BURNER]: KEYRING_CATEGORY.Hardware,
 };
 
 export const SWAP_FEE_PRECISION = 1e5;
@@ -1429,6 +1463,7 @@ export const BRAND_ALIAN_TYPE_TEXT = {
   [WALLET_BRAND_TYPES.TRUSTWALLET]: WALLET_BRAND_CONTENT.TRUSTWALLET.name,
   [KEYRING_CLASS.Coinbase]: WALLET_BRAND_CONTENT.Coinbase.name,
   [KEYRING_CLASS.HARDWARE.IMKEY]: 'imKey',
+  [KEYRING_CLASS.HARDWARE.BURNER]: 'Burner',
 };
 
 export const COBO_ARGUS_SUPPORT_CHAINS = ensureChainListValid([
@@ -1466,6 +1501,7 @@ export const WALLET_SORT_SCORE = [
   WALLET_BRAND_TYPES.KEYSTONE,
   WALLET_BRAND_TYPES.NGRAVEZERO,
   WALLET_BRAND_TYPES.BITBOX02,
+  WALLET_BRAND_TYPES.BURNER,
   WALLET_BRAND_TYPES.COOLWALLET,
   WALLET_BRAND_TYPES.AIRGAP,
   WALLET_BRAND_TYPES.IMTOKENOFFLINE,

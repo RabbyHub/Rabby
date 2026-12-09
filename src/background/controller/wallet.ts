@@ -124,6 +124,10 @@ import GnosisKeyring, {
   TransactionBuiltEvent,
   TransactionConfirmedEvent,
 } from '../service/keyring/eth-gnosis-keyring';
+import type BurnerKeyring from '../service/keyring/eth-burner-keyring/eth-burner-keyring';
+import type { BurnerCardToAdd } from '../service/keyring/eth-burner-keyring/eth-burner-keyring';
+import { publicKeyToAddress } from '@/utils/burner/burnerCard';
+import type { BurnerSignature } from '@/utils/burner/burnerCard';
 import KeystoneKeyring, {
   AcquireMemeStoreData,
   MemStoreDataReady,
@@ -3942,6 +3946,60 @@ export class WalletController extends BaseController {
         throw error;
       }
     }
+  };
+
+  importBurnerCard = async (card: BurnerCardToAdd) => {
+    let keyring: BurnerKeyring, isNewKey;
+    const keyringType = KEYRING_CLASS.HARDWARE.BURNER;
+    try {
+      keyring = this.#getKeyringByType(keyringType);
+    } catch {
+      const Keyring = keyringService.getKeyringClassForType(keyringType);
+      keyring = new Keyring();
+      isNewKey = true;
+    }
+    // throws unless the card's key signed the ownership message
+    keyring.setCardToAdd(card);
+    try {
+      await keyringService.addNewAccount(keyring);
+    } catch (error) {
+      if (!error.message?.includes?.('duplicate')) throw error;
+      throw new Error(
+        JSON.stringify({
+          address: publicKeyToAddress(card.publicKey),
+          anchor: 'DuplicateAccountError',
+        })
+      );
+    }
+    if (isNewKey) {
+      await keyringService.addKeyring(keyring);
+    }
+    return this._setCurrentAccountFromKeyring(keyring, -1);
+  };
+
+  #getBurnerKeyring = (): BurnerKeyring | undefined => {
+    try {
+      return this.#getKeyringByType(KEYRING_CLASS.HARDWARE.BURNER);
+    } catch {
+      return undefined;
+    }
+  };
+
+  getBurnerSignRequest = (address: string) => {
+    const request = this.#getBurnerKeyring()?.getSignRequest();
+    return request && isSameAddress(request.address, address)
+      ? request
+      : undefined;
+  };
+
+  submitBurnerSignature = (requestId: string, signature: BurnerSignature) => {
+    const keyring = this.#getBurnerKeyring();
+    if (!keyring) throw new Error('No Burner account');
+    keyring.submitSignature(requestId, signature);
+  };
+
+  rejectBurnerSignRequest = (requestId: string, message: string) => {
+    this.#getBurnerKeyring()?.rejectSignRequest(requestId, message);
   };
 
   getWalletConnectTransportErrorCode = () =>

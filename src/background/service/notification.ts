@@ -39,6 +39,7 @@ export const KNOWN_APPROVAL_KINDS = new Set<ApprovalKind>([
   'ETHSign',
   'ImportAddress',
   'ImKeyHardwareWaiting',
+  'BurnerWaiting',
 ]);
 
 // Identity a settlement call must present — both required, no fallback to "whatever is currently pending".
@@ -96,6 +97,7 @@ const QUEUE_APPROVAL_COMPONENTS_WHITELIST: ApprovalKind[] = [
   'PrivatekeyWaiting',
   'CoinbaseWaiting',
   'ImKeyHardwareWaiting',
+  'BurnerWaiting',
 ];
 
 // something need user approval in window
