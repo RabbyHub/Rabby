@@ -1,5 +1,6 @@
 import { EVENTS } from '@/constant';
 import eventBus from '@/eventBus';
+import { useNewUserGuideStore } from '@/ui/state/newUserGuide';
 import {
   initializeWalletStatusStore,
   resolvePrivateRouteDecision,
@@ -47,6 +48,7 @@ describe('wallet status store', () => {
 
   beforeEach(() => {
     getWalletStatus.mockReset();
+    useNewUserGuideStore.getState().clearStore();
     useWalletStatusStore.setState({
       isBooted: false,
       isUnlocked: false,
@@ -105,7 +107,7 @@ describe('wallet status store', () => {
     });
   });
 
-  test('hides protected state immediately after a lock event', async () => {
+  test('hides protected state and clears the onboarding seed immediately on lock', async () => {
     useWalletStatusStore.setState({
       isBooted: true,
       isUnlocked: true,
@@ -116,10 +118,25 @@ describe('wallet status store', () => {
       isBooted: true,
       isUnlocked: false,
     });
+    const guide = useNewUserGuideStore.getState();
+    expect(
+      guide.setSeedPhrase(
+        'test seed phrase',
+        'passphrase',
+        guide.seedPhraseGeneration
+      )
+    ).toBe(true);
 
     eventBus.emit(EVENTS.LOCK_WALLET);
 
     expect(useWalletStatusStore.getState().isUnlocked).toBe(false);
+    expect(useNewUserGuideStore.getState().data).toMatchObject({
+      seedPhrase: undefined,
+      passphrase: undefined,
+    });
+    expect(
+      guide.setSeedPhrase('stale seed phrase', '', guide.seedPhraseGeneration)
+    ).toBe(false);
     await flushPromises();
     expect(useWalletStatusStore.getState()).toMatchObject({
       isBooted: true,
@@ -254,6 +271,20 @@ describe('wallet status store', () => {
       isInitialized: true,
       isSyncing: false,
     });
+  });
+
+  test('clears the onboarding seed when a reconnect discovers a lock', async () => {
+    const guide = useNewUserGuideStore.getState();
+    guide.setSeedPhrase('test seed phrase', '', guide.seedPhraseGeneration);
+    getWalletStatus.mockResolvedValue({
+      isBooted: true,
+      isUnlocked: false,
+    });
+
+    reconnectListener?.();
+    await flushPromises();
+
+    expect(useNewUserGuideStore.getState().data.seedPhrase).toBeUndefined();
   });
 });
 

@@ -6,7 +6,7 @@ import clsx from 'clsx';
 import { useRabbyDispatch } from '@/ui/store';
 import { getUiType, useWallet } from '@/ui/utils';
 import { useTranslation } from 'react-i18next';
-import { useNewUserGuideStore } from '../hooks/useNewUserGuideStore';
+import { useNewUserGuideStore } from '@/ui/state/newUserGuide';
 import * as bip39 from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english';
 import styles from './ImportSeedPhrase.module.css';
@@ -18,7 +18,7 @@ type IFormStates = {
 
 const ImportSeedPhraseContent = () => {
   const history = useHistory();
-  const { store, setStore } = useNewUserGuideStore();
+  const store = useNewUserGuideStore((state) => state.data);
 
   const wallet = useWallet();
   const [form] = Form.useForm<IFormStates>();
@@ -132,6 +132,10 @@ const ImportSeedPhraseContent = () => {
       mnemonics: string;
       passphrase: string;
     }) => {
+      const {
+        seedPhraseGeneration,
+        setSeedPhrase,
+      } = useNewUserGuideStore.getState();
       try {
         await checkSubmitSlip39Mnemonics(mnemonics);
 
@@ -141,7 +145,7 @@ const ImportSeedPhraseContent = () => {
           );
         }
 
-        setStore({ seedPhrase: mnemonics, passphrase });
+        if (!setSeedPhrase(mnemonics, passphrase, seedPhraseGeneration)) return;
         history.push('/new-user/import/seed-phrase/set-password');
       } catch (err) {
         form.setFields([
@@ -156,7 +160,7 @@ const ImportSeedPhraseContent = () => {
         ]);
       }
     },
-    [validateMnemonic, checkSubmitSlip39Mnemonics, setStore, form, t, history]
+    [validateMnemonic, checkSubmitSlip39Mnemonics, form, t, history]
   );
 
   return (
