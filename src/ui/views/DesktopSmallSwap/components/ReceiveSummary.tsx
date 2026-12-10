@@ -20,6 +20,7 @@ import { SelectPopup } from './SelectPopup';
 import { SwapAnimation } from './SwapAnimation';
 import { ReactComponent as RcIconFailed } from '@/ui/assets/small-swap/failed.svg';
 import { SwapActionButton } from './SwapActionButton';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 type ReceiveSummaryProps = {
   totalValue?: number;
@@ -124,6 +125,7 @@ export const ReceiveSummary: React.FC<ReceiveSummaryProps> = ({
                     preview={false}
                   />
                   <Tooltip
+                    getPopupContainer={getParentPopupContainer}
                     title={chain?.name}
                     classNames={{ root: 'w-[max-content]' }}
                   >
@@ -185,6 +187,7 @@ export const ReceiveSummary: React.FC<ReceiveSummaryProps> = ({
                 />
                 {chain?.logo ? (
                   <Tooltip
+                    getPopupContainer={getParentPopupContainer}
                     title={chain?.name}
                     classNames={{ root: 'w-[max-content]' }}
                   >

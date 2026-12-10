@@ -24,6 +24,7 @@ import {
 import { formatTxInputDataOnERC20 } from '@/ui/utils/transaction';
 import { findChainByServerID } from '@/utils/chain';
 import { TxHistoryItemRow } from '@/db/schema/history';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 export type HistoryItemActionContext = {
   parsedInputData: string;
@@ -251,6 +252,7 @@ export const HistoryItem = ({ data, onViewInputData }: HistoryItemProps) => {
       <div className="txs-history-card-header">
         {isScam && (
           <Tooltip
+            getPopupContainer={getParentPopupContainer}
             title={t('page.transactions.txHistory.scamToolTip')}
             classNames={{ root: 'w-[max-content]' }}
           >

@@ -5,6 +5,7 @@ import { useWallet } from '@/ui/utils';
 import { findChain } from '@/utils/chain';
 import { cn } from '@/ui/utils/cn';
 import styles from './ChainIcon.module.css';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface Props {
   chain: CHAINS_ENUM;
@@ -151,6 +152,7 @@ const ChainIcon = ({
           </div>
         </Tooltip>
         <Tooltip
+          getPopupContainer={getParentPopupContainer}
           placement="top"
           {...tooltipProps}
           title={

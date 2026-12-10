@@ -25,6 +25,7 @@ import { BatchSwapTaskType } from '../hooks/useBatchSwapTask';
 import { CheckboxV2 } from './Checkbox';
 import { UnknownTag } from '@/ui/component';
 import styles from './LowValueTokenSelector.module.css';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const COLUMN_WIDTH = {
   select: 52,
@@ -288,6 +289,7 @@ export const LowValueTokenSelector: React.FC<LowValueTokenSelectorProps> = ({
                           preview={false}
                         />
                         <Tooltip
+                          getPopupContainer={getParentPopupContainer}
                           title={chain?.name}
                           classNames={{ root: 'w-[max-content]' }}
                         >

@@ -8,6 +8,7 @@ import React, { forwardRef, memo } from 'react';
 import { ReactComponent as RcIconDisconnect } from 'ui/assets/icon-disconnect.svg';
 import { ReactComponent as RcIconPinned } from 'ui/assets/icon-pinned.svg';
 import { ReactComponent as RcIconPinnedFill } from 'ui/assets/icon-pinned-fill.svg';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface ConnectionItemProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onClick'> {
@@ -41,6 +42,7 @@ export const Item = memo(
                 }}
               />
               <Tooltip
+                getPopupContainer={getParentPopupContainer}
                 title={chainItem?.name}
                 classNames={{ root: 'w-[max-content]' }}
               >

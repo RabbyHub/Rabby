@@ -16,6 +16,7 @@ import { SubCol, SubRow, SubTable } from '../Actions/components/SubTable';
 import { ContractRequireData } from '@rabby-wallet/rabby-action';
 import styles from './ContractCall.module.css';
 import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const ContractCall = ({
   requireData,
@@ -127,6 +128,7 @@ const ContractCall = ({
                 {operation || '-'}
               </span>
               <Tooltip
+                getPopupContainer={getParentPopupContainer}
                 align={APPROVAL_TOOLTIP_ALIGN}
                 classNames={{ root: 'w-[max-content]' }}
                 title={

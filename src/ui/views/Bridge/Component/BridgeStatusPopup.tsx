@@ -24,6 +24,7 @@ import {
   getBridgePopupRefreshMs,
   getBridgePopupState,
 } from '../utils/progressBar';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const SPIN_STYLE = { animation: 'spin 1.5s linear infinite' };
 const SPINNER_CLASS = 'h-16 w-16 shrink-0 animate-spin [&_path]:stroke-current';
@@ -46,7 +47,11 @@ const TokenWithChain = ({
         width={24}
         height={24}
       />
-      <Tooltip title={chainItem?.name} classNames={{ root: 'w-max' }}>
+      <Tooltip
+        getPopupContainer={getParentPopupContainer}
+        title={chainItem?.name}
+        classNames={{ root: 'w-max' }}
+      >
         <img
           className="absolute left-[14px] top-[-4px] h-[14px] w-[14px] rounded-full object-cover"
           src={chainItem?.logo || IconUnknown}

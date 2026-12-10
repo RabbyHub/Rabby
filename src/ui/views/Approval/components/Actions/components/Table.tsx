@@ -4,6 +4,7 @@ import { Tooltip } from 'antd';
 import clsx from 'clsx';
 import styles from './Table.module.css';
 import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const Table = ({
   children,
@@ -58,6 +59,7 @@ const Row = ({
       {children}
       {tip && (
         <Tooltip
+          getPopupContainer={getParentPopupContainer}
           align={APPROVAL_TOOLTIP_ALIGN}
           title={tip}
           classNames={{ root: 'w-[max-content]' }}

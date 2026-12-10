@@ -27,6 +27,7 @@ import ViewRawModal from '../../TxComponents/ViewRawModal';
 import { TestnetUnknownAction } from './UnknownAction';
 import { Account } from '@/background/service/preference';
 import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 export const TestnetActions = ({
   data,
@@ -87,6 +88,7 @@ export const TestnetActions = ({
             <div className="left">
               {isSpeedUp && (
                 <Tooltip
+                  getPopupContainer={getParentPopupContainer}
                   align={APPROVAL_TOOLTIP_ALIGN}
                   placement="bottom"
                   classNames={{ root: 'w-[max-content]' }}

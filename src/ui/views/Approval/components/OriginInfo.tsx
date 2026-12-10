@@ -11,6 +11,7 @@ import { Result } from '@rabby-wallet/rabby-security-engine';
 import { useSecurityEngineStore } from '@/ui/state/securityEngine';
 import { useShallow } from 'zustand/react/shallow';
 import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface Props {
   chain?: Chain;
@@ -114,6 +115,7 @@ export const OriginInfo: React.FC<Props> = ({
             height="24px"
           />
           <Tooltip
+            getPopupContainer={getParentPopupContainer}
             align={APPROVAL_TOOLTIP_ALIGN}
             classNames={{ root: 'w-[max-content]' }}
             title={currentChain.name}

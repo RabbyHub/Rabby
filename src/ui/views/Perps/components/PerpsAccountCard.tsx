@@ -29,6 +29,7 @@ import { ReactComponent as RcIconPerpsGuideLogoDark } from '@/ui/assets/perps/Ic
 import perpsGuideBg from '@/ui/assets/perps/IconPerpsGuideBg.svg';
 import perpsGuideBgDark from '@/ui/assets/perps/IconPerpsGuideBgDark.svg';
 import { useThemeMode } from '@/ui/hooks/usePreference';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface PerpsAccountCardProps {
   currentPerpsAccount: Account | null;
@@ -292,6 +293,7 @@ export const PerpsAccountCard: React.FC<PerpsAccountCardProps> = ({
                   所以两者包在同一个 span 里作为触发元素，色类放在 span 上让 -cc 图标继承。 */}
               <div className="flex items-center relative">
                 <Tooltip
+                  getPopupContainer={getParentPopupContainer}
                   classNames={{ root: 'perps-portfolio-breakdown' }}
                   // Popover flush with the label's left edge (Figma); the
                   // arrow still points at the trigger's centre.

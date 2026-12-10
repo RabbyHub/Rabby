@@ -487,6 +487,15 @@ textarea {
 :where(.rabby-tooltip-root) {
   --tooltip-arrow-zone: 6px;
 }
+/*
+ * A tooltip mounted next to its trigger (getParentPopupContainer) inherits the
+ * trigger's text styles. Rows such as the sign page's `.row` set
+ * `white-space: nowrap`, which would run a long tip past the bubble's
+ * max-width. A tooltip in document.body already inherits `normal`.
+ */
+:where(.rabby-tooltip-root) {
+  white-space: normal;
+}
 .rabby-tooltip-root {
   &:where(.disable-ant-overwrite[class*='-placement-top']) {
     padding-bottom: var(--tooltip-arrow-zone);

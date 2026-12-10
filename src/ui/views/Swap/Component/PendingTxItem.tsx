@@ -31,6 +31,7 @@ import { getUiType } from '@/ui/utils';
 import NFTAvatar from '../../Dashboard/components/NFT/NFTAvatar';
 import { PendingTxStatusPopup } from './PendingTxStatusPopup';
 import { useShallow } from 'zustand/react/shallow';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const isDesktop = getUiType().isDesktop;
 type PendingTxData =
@@ -73,7 +74,11 @@ const TokenWithChain = ({ token, chain }: { token: string; chain: string }) => {
         fallback={IconUnknown}
         preview={false}
       />
-      <Tooltip title={chainItem?.name} classNames={{ root: 'w-[max-content]' }}>
+      <Tooltip
+        getPopupContainer={getParentPopupContainer}
+        title={chainItem?.name}
+        classNames={{ root: 'w-[max-content]' }}
+      >
         <img
           className="w-12 h-12 absolute right-[-4px] bottom-[-4px] rounded-full"
           src={chainItem?.logo || IconUnknown}
@@ -282,6 +287,7 @@ export const PendingTxItem = forwardRef<
                         className="w-[20px] h-[20px]"
                       />
                       <Tooltip
+                        getPopupContainer={getParentPopupContainer}
                         title={sendChainItem?.name}
                         classNames={{ root: 'w-[max-content]' }}
                       >

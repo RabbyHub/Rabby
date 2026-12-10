@@ -5,6 +5,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from 'ui/component';
 import './style.css';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const List = ({ list }: { list: Chain[] }) => {
   return (
@@ -15,6 +16,7 @@ const List = ({ list }: { list: Chain[] }) => {
             <div className="chain-list-item" key={item.id}>
               <img src={item.logo} alt="" />
               <Tooltip
+                getPopupContainer={getParentPopupContainer}
                 title={item.name}
                 classNames={{ root: 'w-[max-content]' }}
               >

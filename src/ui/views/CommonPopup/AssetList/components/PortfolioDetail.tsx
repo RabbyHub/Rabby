@@ -12,6 +12,7 @@ import { Tooltip } from 'antd';
 import IconUnknown from 'ui/assets/token-default.svg';
 import IconTokenTip from 'ui/assets/dashboard/portfolio/token-tip.svg';
 import { useTranslation } from 'react-i18next';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 type TokenItem = {
   id: string;
@@ -173,7 +174,11 @@ export const TokenList = ({
             >
               <span>{l._netWorthStr}</span>
               {l.tip ? (
-                <Tooltip classNames={{ root: 'w-[max-content]' }} title={l.tip}>
+                <Tooltip
+                  getPopupContainer={getParentPopupContainer}
+                  classNames={{ root: 'w-[max-content]' }}
+                  title={l.tip}
+                >
                   <img src={IconTokenTip} className="w-12 ml-4" />
                 </Tooltip>
               ) : null}

@@ -6,6 +6,7 @@ import IconUnknown from 'ui/assets/token-default.svg';
 import clsx from 'clsx';
 import { cn } from '@/ui/utils/cn';
 import { findChain } from '@/utils/chain';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 // The class names stay as hooks for page styles that target them.
 const CHAIN_SYMBOL =
@@ -144,7 +145,11 @@ export const IconWithChain = ({
       {!hideChainIcon &&
         (!hideConer || chain?.id) &&
         (isShowChainTooltip ? (
-          <Tooltip title={chain?.name} classNames={{ root: 'w-[max-content]' }}>
+          <Tooltip
+            getPopupContainer={getParentPopupContainer}
+            title={chain?.name}
+            classNames={{ root: 'w-[max-content]' }}
+          >
             <img
               className={cn(CHAIN_SYMBOL, chainClassName)}
               src={chain?.logo || IconUnknown}

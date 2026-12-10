@@ -30,6 +30,7 @@ import { Skeleton, Tooltip } from 'antd';
 import { copyAddress } from '@/ui/utils/clipboard';
 import { usePopupContainer } from '@/ui/hooks/usePopupContainer';
 import { useSearchParams } from '@/ui/hooks/useSearchParams';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const isDesktop = getUiType().isDesktop;
 const BridgeOrNative = ({
@@ -237,6 +238,7 @@ const ChainAndName = ({
           </span>
           <div className="relative">
             <Tooltip
+              getPopupContainer={getParentPopupContainer}
               classNames={{ root: 'w-[max-content]' }}
               title={t('page.dashboard.tokenDetail.fdvTips')}
             >
@@ -302,6 +304,7 @@ const ListSiteAndCex = ({
             {newArr.map((item, index) => (
               <div key={index} className="relative">
                 <Tooltip
+                  getPopupContainer={getParentPopupContainer}
                   title={
                     <div className="flex flex-row items-center gap-4">
                       <div className="text-r-neutral-title-2 text-13">

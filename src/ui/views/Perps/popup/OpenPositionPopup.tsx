@@ -26,6 +26,7 @@ import { LeverageInput } from '../components/LeverageInput';
 import { formatPerpsCoin } from '../../DesktopPerps/utils';
 import { PerpsDisplayCoinName } from '../components/PerpsDisplayCoinName';
 import { MarginModePopup } from './MarginModePopup';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface OpenPositionPopupProps extends Omit<PopupProps, 'onCancel'> {
   direction: 'Long' | 'Short';
@@ -536,6 +537,7 @@ export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
             <div className="text-14 text-r-neutral-foot flex items-center gap-4 relative">
               {t('page.perps.size')}
               <Tooltip
+                getPopupContainer={getParentPopupContainer}
                 classNames={{ root: 'w-[max-content]' }}
                 placement="top"
                 title={t('page.perps.sizeTips')}
@@ -691,6 +693,7 @@ export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
               <div className="text-13 text-r-neutral-body flex items-center gap-4 relative">
                 {t('page.perps.size')}
                 <Tooltip
+                  getPopupContainer={getParentPopupContainer}
                   classNames={{ root: 'w-[max-content]' }}
                   placement="top"
                   title={t('page.perps.sizeTips')}

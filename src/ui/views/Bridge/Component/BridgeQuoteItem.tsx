@@ -17,6 +17,7 @@ import {
   getBridgeDurationColor,
 } from '../utils/duration';
 import styles from './BridgeQuoteItem.module.css';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface QuoteItemProps extends SelectedBridgeQuote {
   payAmount: string;
@@ -159,6 +160,7 @@ export const BridgeQuoteItem = (props: QuoteItemProps) => {
             {/* {props.shouldApproveToken &&  */}
             {props.shouldApproveToken && (
               <Tooltip
+                getPopupContainer={getParentPopupContainer}
                 classNames={{ root: 'w-[max-content]' }}
                 title={t('page.bridge.need-to-approve-token-before-bridge')}
                 arrow={{ pointAtCenter: true }}

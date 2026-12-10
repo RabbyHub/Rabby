@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import BigNumber from 'bignumber.js';
 import { ReactComponent as WarningSVG } from '@/ui/assets/warning-1.svg';
 import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface Props {
   amount: number | string;
@@ -29,6 +30,7 @@ export const TokenAmountItem: React.FC<Props> = ({
 
   return (
     <Tooltip
+      getPopupContainer={getParentPopupContainer}
       align={APPROVAL_TOOLTIP_ALIGN}
       classNames={{ root: 'w-[max-content]' }}
       title={

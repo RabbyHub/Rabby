@@ -42,6 +42,7 @@ import { HistoryItem } from 'ui/views/Dashboard/components/TokenDetailPopup/Hist
 import TokenChainAndContract from '../../Dashboard/components/TokenDetailPopup/TokenInfo';
 import styles from './AddAsset.module.css';
 import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface AddAssetProps {
   params: {
@@ -336,6 +337,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
                       preview={false}
                     />
                     <Tooltip
+                      getPopupContainer={getParentPopupContainer}
                       title={currentChain?.name}
                       classNames={{ root: 'w-[max-content]' }}
                     >
@@ -439,6 +441,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
                       preview={false}
                     />
                     <Tooltip
+                      getPopupContainer={getParentPopupContainer}
                       title={currentChain?.name}
                       classNames={{ root: 'w-[max-content]' }}
                     >
