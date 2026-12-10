@@ -478,12 +478,14 @@ textarea {
 /*
  * antd 4 placed a tooltip 4px from its trigger and padded its arrow side by
  * 14.31px, or 8px for `top` outside `.disable-ant-overwrite`. antd 6 places it
- * 12px away with no padding. Pad the missing 6.31px back and move the arrow,
- * which rc-trigger pins to the popup edge inline, with the bubble. A tooltip
+ * 12px away with no padding. Pad the missing 6px back and move the arrow,
+ * which rc-trigger pins to the popup edge inline, with the bubble. A whole
+ * pixel, not 6.31px: on a fractional pixel the arrow's base and the bubble's
+ * edge each get antialiased, which shows a light line between them. A tooltip
  * with its own `builtinPlacements` sets `--tooltip-arrow-zone: 0px`.
  */
 :where(.rabby-tooltip-root) {
-  --tooltip-arrow-zone: 6.31px;
+  --tooltip-arrow-zone: 6px;
 }
 .rabby-tooltip-root {
   &:where(.disable-ant-overwrite[class*='-placement-top']) {
