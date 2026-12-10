@@ -737,18 +737,22 @@ describe('historyDbService 90-day retention', () => {
       trustedSigners: new Set([contact]),
     });
     const predicate = mockHistoryCollection.and.mock.calls[0][0];
+    const smallTx = {
+      chain: 'eth',
+      is_small_tx: true,
+      tx: { from_addr: contact },
+      receives: [
+        {
+          amount: 0.01,
+          token_id: 'usdt',
+          token: { id: 'usdt', is_core: true, price: 1 },
+        },
+      ],
+    };
 
-    expect(
-      predicate({ chain: 'eth', is_small_tx: true, tx: { from_addr: contact } })
-    ).toBe(true);
-    expect(
-      predicate({
-        chain: 'eth',
-        is_scam: true,
-        is_small_tx: true,
-        tx: { from_addr: contact },
-      })
-    ).toBe(false);
+    expect(predicate(smallTx)).toBe(true);
+    expect(predicate({ ...smallTx, is_scam: true })).toBe(false);
+    expect(predicate({ ...smallTx, receives: [] })).toBe(false);
   });
 
   test('deletes rows older than 90 days', async () => {
