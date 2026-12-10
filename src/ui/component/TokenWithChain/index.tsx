@@ -69,6 +69,7 @@ const TokenWithChain = ({
         (!hideConer || chain?.id) &&
         (isShowChainTooltip ? (
           <Tooltip
+            getPopupContainer={getParentPopupContainer}
             title={chain?.name}
             classNames={{
               root: clsx('w-[max-content]', chainClassName),
