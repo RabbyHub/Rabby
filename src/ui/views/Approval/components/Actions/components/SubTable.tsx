@@ -6,6 +6,7 @@ import clsx from 'clsx';
 import { cn } from '@/ui/utils/cn';
 import styles from './SubTable.module.css';
 import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 export const SubTable = ({
   children,
@@ -98,6 +99,7 @@ export const SubRow = ({
       {children}
       {tip && (
         <Tooltip
+          getPopupContainer={getParentPopupContainer}
           align={APPROVAL_TOOLTIP_ALIGN}
           title={tip}
           classNames={{ root: 'w-[max-content]' }}

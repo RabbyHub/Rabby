@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { TokenWithChain } from '@/ui/component';
 import { Tooltip } from 'antd';
 import styles from './QuoteItem.module.css';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const GAS_USE_AMOUNT_LIMIT = 2_000_000;
 
@@ -365,6 +366,7 @@ export const DexQuoteItem = (
               </span>
               {!!preExecResult?.shouldApproveToken && (
                 <Tooltip
+                  getPopupContainer={getParentPopupContainer}
                   arrow={{ pointAtCenter: true }}
                   classNames={{ root: 'w-[max-content]' }}
                   title={t('page.swap.need-to-approve-token-before-swap')}
@@ -488,6 +490,7 @@ function CheckedIcon({ size = 16 }: { size?: number }) {
   const { t } = useTranslation();
   return (
     <Tooltip
+      getPopupContainer={getParentPopupContainer}
       arrow={{ pointAtCenter: true }}
       classNames={{ root: 'w-[max-content]' }}
       title={t('page.swap.by-transaction-simulation-the-quote-is-valid')}

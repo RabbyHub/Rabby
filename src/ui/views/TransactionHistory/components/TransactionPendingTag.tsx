@@ -12,6 +12,7 @@ import IconDropdown from 'ui/assets/signature-record/dropdown.svg';
 import IconInfo from 'ui/assets/signature-record/info.svg';
 import { sinceTime } from 'ui/utils';
 import { MempoolList } from './MempoolList';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 export const TransactionPendingTag = ({
   item,
@@ -75,6 +76,7 @@ export const TransactionPendingTag = ({
         <SvgPendingSpin className="icon icon-pending-spin" />
         {t('page.activities.signedTx.status.pendingBroadcastFailed')}{' '}
         <Tooltip
+          getPopupContainer={getParentPopupContainer}
           classNames={{ root: 'w-[max-content]' }}
           placement="top"
           align={{
@@ -107,6 +109,7 @@ export const TransactionPendingTag = ({
       <SvgPendingSpin className="icon icon-pending-spin" />
       {t('page.activities.signedTx.status.pendingBroadcast')}{' '}
       <Tooltip
+        getPopupContainer={getParentPopupContainer}
         classNames={{ root: 'w-[max-content]' }}
         placement="top"
         align={{

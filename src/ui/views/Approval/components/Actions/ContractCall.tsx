@@ -20,6 +20,7 @@ import { isSameAddress } from '@/ui/utils';
 import { SubTable, SubCol, SubRow } from './components/SubTable';
 import styles from './ContractCall.module.css';
 import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const ContractCall = ({
   requireData,
@@ -131,6 +132,7 @@ const ContractCall = ({
                 {requireData.call.func || '-'}
               </span>
               <Tooltip
+                getPopupContainer={getParentPopupContainer}
                 align={APPROVAL_TOOLTIP_ALIGN}
                 classNames={{ root: 'w-[max-content]' }}
                 title={

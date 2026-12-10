@@ -26,6 +26,7 @@ import { id } from 'ethers/lib/utils';
 import { sortBy } from 'lodash';
 import { useRPCData } from '../hooks/useRPCData';
 import styles from './AddFromChainList.module.css';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 export const AddFromChainList = ({
   visible,
@@ -260,10 +261,7 @@ const CustomTestnetList = ({
           <div className="chain-list-item relative" key={item.id + 'tooltip'}>
             <Tooltip
               classNames={{ root: 'w-[max-content]' }}
-              // Inside the row, so the tooltip scrolls with the list and is
-              // clipped by it. In document.body it trails the row and shows
-              // over the header.
-              getPopupContainer={(node) => node.parentElement ?? document.body}
+              getPopupContainer={getParentPopupContainer}
               trigger={['click']}
               align={{
                 offset: [0, 22],

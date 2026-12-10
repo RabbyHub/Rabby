@@ -25,6 +25,7 @@ import { findChain } from '@/utils/chain';
 import { isValidHttpUrl } from '@/utils';
 import { DEX } from '@/constant';
 import { DrawerProps, Tooltip } from 'antd';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 const isTab = getUiType().isTab;
 
 const TokenCost = ({
@@ -147,6 +148,7 @@ const Transaction = forwardRef<HTMLDivElement, TransactionProps>(
           <div className="flex items-center text-12 font-medium text-r-neutral-title-1">
             {isPending && (
               <Tooltip
+                getPopupContainer={getParentPopupContainer}
                 title={t('page.swap.pendingTip')}
                 classNames={{ arrow: 'hidden' }}
               >
@@ -164,6 +166,7 @@ const Transaction = forwardRef<HTMLDivElement, TransactionProps>(
             )}
             {isCompleted && (
               <Tooltip
+                getPopupContainer={getParentPopupContainer}
                 title={t('page.swap.completedTip')}
                 classNames={{ arrow: 'hidden' }}
               >

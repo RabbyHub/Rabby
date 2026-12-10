@@ -27,6 +27,7 @@ import { copyAddress } from '@/ui/utils/clipboard';
 import { useSignStore } from '@/ui/state/sign';
 import styles from './Values.module.css';
 import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const Boolean = ({ value }: { value: boolean }) => {
   return <>{value ? 'Yes' : 'No'}</>;
@@ -284,6 +285,7 @@ const TokenLabel = ({
     >
       {isFake && (
         <Tooltip
+          getPopupContainer={getParentPopupContainer}
           align={APPROVAL_TOOLTIP_ALIGN}
           classNames={{ root: 'w-[max-content]' }}
           title={t('page.signTx.fakeTokenAlert')}
@@ -293,6 +295,7 @@ const TokenLabel = ({
       )}
       {isScam && (
         <Tooltip
+          getPopupContainer={getParentPopupContainer}
           align={APPROVAL_TOOLTIP_ALIGN}
           classNames={{ root: 'w-[max-content]' }}
           title={t('page.signTx.scamTokenAlert')}
@@ -320,6 +323,7 @@ const Address = ({
   return (
     <div className={clsx(styles.address, 'value-address relative')}>
       <Tooltip
+        getPopupContainer={getParentPopupContainer}
         align={APPROVAL_TOOLTIP_ALIGN}
         title={address}
         classNames={{ root: 'w-[max-content]' }}
@@ -360,6 +364,7 @@ const AddressWithCopy = ({
   return (
     <div className={clsx(styles.address, 'value-address relative')} id={id}>
       <Tooltip
+        getPopupContainer={getParentPopupContainer}
         align={APPROVAL_TOOLTIP_ALIGN}
         title={address}
         classNames={{ root: 'w-[max-content]' }}

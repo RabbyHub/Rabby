@@ -45,6 +45,7 @@ import { ReactComponent as RcIconSend } from '@/ui/assets/dashboard/panel/send-c
 import { ReactComponent as RcIconSwap } from '@/ui/assets/dashboard/panel/swap-cc.svg';
 import { ReactComponent as RcIconBridge } from '@/ui/assets/tokenDetail/more-bridge.svg';
 import { ReactComponent as RcIconReceive } from '@/ui/assets/dashboard/panel/receive-cc.svg';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 const isDesktop = getUiType().isDesktop;
 const PAGE_COUNT = 10;
 
@@ -604,6 +605,7 @@ const TokenDetail = ({
                 />
                 <div className="relative">
                   <Tooltip
+                    getPopupContainer={getParentPopupContainer}
                     align={{ viewportOffset: [50, 0, 0, 0] }}
                     destroyOnHidden
                     classNames={{ root: 'w-[max-content]' }}
@@ -622,6 +624,7 @@ const TokenDetail = ({
               {tokenWithAmount.amount ? (
                 <div className="relative">
                   <Tooltip
+                    getPopupContainer={getParentPopupContainer}
                     align={{ viewportOffset: [50, 0, 0, 0] }}
                     destroyOnHidden
                     title={`≈ $${(

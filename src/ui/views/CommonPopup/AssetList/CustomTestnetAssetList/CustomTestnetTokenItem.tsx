@@ -12,6 +12,7 @@ import { ReactComponent as RcIconExternal } from 'ui/assets/tokenDetail/IconJump
 import { ReactComponent as IconCopy } from 'ui/assets/tokenDetail/IconCopy.svg';
 import { getAddressScanLink } from '@/utils';
 import { copyAddress } from '@/ui/utils/clipboard';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 export interface Props {
   item: CustomTestnetToken;
   hideChain?: boolean;
@@ -33,7 +34,11 @@ export const TokenItemAsset: React.FC<Props> = ({ item, hideChain }) => {
           fallback={IconUnknown}
           preview={false}
         />
-        <Tooltip title={chain?.name} classNames={{ root: 'w-[max-content]' }}>
+        <Tooltip
+          getPopupContainer={getParentPopupContainer}
+          title={chain?.name}
+          classNames={{ root: 'w-[max-content]' }}
+        >
           <img
             className="w-16 h-16 absolute right-[-2px] bottom-[-2px] rounded-full"
             src={chain?.logo || IconUnknown}

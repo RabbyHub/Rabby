@@ -21,6 +21,7 @@ import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import GnosisWrongChainAlertBar from '../GnosisWrongChainAlertBar';
 import { useGnosisNetworks } from '@/ui/hooks/useGnosisNetworks';
 import styles from './index.module.css';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface CurrentConnectionProps {
   onChainChange?: (chain: CHAINS_ENUM) => void;
@@ -183,6 +184,7 @@ export const CurrentConnection = memo((props: CurrentConnectionProps) => {
                   ></FallbackSiteLogo>
                   {site.isMetamaskMode ? (
                     <Tooltip
+                      getPopupContainer={getParentPopupContainer}
                       placement="top"
                       align={{
                         offset: [0, -4],
@@ -267,6 +269,7 @@ export const CurrentConnection = memo((props: CurrentConnectionProps) => {
                 ></FallbackSiteLogo>
                 {site.isMetamaskMode ? (
                   <Tooltip
+                    getPopupContainer={getParentPopupContainer}
                     placement="top"
                     align={{
                       offset: [0, -4],

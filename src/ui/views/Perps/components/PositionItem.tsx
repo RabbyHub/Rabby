@@ -15,6 +15,7 @@ import { PerpsDisplayCoinName } from './PerpsDisplayCoinName';
 import { DistanceRiskTag } from '../../DesktopPerps/components/UserInfoHistory/PositionsInfo/DistanceRiskTag';
 import { calculateDistanceToLiquidation, formatPerpsPct } from '../utils';
 import { Tooltip } from 'antd';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const formatPct = (v: number) => `${(v * 100).toFixed(2)}%`;
 
@@ -136,6 +137,7 @@ export const PositionItem: React.FC<{
               {side} {leverageText}
             </span>
             <Tooltip
+              getPopupContainer={getParentPopupContainer}
               placement="top"
               title={
                 leverageType === 'cross'

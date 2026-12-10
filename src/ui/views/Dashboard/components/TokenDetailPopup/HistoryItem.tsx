@@ -10,6 +10,7 @@ import { findChain } from '@/utils/chain';
 import { getTxScanLink } from '@/utils';
 import { DesktopTokenChange } from '@/ui/views/DesktopProfile/components/TransactionsTabPane/DesktopTokenChange';
 import { TxHistoryItemRow } from '@/db/schema/history';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const isDesktop = getUiType().isDesktop;
 type HistoryItemProps = {
@@ -43,6 +44,7 @@ export const HistoryItem = ({
       <div className="token-txs-history-card-header">
         {isScam && (
           <Tooltip
+            getPopupContainer={getParentPopupContainer}
             title={t('page.transactions.txHistory.scamToolTip')}
             classNames={{ root: 'w-[max-content]' }}
           >

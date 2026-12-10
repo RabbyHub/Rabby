@@ -6,6 +6,7 @@ import { findChain, findChainByEnum } from '@/utils/chain';
 import { t } from 'i18next';
 import { cn } from '@/ui/utils/cn';
 import styles from './ChainIcon.module.css';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface Props {
   chain: CHAINS_ENUM;
@@ -152,6 +153,7 @@ const ChainIcon = ({
           </div>
         </Tooltip>
         <Tooltip
+          getPopupContainer={getParentPopupContainer}
           placement="top"
           {...tooltipProps}
           title={

@@ -18,6 +18,7 @@ import { clearClipboard } from '@/ui/utils/clipboard';
 
 import { ReactComponent as RcIconArrowCC } from '@/ui/assets/import/arrow-cc.svg';
 import { UI_TYPE } from '@/constant/ui';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const ITEM_H = 52;
 const ROW_COUNT = 3;
@@ -620,6 +621,7 @@ function MnemonicsInputs({
                 onMouseLeave={() => handleMouseLeave(idx)}
               >
                 <Tooltip
+                  getPopupContainer={getParentPopupContainer}
                   classNames={{ root: 'w-[max-content]' }}
                   align={{ offset: [0, 12] }}
                   title={word}

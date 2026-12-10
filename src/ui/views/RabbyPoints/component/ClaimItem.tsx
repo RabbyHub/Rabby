@@ -5,6 +5,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReactComponent as IconInputLoading } from 'ui/assets/rabby-points/loading.svg';
 import styles from './ClaimItem.module.css';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface ClaimItemProps {
   id: number;
@@ -44,6 +45,7 @@ export const ClaimItem = (props: ClaimItemProps) => {
           {props.title}
         </div>
         <Tooltip
+          getPopupContainer={getParentPopupContainer}
           placement="top"
           arrow={{ pointAtCenter: true }}
           styles={{

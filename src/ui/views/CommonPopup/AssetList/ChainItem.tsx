@@ -5,6 +5,7 @@ import React from 'react';
 import { ReactComponent as RcIconInfoCC } from '@/ui/assets/info-cc.svg';
 import { useTranslation } from 'react-i18next';
 import { Tooltip } from 'antd';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 export interface ChainItemType extends DisplayChainWithWhiteLogo {
   percent: number;
@@ -35,7 +36,7 @@ export const ChainItem: React.FC<Props> = ({
         className
       )}
     >
-      <Tooltip title={name}>
+      <Tooltip getPopupContainer={getParentPopupContainer} title={name}>
         <img
           className={clsx('w-16 h-16', {
             'opacity-30': inactive,

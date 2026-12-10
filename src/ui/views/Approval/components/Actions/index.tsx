@@ -28,6 +28,7 @@ import { Account } from '@/background/service/preference';
 import { MultiActionProps } from '../TypedDataActions';
 import { SecurityEngineScopeProvider } from '@/ui/state/securityEngine';
 import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const ActionItem = ({
   isSpeedUp,
@@ -83,6 +84,7 @@ const ActionItem = ({
         <div className="left">
           {isSpeedUp && (
             <Tooltip
+              getPopupContainer={getParentPopupContainer}
               align={APPROVAL_TOOLTIP_ALIGN}
               placement="bottom"
               classNames={{ root: 'w-[max-content]' }}
