@@ -27,7 +27,7 @@ import {
   GasLevel,
   Tx,
 } from 'background/service/openapi';
-import { Account, ChainGas } from 'background/service/preference';
+import { Account } from 'background/service/preference';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
 import { Result } from '@rabby-wallet/rabby-security-engine';
@@ -121,17 +121,14 @@ import {
 } from '@rabby-wallet/rabby-action';
 import { EIP7702Warning } from './EIP7702Warning';
 import { shouldBlockEIP7702Tx } from './shouldBlockEIP7702Tx';
-import { getEIP7702MiniGasLimit } from '@/background/utils/7702';
 import { MultiActionProps } from './TypedDataActions';
 import { getCexInfo } from '@/ui/state/exchange';
 import {
-  buildTempoTransaction,
   calcTempoMaxGasCostRawAmountIn18,
   isTempoBatchSupportedAccountType,
   loadTempoFeeTokenOptionsState,
   isTempoChain,
   listTempoFeeTokenOptionsFromCache,
-  shouldUseTempoTransaction,
   TxWithTempoExtras,
 } from '@/utils/tempo';
 import { supportedDirectSign } from '@/ui/hooks/useMiniApprovalDirectSign';
@@ -142,6 +139,18 @@ import {
 } from '@/ui/views/GasAccount/components/topUpContinuation';
 import { useGasAccountDepositFlowActive } from '@/ui/views/GasAccount/hooks/runtime';
 import { isHyperEvmChain } from '@/utils/hyperEvm';
+import { isActiveSignTxApproval } from './SignTx/core/approvalGuard';
+import {
+  applyGasLevelToTx,
+  resolveEditedRealNonce,
+  toEditedGasLimit,
+} from './SignTx/core/gasEdit';
+import {
+  buildLastTimeGasSelection,
+  buildSignTxResolveParams,
+  buildSigningTxUpdate,
+  buildSubmitTransaction,
+} from './SignTx/core/submit';
 
 interface BasicCoboArgusInfo {
   address: string;
@@ -1434,9 +1443,7 @@ const SignTx = ({
     const approval = await getApproval();
     if (
       explainEpochRef.current !== detailEpoch ||
-      !approval ||
-      approval.id !== approvalId ||
-      approval.data.approvalComponent !== 'SignTx'
+      !isActiveSignTxApproval(approval, approvalId)
     ) {
       return;
     }
@@ -1455,20 +1462,17 @@ const SignTx = ({
     setPreparedActions(actions);
 
     approval.signingTxId &&
-      (await wallet.updateSigningTx(approval.signingTxId, {
-        rawTx: {
+      (await wallet.updateSigningTx(
+        approval.signingTxId,
+        buildSigningTxUpdate({
           nonce: updateNonce ? recommendNonce : tx.nonce,
-        },
-        explain: {
-          ...res,
+          explain: res,
           approvalId: approval.id,
           calcSuccess: !(checkErrors.length > 0),
-        },
-        action: {
           actionData: firstAction.data,
           requiredData: firstAction.requireData,
-        },
-      }));
+        })
+      ));
 
     if (preExecRetryRequest) {
       return { request: preExecRetryRequest, prepareActions };
@@ -1489,14 +1493,8 @@ const SignTx = ({
       const revision = renderTxRevision;
       const isCurrent = () =>
         explainEpochRef.current === epoch && txRevisionRef.current === revision;
-      const isActiveApproval = async () => {
-        const approval = await getApproval();
-        return (
-          !!approval &&
-          approval.id === approvalId &&
-          approval.data.approvalComponent === 'SignTx'
-        );
-      };
+      const isActiveApproval = async () =>
+        isActiveSignTxApproval(await getApproval(), approvalId);
       if (!(await isActiveApproval()) || explainEpochRef.current !== epoch)
         return true;
       if (!isCurrent()) return false;
@@ -1590,9 +1588,7 @@ const SignTx = ({
     if (!isCurrentSecurityEvaluation()) return false;
     const approval = await getApproval();
     return (
-      !!approval &&
-      approval.id === approvalId &&
-      approval.data.approvalComponent === 'SignTx' &&
+      isActiveSignTxApproval(approval, approvalId) &&
       isCurrentSecurityEvaluation()
     );
   };
@@ -1739,9 +1735,7 @@ const SignTx = ({
 
     const approval = await getApproval();
     if (
-      !approval ||
-      approval.id !== approvalId ||
-      approval.data.approvalComponent !== 'SignTx' ||
+      !isActiveSignTxApproval(approval, approvalId) ||
       !isCurrentSecurityEvaluation()
     ) {
       if (!approval || approval.id === approvalId) {
@@ -1769,18 +1763,19 @@ const SignTx = ({
         },
       ],
     });
-    resolveApproval({
-      ...tx,
-      nonce: realNonce || tx.nonce,
-      gas: gasLimit,
-      isSend,
-      traceId: txDetail?.trace_id,
-      signingTxId: approval.signingTxId,
-      pushType: pushInfo.type,
-      lowGasDeadline: pushInfo.lowGasDeadline,
-      reqId,
-      logId: logId.current,
-    });
+    resolveApproval(
+      buildSignTxResolveParams(tx, {
+        nonce: realNonce || tx.nonce,
+        gas: gasLimit,
+        isSend,
+        traceId: txDetail?.trace_id,
+        signingTxId: approval.signingTxId,
+        pushType: pushInfo.type,
+        lowGasDeadline: pushInfo.lowGasDeadline,
+        reqId,
+        logId: logId.current,
+      })
+    );
     wallet.clearPageStateCache();
   };
 
@@ -1808,127 +1803,70 @@ const SignTx = ({
       return;
     }
 
-    const selected: ChainGas = {
-      lastTimeSelect: selectedGas.level === 'custom' ? 'gasPrice' : 'gasLevel',
-    };
-    if (selectedGas.level === 'custom') {
-      if (support1559) {
-        selected.gasPrice = parseInt(tx.maxFeePerGas!);
-        selected.maxPriorityFee = Math.round(maxPriorityFee);
-      } else {
-        selected.gasPrice = parseInt(tx.gasPrice!);
-        selected.maxPriorityFee = null;
-      }
-    } else {
-      selected.gasLevel = selectedGas.level;
-    }
     if (!isSpeedUp && !isCancel && !isSwap) {
-      await wallet.updateLastTimeGasSelection(chainId, selected);
+      await wallet.updateLastTimeGasSelection(
+        chainId,
+        buildLastTimeGasSelection({
+          selectedGas,
+          tx,
+          support1559,
+          maxPriorityFee,
+        })
+      );
     }
-    const tempoTx = tx as TxWithTempoExtras<Tx>;
-    const shouldUseTempoCallsForGasAccount =
-      effectiveGasMethod === 'gasAccount' &&
-      isTempoChain(chain.serverId) &&
-      (currentAccount.type === KEYRING_TYPE.SimpleKeyring ||
-        currentAccount.type === KEYRING_TYPE.HdKeyring);
-    const transaction: TxWithTempoExtras<Tx> = {
-      from: tempoTx.from,
-      to: tempoTx.to,
-      data: tempoTx.data,
-      nonce: tempoTx.nonce,
-      value: tempoTx.value,
-      chainId: tempoTx.chainId,
-      gas: '',
-      type: tempoTx.type,
-      calls: tempoTx.calls,
-      feeToken: tempoTx.feeToken,
-      feePayer: tempoTx.feePayer,
-      feePayerSignature:
-        tempoTx.feePayerSignature === null
-          ? undefined
-          : tempoTx.feePayerSignature,
-      nonceKey: tempoTx.nonceKey,
-      keyAuthorization: tempoTx.keyAuthorization,
-      validBefore: tempoTx.validBefore,
-      validAfter: tempoTx.validAfter,
-    };
-    const shouldUseTempoTx = shouldUseTempoTransaction({
-      tx: (transaction as unknown) as Record<string, unknown>,
+    const submitTransaction = buildSubmitTransaction({
+      tx,
       chainServerId: chain.serverId,
-      isGasAccount: shouldUseTempoCallsForGasAccount,
+      support1559,
+      maxPriorityFee,
+      gasMethod: effectiveGasMethod,
       accountType: currentAccount.type,
     });
-
-    if (support1559) {
-      transaction.maxFeePerGas = tx.maxFeePerGas;
-      transaction.maxPriorityFeePerGas = intToHex(
-        resolve1559MaxPriorityFee(tx.maxFeePerGas, maxPriorityFee)
-      );
-    } else {
-      (transaction as Tx).gasPrice = tx.gasPrice;
-    }
-    const submitTransaction: TxWithTempoExtras<Tx> = shouldUseTempoTx
-      ? (buildTempoTransaction(transaction as any, {
-          stripTopLevelData: true,
-          feePayer: shouldUseTempoCallsForGasAccount,
-        }) as any)
-      : transaction;
-    if (!shouldUseTempoTx) {
-      delete submitTransaction.calls;
-      delete submitTransaction.feePayer;
-      delete submitTransaction.feePayerSignature;
-      delete submitTransaction.nonceKey;
-      delete submitTransaction.keyAuthorization;
-      delete submitTransaction.validBefore;
-      delete submitTransaction.validAfter;
-    }
     const approval = await getApproval();
     if (
-      !approval ||
-      approval.id !== approvalId ||
-      approval.data.approvalComponent !== 'SignTx' ||
+      !isActiveSignTxApproval(approval, approvalId) ||
       !isCurrentSecurityEvaluation()
     )
       return;
 
     approval.signingTxId &&
-      (await wallet.updateSigningTx(approval.signingTxId, {
-        rawTx: {
+      (await wallet.updateSigningTx(
+        approval.signingTxId,
+        buildSigningTxUpdate({
           nonce: realNonce || tx.nonce,
-        },
-        explain: {
-          ...txDetail!,
+          explain: txDetail!,
           approvalId: approval.id,
           calcSuccess: !(checkErrors.length > 0),
-        },
-        action: {
           actionData,
           requiredData: actionRequireData,
-        },
-      }));
+        })
+      ));
+
+    const resolveFields = {
+      nonce: realNonce || tx.nonce,
+      gas: gasLimit,
+      isSend,
+      traceId: txDetail?.trace_id,
+      signingTxId: approval.signingTxId,
+      pushType: pushInfo.type,
+      lowGasDeadline: pushInfo.lowGasDeadline,
+      reqId,
+      logId: logId.current,
+    };
 
     if (currentAccount?.type && WaitingSignComponent[currentAccount.type]) {
       resolveApproval({
-        ...submitTransaction,
-        isSend,
-        nonce: realNonce || tx.nonce,
-        gas: gasLimit,
+        ...buildSignTxResolveParams(submitTransaction, resolveFields),
         uiRequestComponent: WaitingSignComponent[currentAccount.type],
         type: currentAccount.type,
         address: currentAccount.address,
-        traceId: txDetail?.trace_id,
         extra: {
           brandName: currentAccount.brandName,
         },
         $account: currentAccount,
         $ctx: params.$ctx,
-        signingTxId: approval.signingTxId,
-        pushType: pushInfo.type,
-        lowGasDeadline: pushInfo.lowGasDeadline,
-        reqId,
         isGasLess: effectiveGasMethod === 'native' ? useGasLess : false,
         isGasAccount: effectiveGasAccountCanPay,
-        logId: logId.current,
         sig,
       });
 
@@ -1939,18 +1877,7 @@ const SignTx = ({
       return;
     }
 
-    resolveApproval({
-      ...submitTransaction,
-      nonce: realNonce || tx.nonce,
-      gas: gasLimit,
-      isSend,
-      traceId: txDetail?.trace_id,
-      signingTxId: approval.signingTxId,
-      pushType: pushInfo.type,
-      lowGasDeadline: pushInfo.lowGasDeadline,
-      reqId,
-      logId: logId.current,
-    });
+    resolveApproval(buildSignTxResolveParams(submitTransaction, resolveFields));
   };
 
   const handleGasChange = (gas: GasSelectorResponse) => {
@@ -1973,44 +1900,30 @@ const SignTx = ({
     }
     const beforeNonce = realNonce || tx.nonce;
     const afterNonce = intToHex(gas.nonce);
-    const gasLimitHex = enable7702
-      ? getEIP7702MiniGasLimit(intToHex(gas.gasLimit))
-      : intToHex(gas.gasLimit);
-    if (support1559) {
-      const nextMaxFeePerGas = Math.round(gas.price);
-      const nextMaxPriorityFee = resolve1559MaxPriorityFee(
-        nextMaxFeePerGas,
-        gas.maxPriorityFee
-      );
-
-      setTx({
-        ...tx,
-        maxFeePerGas: intToHex(nextMaxFeePerGas),
-        maxPriorityFeePerGas: intToHex(nextMaxPriorityFee),
-        gas: gasLimitHex,
-        nonce: afterNonce,
-      });
-      setMaxPriorityFee(nextMaxPriorityFee);
-    } else {
-      setTx({
-        ...tx,
-        gasPrice: intToHex(Math.round(gas.price)),
-        gas: gasLimitHex,
-        nonce: afterNonce,
-      });
+    const gasLimitHex = toEditedGasLimit(gas.gasLimit, enable7702);
+    const next = applyGasLevelToTx({
+      tx,
+      price: gas.price,
+      maxPriorityFee: gas.maxPriorityFee,
+      gasLimit: gasLimitHex,
+      nonce: afterNonce,
+      support1559,
+    });
+    setTx(next.tx);
+    if (next.maxPriorityFee !== undefined) {
+      setMaxPriorityFee(next.maxPriorityFee);
     }
     setGasLimit(gasLimitHex);
     if (Number(gasLimit) !== new BigNumber(gasLimitHex).toNumber()) {
       setManuallyChangeGasLimit(true);
     }
-    if (!isGnosisAccount) {
-      setRealNonce(afterNonce);
-    } else {
-      if (safeInfo && safeInfo.nonce <= gas.nonce) {
-        setRealNonce(afterNonce);
-      } else {
-        safeInfo && setRealNonce(`0x${safeInfo.nonce.toString(16)}`);
-      }
+    const nextRealNonce = resolveEditedRealNonce({
+      nonce: gas.nonce,
+      isGnosisAccount,
+      safeInfo,
+    });
+    if (nextRealNonce !== undefined) {
+      setRealNonce(nextRealNonce);
     }
     if (beforeNonce !== afterNonce) {
       setNonceChanged(true);
@@ -2021,22 +1934,19 @@ const SignTx = ({
     txRevisionRef.current += 1;
     const beforeNonce = realNonce || tx.nonce;
     const afterNonce = intToHex(gas.nonce);
-    const gasLimitHex = enable7702
-      ? getEIP7702MiniGasLimit(intToHex(gas.gasLimit))
-      : intToHex(gas.gasLimit);
+    const gasLimitHex = toEditedGasLimit(gas.gasLimit, enable7702);
     setTx((prev) => ({ ...prev, gas: gasLimitHex, nonce: afterNonce }));
     setGasLimit(gasLimitHex);
     if (gas.gasLimitEdited || Number(gasLimit) !== Number(gasLimitHex)) {
       setManuallyChangeGasLimit(true);
     }
-    if (!isGnosisAccount) {
-      setRealNonce(afterNonce);
-    } else {
-      if (safeInfo && safeInfo.nonce <= gas.nonce) {
-        setRealNonce(afterNonce);
-      } else {
-        safeInfo && setRealNonce(`0x${safeInfo.nonce.toString(16)}`);
-      }
+    const nextRealNonce = resolveEditedRealNonce({
+      nonce: gas.nonce,
+      isGnosisAccount,
+      safeInfo,
+    });
+    if (nextRealNonce !== undefined) {
+      setRealNonce(nextRealNonce);
     }
     if (beforeNonce !== afterNonce) {
       setNonceChanged(true);

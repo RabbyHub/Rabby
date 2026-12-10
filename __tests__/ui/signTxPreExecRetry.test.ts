@@ -4,6 +4,13 @@ import { runInNewContext } from 'vm';
 import ts from 'typescript';
 import BigNumber from 'bignumber.js';
 import { isEqual } from 'lodash';
+import * as approvalGuard from '@/ui/views/Approval/components/SignTx/core/approvalGuard';
+import * as gasEdit from '@/ui/views/Approval/components/SignTx/core/gasEdit';
+
+jest.mock('@/i18n', () => ({
+  __esModule: true,
+  default: { t: (key: string) => key },
+}));
 
 // Run the real retry pipeline and gas editor without mounting unrelated wallet UI.
 function readCallbacks(file: string, names: string[]) {
@@ -85,6 +92,8 @@ function fixture() {
   const context: Record<string, any> = {
     BigNumber,
     isEqual,
+    ...approvalGuard,
+    ...gasEdit,
     intToHex: (n: number) => `0x${n.toString(16)}`,
     tx,
     chainId: 1,
@@ -101,6 +110,7 @@ function fixture() {
     support1559: false,
     enable7702: false,
     isGnosisAccount: false,
+    safeInfo: null,
     isCoboArugsAccount: false,
     checkTxValueInBalance: true,
     explainEpochRef: { current: 1 },
