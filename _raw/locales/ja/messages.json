@@ -1265,25 +1265,6 @@
           "send": "送信"
         }
       },
-      "rabbyBadge": {
-        "imageLabel": "Rabby バッジ",
-        "title": "Rabbyバッジを受け取る：",
-        "enterClaimCode": "受取コードを入力",
-        "swapTip": "Rabby Wallet内で注目のDEXでスワップを完了する必要があります。",
-        "goToSwap": "スワップに進む",
-        "claim": "受け取る",
-        "viewYourClaimCode": "DeBankで受取コードを確認",
-        "noCode": "このアドレスでは受取コードが有効になっていません",
-        "learnMoreOnDebank": "DeBankで詳細を確認",
-        "rabbyValuedUserNo": "Rabby優良ユーザー No.{{num}}",
-        "claimSuccess": "受け取りに成功しました",
-        "viewOnDebank": "DeBankで表示",
-        "rabbyFreeGasUserNo": "Rabby Free Gas ユーザー No.{{num}}",
-        "freeGasTitle": "Free Gasバッジを受け取る：",
-        "freeGasNoCode": "下のボタンからDeBankに移動し、現在のアドレスで受取コードを取得してください。",
-        "learnMore": "詳細情報",
-        "freeGasTip": "Free Gasを使用してトランザクションに署名してください。ガスが足りない場合は、'Free Gas' ボタンが自動的に表示されます。"
-      },
       "contacts": {
         "noDataLabel": "データなし",
         "noData": "データがありません",
@@ -1347,7 +1328,6 @@
           "connectedDapp": "接続されたDapp",
           "gasTopUp": "ガス補充",
           "searchDapps": "Dappsを検索",
-          "rabbyPoints": "Rabby Points",
           "ecosystem": "エコシステム"
         },
         "settings": {
@@ -2521,61 +2501,6 @@
       "emptySearch": "Dappが見つかりませんでした",
       "searchButton": "検索",
       "searchPlaceholder": "Dapp名を検索"
-    },
-    "rabbyPoints": {
-      "claimItem": {
-        "go": "行く",
-        "claim": "受け取る",
-        "claimed": "受取済み",
-        "disabledTip": "現在は獲得できるポイントがありません",
-        "earnTip": "1日1回の制限があります。00:00 UTC+0以降にポイントを獲得してください。"
-      },
-      "claimModal": {
-        "addressBalance": "ウォレット残高",
-        "claim": "受け取る",
-        "rabbyUser": "Rabby アクティブユーザー",
-        "placeholder": "リファラルコードを入力して追加ポイントを獲得 (オプション)",
-        "MetaMaskSwap": "MetaMask Swap",
-        "snapshotTime": "スナップショット時間: {{time}}",
-        "title": "初期ポイントを申請する",
-        "rabbyDesktopGenesisNft": "Rabby Desktop Genesis NFT",
-        "season2": "シーズン2",
-        "rabbyValuedUserBadge": "Rabby優良ユーザーバッジ",
-        "walletBalance": "ウォレット残高",
-        "cantUseOwnCode": "自分の紹介コードを使用することはできません。",
-        "referral-code": "紹介コード",
-        "activeStats": "アクティブステータス",
-        "invalid-code": "無効なコード"
-      },
-      "referralCode": {
-        "verifyAddressModal": {
-          "verify-address": "アドレスを確認",
-          "cancel": "キャンセル",
-          "please-sign-this-text-message-to-verify-that-you-are-the-owner-of-this-address": "このアドレスの所有者であることを確認するために、このテキストメッセージに署名してください。",
-          "sign": "署名"
-        },
-        "confirm": "確認",
-        "referral-code-already-exists": "紹介コードは既に存在します",
-        "once-set-this-referral-code-is-permanent-and-cannot-change": "設定されると、この紹介コードは永久的で変更できません。",
-        "my-referral-code": "私の紹介コード",
-        "refer-a-new-user-to-get-50-points": "新しいユーザーを紹介して50ポイントを獲得",
-        "set-my-code": "マイコードを設定する",
-        "referral-code-available": "紹介コード利用可能",
-        "referral-code-cannot-be-empty": "紹介コードを空にすることはできません。",
-        "set-my-referral-code": "リファーラルコードを設定する",
-        "referral-code-cannot-exceed-15-characters": "紹介コードは15文字を超えることはできません",
-        "max-15-characters-use-numbers-and-letters-only": "最大 15 文字、数字と文字のみを使用してください。"
-      },
-      "top-100": "トップ 100",
-      "title": "Rabby Points",
-      "share-on": "シェアする",
-      "out-of-x-current-total-points": "{{total}} 点数の合計中",
-      "earn-points": "ポイントを獲得",
-      "referral-code-copied": "紹介コードをコピーしました。",
-      "initialPointsClaimEnded": "初期ポイントの受取期間は終了しました",
-      "firstRoundEnded": "🎉 第1回のRabby Pointsは終了しました",
-      "secondRoundEnded": "🎉 Rabby Points の第2ラウンドが終了しました",
-      "code-set-successfully": "リファーラルコードが正常に設定されました"
     },
     "customTestnet": {
       "CustomTestnetForm": {
