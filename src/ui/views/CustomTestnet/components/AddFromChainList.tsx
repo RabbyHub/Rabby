@@ -260,6 +260,10 @@ const CustomTestnetList = ({
           <div className="chain-list-item relative" key={item.id + 'tooltip'}>
             <Tooltip
               classNames={{ root: 'w-[max-content]' }}
+              // Inside the row, so the tooltip scrolls with the list and is
+              // clipped by it. In document.body it trails the row and shows
+              // over the header.
+              getPopupContainer={(node) => node.parentElement ?? document.body}
               trigger={['click']}
               align={{
                 offset: [0, 22],
