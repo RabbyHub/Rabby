@@ -1389,25 +1389,6 @@
         "empty": "Không tìm thấy NFTs trong các Bộ sưu tập được hỗ trợ",
         "listEmpty": "Bạn chưa có bất kỳ NFT nào."
       },
-      "rabbyBadge": {
-        "claim": "Nhận",
-        "imageLabel": "huy hiệu Rabby",
-        "rabbyFreeGasUserNo": "Người dùng Rabby Free Gas số {{num}}",
-        "enterClaimCode": "Nhập mã nhận thưởng",
-        "viewOnDebank": "Xem trên DeBank",
-        "viewYourClaimCode": "Xem mã nhận thưởng của bạn trên DeBank",
-        "rabbyValuedUserNo": "Người dùng Rabby danh giá số {{num}}",
-        "learnMore": "Tìm hiểu thêm",
-        "title": "Nhận Rabby Badge cho",
-        "freeGasTip": "Vui lòng ký một giao dịch bằng cách sử dụng Free Gas. Nút 'Free Gas' sẽ xuất hiện tự động khi gas của bạn không đủ.",
-        "freeGasTitle": "Nhận Free Gas Badge cho",
-        "noCode": "Bạn chưa kích hoạt mã nhận thưởng cho địa chỉ này.",
-        "learnMoreOnDebank": "Tìm hiểu thêm trên DeBank",
-        "goToSwap": "Đi đến Swap",
-        "claimSuccess": "Nhận thành công",
-        "freeGasNoCode": "Trước tiên, hãy nhấn nút bên dưới để mở DeBank và nhận mã thưởng bằng địa chỉ hiện tại.",
-        "swapTip": "Bạn cần hoàn thành một giao dịch hoán đổi với dex nổi bật trong Rabby Wallet trước."
-      },
       "contacts": {
         "noDataLabel": "không có dữ liệu",
         "noData": "Không có dữ liệu",

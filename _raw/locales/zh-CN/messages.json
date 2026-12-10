@@ -209,25 +209,6 @@
         "oldContactList": "旧联系人列表",
         "oldContactListDescription": "由于联系人功能和观察地址合并，旧的联系人数据备份于此。后续我们会删除该列表。如果你需要继续使用，请及时添加为联系人"
       },
-      "rabbyBadge": {
-        "claim": "领取",
-        "claimSuccess": "领取成功",
-        "enterClaimCode": "输入领取码",
-        "goToSwap": "完成兑换",
-        "imageLabel": "Rabby 徽章",
-        "learnMoreOnDebank": "在 DeBank 上了解更多",
-        "noCode": "你尚未激活该地址的领取码",
-        "rabbyValuedUserNo": "Rabby 尊享用户 No.{{num}}",
-        "swapTip": "你需要先在 Rabby Wallet 中通过知名 DEX 完成一笔兑换。",
-        "title": "领取 Rabby 徽章",
-        "viewOnDebank": "在 DeBank 上查看",
-        "viewYourClaimCode": "在 DeBank 上查看你的领取码",
-        "freeGasTitle": "领取 Free Gas 徽章",
-        "freeGasTip": "请用 Free Gas 签署一笔交易。当你的 Gas 不足时，“Free Gas”按钮会自动出现。",
-        "learnMore": "了解更多",
-        "freeGasNoCode": "请先点击下方按钮访问 DeBank，并使用当前地址获取领取码。",
-        "rabbyFreeGasUserNo": "Rabby Free Gas 用户 No.{{num}}"
-      },
       "security": {
         "comingSoon": "更多功能即将推出",
         "nftApproval": "NFT 授权",

@@ -1262,25 +1262,6 @@
           "send": "Enviar"
         }
       },
-      "rabbyBadge": {
-        "imageLabel": "medalha Rabby",
-        "title": "Reivindique a Medalha Rabby para",
-        "enterClaimCode": "Digite o código de reivindicação",
-        "swapTip": "Você precisa concluir uma troca com uma dex notável dentro da Rabby Wallet primeiro.",
-        "goToSwap": "Ir para a Troca",
-        "claim": "Reivindicar",
-        "viewYourClaimCode": "Ver seu código de reivindicação",
-        "noCode": "Você ainda não ativou o código de reivindicação para este endereço",
-        "learnMoreOnDebank": "Saiba mais no DeBank",
-        "rabbyValuedUserNo": "Usuário Valorizado Rabby Nº {{num}}",
-        "claimSuccess": "Reivindicação bem-sucedida",
-        "viewOnDebank": "Ver no DeBank",
-        "learnMore": "Saiba mais",
-        "freeGasTitle": "Resgatar Free Gas Badge para",
-        "freeGasTip": "Por favor, assine uma transação usando Free Gas. O botão 'Free Gas' aparecerá automaticamente quando o seu gás não for suficiente.",
-        "freeGasNoCode": "Clique no botão abaixo para visitar o DeBank e obter o código de reivindicação usando seu endereço atual primeiro.",
-        "rabbyFreeGasUserNo": "Usuário Rabby Free Gas Nº {{num}}"
-      },
       "contacts": {
         "noDataLabel": "sem dados",
         "noData": "Sem dados",

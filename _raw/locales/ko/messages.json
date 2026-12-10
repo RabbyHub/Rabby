@@ -1389,25 +1389,6 @@
         "listEmpty": "아직 NFT를 받지 못했습니다.",
         "empty": "지원되는 컬렉션에서 NFT가 발견되지 않았습니다."
       },
-      "rabbyBadge": {
-        "learnMoreOnDebank": "DeBank에서 자세히 알아보세요",
-        "noCode": "이 주소에 대한 수령 코드를 활성화하지 않았습니다.",
-        "rabbyValuedUserNo": "Rabby 우수 사용자 No.{{num}}",
-        "enterClaimCode": "수령 코드 입력",
-        "claim": "수령",
-        "viewOnDebank": "DeBank에서 보기",
-        "rabbyFreeGasUserNo": "Rabby Free Gas 사용자 번호.{{num}}",
-        "claimSuccess": "수령 성공",
-        "goToSwap": "스왑 하러 가기",
-        "learnMore": "자세히 알아보기",
-        "imageLabel": "rabby 배지",
-        "title": "Rabby 배지를 수령하세요.",
-        "viewYourClaimCode": "DeBank에서 수령 코드를 확인하세요.",
-        "freeGasTip": "트랜잭션을 Free Gas를 사용하여 서명해 주세요. 가스가 부족할 때 'Free Gas' 버튼이 자동으로 나타납니다.",
-        "freeGasNoCode": "아래 버튼을 클릭하여 DeBank를 방문하고 현재 주소를 사용하여 클레임 코드를 가져오세요.",
-        "swapTip": "Rabby Wallet 내에서 주목할 만한 dex와 스왑을 완료해야 합니다.",
-        "freeGasTitle": "Free Gas Badge 받기"
-      },
       "contacts": {
         "noData": "데이터 없음",
         "noDataLabel": "데이터 없음",

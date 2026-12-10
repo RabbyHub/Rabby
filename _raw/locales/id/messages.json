@@ -1389,25 +1389,6 @@
         "empty": "Tidak ada NFT yang ditemukan di Koleksi yang didukung",
         "listEmpty": "Anda belum mendapatkan NFT apapun."
       },
-      "rabbyBadge": {
-        "learnMore": "Pelajari Lebih Lanjut",
-        "enterClaimCode": "Masukkan kode klaim",
-        "imageLabel": "badge Rabby",
-        "title": "Klaim Lencana Rabby untuk",
-        "claim": "Klaim",
-        "goToSwap": "Pergi ke Swap",
-        "freeGasTitle": "Klaim Free Gas Badge untuk",
-        "swapTip": "Anda perlu menyelesaikan pertukaran dengan dex terkemuka dalam Rabby Wallet terlebih dahulu.",
-        "freeGasTip": "Silakan tanda tangani transaksi menggunakan Free Gas. Tombol 'Free Gas' akan muncul secara otomatis ketika gas Anda tidak cukup.",
-        "rabbyFreeGasUserNo": "Rabby Free Gas Pengguna No.{{num}}",
-        "rabbyValuedUserNo": "Pengguna Rabby Terpilih No.{{num}}",
-        "noCode": "Anda belum mengaktifkan kode klaim untuk alamat ini.",
-        "learnMoreOnDebank": "Pelajari lebih lanjut di DeBank",
-        "viewOnDebank": "Lihat di DeBank",
-        "viewYourClaimCode": "Lihat kode klaim Anda di DeBank",
-        "claimSuccess": "Klaim Berhasil",
-        "freeGasNoCode": "Silakan klik tombol di bawah untuk mengunjungi DeBank dan dapatkan kode klaim menggunakan alamat Anda saat ini terlebih dahulu."
-      },
       "contacts": {
         "noData": "Tidak ada data",
         "oldContactList": "Daftar Kontak Lama",

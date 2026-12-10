@@ -1262,25 +1262,6 @@
           "send": "Gönder"
         }
       },
-      "rabbyBadge": {
-        "imageLabel": "rabby rozeti",
-        "title": "Şu adres için Rabby Rozetini al",
-        "enterClaimCode": "Talep kodunu girin",
-        "swapTip": "Önce Rabby Cüzdanı ile tanınmış bir dex'te takas yapmanız gerekiyor.",
-        "goToSwap": "Takasa Git",
-        "claim": "Talep Et",
-        "viewYourClaimCode": "Talep kodunuzu görüntüleyin",
-        "noCode": "Bu adres için talep kodunu aktive etmediniz",
-        "learnMoreOnDebank": "DeBank'ta daha fazla bilgi edinin",
-        "rabbyValuedUserNo": "Rabby değerli kullanıcı No.{{num}}",
-        "claimSuccess": "Talep Başarılı",
-        "viewOnDebank": "DeBank'ta Görüntüle",
-        "learnMore": "Daha Fazla Bilgi Edinin",
-        "freeGasTitle": "Free Gas Badge al",
-        "freeGasNoCode": "Lütfen aşağıdaki düğmeye tıklayarak DeBank'i ziyaret edin ve ilk önce mevcut adresinizi kullanarak talep kodunu alın.",
-        "rabbyFreeGasUserNo": "Rabby Free Gas Kullanıcısı No.{{num}}",
-        "freeGasTip": "Free Gas kullanarak bir işlem imzalayın. Gas'ınız yetersiz olduğunda 'Free Gas' düğmesi otomatik olarak görünür."
-      },
       "contacts": {
         "noDataLabel": "veri yok",
         "noData": "Veri yok",

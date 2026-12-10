@@ -1265,25 +1265,6 @@
           "send": "Відправити"
         }
       },
-      "rabbyBadge": {
-        "imageLabel": "Rabby Badge",
-        "title": "Вимагайте Rabby Badge для",
-        "enterClaimCode": "Введіть код вимоги",
-        "swapTip": "Спочатку вам потрібно виконати свап через DEX у гаманці Rabby Wallet.",
-        "goToSwap": "Перейти до свапу",
-        "claim": "Отримати",
-        "viewYourClaimCode": "Переглянути код вашої заявки",
-        "noCode": "Ви не активували код претензії для цієї адреси",
-        "learnMoreOnDebank": "Дізнатися більше на DeBank",
-        "rabbyValuedUserNo": "Цінний користувач Rabby No.{{num}}",
-        "claimSuccess": "Успіх заявки",
-        "viewOnDebank": "Переглянути у DeBank",
-        "learnMore": "Дізнатися більше",
-        "rabbyFreeGasUserNo": "Користувач Rabby Free Gas №{{num}}",
-        "freeGasTitle": "Отримати значок Free Gas для",
-        "freeGasTip": "Будь ласка, підпишіть транзакцію, використовуючи Free Gas. Кнопка 'Free Gas' з'явиться автоматично, коли вам не вистачає газу.",
-        "freeGasNoCode": "Будь ласка, натисніть кнопку нижче, щоб відвідати DeBank і спочатку отримати код запиту, використовуючи вашу поточну адресу."
-      },
       "contacts": {
         "noDataLabel": "немає даних",
         "noData": "Немає даних",

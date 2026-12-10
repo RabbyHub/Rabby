@@ -965,25 +965,6 @@
           "sendTooltip": "Seuls les NFT ERC-721 et ERC-1155 sont pris en charge pour le moment"
         }
       },
-      "rabbyBadge": {
-        "claim": "Réclamer",
-        "claimSuccess": "Réclamation réussie",
-        "enterClaimCode": "Saisir le code de réclamation",
-        "goToSwap": "Aller à l'échange",
-        "imageLabel": "Rabby Badge",
-        "learnMoreOnDebank": "En savoir plus sur DeBank",
-        "noCode": "Vous n'avez pas activé le code de réclamation pour cette adresse",
-        "rabbyValuedUserNo": "Utilisateur privilégié de Rabby n° {{num}}",
-        "swapTip": "Vous devez d'abord effectuer un swap avec un DEX reconnu dans Rabby Wallet.",
-        "title": "Réclamer le badge Rabby pour",
-        "viewOnDebank": "Voir sur DeBank",
-        "viewYourClaimCode": "Afficher votre code de réclamation sur DeBank",
-        "freeGasTitle": "Réclamer le Free Gas Badge pour",
-        "freeGasTip": "Signez une transaction avec Free Gas. Le bouton 'Free Gas' s'affichera automatiquement lorsque vous n'aurez pas assez de gas.",
-        "learnMore": "En savoir plus",
-        "rabbyFreeGasUserNo": "Utilisateur Rabby Free Gas n°{{num}}",
-        "freeGasNoCode": "Veuillez cliquer sur le bouton ci-dessous pour visiter DeBank et obtenir le code de réclamation en utilisant d'abord votre adresse actuelle."
-      },
       "recentConnection": {
         "connected": "Connecté",
         "connectedDapp": "Rabby n'est pas connecté à la dApp actuelle. Pour vous connecter, trouvez le bouton de connexion sur la page web de la dApp et cliquez dessus.",

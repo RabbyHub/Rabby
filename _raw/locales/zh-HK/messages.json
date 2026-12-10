@@ -209,25 +209,6 @@
         "oldContactList": "舊聯絡人清單",
         "oldContactListDescription": "由於聯絡人功能和觀察地址合併，舊的聯絡人資料會備份於此。後續我們會刪除該清單。如果你需要繼續使用，請及時新增為聯絡人。"
       },
-      "rabbyBadge": {
-        "claim": "領取",
-        "claimSuccess": "領取成功",
-        "enterClaimCode": "輸入領取碼",
-        "goToSwap": "完成兌換",
-        "imageLabel": "Rabby 徽章",
-        "learnMoreOnDebank": "在 DeBank 上了解更多",
-        "noCode": "你尚未啟用該地址的領取碼",
-        "rabbyValuedUserNo": "Rabby 尊享用戶 No.{{num}}",
-        "swapTip": "你需要先在 Rabby Wallet 中透過知名 DEX 完成一筆兌換。",
-        "title": "領取 Rabby 徽章",
-        "viewOnDebank": "在 DeBank 上查看",
-        "viewYourClaimCode": "在 DeBank 上查看你的領取碼",
-        "freeGasTitle": "領取 Free Gas 徽章",
-        "freeGasTip": "請用 Free Gas 簽署一筆交易。當你的 Gas 不足時，「Free Gas」按鈕會自動出現。",
-        "learnMore": "了解更多",
-        "freeGasNoCode": "請先點擊下方按鈕前往 DeBank，並使用目前地址取得領取碼。",
-        "rabbyFreeGasUserNo": "Rabby Free Gas 用戶 No.{{num}}"
-      },
       "security": {
         "comingSoon": "更多功能即將推出",
         "nftApproval": "NFT 授權",
