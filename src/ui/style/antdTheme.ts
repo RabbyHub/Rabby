@@ -296,9 +296,7 @@ const makeAntdConfig = (palette: Palette): ConfigProviderProps => ({
   inputNumber: { classNames: S.inputNumber },
   menu: { classNames: S.menu },
   message: { classNames: S.message },
-  // antd 6 moves focus to the first button or input of a modal when it opens,
-  // which shows its `:focus` style. antd 4 focused the dialog itself.
-  modal: { classNames: S.modal, focusable: { trap: false } },
+  modal: { classNames: S.modal },
   popover: { classNames: S.popover },
   select: { classNames: S.select },
   slider: { classNames: S.slider },

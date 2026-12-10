@@ -185,8 +185,8 @@
   background-color: var(--rabby-custom-ant-modal-mask);
 }
 /*
- * A modal takes focus when it opens (`antdConfig` in style/antdTheme.ts); antd
- * 4 drew no ring for that.
+ * A modal with nothing focusable in it takes focus itself when it opens; antd 4
+ * drew no ring for that.
  */
 .ant-modal:focus-visible {
   outline: none;
