@@ -18,23 +18,40 @@ export const wrapModalPromise = <T extends WrappedComponentProps>(
   const div = document.createElement('div');
   document.body.appendChild(div);
   const root = createRoot(div);
+  // After the close animation.
+  const destroy = () => {
+    setTimeout(() => {
+      root.unmount();
+      div.remove();
+    }, 1000);
+  };
 
   return new Promise<void>((resolve, reject) => {
+    // A caller's own onFinished / onCancel replaces resolve / reject.
+    const handleFinished = (...args: any[]) => {
+      destroy();
+      if (props.onFinished) {
+        props.onFinished(...args);
+      } else {
+        resolve();
+      }
+    };
     const handleCancel = () => {
-      setTimeout(() => {
-        root.unmount();
-        div.parentElement?.removeChild(div);
-      }, 1000);
-      reject();
+      destroy();
+      if (props.onCancel) {
+        props.onCancel();
+      } else {
+        reject();
+      }
     };
 
     root.render(
       <AntdProvider>
         {/* @ts-expect-error we know T would be valid */}
         <Component
-          onFinished={resolve as () => void}
-          onCancel={handleCancel}
           {...props}
+          onFinished={handleFinished}
+          onCancel={handleCancel}
         />
       </AntdProvider>
     );
