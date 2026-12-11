@@ -709,6 +709,12 @@ const flowContext = flow
           signingOperation,
         });
       } catch (error) {
+        if (uiRequestComponent === 'BurnerWaiting') {
+          // the request must not outlive the approval it was shown in
+          keyringService
+            .getKeyringsByType(KEYRING_CLASS.HARDWARE.BURNER)
+            .forEach((keyring) => keyring.cancel());
+        }
         if (waitingKeyring && keyringService.isUnlocked()) {
           if (activeAttempts) {
             void Promise.resolve(waitingKeyring.cancel()).catch(console.error);

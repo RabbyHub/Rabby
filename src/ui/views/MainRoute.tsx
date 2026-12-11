@@ -42,6 +42,7 @@ import { ImportCoinbase } from './ImportCoinbase/ImportCoinbase';
 import { DappSearchPage } from './DappSearch';
 import RabbyPoints from './RabbyPoints';
 import { ImKeyConnect } from './ImportHardware/ImKeyConnect';
+import { BurnerConnect } from './ImportHardware/BurnerConnect';
 import InputMnemonics from './ImportMnemonics/InputMnemonics';
 import ImportHardware from './ImportHardware';
 import { CustomTestnet } from './CustomTestnet';
@@ -64,6 +65,7 @@ import { NewUserSetPassword } from './NewUserImport/SetPassword';
 import { NewUserImportGnosisAddress } from './NewUserImport/ImportGnosisAddress';
 import { NewUserImportLedger } from './NewUserImport/ImportLedger';
 import { NewUserImportImKey } from './NewUserImport/ImportImKey';
+import { NewUserImportBurner } from './NewUserImport/ImportBurner';
 import { NewUserImportKeystone } from './NewUserImport/ImportKeystone';
 import { NewUserImportOneKey } from './NewUserImport/ImportOnekey';
 import { BackupSeedPhrase } from './NewUserImport/BackupSeedPhrase';
@@ -193,6 +195,13 @@ const Main = () => {
           <NewUserImportOneKey />
         </Route>
 
+        <Route
+          exact
+          path={`/new-user/import/hardware/${KEYRING_CLASS.HARDWARE.BURNER}`}
+        >
+          <NewUserImportBurner />
+        </Route>
+
         <Route exact path="/new-user/import/hardware/:type">
           <NewUserImportHardware />
         </Route>
@@ -252,6 +261,9 @@ const Main = () => {
         </PrivateRoute>
         <PrivateRoute exact path="/import/hardware/imkey-connect">
           <ImKeyConnect />
+        </PrivateRoute>
+        <PrivateRoute exact path="/import/hardware/burner">
+          <BurnerConnect />
         </PrivateRoute>
         <PrivateRoute exact path="/import/hardware/keystone">
           <KeystoneConnect />

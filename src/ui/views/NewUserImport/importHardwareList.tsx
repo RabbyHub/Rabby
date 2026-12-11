@@ -53,6 +53,10 @@ export const ImportHardwareList = () => {
         type: KEYRING_CLASS.HARDWARE.BITBOX02,
         logo: WALLET_BRAND_CONTENT[WALLET_BRAND_TYPES.BITBOX02].icon,
       },
+      {
+        type: KEYRING_CLASS.HARDWARE.BURNER,
+        logo: WALLET_BRAND_CONTENT[WALLET_BRAND_TYPES.BURNER].icon,
+      },
 
       {
         type: KEYRING_CLASS.HARDWARE.KEYSTONE,
@@ -86,6 +90,7 @@ export const ImportHardwareList = () => {
       case KEYRING_CLASS.HARDWARE.GRIDPLUS:
       case KEYRING_CLASS.HARDWARE.BITBOX02:
       case KEYRING_CLASS.HARDWARE.IMKEY:
+      case KEYRING_CLASS.HARDWARE.BURNER:
         history.push({
           pathname: `/new-user/import/${type}/set-password`,
           search: brand ? obj2query({ brand }) : '',

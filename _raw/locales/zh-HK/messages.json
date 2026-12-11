@@ -597,6 +597,14 @@
       "noNft": "無 NFT"
     },
     "newAddress": {
+      "burner": {
+        "title": "連接 Burner",
+        "readTip": "讀取卡片地址。無需 PIN 碼：在手機上確認，然後將卡片貼近手機。",
+        "read": "讀取卡片",
+        "signTip": "為證明你持有此卡，請使用 PIN 碼簽署一則簡短訊息。在手機上確認，然後將卡片貼近手機。",
+        "sign": "簽名並新增賬戶",
+        "added": "已新增 Burner 卡"
+      },
       "title": "新增地址",
       "importSeedPhrase": "匯入助記詞",
       "importPrivateKey": "匯入私鑰",
@@ -1500,6 +1508,15 @@
       "SwitchReserveGas": "預留 Gas <1 />"
     },
     "signFooterBar": {
+      "burner": {
+        "sign": "使用 Burner 簽名",
+        "tapToSign": "在手機上確認，然後將卡片貼近手機。",
+        "reading": "正在讀取卡片（無需 PIN 碼）。在手機上確認，然後將卡片貼近手機。",
+        "readFailed": "尚未讀取卡片。",
+        "readAgain": "重新讀取卡片",
+        "wrongCard": "此卡中的地址是 {{address}}，並非此賬戶。請使用正確的卡片；沒有傳送 PIN 碼。",
+        "requestGone": "此簽名請求已失效。沒有向卡片傳送任何內容。"
+      },
       "addressTip": {
         "airgap": "AirGap 地址",
         "bitbox": "BitBox02 地址",
@@ -4793,6 +4810,28 @@
     }
   },
   "component": {
+    "BurnerCard": {
+      "scanQr": "用手機相機掃描此 QR 碼，即可將手機用作讀卡器（Arx 提供的 HaLo Gateway）。請保持此視窗開啟。",
+      "connected": "手機已連接",
+      "disconnected": "手機未連接。",
+      "newQr": "顯示新的 QR 碼",
+      "slot": "密鑰插槽 {{keyNo}}",
+      "attempts": "此卡的 PIN 碼錯誤次數：{{used}} / {{max}}",
+      "attemptsUnknown": "卡片未回報 PIN 碼錯誤次數。",
+      "pinPlaceholder": "卡片 PIN 碼",
+      "pinWarning": "PIN 碼輸錯 {{max}} 次後，卡片將永久銷毀。Rabby 每次點擊只會傳送一次你的 PIN 碼，絕不重試。",
+      "error": {
+        "wrongPin": "PIN 碼不正確。卡片已拒絕並記錄了一次失敗嘗試。Burner 卡在 PIN 碼輸錯 {{max}} 次後將永久停用。沒有進行任何重試。",
+        "locked": "由於 PIN 碼錯誤次數過多，卡片已鎖定此密鑰。Rabby 無法解鎖。請停止操作，並聯絡 Burner 檢查此卡。",
+        "wrongCard": "這不是此賬戶的卡片。請使用屬於該賬戶的卡片。",
+        "badSignature": "無法驗證卡片傳回的簽名。",
+        "unknownOutcome": "PIN 碼傳送途中與手機的連接中斷。卡片可能已計算此次嘗試。沒有進行任何重試；再次嘗試前，請先檢查失敗嘗試次數。",
+        "tapFailed": "手機未完成拍卡。卡片可能已收到 PIN 碼；再次嘗試前，請先檢查失敗嘗試次數。",
+        "notConnected": "手機未連接。沒有向卡片傳送任何內容。",
+        "noKey": "在 9 號或 8 號插槽中找不到密鑰。這似乎不是 Burner 卡。",
+        "busy": "包含你的 PIN 碼的請求正在傳送至卡片。如要重試，請發起新的簽名。"
+      }
+    },
     "AccountSearchInput": {
       "noMatchAddress": "沒有匹配地址",
       "AddressItem": {

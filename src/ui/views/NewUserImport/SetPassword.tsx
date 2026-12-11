@@ -167,6 +167,7 @@ export const NewUserSetPassword = () => {
         KEYRING_CLASS.HARDWARE.KEYSTONE,
         KEYRING_CLASS.HARDWARE.BITBOX02,
         KEYRING_CLASS.HARDWARE.IMKEY,
+        KEYRING_CLASS.HARDWARE.BURNER,
       ] as string[]).includes(type)
     ) {
       setStore({
@@ -196,6 +197,7 @@ export const NewUserSetPassword = () => {
       KEYRING_CLASS.HARDWARE.LEDGER,
       KEYRING_CLASS.HARDWARE.KEYSTONE,
       KEYRING_CLASS.HARDWARE.IMKEY,
+      KEYRING_CLASS.HARDWARE.BURNER,
     ] as string[]).includes(type)
       ? 1
       : 2;

@@ -92,7 +92,9 @@
     "^node_modules/toggle-selection",
     "^node_modules/use-sync-external-store",
     "^node_modules/viem",
-    "^node_modules/zustand"
+    "^node_modules/zustand",
+    "^node_modules/@arx-research/libhalo",
+    "^node_modules/qrcode"
   ],
   "addEventListener": [
     "^node_modules/@tanstack/query-core",
@@ -123,7 +125,8 @@
     "^node_modules/react-idle-timer",
     "^node_modules/react-virtuoso",
     "^node_modules/recharts",
-    "^node_modules/resize-observer-polyfill"
+    "^node_modules/resize-observer-polyfill",
+    "^node_modules/@arx-research/libhalo"
   ],
   "chrome": [
     "^node_modules/@metamask/post-message-stream",
@@ -138,6 +141,7 @@
     "^node_modules/@tanstack/query-core"
   ],
   "fetch": [
+    "^node_modules/@arx-research/libhalo",
     "^node_modules/@bitboxswiss/bitbox-api",
     "^node_modules/@coinbase/wallet-sdk",
     "^node_modules/@ethereumjs/util",
@@ -167,12 +171,14 @@
     "^node_modules/@zumer/snapdom",
     "^node_modules/gridplus-sdk",
     "^node_modules/isomorphic-unfetch",
+    "^node_modules/jose",
     "^node_modules/micro-ftch",
     "^node_modules/node-fetch",
     "^node_modules/stream-http",
     "^node_modules/viem"
   ],
   "WebSocket": [
+    "^node_modules/@arx-research/libhalo",
     "^node_modules/@bitboxswiss/bitbox-api",
     "^node_modules/@coinbase/wallet-sdk",
     "^node_modules/@ethersproject/providers",
@@ -189,6 +195,7 @@
     "^node_modules/gridplus-sdk",
     "^node_modules/isomorphic-ws",
     "^node_modules/split-on-first",
-    "^node_modules/viem"
+    "^node_modules/viem",
+    "^node_modules/websocket-as-promised"
   ]
 }

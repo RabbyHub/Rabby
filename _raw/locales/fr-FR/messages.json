@@ -55,6 +55,28 @@
     }
   },
   "component": {
+    "BurnerCard": {
+      "scanQr": "Scannez ce QR code avec l'appareil photo de votre téléphone pour utiliser le téléphone comme lecteur de carte (HaLo Gateway par Arx). Gardez cette fenêtre ouverte.",
+      "connected": "Téléphone connecté",
+      "disconnected": "Le téléphone n'est pas connecté.",
+      "newQr": "Afficher un nouveau QR code",
+      "slot": "Emplacement de clé {{keyNo}}",
+      "attempts": "Saisies de code PIN erroné sur cette carte : {{used}} sur {{max}}",
+      "attemptsUnknown": "La carte n'a pas communiqué son nombre de codes PIN erronés.",
+      "pinPlaceholder": "Code PIN de la carte",
+      "pinWarning": "Après {{max}} codes PIN erronés, la carte est définitivement détruite. Rabby envoie votre code PIN une seule fois par clic et ne réessaie jamais.",
+      "error": {
+        "wrongPin": "Code PIN incorrect. La carte l'a refusé et a compté une tentative échouée. Les cartes Burner sont désactivées définitivement après {{max}} codes PIN erronés. Aucune nouvelle tentative n'a été faite.",
+        "locked": "La carte a verrouillé cette clé après trop de codes PIN erronés. Rabby ne peut pas la déverrouiller. Arrêtez-vous et faites vérifier la carte auprès de Burner.",
+        "wrongCard": "Ce n'est pas la carte de ce compte. Utilisez la carte qui lui correspond.",
+        "badSignature": "La signature de la carte n'a pas pu être vérifiée.",
+        "unknownOutcome": "La connexion avec le téléphone a échoué pendant que le code PIN était en cours d'envoi. La carte a peut-être compté la tentative. Aucune nouvelle tentative n'a été faite ; vérifiez le compteur de tentatives échouées avant de réessayer.",
+        "tapFailed": "Le téléphone n'a pas terminé la lecture de la carte. La carte a peut-être reçu le code PIN ; vérifiez le compteur de tentatives échouées avant de réessayer.",
+        "notConnected": "Le téléphone n'est pas connecté. Rien n'a été envoyé à la carte.",
+        "noKey": "Aucune clé trouvée dans l'emplacement 9 ou 8. Cela ne semble pas être une carte Burner.",
+        "busy": "Une requête contenant votre code PIN est déjà en route vers la carte. Lancez une nouvelle signature pour réessayer."
+      }
+    },
     "AccountSearchInput": {
       "AddressItem": {
         "whitelistedAddressTip": "Adresse sur liste blanche"
@@ -1329,6 +1351,14 @@
       "seedPhraseNotBackedUp": "Portefeuille non sauvegardé"
     },
     "newAddress": {
+      "burner": {
+        "title": "Connecter Burner",
+        "readTip": "Lisez l'adresse de la carte. Aucun code PIN n'est nécessaire : confirmez sur le téléphone et approchez la carte du téléphone.",
+        "read": "Lire la carte",
+        "signTip": "Pour prouver que vous détenez cette carte, signez un court message avec votre code PIN. Confirmez sur le téléphone et approchez la carte du téléphone.",
+        "sign": "Signer et ajouter le compte",
+        "added": "Carte Burner ajoutée"
+      },
       "addContacts": {
         "notAValidAddress": "N'est pas une adresse valide",
         "required": "Veuillez saisir l'adresse",
@@ -1924,6 +1954,15 @@
       "SwitchReserveGas": "Réserver du gas <1 />"
     },
     "signFooterBar": {
+      "burner": {
+        "sign": "Signer avec Burner",
+        "tapToSign": "Confirmez sur le téléphone et approchez la carte du téléphone.",
+        "reading": "Lecture de la carte (sans code PIN). Confirmez sur le téléphone et approchez la carte du téléphone.",
+        "readFailed": "La carte n'a pas encore été lue.",
+        "readAgain": "Relire la carte",
+        "wrongCard": "Cette carte contient {{address}}, et non ce compte. Utilisez la bonne carte ; aucun code PIN n'a été envoyé.",
+        "requestGone": "Cette demande de signature n'est plus active. Rien n'a été envoyé à la carte."
+      },
       "addressTip": {
         "airgap": "Adresse AirGap",
         "bitbox": "Adresse BitBox02",

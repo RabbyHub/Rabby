@@ -389,6 +389,15 @@
       }
     },
     "signFooterBar": {
+      "burner": {
+        "sign": "Ký bằng Burner",
+        "tapToSign": "Xác nhận trên điện thoại và chạm thẻ vào điện thoại.",
+        "reading": "Đang đọc thẻ (không cần mã PIN). Xác nhận trên điện thoại và chạm thẻ vào điện thoại.",
+        "readFailed": "Thẻ chưa được đọc.",
+        "readAgain": "Đọc lại thẻ",
+        "wrongCard": "Thẻ này chứa {{address}}, không phải tài khoản này. Hãy dùng đúng thẻ; chưa có mã PIN nào được gửi.",
+        "requestGone": "Yêu cầu ký này không còn hiệu lực. Chưa có gì được gửi đến thẻ."
+      },
       "gasless": {
         "notEnough": "Số dư Gas không đủ",
         "unavailable": "Số dư Gas của bạn không đủ",
@@ -1775,6 +1784,14 @@
       "starred": "Đã đánh dấu ({{count}})"
     },
     "newAddress": {
+      "burner": {
+        "title": "Kết nối Burner",
+        "readTip": "Đọc địa chỉ của thẻ. Không cần mã PIN: xác nhận trên điện thoại và chạm thẻ vào điện thoại.",
+        "read": "Đọc thẻ",
+        "signTip": "Để chứng minh bạn đang giữ thẻ này, hãy ký một tin nhắn ngắn bằng mã PIN của bạn. Xác nhận trên điện thoại và chạm thẻ vào điện thoại.",
+        "sign": "Ký và thêm tài khoản",
+        "added": "Đã thêm thẻ Burner"
+      },
       "addContacts": {
         "required": "Vui lòng nhập địa chỉ",
         "scanViaPcCamera": "Quét qua camera máy tính",
@@ -4743,6 +4760,28 @@
     }
   },
   "component": {
+    "BurnerCard": {
+      "scanQr": "Quét mã QR này bằng camera điện thoại để dùng điện thoại làm đầu đọc thẻ (HaLo Gateway của Arx). Hãy giữ cửa sổ này mở.",
+      "connected": "Đã kết nối điện thoại",
+      "disconnected": "Điện thoại không được kết nối.",
+      "newQr": "Hiển thị mã QR mới",
+      "slot": "Khe khóa {{keyNo}}",
+      "attempts": "Số lần nhập sai mã PIN trên thẻ này: {{used}} / {{max}}",
+      "attemptsUnknown": "Thẻ không cho biết số lần nhập sai mã PIN.",
+      "pinPlaceholder": "Mã PIN của thẻ",
+      "pinWarning": "Sau {{max}} lần nhập sai mã PIN, thẻ sẽ bị hủy vĩnh viễn. Rabby chỉ gửi mã PIN của bạn một lần cho mỗi lần nhấp và không bao giờ thử lại.",
+      "error": {
+        "wrongPin": "Sai mã PIN. Thẻ đã từ chối và tính một lần thử thất bại. Thẻ Burner bị vô hiệu hóa vĩnh viễn sau {{max}} lần nhập sai mã PIN. Không có thao tác nào được thử lại.",
+        "locked": "Thẻ đã khóa khóa này sau quá nhiều lần nhập sai mã PIN. Rabby không thể mở khóa. Hãy dừng lại và nhờ Burner kiểm tra thẻ.",
+        "wrongCard": "Đây không phải thẻ của tài khoản này. Hãy dùng đúng thẻ thuộc tài khoản này.",
+        "badSignature": "Không thể xác minh chữ ký từ thẻ.",
+        "unknownOutcome": "Kết nối với điện thoại bị lỗi trong khi mã PIN đang được gửi đi. Thẻ có thể đã tính lần thử này. Không có thao tác nào được thử lại; hãy kiểm tra bộ đếm số lần thất bại trước khi thử lại.",
+        "tapFailed": "Điện thoại chưa hoàn tất việc chạm thẻ. Thẻ có thể đã nhận mã PIN; hãy kiểm tra bộ đếm số lần thất bại trước khi thử lại.",
+        "notConnected": "Điện thoại không được kết nối. Chưa có gì được gửi đến thẻ.",
+        "noKey": "Không tìm thấy khóa ở khe 9 hoặc 8. Đây có vẻ không phải thẻ Burner.",
+        "busy": "Một yêu cầu chứa mã PIN của bạn đang được gửi đến thẻ. Hãy bắt đầu một lần ký mới để thử lại."
+      }
+    },
     "AccountSearchInput": {
       "AddressItem": {
         "whitelistedAddressTip": "Địa chỉ được chấp thuận"

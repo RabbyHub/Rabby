@@ -5,6 +5,7 @@ import './style/cssvars.css';
 import './style/cssvars-custom.css';
 import './style/index.less';
 import './app';
+import './utils/burner/themeIcon';
 import { getUiType } from './utils/uiType';
 
 // in mv2, we need to import the app.tsx file delay to avoid ui render problem

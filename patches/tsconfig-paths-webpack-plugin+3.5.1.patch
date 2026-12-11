@@ -1,0 +1,28 @@
+diff --git a/node_modules/tsconfig-paths-webpack-plugin/lib/plugin.js b/node_modules/tsconfig-paths-webpack-plugin/lib/plugin.js
+index 51c5502..91a4ad4 100644
+--- a/node_modules/tsconfig-paths-webpack-plugin/lib/plugin.js
++++ b/node_modules/tsconfig-paths-webpack-plugin/lib/plugin.js
+@@ -69,7 +69,11 @@ function createPluginCallback(matchPath, resolver, absoluteBaseUrl, hook, extens
+     const readJsonAsync = createReadJsonAsync(resolver.fileSystem);
+     return (request, resolveContext, callback) => {
+         const innerRequest = getInnerRequest(resolver, request);
++        // A relative request is never path-mapped. getInnerRequest joins it
++        // with the package-relative path ("./src" + "./utils" -> "src/utils"),
++        // which would otherwise match baseUrl and resolve into the app's src/.
+         if (!innerRequest ||
++            (request.request && request.request.startsWith(".")) ||
+             innerRequest.startsWith(".") ||
+             innerRequest.startsWith("..")) {
+             return callback();
+@@ -109,7 +113,11 @@ function createPluginLegacy(matchPath, resolver, absoluteBaseUrl, target, extens
+     const readJsonAsync = createReadJsonAsync(resolver.fileSystem);
+     return (request, callback) => {
+         const innerRequest = getInnerRequest(resolver, request);
++        // A relative request is never path-mapped. getInnerRequest joins it
++        // with the package-relative path ("./src" + "./utils" -> "src/utils"),
++        // which would otherwise match baseUrl and resolve into the app's src/.
+         if (!innerRequest ||
++            (request.request && request.request.startsWith(".")) ||
+             innerRequest.startsWith(".") ||
+             innerRequest.startsWith("..")) {
+             return callback();

@@ -389,6 +389,15 @@
       }
     },
     "signFooterBar": {
+      "burner": {
+        "sign": "Tandatangani dengan Burner",
+        "tapToSign": "Konfirmasi di ponsel dan tempelkan kartu ke ponsel.",
+        "reading": "Membaca kartu (tanpa PIN). Konfirmasi di ponsel dan tempelkan kartu ke ponsel.",
+        "readFailed": "Kartu belum dibaca.",
+        "readAgain": "Baca kartu lagi",
+        "wrongCard": "Kartu ini menyimpan {{address}}, bukan akun ini. Gunakan kartu yang benar; tidak ada PIN yang dikirim.",
+        "requestGone": "Permintaan tanda tangan ini sudah tidak aktif. Tidak ada yang dikirim ke kartu."
+      },
       "gasless": {
         "unavailable": "Saldo Gas Anda tidak cukup",
         "notEnough": "Saldo gas tidak cukup",
@@ -1775,6 +1784,14 @@
       "noNft": "Tidak ada NFT"
     },
     "newAddress": {
+      "burner": {
+        "title": "Hubungkan Burner",
+        "readTip": "Baca alamat kartu. PIN tidak diperlukan: konfirmasi di ponsel dan tempelkan kartu ke ponsel.",
+        "read": "Baca kartu",
+        "signTip": "Untuk membuktikan bahwa Anda memegang kartu ini, tandatangani pesan singkat dengan PIN Anda. Konfirmasi di ponsel dan tempelkan kartu ke ponsel.",
+        "sign": "Tandatangani dan tambahkan akun",
+        "added": "Kartu Burner ditambahkan"
+      },
       "addContacts": {
         "walletConnectVPN": "WalletConnect akan tidak stabil jika Anda menggunakan VPN.",
         "scanViaPcCamera": "Pindai melalui kamera PC",
@@ -4743,6 +4760,28 @@
     }
   },
   "component": {
+    "BurnerCard": {
+      "scanQr": "Pindai kode QR ini dengan kamera ponsel Anda untuk menggunakan ponsel sebagai pembaca kartu (HaLo Gateway oleh Arx). Biarkan jendela ini tetap terbuka.",
+      "connected": "Ponsel terhubung",
+      "disconnected": "Ponsel tidak terhubung.",
+      "newQr": "Tampilkan kode QR baru",
+      "slot": "Slot kunci {{keyNo}}",
+      "attempts": "Percobaan PIN salah pada kartu ini: {{used}} dari {{max}}",
+      "attemptsUnknown": "Kartu tidak melaporkan jumlah percobaan PIN salahnya.",
+      "pinPlaceholder": "PIN kartu",
+      "pinWarning": "Setelah {{max}} kali PIN salah, kartu akan hancur secara permanen. Rabby mengirim PIN Anda satu kali per klik dan tidak pernah mencoba ulang.",
+      "error": {
+        "wrongPin": "PIN salah. Kartu menolaknya dan menghitung satu percobaan gagal. Kartu Burner dinonaktifkan secara permanen setelah {{max}} kali PIN salah. Tidak ada yang dicoba ulang.",
+        "locked": "Kartu telah mengunci kunci ini setelah terlalu banyak PIN salah. Rabby tidak dapat membukanya. Berhenti dan periksakan kartu ke Burner.",
+        "wrongCard": "Ini bukan kartu milik akun ini. Gunakan kartu yang sesuai dengan akun ini.",
+        "badSignature": "Tanda tangan dari kartu tidak dapat diverifikasi.",
+        "unknownOutcome": "Koneksi ke ponsel gagal saat PIN sedang dikirim. Kartu mungkin telah menghitung percobaan tersebut. Tidak ada yang dicoba ulang; periksa penghitung percobaan gagal sebelum Anda mencoba lagi.",
+        "tapFailed": "Ponsel tidak menyelesaikan penempelan kartu. Kartu mungkin telah menerima PIN; periksa penghitung percobaan gagal sebelum Anda mencoba lagi.",
+        "notConnected": "Ponsel tidak terhubung. Tidak ada yang dikirim ke kartu.",
+        "noKey": "Tidak ada kunci di slot 9 atau 8. Ini tampaknya bukan kartu Burner.",
+        "busy": "Permintaan dengan PIN Anda sudah dalam perjalanan ke kartu. Mulai tanda tangan baru untuk mencoba lagi."
+      }
+    },
     "AccountSearchInput": {
       "AddressItem": {
         "whitelistedAddressTip": "Alamat dalam daftar putih"

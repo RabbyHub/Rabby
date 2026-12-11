@@ -42,6 +42,7 @@ import { filterKeyringData, generateAliasName } from '@/utils/account';
 import * as Sentry from '@sentry/browser';
 import { GET_WALLETCONNECT_CONFIG, allChainIds } from '@/utils/walletconnect';
 import { EthImKeyKeyring } from './eth-imkey-keyring/eth-imkey-keyring';
+import BurnerKeyring from './eth-burner-keyring/eth-burner-keyring';
 import { getKeyringBridge, hasBridge } from './bridge';
 import { getChainList } from '@/utils/chain';
 import {
@@ -156,6 +157,7 @@ export const KEYRING_SDK_TYPES = {
   CoboArgusKeyring,
   CoinbaseKeyring: CoinbaseDiagnosticsKeyring,
   EthImKeyKeyring,
+  BurnerKeyring,
 };
 
 export type KeyringSerializedData<T = any> = {

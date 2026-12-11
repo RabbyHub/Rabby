@@ -54,6 +54,8 @@ export const HardwareBar: React.FC<Props> = ({ address, type, brand }) => {
       // }
     } else if (type === KEYRING_CLASS.HARDWARE.IMKEY) {
       openInternalPageInTab('import/hardware/imkey-connect');
+    } else if (type === KEYRING_CLASS.HARDWARE.BURNER) {
+      openInternalPageInTab('import/hardware/burner');
     }
   });
 

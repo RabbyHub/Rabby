@@ -597,6 +597,14 @@
       "noNft": "无 NFT"
     },
     "newAddress": {
+      "burner": {
+        "title": "连接 Burner",
+        "readTip": "读取卡片地址。无需 PIN 码：在手机上确认，然后将卡片贴近手机。",
+        "read": "读取卡片",
+        "signTip": "为证明你持有此卡，请使用 PIN 码签名一条简短消息。在手机上确认，然后将卡片贴近手机。",
+        "sign": "签名并添加账户",
+        "added": "已添加 Burner 卡"
+      },
       "title": "添加地址",
       "importSeedPhrase": "导入助记词",
       "importPrivateKey": "导入私钥",
@@ -1500,6 +1508,15 @@
       "SwitchReserveGas": "预留 Gas <1 />"
     },
     "signFooterBar": {
+      "burner": {
+        "sign": "使用 Burner 签名",
+        "tapToSign": "在手机上确认，然后将卡片贴近手机。",
+        "reading": "正在读取卡片（无需 PIN 码）。在手机上确认，然后将卡片贴近手机。",
+        "readFailed": "尚未读取卡片。",
+        "readAgain": "重新读取卡片",
+        "wrongCard": "此卡中的地址是 {{address}}，并非当前账户。请使用正确的卡片；未发送 PIN 码。",
+        "requestGone": "此签名请求已失效。未向卡片发送任何内容。"
+      },
       "addressTip": {
         "airgap": "AirGap 地址",
         "bitbox": "BitBox02 地址",
@@ -4793,6 +4810,28 @@
     }
   },
   "component": {
+    "BurnerCard": {
+      "scanQr": "用手机相机扫描此二维码，即可将手机用作读卡器（Arx 提供的 HaLo Gateway）。请保持此窗口打开。",
+      "connected": "手机已连接",
+      "disconnected": "手机未连接。",
+      "newQr": "显示新的二维码",
+      "slot": "密钥槽 {{keyNo}}",
+      "attempts": "此卡的 PIN 码错误次数：{{used}} / {{max}}",
+      "attemptsUnknown": "卡片未报告 PIN 码错误次数。",
+      "pinPlaceholder": "卡片 PIN 码",
+      "pinWarning": "PIN 码输错 {{max}} 次后，卡片将永久销毁。Rabby 每次点击只发送一次你的 PIN 码，绝不重试。",
+      "error": {
+        "wrongPin": "PIN 码错误。卡片已拒绝并记录了一次失败尝试。Burner 卡在 PIN 码输错 {{max}} 次后将永久停用。未进行任何重试。",
+        "locked": "由于 PIN 码错误次数过多，卡片已锁定此密钥。Rabby 无法解锁。请停止操作，并联系 Burner 检查此卡。",
+        "wrongCard": "这不是此账户对应的卡片。请使用属于该账户的卡片。",
+        "badSignature": "无法验证卡片返回的签名。",
+        "unknownOutcome": "PIN 码发送途中与手机的连接中断。卡片可能已将此次尝试计数。未进行任何重试；再次尝试前，请先检查失败尝试计数。",
+        "tapFailed": "手机未完成碰卡。卡片可能已收到 PIN 码；再次尝试前，请先检查失败尝试计数。",
+        "notConnected": "手机未连接。未向卡片发送任何内容。",
+        "noKey": "在 9 号或 8 号槽位中未找到密钥。这似乎不是 Burner 卡。",
+        "busy": "包含你的 PIN 码的请求正在发送至卡片。如需重试，请发起新的签名。"
+      }
+    },
     "AccountSearchInput": {
       "noMatchAddress": "没有匹配地址",
       "AddressItem": {
