@@ -47,7 +47,6 @@ import {
   Tx,
 } from 'background/service/openapi';
 import { PageHeader } from 'ui/component';
-// import { ReactComponent as RcIconSwitchCC } from '@/ui/assets/send-token/switch-cc.svg';
 
 import './style.css';
 import { filterRbiSource, useRbiSource } from '@/ui/utils/ga-event';

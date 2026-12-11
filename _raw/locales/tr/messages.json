@@ -485,8 +485,6 @@
         "loginFirst": "Lütfen önce GasAccount'a giriş yapın",
         "chainNotSupported": "Bu zincir GasAccount tarafından desteklenmiyor",
         "customRPC": "Özel RPC kullanıldığında desteklenmez",
-        "loginTips": "GasAccount girişini tamamlamak için bu işlem iptal edilecektir. Giriş yaptıktan sonra işlemi yeniden oluşturmanız gerekecek.",
-        "depositTips": "GasAccount para yatırma işlemini tamamlamak için, bu işlem iptal edilecektir. Para yatırma işleminden sonra yeniden yapmanız gerekecek.",
         "signWithHardwareWalletToUse": "{{brand}} ile imzalamalısınız"
       },
       "keystone": {
@@ -1079,7 +1077,6 @@
       "process-with-two-step-approve": "İki adımlı onayla devam et",
       "loss-tips": "{{usd}} kaybediyorsunuz. Küçük bir pazarda daha küçük bir miktar deneyin.",
       "no-fees-for-wrap": "Wrap için Rabby ücreti yok",
-      "fetch-best-quote": "En iyi teklifi getiriliyor",
       "two-step-approve": "2 işlemi imzalayarak izni değiştirin",
       "hidden-no-quote-rates_one": "{{count}} oranı kullanılamıyor",
       "hidden-no-quote-rates_other": "{{count}} oranları kullanılamıyor",
@@ -1409,8 +1406,6 @@
       "tokenDetail": {
         "blockedTip": "Engellenen token, token listesinde gösterilmeyecek",
         "blocked": "Engellendi",
-        "selectedCustom": "Bu token Rabby tarafından listelenmemiş. Özel olarak token listesine eklediniz.",
-        "notSelectedCustom": "Bu token Rabby tarafından listelenmemiş. Aktif ederseniz token listesine eklenecek.",
         "customized": "Özelleştirilmiş",
         "scamTx": "Sahte işlem",
         "txFailed": "Başarısız",
@@ -1620,17 +1615,6 @@
         "desc": "Web3'ü kullanmak için cüzdanınıza para yatırın",
         "addAssets": "Varlık ekle"
       }
-    },
-    "nft": {
-      "floorPrice": "Taban Fiyat:",
-      "title": "NFT",
-      "all": "Hepsi",
-      "starred": "Yıldızlı ({{count}})",
-      "empty": {
-        "title": "Yıldızlı NFT Yok",
-        "description": "\"Hepsi\" kısmından NFT seçebilir ve \"Yıldızlı\"'ya ekleyebilirsiniz"
-      },
-      "noNft": "NFT Yok"
     },
     "newAddress": {
       "title": "Adres Ekle",
@@ -2549,37 +2533,6 @@
       "transactionSpeed": "İşlem Hızı"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "earnBtn": "Çok yakında",
-          "socialsTitle": "Katılın",
-          "migrateTitle": "Taşınmak",
-          "migrateDesc": "→",
-          "arcadeBtn": "Hemen oyna",
-          "earnTitle": "Kazanın",
-          "migrateBtn": "Yakında geliyor",
-          "airdrop": "Airdrop",
-          "earnDesc": "$S'nizi stake edin",
-          "airdropBtn": "Puan kazanın",
-          "airdropDesc": "Opera ve Sonic'teki kullanıcılara ~200 milyon S.",
-          "arcadeDesc": "Ücretsiz oyunlar oynayarak S airdrop'u için puan kazanın."
-        },
-        "points": {
-          "today": "Bugün",
-          "referralCodeCopied": "Tavsiye kodu kopyalandı",
-          "sonicArcadeBtn": "Oynamaya başla",
-          "shareOn": "Paylaş",
-          "sonicArcade": "Sonic Arcade",
-          "sonicPoints": "Sonic Points",
-          "referralCode": "Referans kodu",
-          "getReferralCode": "Tavsiye kodunu alın",
-          "errorTitle": "Puanlar yüklenemiyor",
-          "retry": "Tekrar Dene",
-          "errorDesc": "Puanlarınız yüklenirken bir hata oluştu. Lütfen tekrar deneyin.",
-          "pointsDashboardBtn": "Puan kazanmaya başlayın",
-          "pointsDashboard": "Puanlar Kontrol Paneli"
-        }
-      },
       "dbk": {
         "home": {
           "mintNFTDesc": "DBK Chain'in tanığı olun",
@@ -2872,7 +2825,6 @@
         "title": "Cüzdanınız hazır!"
       },
       "importSeedPhrase": {
-        "title": "Kurtarma ifadesini içe aktar",
         "createWallet": "Cüzdan oluşturun",
         "noWallet": "Henüz bir kurtarma ifadeniz veya özel anahtarınız yok mu?"
       },
@@ -3038,8 +2990,6 @@
       "tokenItem": {
         "FDV": "FDV",
         "gasToken": "Gaz Token",
-        "scamWarningTips": "Bu düşük kaliteli bir token ve bir dolandırıcılık olabilir.",
-        "verifyDangerTips": "Bu bir dolandırıcılık tokenıdır.",
         "listBy": "{{name}} tarafından listelendi",
         "Issuedby": "Tarafından verildi"
       },
@@ -3174,10 +3124,6 @@
       "sendToImportedAddress": "İçe aktarılan Adrese Gönder"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "netWorth": "Net değer",
-        "appChainTips": "Hyperliquid ve Polymarket hesapları dahil edilmedi"
-      },
       "UpdateButton": {
         "updating": "Veri güncelleniyor",
         "updatedAgo": "Veri <1/> <2>{{timeText}}</2> <3/> önce güncellendi"
@@ -3612,7 +3558,6 @@
       "deleteAgentModal": "Ajan sayısının en fazlasına ulaştınız. Mevcut bir ajanı silip yeni bir ajan mı oluşturacaksınız?",
       "position": "Pozisyon",
       "availableBalance": "Mevcut: {{balance}}",
-      "learnAboutPerps": "Perps hakkında bilgi edinin",
       "providerFeeTips": "Hyperliquid ücreti: {{fee}}",
       "fundingPayments": "Finansman Ödemeleri",
       "stopLossTipsShort": "Zarar durdurma fiyatı mevcut fiyattan yüksek olmalıdır.",
@@ -3646,7 +3591,6 @@
       "funding": "Finansman oranı",
       "marginCross": "Çapraz Marjin",
       "closeLong": "Uzun pozisyonunu kapat",
-      "logInTips": "Perps ile işlem yapmaya başlamak için adresinizle giriş yapın ve fon yatırın.",
       "takeProfitTipsLong": "Kâr hedefi fiyatı mevcut fiyattan daha yüksek olmalıdır.",
       "review": "İncele",
       "pnl": "Kâr/Zarar",
@@ -3664,7 +3608,6 @@
       "maximumOrderSize": "Maksimum emir miktarı {{amount}}'dır.",
       "cross": "Çapraz marjin",
       "isolated": "İzole Marj",
-      "logInPerpsAccount": "Perps hesabıma giriş yap",
       "openPositionTips": "Süresiz vadeli sözleşmelerin ticareti önemli riskler içerir; bu riskler arasında yüksek kaldıraç ve piyasa oynaklığı nedeniyle yatırımınızın ve teminatınızın ani ve tamamen kaybolma potansiyeli de bulunmaktadır ve tüm kullanıcılar için uygun olmayabilir. Fiyatlar, fonlama oranları ve likidite tarafından etkilenebilir ve bildirim olmadan otomatik likidasyonlara tabi olabilirsiniz. Piyasa verileri Hyperliquid tarafından sağlanmaktadır.",
       "liquidationPriceTips": "Likidasyon fiyatı, marjınız bakım marjı seviyesinin altına düştüğünde borsa tarafından pozisyonunuzun otomatik olarak kapatıldığı ve daha fazla zararın önüne geçilmesi için kullanılan fiyattır.",
       "balanceAvailable": "Bakiyeniz: {{balance}}",
@@ -4070,13 +4013,11 @@
         "marginCross": "Çapraz",
         "sellShort": "Sat / Kısa Pozisyon Aç",
         "endPrice": "Bitiş Fiyatı",
-        "liquidationPriceTooltip": "Pozisyon riski düşük olduğundan şu anda likidasyon fiyatı bulunmuyor. Pozisyonu artırmak veya marjı azaltmak riskinizi artıracaktır.",
         "tpMustBeHigherThanCurrentPrice": "Kar al fiyatı mevcut fiyattan daha yüksek olmalıdır.",
         "invalidTpPrice": "Geçersiz kar al emri fiyatı",
         "tpSl": "Kâr Al / Zarar Durdur",
         "tpSellMustBeHigherThanMidPrice": "Satış emri fiyatı orta fiyattan daha yüksek olmalıdır.",
         "aloTooLargeBuy": "Alo emir fiyatı en iyi satış teklifi fiyatından daha düşük olmalıdır.",
-        "marginRequired": "Gereken Marjin",
         "end": "Son",
         "marginIsolated": "İzole",
         "limitPrice": "Limit Fiyatı",
@@ -4089,12 +4030,9 @@
         "invalidSlPrice": "Geçersiz zarar durdurma fiyatı",
         "sizePerSuborder": "Alt Emir Başına Hacim",
         "slMustBeLowerThanCurrentPrice": "Zarar durdurma fiyatı mevcut fiyattan daha düşük olmalıdır.",
-        "takeProfitExpectedPnL": "Kâr Al: Beklenen PnL",
         "tpBuyMustBeLowerThanMidPrice": "Alım emri fiyatı orta fiyattan daha düşük olmalıdır.",
         "aloTooLargeSell": "Emir fiyatı en iyi alış fiyatından yüksek olmalıdır.",
         "slMustBeHigherThanCurrentPrice": "Zarar durdurma fiyatı mevcut fiyattan yüksek olmalıdır.",
-        "stopLossExpectedPnL": "Stop loss için beklenen PnL",
-        "liquidationPrice": "Likidasyon Fiyatı",
         "runtimeTips": "(5 dk - 24 saat)",
         "buyLong": "Satın Al / Uzun Pozisyon",
         "enableTrading": "Süresiz Vadeli İşlemleri Etkinleştir",

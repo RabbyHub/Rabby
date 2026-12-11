@@ -16,7 +16,6 @@ export type {
   StakingPoolDetailResponseApi,
   StakingPoolListParams,
   StakingPoolListResponseApi,
-  StakingPoolType,
   StakingProtocol,
   StakingToken,
 } from '@/background/service/openapi';

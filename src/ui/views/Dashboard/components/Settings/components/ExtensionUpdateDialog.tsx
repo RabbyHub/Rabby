@@ -1,6 +1,7 @@
 import React from 'react';
 import { Modal } from 'antd';
 import { ExtensionUpdateCard } from './ExtensionUpdateCard';
+import styles from './ExtensionUpdateDialog.module.css';
 
 export const ExtensionUpdateDialog = ({
   visible,
@@ -25,9 +26,9 @@ export const ExtensionUpdateDialog = ({
     destroyOnHidden
     mask={{ closable: true }}
     styles={{ mask: { background: 'rgba(0, 0, 0, 0.4)' } }}
-    className="extension-update-dialog"
+    className={styles.dialog}
   >
-    <div className="popup-settings extension-update-dialog-content">
+    <div className="flex flex-col overflow-auto bg-r-neutral-bg-1">
       <ExtensionUpdateCard
         version={version}
         changelog={changelog}

@@ -485,8 +485,6 @@
         "useGasAccount": "Usar GasAccount",
         "login": "Entrar",
         "loginFirst": "Por favor, faça login no GasAccount primeiro",
-        "loginTips": "Para concluir o login no GasAccount, esta transação será descartada. Você precisará refazê-la após o login.",
-        "depositTips": "Para concluir o depósito do GasAccount, esta transação será descartada. Você precisará refazê-la após o depósito.",
         "signWithHardwareWalletToUse": "Você precisa assinar com {{brand}} para usar"
       },
       "keystone": {
@@ -1064,7 +1062,6 @@
       },
       "max": "MAX",
       "No-available-quote": "Sem cotação disponível",
-      "fetch-best-quote": "Buscando a melhor cotação",
       "from": "De",
       "no-slippage-for-wrap": "Sem slippage para Wrap",
       "source": "Fonte",
@@ -1409,8 +1406,6 @@
       "tokenDetail": {
         "blockedTip": "Tokens bloqueados não serão exibidos na lista de tokens",
         "blocked": "Bloqueado",
-        "selectedCustom": "Este token não é listado pela Rabby. Você o adicionou à lista de tokens personalizados.",
-        "notSelectedCustom": "Este token não é listado pela Rabby. Ele será adicionado à lista de tokens se você ativá-lo.",
         "customized": "Personalizado",
         "scamTx": "Transação Suspeita",
         "txFailed": "Falha na Transação",
@@ -1620,17 +1615,6 @@
         "desc": "Adicione fundos à sua carteira para usar a Web3",
         "addAssets": "Adicionar ativos"
       }
-    },
-    "nft": {
-      "floorPrice": "/ Preço Mínimo:",
-      "title": "NFT",
-      "all": "Todos",
-      "starred": "Favoritos ({{count}})",
-      "empty": {
-        "title": "Nenhum NFT Favorito",
-        "description": "Você pode selecionar NFTs em \"Todos\" e adicioná-los aos \"Favoritos\""
-      },
-      "noNft": "Nenhum NFT"
     },
     "newAddress": {
       "title": "Adicionar um Endereço",
@@ -2546,37 +2530,6 @@
       "transactionSpeed": "Velocidade de Transação"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "earnBtn": "Em breve",
-          "migrateBtn": "Em breve",
-          "arcadeDesc": "Jogue jogos gratuitos para ganhar pontos para o airdrop S.",
-          "airdrop": "Airdrop",
-          "migrateTitle": "Migrar",
-          "arcadeBtn": "Jogar agora",
-          "migrateDesc": "→",
-          "socialsTitle": "Participe",
-          "airdropDesc": "~200 milhões S para usuários no Opera e Sonic.",
-          "airdropBtn": "Ganhe pontos",
-          "earnTitle": "Ganhar",
-          "earnDesc": "Faça stake do seu $S"
-        },
-        "points": {
-          "sonicArcadeBtn": "Comece a jogar",
-          "today": "Hoje",
-          "sonicPoints": "Sonic Points",
-          "pointsDashboard": "Painel de Pontos",
-          "shareOn": "Compartilhar no",
-          "referralCode": "Código de indicação",
-          "sonicArcade": "Sonic Arcade",
-          "referralCodeCopied": "Código de referência copiado",
-          "retry": "Tentar novamente",
-          "getReferralCode": "Obter código de indicação",
-          "errorTitle": "Não foi possível carregar pontos",
-          "pointsDashboardBtn": "Comece a ganhar pontos",
-          "errorDesc": "Houve um erro ao carregar seus pontos. Por favor, tente novamente."
-        }
-      },
       "dbk": {
         "home": {
           "mintNFTBtn": "Mint",
@@ -2869,7 +2822,6 @@
         "extensionTip": "Clique <1/> e depois <3/>"
       },
       "importSeedPhrase": {
-        "title": "Importar frase de recuperação",
         "createWallet": "Criar uma carteira",
         "noWallet": "Ainda não tem a frase de recuperação ou a chave privada?"
       },
@@ -3036,9 +2988,7 @@
         "FDV": "FDV",
         "Issuedby": "Emitido por",
         "gasToken": "Token de Gas",
-        "listBy": "Lista por {{name}}",
-        "verifyDangerTips": "Este é um token de golpe",
-        "scamWarningTips": "Este é um token de baixa qualidade e pode ser um golpe."
+        "listBy": "Lista por {{name}}"
       },
       "searchWeb": {
         "searching": "Resultados para",
@@ -3171,10 +3121,6 @@
       "sendToImportedAddress": "Enviar para Endereço Importado"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "appChainTips": "Hyperliquid & Polymarket Account não incluído",
-        "netWorth": "Patrimônio Líquido"
-      },
       "UpdateButton": {
         "updating": "Atualizando dados",
         "updatedAgo": "Dados atualizados <1/> <2>{{timeText}}</2> <3/> atrás"
@@ -3611,13 +3557,11 @@
       "pending": "Pendente",
       "positions": "Posições",
       "permissionTips": "A abertura de posições não é suportada em sua região.",
-      "learnAboutPerps": "Aprenda sobre Perps",
       "close": "Encerrar posição",
       "stopLossTipsShort": "O preço de stop loss deve ser maior que o preço atual.",
       "leverage": "alavancagem",
       "fee": "Taxa",
       "stopLossWhen": "Definir preço de stop loss",
-      "logInPerpsAccount": "Faça login na minha conta Perps",
       "autoClose": "Fechamento automático",
       "yourPosition": "Sua Posição",
       "closeShort": "Fechar posição curta",
@@ -3627,7 +3571,6 @@
       "leverageRangeMaxError": "A alavancagem máxima é {{max}}x",
       "review": "Revisar",
       "entryPrice": "Preço de entrada",
-      "logInTips": "Faça login com o seu endereço e deposite fundos para começar a negociar Perps.",
       "providerFeeTips": "Taxa Hyperliquid: {{fee}}",
       "dailyVolume": "Volume nas últimas 24h",
       "lastUsed": "Último utilizado",
@@ -4047,7 +3990,6 @@
         "slMustBeHigherThanCurrentPrice": "O preço de stop loss deve ser maior que o preço atual.",
         "start": "Iniciar",
         "marginUsage": "Uso de Margem",
-        "marginRequired": "Margem necessária",
         "end": "Fim",
         "insufficientBalance": "Saldo insuficiente",
         "availableFunds": "Fundos disponíveis",
@@ -4056,7 +3998,6 @@
         "randomize": "Gerar aleatoriamente",
         "reduceOnly": "Apenas reduzir",
         "sizePerSuborder": "Tamanho por Subordem",
-        "liquidationPrice": "Preço de liquidação",
         "minimumOrderSize": "O tamanho mínimo da ordem é de US$ 10.",
         "totalOrders": "Total de Ordens",
         "runtimeTooShort": "O tempo de execução deve ser superior a 5 minutos.",
@@ -4072,7 +4013,6 @@
         "limitPrice": "Preço limite",
         "currentPosition": "Posição atual",
         "orderValue": "Valor da Ordem",
-        "takeProfitExpectedPnL": "PnL esperado no Take Profit",
         "slippage": "Deslizamento de preço",
         "minimumSuborderSize": "O tamanho mínimo da subordem TWAP é US$ 10.",
         "randomizeTooltip": "Aleatoriza o tempo e o tamanho das subordens para reduzir a previsibilidade.",
@@ -4080,14 +4020,12 @@
         "aloTooLargeBuy": "O preço da ordem deve ser menor que o melhor preço de venda.",
         "endPrice": "Preço final",
         "sizeSkew": "Desbalanceamento de tamanho",
-        "liquidationPriceTooltip": "O risco de posição é baixo, portanto não há preço de liquidação no momento. Observe que aumentar a posição ou reduzir a margem aumentará o risco.",
         "invalidSlPrice": "Preço de stop loss inválido",
         "tpMustBeLowerThanCurrentPrice": "O preço de take profit deve ser inferior ao preço atual.",
         "sellShort": "Vender / Venda a descoberto",
         "buyLong": "Comprar / Posição Longa",
         "invalidTpPrice": "Preço de lucro-alvo inválido",
         "slSellMustBeLowerThanMidPrice": "O preço da ordem de venda stop deve ser menor que o preço médio.",
-        "stopLossExpectedPnL": "P/L esperado com ordem de stop loss",
         "tpBuyMustBeLowerThanMidPrice": "O preço da ordem de compra Take deve ser menor que o preço médio (mid).",
         "tpMustBeHigherThanCurrentPrice": "O preço de take profit deve ser maior que o preço atual.",
         "tpSlTips": "Faça ordens simples de mercado com TP/SL. Para recursos avançados, como preços limitados ou TP/SL parcial, defina o TP/SL em uma posição aberta.",

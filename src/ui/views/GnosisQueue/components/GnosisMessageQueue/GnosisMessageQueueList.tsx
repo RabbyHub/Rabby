@@ -21,13 +21,6 @@ interface TransactionConfirmationsProps {
   owners: string[];
 }
 
-export type ConfirmationProps = {
-  owner: string;
-  type: string;
-  hash: string;
-  signature: string | null;
-};
-
 // todo validate
 const verifyConfirmation = ({
   owners,

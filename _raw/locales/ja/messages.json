@@ -485,8 +485,6 @@
         "notEnough": "Gasが不足しています。Gas残高: {{usd}}",
         "WalletConnectTips": "GasAccountではWalletConnectはサポートされていません。",
         "deposit": "入金",
-        "loginTips": "GasAccountログインを完了するために、このトランザクションは破棄されます。ログイン後に再作成する必要があります。",
-        "depositTips": "GasAccountの入金を完了するためには、この取引は破棄されます。入金後に再度作成する必要があります。",
         "signWithHardwareWalletToUse": "{{brand}}でサインインする必要があります"
       },
       "keystone": {
@@ -1078,7 +1076,6 @@
       "no-fees-for-wrap": "Wrap に Rabby 手数料はかかりません",
       "Auto": "自動",
       "no-quote-found": "見積もりが見つかりませんでした",
-      "fetch-best-quote": "最適な見積もりを取得中",
       "source": "ソース",
       "price-impact": "価格への影響",
       "two-step-approve-details": "トークン USDT の許可変更には 2 つのトランザクションが必要です。まず、許可をゼロにリセットし、その後に新しい許可の値を設定する必要があります。",
@@ -1409,8 +1406,6 @@
       "tokenDetail": {
         "blockedTip": "ブロックされたトークンはトークンリストに表示されません",
         "blocked": "ブロック済み",
-        "selectedCustom": "このトークンはRabbyにリストされていません。カスタムでトークンリストに追加しました。",
-        "notSelectedCustom": "このトークンはRabbyにリストされていません。オンにするとトークンリストに追加されます。",
         "customized": "カスタマイズ済み",
         "scamTx": "詐欺トランザクション",
         "txFailed": "失敗",
@@ -1620,17 +1615,6 @@
         "desc": "Web3を利用するにはウォレットに入金してください",
         "addAssets": "資産を追加"
       }
-    },
-    "nft": {
-      "floorPrice": "/ フロア価格:",
-      "title": "NFT",
-      "all": "全て",
-      "starred": "スター付き ({{count}})",
-      "empty": {
-        "title": "スター付きNFTなし",
-        "description": "「全て」からNFTを選択し、「スター付き」に追加できます"
-      },
-      "noNft": "NFTがありません"
     },
     "newAddress": {
       "title": "アドレスを追加",
@@ -2546,37 +2530,6 @@
       "transactionSpeed": "トランザクションスピード"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "migrateTitle": "移行",
-          "airdrop": "エアドロップ",
-          "arcadeBtn": "今すぐプレイ",
-          "airdropBtn": "ポイントを獲得",
-          "migrateBtn": "近日公開予定",
-          "migrateDesc": "→",
-          "airdropDesc": "~200 million SをOperaおよびSonicのユーザーに。",
-          "arcadeDesc": "無料ゲームをプレイして、Sエアドロップのポイントを獲得しましょう。",
-          "socialsTitle": "参加する",
-          "earnBtn": "近日公開予定",
-          "earnTitle": "収益",
-          "earnDesc": "$S をステークする"
-        },
-        "points": {
-          "referralCode": "紹介コード",
-          "referralCodeCopied": "紹介コードをコピーしました",
-          "shareOn": "共有",
-          "sonicPoints": "Sonic Points",
-          "sonicArcade": "Sonic Arcade",
-          "retry": "再試行",
-          "errorDesc": "ポイントの読み込み中にエラーが発生しました。もう一度お試しください。",
-          "pointsDashboard": "ポイントダッシュボード",
-          "pointsDashboardBtn": "ポイントを獲得し始める",
-          "getReferralCode": "紹介コードを取得",
-          "errorTitle": "ポイントを読み込めません",
-          "today": "今日",
-          "sonicArcadeBtn": "プレイを開始"
-        }
-      },
       "dbk": {
         "home": {
           "bridgeBtn": "ブリッジ",
@@ -2869,7 +2822,6 @@
         "desc": "Rabby Walletを見つけてピン留めしてください。"
       },
       "importSeedPhrase": {
-        "title": "シードフレーズをインポート",
         "createWallet": "ウォレットを作成する",
         "noWallet": "まだシードフレーズやプライベートキーをお持ちではありませんか？"
       },
@@ -3036,9 +2988,7 @@
         "gasToken": "ガストークン",
         "Issuedby": "発行元",
         "FDV": "FDV",
-        "listBy": "{{name}}によるリスト",
-        "verifyDangerTips": "これは詐欺トークンです",
-        "scamWarningTips": "これは低品質のトークンであり、詐欺の可能性があります。"
+        "listBy": "{{name}}によるリスト"
       },
       "searchWeb": {
         "noResults": "結果がありません",
@@ -3171,10 +3121,6 @@
       "selectImportedAddress": "インポートされたアドレスを選択してください"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "netWorth": "純資産",
-        "appChainTips": "Hyperliquid & Polymarketアカウントは含まれていません。"
-      },
       "UpdateButton": {
         "updating": "データを更新中",
         "updatedAgo": "データは<1/> <2>{{timeText}}</2> <3/>前に更新されました"
@@ -3640,7 +3586,6 @@
       "stopLossTipsShortLiquidation": "価格は清算価格を上回っています（{{price}}）",
       "title": "Perps",
       "short": "ショート",
-      "logInTips": "アドレスでログインし、資金を入金してPerpsの取引を開始します。",
       "stopLossTipsLong": "ストップロス価格は現在価格より低くなければなりません。",
       "reviewOrder": "注文を確認",
       "deposit": "入金",
@@ -3653,7 +3598,6 @@
       "isolated": "分離マージン",
       "openInterest": "未決済建玉",
       "cross": "クロスマージン",
-      "learnAboutPerps": "Perps について学ぶ",
       "pnl": "損益",
       "tradePerps": "Perps を取引",
       "liquidationPrice": "清算価格",
@@ -3661,7 +3605,6 @@
       "maximumOrderSize": "最大ポジションサイズは {{amount}} です",
       "providerFeeTips": "Hyperliquidの手数料: {{fee}}",
       "completed": "完了",
-      "logInPerpsAccount": "Perps アカウントにログイン",
       "marginCross": "クロスマージン",
       "rabbyFeeTipsV2": "Rabby 手数料: 0.04%",
       "openPositionTips": "無期限契約の取引には、投資額および担保の突然かつ全損につながる可能性を含む、重大なリスクが伴います。高いレバレッジと市場のボラティリティのため、すべてのユーザーに適しているとは限りません。価格はファンディングレートと流動性の影響を受けることがあり、通知なしに自動清算されることがあります。市場データはHyperliquidによって提供されます。",
@@ -4047,12 +3990,9 @@
         "reduceOnlyTips": "この注文は、注文サイズがどれだけ大きくても新規ポジションを開くことはありません。実行時点で既存のポジションと照合されます。",
         "reduceOnlyNoPositionTips": "この市場に未決済のポジションがないため、「建玉削減のみ」は利用できません。既存のポジションを減らすだけで、新規ポジションを開くことはありません。",
         "marginCross": "クロスマージン",
-        "takeProfitExpectedPnL": "利確 予想損益",
         "runtime": "実行時",
-        "liquidationPrice": "清算価格",
         "slSellMustBeLowerThanMidPrice": "ストップ売り注文価格はミッド価格より低く設定してください。",
         "sizePerSuborder": "サブオーダーごとのサイズ",
-        "marginRequired": "必要証拠金",
         "sellShort": "売り / ショート",
         "orderValue": "注文金額",
         "endPrice": "終了価格",
@@ -4066,7 +4006,6 @@
         "triggerPrice": "トリガー価格",
         "aloTooLargeBuy": "Alo 注文価格は、最良の売値より低くなければなりません。",
         "runtimeTooShort": "実行時間は5分以上である必要があります。",
-        "liquidationPriceTooltip": "ポジションリスクは低い為、現時点では清算価格はありません。ポジションを増やすこと、または証拠金を減らすことはリスクを高めます。",
         "maximumOrderSize": "最大注文数量は {{amount}}",
         "availableFunds": "利用可能資金",
         "frequency": "頻度",
@@ -4081,7 +4020,6 @@
         "invalidSlPrice": "ストップロス価格が無効です",
         "aloTooLargeSell": "Aloの注文価格は、最良買い気配価格より高くなければなりません。",
         "totalOrders": "合計注文数",
-        "stopLossExpectedPnL": "ストップロス 予想含み損益",
         "slBuyMustBeHigherThanMidPrice": "ストップ買い注文の価格はミッド価格より高くなければなりません。",
         "marginUsage": "証拠金の利用状況",
         "runtimeTips": "(5分-24時間)",

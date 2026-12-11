@@ -3,16 +3,7 @@ import React, { memo } from 'react';
 import iPlaceholder from 'ui/assets/token-default.svg';
 
 import './index.css';
-import { Chain } from '@/types/chain';
 import { findChain } from '@/utils/chain';
-
-export type LocalChain = Pick<
-  Chain,
-  'name' | 'id' | 'serverId' | 'scanLink' | 'hex' | 'nativeTokenSymbol' | 'logo'
-> & {
-  sortIdx?: number;
-  is_support_history?: boolean;
-};
 
 function wrapUrlInImgOrDefault(
   url?: string,

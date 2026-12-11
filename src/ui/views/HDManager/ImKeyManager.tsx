@@ -10,14 +10,9 @@ import {
   DEFAULT_SETTING_DATA,
 } from './AdvancedSettings';
 import { HDPathType } from './HDPathTypeButton';
-import { Account } from './AccountList';
 import { HDManagerStateContext } from './utils';
 import { useTranslation } from 'react-i18next';
 import { Modal as CustomModal } from '@/ui/component';
-
-export type InitAccounts = {
-  [key in HDPathType]: Account[];
-};
 
 const IM_KEY_TYPE = HARDWARE_KEYRING_TYPES.ImKey.type;
 
