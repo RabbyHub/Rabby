@@ -5,6 +5,7 @@ import { useHistory } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useCurrency } from '@/ui/hooks/useCurrency';
 import { formatCurrencyParts } from '@/ui/utils';
+import { trackHomeEntryClick } from '../../trackHomeEntryClick';
 
 export const ZeroAssets = () => {
   const history = useHistory();
@@ -35,6 +36,7 @@ export const ZeroAssets = () => {
           'hover:bg-light-r-blue-light-2 active:bg-light-r-blue-disable active:text-rb-brand-default-icon'
         )}
         onClick={() => {
+          trackHomeEntryClick('deposit_assets_card');
           history.push('/receive?isZero=1');
         }}
       >

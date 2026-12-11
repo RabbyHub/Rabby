@@ -72,7 +72,7 @@ import {
   MetamaskModeDappsGuide,
   MetamaskModeDappsList,
 } from './MetamaskModeDapps';
-import { ga4 } from '@/utils/ga4';
+import { ga4 } from '@/utils/analytics/ga4';
 import { getPageViewPath } from '../utils/ga-event';
 import { ConnectApproval } from './Approval/components/Connect/SelectWalletApproval';
 import { SyncToMobile } from '../utils/SyncToMobile/SyncToMobile';

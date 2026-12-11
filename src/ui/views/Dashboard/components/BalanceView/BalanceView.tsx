@@ -37,6 +37,7 @@ import {
   useRefreshHomeBalanceView,
 } from './useHomeBalanceView';
 import { ZeroAssets } from './ZeroAssets';
+import { trackHomeEntryClick } from '../../trackHomeEntryClick';
 
 export const BalanceViewJumpButton = ({
   className,
@@ -304,6 +305,7 @@ export const BalanceView = ({
   };
 
   const handleClickRefresh = () => {
+    trackHomeEntryClick('balance_refresh');
     refreshPositions();
     onRefresh({ isManual: true });
   };
@@ -359,6 +361,7 @@ export const BalanceView = ({
     if (shouldShowBalanceLoading) {
       return;
     }
+    trackHomeEntryClick('portfolio_expand');
     activePopup('AssetList');
     // wallet.openInDesktop('/desktop/profile');
     // window.close();
@@ -367,6 +370,7 @@ export const BalanceView = ({
   const onClickOpenInDesktop = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
+    trackHomeEntryClick('balance_web_entry');
     wallet.openInDesktop('/desktop/profile');
     window.close();
   };
@@ -416,6 +420,11 @@ export const BalanceView = ({
                 // isCache={balanceFromCache}
                 balanceUsd={currentBalance || 0}
                 currency={currency}
+                onHiddenBalanceChange={(hidden) => {
+                  trackHomeEntryClick('balance_visibility', {
+                    balance_visibility_after: hidden ? 'hidden' : 'visible',
+                  });
+                }}
               />
             )}
           </div>

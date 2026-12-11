@@ -19,6 +19,7 @@ import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import GnosisWrongChainAlertBar from '../GnosisWrongChainAlertBar';
 import { useGnosisNetworks } from '@/ui/hooks/useGnosisNetworks';
+import { trackHomeEntryClick } from '../../trackHomeEntryClick';
 import styles from './index.module.css';
 import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
@@ -54,6 +55,7 @@ export const CurrentConnection = memo((props: CurrentConnectionProps) => {
   }, [wallet]);
 
   const handleRemove = async (origin: string) => {
+    trackHomeEntryClick('disconnect_dapp', { dapp_origin: origin });
     await wallet.removeConnectedSite(origin);
     getCurrentSite();
     message.success({
@@ -131,6 +133,7 @@ export const CurrentConnection = memo((props: CurrentConnectionProps) => {
     if (!site?.isConnected) {
       return;
     }
+    trackHomeEntryClick('select_chain');
     setVisible(true);
   });
 
@@ -225,6 +228,7 @@ export const CurrentConnection = memo((props: CurrentConnectionProps) => {
                 onChange={handleChangeDefaultChain}
                 showModal={visible}
                 showRPCStatus
+                onAfterOpen={() => trackHomeEntryClick('select_chain')}
               />
             </>
           ) : (

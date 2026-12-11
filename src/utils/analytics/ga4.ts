@@ -1,6 +1,6 @@
 import Browser from 'webextension-polyfill';
-import { appIsDev } from './env';
-import { shouldReportUserBehaviorData } from './user-data-tracking';
+import { appIsDev } from '@/utils/env';
+import { shouldReportUserBehaviorData } from '@/utils/user-data-tracking';
 
 const GA_ENDPOINT = 'https://www.google-analytics.com/mp/collect';
 const GA_DEBUG_ENDPOINT = 'https://www.google-analytics.com/debug/mp/collect';
@@ -94,6 +94,8 @@ class Analytics {
         }?measurement_id=${MEASUREMENT_ID}&api_secret=${API_SECRET}`,
         {
           method: 'POST',
+          // Lets the request finish after the popup or a notification closes.
+          keepalive: true,
           body: JSON.stringify({
             client_id: await this.getOrCreateClientId(),
             events: [

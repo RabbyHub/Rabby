@@ -47,6 +47,7 @@ import {
   useLatestRepliedFeedbacks,
   useViewingFeedback,
 } from '@/ui/component/ScreenshotContextMenu/hooks';
+import { trackHomeEntryClick } from '../../trackHomeEntryClick';
 import styles from './index.module.css';
 
 export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
@@ -89,6 +90,7 @@ export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
   );
 
   const handleSwitchAddress = useMemoizedFn(() => {
+    trackHomeEntryClick('wallet_selector');
     history.push('/switch-address');
   });
 
@@ -100,6 +102,7 @@ export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
   const onClickOpenInDesktop = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
+    trackHomeEntryClick('balance_web_entry');
     wallet.openInDesktop('/desktop/profile');
     window.close();
   };
@@ -154,6 +157,7 @@ export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
               viewBox="0 0 16 16"
               className="w-[16px] h-[16px] cursor-pointer opacity-60 hover:opacity-80"
               onClick={() => {
+                trackHomeEntryClick('header_address_copy');
                 copyAddress(currentAccount.address);
               }}
             />
@@ -168,7 +172,10 @@ export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
                 'p-[6px] rounded-[5px] cursor-pointer text-r-neutral-title-2 shrink-0',
                 'bg-[rgba(255,255,255,0.05)] hover:bg-[rgba(255,255,255,0.1)]'
               )}
-              onClick={onSettingClick}
+              onClick={() => {
+                trackHomeEntryClick('header_settings');
+                onSettingClick?.();
+              }}
             >
               <div className="relative">
                 <RcIconSettingCC />
@@ -211,7 +218,10 @@ export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
         )
       )}
       {dashboardBalanceCacheInited && <OfflineChainNotify />}
-      <SeedPhraseBackupAlert className="absolute left-0 right-0 bottom-0" />
+      <SeedPhraseBackupAlert
+        className="absolute left-0 right-0 bottom-0"
+        onBackupClick={() => trackHomeEntryClick('wallet_backup_banner')}
+      />
     </div>
   );
 };
@@ -375,6 +385,7 @@ const GasAccountEntry = () => {
     (evt: React.MouseEvent<HTMLDivElement>) => {
       evt.preventDefault();
       evt.stopPropagation();
+      trackHomeEntryClick('header_gas_account');
       history.push('/gas-account');
     },
     [history]

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
 import { query2obj } from './url';
-import { ga4 } from '@/utils/ga4';
+import { ga4 } from '@/utils/analytics/ga4';
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace IGAEventSource {
