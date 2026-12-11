@@ -27994,7 +27994,6 @@
     "enable": true,
     "require": [
       "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/abi.js",
-      "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/destination.js",
       "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/hex.js",
       "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/lifi/params.js"
     ]
@@ -28003,7 +28002,6 @@
     "enable": true,
     "require": [
       "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/abi.js",
-      "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/destination.js",
       "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/hex.js",
       "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/lifi/params.js"
     ]
@@ -28011,8 +28009,6 @@
   "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/lifi/across/index.js": {
     "enable": true,
     "require": [
-      "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/abi.js",
-      "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/expect.js",
       "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/lifi/across/acrossV4Erc20Min.js",
       "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/lifi/across/acrossV4NativeMin.js",
       "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/lifi/method.js",
@@ -28174,7 +28170,6 @@
     "enable": true,
     "require": [
       "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/abi.js",
-      "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/destination.js",
       "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/diagnostics.js",
       "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/hex.js",
       "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/lifi/destination.js",
@@ -28228,7 +28223,6 @@
   "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/lifi/stargate/index.js": {
     "enable": true,
     "require": [
-      "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/abi.js",
       "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/lifi/method.js",
       "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/lifi/params.js",
       "node_modules/@rabby-wallet/rabby-bridge/dist/calldata/lifi/shape.js"
@@ -31238,6 +31232,8 @@
   "node_modules/@rc-component/motion/es/util/motion.js": {
     "enable": true,
     "global": {
+      "AnimationEvent": "r",
+      "TransitionEvent": "r",
       "document": "r"
     },
     "require": [
@@ -33434,6 +33430,10 @@
   },
   "node_modules/@rc-component/virtual-list/es/hooks/useScrollDrag.js": {
     "enable": true,
+    "global": {
+      "scrollX": "r",
+      "scrollY": "r"
+    },
     "require": [
       "node_modules/@rc-component/util/es/index.js",
       "node_modules/react/index.js"
@@ -48006,6 +48006,8 @@
       "getComputedStyle": "r",
       "innerHeight": "r",
       "innerWidth": "r",
+      "scrollX": "r",
+      "scrollY": "r",
       "visualViewport": "r"
     }
   },
