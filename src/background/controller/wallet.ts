@@ -7692,6 +7692,10 @@ export class WalletController extends BaseController {
 
   getRpcTxReceipt = transactionHistoryService.getRpcTxReceipt;
 
+  completeTxByReceipt = (
+    params: Parameters<typeof transactionHistoryService.completeTxByReceipt>[0]
+  ) => transactionHistoryService.completeTxByReceipt(params);
+
   resetPerpsStore = perpsService.resetStore;
 
   fetchRemoteConfig = async (): Promise<{
