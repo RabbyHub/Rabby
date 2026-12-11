@@ -6,24 +6,7 @@ import { getSpenderApprovalAmount } from '@/utils/approval';
 import { useMemoizedFn } from 'ahooks';
 import clsx from 'clsx';
 import { AssetAvatar } from '../AssetAvatar';
-
-const lineColor = 'var(--r-neutral-line, #e5e9ef)';
-
-const Badge: React.FC<{ label: string; className?: string }> = ({
-  label,
-  className,
-}) => {
-  return (
-    <div
-      className={className}
-      style={{
-        border: `1px solid ${lineColor}`,
-      }}
-    >
-      {label}
-    </div>
-  );
-};
+import { ViaPermit2Badge } from '../ApprovalDetailPopup';
 
 const ApprovalAmountInfo: React.FC<{
   amountValue: string | number;
@@ -95,10 +78,7 @@ const InModalApprovalAssetRow: React.FC<InModalApprovalAssetRowProps> = ({
             </div>
             {spender.$assetContract?.type === 'contract' &&
             spender.permit2_id ? (
-              <Badge
-                label="Via Permit2"
-                className="mt-[6px] inline-flex rounded-[4px] px-[8px] py-[2px] text-[12px] leading-[14px] text-r-neutral-foot"
-              />
+              <ViaPermit2Badge className="mt-[6px] inline-flex rounded-[4px] px-[8px] py-[2px] text-[12px] leading-[14px] text-r-neutral-foot" />
             ) : null}
           </div>
         </div>

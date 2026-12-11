@@ -10,24 +10,16 @@ import { ReactComponent as RcIconCheckboxUnchecked } from '../icons/check-unchec
 import { formatNumber } from '@/ui/utils';
 import clsx from 'clsx';
 import { ApprovalSpenderItemToBeRevoked } from '@/utils/approve';
-import {
-  ContractApprovalItem,
-  getSpenderApprovalAmount,
-} from '@/utils/approval';
+import { ContractApprovalItem } from '@/utils/approval';
 import { cn } from '@/ui/utils/cn';
-import {
-  decodeRevokeItem,
-  encodeRevokeItem,
-  isSameRevokeItem,
-  maybeNFTLikeItem,
-  openScanLinkFromChainItem,
-  toRevokeItem,
-} from '../utils';
+import { decodeRevokeItem, encodeRevokeItem, isSameRevokeItem } from '../utils';
+import { openScanLinkFromChainItem } from '@/ui/utils/approvals/scanLink';
+import { toRevokeItem } from '@/ui/utils/approvals/approvalItem';
+import { getContractListItemInfo } from '@/ui/utils/approvals/contractListItem';
 import { findChainByServerID } from '@/utils/chain';
 
 import { ReactComponent as RcIconClose } from 'ui/assets/swap/modal-close.svg';
 import { ReactComponent as RcIconExternal } from '../icons/icon-share-cc.svg';
-import { ensureSuffix } from '@/utils/string';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { NFTItemBadge, Permit2Badge } from './Badges';
 import { getTokenSymbol } from '@/ui/utils/token';
@@ -185,27 +177,13 @@ export const RevokeApprovalModal = (props: {
       const isLastOne = index === item.list.length - 1;
       const chainItem = findChainByServerID(spenderHost.chain);
 
-      const maybeContractForNFT = maybeNFTLikeItem(spenderHost);
-
-      const itemName = !maybeContractForNFT
-        ? getTokenSymbol(spenderHost)
-        : 'inner_id' in spenderHost
-        ? ensureSuffix(
-            spenderHost.contract_name || 'Unknown',
-            ` #${spenderHost.inner_id}`
-          )
-        : spenderHost.contract_name || 'Unknown';
-      /**
-       * @description
-       * 1. In general, the items from [host].spenders/[host].spender have same properties about nft/nft-collection/amounts, so we just need to check the first of them
-       * 2. It must not be non-token type contract
-       */
-      const associatedSpender =
-        '$indexderSpender' in spenderHost ? spenderHost.$indexderSpender : null;
-
-      const spenderValues = associatedSpender
-        ? getSpenderApprovalAmount(associatedSpender)
-        : null;
+      const {
+        isNFTLike,
+        itemName,
+        associatedSpender,
+        spenderValues,
+        nftImageURL,
+      } = getContractListItemInfo(spenderHost);
 
       const revokeItem = toRevokeItem(item, spenderHost, true);
       if (!revokeItem && appIsDebugPkg) {
@@ -257,10 +235,7 @@ export const RevokeApprovalModal = (props: {
               <NFTAvatar
                 className="w-[24px] h-[24px]"
                 type={(spenderHost as NFTApproval)?.content_type || 'image'}
-                content={
-                  (spenderHost as NFTApproval)?.content ||
-                  (spenderHost as any)?.collection?.logo_url
-                }
+                content={nftImageURL}
                 thumbnail
                 // chain={(spenderHost as NFTApproval)?.chain}
                 unknown={IconUnknownNFT}
@@ -273,7 +248,7 @@ export const RevokeApprovalModal = (props: {
                     {itemName}
                   </span>
 
-                  {maybeContractForNFT && (
+                  {isNFTLike && (
                     <ThemeIcon
                       onClick={(evt) => {
                         evt.stopPropagation();

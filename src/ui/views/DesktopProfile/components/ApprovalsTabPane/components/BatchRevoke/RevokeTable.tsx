@@ -5,8 +5,9 @@ import { SpenderRow } from '../SpenderRow';
 import {
   AssetApprovalSpenderWithStatus,
   BatchRevokeTaskType,
+  FailedCode,
   useBatchRevokeTask,
-} from './useBatchRevokeTask';
+} from '@/ui/views/ManageBatchApprovals/hooks/useBatchRevokeTask';
 import { StatusRow } from './StatusRow';
 import { GasRow } from './GasRow';
 import { HashRow } from './HashRow';
@@ -38,7 +39,11 @@ export const RevokeTable: React.FC<RevokeTableProps> = ({
   onTaskStatus,
   accountType,
 }) => {
-  const task = useBatchRevokeTask();
+  const task = useBatchRevokeTask({
+    defaultPriority: 0,
+    unknownErrorCode: FailedCode.DefaultFailed,
+    pauseOnBackdrop: false,
+  });
   const { totalApprovals, revokedApprovals, init, status, pause } = task;
 
   React.useEffect(() => {

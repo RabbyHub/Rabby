@@ -52,16 +52,18 @@ import clsx from 'clsx';
 import {
   checkCompareContractItem,
   formatTimeFromNow,
-  findIndexRevokeList,
   isRiskyContract,
-  toRevokeItem,
   encodeRevokeItemIndex,
   getFinalRiskInfo,
-  openScanLinkFromChainItem,
   encodeRevokeItem,
   decodeRevokeItem,
   TableSelectResult,
 } from './utils';
+import { openScanLinkFromChainItem } from '@/ui/utils/approvals/scanLink';
+import {
+  findIndexRevokeList,
+  toRevokeItem,
+} from '@/ui/utils/approvals/approvalItem';
 import { IconWithChain } from '@/ui/component/TokenWithChain';
 import { SorterResult } from 'antd/es/table/interface';
 import { RevokeApprovalModal } from './components/RevokeApprovalModal';
@@ -83,10 +85,8 @@ import { AssetRow } from './components/AssetRow';
 import { SpenderRow } from './components/SpenderRow';
 import { CheckboxRow } from './components/CheckboxRow';
 import { ChainSelectorButton } from './components/ChainSelectorButton';
-import {
-  EIP7702Delegated,
-  useEIP7702ApprovalsQuery,
-} from './useEIP7702Approvals';
+import { useEIP7702ApprovalsQuery } from './useEIP7702Approvals';
+import { EIP7702Delegated } from '@/ui/utils/approvals/eip7702';
 import { noop } from 'lodash';
 import ChainIcon from '@/ui/component/ChainIcon';
 
@@ -1438,6 +1438,20 @@ export const ApprovalsTabPane = ({
     };
   }, [handleScroll]);
 
+  const revokeAction =
+    tab === 'eip-7702' ? (
+      <RevokeEIP7702Button
+        onRevoke={handleEIP7702Revoke}
+        selectedCount={eip7702SelectedRows.length || 0}
+      />
+    ) : (
+      <RevokeButton
+        revokeSummary={revokeSummary}
+        enableBatchRevoke={enableBatchRevoke}
+        onRevoke={onRevoke}
+      />
+    );
+
   return (
     <div className="w-full max-w-full flex">
       <div
@@ -1450,114 +1464,71 @@ export const ApprovalsTabPane = ({
         {header}
 
         <main className="relative w-full max-w-full">
-          {isDesktop ? (
-            <div className="approvals-manager__table-tools">
-              <PillsSwitch
-                value={tab}
-                options={
-                  [
-                    {
-                      key: 'contract',
-                      // 'By Contracts'
-                      label: t('page.approvals.tab-switch.contract'),
-                    },
-                    {
-                      key: 'assets',
-                      // 'By Assets'
-                      label: t('page.approvals.tab-switch.assets'),
-                    },
-                    {
-                      key: 'eip-7702',
-                      // 'By EIP-7702'
-                      label: `${t('page.approvals.tab-switch.eip-7702')} (${
-                        delegationAddresses?.length || 0
-                      })`,
-                    },
-                  ] as const
+          <div className="approvals-manager__table-tools">
+            <PillsSwitch
+              value={tab}
+              options={
+                [
+                  {
+                    key: 'contract',
+                    // 'By Contracts'
+                    label: t('page.approvals.tab-switch.contract'),
+                  },
+                  {
+                    key: 'assets',
+                    // 'By Assets'
+                    label: t('page.approvals.tab-switch.assets'),
+                  },
+                  {
+                    key: 'eip-7702',
+                    // 'By EIP-7702'
+                    label: `${t('page.approvals.tab-switch.eip-7702')} (${
+                      delegationAddresses?.length || 0
+                    })`,
+                  },
+                ] as const
+              }
+              onTabChange={(key) => {
+                setTab(key);
+                if (key !== 'eip-7702') {
+                  setFilterType(key);
                 }
-                onTabChange={(key) => {
-                  setTab(key);
-                  if (key !== 'eip-7702') {
-                    setFilterType(key);
+              }}
+              {...(isDesktop
+                ? {
+                    className:
+                      'bg-rb-neutral-bg-0 rounded-[10px] p-[2px] h-[30px]',
+                    itemClassname:
+                      'text-[12px] leading-[14px] font-medium px-[12px] py-[6px] w-auto rounded-[8px]',
+                    itemClassnameActive:
+                      'text-rb-neutral-InvertHighlight bg-rb-neutral-foot dark:bg-rb-neutral-bg-4',
+                    itemClassnameInActive: 'text-rb-neutral-foot',
                   }
-                }}
-                className={clsx(
-                  'bg-rb-neutral-bg-0 rounded-[10px] p-[2px] h-[30px]'
-                )}
-                itemClassname="text-[12px] leading-[14px] font-medium px-[12px] py-[6px] w-auto rounded-[8px]"
-                itemClassnameActive={
-                  'text-rb-neutral-InvertHighlight bg-rb-neutral-foot dark:bg-rb-neutral-bg-4'
-                }
-                itemClassnameInActive={'text-rb-neutral-foot'}
+                : {
+                    itemClassname: 'text-[15px] w-[128px] h-[40px]',
+                    itemClassnameActive: 'bg-r-neutral-bg-1',
+                    itemClassnameInActive:
+                      'text-r-neutral-body hover:text-r-blue-default',
+                  })}
+            />
+
+            <div className="flex items-center gap-x-12">
+              <SearchInput
+                value={searchKw}
+                onChange={(e) => setSearchKw(e.target.value)}
+                prefix={<img src={IconSearch} />}
+                className="search-input"
+                suffix={<span />}
+                placeholder={t('page.approvals.search.placeholder', {
+                  type: tab !== 'assets' ? 'contract' : 'assets',
+                })}
               />
 
-              <div className="flex items-center gap-x-12">
-                <SearchInput
-                  value={searchKw}
-                  onChange={(e) => setSearchKw(e.target.value)}
-                  prefix={<img src={IconSearch} />}
-                  className="search-input"
-                  suffix={<span />}
-                  placeholder={t('page.approvals.search.placeholder', {
-                    type: tab !== 'assets' ? 'contract' : 'assets',
-                  })}
-                />
-              </div>
-            </div>
-          ) : (
-            <div className="approvals-manager__table-tools">
-              <PillsSwitch
-                value={tab}
-                options={
-                  [
-                    {
-                      key: 'contract',
-                      // 'By Contracts'
-                      label: t('page.approvals.tab-switch.contract'),
-                    },
-                    {
-                      key: 'assets',
-                      // 'By Assets'
-                      label: t('page.approvals.tab-switch.assets'),
-                    },
-                    {
-                      key: 'eip-7702',
-                      // 'By EIP-7702'
-                      label: `${t('page.approvals.tab-switch.eip-7702')} (${
-                        delegationAddresses?.length || 0
-                      })`,
-                    },
-                  ] as const
-                }
-                onTabChange={(key) => {
-                  setTab(key);
-                  if (key !== 'eip-7702') {
-                    setFilterType(key);
-                  }
-                }}
-                itemClassname="text-[15px] w-[128px] h-[40px]"
-                itemClassnameActive="bg-r-neutral-bg-1"
-                itemClassnameInActive={
-                  'text-r-neutral-body hover:text-r-blue-default'
-                }
-              />
-
-              <div className="flex items-center gap-x-12">
-                <SearchInput
-                  value={searchKw}
-                  onChange={(e) => setSearchKw(e.target.value)}
-                  prefix={<img src={IconSearch} />}
-                  className="search-input"
-                  suffix={<span />}
-                  placeholder={t('page.approvals.search.placeholder', {
-                    type: tab !== 'assets' ? 'contract' : 'assets',
-                  })}
-                />
-
+              {!isDesktop && (
                 <ChainSelectorButton large chain={chain} setChain={setChain} />
-              </div>
+              )}
             </div>
-          )}
+          </div>
 
           <div className="approvals-manager__table-wrapper">
             <TableByContracts
@@ -1653,40 +1624,12 @@ export const ApprovalsTabPane = ({
           {!isLoading && isDesktop && (
             <div className="sticky-footer-container" ref={stickyElRef}>
               <div className="sticky-footer-inner py-[16px] text-center">
-                {tab === 'eip-7702' ? (
-                  <>
-                    <RevokeEIP7702Button
-                      onRevoke={handleEIP7702Revoke}
-                      selectedCount={eip7702SelectedRows.length || 0}
-                    />
-                  </>
-                ) : (
-                  <RevokeButton
-                    revokeSummary={revokeSummary}
-                    enableBatchRevoke={enableBatchRevoke}
-                    onRevoke={onRevoke}
-                  />
-                )}
+                {revokeAction}
               </div>
             </div>
           )}
         </main>
-        {!isDesktop && (
-          <div className="sticky-footer">
-            {tab === 'eip-7702' ? (
-              <RevokeEIP7702Button
-                onRevoke={handleEIP7702Revoke}
-                selectedCount={eip7702SelectedRows.length || 0}
-              />
-            ) : (
-              <RevokeButton
-                revokeSummary={revokeSummary}
-                enableBatchRevoke={enableBatchRevoke}
-                onRevoke={onRevoke}
-              />
-            )}
-          </div>
-        )}
+        {!isDesktop && <div className="sticky-footer">{revokeAction}</div>}
       </div>
     </div>
   );

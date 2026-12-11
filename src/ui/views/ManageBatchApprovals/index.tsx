@@ -8,11 +8,14 @@ import { useHistory, useLocation } from 'react-router-dom';
 import { PageHeader } from '@/ui/component';
 import type { AssetApprovalSpender } from '@/utils/approval';
 import type { ApprovalSpenderItemToBeRevoked } from '@/utils/approve';
-import { findIndexRevokeList } from '../ManageApprovals/utils';
 import { PerpsBlueBorderedButton } from '../Perps/components/BlueBorderedButton';
 import { ListHeader } from './components/ListHeader';
 import { ListItem } from './components/ListItem';
-import { useBatchRevokeTask } from './hooks/useBatchRevokeTask';
+import {
+  FailedCode,
+  filterRowsToRevoke,
+  useBatchRevokeTask,
+} from './hooks/useBatchRevokeTask';
 import { RevokeActionButton } from './components/RevokeActionButton';
 import { openInTab } from '@/ui/utils';
 import { RcIconJumpBoldCC } from '@/ui/assets/dashboard';
@@ -36,19 +39,14 @@ export const ManageBatchRevokeApprovals: React.FC = () => {
     batchRevokeState?.dataSource,
   ]);
   const filteredDataSource = React.useMemo(
-    () =>
-      dataSource.filter((record) => {
-        return (
-          findIndexRevokeList(revokeList, {
-            item: record.$assetContract!,
-            spenderHost: record.$assetToken!,
-            assetApprovalSpender: record,
-          }) > -1
-        );
-      }),
+    () => filterRowsToRevoke(dataSource, revokeList),
     [dataSource, revokeList]
   );
-  const task = useBatchRevokeTask();
+  const task = useBatchRevokeTask({
+    defaultPriority: -1,
+    unknownErrorCode: FailedCode.SubmitTxFailed,
+    pauseOnBackdrop: true,
+  });
 
   useDocumentClass(styles.globalActive, !!batchRevokeState);
 

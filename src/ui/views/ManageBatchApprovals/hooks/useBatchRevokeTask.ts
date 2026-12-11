@@ -13,7 +13,10 @@ import { useMemoizedFn } from 'ahooks';
 import BigNumber from 'bignumber.js';
 import PQueue from 'p-queue';
 import React from 'react';
-import { findIndexRevokeList } from '../../ManageApprovals/utils';
+import {
+  findIndexRevokeList,
+  getAbiType,
+} from '@/ui/utils/approvals/approvalItem';
 
 export { FailedCode } from '@/ui/utils/sendTransaction';
 
@@ -109,7 +112,7 @@ export type AssetApprovalSpenderWithStatus = AssetApprovalSpender & {
     | {
         status: 'success';
         txHash: string;
-        gasCost?: {
+        gasCost: {
           gasCostUsd: BigNumber;
           gasCostAmount: BigNumber;
           nativeTokenSymbol: string;
@@ -159,7 +162,91 @@ const cloneAssetApprovalSpender = (item: AssetApprovalSpender) => {
   return cloneItem;
 };
 
-export const useBatchRevokeTask = () => {
+const revokeKey = (...parts: unknown[]) =>
+  JSON.stringify(parts.map((part) => (part === undefined ? [] : part)));
+
+export const filterRowsToRevoke = (
+  dataSource: AssetApprovalSpender[],
+  revokeList: ApprovalSpenderItemToBeRevoked[]
+) => {
+  const keys = new Set(
+    revokeList.flatMap((revoke: Record<string, any>) => {
+      const permit2Id = revoke.permit2Id || '';
+      return [
+        revokeKey(
+          'nft',
+          revoke.contractId,
+          revoke.spender,
+          revoke.abi,
+          permit2Id,
+          revoke.nftTokenId,
+          revoke.chainServerId
+        ),
+        revokeKey(
+          'collection',
+          revoke.contractId,
+          revoke.spender,
+          revoke.abi,
+          revoke.nftContractName,
+          permit2Id,
+          revoke.chainServerId
+        ),
+        revokeKey(
+          'token',
+          revoke.spender,
+          permit2Id,
+          revoke.tokenId,
+          revoke.chainServerId
+        ),
+      ];
+    })
+  );
+
+  return dataSource.filter((row) => {
+    const contract = row.$assetContract!;
+    const host = row.$assetToken!;
+    const permit2Id = row.permit2_id || '';
+    if ('inner_id' in host) {
+      return keys.has(
+        revokeKey(
+          'nft',
+          host.contract_id,
+          host.spender.id,
+          getAbiType(host),
+          permit2Id,
+          host.inner_id,
+          host.chain
+        )
+      );
+    }
+    if ('contract_name' in host) {
+      return keys.has(
+        revokeKey(
+          'collection',
+          host.contract_id,
+          host.spender.id,
+          getAbiType(host),
+          host.contract_name,
+          permit2Id,
+          host.chain
+        )
+      );
+    }
+    return keys.has(
+      revokeKey('token', contract.id, permit2Id, host.id, contract.chain)
+    );
+  });
+};
+
+export const useBatchRevokeTask = ({
+  defaultPriority,
+  unknownErrorCode,
+  pauseOnBackdrop,
+}: {
+  defaultPriority: number;
+  unknownErrorCode: FailedCode;
+  pauseOnBackdrop: boolean;
+}) => {
   const wallet = useWallet();
   const gasAccount = useGasAccountSign();
   const queueRef = React.useRef(
@@ -185,7 +272,7 @@ export const useBatchRevokeTask = () => {
   const addRevokeTask = useMemoizedFn(
     async (
       item: AssetApprovalSpender,
-      priority: number = -1,
+      priority = defaultPriority,
       ignoreGasCheck = false
     ) => {
       return queueRef.current.add(
@@ -237,7 +324,7 @@ export const useBatchRevokeTask = () => {
               gasCost: result.gasCost,
             };
           } catch (error: any) {
-            let failedCode = FailedCode.SubmitTxFailed;
+            let failedCode = unknownErrorCode;
             if (FailedCode[error?.name]) {
               failedCode = error.name;
             }
@@ -250,7 +337,7 @@ export const useBatchRevokeTask = () => {
               gasCost: error?.gasCost,
             };
 
-            if (error === 'PRESS_BACKDROP') {
+            if (pauseOnBackdrop && error === 'PRESS_BACKDROP') {
               pause();
             }
           } finally {

@@ -1,8 +1,10 @@
 import { Modal } from '@/ui/component';
 import React from 'react';
 import { RevokeTable, RevokeTableProps } from './RevokeTable';
-import { findIndexRevokeList } from '../../utils';
-import { BatchRevokeTaskType } from './useBatchRevokeTask';
+import {
+  BatchRevokeTaskType,
+  filterRowsToRevoke,
+} from '@/ui/views/ManageBatchApprovals/hooks/useBatchRevokeTask';
 
 export const useBatchRevokeModal = ({
   revokeList,
@@ -21,16 +23,7 @@ export const useBatchRevokeModal = ({
   }, []);
 
   const filteredDataSource = React.useMemo(
-    () =>
-      dataSource.filter((record) => {
-        return (
-          findIndexRevokeList(revokeList, {
-            item: record.$assetContract!,
-            spenderHost: record.$assetToken!,
-            assetApprovalSpender: record,
-          }) > -1
-        );
-      }),
+    () => filterRowsToRevoke(dataSource, revokeList),
     [revokeList, dataSource]
   );
 

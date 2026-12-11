@@ -14,15 +14,8 @@ import {
 } from '@/utils/approval';
 import { ApprovalSpenderItemToBeRevoked } from '@/utils/approve';
 import { SorterResult } from 'antd/es/table/interface';
-import {
-  NFTApproval,
-  NFTApprovalContract,
-  Spender,
-} from '@rabby-wallet/rabby-api/dist/types';
-import { Chain } from '@/types/chain';
-import { getUiType, openInTab } from '@/ui/utils';
-import { getAddressScanLink } from '@/utils';
 import { obj2query, query2obj } from '@/ui/utils/url';
+import { toRevokeItem } from '@/ui/utils/approvals/approvalItem';
 
 export function formatTimeFromNow(time?: Date | number) {
   if (!time) return '';
@@ -77,118 +70,6 @@ export function encodeRevokeItemIndex(approval: ApprovalItem) {
   return `${approval.chain}:${approval.id}`;
 }
 
-type SpendersHost = ApprovalItem['list'][number];
-function getAbiType<T extends SpendersHost = ApprovalItem['list'][number]>(
-  spenderHost: T
-) {
-  if ('is_erc721' in spenderHost && spenderHost.is_erc721) return 'ERC721';
-  if ('is_erc1155' in spenderHost && spenderHost.is_erc1155) return 'ERC1155';
-
-  return '';
-}
-export const findIndexRevokeList = <
-  T extends SpendersHost = ApprovalItem['list'][number]
->(
-  list: ApprovalSpenderItemToBeRevoked[],
-  input: {
-    spenderHost: T;
-  } & (
-    | {
-        item: ContractApprovalItem;
-        itemIsContractApproval?: true;
-      }
-    | {
-        item: Exclude<ApprovalItem, ContractApprovalItem>;
-        assetApprovalSpender?: AssetApprovalSpender;
-      }
-  )
-) => {
-  const { item, spenderHost } = input;
-
-  if (item.type === 'contract') {
-    let assetApprovalSpender =
-      'assetApprovalSpender' in input
-        ? input.assetApprovalSpender ?? null
-        : null;
-    const itemIsContractApproval =
-      'itemIsContractApproval' in input ? input.itemIsContractApproval : false;
-    if (itemIsContractApproval && '$indexderSpender' in spenderHost) {
-      assetApprovalSpender = spenderHost.$indexderSpender ?? null;
-    }
-    const permit2IdToMatch = assetApprovalSpender?.permit2_id;
-
-    if ('inner_id' in spenderHost) {
-      return list.findIndex((revoke) => {
-        if (
-          revoke.contractId === spenderHost.contract_id &&
-          revoke.spender === spenderHost.spender.id &&
-          revoke.abi === getAbiType(spenderHost) &&
-          (permit2IdToMatch
-            ? revoke.permit2Id === permit2IdToMatch
-            : !revoke.permit2Id) &&
-          revoke.nftTokenId === spenderHost.inner_id &&
-          revoke.chainServerId === spenderHost.chain
-        ) {
-          return true;
-        }
-      });
-    } else if ('contract_name' in spenderHost) {
-      return list.findIndex((revoke) => {
-        if (
-          revoke.contractId === spenderHost.contract_id &&
-          revoke.spender === spenderHost.spender.id &&
-          revoke.abi === getAbiType(spenderHost) &&
-          revoke.nftContractName === spenderHost.contract_name &&
-          (permit2IdToMatch
-            ? revoke.permit2Id === permit2IdToMatch
-            : !revoke.permit2Id) &&
-          revoke.chainServerId === spenderHost.chain
-        ) {
-          return true;
-        }
-      });
-    } else {
-      return list.findIndex((revoke) => {
-        if (
-          revoke.spender === item.id &&
-          (permit2IdToMatch
-            ? revoke.permit2Id === permit2IdToMatch
-            : !revoke.permit2Id) &&
-          revoke.tokenId === spenderHost.id &&
-          revoke.chainServerId === item.chain
-        ) {
-          return true;
-        }
-      });
-    }
-  } else if (item.type === 'token') {
-    return list.findIndex((revoke) => {
-      if (
-        revoke.spender === (spenderHost as Spender).id &&
-        // revoke.id === item.id &&
-        revoke.tokenId === item.id &&
-        revoke.chainServerId === item.chain
-      ) {
-        return true;
-      }
-    });
-  } else if (item.type === 'nft') {
-    return list.findIndex((revoke) => {
-      const isNftContracts = !!item.nftContract;
-      const nftInfo = isNftContracts ? item.nftContract : item.nftToken;
-
-      if (
-        revoke.spender === (spenderHost as Spender).id &&
-        revoke.tokenId === (nftInfo as NFTApproval).inner_id &&
-        revoke.chainServerId === item.chain
-      ) {
-        return true;
-      }
-    });
-  }
-  return -1;
-};
-
 export function isSameRevokeItem(
   src: ApprovalSpenderItemToBeRevoked,
   target: ApprovalSpenderItemToBeRevoked
@@ -239,88 +120,6 @@ export function decodeRevokeItem(key: string) {
   return obj;
 }
 
-export const toRevokeItem = <T extends ApprovalItem>(
-  item: T,
-  spenderHost: T['list'][number],
-  assetApprovalSpenderOrIsContractItem?: AssetApprovalSpender | true
-): ApprovalSpenderItemToBeRevoked | undefined => {
-  if (item.type === 'contract') {
-    const assetApprovalSpender =
-      assetApprovalSpenderOrIsContractItem === true
-        ? '$indexderSpender' in spenderHost
-          ? spenderHost.$indexderSpender
-          : null
-        : assetApprovalSpenderOrIsContractItem ?? null;
-
-    const permit2Id = assetApprovalSpender?.permit2_id;
-
-    if ('inner_id' in spenderHost) {
-      return {
-        approvalType: 'contract',
-        chainServerId: spenderHost?.chain,
-        contractId: spenderHost?.contract_id,
-        permit2Id,
-        spender: spenderHost?.spender?.id,
-        abi: getAbiType(spenderHost),
-        nftTokenId: spenderHost?.inner_id,
-        isApprovedForAll: false,
-      } as const;
-    } else if ('contract_name' in spenderHost) {
-      return {
-        approvalType: 'contract',
-        chainServerId: spenderHost?.chain,
-        contractId: spenderHost?.contract_id,
-        permit2Id,
-        spender: spenderHost?.spender?.id,
-        nftTokenId: null,
-        nftContractName: spenderHost?.contract_name,
-        abi: getAbiType(spenderHost),
-        isApprovedForAll: true,
-      } as const;
-    } else {
-      return {
-        approvalType: 'contract',
-        chainServerId: item.chain,
-        permit2Id,
-        tokenId: spenderHost?.id,
-        id: spenderHost?.id,
-        spender: item.id,
-      };
-    }
-  }
-
-  if (item.type === 'token') {
-    return {
-      approvalType: 'token',
-      chainServerId: item.chain,
-      tokenId: (spenderHost as Spender).id,
-      id: item.id,
-      spender: (spenderHost as Spender).id,
-    };
-  }
-
-  if (item.type === 'nft') {
-    const isNftContracts = !!item.nftContract;
-    const nftInfo = isNftContracts ? item.nftContract : item.nftToken;
-    const abi = nftInfo?.is_erc721
-      ? 'ERC721'
-      : nftInfo?.is_erc1155
-      ? 'ERC1155'
-      : '';
-    return {
-      approvalType: 'nft',
-      chainServerId: item?.chain,
-      contractId: nftInfo?.contract_id || '',
-      spender: (spenderHost as Spender).id,
-      nftTokenId: (nftInfo as NFTApproval)?.inner_id || null,
-      abi,
-      isApprovedForAll: nftInfo && 'inner_id' in nftInfo ? false : true,
-    };
-  }
-
-  return undefined;
-};
-
 export function getFinalRiskInfo(contract: ContractApprovalItem) {
   const eva = contract.$contractRiskEvaluation;
   const finalMaxScore = Math.max(eva.clientMaxRiskScore, eva.serverRiskScore);
@@ -335,38 +134,6 @@ export function getFinalRiskInfo(contract: ContractApprovalItem) {
     isDanger,
     isWarning,
   };
-}
-
-export function openScanLinkFromChainItem(
-  scanLink: Chain['scanLink'] | null | undefined,
-  address: string,
-  needClose = false
-) {
-  if (!scanLink) return;
-
-  openInTab(getAddressScanLink(scanLink, address), needClose);
-}
-
-const isTab = getUiType().isTab;
-export function openNFTLinkFromChainItem(
-  chainOrScanLink: Chain | Chain['scanLink'] | null | undefined,
-  address: string,
-  needClose = !isTab
-) {
-  const scanLink =
-    typeof chainOrScanLink === 'string'
-      ? chainOrScanLink
-      : chainOrScanLink?.scanLink;
-  return openScanLinkFromChainItem(scanLink, address, needClose);
-}
-
-export function maybeNFTLikeItem(
-  contractListItem: ContractApprovalItem['list'][number]
-): contractListItem is NFTApproval | NFTApprovalContract {
-  return (
-    'spender' in contractListItem &&
-    (contractListItem.is_erc1155 || contractListItem.is_erc721)
-  );
 }
 
 export function dedupeSelectedRows(

@@ -8,7 +8,7 @@ import { InfoCircleOutlined } from '@ant-design/icons';
 
 import { ApprovalItem } from '@/utils/approval';
 import { findChainByServerID } from '@/utils/chain';
-import { openScanLinkFromChainItem } from '../utils';
+import { openScanLinkFromChainItem } from '@/ui/utils/approvals/scanLink';
 import ApprovalsNameAndAddr from './NameAndAddr';
 import { useTranslation } from 'react-i18next';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';

@@ -11,7 +11,7 @@ import { copyTextToClipboard } from '@/ui/utils/clipboard';
 import { findChainByEnum } from '@/utils/chain';
 import clsx from 'clsx';
 import { cn } from '@/ui/utils/cn';
-import { EIP7702Delegated } from '../../DesktopProfile/components/ApprovalsTabPane/useEIP7702Approvals';
+import { EIP7702Delegated } from '@/ui/utils/approvals/eip7702';
 import { CheckboxV2 } from '../../DesktopSmallSwap/components/Checkbox';
 import { EIP7702SupportedChainsPopup } from './EIP7702SupportedChainsPopup';
 import { EmptyState } from './EmptyState';
