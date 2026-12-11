@@ -1,6 +1,6 @@
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { Account } from '@/background/service/preference';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo } from 'react';
 import { sleep, useWallet } from '@/ui/utils';
 import { typedDataSignatureStore } from '@/ui/component/MiniSignV2';
 import { capturePerpsError } from '../../Perps/sentry';
