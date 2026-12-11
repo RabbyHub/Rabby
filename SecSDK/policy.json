@@ -76395,6 +76395,7 @@
       "node_modules/@metamask/eth-sig-util/dist/index.js",
       "node_modules/@metamask/obs-store/dist/index.js",
       "node_modules/@metamask/post-message-stream/dist/browser.js",
+      "node_modules/@ngraveio/bc-ur/dist/index.js",
       "node_modules/@onekeyfe/hd-shared/dist/index.js",
       "node_modules/@opensea/seaport-js/lib/constants.js",
       "node_modules/@rabby-wallet/eth-coinbase-keyring/dist/index.js",

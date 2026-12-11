@@ -3614,6 +3614,10 @@
       "connectAddress": "Connect Address",
       "connected": "Connected"
     },
+    "bunker": {
+      "__skip_translation": true,
+      "refused": "Sealed by bunker mode. This address can't sign."
+    },
     "addressDetail": {
       "add-to-whitelist": "Add to Whitelist",
       "remove-from-whitelist": "Remove from Whitelist",
