@@ -492,8 +492,6 @@
         "loginFirst": "Bitte loggen Sie sich zuerst bei GasAccount ein.",
         "useGasAccount": "Verwenden Sie GasAccount",
         "chainNotSupported": "Diese Kette wird von GasAccount nicht unterstützt",
-        "loginTips": "Um den GasAccount-Login abzuschließen, wird diese Transaktion verworfen. Sie müssen sie nach dem Login erneut erstellen.",
-        "depositTips": "Um die GasAccount-Einzahlung abzuschließen, wird diese Transaktion verworfen. Sie müssen sie nach der Einzahlung erneut erstellen.",
         "signWithHardwareWalletToUse": "Sie müssen mit {{brand}} signieren, um diese Funktion zu nutzen"
       },
       "keystone": {
@@ -1069,7 +1067,6 @@
       "usd-after-fees": "≈ {{usd}} ",
       "Gas-fee-too-high": "Gas-Gebühr zu hoch",
       "source": "Quelle",
-      "fetch-best-quote": "Beste Angebote werden abgerufen",
       "no-slippage-for-wrap": "Kein Slippage für Wrap",
       "hidden-no-quote-rates_one": "{{count}} Kurs nicht verfügbar",
       "max": "MAX",
@@ -1409,8 +1406,6 @@
       "tokenDetail": {
         "blockedTip": "Blockierte Token werden nicht in der Tokenliste angezeigt",
         "blocked": "Blockiert",
-        "selectedCustom": "Der Token ist nicht von Rabby gelistet. Sie haben ihn manuell zur Tokenliste hinzugefügt.",
-        "notSelectedCustom": "Der Token ist nicht von Rabby gelistet. Er wird zur Tokenliste hinzugefügt, wenn Sie ihn aktivieren.",
         "customized": "Benutzerdefiniert",
         "scamTx": "Betrugs-Transaktion",
         "txFailed": "Fehlgeschlagen",
@@ -1620,17 +1615,6 @@
         "desc": "Füge Guthaben hinzu, um Web3 zu nutzen",
         "addAssets": "Assets hinzufügen"
       }
-    },
-    "nft": {
-      "floorPrice": "/ Mindestpreis (Floor):",
-      "title": "NFT",
-      "all": "Alle",
-      "starred": "Favoriten ({{count}})",
-      "empty": {
-        "title": "Keine favorisierten NFTs",
-        "description": "Sie können NFTs aus \"Alle\" auswählen und zu \"Favoriten\" hinzufügen"
-      },
-      "noNft": "Keine NFTs"
     },
     "newAddress": {
       "title": "Adresse hinzufügen",
@@ -2546,37 +2530,6 @@
       "transactionSpeed": "Transaktionsgeschwindigkeit"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "earnTitle": "Verdienen",
-          "airdropDesc": "~200 Millionen S an Benutzer auf Opera und Sonic.",
-          "migrateTitle": "Migrieren",
-          "arcadeBtn": "Jetzt spielen",
-          "airdrop": "Airdrop",
-          "arcadeDesc": "Spielen Sie kostenlose Spiele, um Punkte für den S-Airdrop zu verdienen.",
-          "migrateBtn": "Demnächst verfügbar",
-          "migrateDesc": "→",
-          "airdropBtn": "Punkte verdienen",
-          "socialsTitle": "Beteiligen Sie sich",
-          "earnBtn": "Demnächst verfügbar",
-          "earnDesc": "Staken Sie Ihre $S"
-        },
-        "points": {
-          "sonicArcadeBtn": "Spiel starten",
-          "retry": "Wiederholen",
-          "shareOn": "Teilen auf",
-          "sonicPoints": "Sonic Points",
-          "pointsDashboardBtn": "Beginnen Sie Punkte zu sammeln",
-          "pointsDashboard": "Punkte-Dashboard",
-          "referralCode": "Empfehlungscode",
-          "today": "Heute",
-          "errorTitle": "Fehler beim Laden der Punkte",
-          "referralCodeCopied": "Empfehlungscode kopiert",
-          "getReferralCode": "Empfehlungscode erhalten",
-          "sonicArcade": "Sonic Arcade",
-          "errorDesc": "Beim Laden Ihrer Punkte ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
-        }
-      },
       "dbk": {
         "home": {
           "bridgeBtn": "Bridge",
@@ -2869,7 +2822,6 @@
         "desc": "Suchen Sie Rabby Wallet und heften Sie die Erweiterung an."
       },
       "importSeedPhrase": {
-        "title": "Seed-Phrase importieren",
         "createWallet": "Wallet erstellen",
         "noWallet": "Sie haben noch keine Seed-Phrase oder keinen privaten Schlüssel?"
       },
@@ -3035,9 +2987,7 @@
       "tokenItem": {
         "listBy": "Gelistet von {{name}}",
         "FDV": "FDV",
-        "scamWarningTips": "Das ist ein Token von geringer Qualität und könnte ein Betrug sein.",
         "gasToken": "Gas-Token",
-        "verifyDangerTips": "Dies ist ein Scam-Token",
         "Issuedby": "Ausgestellt von"
       },
       "searchWeb": {
@@ -3171,10 +3121,6 @@
       "selectExchangeSource": "Wählen Sie die Börsenquelle aus"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "netWorth": "Vermögen",
-        "appChainTips": "Hyperliquid- und Polymarket-Konten nicht enthalten"
-      },
       "UpdateButton": {
         "updating": "Daten werden aktualisiert",
         "updatedAgo": "Daten wurden vor <1/> <2>{{timeText}}</2> <3/> aktualisiert"
@@ -3609,7 +3555,6 @@
       "liquidationPrice": "Liquidationspreis",
       "leverage": "Hebel",
       "closeLong": "Long-Position schließen",
-      "learnAboutPerps": "Mehr über Perps erfahren",
       "direction": "Richtung",
       "deleteAgentSuccess": "Agent wurde erfolgreich gelöscht.",
       "estimatedLiquidationPrice": "Geschätzter Liquidationspreis",
@@ -3640,7 +3585,6 @@
       "explorePerps": "Perps erkunden",
       "funding": "Funding-Rate",
       "takeProfitTipsShort": "Take-Profit-Preis muss niedriger als der aktuelle Kurs sein.",
-      "logInTips": "Melden Sie sich mit Ihrer Adresse an und zahlen Sie Guthaben ein, um mit dem Perps-Handel zu beginnen.",
       "tradePerps": "Perps handeln",
       "pnl": "Gewinn und Verlust",
       "availableToTrade": "Verfügbar zum Handel",
@@ -3660,7 +3604,6 @@
       "rabbyFeeTipsV2": "Rabby-Gebühr: 0,04 %",
       "TakeProfit": "Gewinnmitnahme",
       "marginCross": "Margin (Cross-Margin)",
-      "logInPerpsAccount": "Bei meinem Perps-Konto anmelden.",
       "permissionTips": "In Ihrer Region wird das Öffnen von Positionen nicht unterstützt.",
       "openPositionTips": "Der Handel mit unbefristeten Kontrakten birgt erhebliche Risiken, einschließlich der Möglichkeit eines plötzlichen und vollständigen Verlusts Ihrer Investition und Ihrer Sicherheiten aufgrund hoher Hebelwirkung und Marktschwankungen, und ist möglicherweise nicht für alle Benutzer geeignet. Die Preise können durch Finanzierungsraten und Liquidität beeinflusst werden, und Sie könnten ohne Vorankündigung automatischen Liquidationen unterliegen. Marktdaten von Hyperliquid bereitgestellt.",
       "liquidation": "Zwangsliquidation",
@@ -4044,9 +3987,7 @@
         "totalOrders": "Gesamtaufträge",
         "invalidTpPrice": "Ungültiger Take-Profit-Preis",
         "type": "Typ",
-        "liquidationPrice": "Liquidationspreis",
         "currentPosition": "Aktuelle Position",
-        "liquidationPriceTooltip": "Das Positionsrisiko ist gering, daher gibt es vorerst keinen Liquidationspreis. Beachten Sie, dass eine Erhöhung der Position oder eine Verringerung der Margin das Risiko erhöht.",
         "orderValue": "Auftragswert",
         "startPrice": "Startpreis",
         "randomize": "Randomisieren",
@@ -4061,7 +4002,6 @@
         "marginCross": "Cross-Margin",
         "tpMustBeLowerThanCurrentPrice": "Take-Profit-Preis muss niedriger als der aktuelle Preis sein.",
         "threeThirtySeconds": "30 Sekunden",
-        "marginRequired": "Erforderliche Marge",
         "frequency": "Frequenz",
         "placeOrder": "Auftrag platzieren",
         "triggerPrice": "Trigger-Preis",
@@ -4084,7 +4024,6 @@
         "aloTooLargeBuy": "Der Orderpreis muss unter dem besten Ask-Preis liegen.",
         "tpSellMustBeHigherThanMidPrice": "Der Preis des Verkaufsauftrags muss höher als der Mid-Preis sein.",
         "aloTooLargeSell": "Alo Auftragspreis muss höher sein als der höchste Geldkurs.",
-        "takeProfitExpectedPnL": "Take-Profit: erwarteter PnL",
         "reduceOnlyTooLarge": "Nur Reduzieren – zu groß",
         "reduceOnlyTips": "Diese Order eröffnet keine neue Position, egal wie groß die Ordergröße ist. Sie wird zum Zeitpunkt der Ausführung mit der bestehenden Position verglichen.",
         "reduceOnlyNoPositionTips": "„Nur reduzieren“ ist nicht verfügbar, da Sie in diesem Markt keine offene Position haben. Diese Option reduziert nur eine bestehende Position und eröffnet niemals eine neue.",
@@ -4092,7 +4031,6 @@
         "sizePerSuborder": "Größe pro Teilauftrag",
         "enableTrading": "Trading aktivieren",
         "tpSlTips": "Es werden einfache Market-TP/SL-Aufträge platziert. Erweiterte Funktionen wie Limitpreise oder partielle TP/SL können Sie in einer offenen Position festlegen.",
-        "stopLossExpectedPnL": "Stop-Loss erwartetes PnL",
         "slBuyMustBeHigherThanMidPrice": "Der Stop-Kaufsorder-Preis muss höher als der Mid-Preis sein.",
         "randomizeTooltip": "Randomisiert das Timing und die Größe von Teilaufträgen, um die Vorhersagbarkeit zu verringern.",
         "deposit": "Einzahlen",

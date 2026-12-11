@@ -7,17 +7,12 @@ import {
   DEFAULT_SETTING_DATA,
 } from './AdvancedSettings';
 import { HDPathType } from './HDPathTypeButton';
-import { Account } from './AccountList';
 import { HDManagerStateContext } from './utils';
 import { useTranslation } from 'react-i18next';
 import { KEYRING_CLASS } from '@/constant';
 import { useWallet } from '@/ui/utils';
 import { Modal } from '@/ui/component';
 import { useMount } from 'ahooks';
-
-export type InitAccounts = {
-  [key in HDPathType]: Account[];
-};
 
 const MNEMONIC_TYPE = KEYRING_CLASS.MNEMONIC;
 

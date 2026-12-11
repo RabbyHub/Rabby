@@ -485,8 +485,6 @@
         "gotIt": "Entendido",
         "customRPC": "No compatible cuando se utiliza RPC personalizado",
         "WalletConnectTips": "GasAccount no admite WalletConnect",
-        "loginTips": "Para completar el inicio de sesión de GasAccount, esta transacción será descartada. Tendrás que rehacerla después del inicio de sesión.",
-        "depositTips": "Para completar el depósito de GasAccount, esta transacción será descartada. Tendrás que rehacerla después del depósito.",
         "signWithHardwareWalletToUse": "Necesitas firmar con {{brand}} para usar"
       },
       "keystone": {
@@ -1069,7 +1067,6 @@
       "Auto": "Auto",
       "approve-swap": "Aprobar e intercambiar",
       "Gas-fee-too-high": "Tarifa de gas demasiado alta",
-      "fetch-best-quote": "Obteniendo la mejor cotización",
       "from": "Desde",
       "approve-and-swap": "Aprobar e intercambiar mediante {{name}}",
       "no-fees-for-wrap": "Sin tarifa de Rabby para Wrap",
@@ -1409,8 +1406,6 @@
       "tokenDetail": {
         "blockedTip": "Los tokens bloqueados no se mostrarán en la lista de tokens",
         "blocked": "Bloqueado",
-        "selectedCustom": "El token no está en la lista de Rabby. Lo has añadido a la lista de tokens de forma personalizada.",
-        "notSelectedCustom": "El token no está en la lista de Rabby. Se añadirá a la lista de tokens si lo activas.",
         "customized": "Personalizado",
         "scamTx": "Tx de estafa",
         "txFailed": "Fallido",
@@ -1620,17 +1615,6 @@
         "desc": "Añade fondos a tu billetera para usar Web3",
         "addAssets": "Añadir activos"
       }
-    },
-    "nft": {
-      "floorPrice": "/ Precio mínimo:",
-      "title": "NFT",
-      "all": "Todos",
-      "starred": "Marcados ({{count}})",
-      "empty": {
-        "title": "Ningún NFT marcado",
-        "description": "Puedes seleccionar NFT de \"Todos\" y añadir a \"Marcados\""
-      },
-      "noNft": "No hay NFT"
     },
     "newAddress": {
       "title": "Agregar una Dirección",
@@ -2546,37 +2530,6 @@
       "transactionSpeed": "Velocidad de transacción"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "migrateTitle": "Migrar",
-          "migrateBtn": "Próximamente",
-          "arcadeBtn": "Jugar ahora",
-          "airdropBtn": "Gana puntos",
-          "airdrop": "Airdrop",
-          "migrateDesc": "→",
-          "arcadeDesc": "Juega a juegos gratis para ganar puntos para el airdrop de S.",
-          "earnDesc": "Haz staking de tus $S",
-          "earnBtn": "Próximamente",
-          "earnTitle": "Ganar",
-          "airdropDesc": "~200 millones S a usuarios en Opera y Sonic.",
-          "socialsTitle": "Involúcrate"
-        },
-        "points": {
-          "pointsDashboard": "Panel de puntos",
-          "sonicArcade": "Sonic Arcade",
-          "sonicArcadeBtn": "Comienza a jugar",
-          "sonicPoints": "Puntos Sonic",
-          "retry": "Reintentar",
-          "referralCodeCopied": "Código de invitación copiado",
-          "today": "Hoy",
-          "referralCode": "Código de invitación",
-          "getReferralCode": "Obtener código de invitación",
-          "errorTitle": "No se pueden cargar los puntos",
-          "errorDesc": "Hubo un error al cargar tus puntos. Por favor, inténtalo de nuevo.",
-          "shareOn": "Compartir en",
-          "pointsDashboardBtn": "Comienza a ganar puntos"
-        }
-      },
       "dbk": {
         "home": {
           "mintNFTDesc": "Sé testigo de DBK Chain",
@@ -2869,7 +2822,6 @@
         "title": "¡Tu Rabby Wallet está lista!"
       },
       "importSeedPhrase": {
-        "title": "Importar frase de recuperación",
         "createWallet": "Crear una wallet",
         "noWallet": "¿Aún no tienes una frase de recuperación ni una clave privada?"
       },
@@ -3034,8 +2986,6 @@
       },
       "tokenItem": {
         "Issuedby": "Emitido por",
-        "verifyDangerTips": "Este es un token de estafa",
-        "scamWarningTips": "Este es un token de baja calidad y puede ser una estafa.",
         "FDV": "FDV",
         "listBy": "Incluido por {{name}}",
         "gasToken": "Token de gas"
@@ -3171,10 +3121,6 @@
       "sendToImportedAddress": "Enviar a dirección importada"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "netWorth": "Patrimonio neto",
-        "appChainTips": "Las cuentas de Hyperliquid y Polymarket no están incluidas"
-      },
       "UpdateButton": {
         "updating": "Actualizando datos",
         "updatedAgo": "Datos actualizados hace <1/> <2>{{timeText}}</2> <3/>"
@@ -3651,19 +3597,16 @@
       "takeProfitWhen": "Establecer precio de toma de ganancias",
       "stopLossTipsLong": "El precio del límite de pérdidas debe ser inferior al precio actual.",
       "funding": "Tasa de financiación",
-      "learnAboutPerps": "Aprende sobre Perps",
       "sizeTips": "El valor total o la cantidad de tu operación, establecido por el margen y el apalancamiento.",
       "StopLoss": "Orden de límite de pérdidas",
       "takeProfitTipsLong": "El precio de toma de ganancias debe ser mayor que el precio actual.",
       "stopLoss": "Orden de límite de pérdidas",
-      "logInPerpsAccount": "Inicia sesión en mi cuenta de Perps.",
       "dailyVolume": "Volumen de 24 horas",
       "liquidationPriceTips": "El precio al que tu posición se cierra automáticamente por la plataforma de intercambio para evitar pérdidas adicionales cuando tu margen caiga por debajo del nivel de margen de mantenimiento.",
       "pnl": "Ganancia y Pérdida",
       "takeProfit": "Tomar ganancias",
       "fundingGains": "Ganancias de financiación",
       "fee": "Comisión",
-      "logInTips": "Inicia sesión con la dirección de tu billetera y deposita fondos para empezar a operar Perps.",
       "openPositionTips": "El trading de contratos perpetuos implica riesgos importantes, incluida la posibilidad de perder de forma repentina y total tu inversión y tu colateral debido al alto apalancamiento y la volatilidad del mercado, por lo que puede no ser adecuado para todos los usuarios. Los precios pueden verse influidos por las tasas de financiación y la liquidez, y podrías sufrir liquidaciones automáticas sin previo aviso. Datos de mercado proporcionados por Hyperliquid.",
       "directDepositFast": "Rápido, 0 Deslizamiento",
       "crossMargin": "Margen cruzado",
@@ -4045,11 +3988,8 @@
         "frequency": "Frecuencia",
         "slippage": "Deslizamiento",
         "slSellMustBeLowerThanMidPrice": "El precio de la orden stop de venta debe ser inferior al precio medio.",
-        "marginRequired": "Margen requerido",
         "limitPrice": "Precio límite",
         "aloTooLargeBuy": "El precio de la orden Alo debe ser menor que el mejor precio de venta.",
-        "liquidationPrice": "Precio de liquidación",
-        "liquidationPriceTooltip": "El riesgo de la posición es bajo, por lo que de momento no hay precio de liquidación. Ten en cuenta que aumentar la posición o reducir el margen incrementará el riesgo.",
         "end": "Finalizar",
         "enterAmount": "Por favor, introduzca la cantidad.",
         "marginUsage": "Uso de margen",
@@ -4078,10 +4018,8 @@
         "buyLong": "Comprar / Posición larga",
         "totalOrders": "Órdenes totales",
         "startAndEndPriceMustBeDifferent": "El precio de inicio y el precio final deben ser diferentes.",
-        "stopLossExpectedPnL": "Límite de pérdidas: PnL esperado",
         "reduceOnlyTips": "Esta orden no abrirá una nueva posición, sin importar cuán grande sea el tamaño de la orden. Se comparará con la posición existente en el momento de la ejecución.",
         "reduceOnlyNoPositionTips": "La opción «Solo reducir posición» no está disponible porque no tienes ninguna posición abierta en este mercado. Solo reduce una posición existente y nunca abre una nueva.",
-        "takeProfitExpectedPnL": "Tomar beneficios P/L esperado",
         "numberOfOrders": "Número de órdenes",
         "runtimeTips": "(5m-24h)",
         "minimumSuborderSize": "El tamaño mínimo de la suborden TWAP es de $10.",

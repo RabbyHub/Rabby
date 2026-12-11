@@ -124,11 +124,6 @@ export const HYPE_USDH_TOKEN_ITEM = {
     'https://static.debank.com/image/hyper_token/logo_url/0x111111a1a0667d36bd57c0a9f569b98057111111/45fe2106ae3488029ae9fbf922f1678a.png',
 } as TokenItem;
 
-export const WITHDRAW_TOKEN_LIST: TokenItem[] = [
-  ARB_USDC_TOKEN_ITEM,
-  HYPE_USDC_TOKEN_ITEM,
-];
-
 // Tokens grouped by chain for withdraw chain/token selection
 export const WITHDRAW_CHAIN_TOKENS: Record<string, TokenItem[]> = {
   [ARB_USDC_TOKEN_SERVER_CHAIN]: [ARB_USDC_TOKEN_ITEM],
@@ -262,13 +257,6 @@ import {
 } from '@/utils/perps/quoteAsset';
 export type { PerpsQuoteAsset };
 export { ALL_PERPS_QUOTE_ASSETS, COLLATERAL_TOKEN_TO_QUOTE };
-
-export const STABLE_COIN_INDEX_ID_MAP: Record<PerpsQuoteAsset, number> = {
-  USDC: 0,
-  USDE: 150,
-  USDT: 166,
-  USDH: 230,
-};
 
 // Non-USDC quote assets that need stablecoin swap before trading
 export const SWAP_REQUIRED_QUOTE_ASSETS: PerpsQuoteAsset[] = [

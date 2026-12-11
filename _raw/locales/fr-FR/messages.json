@@ -1133,11 +1133,9 @@
         "customized": "Personnalisé",
         "customizedButton": "personnalisé",
         "noTransactions": "Aucune transaction",
-        "notSelectedCustom": "Le token n'est pas répertorié par Rabby. Il sera ajouté à la liste des tokens si vous l'activez.",
         "notSupported": "Ce token n'est pas pris en charge sur ce réseau",
         "receive": "Recevoir",
         "scamTx": "Transaction frauduleuse",
-        "selectedCustom": "Le token n'est pas répertorié par Rabby. Vous l'avez ajouté manuellement à la liste des tokens.",
         "send": "Envoyer",
         "swap": "Échanger",
         "txFailed": "Échoué",
@@ -1678,17 +1676,6 @@
       "bulkImportPrivateKey": "Importer des clés privées par lot",
       "openExtensionToGetStarted": "Ouvrez l'extension Rabby pour commencer"
     },
-    "nft": {
-      "all": "Tous",
-      "empty": {
-        "description": "Vous pouvez sélectionner un NFT dans \"Tous\" et l'ajouter en \"Favoris\"",
-        "title": "Aucun NFT favori"
-      },
-      "floorPrice": "/ Prix plancher :",
-      "noNft": "Pas de NFT",
-      "starred": "Favoris ({{count}})",
-      "title": "NFT"
-    },
     "preferMetamaskDapps": {
       "desc": "Les DApps suivantes resteront connectées via MetaMask, quel que soit le wallet que vous avez sélectionné",
       "empty": "Pas de DApps",
@@ -2024,8 +2011,6 @@
         "deposit": "Dépôt",
         "chainNotSupported": "Cette chaîne n'est pas prise en charge par GasAccount.",
         "customRPC": "Non pris en charge lors de l’utilisation d’un RPC personnalisé",
-        "loginTips": "Pour terminer la connexion GasAccount, cette transaction sera annulée. Vous devrez la refaire après la connexion.",
-        "depositTips": "Pour compléter le dépôt GasAccount, cette transaction sera annulée. Vous devrez la recréer après le dépôt.",
         "signWithHardwareWalletToUse": "Vous devez signer avec {{brand}} pour utiliser"
       },
       "imKeyConnected": "imKey est connecté",
@@ -2533,7 +2518,6 @@
       "Gas-fee-too-high": "Frais de gas trop élevés",
       "two-step-approve": "Signez 2 transactions pour modifier l'autorisation",
       "hidden-no-quote-rates_one": "{{count}} taux non disponible",
-      "fetch-best-quote": "Récupération de la meilleure offre",
       "Auto": "Auto",
       "no-quote-found": "Aucune cotation trouvée",
       "No-available-quote": "Aucune cotation disponible",
@@ -2894,37 +2878,6 @@
       "transactionSpeed": "Vitesse de transaction"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "arcadeBtn": "Jouer maintenant",
-          "earnTitle": "Gagner",
-          "airdropBtn": "Gagner des points",
-          "migrateTitle": "Migrer",
-          "migrateBtn": "Bientôt disponible",
-          "earnBtn": "Bientôt disponible",
-          "migrateDesc": "→",
-          "arcadeDesc": "Jouez gratuitement pour gagner des points en vue de l'airdrop de S.",
-          "socialsTitle": "Participez",
-          "earnDesc": "Staker vos $S",
-          "airdrop": "Airdrop",
-          "airdropDesc": "~200 millions S aux utilisateurs sur Opera et Sonic."
-        },
-        "points": {
-          "sonicArcadeBtn": "Commencez à jouer",
-          "sonicArcade": "Sonic Arcade",
-          "shareOn": "Partager sur",
-          "sonicPoints": "Sonic Points",
-          "referralCodeCopied": "Code de parrainage copié",
-          "today": "Aujourd'hui",
-          "referralCode": "Code de parrainage",
-          "pointsDashboard": "Tableau de bord des points",
-          "pointsDashboardBtn": "Commencez à gagner des points",
-          "errorTitle": "Impossible de charger les points",
-          "getReferralCode": "Obtenir le code de parrainage",
-          "errorDesc": "Une erreur s'est produite lors du chargement de vos points. Veuillez réessayer.",
-          "retry": "Réessayer"
-        }
-      },
       "dbk": {
         "home": {
           "bridgeBtn": "Bridger",
@@ -3217,7 +3170,6 @@
         "title": "Votre Rabby Wallet est prêt !"
       },
       "importSeedPhrase": {
-        "title": "Importer une phrase de récupération",
         "noWallet": "Vous n'avez pas encore de phrase de récupération ni de clé privée ?",
         "createWallet": "Créer un portefeuille"
       },
@@ -3384,9 +3336,7 @@
         "Issuedby": "Émis par",
         "listBy": "Répertorié par {{name}}",
         "gasToken": "Token de gas",
-        "FDV": "FDV",
-        "verifyDangerTips": "Il s'agit d'un token frauduleux",
-        "scamWarningTips": "Ce token est de faible qualité et pourrait être frauduleux."
+        "FDV": "FDV"
       },
       "searchWeb": {
         "searchTips": "Rechercher sur le web",
@@ -3519,10 +3469,6 @@
       "sendToImportedAddress": "Envoyer à l'adresse importée"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "appChainTips": "Les comptes Hyperliquid et Polymarket ne sont pas inclus",
-        "netWorth": "Valeur nette"
-      },
       "UpdateButton": {
         "updating": "Mise à jour des données",
         "updatedAgo": "Données mises à jour il y a <1/> <2>{{timeText}}</2> <3/>"
@@ -3933,7 +3879,6 @@
       "deposit": "Dépôt",
       "back": "Retour",
       "pending": "En attente",
-      "logInTips": "Connectez-vous avec votre adresse et déposez des fonds pour commencer à trader des Perps.",
       "positions": "Positions",
       "deleteAgentSuccess": "Agent supprimé avec succès.",
       "seeMore": "Voir plus",
@@ -3980,7 +3925,6 @@
       "deleteAgentModal": "Vous avez atteint le nombre maximum d'agents. Voulez-vous supprimer un agent existant pour en créer un nouveau ?",
       "long": "Position longue",
       "position": "Position",
-      "logInPerpsAccount": "Connectez-vous à mon compte Perps.",
       "fundingPayments": "Paiements de financement",
       "leverage": "Effet de levier",
       "directDeposit": "Dépôt direct",
@@ -3999,7 +3943,6 @@
       "tradePerps": "Négocier des Perps",
       "stopLoss": "Ordre stop-loss",
       "cross": "Marge croisée",
-      "learnAboutPerps": "En savoir plus sur les Perps.",
       "rabbyFeeTipsV2": "Frais Rabby : 0,04 %",
       "direction": "Direction",
       "takeProfitWhen": "Définir le prix de prise de bénéfices",
@@ -4403,7 +4346,6 @@
         "marginUsage": "Utilisation de la marge",
         "slMustBeHigherThanCurrentPrice": "Le prix du stop-loss doit être supérieur au prix actuel.",
         "marginIsolated": "Marge isolée",
-        "marginRequired": "Marge requise",
         "slSellMustBeLowerThanMidPrice": "Le prix de l'ordre stop de vente doit être inférieur au cours moyen.",
         "slMustBeLowerThanCurrentPrice": "Le prix du stop-loss doit être inférieur au prix actuel.",
         "end": "Terminer",
@@ -4422,11 +4364,8 @@
         "triggerPrice": "Prix de déclenchement",
         "frequency": "Fréquence",
         "minutes": "minutes",
-        "liquidationPrice": "Prix de liquidation",
         "sellShort": "Vendre / À découvert",
         "endPrice": "Prix final",
-        "stopLossExpectedPnL": "Stop-loss : PnL attendu",
-        "takeProfitExpectedPnL": "Prise de bénéfices : PnL attendu",
         "randomizeTooltip": "Randomise le moment d'exécution et la taille des sous-ordres afin de réduire leur prévisibilité.",
         "marginCross": "Marge croisée",
         "orderValue": "Valeur de l'ordre",
@@ -4437,7 +4376,6 @@
         "slBuyMustBeHigherThanMidPrice": "Le prix de l’ordre d’achat stop doit être supérieur au prix médian.",
         "aloTooLargeSell": "Le prix de l'ordre Alo doit être supérieur au meilleur prix d'achat.",
         "aloTooLargeBuy": "Le prix de l'ordre Alo doit être inférieur au meilleur prix demandé.",
-        "liquidationPriceTooltip": "Le risque de position est faible, il n’y a donc pas de prix de liquidation pour le moment. Notez que l’augmentation de la position ou la réduction de la marge augmentera le risque.",
         "sizeSkew": "Déséquilibre de taille",
         "tpSl": "Prise de bénéfices / Stop-loss",
         "invalidSlPrice": "Prix du stop-loss non valide",

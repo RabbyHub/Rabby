@@ -406,9 +406,7 @@
         "customRPC": "Tidak didukung saat menggunakan RPC kustom",
         "loginFirst": "Silakan masuk ke GasAccount terlebih dahulu",
         "useGasAccount": "Gunakan GasAccount",
-        "loginTips": "Untuk menyelesaikan login GasAccount, transaksi ini akan dibuang. Anda perlu membuat ulang setelah login.",
         "chainNotSupported": "Rantai ini tidak didukung oleh GasAccount",
-        "depositTips": "Untuk menyelesaikan setoran GasAccount, transaksi ini akan dibatalkan. Anda perlu membuatnya kembali setelah setoran.",
         "notEnough": "Gas tidak cukup. Saldo Gas: {{usd}}",
         "signWithHardwareWalletToUse": "Anda perlu menandatangani dengan {{brand}} untuk menggunakan"
       },
@@ -1071,7 +1069,6 @@
       "max": "MAKS",
       "actual": "Aktual:",
       "No-available-quote": "Tidak ada penawaran harga yang tersedia",
-      "fetch-best-quote": "Mengambil penawaran harga terbaik",
       "process-with-two-step-approve": "Lanjutkan dengan persetujuan dua langkah",
       "no-fees-for-wrap": "Tidak ada biaya Rabby untuk membungkus token",
       "Auto": "Otomatis",
@@ -1543,13 +1540,11 @@
         "blocked": "Diblokir",
         "send": "Kirim",
         "blockedButton": "token yang diblokir",
-        "selectedCustom": "Token tidak terdaftar oleh Rabby. Anda telah menambahkannya ke dalam daftar token secara manual.",
         "blockedTip": "Token yang diblokir tidak akan ditampilkan dalam daftar token",
         "notSupported": "Token di jaringan ini tidak didukung",
         "customizedButton": "token kustom",
         "scamTx": "Tx scam",
         "customizedButtons": "token kustom",
-        "notSelectedCustom": "Token tidak terdaftar oleh Rabby. Itu akan ditambahkan ke daftar token jika Anda menghidupkannya.",
         "blockedListTitle": "token yang diblokir",
         "ListedBy": "Terdaftar oleh",
         "noIssuer": "Tidak ada informasi penerbit yang tersedia",
@@ -1744,17 +1739,6 @@
         "desc": "Isi dompet Anda untuk menggunakan Web3",
         "addAssets": "Tambahkan aset"
       }
-    },
-    "nft": {
-      "empty": {
-        "title": "Tidak ada NFT yang Ditandai",
-        "description": "Anda dapat memilih NFT dari \"All\" dan menambahkan ke \"Starred\""
-      },
-      "title": "NFT",
-      "starred": "Diberi Bintang ({{count}})",
-      "all": "Semua",
-      "floorPrice": "/ Harga floor:",
-      "noNft": "Tidak ada NFT"
     },
     "newAddress": {
       "addContacts": {
@@ -2543,37 +2527,6 @@
       "transactionSpeed": "Kecepatan Transaksi"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "airdrop": "Airdrop",
-          "socialsTitle": "Terlibat",
-          "migrateBtn": "Segera hadir",
-          "earnTitle": "Dapatkan",
-          "arcadeBtn": "Main sekarang",
-          "airdropBtn": "Dapatkan poin",
-          "airdropDesc": "~200 juta S kepada pengguna di Opera dan Sonic.",
-          "earnBtn": "Segera hadir",
-          "arcadeDesc": "Mainkan permainan gratis untuk mendapatkan poin untuk airdrop S.",
-          "migrateTitle": "Migrasi",
-          "migrateDesc": "→",
-          "earnDesc": "Taruh $S Anda"
-        },
-        "points": {
-          "pointsDashboardBtn": "Mulai mendapatkan poin",
-          "shareOn": "Bagikan di",
-          "sonicPoints": "Sonic Points",
-          "pointsDashboard": "Dasbor Poin",
-          "sonicArcadeBtn": "Mulai bermain",
-          "errorTitle": "Tidak dapat memuat poin",
-          "today": "Hari ini",
-          "getReferralCode": "Dapatkan kode referensi",
-          "retry": "Coba lagi",
-          "referralCodeCopied": "Kode rujukan disalin",
-          "sonicArcade": "Sonic Arcade",
-          "errorDesc": "Terjadi kesalahan saat memuat poin Anda. Silakan coba lagi.",
-          "referralCode": "Kode rujukan"
-        }
-      },
       "dbk": {
         "home": {
           "mintNFTBtn": "Mint",
@@ -2866,7 +2819,6 @@
         "extensionTip": "Klik <1/> dan kemudian <3/>"
       },
       "importSeedPhrase": {
-        "title": "Impor Frasa Pemulihan",
         "createWallet": "Buat dompet",
         "noWallet": "Belum punya frasa pemulihan atau kunci pribadi?"
       },
@@ -3031,11 +2983,9 @@
       },
       "tokenItem": {
         "gasToken": "Token gas",
-        "verifyDangerTips": "Ini adalah token penipuan",
         "Issuedby": "Diterbitkan oleh",
         "FDV": "FDV",
-        "listBy": "Didaftarkan oleh {{name}}",
-        "scamWarningTips": "Ini adalah token berkualitas rendah dan mungkin merupakan penipuan"
+        "listBy": "Didaftarkan oleh {{name}}"
       },
       "searchWeb": {
         "searching": "Hasil untuk",
@@ -3168,10 +3118,6 @@
       "sendToImportedAddress": "Kirim ke Alamat yang Diimpor"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "netWorth": "Kekayaan Bersih",
-        "appChainTips": "Akun Hyperliquid & Polymarket tidak termasuk"
-      },
       "UpdateButton": {
         "updating": "Memperbarui data",
         "updatedAgo": "Data diperbarui <1/> <2>{{timeText}}</2> <3/> yang lalu"
@@ -3592,12 +3538,10 @@
       "position": "Posisi",
       "directDeposit": "Setoran Langsung",
       "selectTokenToDeposit": "Pilih Token untuk Deposit",
-      "learnAboutPerps": "Pelajari Perps",
       "marginCross": "Margin (Silang)",
       "size": "Ukuran posisi",
       "completed": "Selesai",
       "pnl": "Laba/Rugi",
-      "logInPerpsAccount": "Masuk ke akun Perps saya.",
       "history": "Riwayat",
       "entryPrice": "Harga Pembukaan Posisi",
       "openLong": "Buka posisi long",
@@ -3608,7 +3552,6 @@
       "openInterest": "Minat Terbuka",
       "stopLossTipsLong": "Harga stop loss harus lebih rendah dari harga saat ini.",
       "deleteAgentModal": "Anda telah mencapai jumlah agen maksimum. Apakah Anda ingin menghapus agen yang ada untuk membuat yang baru?",
-      "logInTips": "Masuk dengan alamat Anda dan setor dana untuk mulai memperdagangkan Perps.",
       "price": "Harga",
       "rabbyFeeTipsV2": "Biaya Rabby: 0,04%",
       "deleteAgentSuccess": "Agen berhasil dihapus.",
@@ -4028,7 +3971,6 @@
         "runtimeTooLong": "Waktu eksekusi harus kurang dari 24 jam.",
         "runtimeTooShort": "Waktu eksekusi harus lebih dari 5 menit",
         "atLeastTwoOrders": "Diperlukan setidaknya dua pesanan.",
-        "liquidationPriceTooltip": "Risiko posisi rendah, jadi untuk saat ini tidak ada harga likuidasi. Perhatikan bahwa menambah posisi atau mengurangi margin akan meningkatkan risiko.",
         "sizeSkew": "Ketimpangan ukuran",
         "startPrice": "Harga Awal",
         "totalOrders": "Jumlah Pesanan",
@@ -4052,15 +3994,12 @@
         "marginIsolated": "Terisolasi",
         "reduceOnly": "Hanya Kurangi Posisi",
         "type": "Tipe",
-        "takeProfitExpectedPnL": "Ambil keuntungan yang diharapkan PnL",
         "marginCross": "Silang",
         "sellShort": "Jual / Short",
         "tpSl": "TP / SL",
         "minimumSuborderSize": "Ukuran suborder TWAP minimum adalah $10",
-        "marginRequired": "Margin yang Diperlukan",
         "endPrice": "Harga Akhir",
         "buyLong": "Beli / Long",
-        "liquidationPrice": "Harga Likuidasi",
         "placeOrder": "Tempatkan Pesanan",
         "runtime": "Durasi",
         "hours": "Jam",
@@ -4088,7 +4027,6 @@
         "minutes": "Menit",
         "slMustBeHigherThanCurrentPrice": "Harga stop loss harus lebih tinggi dari harga saat ini",
         "invalidSlPrice": "Harga stop loss tidak valid",
-        "stopLossExpectedPnL": "Perkiraan PnL stop loss",
         "startAndEndPriceMustBeDifferent": "Harga awal dan harga akhir harus berbeda",
         "aloTooLargeSell": "Harga order Alo harus lebih tinggi dari harga tawaran terbaik.",
         "tpMustBeLowerThanCurrentPrice": "Harga ambil untung harus lebih rendah daripada harga saat ini",

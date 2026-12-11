@@ -1,11 +1,8 @@
-import clsx from 'clsx';
 import React from 'react';
-import { ReactComponent as LowValueArrowSVG } from '@/ui/assets/dashboard/low-value-arrow.svg';
 import { AbstractPortfolioToken } from '@/ui/utils/portfolio/types';
 import { Popup } from '@/ui/component';
 import { ReactComponent as EmptySVG } from '@/ui/assets/dashboard/empty.svg';
 import { TokenTable } from './TokenTable';
-import { useCommonPopupView } from '@/ui/utils';
 import { useTranslation } from 'react-i18next';
 import { Button } from 'antd';
 
@@ -83,69 +80,3 @@ export function SpecialTokenListPopup({
     </Popup>
   );
 }
-
-export type Props = TokenButtonPopupProps;
-
-export const TokenButton: React.FC<Props> = ({
-  label,
-  tokens,
-  onClickLink,
-  linkText,
-  modalTitle,
-  onClickButton,
-  buttonText,
-  description,
-  hiddenSubTitle,
-}) => {
-  const { visible: commonPopupVisible } = useCommonPopupView();
-  const [visible, setVisible] = React.useState(false);
-  const len = tokens?.length ?? 0;
-
-  const handleClickLink = React.useCallback(() => {
-    setVisible(false);
-    onClickLink?.();
-  }, [onClickLink]);
-
-  const handleClickButton = React.useCallback(() => {
-    setVisible(false);
-    onClickButton?.();
-  }, [onClickButton]);
-
-  React.useEffect(() => {
-    if (!commonPopupVisible) {
-      setVisible(false);
-    }
-  }, [commonPopupVisible]);
-
-  return (
-    <div>
-      <button
-        onClick={() => setVisible(true)}
-        className={clsx(
-          'rounded-[8px] py-8 px-12 border border-transparent',
-          'text-12 bg-r-neutral-card-1 text-r-neutral-body',
-          'flex items-center',
-          'gap-2',
-          'hover:border-r-blue-default hover:bg-r-blue-light-1'
-        )}
-      >
-        <span>{len}</span>
-        <span>{label}</span>
-        <LowValueArrowSVG className="w-14 h-14" />
-      </button>
-
-      <SpecialTokenListPopup
-        visible={visible}
-        onClose={() => setVisible(false)}
-        label={modalTitle || label}
-        tokens={tokens}
-        onClickLink={handleClickLink}
-        linkText={linkText}
-        onClickButton={handleClickButton}
-        buttonText={buttonText}
-        description={description}
-        hiddenSubTitle={hiddenSubTitle}
-      />
-    </div>
-  );
-};
