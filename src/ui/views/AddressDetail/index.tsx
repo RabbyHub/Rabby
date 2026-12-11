@@ -9,6 +9,7 @@ import { isSameAddress, useAddressSource, useWallet } from 'ui/utils';
 import { AddressBackup } from './AddressBackup';
 import { AddressDelete } from './AddressDelete';
 import { AddressInfo } from './AddressInfo';
+import { BunkerBar } from './BunkerBar';
 import './style.less';
 import clsx from 'clsx';
 import { usePopupContainer } from '@/ui/hooks/usePopupContainer';
@@ -96,6 +97,8 @@ const AddressDetail: React.FC<{ isInModal?: boolean }> = ({ isInModal }) => {
           </div>
         </div>
       </div>
+
+      <BunkerBar key={address} address={address} type={type} />
 
       <AddressBackup
         address={address}

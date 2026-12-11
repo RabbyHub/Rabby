@@ -38,6 +38,7 @@ import DisplayKeyring from './display';
 import eventBus from '@/eventBus';
 import { isSameAddress } from 'background/utils';
 import contactBook from '../contactBook';
+import bunkerService from '../bunker';
 import { filterKeyringData, generateAliasName } from '@/utils/account';
 import * as Sentry from '@sentry/browser';
 import { GET_WALLETCONNECT_CONFIG, allChainIds } from '@/utils/walletconnect';
@@ -139,6 +140,12 @@ const withWalletConnectStatusRejection = (
 const UNENCRYPTED_IGNORE_KEYRING = [
   KEYRING_TYPE.SimpleKeyring,
   KEYRING_TYPE.HdKeyring,
+];
+
+// Contract accounts. Their owners sign under their own address.
+const KEYRINGS_WITHOUT_OWN_KEY: string[] = [
+  KEYRING_TYPE.GnosisKeyring,
+  KEYRING_TYPE.CoboArgusKeyring,
 ];
 
 export const KEYRING_SDK_TYPES = {
@@ -888,7 +895,14 @@ export class KeyringService extends EventEmitter {
     sign: (attempt: SigningAttempt) => Promise<any>,
     signingAddress?: string
   ) => {
-    return withSigningDiagnostics(
+    // Bunker mode: every signature passes here, before any key or device.
+    if (!KEYRINGS_WITHOUT_OWN_KEY.includes(keyring?.type)) {
+      if (!signingAddress) throw new Error('No signing address');
+      const wasUnlocked = this.isUnlocked();
+      await bunkerService.beforeSign(signingAddress);
+      if (wasUnlocked && !this.isUnlocked()) throw new Error('Wallet locked');
+    }
+    const result = await withSigningDiagnostics(
       keyring,
       operation,
       async (attempt) => {
@@ -921,6 +935,11 @@ export class KeyringService extends EventEmitter {
       },
       signingAddress
     );
+    // A signature was produced, so this address has signed. Record it.
+    if (signingAddress && !KEYRINGS_WITHOUT_OWN_KEY.includes(keyring?.type)) {
+      await bunkerService.afterSign(signingAddress).catch(() => undefined);
+    }
+    return result;
   };
 
   /**
@@ -1041,8 +1060,11 @@ export class KeyringService extends EventEmitter {
    */
   getEncryptionPublicKey(_address, opts = {}) {
     const address = normalizeAddress(_address);
-    return this.getKeyringForAccount(address).then((keyring) => {
-      return keyring.getEncryptionPublicKey(address, opts);
+    return this.getKeyringForAccount(address).then(async (keyring) => {
+      await bunkerService.beforeSign(address);
+      const key = await keyring.getEncryptionPublicKey(address, opts);
+      await bunkerService.afterSign(address).catch(() => undefined);
+      return key;
     });
   }
 

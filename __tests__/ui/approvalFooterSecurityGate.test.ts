@@ -63,4 +63,20 @@ describe('approval footer security gate', () => {
       })
     ).toBe(true);
   });
+
+  test.each(paymentMethods)(
+    'a sealed address stays blocked with payment method %j',
+    (paymentMethod) => {
+      expect(
+        isApprovalProcessDisabled({
+          ...paymentMethod,
+          gasAccountCanPay: true,
+          disabledProcess: false,
+          securityBlocked: false,
+          hasUnprocessedSecurityResult: false,
+          bunkerSealed: true,
+        })
+      ).toBe(true);
+    }
+  );
 });

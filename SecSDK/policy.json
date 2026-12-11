@@ -76395,6 +76395,7 @@
       "node_modules/@metamask/eth-sig-util/dist/index.js",
       "node_modules/@metamask/obs-store/dist/index.js",
       "node_modules/@metamask/post-message-stream/dist/browser.js",
+      "node_modules/@ngraveio/bc-ur/dist/index.js",
       "node_modules/@onekeyfe/hd-shared/dist/index.js",
       "node_modules/@opensea/seaport-js/lib/constants.js",
       "node_modules/@rabby-wallet/eth-coinbase-keyring/dist/index.js",
@@ -79436,6 +79437,17 @@
       "src/utils/account.ts"
     ]
   },
+  "src/ui/hooks/useBunkerSealed.tsx": {
+    "enable": true,
+    "require": [
+      "node_modules/@tanstack/react-query/build/modern/useQuery.js",
+      "node_modules/react-i18next/dist/es/index.js",
+      "node_modules/react/index.js",
+      "src/constant/index.ts",
+      "src/ui/query/queryKey.ts",
+      "src/ui/utils/index.ts"
+    ]
+  },
   "src/ui/hooks/useCancelOneKeyOnClose.ts": {
     "enable": true,
     "require": [
@@ -79539,6 +79551,7 @@
       "node_modules/react/index.js",
       "node_modules/zustand/esm/react.mjs",
       "src/constant/index.ts",
+      "src/ui/hooks/useBunkerSealed.tsx",
       "src/ui/utils/index.ts"
     ]
   },
@@ -80837,6 +80850,7 @@
   "src/ui/views/AddressDetail/index.tsx": {
     "enable": true,
     "require": [
+      "node_modules/@tanstack/react-query/build/modern/useQuery.js",
       "node_modules/ahooks/es/useMemoizedFn/index.js",
       "node_modules/antd/es/button/index.js",
       "node_modules/antd/es/form/index.js",
@@ -80873,6 +80887,7 @@
       "src/ui/hooks/usePopupContainer.tsx",
       "src/ui/hooks/usePreference.ts",
       "src/ui/hooks/useSearchParams.ts",
+      "src/ui/query/queryKey.ts",
       "src/ui/state/whitelist.ts",
       "src/ui/store.ts",
       "src/ui/utils/account.ts",
@@ -81499,6 +81514,7 @@
       "src/constant/index.ts",
       "src/ui/component/index.tsx",
       "src/ui/hooks/useBrandIcon.ts",
+      "src/ui/hooks/useBunkerSealed.tsx",
       "src/ui/hooks/useCurrentBalance.ts",
       "src/ui/hooks/usePreference.ts",
       "src/ui/state/securityEngine.ts",
@@ -81617,6 +81633,7 @@
       "src/ui/assets/walletlogo/onekey.svg",
       "src/ui/component/ConnectStatus/useLedgerStatus.ts",
       "src/ui/component/index.tsx",
+      "src/ui/hooks/useBunkerSealed.tsx",
       "src/ui/hooks/useMiniApprovalDirectSign.tsx",
       "src/ui/hooks/usePreference.ts",
       "src/ui/state/securityEngine.ts",
@@ -82305,6 +82322,7 @@
       "src/ui/component/WalletConnect/useSessionStatus.ts",
       "src/ui/component/WalletConnect/useWalletConnectClockSkew.ts",
       "src/ui/component/WalletConnect/useWalletConnectIcon.ts",
+      "src/ui/hooks/useBunkerSealed.tsx",
       "src/ui/hooks/useCurrentBalance.ts",
       "src/ui/hooks/useEnterPassphraseModal.ts",
       "src/ui/hooks/useEventBusListener.ts",
