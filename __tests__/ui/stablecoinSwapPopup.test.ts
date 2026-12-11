@@ -6,8 +6,8 @@ let mockCommonPopupVisible = false;
 jest.mock('@/ui/utils', () => ({
   useCommonPopupView: () => ({ visible: mockCommonPopupVisible }),
 }));
-jest.mock('react-router-dom', () => ({
-  useHistory: () => ({ push: jest.fn() }),
+jest.mock('react-router', () => ({
+  useNavigate: () => jest.fn(),
 }));
 jest.mock('@/constant', () => ({ ETH_USDT_CONTRACT: '0xusdt' }));
 jest.mock('@/constant/dex-swap', () => ({

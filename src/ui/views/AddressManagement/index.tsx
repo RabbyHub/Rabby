@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 import { PageHeader } from 'ui/component';
 import AddressItem from './AddressItem';
@@ -71,7 +71,7 @@ function NoSearchedAddressUI() {
 
 const AddressManagement = () => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const location = useLocation();
   const enableSwitch = location.pathname === '/switch-address';
   const dispatch = useRabbyDispatch();
@@ -226,8 +226,7 @@ const AddressManagement = () => {
           data = await wallet.getMnemonics(password, address);
         },
         onFinished() {
-          history.push({
-            pathname: '/settings/address-backup/mneonics',
+          navigate('/settings/address-backup/mneonics', {
             state: {
               data: data,
               goBack: true,
@@ -252,19 +251,19 @@ const AddressManagement = () => {
   }, [accountList, currentAccount, enableSwitch]);
 
   const gotoAddAddress = useCallback(() => {
-    history.push('/add-address');
-  }, [history]);
+    navigate('/add-address');
+  }, [navigate]);
 
   const gotoManageAddress = useCallback(() => {
-    history.push('/settings/address?back=true');
-  }, [history]);
+    navigate('/settings/address?back=true');
+  }, [navigate]);
 
   const switchAccount = useCallback(
     async (account: typeof accountsList[number]) => {
       await dispatch.account.changeAccountAsync(account);
-      history.push('/dashboard');
+      navigate('/dashboard');
     },
-    [dispatch.account, history]
+    [dispatch.account, navigate]
   );
 
   const AddNewAddressColumn = useMemo(() => {
@@ -352,7 +351,7 @@ const AddressManagement = () => {
                   </div>
                 }
                 onClick={() => {
-                  history.push(
+                  navigate(
                     `/settings/address-detail?${obj2query({
                       address: account.address,
                       type: account.type,
@@ -539,7 +538,7 @@ const AddressManagement = () => {
               isCurrentAccount
               isUpdatingBalance={isUpdateAllBalanceLoading}
               onClick={() => {
-                history.push(
+                navigate(
                   `/settings/address-detail?${obj2query({
                     address: accountList[currentAccountIndex].address,
                     type: accountList[currentAccountIndex].type,

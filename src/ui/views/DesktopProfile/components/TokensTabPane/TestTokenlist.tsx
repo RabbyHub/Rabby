@@ -21,7 +21,7 @@ import {
   TokenItemAmount,
 } from '@/ui/views/CommonPopup/AssetList/CustomTestnetAssetList/CustomTestnetTokenItem';
 import { TestnetTokenItemAsset } from './TokenItem';
-import { useHistory } from 'react-router-dom';
+
 import { AddCustomTokenModal } from '../AddCustomTokenModal';
 import { AddCustomNetworkModal } from '../AddCustomNetworkModal';
 import styles from './TestTokenlist.module.css';
@@ -113,7 +113,6 @@ export const CustomTestnetAssetList: React.FC<Props> = ({
       currentAccount: s.account.currentAccount,
     }))
   );
-  const history = useHistory();
   const [isFetched, setIsFetched] = React.useState<boolean>(false);
   const [isShowAddNetworkModal, setIsShowAddNetworkModal] = useState(false);
   const [isShowAddTokenModal, setIsShowAddTokenModal] = useState(false);

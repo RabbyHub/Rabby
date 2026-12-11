@@ -7,7 +7,7 @@ import { Button, message } from 'antd';
 import clsx from 'clsx';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
 import { requestLedgerHIDPermission } from '@/ui/utils/ledger-dmk';
 
@@ -17,7 +17,7 @@ export const NewUserImportLedger = () => {
   const { t } = useTranslation();
   const { store, setStore } = useNewUserGuideStore();
 
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const wallet = useWallet();
 
@@ -53,7 +53,7 @@ export const NewUserImportLedger = () => {
           keyringId
         );
 
-        history.push({
+        navigate({
           pathname: '/new-user/success',
           search: `?hd=${HARDWARE_KEYRING_TYPES.Ledger.type}&keyringId=${keyringId}`,
         });
@@ -80,14 +80,14 @@ export const NewUserImportLedger = () => {
 
   useMount(async () => {
     if (!store.password) {
-      history.replace('/new-user/guide');
+      navigate('/new-user/guide', { replace: true });
     }
   });
 
   return (
     <Card
       onBack={() => {
-        history.goBack();
+        navigate(-1);
       }}
       className="flex flex-col"
     >

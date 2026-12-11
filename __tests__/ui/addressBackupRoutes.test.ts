@@ -1,5 +1,7 @@
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
+import { matchRoutes } from 'react-router';
+import { mainRoutes } from '@/ui/views/routes';
 
 // Outside the desktop UI, AddressBackup navigates to
 // `/settings/address-backup/${path}` after the password check. The target is
@@ -10,7 +12,6 @@ const read = (file: string) =>
 
 describe('address backup routes', () => {
   const backup = read('AddressDetail/AddressBackup.tsx');
-  const routes = read('MainRoute.tsx');
 
   const backupTypes = [
     ...new Set(
@@ -21,14 +22,18 @@ describe('address backup routes', () => {
   ];
 
   test('AddressBackup still builds its target from the backup type', () => {
-    expect(backup).toContain('pathname: `/settings/address-backup/${path}`');
+    expect(backup).toContain('navigate(`/settings/address-backup/${path}`');
     expect(backupTypes.sort()).toEqual(['mneonics', 'private-key']);
   });
 
   test.each(backupTypes)(
-    'MainRoute registers /settings/address-backup/%s',
+    'a private route matches /settings/address-backup/%s',
     (type) => {
-      expect(routes).toContain(`path="/settings/address-backup/${type}"`);
+      const matches = matchRoutes(
+        mainRoutes.private,
+        `/settings/address-backup/${type}`
+      );
+      expect(matches?.[0].route.path).toBe(`/settings/address-backup/${type}`);
     }
   );
 });

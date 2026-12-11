@@ -9,7 +9,7 @@ import clsx from 'clsx';
 import { Image } from 'antd';
 import React, { useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ReactComponent as RcIconExternal } from 'ui/assets/icon-share-currentcolor.svg';
 import { Copy } from 'ui/component';
 import {
@@ -68,24 +68,24 @@ export const CustomTestnetTokenDetail = ({
   const isNativeToken = !/^0x.{40}$/.test(token.id);
   const { setVisible } = useCommonPopupView();
 
-  const history = useHistory();
+  const navigate = useNavigate();
   const goToSend = useCallback(() => {
     setVisible(false);
     onClose?.();
-    history.push(
+    navigate(
       `/send-token?rbisource=tokendetail&token=${chain?.serverId}:${token?.id}`
     );
-  }, [history, token, chain?.serverId, onClose, setVisible]);
+  }, [navigate, token, chain?.serverId, onClose, setVisible]);
 
   const goToReceive = useCallback(() => {
     setVisible(false);
     onClose?.();
-    history.push(
+    navigate(
       `/receive?rbisource=tokendetail&chain=${
         chain?.enum
       }&token=${encodeURIComponent(token?.symbol ?? '')}`
     );
-  }, [history, token, chain?.enum, onClose, setVisible]);
+  }, [navigate, token, chain?.enum, onClose, setVisible]);
 
   const customizeHasNotAdd = useMemo(() => !isNativeToken && !isAdded, [
     isNativeToken,

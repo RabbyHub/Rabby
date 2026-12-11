@@ -10,8 +10,8 @@ const mockFetchAccountsInfo = jest.fn();
 const mockInvokePassphrase = jest.fn();
 const mockOpenSuccessPage = jest.fn();
 const mockDispatch = { account: { getCurrentAccountAsync: jest.fn() } };
-const mockHistory = { length: 1, push: jest.fn(), goBack: jest.fn() };
-const mockLocation = { search: '', state: undefined };
+const mockNavigate = jest.fn();
+const mockLocation = { search: '', state: null };
 const mockWallet = {
   openapi: {
     usedChainList: jest.fn(),
@@ -64,9 +64,10 @@ jest.mock('@/ui/views/HDManager/utils', () => ({
 jest.mock('@/ui/utils/addressBalanceLoader', () => ({
   createAddressBalanceLoader: () => mockBalanceLoader,
 }));
-jest.mock('react-router-dom', () => ({
-  useHistory: () => mockHistory,
+jest.mock('react-router', () => ({
+  useNavigate: () => mockNavigate,
   useLocation: () => mockLocation,
+  useSearchParams: () => [new URLSearchParams(mockLocation.search)],
 }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),

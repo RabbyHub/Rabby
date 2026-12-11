@@ -10,8 +10,7 @@ import React, {
 import clsx from 'clsx';
 import BigNumber from 'bignumber.js';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
+import { useNavigate, useLocation, useSearchParams } from 'react-router';
 import { Form, message, Modal } from 'antd';
 import { isValidAddress, toChecksumAddress } from '@ethereumjs/util';
 import abiCoderInst, { AbiCoder } from 'web3-eth-abi';
@@ -64,9 +63,10 @@ const abiCoder = (abiCoderInst as unknown) as AbiCoder;
 
 const SendNFT = () => {
   const wallet = useWallet();
-  const history = useHistory();
-  const { search } = useLocation();
-  const searchParams = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { search } = location;
+  const [searchParams] = useSearchParams();
   const { t } = useTranslation();
   const rbisource = useRbiSource();
   const currentAccount = useCurrentAccount();
@@ -109,9 +109,8 @@ const SendNFT = () => {
     [prefetch, rbisource]
   );
 
+  const nftItemParam = searchParams.get('nftItem');
   const nftItem = useMemo(() => {
-    const nftItemParam = searchParams.nftItem;
-
     if (nftItemParam) {
       try {
         const decodedNftItem = decodeURIComponent(nftItemParam);
@@ -122,9 +121,9 @@ const SendNFT = () => {
       }
     }
     return null;
-  }, [searchParams.nftItem]);
+  }, [nftItemParam]);
 
-  const toAddress = searchParams.to || '';
+  const toAddress = searchParams.get('to') || '';
 
   const updateUrlAmount = useCallback(
     (newAmount: number) => {
@@ -132,13 +131,12 @@ const SendNFT = () => {
 
       query.set('amount', newAmount.toString());
       const newSearch = query.toString();
-      const newUrl = `${history.location.pathname}${
-        newSearch ? `?${newSearch}` : ''
-      }`;
+      const nextSearch = newSearch ? `?${newSearch}` : '';
 
-      history.replace(newUrl);
+      navigate(`${location.pathname}${nextSearch}`, { replace: true });
+      return nextSearch;
     },
-    [search, history]
+    [search, navigate, location.pathname]
   );
 
   const getInitialAmount = useCallback(() => {
@@ -347,7 +345,7 @@ const SendNFT = () => {
 
       await wallet.setPageStateCache({
         path: '/send-nft',
-        search: history.location.search,
+        search: location.search,
         params: {},
         states: {
           values: form.getFieldsValue(),
@@ -428,11 +426,11 @@ const SendNFT = () => {
             form.setFieldsValue({
               amount: 0,
             });
-            updateUrlAmount(0);
+            const nextSearch = updateUrlAmount(0);
             if (isTab) {
               wallet.setPageStateCache({
                 path: '/send-nft',
-                search: history.location.search,
+                search: nextSearch,
                 params: {},
                 states: {
                   values: form.getFieldsValue(),
@@ -465,10 +463,10 @@ const SendNFT = () => {
         txs: [],
       });
       form.setFieldsValue({ amount: 0 });
-      updateUrlAmount(0);
+      const nextSearch = updateUrlAmount(0);
       wallet.setPageStateCache({
         path: '/send-nft',
-        search: history.location.search,
+        search: nextSearch,
         params: {},
         states: {
           values: form.getFieldsValue(),
@@ -477,20 +475,13 @@ const SendNFT = () => {
       });
       setRefreshId((e) => e + 1);
     }, 500);
-  }, [
-    form,
-    updateUrlAmount,
-    history.location.search,
-    nftItem,
-    prefetch,
-    wallet,
-  ]);
+  }, [form, updateUrlAmount, nftItem, prefetch, wallet]);
 
   const handleClickBack = () => {
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
     } else {
-      history.push('/');
+      navigate('/');
     }
   };
 
@@ -498,24 +489,24 @@ const SendNFT = () => {
     if (!nftItem) {
       if (await wallet.hasPageStateCache()) {
         const cache = await wallet.getPageStateCache();
-        if (cache?.path === history.location.pathname) {
+        if (cache?.path === location.pathname) {
           if (cache.states.values) {
             form.setFieldsValue(cache.states.values);
           }
         }
       }
     }
-  }, [nftItem, wallet, history.location.pathname, form]);
+  }, [nftItem, wallet, location.pathname, form]);
 
   const init = useCallback(async () => {
     const account = await wallet.syncGetCurrentAccount();
 
     if (!account) {
-      history.replace('/');
+      navigate('/', { replace: true });
       return;
     }
     setInited(true);
-  }, [history, wallet]);
+  }, [navigate, wallet]);
 
   useEffect(() => {
     init();
@@ -537,13 +528,13 @@ const SendNFT = () => {
           serverId: nftItem.chain,
         })?.enum;
         if (!nftChain) {
-          history.replace('/');
+          navigate('/', { replace: true });
         } else {
           setChain(nftChain);
         }
       }
     }
-  }, [nftItem, chain, history]);
+  }, [nftItem, chain, navigate]);
 
   useEffect(() => {
     if (toAddress) {
@@ -608,7 +599,7 @@ const SendNFT = () => {
                 onClick={() => {
                   // openInternalPageInTab(`send-nft${history.location.search}`);
                   wallet.openInDesktop(
-                    `/desktop/profile?action=send&sendPageType=sendNft&${history.location.search.slice(
+                    `/desktop/profile?action=send&sendPageType=sendNft&${location.search.slice(
                       1
                     )}`
                   );
@@ -650,11 +641,11 @@ const SendNFT = () => {
                   if (isDesktop) {
                     query.set('action', 'send');
                     query.set('sendPageType', 'selectToAddress');
-                    history.push(
-                      `${history.location.pathname}?${query.toString()}`
-                    );
+                    navigate(`${location.pathname}?${query.toString()}`);
                   } else {
-                    history.replace(`/select-to-address?${query.toString()}`);
+                    navigate(`/select-to-address?${query.toString()}`, {
+                      replace: true,
+                    });
                   }
                 }}
               />

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Input, Form, Button, InputRef, Modal } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import {
   useWallet,
   useApproval,
@@ -17,8 +17,6 @@ import { ReactComponent as PasswordSwitchSVG } from '@/ui/assets/dashboard/setti
 import { ReactComponent as BiometricSwitchSVG } from '@/ui/assets/dashboard/settings/biometric.svg';
 import clsx from 'clsx';
 import { FullscreenContainer } from '@/ui/component/FullscreenContainer';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
-import { isString } from 'lodash';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import {
   cleanupBiometricCredential,
@@ -47,7 +45,7 @@ const Unlock = () => {
   const pendingUnlockTypeRef = useRef<UnlockType | null>(null);
   const UiType = getUiType();
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const isUnlockingRef = useRef(false);
   const [hasForgotPassword, setHasForgotPassword] = React.useState(false);
   const [biometricSupported, setBiometricSupported] = React.useState(false);
@@ -71,7 +69,7 @@ const Unlock = () => {
   const biometricUnlockIv = useRabbySelector(
     (state) => state.preference.biometricUnlockIv
   );
-  const query = useSearchParams();
+  const [searchParams] = useSearchParams();
   const dispatch = useRabbyDispatch();
   const inputErrorNode = useMemo(() => {
     if (!inputError) return null;
@@ -155,14 +153,14 @@ const Unlock = () => {
       hasUnlockedOnce: true,
     });
     if (UiType.isNotification) {
-      if (query.from === '/connect-approval') {
-        history.replace('/approval?ignoreOtherWallet=1');
+      if (searchParams.get('from') === '/connect-approval') {
+        navigate('/approval?ignoreOtherWallet=1', { replace: true });
       } else {
         // Read the approval after the unlock event, then bind its identity before
         // resolving. The approval hook performs the authoritative re-check.
         const approval = await getApproval();
         if (!approval) {
-          history.replace('/');
+          navigate('/', { replace: true });
         } else if (String(approval.data.approvalComponent) === 'Unlock') {
           setPendingUnlockApproval((current) =>
             current?.approvalId === approval.id
@@ -170,14 +168,13 @@ const Unlock = () => {
               : { approvalId: approval.id, approvalComponent: 'Unlock' }
           );
         } else {
-          history.replace('/approval');
+          navigate('/approval', { replace: true });
         }
       }
     } else if (UiType.isTab || UiType.isDesktop) {
-      const account = query.address
-        ? await wallet
-            .getAccountByAddress(query.address as string)
-            .catch(() => null)
+      const address = searchParams.get('address');
+      const account = address
+        ? await wallet.getAccountByAddress(address).catch(() => null)
         : null;
       const currentAccount = await wallet.getCurrentAccount();
       if (
@@ -189,15 +186,13 @@ const Unlock = () => {
         dispatch.account.getCurrentAccountAsync();
       }
 
-      history.replace(
-        query.from && isString(query.from)
-          ? query.from
-          : UiType.isDesktop
-          ? '/desktop/profile'
-          : '/'
+      navigate(
+        searchParams.get('from') ||
+          (UiType.isDesktop ? '/desktop/profile' : '/'),
+        { replace: true }
       );
     } else {
-      history.replace('/');
+      navigate('/', { replace: true });
     }
   });
 

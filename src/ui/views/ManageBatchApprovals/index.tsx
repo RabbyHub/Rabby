@@ -3,7 +3,7 @@ import { Button, Modal } from 'antd';
 import { useMemoizedFn } from 'ahooks';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { Location, useNavigate, useLocation } from 'react-router';
 
 import { PageHeader } from '@/ui/component';
 import { useSceneAccountInfo } from '@/ui/hooks/backgroundState/useAccount';
@@ -32,8 +32,8 @@ export type BatchRevokePageState = {
 
 export const ManageBatchRevokeApprovals: React.FC = () => {
   const { t } = useTranslation();
-  const history = useHistory();
-  const location = useLocation<BatchRevokePageState | undefined>();
+  const navigate = useNavigate();
+  const location = useLocation() as Location<BatchRevokePageState | undefined>;
   const { currentAccount } = useSceneAccountInfo();
   const allowNavigationRef = React.useRef(false);
   const batchRevokeState = location.state;
@@ -66,9 +66,9 @@ export const ManageBatchRevokeApprovals: React.FC = () => {
 
   React.useEffect(() => {
     if (!batchRevokeState) {
-      history.replace('/revoke-approvals');
+      navigate('/revoke-approvals', { replace: true });
     }
-  }, [batchRevokeState, history]);
+  }, [batchRevokeState, navigate]);
 
   const { status, init } = task;
   React.useEffect(() => {
@@ -83,13 +83,13 @@ export const ManageBatchRevokeApprovals: React.FC = () => {
   const handleClose = React.useCallback(
     (needUpdate: boolean) => {
       if (needUpdate) {
-        history.replace('/revoke-approvals');
+        navigate('/revoke-approvals', { replace: true });
         return;
       }
 
-      history.goBack();
+      navigate(-1);
     },
-    [history]
+    [navigate]
   );
 
   const handleCloseAttempt = useMemoizedFn(() => {
@@ -195,7 +195,7 @@ export const ManageBatchRevokeApprovals: React.FC = () => {
           <RevokeActionButton
             task={task}
             onDone={() => {
-              history.replace('/revoke-approvals');
+              navigate('/revoke-approvals', { replace: true });
             }}
           />
         </footer>

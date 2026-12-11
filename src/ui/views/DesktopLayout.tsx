@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
-import { PrivateRoute, PrivateRouteGuard } from 'ui/component';
+import { useLocation } from 'react-router';
+import { PrivateRouteGuard } from 'ui/component';
 
 import { PortalHost } from '../component/PortalHost';
 import { CommonPopup } from './CommonPopup';
@@ -17,10 +17,10 @@ import { useEventBusListener } from '../hooks/useEventBusListener';
 import { EVENTS } from '@/constant';
 import { useMemoizedFn } from 'ahooks';
 import { useContactBookStore } from '@/ui/state/contactBook';
-import { DesktopSmallSwap } from './DesktopSmallSwap';
-import { DesktopManageApprovals } from './DesktopManageApprovals';
 
-const Main = () => {
+// Keeps the profile and perps pages mounted after their first visit, so
+// switching between them keeps their state. Other desktop pages are routes.
+const DesktopLayout = () => {
   const location = useLocation();
   const isPerpsRoute = location.pathname === '/desktop/perps';
   const isProfileRoute = location.pathname.startsWith('/desktop/profile');
@@ -55,12 +55,6 @@ const Main = () => {
 
   return (
     <>
-      <PrivateRoute exact path="/desktop/small-swap">
-        <DesktopSmallSwap />
-      </PrivateRoute>
-      <PrivateRoute exact path="/desktop/manage-approvals">
-        <DesktopManageApprovals />
-      </PrivateRoute>
       {hasMountedProfileRef.current ? (
         <PrivateRouteGuard>
           <DesktopProfile
@@ -90,4 +84,4 @@ const Main = () => {
   );
 };
 
-export default Main;
+export default DesktopLayout;

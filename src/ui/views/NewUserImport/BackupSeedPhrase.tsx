@@ -1,6 +1,6 @@
 import React from 'react';
 import clsx from 'clsx';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Card } from '@/ui/component/NewUserImport';
 import { Button, message } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -11,20 +11,20 @@ import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
 import { ReactComponent as RcIconCopy } from '@/ui/assets/component/icon-copy-cc.svg';
 import { useMemoizedFn } from 'ahooks';
 import { useWallet } from '@/ui/utils';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { useHideScreenshotContextMenu } from '@/ui/hooks/useScreenshotContextMenuVisible';
 import { PinGuideTips } from './PinGuideTips';
 
 export const BackupSeedPhrase = () => {
   const { t } = useTranslation();
 
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
 
   const { store, setStore } = useNewUserGuideStore();
 
   const mnemonics = React.useMemo(() => store.seedPhrase, [store.seedPhrase]);
-  const { address } = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const address = searchParams.get('address');
 
   const onCopyMnemonics = React.useCallback(() => {
     mnemonics &&
@@ -50,8 +50,8 @@ export const BackupSeedPhrase = () => {
     //   passphrase: '',
     //   seedPhrase: '',
     // });
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
     } else {
       window.close();
     }
@@ -65,8 +65,8 @@ export const BackupSeedPhrase = () => {
         title={t('page.newAddress.seedPhrase.backup')}
         className="flex flex-col"
         onBack={() => {
-          if (history.length > 1) {
-            history.goBack();
+          if (window.history.length > 1) {
+            navigate(-1);
           } else {
             window.close();
           }

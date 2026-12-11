@@ -1,12 +1,12 @@
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import clsx from 'clsx';
 import React from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ReactComponent as RcIconArrowRight } from 'ui/assets/dashboard/settings/icon-right-arrow.svg';
 import { EcoChains } from 'ui/views/Ecology/constants';
 
 export const EcologyContent = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
 
   return (
     <div className="flex flex-col gap-[12px] pb-[8px]">
@@ -21,7 +21,7 @@ export const EcologyContent = () => {
               'hover:border-rabby-blue-default hover:bg-r-blue-light1'
             )}
             onClick={() => {
-              history.push(`/ecology/${item.id}`);
+              navigate(`/ecology/${item.id}`);
             }}
           >
             <img

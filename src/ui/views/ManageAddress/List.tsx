@@ -5,7 +5,7 @@ import { KEYRING_TYPE } from '@/constant';
 import { IDisplayedAccountWithBalance } from '@/ui/state/accountToDisplay';
 import AddressItem from '../AddressManagement/AddressItem';
 import clsx from 'clsx';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useRabbyDispatch } from '@/ui/store';
 import { obj2query } from '@/ui/utils/url';
 
@@ -31,7 +31,7 @@ export const AccountList = ({
   ) => void;
   updateIndex: (b: boolean) => void;
 }) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const dispatch = useRabbyDispatch();
   const accounts = list || [];
@@ -125,7 +125,7 @@ export const AccountList = ({
                   </div>
                 }
                 onClick={() => {
-                  history.push(
+                  navigate(
                     `/settings/address-detail?${obj2query({
                       address: account.address,
                       type: account.type,

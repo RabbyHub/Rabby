@@ -1,4 +1,4 @@
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
+import { useSearchParams } from 'react-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Switch } from 'antd';
@@ -17,16 +17,13 @@ const AddressDetail: React.FC<{ isInModal?: boolean }> = ({ isInModal }) => {
   const { t } = useTranslation();
   const whitelist = useWhitelistStore((state) => state.whitelists);
   const wallet = useWallet();
-  const qs = useSearchParams<{
-    address: string;
-    type: string;
-    brandName: string;
-    byImport?: string;
-  }>();
+  const [searchParams] = useSearchParams();
+  const address = searchParams.get('address') ?? '';
+  const type = searchParams.get('type') ?? '';
+  const brandName = searchParams.get('brandName') ?? '';
+  const byImport = searchParams.get('byImport');
 
   const { getContainer } = usePopupContainer();
-
-  const { address, type, brandName, byImport } = qs || {};
 
   const source = useAddressSource({
     type,

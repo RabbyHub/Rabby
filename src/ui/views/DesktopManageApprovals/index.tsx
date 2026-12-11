@@ -7,7 +7,7 @@ import { useMemoizedFn, useMount } from 'ahooks';
 import { useWallet } from '@/ui/utils';
 import { useRabbyDispatch } from '@/ui/store';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { reportWebPageView } from '@/ui/utils/ga-event';
 
 export const DesktopManageApprovals = () => {

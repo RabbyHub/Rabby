@@ -1,6 +1,6 @@
 import React from 'react';
 import clsx from 'clsx';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { formatUsdValue, useWallet } from '@/ui/utils';
 import { ellipsisAddress } from '@/ui/utils/address';
 import AuthenticationModalPromise from '@/ui/component/AuthenticationModal';
@@ -220,7 +220,7 @@ export const AddNewAddress: React.FC<{
   onBack?(): void;
   onNavigate?(type: string, state?: Record<string, any>): void;
 }> = ({ isInModal, onBack, onNavigate }) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   const invokeEnterPassphrase = useEnterPassphraseModal('publickey');
   const { t } = useTranslation();
@@ -283,8 +283,8 @@ export const AddNewAddress: React.FC<{
       onBack();
       return;
     }
-    history.goBack();
-  }, [history, onBack]);
+    navigate(-1);
+  }, [navigate, onBack]);
 
   const handleCreateSeedPhrase = useMemoizedFn(async () => {
     if (pendingAction !== null) {

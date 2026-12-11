@@ -1,10 +1,12 @@
 import React, { lazy, Suspense, useEffect } from 'react';
 import {
-  HashRouter as Router,
-  Route,
-  useHistory,
+  createHashRouter,
+  Outlet,
   useLocation,
-} from 'react-router-dom';
+  useNavigate,
+  useRouteError,
+} from 'react-router';
+import { RouterProvider } from 'react-router/dom';
 import { getUiType, useWallet, WalletProvider } from 'ui/utils';
 import { PrivateRoute } from 'ui/component';
 import Dashboard from './Dashboard';
@@ -20,17 +22,18 @@ import {
   useCurrentAccount,
   useSubscribeCurrentAccountChanged,
 } from '../hooks/backgroundState/useAccount';
-import { ForgotPassword } from './ForgotPassword/ForgotPassword';
 import { useSyncCurrentAccount } from '../utils/withAccountChange';
 import { useSyncDbHistory } from '@/db/hooks/history';
 import { ScreenshotContextMenu } from '../component/ScreenshotContextMenu';
+import { desktopRoutes, mainRoutes } from './routes';
+import { routerWindow } from './routerWindow';
 const UiType = getUiType();
-const AsyncMainRoute = lazy(() =>
-  UiType.isDesktop ? import('./DesktopRoute') : import('./MainRoute')
+const AsyncLayout = lazy(() =>
+  UiType.isDesktop ? import('./DesktopLayout') : import('./MainLayout')
 );
 
 const useAutoLock = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const location = useLocation();
   const wallet = useWallet();
   const autoLockTime = useRabbySelector(
@@ -59,13 +62,14 @@ const useAutoLock = () => {
   const listener = useMemoizedFn(() => {
     if (location.pathname !== '/unlock') {
       if (UiType.isTab || UiType.isDesktop) {
-        history.replace(
+        navigate(
           `/unlock?from=${encodeURIComponent(
             location.pathname + location.search
-          )}`
+          )}`,
+          { replace: true }
         );
       } else {
-        history.push('/unlock');
+        navigate('/unlock');
       }
     }
   });
@@ -119,44 +123,69 @@ const GlobalEffects = () => {
   return null;
 };
 
-// Keep Main free of state and context subscriptions: any re-render here
-// re-creates every route element below and re-renders the current page.
-const Main = () => {
+// Keep the layout free of state and context subscriptions: a re-render here
+// re-renders every global overlay below.
+const RootLayout = () => {
   return (
     <>
-      <Route exact path="/">
-        <SortHat />
-      </Route>
-
-      <Route exact path="/unlock">
-        <Unlock />
-      </Route>
-
-      <Route exact path="/forgot-password">
-        <ForgotPassword />
-      </Route>
-
-      <PrivateRoute exact path="/dashboard">
-        <Dashboard />
-      </PrivateRoute>
+      <Outlet />
       <Suspense fallback={null}>
-        <AsyncMainRoute />
+        <AsyncLayout />
       </Suspense>
 
       <SyncHook />
-      {/* Last child, so its effects still run after the routes' effects. */}
+      {/* After the page, so its effects still run after the page's effects. */}
       <GlobalEffects />
+      <ScreenshotContextMenu />
     </>
   );
 };
 
+// Hand route errors to the Sentry boundary in app.tsx instead of React
+// Router's built-in error page.
+const RethrowRouteError = () => {
+  throw useRouteError();
+};
+
+const pageRoutes = UiType.isDesktop ? desktopRoutes : mainRoutes;
+
+const router = createHashRouter(
+  [
+    {
+      element: <RootLayout />,
+      errorElement: <RethrowRouteError />,
+      // Shown while the first page's chunk loads.
+      HydrateFallback: () => null,
+      children: [
+        { path: '/', element: <SortHat /> },
+        { path: '/unlock', element: <Unlock /> },
+        {
+          path: '/forgot-password',
+          lazy: () =>
+            import('./ForgotPassword/ForgotPassword').then((m) => ({
+              Component: m.ForgotPassword,
+            })),
+        },
+        ...pageRoutes.public,
+        {
+          element: <PrivateRoute />,
+          children: [
+            { path: '/dashboard', element: <Dashboard /> },
+            ...pageRoutes.private,
+          ],
+        },
+        // An unknown path renders no page, only the layout.
+        { path: '*', element: null },
+      ],
+    },
+  ],
+  { window: routerWindow }
+);
+
 const App = ({ wallet }: { wallet: any }) => {
   return (
     <WalletProvider wallet={wallet}>
-      <Router>
-        <Main />
-        <ScreenshotContextMenu />
-      </Router>
+      <RouterProvider router={router} />
     </WalletProvider>
   );
 };

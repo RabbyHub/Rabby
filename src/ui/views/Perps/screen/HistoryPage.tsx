@@ -10,11 +10,11 @@ import { HistoryTransferDetailPopup } from '../popup/HistoryTransferDetailPopup'
 import { AccountHistoryItem } from '@/ui/state/perps';
 import { ReactComponent as RcIconNoSrc } from '@/ui/assets/perps/IconNoSrc.svg';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import { useMemoizedFn } from 'ahooks';
 
 export const HistoryPage: React.FC = () => {
-  const { coin } = useParams<{ coin: string }>();
+  const { coin } = useParams() as { coin: string };
   const {
     marketDataMap,
     userFills,

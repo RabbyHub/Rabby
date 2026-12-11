@@ -1,15 +1,16 @@
+import { useSearchParams } from 'react-router';
 import { Modal, ModalProps } from 'antd';
 import React, { useMemo } from 'react';
 import SendToken from '../../../SendToken';
 import WhitelistInput from '../../../WhitelistInput';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { ModalCloseIcon } from '../TokenDetailModal';
 import SelectToAddress from '@/ui/views/SelectToAddress';
 import SendNFT from '@/ui/views/SendNFT';
 import { PopupContainer } from '@/ui/hooks/usePopupContainer';
 
 export const SendTokenModal: React.FC<ModalProps> = (props) => {
-  const sendPageType = useSearchParams().sendPageType || 'sendToken';
+  const [searchParams] = useSearchParams();
+  const sendPageType = searchParams.get('sendPageType') || 'sendToken';
 
   const SendPage = useMemo(() => {
     if (sendPageType === 'sendToken') {

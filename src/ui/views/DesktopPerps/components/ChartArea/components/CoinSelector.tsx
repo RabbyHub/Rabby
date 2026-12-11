@@ -16,7 +16,7 @@ import { HorizontalScrollContainer } from './HorizontalScrollContainer';
 import BigNumber from 'bignumber.js';
 import { DashedUnderlineText } from '../../DashedUnderlineText';
 import { formatPerpsCoin } from '@/ui/views/DesktopPerps/utils';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import {
   getLastTradePrice,
   subscribeLastTradePrice,
