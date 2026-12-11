@@ -20,10 +20,14 @@ import { Divide } from '../Divide';
 import { NoActionAlert } from '../NoActionAlert/NoActionAlert';
 import { OriginInfo } from '../OriginInfo';
 import ViewRawModal from '../TxComponents/ViewRawModal';
-import { Col, Row } from './components/Table';
+import { Col, Row, Table } from './components/Table';
 import { TransactionActionList } from './components/TransactionActionList';
 import { getActionTypeText } from './utils';
 import { BalanceChangeWrapper } from '../TxComponents/BalanceChangeWrapper';
+import {
+  PayNativeTokenNotice,
+  isNativeValueUnexpectedAction,
+} from './components/PayNativeTokenNotice';
 import { Account } from '@/background/service/preference';
 import { MultiActionProps } from '../TypedDataActions';
 import { SecurityEngineScopeProvider } from '@/ui/state/securityEngine';
@@ -38,6 +42,7 @@ const ActionItem = ({
   data,
   engineResults,
   onChange,
+  showNativeValueNotice = false,
 }: {
   data: ParsedTransactionActionData;
   requireData: ActionRequireData;
@@ -48,6 +53,7 @@ const ActionItem = ({
   onChange(tx: Record<string, any>): void;
   isSpeedUp: boolean;
   account: Account;
+  showNativeValueNotice?: boolean;
 }) => {
   const actionName = useMemo(() => {
     return getActionTypeText(data);
@@ -158,6 +164,15 @@ const ActionItem = ({
           raw={raw}
           onChange={onChange}
         />
+        {showNativeValueNotice && (
+          <Table>
+            <PayNativeTokenNotice
+              payNativeTokenAmount={raw.value || '0x0'}
+              nativeTokenSymbol={chain.nativeTokenSymbol}
+              nativeTokenDecimals={chain.nativeTokenDecimals}
+            />
+          </Table>
+        )}
       </div>
     </Card>
   );
@@ -243,6 +258,7 @@ const Actions = ({
             txDetail={txDetail}
             onChange={onChange}
             isSpeedUp={isSpeedUp}
+            showNativeValueNotice={isNativeValueUnexpectedAction(data)}
           />
         )}
       </ActionWrapper>

@@ -30,6 +30,7 @@ import {
 } from '@/utils/transaction';
 import { isTempoChain } from '@/utils/tempo';
 import { AutoSizeAmountInput } from '@/ui/component/AutoSizeAmountInput';
+import { useChainGasMarket } from '@/ui/hooks/useChainGasMarket';
 import styles from './BridgeToken.module.css';
 
 export const BridgeToken = ({
@@ -192,15 +193,13 @@ export const BridgeToken = ({
     [chain]
   );
 
-  const { value: gasList } = useAsync(async () => {
-    if (!isFromToken) {
-      return [];
-    }
+  const chainServerId = chainObj?.serverId;
 
-    return wallet.gasMarketV2({
-      chainId: findChainByEnum(chain)!.serverId,
-    });
-  }, [chain, isFromToken]);
+  const { gasList, ready: isGasMarketReady } = useChainGasMarket({
+    chainServerId,
+    enabled: isFromToken,
+    loadGasMarket: (id) => wallet.gasMarketV2({ chainId: id }),
+  });
 
   const applyMaxAmount = React.useCallback(() => {
     if (!token) {
@@ -210,6 +209,7 @@ export const BridgeToken = ({
     if (
       isFromToken &&
       fromTokenIsGasToken &&
+      isGasMarketReady &&
       gasList &&
       gasTokenDecimals !== undefined
     ) {
@@ -243,6 +243,7 @@ export const BridgeToken = ({
     token,
     isFromToken,
     fromTokenIsGasToken,
+    isGasMarketReady,
     gasList,
     gasTokenDecimals,
     gasLimit,
@@ -351,6 +352,7 @@ export const BridgeToken = ({
       isFromToken &&
       isReserveMaxRef.current &&
       token &&
+      isGasMarketReady &&
       gasList &&
       (!isTempoBridgeChain || !isTempoGasTokenLoading)
     ) {
@@ -359,6 +361,7 @@ export const BridgeToken = ({
   }, [
     isFromToken,
     token,
+    isGasMarketReady,
     gasList,
     isTempoBridgeChain,
     isTempoGasTokenLoading,
