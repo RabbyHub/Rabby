@@ -2,12 +2,12 @@ import React from 'react';
 import { DbkButton } from '../../components/DbkButton';
 import bridgeImg from '@/ui/assets/ecology/bridge-img.svg';
 import dkbNftImg from '@/ui/assets/ecology/dbk-nft.png';
-import { useHistory, useRouteMatch } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
 export const DbkChainHome = () => {
-  const history = useHistory();
-  const { url } = useRouteMatch();
+  const navigate = useNavigate();
+  const { chainId } = useParams() as { chainId: string };
   const { t } = useTranslation();
 
   return (
@@ -16,7 +16,7 @@ export const DbkChainHome = () => {
         className="rounded-[8px] bg-r-neutral-card1 p-[24px] relative cursor-pointer"
         style={{ boxShadow: '0px 8px 24px 0px rgba(0, 0, 0, 0.08)' }}
         onClick={() => {
-          history.push(`${url}/bridge`);
+          navigate(`/ecology/${chainId}/bridge`);
         }}
       >
         <div className="text-r-neutral-title1 font-semibold text-[20px] leading-[24px] mb-[8px]">
@@ -39,7 +39,7 @@ export const DbkChainHome = () => {
         className="rounded-[8px] bg-r-neutral-card1 p-[24px] relative cursor-pointer"
         style={{ boxShadow: '0px 8px 24px 0px rgba(0, 0, 0, 0.08)' }}
         onClick={() => {
-          history.push(`${url}/mintNft`);
+          navigate(`/ecology/${chainId}/mintNft`);
         }}
       >
         <div className="text-r-neutral-title1 font-semibold text-[20px] leading-[24px] mb-[8px]">

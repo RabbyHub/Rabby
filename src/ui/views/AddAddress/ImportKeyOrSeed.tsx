@@ -2,8 +2,12 @@ import React from 'react';
 import { Button, Form, Input, message } from 'antd';
 import clsx from 'clsx';
 import { useMemoizedFn } from 'ahooks';
-import { useHistory, useLocation } from 'react-router-dom';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
+import {
+  Location,
+  useNavigate,
+  useLocation,
+  useSearchParams,
+} from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { KEYRING_CLASS } from 'consts';
 import * as bip39 from '@scure/bip39';
@@ -59,8 +63,8 @@ const ImportKeyOrSeed: React.FC<{
   onNavigate?(type: string, state?: Record<string, any>): void;
   state?: RouteState;
 }> = ({ isInModal, onBack, onNavigate, state: outerState }) => {
-  const history = useHistory();
-  const location = useLocation<RouteState>();
+  const navigate = useNavigate();
+  const location = useLocation() as Location<RouteState>;
   const wallet = useWallet();
   const { t } = useTranslation();
   const { openSuccessPage } = useCreateAddressActions({
@@ -69,14 +73,14 @@ const ImportKeyOrSeed: React.FC<{
   const [form] = Form.useForm<ImportFormValues>();
   const { show, contextHolder } = useRepeatImportConfirm();
 
-  const query = useSearchParams();
+  const [searchParams] = useSearchParams();
   const currentTab = React.useMemo<ImportTab>(() => {
     const nextTab =
       outerState?.tab ||
       location.state?.tab ||
-      (query.tab as ImportTab | undefined);
+      (searchParams.get('tab') as ImportTab | null);
     return nextTab === 'seedPhrase' ? 'seedPhrase' : 'privateKey';
-  }, [location.state, outerState, query]);
+  }, [location.state, outerState, searchParams]);
 
   const [selectedTab, setSelectedTab] = React.useState<ImportTab>(currentTab);
   const [submitting, setSubmitting] = React.useState(false);
@@ -141,11 +145,11 @@ const ImportKeyOrSeed: React.FC<{
       onBack();
       return;
     }
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
       return;
     }
-    history.replace('/');
+    navigate('/', { replace: true });
   });
 
   const openSuccess = useMemoizedFn(
@@ -334,7 +338,7 @@ const ImportKeyOrSeed: React.FC<{
     const originTab =
       outerState?.tab ||
       location.state?.tab ||
-      (query.tab as ImportTab | undefined);
+      (searchParams.get('tab') as ImportTab | null);
     return originTab === 'privateKey'
       ? [
           {
@@ -356,7 +360,7 @@ const ImportKeyOrSeed: React.FC<{
             label: t('page.newAddress.privateKeyTab'),
           },
         ];
-  }, [t, location.state?.tab, outerState?.tab, query]);
+  }, [t, location.state?.tab, outerState?.tab, searchParams]);
 
   const isPrivateKeyTab = selectedTab === 'privateKey';
   const currentValue = isPrivateKeyTab

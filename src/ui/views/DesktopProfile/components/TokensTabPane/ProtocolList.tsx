@@ -15,7 +15,7 @@ import { RcIconExternal1CC } from '@/ui/assets/desktop/common';
 import { useRequest } from 'ahooks';
 import { checkPerpsReference } from '@/ui/views/Perps/utils';
 import { useSticky } from '@/ui/hooks/useSticky';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import styles from './ProtocolList.module.css';
 
 const TemplateDict = {

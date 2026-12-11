@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import React from 'react';
 import { Tooltip } from 'antd';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Item, PageHeader } from '@/ui/component';
 import { useAddAddressWalletOptions } from './shared';
@@ -11,7 +11,7 @@ export const HardwareWallets: React.FC<{
   onBack?(): void;
   onNavigate?(type: string, state?: Record<string, any>): void;
 }> = ({ isInModal, onBack, onNavigate }) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const { t } = useTranslation();
   // See AddAddressOptions/index.tsx for why this is read/forwarded.
   const { approvalId } = (useLocation().state as { approvalId?: string }) || {};
@@ -25,8 +25,8 @@ export const HardwareWallets: React.FC<{
       onBack();
       return;
     }
-    history.goBack();
-  }, [history, onBack]);
+    navigate(-1);
+  }, [navigate, onBack]);
 
   return (
     <div

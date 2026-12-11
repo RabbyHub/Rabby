@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Form, Modal } from 'antd';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { URDecoder } from '@ngraveio/bc-ur';
 import QRCodeReader from 'ui/component/QRCodeReader';
@@ -17,7 +17,6 @@ import QRCodeCheckerDetail from 'ui/views/QRCodeCheckerDetail';
 import clsx from 'clsx';
 import Progress from '@/ui/component/Progress';
 import PillsSwitch from '@/ui/component/PillsSwitch';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { findEthAccountByMultiAccounts } from './utils';
 import { StrayPageWithButton } from 'ui/component';
 import { ImageCarousel } from './ImageCarousel';
@@ -33,7 +32,7 @@ enum ConnectType {
 
 const OneKeyConnect = () => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   const [form] = Form.useForm();
   const decoder = useRef(new URDecoder());
@@ -41,8 +40,8 @@ const OneKeyConnect = () => {
   const [connectType, setConnectType] = useState<ConnectType>(ConnectType.USB);
   const [scan, setScan] = useState(false);
   const stashKeyringIdRef = useRef<number | null>(null);
-  const qs = useSearchParams();
-  const isReconnect = !!qs.reconnect;
+  const [searchParams] = useSearchParams();
+  const isReconnect = !!searchParams.get('reconnect');
   const brandInfo = WALLET_BRAND_CONTENT.ONEKEY;
 
   const [progress, setProgress] = useState(0);
@@ -144,22 +143,26 @@ const OneKeyConnect = () => {
       search += `&keyringId=${keyringId}`;
     }
 
-    history.push({
-      pathname: '/import/select-address',
-      state: {
-        keyring: KEYSTONE_TYPE,
-        keyringId,
-        brand: BRAND_TYPES,
+    navigate(
+      {
+        pathname: '/import/select-address',
+        search: withHardwareImportSelectAddressSource(search),
       },
-      search: withHardwareImportSelectAddressSource(search),
-    });
+      {
+        state: {
+          keyring: KEYSTONE_TYPE,
+          keyringId,
+          brand: BRAND_TYPES,
+        },
+      }
+    );
   };
 
   const handleClickBack = () => {
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
     } else {
-      history.replace('/');
+      navigate('/', { replace: true });
     }
   };
 
@@ -195,7 +198,7 @@ const OneKeyConnect = () => {
   }, [connectType]);
 
   const onConnectViaUSB = () => {
-    history.push({
+    navigate({
       pathname: '/request-permission',
       search: isReconnect ? '?type=onekey&reconnect=1' : '?type=onekey',
     });

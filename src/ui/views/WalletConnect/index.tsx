@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { message } from 'antd';
-import { useHistory, useLocation } from 'react-router-dom';
+import { Location, useNavigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { getCurrentTab, useWallet, useWalletRequest } from 'ui/utils';
 import IconBack from 'ui/assets/icon-back.svg';
@@ -34,8 +34,11 @@ const WalletConnectTemplate: React.FC<{
   state?: Record<string, any>;
 }> = ({ isInModal, onBack, onNavigate, state }) => {
   const { t } = useTranslation();
-  const history = useHistory();
-  const location = useLocation<{ brand: any; approvalId?: string }>();
+  const navigate = useNavigate();
+  const location = useLocation() as Location<{
+    brand: any;
+    approvalId?: string;
+  }>;
   // See ImportGnosisAddress/index.tsx for why this is read/forwarded.
   const approvalId = state?.approvalId || location.state?.approvalId;
   const wallet = useWallet();
@@ -76,8 +79,8 @@ const WalletConnectTemplate: React.FC<{
           approvalId,
         });
       } else {
-        history.replace({
-          pathname: '/popup/import/success',
+        navigate('/popup/import/success', {
+          replace: true,
           state: {
             accounts,
             brand: brand.brand,
@@ -170,15 +173,15 @@ const WalletConnectTemplate: React.FC<{
       onBack();
       return;
     }
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
       sessionStorage.setItem(
         'SELECTED_WALLET_TYPE',
         WALLET_BRAND_CONTENT?.[brand.brand]?.category ||
           WALLET_BRAND_CATEGORY.MOBILE
       );
     } else {
-      history.replace('/');
+      navigate('/', { replace: true });
     }
   };
 

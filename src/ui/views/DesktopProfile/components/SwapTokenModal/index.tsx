@@ -5,7 +5,7 @@ import { Bridge } from '../../../Bridge';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { ModalCloseIcon } from '../TokenDetailModal';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { PopupContainer } from '@/ui/hooks/usePopupContainer';
 
 export const SwapTokenModal: React.FC<
@@ -13,7 +13,8 @@ export const SwapTokenModal: React.FC<
 > = (props) => {
   const { t } = useTranslation();
   const { action, ...modalProps } = props;
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const tabs = [
     { key: 'swap' as const, label: t('page.swap.title') },
@@ -21,9 +22,9 @@ export const SwapTokenModal: React.FC<
   ];
 
   const handleTabChange = (key: 'swap' | 'bridge') => {
-    const searchParams = new URLSearchParams(history.location.search);
+    const searchParams = new URLSearchParams(location.search);
     searchParams.set('action', key);
-    history.replace(`/desktop/profile?${searchParams.toString()}`);
+    navigate(`/desktop/profile?${searchParams.toString()}`, { replace: true });
   };
 
   return (

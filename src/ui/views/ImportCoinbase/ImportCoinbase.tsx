@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { message } from 'antd';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useWallet, useWalletRequest } from 'ui/utils';
 import IconBack from 'ui/assets/icon-back.svg';
@@ -21,7 +21,7 @@ export const ImportCoinbase: React.FC<{
   onNavigate?(type: string, state?: Record<string, any>): void;
 }> = ({ isInModal, onBack, onNavigate }) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   // See ImportGnosisAddress/index.tsx for why this is read/forwarded.
   const { approvalId } = (useLocation().state as { approvalId?: string }) || {};
@@ -45,8 +45,8 @@ export const ImportCoinbase: React.FC<{
           approvalId,
         });
       } else {
-        history.replace({
-          pathname: '/popup/import/success',
+        navigate('/popup/import/success', {
+          replace: true,
           state: {
             accounts,
             editing: true,
@@ -92,10 +92,10 @@ export const ImportCoinbase: React.FC<{
       onBack();
       return;
     }
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
     } else {
-      history.replace('/');
+      navigate('/', { replace: true });
     }
   };
 

@@ -1,6 +1,6 @@
 import { WALLET_BRAND_CATEGORY } from '@/constant';
 import React from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import IconBack from 'ui/assets/icon-back.svg';
 import IconCoboArgus from 'ui/assets/walletlogo/CoboArgus.svg';
 
@@ -9,21 +9,21 @@ export const Header: React.FC<{
   hasBack?: boolean;
   onBack?(): void;
 }> = ({ children, hasBack = true, onBack }) => {
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const handleClickBack = () => {
     if (onBack) {
       onBack();
       return;
     }
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
       sessionStorage.setItem(
         'SELECTED_WALLET_TYPE',
         WALLET_BRAND_CATEGORY.INSTITUTIONAL
       );
     } else {
-      history.replace('/');
+      navigate('/', { replace: true });
     }
   };
   return (

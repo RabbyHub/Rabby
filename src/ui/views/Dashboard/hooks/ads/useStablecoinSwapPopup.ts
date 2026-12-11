@@ -3,7 +3,7 @@ import { DEFAULT_SWAP_TO_TOKEN_ITEM_BY_CHAIN_SERVER_ID } from '@/constant/dex-sw
 import { useCommonPopupView } from '@/ui/utils';
 import { useDocumentVisibility, useMemoizedFn } from 'ahooks';
 import { useEffect, useRef, useState } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 
 const SUPPORTED_STABLECOINS = [
   {
@@ -62,7 +62,7 @@ const STABLECOIN_SWAP_POPUP_DISMISSED_KEY =
 export const useStablecoinSwapPopup = ({
   paused = false,
 }: { paused?: boolean } = {}) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const [visible, setVisible] = useState(
     () =>
       window.localStorage.getItem(STABLECOIN_SWAP_POPUP_DISMISSED_KEY) !== '1'
@@ -129,7 +129,7 @@ export const useStablecoinSwapPopup = ({
   });
 
   const onSwap = useMemoizedFn(() => {
-    history.push(STABLECOIN_SWAP_ROUTE);
+    navigate(STABLECOIN_SWAP_ROUTE);
   });
 
   const onPayTokenAnimationEnd = useMemoizedFn(() => {

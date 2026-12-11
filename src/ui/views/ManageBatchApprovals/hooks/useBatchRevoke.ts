@@ -1,6 +1,6 @@
 import React from 'react';
 import { useMemoizedFn } from 'ahooks';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 
 import type { Account } from '@/background/service/preference';
 import { useWallet } from '@/ui/utils';
@@ -20,7 +20,7 @@ export const useBatchRevoke = ({
   batchRevokePath: string;
   loadApprovals: () => Promise<any>;
 }) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   const handleRevokeOne = useRevokeOne({
     account: currentAccount!,
@@ -52,8 +52,7 @@ export const useBatchRevoke = ({
       });
 
       if (revokeList.length > 1 && canUseDirectBatchRevoke) {
-        history.push({
-          pathname: batchRevokePath,
+        navigate(batchRevokePath, {
           state: {
             revokeList,
             dataSource: filteredDataSource,

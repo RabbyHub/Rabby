@@ -15,14 +15,14 @@ import useModal from 'antd/es/modal/useModal';
 import * as Sentry from '@sentry/browser';
 import { useTranslation } from 'react-i18next';
 import { Modal as CustomModal } from '@/ui/component';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useWallet } from '@/ui/utils';
 import { HARDWARE_KEYRING_TYPES } from '@/constant';
 
 const ONEKEY_TYPE = HARDWARE_KEYRING_TYPES.Onekey.type;
 
 export const OneKeyManager: React.FC = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
 
   const [loading, setLoading] = React.useState(true);
@@ -107,8 +107,8 @@ export const OneKeyManager: React.FC = () => {
 
   const openSwitchHD = React.useCallback(async () => {
     await cleanUpDeviceState();
-    history.push('/import/hardware/onekey');
-  }, [cleanUpDeviceState, history]);
+    navigate('/import/hardware/onekey');
+  }, [cleanUpDeviceState, navigate]);
 
   return (
     <>

@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CustomTestnetAssetListContainer } from './CustomTestnetAssetListContainer';
 import { Button } from 'antd';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 
 export const CustomTestnetAssetList = ({
   visible,
@@ -18,7 +18,7 @@ export const CustomTestnetAssetList = ({
   const { t } = useTranslation();
 
   const [isTestnetEmptyAssets, setIsTestnetEmptyAssets] = useState(false);
-  const history = useHistory();
+  const navigate = useNavigate();
 
   return (
     <>
@@ -38,7 +38,7 @@ export const CustomTestnetAssetList = ({
               type="primary"
               onClick={() => {
                 onClose?.();
-                history.push('/custom-testnet');
+                navigate('/custom-testnet');
               }}
               className="w-[200px] h-[44px]"
             >

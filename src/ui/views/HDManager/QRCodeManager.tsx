@@ -14,7 +14,7 @@ import { ReactComponent as RcHardwareSVG } from 'ui/assets/import/hardware-cc.sv
 import { useAsyncRetry } from 'react-use';
 import { useWallet } from '@/ui/utils';
 import { HARDWARE_KEYRING_TYPES, WALLET_BRAND_TYPES } from '@/constant';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Modal as CustomModal } from '@/ui/component';
 import { useKeystoneUSBErrorCatcher } from '@/ui/utils/keystone';
@@ -40,7 +40,7 @@ export const QRCodeManager: React.FC<Props> = ({ brand }) => {
   );
   const [firstFetchAccounts, setFirstFetchAccounts] = React.useState(false);
   const wallet = useWallet();
-  const history = useHistory();
+  const navigate = useNavigate();
   const currentAccountsRef = React.useRef(currentAccounts);
   const keystoneErrorCatcher = useKeystoneUSBErrorCatcher();
 
@@ -136,7 +136,7 @@ export const QRCodeManager: React.FC<Props> = ({ brand }) => {
           await getCurrentAccounts({ resetInitialAccounts: true });
           setLoading(false);
         } catch (error) {
-          history.goBack();
+          navigate(-1);
           keystoneErrorCatcher(error);
         }
         rest.startNo =
@@ -156,7 +156,7 @@ export const QRCodeManager: React.FC<Props> = ({ brand }) => {
     [
       fetchCurrentAccounts,
       getCurrentAccounts,
-      history,
+      navigate,
       isKeystone,
       keyringId,
       keystoneErrorCatcher,
@@ -191,11 +191,11 @@ export const QRCodeManager: React.FC<Props> = ({ brand }) => {
       onOk: async () => {
         await removeAddressAndForgetDevice(true);
         if (brand === WALLET_BRAND_TYPES.KEYSTONE) {
-          history.push('/import/hardware/keystone');
+          navigate('/import/hardware/keystone');
         } else if (brand === WALLET_BRAND_TYPES.ONEKEY) {
-          history.push('/import/hardware/onekey');
+          navigate('/import/hardware/onekey');
         } else {
-          history.push(`/import/hardware/qrcode?brand=${brand}`);
+          navigate(`/import/hardware/qrcode?brand=${brand}`);
         }
       },
       okCancel: false,
@@ -204,7 +204,7 @@ export const QRCodeManager: React.FC<Props> = ({ brand }) => {
       mask: { closable: true },
       className: 'hd-manager-switch-modal modal-support-darkmode',
     });
-  }, [brand, history, removeAddressAndForgetDevice, t]);
+  }, [brand, navigate, removeAddressAndForgetDevice, t]);
 
   return (
     <>

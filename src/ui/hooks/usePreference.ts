@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { useRabbyDispatch, useRabbySelector } from '../store';
 import { DARK_MODE_TYPE } from '@/constant';
 import { getUiType } from '../utils';

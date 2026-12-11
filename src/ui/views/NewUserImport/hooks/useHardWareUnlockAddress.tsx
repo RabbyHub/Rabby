@@ -4,7 +4,7 @@ import { useWallet } from '@/ui/utils';
 import React from 'react';
 import { message } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 
 export const useHDWalletUnlockAndRedirect = (
   type: typeof KEYRING_CLASS.HARDWARE[keyof typeof KEYRING_CLASS.HARDWARE]
@@ -14,7 +14,7 @@ export const useHDWalletUnlockAndRedirect = (
   const { store, setStore } = useNewUserGuideStore();
   const wallet = useWallet();
   const idRef = React.useRef<number | null>(null);
-  const history = useHistory();
+  const navigate = useNavigate();
 
   return React.useCallback(async () => {
     await wallet
@@ -56,7 +56,7 @@ export const useHDWalletUnlockAndRedirect = (
           clearKeyringId: idRef.current!,
         });
 
-        history.push({
+        navigate({
           pathname: '/new-user/success',
           search: `?hd=${encodeURIComponent(type)}&keyringId=${idRef.current}`,
         });
@@ -68,5 +68,5 @@ export const useHDWalletUnlockAndRedirect = (
         key: 'ledger-error',
       });
     }
-  }, [t, setStore, store?.password, history, type, wallet]);
+  }, [t, setStore, store?.password, navigate, type, wallet]);
 };

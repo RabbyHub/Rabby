@@ -1,4 +1,4 @@
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { useMemoizedFn } from 'ahooks';
 import { PerpsQuoteAsset } from '@/ui/views/Perps/constants';
 
@@ -106,7 +106,7 @@ export const Z_INDEX_STEP = 10;
  * z-index order: the right-most entry is on top.
  */
 export const usePerpsPopupNav = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const location = useLocation();
 
   const searchParams = new URLSearchParams(location.search);
@@ -157,11 +157,10 @@ export const usePerpsPopupNav = () => {
   ) => {
     const sp = new URLSearchParams(location.search);
     mutator(sp);
-    const method = replace ? history.replace : history.push;
-    method({
-      pathname: location.pathname,
-      search: sp.toString(),
-    });
+    navigate(
+      { pathname: location.pathname, search: sp.toString() },
+      { replace }
+    );
   };
 
   /**

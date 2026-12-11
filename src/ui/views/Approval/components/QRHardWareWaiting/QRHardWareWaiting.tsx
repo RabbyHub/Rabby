@@ -15,7 +15,7 @@ import {
   useCommonPopupView,
   useWallet,
 } from 'ui/utils';
-import { useHistory } from 'react-router-dom';
+
 import { useTranslation } from 'react-i18next';
 import { ApprovalPopupContainer } from '../Popup/ApprovalPopupContainer';
 import { adjustV } from '@/ui/utils/gnosis';
@@ -67,7 +67,6 @@ const QRHardWareWaiting = ({ params, account: $account, approvalId }) => {
   const [errorMessage, setErrorMessage] = useState('');
   const [isSignText, setIsSignText] = useState(false);
   const { t } = useTranslation();
-  const history = useHistory();
   const wallet = useWallet();
   const [walletBrandContent, setWalletBrandContent] = useState(
     WALLET_BRAND_CONTENT[WALLET_BRAND_TYPES.KEYSTONE]

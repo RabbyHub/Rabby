@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 
 import { AuthenticationModal } from 'ui/component';
 import { useRabbyDispatch, useRabbySelector } from 'ui/store';
@@ -35,7 +35,7 @@ import { useExtensionVersionInfo } from '@/ui/hooks/useExtensionVersionInfo';
 import { refreshBridgeHistoryTop10 } from '@/ui/views/Bridge/utils/historyCache';
 
 const Dashboard = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   const dispatch = useRabbyDispatch();
   const currentAccount = useCurrentAccount();
@@ -77,7 +77,7 @@ const Dashboard = () => {
   const getCurrentAccount = async () => {
     const account = await dispatch.account.getCurrentAccountAsync();
     if (!account) {
-      history.replace('/no-address');
+      navigate('/no-address', { replace: true });
       return;
     }
   };
@@ -210,8 +210,7 @@ const Dashboard = () => {
             data = await wallet.getMnemonics(password, address);
           },
           onFinished() {
-            history.push({
-              pathname: '/settings/address-backup/mneonics',
+            navigate('/settings/address-backup/mneonics', {
               state: {
                 data: data,
                 goBack: true,

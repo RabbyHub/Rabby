@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Input } from 'antd';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 
 import { Popup } from '@/ui/component';
 import { findChainByServerID } from '@/utils/chain';
@@ -149,7 +149,7 @@ export const StakingPoolCard = ({
   protocol: StakingProtocol;
 }) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const feeTag = pool.tags?.find((tag) => /\d+(\.\d+)?%/.test(tag.name));
   const builtInTagNames = new Set([
     'yield',
@@ -167,7 +167,7 @@ export const StakingPoolCard = ({
       type="button"
       className="staking-pool-card group"
       onClick={() =>
-        history.push(`/staking/detail?pool_id=${encodeURIComponent(pool.id)}`)
+        navigate(`/staking/detail?pool_id=${encodeURIComponent(pool.id)}`)
       }
     >
       <div className="flex min-w-0 items-center gap-[8px]">

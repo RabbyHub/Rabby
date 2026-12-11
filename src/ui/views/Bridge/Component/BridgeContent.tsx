@@ -24,7 +24,7 @@ import { useTranslation } from 'react-i18next';
 import { useMemoizedFn, useRequest } from 'ahooks';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { CHAINS_ENUM, DBK_CHAIN_ID } from '@/constant';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { BridgeToken } from './BridgeToken';
 import { BridgeShowMore } from './BridgeShowMore';
 import { BridgeSwitchBtn } from './BridgeSwitchButton';
@@ -177,7 +177,8 @@ export const BridgeContent = () => {
   const rbiSource = useRbiSource();
 
   const [fetchingBridgeQuote, setFetchingBridgeQuote] = useState(false);
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const gotoBridge = useMemoizedFn(async () => {
     if (
@@ -514,7 +515,7 @@ export const BridgeContent = () => {
   const persistBridgePageState = useCallback(async () => {
     await wallet.setPageStateCache({
       path: '/bridge',
-      search: history.location.search,
+      search: location.search,
       params: {},
       states: {
         fromChain,
@@ -529,7 +530,7 @@ export const BridgeContent = () => {
     });
   }, [
     wallet,
-    history.location.search,
+    location.search,
     fromChain,
     fromToken,
     toChain,
@@ -1090,7 +1091,7 @@ export const BridgeContent = () => {
               <DbkButton
                 className="h-[48px] w-full text-[16px] font-medium bg-r-orange-DBK border-transparent rounded-[6px]"
                 onClick={() => {
-                  history.push(
+                  navigate(
                     `/ecology/${DBK_CHAIN_ID}/bridge?activeTab=withdraw`
                   );
                 }}

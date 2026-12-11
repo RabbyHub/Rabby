@@ -3,8 +3,12 @@ import clsx from 'clsx';
 import { Button, message } from 'antd';
 import { useMemoizedFn } from 'ahooks';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
+import {
+  Location,
+  useNavigate,
+  useLocation,
+  useSearchParams,
+} from 'react-router';
 import browser from 'webextension-polyfill';
 import { getUiType } from '@/ui/utils';
 import { ReactComponent as RcRabbyLogo } from '@/ui/assets/logo-rabby-large.svg';
@@ -25,12 +29,12 @@ export const ImportAddressSuccess: React.FC<{
   onNavigate?: AddAddressNavigateHandler;
   state?: Record<string, any>;
 }> = ({ isInModal, onNavigate, state: outerState }) => {
-  const history = useHistory();
-  const location = useLocation<CreateAddressSuccessState>();
+  const navigate = useNavigate();
+  const location = useLocation() as Location<CreateAddressSuccessState>;
   const { t } = useTranslation();
-  const searchParams = useSearchParams();
+  const [searchParams] = useSearchParams();
   const returnToSelectAddressSearchFromQuery =
-    searchParams[RETURN_TO_QUERY_KEY] || '';
+    searchParams.get(RETURN_TO_QUERY_KEY) || '';
 
   const state = React.useMemo(
     () => (outerState || location.state || {}) as CreateAddressSuccessState,
@@ -86,7 +90,7 @@ export const ImportAddressSuccess: React.FC<{
       if (onNavigate) {
         onNavigate('done');
       } else {
-        history.push('/dashboard');
+        navigate('/dashboard');
       }
     } catch (error) {
       message.error(
@@ -105,10 +109,13 @@ export const ImportAddressSuccess: React.FC<{
     try {
       setPendingAction(true);
       await successAddressCardsRef.current?.commitAllAliases();
-      history.replace({
-        pathname: '/import/select-address',
-        search: returnToSelectAddressSearch,
-      });
+      navigate(
+        {
+          pathname: '/import/select-address',
+          search: returnToSelectAddressSearch,
+        },
+        { replace: true }
+      );
     } catch (error) {
       message.error(
         error instanceof Error ? error.message : 'Failed to continue import'

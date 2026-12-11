@@ -2,7 +2,7 @@ import { Button } from 'antd';
 import clsx from 'clsx';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+
 import { BatchRevokeTaskType } from '../../hooks/useBatchRevokeTask';
 
 export const RevokeActionCommonButton: React.FC<{
@@ -10,7 +10,6 @@ export const RevokeActionCommonButton: React.FC<{
   onDone?: () => void;
 }> = ({ task, onDone }) => {
   const { t } = useTranslation();
-  const history = useHistory();
   const processText = ` (${task.revokedApprovals}/${task.totalApprovals})`;
 
   const footerButton = React.useMemo(() => {

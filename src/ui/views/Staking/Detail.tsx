@@ -7,7 +7,7 @@ import React, {
 } from 'react';
 import { Button, Empty, message } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import type { Hex } from 'viem';
 
 import {

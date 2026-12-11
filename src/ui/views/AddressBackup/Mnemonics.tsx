@@ -17,7 +17,7 @@ import {
   backupPage,
 } from './classes';
 import WordsMatrix from '@/ui/component/WordsMatrix';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import IconBack from 'ui/assets/back.svg';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { Slip39TextareaContainer } from './Slip39TextAreaContainer';
@@ -43,14 +43,14 @@ const AddressBackupMnemonics: React.FC<{
 }> = ({ isInModal, onClose }) => {
   const { t } = useTranslation();
 
-  const history = useHistory();
-  const { state } = useLocation<{
+  const navigate = useNavigate();
+  const state = useLocation().state as {
     address?: string;
     publicKey?: string;
     data?: string;
     goBack?: boolean;
     redirectTo?: string;
-  }>();
+  } | null;
 
   const [data, setData] = useState(state?.data || placeholderMnemonics);
   const [masked, setMasked] = useState(true);
@@ -122,7 +122,7 @@ const AddressBackupMnemonics: React.FC<{
     }
   );
   useMount(() => {
-    if (!state.data && currentAccount) {
+    if (!state?.data && currentAccount) {
       AuthenticationModal({
         confirmText: t('global.confirm'),
         cancelText: t('global.Cancel'),
@@ -144,16 +144,16 @@ const AddressBackupMnemonics: React.FC<{
             onClose?.();
           } else {
             if (state?.goBack) {
-              history.goBack();
+              navigate(-1);
               return;
             }
 
             if (state?.redirectTo) {
-              history.replace(state.redirectTo);
+              navigate(state.redirectTo, { replace: true });
               return;
             }
 
-            history.goBack();
+            navigate(-1);
           }
         },
         getContainer,
@@ -182,7 +182,7 @@ const AddressBackupMnemonics: React.FC<{
               'absolute icon icon-back filter invert cursor-pointer',
               'top-[50%] left-[16px] translate-y-[-50%]'
             )}
-            onClick={() => history.goBack()}
+            onClick={() => navigate(-1)}
           />
         )}
         {t('page.backupSeedPhrase.title')}
@@ -273,11 +273,11 @@ const AddressBackupMnemonics: React.FC<{
             }
 
             if (state?.redirectTo) {
-              history.replace(state.redirectTo);
+              navigate(state.redirectTo, { replace: true });
               return;
             }
 
-            history.goBack();
+            navigate(-1);
           }}
         >
           {t('page.backupSeedPhrase.doneButton')}

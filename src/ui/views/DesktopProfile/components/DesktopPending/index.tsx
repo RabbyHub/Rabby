@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { EVENTS, KEYRING_TYPE } from '@/constant';
 import { useRequest } from 'ahooks';
@@ -11,7 +11,8 @@ import { useTransactionsStore } from '@/ui/state/transactions';
 
 export const DesktopPending = ({ className }: { className?: string }) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
   const currentAccount = useCurrentAccount();
   const isGnosis = currentAccount?.type === KEYRING_TYPE.GnosisKeyring;
   const getPendingTxCountAsync = useTransactionsStore(
@@ -53,7 +54,7 @@ export const DesktopPending = ({ className }: { className?: string }) => {
           className
         )}
         onClick={() => {
-          history.replace(history.location.pathname + '?action=activities');
+          navigate(location.pathname + '?action=activities', { replace: true });
         }}
       >
         <RcIconSpinCC className="w-[16px] h-[16px] animate-spin" />

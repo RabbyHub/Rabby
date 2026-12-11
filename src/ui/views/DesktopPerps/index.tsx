@@ -22,7 +22,7 @@ import { usePerpsPopupNav } from './hooks/usePerpsPopupNav';
 import { usePerpsActions } from '@/ui/views/Perps/hooks/usePerpsActions';
 import { useMount } from 'ahooks';
 import { reportWebPageView } from '@/ui/utils/ga-event';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 
 // Fixed so TradingPanel's bottom edge lines up with the left top block; also the
 // left rail's default top-block height.
