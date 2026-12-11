@@ -197,6 +197,7 @@ const SingleAction: React.FC<{
         <DeployContract
           payNativeTokenAmount={raw.value || '0x0'}
           nativeTokenSymbol={chain.nativeTokenSymbol}
+          nativeTokenDecimals={chain.nativeTokenDecimals}
         />
       )}
       {data?.pushMultiSig && (

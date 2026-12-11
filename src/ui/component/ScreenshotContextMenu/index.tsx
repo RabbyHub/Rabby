@@ -56,6 +56,11 @@ const getSnapdomOptions = (viewport: {
 }): SnapdomOptions => ({
   backgroundColor: getComputedStyle(document.body).backgroundColor,
   dpr: window.devicePixelRatio,
+  embedFonts: true,
+  excludeFonts: {
+    domains: ['fonts.gstatic.com'],
+    families: ['Noto Sans JP'],
+  },
   fast: true,
   height: viewport.height,
   width: viewport.width,

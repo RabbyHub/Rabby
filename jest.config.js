@@ -42,6 +42,9 @@ module.exports = {
     '^consts': '<rootDir>/src/constant',
     // antd's ES build; `antd` itself resolves to the CommonJS one in Jest.
     '^antd/es/(.*)$': '<rootDir>/node_modules/antd/lib/$1',
+    // @ant-design/icons' CommonJS build requires `@ant-design/colors/es/generate`.
+    '^@ant-design/colors/es/(.*)$':
+      '<rootDir>/node_modules/@ant-design/colors/lib/$1',
     '^@/(.*)$': '<rootDir>/src/$1',
     '^ui/(.*)$': '<rootDir>/src/ui/$1',
     '^background/(.*)$': '<rootDir>/src/background/$1',

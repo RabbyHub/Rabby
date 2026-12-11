@@ -97,6 +97,7 @@ import {
   cleanupBiometricCredential,
   isBiometricUnlockSupported,
 } from '@/ui/utils/biometric';
+import { AuthenticationPopupPromise } from '@/ui/component/AuthenticationModal';
 import { PERPS_TEST_INCLUDE_WATCH_KEY } from '@/ui/views/Perps/components/SelectAddressList';
 import { useOpenapiStore } from '@/ui/state/openapi';
 import { appIsDebugPkg, appIsDev } from '@/utils/env';
@@ -805,6 +806,19 @@ const SettingsInner = ({
         return;
       }
 
+      // Turning biometric unlock off changes how the wallet is unlocked, so
+      // require the password first. A canceled prompt leaves it enabled.
+      try {
+        await AuthenticationPopupPromise({
+          title: t('page.dashboard.settings.biometricUnlockDisableTitle'),
+          description: t('page.dashboard.settings.biometricUnlockDisableDesc'),
+          confirmText: t('global.confirm'),
+          wallet,
+        });
+      } catch {
+        return;
+      }
+
       setBiometricBusy(true);
       try {
         await cleanupBiometricCredential(biometricUnlockCredentialId || '');
@@ -995,13 +1009,6 @@ const SettingsInner = ({
             openInternalPageInTab('sync');
           },
         },
-        // {
-        //   leftIcon: RcIconPoints,
-        //   content: t('page.dashboard.settings.features.rabbyPoints'),
-        //   onClick: () => {
-        //     history.push('/rabby-points');
-        //   },
-        // },
         {
           leftIcon: RcIconSettingsSearchDapps,
           content: t('page.dashboard.settings.features.searchDapps'),

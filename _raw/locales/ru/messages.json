@@ -1265,25 +1265,6 @@
           "send": "Отправить"
         }
       },
-      "rabbyBadge": {
-        "imageLabel": "значок Rabby",
-        "title": "Получить значок Rabby для",
-        "freeGasTitle": "Получить значок Free Gas для",
-        "enterClaimCode": "Введите код получения",
-        "swapTip": "Сначала вам нужно выполнить обмен с помощью поддерживаемого dex в кошельке Rabby.",
-        "freeGasTip": "Сделайте транзакцию с запросом Free Gas. Кнопка 'Free Gas' появится автоматически, когда газа в поддерживаемой сети не хватает.",
-        "learnMore": "Подробнее",
-        "goToSwap": "Перейти к обмену",
-        "claim": "Получить",
-        "viewYourClaimCode": "Посмотреть ваш код для получения",
-        "noCode": "У вас еще не активирован код для получения",
-        "freeGasNoCode": "Для начала нажмите кнопку внизу для перехода в DeBank и получите код для текущего кошелька.",
-        "learnMoreOnDebank": "Узнайте больше на DeBank",
-        "rabbyValuedUserNo": "Ценный пользователь Rabby №{{num}}",
-        "rabbyFreeGasUserNo": "Пользователь Rabby Free Gas No.{{num}}",
-        "claimSuccess": "Успешное получение",
-        "viewOnDebank": "Посмотреть на DeBank"
-      },
       "contacts": {
         "noDataLabel": "нет данных",
         "noData": "Нет данных",
@@ -1347,7 +1328,6 @@
           "manageAddress": "Управление адресами",
           "connectedDapp": "Подключенные dApp",
           "searchDapps": "Найти Dapps",
-          "rabbyPoints": "Rabby Points",
           "gasTopUp": "Пополнение газа",
           "ecosystem": "Экосистема"
         },
@@ -1414,6 +1394,8 @@
         "biometricUnlockEnableFailed": "Не удалось включить биометрическую разблокировку",
         "biometricUnlockEnabled": "Включен биометрический доступ.",
         "biometricUnlockDisableFailed": "Не удалось отключить биометрическую разблокировку.",
+        "biometricUnlockDisableTitle": "Отключить биометрическую разблокировку",
+        "biometricUnlockDisableDesc": "Подтвердите свой пароль, чтобы отключить биометрическую разблокировку.",
         "biometricUnlockUnsupported": "Это устройство не поддерживает биометрическую разблокировку.",
         "biometricUnlockSetupDesc": "Подтвердите свой пароль для активации биометрического разблокирования.",
         "clearPendingCheckbox": "Также сбросить локальные данные nonce и историю подписей",
@@ -2396,61 +2378,6 @@
       "listBy": "Dapp перечислены",
       "searchButton": "Поиск",
       "searchPlaceholder": "Поиск Dapp имени"
-    },
-    "rabbyPoints": {
-      "title": "Очки Rabby",
-      "out-of-x-current-total-points": "Из {{total}} всего распределённых очков",
-      "share-on": "Поделиться на",
-      "referral-code-copied": "Реферальный код скопирован",
-      "earn-points": "Заработать очки",
-      "top-100": "Топ 100",
-      "claimItem": {
-        "claim": "Получить",
-        "disabledTip": "Нет очков для получения сейчас",
-        "go": "Перейти",
-        "earnTip": "Лимит один раз в день. Пожалуйста, зарабатывайте очки после 00:00 UTC+0",
-        "claimed": "Получено"
-      },
-      "claimModal": {
-        "title": "Получить начальные очки",
-        "snapshotTime": "Время снимка: {{time}}",
-        "placeholder": "Введите реферальный код для дополнительных очков (необязательно)",
-        "claim": "Получить",
-        "addressBalance": "Баланс кошелька",
-        "MetaMaskSwap": "Обмен MetaMask",
-        "rabbyUser": "Активный пользователь Rabby",
-        "rabbyValuedUserBadge": "Значок ценного пользователя Rabby",
-        "rabbyDesktopGenesisNft": "Rabby Desktop Genesis NFT",
-        "walletBalance": "Баланс кошелька",
-        "activeStats": "Статус активности",
-        "referral-code": "Реферальный код",
-        "invalid-code": "Недействительный код",
-        "cantUseOwnCode": "Нельзя использовать собственный реферальный код.",
-        "season2": "Сезон 2"
-      },
-      "referralCode": {
-        "referral-code-cannot-be-empty": "Реферальный код не может быть пустым",
-        "referral-code-cannot-exceed-15-characters": "Реферальный код не может превышать 15 символов",
-        "referral-code-already-exists": "Реферальный код уже существует",
-        "referral-code-available": "Реферальный код доступен",
-        "my-referral-code": "Мой реферальный код",
-        "refer-a-new-user-to-get-50-points": "Приведите нового пользователя и получите 50 очков",
-        "set-my-code": "Установить мой код",
-        "set-my-referral-code": "Установить мой реферальный код",
-        "once-set-this-referral-code-is-permanent-and-cannot-change": "После установки реферальный код будет постоянным и не может быть изменён.",
-        "max-15-characters-use-numbers-and-letters-only": "Максимум 15 символов, используйте только цифры и буквы.",
-        "confirm": "Подтвердить",
-        "verifyAddressModal": {
-          "verify-address": "Подтвердить адрес",
-          "please-sign-this-text-message-to-verify-that-you-are-the-owner-of-this-address": "Пожалуйста, подпишите это текстовое сообщение, чтобы подтвердить, что вы владелец этого адреса",
-          "cancel": "Отмена",
-          "sign": "Подписать"
-        }
-      },
-      "code-set-successfully": "Реферальный код успешно установлен",
-      "initialPointsClaimEnded": "Заявка на начальные очки завершена",
-      "firstRoundEnded": "🎉 Первый раунд очков Rabby завершён",
-      "secondRoundEnded": "🎉 Второй раунд Rabby Points завершился"
     },
     "customTestnet": {
       "title": "Пользовательская сеть",

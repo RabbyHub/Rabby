@@ -5,6 +5,7 @@ import { useRabbySelector } from '@/ui/store';
 import { useSwapStore } from '@/ui/state/swap';
 import { formatAmount, useWallet, WalletControllerType } from '@/ui/utils';
 import { waitForTxCompleted } from '@/ui/utils/transaction';
+import { completeLocalTxOnReceipt } from '@/ui/utils/completeLocalTxOnReceipt';
 import { useGasAccountSign } from '@/ui/views/GasAccount/hooks';
 import { findChain } from '@/utils/chain';
 import { Chain, CHAINS_ENUM } from '@/types/chain';
@@ -497,6 +498,13 @@ export const useBatchSwapTask = (options: {
                       hash: result.txHash,
                       wallet,
                       chainServerId: options.chain.serverId,
+                      // the next tx (swap after approve, or the next token)
+                      // is pre-executed right away with local pending txs
+                      onReceipt: completeLocalTxOnReceipt({
+                        wallet,
+                        address: options.account.address,
+                        chainId: options.chain.id,
+                      }),
                     });
                   } catch (e) {
                     throw new Error(

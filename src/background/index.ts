@@ -52,7 +52,6 @@ import {
   permissionService,
   preferenceService,
   removedTokensService,
-  RabbyPointsService,
   RPCService,
   securityEngineService,
   sessionService,
@@ -147,7 +146,6 @@ async function restoreAppState() {
   await swapService.init();
   await RPCService.init();
   await securityEngineService.init();
-  await RabbyPointsService.init();
   await HDKeyRingLastAddAddrTimeService.init();
   await bridgeService.init();
   await gasAccountService.init();
