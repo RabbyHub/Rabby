@@ -1,12 +1,11 @@
 import { Button, Tooltip } from 'antd';
-import React, { useRef } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActionsContainer, Props } from './ActionsContainer';
 import clsx from 'clsx';
 import { ReactComponent as IconClose } from 'ui/assets/close-16-cc.svg';
 import { GasLessAnimatedWrapper } from './GasLessComponents';
 import { LoadingOutlined } from '@ant-design/icons';
-import { useDirectSigning } from '@/ui/hooks/useMiniApprovalDirectSign';
 import { cn } from '@/ui/utils/cn';
 import styles from './SubmitActions.module.css';
 import { SIGN_BUTTON_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';

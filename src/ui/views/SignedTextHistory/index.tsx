@@ -1,14 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { message } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { SignTextHistoryItem } from 'background/service/signTextHistory';
-import { Empty, FallbackSiteLogo, PageHeader } from '@/ui/component';
+import { Empty, FallbackSiteLogo } from '@/ui/component';
 import { useWallet, hex2Text, sinceTime } from 'ui/utils';
 import { openInTab } from 'ui/utils/webapi';
 import { copyTextToClipboard } from '@/ui/utils/clipboard';
 import IconCopy from 'ui/assets/copy-gray.svg';
 import IconSuccess from 'ui/assets/success.svg';
-import { Account } from '@/background/service/preference';
 import { INTERNAL_REQUEST_ORIGIN } from '@/constant';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { useRequest } from 'ahooks';

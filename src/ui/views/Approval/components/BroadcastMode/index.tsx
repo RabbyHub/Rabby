@@ -1,7 +1,6 @@
 import { KEYRING_CATEGORY } from '@/constant';
 import { Checkbox, Popup } from '@/ui/component';
 import { Tooltip } from 'antd';
-import { useAccount } from '@/ui/store-hooks';
 import { useWallet } from '@/ui/utils';
 import { CHAINS_ENUM } from '@/types/chain';
 import { TxPushType } from '@rabby-wallet/rabby-api/dist/types';

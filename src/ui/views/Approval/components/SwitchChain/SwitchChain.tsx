@@ -4,7 +4,7 @@ import {
 } from '@/background/service/customTestnet';
 import { CustomTestnetForm } from '@/ui/views/CustomTestnet/components/CustomTestnetForm';
 import { useRequest } from 'ahooks';
-import { Button, Spin } from 'antd';
+import { Button } from 'antd';
 import { useForm } from 'antd/es/form/Form';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';

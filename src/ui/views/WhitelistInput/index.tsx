@@ -6,12 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { isValidAddress } from '@ethereumjs/util';
 
 import { FullscreenContainer } from '@/ui/component/FullscreenContainer';
-import {
-  getUiType,
-  isSameAddress,
-  openInternalPageInTab,
-  useWallet,
-} from '@/ui/utils';
+import { getUiType, isSameAddress, useWallet } from '@/ui/utils';
 import { PageHeader } from '@/ui/component';
 import { AddressRiskAlert } from '@/ui/component/AddressRiskAlert';
 import { CexListSelectModal, IExchange } from '@/ui/component/CexSelect';

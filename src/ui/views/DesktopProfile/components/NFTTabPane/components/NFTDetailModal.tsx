@@ -2,12 +2,7 @@ import { IconOpenSea } from '@/ui/assets';
 import { RcIconFindCC } from '@/ui/assets/desktop/common';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { useTokenInfo } from '@/ui/hooks/useTokenInfo';
-import {
-  formatTokenAmount,
-  formatUsdValue,
-  isSameAddress,
-  useWallet,
-} from '@/ui/utils';
+import { formatTokenAmount, formatUsdValue, useWallet } from '@/ui/utils';
 import NFTAvatar from '@/ui/views/Dashboard/components/NFT/NFTAvatar';
 import { findChain } from '@/utils/chain';
 import { calcBestOfferPrice } from '@/utils/nft';
@@ -25,7 +20,6 @@ import React, { useMemo } from 'react';
 import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.svg';
 import { useNFTTradingConfig } from '../hooks/useNFTTradingConfig';
 import { EndTime } from './EndTime';
-import IconDefaultNFT from '@/ui/assets/default-nft.svg';
 import { useNFTListingOrders } from '../hooks/useNFTListingOrders';
 import { useTranslation } from 'react-i18next';
 

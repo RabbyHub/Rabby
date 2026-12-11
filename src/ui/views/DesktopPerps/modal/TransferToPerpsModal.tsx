@@ -13,7 +13,6 @@ import {
 } from '@/ui/views/Perps/constants';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { useMemoizedFn } from 'ahooks';
-import { RcIconArrowDownCC } from '@/ui/assets/desktop/common';
 import { ReactComponent as RcIconTransferCC } from '@/ui/assets/perps/IconTransferCC.svg';
 import { useWallet } from '@/ui/utils';
 import { getPerpsSDK } from '@/ui/views/Perps/sdkManager';

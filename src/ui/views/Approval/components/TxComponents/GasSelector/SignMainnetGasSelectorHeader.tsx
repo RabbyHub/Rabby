@@ -29,7 +29,6 @@ import {
   resolveSignMainnetGasLevelFetchMode,
   resolveSignMainnetGasLevelFetchNeeds,
   resolveSignMainnetAutoDowngradeGasLevel,
-  shouldAutoOpenSignMainnetGasModal,
   shouldFetchSignMainnetGasLevel,
 } from './signMainnetGasLevelPrefetch';
 import type {

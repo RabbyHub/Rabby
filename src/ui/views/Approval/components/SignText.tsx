@@ -1,15 +1,14 @@
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
 import { useSecurityEngineStore } from '@/ui/state/securityEngine';
 import { findChain, getEthChain } from '@/utils/chain';
-import { useLedgerDeviceConnected } from '@/ui/utils/ledger';
 import { ParseTextResponse } from '@rabby-wallet/rabby-api/dist/types';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import {
   Level,
   defaultRules,
 } from '@rabby-wallet/rabby-security-engine/dist/rules';
-import { useSize, useDebounceFn, useRequest, useScroll } from 'ahooks';
-import { Button, Drawer, message, Modal, Skeleton } from 'antd';
+import { useSize, useDebounceFn, useScroll } from 'ahooks';
+import { Button, Drawer, Modal, Skeleton } from 'antd';
 import { Account } from 'background/service/preference';
 import {
   INTERNAL_REQUEST_ORIGIN,
@@ -20,7 +19,6 @@ import {
 import React, { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAsync } from 'react-use';
-import IconGnosis from 'ui/assets/walletlogo/safe.svg';
 import {
   getTimeSpan,
   hex2Text,
@@ -45,7 +43,6 @@ import {
   ParsedTextActionData,
 } from '@rabby-wallet/rabby-action';
 import GnosisDrawer from './TxComponents/GnosisDrawer';
-import { BasicSafeInfo } from '@rabby-wallet/gnosis-sdk';
 import { generateTypedData } from '@safe-global/protocol-kit';
 import { createSigningOperation } from '@/utils/signEvent';
 import { useGetCurrentSafeInfo } from '../hooks/useGetCurrentSafeInfo';

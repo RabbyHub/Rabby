@@ -8,12 +8,7 @@ import AddressItem from 'ui/component/AddressList/AddressItem';
 import { getUiType, bindApproval, useApproval } from 'ui/utils';
 import { Account } from 'background/service/preference';
 import clsx from 'clsx';
-import {
-  KEYRING_ICONS,
-  WALLET_BRAND_CONTENT,
-  KEYRING_CLASS,
-  HardwareKeyrings,
-} from 'consts';
+import { KEYRING_ICONS, WALLET_BRAND_CONTENT, KEYRING_CLASS } from 'consts';
 import { IconImportSuccess } from 'ui/assets';
 import SuccessLogo from 'ui/assets/success-logo.svg';
 import './index.css';

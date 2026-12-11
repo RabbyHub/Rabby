@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useMemoizedFn } from 'ahooks';
 import { hexToNumber } from 'viem';
 

@@ -1,14 +1,13 @@
 import React, { useMemo } from 'react';
-import { Button, Tooltip } from 'antd';
+import { Button } from 'antd';
 import Popup, { PopupProps } from '@/ui/component/Popup';
 import { useTranslation } from 'react-i18next';
-import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
+import { splitNumberByStep } from '@/ui/utils';
 import clsx from 'clsx';
-import { ReactComponent as RcIconInfo } from 'ui/assets/perps/RcIconInfoCC.svg';
 import { ReactComponent as RcIconModeSwitch } from 'ui/assets/perps/IconModeSwitch.svg';
 import { useMemoizedFn } from 'ahooks';
 import { MarketData } from '@/ui/state/perps';
-import { formatPercent, formatTpOrSlPrice } from '../utils';
+import { formatTpOrSlPrice } from '../utils';
 import {
   PERPS_EXCHANGE_FEE_NUMBER,
   PERPS_MINI_USD_VALUE,

@@ -1,7 +1,6 @@
 import { PageHeader } from '@/ui/component';
-import { Chain } from '@/types/chain';
-import { Form, Input, Skeleton, Tooltip } from 'antd';
-import React, { ComponentProps, useMemo, useRef, useState } from 'react';
+import { Input, Skeleton, Tooltip } from 'antd';
+import React, { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import IconSearch from 'ui/assets/search.svg';
 import {
@@ -15,14 +14,13 @@ import {
   useMemoizedFn,
   useRequest,
 } from 'ahooks';
-import { intToHex, useWallet } from '@/ui/utils';
+import { useWallet } from '@/ui/utils';
 import {
   TestnetChain,
   createTestnetChain,
 } from '@/background/service/customTestnet';
 import { Emtpy } from './Empty';
 import { findChain } from '@/utils/chain';
-import { id } from 'ethers/lib/utils';
 import { sortBy } from 'lodash';
 import { useRPCData } from '../hooks/useRPCData';
 import styles from './AddFromChainList.module.css';

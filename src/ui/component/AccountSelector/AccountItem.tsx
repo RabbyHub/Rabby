@@ -3,7 +3,6 @@ import clsx from 'clsx';
 import {
   BRAND_ALIAN_TYPE_TEXT,
   KEYRING_CLASS,
-  KEYRING_TYPE,
   KEYRING_TYPE_TEXT,
   WALLET_BRAND_CONTENT,
 } from 'consts';

@@ -19,7 +19,6 @@ import clsx from 'clsx';
 import { CHAINS_ENUM } from 'consts';
 import IconSearch from 'ui/assets/search.svg';
 
-import { useWallet } from '@/ui/utils';
 import {
   findChain,
   findChainByEnum,

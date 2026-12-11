@@ -2,8 +2,6 @@ import React from 'react';
 import { Button, Modal } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { MarginMode } from '../../../types';
-import { ModalCloseIcon } from '@/ui/views/DesktopProfile/components/TokenDetailModal';
-import { Checkbox } from '@/ui/component';
 import clsx from 'clsx';
 import { SvgIconCross } from 'ui/assets';
 import { PerpsCheckbox } from './PerpsCheckbox';

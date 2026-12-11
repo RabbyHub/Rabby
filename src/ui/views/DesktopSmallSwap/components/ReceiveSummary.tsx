@@ -20,7 +20,6 @@ import { SelectPopup } from './SelectPopup';
 import { SwapAnimation } from './SwapAnimation';
 import { ReactComponent as RcIconFailed } from '@/ui/assets/small-swap/failed.svg';
 import { SwapActionButton } from './SwapActionButton';
-import { SwapActionLedgerButton } from './SwapActionLedgerButton';
 import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 type ReceiveSummaryProps = {

@@ -1,5 +1,4 @@
 import React from 'react';
-import { LinkOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 
 import type { ContractApprovalItem } from '../../hooks/useManageApprovalsPage';

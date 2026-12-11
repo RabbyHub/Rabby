@@ -1,5 +1,4 @@
 import {
-  openapiService,
   i18n,
   transactionHistoryService,
   RPCService,

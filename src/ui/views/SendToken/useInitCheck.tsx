@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useCallback, Fragment } from 'react';
+import React, { useEffect, useRef, useCallback } from 'react';
 import { Modal } from 'antd';
 import { useHistory } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';

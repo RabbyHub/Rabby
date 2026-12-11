@@ -1,14 +1,10 @@
-import { sleep, useWallet } from '@/ui/utils';
+import { useWallet } from '@/ui/utils';
 import { playSound } from '@/ui/utils/sound';
 import { getPerpsSDK, isSelfSignPerpsAccount } from '../../Perps/sdkManager';
-import {
-  PERPS_BUILDER_INFO,
-  PERPS_BUILDER_INFO_PRO,
-} from '../../Perps/constants';
+import { PERPS_BUILDER_INFO_PRO } from '../../Perps/constants';
 import {
   ClearinghouseState,
   CancelOrderParams,
-  OrderResponse,
   PlaceOrderParams,
   SLIPPAGE,
 } from '@rabby-wallet/hyperliquid-sdk';
@@ -25,7 +21,6 @@ import {
   isBuilderFeeNotApprovedError,
 } from '../../Perps/utils';
 import { SignAction, usePerpsProState } from './usePerpsProState';
-import { useMemo } from 'react';
 import { KEYRING_CLASS } from '@/constant';
 import { formatPerpsCoin } from '../utils';
 

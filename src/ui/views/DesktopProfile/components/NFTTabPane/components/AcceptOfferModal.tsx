@@ -3,7 +3,6 @@ import { RcIconInfoCC, RcIconWaringCC } from '@/ui/assets/desktop/common';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
 import { StepInput } from '@/ui/component/StepInput';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
-import { supportedDirectSign } from '@/ui/hooks/useMiniApprovalDirectSign';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
 import { useTokenInfo } from '@/ui/hooks/useTokenInfo';
 import { formatTokenAmount, formatUsdValue, useWallet } from '@/ui/utils';

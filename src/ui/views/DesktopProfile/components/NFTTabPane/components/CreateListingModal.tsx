@@ -1,5 +1,4 @@
 import { RcIconArrowDownCC, RcIconInfoCC } from '@/ui/assets/desktop/common';
-import { SignProcessButton } from '@/ui/component/SignProcessButton';
 import { StepInput } from '@/ui/component/StepInput';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { useNFTListSigner } from '@/ui/hooks/useNFTListingSigner';
@@ -13,11 +12,7 @@ import {
 import { waitForTxCompleted } from '@/ui/utils/transaction';
 import NFTAvatar from '@/ui/views/Dashboard/components/NFT/NFTAvatar';
 import { findChain } from '@/utils/chain';
-import {
-  buildCreateListingTypedData,
-  calcBestOfferPrice,
-  generateRandomSalt,
-} from '@/utils/nft';
+import { calcBestOfferPrice } from '@/utils/nft';
 import {
   calcMinReceiveAmount,
   getNFTTradingCurrency,

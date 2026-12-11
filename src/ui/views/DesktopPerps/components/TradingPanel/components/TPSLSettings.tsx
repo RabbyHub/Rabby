@@ -1,14 +1,13 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { TPSLConfig, TPSLConfigItem, TPSLSettingMode } from '../../../types';
 import { formatTpOrSlPrice, validatePriceInput } from '@/ui/views/Perps/utils';
 import { useMemoizedFn } from 'ahooks';
 import { useTranslation } from 'react-i18next';
 import { DesktopPerpsInputV2 as DesktopPerpsInput } from '../../DesktopPerpsInputV2';
-import { Dropdown, Tooltip } from 'antd';
+import { Tooltip } from 'antd';
 import { ReactComponent as RcIconArrowDownPerpsCC } from '@/ui/assets/perps/icon-arrow-down.svg';
 import BigNumber from 'bignumber.js';
 import { PerpsDropdown } from './PerpsDropdown';
-import Perps from '@/background/service/perps';
 import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
 
 interface TPSLSettingsProps {

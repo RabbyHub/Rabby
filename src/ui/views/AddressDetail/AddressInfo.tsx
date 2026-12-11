@@ -21,9 +21,6 @@ import {
   WALLET_BRAND_CONTENT,
 } from '@/constant';
 import { SessionStatusBar } from '@/ui/component/WalletConnect/SessionStatusBar';
-import { LedgerStatusBar } from '@/ui/component/ConnectStatus/LedgerStatusBar';
-import { GridPlusStatusBar } from '@/ui/component/ConnectStatus/GridPlusStatusBar';
-import { KeystoneStatusBar } from '@/ui/component/ConnectStatus/KeystoneStatusBar';
 import { SeedPhraseBar } from './SeedPhraseBar';
 import { GnonisSafeInfo } from './GnosisSafeInfo';
 import { CoboArgusInfo } from './CoboArugsInfo';

@@ -40,7 +40,7 @@ import { isSameAddress } from 'background/utils';
 import contactBook from '../contactBook';
 import { filterKeyringData, generateAliasName } from '@/utils/account';
 import * as Sentry from '@sentry/browser';
-import { GET_WALLETCONNECT_CONFIG, allChainIds } from '@/utils/walletconnect';
+import { GET_WALLETCONNECT_CONFIG } from '@/utils/walletconnect';
 import { EthImKeyKeyring } from './eth-imkey-keyring/eth-imkey-keyring';
 import { getKeyringBridge, hasBridge } from './bridge';
 import { getChainList } from '@/utils/chain';
@@ -51,7 +51,6 @@ import {
   PersistType,
 } from 'background/utils/password';
 import uninstalledMetricService from '../uninstalled';
-import { isEmpty } from 'lodash';
 import { sanitizeUnencryptedKeyringData } from './sanitizeUnencryptedKeyringData';
 import { SigningAttempt, withSigningDiagnostics } from './signing-diagnostics';
 import {

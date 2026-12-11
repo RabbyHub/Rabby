@@ -3,13 +3,7 @@ import { getRabbyFillFeeRate } from '@/utils/perps/fillFee';
 import Popup, { PopupProps } from '@/ui/component/Popup';
 import { useTranslation, Trans } from 'react-i18next';
 import { WsFill } from '@rabby-wallet/hyperliquid-sdk';
-import {
-  formatNumber,
-  formatUsdValue,
-  sinceTime,
-  splitNumberByStep,
-} from '@/ui/utils';
-import BigNumber from 'bignumber.js';
+import { formatNumber, sinceTime, splitNumberByStep } from '@/ui/utils';
 import dayjs from 'dayjs';
 import { TokenImg } from '../components/TokenImg';
 import { ReactComponent as RcIconInfo } from 'ui/assets/info-cc.svg';

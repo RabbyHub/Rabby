@@ -12,7 +12,7 @@ import BigNumber from 'bignumber.js';
 import { useTranslation } from 'react-i18next';
 import { useMemoizedFn, useRequest } from 'ahooks';
 import { useRabbySelector } from '@/ui/store';
-import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
+import { splitNumberByStep } from '@/ui/utils';
 import { MarketData } from '@/ui/state/perps';
 import { calculatePnL } from '../../TradingPanel/utils';
 import { validatePriceInput, formatTpOrSlPrice } from '@/ui/views/Perps/utils';

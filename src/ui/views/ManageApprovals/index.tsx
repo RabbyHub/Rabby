@@ -2,7 +2,6 @@ import { Tabs } from 'antd';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { openIndexPage } from '@/background/webapi/tab';
 import { RcIconJumpBoldCC } from '@/ui/assets/dashboard';
 import {
   useCurrentAccount,
@@ -27,7 +26,7 @@ import {
   useApprovalsPage,
   useApprovalsPageOnTop,
 } from './hooks/useManageApprovalsPage';
-import { openInTab, useWallet } from '@/ui/utils';
+import { openInTab } from '@/ui/utils';
 import { cn } from '@/ui/utils/cn';
 import styles from './index.module.css';
 

@@ -25,7 +25,6 @@ import {
   PerpsLivePosition,
   PerpsLiveSnapshot,
   PerpsLiveWsState,
-  PERPS_LIVE_PORT_NAME,
 } from '@/utils/message/perpsLive';
 import { getHyperliquidCoinLogoUrl } from '@/utils/perps/coinLogo';
 import {

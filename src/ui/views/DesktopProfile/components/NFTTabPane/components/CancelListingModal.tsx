@@ -1,27 +1,20 @@
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
-import { PopupContainer } from '@/ui/hooks/usePopupContainer';
 import NFTAvatar from '@/ui/views/Dashboard/components/NFT/NFTAvatar';
 import {
   NFTDetail,
   NFTListingOrder,
   Tx,
 } from '@rabby-wallet/rabby-api/dist/types';
-import { Button, message, Modal, ModalProps } from 'antd';
+import { Button, Modal, ModalProps } from 'antd';
 import clsx from 'clsx';
 import React, { useMemo } from 'react';
 import { useNFTTradingConfig } from '../hooks/useNFTTradingConfig';
-import {
-  formatTokenAmount,
-  formatUsdValue,
-  isSameAddress,
-  useWallet,
-} from '@/ui/utils';
+import { formatTokenAmount, formatUsdValue, useWallet } from '@/ui/utils';
 import { useTokenInfo } from '@/ui/hooks/useTokenInfo';
 import BigNumber from 'bignumber.js';
 import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.svg';
-import { useMemoizedFn, useRequest } from 'ahooks';
+import { useRequest } from 'ahooks';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
-import { supportedDirectSign } from '@/ui/hooks/useMiniApprovalDirectSign';
 import { findChain } from '@/utils/chain';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
 import { IconOpenSea } from '@/ui/assets';

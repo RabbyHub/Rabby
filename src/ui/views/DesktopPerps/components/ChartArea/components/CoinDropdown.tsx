@@ -21,7 +21,6 @@ import { formatUsdValueKMB } from '@/ui/views/Dashboard/components/TokenDetailPo
 import BigNumber from 'bignumber.js';
 import { useTranslation } from 'react-i18next';
 import { Virtuoso, VirtuosoHandle } from 'react-virtuoso';
-import { formatPerpsCoin } from '../../../utils';
 import { PerpsDisplayCoinName } from '@/ui/views/Perps/components/PerpsDisplayCoinName';
 import { SortIcon } from '../../UserInfoHistory/CommonTable';
 import styles from './CoinDropdown.module.css';

@@ -1,11 +1,5 @@
 import clsx from 'clsx';
-import React, {
-  useRef,
-  useState,
-  useEffect,
-  ReactNode,
-  ReactComponentElement,
-} from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { copyAddress } from '../utils/clipboard';
 import { ReactComponent as RcIconCopyCheck } from 'ui/assets/copy-checked.svg';
 import { ReactComponent as RcIconCopy } from 'ui/assets/component/icon-copy-cc.svg';

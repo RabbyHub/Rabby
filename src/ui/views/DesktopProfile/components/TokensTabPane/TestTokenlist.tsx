@@ -4,14 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useRabbySelector } from '@/ui/store';
 import { useWallet } from '@/ui/utils';
 import { useRequest } from 'ahooks';
-import {
-  TokenListSkeleton,
-  TokenListViewSkeleton,
-} from '@/ui/views/CommonPopup/AssetList/TokenListViewSkeleton';
-import { AddCustomTestnetTokenPopup } from '@/ui/views/CommonPopup/AssetList/CustomTestnetAssetList/AddCustomTestnetTokenPopup';
+import { TokenListSkeleton } from '@/ui/views/CommonPopup/AssetList/TokenListViewSkeleton';
 import { ReactComponent as RcIconAdd } from '@/ui/assets/dashboard/portfolio/cc-add.svg';
-import { EditCustomTestnetModal } from '@/ui/views/CustomTestnet/components/EditTestnetModal';
-import { useThemeMode } from '@/ui/hooks/usePreference';
 import { isSameTesnetToken } from '@/utils/chain';
 import {
   Table,
@@ -29,7 +23,6 @@ import {
 import { TestnetTokenItemAsset } from './TokenItem';
 import { useHistory } from 'react-router-dom';
 import { AddCustomTokenModal } from '../AddCustomTokenModal';
-import { AddressDetailModal } from '../AddressDetailModal';
 import { AddCustomNetworkModal } from '../AddCustomNetworkModal';
 import styles from './TestTokenlist.module.css';
 import { useShallow } from 'zustand/react/shallow';

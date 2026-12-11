@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useRabbySelector } from '@/ui/store';
 import { HistoryAccountItem, HistoryItem } from '../components/HistoryItem';
-import { Empty, PageHeader } from '@/ui/component';
+import { PageHeader } from '@/ui/component';
 import { WsFill } from '@rabby-wallet/hyperliquid-sdk';
 import { Virtuoso } from 'react-virtuoso';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +10,7 @@ import { HistoryTransferDetailPopup } from '../popup/HistoryTransferDetailPopup'
 import { AccountHistoryItem } from '@/ui/state/perps';
 import { ReactComponent as RcIconNoSrc } from '@/ui/assets/perps/IconNoSrc.svg';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
-import { useHistory, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useMemoizedFn } from 'ahooks';
 
 export const HistoryPage: React.FC = () => {

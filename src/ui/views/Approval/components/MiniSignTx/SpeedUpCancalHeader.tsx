@@ -1,4 +1,3 @@
-import { calcPercent } from '@/ui/utils';
 import { Skeleton } from 'antd';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';

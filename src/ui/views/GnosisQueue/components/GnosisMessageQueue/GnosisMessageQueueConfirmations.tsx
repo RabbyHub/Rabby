@@ -1,11 +1,6 @@
-import { Button } from 'antd';
-import {
-  ParseTextResponse,
-  ParseTypedDataResponse,
-} from 'background/service/openapi';
 import { Account } from 'background/service/preference';
 import clsx from 'clsx';
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SafeMessage } from '@rabby-wallet/gnosis-sdk';

@@ -16,7 +16,7 @@ import ImportSuccess from '@/ui/views/ImportSuccess';
 import ImportWatchAddress from '@/ui/views/ImportWatchAddress';
 import WalletConnectTemplate from '@/ui/views/WalletConnect';
 import { useMemoizedFn } from 'ahooks';
-import { Modal, ModalProps } from 'antd';
+import { Modal } from 'antd';
 import clsx from 'clsx';
 import React, { useMemo } from 'react';
 

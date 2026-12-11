@@ -1,5 +1,5 @@
 import { Tooltip } from 'antd';
-import { getChainList, getMainnetChainList } from '@/utils/chain';
+import { getChainList } from '@/utils/chain';
 import { Chain } from '@/types/chain';
 import React from 'react';
 import { useTranslation } from 'react-i18next';

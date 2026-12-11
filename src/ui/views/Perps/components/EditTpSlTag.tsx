@@ -1,6 +1,6 @@
 import React, { useMemo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { message, Modal, Input, Button } from 'antd';
+import { message, Modal, Button } from 'antd';
 import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
 import { ReactComponent as RcIconEdit } from 'ui/assets/perps/IconEditCC.svg';
 import { ReactComponent as RcIconDelete } from 'ui/assets/perps/IconTagCloseCC.svg';
@@ -16,7 +16,6 @@ import { AssetPriceInfo } from './AssetPriceInfo';
 import { MarketData } from '@/ui/state/perps';
 import { WsActiveAssetCtx } from '@rabby-wallet/hyperliquid-sdk';
 import { useThemeMode } from '@/ui/hooks/usePreference';
-import { formatPerpsCoin } from '../../DesktopPerps/utils';
 import { PerpsDisplayCoinName } from './PerpsDisplayCoinName';
 interface EditTpSlTagProps {
   coin: string;
