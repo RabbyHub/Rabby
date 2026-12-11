@@ -37,9 +37,13 @@ afterAll(() => {
   const rows = Object.entries(results).map(([name, list]) => {
     const sorted = [...list].sort((a, b) => a - b);
     const median = sorted[Math.floor(sorted.length / 2)];
-    return `${name.padEnd(22)} median ${median.toFixed(0).padStart(6)} ms  range ${sorted[0].toFixed(
-      0
-    )}-${sorted[sorted.length - 1].toFixed(0)}  n=${sorted.length}`;
+    return `${name.padEnd(22)} median ${median
+      .toFixed(0)
+      .padStart(6)} ms  range ${sorted[0].toFixed(0)}-${sorted[
+      sorted.length - 1
+    ].toFixed(0)}  n=${sorted.length}  raw ${list
+      .map((ms) => ms.toFixed(1))
+      .join(',')}`;
   });
   // eslint-disable-next-line no-console
   console.log(`scale=${SCALE}\n${rows.join('\n')}`);
@@ -66,7 +70,14 @@ test('popup page', async () => {
     record(
       'popup.load',
       await measure(async () => {
-        page = await mountPage(React.createElement(ManageApprovals), fixture);
+        page = await mountPage(
+          React.createElement(
+            VirtuosoMockContext.Provider,
+            { value: { viewportHeight: 800, itemHeight: 64 } },
+            React.createElement(ManageApprovals)
+          ),
+          fixture
+        );
       })
     );
     const cards = popupOpeners(page.el);
@@ -74,14 +85,14 @@ test('popup page', async () => {
 
     record(
       'popup.toggle',
-      await measure(async () => {
+      (await measure(async () => {
         for (let i = 0; i < 5; i++) {
           // the left half of the card toggles its selection
           await act(async () =>
             click(cards[i].parentElement!.firstElementChild!)
           );
         }
-      }) / 5
+      })) / 5
     );
 
     expect(page.el.querySelectorAll('.is-selected').length).toBe(5);
@@ -93,7 +104,11 @@ test('popup page', async () => {
         await settle(5);
       })
     );
-    expect(document.querySelector('.ant-drawer-open, .ant-popup-open, [role="dialog"]')).toBeTruthy();
+    expect(
+      document.querySelector(
+        '.ant-drawer-open, .ant-popup-open, [role="dialog"]'
+      )
+    ).toBeTruthy();
 
     const assetsTab = Array.from(
       page.el.querySelectorAll<HTMLElement>('.ant-tabs-tab-btn')
@@ -144,15 +159,17 @@ test('web page', async () => {
 
     record(
       'web.toggle',
-      await measure(async () => {
+      (await measure(async () => {
         for (let i = 0; i < 5; i++) {
           await act(async () => click(visibleRowCheckboxes()[i]));
         }
-      }) / 5
+      })) / 5
     );
 
     expect(
-      page.el.querySelectorAll('.J_table_by_contracts [data-index] .J_selection .J_checked').length
+      page.el.querySelectorAll(
+        '.J_table_by_contracts [data-index] .J_selection .J_checked'
+      ).length
     ).toBe(5);
 
     record(

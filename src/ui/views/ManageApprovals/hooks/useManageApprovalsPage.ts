@@ -1,5 +1,5 @@
 import React from 'react';
-import { useRequest } from 'ahooks';
+import { useMemoizedFn, useRequest } from 'ahooks';
 import PQueue from 'p-queue';
 import { flatten, groupBy, sortBy } from 'lodash';
 
@@ -208,30 +208,20 @@ export function encodeApprovalSpenderKey<T extends ApprovalItem>(
   })}`;
 }
 
-export function parseApprovalSpenderSelection(
-  approval: ApprovalItem | null,
-  type: ApprovalProcessType,
-  maps: {
-    curAllSelectedMap: RevokeItemDict;
-    nextKeepMap?: RevokeItemDict;
-  }
+const spenderKeyCache: Record<ApprovalProcessType, WeakMap<object, string>> = {
+  contract: new WeakMap(),
+  assets: new WeakMap(),
+};
+
+function approvalSpenderKey(
+  approval: ApprovalItem,
+  member: ApprovalItem['list'][number],
+  type: ApprovalProcessType
 ) {
-  const preset = {
-    curSelectedSpenderKeys: new Set<string>(),
-    curSelectedMap: {} as RevokeItemDict,
-    isSelectedAll: false,
-    isSelectedPartial: false,
-    postSelectedMap: {
-      ...maps.curAllSelectedMap,
-    } as RevokeItemDict,
-  };
-
-  if (!approval) {
-    return preset;
-  }
-
-  approval.list.forEach((member) => {
-    const selectionKey =
+  const cache = spenderKeyCache[type];
+  let key = cache.get(member);
+  if (key === undefined) {
+    key =
       type === 'assets'
         ? encodeApprovalSpenderKey(
             (member as AssetApprovalSpender).$assetContract!,
@@ -239,30 +229,34 @@ export function parseApprovalSpenderSelection(
             member as AssetApprovalSpender
           )
         : encodeApprovalSpenderKey(approval, member, true);
+    cache.set(member, key);
+  }
+  return key;
+}
 
-    const nextSelected = maps.nextKeepMap?.[selectionKey];
+export function parseApprovalSpenderSelection(
+  approval: ApprovalItem,
+  type: ApprovalProcessType,
+  selectedMap: RevokeItemDict
+) {
+  const curSelectedMap: RevokeItemDict = {};
+  const selectedKeys = new Set<string>();
 
-    if (maps.curAllSelectedMap[selectionKey]) {
-      preset.curSelectedSpenderKeys.add(selectionKey);
-      preset.curSelectedMap[selectionKey] =
-        maps.curAllSelectedMap[selectionKey];
-
-      if (!nextSelected) {
-        delete preset.postSelectedMap[selectionKey];
-      }
-    }
-
-    if (nextSelected) {
-      preset.postSelectedMap[selectionKey] = nextSelected;
+  approval.list.forEach((member) => {
+    const key = approvalSpenderKey(approval, member, type);
+    if (selectedMap[key]) {
+      selectedKeys.add(key);
+      curSelectedMap[key] = selectedMap[key];
     }
   });
 
-  preset.isSelectedAll =
-    approval.list.length === preset.curSelectedSpenderKeys.size;
-  preset.isSelectedPartial =
-    !preset.isSelectedAll && preset.curSelectedSpenderKeys.size > 0;
+  const isSelectedAll = approval.list.length === selectedKeys.size;
 
-  return preset;
+  return {
+    curSelectedMap,
+    isSelectedAll,
+    isSelectedPartial: !isSelectedAll && selectedKeys.size > 0,
+  };
 }
 
 export function buildSelectionMapForApproval(
@@ -277,7 +271,7 @@ export function buildSelectionMapForApproval(
   }
 
   approval.list.forEach((member) => {
-    const revokeItem =
+    nextSelectedMap[approvalSpenderKey(approval, member, type)] =
       type === 'assets'
         ? toRevokeItem(
             (member as AssetApprovalSpender).$assetContract!,
@@ -285,19 +279,6 @@ export function buildSelectionMapForApproval(
             member as AssetApprovalSpender
           )
         : toRevokeItem(approval, member, true);
-
-    const key =
-      type === 'assets'
-        ? encodeApprovalSpenderKey(
-            (member as AssetApprovalSpender).$assetContract!,
-            (member as AssetApprovalSpender).$assetToken!,
-            member as AssetApprovalSpender
-          )
-        : encodeApprovalSpenderKey(approval, member, true);
-
-    if (revokeItem) {
-      nextSelectedMap[key] = revokeItem;
-    }
   });
 
   return nextSelectedMap;
@@ -309,10 +290,34 @@ function mergeSelectionMapForApproval(
   currentMap: RevokeItemDict,
   draftMap: RevokeItemDict
 ) {
-  return parseApprovalSpenderSelection(approval, type, {
-    curAllSelectedMap: currentMap,
-    nextKeepMap: draftMap,
-  }).postSelectedMap;
+  const nextMap = { ...currentMap };
+  approval.list.forEach((member) => {
+    const key = approvalSpenderKey(approval, member, type);
+    if (draftMap[key]) {
+      nextMap[key] = draftMap[key];
+    } else {
+      delete nextMap[key];
+    }
+  });
+  return nextMap;
+}
+
+function toggleApprovalSelection(
+  approval: ApprovalItem,
+  type: ApprovalProcessType,
+  selectedMap: RevokeItemDict
+) {
+  const { isSelectedAll } = parseApprovalSpenderSelection(
+    approval,
+    type,
+    selectedMap
+  );
+  return mergeSelectionMapForApproval(
+    approval,
+    type,
+    selectedMap,
+    buildSelectionMapForApproval(approval, type, !isSelectedAll)
+  );
 }
 
 export function getAssetApprovalPrimaryText(assetApproval: AssetApprovalItem) {
@@ -500,72 +505,36 @@ export function useApprovalsPageOnTop(options: {
   }, [batchRevoke, currentRevokeList, displaySortedAssetsList]);
 
   const toggleContractSelection = React.useCallback(
-    (approval: ContractApprovalItem) => {
-      setContractRevokeMap((previous) => {
-        const result = parseApprovalSpenderSelection(approval, 'contract', {
-          curAllSelectedMap: previous,
-        });
-
-        return mergeSelectionMapForApproval(
-          approval,
-          'contract',
-          previous,
-          buildSelectionMapForApproval(
-            approval,
-            'contract',
-            !result.isSelectedAll
-          )
-        );
-      });
-    },
+    (approval: ContractApprovalItem) =>
+      setContractRevokeMap((previous) =>
+        toggleApprovalSelection(approval, 'contract', previous)
+      ),
     []
   );
 
   const toggleAssetSelection = React.useCallback(
-    (approval: AssetApprovalItem) => {
-      setAssetRevokeMap((previous) => {
-        const result = parseApprovalSpenderSelection(approval, 'assets', {
-          curAllSelectedMap: previous,
-        });
-
-        return mergeSelectionMapForApproval(
-          approval,
-          'assets',
-          previous,
-          buildSelectionMapForApproval(
-            approval,
-            'assets',
-            !result.isSelectedAll
-          )
-        );
-      });
-    },
+    (approval: AssetApprovalItem) =>
+      setAssetRevokeMap((previous) =>
+        toggleApprovalSelection(approval, 'assets', previous)
+      ),
     []
   );
 
-  const openContractDetail = React.useCallback(
-    (approval: ContractApprovalItem) => {
-      setFocusedContract(approval);
-      setContractDraftMap(
-        parseApprovalSpenderSelection(approval, 'contract', {
-          curAllSelectedMap: contractRevokeMap,
-        }).curSelectedMap
-      );
-    },
-    [contractRevokeMap]
-  );
+  const openContractDetail = useMemoizedFn((approval: ContractApprovalItem) => {
+    setFocusedContract(approval);
+    setContractDraftMap(
+      parseApprovalSpenderSelection(approval, 'contract', contractRevokeMap)
+        .curSelectedMap
+    );
+  });
 
-  const openAssetDetail = React.useCallback(
-    (approval: AssetApprovalItem) => {
-      setFocusedAsset(approval);
-      setAssetDraftMap(
-        parseApprovalSpenderSelection(approval, 'assets', {
-          curAllSelectedMap: assetRevokeMap,
-        }).curSelectedMap
-      );
-    },
-    [assetRevokeMap]
-  );
+  const openAssetDetail = useMemoizedFn((approval: AssetApprovalItem) => {
+    setFocusedAsset(approval);
+    setAssetDraftMap(
+      parseApprovalSpenderSelection(approval, 'assets', assetRevokeMap)
+        .curSelectedMap
+    );
+  });
 
   const commitContractDraft = React.useCallback(() => {
     if (!focusedContract) {

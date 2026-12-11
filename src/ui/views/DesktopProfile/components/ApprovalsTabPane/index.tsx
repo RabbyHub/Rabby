@@ -1002,7 +1002,7 @@ type PageTableProps<
   toggleAllContractRevoke?: (list: ContractApprovalItem[]) => void;
   isDesktop?: boolean;
 } & TableSelectResult;
-function TableByContracts({
+const TableByContracts = React.memo(function TableByContracts({
   isDarkTheme,
   isLoading,
   emptyStatus,
@@ -1084,9 +1084,9 @@ function TableByContracts({
       onChange={handleChange}
     />
   );
-}
+});
 
-function TableByAssetSpenders({
+const TableByAssetSpenders = React.memo(function TableByAssetSpenders({
   isLoading,
   emptyStatus,
   dataSource,
@@ -1149,9 +1149,9 @@ function TableByAssetSpenders({
       onChange={handleChange}
     />
   );
-}
+});
 
-function TableByEIP7702({
+const TableByEIP7702 = React.memo(function TableByEIP7702({
   isLoading,
   emptyStatus,
   dataSource,
@@ -1245,7 +1245,7 @@ function TableByEIP7702({
       />
     </>
   );
-}
+});
 
 export const ApprovalsTabPane = ({
   isDesktop = true,
@@ -1291,6 +1291,32 @@ export const ApprovalsTabPane = ({
     setSelectedRows: setEIP7702SelectedRows,
     handleEIP7702Revoke,
   } = useEIP7702ApprovalsQuery({ chain });
+
+  const eip7702DataSource = useMemo(() => delegationAddresses || [], [
+    delegationAddresses,
+  ]);
+  const handleClickEIP7702Row: HandleClickTableRow<EIP7702Delegated> = useMemoizedFn(
+    (ctx) => {
+      console.log('ctx', ctx.record);
+      setEIP7702SelectedRows((pre) => {
+        const index = pre.findIndex(
+          (item) =>
+            item.address === ctx.record.address &&
+            item.chain === ctx.record.chain &&
+            item.delegatedAddress === ctx.record.delegatedAddress
+        );
+        if (index > -1) {
+          return pre.filter((_, i) => i !== index);
+        }
+        return [...pre, ctx.record];
+      });
+    }
+  );
+  const toggleAllEIP7702 = useMemoizedFn(() => {
+    setEIP7702SelectedRows((pre) =>
+      pre.length === delegationAddresses.length ? [] : delegationAddresses
+    );
+  });
 
   const [searchKw, setSearchKw] = useMemo(() => {
     return tab === 'eip-7702'
@@ -1569,32 +1595,10 @@ export const ApprovalsTabPane = ({
               isLoading={eip7702Loading}
               containerHeight={yValue}
               emptyStatus={delegationAddresses?.length ? false : '7702'}
-              dataSource={delegationAddresses || []}
+              dataSource={eip7702DataSource}
               selectedRows={eip7702SelectedRows}
-              onClickRow={(ctx) => {
-                console.log('ctx', ctx.record);
-                setEIP7702SelectedRows((pre) => {
-                  const index = pre.findIndex(
-                    (item) =>
-                      item.address === ctx.record.address &&
-                      item.chain === ctx.record.chain &&
-                      item.delegatedAddress === ctx.record.delegatedAddress
-                  );
-                  if (index > -1) {
-                    // If already selected, remove from selection
-                    return pre.filter((_, i) => i !== index);
-                  }
-                  // Otherwise, add to selection
-                  return [...pre, ctx.record];
-                });
-              }}
-              toggleSelectAll={() => {
-                setEIP7702SelectedRows((pre) =>
-                  pre.length === delegationAddresses.length
-                    ? []
-                    : delegationAddresses
-                );
-              }}
+              onClickRow={handleClickEIP7702Row}
+              toggleSelectAll={toggleAllEIP7702}
               isSelectedAll={
                 delegationAddresses?.length === eip7702SelectedRows.length &&
                 eip7702SelectedRows.length > 0

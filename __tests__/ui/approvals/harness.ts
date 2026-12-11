@@ -161,7 +161,9 @@ export async function timeAct(fn: () => void) {
 }
 
 export function click(el: Element) {
-  el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  el.dispatchEvent(
+    new MouseEvent('click', { bubbles: true, cancelable: true })
+  );
 }
 
 export const text = (el: Element | null | undefined) =>
@@ -173,9 +175,9 @@ export function findByText(
   selector: string,
   re: RegExp
 ): HTMLElement {
-  const found = Array.from(root.querySelectorAll<HTMLElement>(selector)).filter(
-    (el) => re.test(text(el))
-  );
+  const found = Array.from(
+    root.querySelectorAll<HTMLElement>(selector)
+  ).filter((el) => re.test(text(el)));
   if (!found.length) throw new Error(`no ${selector} matching ${re}`);
   return found[found.length - 1];
 }

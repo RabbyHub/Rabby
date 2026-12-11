@@ -22,11 +22,6 @@ export const useBatchRevokeModal = ({
     setVisible(true);
   }, []);
 
-  const filteredDataSource = React.useMemo(
-    () => filterRowsToRevoke(dataSource, revokeList),
-    [revokeList, dataSource]
-  );
-
   const handleTaskStatus = React.useCallback(
     (status: BatchRevokeTaskType['status']) => {
       if (status === 'idle') {
@@ -72,7 +67,7 @@ export const useBatchRevokeModal = ({
         <RevokeTable
           {...props}
           onTaskStatus={handleTaskStatus}
-          dataSource={filteredDataSource}
+          dataSource={filterRowsToRevoke(dataSource, revokeList)}
           revokeList={revokeList}
           onDone={() => {
             props.onDone();

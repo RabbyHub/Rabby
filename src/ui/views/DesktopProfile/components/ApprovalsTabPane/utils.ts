@@ -97,8 +97,41 @@ export function isSameRevokeItem(
   }
 }
 
+const revokeItemKeys = new WeakMap<ApprovalSpenderItemToBeRevoked, string>();
+
 export function encodeRevokeItem(item: ApprovalSpenderItemToBeRevoked) {
-  return `revoke-item://?${obj2query(item as any)}`;
+  let key = revokeItemKeys.get(item);
+  if (key === undefined) {
+    key = `revoke-item://?${obj2query(item as any)}`;
+    revokeItemKeys.set(item, key);
+  }
+  return key;
+}
+
+const contractSpenderKeys = new WeakMap<object, string>();
+const assetSpenderKeys = new WeakMap<object, string>();
+
+function contractSpenderRevokeKey(
+  contract: ContractApprovalItem,
+  spenderHost: ContractApprovalItem['list'][number]
+) {
+  let key = contractSpenderKeys.get(spenderHost);
+  if (key === undefined) {
+    key = encodeRevokeItem(toRevokeItem(contract, spenderHost, true));
+    contractSpenderKeys.set(spenderHost, key);
+  }
+  return key;
+}
+
+function assetSpenderRevokeKey(spender: AssetApprovalSpender) {
+  let key = assetSpenderKeys.get(spender);
+  if (key === undefined) {
+    key = encodeRevokeItem(
+      toRevokeItem(spender.$assetContract!, spender.$assetToken!, spender)
+    );
+    assetSpenderKeys.set(spender, key);
+  }
+  return key;
 }
 
 export function decodeRevokeItem(key: string) {
@@ -167,10 +200,9 @@ export function isSelectedAllContract(
   const hasSelected = selectedRows.length > 0;
 
   for (const contractApproval of contractApprovals) {
-    const selectedSpenderHosts = contractApproval.list.filter((spenderHost) => {
-      const revokeItem = toRevokeItem(contractApproval, spenderHost, true);
-      return revokeItem && set.has(encodeRevokeItem(revokeItem));
-    });
+    const selectedSpenderHosts = contractApproval.list.filter((spenderHost) =>
+      set.has(contractSpenderRevokeKey(contractApproval, spenderHost))
+    );
 
     const isIndeterminate =
       selectedSpenderHosts.length > 0 &&
@@ -202,15 +234,7 @@ export function isSelectedAllAssetApprovals(
   const hasSelected = set.size > 0;
 
   for (const spender of spenders) {
-    const revokeItem = toRevokeItem(
-      spender.$assetContract!,
-      spender.$assetToken!,
-      spender
-    );
-
-    if (!revokeItem) break;
-
-    if (!set.has(encodeRevokeItem(revokeItem))) {
+    if (!set.has(assetSpenderRevokeKey(spender))) {
       result.isIndeterminate = hasSelected;
       result.isSelectedAll = false;
     } else {

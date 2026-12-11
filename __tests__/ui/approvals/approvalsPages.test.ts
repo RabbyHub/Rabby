@@ -23,7 +23,9 @@ const fixture = makeApprovalsFixture(2);
 
 // Rows show relative times ("3 years ago"); fake only the clock so they hold still.
 // @types/jest 27 predates Jest 29's options object.
-const useFakeClock = (jest.useFakeTimers as unknown) as (config: object) => void;
+const useFakeClock = (jest.useFakeTimers as unknown) as (
+  config: object
+) => void;
 beforeAll(() => {
   useFakeClock({
     now: new Date('2026-12-01T00:00:00Z'),
@@ -144,12 +146,18 @@ test('popup page: lists, detail, selection and revoke hand-off', async () => {
   await togglePopupCard(page.el, 4);
 
   out.contractDetail = await openPopupDetail(page.el, 5);
-  await clickAndSettle(findByText(popupDrawer(), 'button, div, span', /^Select All$/));
+  await clickAndSettle(
+    findByText(popupDrawer(), 'button, div, span', /^Select All$/)
+  );
   await clickAndSettle(findByText(popupDrawer(), 'button', /^Confirm$/));
 
   out.partialDetail = await openPopupDetail(page.el, 6);
-  await clickAndSettle(findByText(popupDrawer(), 'button, div, span', /^Select All$/));
-  const rowButtons = popupDrawer().querySelectorAll('div.flex-1.justify-between');
+  await clickAndSettle(
+    findByText(popupDrawer(), 'button, div, span', /^Select All$/)
+  );
+  const rowButtons = popupDrawer().querySelectorAll(
+    'div.flex-1.justify-between'
+  );
   await clickAndSettle(rowButtons[0]);
   await clickAndSettle(findByText(popupDrawer(), 'button', /^Confirm$/));
 
@@ -171,7 +179,9 @@ test('popup page: lists, detail, selection and revoke hand-off', async () => {
   await togglePopupCard(page.el, 1);
   await togglePopupCard(page.el, 4);
   out.assetDetail = await openPopupDetail(page.el, 2);
-  await clickAndSettle(findByText(popupDrawer(), 'button, div, span', /^Select All$/));
+  await clickAndSettle(
+    findByText(popupDrawer(), 'button, div, span', /^Select All$/)
+  );
   await clickAndSettle(findByText(popupDrawer(), 'button', /^Confirm$/));
   out.assetRevokeButton = text(popupRevokeButton(page.el));
   await clickAndSettle(popupRevokeButton(page.el));
@@ -183,9 +193,7 @@ test('popup page: lists, detail, selection and revoke hand-off', async () => {
 
   await popupTab(page.el, /^EIP-7702/);
   out.eip7702 = text(activePane(page.el));
-  out.eip7702Tab = text(
-    findByText(page.el, '.ant-tabs-tab-btn', /^EIP-7702/)
-  );
+  out.eip7702Tab = text(findByText(page.el, '.ant-tabs-tab-btn', /^EIP-7702/));
 
   out.walletCalls = revokeCalls(calls);
   expect(out).toMatchSnapshot();
@@ -229,9 +237,7 @@ test('popup batch revoke page renders the handed-off list', async () => {
     React.createElement(
       MemoryRouter,
       {
-        initialEntries: [
-          { pathname: '/revoke-approvals/batch-revoke', state },
-        ],
+        initialEntries: [{ pathname: '/revoke-approvals/batch-revoke', state }],
       },
       React.createElement(ManageBatchRevokeApprovals)
     ),
@@ -256,7 +262,9 @@ const webCheckboxes = (root: ParentNode, table: string) =>
   );
 
 const webHeaderState = (root: ParentNode, table: string) =>
-  root.querySelector(`.${table} thead th:first-child svg`)?.getAttribute('class');
+  root
+    .querySelector(`.${table} thead th:first-child svg`)
+    ?.getAttribute('class');
 
 const webModal = () =>
   Array.from(document.querySelectorAll<HTMLElement>('.ant-modal')).pop()!;
@@ -318,8 +326,8 @@ test('web page: tables, modal, selection and revoke', async () => {
   await clickAndSettle(findByText(webModal(), 'div, span', /^Select All$/));
   await clickAndSettle(findByText(webModal(), 'button', /^Confirm/));
 
-  out.checkedRows = webCheckboxes(page.el, 'J_table_by_contracts').map(
-    (el) => el.querySelector('svg')!.getAttribute('class')
+  out.checkedRows = webCheckboxes(page.el, 'J_table_by_contracts').map((el) =>
+    el.querySelector('svg')!.getAttribute('class')
   );
   out.revokeButton = text(findByText(page.el, 'button', /^Revoke/));
   await clickAndSettle(findByText(page.el, 'button', /^Revoke/));
@@ -344,7 +352,9 @@ test('web page: tables, modal, selection and revoke', async () => {
   out.assetRevoke = revokeCalls(calls);
 
   await act(async () =>
-    click(page.el.querySelector('.J_table_by_assets thead th:first-child > div')!)
+    click(
+      page.el.querySelector('.J_table_by_assets thead th:first-child > div')!
+    )
   );
   out.assetHeaderAfterSelectAll = webHeaderState(page.el, 'J_table_by_assets');
   out.assetRevokeButtonAfterSelectAll = text(
@@ -353,7 +363,9 @@ test('web page: tables, modal, selection and revoke', async () => {
 
   await webTab(page.el, /^By Contracts$/);
   await act(async () =>
-    click(page.el.querySelector('.J_table_by_contracts thead th:first-child > div')!)
+    click(
+      page.el.querySelector('.J_table_by_contracts thead th:first-child > div')!
+    )
   );
   out.contractHeaderAfterSelectAll = webHeaderState(
     page.el,
@@ -370,7 +382,9 @@ test('web page: tables, modal, selection and revoke', async () => {
   out.searchAssets = webRows(page.el, 'J_table_by_assets');
 
   await webTab(page.el, /^EIP-7702/);
-  out.eip7702Tools = text(page.el.querySelector('.approvals-manager__table-tools'));
+  out.eip7702Tools = text(
+    page.el.querySelector('.approvals-manager__table-tools')
+  );
 
   expect(out).toMatchSnapshot();
   await page.unmount();

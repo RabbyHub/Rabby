@@ -35,14 +35,16 @@ const ManageApprovalsContent: React.FC = () => {
   const { filterType, setFilterType } = useApprovalsPage();
   const { totalCount: eip7702TotalCount } = useEIP7702Approvals();
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const [scrollParent, setScrollParent] = React.useState<HTMLElement | null>(
+    null
+  );
 
-  const scrollTabsToTop = React.useCallback(() => {
-    const tabsContentHolder = containerRef.current?.querySelector<HTMLElement>(
-      '.ant-tabs-body-holder'
+  React.useLayoutEffect(() => {
+    setScrollParent(
+      containerRef.current?.querySelector<HTMLElement>(
+        '.ant-tabs-body-holder'
+      ) ?? null
     );
-    if (tabsContentHolder) {
-      tabsContentHolder.scrollTop = 0;
-    }
   }, []);
 
   return (
@@ -72,7 +74,9 @@ const ManageApprovalsContent: React.FC = () => {
       <Tabs
         activeKey={filterType}
         onChange={(activeKey) => {
-          scrollTabsToTop();
+          if (scrollParent) {
+            scrollParent.scrollTop = 0;
+          }
           setFilterType(
             activeKey as typeof FILTER_TYPES[keyof typeof FILTER_TYPES]
           );
@@ -89,12 +93,12 @@ const ManageApprovalsContent: React.FC = () => {
           {
             key: FILTER_TYPES.contract,
             label: t('page.manageApprovals.tabs.contracts'),
-            children: <ListByContracts />,
+            children: <ListByContracts scrollParent={scrollParent} />,
           },
           {
             key: FILTER_TYPES.assets,
             label: t('page.manageApprovals.tabs.assets'),
-            children: <ListByAssets />,
+            children: <ListByAssets scrollParent={scrollParent} />,
           },
           {
             key: FILTER_TYPES.EIP7702,
