@@ -1,16 +1,38 @@
 import React from 'react';
 import type { RouteObject } from 'react-router';
 import { KEYRING_CLASS } from '@/constant';
+import Dashboard from './Dashboard';
+import SortHat from './SortHat';
+import Unlock from './Unlock';
 
-// Every page loads its own chunk on first visit. Private routes render behind
-// PrivateRoute, which sends a locked or un-booted wallet to /unlock or /welcome.
+// Every page loads its own chunk on first visit, except SortHat, Unlock and
+// Dashboard: they are the popup's first paint, so they ship in the main
+// bundle. Private routes render behind PrivateRoute, which sends a locked or
+// un-booted wallet to /unlock or /welcome.
 export type PageRoutes = {
   public: RouteObject[];
   private: RouteObject[];
 };
 
+// Routes of both the main and the desktop UI.
+const sharedRoutes: PageRoutes = {
+  public: [
+    { path: '/', Component: SortHat },
+    { path: '/unlock', Component: Unlock },
+    {
+      path: '/forgot-password',
+      lazy: () =>
+        import('./ForgotPassword/ForgotPassword').then((m) => ({
+          Component: m.ForgotPassword,
+        })),
+    },
+  ],
+  private: [{ path: '/dashboard', Component: Dashboard }],
+};
+
 export const mainRoutes: PageRoutes = {
   public: [
+    ...sharedRoutes.public,
     {
       path: '/welcome',
       lazy: () => import('./Welcome').then((m) => ({ Component: m.default })),
@@ -151,6 +173,7 @@ export const mainRoutes: PageRoutes = {
     },
   ],
   private: [
+    ...sharedRoutes.private,
     {
       path: '/import/select-address',
       lazy: () =>
@@ -473,8 +496,9 @@ export const mainRoutes: PageRoutes = {
 // /desktop/profile and /desktop/perps are kept mounted by DesktopLayout, not
 // rendered here.
 export const desktopRoutes: PageRoutes = {
-  public: [],
+  public: sharedRoutes.public,
   private: [
+    ...sharedRoutes.private,
     {
       path: '/desktop/small-swap',
       lazy: () =>

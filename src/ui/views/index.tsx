@@ -9,9 +9,6 @@ import {
 import { RouterProvider } from 'react-router/dom';
 import { getUiType, useWallet, WalletProvider } from 'ui/utils';
 import { PrivateRoute } from 'ui/component';
-import Dashboard from './Dashboard';
-import Unlock from './Unlock';
-import SortHat from './SortHat';
 import eventBus from '@/eventBus';
 import { EVENTS } from '@/constant';
 import { useIdleTimer } from 'react-idle-timer';
@@ -157,23 +154,8 @@ const router = createHashRouter(
       // Shown while the first page's chunk loads.
       HydrateFallback: () => null,
       children: [
-        { path: '/', element: <SortHat /> },
-        { path: '/unlock', element: <Unlock /> },
-        {
-          path: '/forgot-password',
-          lazy: () =>
-            import('./ForgotPassword/ForgotPassword').then((m) => ({
-              Component: m.ForgotPassword,
-            })),
-        },
         ...pageRoutes.public,
-        {
-          element: <PrivateRoute />,
-          children: [
-            { path: '/dashboard', element: <Dashboard /> },
-            ...pageRoutes.private,
-          ],
-        },
+        { element: <PrivateRoute />, children: pageRoutes.private },
         // An unknown path renders no page, only the layout.
         { path: '*', element: null },
       ],

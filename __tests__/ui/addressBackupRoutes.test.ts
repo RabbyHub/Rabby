@@ -3,6 +3,12 @@ import { resolve } from 'path';
 import { matchRoutes } from 'react-router';
 import { mainRoutes } from '@/ui/views/routes';
 
+// The table imports the first-paint pages eagerly. Matching paths needs none of
+// them.
+jest.mock('@/ui/views/Dashboard', () => ({ default: () => null }));
+jest.mock('@/ui/views/SortHat', () => ({ default: () => null }));
+jest.mock('@/ui/views/Unlock', () => ({ default: () => null }));
+
 // Outside the desktop UI, AddressBackup navigates to
 // `/settings/address-backup/${path}` after the password check. The target is
 // built at runtime, so nothing else notices when one of those routes goes
