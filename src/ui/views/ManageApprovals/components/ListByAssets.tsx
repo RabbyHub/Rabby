@@ -76,7 +76,10 @@ export const ListByAssets: React.FC<{
       scrollParent={scrollParent}
       items={displaySortedAssetApprovalList}
       itemKey={(assetApproval) =>
-        `${assetApproval.type}-${assetApproval.chain}-${assetApproval.id}`
+        `${assetApproval.type}-${assetApproval.chain}-${assetApproval.id}-${
+          (assetApproval.type === 'nft' && assetApproval.nftToken?.inner_id) ||
+          ''
+        }`
       }
       renderItem={(assetApproval) => {
         const selection = parseApprovalSpenderSelection(

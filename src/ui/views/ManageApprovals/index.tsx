@@ -93,12 +93,24 @@ const ManageApprovalsContent: React.FC = () => {
           {
             key: FILTER_TYPES.contract,
             label: t('page.manageApprovals.tabs.contracts'),
-            children: <ListByContracts scrollParent={scrollParent} />,
+            children: (
+              <ListByContracts
+                scrollParent={
+                  filterType === FILTER_TYPES.contract ? scrollParent : null
+                }
+              />
+            ),
           },
           {
             key: FILTER_TYPES.assets,
             label: t('page.manageApprovals.tabs.assets'),
-            children: <ListByAssets scrollParent={scrollParent} />,
+            children: (
+              <ListByAssets
+                scrollParent={
+                  filterType === FILTER_TYPES.assets ? scrollParent : null
+                }
+              />
+            ),
           },
           {
             key: FILTER_TYPES.EIP7702,
