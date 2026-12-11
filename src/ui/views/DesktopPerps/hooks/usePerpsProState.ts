@@ -460,158 +460,154 @@ export const usePerpsProState = () => {
 
   const handleActionApproveStatus = useMemoizedFn(async () => {
     if (!currentPerpsAccount) {
-        const error = new Error('No currentPerpsAccount');
-        console.error('Failed to handle action approve status:', error);
-        perpsToast.error({
-          title: 'Failed to enable trading',
-          description: error.message,
-        });
-        capturePerpsError('failed to handle action approve status', error, {
-          accountType: undefined,
-        });
-        throw error;
+      const error = new Error('No currentPerpsAccount');
+      console.error('Failed to handle action approve status:', error);
+      perpsToast.error({
+        title: 'Failed to enable trading',
+        description: error.message,
+      });
+      capturePerpsError('failed to handle action approve status', error, {
+        accountType: undefined,
+      });
+      throw error;
+    }
+
+    const isSelfSign = isSelfSignPerpsAccount(currentPerpsAccount.type);
+    const needsApproveAgent = accountNeedApproveAgent && !isSelfSign;
+    const needsApproveBuilderFee = accountNeedApproveBuilderFee;
+
+    if (!needsApproveAgent && !needsApproveBuilderFee) {
+      // self-sign never needs approveAgent; clear any stale flag.
+      if (isSelfSign && accountNeedApproveAgent) {
+        dispatch.perps.setAccountNeedApproveAgent(false);
       }
+      return;
+    }
 
-      const isSelfSign = isSelfSignPerpsAccount(currentPerpsAccount.type);
-      const needsApproveAgent = accountNeedApproveAgent && !isSelfSign;
-      const needsApproveBuilderFee = accountNeedApproveBuilderFee;
+    if (isHandlingApproveStatus) {
+      const error = new Error('Already handling approve status');
+      console.error('Failed to handle action approve status:', error);
+      perpsToast.error({
+        title: 'Failed to enable trading',
+        description: error.message,
+      });
+      throw error;
+    }
 
-      if (!needsApproveAgent && !needsApproveBuilderFee) {
-        // self-sign never needs approveAgent; clear any stale flag.
-        if (isSelfSign && accountNeedApproveAgent) {
-          dispatch.perps.setAccountNeedApproveAgent(false);
-        }
-        return;
-      }
+    isHandlingApproveStatus = true;
+    approvingAccountAddress = currentPerpsAccount.address;
+    try {
+      const targetAccountAddress = currentPerpsAccount.address;
+      const signActions: SignAction[] = [];
+      const sdk = getPerpsSDK();
+      let signedAgentAddress = '';
 
-      if (isHandlingApproveStatus) {
-        const error = new Error('Already handling approve status');
-        console.error('Failed to handle action approve status:', error);
-        perpsToast.error({
-          title: 'Failed to enable trading',
-          description: error.message,
-        });
-        throw error;
-      }
+      approveFlowVersion += 1;
+      const approveVersion = approveFlowVersion;
 
-      isHandlingApproveStatus = true;
-      approvingAccountAddress = currentPerpsAccount.address;
-      try {
-        const targetAccountAddress = currentPerpsAccount.address;
-        const signActions: SignAction[] = [];
-        const sdk = getPerpsSDK();
-        let signedAgentAddress = '';
-
-        approveFlowVersion += 1;
-        const approveVersion = approveFlowVersion;
-
-        // self-sign master is its own signer — never approveAgent.
-        if (needsApproveAgent) {
-          // Sync SDK with the latest stored agent before preparing signing
-          // data so the user does not sign an already-replaced agent address.
-          const storedAgentWallet = await wallet.getPerpsAgentWallet(
-            targetAccountAddress
-          );
-          if (approveVersion !== approveFlowVersion) {
-            return;
-          }
-          if (
-            storedAgentWallet?.vault &&
-            storedAgentWallet.preference?.agentAddress
-          ) {
-            initPerpsAgentAccount(
-              targetAccountAddress,
-              storedAgentWallet.vault,
-              storedAgentWallet.preference.agentAddress
-            );
-          }
-          const approveAgentAction = sdk.exchange?.prepareApproveAgent();
-          const rawAgentAddress = approveAgentAction?.message?.agentAddress;
-          signedAgentAddress =
-            typeof rawAgentAddress === 'string' ? rawAgentAddress : '';
-          signActions.push({
-            action: approveAgentAction,
-            type: 'approveAgent',
-            signature: '',
-          });
-        }
-
-        if (needsApproveBuilderFee) {
-          await sleep(10);
-          if (approveVersion !== approveFlowVersion) {
-            return;
-          }
-          signActions.push({
-            action: sdk.exchange?.prepareApproveBuilderFee({
-              builder: PERPS_BUILD_FEE_RECEIVE_ADDRESS,
-            }),
-            type: 'approveBuilderFee',
-            signature: '',
-          });
-        }
-
-        await executeSignatures(signActions, currentPerpsAccount);
+      // self-sign master is its own signer — never approveAgent.
+      if (needsApproveAgent) {
+        // Sync SDK with the latest stored agent before preparing signing
+        // data so the user does not sign an already-replaced agent address.
+        const storedAgentWallet = await wallet.getPerpsAgentWallet(
+          targetAccountAddress
+        );
         if (approveVersion !== approveFlowVersion) {
           return;
         }
-
-        if (signedAgentAddress) {
-          const latestAgentWallet = await wallet.getPerpsAgentWallet(
-            targetAccountAddress
+        if (
+          storedAgentWallet?.vault &&
+          storedAgentWallet.preference?.agentAddress
+        ) {
+          initPerpsAgentAccount(
+            targetAccountAddress,
+            storedAgentWallet.vault,
+            storedAgentWallet.preference.agentAddress
           );
-          if (approveVersion !== approveFlowVersion) {
-            return;
-          }
-          const latestAgentAddress =
-            latestAgentWallet?.preference?.agentAddress || '';
-          if (
-            !latestAgentAddress ||
-            !isSameAddress(latestAgentAddress, signedAgentAddress)
-          ) {
-            if (latestAgentWallet && latestAgentAddress) {
-              initPerpsAgentAccount(
-                targetAccountAddress,
-                latestAgentWallet.vault,
-                latestAgentAddress
-              );
-            }
-            throw new Error(
-              'Agent address changed during signing, please retry'
+        }
+        const approveAgentAction = sdk.exchange?.prepareApproveAgent();
+        const rawAgentAddress = approveAgentAction?.message?.agentAddress;
+        signedAgentAddress =
+          typeof rawAgentAddress === 'string' ? rawAgentAddress : '';
+        signActions.push({
+          action: approveAgentAction,
+          type: 'approveAgent',
+          signature: '',
+        });
+      }
+
+      if (needsApproveBuilderFee) {
+        await sleep(10);
+        if (approveVersion !== approveFlowVersion) {
+          return;
+        }
+        signActions.push({
+          action: sdk.exchange?.prepareApproveBuilderFee({
+            builder: PERPS_BUILD_FEE_RECEIVE_ADDRESS,
+          }),
+          type: 'approveBuilderFee',
+          signature: '',
+        });
+      }
+
+      await executeSignatures(signActions, currentPerpsAccount);
+      if (approveVersion !== approveFlowVersion) {
+        return;
+      }
+
+      if (signedAgentAddress) {
+        const latestAgentWallet = await wallet.getPerpsAgentWallet(
+          targetAccountAddress
+        );
+        if (approveVersion !== approveFlowVersion) {
+          return;
+        }
+        const latestAgentAddress =
+          latestAgentWallet?.preference?.agentAddress || '';
+        if (
+          !latestAgentAddress ||
+          !isSameAddress(latestAgentAddress, signedAgentAddress)
+        ) {
+          if (latestAgentWallet && latestAgentAddress) {
+            initPerpsAgentAccount(
+              targetAccountAddress,
+              latestAgentWallet.vault,
+              latestAgentAddress
             );
           }
+          throw new Error('Agent address changed during signing, please retry');
         }
-
-        const { succeededTypes, errors } = await handleDirectApprove(
-          signActions
-        );
-        if (approveVersion === approveFlowVersion) {
-          if (succeededTypes.includes('approveAgent')) {
-            dispatch.perps.setAccountNeedApproveAgent(false);
-          }
-          if (succeededTypes.includes('approveBuilderFee')) {
-            dispatch.perps.setAccountNeedApproveBuilderFee(false);
-          }
-        }
-        if (errors.length > 0) {
-          throw errors[0].error instanceof Error
-            ? errors[0].error
-            : new Error(String(errors[0].error));
-        }
-      } catch (error) {
-        console.error('Failed to handle action approve status:', error);
-        // todo fixme maybe no need show toast in prod
-        perpsToast.error({
-          title: 'Failed to enable trading',
-          description: 'message' in error ? error.message : String(error),
-        });
-        capturePerpsError('failed to handle action approve status', error, {
-          accountType: currentPerpsAccount?.type,
-        });
-        throw error;
-      } finally {
-        isHandlingApproveStatus = false;
-        approvingAccountAddress = null;
       }
+
+      const { succeededTypes, errors } = await handleDirectApprove(signActions);
+      if (approveVersion === approveFlowVersion) {
+        if (succeededTypes.includes('approveAgent')) {
+          dispatch.perps.setAccountNeedApproveAgent(false);
+        }
+        if (succeededTypes.includes('approveBuilderFee')) {
+          dispatch.perps.setAccountNeedApproveBuilderFee(false);
+        }
+      }
+      if (errors.length > 0) {
+        throw errors[0].error instanceof Error
+          ? errors[0].error
+          : new Error(String(errors[0].error));
+      }
+    } catch (error) {
+      console.error('Failed to handle action approve status:', error);
+      // todo fixme maybe no need show toast in prod
+      perpsToast.error({
+        title: 'Failed to enable trading',
+        description: 'message' in error ? error.message : String(error),
+      });
+      capturePerpsError('failed to handle action approve status', error, {
+        accountType: currentPerpsAccount?.type,
+      });
+      throw error;
+    } finally {
+      isHandlingApproveStatus = false;
+      approvingAccountAddress = null;
+    }
   });
 
   const handleSetLaterApproveStatus = useMemoizedFn(
