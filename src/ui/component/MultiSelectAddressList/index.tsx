@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FieldCheckbox } from 'ui/component';
 import { ellipsis } from 'ui/utils/address';

@@ -17,7 +17,6 @@ import {
 } from './usePerpsProState';
 import { checkSelfSignBuilderFee } from '../../Perps/utils';
 import { preloadSound } from '@/ui/utils/sound';
-import { DARK_MODE_TYPE } from '@/constant';
 import { useRequest } from 'ahooks';
 
 export const usePerpsProInit = (isActive = true) => {

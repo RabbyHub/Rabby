@@ -6,18 +6,13 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { PageHeader, TokenWithChain } from '@/ui/component';
+import { PageHeader } from '@/ui/component';
 import { useHistory } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  formatUsdValue,
-  sleep,
-  splitNumberByStep,
-  useWallet,
-} from '@/ui/utils';
+import { useWallet } from '@/ui/utils';
 import { ReactComponent as RcIconBoldJump } from '@/ui/assets/perps/IconBoldJump.svg';
 import { ReactComponent as RcIconHyperLogo } from '@/ui/assets/perps/IconHyperLogo.svg';
-import { AssetPosition, HyperliquidSDK } from '@rabby-wallet/hyperliquid-sdk';
+import { AssetPosition } from '@rabby-wallet/hyperliquid-sdk';
 import { Button, message, Modal } from 'antd';
 import { PerpsLoginPopup } from '../popup/LoginPopup';
 import { PerpsLogoutPopup } from '../popup/LogoutPopup';
@@ -45,13 +40,7 @@ import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { TopPermissionTips } from '../components/TopPermissionTips';
 import { PerpsModal } from '../components/Modal';
 import { PerpsLoading } from '../components/Loading';
-import {
-  ARB_USDC_TOKEN_ID,
-  ARB_USDC_TOKEN_SERVER_CHAIN,
-  PERPS_BUILDER_INFO,
-} from '../constants';
 import { useMemoizedFn } from 'ahooks';
-import { getPerpsSDK } from '../sdkManager';
 import { capturePerpsError } from '../sentry';
 import { RiskLevelPopup } from '../popup/RiskLevelPopup';
 import { useThemeMode } from '@/ui/hooks/usePreference';

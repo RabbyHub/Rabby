@@ -1,15 +1,7 @@
 /* eslint "react-hooks/exhaustive-deps": ["error"] */
 /* eslint-enable react-hooks/exhaustive-deps */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  Input,
-  Drawer,
-  Skeleton,
-  Tooltip,
-  DrawerProps,
-  Modal,
-  Button,
-} from 'antd';
+import { Input, Drawer, Skeleton, Tooltip, DrawerProps, Button } from 'antd';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { useAsync } from 'react-use';
@@ -48,7 +40,7 @@ import { LpTokenSwitch } from '@/ui/views/DesktopProfile/components/TokensTabPan
 import { isLpToken, isUnknownToken } from '@/ui/utils/portfolio/lpToken';
 import { LpTokenTag } from '@/ui/views/DesktopProfile/components/TokensTabPane/components/LpTokenTag';
 import { ChainFilterV2Line } from './ChainFilterV2Line';
-import { isNil, isNumber } from 'lodash';
+import { isNumber } from 'lodash';
 import { ExternalTokenRow } from './ExternalToken';
 import { getCexIds } from '@/ui/utils/portfolio/tokenUtils';
 import { UnknownTag } from '@/ui/component';

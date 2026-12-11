@@ -1,14 +1,13 @@
 import { useThemeMode } from '@/ui/hooks/usePreference';
 import { useMemoizedFn, useRequest } from 'ahooks';
 import { message, Switch } from 'antd';
-import { ConnectedSite } from 'background/service/permission';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReactComponent as RcIconRight } from 'ui/assets/arrow-right-cc.svg';
 import IconMetamaskModeDark from 'ui/assets/metamask-mode-dapps/icon-metamask-mode-dark.svg';
 import IconMetamaskMode from 'ui/assets/metamask-mode-dapps/icon-metamask-mode.svg';
 import { ReactComponent as RcIconDown } from 'ui/assets/metamask-mode-dapps/arrow-down-2-cc.svg';
-import { Empty, FallbackSiteLogo, PageHeader } from 'ui/component';
+import { FallbackSiteLogo, PageHeader } from 'ui/component';
 import { getCurrentTab, useWallet } from 'ui/utils';
 import { Link } from 'react-router-dom';
 import './style.less';

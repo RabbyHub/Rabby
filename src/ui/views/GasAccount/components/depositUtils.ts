@@ -2,7 +2,7 @@ import { CHAINS_ENUM } from '@/constant';
 import { L2_DEPOSIT_ADDRESS_MAP } from '@/constant/gas-account';
 import { isSameAddress } from '@/ui/utils';
 import type { WalletControllerType } from '@/ui/utils/WalletContext';
-import { findChain, findChainByServerID } from '@/utils/chain';
+import { findChain } from '@/utils/chain';
 import { validateDepositQuote } from '@/utils/deposit-bridge';
 import BigNumber from 'bignumber.js';
 import { addHexPrefix, toChecksumAddress } from '@ethereumjs/util';

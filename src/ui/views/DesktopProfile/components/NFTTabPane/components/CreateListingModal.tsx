@@ -12,11 +12,7 @@ import {
 import { waitForTxCompleted } from '@/ui/utils/transaction';
 import NFTAvatar from '@/ui/views/Dashboard/components/NFT/NFTAvatar';
 import { findChain } from '@/utils/chain';
-import {
-  buildCreateListingTypedData,
-  calcBestOfferPrice,
-  generateRandomSalt,
-} from '@/utils/nft';
+import { calcBestOfferPrice } from '@/utils/nft';
 import {
   calcMinReceiveAmount,
   getNFTTradingCurrency,

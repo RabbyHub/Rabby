@@ -10,7 +10,7 @@ import IconOKX from '@/ui/assets/new-user-import/wallet/okx.svg';
 import IconPhantom from '@/ui/assets/new-user-import/wallet/phantom.svg';
 import { Item } from '@/ui/component';
 import { Card } from '@/ui/component/NewUserImport';
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHistory } from 'react-router-dom';
 

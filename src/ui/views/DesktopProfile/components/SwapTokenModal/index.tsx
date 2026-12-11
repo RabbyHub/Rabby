@@ -1,5 +1,5 @@
 import { Modal, ModalProps } from 'antd';
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Swap from '../../../Swap';
 import { Bridge } from '../../../Bridge';
 import { useTranslation } from 'react-i18next';

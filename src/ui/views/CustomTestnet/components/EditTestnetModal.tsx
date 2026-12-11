@@ -4,7 +4,7 @@ import {
 } from '@/background/service/customTestnet';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { useRequest } from 'ahooks';
-import { Button, Form, Modal } from 'antd';
+import { Button, Form } from 'antd';
 import clsx from 'clsx';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';

@@ -16,7 +16,6 @@ import { findChain } from '@/utils/chain';
 import ChainSelectorModal from '@/ui/component/ChainSelector/Modal';
 import { useMemoizedFn } from 'ahooks';
 import { AccountSelector } from '@/ui/component/AccountSelector';
-import { Account } from '@/background/service/preference';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import GnosisWrongChainAlertBar from '../GnosisWrongChainAlertBar';

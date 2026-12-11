@@ -2,7 +2,6 @@ import { useCallback } from 'react';
 
 import { ContractApprovalItem, AssetApprovalSpender } from '@/utils/approval';
 import { HandleClickTableRow } from './Table';
-import { appIsDev } from '@/utils/env';
 import { detectClientOS } from '@/ui/utils/os';
 import { EIP7702Delegated } from '../useEIP7702Approvals';
 

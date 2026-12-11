@@ -34,17 +34,13 @@ import i18n from '@/i18n';
 import GasSelectorHeader, {
   GasSelectorResponse,
 } from '../TxComponents/GasSelectorHeader';
-import { MessageWrapper } from '../TextActions';
-import { Card } from '../Card';
 import { SignAdvancedSettings } from '../SignAdvancedSettings';
 import clsx from 'clsx';
 import { Modal } from 'antd';
 import { TestnetActions } from './Actions';
 import {
-  ActionRequireData,
   fetchActionRequiredData,
   parseAction,
-  ParsedTransactionActionData,
 } from '@rabby-wallet/rabby-action';
 import * as Sentry from '@sentry/browser';
 import { getCexInfo } from '@/ui/state/exchange';

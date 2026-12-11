@@ -1,12 +1,8 @@
 import React from 'react';
-import clsx from 'clsx';
 import { useHistory } from 'react-router-dom';
-import { Card } from '@/ui/component/NewUserImport';
-import { ReactComponent as IconDotCC } from '@/ui/assets/new-user-import/dot-cc.svg';
-import { Button, message } from 'antd';
+import { message } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useWallet } from '@/ui/utils';
-import { useAsync } from 'react-use';
 import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
 import { PasswordCard } from './PasswordCard';
 import { useMemoizedFn, useMount } from 'ahooks';

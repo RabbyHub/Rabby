@@ -7,7 +7,7 @@ import { formatAmount, formatUsdValue } from '@/ui/utils';
 import { Chain } from '@/types/chain';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { usePrevious } from 'ahooks';
-import { Button, Image, Tooltip } from 'antd';
+import { Button, Image } from 'antd';
 import clsx from 'clsx';
 import Lottie from 'lottie-react';
 import React, { useMemo } from 'react';
@@ -21,7 +21,6 @@ import { SelectPopup } from './SelectPopup';
 import { SwapAnimation } from './SwapAnimation';
 import { ReactComponent as RcIconFailed } from '@/ui/assets/small-swap/failed.svg';
 import { SwapActionButton } from './SwapActionButton';
-import { SwapActionLedgerButton } from './SwapActionLedgerButton';
 
 type ReceiveSummaryProps = {
   totalValue?: number;

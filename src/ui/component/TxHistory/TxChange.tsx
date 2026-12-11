@@ -1,4 +1,3 @@
-import { TxDisplayItem, TxHistoryItem } from '@/background/service/openapi';
 import NFTAvatar from '@/ui/views/Dashboard/components/NFT/NFTAvatar';
 import React from 'react';
 import IconUnknown from 'ui/assets/token-default.svg';

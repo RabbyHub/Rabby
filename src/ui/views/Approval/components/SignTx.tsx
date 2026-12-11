@@ -17,7 +17,7 @@ import {
   shouldUpdateNonce,
   validateGasPriceRange,
 } from '@/utils/transaction';
-import Safe, { BasicSafeInfo } from '@rabby-wallet/gnosis-sdk';
+import { BasicSafeInfo } from '@rabby-wallet/gnosis-sdk';
 import * as Sentry from '@sentry/browser';
 import { Drawer, message, Modal } from 'antd';
 import { isEqual, maxBy } from 'lodash';
@@ -41,7 +41,7 @@ import {
   ALIAS_ADDRESS,
 } from 'consts';
 import React, { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation, Trans } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import {
   useSize,
   useDebounceFn,

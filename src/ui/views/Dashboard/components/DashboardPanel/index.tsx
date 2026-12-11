@@ -20,13 +20,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { Badge, Tooltip } from 'antd';
 import clsx from 'clsx';
 import { cn } from '@/ui/utils/cn';
-import React, {
-  createContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { createContext, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHistory } from 'react-router-dom';
 import { useAsync } from 'react-use';

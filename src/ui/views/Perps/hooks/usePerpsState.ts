@@ -1,9 +1,8 @@
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { Account } from '@/background/service/preference';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { sleep, useWallet } from '@/ui/utils';
 import {
-  destroyPerpsSDK,
   getPerpsSDK,
   applyPerpsSigner,
   isSelfSignPerpsAccount,
@@ -17,7 +16,6 @@ import {
 } from '@rabby-wallet/hyperliquid-sdk';
 import {
   PERPS_AGENT_NAME,
-  PERPS_BUILD_FEE,
   PERPS_BUILD_FEE_RECEIVE_ADDRESS,
   PERPS_REFERENCE_CODE,
   DELETE_AGENT_EMPTY_ADDRESS,
@@ -26,18 +24,11 @@ import {
   PerpsQuoteAsset,
 } from '../constants';
 import { isSameAddress } from '@/ui/utils';
-import { findAccountByPriority } from '@/utils/account';
 import { KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
-import { useInterval, useMemoizedFn } from 'ahooks';
-import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
-import { message, Modal } from 'antd';
-import { MiniTypedData } from '../../Approval/components/MiniSignTypedData/useTypedDataTask';
-import {
-  supportedDirectSign,
-  useStartDirectSigning,
-} from '@/ui/hooks/useMiniApprovalDirectSign';
-import { create, maxBy, minBy } from 'lodash';
-import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
+import { useMemoizedFn } from 'ahooks';
+import { message } from 'antd';
+import { supportedDirectSign } from '@/ui/hooks/useMiniApprovalDirectSign';
+import { minBy } from 'lodash';
 import { typedDataSignatureStore } from '@/ui/component/MiniSignV2';
 type SignActionType = 'approveAgent' | 'approveBuilderFee';
 

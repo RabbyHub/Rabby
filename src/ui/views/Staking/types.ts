@@ -1,15 +1,6 @@
 import type {
   StakingFilterItem,
-  StakingFilterListResponseApi,
-  StakingLink,
   StakingPoolApi,
-  StakingPoolCurveMetric,
-  StakingPoolCurvePointApi,
-  StakingPoolCurveResponseApi,
-  StakingPoolDetailResponseApi,
-  StakingPoolListParams,
-  StakingPoolListResponseApi,
-  StakingPoolType,
   StakingProtocol,
   StakingToken,
 } from '@/background/service/openapi';

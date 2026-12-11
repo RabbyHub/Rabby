@@ -14,7 +14,7 @@ import {
   isLedgerLockError,
 } from '@/ui/utils/ledger';
 import { Ledger } from '@/ui/views/CommonPopup/Ledger';
-import { Modal, Popup } from '@/ui/component';
+import { Popup } from '@/ui/component';
 import { BatchRevokeTaskType } from '../../hooks/useBatchRevokeTask';
 
 const buttonBaseClass = clsx(

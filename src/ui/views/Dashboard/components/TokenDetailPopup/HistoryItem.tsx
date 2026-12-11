@@ -1,4 +1,3 @@
-import { TxDisplayItem, TxHistoryItem } from '@/background/service/openapi';
 import { TokenChange, TxInterAddressExplain } from '@/ui/component';
 import clsx from 'clsx';
 import React from 'react';
@@ -8,7 +7,6 @@ import { useTranslation } from 'react-i18next';
 import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { findChain } from '@/utils/chain';
 import { getTxScanLink } from '@/utils';
-import { DesktopTokenChange } from '@/ui/views/DesktopProfile/components/TransactionsTabPane/DesktopTokenChange';
 import { TxHistoryItemRow } from '@/db/schema/history';
 
 const isDesktop = getUiType().isDesktop;

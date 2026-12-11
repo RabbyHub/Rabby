@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, Empty } from 'antd';
+import { Button } from 'antd';
 import { RcIconFindCC } from '@/ui/assets/desktop/common';
 
 type EmptyStateProps = {

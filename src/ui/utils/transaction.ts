@@ -4,7 +4,7 @@ import { ExplainTxResponse } from '@/background/service/openapi';
 import { erc20Abi, hexToString, isHex, stringToHex } from 'viem';
 import eventBus from '@/eventBus';
 import { EVENTS } from '@/constant';
-import { WalletController, WalletControllerType } from './WalletContext';
+import { WalletControllerType } from './WalletContext';
 
 const erc20Interface = new ethers.utils.Interface(erc20Abi);
 

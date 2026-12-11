@@ -4,15 +4,13 @@ import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { AccountHistoryItem } from '@/ui/state/perps';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
-import { formatUsdValue, openInTab, sinceTime } from '@/ui/utils';
+import { formatUsdValue, sinceTime } from '@/ui/utils';
 import { ReactComponent as RcIconDeposit } from '@/ui/assets/perps/IconDeposit.svg';
 import { ReactComponent as RcIconPending } from '@/ui/assets/perps/IconPending.svg';
 import { ReactComponent as RcIconWithdraw } from '@/ui/assets/perps/IconWithdraw.svg';
 import { ReactComponent as RcIconTransfer } from '@/ui/assets/perps/IconTransfer.svg';
 import { ReactComponent as RcIconNoSrc } from '@/ui/assets/perps/IconNoSrc.svg';
 import { ReactComponent as RcIconBack } from '@/ui/assets/dashboard/settings/icon-right-arrow-cc.svg';
-import { ModalCloseIcon } from '@/ui/views/DesktopProfile/components/TokenDetailModal';
-import { ellipsisAddress } from '@/ui/utils/address';
 import { SvgIconCross } from '@/ui/assets';
 
 interface HistoryPopupProps {
