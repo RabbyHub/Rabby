@@ -1,0 +1,10 @@
+/* antd Modal internals for the update dialog. */
+.dialog :global(.ant-modal-content) {
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--r-neutral-card-1);
+}
+
+.dialog :global(.ant-modal-body) {
+  padding: 0;
+}

@@ -1,25 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Input } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { PageHeader } from 'ui/component';
 import IconCheck from 'ui/assets/check-2.svg';
 import IconSearch from 'ui/assets/search.svg';
 import { CurrencyItem } from '@/background/service/openapi';
 import { useCurrency } from '@/ui/hooks/useCurrency';
 import clsx from 'clsx';
 import styles from './CurrencyModal.module.css';
+import { SlidePanel, useSlideIn } from './SlidePanel';
 
-export const CurrencyModal = ({
-  visible,
-  onFinish,
-  onCancel,
-}: {
-  visible: boolean;
-  onFinish(): void;
-  onCancel(): void;
-}) => {
+export const CurrencyModal = ({ onClose }: { onClose(): void }) => {
   const { t } = useTranslation();
-  const [isVisible, setIsVisible] = useState(false);
+  const { show, hideThen } = useSlideIn();
   const [keyword, setKeyword] = useState('');
   const {
     currency,
@@ -27,13 +19,6 @@ export const CurrencyModal = ({
     setCurrentCurrency,
     syncCurrencyList,
   } = useCurrency();
-
-  const handleCancel = () => {
-    setIsVisible(false);
-    setTimeout(() => {
-      onCancel();
-    }, 500);
-  };
 
   const sortedList = useMemo(() => {
     const topCodes = Array.from(
@@ -66,10 +51,7 @@ export const CurrencyModal = ({
   }, [keyword, sortedList]);
 
   const handleSelect = async (item: CurrencyItem) => {
-    setIsVisible(false);
-    setTimeout(() => {
-      onFinish();
-    }, 500);
+    hideThen(onClose);
 
     if (item.code !== currency.code) {
       setCurrentCurrency(item.code);
@@ -77,30 +59,16 @@ export const CurrencyModal = ({
   };
 
   useEffect(() => {
-    setTimeout(() => {
-      setIsVisible(visible);
-    }, 100);
-    if (visible) {
-      setKeyword('');
-      syncCurrencyList();
-    }
-  }, [visible, syncCurrencyList]);
+    syncCurrencyList();
+  }, [syncCurrencyList]);
 
   return (
-    <div
-      className={clsx(
-        styles.wrapper,
-        visible && styles.visible,
-        isVisible && styles.show
-      )}
+    <SlidePanel
+      show={show}
+      title={t('page.dashboard.settings.settings.currency')}
+      onBack={() => hideThen(onClose)}
+      className={clsx(styles.wrapper, 'pb-0')}
     >
-      <PageHeader
-        forceShowBack
-        onBack={handleCancel}
-        className="pt-0 mb-[28px]"
-      >
-        {t('page.dashboard.settings.settings.currency')}
-      </PageHeader>
       <Input
         prefix={<img src={IconSearch} />}
         className="currency-search"
@@ -108,11 +76,11 @@ export const CurrencyModal = ({
         onChange={(e) => setKeyword(e.target.value)}
         placeholder={t('page.dashboard.settings.settings.searchCurrency')}
       />
-      <div className="auto-lock-option-list">
+      <div className={styles.list}>
         {filteredList.map((item) => {
           return (
             <div
-              className="auto-lock-option-list-item"
+              className={styles.item}
               key={item.code}
               onClick={() => {
                 handleSelect(item);
@@ -123,11 +91,7 @@ export const CurrencyModal = ({
               </div>
               {item.code} ({item.symbol})
               {currency.code === item.code && (
-                <img
-                  src={IconCheck}
-                  alt=""
-                  className="auto-lock-option-list-item-icon"
-                />
+                <img src={IconCheck} alt="" className={styles.itemIcon} />
               )}
             </div>
           );
@@ -136,6 +100,6 @@ export const CurrencyModal = ({
           <div className="currency-empty">{t('page.dashboard.noData')}</div>
         )}
       </div>
-    </div>
+    </SlidePanel>
   );
 };

@@ -1,0 +1,4 @@
+/* antd Form internals for the backend service URL panel. */
+.panel :global(.ant-form-item) {
+  margin-bottom: 8px;
+}
