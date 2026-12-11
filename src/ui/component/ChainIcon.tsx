@@ -12,6 +12,8 @@ interface Props {
   customRPC?: string | undefined;
   size?: 'normal' | 'small';
   showCustomRPCToolTip?: boolean;
+  /** Off where the chain's name is already shown next to the icon. */
+  showChainNameTooltip?: boolean;
   nonce?: number;
   innerClassName?: string;
   tooltipTriggerElement?: 'chain' | 'dot';
@@ -45,6 +47,7 @@ const ChainIcon = ({
   customRPC: _customRPC,
   size = 'normal',
   showCustomRPCToolTip = false,
+  showChainNameTooltip = true,
   nonce,
   innerClassName,
   tooltipTriggerElement = 'dot',
@@ -138,7 +141,7 @@ const ChainIcon = ({
       <div className="chain-icon-comp relative">
         <Tooltip
           placement="top"
-          title={chainItem?.name}
+          title={showChainNameTooltip ? chainItem?.name : null}
           align={{
             offset: [0, -6],
           }}
