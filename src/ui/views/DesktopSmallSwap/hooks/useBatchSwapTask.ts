@@ -1,5 +1,6 @@
 import { Account } from '@/background/service/preference';
 import { DEX, KEYRING_TYPE } from '@/constant';
+import { SWAP_BRIDGE_TAG } from '@/constant/swapBridgeTag';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
 import { useRabbySelector } from '@/ui/store';
 import { useSwapStore } from '@/ui/state/swap';
@@ -197,6 +198,7 @@ export const buildSwapTxs = async ({
           },
           dex_id: activeProvider.name || 'WrapToken',
           fee_rate: Number(feeRate),
+          tag: SWAP_BRIDGE_TAG.ConvertDust,
         },
         addHistoryData: {
           address: userAddress,

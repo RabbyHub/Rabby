@@ -170,7 +170,6 @@ import {
 } from '@/utils/chain';
 import { cached } from '../utils/cache';
 import { createSafeService } from '../utils/safe';
-import { OpenApiService } from '@rabby-wallet/rabby-api';
 import { autoLockService } from '../service/autoLock';
 import { t } from 'i18next';
 import {
@@ -195,6 +194,7 @@ import { BALANCE_LOADING_CONFS } from '@/constant/timeout';
 import { IExtractFromPromise } from '@/ui/utils/type';
 import { Wallet, thirdparty } from '@ethereumjs/wallet';
 import { BridgeRecord } from '../service/bridge';
+import type { SwapQuoteInfo } from '../service/swap';
 import { TokenSpenderPair } from '@/types/permit2';
 import {
   summarizeRevoke,
@@ -837,10 +837,7 @@ export class WalletController extends BaseController {
       shouldTwoStepApprove: boolean;
       swapPreferMEVGuarded: boolean;
 
-      postSwapParams?: Omit<
-        Parameters<OpenApiService['postSwap']>[0],
-        'tx_id' | 'tx'
-      >;
+      postSwapParams?: SwapQuoteInfo;
       addHistoryData: Omit<SwapTxHistoryItem, 'hash'>;
     },
     $ctx?: any
@@ -1122,10 +1119,7 @@ export class WalletController extends BaseController {
       shouldTwoStepApprove: boolean;
       swapPreferMEVGuarded: boolean;
 
-      postSwapParams?: Omit<
-        Parameters<OpenApiService['postSwap']>[0],
-        'tx_id' | 'tx'
-      >;
+      postSwapParams?: SwapQuoteInfo;
       addHistoryData: Omit<SwapTxHistoryItem, 'hash'>;
     },
     $ctx?: any
