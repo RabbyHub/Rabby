@@ -20,6 +20,22 @@ export const getTokenFromDict = ({
   return tokenDict[tokenUUID] || tokenDict[tokenId] || ({} as TokenItem);
 };
 
+const isNftTransfer = (transfer: { token_id?: string }) =>
+  transfer.token_id?.length === 32;
+
+// Only core or verified tokens carry a price; any other token counts as $0.
+const getTransferUsd = (
+  transfer: Pick<
+    TxHistoryItemRow['receives'][number],
+    'amount' | 'price' | 'token'
+  >
+) => {
+  const token = transfer.token;
+  const isCore = token?.is_core || token?.is_verified;
+  const price = isCore ? transfer.price || token?.price || 0 : 0;
+  return transfer.amount * price;
+};
+
 export const judgeIsSmallUsdTx = (item: TxHistoryItemRow) => {
   if (item.tx?.from_addr.toLowerCase() === item.owner_addr.toLowerCase()) {
     return false;
@@ -33,21 +49,16 @@ export const judgeIsSmallUsdTx = (item: TxHistoryItemRow) => {
   let allUsd = 0;
 
   for (const i of transfers) {
-    const token = i.token;
-    const tokenIsNft = i.token_id?.length === 32;
-    if (tokenIsNft) {
+    if (isNftTransfer(i)) {
       // reeives nft
-      const nftToken = (token as unknown) as NFTItem;
+      const nftToken = (i.token as unknown) as NFTItem;
       if (!nftToken || !nftToken.collection) {
         return true;
       } else {
         return false;
       }
     }
-    const isCore = token?.is_core || token?.is_verified;
-    const price = isCore ? i?.price || token?.price || 0 : 0; // is not core token price to 0
-    const usd = i.amount * price;
-    allUsd += usd;
+    allUsd += getTransferUsd(i);
   }
 
   if (allUsd < 0.1) {
@@ -55,6 +66,28 @@ export const judgeIsSmallUsdTx = (item: TxHistoryItemRow) => {
   }
 
   return false;
+};
+
+// A small tx stays visible when a trusted address signed it and the user
+// received a priced token in it. Only the signer counts: any token contract
+// can emit a transfer whose from_addr is a contact.
+export const isHiddenByScamFilter = (
+  item: Pick<TxHistoryItemRow, 'is_scam' | 'is_small_tx' | 'tx' | 'receives'>,
+  trustedSigners?: ReadonlySet<string>
+) => {
+  if (item.is_scam) {
+    return true;
+  }
+  if (!item.is_small_tx) {
+    return false;
+  }
+  const signer = item.tx?.from_addr?.toLowerCase();
+  if (!signer || !trustedSigners?.has(signer)) {
+    return true;
+  }
+  return !item.receives?.some(
+    (transfer) => !isNftTransfer(transfer) && getTransferUsd(transfer) > 0
+  );
 };
 
 export const transformToHistory = ({
