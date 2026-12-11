@@ -1062,6 +1062,101 @@ class TxHistory {
       });
   };
 
+  /**
+   * Marks the group containing `completedTx` as completed with the given
+   * receipt result. Shared by `reloadTx` and `completeTxByReceipt`.
+   */
+  applyTxReceipt({
+    address,
+    chainId,
+    nonce,
+    txs,
+    completedTx,
+    success,
+    gasUsed,
+  }: {
+    address: string;
+    chainId: number;
+    nonce: number;
+    txs: TransactionHistoryItem[];
+    completedTx: TransactionHistoryItem;
+    success: boolean;
+    gasUsed?: number;
+  }) {
+    this.updateSingleTx({
+      ...completedTx,
+      gasUsed,
+    });
+    // TOFIX
+    this.completeTx({
+      address,
+      chainId,
+      nonce,
+      hash: completedTx.hash,
+      success,
+      reqId: completedTx.reqId,
+    });
+    this.completeRecentTxHistory(
+      txs,
+      chainId,
+      success ? 'success' : 'failed',
+      completedTx
+    );
+    eventBus.emit(EVENTS.broadcastToUI, {
+      method: EVENTS.RELOAD_TX,
+      params: {
+        addressList: [address],
+      },
+    });
+
+    return gasUsed;
+  }
+
+  /**
+   * Completes the local history entry of `hash` with a receipt the caller
+   * already has, without waiting for the next transactionWatcher poll.
+   * Callers that send the next transaction as soon as the previous one has a
+   * receipt use it so the next pre-exec doesn't replay the mined tx as pending.
+   * Returns the stored gasUsed, or undefined when no local tx has this hash.
+   */
+  completeTxByReceipt({
+    address,
+    chainId,
+    hash,
+    success,
+    gasUsed,
+  }: {
+    address: string;
+    chainId: number;
+    hash: string;
+    success: boolean;
+    gasUsed?: number;
+  }) {
+    if (!address || !hash) return;
+    const from = address.toLowerCase();
+    const normalizedHash = hash.toLowerCase();
+    const groups = Object.values(this.store.transactions[from] || {});
+    for (const group of groups) {
+      if (!group || group.chainId !== chainId) continue;
+      const completedTx = group.txs.find(
+        (tx) => tx.hash?.toLowerCase() === normalizedHash
+      );
+      if (!completedTx) continue;
+      if (!group.isPending) {
+        return completedTx.gasUsed;
+      }
+      return this.applyTxReceipt({
+        address,
+        chainId,
+        nonce: group.nonce,
+        txs: group.txs,
+        completedTx,
+        success,
+        gasUsed,
+      });
+    }
+  }
+
   async reloadTx(
     {
       address,
@@ -1085,6 +1180,14 @@ class TxHistory {
     }
     if (!target) return;
     const { txs } = target;
+
+    // Already completed (e.g. by completeTxByReceipt): don't query RPC again.
+    if (!target.isPending) {
+      const completedTx = txs.find((tx) => tx.isCompleted);
+      if (completedTx) {
+        return completedTx.gasUsed;
+      }
+    }
 
     const broadcastedTxs = txs.filter(
       (tx) => tx && tx.hash && !tx.isSubmitFailed && !tx.isWithdrawed
@@ -1117,33 +1220,15 @@ class TxHistory {
         return;
       }
       const completedTx = txs.find((tx) => tx.hash === completed.hash)!;
-      this.updateSingleTx({
-        ...completedTx,
-        gasUsed: completed.gas_used,
-      });
-      // TOFIX
-      this.completeTx({
+      return this.applyTxReceipt({
         address,
         chainId,
         nonce,
-        hash: completedTx.hash,
-        success: completed.status === 1,
-        reqId: completedTx.reqId,
-      });
-      this.completeRecentTxHistory(
         txs,
-        chainId,
-        completed.status === 1 ? 'success' : 'failed',
-        completedTx
-      );
-      eventBus.emit(EVENTS.broadcastToUI, {
-        method: EVENTS.RELOAD_TX,
-        params: {
-          addressList: [address],
-        },
+        completedTx,
+        success: completed.status === 1,
+        gasUsed: completed.gas_used,
       });
-
-      return completed.gas_used;
     } catch (e) {
       if (duration !== false && +duration < 1000 * 15) {
         const timeout = Number(duration) + 1000;

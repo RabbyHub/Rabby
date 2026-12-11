@@ -1,16 +1,23 @@
 name: Label External Contributor
 
+# GitHub blocks `pull_request_target` on public repositories by default, so
+# instead of reacting to `opened`, scan the open PRs on a schedule and label
+# every one whose head branch lives outside this repository (a fork).
+# Nothing from the PRs is checked out or executed; only their metadata is read.
 on:
-  pull_request_target:
-    types: [opened]
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
 
 permissions:
-  issues: write
   pull-requests: write
+
+concurrency:
+  group: label-external-contributor
+  cancel-in-progress: false
 
 jobs:
   label:
-    if: github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Add external contributor label
@@ -19,11 +26,25 @@ jobs:
           script: |
             const label = 'external contributor';
             const { owner, repo } = context.repo;
-            const issue_number = context.payload.pull_request.number;
+            const fullName = `${owner}/${repo}`;
 
-            await github.rest.issues.addLabels({
+            const prs = await github.paginate(github.rest.pulls.list, {
               owner,
               repo,
-              issue_number,
-              labels: [label],
+              state: 'open',
+              per_page: 100,
             });
+
+            for (const pr of prs) {
+              // head.repo is null when the fork has been deleted; still external.
+              if (pr.head.repo?.full_name === fullName) continue;
+              if (pr.labels.some((l) => l.name === label)) continue;
+
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: pr.number,
+                labels: [label],
+              });
+              core.info(`Labeled #${pr.number} (${pr.head.label})`);
+            }

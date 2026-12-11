@@ -2746,25 +2746,6 @@
           "send": "Send"
         }
       },
-      "rabbyBadge": {
-        "imageLabel": "rabby badge",
-        "title": "Claim Rabby Badge for",
-        "freeGasTitle": "Claim Free Gas Badge for",
-        "enterClaimCode": "Enter claim code",
-        "swapTip": "You need to complete a swap with notable dex within Rabby Wallet first.",
-        "freeGasTip": "Please sign a transaction using Free Gas. The 'Free Gas' button will appear automatically when your gas is not enough.",
-        "learnMore": "Learn More",
-        "goToSwap": "Go to Swap",
-        "claim": "Claim",
-        "viewYourClaimCode": "View your claim code on DeBank",
-        "noCode": "You haven’t activated claim code for this address",
-        "freeGasNoCode": "Please click the button below to visit DeBank and get the claim code using your current address first.",
-        "learnMoreOnDebank": "Learn more on DeBank",
-        "rabbyValuedUserNo": "Rabby Valued User No.{{num}}",
-        "rabbyFreeGasUserNo": "Rabby Free Gas User No.{{num}}",
-        "claimSuccess": "Claim Success",
-        "viewOnDebank": "View on DeBank"
-      },
       "contacts": {
         "noDataLabel": "no data",
         "noData": "No data",
@@ -2828,7 +2809,6 @@
           "connectedDapp": "Connected Dapps",
           "searchDapps": "Search Dapps",
           "gasTopUp": "Gas Top Up",
-          "rabbyPoints": "Rabby Points",
           "ecosystem": "Ecosystem"
         },
         "settings": {
@@ -2901,6 +2881,8 @@
         "biometricUnlockEnableFailed": "Failed to enable biometric unlock",
         "biometricUnlockDisabled": "Biometric unlock disabled",
         "biometricUnlockDisableFailed": "Failed to disable biometric unlock",
+        "biometricUnlockDisableTitle": "Disable Biometric Unlock",
+        "biometricUnlockDisableDesc": "Confirm your password to turn off biometric unlock.",
         "biometricUnlockUnsupported": "This device does not support biometric unlock",
         "biometricUnlockSetupTitle": "Enable Biometric Unlock",
         "biometricUnlockPasswordPlaceholder": "Enter Password",
@@ -3875,61 +3857,6 @@
       "listBy": "Dapp has been list by",
       "searchPlaceholder": "Search Dapp name",
       "searchButton": "Search"
-    },
-    "rabbyPoints": {
-      "title": "Rabby Points",
-      "out-of-x-current-total-points": "Out of {{total}} Total Distributed Points",
-      "share-on": "Share on",
-      "referral-code-copied": "Referral code copied",
-      "earn-points": "Earn Points",
-      "top-100": "Top 100",
-      "claimItem": {
-        "claim": "Claim",
-        "disabledTip": "No points to be claimed now",
-        "go": "Go",
-        "earnTip": "Once a day limit. Please earn points after 00:00 UTC+0",
-        "claimed": "Claimed"
-      },
-      "claimModal": {
-        "title": "Claim Initial Points",
-        "snapshotTime": "Snapshot time: {{time}}",
-        "placeholder": "Enter Referral Code for extra points (optional)",
-        "claim": "Claim",
-        "addressBalance": "Wallet balance",
-        "MetaMaskSwap": "MetaMask Swap",
-        "rabbyUser": "Rabby Active User",
-        "rabbyValuedUserBadge": "Rabby Valued User Badge",
-        "rabbyDesktopGenesisNft": "Rabby Desktop Genesis NFT",
-        "walletBalance": "Wallet Balance",
-        "activeStats": "Active Status",
-        "referral-code": "Referral Code",
-        "invalid-code": "invalid code",
-        "cantUseOwnCode": "You cannot use your own referral code.",
-        "season2": "Season 2"
-      },
-      "referralCode": {
-        "referral-code-cannot-be-empty": "Referral code cannot be empty",
-        "referral-code-cannot-exceed-15-characters": "Referral code cannot exceed 15 characters",
-        "referral-code-already-exists": "Referral code already exists",
-        "referral-code-available": "Referral code available",
-        "my-referral-code": "My referral code",
-        "refer-a-new-user-to-get-50-points": "Refer a new user to get 50 points",
-        "set-my-code": "Set my code",
-        "set-my-referral-code": "Set my referral code",
-        "once-set-this-referral-code-is-permanent-and-cannot-change": "Once set, this referral code is permanent and cannot be changed.",
-        "max-15-characters-use-numbers-and-letters-only": "Max 15 characters, use numbers and letters only.",
-        "confirm": "Confirm",
-        "verifyAddressModal": {
-          "verify-address": "Verify Address",
-          "please-sign-this-text-message-to-verify-that-you-are-the-owner-of-this-address": "Please sign this text message to verify that you are the owner of this address",
-          "cancel": "Cancel",
-          "sign": "Sign"
-        }
-      },
-      "code-set-successfully": "Referral code set successfully",
-      "initialPointsClaimEnded": "Initial Points claim ended",
-      "firstRoundEnded": "🎉 The first round of Rabby Points has ended",
-      "secondRoundEnded": "🎉 The second round of Rabby Points has ended"
     },
     "customTestnet": {
       "title": "Custom Network",

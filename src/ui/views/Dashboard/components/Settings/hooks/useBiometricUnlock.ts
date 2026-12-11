@@ -6,6 +6,7 @@ import { useMemoizedFn } from 'ahooks';
 import { useTranslation } from 'react-i18next';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { getUiType, useWallet } from 'ui/utils';
+import { AuthenticationPopupPromise } from '@/ui/component/AuthenticationModal';
 import {
   cleanupBiometricCredential,
   isBiometricUnlockSupported,
@@ -29,9 +30,25 @@ export const useBiometricUnlock = () => {
     (state) => state.preference.biometricUnlockCredentialId
   );
 
-  /** Settings switch: turning it on does nothing; turning it off removes the credential first. */
+  /**
+   * Settings switch: turning it on does nothing; turning it off asks for the
+   * password, then removes the credential.
+   */
   const onSettingsChange = useMemoizedFn(async (checked: boolean) => {
     if (checked) {
+      return;
+    }
+
+    // Turning biometric unlock off changes how the wallet is unlocked, so
+    // require the password first. A canceled prompt leaves it enabled.
+    try {
+      await AuthenticationPopupPromise({
+        title: t('page.dashboard.settings.biometricUnlockDisableTitle'),
+        description: t('page.dashboard.settings.biometricUnlockDisableDesc'),
+        confirmText: t('global.confirm'),
+        wallet,
+      });
+    } catch {
       return;
     }
 
