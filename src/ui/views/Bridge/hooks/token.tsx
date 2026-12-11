@@ -340,6 +340,7 @@ export const useBridge = () => {
     setFromToken(toToken);
     setToToken(fromToken);
     setAmount('');
+    setMaxNativeTokenGasPrice(undefined);
   }, [
     setFromToken,
     toToken,
