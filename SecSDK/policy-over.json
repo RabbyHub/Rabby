@@ -104,14 +104,6 @@
       "disallow": []
     }
   },
-  "node_modules/react-router/esm/react-router.js": {
-    "global": {
-      "allow": {
-        "__react_router_build__": "rw"
-      },
-      "disallow": []
-    }
-  },
   "node_modules/safe-buffer/index.js": {
     "global": {
       "allow": {
