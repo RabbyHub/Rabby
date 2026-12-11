@@ -33,6 +33,7 @@ import type { SigningOperation } from '@/utils/signEvent';
 import { useAsync } from 'react-use';
 import type { RetryUpdateType } from '@/background/utils/errorTxRetry';
 import { useGetTxFailedResultInWaiting } from '@/ui/hooks/useMiniApprovalDirectSign';
+import { useIsBunkerRefusal } from '@/ui/hooks/useBunkerSealed';
 
 interface ApprovalParams {
   address: string;
@@ -302,6 +303,7 @@ export const PrivatekeyWaiting = ({
   });
 
   const failedRetryType = txFailedResult?.[1];
+  const isBunkerRefusal = useIsBunkerRefusal();
   React.useEffect(() => {
     if (
       [
@@ -311,12 +313,14 @@ export const PrivatekeyWaiting = ({
     ) {
       setHeight('fit-content');
       setContent(
-        failedRetryType
+        isBunkerRefusal(description)
+          ? t('page.bunker.notSigned')
+          : failedRetryType
           ? t('page.signFooterBar.qrcode.txFailedRetry')
           : t('page.signFooterBar.qrcode.txFailed')
       );
     }
-  }, [failedRetryType, connectStatus]);
+  }, [failedRetryType, connectStatus, description, isBunkerRefusal]);
 
   if (isSignText && connectStatus !== WALLETCONNECT_STATUS_MAP.FAILED) {
     return null;

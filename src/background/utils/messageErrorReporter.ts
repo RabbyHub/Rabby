@@ -20,6 +20,10 @@ const SECRET_METHODS = new Set([
   'setWhitelist',
   'addWhitelist',
   'toggleWhitelist',
+  'setBunkerEnabled',
+  'retireBunkerAddress',
+  'resetBunkerRecord',
+  'moverFindDestination',
   'setBiometricUnlock',
 ]);
 // requestKeyring calls straight into a keyring; the software ones hold the

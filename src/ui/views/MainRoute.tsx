@@ -27,6 +27,7 @@ import SendNFT from './SendNFT';
 import Receive from './Receive/index';
 import WalletConnectTemplate from './WalletConnect';
 import AddressDetail from './AddressDetail';
+import MoveFunds from './MoveFunds';
 import AddressBackupMnemonics from './AddressBackup/Mnemonics';
 import AddressBackupPrivateKey from './AddressBackup/PrivateKey';
 import Swap from './Swap';
@@ -339,6 +340,9 @@ const Main = () => {
         </PrivateRoute>
         <PrivateRoute exact path="/settings/address-detail">
           <AddressDetail />
+        </PrivateRoute>
+        <PrivateRoute exact path="/settings/move-funds">
+          <MoveFunds />
         </PrivateRoute>
         <PrivateRoute exact path="/settings/address-backup/private-key">
           <AddressBackupPrivateKey />

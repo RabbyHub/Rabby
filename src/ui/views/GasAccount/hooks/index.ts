@@ -322,11 +322,14 @@ export const useGasAccountMethods = () => {
         if (isInvalidGasAccountSignTextError(e)) {
           throw e;
         }
+        // Bunker mode refused the login: say so, this flow has no screen.
+        const refusal = t('page.bunker.refused');
+        if ((e as Error)?.message === refusal) message.error(refusal);
         console.error('handleNoSignLogin error', e);
       }
       return '';
     },
-    [handleLoginOnSig, wallet]
+    [handleLoginOnSig, wallet, t]
   );
 
   const login = useCallback(

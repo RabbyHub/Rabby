@@ -27,6 +27,7 @@ import {
 } from '@/utils/signEvent';
 import type { SigningOperation } from '@/utils/signEvent';
 import { useGetTxFailedResultInWaiting } from '@/ui/hooks/useMiniApprovalDirectSign';
+import { useIsBunkerRefusal } from '@/ui/hooks/useBunkerSealed';
 
 interface ApprovalParams {
   address: string;
@@ -316,6 +317,7 @@ export const ImKeyHardwareWaiting = ({
   });
 
   const failedRetryType = txFailedResult?.[1];
+  const isBunkerRefusal = useIsBunkerRefusal();
   React.useEffect(() => {
     if (
       [
@@ -324,12 +326,14 @@ export const ImKeyHardwareWaiting = ({
       ].includes(connectStatus)
     ) {
       setContent(
-        failedRetryType
+        isBunkerRefusal(description)
+          ? t('page.bunker.notSigned')
+          : failedRetryType
           ? t('page.signFooterBar.qrcode.txFailedRetry')
           : t('page.signFooterBar.qrcode.txFailed')
       );
     }
-  }, [failedRetryType, connectStatus]);
+  }, [failedRetryType, connectStatus, description, isBunkerRefusal]);
 
   return (
     <ApprovalPopupContainer

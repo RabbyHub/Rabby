@@ -35,6 +35,8 @@ import {
   currencyService,
   signTextHistoryService,
   whitelistService,
+  bunkerService,
+  moverService,
   swapService,
   RPCService,
   unTriggerTxCounter,
@@ -209,6 +211,8 @@ import {
   shouldUseTempoBatchTransaction,
 } from '@/utils/tempo';
 import { getRecommendGas, getRecommendNonce } from './walletUtils/sign';
+import { scanExposure } from '../utils/exposure';
+import type { MoveChoice } from '../service/mover';
 import { bootWallet } from './walletUtils/boot';
 import { addCustomTestnetFromApproval } from './walletUtils/addChain';
 import {
@@ -476,7 +480,8 @@ let oneKeyLockGeneration = 0;
 
 const keystoneMemStoreForwarded = new WeakSet<object>();
 
-// keyring methods the UI may invoke via requestKeyring; anything else is rejected
+// keyring methods the UI may invoke via requestKeyring and
+// requestHDKeyringByMnemonics; anything else is rejected
 const REQUEST_KEYRING_METHOD_ALLOWLIST = new Set([
   'activeAccounts',
   'cleanUp',
@@ -564,6 +569,117 @@ export class WalletController extends BaseController {
   getWhitelist = () => {
     return whitelistService.getWhitelist();
   };
+
+  /**
+   * `messages`: how many messages Rabby's history shows this address signed
+   * for websites. Each one gave that site the public key. It is shown, but it
+   * does not unseal: a window can write that history without the password,
+   * and it only covers this copy of Rabby. The owner retires the address.
+   * `historyFull`: the history is at its limit, so older messages were
+   * dropped and a count of zero says little.
+   * `checked`: the last network check that found nothing, with how many
+   * networks answered and how many did not.
+   */
+  getBunkerStatus = (address: string) => {
+    // `sealed`: a signature from this address would be refused right now.
+    // Contract accounts are the caller's concern, as in the keyring guard.
+    // `damaged`: the stored record could not be read, so nothing signs until
+    // the owner replaces it with `resetBunkerRecord`.
+    if (!bunkerService.isLoaded()) {
+      return {
+        damaged: true,
+        enabled: true,
+        sealed: true,
+        reason: undefined,
+        checked: undefined,
+        messages: 0,
+        historyFull: false,
+      };
+    }
+    return {
+      damaged: false,
+      enabled: bunkerService.isEnabled(),
+      sealed: bunkerService.isSealed(address),
+      reason: bunkerService.reasonFor(address),
+      checked: bunkerService.checkedFor(address),
+      messages: signTextHistoryService.getHistory(address).length,
+      historyFull: signTextHistoryService.isFull(),
+    };
+  };
+
+  /**
+   * Asks every built-in network for this address's transaction count.
+   * A hit unseals the address for good, so networks and RPC URLs that a user
+   * added (a website can propose them) are never asked.
+   */
+  scanBunkerExposure = async (address: string) => {
+    const result = await scanExposure(getChainList('mainnet'), (serverId) =>
+      RPCService.requestDefaultRPC({
+        chainServerId: serverId,
+        method: 'eth_getTransactionCount',
+        params: [address, 'latest'],
+      })
+    );
+    if (result.exposed) await bunkerService.markExposed(address, 'nonce');
+    // Kept so the page can say what was checked without asking again.
+    else {
+      await bunkerService.markChecked(
+        address,
+        result.checked,
+        result.failed.length
+      );
+    }
+    return result;
+  };
+
+  /** Permanent: the address may sign again and counts as exposed for good. */
+  retireBunkerAddress = async (password: string, address: string) => {
+    await this.verifyPassword(password);
+    await bunkerService.markExposed(address, 'retired');
+  };
+
+  /**
+   * For a record that could not be read. The new record has the mode on and
+   * nothing recorded: addresses used on chain are found again by a scan, and
+   * the rest stay sealed until the owner unseals them or switches the mode off.
+   */
+  resetBunkerRecord = async (password: string) => {
+    await this.verifyPassword(password);
+    await bunkerService.reset();
+  };
+
+  setBunkerEnabled = async (password: string, enabled: boolean) => {
+    await this.verifyPassword(password);
+    await bunkerService.setEnabled(enabled);
+    if (!enabled) return;
+    // A Keystone request made before now would still reach the device. All
+    // Keystone keyrings share one store, so any instance can cancel it.
+    const Keystone = keyringService.getKeyringClassForType(
+      KEYRING_CLASS.HARDWARE.KEYSTONE
+    );
+    new Keystone().getInteraction().cancelRequestSignature();
+  };
+
+  /**
+   * Moving funds out of an exposed address. The UI sends choices only. The
+   * destination and the plan stay in moverService.
+   */
+  moverFindDestination = async (
+    password: string,
+    from: string,
+    accepted?: number[]
+  ) => {
+    await this.verifyPassword(password);
+    return moverService.findDestination(from, accepted);
+  };
+
+  moverPlan = (choice: MoveChoice) => moverService.plan(choice);
+
+  moverSend = () => moverService.send();
+
+  moverOutcome = () => moverService.outcome();
+
+  moverTied = (chainId: number) => moverService.tied(chainId);
 
   isWhitelistEnabled = () => {
     return whitelistService.isWhitelistEnabled();
@@ -5279,8 +5395,12 @@ export class WalletController extends BaseController {
     type: string;
     options?: any;
   }) => {
+    // This key comes from the same secret as the address.
+    await bunkerService.beforeSign(address);
     const keyring = await keyringService.getKeyringForAccount(address, type);
-    return keyring.getEncryptionPublicKey(address, options);
+    const key = await keyring.getEncryptionPublicKey(address, options);
+    await bunkerService.afterSign(address).catch(() => undefined);
+    return key;
   };
 
   requestKeyring = async (
@@ -5348,6 +5468,11 @@ export class WalletController extends BaseController {
     passphrase: string,
     ...params: any[]
   ) => {
+    if (!REQUEST_KEYRING_METHOD_ALLOWLIST.has(methodName)) {
+      throw new Error(
+        `requestHDKeyringByMnemonics: method ${methodName} is not allowed`
+      );
+    }
     const keyring = this.getKeyringByMnemonic(mnemonics, passphrase);
     if (!keyring) {
       throw new Error(
