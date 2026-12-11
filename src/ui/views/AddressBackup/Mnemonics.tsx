@@ -50,7 +50,7 @@ const AddressBackupMnemonics: React.FC<{
     data?: string;
     goBack?: boolean;
     redirectTo?: string;
-  };
+  } | null;
 
   const [data, setData] = useState(state?.data || placeholderMnemonics);
   const [masked, setMasked] = useState(true);
@@ -122,7 +122,7 @@ const AddressBackupMnemonics: React.FC<{
     }
   );
   useMount(() => {
-    if (!state.data && currentAccount) {
+    if (!state?.data && currentAccount) {
       AuthenticationModal({
         confirmText: t('global.confirm'),
         cancelText: t('global.Cancel'),

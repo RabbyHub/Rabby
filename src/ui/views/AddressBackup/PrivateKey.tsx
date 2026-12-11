@@ -27,8 +27,8 @@ const AddressBackupPrivateKey: React.FC<{
   const { t } = useTranslation();
   const navigate = useNavigate();
   const state = useLocation().state as {
-    data: string;
-  };
+    data?: string;
+  } | null;
 
   const data = state?.data;
   const [masked, setMasked] = useState(true);
