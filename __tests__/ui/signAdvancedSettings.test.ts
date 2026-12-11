@@ -13,8 +13,8 @@ jest.mock('@/ui/views/Approval/components/Card', () => ({
     require('react').createElement('button', { onClick }, headline),
 }));
 jest.mock('ui/component', () => ({
-  Popup: ({ visible, onClose, children }) =>
-    visible &&
+  Popup: ({ open, onClose, children }) =>
+    open &&
     require('react').createElement(
       'div',
       null,

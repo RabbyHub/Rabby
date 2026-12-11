@@ -107,7 +107,7 @@
   border-top: 0.5px solid var(--r-neutral-line);
 }
 
-.addAssetWrapper :global(.footer .ant-btn-primary[disabled]) {
+.addAssetWrapper :global(.footer .rabby-button-primary[disabled]) {
   width: 100%;
   height: 100%;
 }

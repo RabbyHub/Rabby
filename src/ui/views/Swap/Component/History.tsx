@@ -10,7 +10,6 @@ import {
   sinceTime,
 } from '@/ui/utils';
 import { getTokenSymbol } from '@/ui/utils/token';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import ImgPending from 'ui/assets/swap/pending.svg';
 import ImgCompleted from 'ui/assets/swap/completed.svg';
 import ImgEmpty from 'ui/assets/swap/empty.svg';
@@ -18,14 +17,15 @@ import ImgEmpty from 'ui/assets/swap/empty.svg';
 import { ReactComponent as RcIconSwapArrow } from 'ui/assets/swap/arrow-right.svg';
 
 import clsx from 'clsx';
-import SkeletonInput from 'antd/lib/skeleton/Input';
+import SkeletonInput from 'antd/es/skeleton/Input';
 import { ellipsis } from '@/ui/utils/address';
 import BigNumber from 'bignumber.js';
 import { useTranslation } from 'react-i18next';
 import { findChain } from '@/utils/chain';
 import { isValidHttpUrl } from '@/utils';
 import { DEX } from '@/constant';
-import { DrawerProps } from 'antd';
+import { DrawerProps, Tooltip } from 'antd';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 const isTab = getUiType().isTab;
 
 const TokenCost = ({
@@ -147,7 +147,11 @@ const Transaction = forwardRef<HTMLDivElement, TransactionProps>(
         <div className="flex justify-between items-center pb-8 border-b-[0.5px] border-solid border-rabby-neutral-line">
           <div className="flex items-center text-12 font-medium text-r-neutral-title-1">
             {isPending && (
-              <TooltipWithMagnetArrow title={t('page.swap.pendingTip')}>
+              <Tooltip
+                getPopupContainer={getParentPopupContainer}
+                title={t('page.swap.pendingTip')}
+                classNames={{ arrow: 'hidden' }}
+              >
                 <div className="flex items-center">
                   <img
                     src={ImgPending}
@@ -158,15 +162,19 @@ const Transaction = forwardRef<HTMLDivElement, TransactionProps>(
                     {t('page.swap.Pending')}
                   </span>
                 </div>
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             )}
             {isCompleted && (
-              <TooltipWithMagnetArrow title={t('page.swap.completedTip')}>
+              <Tooltip
+                getPopupContainer={getParentPopupContainer}
+                title={t('page.swap.completedTip')}
+                classNames={{ arrow: 'hidden' }}
+              >
                 <div className="flex items-center mr-6">
                   <img src={ImgCompleted} className="w-[14px] h-[14px] mr-6" />
                   <span>{t('page.swap.Completed')}</span>
                 </div>
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             )}
             <span>{!isPending && sinceTime(time)}</span>
           </div>
@@ -311,16 +319,18 @@ export const SwapTxHistory = ({
   const { t } = useTranslation();
   return (
     <Popup
-      visible={visible}
+      open={visible}
       title={t('page.swap.swap-history')}
-      height={494}
+      size={494}
       onClose={onClose}
       closable
-      bodyStyle={{
-        paddingTop: 16,
-        paddingBottom: 0,
+      styles={{
+        body: {
+          paddingTop: 16,
+          paddingBottom: 0,
+        },
       }}
-      destroyOnClose
+      destroyOnHidden
       isSupportDarkMode
       isNew
       getContainer={getContainer}

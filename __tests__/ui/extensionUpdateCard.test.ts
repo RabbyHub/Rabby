@@ -28,7 +28,7 @@ jest.mock('@/ui/wallet', () => ({
 
 jest.mock('antd', () => ({
   message: { error: jest.fn() },
-  Modal: ({ visible, children }: any) => (visible ? children : null),
+  Modal: ({ open, children }: any) => (open ? children : null),
   Button: ({ loading, onClick, children, className }: any) =>
     jest.requireActual('react').createElement(
       'button',

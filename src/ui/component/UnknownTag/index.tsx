@@ -11,11 +11,7 @@ const UnknownTag = ({ className }: UnknownTagProps) => {
   const { t } = useTranslation();
 
   return (
-    <Tooltip
-      title={t('component.UnknownTag.tooltip')}
-      overlayClassName="rectangle"
-      mouseEnterDelay={0}
-    >
+    <Tooltip title={t('component.UnknownTag.tooltip')} mouseEnterDelay={0}>
       <span
         className={cn(
           'inline-flex items-center justify-center whitespace-nowrap',

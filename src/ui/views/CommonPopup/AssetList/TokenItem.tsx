@@ -3,9 +3,8 @@ import { TCell, TRow } from './components/Table';
 import { AbstractPortfolioToken } from '@/ui/utils/portfolio/types';
 import clsx from 'clsx';
 import IconUnknown from '@/ui/assets/token-default.svg';
-import { Image } from 'antd';
+import { Image, Tooltip } from 'antd';
 import { isNumber } from 'lodash';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { findChain } from '@/utils/chain';
 import { isLpToken, isUnknownToken } from '@/ui/utils/portfolio/lpToken';
 import { LpTokenTag } from '../../DesktopProfile/components/TokensTabPane/components/LpTokenTag';
@@ -22,6 +21,7 @@ import { useThemeMode } from '@/ui/hooks/usePreference';
 import { UnknownTag } from '@/ui/component';
 import { cn } from '@/ui/utils/cn';
 import styles from './TokenItem.module.css';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 export interface Props {
   item: AbstractPortfolioToken;
@@ -94,16 +94,17 @@ const TokenItemAsset: React.FC<TokenItemAssetProps> = ({
           fallback={IconUnknown}
           preview={false}
         />
-        <TooltipWithMagnetArrow
+        <Tooltip
           title={chain?.name}
-          className="rectangle w-[max-content]"
+          classNames={{ root: 'w-[max-content]' }}
+          getPopupContainer={getParentPopupContainer}
         >
           <img
             className="w-16 h-16 absolute right-[-2px] bottom-[-2px] rounded-full"
             src={chain?.logo || IconUnknown}
             alt={item.chain}
           />
-        </TooltipWithMagnetArrow>
+        </Tooltip>
       </div>
       <div
         className={clsx(

@@ -129,12 +129,12 @@ export const GasAccountDepositTokenForm: React.FC<GasAccountDepositTokenFormProp
   if (!allSortedAccountList.length) {
     return (
       <Popup
-        visible={visible}
+        open={visible}
         onCancel={onClose}
-        height={GAS_ACCOUNT_DEPOSIT_POPUP_HEIGHT}
+        size={GAS_ACCOUNT_DEPOSIT_POPUP_HEIGHT}
         isSupportDarkMode
-        bodyStyle={{ padding: 0, height: '100%' }}
-        destroyOnClose
+        styles={{ body: { padding: 0, height: '100%' } }}
+        destroyOnHidden
         closable={false}
         push={false}
         getContainer={getContainer}
@@ -1263,12 +1263,12 @@ const GasAccountDepositTokenFormInner: React.FC<
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       onCancel={onClose}
-      height={GAS_ACCOUNT_DEPOSIT_POPUP_HEIGHT}
+      size={GAS_ACCOUNT_DEPOSIT_POPUP_HEIGHT}
       isSupportDarkMode
-      bodyStyle={{ padding: 0, height: '100%' }}
-      destroyOnClose
+      styles={{ body: { padding: 0, height: '100%' } }}
+      destroyOnHidden
       closable={false}
       push={false}
       getContainer={getContainer}
@@ -1419,7 +1419,10 @@ const GasAccountDepositTokenFormInner: React.FC<
                     {quoteLoading ? (
                       <Skeleton.Button
                         active
-                        className="h-[18px] rounded-[4px]"
+                        classNames={{
+                          root: 'h-[18px] rounded-[4px]',
+                          content: 'h-[18px] rounded-[4px]',
+                        }}
                         style={{ width: 160 }}
                       />
                     ) : (
@@ -1428,7 +1431,6 @@ const GasAccountDepositTokenFormInner: React.FC<
                     {selectedToken.gasAccountDepositType === 'bridge' &&
                     !quoteLoading ? (
                       <Tooltip
-                        overlayClassName={clsx('rectangle')}
                         placement="top"
                         title={
                           <div className="max-w-[300px]">

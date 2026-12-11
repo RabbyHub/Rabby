@@ -6,21 +6,29 @@ import React, {
   useLayoutEffect,
 } from 'react';
 import { ConfigProvider, Empty, Table } from 'antd';
+import { mergeSlotClassNames, SLOT_CLASS_NAMES } from '@/ui/style/antdTheme';
 import type { TableProps } from 'antd';
-import type { ColumnGroupType, ColumnType } from 'antd/lib/table';
+import type { ColumnGroupType, ColumnType } from 'antd/es/table';
 
 import clsx from 'clsx';
-import ResizeObserver from 'rc-resize-observer';
-import type { RenderedCell } from 'rc-table/lib/interface';
+import ResizeObserver from '@rc-component/resize-observer';
+import type { RenderedCell } from '@rc-component/table';
 import { Virtuoso } from 'react-virtuoso';
 import { ROW_HEIGHT, SCROLLBAR_WIDTH } from '../constant';
 
 import { ReactComponent as RcIconNoMatchCC } from '../icons/no-match-cc.svg';
-import { SorterResult } from 'antd/lib/table/interface';
+import { SorterResult } from 'antd/es/table/interface';
 import { useTranslation } from 'react-i18next';
 // import { useMutationObserver, useSize } from 'ahooks';
 
 const DEFAULT_SCROLL = { y: 300, x: '100vw' };
+// Module-level so ConfigProvider's context keeps its identity across renders.
+const SPIN_CONFIG = {
+  classNames: mergeSlotClassNames(SLOT_CLASS_NAMES.spin, {
+    root: 'am-virtual-table-spin',
+    container: 'am-virtual-table-spin-container',
+  }),
+};
 
 function TableBodyEmpty({
   isLoading,
@@ -34,6 +42,11 @@ function TableBodyEmpty({
   return (
     <Empty
       className="am-virtual-table-empty"
+      classNames={{
+        root: 'am-virtual-table-empty-root',
+        image: 'am-virtual-table-empty-image',
+        description: 'am-virtual-table-empty-description',
+      }}
       image={
         <RcIconNoMatchCC className="w-[52px] h-[52px] text-r-neutral-body" />
       }
@@ -288,13 +301,14 @@ export function VirtualTable<RecordType extends object>({
   const scrollerRef = useRef<HTMLElement | null>(null);
   // rc-table keeps the header's scrollLeft in sync through this object. It is
   // not the scroller element itself: given an element, rc-table would measure
-  // its scrollbar and narrow the header's last column.
+  // its scrollbar and narrow the header's last column. rc-table reads
+  // scrollLeft on mount, before the scroller exists, and needs a number.
   const [connectObject] = useState(() => ({
     get scrollLeft() {
-      return scrollerRef.current ? scrollerRef.current.scrollLeft : null;
+      return scrollerRef.current?.scrollLeft ?? 0;
     },
-    set scrollLeft(scrollLeft: number | null) {
-      if (scrollerRef.current && scrollLeft !== null) {
+    set scrollLeft(scrollLeft: number) {
+      if (scrollerRef.current) {
         scrollerRef.current.scrollLeft = scrollLeft;
       }
     },
@@ -427,7 +441,7 @@ export function VirtualTable<RecordType extends object>({
   }, [isDesktop]);
 
   return (
-    <ConfigProvider renderEmpty={renderEmpty}>
+    <ConfigProvider renderEmpty={renderEmpty} spin={SPIN_CONFIG}>
       <ResizeObserver
         onResize={({ width }) => {
           if (!isDesktop) {
@@ -451,6 +465,10 @@ export function VirtualTable<RecordType extends object>({
                   props.className
                 )
           }
+          classNames={{
+            section: 'am-virtual-table-section',
+            header: { wrapper: 'am-virtual-table-thead' },
+          }}
           columns={mergedColumns}
           pagination={false}
           showHeader={!!props?.dataSource?.length}

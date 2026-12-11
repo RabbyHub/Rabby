@@ -76,7 +76,7 @@ const AddressBackupMnemonics: React.FC<{
   const handleShowQrCode = () => {
     Popup.open({
       title: t('page.backupSeedPhrase.qrCodePopupTitle'),
-      height: 476,
+      size: 476,
       closable: true,
       getContainer,
       content: (

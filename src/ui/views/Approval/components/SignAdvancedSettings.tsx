@@ -1,6 +1,6 @@
 import { Card } from './Card';
 import { Button, Form, Input, InputRef, Tooltip } from 'antd';
-import { ValidateStatus } from 'antd/lib/form/FormItem';
+import { ValidateStatus } from 'antd/es/form/FormItem';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
 import { MINIMUM_GAS_LIMIT } from 'consts';
@@ -167,10 +167,10 @@ export const SignAdvancedSettings = ({
       </Card>
       <Popup
         isNew
-        height={392}
-        visible={visible}
+        size={392}
+        open={visible}
         placement="bottom"
-        maskClosable
+        mask={{ closable: true }}
         closable
         isSupportDarkMode
         onClose={closeSettings}
@@ -189,27 +189,28 @@ export const SignAdvancedSettings = ({
               </p>
               <div className="expanded gas-limit-panel-wrapper widget-has-ant-input">
                 <Tooltip
-                  overlayClassName="rectangle"
                   title={
                     disabled
                       ? t('page.signTx.gasNotRequireForSafeTransaction')
                       : null
                   }
                 >
-                  <Form.Item
-                    className={clsx('gas-limit-panel mb-0', {
-                      disabled: disabled,
-                    })}
-                    validateStatus={validateStatus.gasLimit.status}
-                  >
-                    <Input
-                      ref={gasLimitInputRef}
-                      className="popup-input"
-                      value={afterGasLimit}
-                      onChange={handleGasLimitChange}
-                      disabled={disabled}
-                    />
-                  </Form.Item>
+                  <div>
+                    <Form.Item
+                      className={clsx('gas-limit-panel mb-0', {
+                        disabled: disabled,
+                      })}
+                      validateStatus={validateStatus.gasLimit.status}
+                    >
+                      <Input
+                        ref={gasLimitInputRef}
+                        className="popup-input"
+                        value={afterGasLimit}
+                        onChange={handleGasLimitChange}
+                        disabled={disabled}
+                      />
+                    </Form.Item>
+                  </div>
                 </Tooltip>
                 {validateStatus.gasLimit.message ? (
                   <p className="tip text-r-red-default not-italic">

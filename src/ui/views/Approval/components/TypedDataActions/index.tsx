@@ -25,8 +25,7 @@ import CreateKey from '../TextActions/CreateKey';
 import VerifyAddress from '../TextActions/VerifyAddress';
 import BatchSellNFT from './BatchSellNFT';
 import BatchPermit2 from './BatchPermit2';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { ReactComponent as IconQuestionMark } from 'ui/assets/sign/question-mark.svg';
+import { DecodeTooltip } from '@/ui/views/Approval/components/DecodeTooltip';
 import clsx from 'clsx';
 import { NoActionAlert } from '../NoActionAlert/NoActionAlert';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
@@ -105,10 +104,7 @@ const ActionItem = ({
         <div className="left">
           <span>{actionName}</span>
           {isUnknown && (
-            <TooltipWithMagnetArrow
-              inApproval
-              placement="bottom"
-              overlayClassName="rectangle w-[max-content] decode-tooltip"
+            <DecodeTooltip
               title={
                 <NoActionAlert
                   account={account}
@@ -118,9 +114,7 @@ const ActionItem = ({
                   }}
                 />
               }
-            >
-              <IconQuestionMark className="w-14 text-r-neutral-foot ml-2 mt-2" />
-            </TooltipWithMagnetArrow>
+            />
           )}
         </div>
         <div className="right">

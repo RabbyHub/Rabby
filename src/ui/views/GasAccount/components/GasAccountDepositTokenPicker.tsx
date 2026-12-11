@@ -193,13 +193,13 @@ export const GasAccountDepositTokenPicker: React.FC<GasAccountDepositTokenPicker
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       onCancel={handleClose}
-      height={GAS_ACCOUNT_DEPOSIT_TOKEN_PICKER_HEIGHT}
+      size={GAS_ACCOUNT_DEPOSIT_TOKEN_PICKER_HEIGHT}
       isSupportDarkMode
-      bodyStyle={{ padding: 0, height: '100%' }}
+      styles={{ body: { padding: 0, height: '100%' } }}
       closable={false}
-      destroyOnClose
+      destroyOnHidden
       push={false}
       keyboard={false}
       getContainer={getContainer}
@@ -230,12 +230,18 @@ export const GasAccountDepositTokenPicker: React.FC<GasAccountDepositTokenPicker
                   <div className="flex flex-col gap-6">
                     <Skeleton.Button
                       active
-                      className="h-[14px] rounded-[8px]"
+                      classNames={{
+                        root: 'h-[14px] rounded-[8px]',
+                        content: 'h-[14px] rounded-[8px]',
+                      }}
                       style={{ width: 80 }}
                     />
                     <Skeleton.Button
                       active
-                      className="h-[12px] rounded-[8px]"
+                      classNames={{
+                        root: 'h-[12px] rounded-[8px]',
+                        content: 'h-[12px] rounded-[8px]',
+                      }}
                       style={{ width: 110 }}
                     />
                   </div>
@@ -243,12 +249,18 @@ export const GasAccountDepositTokenPicker: React.FC<GasAccountDepositTokenPicker
                 <div className="flex flex-col items-end gap-6">
                   <Skeleton.Button
                     active
-                    className="h-[14px] rounded-[8px]"
+                    classNames={{
+                      root: 'h-[14px] rounded-[8px]',
+                      content: 'h-[14px] rounded-[8px]',
+                    }}
                     style={{ width: 70 }}
                   />
                   <Skeleton.Button
                     active
-                    className="h-[12px] rounded-[8px]"
+                    classNames={{
+                      root: 'h-[12px] rounded-[8px]',
+                      content: 'h-[12px] rounded-[8px]',
+                    }}
                     style={{ width: 50 }}
                   />
                 </div>

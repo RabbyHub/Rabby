@@ -1,12 +1,12 @@
 import React, { useMemo } from 'react';
+import { Tooltip } from 'antd';
 import { getTokenSymbol } from 'ui/utils/token';
 import { TokenItem } from 'background/service/openapi';
 import IconUnknown from 'ui/assets/token-default.svg';
 import clsx from 'clsx';
 import { cn } from '@/ui/utils/cn';
-import { TooltipWithMagnetArrow } from '../Tooltip/TooltipWithMagnetArrow';
-import { TooltipV6 } from '../Tooltip/TooltipV6';
 import { findChain } from '@/utils/chain';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 // The class names stay as hooks for page styles that target them.
 const CHAIN_SYMBOL =
@@ -68,9 +68,12 @@ const TokenWithChain = ({
       {!hideChainIcon &&
         (!hideConer || chain?.id) &&
         (isShowChainTooltip ? (
-          <TooltipV6
+          <Tooltip
+            getPopupContainer={getParentPopupContainer}
             title={chain?.name}
-            overlayClassName={clsx('rectangle w-[max-content]', chainClassName)}
+            classNames={{
+              root: clsx('w-[max-content]', chainClassName),
+            }}
             placement="top"
           >
             <img
@@ -78,7 +81,7 @@ const TokenWithChain = ({
               style={chainStyle}
               src={chain?.logo || IconUnknown}
             />
-          </TooltipV6>
+          </Tooltip>
         ) : (
           <img
             className={cn(CHAIN_SYMBOL, chainClassName)}
@@ -143,16 +146,17 @@ export const IconWithChain = ({
       {!hideChainIcon &&
         (!hideConer || chain?.id) &&
         (isShowChainTooltip ? (
-          <TooltipWithMagnetArrow
+          <Tooltip
+            getPopupContainer={getParentPopupContainer}
             title={chain?.name}
-            className="rectangle w-[max-content]"
+            classNames={{ root: 'w-[max-content]' }}
           >
             <img
               className={cn(CHAIN_SYMBOL, chainClassName)}
               src={chain?.logo || IconUnknown}
               style={chainStyle}
             />
-          </TooltipWithMagnetArrow>
+          </Tooltip>
         ) : (
           <img
             className={cn(CHAIN_SYMBOL, chainClassName)}

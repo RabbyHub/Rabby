@@ -175,6 +175,12 @@ export const DappSearchPage = () => {
                     reloadAsync();
                   }
                 }}
+                classNames={{
+                  input: styles.input,
+                  prefix: 'mr-12',
+                  clear: 'text-r-neutral-foot',
+                  button: { root: styles.searchBtn },
+                }}
               />
             </div>
             {isFocus && !searchValue?.trim() && hotTags?.length ? (

@@ -9,7 +9,7 @@ import clsx from 'clsx';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import Popup from '../Popup';
 
-import './style.less';
+import './style.css';
 import { getContainerByScreen, useWallet } from '@/ui/utils';
 import { UI_TYPE } from '@/constant/ui';
 
@@ -90,11 +90,11 @@ export const PwdForNonWhitelistedTxModal = ({
 
   return (
     <Popup
-      visible={propVisible}
+      open={propVisible}
       onClose={handleCancel}
-      height={height}
+      size={height}
       // bodyStyle={{ height: '100%', padding: '14px 20px 0 20px' }}
-      destroyOnClose
+      destroyOnHidden
       forceRender={UI_TYPE.isDesktop}
       className={clsx(
         'pwd-for-non-whitelisted-tx-popup-wrapper',
@@ -247,11 +247,11 @@ export const VerifyPwdForNonWhitelisted = ({
 
   return (
     <Popup
-      visible={propVisible}
+      open={propVisible}
       onClose={handleCancel}
-      height={230}
+      size={230}
       // bodyStyle={{ height: '100%', padding: '14px 20px 0 20px' }}
-      destroyOnClose
+      destroyOnHidden
       forceRender={UI_TYPE.isDesktop}
       className={clsx(
         'verify-whitelisted-item-popup-wrapper',

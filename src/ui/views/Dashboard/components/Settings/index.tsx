@@ -45,12 +45,12 @@ const Settings = (props: SettingsProps) => {
   return (
     <>
       <Popup
-        visible={visible}
+        open={visible}
         onClose={onClose}
-        height={488}
+        size={488}
         push={false}
-        bodyStyle={{ height: '100%', padding: '20px 20px 0 20px' }}
-        destroyOnClose
+        styles={{ body: { height: '100%', padding: '20px 20px 0 20px' } }}
+        destroyOnHidden
         className="settings-popup-wrapper"
         isSupportDarkMode
       >

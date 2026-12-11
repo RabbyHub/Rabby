@@ -10,6 +10,11 @@ export const DesktopPerpsSlider = (props: SliderSingleProps) => {
     <Slider
       {...props}
       className={cn(styles.slider, isDarkTheme && styles.dark, props.className)}
+      classNames={{
+        rail: styles.rail,
+        track: styles.track,
+        handle: styles.handle,
+      }}
       tooltip={{
         open: false,
       }}

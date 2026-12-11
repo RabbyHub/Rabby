@@ -16,7 +16,7 @@ jest.mock('ui/assets/sign/tx/gas-blur-cc.svg', () => ({
 jest.mock('@/ui/assets/arrow-cc.svg', () => ({ ReactComponent: 'svg' }));
 jest.mock('@/utils/chain', () => ({ findChain: () => ({}) }));
 jest.mock('@/utils/transaction', () => ({ calcMaxPriorityFee: () => 1 }));
-jest.mock('@/ui/component/Tooltip/TooltipV6', () => ({ TooltipV6: 'span' }));
+jest.mock('antd', () => ({ ...jest.requireActual('antd'), Tooltip: 'span' }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: String }) }));
 jest.mock('@/ui/state/securityEngine', () => ({
   useSecurityEngineStore: () => ({ rules: [], processedRules: [] }),

@@ -206,15 +206,17 @@ const AddressHdKeyringOrSimpleKeyringDelete = ({
 
   return (
     <Popup
-      visible={deleteHDKeyringPopup}
+      open={deleteHDKeyringPopup}
       className={clsx('custom-popup is-support-darkmode is-new')}
       getContainer={getContainer}
       title={title}
       onCancel={closeDeleteHDKeyringPopup}
-      height={'fit-content'}
-      contentWrapperStyle={{
-        background: 'var(--r-neutral-bg2, #F2F4F7)',
-        borderRadius: 16,
+      size={'fit-content'}
+      styles={{
+        wrapper: {
+          background: 'var(--r-neutral-bg2, #F2F4F7)',
+          borderRadius: 16,
+        },
       }}
     >
       {renderContent()}

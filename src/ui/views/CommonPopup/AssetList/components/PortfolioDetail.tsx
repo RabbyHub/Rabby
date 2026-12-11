@@ -8,10 +8,11 @@ import groupBy from 'lodash/groupBy';
 import clsx from 'clsx';
 import { getTokenSymbol } from 'ui/utils/token';
 import { formatAmount, formatUsdValue } from 'ui/utils/number';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 import IconUnknown from 'ui/assets/token-default.svg';
 import IconTokenTip from 'ui/assets/dashboard/portfolio/token-tip.svg';
 import { useTranslation } from 'react-i18next';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 type TokenItem = {
   id: string;
@@ -173,12 +174,13 @@ export const TokenList = ({
             >
               <span>{l._netWorthStr}</span>
               {l.tip ? (
-                <TooltipWithMagnetArrow
-                  overlayClassName="rectangle w-[max-content]"
+                <Tooltip
+                  getPopupContainer={getParentPopupContainer}
+                  classNames={{ root: 'w-[max-content]' }}
                   title={l.tip}
                 >
                   <img src={IconTokenTip} className="w-12 ml-4" />
-                </TooltipWithMagnetArrow>
+                </Tooltip>
               ) : null}
             </div>
           </div>

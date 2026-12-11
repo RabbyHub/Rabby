@@ -1062,7 +1062,6 @@ export const Content: React.FC<Props> = (props) => {
                 title={t(
                   'page.desktopProfile.nft.listingModal.platformFeeTips'
                 )}
-                overlayClassName="rectangle"
               >
                 <RcIconInfoCC />
               </Tooltip>
@@ -1107,7 +1106,6 @@ export const Content: React.FC<Props> = (props) => {
                         )
                       : t('page.desktopProfile.nft.listingModal.creatorFeeTips')
                   }
-                  overlayClassName="rectangle"
                 >
                   <RcIconInfoCC className="ml-[2px] mr-[4px]" />
                 </Tooltip>
@@ -1200,7 +1198,7 @@ export const Content: React.FC<Props> = (props) => {
               }}
               className="custom-select"
               options={options}
-              suffixIcon={<RcIconArrowDownCC className="text-r-neutral-foot" />}
+              suffix={<RcIconArrowDownCC className="text-r-neutral-foot" />}
               disabled={isSubmitting}
             ></Select>
 
@@ -1259,19 +1257,21 @@ export const CreateListingModal: React.FC<Props> = (props) => {
       width={880}
       centered
       footer={null}
-      bodyStyle={{
-        maxHeight: 'unset',
-        padding: 0,
-      }}
-      maskStyle={{
-        background: 'rgba(0, 0, 0, 0.30)',
-        backdropFilter: 'blur(8px)',
+      styles={{
+        body: {
+          maxHeight: 'unset',
+          padding: 0,
+        },
+        mask: {
+          background: 'rgba(0, 0, 0, 0.30)',
+          backdropFilter: 'blur(8px)',
+        },
       }}
       className="modal-support-darkmode"
       closeIcon={
         <RcIconCloseCC className="w-[20px] h-[20px] text-r-neutral-foot" />
       }
-      destroyOnClose
+      destroyOnHidden
     >
       <Content {...props} />
     </Modal>

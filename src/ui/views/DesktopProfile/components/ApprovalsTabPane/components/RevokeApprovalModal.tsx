@@ -72,13 +72,13 @@ function ApprovalAmountInfo({
       {amountText && (
         <div>
           <Tooltip
-            overlayClassName="J-modal-item__tooltip disable-ant-overwrite"
+            classNames={{ root: 'J-modal-item__tooltip disable-ant-overwrite' }}
             // Approved Amount
-            overlay={t(
+            title={t(
               'page.approvals.tableConfig.byAssets.columnCell.approvedAmount.tipApprovedAmount'
             )}
-            align={{ offset: [0, 3] }}
-            arrowPointAtCenter
+            align={{ offset: [0, -5] }}
+            arrow={{ pointAtCenter: true }}
           >
             <span className="text-12 font-medium text-r-neutral-body block max-w-[200px] truncate">
               {amountText}
@@ -89,16 +89,18 @@ function ApprovalAmountInfo({
 
       {balanceText && (
         <Tooltip
-          overlayClassName={clsx(
-            'J-modal-item__tooltip disable-ant-overwrite',
-            minWidthLimit && 'min-width-limit'
-          )}
+          classNames={{
+            root: clsx(
+              'J-modal-item__tooltip disable-ant-overwrite',
+              minWidthLimit && 'min-width-limit'
+            ),
+          }}
           // My Balance
-          overlay={`${t(
+          title={`${t(
             'page.approvals.tableConfig.byAssets.columnCell.approvedAmount.tipMyBalance'
           )}: ${balanceText}`}
-          align={{ offset: [0, 3] }}
-          arrowPointAtCenter
+          align={{ offset: [0, -5] }}
+          arrow={{ pointAtCenter: true }}
         >
           <div className="text-12 font-normal text-r-neutral-foot inline-flex justify-end">
             <span className="whitespace-pre max-w-[8em] overflow-hidden text-ellipsis shrink-1">
@@ -457,7 +459,7 @@ export const RevokeApprovalModal = (props: {
                     <InfoCircleOutlined className="text-white pt-[4px] self-start" />
                   }
                   banner
-                  message={
+                  title={
                     <span className="text-12 text-white">
                       {spender.risk_alert}
                     </span>
@@ -496,29 +498,34 @@ export const RevokeApprovalModal = (props: {
     <Modal
       centered
       width={480}
-      visible={visible}
+      open={visible}
       onCancel={onClose}
       className={cn(
         styles.modalStyled,
         'revoke-approval-modal modal-support-darkmode',
         className
       )}
-      bodyStyle={{
-        height: '640px',
-        maxHeight: '640px',
+      classNames={{
+        header: cn('revoke-approval-modal-header', styles.header),
+        container: 'revoke-approval-modal-container',
+        body: styles.body,
       }}
-      destroyOnClose
-      footer={null}
-      title={t('page.approvals.RevokeApprovalModal.title')}
-      closeIcon={<RcIconClose />}
-      maskStyle={
-        isDesktop
+      styles={{
+        body: {
+          height: '640px',
+          maxHeight: '640px',
+        },
+        mask: isDesktop
           ? {
               background: 'rgba(0, 0, 0, 0.30)',
               backdropFilter: 'blur(8px)',
             }
-          : undefined
-      }
+          : undefined,
+      }}
+      destroyOnHidden
+      footer={null}
+      title={t('page.approvals.RevokeApprovalModal.title')}
+      closeIcon={<RcIconClose />}
     >
       <div className="flex flex-col h-[100%]">
         <div className="mt-0 mb-0 shrink-0">

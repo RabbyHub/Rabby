@@ -44,7 +44,10 @@ interface ItemProps extends ComponentPropsWithoutRef<'div'> {
   disabled?: boolean;
 }
 
-export const Item = (props: PropsWithChildren<ItemProps>) => {
+export const Item = React.forwardRef<
+  HTMLDivElement,
+  PropsWithChildren<ItemProps>
+>(function Item(props, ref) {
   const {
     left,
     right,
@@ -64,6 +67,7 @@ export const Item = (props: PropsWithChildren<ItemProps>) => {
 
   return (
     <div
+      ref={ref}
       className={cn(
         styles.item,
         props.disabled && styles.itemDisabled,
@@ -98,7 +102,7 @@ export const Item = (props: PropsWithChildren<ItemProps>) => {
       ) : null}
     </div>
   );
-};
+});
 
 interface BlueHeaderProps extends ComponentPropsWithoutRef<'div'> {
   onBack?: () => void;

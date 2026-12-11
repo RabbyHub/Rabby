@@ -50,16 +50,18 @@ export const ApprovalAssetPopup: React.FC = () => {
 
   return (
     <Popup
-      visible={Boolean(focusedAsset)}
+      open={Boolean(focusedAsset)}
       onCancel={() => {
         setFocusedAsset(null);
         setAssetDraftMap({});
       }}
       closable={false}
-      height={540}
+      size={540}
       isSupportDarkMode
-      bodyStyle={{
-        padding: 0,
+      styles={{
+        body: {
+          padding: 0,
+        },
       }}
     >
       <div className="bg-r-neutral-bg-2 rounded-t-[16px] h-full pt-[20px] px-[20px]">

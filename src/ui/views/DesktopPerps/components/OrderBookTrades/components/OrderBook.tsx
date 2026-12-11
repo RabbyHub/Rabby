@@ -24,6 +24,7 @@ import { formatPerpsCoin, formatPerpsValueKMB } from '../../../utils';
 import {
   PERPS_DROPDOWN_ALIGN,
   PERPS_DROPDOWN_MENU_CLASS,
+  PERPS_DROPDOWN_MENU_CLASS_NAMES,
   PERPS_DROPDOWN_TRIGGER_CLASS,
 } from '../../TradingPanel/components/PerpsDropdown';
 // View modes
@@ -504,21 +505,30 @@ export const OrderBook: React.FC<{ latestTrade?: Trade }> = ({
           <span className="col-span-4">
             <Skeleton.Button
               active
-              className="h-[14px] block rounded-[4px]"
+              classNames={{
+                root: 'h-[14px] block rounded-[4px]',
+                content: 'h-[14px] block rounded-[4px]',
+              }}
               style={{ width: 60, minWidth: 60 }}
             />
           </span>
           <span className="col-span-3 flex justify-end">
             <Skeleton.Button
               active
-              className="h-[14px] block rounded-[4px]"
+              classNames={{
+                root: 'h-[14px] block rounded-[4px]',
+                content: 'h-[14px] block rounded-[4px]',
+              }}
               style={{ width: 50, minWidth: 50 }}
             />
           </span>
           <span className="col-span-3 flex justify-end">
             <Skeleton.Button
               active
-              className="h-[14px] block rounded-[4px]"
+              classNames={{
+                root: 'h-[14px] block rounded-[4px]',
+                content: 'h-[14px] block rounded-[4px]',
+              }}
               style={{ width: 60, minWidth: 60 }}
             />
           </span>
@@ -576,19 +586,19 @@ export const OrderBook: React.FC<{ latestTrade?: Trade }> = ({
             transitionName=""
             forceRender={true}
             align={PERPS_DROPDOWN_ALIGN}
-            overlay={
+            popupRender={() => (
               <Menu
                 className={PERPS_DROPDOWN_MENU_CLASS}
+                classNames={PERPS_DROPDOWN_MENU_CLASS_NAMES}
                 onClick={(info) =>
                   dispatch.perps.updateQuoteUnit(info.key as 'base' | 'usd')
                 }
-              >
-                <Menu.Item key="base">
-                  {formatPerpsCoin(selectedCoin)}
-                </Menu.Item>
-                <Menu.Item key="usd">{quoteAsset}</Menu.Item>
-              </Menu>
-            }
+                items={[
+                  { key: 'base', label: formatPerpsCoin(selectedCoin) },
+                  { key: 'usd', label: quoteAsset },
+                ]}
+              />
+            )}
           >
             <button type="button" className={PERPS_DROPDOWN_TRIGGER_CLASS}>
               {quoteUnit === 'base'
@@ -604,18 +614,19 @@ export const OrderBook: React.FC<{ latestTrade?: Trade }> = ({
             forceRender={true}
             transitionName=""
             align={PERPS_DROPDOWN_ALIGN}
-            overlay={
+            popupRender={() => (
               <Menu
                 className={PERPS_DROPDOWN_MENU_CLASS}
+                classNames={PERPS_DROPDOWN_MENU_CLASS_NAMES}
                 onClick={(info) =>
                   setAggregationIndex((info.key as unknown) as number)
                 }
-              >
-                {aggregationLevels.map((level, index) => (
-                  <Menu.Item key={index}>{level.label}</Menu.Item>
-                ))}
-              </Menu>
-            }
+                items={aggregationLevels.map((level, index) => ({
+                  key: index,
+                  label: level.label,
+                }))}
+              />
+            )}
           >
             <button type="button" className={PERPS_DROPDOWN_TRIGGER_CLASS}>
               {selectedAggregation?.label || ''}
@@ -655,7 +666,10 @@ export const OrderBook: React.FC<{ latestTrade?: Trade }> = ({
             <div className="flex items-center px-[12px] h-40">
               <Skeleton.Button
                 active
-                className="h-[20px] block rounded-[4px]"
+                classNames={{
+                  root: 'h-[20px] block rounded-[4px]',
+                  content: 'h-[20px] block rounded-[4px]',
+                }}
                 style={{ width: 100, minWidth: 100 }}
               />
             </div>

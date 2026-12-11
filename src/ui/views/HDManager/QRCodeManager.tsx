@@ -1,6 +1,7 @@
 import { Modal } from 'antd';
 import React from 'react';
 import {
+  ADVANCED_MODAL_CLASS_NAMES,
   AdvancedSettings,
   DEFAULT_SETTING_DATA,
   SettingData,
@@ -200,7 +201,7 @@ export const QRCodeManager: React.FC<Props> = ({ brand }) => {
       okCancel: false,
       centered: true,
       closable: true,
-      maskClosable: true,
+      mask: { closable: true },
       className: 'hd-manager-switch-modal modal-support-darkmode',
     });
   }, [brand, history, removeAddressAndForgetDevice, t]);
@@ -230,10 +231,11 @@ export const QRCodeManager: React.FC<Props> = ({ brand }) => {
       />
 
       <CustomModal
-        destroyOnClose
+        destroyOnHidden
         className="AdvancedModal modal-support-darkmode"
+        classNames={ADVANCED_MODAL_CLASS_NAMES}
         title={t('page.newAddress.hd.customAddressHdPath')}
-        visible={visibleAdvanced}
+        open={visibleAdvanced}
         centered
         width={840}
         footer={[]}

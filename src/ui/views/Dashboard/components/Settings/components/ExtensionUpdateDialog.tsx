@@ -17,15 +17,15 @@ export const ExtensionUpdateDialog = ({
   onUpdate: () => Promise<void>;
 }) => (
   <Modal
-    visible={visible}
+    open={visible}
     onCancel={onClose}
     centered
     width={360}
     footer={null}
     closable={false}
-    destroyOnClose
-    maskClosable
-    maskStyle={{ background: 'rgba(0, 0, 0, 0.4)' }}
+    destroyOnHidden
+    mask={{ closable: true }}
+    styles={{ mask: { background: 'rgba(0, 0, 0, 0.4)' } }}
     className={styles.dialog}
   >
     <div className="flex flex-col overflow-auto bg-r-neutral-bg-1">

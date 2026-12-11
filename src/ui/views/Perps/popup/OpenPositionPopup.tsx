@@ -13,7 +13,6 @@ import {
   PerpsProjectedPosition,
   resolveProjectedLiquidationPrice,
 } from '../utils';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { PERPS_MAX_NTL_VALUE, PerpsOpenOrderType } from '../constants';
 import { EditTpSlTag } from '../components/EditTpSlTag';
 import { EditLimitPriceTag } from '../components/EditLimitPriceTag';
@@ -27,6 +26,7 @@ import { LeverageInput } from '../components/LeverageInput';
 import { formatPerpsCoin } from '../../DesktopPerps/utils';
 import { PerpsDisplayCoinName } from '../components/PerpsDisplayCoinName';
 import { MarginModePopup } from './MarginModePopup';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface OpenPositionPopupProps extends Omit<PopupProps, 'onCancel'> {
   direction: 'Long' | 'Short';
@@ -78,7 +78,7 @@ interface OpenPositionPopupProps extends Omit<PopupProps, 'onCancel'> {
 }
 
 export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
-  visible,
+  open: visible,
   direction: _direction,
   coin,
   markPrice,
@@ -536,13 +536,14 @@ export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
           <div className="flex w-full py-8 justify-between items-center">
             <div className="text-14 text-r-neutral-foot flex items-center gap-4 relative">
               {t('page.perps.size')}
-              <TooltipWithMagnetArrow
-                overlayClassName="rectangle w-[max-content]"
+              <Tooltip
+                getPopupContainer={getParentPopupContainer}
+                classNames={{ root: 'w-[max-content]' }}
                 placement="top"
                 title={t('page.perps.sizeTips')}
               >
                 <RcIconInfo className="text-rabby-neutral-foot w-14 h-14" />
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             </div>
             <div className="text-14 text-r-neutral-title-1 font-medium">
               {formatUsdValue(
@@ -691,13 +692,14 @@ export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
             <div className="flex justify-between items-center">
               <div className="text-13 text-r-neutral-body flex items-center gap-4 relative">
                 {t('page.perps.size')}
-                <TooltipWithMagnetArrow
-                  overlayClassName="rectangle w-[max-content]"
+                <Tooltip
+                  getPopupContainer={getParentPopupContainer}
+                  classNames={{ root: 'w-[max-content]' }}
                   placement="top"
                   title={t('page.perps.sizeTips')}
                 >
                   <RcIconInfo className="text-rabby-neutral-foot w-14 h-14" />
-                </TooltipWithMagnetArrow>
+                </Tooltip>
               </div>
               <div className="text-13 text-r-neutral-title-1 font-medium">
                 {formatUsdValue(Number(tradeAmount))} = {tradeSize}{' '}
@@ -773,7 +775,6 @@ export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
               <div className="text-13 text-r-neutral-body flex items-center gap-4">
                 {t('page.perps.estimatedLiquidationPrice')}
                 <Tooltip
-                  overlayClassName={clsx('rectangle')}
                   placement="top"
                   title={t('page.perps.liquidationPriceTips')}
                   align={{ targetOffset: [0, 0] }}
@@ -836,13 +837,13 @@ export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
     <>
       <Popup
         placement="bottom"
-        height={544}
+        size={544}
         isSupportDarkMode
-        bodyStyle={{ padding: 0 }}
-        destroyOnClose
+        styles={{ body: { padding: 0 } }}
+        destroyOnHidden
         push={false}
         closable
-        visible={visible}
+        open={visible}
         onCancel={onCancel}
         onClose={isReviewMode ? handleBackToEdit : onCancel}
       >

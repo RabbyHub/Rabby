@@ -2,12 +2,11 @@ import { Account } from '@/background/service/preference';
 import { KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
 import { RcIconWaringCC } from '@/ui/assets/desktop/common';
 import IconUnknown from '@/ui/assets/token-default.svg';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { formatAmount, formatUsdValue } from '@/ui/utils';
 import { Chain } from '@/types/chain';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { usePrevious } from 'ahooks';
-import { Button, Image } from 'antd';
+import { Button, Image, Tooltip } from 'antd';
 import clsx from 'clsx';
 import Lottie from 'lottie-react';
 import React, { useMemo } from 'react';
@@ -21,6 +20,7 @@ import { SelectPopup } from './SelectPopup';
 import { SwapAnimation } from './SwapAnimation';
 import { ReactComponent as RcIconFailed } from '@/ui/assets/small-swap/failed.svg';
 import { SwapActionButton } from './SwapActionButton';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 type ReceiveSummaryProps = {
   totalValue?: number;
@@ -124,16 +124,17 @@ export const ReceiveSummary: React.FC<ReceiveSummaryProps> = ({
                     fallback={IconUnknown}
                     preview={false}
                   />
-                  <TooltipWithMagnetArrow
+                  <Tooltip
+                    getPopupContainer={getParentPopupContainer}
                     title={chain?.name}
-                    className="rectangle w-[max-content]"
+                    classNames={{ root: 'w-[max-content]' }}
                   >
                     <img
                       className="w-[10px] h-[10px] absolute right-[-1px] bottom-[-1px] rounded-full"
                       src={chain?.logo || IconUnknown}
                       alt={chain?.name}
                     />
-                  </TooltipWithMagnetArrow>
+                  </Tooltip>
                 </div>
                 {formatUsdValue(task?.finalReceive?.usd)}{' '}
                 <span className="font-normal">
@@ -185,16 +186,17 @@ export const ReceiveSummary: React.FC<ReceiveSummaryProps> = ({
                   preview={false}
                 />
                 {chain?.logo ? (
-                  <TooltipWithMagnetArrow
+                  <Tooltip
+                    getPopupContainer={getParentPopupContainer}
                     title={chain?.name}
-                    className="rectangle w-[max-content]"
+                    classNames={{ root: 'w-[max-content]' }}
                   >
                     <img
                       className="w-[18px] h-[18px] absolute right-[-1px] bottom-[-1px] rounded-full"
                       src={chain?.logo || IconUnknown}
                       alt={chain?.name}
                     />
-                  </TooltipWithMagnetArrow>
+                  </Tooltip>
                 ) : null}
               </div>
               {task?.status === 'idle' ? (

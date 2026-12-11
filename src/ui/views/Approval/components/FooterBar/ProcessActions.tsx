@@ -1,10 +1,10 @@
-import { Button } from 'antd';
+import { Button, Tooltip } from 'antd';
 import React from 'react';
 import { ActionsContainer, Props } from './ActionsContainer';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { GasLessAnimatedWrapper } from './GasLessComponents';
-import { TooltipV6 } from '@/ui/component/Tooltip/TooltipV6';
+import { SIGN_BUTTON_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
 
 export const ProcessActions: React.FC<Props> = ({
   onSubmit,
@@ -20,20 +20,18 @@ export const ProcessActions: React.FC<Props> = ({
   const { t } = useTranslation();
   return (
     <ActionsContainer onCancel={onCancel}>
-      <TooltipV6
-        overlayClassName="rectangle sign-tx-forbidden-tooltip"
-        // keep a 20px gap to the window edges (patched dom-align)
-        align={{ viewportOffset: [20, -20, -20, 20] }}
+      <Tooltip
+        classNames={{ root: 'sign-tx-forbidden-tooltip' }}
+        align={SIGN_BUTTON_TOOLTIP_ALIGN}
         // below Popup / Modal (1000) so an open drawer covers the always-on tooltip
         zIndex={999}
         title={tooltipContent}
-        // rc-tooltip shows an empty popup for an empty title, unlike antd
-        visible={tooltipVisible || (tooltipContent ? undefined : false)}
+        open={tooltipVisible || (tooltipContent ? undefined : false)}
       >
         <GasLessAnimatedWrapper className="absolute left-0 right-0 w-[246px]">
           <Button
             disabled={disabledProcess}
-            type="ghost"
+            ghost
             className={clsx(
               gasLess && 'gasLess text-r-neutral-title2',
               gasLessThemeColor && 'gasLessConfig',
@@ -60,7 +58,7 @@ export const ProcessActions: React.FC<Props> = ({
             {children ? children : t('page.signFooterBar.beginSigning')}
           </Button>
         </GasLessAnimatedWrapper>
-      </TooltipV6>
+      </Tooltip>
     </ActionsContainer>
   );
 };

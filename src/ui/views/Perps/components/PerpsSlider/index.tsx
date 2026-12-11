@@ -28,11 +28,11 @@ export const PerpsSlider: React.FC<PerpsSliderProps> = ({
         className="flex-1"
         value={value}
         onChange={onValueChange}
-        onAfterChange={onAfterChange}
+        onChangeComplete={onAfterChange}
         min={min}
         max={max}
         step={step}
-        tooltipVisible={false}
+        tooltip={{ open: false }}
         disabled={disabled}
       />
       {showPercentage && (

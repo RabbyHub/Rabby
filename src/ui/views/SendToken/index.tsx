@@ -48,7 +48,7 @@ import {
 } from 'background/service/openapi';
 import { PageHeader } from 'ui/component';
 
-import './style.less';
+import './style.css';
 import { filterRbiSource, useRbiSource } from '@/ui/utils/ga-event';
 import { findChain, findChainByEnum, findChainByID } from '@/utils/chain';
 import { Chain } from '@/types/chain';
@@ -3394,7 +3394,7 @@ const SendToken = () => {
             handleGasLevelChanged(gasLevel);
           }}
           gasList={gasList}
-          visible={reserveGasOpen}
+          open={reserveGasOpen}
           isLoading={loadingGasList}
           rawHexBalance={currentToken?.raw_amount_hex_str || '0'}
           onClose={() => handleReserveGasClose()}

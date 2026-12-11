@@ -1,0 +1,63 @@
+.account-select {
+  .rabby-drawer-wrapper {
+    border-radius: 16px 16px 0px 0px;
+    overflow: hidden;
+  }
+  .rabby-drawer-close {
+    display: none;
+  }
+  .rabby-drawer-body {
+    display: flex;
+    flex-direction: column;
+    .title {
+      font-weight: 500;
+      font-size: 15px;
+      line-height: 18px;
+      text-align: center;
+      color: var(--r-neutral-title-1);
+      margin-bottom: 24px;
+    }
+    .list {
+      flex: 1;
+      overflow: scroll;
+      .field {
+        background-color: var(--r-neutral-card-2) !important;
+        border: 1px solid transparent;
+        box-sizing: border-box;
+        border-radius: 6px;
+        margin-bottom: 8px;
+        &:nth-last-child(1) {
+          margin-bottom: 0;
+        }
+        .icon-keyring {
+          width: 28px;
+          height: 28px;
+          margin-right: 12px;
+        }
+        .alian-name {
+          font-weight: 500;
+          font-size: 15px;
+          line-height: 18px;
+          color: var(--r-neutral-title-1);
+          margin-bottom: 2px;
+        }
+        .native-token-balance {
+          flex: 1;
+          padding-right: 12px;
+        }
+      }
+    }
+    .footer {
+      padding: 20px 0 0;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 500;
+      font-size: 15px;
+      line-height: 18px;
+      .rabby-button-root {
+        width: 172px;
+        height: 44px;
+      }
+    }
+  }
+}

@@ -1,8 +1,10 @@
 import React, { ReactNode } from 'react';
 import IconQuestionMark from 'ui/assets/sign/tx/question-mark.svg';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 import clsx from 'clsx';
 import styles from './Table.module.css';
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const Table = ({
   children,
@@ -56,13 +58,14 @@ const Row = ({
     >
       {children}
       {tip && (
-        <TooltipWithMagnetArrow
-          inApproval
+        <Tooltip
+          getPopupContainer={getParentPopupContainer}
+          align={APPROVAL_TOOLTIP_ALIGN}
           title={tip}
-          overlayClassName="rectangle w-[max-content]"
+          classNames={{ root: 'w-[max-content]' }}
         >
           <img src={IconQuestionMark} className="icon icon-tip ml-6 inline" />
-        </TooltipWithMagnetArrow>
+        </Tooltip>
       )}
     </div>
   );

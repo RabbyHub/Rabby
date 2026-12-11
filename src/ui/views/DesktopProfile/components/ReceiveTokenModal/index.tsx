@@ -13,21 +13,23 @@ export const ReceiveTokenModal: React.FC<ModalProps> = (props) => {
       width={400}
       title={null}
       className="modal-support-darkmode"
-      bodyStyle={{
-        background: 'transparent',
-        maxHeight: '600px',
-        height: '600px',
-        padding: 0,
+      styles={{
+        body: {
+          background: 'transparent',
+          maxHeight: '600px',
+          height: '600px',
+          padding: 0,
+        },
+        mask: {
+          zIndex: 1000,
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
       }}
       closable={false}
-      maskClosable={true}
+      mask={{ closable: true }}
       footer={null}
       zIndex={1000}
-      maskStyle={{
-        zIndex: 1000,
-        backdropFilter: 'blur(8px)',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
-      }}
     >
       <Receive />
     </Modal>

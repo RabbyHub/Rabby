@@ -225,17 +225,17 @@ export const CustomTestnetAssetList: React.FC<Props> = ({
         </div>
       </div>
       <AddCustomNetworkModal
-        visible={isShowAddNetworkModal}
+        open={isShowAddNetworkModal}
         onCancel={() => {
           setIsShowAddNetworkModal(false);
         }}
         onChange={() => {
           refreshAsync();
         }}
-        destroyOnClose
+        destroyOnHidden
       />
       <AddCustomTokenModal
-        visible={isShowAddTokenModal}
+        open={isShowAddTokenModal}
         onCancel={() => {
           setIsShowAddTokenModal(false);
         }}
@@ -243,7 +243,7 @@ export const CustomTestnetAssetList: React.FC<Props> = ({
           setIsShowAddTokenModal(false);
           refreshAsync();
         }}
-        destroyOnClose
+        destroyOnHidden
       />
     </div>
   );

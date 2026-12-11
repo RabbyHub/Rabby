@@ -10,28 +10,27 @@ import { useTranslation } from 'react-i18next';
 
 export type TestnetChainWithRpcList = TestnetChain & { rpcList?: string[] };
 
-export const CustomTestnetItem = ({
-  className,
-  item,
-  onEdit,
-  onRemove,
-  onClick,
-  editable,
-  disabled,
-  loading,
-}: {
-  className?: string;
-  item: TestnetChainWithRpcList;
-  onEdit?: (item: TestnetChainWithRpcList) => void;
-  onRemove?: (item: TestnetChainWithRpcList) => void;
-  onClick?: (item: TestnetChainWithRpcList) => void;
-  editable?: boolean;
-  disabled?: boolean;
-  loading?: boolean;
-}) => {
+// Tooltip and Popover anchor their popup to this ref.
+export const CustomTestnetItem = React.forwardRef<
+  HTMLDivElement,
+  {
+    className?: string;
+    item: TestnetChainWithRpcList;
+    onEdit?: (item: TestnetChainWithRpcList) => void;
+    onRemove?: (item: TestnetChainWithRpcList) => void;
+    onClick?: (item: TestnetChainWithRpcList) => void;
+    editable?: boolean;
+    disabled?: boolean;
+    loading?: boolean;
+  }
+>(function CustomTestnetItem(
+  { className, item, onEdit, onRemove, onClick, editable, disabled, loading },
+  ref
+) {
   const { t } = useTranslation();
   return (
     <div
+      ref={ref}
       className={clsx(
         'flex items-center gap-[12px] px-[15px] py-[10px]',
         'border-[1px] border-transparent rounded-[6px]',
@@ -96,4 +95,4 @@ export const CustomTestnetItem = ({
       ) : null}
     </div>
   );
-};
+});

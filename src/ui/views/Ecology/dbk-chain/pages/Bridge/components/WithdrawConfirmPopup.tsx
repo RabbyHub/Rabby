@@ -60,13 +60,15 @@ export const WithdrawConfirmPopup = ({
           {t('page.ecology.dbk.bridge.WithdrawConfirmPopup.title')}
         </div>
       }
-      visible={visible}
-      height={560}
+      open={visible}
+      size={560}
       closable
       style={{ fontFamily: "'Lato', sans-serif" }}
-      bodyStyle={{
-        paddingTop: 8,
-        paddingBottom: 80,
+      styles={{
+        body: {
+          paddingTop: 8,
+          paddingBottom: 80,
+        },
       }}
       onCancel={onClose}
     >

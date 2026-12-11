@@ -109,11 +109,7 @@ const RuleResult = ({
             {collectList.length > 0 &&
               collectList.slice(0, 10).map((item) => (
                 <div className="collect-list-item" key={item.name}>
-                  <Tooltip
-                    title={item.name}
-                    placement="top"
-                    overlayClassName="rectangle"
-                  >
+                  <Tooltip title={item.name} placement="top">
                     <img src={item.logo_url} />
                   </Tooltip>
                 </div>

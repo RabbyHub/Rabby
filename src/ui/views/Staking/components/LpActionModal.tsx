@@ -72,7 +72,7 @@ import {
   readStakingContract,
 } from '../utils/tx';
 import { isFullUniv3Withdraw } from '../utils/univ3Withdraw';
-import './actionModal.less';
+import './actionModal.css';
 
 type LpAction = 'deposit' | 'withdraw' | 'claim';
 type V3PositionInputAvailability = TokenInputSide | 'both';
@@ -1661,7 +1661,7 @@ export const LpActionModal = ({
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       title={
         <ActionPopupTitle
           title={title}
@@ -1671,7 +1671,7 @@ export const LpActionModal = ({
         />
       }
       onCancel={handleCancel}
-      height={popupHeight}
+      size={popupHeight}
       closable={false}
       isNew
       isSupportDarkMode

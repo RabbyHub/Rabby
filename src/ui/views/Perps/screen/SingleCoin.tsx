@@ -838,7 +838,7 @@ export const PerpsSingleCoin = () => {
       <PerpsOpenPositionPopup
         currentAssetCtx={currentAssetCtx}
         activeAssetCtx={activeAssetCtx}
-        visible={openPositionVisible}
+        open={openPositionVisible}
         direction={positionDirection}
         maxNtlValue={Number(
           currentAssetCtx?.maxUsdValueSize || PERPS_MAX_NTL_VALUE
@@ -913,7 +913,7 @@ export const PerpsSingleCoin = () => {
       />
 
       <PerpsDepositAmountPopup
-        visible={amountVisible}
+        open={amountVisible}
         resetBridgeQuoteLoading={resetBridgeQuoteLoading}
         quoteLoading={quoteLoading}
         bridgeQuote={bridgeQuote}
@@ -945,7 +945,7 @@ export const PerpsSingleCoin = () => {
       />
 
       <EnableUnifiedAccountPopup
-        visible={enableUnifiedVisible}
+        open={enableUnifiedVisible}
         onCancel={() => setEnableUnifiedVisible(false)}
         onConfirm={async () => {
           const ok = await handleEnableUnifiedAccount();
@@ -960,7 +960,7 @@ export const PerpsSingleCoin = () => {
         }}
       />
       <SpotSwapPopup
-        visible={swapVisible}
+        open={swapVisible}
         targetAsset={swapTargetAsset}
         onDeposit={() => {
           // Stack deposit on top — keep swap popup (and its form state)

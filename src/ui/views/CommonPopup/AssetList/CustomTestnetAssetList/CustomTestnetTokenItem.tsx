@@ -1,9 +1,8 @@
 import { CustomTestnetToken } from '@/background/service/customTestnet';
 import IconUnknown from '@/ui/assets/token-default.svg';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { formatAmount, getUITypeName, openInTab } from '@/ui/utils';
 import { findChain } from '@/utils/chain';
-import { Image } from 'antd';
+import { Image, Tooltip } from 'antd';
 import clsx from 'clsx';
 import React, { useMemo } from 'react';
 import { TCell, TRow } from '../components/Table';
@@ -13,6 +12,7 @@ import { ReactComponent as RcIconExternal } from 'ui/assets/tokenDetail/IconJump
 import { ReactComponent as IconCopy } from 'ui/assets/tokenDetail/IconCopy.svg';
 import { getAddressScanLink } from '@/utils';
 import { copyAddress } from '@/ui/utils/clipboard';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 export interface Props {
   item: CustomTestnetToken;
   hideChain?: boolean;
@@ -34,16 +34,17 @@ export const TokenItemAsset: React.FC<Props> = ({ item, hideChain }) => {
           fallback={IconUnknown}
           preview={false}
         />
-        <TooltipWithMagnetArrow
+        <Tooltip
+          getPopupContainer={getParentPopupContainer}
           title={chain?.name}
-          className="rectangle w-[max-content]"
+          classNames={{ root: 'w-[max-content]' }}
         >
           <img
             className="w-16 h-16 absolute right-[-2px] bottom-[-2px] rounded-full"
             src={chain?.logo || IconUnknown}
             alt={chain?.name}
           />
-        </TooltipWithMagnetArrow>
+        </Tooltip>
       </div>
       <div className="overflow-hidden gap-2">
         <div className="text-r-neutral-title-1 text-15 font-medium leading-[16px] mb-[1px]">

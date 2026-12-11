@@ -50,7 +50,7 @@ export const DesktopTokenLabel: React.FC<Props> = ({
       </span>
       {isNft ? (
         <Modal
-          visible={visible}
+          open={visible}
           centered
           width={336}
           cancelText={null}
@@ -58,8 +58,10 @@ export const DesktopTokenLabel: React.FC<Props> = ({
           okText={null}
           footer={null}
           className="nft-modal"
-          maskStyle={{
-            backgroundColor: 'rgba(0, 0, 0, 0.6)',
+          styles={{
+            mask: {
+              backgroundColor: 'rgba(0, 0, 0, 0.6)',
+            },
           }}
           onCancel={() => setVisible(false)}
         >

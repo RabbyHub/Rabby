@@ -113,6 +113,7 @@ export const RevokeButton: React.FC<Props> = ({
       <Button
         loading={isRevokeLoading}
         className="w-[280px] h-[56px] text-[15px] leading-[18px] rounded-[16px] am-revoke-btn"
+        classNames={{ root: 'am-revoke-btn-root' }}
         type="primary"
         size="large"
         disabled={!revokeTxCount}
@@ -155,6 +156,7 @@ export const RevokeEIP7702Button = ({
       <Button
         loading={isRevokeLoading}
         className="w-[280px] h-[56px] text-[15px] leading-[18px] rounded-[16px] am-revoke-btn"
+        classNames={{ root: 'am-revoke-btn-root' }}
         type="primary"
         size="large"
         disabled={!selectedCount}

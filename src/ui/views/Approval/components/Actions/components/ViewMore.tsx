@@ -79,12 +79,14 @@ const ViewMore = (
       )}
       <Popup
         isNew
-        visible={popupVisible}
+        open={popupVisible}
         closable
         onClose={() => setPopupVisible(false)}
-        contentWrapperStyle={{
-          maxHeight: `${height}px`,
-          height: 'auto',
+        styles={{
+          wrapper: {
+            maxHeight: `${height}px`,
+            height: 'auto',
+          },
         }}
       >
         <div className={styles.popupContainer}>

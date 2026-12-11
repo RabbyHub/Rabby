@@ -363,7 +363,6 @@ const PositionTpSlContent: React.FC<ContentProps> = ({
 
   const positionHint = (
     <Tooltip
-      overlayClassName="rectangle"
       placement="top"
       title={t('page.perpsPro.positionTpSl.introPositionDesc')}
     >
@@ -589,20 +588,26 @@ export const PositionTpSlModal: React.FC<PositionTpSlModalProps> = ({
 
   return (
     <Modal
-      visible={visible}
+      open={visible}
       onCancel={handleMaskClose}
       footer={null}
       closable={false}
       centered
-      destroyOnClose
+      destroyOnHidden
       width={480}
-      bodyStyle={{ padding: 0, maxHeight: 'unset' }}
-      maskStyle={{
-        zIndex: 1000,
-        backdropFilter: 'blur(8px)',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+      styles={{
+        body: { padding: 0, maxHeight: 'unset' },
+        mask: {
+          zIndex: 1000,
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
       }}
       className="modal-support-darkmode desktop-perps-modal-surface"
+      classNames={{
+        container: 'desktop-perps-modal-surface-container',
+        close: 'desktop-perps-modal-surface-close',
+      }}
     >
       <div
         onMouseDownCapture={() => {

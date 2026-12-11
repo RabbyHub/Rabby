@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'qrcode.react';
-import { Input, message } from 'antd';
+import { ConfigProvider, Input, message } from 'antd';
+import { NO_SLOT_CLASSES } from '@/ui/style/antdTheme';
 import IconSuccess from 'ui/assets/success.svg';
 import IconBridgeChange from 'ui/assets/bridgechange.svg';
 import IconQRCodeRefresh from 'ui/assets/qrcoderefresh.svg';
@@ -129,13 +130,18 @@ const ScanCopyQRCode: React.FC<Props> = ({
               <Spin />
             </div>
           ) : (
-            <Input.TextArea
-              className="h-[200px] w-[336px] p-16 block bg-r-neutral-card1 rounded-[8px] text-r-neutral-body"
-              spellCheck={false}
-              value={qrcodeURL}
-              disabled={true}
-              prefixCls="url-container-textarea"
-            />
+            // Its own prefixCls keeps this textarea out of antd's and the
+            // project's input styles, so it drops the global textarea classes
+            // too.
+            <ConfigProvider textArea={NO_SLOT_CLASSES}>
+              <Input.TextArea
+                className="h-[200px] w-[336px] p-16 block bg-r-neutral-card1 rounded-[8px] text-r-neutral-body"
+                spellCheck={false}
+                value={qrcodeURL}
+                disabled={true}
+                prefixCls="url-container-textarea"
+              />
+            </ConfigProvider>
           )}
           <ThemeIcon
             src={RcIconRefresh}

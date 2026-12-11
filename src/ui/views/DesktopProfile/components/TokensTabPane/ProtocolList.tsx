@@ -186,7 +186,9 @@ const ProtocolItem = ({
           >
             {protocol.id === 'hyperliquid' && isShowPerpsInvite ? (
               <Tooltip
-                overlayClassName="app-chain-tooltip rectangle addressType__tooltip"
+                classNames={{
+                  root: 'app-chain-tooltip addressType__tooltip',
+                }}
                 title={t('component.ChainItem.hyperliquidCode')}
               >
                 <span
@@ -213,7 +215,9 @@ const ProtocolItem = ({
 
             {!!isAppChain && (
               <Tooltip
-                overlayClassName="app-chain-tooltip rectangle addressType__tooltip"
+                classNames={{
+                  root: 'app-chain-tooltip addressType__tooltip',
+                }}
                 title={t('component.ChainItem.appChain', {
                   chain: protocol.name,
                 })}

@@ -7,6 +7,13 @@ import { SettingData, MAX_ACCOUNT_COUNT } from './AdvancedSettings';
 import { HDManagerStateContext } from './utils';
 import { useTranslation } from 'react-i18next';
 
+// The slots `.HDManager .tabs` in index.css styles.
+const TABS_CLASS_NAMES = {
+  header: 'hd-manager-tabs-header',
+  item: 'hd-manager-tabs-item',
+  indicator: 'hd-manager-tabs-indicator',
+};
+
 interface Props {
   setting: SettingData;
   loading: boolean;
@@ -60,31 +67,35 @@ export const MainContainer: React.FC<Props> = ({
       activeKey={tab}
       onChange={(active) => setTab(active as any)}
       className="tabs"
-    >
-      <Tabs.TabPane
-        tab={t('page.newAddress.hd.addressesIn', [HDName])}
-        key="hd"
-      >
-        <AddressesInHD
-          setting={setting}
-          loading={loading}
-          preventLoading={preventLoading}
-        />
-      </Tabs.TabPane>
-      <Tabs.TabPane
-        tab={t('page.newAddress.hd.addressesInRabby', [
-          loading ? '' : ` (${filterCurrentAccounts.length})`,
-        ])}
-        key="rabby"
-        disabled={loading}
-      >
-        <AddressesInRabby
-          type={setting.type}
-          startNo={setting.startNo}
-          loading={loading}
-          data={filterCurrentAccounts}
-        />
-      </Tabs.TabPane>
-    </Tabs>
+      classNames={TABS_CLASS_NAMES}
+      items={[
+        {
+          key: 'hd',
+          label: t('page.newAddress.hd.addressesIn', [HDName]),
+          children: (
+            <AddressesInHD
+              setting={setting}
+              loading={loading}
+              preventLoading={preventLoading}
+            />
+          ),
+        },
+        {
+          key: 'rabby',
+          label: t('page.newAddress.hd.addressesInRabby', [
+            loading ? '' : ` (${filterCurrentAccounts.length})`,
+          ]),
+          disabled: loading,
+          children: (
+            <AddressesInRabby
+              type={setting.type}
+              startNo={setting.startNo}
+              loading={loading}
+              data={filterCurrentAccounts}
+            />
+          ),
+        },
+      ]}
+    />
   );
 };

@@ -1,6 +1,5 @@
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { getOriginFromUrl } from '@/utils';
-import { message } from 'antd';
+import { message, Tooltip } from 'antd';
 import { ConnectedSite } from 'background/service/permission';
 import clsx from 'clsx';
 import { CHAINS_ENUM, KEYRING_TYPE } from 'consts';
@@ -21,6 +20,7 @@ import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import GnosisWrongChainAlertBar from '../GnosisWrongChainAlertBar';
 import { useGnosisNetworks } from '@/ui/hooks/useGnosisNetworks';
 import styles from './index.module.css';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface CurrentConnectionProps {
   onChainChange?: (chain: CHAINS_ENUM) => void;
@@ -182,11 +182,11 @@ export const CurrentConnection = memo((props: CurrentConnectionProps) => {
                     className="site-icon rounded-[28px]"
                   ></FallbackSiteLogo>
                   {site.isMetamaskMode ? (
-                    <TooltipWithMagnetArrow
+                    <Tooltip
+                      getPopupContainer={getParentPopupContainer}
                       placement="top"
-                      overlayClassName="rectangle"
                       align={{
-                        offset: [0, 4],
+                        offset: [0, -4],
                       }}
                       title={t(
                         'page.dashboard.recentConnection.metamaskModeTooltipNew'
@@ -195,7 +195,7 @@ export const CurrentConnection = memo((props: CurrentConnectionProps) => {
                       <div className="absolute top-[-4px] right-[-4px] text-r-neutral-title-2">
                         <img src={IconMetamaskMode} alt="metamask mode"></img>
                       </div>
-                    </TooltipWithMagnetArrow>
+                    </Tooltip>
                   ) : null}
                 </div>
                 <div className="site-content">
@@ -267,11 +267,11 @@ export const CurrentConnection = memo((props: CurrentConnectionProps) => {
                   className="site-icon rounded-[28px]"
                 ></FallbackSiteLogo>
                 {site.isMetamaskMode ? (
-                  <TooltipWithMagnetArrow
+                  <Tooltip
+                    getPopupContainer={getParentPopupContainer}
                     placement="top"
-                    overlayClassName="rectangle"
                     align={{
-                      offset: [0, 4],
+                      offset: [0, -4],
                     }}
                     title={t(
                       'page.dashboard.recentConnection.metamaskModeTooltipNew'
@@ -280,7 +280,7 @@ export const CurrentConnection = memo((props: CurrentConnectionProps) => {
                     <div className="absolute top-[-4px] right-[-4px] text-r-neutral-title-2">
                       <img src={IconMetamaskMode} alt="metamask mode"></img>
                     </div>
-                  </TooltipWithMagnetArrow>
+                  </Tooltip>
                 ) : null}
                 {chain ? (
                   <div className="absolute bottom-[-3px] right-[-3px]">

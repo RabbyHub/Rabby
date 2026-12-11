@@ -2,7 +2,7 @@ import React from 'react';
 import { ReactComponent as RcIconArrowRight } from 'ui/assets/dashboard/settings/icon-right-arrow.svg';
 import { ReactComponent as RcIconInfoCC } from 'ui/assets/info-cc.svg';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
-import { TooltipV6 } from '@/ui/component/Tooltip/TooltipV6';
+import { Tooltip } from 'antd';
 
 export const SettingArrowIcon = () => (
   <ThemeIcon src={RcIconArrowRight} className="w-16 h-16" />
@@ -54,9 +54,9 @@ export const TitleWithInfoTooltip = ({
       {head}
       <span className="whitespace-nowrap">
         {tail}
-        <TooltipV6 overlayClassName="rectangle" title={tooltip}>
+        <Tooltip title={tooltip}>
           <RcIconInfoCC className="inline-block align-middle ml-[4px] w-[14px] h-[14px] text-r-neutral-foot hover:text-r-blue-default" />
-        </TooltipV6>
+        </Tooltip>
       </span>
     </span>
   );

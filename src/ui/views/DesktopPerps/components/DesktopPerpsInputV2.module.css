@@ -6,7 +6,7 @@
   }
 
   /* With prefix/suffix (affix wrapper) */
-  &:global(.ant-input-affix-wrapper) {
+  &.affix {
     border-radius: 6px;
     border: none;
     background: var(--rb-neutral-bg-5, #fff);
@@ -20,7 +20,7 @@
       border-color: var(--rb-brand-default, #7084ff);
     }
 
-    & :global(.ant-input) {
+    & .field {
       background: transparent;
       border: none;
       border-radius: 0;
@@ -33,14 +33,16 @@
         opacity: 1;
       }
     }
+  }
 
-    &:global(.text-right) :global(.ant-input) {
+  &:global(.ant-input-affix-wrapper) {
+    &:global(.text-right) :global(.rabby-input-input) {
       text-align: right;
     }
   }
 
   /* Without prefix/suffix (plain input) */
-  &:global(.ant-input) {
+  &:global(.rabby-input-input) {
     border-radius: 6px;
     border: none;
     background: var(--rb-neutral-bg-5, #fff);

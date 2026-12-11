@@ -1,6 +1,6 @@
 /* Dropdown menus on the Perps pro page (Figma 165065:93924): bg-1 surface with
    a 1px line border; 28px rows that fill with bg-5 on hover. */
-.menu:global(.ant-dropdown-menu) {
+.menu.root {
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--rb-neutral-line);
@@ -9,7 +9,7 @@
   box-shadow: 0 16px 12px rgba(0, 0, 0, 0.1);
 }
 
-.menu:global(.ant-dropdown-menu) :global(.ant-dropdown-menu-item) {
+.menu.root .item {
   height: 28px;
   padding: 0 8px;
   color: var(--rb-neutral-body);
@@ -18,8 +18,7 @@
   line-height: 28px;
 }
 
-.menu:global(.ant-dropdown-menu) :global(.ant-dropdown-menu-item:hover),
-.menu:global(.ant-dropdown-menu)
-  :global(.ant-dropdown-menu-item.ant-dropdown-menu-item-active) {
+.menu.root .item:hover,
+.menu.root .item:global(.ant-dropdown-menu-item-active) {
   background: var(--rb-neutral-bg-5);
 }

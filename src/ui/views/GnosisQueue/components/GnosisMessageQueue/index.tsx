@@ -6,7 +6,7 @@ import { SafeMessage } from '@rabby-wallet/gnosis-sdk';
 import clsx from 'clsx';
 import { CHAINS_ENUM } from 'consts';
 import { sortBy } from 'lodash';
-import moment from 'moment';
+import dayjs from 'dayjs';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWallet } from 'ui/utils';
@@ -38,7 +38,7 @@ const getTabs = (
     res,
     (item) => -(item?.count || 0),
     (item) => {
-      return -moment(item?.messages?.[0]?.created || 0).valueOf();
+      return -dayjs(item?.messages?.[0]?.created || 0).valueOf();
     }
   );
 };

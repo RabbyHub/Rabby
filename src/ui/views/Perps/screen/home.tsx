@@ -307,18 +307,15 @@ export const Perps: React.FC = () => {
     const modal = Modal.info({
       width: 360,
       closable: false,
-      maskClosable: true,
+      mask: { closable: true },
       centered: true,
       title: null,
       className: clsx(
-        'perps-bridge-swap-modal perps-close-all-position-modal',
+        'perps-bridge-swap-modal perps-close-all-position-modal perps-flush-confirm-modal',
         isDarkTheme
           ? 'perps-bridge-swap-modal-dark'
           : 'perps-bridge-swap-modal-light'
       ),
-      bodyStyle: {
-        padding: 0,
-      },
       content: (
         <>
           <div
@@ -513,7 +510,7 @@ export const Perps: React.FC = () => {
         )}
       </div>
       <PerpsLoginPopup
-        visible={loginVisible}
+        open={loginVisible}
         onLogin={async (account) => {
           await login(account);
           setLoginVisible(false);
@@ -524,7 +521,7 @@ export const Perps: React.FC = () => {
         perpsAccount={currentPerpsAccount}
       />
       <PerpsLogoutPopup
-        visible={logoutVisible}
+        open={logoutVisible}
         account={currentPerpsAccount}
         onLogout={() => {
           logout(currentPerpsAccount?.address || '');
@@ -535,7 +532,7 @@ export const Perps: React.FC = () => {
         }}
       />
       <EnableUnifiedAccountPopup
-        visible={enableUnifiedVisible}
+        open={enableUnifiedVisible}
         onCancel={() => {
           setEnableUnifiedVisible(false);
           setPendingSwapAfterEnable(false);
@@ -552,7 +549,7 @@ export const Perps: React.FC = () => {
         }}
       />
       <SpotSwapPopup
-        visible={swapVisible}
+        open={swapVisible}
         sourceAsset={swapSourceAsset}
         targetAsset={swapTargetAsset}
         disableSwitch={!!swapTargetAsset}
@@ -568,7 +565,7 @@ export const Perps: React.FC = () => {
       />
       <PerpsDepositAmountPopup
         resetBridgeQuoteLoading={resetBridgeQuoteLoading}
-        visible={amountVisible}
+        open={amountVisible}
         miniTxs={miniTxs}
         quoteLoading={quoteLoading}
         bridgeQuote={bridgeQuote}
@@ -586,13 +583,13 @@ export const Perps: React.FC = () => {
         handleSignDepositDirect={handleSignDepositDirect}
       />
       <PerpsWithdrawPopup
-        visible={withdrawVisible}
+        open={withdrawVisible}
         currentPerpsAccount={currentPerpsAccount}
         handleWithdraw={handleWithdraw}
         onClose={() => setWithdrawVisible(false)}
       />
       <NewUserProcessPopup
-        visible={newUserProcessVisible}
+        open={newUserProcessVisible}
         onCancel={async () => {
           setNewUserProcessVisible(false);
         }}

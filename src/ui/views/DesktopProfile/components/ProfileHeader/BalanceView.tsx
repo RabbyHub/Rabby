@@ -137,7 +137,10 @@ export const BalanceView: React.FC<{
                 {isLoading ? (
                   <Skeleton.Input
                     active
-                    className="w-[200px] h-[53px] rounded block"
+                    classNames={{
+                      root: 'w-[200px] h-[53px] rounded block',
+                      content: 'w-[200px] h-[53px] rounded block',
+                    }}
                   />
                 ) : (
                   <div>
@@ -224,7 +227,10 @@ export const BalanceView: React.FC<{
               <div className="flex mt-[14px]">
                 <Skeleton.Input
                   active
-                  className="m-auto w-[400px] h-[104px] rounded block"
+                  classNames={{
+                    root: 'm-auto w-[400px] h-[104px] rounded block',
+                    content: 'm-auto w-[400px] h-[104px] rounded block',
+                  }}
                 />
               </div>
             )}

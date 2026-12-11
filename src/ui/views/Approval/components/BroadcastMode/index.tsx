@@ -1,6 +1,6 @@
 import { KEYRING_CATEGORY } from '@/constant';
 import { Checkbox, Popup } from '@/ui/component';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 import { useWallet } from '@/ui/utils';
 import { CHAINS_ENUM } from '@/types/chain';
 import { TxPushType } from '@rabby-wallet/rabby-api/dist/types';
@@ -222,10 +222,10 @@ export const BroadcastMode = ({
       <Popup
         isNew
         placement="bottom"
-        height="265px"
-        visible={drawerVisible}
+        size="265px"
+        open={drawerVisible}
         onClose={() => setDrawerVisible(false)}
-        maskClosable
+        mask={{ closable: true }}
         closable
         title={t('page.signTx.BroadcastMode.title')}
         className="broadcast-mode-popup"
@@ -233,15 +233,14 @@ export const BroadcastMode = ({
       >
         <div className={styles.optionList}>
           {options.map((option) => (
-            <TooltipWithMagnetArrow
-              inApproval
+            <Tooltip
               title={option.tips || ''}
-              className="rectangle w-[max-content]"
+              classNames={{ root: 'w-[max-content]' }}
               align={{
-                offset: [0, 34],
+                offset: [0, 26],
               }}
               placement="top"
-              arrowPointAtCenter
+              arrow={{ pointAtCenter: true }}
               key={option.value}
             >
               <div
@@ -265,7 +264,7 @@ export const BroadcastMode = ({
                   />
                 </div>
               </div>
-            </TooltipWithMagnetArrow>
+            </Tooltip>
           ))}
         </div>
       </Popup>

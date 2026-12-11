@@ -7,27 +7,42 @@ const TokenItemSkeleton: React.FC = () => {
       <div className="gap-x-12 flex items-center">
         <Skeleton.Input
           active
-          className="rounded-full w-[32px] h-[32px] bg-r-neutral-card-2"
+          classNames={{
+            root: 'rounded-full w-[32px] h-[32px] bg-r-neutral-card-2',
+            content: 'rounded-full w-[32px] h-[32px] bg-r-neutral-card-2',
+          }}
         />
         <div className="gap-y-4 flex flex-col">
           <Skeleton.Input
             active
-            className="bg-r-neutral-card-2 rounded-[2px] w-[40px] h-[18px]"
+            classNames={{
+              root: 'bg-r-neutral-card-2 rounded-[2px] w-[40px] h-[18px]',
+              content: 'bg-r-neutral-card-2 rounded-[2px] w-[40px] h-[18px]',
+            }}
           />
           <Skeleton.Input
             active
-            className="bg-r-neutral-card-2 rounded-[2px] w-[80px] h-[15px]"
+            classNames={{
+              root: 'bg-r-neutral-card-2 rounded-[2px] w-[80px] h-[15px]',
+              content: 'bg-r-neutral-card-2 rounded-[2px] w-[80px] h-[15px]',
+            }}
           />
         </div>
       </div>
       <div className="gap-y-2 flex flex-col items-end">
         <Skeleton.Input
           active
-          className="bg-r-neutral-card-2 rounded-[2px] w-[80px] h-[18px]"
+          classNames={{
+            root: 'bg-r-neutral-card-2 rounded-[2px] w-[80px] h-[18px]',
+            content: 'bg-r-neutral-card-2 rounded-[2px] w-[80px] h-[18px]',
+          }}
         />
         <Skeleton.Input
           active
-          className="bg-r-neutral-card-2 rounded-[2px] w-[120px] h-[15px]"
+          classNames={{
+            root: 'bg-r-neutral-card-2 rounded-[2px] w-[120px] h-[15px]',
+            content: 'bg-r-neutral-card-2 rounded-[2px] w-[120px] h-[15px]',
+          }}
         />
       </div>
     </div>
@@ -52,23 +67,37 @@ export const TokenListViewSkeleton: React.FC<{
       <div className="flex">
         <Skeleton.Input
           active
-          className="bg-r-neutral-card-2 rounded-[6px] w-[160px] h-[32px] mr-[auto]"
+          classNames={{
+            root:
+              'bg-r-neutral-card-2 rounded-[6px] w-[160px] h-[32px] mr-[auto]',
+            content:
+              'bg-r-neutral-card-2 rounded-[6px] w-[160px] h-[32px] mr-[auto]',
+          }}
         />
         {isTestnet ? (
           <div className="flex gap-[12px] items-center">
             <Skeleton.Input
               active
-              className="bg-r-neutral-card-2 rounded-[6px] w-[82px] h-[32px] "
+              classNames={{
+                root: 'bg-r-neutral-card-2 rounded-[6px] w-[82px] h-[32px]',
+                content: 'bg-r-neutral-card-2 rounded-[6px] w-[82px] h-[32px]',
+              }}
             />
             <Skeleton.Input
               active
-              className="bg-r-neutral-card-2 rounded-[6px] w-[82px] h-[32px] "
+              classNames={{
+                root: 'bg-r-neutral-card-2 rounded-[6px] w-[82px] h-[32px]',
+                content: 'bg-r-neutral-card-2 rounded-[6px] w-[82px] h-[32px]',
+              }}
             />
           </div>
         ) : (
           <Skeleton.Input
             active
-            className="bg-r-neutral-card-2 rounded-[6px] w-[100px] h-[32px] "
+            classNames={{
+              root: 'bg-r-neutral-card-2 rounded-[6px] w-[100px] h-[32px]',
+              content: 'bg-r-neutral-card-2 rounded-[6px] w-[100px] h-[32px]',
+            }}
           />
         )}
       </div>

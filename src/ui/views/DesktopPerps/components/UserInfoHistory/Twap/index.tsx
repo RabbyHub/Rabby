@@ -1,7 +1,7 @@
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import React, { useCallback, useMemo, useState } from 'react';
 import { CommonTable } from '../CommonTable';
-import { ColumnType } from 'antd/lib/table';
+import { ColumnType } from 'antd/es/table';
 import { UserTwapSliceFill } from '@rabby-wallet/hyperliquid-sdk';
 import clsx from 'clsx';
 import dayjs from 'dayjs';
@@ -744,7 +744,7 @@ export const Twap: React.FC = () => {
             expandable={{
               expandedRowKeys,
               expandedRowRender,
-              expandIconColumnIndex: -1,
+              showExpandColumn: false,
             }}
           />
         )}

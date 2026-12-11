@@ -1,14 +1,5 @@
 .warper {
-  & :global(.ant-form-item) {
-    margin-bottom: 16px;
-  }
-  & :global(.ant-form-item-label > label) {
-    color: var(--r-neutral-body, #3e495e);
-    font-size: 13px;
-    line-height: 16px;
-  }
-
-  & :global(.ant-input) {
+  & .input {
     height: 52px;
     width: 100%;
     margin-left: auto;
@@ -26,20 +17,20 @@
       border-color: var(--r-blue-default, #7084ff);
     }
   }
-  & :global(.ant-input[disabled]) {
+  & :global(.rabby-input-input[disabled]) {
     background: var(--r-neutral-card2, #f2f4f7);
     border-color: transparent;
     &:hover {
       border-color: transparent;
     }
   }
-  & :global(.ant-form-item-has-error .ant-input),
-  & :global(.ant-form-item-has-error .ant-input:hover) {
+  & :global(.ant-form-item-has-error .rabby-input-input),
+  & :global(.ant-form-item-has-error .rabby-input-input:hover) {
     border: 1px solid var(--r-red-default, #e34935);
     background-color: transparent;
   }
 
-  & :global(.ant-form-item-explain.ant-form-item-explain-error) {
+  & :global(.rabby-form-help.ant-form-item-explain-error) {
     color: var(--r-red-default, #e34935);
     font-size: 13px;
     line-height: 16px;

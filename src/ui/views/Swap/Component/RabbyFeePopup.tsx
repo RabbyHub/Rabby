@@ -78,17 +78,19 @@ export const RabbyFeePopup = ({
   }, [type, dexName, feeDexDesc]);
   return (
     <Popup
-      visible={visible}
+      open={visible}
       title={null}
-      height={height}
+      size={height}
       isSupportDarkMode
       isNew
       onCancel={onClose}
-      bodyStyle={{
-        paddingTop: hasSwapDexFee ? 20 : 32,
-        paddingBottom: 20,
-        display: 'flex',
-        flexDirection: 'column',
+      styles={{
+        body: {
+          paddingTop: hasSwapDexFee ? 20 : 32,
+          paddingBottom: 20,
+          display: 'flex',
+          flexDirection: 'column',
+        },
       }}
       getContainer={getContainer}
     >

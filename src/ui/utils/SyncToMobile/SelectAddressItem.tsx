@@ -15,7 +15,6 @@ import { ReactComponent as IconChecked } from '@/ui/assets/sync-to-mobile/checke
 import clsx from 'clsx';
 import { cn } from '@/ui/utils/cn';
 import { isNil } from 'lodash';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { BAN_REASONS } from './SelectAddressModal';
 
 export const SelectAddressItem: React.FC<{
@@ -47,8 +46,7 @@ export const SelectAddressItem: React.FC<{
   };
 
   return (
-    <TooltipWithMagnetArrow
-      className="rectangle"
+    <Tooltip
       title={
         disabled === BAN_REASONS.NOT_ALLOWED
           ? t('page.syncToMobile.disableSelectAddress', {
@@ -108,7 +106,6 @@ export const SelectAddressItem: React.FC<{
               )}
               {onClick && whitelistEnable && isInWhiteList && (
                 <Tooltip
-                  overlayClassName="rectangle"
                   placement="top"
                   title={t('component.Contact.AddressItem.whitelistedTip')}
                 >
@@ -141,6 +138,6 @@ export const SelectAddressItem: React.FC<{
         </div>
         <div>{checked ? <IconChecked /> : <IconUnCheck />}</div>
       </div>
-    </TooltipWithMagnetArrow>
+    </Tooltip>
   );
 };

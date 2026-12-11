@@ -91,7 +91,7 @@ export const RevokeActionLedgerButton: React.FC<{
       <Modal
         className="confirm-revoke-modal ledger-modal"
         width={400}
-        visible={visibleLedgerConnectModal}
+        open={visibleLedgerConnectModal}
         onCancel={() => setVisibleLedgerConnectModal(false)}
         title={t('page.dashboard.hd.ledgerIsDisconnected')}
       >
@@ -99,11 +99,7 @@ export const RevokeActionLedgerButton: React.FC<{
       </Modal>
       <div className="flex justify-center flex-col items-center mt-40">
         {task.status === 'idle' && (
-          <Button
-            type="ghost"
-            className={buttonGhostClass}
-            onClick={task.start}
-          >
+          <Button ghost className={buttonGhostClass} onClick={task.start}>
             <CommonAccount
               icon={LegerIcon}
               className="items-center justify-center"

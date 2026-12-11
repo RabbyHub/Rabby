@@ -3,7 +3,7 @@ import React, { useMemo, useState, useRef, useEffect } from 'react';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { ProfileHeader } from './components/ProfileHeader';
-import { BackTop, Tabs } from 'antd';
+import { Tabs } from 'antd';
 import { useHistory, useLocation } from 'react-router-dom';
 import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { SendTokenModal } from './components/SendTokenModal';
@@ -25,7 +25,8 @@ import { GnosisQueueModal } from './components/GnosisQueueModal';
 import { ApprovalsTabPane } from './components/ApprovalsTabPane';
 import { AddressDetailModal } from './components/AddressDetailModal';
 import { AddressBackupModal } from './components/AddressBackupModal';
-import { RcIconBackTopCC, RcIconQueueCC } from '@/ui/assets/desktop/profile';
+import { BackTopButton } from './components/BackTopButton';
+import { RcIconQueueCC } from '@/ui/assets/desktop/profile';
 import TopShortcut, {
   PORTFOLIO_LIST_ID,
   TOP_SHORTCUT_SLOT_ID,
@@ -297,94 +298,85 @@ const DesktopProfileContent: React.FC<DesktopProfileProps> = ({
                         </>
                       ),
                     }}
-                  >
-                    <Tabs.TabPane
-                      tab={t('page.desktopProfile.tabs.tokens')}
-                      key="tokens"
-                    >
-                      <TokenTab
-                        searchValue={searchValue}
-                        setSearchValue={setSearchValue}
-                        isTokensLoading={
-                          !!isTokensLoading ||
-                          (!!lpTokenMode && !!isAllTokenLoading)
-                        }
-                        isNoResults={isNoResults}
-                        sortTokens={sortTokens}
-                        hasTokens={!!hasTokens}
-                        lpTokenMode={lpTokenMode}
-                        setLpTokenMode={setLpTokenMode}
-                        selectChainId={chainInfo?.serverId}
-                      />
-                    </Tabs.TabPane>
-                    <Tabs.TabPane
-                      tab={t('page.desktopProfile.tabs.defi')}
-                      key="difi"
-                    >
-                      <>
-                        <DIFITab
-                          onProjectOverviewListChange={
-                            setCacheProjectOverviewList
-                          }
-                          appIds={appIds}
-                          displayPortfolios={displayPortfolios}
-                          currentPortfolioNetWorth={currentPortfolioNetWorth}
-                          isLoading={
-                            !!isTokensLoading ||
-                            !!isPortfoliosLoading ||
-                            !!isAppPortfoliosLoading
-                          }
-                          isNoResults={isNoResults}
-                          removeProtocol={removeProtocol}
-                        />
-                      </>
-                    </Tabs.TabPane>
-                    <Tabs.TabPane tab="NFTs" key="nft">
-                      <NFTTabPane selectChainId={chainInfo?.serverId} />
-                    </Tabs.TabPane>
-                    <Tabs.TabPane
-                      tab={t('page.desktopProfile.tabs.transactions')}
-                      key="transactions"
-                    >
-                      <TransactionsTabPane
-                        selectChainId={chainInfo?.serverId}
-                        scrollContainerRef={scrollContainerRef}
-                      />
-                    </Tabs.TabPane>
-                    <Tabs.TabPane
-                      tab={t('page.desktopProfile.tabs.approvals')}
-                      key="approvals"
-                    >
-                      <ApprovalsTabPane
-                        isDesktop={true}
-                        desktopChain={chain}
-                        key={`${currentAccount?.address}-${currentAccount?.type}`}
-                      />
-                    </Tabs.TabPane>
-                  </Tabs>
+                    items={[
+                      {
+                        key: 'tokens',
+                        label: t('page.desktopProfile.tabs.tokens'),
+                        children: (
+                          <TokenTab
+                            searchValue={searchValue}
+                            setSearchValue={setSearchValue}
+                            isTokensLoading={
+                              !!isTokensLoading ||
+                              (!!lpTokenMode && !!isAllTokenLoading)
+                            }
+                            isNoResults={isNoResults}
+                            sortTokens={sortTokens}
+                            hasTokens={!!hasTokens}
+                            lpTokenMode={lpTokenMode}
+                            setLpTokenMode={setLpTokenMode}
+                            selectChainId={chainInfo?.serverId}
+                          />
+                        ),
+                      },
+                      {
+                        key: 'difi',
+                        label: t('page.desktopProfile.tabs.defi'),
+                        children: (
+                          <>
+                            <DIFITab
+                              onProjectOverviewListChange={
+                                setCacheProjectOverviewList
+                              }
+                              appIds={appIds}
+                              displayPortfolios={displayPortfolios}
+                              currentPortfolioNetWorth={
+                                currentPortfolioNetWorth
+                              }
+                              isLoading={
+                                !!isTokensLoading ||
+                                !!isPortfoliosLoading ||
+                                !!isAppPortfoliosLoading
+                              }
+                              isNoResults={isNoResults}
+                              removeProtocol={removeProtocol}
+                            />
+                          </>
+                        ),
+                      },
+                      {
+                        key: 'nft',
+                        label: 'NFTs',
+                        children: (
+                          <NFTTabPane selectChainId={chainInfo?.serverId} />
+                        ),
+                      },
+                      {
+                        key: 'transactions',
+                        label: t('page.desktopProfile.tabs.transactions'),
+                        children: (
+                          <TransactionsTabPane
+                            selectChainId={chainInfo?.serverId}
+                            scrollContainerRef={scrollContainerRef}
+                          />
+                        ),
+                      },
+                      {
+                        key: 'approvals',
+                        label: t('page.desktopProfile.tabs.approvals'),
+                        children: (
+                          <ApprovalsTabPane
+                            isDesktop={true}
+                            desktopChain={chain}
+                            key={`${currentAccount?.address}-${currentAccount?.type}`}
+                          />
+                        ),
+                      },
+                    ]}
+                  />
                 </div>
                 <div className="flex justify-end px-[20px]">
-                  <BackTop
-                    target={() => scrollContainerRef.current || window}
-                    style={{
-                      bottom: 32,
-                      zIndex: 100,
-                      right: 'initial',
-                    }}
-                  >
-                    <div
-                      className={clsx(
-                        'flex items-center justify-center w-[32px] h-[32px] rounded-full',
-                        'bg-rb-neutral-bg-1 dark:bg-rb-neutral-bg-4',
-                        'text-rb-neutral-foot'
-                      )}
-                      style={{
-                        boxShadow: '0 2px 8px 0 rgba(0, 0, 0, 0.12)',
-                      }}
-                    >
-                      <RcIconBackTopCC />
-                    </div>
-                  </BackTop>
+                  <BackTopButton scrollContainerRef={scrollContainerRef} />
                 </div>
               </main>
             </div>
@@ -406,13 +398,13 @@ const DesktopProfileContent: React.FC<DesktopProfileProps> = ({
         </aside>
       </DesktopPageWrap>
       <SendTokenModal
-        visible={action === 'send'}
+        open={action === 'send'}
         onCancel={() => {
           history.replace(history.location.pathname);
         }}
       />
       <SwapTokenModal
-        visible={action === 'swap' || action === 'bridge'}
+        open={action === 'swap' || action === 'bridge'}
         action={action as 'swap' | 'bridge'}
         onCancel={() => {
           history.replace(history.location.pathname);
@@ -426,47 +418,47 @@ const DesktopProfileContent: React.FC<DesktopProfileProps> = ({
         destroyOnClose
       /> */}
       <SendNftModal
-        visible={action === 'send-nft'}
+        open={action === 'send-nft'}
         onCancel={() => {
           history.replace(history.location.pathname);
         }}
-        destroyOnClose
+        destroyOnHidden
       />
       <ReceiveTokenModal
-        visible={action === 'receive'}
+        open={action === 'receive'}
         onCancel={() => {
           history.replace(history.location.pathname);
         }}
-        destroyOnClose
+        destroyOnHidden
       />
       <SignatureRecordModal
-        visible={action === 'activities'}
+        open={action === 'activities'}
         onCancel={() => {
           history.replace(history.location.pathname);
         }}
-        destroyOnClose
+        destroyOnHidden
       />
       <GnosisQueueModal
-        visible={action === 'gnosis-queue'}
+        open={action === 'gnosis-queue'}
         onCancel={() => {
           history.replace(history.location.pathname);
         }}
-        destroyOnClose
+        destroyOnHidden
       />
 
       <AddressDetailModal
-        visible={action === 'address-detail'}
+        open={action === 'address-detail'}
         onCancel={() => {
           history.replace(history.location.pathname);
         }}
-        destroyOnClose
+        destroyOnHidden
       />
       <AddressBackupModal
-        visible={action === 'address-backup'}
+        open={action === 'address-backup'}
         onCancel={() => {
           history.replace(history.location.pathname);
         }}
-        destroyOnClose
+        destroyOnHidden
       />
     </>
   );

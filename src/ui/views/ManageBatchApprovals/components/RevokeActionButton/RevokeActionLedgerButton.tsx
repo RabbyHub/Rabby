@@ -89,8 +89,8 @@ export const RevokeActionLedgerButton: React.FC<{
   return (
     <>
       <Popup
-        height={320}
-        visible={visibleLedgerConnectModal}
+        size={320}
+        open={visibleLedgerConnectModal}
         closable
         onCancel={() => {
           // setDirectSigning(false);
@@ -98,8 +98,10 @@ export const RevokeActionLedgerButton: React.FC<{
           // props.onCancel?.();
         }}
         title={t('page.dashboard.hd.ledgerIsDisconnected')}
-        maskStyle={{
-          backgroundColor: 'transparent',
+        styles={{
+          mask: {
+            backgroundColor: 'transparent',
+          },
         }}
         // getContainer={getContainer}
         push={false}
@@ -150,15 +152,18 @@ export const RevokeActionLedgerButton: React.FC<{
       </div>
 
       <Popup
-        height={72}
+        size={72}
         open={task.status === 'active'}
-        maskStyle={{
-          backgroundColor: 'transparent',
+        styles={{
+          mask: {
+            backgroundColor: 'transparent',
+          },
+          body: {
+            padding: 0,
+          },
         }}
         // getContainer={getContainer}
-        bodyStyle={{
-          padding: 0,
-        }}
+
         push={false}
         onCancel={() => {
           task.pause();

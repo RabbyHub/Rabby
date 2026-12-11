@@ -198,13 +198,13 @@ export const EditMarginPopup: React.FC<EditMarginPopupProps> = ({
   return (
     <Popup
       placement="bottom"
-      height={564}
+      size={564}
       isSupportDarkMode
-      bodyStyle={{ padding: 0 }}
-      destroyOnClose
+      styles={{ body: { padding: 0 } }}
+      destroyOnHidden
       push={false}
       closable
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
     >
       <div className="flex flex-col h-full bg-r-neutral-bg2 rounded-t-[16px]">

@@ -211,11 +211,11 @@ const SettingsSheet = ({
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       onCancel={onClose}
       getContainer={getContainer}
-      height={540}
-      bodyStyle={{ padding: 0 }}
+      size={540}
+      styles={{ body: { padding: 0 } }}
       isSupportDarkMode
       isNew
       closable={false}

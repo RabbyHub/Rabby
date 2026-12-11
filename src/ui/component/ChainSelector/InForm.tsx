@@ -76,7 +76,12 @@ export const ChainRender = ({
             className="bg-r-neutral-card2 w-[18px] h-[18px] rounded-full"
             size={18}
           />
-          <Skeleton.Input className="bg-r-neutral-card2 w-[94px] h-[18px] rounded-[2px]" />
+          <Skeleton.Input
+            classNames={{
+              root: 'bg-r-neutral-card2 w-[94px] h-[18px] rounded-[2px]',
+              content: 'bg-r-neutral-card2 w-[94px] h-[18px] rounded-[2px]',
+            }}
+          />
         </>
       ) : (
         <>
@@ -91,7 +96,7 @@ export const ChainRender = ({
               )}
               showCustomRPCToolTip
               tooltipProps={{
-                visible: swap || bridge ? false : undefined,
+                open: swap || bridge ? false : undefined,
               }}
             />
           )}
@@ -201,7 +206,7 @@ const ChainSelectorInForm = React.forwardRef<
             okText: t('global.proceedButton'),
             cancelText: t('global.cancelButton'),
             cancelButtonProps: {
-              type: 'ghost',
+              ghost: true,
               className: 'text-r-blue-default border-r-blue-default',
             },
             onOk() {

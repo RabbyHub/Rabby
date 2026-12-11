@@ -185,25 +185,29 @@ export const SelectAddressList = ({
         return <div className="h-[1px]" />;
       }
       return (
-        <AccountItem
-          loading={
-            loadingAddress?.address === account.address &&
-            loadingAddress?.type === account.type
-          }
-          onChange={handleChange}
-          account={account}
-          info={info}
-          isCurrent={
-            isSameAddress(account.address, currentAccount?.address || '') &&
-            account.type === currentAccount?.type
-          }
-          isLastUsed={
-            !loadingAddress &&
-            isSameAddress(account.address, lastUsedAccount?.address || '') &&
-            account.type === lastUsedAccount?.type
-          }
-          isLogin={!!currentAccount}
-        />
+        // Padding, not a margin on the row. A margin collapses out of the
+        // wrapper Virtuoso measures, which then sizes every row 12px short.
+        <div className="pb-12">
+          <AccountItem
+            loading={
+              loadingAddress?.address === account.address &&
+              loadingAddress?.type === account.type
+            }
+            onChange={handleChange}
+            account={account}
+            info={info}
+            isCurrent={
+              isSameAddress(account.address, currentAccount?.address || '') &&
+              account.type === currentAccount?.type
+            }
+            isLastUsed={
+              !loadingAddress &&
+              isSameAddress(account.address, lastUsedAccount?.address || '') &&
+              account.type === lastUsedAccount?.type
+            }
+            isLogin={!!currentAccount}
+          />
+        </div>
       );
     },
     [data.list, handleChange, currentAccount, lastUsedAccount, loadingAddress]
@@ -229,27 +233,52 @@ export const SelectAddressList = ({
                   <div className="gap-x-12 flex items-center">
                     <Skeleton.Input
                       active
-                      className="rounded-full w-[24px] h-[24px] bg-r-neutral-bg-1"
+                      classNames={{
+                        root:
+                          'rounded-full w-[24px] h-[24px] bg-r-neutral-bg-1',
+                        content:
+                          'rounded-full w-[24px] h-[24px] bg-r-neutral-bg-1',
+                      }}
                     />
                     <div className="gap-y-[4px] flex flex-col">
                       <Skeleton.Input
                         active
-                        className="bg-r-neutral-bg-1 rounded-[2px] w-[84px] h-[13px]"
+                        classNames={{
+                          root:
+                            'bg-r-neutral-bg-1 rounded-[2px] w-[84px] h-[13px]',
+                          content:
+                            'bg-r-neutral-bg-1 rounded-[2px] w-[84px] h-[13px]',
+                        }}
                       />
                       <Skeleton.Input
                         active
-                        className="bg-r-neutral-bg-1 rounded-[2px] w-[52px] h-[13px]"
+                        classNames={{
+                          root:
+                            'bg-r-neutral-bg-1 rounded-[2px] w-[52px] h-[13px]',
+                          content:
+                            'bg-r-neutral-bg-1 rounded-[2px] w-[52px] h-[13px]',
+                        }}
                       />
                     </div>
                   </div>
                   <div className="gap-y-[4px] flex flex-col items-end">
                     <Skeleton.Input
                       active
-                      className="bg-r-neutral-bg-1 rounded-[2px] w-[84px] h-[13px]"
+                      classNames={{
+                        root:
+                          'bg-r-neutral-bg-1 rounded-[2px] w-[84px] h-[13px]',
+                        content:
+                          'bg-r-neutral-bg-1 rounded-[2px] w-[84px] h-[13px]',
+                      }}
                     />
                     <Skeleton.Input
                       active
-                      className="bg-r-neutral-bg-1 rounded-[2px] w-[52px] h-[13px]"
+                      classNames={{
+                        root:
+                          'bg-r-neutral-bg-1 rounded-[2px] w-[52px] h-[13px]',
+                        content:
+                          'bg-r-neutral-bg-1 rounded-[2px] w-[52px] h-[13px]',
+                      }}
                     />
                   </div>
                 </div>
@@ -346,7 +375,7 @@ function AccountItem(props: {
       py={0}
       right={RightArea}
       bgColor="var(--r-neutral-card1, #FFF)"
-      className="h-[56px] rounded-[6px] mb-12"
+      className="h-[56px] rounded-[6px]"
       left={
         <img
           src={addressTypeIcon}

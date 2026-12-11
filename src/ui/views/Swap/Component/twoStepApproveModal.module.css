@@ -1,5 +1,5 @@
 /* Confirm modal for the two-step approve flow; shared by Swap and Bridge. */
-.modal :global(.ant-modal-content) {
+.modal :global(.rabby-modal-container) {
   background: #fff;
 }
 
@@ -15,7 +15,7 @@
   justify-content: center;
 }
 
-.modal :global(.ant-modal-confirm-btns) :global(.ant-btn-primary) {
+.modal :global(.ant-modal-confirm-btns) :global(.rabby-button-primary) {
   width: 260px;
   height: 40px;
 }

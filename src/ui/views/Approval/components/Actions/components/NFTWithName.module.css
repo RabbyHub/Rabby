@@ -11,7 +11,7 @@
   border: none;
 }
 
-.wrapper :global(.nft-item-avatar) :global(.ant-image) img {
+.wrapper :global(.nft-item-avatar) :global(.rabby-image-root) img {
   border-radius: 2px;
 }
 

@@ -102,9 +102,10 @@ export const TokenItemAsset: React.FC<Props> = ({
         />
         <Tooltip
           title={chain?.name}
-          overlayClassName="rectangle"
-          overlayStyle={{
-            padding: 0,
+          styles={{
+            root: {
+              padding: 0,
+            },
           }}
           mouseEnterDelay={0}
         >
@@ -177,9 +178,10 @@ export const TestnetTokenItemAsset: React.FC<TestnetTokenItemProps> = ({
         />
         <Tooltip
           title={chain?.name}
-          overlayClassName="rectangle"
-          overlayStyle={{
-            padding: 0,
+          styles={{
+            root: {
+              padding: 0,
+            },
           }}
           mouseEnterDelay={0}
         >

@@ -40,9 +40,9 @@ const UserListDrawer = ({
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       onClose={onClose}
-      height="340"
+      size="340"
       closable
       title={t('page.connect.manageWhiteBlackList')}
       className="user-list-drawer"

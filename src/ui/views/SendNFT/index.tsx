@@ -21,7 +21,7 @@ import { useWallet, openInTab, getUiType } from 'ui/utils';
 import { PageHeader, AddressViewer, Copy } from 'ui/component';
 import NumberInput from '@/ui/component/NFTNumberInput';
 import NFTAvatar from 'ui/views/Dashboard/components/NFT/NFTAvatar';
-import './style.less';
+import './style.css';
 import { filterRbiSource, useRbiSource } from '@/ui/utils/ga-event';
 import { ReactComponent as RcIconExternal } from 'ui/assets/icon-share-currentcolor.svg';
 import { RcIconJumpBoldCC } from '@/ui/assets/dashboard';
@@ -624,7 +624,7 @@ const SendNFT = () => {
         </PageHeader>
         <Form
           form={form}
-          onFinish={handleSubmit}
+          onFinish={(values) => handleSubmit(values)}
           initialValues={{
             to: toAddress,
             amount: getInitialAmount(),

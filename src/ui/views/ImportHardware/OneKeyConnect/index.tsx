@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { URDecoder } from '@ngraveio/bc-ur';
 import QRCodeReader from 'ui/component/QRCodeReader';
 import { useWallet } from 'ui/utils';
-import './style.less';
+import './style.css';
 import * as Sentry from '@sentry/browser';
 import {
   HARDWARE_KEYRING_TYPES,
@@ -62,7 +62,7 @@ const OneKeyConnect = () => {
         content: t('page.newAddress.unableToImport.description', [brand]),
         okText: t('global.ok'),
         centered: true,
-        maskClosable: true,
+        mask: { closable: true },
         className: 'text-center modal-support-darkmode',
       });
       return false;

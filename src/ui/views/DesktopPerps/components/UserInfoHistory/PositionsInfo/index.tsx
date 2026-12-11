@@ -2,7 +2,7 @@ import { usePerpsStore } from '@/ui/state/perps';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
 import { Button, Modal, Tooltip } from 'antd';
-import { ColumnType } from 'antd/lib/table';
+import { ColumnType } from 'antd/es/table';
 import clsx from 'clsx';
 import { cn } from '@/ui/utils/cn';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -217,7 +217,7 @@ export const PositionsInfo: React.FC = () => {
     const modal = Modal.info({
       width: 400,
       closable: false,
-      maskClosable: true,
+      mask: { closable: true },
       centered: true,
       title: null,
       icon: null,
@@ -445,7 +445,6 @@ export const PositionsInfo: React.FC = () => {
             <div className="flex items-center gap-[4px]">
               {new BigNumber(record.liquidationPx).gt(0) ? (
                 <Tooltip
-                  overlayClassName="rectangle"
                   title={
                     record.direction === 'Long'
                       ? t('page.perpsPro.userInfo.distanceRiskTag.goingDown', {

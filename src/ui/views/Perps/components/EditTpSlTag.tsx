@@ -358,7 +358,7 @@ export const EditTpSlTag: React.FC<EditTpSlTagProps> = ({
       )}
 
       <Modal
-        visible={modalVisible}
+        open={modalVisible}
         onCancel={() => !loading && setModalVisible(false)}
         width={352}
         footer={null}
@@ -369,10 +369,12 @@ export const EditTpSlTag: React.FC<EditTpSlTagProps> = ({
             : 'perps-bridge-swap-modal-light'
         )}
         centered
-        bodyStyle={{
-          background: 'var(--r-neutral-card-2, #F5F6FA)',
+        styles={{
+          body: {
+            background: 'var(--r-neutral-card-2, #F5F6FA)',
+          },
         }}
-        destroyOnClose
+        destroyOnHidden
         closeIcon={
           <RcIconClose className="w-20 h-20 text-rb-neutral-secondary" />
         }

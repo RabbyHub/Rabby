@@ -22,7 +22,7 @@ import { formatUsdValue, useWallet } from 'ui/utils';
 import { abstractTokenToTokenItem, getTokenSymbol } from 'ui/utils/token';
 import TokenSelector, { TokenSelectorProps } from '../TokenSelector';
 import TokenWithChain from '../TokenWithChain';
-import './style.less';
+import './style.css';
 import { normalizeInputNumber } from '@/constant/regexp';
 import { SendMaxButton } from '@/ui/views/SendToken/components/MaxButton';
 import { useTranslation } from 'react-i18next';
@@ -238,7 +238,7 @@ const TokenAmountInput = ({
           okText: t('global.proceedButton'),
           cancelText: t('global.cancelButton'),
           cancelButtonProps: {
-            type: 'ghost',
+            ghost: true,
             className: 'text-r-blue-default border-r-blue-default',
           },
           onOk() {
@@ -449,6 +449,7 @@ const TokenAmountInput = ({
                     'h-[36px]',
                     insufficientError && 'text-rabby-red-default'
                   )}
+                  classNames={{ input: 'token-amount-input__input' }}
                   autoFocus
                   value={actualInputValue}
                   size="large"
@@ -468,7 +469,14 @@ const TokenAmountInput = ({
                 className="bg-r-neutral-line w-[24px] h-[24px] rounded-full"
                 size={24}
               />
-              <Skeleton.Input className="bg-r-neutral-line w-[58px] h-[20px] rounded-[2px] ml-[6px] mr-[6px]" />
+              <Skeleton.Input
+                classNames={{
+                  root:
+                    'bg-r-neutral-line w-[58px] h-[20px] rounded-[2px] ml-[6px] mr-[6px]',
+                  content:
+                    'bg-r-neutral-line w-[58px] h-[20px] rounded-[2px] ml-[6px] mr-[6px]',
+                }}
+              />
             </>
           ) : (
             <>

@@ -29,7 +29,7 @@ import TabWhitelist from './components/TabWhitelist';
 const unimportedBalancesCache: Record<string, number> = {};
 const queue = new PQueue({ interval: 1000, intervalCap: 8, concurrency: 8 }); // 每秒最多5个
 
-import './style.less';
+import './style.css';
 import TabImported from './components/TabImported';
 import { useThemeMode } from '@/ui/hooks/usePreference';
 import {
@@ -355,66 +355,70 @@ const SelectToAddress = () => {
         {!inputingAddress && (
           <Tabs
             className="w-full select-to-address-tabs overflow-hidden"
+            classNames={{
+              header: 'select-to-address-tabs-header',
+              item: 'select-to-address-tabs-item pt-4 pb-8 px-0',
+              body: 'static',
+              indicator: 'h-2 rounded-t-[4px]',
+            }}
             centered
             activeKey={focusTab}
             onChange={(key: any) => setFocusTab(key)}
             animated={false}
-          >
-            <Tabs.TabPane
-              key="whitelist"
-              // forceRender
-              tab={
-                <div
-                  className={clsx(
-                    'flex flex-row items-center justify-center',
-                    focusTab === 'whitelist'
-                      ? 'text-r-neutral-title1 font-semibold'
-                      : 'text-r-neutral-foot'
-                  )}
-                >
-                  <RcWhitelistGuardCC
-                    width={18}
-                    height={18}
+            items={[
+              {
+                key: 'whitelist',
+                label: (
+                  <div
                     className={clsx(
-                      'mr-[4px]',
+                      'flex flex-row items-center justify-center',
                       focusTab === 'whitelist'
-                        ? 'text-r-green-default'
-                        : isDarkTheme
-                        ? 'text-r-neutral-foot'
+                        ? 'text-r-neutral-title1 font-semibold'
                         : 'text-r-neutral-foot'
                     )}
+                  >
+                    <RcWhitelistGuardCC
+                      width={18}
+                      height={18}
+                      className={clsx(
+                        'mr-[4px]',
+                        focusTab === 'whitelist'
+                          ? 'text-r-green-default'
+                          : isDarkTheme
+                          ? 'text-r-neutral-foot'
+                          : 'text-r-neutral-foot'
+                      )}
+                    />
+                    {t('page.selectToAddress.tabs.whitelist')}
+                  </div>
+                ),
+                children: (
+                  <TabWhitelist
+                    unimportedBalances={unimportedBalances}
+                    handleChange={handleConfirmAccount}
+                    onManagePwdForNonWhitelistedTx={() => {
+                      setIsShowNonWhitelistedTxPwdModal(true);
+                    }}
                   />
-                  {t('page.selectToAddress.tabs.whitelist')}
-                </div>
-              }
-            >
-              <TabWhitelist
-                unimportedBalances={unimportedBalances}
-                handleChange={handleConfirmAccount}
-                onManagePwdForNonWhitelistedTx={() => {
-                  setIsShowNonWhitelistedTxPwdModal(true);
-                }}
-              />
-            </Tabs.TabPane>
-
-            <Tabs.TabPane
-              key="imported"
-              // forceRender
-              tab={
-                <span
-                  className={clsx(
-                    focusTab === 'imported'
-                      ? 'text-r-neutral-title1 font-semibold'
-                      : 'text-r-neutral-foot'
-                  )}
-                >
-                  {t('page.selectToAddress.tabs.imported')}
-                </span>
-              }
-            >
-              <TabImported handleChange={handleSelectAccount} />
-            </Tabs.TabPane>
-          </Tabs>
+                ),
+              },
+              {
+                key: 'imported',
+                label: (
+                  <span
+                    className={clsx(
+                      focusTab === 'imported'
+                        ? 'text-r-neutral-title1 font-semibold'
+                        : 'text-r-neutral-foot'
+                    )}
+                  >
+                    {t('page.selectToAddress.tabs.imported')}
+                  </span>
+                ),
+                children: <TabImported handleChange={handleSelectAccount} />,
+              },
+            ]}
+          />
         )}
       </div>
       <PwdForNonWhitelistedTxModal

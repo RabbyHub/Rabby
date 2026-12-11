@@ -30,7 +30,7 @@
   border-color: var(--r-neutral-line);
 }
 
-.container :global(.custom-input .ant-input) {
+.container :global(.custom-input .rabby-input-input) {
   color: var(--r-neutral-title1, #192945);
   font-size: 13px;
   line-height: 16px;
@@ -44,20 +44,18 @@
   margin: 0;
 }
 
-.container :global(.custom-input .ant-input-suffix) {
+.container :global(.custom-input .rabby-input-suffix) {
   color: var(--r-neutral-foot, #6a7587);
   font-size: 13px;
   line-height: 16px;
   font-weight: 500;
 }
 
-.container
-  :global(.custom-select.custom-select.ant-select-disabled
-    .ant-select-selector) {
+.container :global(.custom-select.custom-select.ant-select-disabled) {
   background: transparent;
 }
 
-.container :global(.custom-select.custom-select .ant-select-selector) {
+.container :global(.custom-select.custom-select) {
   border-radius: 8px;
   border: 1px solid var(--r-neutral-line, #e0e5ec);
   width: 160px;
@@ -65,25 +63,20 @@
   background-color: transparent;
 }
 
-.container
-  :global(.custom-select.custom-select
-    .ant-select-selector
-    .ant-select-selection-item) {
+.container :global(.custom-select.custom-select .rabby-select-content) {
   line-height: 44px;
   color: var(--r-neutral-title1, #192945);
   font-size: 15px;
   font-weight: 500;
 }
 
-.container :global(.custom-select.custom-select .ant-select-arrow) {
+.container :global(.custom-select.custom-select .rabby-select-suffix) {
   width: 16px;
   height: 16px;
   top: 50%;
 }
 
-.container
-  :global(.custom-select.custom-select.ant-select-focused
-    .ant-select-selector) {
+.container :global(.custom-select.custom-select.ant-select-focused) {
   border: 1px solid var(--r-blue-default, #4c65ff);
   background: var(--r-blue-light1, #edf0ff);
 }

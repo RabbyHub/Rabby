@@ -1,5 +1,5 @@
 import React, { useMemo, ReactNode, useState, useEffect } from 'react';
-import { message } from 'antd';
+import { message, Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Chain, TokenItem } from 'background/service/openapi';
 import AddressMemo from './AddressMemo';
@@ -19,7 +19,6 @@ import IconFake from 'ui/assets/sign/tx/token-fake.svg';
 import { ReactComponent as IconAddressCopy } from 'ui/assets/icon-copy-cc.svg';
 import { ReactComponent as IconExternal } from 'ui/assets/icon-share-currentcolor.svg';
 import { ReactComponent as IconArrowRight } from 'ui/assets/sign/arrow-right-lite.svg';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import AccountAlias from '../../AccountAlias';
 import { getAddressScanLink } from '@/utils';
 import { findChain } from '@/utils/chain';
@@ -27,6 +26,8 @@ import clsx from 'clsx';
 import { copyAddress } from '@/ui/utils/clipboard';
 import { useSignStore } from '@/ui/state/sign';
 import styles from './Values.module.css';
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const Boolean = ({ value }: { value: boolean }) => {
   return <>{value ? 'Yes' : 'No'}</>;
@@ -283,22 +284,24 @@ const TokenLabel = ({
       })}
     >
       {isFake && (
-        <TooltipWithMagnetArrow
-          inApproval
-          overlayClassName="rectangle w-[max-content]"
+        <Tooltip
+          getPopupContainer={getParentPopupContainer}
+          align={APPROVAL_TOOLTIP_ALIGN}
+          classNames={{ root: 'w-[max-content]' }}
           title={t('page.signTx.fakeTokenAlert')}
         >
           <img src={IconFake} className="icon icon-fake w-12" />
-        </TooltipWithMagnetArrow>
+        </Tooltip>
       )}
       {isScam && (
-        <TooltipWithMagnetArrow
-          inApproval
-          overlayClassName="rectangle w-[max-content]"
+        <Tooltip
+          getPopupContainer={getParentPopupContainer}
+          align={APPROVAL_TOOLTIP_ALIGN}
+          classNames={{ root: 'w-[max-content]' }}
           title={t('page.signTx.scamTokenAlert')}
         >
           <img src={IconScam} className="icon icon-scam w-14" />
-        </TooltipWithMagnetArrow>
+        </Tooltip>
       )}
     </div>
   );
@@ -319,16 +322,17 @@ const Address = ({
 }) => {
   return (
     <div className={clsx(styles.address, 'value-address relative')}>
-      <TooltipWithMagnetArrow
-        inApproval
+      <Tooltip
+        getPopupContainer={getParentPopupContainer}
+        align={APPROVAL_TOOLTIP_ALIGN}
         title={address}
-        className="rectangle w-[max-content]"
+        classNames={{ root: 'w-[max-content]' }}
       >
         <div className="address-box" id={id}>
           {ellipsis(address)}
           <IconArrowRight className="icon-arrow-right" />
         </div>
-      </TooltipWithMagnetArrow>
+      </Tooltip>
     </div>
   );
 };
@@ -359,10 +363,11 @@ const AddressWithCopy = ({
 
   return (
     <div className={clsx(styles.address, 'value-address relative')} id={id}>
-      <TooltipWithMagnetArrow
-        inApproval
+      <Tooltip
+        getPopupContainer={getParentPopupContainer}
+        align={APPROVAL_TOOLTIP_ALIGN}
         title={address}
-        className="rectangle w-[max-content]"
+        classNames={{ root: 'w-[max-content]' }}
       >
         <span
           className={clsx({
@@ -372,7 +377,7 @@ const AddressWithCopy = ({
         >
           {ellipsis(address)}
         </span>
-      </TooltipWithMagnetArrow>
+      </Tooltip>
       <div className="flex items-center" {...hoverToolbarProps}>
         {chain && (
           <IconExternal

@@ -69,29 +69,27 @@ export const GasAccountHeader: React.FC<{
         }
       }
       selectable={false}
-    >
-      {menuItems.map((item, index) => (
-        <Menu.Item
-          key={item.key}
-          className={clsx(
-            'px-12 h-[44px] bg-r-neutral-card1 flex items-center',
-            index < menuItems.length - 1 &&
-              'border-b-[0.5px] border-solid border-rabby-neutral-line'
-          )}
-          onClick={item.onClick}
-        >
+      items={menuItems.map((item, index) => ({
+        key: item.key,
+        className: clsx(
+          'px-12 h-[44px] bg-r-neutral-card1 flex items-center',
+          index < menuItems.length - 1 &&
+            'border-b-[0.5px] border-solid border-rabby-neutral-line'
+        ),
+        onClick: item.onClick,
+        label: (
           <div className="flex items-center gap-[6px]">
             {item.icon}
             <span className={item.labelClassName}>{item.label}</span>
           </div>
-        </Menu.Item>
-      ))}
-    </Menu>
+        ),
+      }))}
+    />
   );
 
   return (
     <div className="flex items-center gap-20 absolute bottom-0 right-0">
-      <Dropdown overlay={menu} mouseLeaveDelay={0.3}>
+      <Dropdown popupRender={() => menu} mouseLeaveDelay={0.3}>
         <RcIconMore viewBox="0 0 20 20" className="w-20 h-20 cursor-pointer" />
       </Dropdown>
     </div>

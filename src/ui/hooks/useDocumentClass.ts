@@ -6,7 +6,7 @@ const mountedCounts = new Map<string, number>();
  * Keeps `className` on <html> while at least one mounted caller has `active`
  * set. Use it for styles that must reach outside a component (antd portals,
  * body), with the rules written under that class in a .module.css:
- * `.globalActive :global(.ant-tooltip-arrow) { ... }`.
+ * `.globalActive :global(.rabby-tooltip-arrow) { ... }`.
  *
  * Counted per class, so several instances of the same component can mount
  * and unmount in any order.

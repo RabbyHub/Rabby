@@ -1,0 +1,1028 @@
+/*
+ * antd 6 gives `.ant-spin` to the wrapper of a Spin with children too (antd 4's
+ * `.ant-spin-nested-loading`) and resets its text there. The indicator is
+ * `.ant-spin-section`; the wrapper inherits like antd 4's did.
+ */
+.rabby-spin-root:not(.rabby-spin-section) {
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.rabby-spin-section {
+  line-height: 1;
+  .ant-spin-dot {
+    display: block;
+  }
+}
+
+.rabby-input-input {
+  border-radius: 6px;
+  &[type='password'] {
+    letter-spacing: 4px;
+    &::placeholder {
+      letter-spacing: normal;
+    }
+  }
+}
+
+/*---------------------
+        btn
+---------------------*/
+
+.rabby-button-root {
+  border-radius: 6px;
+
+  & > .ant-btn-loading-icon .anticon {
+    display: block;
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+
+  /*
+   * antd's CSS sits in a cascade layer below this file, so its own ghost
+   * and danger rules can no longer outrank these by specificity, as they did
+   * in antd 4. `:where()` leaves those buttons to antd without raising the
+   * specificity that feature styles override.
+   */
+  &:where(:not(.rabby-button-primary.ant-btn-background-ghost)):hover {
+    color: #fff;
+    border-color: transparent;
+  }
+
+  &::before {
+    display: block;
+    content: ' ';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-color: rgba(45, 48, 51, 0.1);
+    opacity: 0;
+    transition: opacity 0.2s ease-in-out;
+  }
+}
+
+.rabby-button-primary:where(:not(.ant-btn-background-ghost, .ant-btn-dangerous)) {
+  background-color: var(--r-blue-default, #7084ff);
+  border-color: var(--r-blue-default);
+  &:hover,
+  &:focus {
+    background-color: var(--r-blue-default, #7084ff);
+    border-color: var(--r-blue-default, #7084ff);
+    box-shadow: 0px 8px 16px rgba(134, 151, 255, 0.3);
+  }
+
+  &[disabled],
+  &[disabled]:hover,
+  &[disabled]:focus,
+  &[disabled]:active {
+    color: var(--r-neutral-title-2, #fff);
+    background-color: var(--r-blue-disable, rgba(219, 224, 255, 1));
+    border-color: var(--r-blue-disable, rgba(219, 224, 255, 1));
+  }
+}
+/*---------------------
+        message
+---------------------*/
+.rabby-message-list {
+  top: 55px;
+  z-index: 1500;
+  /* antd 6 pads the list by 24px; antd 4 padded each notice by 8px. */
+  --notification-margin-edge: 8px;
+  &:has(.toast-message-2025-center) {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  /* antd only places messages at the top; anchor the list bottom-right. */
+  &:has(.toast-right-bottom-wrapper) {
+    top: auto;
+    right: 24px;
+    bottom: 36px;
+    left: auto;
+    height: auto;
+    transform: none;
+
+    .rabby-message-root {
+      right: 0;
+      left: auto;
+      transform: none;
+    }
+  }
+}
+.rabby-message-root {
+  /* v4 spaced only .anticon icons, so a custom icon such as <i /> took no room. */
+  .rabby-message-wrapper {
+    gap: 0;
+  }
+  .rabby-message-icon .anticon {
+    margin-right: 8px;
+  }
+  /* antd 6 sets the title's own color and size; v4 text took the type's. */
+  .rabby-message-title {
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .ant-message-success {
+    color: #27c193;
+    font-size: 12px;
+    line-height: 16px;
+    .icon-success {
+      width: 12px;
+      height: 12px;
+      margin-right: 10px;
+    }
+  }
+  .ant-message-error {
+    color: #fff;
+    .rabby-message-title {
+      word-break: break-all;
+    }
+  }
+}
+.rabby-message-root.toast-message-2025 {
+  display: inline-flex;
+  justify-content: center;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  align-items: center;
+  border-radius: 2px;
+  background: var(--r-neutral-black, #000);
+
+  .anticon {
+    top: 0;
+  }
+
+  .rabby-message-title {
+    line-height: 1;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--r-neutral-title-2, #fff);
+  }
+}
+
+/*---------------------
+        modal
+---------------------*/
+/* antd v4's modal paddings. */
+.rabby-modal-header {
+  padding: 16px 16px 0;
+}
+.ant-modal-body,
+.ant-modal-confirm .ant-modal-body {
+  padding: 20px 16px 24px;
+}
+.rabby-modal-footer {
+  padding: 10px 16px;
+}
+.rabby-modal-mask {
+  background-color: var(--rabby-custom-ant-modal-mask);
+}
+/*
+ * A modal with nothing focusable in it takes focus itself when it opens; antd 4
+ * drew no ring for that.
+ */
+.ant-modal:focus-visible {
+  outline: none;
+}
+
+.modal-support-darkmode,
+.modal-support-darkmode.ant-modal-confirm-error {
+  .rabby-modal-header,
+  .rabby-modal-container {
+    background: var(--r-neutral-bg-1, #3d4251);
+  }
+
+  .ant-modal-confirm-body .ant-modal-confirm-content {
+    /*
+     * background-color: var(--r-neutral-card-2, rgba(255, 255, 255, 0.06));
+     * background: var(--r-neutral-bg-1, #3D4251);
+     */
+  }
+
+  .ant-modal-confirm-title,
+  .ant-modal-confirm-body .ant-modal-confirm-title,
+  .ant-modal-confirm-body .ant-modal-confirm-content {
+    color: var(--r-neutral-title-1, #f7fafc);
+  }
+
+  .ant-modal-close-x .anticon-close svg {
+    color: var(--r-neutral-foot, #6a7587);
+  }
+}
+
+.rabby-modal-container {
+  border: 1.5px solid var(--r-neutral-line);
+  border-radius: 6px;
+  overflow: hidden;
+
+  .ant-modal-close-x {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+/*
+ * antd 4 sized the close button by its 54px `-x` box in the corner, and the
+ * modal styles here resize that box. antd 6 fixes a 32px button 12px in and
+ * fills it on hover.
+ */
+.rabby-modal-close {
+  top: 0;
+  inset-inline-end: 0;
+  width: auto;
+  height: auto;
+  &:hover,
+  &:active {
+    background-color: transparent;
+  }
+}
+.ant-modal-close-x {
+  width: 54px;
+  height: 54px;
+  line-height: 54px;
+}
+/*
+ * The title's color and size are Modal tokens (antdTheme.ts). Its weight is the
+ * global `fontWeightStrong`, which set on Modal would reach the modal's content.
+ */
+.rabby-modal-title {
+  font-weight: 500;
+  text-align: center;
+}
+.ant-modal-confirm-body {
+  .anticon.anticon-info-circle,
+  .anticon.anticon-exclamation-circle {
+    display: none;
+  }
+  /*
+   * antd 6 wraps the title and content in a column that it narrows for the
+   * icon, hidden or not, and spaces with a row gap. The content keeps its own
+   * margin-top, as in antd 4.
+   */
+  .anticon.anticon-info-circle + .ant-modal-confirm-paragraph,
+  .anticon.anticon-exclamation-circle + .ant-modal-confirm-paragraph {
+    max-width: 100%;
+  }
+  .ant-modal-confirm-paragraph {
+    row-gap: 0;
+  }
+  .ant-modal-confirm-title {
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 23px;
+    text-align: center;
+
+    color: var(--r-neutral-title-1);
+  }
+  .ant-modal-confirm-content {
+    margin-top: 20px;
+    color: var(--r-neutral-body);
+    background-color: var(--r-neutral-bg-1);
+    padding: 18px 12px;
+    border-radius: 6px;
+    margin-left: 0 !important;
+    white-space: pre-wrap;
+  }
+}
+
+.ant-modal-confirm-body-wrapper {
+  .ant-modal-confirm-btns {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    .rabby-button-root {
+      min-width: 144px;
+      font-size: 15px;
+      font-weight: 500;
+      height: 44px;
+    }
+  }
+}
+.ant-modal-confirm.single-btn {
+  .ant-modal-confirm-btns {
+    justify-content: center;
+  }
+}
+
+.ant-modal {
+  .ant-modal-body {
+    max-height: 500px;
+    overflow: auto;
+    overflow: -moz-scrollbars-none;
+    &::-webkit-scrollbar {
+      display: none !important;
+    }
+  }
+  .rabby-drawer-body {
+    &::-webkit-scrollbar {
+      display: none !important;
+    }
+  }
+}
+
+.ant-modal-confirm-error {
+  .rabby-modal-container {
+    background: var(--r-neutral-bg-1, #fff);
+  }
+  .anticon-close-circle {
+    display: none;
+  }
+  .anticon-close-circle + .ant-modal-confirm-paragraph {
+    max-width: 100%;
+  }
+  .ant-modal-confirm-btns {
+    justify-content: center;
+  }
+}
+
+.ant-modal-confirm-info {
+  .ant-modal-confirm-content {
+    max-height: 365px;
+    overflow: auto;
+  }
+}
+
+/*---------------------
+        form
+---------------------*/
+.ant-form-item {
+  &.ant-form-item-with-help {
+    margin-bottom: 0;
+  }
+}
+.rabby-form-help,
+.rabby-form-extra {
+  font-size: 12px;
+  line-height: 12px;
+  margin-top: 8px;
+}
+
+.ant-form-item-control-input {
+  min-height: 14px;
+}
+
+/*---------------------
+        Switch
+---------------------*/
+.rabby-switch-root {
+  background: #b4bdcc;
+
+  &.ant-switch-small {
+    height: 14px;
+    line-height: 14px;
+    .rabby-switch-indicator {
+      top: 1px;
+      left: 1px;
+    }
+
+    &[aria-checked='true'] .rabby-switch-indicator {
+      left: calc(100% - 12px - 1px);
+    }
+  }
+}
+
+:where(.rabby-switch-root):disabled {
+  background: rgba(180, 189, 204, 0.3);
+  /* antd 4's value. antd 6 uses its global opacityLoading (0.65) here. */
+  opacity: 0.4;
+}
+
+:where(.rabby-switch-root)[aria-checked='true'] {
+  background-color: #27c193;
+}
+
+/*---------------------
+      Checkbox
+---------------------*/
+.rabby-checkbox-icon {
+  border-radius: 100%;
+  overflow: hidden;
+  border: none;
+  background-color: var(--r-neutral-line);
+}
+
+.ant-checkbox-checked {
+  background-color: var(--r-blue-default, #7084ff);
+}
+
+/*---------------------
+      Input
+---------------------*/
+.rabby-input-input {
+  line-height: 1;
+
+  &.border-bright-on-active {
+    &:active,
+    &:focus,
+    &:hover {
+      border-color: var(--r-blue-default);
+    }
+  }
+}
+
+/* antd 6 outlines a focused borderless field; v4 did not. */
+.ant-input-borderless {
+  &:focus-visible,
+  &:has(input:focus-visible),
+  &:has(textarea:focus-visible) {
+    outline: none;
+  }
+}
+
+textarea {
+  resize: none;
+}
+
+/*---------------------
+      Popover
+---------------------*/
+.rabby-popover-container {
+  border-radius: 6px;
+}
+
+.rabby-popover-arrow {
+  box-shadow: none !important;
+}
+
+/*
+ * antd 4 padded a popover by 15.31px on its arrow side and placed it 4px from
+ * the trigger. antd 6 drops the padding and adds half an arrow to the 4px.
+ * `arrow={false}` restores the 4px and this restores the padding. `:where`
+ * lets a popover's own padding win.
+ */
+:where(.rabby-popover-root:not(:has(> .rabby-popover-arrow))) {
+  &:where([class*='-placement-top']) {
+    padding-bottom: 15.31px;
+  }
+  &:where([class*='-placement-bottom']) {
+    padding-top: 15.31px;
+  }
+  &:where([class*='-placement-left']) {
+    padding-right: 15.31px;
+  }
+  &:where([class*='-placement-right']) {
+    padding-left: 15.31px;
+  }
+}
+
+/*---------------------
+      Tooltip
+---------------------*/
+/*
+ * antd 4 placed a tooltip 4px from its trigger and padded its arrow side by
+ * 14.31px, or 8px for `top` outside `.disable-ant-overwrite`. antd 6 places it
+ * 12px away with no padding. Pad the missing 6px back and move the arrow,
+ * which rc-trigger pins to the popup edge inline, with the bubble. A whole
+ * pixel, not 6.31px: on a fractional pixel the arrow's base and the bubble's
+ * edge each get antialiased, which shows a light line between them. A tooltip
+ * with its own `builtinPlacements` sets `--tooltip-arrow-zone: 0px`.
+ */
+:where(.rabby-tooltip-root) {
+  --tooltip-arrow-zone: 6px;
+}
+/*
+ * A tooltip mounted next to its trigger (getParentPopupContainer) inherits the
+ * trigger's text styles. Rows such as the sign page's `.row` set
+ * `white-space: nowrap`, which would run a long tip past the bubble's
+ * max-width. A tooltip in document.body already inherits `normal`.
+ */
+:where(.rabby-tooltip-root) {
+  white-space: normal;
+}
+.rabby-tooltip-root {
+  &:where(.disable-ant-overwrite[class*='-placement-top']) {
+    padding-bottom: var(--tooltip-arrow-zone);
+    & > .rabby-tooltip-arrow {
+      margin-bottom: var(--tooltip-arrow-zone);
+    }
+  }
+  &:where([class*='-placement-bottom']) {
+    padding-top: var(--tooltip-arrow-zone);
+    & > .rabby-tooltip-arrow {
+      margin-top: var(--tooltip-arrow-zone);
+    }
+  }
+  &:where([class*='-placement-left']) {
+    padding-right: var(--tooltip-arrow-zone);
+    & > .rabby-tooltip-arrow {
+      margin-right: var(--tooltip-arrow-zone);
+    }
+  }
+  &:where([class*='-placement-right']) {
+    padding-left: var(--tooltip-arrow-zone);
+    & > .rabby-tooltip-arrow {
+      margin-left: var(--tooltip-arrow-zone);
+    }
+  }
+}
+
+.rabby-tooltip-root:not(.disable-ant-overwrite) {
+  max-width: 300px;
+  .rabby-tooltip-container {
+    font-size: 12px;
+    border-radius: 6px;
+    padding: 8px 12px;
+    background-color: black;
+  }
+  /*
+   * antd draws the arrow (16px wide, an 8px tip) in this color. To hide it,
+   * pass `classNames={{ arrow: 'hidden' }}`: `arrow={false}` also drops the
+   * room antd leaves for it and moves the bubble 8px closer.
+   */
+  .rabby-tooltip-arrow {
+    --ant-tooltip-arrow-background-color: black;
+  }
+  /*
+   * Perps popup portfolio breakdown: a light card per the design, not the
+   * black default. In the dark theme the `html.dark` rule below outranks
+   * these colours and gives it the dark tooltip surface.
+   */
+  &.perps-portfolio-breakdown {
+    .rabby-tooltip-container {
+      background-color: var(--r-neutral-bg-1);
+      color: inherit;
+      border: 1px solid var(--r-neutral-line);
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: 0 4px 6.5px rgba(0, 0, 0, 0.05),
+        0 13px 15px rgba(0, 0, 0, 0.05);
+    }
+    .rabby-tooltip-arrow {
+      --ant-tooltip-arrow-background-color: var(--r-neutral-bg-1);
+    }
+  }
+  &.address-tooltip.address-tooltip-light {
+    .rabby-tooltip-container {
+      background: var(--r-neutral-bg1);
+      color: var(--r-neutral-title1);
+    }
+
+    .rabby-tooltip-arrow {
+      --ant-tooltip-arrow-background-color: var(--r-neutral-bg1);
+    }
+  }
+  &.address-tooltip.address-tooltip-transparent {
+    .rabby-tooltip-container {
+      background: transparent;
+    }
+
+    .rabby-tooltip-arrow {
+      --ant-tooltip-arrow-background-color: transparent;
+    }
+  }
+}
+
+html.dark .rabby-tooltip-root:not(.disable-ant-overwrite) {
+  .rabby-tooltip-container {
+    background-color: var(--rb-neutral-bg-4);
+    color: var(--r-neutral-title-2);
+  }
+
+  .rabby-tooltip-arrow {
+    --ant-tooltip-arrow-background-color: var(--rb-neutral-bg-4);
+  }
+}
+
+/*---------------------
+      Dropdown
+---------------------*/
+.rabby-menu-root {
+  border-radius: 6px;
+}
+
+.ant-skeleton-element {
+  line-height: 1;
+}
+/*
+ * antd 4 drew an active Skeleton.Avatar, .Button, .Input or .Image twice: its
+ * background under an `::after` sweep of the same colors. These are the two
+ * layers combined. Other skeletons had one layer, the tokens in antdTheme.ts.
+ */
+.ant-skeleton-element.ant-skeleton-active > * {
+  --ant-skeleton-gradient-from-color: rgba(190, 190, 190, 0.36);
+  --ant-skeleton-gradient-to-color: rgba(153, 153, 153, 0.39);
+}
+
+/*
+ * antd 6 sets `scrollbar-color` on tables. Chrome then ignores the
+ * `::-webkit-scrollbar` styles inside them, and rc-table sizes the header for a
+ * full-width scrollbar.
+ */
+.ant-table {
+  scrollbar-color: auto;
+}
+/* antd 4 set header cells in 500; antd 6 uses its 600 strong weight. */
+.rabby-table-header-wrapper > tr > th {
+  font-weight: 500;
+}
+/* antd 4 drew the sort arrows at 11px; antd 6 uses the 12px icon size. */
+.ant-table-column-sorter-up,
+.ant-table-column-sorter-down {
+  font-size: 11px;
+}
+
+.ant-skeleton-element .ant-skeleton-input {
+  height: 18px;
+  border-radius: 2px;
+  /*
+   * background: linear-gradient(
+   * 90deg,
+   * rgba(216, 223, 235, 0.55) 0%,
+   * rgba(216, 223, 235, 0.6) 95.31%
+   * );
+   */
+
+  min-width: initial;
+}
+
+/*---------------------
+      Drawer
+---------------------*/
+.ant-drawer {
+  .rabby-drawer-section {
+    border-top: 1.5px solid var(--r-neutral-line);
+  }
+  /*
+   * antd 6 sizes the button 22px square, which this padding squeezes the icon
+   * out of, and shades it on hover; v4 did neither.
+   */
+  .rabby-drawer-close {
+    font-size: 19px;
+    line-height: 0;
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 10;
+    width: auto;
+    height: auto;
+    padding: 21px;
+    margin-right: 0;
+  }
+  .rabby-drawer-body {
+    padding: 20px 20px 24px;
+  }
+  .rabby-drawer-close {
+    color: var(--r-neutral-foot);
+  }
+  .rabby-drawer-close:focus,
+  .rabby-drawer-close:hover {
+    color: var(--r-neutral-body);
+  }
+  .rabby-drawer-close:hover,
+  .rabby-drawer-close:active {
+    background-color: transparent;
+  }
+  &.disable-body-scroll {
+    .rabby-drawer-section,
+    .rabby-drawer-body {
+      overflow: hidden;
+    }
+  }
+}
+.ant-drawer-bottom.ant-drawer-open .rabby-drawer-wrapper {
+  box-shadow: none;
+}
+
+.rabby-slider-root {
+  margin: 0;
+  .rabby-slider-rail {
+    background-color: #e5e9ef;
+  }
+  .rabby-slider-track {
+    background-color: #b4bdcc;
+  }
+  .rabby-slider-handle {
+    border-color: #b4bdcc;
+    transition: box-shadow 0.3s;
+  }
+  &:hover {
+    .rabby-slider-handle,
+    .rabby-slider-handle:not(.ant-tooltip-open) {
+      border-color: #b4bdcc;
+      box-shadow: 0px 2px 6px rgba(28, 31, 53, 0.2);
+    }
+    .rabby-slider-rail {
+      background-color: #e5e9ef;
+    }
+    .rabby-slider-track {
+      background-color: #b4bdcc;
+    }
+  }
+}
+
+.field.field-outlined {
+  background: var(--r-neutral-bg-2);
+  border-radius: 6px;
+  padding: 16px 12px;
+
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--r-neutral-title-1);
+  border: 1px solid transparent;
+
+  &:hover {
+    background-color: rgba(134, 151, 255, 0.2);
+    border: 1px solid var(--r-blue-default, #7084ff);
+  }
+}
+
+.perps-bridge-swap-modal-dark {
+  .rabby-modal-container {
+    border: 1.5px solid #505562 !important;
+  }
+}
+
+.perps-close-all-position-modal.perps-bridge-swap-modal {
+  .rabby-modal-container {
+    border: none !important;
+    background-color: var(--rb-neutral-bg-0, #f5f6fa) !important;
+  }
+  .ant-modal-body {
+    background-color: var(--rb-neutral-bg-0, #f5f6fa) !important;
+  }
+  .ant-modal-confirm-content {
+    background-color: var(--rb-neutral-bg-0, #f5f6fa) !important;
+  }
+}
+
+.perps-bridge-swap-modal {
+  .ant-modal-body {
+    /* border: transparent !important; */
+    border-radius: 16px;
+    background-color: var(--r-neutral-bg-2, #f5f6fa) !important;
+  }
+
+  .ant-modal-confirm-btns {
+    display: none !important;
+  }
+
+  .ant-modal-confirm-content {
+    padding: 0 !important;
+    background-color: var(--r-neutral-bg-2, #f5f6fa) !important;
+  }
+}
+
+.perps-edit-tp-sl-modal,
+.perps-close-all-position-modal {
+  .rabby-modal-container {
+    border-radius: 16px;
+  }
+
+  .ant-modal-body {
+    border-radius: 12px;
+  }
+
+  .ant-modal-confirm-content {
+    margin-top: 0;
+  }
+}
+
+/*
+ * Confirm dialogs whose content draws its own card. antd 6 applies a confirm
+ * dialog's `styles.body` to `.ant-modal-confirm-content`, so it cannot reach
+ * this padding.
+ */
+.perps-flush-confirm-modal .ant-modal-body {
+  padding: 0;
+}
+
+.desktop-swap-token-modal {
+  .ant-modal-body {
+    max-height: 600px;
+    padding: 0;
+    width: 100%;
+    background: transparent;
+    border-radius: 20px;
+    overflow: visible;
+    &::-webkit-scrollbar {
+      display: none !important;
+    }
+  }
+  .rabby-modal-container {
+    border-radius: 8px;
+    border-radius: 20px;
+    overflow: visible;
+  }
+
+  .js-rabby-desktop-swap-container {
+    position: relative;
+    overflow: hidden;
+    width: 100% !important;
+    height: 600px;
+    transform: translateX(0);
+
+    .ant-drawer-bottom {
+      position: absolute;
+    }
+    .rabby-drawer-mask {
+      border-radius: 8px;
+    }
+    .custom-popup {
+      .rabby-drawer-section {
+        border-radius: 8px;
+      }
+    }
+  }
+}
+.whitelist-guard-bordered-view {
+  bottom: -6px;
+  right: -6px;
+}
+
+/* Unify all red/green to the Rabby (-r) palette on the Perps pro page only.
+   That page is locked to dark and tagged with `perps-pro-theme` on <html>
+   (see usePreference). Remapping the -rb green/red tokens (default + tints)
+   to -r here keeps every rb-green/red usage consistent with the Rabby palette,
+   without affecting other desktop pages. */
+html.perps-pro-theme {
+  --rb-green-default: var(--r-green-default);
+  --rb-green-default-rgb: var(--r-green-default-rgb);
+  --rb-green-default-light: rgba(var(--r-green-default-rgb), 0.7);
+  --rb-green-default-light-rgb: var(--r-green-default-rgb);
+  --rb-green-light-1: rgba(var(--r-green-default-rgb), 0.14);
+  --rb-green-light-1-rgb: var(--r-green-default-rgb);
+  --rb-green-light-2: rgba(var(--r-green-default-rgb), 0.27);
+  --rb-green-light-2-rgb: var(--r-green-default-rgb);
+  --rb-green-light-4: rgba(var(--r-green-default-rgb), 0.8);
+  --rb-green-light-4-rgb: var(--r-green-default-rgb);
+  --rb-red-default: var(--r-red-default);
+  --rb-red-default-rgb: var(--r-red-default-rgb);
+  --rb-red-light-1: rgba(var(--r-red-default-rgb), 0.1);
+  --rb-red-light-1-rgb: var(--r-red-default-rgb);
+  --rb-red-light-2: rgba(var(--r-red-default-rgb), 0.2);
+  --rb-red-light-2-rgb: var(--r-red-default-rgb);
+  --rb-red-light-4: rgba(var(--r-red-default-rgb), 0.85);
+  --rb-red-light-4-rgb: var(--r-red-default-rgb);
+}
+
+html[desktop] {
+  .rabby-switch-root {
+    background: var(--rb-neutral-line, #e0e5ec);
+
+    &:focus {
+      box-shadow: none !important;
+    }
+  }
+
+  :where(.rabby-switch-root)[aria-checked='true'] {
+    background: var(--rb-green-default, #27c193);
+  }
+
+  .rabby-select-root {
+    border-radius: 6px;
+    background-color: var(--rb-neutral-bg-1 #fff);
+    border-color: var(--rb-neutral-line, #e0e5ec);
+    .rabby-select-suffix {
+      color: var(--rb-neutral-foot, #6a7587);
+    }
+  }
+
+  /*
+   * .ant-select-dropdown {
+   * background-color: var(--rb-neutral-bg-1 #fff);
+   * }
+   */
+}
+
+/*
+ * Drawers: dark-mode surfaces for Popup and every Drawer/Modal that opts in with
+ * `is-support-darkmode`, and the shared mask colour. Moved from component/Popup
+ * and kept last so they still follow the rules above.
+ * temporary solution, after all custom-popup supported darkmode, integrate css below back to the above
+ */
+.ant-drawer.is-support-darkmode,
+.custom-popup.is-support-darkmode,
+.custom-popup.chain-selector__modal {
+  .rabby-drawer-title {
+    color: var(--r-neutral-title-1, #192945);
+  }
+  .rabby-drawer-header {
+    background: transparent;
+  }
+  .rabby-drawer-section {
+    background: var(--r-neutral-bg-1, #3d4251);
+  }
+
+  &.is-new {
+    .rabby-drawer-section {
+      background: var(--r-neutral-bg2, #f2f4f7);
+    }
+
+    .rabby-input-input {
+      background: var(--r-neutral-card1, #fff) !important;
+
+      &.ant-input-affix-wrapper {
+        border-color: var(
+          --r-neutral-line,
+          rgba(255, 255, 255, 0.1)
+        ) !important;
+        background: var(--r-neutral-card1, #fff) !important;
+      }
+    }
+  }
+
+  &.isConnectView {
+    .rabby-drawer-title {
+      color: var(--r-neutral-title-1, #192945);
+    }
+    .rabby-drawer-section {
+      background: var(--r-neutral-bg-2, #fff);
+    }
+  }
+
+  .rabby-input-input {
+    border-color: transparent;
+    background: var(--r-neutral-card-1, #fff);
+    color: var(--r-neutral-title-1, #192945);
+  }
+  /* ant-input with addonAfter */
+  .rabby-form-content .ant-input-group-wrapper .rabby-input-input {
+    background: transparent;
+  }
+  .rabby-input-number-root {
+    border-color: transparent;
+    background: var(--r-neutral-card-1, #fff);
+    color: var(--r-neutral-title-1, #192945);
+
+    .rabby-input-number-input {
+      background-color: transparent;
+    }
+  }
+
+  .ant-input-affix-wrapper {
+    border-color: var(--r-neutral-line, rgba(255, 255, 255, 0.1));
+    background: var(--r-neutral-card-2, #f2f4f7);
+
+    .rabby-input-input {
+      background: transparent;
+    }
+
+    &:focus,
+    &-focused {
+      border-color: #b0bdff;
+    }
+  }
+
+  .rabby-input-suffix {
+    color: var(--r-neutral-foot);
+    .anticon-close-circle {
+      color: var(--r-neutral-foot);
+    }
+  }
+
+  /* The border color is antd's, which no longer outranks the ones above. */
+  .ant-input-status-error:not(:disabled):not(.ant-input-borderless).rabby-input-input,
+  .ant-input-status-error:not(:disabled):not(.ant-input-borderless).rabby-input-input:hover {
+    background-color: var(--r-neutral-card-1, #fff);
+    border-color: var(--ant-color-error);
+  }
+  .ant-input-affix-wrapper-status-error:not(.ant-input-affix-wrapper-disabled) {
+    border-color: var(--ant-color-error);
+  }
+  /*
+   * .rabby-form-help:not(.ant-form-item-explain-error) {
+   * color: var(--r-neutral-title-1);
+   * }
+   */
+
+  .rabby-input-input {
+    background: var(--r-neutral-card-2, rgba(255, 255, 255, 0.06));
+
+    &.ant-input-affix-wrapper {
+      border-color: var(--r-neutral-line, rgba(255, 255, 255, 0.1)) !important;
+      background: var(--r-neutral-card-2, #f2f4f7) !important;
+    }
+  }
+
+  .ant-form-item-has-error {
+    .ant-input-affix-wrapper {
+      border-color: var(--r-red-default, #ff4d4f) !important;
+    }
+  }
+
+  .ant-input-affix-wrapper {
+    border-width: 1px;
+    &.ant-input-affix-wrapper-focused {
+      border-width: 1px;
+      border-color: var(--r-blue-default, #7084ff);
+    }
+    .rabby-input-input {
+      background: transparent !important;
+    }
+  }
+}
+
+.ant-drawer,
+.custom-popup {
+  .rabby-drawer-mask {
+    background-color: var(--rabby-custom-ant-drawer-mask);
+  }
+}
