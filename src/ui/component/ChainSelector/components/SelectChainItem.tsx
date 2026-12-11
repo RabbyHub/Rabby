@@ -135,6 +135,7 @@ export const SelectChainItem = forwardRef(
                           : ''
                       }
                       showCustomRPCToolTip
+                      showChainNameTooltip={false}
                     />
                   ) : (
                     <img
