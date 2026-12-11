@@ -1415,6 +1415,8 @@
         "biometricUnlockDisabled": "Біометричне розблокування вимкнено",
         "biometricUnlockEnableFailed": "Не вдалося активувати біометричне розблокування",
         "biometricUnlockDisableFailed": "Не вдалося вимкнути біометричне розблокування.",
+        "biometricUnlockDisableTitle": "Вимкнути біометричне розблокування",
+        "biometricUnlockDisableDesc": "Підтвердьте свій пароль, щоб вимкнути біометричне розблокування.",
         "biometricUnlockEnabled": "Увімкнено біометричне розблокування.",
         "biometricUnlockSetupDesc": "Підтвердьте свій пароль, щоб активувати біометричне розблокування.",
         "clearPendingCheckbox": "Також скинути локальні дані nonce та історію підписів",

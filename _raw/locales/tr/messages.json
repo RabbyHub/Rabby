@@ -1414,6 +1414,8 @@
         "biometricUnlockDisabled": "Biyometrik kilidi devre dışı bırakıldı",
         "biometricUnlockEnabled": "Biyometrik kilit açma etkinleştirildi.",
         "biometricUnlockDisableFailed": "Biyometrik kilidi devre dışı bırakmayı başaramadı",
+        "biometricUnlockDisableTitle": "Biyometrik Kilidi Devre Dışı Bırak",
+        "biometricUnlockDisableDesc": "Biyometrik kilidi devre dışı bırakmak için parolanızı onaylayın.",
         "biometricUnlockUnsupported": "Bu cihaz biyometrik kilit açma desteği sunmamaktadır.",
         "biometricUnlockSetupDesc": "Parolanızı biyometrik kilidi etkinleştirmek için onaylayın.",
         "clearPendingCheckbox": "Yerel nonce verilerimi ve imza kayıtlarını da sıfırla",

@@ -1411,6 +1411,8 @@
         "biometricUnlockPasswordPlaceholder": "Digite a Senha",
         "biometricUnlockSetupTitle": "Ativar Desbloqueio Biométrico",
         "biometricUnlockDisableFailed": "Falha ao desativar o desbloqueio biométrico",
+        "biometricUnlockDisableTitle": "Desativar Desbloqueio Biométrico",
+        "biometricUnlockDisableDesc": "Confirme sua senha para desativar o desbloqueio biométrico.",
         "biometricUnlockEnableFailed": "Falha ao ativar o desbloqueio biométrico",
         "biometricUnlockUnsupported": "Este dispositivo não suporta desbloqueio biométrico.",
         "biometricUnlockSetupDesc": "Confirme sua senha para ativar o desbloqueio biométrico.",
