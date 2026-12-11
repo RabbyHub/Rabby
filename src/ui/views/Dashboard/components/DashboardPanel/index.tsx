@@ -58,7 +58,6 @@ import { usePerpsDefaultAccount } from '@/ui/views/Perps/hooks/usePerpsDefaultAc
 import { useMemoizedFn, useMount, useScroll } from 'ahooks';
 import { isEqual } from 'lodash';
 import { openInTab, openInternalPageInTab, useWallet } from 'ui/utils';
-import { ClaimRabbyFreeGasBadgeModal } from '../ClaimRabbyBadgeModal/freeGasBadgeModal';
 import { EcologyPopup } from '../EcologyPopup';
 import { RabbyPointsPopup } from '../RabbyPointsPopup';
 import { RecentConnectionsPopup } from '../RecentConnections';
@@ -218,8 +217,6 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
     wallet.openInDesktop(path);
     window.close();
   });
-
-  const [badgeModalVisible, setBadgeModalVisible] = useState(false);
 
   const [isShowEcology, setIsShowEcologyModal] = useState(false);
 
@@ -836,12 +833,6 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
         </div>
       </div>
 
-      <ClaimRabbyFreeGasBadgeModal
-        visible={badgeModalVisible}
-        onCancel={() => {
-          setBadgeModalVisible(false);
-        }}
-      />
       <EcologyPopup
         visible={isShowEcology}
         onClose={() => setIsShowEcologyModal(false)}
