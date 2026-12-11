@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router';
 import { getUiType, useWallet } from '../utils';
-import { CommonPopup } from './CommonPopup';
+import { CommonPopup } from '@/ui/views/CommonPopup';
 import { ga4 } from '@/utils/analytics/ga4';
 import { PortalHost } from '../component/PortalHost';
 import {

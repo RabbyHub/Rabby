@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { matchRoutes } from 'react-router';
-import { mainRoutes } from '@/ui/views/routes';
+import { mainRoutes } from '@/ui/router/routes';
 
 // The table imports the first-paint pages eagerly. Matching paths needs none of
 // them.

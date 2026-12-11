@@ -1,9 +1,9 @@
 import React from 'react';
 import type { RouteObject } from 'react-router';
 import { KEYRING_CLASS } from '@/constant';
-import Dashboard from './Dashboard';
-import SortHat from './SortHat';
-import Unlock from './Unlock';
+import Dashboard from '@/ui/views/Dashboard';
+import SortHat from '@/ui/views/SortHat';
+import Unlock from '@/ui/views/Unlock';
 
 // Every page loads its own chunk on first visit, except SortHat, Unlock and
 // Dashboard: they are the popup's first paint, so they ship in the main
@@ -22,7 +22,7 @@ const sharedRoutes: PageRoutes = {
     {
       path: '/forgot-password',
       lazy: () =>
-        import('./ForgotPassword/ForgotPassword').then((m) => ({
+        import('@/ui/views/ForgotPassword/ForgotPassword').then((m) => ({
           Component: m.ForgotPassword,
         })),
     },
@@ -35,7 +35,8 @@ export const mainRoutes: PageRoutes = {
     ...sharedRoutes.public,
     {
       path: '/welcome',
-      lazy: () => import('./Welcome').then((m) => ({ Component: m.default })),
+      lazy: () =>
+        import('@/ui/views/Welcome').then((m) => ({ Component: m.default })),
     },
     // todo remove
     {
@@ -48,126 +49,131 @@ export const mainRoutes: PageRoutes = {
     {
       path: '/new-user/guide',
       lazy: () =>
-        import('./NewUserImport/Guide').then((m) => ({ Component: m.Guide })),
+        import('@/ui/views/NewUserImport/Guide').then((m) => ({
+          Component: m.Guide,
+        })),
     },
     {
       path: '/new-user/import-wallet-type',
       lazy: () =>
-        import('./NewUserImport/ImportWalletType').then((m) => ({
+        import('@/ui/views/NewUserImport/ImportWalletType').then((m) => ({
           Component: m.ImportWalletType,
         })),
     },
     {
       path: '/new-user/import-hardware-list',
       lazy: () =>
-        import('./NewUserImport/importHardwareList').then((m) => ({
+        import('@/ui/views/NewUserImport/importHardwareList').then((m) => ({
           Component: m.ImportHardwareList,
         })),
     },
     {
       path: '/new-user/import/gnosis-address',
       lazy: () =>
-        import('./NewUserImport/ImportGnosisAddress').then((m) => ({
+        import('@/ui/views/NewUserImport/ImportGnosisAddress').then((m) => ({
           Component: m.NewUserImportGnosisAddress,
         })),
     },
     {
       path: '/new-user/import/seed-or-key',
       lazy: () =>
-        import('./NewUserImport/ImportSeedOrKey').then((m) => ({
+        import('@/ui/views/NewUserImport/ImportSeedOrKey').then((m) => ({
           Component: m.ImportSeedOrKey,
         })),
     },
     {
       path: `/new-user/import/hardware/${KEYRING_CLASS.HARDWARE.LEDGER}`,
       lazy: () =>
-        import('./NewUserImport/ImportLedger').then((m) => ({
+        import('@/ui/views/NewUserImport/ImportLedger').then((m) => ({
           Component: m.NewUserImportLedger,
         })),
     },
     {
       path: `/new-user/import/hardware/${KEYRING_CLASS.HARDWARE.IMKEY}`,
       lazy: () =>
-        import('./NewUserImport/ImportImKey').then((m) => ({
+        import('@/ui/views/NewUserImport/ImportImKey').then((m) => ({
           Component: m.NewUserImportImKey,
         })),
     },
     {
       path: `/new-user/import/hardware/${KEYRING_CLASS.HARDWARE.KEYSTONE}`,
       lazy: () =>
-        import('./NewUserImport/ImportKeystone').then((m) => ({
+        import('@/ui/views/NewUserImport/ImportKeystone').then((m) => ({
           Component: m.NewUserImportKeystone,
         })),
     },
     {
       path: `/new-user/import/hardware/${KEYRING_CLASS.HARDWARE.ONEKEY}`,
       lazy: () =>
-        import('./NewUserImport/ImportOnekey').then((m) => ({
+        import('@/ui/views/NewUserImport/ImportOnekey').then((m) => ({
           Component: m.NewUserImportOneKey,
         })),
     },
     {
       path: '/new-user/import/hardware/:type',
       lazy: () =>
-        import('./NewUserImport/ImportHardWare').then((m) => ({
+        import('@/ui/views/NewUserImport/ImportHardWare').then((m) => ({
           Component: m.NewUserImportHardware,
         })),
     },
     {
       path: '/new-user/import/:type/set-password',
       lazy: () =>
-        import('./NewUserImport/SetPassword').then((m) => ({
+        import('@/ui/views/NewUserImport/SetPassword').then((m) => ({
           Component: m.NewUserSetPassword,
         })),
     },
     {
       path: '/new-user/create-seed-phrase',
       lazy: () =>
-        import('./NewUserImport/CreateSeedPhrase').then((m) => ({
+        import('@/ui/views/NewUserImport/CreateSeedPhrase').then((m) => ({
           Component: m.CreateSeedPhrase,
         })),
     },
     {
       path: '/new-user/backup-seed-phrase',
       lazy: () =>
-        import('./NewUserImport/BackupSeedPhrase').then((m) => ({
+        import('@/ui/views/NewUserImport/BackupSeedPhrase').then((m) => ({
           Component: m.BackupSeedPhrase,
         })),
     },
     {
       path: '/new-user/success',
       lazy: () =>
-        import('./NewUserImport/Success').then((m) => ({
+        import('@/ui/views/NewUserImport/Success').then((m) => ({
           Component: m.ImportOrCreatedSuccess,
         })),
     },
     {
       path: '/new-user/ready',
       lazy: () =>
-        import('./NewUserImport/ReadyToUse').then((m) => ({
+        import('@/ui/views/NewUserImport/ReadyToUse').then((m) => ({
           Component: m.ReadyToUse,
         })),
     },
     {
       path: '/password',
       lazy: () =>
-        import('./CreatePassword').then((m) => ({ Component: m.default })),
+        import('@/ui/views/CreatePassword').then((m) => ({
+          Component: m.default,
+        })),
     },
     {
       path: '/no-address',
-      lazy: () => import('./NoAddress').then((m) => ({ Component: m.default })),
+      lazy: () =>
+        import('@/ui/views/NoAddress').then((m) => ({ Component: m.default })),
     },
     {
       path: '/connect-approval',
       lazy: () =>
         import(
-          './Approval/components/Connect/SelectWalletApproval'
+          '@/ui/views/Approval/components/Connect/SelectWalletApproval'
         ).then((m) => ({ Component: m.ConnectApproval })),
     },
     {
       path: '/biometric-unlock-setup',
       lazy: () =>
-        import('./BiometricUnlockSetup').then((m) => ({
+        import('@/ui/views/BiometricUnlockSetup').then((m) => ({
           Component: m.BiometricUnlockSetup,
         })),
     },
@@ -177,318 +183,369 @@ export const mainRoutes: PageRoutes = {
     {
       path: '/import/select-address',
       lazy: () =>
-        import('./SelectAddress').then((m) => ({ Component: m.default })),
+        import('@/ui/views/SelectAddress').then((m) => ({
+          Component: m.default,
+        })),
     },
     {
       path: '/import/hardware',
       lazy: () =>
-        import('./ImportHardware').then((m) => ({ Component: m.default })),
+        import('@/ui/views/ImportHardware').then((m) => ({
+          Component: m.default,
+        })),
     },
     {
       path: '/import/hardware/ledger-connect',
       lazy: () =>
-        import('./ImportHardware/LedgerConnect').then((m) => ({
+        import('@/ui/views/ImportHardware/LedgerConnect').then((m) => ({
           Component: m.default,
         })),
     },
     {
       path: '/import/hardware/trezor-connect',
       lazy: () =>
-        import('./ImportHardware/TrezorConnect').then((m) => ({
+        import('@/ui/views/ImportHardware/TrezorConnect').then((m) => ({
           Component: m.default,
         })),
     },
     {
       path: '/import/hardware/onekey',
       lazy: () =>
-        import('./ImportHardware/OneKeyConnect').then((m) => ({
+        import('@/ui/views/ImportHardware/OneKeyConnect').then((m) => ({
           Component: m.default,
         })),
     },
     {
       path: '/import/hardware/imkey-connect',
       lazy: () =>
-        import('./ImportHardware/ImKeyConnect').then((m) => ({
+        import('@/ui/views/ImportHardware/ImKeyConnect').then((m) => ({
           Component: m.ImKeyConnect,
         })),
     },
     {
       path: '/import/hardware/keystone',
       lazy: () =>
-        import('./ImportHardware/KeystoneConnect').then((m) => ({
+        import('@/ui/views/ImportHardware/KeystoneConnect').then((m) => ({
           Component: m.KeystoneConnect,
         })),
     },
     {
       path: '/import/hardware/qrcode',
       lazy: () =>
-        import('./ImportHardware/QRCodeConnect').then((m) => ({
+        import('@/ui/views/ImportHardware/QRCodeConnect').then((m) => ({
           Component: m.QRCodeConnect,
         })),
     },
     {
       path: '/import/watch-address',
       lazy: () =>
-        import('./ImportWatchAddress').then((m) => ({ Component: m.default })),
+        import('@/ui/views/ImportWatchAddress').then((m) => ({
+          Component: m.default,
+        })),
     },
     {
       path: '/import/wallet-connect',
       lazy: () =>
-        import('./WalletConnect').then((m) => ({ Component: m.default })),
+        import('@/ui/views/WalletConnect').then((m) => ({
+          Component: m.default,
+        })),
     },
     {
       path: '/popup/import/success',
       lazy: () =>
-        import('./ImportSuccess').then(({ default: ImportSuccess }) => ({
-          element: <ImportSuccess isPopup />,
-        })),
+        import('@/ui/views/ImportSuccess').then(
+          ({ default: ImportSuccess }) => ({
+            element: <ImportSuccess isPopup />,
+          })
+        ),
     },
     {
       path: '/add-address/new-address',
       lazy: () =>
-        import('./AddAddress/AddNewAddress').then((m) => ({
+        import('@/ui/views/AddAddress/AddNewAddress').then((m) => ({
           Component: m.AddNewAddress,
         })),
     },
     {
       path: '/add-address/import',
       lazy: () =>
-        import('./AddAddress/ImportKeyOrSeed').then((m) => ({
+        import('@/ui/views/AddAddress/ImportKeyOrSeed').then((m) => ({
           Component: m.default,
         })),
     },
     {
       path: '/add-address/bulk-import-private-key',
       lazy: () =>
-        import('./AddAddress/BulkImportPrivateKey').then((m) => ({
+        import('@/ui/views/AddAddress/BulkImportPrivateKey').then((m) => ({
           Component: m.default,
         })),
     },
     {
       path: '/add-address/create-address-success',
       lazy: () =>
-        import('./AddAddress/CreateAddressSuccess').then((m) => ({
+        import('@/ui/views/AddAddress/CreateAddressSuccess').then((m) => ({
           Component: m.CreateAddressSuccess,
         })),
     },
     {
       path: '/add-address/import-address-success',
       lazy: () =>
-        import('./AddAddress/ImportAddressSuccess').then((m) => ({
+        import('@/ui/views/AddAddress/ImportAddressSuccess').then((m) => ({
           Component: m.default,
         })),
     },
     {
       path: '/add-address/add-more-from-seed-phrase',
       lazy: () =>
-        import('./AddAddress/AddMoreAddressesFromSeedPhrase').then((m) => ({
-          Component: m.AddMoreAddressesFromSeedPhrase,
-        })),
+        import('@/ui/views/AddAddress/AddMoreAddressesFromSeedPhrase').then(
+          (m) => ({
+            Component: m.AddMoreAddressesFromSeedPhrase,
+          })
+        ),
     },
     {
       path: '/add-address/hardware-wallets',
       lazy: () =>
-        import('./AddAddress/HardwareWallets').then((m) => ({
+        import('@/ui/views/AddAddress/HardwareWallets').then((m) => ({
           Component: m.HardwareWallets,
         })),
     },
     {
       path: '/add-address/institutional-wallets',
       lazy: () =>
-        import('./AddAddress/InstitutionalWallets').then((m) => ({
+        import('@/ui/views/AddAddress/InstitutionalWallets').then((m) => ({
           Component: m.InstitutionalWallets,
         })),
     },
     {
       path: '/history',
       lazy: () =>
-        import('./History').then((m) => ({ Component: m.HistoryPage })),
+        import('@/ui/views/History').then((m) => ({
+          Component: m.HistoryPage,
+        })),
     },
     {
       path: '/activities',
       lazy: () =>
-        import('./Activities').then((m) => ({ Component: m.default })),
+        import('@/ui/views/Activities').then((m) => ({ Component: m.default })),
     },
     {
       path: '/gnosis-queue',
       lazy: () =>
-        import('./GnosisQueue').then((m) => ({ Component: m.GnosisQueue })),
+        import('@/ui/views/GnosisQueue').then((m) => ({
+          Component: m.GnosisQueue,
+        })),
     },
     {
       path: '/import/gnosis',
       lazy: () =>
-        import('./ImportGnosisAddress').then((m) => ({ Component: m.default })),
+        import('@/ui/views/ImportGnosisAddress').then((m) => ({
+          Component: m.default,
+        })),
     },
     {
       path: '/import/cobo-argus',
       lazy: () =>
-        import('./ImportCoboArgus/ImportCoboArgus').then((m) => ({
+        import('@/ui/views/ImportCoboArgus/ImportCoboArgus').then((m) => ({
           Component: m.ImportCoboArgus,
         })),
     },
     {
       path: '/import/coinbase',
       lazy: () =>
-        import('./ImportCoinbase/ImportCoinbase').then((m) => ({
+        import('@/ui/views/ImportCoinbase/ImportCoinbase').then((m) => ({
           Component: m.ImportCoinbase,
         })),
     },
     {
       path: '/add-address',
       lazy: () =>
-        import('./AddAddress').then((m) => ({ Component: m.default })),
+        import('@/ui/views/AddAddress').then((m) => ({ Component: m.default })),
     },
     {
       path: '/approval',
-      lazy: () => import('./Approval').then((m) => ({ Component: m.default })),
+      lazy: () =>
+        import('@/ui/views/Approval').then((m) => ({ Component: m.default })),
     },
     {
       path: '/revoke-approvals/batch-revoke',
       lazy: () =>
-        import('./ManageBatchApprovals').then((m) => ({
+        import('@/ui/views/ManageBatchApprovals').then((m) => ({
           Component: m.ManageBatchRevokeApprovals,
         })),
     },
     {
       path: '/revoke-approvals',
       lazy: () =>
-        import('./ManageApprovals').then((m) => ({
+        import('@/ui/views/ManageApprovals').then((m) => ({
           Component: m.ManageApprovals,
         })),
     },
     {
       path: '/settings/address',
       lazy: () =>
-        import('./ManageAddress').then((m) => ({ Component: m.default })),
+        import('@/ui/views/ManageAddress').then((m) => ({
+          Component: m.default,
+        })),
     },
     {
       path: '/settings/address-detail',
       lazy: () =>
-        import('./AddressDetail').then((m) => ({ Component: m.default })),
+        import('@/ui/views/AddressDetail').then((m) => ({
+          Component: m.default,
+        })),
     },
     {
       path: '/settings/address-backup/private-key',
       lazy: () =>
-        import('./AddressBackup/PrivateKey').then((m) => ({
+        import('@/ui/views/AddressBackup/PrivateKey').then((m) => ({
           Component: m.default,
         })),
     },
     {
       path: '/settings/address-backup/mneonics',
       lazy: () =>
-        import('./AddressBackup/Mnemonics').then((m) => ({
+        import('@/ui/views/AddressBackup/Mnemonics').then((m) => ({
           Component: m.default,
         })),
     },
     {
       path: '/settings/chain-list',
-      lazy: () => import('./ChainList').then((m) => ({ Component: m.default })),
+      lazy: () =>
+        import('@/ui/views/ChainList').then((m) => ({ Component: m.default })),
     },
     {
       path: '/request-permission',
       lazy: () =>
-        import('./RequestPermission').then((m) => ({ Component: m.default })),
+        import('@/ui/views/RequestPermission').then((m) => ({
+          Component: m.default,
+        })),
     },
     {
       path: '/send-token',
-      lazy: () => import('./SendToken').then((m) => ({ Component: m.default })),
+      lazy: () =>
+        import('@/ui/views/SendToken').then((m) => ({ Component: m.default })),
     },
     {
       path: '/select-to-address',
       lazy: () =>
-        import('./SelectToAddress').then((m) => ({ Component: m.default })),
+        import('@/ui/views/SelectToAddress').then((m) => ({
+          Component: m.default,
+        })),
     },
     {
       path: '/send-nft',
-      lazy: () => import('./SendNFT').then((m) => ({ Component: m.default })),
+      lazy: () =>
+        import('@/ui/views/SendNFT').then((m) => ({ Component: m.default })),
     },
     {
       path: '/whitelist-input',
       lazy: () =>
-        import('./WhitelistInput').then((m) => ({ Component: m.default })),
+        import('@/ui/views/WhitelistInput').then((m) => ({
+          Component: m.default,
+        })),
     },
     {
       path: '/receive',
       lazy: () =>
-        import('./Receive/index').then((m) => ({ Component: m.default })),
+        import('@/ui/views/Receive/index').then((m) => ({
+          Component: m.default,
+        })),
     },
     {
       path: '/bridge',
-      lazy: () => import('./Bridge').then((m) => ({ Component: m.Bridge })),
+      lazy: () =>
+        import('@/ui/views/Bridge').then((m) => ({ Component: m.Bridge })),
     },
     {
       path: '/dapp-search',
       lazy: () =>
-        import('./DappSearch').then((m) => ({ Component: m.DappSearchPage })),
+        import('@/ui/views/DappSearch').then((m) => ({
+          Component: m.DappSearchPage,
+        })),
     },
     {
       path: '/switch-address',
       lazy: () =>
-        import('./AddressManagement').then((m) => ({ Component: m.default })),
+        import('@/ui/views/AddressManagement').then((m) => ({
+          Component: m.default,
+        })),
     },
     {
       path: '/dex-swap',
-      lazy: () => import('./Swap').then((m) => ({ Component: m.default })),
+      lazy: () =>
+        import('@/ui/views/Swap').then((m) => ({ Component: m.default })),
     },
     {
       path: '/custom-rpc',
-      lazy: () => import('./CustomRPC').then((m) => ({ Component: m.default })),
+      lazy: () =>
+        import('@/ui/views/CustomRPC').then((m) => ({ Component: m.default })),
     },
     {
       path: '/custom-testnet',
       lazy: () =>
-        import('./CustomTestnet').then((m) => ({ Component: m.CustomTestnet })),
+        import('@/ui/views/CustomTestnet').then((m) => ({
+          Component: m.CustomTestnet,
+        })),
     },
     {
       path: '/metamask-mode-dapps',
       lazy: () =>
-        import('./MetamaskModeDapps').then((m) => ({
+        import('@/ui/views/MetamaskModeDapps').then((m) => ({
           Component: m.MetamaskModeDappsGuide,
         })),
     },
     {
       path: '/metamask-mode-dapps/list',
       lazy: () =>
-        import('./MetamaskModeDapps').then((m) => ({
+        import('@/ui/views/MetamaskModeDapps').then((m) => ({
           Component: m.MetamaskModeDappsList,
         })),
     },
     {
       path: '/ecology/:chainId/*',
-      lazy: () => import('./Ecology').then((m) => ({ Component: m.Ecology })),
+      lazy: () =>
+        import('@/ui/views/Ecology').then((m) => ({ Component: m.Ecology })),
     },
     {
       path: '/gas-account/*',
       lazy: () =>
-        import('./GasAccount').then((m) => ({ Component: m.GasAccount })),
+        import('@/ui/views/GasAccount').then((m) => ({
+          Component: m.GasAccount,
+        })),
     },
     {
       path: '/perps',
       lazy: () =>
-        import('./Perps/screen/home').then((m) => ({ Component: m.default })),
+        import('@/ui/views/Perps/screen/home').then((m) => ({
+          Component: m.default,
+        })),
     },
     {
       path: '/perps/single-coin/:coin',
       lazy: () =>
-        import('./Perps/screen/SingleCoin').then((m) => ({
+        import('@/ui/views/Perps/screen/SingleCoin').then((m) => ({
           Component: m.default,
         })),
     },
     {
       path: '/perps/history/:coin',
       lazy: () =>
-        import('./Perps/screen/HistoryPage').then((m) => ({
+        import('@/ui/views/Perps/screen/HistoryPage').then((m) => ({
           Component: m.HistoryPage,
         })),
     },
     {
       path: '/staking',
-      lazy: () => import('./Staking').then((m) => ({ Component: m.default })),
+      lazy: () =>
+        import('@/ui/views/Staking').then((m) => ({ Component: m.default })),
     },
     {
       path: '/staking/detail',
       lazy: () =>
-        import('./Staking/Detail').then((m) => ({ Component: m.default })),
+        import('@/ui/views/Staking/Detail').then((m) => ({
+          Component: m.default,
+        })),
     },
   ],
 };
@@ -502,14 +559,14 @@ export const desktopRoutes: PageRoutes = {
     {
       path: '/desktop/small-swap',
       lazy: () =>
-        import('./DesktopSmallSwap').then((m) => ({
+        import('@/ui/views/DesktopSmallSwap').then((m) => ({
           Component: m.DesktopSmallSwap,
         })),
     },
     {
       path: '/desktop/manage-approvals',
       lazy: () =>
-        import('./DesktopManageApprovals').then((m) => ({
+        import('@/ui/views/DesktopManageApprovals').then((m) => ({
           Component: m.DesktopManageApprovals,
         })),
     },

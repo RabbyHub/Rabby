@@ -1,17 +1,17 @@
 import React, { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
-import { PrivateRouteGuard } from 'ui/component';
+import { PrivateRouteGuard } from './PrivateRoute';
 
 import { PortalHost } from '../component/PortalHost';
-import { CommonPopup } from './CommonPopup';
-import { DesktopProfile } from './DesktopProfile';
+import { CommonPopup } from '@/ui/views/CommonPopup';
+import { DesktopProfile } from '@/ui/views/DesktopProfile';
 import {
   GlobalSignerPortal,
   GlobalTypedDataSignerPortal,
 } from '../component/MiniSignV2/components';
 import clsx from 'clsx';
-import { DesktopPerpsEntry } from './DesktopPerps/entry';
-import { AddAddressModal } from './DesktopProfile/components/AddAddressModal';
+import { DesktopPerpsEntry } from '@/ui/views/DesktopPerps/entry';
+import { AddAddressModal } from '@/ui/views/DesktopProfile/components/AddAddressModal';
 import { useRabbyDispatch } from '../store';
 import { useEventBusListener } from '../hooks/useEventBusListener';
 import { EVENTS } from '@/constant';

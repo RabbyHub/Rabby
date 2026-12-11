@@ -8,7 +8,7 @@ import {
 } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { getUiType, useWallet, WalletProvider } from 'ui/utils';
-import { PrivateRoute } from 'ui/component';
+import PrivateRoute from './PrivateRoute';
 import eventBus from '@/eventBus';
 import { EVENTS } from '@/constant';
 import { useIdleTimer } from 'react-idle-timer';

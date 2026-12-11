@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import { createHashRouter } from 'react-router';
-import { routerWindow } from '@/ui/views/routerWindow';
+import { routerWindow } from '@/ui/router/routerWindow';
 
 // jsdom has no fetch Request. The router builds one per navigation for
 // loaders, and these routes have none.
