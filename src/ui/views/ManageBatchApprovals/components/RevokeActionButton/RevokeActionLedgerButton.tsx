@@ -17,26 +17,6 @@ import { Ledger } from '@/ui/views/CommonPopup/Ledger';
 import { Popup } from '@/ui/component';
 import { BatchRevokeTaskType } from '../../hooks/useBatchRevokeTask';
 
-const buttonBaseClass = clsx(
-  'rounded-[6px] h-[48px] w-[252px]',
-  'before:content-none',
-  'text-[16px]'
-);
-
-const buttonGhostClass = clsx(
-  buttonBaseClass,
-  'border-r-blue-default text-r-blue-default',
-  'hover:bg-r-blue-light-1 active:bg-r-neutral-black/10'
-);
-
-const ledgerButtonClass = clsx(
-  'h-80',
-  'flex items-center justify-center',
-  'gap-x-6',
-  'text-[16px] font-medium',
-  'mt-8'
-);
-
 const LegerIcon = WALLET_BRAND_CONTENT.LEDGER.icon;
 
 export const RevokeActionLedgerButton: React.FC<{
@@ -93,9 +73,7 @@ export const RevokeActionLedgerButton: React.FC<{
         open={visibleLedgerConnectModal}
         closable
         onCancel={() => {
-          // setDirectSigning(false);
           setVisibleLedgerConnectModal(false);
-          // props.onCancel?.();
         }}
         title={t('page.dashboard.hd.ledgerIsDisconnected')}
         styles={{
@@ -103,7 +81,6 @@ export const RevokeActionLedgerButton: React.FC<{
             backgroundColor: 'transparent',
           },
         }}
-        // getContainer={getContainer}
         push={false}
       >
         <Ledger isModalContent />
@@ -162,8 +139,6 @@ export const RevokeActionLedgerButton: React.FC<{
             padding: 0,
           },
         }}
-        // getContainer={getContainer}
-
         push={false}
         onCancel={() => {
           task.pause();

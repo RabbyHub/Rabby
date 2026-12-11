@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { ContractApprovalItem } from '../../hooks/useManageApprovalsPage';
+import type { ContractApprovalItem } from '@/utils/approval';
 import { ellipsisAddress } from '@/ui/utils/address';
 import { AssetAvatar } from '../AssetAvatar';
 import { RcIconExternal1CC } from '@/ui/assets/dashboard';
@@ -11,7 +11,6 @@ import { RiskBanner } from '../RiskBanner';
 import clsx from 'clsx';
 import styles from './ApprovalCardContract.module.css';
 
-const dangerBg = 'var(--r-red-light1, #fff1f0)';
 const dangerBorder = 'var(--r-red-light2, #ffd7d2)';
 
 type ApprovalCardContractProps = {

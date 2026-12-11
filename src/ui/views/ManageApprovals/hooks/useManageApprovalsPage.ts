@@ -3,7 +3,6 @@ import { useRequest } from 'ahooks';
 import PQueue from 'p-queue';
 import { flatten, groupBy, sortBy } from 'lodash';
 
-import { useDebouncedValue } from '@/ui/hooks/useDebounceValue';
 import { useWallet } from '@/ui/utils';
 import type { Account } from '@/background/service/preference';
 import {
@@ -18,7 +17,6 @@ import {
   markContractTokenSpender,
   markParentForAssetItemSpender,
   RiskNumMap,
-  compareContractApprovalItemByRiskLevel,
 } from '@/utils/approval';
 import { ApprovalSpenderItemToBeRevoked } from '@/utils/approve';
 import { summarizeRevoke } from '@/utils/approve';
@@ -29,24 +27,14 @@ import { useBatchRevoke } from '../../ManageBatchApprovals/hooks/useBatchRevoke'
 import type { NFTApproval, Spender } from '@/background/service/openapi';
 import { checkCompareContractItem } from '../../DesktopProfile/components/ApprovalsTabPane/utils';
 
-export type {
-  ApprovalItem,
-  AssetApprovalItem,
-  AssetApprovalSpender,
-  ContractApprovalItem,
-  NftApprovalItem,
-  TokenApprovalItem,
-};
-export type { ApprovalSpenderItemToBeRevoked };
-
 export const FILTER_TYPES = {
   contract: 'contract',
   assets: 'assets',
   EIP7702: 'EIP7702',
 } as const;
 
-export type ApprovalProcessType = 'contract' | 'assets';
-export type RevokeItemDict = Record<string, ApprovalSpenderItemToBeRevoked>;
+type ApprovalProcessType = 'contract' | 'assets';
+type RevokeItemDict = Record<string, ApprovalSpenderItemToBeRevoked>;
 type ApprovalsData = {
   contractMap: Record<string, ContractApprovalItem>;
   tokenMap: Record<string, TokenApprovalItem>;
@@ -148,64 +136,11 @@ function sortContractApprovalTimeWithRiskFirst(
   );
 }
 
-function sortContractApproval(contractApprovals: ContractApprovalItem[]) {
-  const riskBuckets = {
-    danger2: [] as ContractApprovalItem[],
-    danger1: [] as ContractApprovalItem[],
-    warning2: [] as ContractApprovalItem[],
-    warning1: [] as ContractApprovalItem[],
-  };
-  const safeList: ContractApprovalItem[] = [];
-
-  contractApprovals.forEach((item) => {
-    const evaluation = reEvaluateContractRisk(item);
-    if (
-      evaluation.serverLevel === 'danger' &&
-      evaluation.clientLevel === 'danger'
-    ) {
-      riskBuckets.danger2.push(item);
-    } else if (
-      evaluation.serverLevel === 'danger' &&
-      evaluation.clientLevel === 'warning'
-    ) {
-      riskBuckets.danger1.push(item);
-    } else if (
-      evaluation.serverLevel === 'danger' ||
-      evaluation.clientLevel === 'danger'
-    ) {
-      riskBuckets.warning2.push(item);
-    } else if (
-      evaluation.serverLevel === 'warning' ||
-      evaluation.clientLevel === 'warning'
-    ) {
-      riskBuckets.warning1.push(item);
-    } else {
-      safeList.push(item);
-    }
-  });
-
-  const groupedSafeList = groupBy(safeList, (item) => item.chain);
-  const sortedSafeGroups = sortBy(
-    Object.values(groupedSafeList),
-    'length'
-  ).map((items) => sortBy(items, (item) => item.list.length).reverse());
-
-  return [
-    ...Object.values(riskBuckets).flat().sort(sortContractListAsCards),
-    ...flatten(sortedSafeGroups.reverse()).sort(sortContractListAsCards),
-  ].sort((left, right) => {
-    return (
-      sortByApprovalTimeDesc(left, right) ||
-      sortContractListAsCards(left, right)
-    );
-  });
-}
-
-export function encodeApprovalKey(approvalItem: ApprovalItem) {
+function encodeApprovalKey(approvalItem: ApprovalItem) {
   return `${approvalItem.type}-${approvalItem.chain}-${approvalItem.id}`;
 }
 
-export function makeApprovalIndexURLBase(approval: ApprovalItem) {
+function makeApprovalIndexURLBase(approval: ApprovalItem) {
   return `approval://${encodeApprovalKey(approval)}`;
 }
 
@@ -456,7 +391,7 @@ export function buildSelectionMapForApproval(
   return nextSelectedMap;
 }
 
-export function mergeSelectionMapForApproval(
+function mergeSelectionMapForApproval(
   approval: ApprovalItem,
   type: ApprovalProcessType,
   currentMap: RevokeItemDict,
@@ -482,54 +417,13 @@ export function getAssetApprovalPrimaryText(assetApproval: AssetApprovalItem) {
   return assetApproval.name || 'Unknown';
 }
 
-export function sortContractListAsCards(
-  left: ContractApprovalItem,
-  right: ContractApprovalItem
-) {
-  const comparison = compareContractApprovalItemByRiskLevel(left, right);
-  if (comparison) {
-    return -comparison;
-  }
-
-  return (
-    reEvaluateContractRisk(right).totalRiskScore -
-      reEvaluateContractRisk(left).totalRiskScore ||
-    left.$riskAboutValues.risk_spend_usd_value -
-      right.$riskAboutValues.risk_spend_usd_value ||
-    right.list.length - left.list.length
-  );
-}
-
-function reEvaluateContractRisk(contract: ContractApprovalItem) {
-  const evaluation = contract.$contractRiskEvaluation;
-  const riskNames = Object.entries(RiskNumMap).reduce<Record<number, string>>(
-    (accumulator, [name, score]) => {
-      accumulator[score] = name;
-      return accumulator;
-    },
-    {}
-  );
-
-  return {
-    serverLevel: contract.risk_level,
-    clientLevel: riskNames[evaluation.clientMaxRiskScore] || 'safe',
-    totalRiskScore:
-      evaluation.clientTotalRiskScore + evaluation.serverRiskScore * 100,
-  };
-}
-
-export function useManageApprovalsPage(options: {
-  account: Account | null;
-  isTestnet?: boolean;
-}) {
+function useManageApprovalsPage(options: { account: Account | null }) {
   const { account } = options;
   const wallet = useWallet();
 
   const [filterType, setFilterType] = React.useState<keyof typeof FILTER_TYPES>(
     'contract'
   );
-  const [searchKw, setSearchKw] = React.useState('');
-  const debouncedSearchKw = useDebouncedValue(searchKw, 250);
   const queueRef = React.useRef(new PQueue({ concurrency: 40 }));
 
   const {
@@ -769,7 +663,6 @@ export function useManageApprovalsPage(options: {
     },
     {
       manual: true,
-      refreshDeps: [account?.address],
       cacheKey: `manage-approvals-${account?.address}`,
       staleTime: 1000,
     }
@@ -799,52 +692,14 @@ export function useManageApprovalsPage(options: {
     ];
   }, [approvalsData.nftMap, approvalsData.tokenMap]);
 
-  const displaySortedContractList = React.useMemo(() => {
-    const keyword = debouncedSearchKw?.trim().toLowerCase();
-    if (!keyword) {
-      return sortedContractList;
-    }
-
-    return sortedContractList.filter((item) =>
-      [item.id, item.risk_alert || '', item.name, item.chain]
-        .filter(Boolean)
-        .some((value) => value.toLowerCase().includes(keyword))
-    );
-  }, [debouncedSearchKw, sortedContractList]);
-
-  const displaySortedAssetApprovalList = React.useMemo(() => {
-    const keyword = debouncedSearchKw?.trim().toLowerCase();
-    if (!keyword) {
-      return sortedAssetApprovalList;
-    }
-
-    return sortedAssetApprovalList.filter((item) =>
-      [item.id, item.risk_alert || '', item.name, item.chain]
-        .filter(Boolean)
-        .some((value) => value.toLowerCase().includes(keyword))
-    );
-  }, [debouncedSearchKw, sortedAssetApprovalList]);
-
   return {
     isLoading,
     loadApprovals,
-    searchKw,
-    setSearchKw,
     filterType,
     setFilterType,
     account,
-    contractEmptyStatus: !sortedContractList.length
-      ? ('none' as const)
-      : !displaySortedContractList.length
-      ? ('no-matched' as const)
-      : false,
-    assetEmptyStatus: !sortedAssetApprovalList.length
-      ? ('none' as const)
-      : !displaySortedAssetApprovalList.length
-      ? ('no-matched' as const)
-      : false,
-    displaySortedContractList,
-    displaySortedAssetApprovalList,
+    displaySortedContractList: sortedContractList,
+    displaySortedAssetApprovalList: sortedAssetApprovalList,
     displaySortedAssetsList: sortedAssetsList,
   };
 }
@@ -868,7 +723,6 @@ function openAddressOnScan(chainServerId: string | undefined, address: string) {
 
 export function useApprovalsPageOnTop(options: {
   account: Account | null;
-  isTestnet?: boolean;
   batchRevokePath: string;
 }) {
   const approvalsPage = useManageApprovalsPage(options);
@@ -1041,9 +895,7 @@ export function useApprovalsPageOnTop(options: {
   return {
     ...approvalsPage,
     contractRevokeMap,
-    setContractRevokeMap,
     assetRevokeMap,
-    setAssetRevokeMap,
     focusedContract,
     setFocusedContract,
     focusedAsset,

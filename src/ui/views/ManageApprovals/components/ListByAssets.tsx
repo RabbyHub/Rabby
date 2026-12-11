@@ -15,9 +15,6 @@ export const ListByAssets: React.FC = () => {
     isLoading,
     displaySortedAssetApprovalList,
     assetRevokeMap,
-    assetEmptyStatus,
-    searchKw,
-    setSearchKw,
     toggleAssetSelection,
     openAssetDetail,
   } = useApprovalsPage();
@@ -30,14 +27,7 @@ export const ListByAssets: React.FC = () => {
 
   if (!displaySortedAssetApprovalList.length) {
     return (
-      <EmptyState
-        text={
-          assetEmptyStatus === 'none'
-            ? t('page.manageApprovals.ListByAssets.noApprovals')
-            : t('page.manageApprovals.ListByAssets.notMatched')
-        }
-        onReset={searchKw ? () => setSearchKw('') : undefined}
-      />
+      <EmptyState text={t('page.manageApprovals.ListByAssets.noApprovals')} />
     );
   }
 

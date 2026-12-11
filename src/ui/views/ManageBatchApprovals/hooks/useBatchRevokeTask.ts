@@ -1,5 +1,4 @@
 import i18n from '@/i18n';
-import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import {
   supportedDirectSign,
   supportedHardwareDirectSign,
@@ -18,7 +17,7 @@ import { findIndexRevokeList } from '../../ManageApprovals/utils';
 
 export { FailedCode } from '@/ui/utils/sendTransaction';
 
-export type BatchRevokeAccountMode = 'legacy' | 'direct' | 'hardware';
+type BatchRevokeAccountMode = 'legacy' | 'direct' | 'hardware';
 
 export const getBatchRevokeAccountMode = (
   accountType?: string | null
@@ -118,35 +117,6 @@ export type AssetApprovalSpenderWithStatus = AssetApprovalSpender & {
       };
 };
 
-type EthRpcLog = {
-  address: string;
-  blockHash: string;
-  blockNumber: string;
-  data: string;
-  logIndex: string;
-  removed: boolean;
-  topics: string[];
-  transactionHash: string;
-  transactionIndex: string;
-};
-
-type EthTransactionReceipt = {
-  blockHash: string;
-  blockNumber: string;
-  contractAddress: string | null;
-  cumulativeGasUsed: string;
-  effectiveGasPrice?: string;
-  from: string;
-  gasUsed: string;
-  logs: EthRpcLog[];
-  logsBloom: string;
-  status?: string;
-  to: string | null;
-  transactionHash: string;
-  transactionIndex: string;
-  type?: string;
-};
-
 const updateAssetApprovalSpender = (
   list: AssetApprovalSpender[],
   item: AssetApprovalSpender
@@ -192,7 +162,6 @@ const cloneAssetApprovalSpender = (item: AssetApprovalSpender) => {
 export const useBatchRevokeTask = () => {
   const wallet = useWallet();
   const gasAccount = useGasAccountSign();
-  const account = useCurrentAccount();
   const queueRef = React.useRef(
     new PQueue({ concurrency: 1, autoStart: true })
   );
@@ -342,12 +311,6 @@ export const useBatchRevokeTask = () => {
     return list.findIndex((item) => item.$status?.status === 'pending');
   }, [list]);
 
-  const resetCurrent = useMemoizedFn(() => {
-    if (currentApprovalRef.current) {
-      addRevokeTask(currentApprovalRef.current, 0);
-    }
-  });
-
   return {
     list,
     init,
@@ -361,7 +324,6 @@ export const useBatchRevokeTask = () => {
     revokedApprovals,
     currentApprovalIndex,
     currentApprovalRef,
-    resetCurrent,
   };
 };
 

@@ -118,10 +118,9 @@ const ManageApprovalsPage: React.FC = () => {
   const { currentAccount } = useSceneAccountInfo();
   const approvalsPageCtx = useApprovalsPageOnTop({
     account: currentAccount,
-    isTestnet: false,
     batchRevokePath: '/revoke-approvals/batch-revoke',
   });
-  const { loadApprovals, filterType, searchKw } = approvalsPageCtx;
+  const { loadApprovals, filterType } = approvalsPageCtx;
 
   React.useEffect(() => {
     loadApprovals();
@@ -133,7 +132,6 @@ const ManageApprovalsPage: React.FC = () => {
         account={currentAccount}
         isActive={filterType === FILTER_TYPES.EIP7702}
         prefetch
-        searchKeyword={searchKw}
       >
         <ManageApprovalsContent />
       </EIP7702ApprovalsProvider>

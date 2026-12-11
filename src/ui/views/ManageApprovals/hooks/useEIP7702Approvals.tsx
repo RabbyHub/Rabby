@@ -1,22 +1,20 @@
-import { findChain, findChainByEnum } from '@/utils/chain';
+import { findChainByEnum } from '@/utils/chain';
 import { CHAINS_ENUM } from '@/types/chain';
 
 import { Account } from '@/background/service/preference';
-import { INTERNAL_REQUEST_SESSION, KEYRING_TYPE } from '@/constant';
+import { KEYRING_TYPE } from '@/constant';
 import { getEIP7702RevokeSupportedChains } from '@/constant/eip7702';
 import { useWallet } from '@/ui/utils';
 import { useRequest } from 'ahooks';
 import PQueue from 'p-queue';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { fromHex, zeroAddress } from 'viem';
 
 const EIP7702SupportedAccountType = [
   KEYRING_TYPE.SimpleKeyring,
   KEYRING_TYPE.HdKeyring,
 ];
 
-export type EIP7702Delegated = {
+type EIP7702Delegated = {
   chain: CHAINS_ENUM;
   delegatedAddress: string;
   address: string;
@@ -89,27 +87,18 @@ async function checkEIP7702Delegation({
   return await queue.addAll(tasks);
 }
 
-export const useEIP7702ApprovalsQuery = ({
+const useEIP7702ApprovalsQuery = ({
   isActive,
-  chain,
   account,
-  refreshKey = 0,
-  searchKeyword,
+  refreshKey,
 }: {
   isActive: boolean;
-  chain?: CHAINS_ENUM;
-  account?: Account | null;
-  refreshKey?: number;
-  searchKeyword?: string;
+  account: Account | null;
+  refreshKey: number;
 }) => {
-  const { t } = useTranslation();
   const currentAccount = account;
   const { address: accountAddress } = currentAccount || {};
   const wallet = useWallet();
-
-  const [searchEIP7702Kw, setSearchEIP7702Kw] = useState('');
-
-  // const wallet = useWallet();
 
   const [selectedRows, setSelectedRows] = useState<EIP7702Delegated[]>([]);
 
@@ -129,14 +118,13 @@ export const useEIP7702ApprovalsQuery = ({
     }
   );
 
-  const effectiveSearchKeyword = searchKeyword ?? searchEIP7702Kw;
-  const rawDelegationAddresses = useMemo(() => {
+  const delegationAddresses = useMemo(() => {
     if (!currentAccount) {
       return [];
     }
 
     return (error ? [] : value || [])
-      ?.filter((item) => !!item && (chain ? item.chain === chain : true))
+      ?.filter((item) => !!item)
       .map(
         (e, _, arr) =>
           (({
@@ -146,20 +134,7 @@ export const useEIP7702ApprovalsQuery = ({
             list: arr,
           } as any) as EIP7702Delegated)
       );
-  }, [error, value, chain, currentAccount]);
-
-  const delegationAddresses = useMemo(() => {
-    const keyword = effectiveSearchKeyword?.trim().toLowerCase();
-    if (!keyword) {
-      return rawDelegationAddresses;
-    }
-
-    return rawDelegationAddresses.filter((item) =>
-      item.delegatedAddress?.toLowerCase().includes(keyword)
-    );
-  }, [rawDelegationAddresses, effectiveSearchKeyword]);
-
-  const totalCount = rawDelegationAddresses.length;
+  }, [error, value, currentAccount]);
 
   const clearState = () => {
     setSelectedRows([]);
@@ -181,91 +156,9 @@ export const useEIP7702ApprovalsQuery = ({
     clearState();
   };
 
-  const revokeEIP7702 = async ({
-    chainList,
-    account,
-  }: {
-    chainList: CHAINS_ENUM[];
-    account: Account;
-  }) => {
-    const queue = new PQueue({
-      autoStart: true,
-      concurrency: 1,
-      timeout: undefined,
-    });
-
-    const abortRevoke = new AbortController();
-
-    const revokeList: (() => Promise<void>)[] = chainList.map(
-      (chain) => async () => {
-        try {
-          const chainId = findChain({
-            enum: chain,
-          })?.id;
-          if (!chainId) throw new Error(t('background.error.invalidChainId'));
-
-          const _nonce = await wallet.getRecommendNonce({
-            from: account.address,
-            chainId,
-          });
-
-          const nonce = fromHex(_nonce as `0x${string}`, 'number') + 1;
-
-          const tx: any = {
-            from: account.address,
-            to: account.address,
-            chainId: chainId,
-            type: 4,
-            nonce: _nonce,
-          };
-          await wallet.sendRequest(
-            {
-              $ctx: {
-                eip7702Revoke: true,
-                eip7702RevokeAuthorization: [[chainId, zeroAddress, nonce]],
-              },
-              method: 'eth_sendTransaction',
-              params: [tx],
-            },
-            {
-              session: INTERNAL_REQUEST_SESSION,
-              account,
-            }
-          );
-        } catch (error) {
-          abortRevoke.abort();
-
-          console.error(error);
-          console.error(`batch revoke ${chain} 7702 error`);
-        }
-      }
-    );
-
-    const waitAbort = new Promise<void>((resolve) => {
-      const onAbort = () => {
-        queue.clear();
-        resolve();
-
-        abortRevoke.signal.removeEventListener('abort', onAbort);
-      };
-      abortRevoke.signal.addEventListener('abort', onAbort);
-    });
-
-    try {
-      await Promise.race([queue.addAll(revokeList), waitAbort]);
-    } catch (error) {
-      console.log('revoke error', error);
-    }
-  };
-
   return {
-    accountAddress,
     isLoading: loading,
-    error,
     data: delegationAddresses,
-    totalCount,
-    searchEIP7702Kw: effectiveSearchKeyword,
-    setSearchEIP7702Kw,
     selectedRows,
     setSelectedRows,
     handleEIP7702Revoke,
@@ -276,32 +169,24 @@ const buildDelegationKey = (item: EIP7702Delegated) =>
   `${item.chain}:${item.delegatedAddress?.toLowerCase() || ''}`;
 
 type EIP7702ApprovalsContextValue = {
-  accountAddress?: string;
   isLoading: boolean;
-  error?: Error;
   data: EIP7702Delegated[];
   totalCount: number;
   isSupportedAccount: boolean;
   selectedRows: EIP7702Delegated[];
   setSelectedRows: React.Dispatch<React.SetStateAction<EIP7702Delegated[]>>;
-  toggleSelectedRow: (row: EIP7702Delegated) => void;
-  clearSelectedRows: () => void;
   refresh: () => void;
   handleEIP7702Revoke: () => Promise<void>;
 };
 
 const EIP7702ApprovalsContext = React.createContext<EIP7702ApprovalsContextValue>(
   {
-    accountAddress: undefined,
     isLoading: false,
-    error: undefined,
     data: [],
     totalCount: 0,
     isSupportedAccount: false,
     selectedRows: [],
     setSelectedRows: () => {},
-    toggleSelectedRow: () => {},
-    clearSelectedRows: () => {},
     refresh: () => {},
     handleEIP7702Revoke: async () => {},
   }
@@ -315,23 +200,18 @@ export function EIP7702ApprovalsProvider({
   account,
   isActive,
   prefetch = false,
-  searchKeyword,
   children,
 }: React.PropsWithChildren<{
   account: Account | null;
   isActive: boolean;
   prefetch?: boolean;
-  searchKeyword?: string;
 }>) {
   const [refreshKey, setRefreshKey] = useState(0);
   const shouldQuery = isActive || prefetch;
 
   const {
-    accountAddress,
     isLoading,
-    error,
     data,
-    totalCount,
     selectedRows,
     setSelectedRows,
     handleEIP7702Revoke,
@@ -339,8 +219,8 @@ export function EIP7702ApprovalsProvider({
     isActive: shouldQuery,
     account,
     refreshKey,
-    searchKeyword,
   });
+  const totalCount = data.length;
   const isSupportedAccount = useMemo(() => {
     if (!account?.type) {
       return false;
@@ -351,20 +231,6 @@ export function EIP7702ApprovalsProvider({
   const clearSelectedRows = useCallback(() => {
     setSelectedRows([]);
   }, [setSelectedRows]);
-
-  const toggleSelectedRow = useCallback(
-    (row: EIP7702Delegated) => {
-      const rowKey = buildDelegationKey(row);
-      setSelectedRows((prev) => {
-        const hasRow = prev.some((item) => buildDelegationKey(item) === rowKey);
-        if (hasRow) {
-          return prev.filter((item) => buildDelegationKey(item) !== rowKey);
-        }
-        return prev.concat(row);
-      });
-    },
-    [setSelectedRows]
-  );
 
   const refresh = useCallback(() => {
     clearSelectedRows();
@@ -396,30 +262,22 @@ export function EIP7702ApprovalsProvider({
 
   const value = useMemo<EIP7702ApprovalsContextValue>(
     () => ({
-      accountAddress,
       isLoading,
-      error: error as Error | undefined,
       data,
       totalCount,
       isSupportedAccount,
       selectedRows,
       setSelectedRows,
-      toggleSelectedRow,
-      clearSelectedRows,
       refresh,
       handleEIP7702Revoke,
     }),
     [
-      accountAddress,
       isLoading,
-      error,
       data,
       totalCount,
       isSupportedAccount,
       selectedRows,
       setSelectedRows,
-      toggleSelectedRow,
-      clearSelectedRows,
       refresh,
       handleEIP7702Revoke,
     ]

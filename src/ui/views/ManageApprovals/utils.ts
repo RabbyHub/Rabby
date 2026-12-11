@@ -17,9 +17,9 @@ import { openInTab } from '@/ui/utils';
 
 type SpendersHost = ApprovalItem['list'][number];
 
-export function getAbiType<
-  T extends SpendersHost = ApprovalItem['list'][number]
->(spenderHost: T) {
+function getAbiType<T extends SpendersHost = ApprovalItem['list'][number]>(
+  spenderHost: T
+) {
   if ('is_erc721' in spenderHost && spenderHost.is_erc721) return 'ERC721';
   if ('is_erc1155' in spenderHost && spenderHost.is_erc1155) return 'ERC1155';
 
@@ -36,7 +36,7 @@ export function checkoutContractSpender(
     : null;
 }
 
-export function openScanLinkFromChainItem(
+function openScanLinkFromChainItem(
   scanLink: Chain['scanLink'] | null | undefined,
   address: string
 ) {
@@ -65,7 +65,7 @@ export function maybeNFTLikeItem(
   );
 }
 
-export type NFTBadgeType = 'nft' | 'collection';
+type NFTBadgeType = 'nft' | 'collection';
 export function getContractNFTType(
   contractApprovalItem: ContractApprovalItem['list'][number]
 ) {

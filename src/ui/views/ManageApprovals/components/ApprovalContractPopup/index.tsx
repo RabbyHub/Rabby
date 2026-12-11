@@ -18,7 +18,6 @@ export const ApprovalContractPopup: React.FC = () => {
   const {
     focusedContract,
     contractDraftMap,
-    openAddressOnScan,
     setContractDraftMap,
     commitContractDraft,
     setFocusedContract,
@@ -35,13 +34,9 @@ export const ApprovalContractPopup: React.FC = () => {
         key,
         checked: Boolean(contractDraftMap[key]),
         member,
-        onJump:
-          'spender' in member
-            ? () => openAddressOnScan(member.chain, member.spender.id)
-            : undefined,
       };
     });
-  }, [contractDraftMap, focusedContract, openAddressOnScan]);
+  }, [contractDraftMap, focusedContract]);
 
   const allSelected =
     items.length > 0 && items.every((item) => contractDraftMap[item.key]);
@@ -98,7 +93,6 @@ export const ApprovalContractPopup: React.FC = () => {
                   {items.map((item) => (
                     <MemoInModalApprovalContractRow
                       key={item.key}
-                      approval={focusedContract}
                       contractApproval={item.member}
                       isSelected={item.checked}
                       onToggleSelection={() => {
@@ -137,9 +131,6 @@ export const ApprovalContractPopup: React.FC = () => {
                 onClick={commitContractDraft}
                 disabled={Object.keys(contractDraftMap).length === 0}
               >
-                {/* {t('page.approvals.component.RevokeButton.btnText', {
-                  count: Object.keys(contractDraftMap).length,
-                })} */}
                 {t('global.confirm')}
               </Button>
             </footer>

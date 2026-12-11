@@ -40,19 +40,19 @@ import { Chain, CHAINS_ENUM } from '@/types/chain';
 import { findChainByServerID } from '@/utils/chain';
 
 /**
- * The table gets the window height minus the page chrome above it (200px,
- * 250px with the testnet tabs) and `.sticky-footer` (148px) in ./style.css.
+ * The table gets the window height minus the page chrome above it (200px) and
+ * the sticky revoke footer below it (148px).
  */
-function getYValue(isShowTestnet = false) {
-  return window.innerHeight - (isShowTestnet ? 250 : 200) - 148;
+function getYValue() {
+  return window.innerHeight - 200 - 148;
 }
 
-export function useTableScrollableHeight({ isShowTestnet = false }) {
-  const [yValue, setYValue] = useState(getYValue(isShowTestnet));
+export function useTableScrollableHeight() {
+  const [yValue, setYValue] = useState(getYValue);
 
   useLayoutEffect(() => {
     const listener = debounce(() => {
-      setYValue(getYValue(isShowTestnet));
+      setYValue(getYValue());
     }, 500);
 
     window.addEventListener('resize', listener);
@@ -60,7 +60,7 @@ export function useTableScrollableHeight({ isShowTestnet = false }) {
     return () => {
       window.removeEventListener('resize', listener);
     };
-  }, [isShowTestnet]);
+  }, []);
 
   return {
     yValue,
@@ -89,10 +89,7 @@ function sortTokenOrNFTApprovalsSpenderList(
   });
 }
 
-export function useApprovalsPage(options?: {
-  isTestnet?: boolean;
-  chain?: CHAINS_ENUM;
-}) {
+export function useApprovalsPage(options?: { chain?: CHAINS_ENUM }) {
   const wallet = useWallet();
 
   const account = useRabbySelector((state) => state.account.currentAccount);
@@ -373,7 +370,7 @@ export function useApprovalsPage(options?: {
       nextApprovalsData.tokenMap,
       nextApprovalsData.nftMap,
     ];
-  }, [account?.address, options?.isTestnet]);
+  }, [account?.address]);
 
   const isLoading = isLoadingOnAsyncFn && loadingMaybeWrong;
 
@@ -484,7 +481,6 @@ export function useApprovalsPage(options?: {
     isLoading,
     loadApprovals,
     searchKw,
-    debouncedSearchKw,
     setSearchKw,
 
     filterType,

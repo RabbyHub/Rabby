@@ -13,26 +13,6 @@ import { OneKey } from '@/ui/views/CommonPopup/OneKey';
 import { Popup } from '@/ui/component';
 import { BatchRevokeTaskType } from '../../hooks/useBatchRevokeTask';
 
-const buttonBaseClass = clsx(
-  'rounded-[6px] h-[48px] w-[252px]',
-  'before:content-none',
-  'text-[16px]'
-);
-
-const buttonGhostClass = clsx(
-  buttonBaseClass,
-  'border-r-blue-default text-r-blue-default',
-  'hover:bg-r-blue-light-1 active:bg-r-neutral-black/10'
-);
-
-const ledgerButtonClass = clsx(
-  'h-80',
-  'flex items-center justify-center',
-  'gap-x-6',
-  'text-[16px] font-medium',
-  'mt-8'
-);
-
 const OnekeyIcon = WALLET_BRAND_CONTENT.ONEKEY.icon;
 
 export const RevokeActionOnekeyButton: React.FC<{
@@ -83,9 +63,7 @@ export const RevokeActionOnekeyButton: React.FC<{
         open={disconnectTipsModal}
         closable
         onCancel={() => {
-          // setDirectSigning(false);
           setDisconnectTipsModal(false);
-          // props.onCancel?.();
         }}
         title={t('page.dashboard.hd.onekeyIsDisconnected')}
         styles={{
@@ -93,7 +71,6 @@ export const RevokeActionOnekeyButton: React.FC<{
             backgroundColor: 'transparent',
           },
         }}
-        // getContainer={getContainer}
         push={false}
       >
         <OneKey isModalContent />
@@ -159,8 +136,6 @@ export const RevokeActionOnekeyButton: React.FC<{
             padding: 0,
           },
         }}
-        // getContainer={getContainer}
-
         push={false}
         onCancel={() => {
           task.pause();

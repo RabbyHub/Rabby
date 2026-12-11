@@ -94,7 +94,6 @@ export const RevokeTable: React.FC<RevokeTableProps> = ({
 
       <VirtualTable<AssetApprovalSpenderWithStatus>
         dataSource={task.list}
-        markHoverRow={false}
         scroll={{ y: scrollHeight }}
         overlayClassName="batch-revoke-table mt-[20px]"
         getRowHeight={() => ROW_HEIGHT}

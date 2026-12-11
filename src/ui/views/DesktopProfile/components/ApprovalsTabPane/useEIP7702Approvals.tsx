@@ -87,10 +87,8 @@ async function checkEIP7702Delegation(
 }
 
 export const useEIP7702ApprovalsQuery = ({
-  isActive,
   chain,
 }: {
-  isActive: boolean;
   chain?: CHAINS_ENUM;
 }) => {
   const { t } = useTranslation();
@@ -189,9 +187,7 @@ export const useEIP7702ApprovalsQuery = ({
   };
 
   return {
-    accountAddress,
     isLoading: loading,
-    error,
     data: delegationAddresses,
     searchEIP7702Kw,
     setSearchEIP7702Kw,

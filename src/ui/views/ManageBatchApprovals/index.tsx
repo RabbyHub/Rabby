@@ -6,26 +6,20 @@ import { useTranslation } from 'react-i18next';
 import { useHistory, useLocation } from 'react-router-dom';
 
 import { PageHeader } from '@/ui/component';
-import { useSceneAccountInfo } from '@/ui/hooks/backgroundState/useAccount';
-import {
-  ApprovalSpenderItemToBeRevoked,
-  AssetApprovalSpender,
-} from '../ManageApprovals/hooks/useManageApprovalsPage';
+import type { AssetApprovalSpender } from '@/utils/approval';
+import type { ApprovalSpenderItemToBeRevoked } from '@/utils/approve';
 import { findIndexRevokeList } from '../ManageApprovals/utils';
 import { PerpsBlueBorderedButton } from '../Perps/components/BlueBorderedButton';
 import { ListHeader } from './components/ListHeader';
 import { ListItem } from './components/ListItem';
-import {
-  getBatchRevokeAccountMode,
-  useBatchRevokeTask,
-} from './hooks/useBatchRevokeTask';
+import { useBatchRevokeTask } from './hooks/useBatchRevokeTask';
 import { RevokeActionButton } from './components/RevokeActionButton';
 import { openInTab } from '@/ui/utils';
 import { RcIconJumpBoldCC } from '@/ui/assets/dashboard';
 import { useDocumentClass } from '@/ui/hooks/useDocumentClass';
 import styles from './index.module.css';
 
-export type BatchRevokePageState = {
+type BatchRevokePageState = {
   revokeList: ApprovalSpenderItemToBeRevoked[];
   dataSource: AssetApprovalSpender[];
 };
@@ -34,8 +28,6 @@ export const ManageBatchRevokeApprovals: React.FC = () => {
   const { t } = useTranslation();
   const history = useHistory();
   const location = useLocation<BatchRevokePageState | undefined>();
-  const { currentAccount } = useSceneAccountInfo();
-  const allowNavigationRef = React.useRef(false);
   const batchRevokeState = location.state;
   const revokeList = React.useMemo(() => batchRevokeState?.revokeList ?? [], [
     batchRevokeState?.revokeList,
@@ -43,10 +35,6 @@ export const ManageBatchRevokeApprovals: React.FC = () => {
   const dataSource = React.useMemo(() => batchRevokeState?.dataSource ?? [], [
     batchRevokeState?.dataSource,
   ]);
-  const accountMode = React.useMemo(
-    () => getBatchRevokeAccountMode(currentAccount?.type),
-    [currentAccount?.type]
-  );
   const filteredDataSource = React.useMemo(
     () =>
       dataSource.filter((record) => {
@@ -78,7 +66,6 @@ export const ManageBatchRevokeApprovals: React.FC = () => {
   }, [batchRevokeState, filteredDataSource, revokeList, init, status]);
 
   const isPaused = task.status === 'paused';
-  const processText = ` (${task.revokedApprovals}/${task.totalApprovals})`;
 
   const handleClose = React.useCallback(
     (needUpdate: boolean) => {

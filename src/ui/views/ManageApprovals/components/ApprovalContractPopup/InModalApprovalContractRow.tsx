@@ -8,7 +8,7 @@ import { ensureSuffix } from '@/utils/string';
 import { NFTApproval } from '@rabby-wallet/rabby-api/dist/types';
 import { useMemoizedFn } from 'ahooks';
 import clsx from 'clsx';
-import type { ContractApprovalItem } from '../../hooks/useManageApprovalsPage';
+import type { ContractApprovalItem } from '@/utils/approval';
 import {
   checkoutContractSpender,
   getContractNFTType,
@@ -54,21 +54,13 @@ const ApprovalAmountInfo: React.FC<{
   );
 };
 
-type ToggleCtx = {
-  spender: ReturnType<typeof checkoutContractSpender>;
-  approval: ContractApprovalItem;
-  contractApproval: ContractApprovalItem['list'][number];
-};
-
 type InModalApprovalContractRowProps = {
-  approval: ContractApprovalItem;
   contractApproval: ContractApprovalItem['list'][number];
   isSelected: boolean;
-  onToggleSelection?: (ctx: ToggleCtx) => void;
+  onToggleSelection: () => void;
 };
 
-export const InModalApprovalContractRow: React.FC<InModalApprovalContractRowProps> = ({
-  approval,
+const InModalApprovalContractRow: React.FC<InModalApprovalContractRowProps> = ({
   contractApproval,
   isSelected,
   onToggleSelection,
@@ -123,13 +115,12 @@ export const InModalApprovalContractRow: React.FC<InModalApprovalContractRowProp
       itemName,
       maybeTokenInfo,
       maybeNFTInfo,
-      spender,
       spenderValues,
     };
-  }, [contractApproval, spender, associatedSpender]);
+  }, [contractApproval, associatedSpender]);
 
   const handleToggleSelection = useMemoizedFn(() => {
-    onToggleSelection?.({ spender, approval, contractApproval });
+    onToggleSelection();
   });
 
   if (!spender) {

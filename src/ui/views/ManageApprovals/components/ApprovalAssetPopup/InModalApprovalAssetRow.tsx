@@ -1,5 +1,4 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { CheckboxV2 } from '@/ui/views/DesktopSmallSwap/components/Checkbox';
 import type { AssetApprovalItem, AssetApprovalSpender } from '@/utils/approval';
@@ -40,22 +39,15 @@ type InModalApprovalAssetRowProps = {
   approval: AssetApprovalItem;
   spender: AssetApprovalSpender;
   isSelected: boolean;
-  onToggleSelection?: (ctx: {
-    spender: AssetApprovalSpender;
-    approval: AssetApprovalItem;
-  }) => void;
-  onOpenLink?: () => void;
+  onToggleSelection: () => void;
 };
 
-export const InModalApprovalAssetRow: React.FC<InModalApprovalAssetRowProps> = ({
+const InModalApprovalAssetRow: React.FC<InModalApprovalAssetRowProps> = ({
   approval,
   spender,
   isSelected,
   onToggleSelection,
-  onOpenLink,
 }) => {
-  const { t } = useTranslation();
-
   const { spenderInfo, spenderValues } = React.useMemo(() => {
     const isNFT = spender.$assetContract?.contractFor !== 'token';
 
@@ -69,7 +61,7 @@ export const InModalApprovalAssetRow: React.FC<InModalApprovalAssetRowProps> = (
   }, [spender]);
 
   const handleToggleSelection = useMemoizedFn(() => {
-    onToggleSelection?.({ spender, approval });
+    onToggleSelection();
   });
 
   return (

@@ -25,7 +25,6 @@ type EIP7702PanelProps = {
   rows: EIP7702Delegated[];
   selectedRows: EIP7702Delegated[];
   setSelectedRows: React.Dispatch<React.SetStateAction<EIP7702Delegated[]>>;
-  searchKw: string;
   onOpenAddress: (chainServerId: string | undefined, address: string) => void;
 };
 
@@ -34,7 +33,6 @@ export const EIP7702Panel: React.FC<EIP7702PanelProps> = ({
   rows,
   selectedRows,
   setSelectedRows,
-  searchKw,
   onOpenAddress,
 }) => {
   const { t } = useTranslation();
@@ -217,11 +215,7 @@ export const EIP7702Panel: React.FC<EIP7702PanelProps> = ({
             })
           ) : (
             <EmptyState
-              text={
-                searchKw
-                  ? t('page.manageApprovals.EIP7702Panel.notMatched')
-                  : t('page.manageApprovals.EIP7702Panel.noApprovals')
-              }
+              text={t('page.manageApprovals.EIP7702Panel.noApprovals')}
             />
           )}
         </div>

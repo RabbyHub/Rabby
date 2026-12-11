@@ -69,7 +69,6 @@ export const useBatchRevoke = ({
           await loadApprovals();
         } catch (e) {
           console.error('Revoke failed', e);
-          // message.error('Revoke failed');
         }
         return false;
       }

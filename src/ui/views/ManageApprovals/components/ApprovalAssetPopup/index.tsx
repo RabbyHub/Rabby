@@ -19,7 +19,6 @@ export const ApprovalAssetPopup: React.FC = () => {
     focusedAsset,
     assetDraftMap,
     setAssetDraftMap,
-    openAddressOnScan,
     setFocusedAsset,
     commitAssetDraft,
   } = useApprovalsPage();
@@ -40,10 +39,9 @@ export const ApprovalAssetPopup: React.FC = () => {
         key,
         checked: Boolean(assetDraftMap[key]),
         spender,
-        onJump: () => openAddressOnScan(focusedAsset.chain, spender.id),
       };
     });
-  }, [assetDraftMap, focusedAsset, openAddressOnScan]);
+  }, [assetDraftMap, focusedAsset]);
 
   const allSelected =
     items.length > 0 && items.every((item) => assetDraftMap[item.key]);
@@ -105,7 +103,6 @@ export const ApprovalAssetPopup: React.FC = () => {
                       approval={focusedAsset}
                       spender={item.spender}
                       isSelected={item.checked}
-                      onOpenLink={item.onJump}
                       onToggleSelection={() => {
                         setAssetDraftMap((previous) => {
                           const next = { ...previous };
@@ -138,9 +135,6 @@ export const ApprovalAssetPopup: React.FC = () => {
                 onClick={commitAssetDraft}
                 disabled={Object.keys(assetDraftMap).length === 0}
               >
-                {/* {t('page.approvals.component.RevokeButton.btnText', {
-                  count: Object.keys(assetDraftMap).length,
-                })} */}
                 {t('global.confirm')}
               </Button>
             </footer>

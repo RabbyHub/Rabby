@@ -14,9 +14,6 @@ export const ListByContracts: React.FC = () => {
     isLoading,
     displaySortedContractList,
     contractRevokeMap,
-    contractEmptyStatus,
-    searchKw,
-    setSearchKw,
     toggleContractSelection,
     openContractDetail,
   } = useApprovalsPage();
@@ -30,12 +27,7 @@ export const ListByContracts: React.FC = () => {
   if (!displaySortedContractList.length) {
     return (
       <EmptyState
-        text={
-          contractEmptyStatus === 'none'
-            ? t('page.manageApprovals.ListByContracts.noApprovals')
-            : t('page.manageApprovals.ListByContracts.notMatched')
-        }
-        onReset={searchKw ? () => setSearchKw('') : undefined}
+        text={t('page.manageApprovals.ListByContracts.noApprovals')}
       />
     );
   }

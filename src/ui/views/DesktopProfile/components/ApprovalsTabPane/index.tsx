@@ -31,7 +31,6 @@ import IconUnknown from 'ui/assets/icon-unknown-1.svg';
 import { ReactComponent as RcIconQuestionCC } from './icons/question-cc.svg';
 import { ReactComponent as RcIconRowArrowRightCC } from './icons/row-arrow-right-cc.svg';
 import { ReactComponent as RcIconExternal } from './icons/icon-share-cc.svg';
-import { ReactComponent as RcIconEmpty } from '@/ui/assets/dashboard/asset-empty.svg';
 
 import {
   IHandleChangeSelectedSpenders,
@@ -74,7 +73,6 @@ import { IS_WINDOWS, KEYRING_CLASS } from '@/constant';
 import ApprovalsNameAndAddr, {
   getCellNameAndAddrClasses,
 } from './components/NameAndAddr';
-import { useSwitchNetTab } from '@/ui/component/PillsSwitch/NetSwitchTabs';
 import { useTranslation } from 'react-i18next';
 import { useMemoizedFn } from 'ahooks';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
@@ -848,7 +846,6 @@ function getColumnsForEIP7702({
   isDesktop,
 }: {
   selectedRows: EIP7702Delegated[];
-  onChangeSelected: (item: EIP7702Delegated[]) => void;
   t: ReturnType<typeof useTranslation>['t'];
   toggleSelectAll: () => void;
   isDesktop?: boolean;
@@ -972,8 +969,6 @@ const getCellClassName = (
         }) > -1
       );
     }) && 'is-selected-row-cell'
-    // riskResult.isServerDanger && 'is-contract-row__danger',
-    // riskResult.isServerWarning && 'is-contract-row__warning'
   );
 };
 
@@ -1035,7 +1030,7 @@ function TableByContracts({
     (pagination, filters, sorter) => {
       setSortedInfo((prev) => ({
         ...sorter,
-        order: sorter.order ?? getNextSort(prev.order) ?? DEFAULT_SORT_ORDER,
+        order: sorter.order ?? getNextSort(prev.order),
       }));
     },
     []
@@ -1073,7 +1068,6 @@ function TableByContracts({
       isDesktop={isDesktop}
       loading={isLoading}
       className={clsx(className, 'J_table_by_contracts', isDarkTheme && 'dark')}
-      markHoverRow={false}
       columns={columnsForContracts}
       sortedInfo={sortedInfo}
       emptyText={
@@ -1116,7 +1110,7 @@ function TableByAssetSpenders({
     (pagination, filters, sorter) => {
       setSortedInfo((prev) => ({
         ...sorter,
-        order: sorter.order ?? getNextSort(prev.order) ?? DEFAULT_SORT_ORDER,
+        order: sorter.order ?? getNextSort(prev.order),
       }));
     },
     []
@@ -1132,7 +1126,6 @@ function TableByAssetSpenders({
       isDesktop={isDesktop}
       loading={isLoading}
       className={clsx(className, 'J_table_by_assets')}
-      markHoverRow={false}
       columns={getColumnsForAsset({
         sortedInfo: sortedInfo,
         selectedRows,
@@ -1172,7 +1165,6 @@ function TableByEIP7702({
   isActive,
   isDesktop,
 }: {
-  isDarkTheme?: boolean;
   isLoading: boolean;
   emptyStatus?: 'none' | 'no-matched' | '7702' | false;
   dataSource: EIP7702Delegated[];
@@ -1184,7 +1176,7 @@ function TableByEIP7702({
   isActive?: boolean;
   isDesktop?: boolean;
 } & TableSelectResult) {
-  const [sortedInfo, setSortedInfo] = useState<SorterResult<EIP7702Delegated>>({
+  const [sortedInfo] = useState<SorterResult<EIP7702Delegated>>({
     columnKey: 'address',
     order: DEFAULT_SORT_ORDER,
   });
@@ -1227,11 +1219,9 @@ function TableByEIP7702({
         isDesktop={isDesktop}
         loading={isLoading}
         className={clsx(className, 'J_table_by_eip_7702')}
-        markHoverRow={false}
         columns={getColumnsForEIP7702({
           // sortedInfo,
           selectedRows,
-          onChangeSelected: (item: EIP7702Delegated[]) => {},
           toggleSelectAll,
           isSelectedAll,
           isIndeterminate,
@@ -1268,9 +1258,6 @@ export const ApprovalsTabPane = ({
 }) => {
   const { t } = useTranslation();
 
-  const { selectedTab, onTabChange } = useSwitchNetTab();
-  const isShowTestnet = false;
-
   const { isDarkTheme } = useThemeMode();
   const [_chain, setChain] = React.useState<CHAINS_ENUM>();
 
@@ -1289,7 +1276,7 @@ export const ApprovalsTabPane = ({
 
     filterType,
     setFilterType,
-  } = useApprovalsPage({ isTestnet: selectedTab === 'testnet', chain });
+  } = useApprovalsPage({ chain });
 
   const [tab, setTab] = React.useState<typeof filterType | 'eip-7702'>(
     filterType
@@ -1303,7 +1290,7 @@ export const ApprovalsTabPane = ({
     selectedRows: eip7702SelectedRows,
     setSelectedRows: setEIP7702SelectedRows,
     handleEIP7702Revoke,
-  } = useEIP7702ApprovalsQuery({ isActive: tab === 'eip-7702', chain });
+  } = useEIP7702ApprovalsQuery({ chain });
 
   const [searchKw, setSearchKw] = useMemo(() => {
     return tab === 'eip-7702'
@@ -1320,9 +1307,9 @@ export const ApprovalsTabPane = ({
   useEffect(() => {
     loadApprovals();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedTab]);
+  }, []);
 
-  const { yValue } = useTableScrollableHeight({ isShowTestnet });
+  const { yValue } = useTableScrollableHeight();
 
   const [visibleRevokeModal, setVisibleRevokeModal] = React.useState(false);
   const [
@@ -1452,14 +1439,7 @@ export const ApprovalsTabPane = ({
   }, [handleScroll]);
 
   return (
-    <div
-      className={clsx(
-        {
-          'with-switchnet-tabs': isShowTestnet && !isDesktop,
-        },
-        'w-full max-w-full flex'
-      )}
-    >
+    <div className="w-full max-w-full flex">
       <div
         className={clsx(
           isDesktop
@@ -1469,250 +1449,217 @@ export const ApprovalsTabPane = ({
       >
         {header}
 
-        {selectedTab === 'mainnet' ? (
-          <>
-            <main className="relative w-full max-w-full">
-              {isDesktop ? (
-                <div className="approvals-manager__table-tools">
-                  <PillsSwitch
-                    value={tab}
-                    options={
-                      [
-                        {
-                          key: 'contract',
-                          // 'By Contracts'
-                          label: t('page.approvals.tab-switch.contract'),
-                        },
-                        {
-                          key: 'assets',
-                          // 'By Assets'
-                          label: t('page.approvals.tab-switch.assets'),
-                        },
-                        {
-                          key: 'eip-7702',
-                          // 'By EIP-7702'
-                          label: `${t('page.approvals.tab-switch.eip-7702')} (${
-                            delegationAddresses?.length || 0
-                          })`,
-                        },
-                      ] as const
-                    }
-                    onTabChange={(key) => {
-                      setTab(key);
-                      if (key !== 'eip-7702') {
-                        setFilterType(key);
-                      }
-                    }}
-                    className={clsx(
-                      'bg-rb-neutral-bg-0 rounded-[10px] p-[2px] h-[30px]'
-                    )}
-                    itemClassname="text-[12px] leading-[14px] font-medium px-[12px] py-[6px] w-auto rounded-[8px]"
-                    itemClassnameActive={
-                      'text-rb-neutral-InvertHighlight bg-rb-neutral-foot dark:bg-rb-neutral-bg-4'
-                    }
-                    itemClassnameInActive={'text-rb-neutral-foot'}
-                  />
-
-                  <div className="flex items-center gap-x-12">
-                    <SearchInput
-                      value={searchKw}
-                      onChange={(e) => setSearchKw(e.target.value)}
-                      prefix={<img src={IconSearch} />}
-                      className="search-input"
-                      suffix={<span />}
-                      placeholder={t('page.approvals.search.placeholder', {
-                        type: tab !== 'assets' ? 'contract' : 'assets',
-                      })}
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="approvals-manager__table-tools">
-                  <PillsSwitch
-                    value={tab}
-                    options={
-                      [
-                        {
-                          key: 'contract',
-                          // 'By Contracts'
-                          label: t('page.approvals.tab-switch.contract'),
-                        },
-                        {
-                          key: 'assets',
-                          // 'By Assets'
-                          label: t('page.approvals.tab-switch.assets'),
-                        },
-                        {
-                          key: 'eip-7702',
-                          // 'By EIP-7702'
-                          label: `${t('page.approvals.tab-switch.eip-7702')} (${
-                            delegationAddresses?.length || 0
-                          })`,
-                        },
-                      ] as const
-                    }
-                    onTabChange={(key) => {
-                      setTab(key);
-                      if (key !== 'eip-7702') {
-                        setFilterType(key);
-                      }
-                    }}
-                    className={clsx(
-                      isDesktop &&
-                        'bg-transparent p-2 rounded-[8px] border-[0.5px] border-solid border-rabby-neutral-line'
-                    )}
-                    itemClassname="text-[15px] w-[128px] h-[40px]"
-                    itemClassnameActive={
-                      isDesktop
-                        ? 'bg-r-blue-light1 rounded-[6px]'
-                        : 'bg-r-neutral-bg-1'
-                    }
-                    itemClassnameInActive={
-                      'text-r-neutral-body hover:text-r-blue-default'
-                    }
-                  />
-
-                  <div className="flex items-center gap-x-12">
-                    <SearchInput
-                      value={searchKw}
-                      onChange={(e) => setSearchKw(e.target.value)}
-                      prefix={<img src={IconSearch} />}
-                      className="search-input"
-                      suffix={<span />}
-                      placeholder={t('page.approvals.search.placeholder', {
-                        type: tab !== 'assets' ? 'contract' : 'assets',
-                      })}
-                    />
-
-                    <ChainSelectorButton
-                      large
-                      chain={chain}
-                      setChain={setChain}
-                    />
-                  </div>
-                </div>
-              )}
-
-              <div className="approvals-manager__table-wrapper">
-                <TableByContracts
-                  isDarkTheme={isDarkTheme}
-                  isLoading={isLoading}
-                  className={tab === 'contract' ? '' : 'hidden'}
-                  containerHeight={yValue}
-                  emptyStatus={contractEmptyStatus}
-                  dataSource={displaySortedContractList}
-                  onClickRow={handleClickContractRow}
-                  onChangeSelectedContractSpenders={
-                    onChangeSelectedContractSpenders
+        <main className="relative w-full max-w-full">
+          {isDesktop ? (
+            <div className="approvals-manager__table-tools">
+              <PillsSwitch
+                value={tab}
+                options={
+                  [
+                    {
+                      key: 'contract',
+                      // 'By Contracts'
+                      label: t('page.approvals.tab-switch.contract'),
+                    },
+                    {
+                      key: 'assets',
+                      // 'By Assets'
+                      label: t('page.approvals.tab-switch.assets'),
+                    },
+                    {
+                      key: 'eip-7702',
+                      // 'By EIP-7702'
+                      label: `${t('page.approvals.tab-switch.eip-7702')} (${
+                        delegationAddresses?.length || 0
+                      })`,
+                    },
+                  ] as const
+                }
+                onTabChange={(key) => {
+                  setTab(key);
+                  if (key !== 'eip-7702') {
+                    setFilterType(key);
                   }
-                  selectedRows={contractRevokeList}
-                  toggleAllContractRevoke={toggleAllContractRevoke}
-                  isSelectedAll={contractSelectResult.isSelectedAll}
-                  isIndeterminate={contractSelectResult.isIndeterminate}
-                  isDesktop={isDesktop}
-                />
+                }}
+                className={clsx(
+                  'bg-rb-neutral-bg-0 rounded-[10px] p-[2px] h-[30px]'
+                )}
+                itemClassname="text-[12px] leading-[14px] font-medium px-[12px] py-[6px] w-auto rounded-[8px]"
+                itemClassnameActive={
+                  'text-rb-neutral-InvertHighlight bg-rb-neutral-foot dark:bg-rb-neutral-bg-4'
+                }
+                itemClassnameInActive={'text-rb-neutral-foot'}
+              />
 
-                <TableByAssetSpenders
-                  className={tab === 'assets' ? '' : 'hidden'}
-                  isLoading={isLoading}
-                  containerHeight={yValue}
-                  emptyStatus={assetEmptyStatus}
-                  dataSource={displaySortedAssetsList}
-                  selectedRows={assetRevokeList}
-                  onClickRow={handleClickAssetRow}
-                  toggleAllAssetRevoke={toggleAllAssetRevoke}
-                  isSelectedAll={assetSelectResult.isSelectedAll}
-                  isIndeterminate={assetSelectResult.isIndeterminate}
-                  isDesktop={isDesktop}
-                />
-
-                <TableByEIP7702
-                  isActive={tab === 'eip-7702'}
-                  className={tab === 'eip-7702' ? '' : 'hidden'}
-                  isLoading={eip7702Loading}
-                  containerHeight={yValue}
-                  emptyStatus={delegationAddresses?.length ? false : '7702'}
-                  dataSource={delegationAddresses || []}
-                  selectedRows={eip7702SelectedRows}
-                  onClickRow={(ctx) => {
-                    console.log('ctx', ctx.record);
-                    setEIP7702SelectedRows((pre) => {
-                      const index = pre.findIndex(
-                        (item) =>
-                          item.address === ctx.record.address &&
-                          item.chain === ctx.record.chain &&
-                          item.delegatedAddress === ctx.record.delegatedAddress
-                      );
-                      if (index > -1) {
-                        // If already selected, remove from selection
-                        return pre.filter((_, i) => i !== index);
-                      }
-                      // Otherwise, add to selection
-                      return [...pre, ctx.record];
-                    });
-                  }}
-                  toggleSelectAll={() => {
-                    setEIP7702SelectedRows((pre) =>
-                      pre.length === delegationAddresses.length
-                        ? []
-                        : delegationAddresses
-                    );
-                  }}
-                  isSelectedAll={
-                    delegationAddresses?.length ===
-                      eip7702SelectedRows.length &&
-                    eip7702SelectedRows.length > 0
-                  }
-                  isIndeterminate={
-                    eip7702SelectedRows.length > 0 &&
-                    delegationAddresses?.length > 0 &&
-                    eip7702SelectedRows?.length < delegationAddresses?.length
-                  }
-                  isDesktop={isDesktop}
+              <div className="flex items-center gap-x-12">
+                <SearchInput
+                  value={searchKw}
+                  onChange={(e) => setSearchKw(e.target.value)}
+                  prefix={<img src={IconSearch} />}
+                  className="search-input"
+                  suffix={<span />}
+                  placeholder={t('page.approvals.search.placeholder', {
+                    type: tab !== 'assets' ? 'contract' : 'assets',
+                  })}
                 />
               </div>
-              {selectedContract && tab !== 'eip-7702' ? (
-                <RevokeApprovalModal
-                  item={selectedContract}
-                  visible={visibleRevokeModal}
-                  onClose={() => {
-                    setVisibleRevokeModal(false);
-                  }}
-                  onConfirm={(list) => {
-                    patchContractRevokeMap(selectedContractKey, list);
-                  }}
-                  revokeList={contractRevokeMap[selectedContractKey]}
+            </div>
+          ) : (
+            <div className="approvals-manager__table-tools">
+              <PillsSwitch
+                value={tab}
+                options={
+                  [
+                    {
+                      key: 'contract',
+                      // 'By Contracts'
+                      label: t('page.approvals.tab-switch.contract'),
+                    },
+                    {
+                      key: 'assets',
+                      // 'By Assets'
+                      label: t('page.approvals.tab-switch.assets'),
+                    },
+                    {
+                      key: 'eip-7702',
+                      // 'By EIP-7702'
+                      label: `${t('page.approvals.tab-switch.eip-7702')} (${
+                        delegationAddresses?.length || 0
+                      })`,
+                    },
+                  ] as const
+                }
+                onTabChange={(key) => {
+                  setTab(key);
+                  if (key !== 'eip-7702') {
+                    setFilterType(key);
+                  }
+                }}
+                itemClassname="text-[15px] w-[128px] h-[40px]"
+                itemClassnameActive="bg-r-neutral-bg-1"
+                itemClassnameInActive={
+                  'text-r-neutral-body hover:text-r-blue-default'
+                }
+              />
+
+              <div className="flex items-center gap-x-12">
+                <SearchInput
+                  value={searchKw}
+                  onChange={(e) => setSearchKw(e.target.value)}
+                  prefix={<img src={IconSearch} />}
+                  className="search-input"
+                  suffix={<span />}
+                  placeholder={t('page.approvals.search.placeholder', {
+                    type: tab !== 'assets' ? 'contract' : 'assets',
+                  })}
                 />
-              ) : null}
-              {batchRevokeModal.node}
-              {!isLoading && isDesktop && (
-                <div className="sticky-footer-container" ref={stickyElRef}>
-                  <div className="sticky-footer-inner py-[16px] text-center">
-                    {tab === 'eip-7702' ? (
-                      <>
-                        <RevokeEIP7702Button
-                          onRevoke={handleEIP7702Revoke}
-                          selectedCount={eip7702SelectedRows.length || 0}
-                        />
-                      </>
-                    ) : (
-                      <RevokeButton
-                        revokeSummary={revokeSummary}
-                        enableBatchRevoke={enableBatchRevoke}
-                        onRevoke={onRevoke}
-                      />
-                    )}
-                  </div>
-                </div>
-              )}
-            </main>
-            {!isDesktop && (
-              <div className="sticky-footer">
+
+                <ChainSelectorButton large chain={chain} setChain={setChain} />
+              </div>
+            </div>
+          )}
+
+          <div className="approvals-manager__table-wrapper">
+            <TableByContracts
+              isDarkTheme={isDarkTheme}
+              isLoading={isLoading}
+              className={tab === 'contract' ? '' : 'hidden'}
+              containerHeight={yValue}
+              emptyStatus={contractEmptyStatus}
+              dataSource={displaySortedContractList}
+              onClickRow={handleClickContractRow}
+              onChangeSelectedContractSpenders={
+                onChangeSelectedContractSpenders
+              }
+              selectedRows={contractRevokeList}
+              toggleAllContractRevoke={toggleAllContractRevoke}
+              isSelectedAll={contractSelectResult.isSelectedAll}
+              isIndeterminate={contractSelectResult.isIndeterminate}
+              isDesktop={isDesktop}
+            />
+
+            <TableByAssetSpenders
+              className={tab === 'assets' ? '' : 'hidden'}
+              isLoading={isLoading}
+              containerHeight={yValue}
+              emptyStatus={assetEmptyStatus}
+              dataSource={displaySortedAssetsList}
+              selectedRows={assetRevokeList}
+              onClickRow={handleClickAssetRow}
+              toggleAllAssetRevoke={toggleAllAssetRevoke}
+              isSelectedAll={assetSelectResult.isSelectedAll}
+              isIndeterminate={assetSelectResult.isIndeterminate}
+              isDesktop={isDesktop}
+            />
+
+            <TableByEIP7702
+              isActive={tab === 'eip-7702'}
+              className={tab === 'eip-7702' ? '' : 'hidden'}
+              isLoading={eip7702Loading}
+              containerHeight={yValue}
+              emptyStatus={delegationAddresses?.length ? false : '7702'}
+              dataSource={delegationAddresses || []}
+              selectedRows={eip7702SelectedRows}
+              onClickRow={(ctx) => {
+                console.log('ctx', ctx.record);
+                setEIP7702SelectedRows((pre) => {
+                  const index = pre.findIndex(
+                    (item) =>
+                      item.address === ctx.record.address &&
+                      item.chain === ctx.record.chain &&
+                      item.delegatedAddress === ctx.record.delegatedAddress
+                  );
+                  if (index > -1) {
+                    // If already selected, remove from selection
+                    return pre.filter((_, i) => i !== index);
+                  }
+                  // Otherwise, add to selection
+                  return [...pre, ctx.record];
+                });
+              }}
+              toggleSelectAll={() => {
+                setEIP7702SelectedRows((pre) =>
+                  pre.length === delegationAddresses.length
+                    ? []
+                    : delegationAddresses
+                );
+              }}
+              isSelectedAll={
+                delegationAddresses?.length === eip7702SelectedRows.length &&
+                eip7702SelectedRows.length > 0
+              }
+              isIndeterminate={
+                eip7702SelectedRows.length > 0 &&
+                delegationAddresses?.length > 0 &&
+                eip7702SelectedRows?.length < delegationAddresses?.length
+              }
+              isDesktop={isDesktop}
+            />
+          </div>
+          {selectedContract && tab !== 'eip-7702' ? (
+            <RevokeApprovalModal
+              item={selectedContract}
+              visible={visibleRevokeModal}
+              onClose={() => {
+                setVisibleRevokeModal(false);
+              }}
+              onConfirm={(list) => {
+                patchContractRevokeMap(selectedContractKey, list);
+              }}
+              revokeList={contractRevokeMap[selectedContractKey]}
+            />
+          ) : null}
+          {batchRevokeModal.node}
+          {!isLoading && isDesktop && (
+            <div className="sticky-footer-container" ref={stickyElRef}>
+              <div className="sticky-footer-inner py-[16px] text-center">
                 {tab === 'eip-7702' ? (
-                  <RevokeEIP7702Button
-                    onRevoke={handleEIP7702Revoke}
-                    selectedCount={eip7702SelectedRows.length || 0}
-                  />
+                  <>
+                    <RevokeEIP7702Button
+                      onRevoke={handleEIP7702Revoke}
+                      selectedCount={eip7702SelectedRows.length || 0}
+                    />
+                  </>
                 ) : (
                   <RevokeButton
                     revokeSummary={revokeSummary}
@@ -1721,14 +1668,23 @@ export const ApprovalsTabPane = ({
                   />
                 )}
               </div>
-            )}
-          </>
-        ) : (
-          <div className="mt-[20px] rounded-[8px] bg-r-neutral-card1 pt-[145px] pb-[175px] flex flex-col items-center w-full">
-            <RcIconEmpty />
-            <div className="mt-[4px] text-r-neutral-foot text-[14px] leading-[20px]">
-              {t('global.notSupportTesntnet')}
             </div>
+          )}
+        </main>
+        {!isDesktop && (
+          <div className="sticky-footer">
+            {tab === 'eip-7702' ? (
+              <RevokeEIP7702Button
+                onRevoke={handleEIP7702Revoke}
+                selectedCount={eip7702SelectedRows.length || 0}
+              />
+            ) : (
+              <RevokeButton
+                revokeSummary={revokeSummary}
+                enableBatchRevoke={enableBatchRevoke}
+                onRevoke={onRevoke}
+              />
+            )}
           </div>
         )}
       </div>
