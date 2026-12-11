@@ -1,7 +1,5 @@
 import React from 'react';
-import { Route, Switch, useParams, useRouteMatch } from 'react-router-dom';
-
-import { EcologyNavBar } from '@/ui/component/Ecology/EcologyNavBar';
+import { Route, Switch, useRouteMatch } from 'react-router-dom';
 
 import { DbkChainBridge } from './pages/Bridge';
 import { DbkChainHome } from './pages/Home';

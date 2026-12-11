@@ -2,41 +2,24 @@ import {
   ensureChainHashValid,
   ensureChainListValid,
   getChainList,
-  getMainnetChainList,
 } from '@/utils/chain';
 import { CHAINS_ENUM, Chain } from '@/types/chain';
 import { Level } from '@rabby-wallet/rabby-security-engine/dist/rules';
 import { DEX_ENUM, DEX_SUPPORT_CHAINS } from '@rabby-wallet/rabby-swap';
-import IconClosed, {
-  ReactComponent as RcIconClosed,
-} from 'ui/assets/sign/security-engine/closed.svg';
-import IconDanger, {
-  ReactComponent as RcIconDanger,
-} from 'ui/assets/sign/security-engine/danger.svg';
-import IconError, {
-  ReactComponent as RcIconError,
-} from 'ui/assets/sign/security-engine/error.svg';
-import IconForbidden, {
-  ReactComponent as RcIconForbidden,
-} from 'ui/assets/sign/security-engine/forbidden.svg';
-import IconProceed, {
-  ReactComponent as RcIconProceed,
-} from 'ui/assets/sign/security-engine/processed.svg';
-import IconSafe, {
-  ReactComponent as RcIconSafe,
-} from 'ui/assets/sign/security-engine/safe.svg';
-import IconWarning, {
-  ReactComponent as RcIconWarning,
-} from 'ui/assets/sign/security-engine/warning.svg';
+import IconClosed from 'ui/assets/sign/security-engine/closed.svg';
+import IconDanger from 'ui/assets/sign/security-engine/danger.svg';
+import IconError from 'ui/assets/sign/security-engine/error.svg';
+import IconForbidden from 'ui/assets/sign/security-engine/forbidden.svg';
+import IconProceed from 'ui/assets/sign/security-engine/processed.svg';
+import IconSafe from 'ui/assets/sign/security-engine/safe.svg';
+import IconWarning from 'ui/assets/sign/security-engine/warning.svg';
 import LogoCoboArgus, {
   ReactComponent as RcLogoCoboArgus,
 } from 'ui/assets/walletlogo/CoboArgus.svg';
 import IconMnemonicWhiteRaw, {
   ReactComponent as RcIconMnemonicWhite,
 } from 'ui/assets/walletlogo/IconMnemonic-white.svg';
-import IconMnemonicDesktopWhite, {
-  ReactComponent as RcIconMnemonicDesktopWhite,
-} from 'ui/assets/walletlogo/IconMnemonic-desktop-white.svg';
+import IconMnemonicDesktopWhite from 'ui/assets/walletlogo/IconMnemonic-desktop-white.svg';
 import IconWatchWhite, {
   ReactComponent as RcIconWatchWhite,
 } from 'ui/assets/walletlogo/IconWatch-white.svg';
@@ -50,7 +33,6 @@ import LogoAirGap, {
 import {
   default as IconAmber,
   default as LogoAmber,
-  ReactComponent as RcIconAmber,
   ReactComponent as RcLogoAmber,
 } from 'ui/assets/walletlogo/amber.svg';
 import {
@@ -65,7 +47,6 @@ import LogoBitkeep, {
 import {
   default as IconCobo,
   default as LogoCobo,
-  ReactComponent as RcIconCobo,
   ReactComponent as RcLogoCobo,
 } from 'ui/assets/walletlogo/cobo.svg';
 import IconCoinbase, {
@@ -77,13 +58,11 @@ import LogoCoolWallet, {
 import {
   default as LogoDefiant,
   default as LogoDefiantWhite,
-  ReactComponent as RcLogoDefiant,
   ReactComponent as RcLogoDefiantWhite,
 } from 'ui/assets/walletlogo/defiant.svg';
 import {
   default as IconFireblocks,
   default as IconFireblocksWithBorder,
-  ReactComponent as RcIconFireblocks,
   ReactComponent as RcIconFireblocksWithBorder,
 } from 'ui/assets/walletlogo/fireblocks.svg';
 import IconGridPlus, {
@@ -98,13 +77,11 @@ import IconImKey, {
 import {
   default as IconImtoken,
   default as LogoImtoken,
-  ReactComponent as RcIconImtoken,
   ReactComponent as RcLogoImtoken,
 } from 'ui/assets/walletlogo/imtoken.svg';
 import {
   default as IconJade,
   default as LogoJade,
-  ReactComponent as RcIconJade,
   ReactComponent as RcLogoJade,
 } from 'ui/assets/walletlogo/jade.svg';
 import LogoKeystone, {
@@ -122,7 +99,6 @@ import LogoLedgerDisable, {
 import {
   default as IconMath,
   default as LogoMath,
-  ReactComponent as RcIconMath,
   ReactComponent as RcLogoMath,
 } from 'ui/assets/walletlogo/math.svg';
 import IconMetaMask, {
@@ -131,9 +107,7 @@ import IconMetaMask, {
 import IconMnemonicInkRaw, {
   ReactComponent as RcIconMnemonicInk,
 } from 'ui/assets/walletlogo/mnemonic-ink.svg';
-import IconMnemonicDesktopInk, {
-  ReactComponent as RcIconMnemonicDesktopInk,
-} from 'ui/assets/walletlogo/mnemonic-desktop-ink.svg';
+import IconMnemonicDesktopInk from 'ui/assets/walletlogo/mnemonic-desktop-ink.svg';
 import LogoMPCVault, {
   ReactComponent as RcLogoMPCVault,
 } from 'ui/assets/walletlogo/mpcvault.svg';
@@ -144,25 +118,17 @@ import {
   default as IconOneKey18,
   default as IconOnekey,
   default as LogoOnekey,
-  ReactComponent as RcIconOneKey18,
-  ReactComponent as RcIconOnekey,
   ReactComponent as RcLogoOnekey,
 } from 'ui/assets/walletlogo/onekey.svg';
 import IconPrivateKeyWhiteRaw, {
   ReactComponent as RcIconPrivateKeyWhite,
 } from 'ui/assets/walletlogo/private-key-white.svg';
-import IconPrivateKeyDesktopWhite, {
-  ReactComponent as RcIconPrivateKeyDesktopWhite,
-} from 'ui/assets/walletlogo/private-key-desktop-white.svg';
+import IconPrivateKeyDesktopWhite from 'ui/assets/walletlogo/private-key-desktop-white.svg';
 import IconPrivateKeyInkRaw, {
   ReactComponent as RcIconPrivateKeyInk,
 } from 'ui/assets/walletlogo/privatekey-ink.svg';
-import IconPrivateKeyDesktopInk, {
-  ReactComponent as RcIconPrivateKeyDesktopInk,
-} from 'ui/assets/walletlogo/privatekey-desktop-ink.svg';
-import LogoPrivateKey, {
-  ReactComponent as RcLogoPrivateKey,
-} from 'ui/assets/walletlogo/privatekeylogo.svg';
+import IconPrivateKeyDesktopInk from 'ui/assets/walletlogo/privatekey-desktop-ink.svg';
+import LogoPrivateKey from 'ui/assets/walletlogo/privatekeylogo.svg';
 import LogoRainbow, {
   ReactComponent as RcLogoRainbow,
 } from 'ui/assets/walletlogo/rainbow.svg';
@@ -172,7 +138,6 @@ import IconGnosis, {
 import {
   default as IconTokenpocket,
   default as LogoTp,
-  ReactComponent as RcIconTokenpocket,
   ReactComponent as RcLogoTp,
 } from 'ui/assets/walletlogo/tp.svg';
 import {
@@ -180,15 +145,12 @@ import {
   default as IconTrezor24,
   default as IconTrezor24Border,
   default as LogoTrezor,
-  ReactComponent as RcIconTrezor,
   ReactComponent as RcIconTrezor24,
-  ReactComponent as RcIconTrezor24Border,
   ReactComponent as RcLogoTrezor,
 } from 'ui/assets/walletlogo/trezor.svg';
 import {
   default as IconTrust,
   default as LogoTrust,
-  ReactComponent as RcIconTrust,
   ReactComponent as RcLogoTrust,
 } from 'ui/assets/walletlogo/trust.svg';
 import IconUtila, {
@@ -197,12 +159,8 @@ import IconUtila, {
 import {
   default as LogoWalletConnect,
   default as LogoWalletConnectWhite,
-  ReactComponent as RcLogoWalletConnect,
   ReactComponent as RcLogoWalletConnectWhite,
 } from 'ui/assets/walletlogo/walletconnect.svg';
-import IconWatchPurple, {
-  ReactComponent as RcIconWatchPurple,
-} from 'ui/assets/walletlogo/watch-purple.svg';
 
 import IconWhiteListWhite from 'ui/assets/walletlogo/whitelist-white.svg';
 
@@ -223,10 +181,7 @@ import LogoUniswap from 'ui/assets/swap/uniswap.png';
 import LogoPancakeSwap from 'ui/assets/swap/pancakeswap.png';
 
 import RabbyChainLogo from '@/ui/assets/rabby-chain-logo.png';
-import LogoBinance from 'ui/assets/swap/binance.png';
-import LogoCoinbase from 'ui/assets/swap/coinbase.png';
 import LogoKyberSwap from 'ui/assets/swap/kyberswap.png';
-import LogoOkx from 'ui/assets/swap/okx.png';
 import LogoOpenOcean from 'ui/assets/swap/openocean.png';
 import LogoTokenDefault from 'ui/assets/token-default.svg';
 

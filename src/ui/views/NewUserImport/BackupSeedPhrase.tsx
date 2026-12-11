@@ -8,7 +8,6 @@ import WordsMatrix from '@/ui/component/WordsMatrix';
 import { copyTextToClipboard } from '@/ui/utils/clipboard';
 import IconSuccess from '@/ui/assets/success.svg';
 import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
-import { useThemeMode } from '@/ui/hooks/usePreference';
 import { ReactComponent as RcIconCopy } from '@/ui/assets/component/icon-copy-cc.svg';
 import { useMemoizedFn } from 'ahooks';
 import { useWallet } from '@/ui/utils';

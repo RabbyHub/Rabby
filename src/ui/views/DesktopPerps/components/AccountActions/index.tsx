@@ -1,17 +1,8 @@
-import React, { useCallback, useMemo } from 'react';
-import { useThemeMode } from '@/ui/hooks/usePreference';
-import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
-import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
-import { DARK_MODE_TYPE } from '@/constant';
+import React, { useCallback } from 'react';
+import { useRabbySelector } from '@/ui/store';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-import { ReactComponent as IconPerpsWallet } from '@/ui/assets/perps/IconPerpsWallet.svg';
-import { useHistory, useLocation } from 'react-router-dom';
 import { DepositPending } from '../DepositWithdrawModal/DepositPending';
-import { PopupType } from '../../index';
-import BigNumber from 'bignumber.js';
-import { Skeleton, Tooltip } from 'antd';
-import { usePerpsAccount } from '@/ui/views/Perps/hooks/usePerpsAccount';
 import usePerpsPopupNav from '../../hooks/usePerpsPopupNav';
 
 interface AccountActionsProps {

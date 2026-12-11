@@ -3,7 +3,6 @@ import { Chain } from '@/types/chain';
 import { useAccount } from '@/ui/store-hooks';
 import { intToHex, useWallet } from '@/ui/utils';
 import { findChain, findChainByID } from '@/utils/chain';
-import { findMaxGasTx } from '@/utils/tx';
 import { GasLevel } from '@rabby-wallet/rabby-api/dist/types';
 import { useInterval, useMemoizedFn, useRequest, useSetState } from 'ahooks';
 import { message } from 'antd';

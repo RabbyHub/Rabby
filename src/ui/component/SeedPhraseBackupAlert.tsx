@@ -11,7 +11,6 @@ import { ReactComponent as RcIconInfoCC } from '@/ui/assets/dashboard/warning-cc
 import { ReactComponent as RcIconArrowRightCC } from '@/ui/assets/dashboard/arrow-right-1-cc.svg';
 import { cn } from '@/ui/utils/cn';
 import { UI_TYPE } from '@/constant/ui';
-import { obj2query } from '../utils/url';
 import browser from 'webextension-polyfill';
 
 export const SeedPhraseBackupAlert: React.FC<{

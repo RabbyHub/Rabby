@@ -1,4 +1,3 @@
-import { TestnetChain } from '@/background/service/customTestnet';
 import { findChain } from '@/utils/chain';
 import { Button, Modal } from 'antd';
 import React, { useMemo } from 'react';

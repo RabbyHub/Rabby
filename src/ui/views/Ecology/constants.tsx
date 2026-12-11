@@ -1,5 +1,4 @@
 import { DbkChainEntry } from './dbk-chain/Entry';
-import { SonicEntry } from './sonic/Entry';
 
 export const EcoChainMap = {
   [20240603]: {

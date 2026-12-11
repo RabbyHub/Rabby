@@ -4,7 +4,6 @@ import {
   UserTwapSliceFill,
   ClearinghouseState,
   SpotClearinghouseState,
-  USDC_TOKEN_ID,
   UserAbstractionResp,
   PerpDexsResponse,
 } from '@rabby-wallet/hyperliquid-sdk';

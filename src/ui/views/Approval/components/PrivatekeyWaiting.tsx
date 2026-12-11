@@ -1,7 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  isSameAddress,
   bindApproval,
   useApproval,
   useCommonPopupView,
@@ -23,15 +22,12 @@ import { adjustV } from '@/ui/utils/gnosis';
 import { message } from 'antd';
 import { useThemeMode } from '@/ui/hooks/usePreference';
 import { pickKeyringThemeIcon } from '@/utils/account';
-import { id } from 'ethers/lib/utils';
 import { findChain } from '@/utils/chain';
 import {
   emitSignComponentAmounted,
   isSignFinishedFor,
 } from '@/utils/signEvent';
 import type { SigningOperation } from '@/utils/signEvent';
-import { useAsync } from 'react-use';
-import type { RetryUpdateType } from '@/background/utils/errorTxRetry';
 import { useGetTxFailedResultInWaiting } from '@/ui/hooks/useMiniApprovalDirectSign';
 
 interface ApprovalParams {

@@ -1,7 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Dropdown, Menu, Tooltip } from 'antd';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
 import { Popup } from '@/ui/component';

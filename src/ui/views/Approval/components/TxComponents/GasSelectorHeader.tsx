@@ -8,11 +8,7 @@ import {
 } from 'background/service/openapi';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
-import {
-  MINIMUM_GAS_LIMIT,
-  L2_ENUMS,
-  CAN_ESTIMATE_L1_FEE_CHAINS,
-} from 'consts';
+import { MINIMUM_GAS_LIMIT, CAN_ESTIMATE_L1_FEE_CHAINS } from 'consts';
 import React, {
   useCallback,
   useEffect,
@@ -26,7 +22,6 @@ import { ReactComponent as IconInfoSVG } from 'ui/assets/info-cc.svg';
 import { Popup } from 'ui/component';
 import { TooltipWithMagnetArrow } from 'ui/component/Tooltip/TooltipWithMagnetArrow';
 import {
-  formatGasCostUsd,
   formatTokenAmount,
   formatGasHeaderUsdValue,
   formatGasAccountUSDValue,
@@ -59,7 +54,6 @@ import {
 } from './GasSelector/gasCardStyles';
 import { getUiType, useHover, useWallet } from '@/ui/utils';
 import IconUnknown from '@/ui/assets/token-default.svg';
-import { noop } from 'lodash';
 
 export interface GasSelectorResponse extends GasLevel {
   gasLimit: number;

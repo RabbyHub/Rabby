@@ -12,7 +12,6 @@ import {
   JsonTx,
   TransactionFactory,
   AccessListEIP2930Transaction,
-  Transaction,
   LegacyTransaction,
 } from '@ethereumjs/tx';
 import { BitBox02BridgeInterface } from './bitbox02-bridge-interface';

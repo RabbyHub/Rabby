@@ -1,7 +1,6 @@
 // this script is injected into webpage's context
 import { EventEmitter } from 'events';
 import providerController from '../controller/provider/controller';
-import preferenceService from 'background/service/preference';
 import notificationService from 'background/service/notification';
 import wallet from '../controller/wallet';
 import { INTERNAL_REQUEST_SESSION } from 'consts';

@@ -1,18 +1,11 @@
 import { useMemoizedFn } from 'ahooks';
 
 import { typedDataSignatureStore } from '@/ui/component/MiniSignV2/state/TypedDataSignatureManager';
-import { getUiType, useWallet } from '@/ui/utils';
-import type { Account } from '@/background/service/preference';
+import { useWallet } from '@/ui/utils';
 import type { MiniTypedData } from '@/ui/views/Approval/components/MiniSignTypedData/useTypedDataTask';
 import type { Tx } from '@rabby-wallet/rabby-api/dist/types';
-import type {
-  GasSelectionOptions,
-  SignerConfig,
-} from '../component/MiniSignV2/domain/types';
-import { ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { SimpleSignConfig, useMiniSigner } from './useSigner';
-import { MINI_SIGN_ERROR } from '../component/MiniSignV2/state/SignatureManager';
-import { useCurrentAccount } from './backgroundState/useAccount';
 
 export type TxStep = {
   kind: 'tx';

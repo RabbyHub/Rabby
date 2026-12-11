@@ -2,7 +2,7 @@ import React from 'react';
 import { OrderSideInfo, SizeDisplayUnit } from '../../../types';
 import { formatPerpsCoin } from '../../../utils';
 import { useTranslation } from 'react-i18next';
-import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
+import { splitNumberByStep } from '@/ui/utils';
 import BigNumber from 'bignumber.js';
 import type { PerpsQuoteAsset } from '@/ui/views/Perps/constants';
 

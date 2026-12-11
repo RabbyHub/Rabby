@@ -1,26 +1,19 @@
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { Account } from '@/background/service/preference';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { sleep, useWallet } from '@/ui/utils';
 import { typedDataSignatureStore } from '@/ui/component/MiniSignV2';
 import { capturePerpsError } from '../../Perps/sentry';
 import {
   PERPS_AGENT_NAME,
-  PERPS_BUILD_FEE,
   PERPS_BUILD_FEE_RECEIVE_ADDRESS,
   PERPS_REFERENCE_CODE,
   DELETE_AGENT_EMPTY_ADDRESS,
 } from '../../Perps/constants';
 import { isSameAddress } from '@/ui/utils';
-import { findAccountByPriority } from '@/utils/account';
-import { KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
-import { useInterval, useMemoizedFn } from 'ahooks';
-import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
-import { message } from 'antd';
-import { MiniTypedData } from '../../Approval/components/MiniSignTypedData/useTypedDataTask';
-import { supportedDirectSign } from '@/ui/hooks/useMiniApprovalDirectSign';
-import { create, maxBy, minBy } from 'lodash';
-import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
+import { KEYRING_CLASS } from '@/constant';
+import { useMemoizedFn } from 'ahooks';
+import { minBy } from 'lodash';
 import {
   getPerpsSDK,
   applyPerpsSigner,
