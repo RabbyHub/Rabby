@@ -1262,25 +1262,6 @@
           "send": "送信"
         }
       },
-      "rabbyBadge": {
-        "imageLabel": "Rabby バッジ",
-        "title": "Rabbyバッジを受け取る：",
-        "enterClaimCode": "受取コードを入力",
-        "swapTip": "Rabby Wallet内で注目のDEXでスワップを完了する必要があります。",
-        "goToSwap": "スワップに進む",
-        "claim": "受け取る",
-        "viewYourClaimCode": "DeBankで受取コードを確認",
-        "noCode": "このアドレスでは受取コードが有効になっていません",
-        "learnMoreOnDebank": "DeBankで詳細を確認",
-        "rabbyValuedUserNo": "Rabby優良ユーザー No.{{num}}",
-        "claimSuccess": "受け取りに成功しました",
-        "viewOnDebank": "DeBankで表示",
-        "rabbyFreeGasUserNo": "Rabby Free Gas ユーザー No.{{num}}",
-        "freeGasTitle": "Free Gasバッジを受け取る：",
-        "freeGasNoCode": "下のボタンからDeBankに移動し、現在のアドレスで受取コードを取得してください。",
-        "learnMore": "詳細情報",
-        "freeGasTip": "Free Gasを使用してトランザクションに署名してください。ガスが足りない場合は、'Free Gas' ボタンが自動的に表示されます。"
-      },
       "contacts": {
         "noDataLabel": "データなし",
         "noData": "データがありません",
@@ -1408,6 +1389,8 @@
         "biometricUnlockPasswordPlaceholder": "パスワードを入力してください",
         "biometricUnlockEnabled": "バイオメトリックアンロックが有効になりました。",
         "biometricUnlockDisableFailed": "生体認証ロックの無効化に失敗しました",
+        "biometricUnlockDisableTitle": "バイオメトリックロック解除を無効にする",
+        "biometricUnlockDisableDesc": "バイオメトリックロック解除を無効にするには、パスワードを確認してください。",
         "biometricUnlockUnsupported": "このデバイスは生体認証解除をサポートしていません。",
         "biometricUnlockSetupDesc": "バイオメトリックロック解除を有効にするには、パスワードを確認してください。",
         "clearPendingCheckbox": "ローカルの nonce データと署名履歴もリセットする",

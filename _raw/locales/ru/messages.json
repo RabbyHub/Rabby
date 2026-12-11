@@ -1262,25 +1262,6 @@
           "send": "Отправить"
         }
       },
-      "rabbyBadge": {
-        "imageLabel": "значок Rabby",
-        "title": "Получить значок Rabby для",
-        "freeGasTitle": "Получить значок Free Gas для",
-        "enterClaimCode": "Введите код получения",
-        "swapTip": "Сначала вам нужно выполнить обмен с помощью поддерживаемого dex в кошельке Rabby.",
-        "freeGasTip": "Сделайте транзакцию с запросом Free Gas. Кнопка 'Free Gas' появится автоматически, когда газа в поддерживаемой сети не хватает.",
-        "learnMore": "Подробнее",
-        "goToSwap": "Перейти к обмену",
-        "claim": "Получить",
-        "viewYourClaimCode": "Посмотреть ваш код для получения",
-        "noCode": "У вас еще не активирован код для получения",
-        "freeGasNoCode": "Для начала нажмите кнопку внизу для перехода в DeBank и получите код для текущего кошелька.",
-        "learnMoreOnDebank": "Узнайте больше на DeBank",
-        "rabbyValuedUserNo": "Ценный пользователь Rabby №{{num}}",
-        "rabbyFreeGasUserNo": "Пользователь Rabby Free Gas No.{{num}}",
-        "claimSuccess": "Успешное получение",
-        "viewOnDebank": "Посмотреть на DeBank"
-      },
       "contacts": {
         "noDataLabel": "нет данных",
         "noData": "Нет данных",
@@ -1410,6 +1391,8 @@
         "biometricUnlockEnableFailed": "Не удалось включить биометрическую разблокировку",
         "biometricUnlockEnabled": "Включен биометрический доступ.",
         "biometricUnlockDisableFailed": "Не удалось отключить биометрическую разблокировку.",
+        "biometricUnlockDisableTitle": "Отключить биометрическую разблокировку",
+        "biometricUnlockDisableDesc": "Подтвердите свой пароль, чтобы отключить биометрическую разблокировку.",
         "biometricUnlockUnsupported": "Это устройство не поддерживает биометрическую разблокировку.",
         "biometricUnlockSetupDesc": "Подтвердите свой пароль для активации биометрического разблокирования.",
         "clearPendingCheckbox": "Также сбросить локальные данные nonce и историю подписей",

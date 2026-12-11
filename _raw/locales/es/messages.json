@@ -1262,25 +1262,6 @@
           "send": "Enviar"
         }
       },
-      "rabbyBadge": {
-        "imageLabel": "distintivo de Rabby",
-        "title": "Reclama el distintivo de Rabby para",
-        "enterClaimCode": "Ingresa el código de reclamo",
-        "swapTip": "Primero debes completar un swap con un DEX conocido desde Rabby Wallet.",
-        "goToSwap": "Ir a Swap",
-        "claim": "Reclamar",
-        "viewYourClaimCode": "Ver tu código de reclamación en DeBank",
-        "noCode": "Aún no has activado el código de reclamación para esta dirección",
-        "learnMoreOnDebank": "Más información en DeBank",
-        "rabbyValuedUserNo": "Usuario destacado de Rabby n.º {{num}}",
-        "claimSuccess": "Reclamado correctamente",
-        "viewOnDebank": "Ver en DeBank",
-        "learnMore": "Aprender más",
-        "freeGasTip": "Firma una transacción con Free Gas. El botón 'Free Gas' aparecerá automáticamente cuando no tengas suficiente gas.",
-        "rabbyFreeGasUserNo": "Usuario de Rabby Free Gas n.º {{num}}",
-        "freeGasNoCode": "Haz clic en el botón de abajo para visitar DeBank y obtener primero el código de reclamación con tu dirección actual.",
-        "freeGasTitle": "Reclamar Free Gas Badge para"
-      },
       "contacts": {
         "noDataLabel": "sin datos",
         "noData": "Sin datos",
@@ -1408,6 +1389,8 @@
         "biometricUnlockPasswordPlaceholder": "Introducir contraseña",
         "biometricUnlockEnabled": "Desbloqueo biométrico habilitado.",
         "biometricUnlockDisableFailed": "No se pudo deshabilitar el desbloqueo biométrico.",
+        "biometricUnlockDisableTitle": "Deshabilitar Desbloqueo Biométrico",
+        "biometricUnlockDisableDesc": "Confirma tu contraseña para desactivar el desbloqueo biométrico.",
         "biometricUnlockUnsupported": "Este dispositivo no admite desbloqueo biométrico.",
         "biometricUnlockSetupTitle": "Habilitar Desbloqueo Biométrico",
         "biometricUnlockEnableFailed": "No se pudo habilitar el desbloqueo biométrico.",

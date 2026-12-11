@@ -89,6 +89,7 @@ import {
   cleanupBiometricCredential,
   isBiometricUnlockSupported,
 } from '@/ui/utils/biometric';
+import { AuthenticationPopupPromise } from '@/ui/component/AuthenticationModal';
 import { PERPS_TEST_INCLUDE_WATCH_KEY } from '@/ui/views/Perps/components/SelectAddressList';
 import { useOpenapiStore } from '@/ui/state/openapi';
 import { appIsDebugPkg, appIsDev } from '@/utils/env';
@@ -794,6 +795,19 @@ const SettingsInner = ({
   const handleToggleBiometricUnlock = useMemoizedFn(
     async (checked: boolean) => {
       if (checked) {
+        return;
+      }
+
+      // Turning biometric unlock off changes how the wallet is unlocked, so
+      // require the password first. A canceled prompt leaves it enabled.
+      try {
+        await AuthenticationPopupPromise({
+          title: t('page.dashboard.settings.biometricUnlockDisableTitle'),
+          description: t('page.dashboard.settings.biometricUnlockDisableDesc'),
+          confirmText: t('global.confirm'),
+          wallet,
+        });
+      } catch {
         return;
       }
 

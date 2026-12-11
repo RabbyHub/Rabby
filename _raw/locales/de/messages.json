@@ -1262,25 +1262,6 @@
           "send": "Senden"
         }
       },
-      "rabbyBadge": {
-        "imageLabel": "Rabby Badge",
-        "title": "Rabby Badge beanspruchen für",
-        "enterClaimCode": "Anspruchscode eingeben",
-        "swapTip": "Sie müssen zuerst einen Tausch mit einem bekannten DEX innerhalb von Rabby Wallet abschließen.",
-        "goToSwap": "Zum Tauschen gehen",
-        "claim": "Beanspruchen",
-        "viewYourClaimCode": "Anspruchscode auf DeBank anzeigen",
-        "noCode": "Sie haben für diese Adresse noch keinen Anspruchscode aktiviert",
-        "learnMoreOnDebank": "Erfahren Sie mehr auf DeBank",
-        "rabbyValuedUserNo": "Geschätzter Rabby-Nutzer Nr. {{num}}",
-        "claimSuccess": "Erfolgreich beansprucht",
-        "viewOnDebank": "Auf DeBank anzeigen",
-        "rabbyFreeGasUserNo": "Rabby Free Gas User Nr.{{num}}",
-        "learnMore": "Mehr erfahren",
-        "freeGasNoCode": "Bitte klicken Sie auf den untenstehenden Button, um DeBank zu besuchen und den Anspruchscode mit Ihrer aktuellen Adresse abzurufen.",
-        "freeGasTitle": "Free Gas Badge beanspruchen für",
-        "freeGasTip": "Bitte signieren Sie eine Transaktion mit Free Gas. Die Schaltfläche 'Free Gas' wird automatisch angezeigt, wenn Ihr Gas nicht ausreicht."
-      },
       "contacts": {
         "noDataLabel": "keine Daten",
         "noData": "Keine Daten",
@@ -1408,6 +1389,8 @@
         "biometricUnlockSetupTitle": "Biometrische Entsperrung aktivieren",
         "biometricUnlockEnableFailed": "Biometrische Entsperrung konnte nicht aktiviert werden.",
         "biometricUnlockDisableFailed": "Fehler beim Deaktivieren der biometrischen Entsperrung",
+        "biometricUnlockDisableTitle": "Biometrische Entsperrung deaktivieren",
+        "biometricUnlockDisableDesc": "Bestätigen Sie Ihr Passwort, um die biometrische Entsperrung zu deaktivieren.",
         "biometricUnlockDisabled": "Biometrische Entsperrung deaktiviert",
         "biometricUnlockEnabled": "Biometrische Entsperrung aktiviert.",
         "biometricUnlockSetupDesc": "Bestätigen Sie Ihr Passwort, um die biometrische Entsperrung zu aktivieren.",

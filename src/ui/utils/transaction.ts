@@ -198,24 +198,56 @@ export function formatTxExplainAbiData(abi?: ExplainTxResponse['abi'] | null) {
   ].join('');
 }
 
+export type TxCompletedReceipt = {
+  hash: string;
+  success: boolean;
+  gasUsed?: number;
+};
+
 export const waitForTxCompleted = async ({
   wallet,
   hash,
   chainServerId,
+  onReceipt,
 }: {
   hash: string;
   chainServerId: string;
   wallet: WalletControllerType;
+  /**
+   * Awaited once a receipt is known, before the returned promise settles.
+   * Use it to complete local history (see completeLocalTxOnReceipt) when the
+   * caller sends the next tx right after this one.
+   */
+  onReceipt?: (receipt: TxCompletedReceipt) => unknown;
 }) => {
   return await new Promise((resolve, reject) => {
+    let settled = false;
+
+    const settle = async (receipt: TxCompletedReceipt) => {
+      if (settled) return;
+      settled = true;
+      unsubscribe();
+      if (onReceipt) {
+        try {
+          await onReceipt(receipt);
+        } catch (e) {
+          console.error('[waitForTxCompleted] onReceipt failed', e);
+        }
+      }
+      if (receipt.success) {
+        resolve(true);
+      } else {
+        reject(new Error('tx failed'));
+      }
+    };
+
     const handler = (res) => {
       if (res?.hash === hash) {
-        if (res?.status && Number(res.status) !== 0) {
-          resolve(true);
-        } else {
-          reject(new Error('tx failed'));
-        }
-        unsubscribe();
+        settle({
+          hash,
+          success: !!res?.status && Number(res.status) !== 0,
+          gasUsed: typeof res?.gasUsed === 'number' ? res.gasUsed : undefined,
+        });
       }
     };
 
@@ -226,12 +258,11 @@ export const waitForTxCompleted = async ({
 
     wallet.getRpcTxReceipt(chainServerId, hash).then((res) => {
       if (res.code === 0) {
-        if (res?.status) {
-          resolve(true);
-        } else {
-          reject(new Error('tx failed'));
-        }
-        unsubscribe();
+        settle({
+          hash,
+          success: !!res?.status,
+          gasUsed: res.gas_used,
+        });
       }
     });
   });
