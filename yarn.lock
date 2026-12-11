@@ -4871,15 +4871,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rabby-wallet/rabby-bridge@npm:0.0.19":
-  version: 0.0.19
-  resolution: "@rabby-wallet/rabby-bridge@npm:0.0.19"
+"@rabby-wallet/rabby-bridge@npm:0.0.20":
+  version: 0.0.20
+  resolution: "@rabby-wallet/rabby-bridge@npm:0.0.20"
   dependencies:
     "@ethersproject/hash": "npm:5.8.0"
     "@ethersproject/strings": "npm:5.8.0"
   peerDependencies:
     "@rabby-wallet/rabby-api": ">=0.9.58"
-  checksum: 10c0/916057462e03416b78ca10b535b94f0e689ed95e538e85d757422d9d253f24794cb9a84b525d6cf87a7c6b1ba8c552fbce701a979068fe75122cbf97c7e2cdac
+  checksum: 10c0/3d0c8f807aed7fd6fd965efb46ff35d4a1a7e22004134a147e0acc33543d372bf0109638c9e6503a3323c2818c1ae821caf16a880d8539c878a9c497b4e3daf3
   languageName: node
   linkType: hard
 
@@ -18785,7 +18785,7 @@ __metadata:
     "@rabby-wallet/page-provider": "npm:0.4.11"
     "@rabby-wallet/rabby-action": "npm:0.1.18"
     "@rabby-wallet/rabby-api": "npm:0.9.70"
-    "@rabby-wallet/rabby-bridge": "npm:0.0.19"
+    "@rabby-wallet/rabby-bridge": "npm:0.0.20"
     "@rabby-wallet/rabby-security-engine": "npm:2.0.14"
     "@rabby-wallet/rabby-swap": "npm:0.0.98"
     "@rabby-wallet/staking-sdk": "npm:0.1.0"
