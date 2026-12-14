@@ -35,16 +35,14 @@ const ManageApprovalsContent: React.FC = () => {
   const { filterType, setFilterType } = useApprovalsPage();
   const { totalCount: eip7702TotalCount } = useEIP7702Approvals();
   const containerRef = React.useRef<HTMLDivElement>(null);
-  const [scrollParent, setScrollParent] = React.useState<HTMLElement | null>(
-    null
-  );
 
-  React.useLayoutEffect(() => {
-    setScrollParent(
-      containerRef.current?.querySelector<HTMLElement>(
-        '.ant-tabs-body-holder'
-      ) ?? null
+  const scrollTabsToTop = React.useCallback(() => {
+    const tabsContentHolder = containerRef.current?.querySelector<HTMLElement>(
+      '.ant-tabs-body-holder'
     );
+    if (tabsContentHolder) {
+      tabsContentHolder.scrollTop = 0;
+    }
   }, []);
 
   return (
@@ -74,9 +72,7 @@ const ManageApprovalsContent: React.FC = () => {
       <Tabs
         activeKey={filterType}
         onChange={(activeKey) => {
-          if (scrollParent) {
-            scrollParent.scrollTop = 0;
-          }
+          scrollTabsToTop();
           setFilterType(
             activeKey as typeof FILTER_TYPES[keyof typeof FILTER_TYPES]
           );
@@ -93,24 +89,12 @@ const ManageApprovalsContent: React.FC = () => {
           {
             key: FILTER_TYPES.contract,
             label: t('page.manageApprovals.tabs.contracts'),
-            children: (
-              <ListByContracts
-                scrollParent={
-                  filterType === FILTER_TYPES.contract ? scrollParent : null
-                }
-              />
-            ),
+            children: <ListByContracts />,
           },
           {
             key: FILTER_TYPES.assets,
             label: t('page.manageApprovals.tabs.assets'),
-            children: (
-              <ListByAssets
-                scrollParent={
-                  filterType === FILTER_TYPES.assets ? scrollParent : null
-                }
-              />
-            ),
+            children: <ListByAssets />,
           },
           {
             key: FILTER_TYPES.EIP7702,
