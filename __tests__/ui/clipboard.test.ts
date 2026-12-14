@@ -1,7 +1,11 @@
 const mockMessageSuccess = jest.fn(() => jest.fn());
 
 jest.mock('antd', () => ({
-  message: { success: mockMessageSuccess },
+  message: {
+    get success() {
+      return mockMessageSuccess;
+    },
+  },
 }));
 jest.mock('i18next', () => ({ t: (key: string) => key }));
 

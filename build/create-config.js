@@ -27,6 +27,7 @@ const MinimizerPlugin = require('minimizer-webpack-plugin');
 const { WardenPlugin } = require('warden-for-js');
 
 const paths = require('./paths');
+const { swcOptions } = require('./swc-options');
 const { getTarget } = require('./targets');
 const {
   resolveManifestFilename,
@@ -108,40 +109,18 @@ const devtoolFor = (mode) =>
     sourcemap: 'hidden-source-map',
   }[mode]);
 
-// swc only strips types and compiles JSX; tsrs type-checks beside the build.
-// The options reproduce what tsc emitted for tsconfig.json (target ES2020,
-// experimentalDecorators).
-const swcLoader = ({ parser, reactRefresh }) => ({
-  loader: 'swc-loader',
-  options: {
-    jsc: {
-      parser,
-      target: 'es2020',
-      transform: {
-        // Below ES2022 tsc assigns class fields in the constructor. swc's
-        // default defines them, which resets a field a base constructor set.
-        useDefineForClassFields: false,
-        // background/controller marks RPC methods PRIVATE, SAFE or APPROVAL
-        // with @Reflect.metadata; rpcFlow reads the marks.
-        legacyDecorator: true,
-        decoratorMetadata: true,
-        react: {
-          runtime: 'classic',
-          // swc emits React Refresh registrations only in development mode,
-          // and never in .ts files, so hooks there get no refresh signature.
-          development: reactRefresh,
-          refresh: reactRefresh,
-        },
-      },
-    },
-  },
-});
-
+// jest compiles with the same build/swc-options.js; only webpack adds React
+// Refresh.
 const scriptRule = ({ reactRefresh = false }) => {
-  const ts = swcLoader({
-    parser: { syntax: 'typescript', decorators: true },
-    reactRefresh,
+  const swcLoader = (ext) => ({
+    loader: 'swc-loader',
+    options: swcOptions(ext, {
+      // swc emits React Refresh registrations only in development mode,
+      // and never in .ts files, so hooks there get no refresh signature.
+      react: { development: reactRefresh, refresh: reactRefresh },
+    }),
   });
+  const ts = swcLoader('ts');
   return {
     test: /\.jsx?$|\.tsx?$/,
     exclude: /node_modules/,
@@ -152,18 +131,9 @@ const scriptRule = ({ reactRefresh = false }) => {
         test: /[\\/]pageProvider[\\/]index.ts/,
         ...ts,
       },
-      {
-        test: /\.tsx$/,
-        ...swcLoader({
-          parser: { syntax: 'typescript', tsx: true, decorators: true },
-          reactRefresh,
-        }),
-      },
+      { test: /\.tsx$/, ...swcLoader('tsx') },
       { test: /\.ts$/, ...ts },
-      swcLoader({
-        parser: { syntax: 'ecmascript', jsx: true },
-        reactRefresh,
-      }),
+      swcLoader('js'),
     ],
   };
 };

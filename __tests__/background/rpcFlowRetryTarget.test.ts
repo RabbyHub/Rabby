@@ -30,7 +30,9 @@ jest.mock('background/service', () => ({
     memStore: { getState: () => ({ isUnlocked: true }) },
     isUnlocked: () => true,
   },
-  notificationService: mockNotificationService,
+  get notificationService() {
+    return mockNotificationService;
+  },
   permissionService: {
     hasPermission: jest.fn(() => true),
     getConnectedSite: jest.fn(() => undefined),
@@ -56,7 +58,9 @@ Reflect.defineMetadata(
 );
 jest.mock('@/background/controller/provider/controller', () => ({
   __esModule: true,
-  default: fakeController,
+  get default() {
+    return fakeController;
+  },
 }));
 
 jest.mock('@/background/controller/provider/gnosisController', () => ({

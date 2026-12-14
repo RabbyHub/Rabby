@@ -4,12 +4,22 @@ const mockGetConnectedSite = jest.fn();
 let mockUnlocked = true;
 const mockLockListeners = new Set<(state: { isUnlocked: boolean }) => void>();
 jest.mock('background/service', () => ({
-  notificationService: { getApproval: mockGetApproval },
+  notificationService: {
+    get getApproval() {
+      return mockGetApproval;
+    },
+  },
   preferenceService: {
-    getCurrentAccount: mockGetCurrentAccount,
+    get getCurrentAccount() {
+      return mockGetCurrentAccount;
+    },
     getPreference: () => true,
   },
-  permissionService: { getConnectedSite: mockGetConnectedSite },
+  permissionService: {
+    get getConnectedSite() {
+      return mockGetConnectedSite;
+    },
+  },
   keyringService: {
     isUnlocked: () => mockUnlocked,
     memStore: {

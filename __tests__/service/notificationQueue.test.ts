@@ -24,7 +24,9 @@ jest.mock('consts', () => ({
 jest.mock('background/webapi', () => ({
   winMgr: {
     event: { on: jest.fn() },
-    openNotification: mockOpenNotification,
+    get openNotification() {
+      return mockOpenNotification;
+    },
     remove: jest.fn(),
   },
 }));

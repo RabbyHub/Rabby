@@ -22,8 +22,12 @@ jest.mock('webextension-polyfill', () => ({
   default: {
     storage: {
       session: {
-        get: mockSessionGet,
-        set: mockSessionSet,
+        get get() {
+          return mockSessionGet;
+        },
+        get set() {
+          return mockSessionSet;
+        },
       },
     },
   },
@@ -38,7 +42,9 @@ jest.mock('@rabby-wallet/hyperliquid-sdk', () => ({
 jest.mock('@/eventBus', () => ({
   __esModule: true,
   default: {
-    addEventListener: mockEventBusAddListener,
+    get addEventListener() {
+      return mockEventBusAddListener;
+    },
   },
 }));
 
@@ -54,14 +60,18 @@ jest.mock('@/constant', () => ({
 jest.mock('@/background/service/openapi', () => ({
   __esModule: true,
   default: {
-    getPerpTopTokenListV3: mockOpenapiGetTopTokens,
+    get getPerpTopTokenListV3() {
+      return mockOpenapiGetTopTokens;
+    },
   },
 }));
 
 jest.mock('@/background/service/perps', () => ({
   __esModule: true,
   default: {
-    store: mockPerpsStore,
+    get store() {
+      return mockPerpsStore;
+    },
   },
 }));
 

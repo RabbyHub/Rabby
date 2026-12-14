@@ -1,17 +1,22 @@
-const mockLegacyOpenapiStore = {
-  host: 'https://api.example.com',
-  testnetHost: 'https://legacy-testnet.example.com',
-  apiKey: 'key',
-  apiTime: 1,
-};
 const mockReconfigure = jest.fn().mockResolvedValue(undefined);
 
-jest.mock('background/utils', () => ({
-  createPersistStore: jest.fn().mockResolvedValue(mockLegacyOpenapiStore),
-  patchPersistStore: jest.fn((store, partials) => {
-    Object.assign(store, partials);
-  }),
-}));
+jest.mock('background/utils', () => {
+  // The service creates its store while it loads, which is before any
+  // statement of this file runs, so the factory creates the persisted store.
+  const mockLegacyOpenapiStore = {
+    host: 'https://api.example.com',
+    testnetHost: 'https://legacy-testnet.example.com',
+    apiKey: 'key',
+    apiTime: 1,
+  };
+  return {
+    mockLegacyOpenapiStore,
+    createPersistStore: jest.fn().mockResolvedValue(mockLegacyOpenapiStore),
+    patchPersistStore: jest.fn((store, partials) => {
+      Object.assign(store, partials);
+    }),
+  };
+});
 
 jest.mock('@/services/openapi', () => {
   const actual = jest.requireActual('@/services/openapi');
@@ -20,7 +25,9 @@ jest.mock('@/services/openapi', () => {
     createOpenapiRuntime: jest.fn(() => ({
       openapi: { initSync: jest.fn() },
       ready: Promise.resolve(),
-      reconfigure: mockReconfigure,
+      get reconfigure() {
+        return mockReconfigure;
+      },
       dispose: jest.fn(),
     })),
   };
@@ -32,6 +39,8 @@ import {
   patchOpenapiStore,
 } from '@/background/service/openapi';
 import { createPersistStore } from 'background/utils';
+
+const { mockLegacyOpenapiStore } = jest.requireMock('background/utils');
 
 describe('background OpenAPI store', () => {
   beforeEach(() => {

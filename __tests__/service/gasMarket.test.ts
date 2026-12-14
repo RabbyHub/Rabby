@@ -3,11 +3,17 @@ const mockGetRecommendNonce = jest.fn();
 
 jest.mock('@/background/service/openapi', () => ({
   __esModule: true,
-  default: { gasMarketV2: mockGasMarketV2 },
+  default: {
+    get gasMarketV2() {
+      return mockGasMarketV2;
+    },
+  },
 }));
 
 jest.mock('@/background/controller/walletUtils/sign', () => ({
-  getRecommendNonce: mockGetRecommendNonce,
+  get getRecommendNonce() {
+    return mockGetRecommendNonce;
+  },
 }));
 
 jest.mock('consts', () => ({

@@ -5,7 +5,12 @@ const mockCaptureException = jest.fn();
 jest.mock('webextension-polyfill', () => ({
   __esModule: true,
   default: {
-    windows: { getAll: mockGetAll, update: jest.fn() },
+    windows: {
+      get getAll() {
+        return mockGetAll;
+      },
+      update: jest.fn(),
+    },
     action: { setBadgeText: jest.fn(), setBadgeBackgroundColor: jest.fn() },
     browserAction: {
       setBadgeText: jest.fn(),
@@ -26,7 +31,9 @@ jest.mock('consts', () => ({
 jest.mock('background/webapi', () => ({
   winMgr: {
     event: { on: jest.fn() },
-    openNotification: mockOpenNotification,
+    get openNotification() {
+      return mockOpenNotification;
+    },
     remove: jest.fn(),
   },
 }));

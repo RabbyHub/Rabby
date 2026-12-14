@@ -10,23 +10,16 @@ const IGNORE_MODULES = [
   '@ethereumjs',
 ].join('|');
 
-// ts-jest only transpiles; `yarn typecheck` (whose tsconfig includes __tests__)
-// does the type checking. Type-checking here ran a TypeScript language service
-// in every worker (~5GB each) and keyed the cache on import mtimes, so a cold
-// run took over 10 minutes. An object `tsconfig` is merged over tsconfig.json.
-// Per-file transpiling can't pair CommonJS output with "bundler" resolution.
-const tsJest = (compilerOptions = {}) => [
-  'ts-jest',
-  {
-    tsconfig: {
-      ...compilerOptions,
-      module: 'commonjs',
-      moduleResolution: 'node',
-    },
-    isolatedModules: true,
-    useESM: true,
-  },
-];
+const { swcOptions } = require('./build/swc-options');
+
+// Tests compile with the swc options webpack ships with; `yarn typecheck`
+// (whose tsconfig includes __tests__) does the type checking. @swc/jest emits
+// CommonJS and hoists jest.mock() calls above the imports. Imports keep ES
+// module order: all of them run before the test file's own statements. So a
+// jest.mock factory may read a `const mockX` of the file only lazily, in a
+// function or getter, and a mock that the code under test uses while it
+// loads has to be created inside the factory.
+const swcJest = (ext) => ['@swc/jest', swcOptions(ext)];
 
 /*
  * For a detailed explanation regarding each configuration property and type check, visit:
@@ -72,8 +65,9 @@ module.exports = {
 
   // A map from regular expressions to paths to transformers
   transform: {
-    '^.+\\.tsx$': tsJest({ jsx: 'react' }),
-    '^.+\\.[tj]s$': tsJest(),
+    '^.+\\.tsx$': swcJest('tsx'),
+    '^.+\\.ts$': swcJest('ts'),
+    '^.+\\.js$': swcJest('js'),
     '^.+\\.(svg|png|jpg)$': '<rootDir>/svgTransform.js',
   },
 };
