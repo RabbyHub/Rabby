@@ -108,9 +108,40 @@ const devtoolFor = (mode) =>
     sourcemap: 'hidden-source-map',
   }[mode]);
 
-const scriptRule = ({ reactRefresh }) => {
-  const refreshTransformers = () =>
-    reactRefresh ? [require('react-refresh-typescript')()] : [];
+// swc only strips types and compiles JSX; tsrs type-checks beside the build.
+// The options reproduce what tsc emitted for tsconfig.json (target ES2020,
+// experimentalDecorators).
+const swcLoader = ({ parser, reactRefresh }) => ({
+  loader: 'swc-loader',
+  options: {
+    jsc: {
+      parser,
+      target: 'es2020',
+      transform: {
+        // Below ES2022 tsc assigns class fields in the constructor. swc's
+        // default defines them, which resets a field a base constructor set.
+        useDefineForClassFields: false,
+        // background/controller marks RPC methods PRIVATE, SAFE or APPROVAL
+        // with @Reflect.metadata; rpcFlow reads the marks.
+        legacyDecorator: true,
+        decoratorMetadata: true,
+        react: {
+          runtime: 'classic',
+          // swc emits React Refresh registrations only in development mode,
+          // and never in .ts files, so hooks there get no refresh signature.
+          development: reactRefresh,
+          refresh: reactRefresh,
+        },
+      },
+    },
+  },
+});
+
+const scriptRule = ({ reactRefresh = false }) => {
+  const ts = swcLoader({
+    parser: { syntax: 'typescript', decorators: true },
+    reactRefresh,
+  });
   return {
     test: /\.jsx?$|\.tsx?$/,
     exclude: /node_modules/,
@@ -119,20 +150,20 @@ const scriptRule = ({ reactRefresh }) => {
         // prevent webpack remove this file's output even it's not been used in entry
         sideEffects: true,
         test: /[\\/]pageProvider[\\/]index.ts/,
-        loader: 'ts-loader',
-        options: {
-          transpileOnly: true,
-        },
+        ...ts,
       },
       {
-        loader: 'ts-loader',
-        options: {
-          transpileOnly: true,
-          ...(reactRefresh && {
-            getCustomTransformers: () => ({ before: refreshTransformers() }),
-          }),
-        },
+        test: /\.tsx$/,
+        ...swcLoader({
+          parser: { syntax: 'typescript', tsx: true, decorators: true },
+          reactRefresh,
+        }),
       },
+      { test: /\.ts$/, ...ts },
+      swcLoader({
+        parser: { syntax: 'ecmascript', jsx: true },
+        reactRefresh,
+      }),
     ],
   };
 };
