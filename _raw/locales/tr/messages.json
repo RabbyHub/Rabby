@@ -46,9 +46,9 @@
     },
     "signTx": {
       "nftIn": "NFT girişi",
-      "gasLimitNotEnough": "Gas limiti 21000'den düşük. İşlem gönderilemez",
-      "gasLimitLessThanExpect": "Gas limiti düşük. İşlemin başarısız olma olasılığı %1.",
-      "gasLimitLessThanGasUsed": "Gas limiti çok düşük. İşlemin başarısız olma olasılığı %95.",
+      "gasLimitNotEnough": "Gas limiti en az {{min}} olmalıdır.",
+      "gasLimitLessThanExpect": "Gas limiti önerilen değerin altında.",
+      "gasLimitLessThanGasUsed": "Gas limiti tahmini tüketimin altında. İşlem başarısız olabilir.",
       "nativeTokenNotEngouthForGas": "Cüzdanınızda yeterli gas yok",
       "nonceLowerThanExpect": "Nonce çok düşük, minimum olması gereken {{0}}",
       "canOnlyUseImportedAddress": "Salt izleme adresiyle işlem imzalanamaz",
@@ -72,7 +72,7 @@
       "gasPriceMedian": "Son 100 on-chain işlemin medyanı: ",
       "myNativeTokenBalance": "Gas bakiyem: ",
       "gasLimitEmptyAlert": "Lütfen gas limitini girin",
-      "gasLimitMinValueAlert": "Gas limiti 21000'den yüksek olmalı",
+      "gasLimitMinValueAlert": "Gas limiti en az {{min}} olmalıdır.",
       "balanceChange": {
         "successTitle": "İşlem Simülasyon Sonuçları",
         "failedTitle": "İşlem Simülasyonu Başarısız",

@@ -46,9 +46,9 @@
     },
     "signTx": {
       "nftIn": "NFT Recebidos",
-      "gasLimitNotEnough": "O limite de gas é menor que 21000. A transação não pode ser enviada",
-      "gasLimitLessThanExpect": "O limite de gas está baixo. Há 1% de chance de a transação falhar.",
-      "gasLimitLessThanGasUsed": "O limite de gas está muito baixo. Há 95% de chance de a transação falhar.",
+      "gasLimitNotEnough": "O limite de gas deve ser de pelo menos {{min}}.",
+      "gasLimitLessThanExpect": "O limite de gas está abaixo do valor recomendado.",
+      "gasLimitLessThanGasUsed": "O limite de gas está abaixo do consumo estimado. A transação pode falhar.",
       "nativeTokenNotEngouthForGas": "Você não tem Gas suficiente em sua carteira",
       "nonceLowerThanExpect": "O Nonce é baixo, o nonce minimo precisa ser {{0}}",
       "canOnlyUseImportedAddress": "Você só pode usar Endereços importados para transacionar",
@@ -72,7 +72,7 @@
       "gasPriceMedian": "Media entre 100 ultimas transações verificadas: ",
       "myNativeTokenBalance": "Meu saldo de gas: ",
       "gasLimitEmptyAlert": "Digite o limite de gas",
-      "gasLimitMinValueAlert": "O limite do Gas precisa ser maior que 21000",
+      "gasLimitMinValueAlert": "O limite de gas deve ser de pelo menos {{min}}.",
       "balanceChange": {
         "successTitle": "Resultado Simulado da Transação",
         "failedTitle": "Simulação da Transação Falhou",

@@ -1,3 +1,4 @@
+import { canKeepGasLimit } from '@/utils/transferGas';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { runInNewContext } from 'vm';
@@ -84,6 +85,7 @@ function fixture() {
   const nextRender: Record<string, unknown> = {};
   const context: Record<string, any> = {
     BigNumber,
+    canKeepGasLimit,
     isEqual,
     intToHex: (n: number) => `0x${n.toString(16)}`,
     tx,
@@ -289,4 +291,22 @@ test('schedules one timer after a failed retry resolves and stops at success', a
   expect(preExecTx).toHaveBeenCalledTimes(2);
   expect(context.setTxDetail).toHaveBeenCalledTimes(1);
   expect(context.setTimeout).toHaveBeenCalledTimes(2);
+});
+
+it('replaces a stale internal gas preset when the transfer now creates an account', async () => {
+  const { context, run } = fixture();
+  context.origin = context.INTERNAL_REQUEST_ORIGIN;
+  context.wallet.getRecommendGas.mockResolvedValue({
+    gas: 204600,
+    gasUsed: 204600,
+    needRatio: true,
+  });
+  context.calcGasLimit.mockResolvedValue({
+    gasLimit: '0x' + (204600).toString(16),
+    recommendGasLimitRatio: 1,
+  });
+  await run();
+  expect(context.setGasLimit).toHaveBeenCalledWith(
+    '0x' + (204600).toString(16)
+  );
 });

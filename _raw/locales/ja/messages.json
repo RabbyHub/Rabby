@@ -46,9 +46,9 @@
     },
     "signTx": {
       "nftIn": "NFT入力",
-      "gasLimitNotEnough": "Gas Limitが21000未満です。取引を提出できません",
-      "gasLimitLessThanExpect": "Gas Limitが低い。取引が失敗する可能性が1%です",
-      "gasLimitLessThanGasUsed": "Gas Limitが非常に低い。取引が失敗する可能性が95%です",
+      "gasLimitNotEnough": "ガス上限は {{min}} 以上に設定してください。",
+      "gasLimitLessThanExpect": "ガス上限が推奨値を下回っています。",
+      "gasLimitLessThanGasUsed": "ガス上限が推定使用量を下回っています。取引が失敗する可能性があります。",
       "nativeTokenNotEngouthForGas": "ウォレットに十分なガスがありません",
       "nonceLowerThanExpect": "Nonceが低すぎます、最低は{{0}}です",
       "canOnlyUseImportedAddress": "閲覧専用アドレスではトランザクションに署名できません",
@@ -72,7 +72,7 @@
       "gasPriceMedian": "過去100回のオンチェーン取引の中央値： ",
       "myNativeTokenBalance": "私のガス残高： ",
       "gasLimitEmptyAlert": "Gas Limitを入力してください",
-      "gasLimitMinValueAlert": "Gas Limitは21000以上である必要があります",
+      "gasLimitMinValueAlert": "ガス上限は {{min}} 以上に設定してください。",
       "balanceChange": {
         "successTitle": "取引シミュレーションの結果",
         "failedTitle": "取引シミュレーションに失敗",

@@ -46,9 +46,9 @@
     },
     "signTx": {
       "nftIn": "NFT отримано",
-      "gasLimitNotEnough": "Ліміт газу менший за 21000. Транзакцію не можна надіслати",
-      "gasLimitLessThanExpect": "Ліміт газу низький. Існує 1% ймовірності, що транзакція не виконається.",
-      "gasLimitLessThanGasUsed": "Ліміт газу занадто низький. Існує 95% ймовірності, що транзакція не виконається.",
+      "gasLimitNotEnough": "Ліміт газу має бути не меншим за {{min}}.",
+      "gasLimitLessThanExpect": "Ліміт газу нижчий за рекомендоване значення.",
+      "gasLimitLessThanGasUsed": "Ліміт газу нижчий за очікувані витрати. Транзакція може завершитися помилкою.",
       "nativeTokenNotEngouthForGas": "У вашому гаманці недостатньо коштів для оплати газу",
       "nonceLowerThanExpect": "Nonce занадто низький, мінімум має бути {{0}}",
       "canOnlyUseImportedAddress": "Неможливо підписувати транзакції з адреси лише для перегляду",
@@ -72,7 +72,7 @@
       "gasPriceMedian": "Медіана останніх 100 транзакцій у мережі: ",
       "myNativeTokenBalance": "Мій баланс газу: ",
       "gasLimitEmptyAlert": "Будь ласка, введіть ліміт газу",
-      "gasLimitMinValueAlert": "Ліміт газу має перевищувати 21000",
+      "gasLimitMinValueAlert": "Ліміт газу має бути не меншим за {{min}}.",
       "balanceChange": {
         "successTitle": "Результати моделювання транзакції",
         "failedTitle": "Симуляція транзакції завершилася невдало",

@@ -46,9 +46,9 @@
     },
     "signTx": {
       "nftIn": "Входящее NFT",
-      "gasLimitNotEnough": "Лимит газа меньше 21000. Транзакцию нельзя отправить",
-      "gasLimitLessThanExpect": "Лимит газа низкий. Вероятность сбоя транзакции составляет 1%.",
-      "gasLimitLessThanGasUsed": "Лимит газа слишком низкий. Вероятность сбоя транзакции составляет 95%.",
+      "gasLimitNotEnough": "Лимит газа должен быть не менее {{min}}.",
+      "gasLimitLessThanExpect": "Лимит газа ниже рекомендуемого значения.",
+      "gasLimitLessThanGasUsed": "Лимит газа ниже ожидаемого расхода. Транзакция может завершиться ошибкой.",
       "nativeTokenNotEngouthForGas": "У вас недостаточно газа на кошельке",
       "nonceLowerThanExpect": "Nonce слишком низкий, минимальное значение должно быть {{0}}",
       "canOnlyUseImportedAddress": "Нельзя подписывать транзакции с адреса только для просмотра",
@@ -72,7 +72,7 @@
       "gasPriceMedian": "Медиана последних 100 транзакций в сети: ",
       "myNativeTokenBalance": "Мой баланс газа: ",
       "gasLimitEmptyAlert": "Пожалуйста, введите лимит газа",
-      "gasLimitMinValueAlert": "Лимит газа должен быть больше 21000",
+      "gasLimitMinValueAlert": "Лимит газа должен быть не менее {{min}}.",
       "balanceChange": {
         "successTitle": "Результаты моделирования транзакции",
         "failedTitle": "Моделирование транзакции не удалось",

@@ -231,9 +231,9 @@
     },
     "signTx": {
       "nftIn": "NFT in",
-      "gasLimitNotEnough": "Gas limit is less than 21000. Transaction can't be submitted",
-      "gasLimitLessThanExpect": "Gas limit is low. There is 1% chance that the transaction may fail.",
-      "gasLimitLessThanGasUsed": "Gas limit is too low. There is 95% chance that the transaction may fail.",
+      "gasLimitNotEnough": "Gas limit must be at least {{min}}.",
+      "gasLimitLessThanExpect": "Gas limit is below the recommended amount.",
+      "gasLimitLessThanGasUsed": "Gas limit is below estimated gas usage. The transaction may fail.",
       "nativeTokenNotEngouthForGas": "Gas balance is not enough for transaction",
       "nonceLowerThanExpect": "Nonce is too low, the minimum should be {{0}}",
       "canOnlyUseImportedAddress": "You cannot sign transactions with a watch-only address.",
@@ -257,7 +257,7 @@
       "gasPriceMedian": "Median of last 100 on-chain transactions: ",
       "myNativeTokenBalance": "My Gas balance: ",
       "gasLimitEmptyAlert": "Please input gas limit",
-      "gasLimitMinValueAlert": "Gas limit should be more than 21000",
+      "gasLimitMinValueAlert": "Gas limit must be at least {{min}}.",
       "nativeTokenForGas": "Use {{tokenName}} token on {{chainName}} to pay for gas",
       "gasAccountForGas": "Use USD from my GasAccount to pay for gas",
       "gasAccount": {

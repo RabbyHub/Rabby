@@ -1,3 +1,4 @@
+import { gasLimitFloor, isEthTransfer } from '@/utils/transferGas';
 import { intToHex, isHexString } from '@ethereumjs/util';
 import BigNumber from 'bignumber.js';
 import { omit } from 'lodash';
@@ -7,7 +8,6 @@ import {
   DEFAULT_GAS_LIMIT_RATIO,
   GASPRICE_RANGE,
   KEYRING_CATEGORY_MAP,
-  MINIMUM_GAS_LIMIT,
   SAFE_GAS_LIMIT_BUFFER,
   SAFE_GAS_LIMIT_RATIO,
 } from 'consts';
@@ -728,6 +728,7 @@ export async function calcGasLimit({
     .isGreaterThan(gasTokenBalanceAmount);
   if (gasNotEnough) {
     ratio = explainTx.gas.gas_ratio;
+    if (isEthTransfer(tx) && !(ratio >= 1)) ratio = 1;
   }
   const recommendGasLimitRatio = needRatio ? ratio : 1;
   let recommendGasLimit = needRatio
@@ -1101,10 +1102,17 @@ export const checkGasAndNonce = ({
     msg: string;
     level?: 'warn' | 'danger' | 'forbidden';
   }[] = [];
-  if (!isGnosisAccount && new BigNumber(gasLimit).lt(MINIMUM_GAS_LIMIT)) {
+  const minimum = gasLimitFloor(tx, recommendGasLimit);
+  if (!isGnosisAccount && isEthTransfer(tx) && !Number(recommendGasLimit)) {
     errors.push({
       code: 3006,
-      msg: i18n.t('page.signTx.gasLimitNotEnough'),
+      msg: i18n.t('page.signTx.failToFetchGasCost'),
+      level: 'forbidden',
+    });
+  } else if (!isGnosisAccount && new BigNumber(gasLimit).lt(minimum)) {
+    errors.push({
+      code: 3006,
+      msg: i18n.t('page.signTx.gasLimitNotEnough', { min: minimum }),
       level: 'forbidden',
     });
   }
@@ -1113,7 +1121,7 @@ export const checkGasAndNonce = ({
     new BigNumber(gasLimit).lt(
       new BigNumber(recommendGasLimit).times(recommendGasLimitRatio)
     ) &&
-    new BigNumber(gasLimit).gte(21000)
+    new BigNumber(gasLimit).gte(minimum)
   ) {
     if (recommendGasLimitRatio === DEFAULT_GAS_LIMIT_RATIO) {
       const realRatio = new BigNumber(gasLimit).div(recommendGasLimit);

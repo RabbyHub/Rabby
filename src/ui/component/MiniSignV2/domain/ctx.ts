@@ -64,6 +64,8 @@ export const buildFingerprint = (txs: Tx[]) =>
       (t) =>
         `${t.chainId}|${(t.from || '').toLowerCase()}|${(
           t.to || ''
-        ).toLowerCase()}|${t.value || ''}|${t.data || ''}`
+        ).toLowerCase()}|${t.value || ''}|${t.data || ''}|${
+          t.gas || t.gasLimit || ''
+        }|${t.gasPrice ?? ''}`
     )
     .join(';');

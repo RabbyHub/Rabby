@@ -1,3 +1,9 @@
+import { t } from 'i18next';
+import {
+  canKeepGasLimit,
+  isEthTransfer,
+  getTransferEstimate,
+} from '@/utils/transferGas';
 import {
   ALIAS_ADDRESS,
   CHAINS_ENUM,
@@ -245,7 +251,7 @@ export const sendTransaction = async ({
   let gasLimit = tx.gas || tx.gasLimit;
   let recommendGasLimitRatio = 1;
 
-  if (!gasLimit) {
+  if (!canKeepGasLimit(tx, gasLimit, gas)) {
     const {
       gasLimit: _gasLimit,
       recommendGasLimitRatio: _recommendGasLimitRatio,
@@ -263,6 +269,9 @@ export const sendTransaction = async ({
     });
     gasLimit = _gasLimit;
     recommendGasLimitRatio = _recommendGasLimitRatio;
+  }
+  if (isEthTransfer(tx) && !canKeepGasLimit(tx, gasLimit, gas)) {
+    throw new Error(t('page.signTx.failToFetchGasCost'));
   }
 
   // calc gasCost
@@ -715,6 +724,20 @@ export const sendTransactionByMiniSignV2 = async ({
     isGasAccount: shouldUseTempoCallsForGasAccount,
     accountType: currentAccount.type,
   });
+
+  // A prefetched transaction may be stale. Never raise its approved limit at submission.
+  if (isEthTransfer(tx)) {
+    const estimate = await getTransferEstimate(tx, 0, (data) =>
+      wallet.requestETHRpc<string>(data, chainServerId)
+    );
+    if (!canKeepGasLimit(tx, tx.gas, estimate)) {
+      throw new Error(
+        estimate
+          ? t('page.signTx.gasLimitNotEnough', { min: estimate })
+          : t('page.signTx.failToFetchGasCost')
+      );
+    }
+  }
 
   const signingTxId = await wallet.addSigningTx(tx);
 
