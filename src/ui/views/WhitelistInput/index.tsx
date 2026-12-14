@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Button, Input, Switch, message } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { isValidAddress } from '@ethereumjs/util';
@@ -35,7 +35,7 @@ const getContainer =
 
 const WhitelistInput = () => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   const exchanges = useExchangeStore((state) => state.exchanges);
   // main state
@@ -70,14 +70,13 @@ const WhitelistInput = () => {
     });
   }, [wallet]);
   const handleClickBack = useCallback(() => {
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
     } else {
-      history.replace('/');
-      history.push('/send-token');
+      navigate('/send-token', { replace: true });
     }
     wallet.clearPageStateCache();
-  }, [history, wallet]);
+  }, [navigate, wallet]);
 
   const detectAddress = useCallback(
     async (address: string) => {
@@ -256,7 +255,7 @@ const WhitelistInput = () => {
           if (
             cache?.path === '/whitelist-input' &&
             cache?.states?.inputAddress &&
-            history.length === 1
+            window.history.length === 1
           ) {
             const cachedAddress = cache.states.inputAddress as string;
             handleInputChangeAddress(cachedAddress);
@@ -272,7 +271,7 @@ const WhitelistInput = () => {
         /* empty */
       }
     })();
-  }, [wallet, history, handleInputChangeAddress]);
+  }, [wallet, handleInputChangeAddress]);
 
   useEffect(() => {
     const handlePopState = () => {

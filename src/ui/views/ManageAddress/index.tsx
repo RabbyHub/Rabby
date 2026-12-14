@@ -1,7 +1,7 @@
 import { KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
 import { PageHeader } from '@/ui/component';
 import { useRabbyDispatch } from '@/ui/store';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { IDisplayedAccountWithBalance } from '@/ui/state/accountToDisplay';
 import { ReactComponent as IconPlus } from '@/ui/assets/address/plus.svg';
 import { ReactComponent as RcIconShowSeedPhrase } from '@/ui/assets/address/show-seed-phrase.svg';
@@ -10,7 +10,7 @@ import { ReactComponent as RcIconPlusButton } from '@/ui/assets/import/plus.svg'
 
 import { openInternalPageInTab, useWallet } from '@/ui/utils';
 
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import AuthenticationModalPromise from '@/ui/component/AuthenticationModal';
 import { AddressDeleteModal } from './AddressDeleteModal';
 import { Button, message, Spin } from 'antd';
@@ -21,7 +21,6 @@ import { SeedPhraseDeleteModal } from './SeedPhraseDelete';
 import { AccountList } from './List';
 import { LedgerHDPathTypeLabel } from '@/ui/utils/ledger';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
 import { ReactComponent as RcIconEmpty } from '@/ui/assets/empty-cc.svg';
 
@@ -38,18 +37,18 @@ const buildRemoveAddressPayload = (
 
 const ManageAddress = () => {
   const { t } = useTranslation();
-  const history = useHistory();
-  const query = useSearchParams();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [{ back = false }] = useState<{
     back?: boolean;
-  }>(query);
+  }>(() => Object.fromEntries(searchParams));
 
   const wallet = useWallet();
 
   const dispatch = useRabbyDispatch();
 
   const [currentIndex, setCurrentIndex] = useState(() =>
-    Number(query.index || 0)
+    Number(searchParams.get('index') || 0)
   );
 
   const { accountGroup, highlightedAddresses } = useWalletTypeData();
@@ -241,8 +240,13 @@ const ManageAddress = () => {
     );
   };
 
+  useEffect(() => {
+    if (currentIndex < 0) {
+      navigate('/no-address', { replace: true });
+    }
+  }, [currentIndex, navigate]);
+
   if (currentIndex < 0) {
-    history.replace('/no-address');
     return null;
   }
 

@@ -1,7 +1,8 @@
 import React from 'react';
 import { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
+import type { InitialEntry } from 'react-router';
 
 import type { ApprovalsFixture } from './fixture';
 import { makeFakeOpenapi } from './fixture';
@@ -83,7 +84,7 @@ export function makeFakeWallet(
 export async function mountPage(
   element: React.ReactElement,
   fixture: ApprovalsFixture,
-  initialPath = '/',
+  initialPath: InitialEntry = '/',
   options: { accountType?: string; calls?: WalletCall[] } = {}
 ): Promise<MountedPage> {
   /* eslint-disable @typescript-eslint/no-var-requires */

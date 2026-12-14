@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { query2obj } from './url';
 import { ga4 } from '@/utils/analytics/ga4';
 
@@ -46,16 +46,15 @@ export function filterRbiSource(
 
 /**
  * @description parse `rbisource` field from location params
- * or react-router-dom's location state
+ * or the route's location state
  */
 export function useRbiSource() {
-  const history = useHistory();
-  const { state } = useLocation<any>();
+  const location = useLocation();
   const rbisource = useMemo(() => {
-    return query2obj(history.location.search).rbisource;
-  }, [history]);
+    return query2obj(location.search).rbisource;
+  }, [location.search]);
 
-  return state?.rbisource || rbisource;
+  return location.state?.rbisource || rbisource;
 }
 
 // Only the hash route path is reported: routes like /settings/address-detail

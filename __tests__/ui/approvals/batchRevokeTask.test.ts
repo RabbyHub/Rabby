@@ -367,7 +367,7 @@ const PAGES: Page[] = [
     name: 'popup',
     render: ({ revokeList, dataSource }) => {
       /* eslint-disable @typescript-eslint/no-var-requires */
-      const { MemoryRouter } = require('react-router-dom');
+      const { MemoryRouter } = require('react-router');
       const {
         ManageBatchRevokeApprovals,
       } = require('@/ui/views/ManageBatchApprovals');
@@ -401,6 +401,7 @@ const PAGES: Page[] = [
       const {
         useCurrentAccount,
       } = require('@/ui/hooks/backgroundState/useAccount');
+      const { MemoryRouter } = require('react-router');
       /* eslint-enable @typescript-eslint/no-var-requires */
       const WebBatchRevoke = () => {
         const account = useCurrentAccount();
@@ -415,7 +416,12 @@ const PAGES: Page[] = [
         React.useEffect(() => show(), [show]);
         return node;
       };
-      return React.createElement(WebBatchRevoke);
+      // The desktop page renders this modal inside its router.
+      return React.createElement(
+        MemoryRouter,
+        null,
+        React.createElement(WebBatchRevoke)
+      );
     },
     unknownErrorCode: 'DefaultFailed',
     pausesOnBackdrop: false,

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Input, Form, Spin } from 'antd';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import QRCodeReader from 'ui/component/QRCodeReader';
 import { isValidAddress } from '@ethereumjs/util';
@@ -28,7 +28,8 @@ const ImportWatchAddress: React.FC<{
   onNavigate?(type: string, state?: Record<string, any>): void;
 }> = ({ isInModal, onBack, onNavigate }) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
   const wallet = useWallet();
   const { openSuccessPage } = useCreateAddressActions({ onNavigate });
   const [form] = Form.useForm();
@@ -164,17 +165,17 @@ const ImportWatchAddress: React.FC<{
       onBack();
       return;
     }
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
     } else {
-      history.replace('/');
+      navigate('/', { replace: true });
     }
   };
   useEffect(() => {
     let active = true;
     const handleLoadCache = async () => {
       const cache = await wallet.getPageStateCache();
-      if (active && cache && cache.path === history.location.pathname) {
+      if (active && cache && cache.path === location.pathname) {
         setInputAddress(cache.states?.address || '');
       }
     };
@@ -183,7 +184,7 @@ const ImportWatchAddress: React.FC<{
       active = false;
       wallet.clearPageStateCache();
     };
-  }, [history.location.pathname, setInputAddress, wallet]);
+  }, [location.pathname, setInputAddress, wallet]);
   return (
     <StrayPageWithButton
       custom={isWide}

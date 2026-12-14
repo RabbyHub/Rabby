@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Form } from 'antd';
-import { useHistory } from 'react-router-dom';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { URDecoder } from '@ngraveio/bc-ur';
 import QRCodeReader from 'ui/component/QRCodeReader';
@@ -20,7 +19,7 @@ const KEYSTONE_TYPE = HARDWARE_KEYRING_TYPES.Keystone.type;
 // Rendered only with a brand; see QRCodeConnect below.
 const QRCodeConnectContent = ({ brand }: { brand: string }) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   const [form] = Form.useForm();
   const decoder = useRef(new URDecoder());
@@ -84,22 +83,26 @@ const QRCodeConnectContent = ({ brand }: { brand: string }) => {
       search += `&keyringId=${keyringId}`;
     }
 
-    history.push({
-      pathname: '/import/select-address',
-      state: {
-        keyring: KEYSTONE_TYPE,
-        keyringId,
-        brand,
+    navigate(
+      {
+        pathname: '/import/select-address',
+        search: withHardwareImportSelectAddressSource(search),
       },
-      search: withHardwareImportSelectAddressSource(search),
-    });
+      {
+        state: {
+          keyring: KEYSTONE_TYPE,
+          keyringId,
+          brand,
+        },
+      }
+    );
   };
 
   const handleClickBack = () => {
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
     } else {
-      history.replace('/');
+      navigate('/', { replace: true });
     }
   };
 
@@ -189,14 +192,15 @@ const QRCodeConnectContent = ({ brand }: { brand: string }) => {
 // The missing-brand check lives here so it does not sit in front of
 // QRCodeConnectContent's hooks (rules of hooks).
 export const QRCodeConnect = () => {
-  const history = useHistory();
-  const { brand } = useSearchParams();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const brand = searchParams.get('brand');
 
   useEffect(() => {
     if (!brand) {
-      history.goBack();
+      navigate(-1);
     }
-  }, [brand, history]);
+  }, [brand, navigate]);
 
   if (!brand) {
     return null;

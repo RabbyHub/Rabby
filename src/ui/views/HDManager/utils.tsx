@@ -2,7 +2,7 @@ import { isSameAddress, useWallet, WalletControllerType } from '@/ui/utils';
 import { message } from 'antd';
 import PQueue from 'p-queue';
 import React from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Account } from './AccountList';
 import * as Sentry from '@sentry/browser';
 import { KEYRING_CLASS } from '@/constant';
@@ -141,7 +141,7 @@ const useSelectedAccounts = () => {
 const useTaskQueue = ({ keyring }) => {
   const queueRef = React.useRef(new PQueue({ concurrency: 1 }));
   const disposedRef = React.useRef(false);
-  const history = useHistory();
+  const navigate = useNavigate();
   const { t } = useTranslation();
 
   const createTask = React.useCallback(async (task: () => Promise<any>) => {
@@ -168,7 +168,7 @@ const useTaskQueue = ({ keyring }) => {
         key: 'ledger-error',
       });
       if (keyring !== KEYRING_CLASS.HARDWARE.GRIDPLUS) {
-        history.goBack();
+        navigate(-1);
       }
     };
     queueRef.current.on('error', handleError);

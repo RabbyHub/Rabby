@@ -342,6 +342,15 @@
       }
     }
   },
+  "react-router": {
+    "global": {
+      "allow": {
+        "__FLIGHT_DATA": "r",
+        "__reactRouterDataRouter": "r",
+        "__reactRouterVersion": "r"
+      }
+    }
+  },
   "react-virtuoso": {
     "global": {
       "allow": {

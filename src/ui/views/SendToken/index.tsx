@@ -4,13 +4,14 @@ import React, {
   useState,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
 } from 'react';
 import clsx from 'clsx';
 import BigNumber from 'bignumber.js';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { useAsyncFn } from 'react-use';
 import { usePreviousRender } from '@/ui/hooks/usePreviousRender';
 import { Form, message, Modal } from 'antd';
@@ -309,9 +310,14 @@ function normalizeSearchString(search = '') {
 const SendToken = () => {
   const { useForm } = Form;
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
   const rbisource = useRbiSource();
-  const { search } = useLocation();
+  const { search } = location;
+  const currentSearchRef = useRef(location.search);
+  useLayoutEffect(() => {
+    currentSearchRef.current = location.search;
+  }, [location.search]);
   const wallet = useWallet();
 
   // UI States
@@ -416,7 +422,7 @@ const SendToken = () => {
           wallet.setPageStateCache({
             path: '/send-token',
             search: normalizeSearchString(
-              options?.search ?? history.location.search
+              options?.search ?? currentSearchRef.current
             ),
             params: {},
             states: {
@@ -431,7 +437,7 @@ const SendToken = () => {
       persistPageStateCacheQueueRef.current = nextTask.catch(() => undefined);
       return nextTask;
     },
-    [wallet, history, form, currentToken]
+    [wallet, form, currentToken]
   );
 
   const [
@@ -544,7 +550,7 @@ const SendToken = () => {
       ...values,
       to: toAddress,
     });
-  }, [toAddress, history, search, form]);
+  }, [toAddress, search, form]);
 
   const {
     targetAccount,
@@ -1217,7 +1223,7 @@ const SendToken = () => {
       clearGnosisReplaceContext?: boolean;
     }) => {
       const { token, amount } = input;
-      const searchParams = new URLSearchParams(history.location.search);
+      const searchParams = new URLSearchParams(currentSearchRef.current);
       if (input.clearGnosisReplaceContext) {
         searchParams.delete(GNOSIS_REPLACE_QUERY_KEY);
       }
@@ -1245,7 +1251,7 @@ const SendToken = () => {
 
       return normalizeSearchString(searchParams.toString());
     },
-    [history]
+    []
   );
 
   const replaceHistorySearch = useCallback(
@@ -1257,20 +1263,18 @@ const SendToken = () => {
       clearGnosisReplaceContext?: boolean;
     }) => {
       const search = buildHistorySearch(input);
-      history.replace({
-        pathname: history.location.pathname,
-        search,
-      });
+      currentSearchRef.current = search;
+      navigate({ pathname: location.pathname, search }, { replace: true });
       return search;
     },
-    [buildHistorySearch, history]
+    [buildHistorySearch, navigate, location.pathname]
   );
 
   const clearGnosisReplaceContext = useCallback(
     async (expectedContext?: GnosisSendReplaceContext) => {
       if (expectedContext) {
         const currentContextResult = parseGnosisSendReplaceContext(
-          history.location.search
+          currentSearchRef.current
         );
         if (
           currentContextResult.status !== 'valid' ||
@@ -1300,7 +1304,7 @@ const SendToken = () => {
 
       return true;
     },
-    [history, persistPageStateCache, replaceHistorySearch, wallet]
+    [persistPageStateCache, replaceHistorySearch, wallet]
   );
 
   const paramFormAmount = useMemo(
@@ -2629,12 +2633,12 @@ const SendToken = () => {
   ]);
 
   const handleClickBack = () => {
-    const from = (history.location.state as any)?.from;
+    const from = (location.state as any)?.from;
 
     if (from) {
-      history.replace(from);
+      navigate(from, { replace: true });
     } else {
-      history.replace('/dashboard');
+      navigate('/dashboard', { replace: true });
     }
   };
 
@@ -2751,7 +2755,7 @@ const SendToken = () => {
   const initByCache = async () => {
     try {
       const account = (await wallet.syncGetCurrentAccount())!;
-      const qs = query2obj(history.location.search);
+      const qs = query2obj(currentSearchRef.current);
       if (gnosisReplaceContextResult.status === 'invalid') {
         message.error(t('page.signTx.errorRetry.InvalidTx'));
         return;
@@ -2775,10 +2779,10 @@ const SendToken = () => {
         shouldClearAmountForAccountChangeRef.current = false;
       }
       const isMatchedSendTokenCache =
-        cache?.path === history.location.pathname &&
+        cache?.path === location.pathname &&
         (!cache.search ||
           normalizeSearchString(cache.search) ===
-            normalizeSearchString(history.location.search));
+            normalizeSearchString(currentSearchRef.current));
       const sendTokenCache = isMatchedSendTokenCache ? cache : null;
       const rawCachedFormValues = sendTokenCache?.states?.values as
         | FormSendToken
@@ -2952,7 +2956,7 @@ const SendToken = () => {
   const init = async () => {
     const account = await wallet.syncGetCurrentAccount();
     if (!account) {
-      history.replace('/');
+      navigate('/', { replace: true });
       return;
     }
 
@@ -3128,9 +3132,7 @@ const SendToken = () => {
                 onClick={() => {
                   // openInternalPageInTab(`send-token${history.location.search}`);
                   wallet.openInDesktop(
-                    `/desktop/profile?action=send&${history.location.search.slice(
-                      1
-                    )}`
+                    `/desktop/profile?action=send&${location.search.slice(1)}`
                   );
                   window.close();
                 }}
@@ -3173,8 +3175,8 @@ const SendToken = () => {
                     }
                   : {};
                 if (isDesktop) {
-                  history.push(
-                    `${history.location.pathname}?${obj2query({
+                  navigate(
+                    `${location.pathname}?${obj2query({
                       action: 'send',
                       sendPageType: 'selectToAddress',
                       type: 'send-token',
@@ -3191,7 +3193,7 @@ const SendToken = () => {
                     })}`
                   );
                 } else {
-                  history.push(
+                  navigate(
                     `/select-to-address?${obj2query({
                       type: 'send-token',
                       rbisource:

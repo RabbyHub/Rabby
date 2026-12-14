@@ -1,5 +1,5 @@
 import React from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { message } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useWallet } from '@/ui/utils';
@@ -12,7 +12,7 @@ import { KEYRING_CLASS } from '@/constant';
 export const CreateSeedPhrase = () => {
   const { t } = useTranslation();
 
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const { setStore } = useNewUserGuideStore();
 
@@ -46,7 +46,7 @@ export const CreateSeedPhrase = () => {
         .getState()
         .confirmAllImportingAccountsAsync();
 
-      history.push({
+      navigate({
         pathname: '/new-user/success',
         search: `?hd=${
           KEYRING_CLASS.MNEMONIC
@@ -59,8 +59,8 @@ export const CreateSeedPhrase = () => {
   });
 
   const handleBack = useMemoizedFn(() => {
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
     } else {
       window.close();
     }

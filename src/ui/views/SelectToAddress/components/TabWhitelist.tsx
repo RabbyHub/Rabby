@@ -2,7 +2,7 @@
 /* eslint-enable react-hooks/exhaustive-deps */
 import React, { useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Button, message, Switch } from 'antd';
 import {
@@ -202,7 +202,8 @@ export default function TabWhitelist({
   handleChange: (account: IDisplayedAccountWithBalance) => void;
   onManagePwdForNonWhitelistedTx: () => void;
 }) {
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
   const wallet = useWallet();
   const { t } = useTranslation();
 
@@ -477,14 +478,14 @@ export default function TabWhitelist({
             <EmptyWhitelistHolder
               onAddWhitelist={async () => {
                 if (getUiType().isDesktop) {
-                  const query = new URLSearchParams(history.location.search);
+                  const query = new URLSearchParams(location.search);
                   query.set('sendPageType', 'whitelistInput');
                   query.set('action', 'send');
                   wallet.openInDesktop(`desktop/profile?${query.toString()}`, {
                     triggerFocusEventOnDesktop: false,
                   });
                 } else {
-                  history.push('/whitelist-input');
+                  navigate('/whitelist-input');
                 }
               }}
             />
@@ -499,14 +500,14 @@ export default function TabWhitelist({
             <Button
               onClick={() => {
                 if (isDesktop) {
-                  history.push(
-                    `${history.location.pathname}?${obj2query({
+                  navigate(
+                    `${location.pathname}?${obj2query({
                       action: 'send',
                       sendPageType: 'whitelistInput',
                     })}`
                   );
                 } else {
-                  history.push('/whitelist-input');
+                  navigate('/whitelist-input');
                 }
               }}
               type="primary"

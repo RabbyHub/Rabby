@@ -5,13 +5,12 @@ import { CommonEntry } from './CommonEntry';
 import { ResetConfirm } from './ResetConfirm';
 import { PasswordCard } from '../NewUserImport/PasswordCard';
 import { ResetTip } from './ResetTip';
-import { useHistory } from 'react-router-dom';
+
 import { ResetSuccess } from './ResetSuccess';
 import { message } from 'antd';
 import { cleanupBiometricCredential } from '@/ui/utils/biometric';
 
 export const ForgotPassword = () => {
-  const history = useHistory();
   const wallet = useWallet();
   // seed phrase, private key, etc.
   const [hasEncryptedKeyringData, setHasEncryptedKeyringData] = React.useState(

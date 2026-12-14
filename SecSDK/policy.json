@@ -5851,37 +5851,12 @@
       "Buffer": "r"
     }
   },
-  "history": {
-    "enable": true,
-    "require": [
-      "@babel/runtime",
-      "resolve-pathname",
-      "tiny-invariant",
-      "value-equal"
-    ],
-    "global": {
-      "addEventListener": "r",
-      "confirm": "r",
-      "document": "r",
-      "history": "r",
-      "location": "r",
-      "navigator": "r",
-      "process": "r",
-      "removeEventListener": "r"
-    }
-  },
   "hmac-drbg": {
     "enable": true,
     "require": [
       "hash.js",
       "minimalistic-assert",
       "minimalistic-crypto-utils"
-    ]
-  },
-  "hoist-non-react-statics": {
-    "enable": true,
-    "require": [
-      "react-is"
     ]
   },
   "html-parse-stringify": {
@@ -6427,12 +6402,6 @@
       "safe-buffer"
     ]
   },
-  "path-to-regexp": {
-    "enable": true,
-    "require": [
-      "path-to-regexp > isarray"
-    ]
-  },
   "pbkdf2": {
     "enable": true,
     "require": [
@@ -6661,7 +6630,7 @@
       "prop-types",
       "property-information",
       "react",
-      "react-markdown > react-is",
+      "react-is",
       "remark-parse",
       "remark-rehype",
       "space-separated-tokens",
@@ -6672,12 +6641,6 @@
     ],
     "global": {
       "console": "r"
-    }
-  },
-  "react-markdown > react-is": {
-    "enable": true,
-    "global": {
-      "process": "r"
     }
   },
   "react-resize-detector": {
@@ -6697,31 +6660,49 @@
   "react-router": {
     "enable": true,
     "require": [
-      "@babel/runtime",
-      "history",
-      "hoist-non-react-statics",
-      "path-to-regexp",
-      "prop-types",
       "react",
-      "react-is",
-      "tiny-invariant"
+      "react-dom"
     ],
     "global": {
-      "global": "r",
-      "process": "r"
-    }
-  },
-  "react-router-dom": {
-    "enable": true,
-    "require": [
-      "@babel/runtime",
-      "history",
-      "react",
-      "react-router",
-      "tiny-invariant"
-    ],
-    "global": {
-      "process": "r"
+      "AbortController": "r",
+      "DOMException": "r",
+      "FormData": "r",
+      "HTMLElement": "r",
+      "Headers": "r",
+      "IntersectionObserver": "r",
+      "MutationObserver": "r",
+      "ReadableStream": "r",
+      "Request": "r",
+      "Response": "r",
+      "TextDecoder": "r",
+      "TextEncoder": "r",
+      "TransformStream": "r",
+      "URL": "r",
+      "URLSearchParams": "r",
+      "__FLIGHT_DATA": "r",
+      "__reactRouterContext": "r",
+      "__reactRouterDataRouter": "r",
+      "__reactRouterHdrActive": "r",
+      "__reactRouterManifest": "r",
+      "__reactRouterRouteModules": "r",
+      "__reactRouterVersion": "r",
+      "addEventListener": "r",
+      "clearTimeout": "r",
+      "confirm": "r",
+      "console": "r",
+      "document": "r",
+      "fetch": "r",
+      "history": "r",
+      "location": "r",
+      "matchMedia": "r",
+      "navigator": "r",
+      "origin": "r",
+      "process": "r",
+      "removeEventListener": "r",
+      "scrollTo": "r",
+      "scrollY": "r",
+      "sessionStorage": "r",
+      "setTimeout": "r"
     }
   },
   "react-smooth": {
@@ -6808,10 +6789,10 @@
       "d3-shape",
       "lodash",
       "react",
-      "react-is",
       "react-resize-detector",
       "react-smooth",
       "recharts > eventemitter3",
+      "recharts > react-is",
       "recharts-scale",
       "reduce-css-calc",
       "victory-vendor"
@@ -6831,6 +6812,12 @@
       "requestAnimationFrame": "r",
       "setImmediate": "r",
       "setTimeout": "r"
+    }
+  },
+  "recharts > react-is": {
+    "enable": true,
+    "global": {
+      "process": "r"
     }
   },
   "recharts-scale": {
