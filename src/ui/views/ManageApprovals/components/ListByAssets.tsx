@@ -8,7 +8,6 @@ import {
   useApprovalsPage,
 } from '../hooks/useManageApprovalsPage';
 import { ApprovalCard } from './ApprovalCard';
-import { ApprovalCardList } from './ApprovalCardList';
 import { EmptyState } from './EmptyState';
 import { SkeletonLoading } from './SkeletonLoading';
 
@@ -48,9 +47,7 @@ const AssetCard = React.memo(
   )
 );
 
-export const ListByAssets: React.FC<{
-  scrollParent: HTMLElement | null;
-}> = ({ scrollParent }) => {
+export const ListByAssets: React.FC = () => {
   const {
     isLoading,
     displaySortedAssetApprovalList,
@@ -72,16 +69,8 @@ export const ListByAssets: React.FC<{
   }
 
   return (
-    <ApprovalCardList
-      scrollParent={scrollParent}
-      items={displaySortedAssetApprovalList}
-      itemKey={(assetApproval) =>
-        `${assetApproval.type}-${assetApproval.chain}-${assetApproval.id}-${
-          (assetApproval.type === 'nft' && assetApproval.nftToken?.inner_id) ||
-          ''
-        }`
-      }
-      renderItem={(assetApproval) => {
+    <div className="flex flex-col gap-[8px] pb-[16px]">
+      {displaySortedAssetApprovalList.map((assetApproval) => {
         const selection = parseApprovalSpenderSelection(
           assetApproval,
           'assets',
@@ -89,6 +78,13 @@ export const ListByAssets: React.FC<{
         );
         return (
           <AssetCard
+            key={`${assetApproval.type}-${assetApproval.chain}-${
+              assetApproval.id
+            }-${
+              (assetApproval.type === 'nft' &&
+                assetApproval.nftToken?.inner_id) ||
+              ''
+            }`}
             assetApproval={assetApproval}
             selected={selection.isSelectedAll}
             partial={selection.isSelectedPartial}
@@ -96,7 +92,7 @@ export const ListByAssets: React.FC<{
             onOpenDetail={openAssetDetail}
           />
         );
-      }}
-    />
+      })}
+    </div>
   );
 };

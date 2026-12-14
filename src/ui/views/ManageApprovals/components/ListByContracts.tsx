@@ -7,7 +7,6 @@ import {
   useApprovalsPage,
 } from '../hooks/useManageApprovalsPage';
 import { ApprovalCard } from './ApprovalCard';
-import { ApprovalCardList } from './ApprovalCardList';
 import { EmptyState } from './EmptyState';
 import { SkeletonLoading } from './SkeletonLoading';
 
@@ -44,9 +43,7 @@ const ContractCard = React.memo(
   )
 );
 
-export const ListByContracts: React.FC<{
-  scrollParent: HTMLElement | null;
-}> = ({ scrollParent }) => {
+export const ListByContracts: React.FC = () => {
   const {
     isLoading,
     displaySortedContractList,
@@ -70,11 +67,8 @@ export const ListByContracts: React.FC<{
   }
 
   return (
-    <ApprovalCardList
-      scrollParent={scrollParent}
-      items={displaySortedContractList}
-      itemKey={(contract) => `${contract.chain}-${contract.id}`}
-      renderItem={(contract) => {
+    <div className="flex flex-col gap-[8px] pb-[16px]">
+      {displaySortedContractList.map((contract) => {
         const selection = parseApprovalSpenderSelection(
           contract,
           'contract',
@@ -82,6 +76,7 @@ export const ListByContracts: React.FC<{
         );
         return (
           <ContractCard
+            key={`${contract.chain}-${contract.id}`}
             contract={contract}
             selected={selection.isSelectedAll}
             partial={selection.isSelectedPartial}
@@ -89,7 +84,7 @@ export const ListByContracts: React.FC<{
             onOpenDetail={openContractDetail}
           />
         );
-      }}
-    />
+      })}
+    </div>
   );
 };
