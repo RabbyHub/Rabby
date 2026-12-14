@@ -35,14 +35,16 @@ const ManageApprovalsContent: React.FC = () => {
   const { filterType, setFilterType } = useApprovalsPage();
   const { totalCount: eip7702TotalCount } = useEIP7702Approvals();
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const [scrollParent, setScrollParent] = React.useState<HTMLElement | null>(
+    null
+  );
 
-  const scrollTabsToTop = React.useCallback(() => {
-    const tabsContentHolder = containerRef.current?.querySelector<HTMLElement>(
-      '.ant-tabs-body-holder'
+  React.useLayoutEffect(() => {
+    setScrollParent(
+      containerRef.current?.querySelector<HTMLElement>(
+        '.ant-tabs-body-holder'
+      ) ?? null
     );
-    if (tabsContentHolder) {
-      tabsContentHolder.scrollTop = 0;
-    }
   }, []);
 
   return (
@@ -72,7 +74,9 @@ const ManageApprovalsContent: React.FC = () => {
       <Tabs
         activeKey={filterType}
         onChange={(activeKey) => {
-          scrollTabsToTop();
+          if (scrollParent) {
+            scrollParent.scrollTop = 0;
+          }
           setFilterType(
             activeKey as typeof FILTER_TYPES[keyof typeof FILTER_TYPES]
           );
@@ -89,12 +93,24 @@ const ManageApprovalsContent: React.FC = () => {
           {
             key: FILTER_TYPES.contract,
             label: t('page.manageApprovals.tabs.contracts'),
-            children: <ListByContracts />,
+            children: (
+              <ListByContracts
+                scrollParent={
+                  filterType === FILTER_TYPES.contract ? scrollParent : null
+                }
+              />
+            ),
           },
           {
             key: FILTER_TYPES.assets,
             label: t('page.manageApprovals.tabs.assets'),
-            children: <ListByAssets />,
+            children: (
+              <ListByAssets
+                scrollParent={
+                  filterType === FILTER_TYPES.assets ? scrollParent : null
+                }
+              />
+            ),
           },
           {
             key: FILTER_TYPES.EIP7702,
@@ -118,10 +134,9 @@ const ManageApprovalsPage: React.FC = () => {
   const { currentAccount } = useSceneAccountInfo();
   const approvalsPageCtx = useApprovalsPageOnTop({
     account: currentAccount,
-    isTestnet: false,
     batchRevokePath: '/revoke-approvals/batch-revoke',
   });
-  const { loadApprovals, filterType, searchKw } = approvalsPageCtx;
+  const { loadApprovals, filterType } = approvalsPageCtx;
 
   React.useEffect(() => {
     loadApprovals();
@@ -133,7 +148,6 @@ const ManageApprovalsPage: React.FC = () => {
         account={currentAccount}
         isActive={filterType === FILTER_TYPES.EIP7702}
         prefetch
-        searchKeyword={searchKw}
       >
         <ManageApprovalsContent />
       </EIP7702ApprovalsProvider>
