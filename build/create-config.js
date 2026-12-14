@@ -333,10 +333,11 @@ const tsconfigPathAliases = () => {
   );
 };
 
-// Minifier workers are threads inside the webpack process, so each one adds its
-// own copy of the asset it minifies to the build's memory. Memory-limited CI
-// runners lower this via TERSER_PARALLEL (named before the switch to SWC);
-// unset keeps the plugin's default.
+// minimizer-webpack-plugin runs swcMinify in child processes, not worker
+// threads (swcMinify opts out of them), and each process holds its own copy
+// of the asset it minifies. Memory-limited CI runners lower the process count
+// via TERSER_PARALLEL (named before the switch to SWC); unset keeps the
+// plugin's default.
 const swcMinimizer = () =>
   new MinimizerPlugin({
     parallel: process.env.TERSER_PARALLEL
