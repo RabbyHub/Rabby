@@ -4623,6 +4623,49 @@
       },
       "approvalsCount": "{{count}} approvals",
       "approvalsCount_one": "{{count}} approval"
+    },
+    "workspace": {
+      "brand": "Secure Terminal",
+      "nav": {
+        "label": "Wallet navigation",
+        "assets": "Assets",
+        "trade": "Trade",
+        "perps": "Perps",
+        "security": "Security",
+        "dapps": "Websites",
+        "more": "More"
+      },
+      "trade": {
+        "label": "Trading tools",
+        "swap": "Swap",
+        "bridge": "Bridge",
+        "dust": "Dust Conversion",
+        "wrap": "Wrap"
+      },
+      "security": {
+        "label": "Security tools",
+        "signatures": "Signature Requests",
+        "transferSettings": "Transfer Settings",
+        "approvals": "Approvals",
+        "delegations": "EIP-7702 Delegations",
+        "quantumMigration": "Quantum Migration"
+      },
+      "more": {
+        "label": "Tools directory",
+        "settings": "Settings",
+        "addWallet": "Add wallet",
+        "addresses": "Manage addresses",
+        "multisig": "Safe Multisig",
+        "gasTopUp": "Gas top-up",
+        "autoLock": "Auto lock time",
+        "changePassword": "Change password",
+        "language": "Language",
+        "currency": "Display currency",
+        "support": "Contact support",
+        "connectedSites": "Connected websites",
+        "networks": "Supported networks",
+        "preferences": "Extension preferences"
+      }
     }
   },
   "component": {
