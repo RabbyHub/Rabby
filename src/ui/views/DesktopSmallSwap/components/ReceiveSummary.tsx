@@ -8,8 +8,7 @@ import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { usePrevious } from 'ahooks';
 import { Button, Image, Tooltip } from 'antd';
 import clsx from 'clsx';
-import Lottie from 'lottie-react';
-import React, { useMemo } from 'react';
+import React, { Suspense, useMemo } from 'react';
 import CountUp from 'react-countup';
 import { useTranslation } from 'react-i18next';
 import { getTokenSymbol } from '../../DesktopProfile/components/TokensTabPane/Protocols/utils';
@@ -21,6 +20,8 @@ import { SwapAnimation } from './SwapAnimation';
 import { ReactComponent as RcIconFailed } from '@/ui/assets/small-swap/failed.svg';
 import { SwapActionButton } from './SwapActionButton';
 import { getParentPopupContainer } from '@/ui/utils/popupContainer';
+
+const SuccessAnimation = React.lazy(() => import('./SuccessAnimation'));
 
 type ReceiveSummaryProps = {
   totalValue?: number;
@@ -98,11 +99,11 @@ export const ReceiveSummary: React.FC<ReceiveSummaryProps> = ({
           <>
             <div className="flex-1 pt-[12px]">
               {isSuccess ? (
-                <Lottie
-                  animationData={require('@/ui/assets/animation/animation-create-success.min.json')}
-                  loop={false}
-                  style={{ width: 130, height: 130, margin: '0 auto' }}
-                />
+                <Suspense
+                  fallback={<div className="w-[130px] h-[130px] mx-auto" />}
+                >
+                  <SuccessAnimation />
+                </Suspense>
               ) : (
                 <RcIconFailed className="mx-auto mt-[24px] mb-[32px]" />
               )}
