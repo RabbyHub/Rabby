@@ -35,6 +35,9 @@ const ManageApprovalsContent: React.FC = () => {
   const { filterType, setFilterType } = useApprovalsPage();
   const { totalCount: eip7702TotalCount } = useEIP7702Approvals();
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const eip7702Label = `EIP-7702${
+    eip7702TotalCount ? ` (${eip7702TotalCount})` : ''
+  }`;
   const [scrollParent, setScrollParent] = React.useState<HTMLElement | null>(
     null
   );
@@ -82,6 +85,11 @@ const ManageApprovalsContent: React.FC = () => {
           );
         }}
         centered
+        // The tab list is full width, so antd never sees it resize when a
+        // label grows; remounting the bar re-measures the underline.
+        renderTabBar={(props, DefaultTabBar) => (
+          <DefaultTabBar key={eip7702Label} {...props} />
+        )}
         className="flex-1 min-h-0 overflow-auto flex flex-col h-full"
         classNames={{
           root: styles.tabs,
@@ -114,9 +122,7 @@ const ManageApprovalsContent: React.FC = () => {
           },
           {
             key: FILTER_TYPES.EIP7702,
-            label: `EIP-7702${
-              eip7702TotalCount ? ` (${eip7702TotalCount})` : ''
-            }`,
+            label: eip7702Label,
             children: <EIP7702RevokeList />,
           },
         ]}
