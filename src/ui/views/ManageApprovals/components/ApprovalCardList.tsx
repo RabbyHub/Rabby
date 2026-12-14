@@ -21,6 +21,7 @@ export function ApprovalCardList<T>({
   return (
     <Virtuoso
       customScrollParent={scrollParent}
+      increaseViewportBy={800}
       data={items}
       computeItemKey={(_, item) => itemKey(item)}
       itemContent={(_, item) => <div className="pb-8">{renderItem(item)}</div>}
