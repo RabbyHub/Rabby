@@ -21,6 +21,7 @@ import { SwapAnimation } from './SwapAnimation';
 import { ReactComponent as RcIconFailed } from '@/ui/assets/small-swap/failed.svg';
 import { SwapActionButton } from './SwapActionButton';
 import { getParentPopupContainer } from '@/ui/utils/popupContainer';
+import createSuccessAnimation from '@/ui/assets/animation/animation-create-success.min.json';
 
 type ReceiveSummaryProps = {
   totalValue?: number;
@@ -99,7 +100,7 @@ export const ReceiveSummary: React.FC<ReceiveSummaryProps> = ({
             <div className="flex-1 pt-[12px]">
               {isSuccess ? (
                 <Lottie
-                  animationData={require('@/ui/assets/animation/animation-create-success.min.json')}
+                  animationData={createSuccessAnimation}
                   loop={false}
                   style={{ width: 130, height: 130, margin: '0 auto' }}
                 />

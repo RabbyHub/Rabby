@@ -6,7 +6,7 @@ import Views from './views';
 import { getUiType } from 'ui/utils';
 import eventBus from '@/eventBus';
 import * as Sentry from '@sentry/react';
-import i18n, { addResourceBundle, changeLanguage } from 'src/i18n';
+import i18n, { addResourceBundle, changeLanguage } from '@/i18n';
 import browser from 'webextension-polyfill';
 
 import { initializeSwapStore } from './state/swap';

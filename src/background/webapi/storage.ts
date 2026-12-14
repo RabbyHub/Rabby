@@ -13,7 +13,7 @@ const get = async <T = any>(
   const result = await browser.storage.local.get(null);
   cacheMap = new Map(Object.entries(result ?? {}).map(([k, v]) => [k, v]));
 
-  return prop ? result?.[prop] : result;
+  return (prop ? result?.[prop] : result) as T;
 };
 
 const set = async (prop: string, value: any): Promise<void> => {

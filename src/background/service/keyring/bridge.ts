@@ -4,6 +4,7 @@ import { KEYRING_CLASS } from '@/constant';
 // webpack drops the other manifest's require and the device SDKs behind it.
 // MV3 talks to the devices from the offscreen document; the MV2 bridges load
 // the SDKs into the background page itself.
+/* eslint-disable @typescript-eslint/no-var-requires */
 const ImKeyBridge = process.env.IS_MANIFEST_MV3
   ? require('./eth-imkey-keyring/imkey-offscreen-bridge')
   : require('./eth-imkey-keyring/imkey-bridge');
@@ -19,6 +20,7 @@ const TrezorBridge = process.env.IS_MANIFEST_MV3
 const BitBox02Bridge = process.env.IS_MANIFEST_MV3
   ? require('./eth-bitbox02-keyring/bitbox02-offscreen-bridge')
   : require('./eth-bitbox02-keyring/bitbox02-bridge');
+/* eslint-enable @typescript-eslint/no-var-requires */
 
 export const getKeyringBridge = async (type: string) => {
   if (type === KEYRING_CLASS.HARDWARE.IMKEY) {

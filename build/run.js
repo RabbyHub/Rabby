@@ -6,8 +6,9 @@
  * Empties the target's output folder, regenerates the theme CSS, then builds
  * createConfig({ target, mode }) with webpack, or for `hot` starts
  * build/dev-server.js. Modes and targets are listed in build/create-config.js.
+ * In dev and hot, tsrs type-checks the project in watch mode beside webpack.
  */
-const { spawnSync } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 const path = require('path');
 
 const { clean } = require('./clean');
@@ -23,13 +24,39 @@ const HEAP_MB = {
   sourcemap: 12288,
 };
 
+let typeChecker = null;
+
+// The same checker as `yarn typecheck` and CI, so dev reports the same type
+// errors. tsrs watch mode doesn't run on Windows; there, run yarn typecheck.
+const startTypeChecker = () => {
+  if (process.platform === 'win32') {
+    console.log('tsrs has no watch mode on Windows: run yarn typecheck.\n');
+    return;
+  }
+  typeChecker = spawn(
+    process.execPath,
+    [
+      path.resolve(__dirname, '../node_modules/tsrs/bin/tsrs'),
+      '--noEmit',
+      '--skipLibCheck',
+      '--watch',
+      '--preserveWatchOutput',
+    ],
+    { stdio: 'inherit' }
+  );
+  process.on('exit', () => typeChecker.kill());
+};
+
 const run = (args, env = process.env) => {
   const { status, signal, error } = spawnSync(process.execPath, args, {
     stdio: 'inherit',
     env,
   });
   if (error) throw error;
-  if (signal) process.kill(process.pid, signal);
+  if (signal) {
+    typeChecker?.kill();
+    process.kill(process.pid, signal);
+  }
   if (status !== 0) process.exit(status);
 };
 
@@ -52,6 +79,7 @@ clean(target.name);
 run([path.resolve(__dirname, '../scripts/make-theme.js')]);
 
 const env = { ...process.env, NODE_OPTIONS: `--max-old-space-size=${heap}` };
+if (mode === 'dev' || mode === 'hot') startTypeChecker();
 if (mode === 'hot') {
   run([path.resolve(__dirname, 'dev-server.js'), target.name], env);
 } else {

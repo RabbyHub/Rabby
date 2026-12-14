@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    "baseUrl": "./",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "module": "esnext",
@@ -19,7 +18,8 @@
       "consts": ["./src/constant/index"],
       "consts/*": ["./src/constant/*"],
       "assets": ["./src/ui/assets"],
-      "changeLogs": ["./changeLogs"]
+      "changeLogs": ["./changeLogs"],
+      "changeLogs/*": ["./changeLogs/*"]
     },
     "types": ["chrome", "node", "react", "react-dom", "jest"],
     "jsx": "react",

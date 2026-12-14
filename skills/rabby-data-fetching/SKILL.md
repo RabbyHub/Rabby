@@ -152,7 +152,7 @@ Migrate only the requests in files you are already changing, and never in approv
 
 ## 6. Verify
 
-1. Run `npx eslint <changed files>`. The repo's `react-hooks` and `react-you-might-not-need-an-effect` warnings in the touched files should go down, not up.
+1. Run `npx oxlint <changed files>`. The repo's `react-hooks` and `react-you-might-not-need-an-effect` warnings in the touched files should go down, not up.
 2. Run `yarn typecheck`.
 3. Add or extend a test under `__tests__/ui/*.test.ts`:
    - Use a fresh `createQueryClient()` per test, rendered inside `QueryClientProvider`. See `__tests__/ui/extensionVersionInfoQuery.test.ts`.

@@ -41,7 +41,7 @@ jobs:
           node --check scripts/check-eip7702.js
           node --check scripts/update-eip7702-supported-chains.js
           node --test scripts/check-eip7702.test.js
-          yarn prettier --check scripts/check-eip7702.js scripts/check-eip7702.test.js scripts/update-eip7702-supported-chains.js
+          yarn oxfmt --check scripts/check-eip7702.js scripts/check-eip7702.test.js scripts/update-eip7702-supported-chains.js
 
       - name: Detect newly supported chains
         id: detect
@@ -50,7 +50,7 @@ jobs:
       - name: Validate generated change
         if: steps.detect.outputs.changed == 'true'
         run: |
-          yarn prettier --check src/constant/eip7702.ts
+          yarn oxfmt --check src/constant/eip7702.ts
           yarn check
 
       - name: Create pull request

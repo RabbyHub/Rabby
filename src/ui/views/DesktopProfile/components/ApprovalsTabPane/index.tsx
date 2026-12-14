@@ -1033,9 +1033,11 @@ function TableByContracts({
 
   const handleChange: TableProps<ContractApprovalItem>['onChange'] = useCallback(
     (pagination, filters, sorter) => {
+      // only one column sorts at a time, so antd passes a single result
+      const current = Array.isArray(sorter) ? sorter[0] : sorter;
       setSortedInfo((prev) => ({
-        ...sorter,
-        order: sorter.order ?? getNextSort(prev.order) ?? DEFAULT_SORT_ORDER,
+        ...current,
+        order: current?.order ?? getNextSort(prev.order) ?? DEFAULT_SORT_ORDER,
       }));
     },
     []
@@ -1114,9 +1116,11 @@ function TableByAssetSpenders({
 
   const handleChange: TableProps<AssetApprovalSpender>['onChange'] = useCallback(
     (pagination, filters, sorter) => {
+      // only one column sorts at a time, so antd passes a single result
+      const current = Array.isArray(sorter) ? sorter[0] : sorter;
       setSortedInfo((prev) => ({
-        ...sorter,
-        order: sorter.order ?? getNextSort(prev.order) ?? DEFAULT_SORT_ORDER,
+        ...current,
+        order: current?.order ?? getNextSort(prev.order) ?? DEFAULT_SORT_ORDER,
       }));
     },
     []

@@ -5,8 +5,8 @@
  *
  * target: chrome-mv3 | firefox-mv2 | chrome-mv2, see build/targets.js
  * mode:
- *   dev        watch build with source maps; ESLint and the type checker
- *              look at changed files
+ *   dev        watch build with source maps. build/run.js type-checks beside
+ *              it; lint and format stay out of webpack (yarn lint).
  *   hot        dev, served by build/dev-server.js with HMR for the ui pages.
  *              Returns two configs, [ui, other]: only the ui compiler gets
  *              the HMR client, so background and content scripts keep
@@ -22,9 +22,6 @@ const path = require('path');
 
 const webpack = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
-const TSConfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
-const ESLintWebpackPlugin = require('eslint-webpack-plugin');
-const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 const CopyPlugin = require('copy-webpack-plugin');
 const MinimizerPlugin = require('minimizer-webpack-plugin');
 const { WardenPlugin } = require('warden-for-js');
@@ -281,25 +278,29 @@ const copyPatternsFor = (target, manifestFilename) => {
   ];
 };
 
-// Lint and type check run as their own CI steps (yarn lint / yarn typecheck).
-// Inside webpack they only run for dev and hot, outside ts-loader.
-const devCheckPlugins = () => [
-  new ESLintWebpackPlugin({
-    extensions: ['ts', 'tsx', 'js', 'jsx'],
-    lintDirtyModulesOnly: true,
-    cache: true,
-    cacheLocation: paths.rootResolve('node_modules/.cache/eslint/'),
-  }),
-  new ForkTsCheckerWebpackPlugin({
-    async: process.env.NODE_ENV !== 'production',
-    typescript: {
-      // a full check of the project peaks around 3GB; at 2048 the
-      // checker ran out of memory before reporting anything, then
-      // started over after every rebuild
-      memoryLimit: 4096,
-    },
-  }),
-];
+// tsconfig.json's "paths" as webpack aliases. "@/*": ["./src/*"] becomes
+// "@": src; a pattern without "*" matches only that exact import ("x$").
+// TypeScript 7 (tsrs) has no baseUrl, so paths are relative to tsconfig.json.
+const tsconfigPathAliases = () => {
+  const ts = require('typescript');
+  const file = paths.rootResolve('tsconfig.json');
+  const { config, error } = ts.readConfigFile(file, ts.sys.readFile);
+  if (error) {
+    throw new Error(ts.flattenDiagnosticMessageText(error.messageText, '\n'));
+  }
+  const withoutStar = (pattern) => pattern.replace(/\/\*$/, '');
+  return Object.fromEntries(
+    Object.entries(config.compilerOptions.paths).map(([pattern, targets]) => {
+      if (pattern.includes('*') && !pattern.endsWith('/*')) {
+        throw new Error(`tsconfig.json path ${pattern}: "*" must end it`);
+      }
+      return [
+        pattern.endsWith('/*') ? withoutStar(pattern) : `${pattern}$`,
+        targets.map((target) => paths.rootResolve(withoutStar(target))),
+      ];
+    })
+  );
+};
 
 // Minifier workers are threads inside the webpack process, so each one adds its
 // own copy of the asset it minifies to the build's memory. Memory-limited CI
@@ -378,9 +379,6 @@ function createConfig({ target: targetName, mode } = {}) {
     }),
     new CopyPlugin({ patterns: copyPatternsFor(target, manifestFilename) }),
   ];
-  // one instance each, shared by both hot compilers
-  const checkPlugins = isDev ? devCheckPlugins() : [];
-
   const resolve = {
     alias: {
       dexie$: paths.rootResolve(
@@ -391,8 +389,8 @@ function createConfig({ target: targetName, mode } = {}) {
         }`
       ),
       moment: require.resolve('dayjs'),
+      ...tsconfigPathAliases(),
     },
-    plugins: [new TSConfigPathsPlugin()],
     fallback: {
       stream: require.resolve('stream-browserify'),
       crypto: require.resolve('crypto-browserify'),
@@ -446,7 +444,6 @@ function createConfig({ target: targetName, mode } = {}) {
       ],
     },
     plugins: [
-      ...checkPlugins,
       ...HTML_PAGES.filter((page) => page.chunk in entry).map(
         (page) =>
           new HtmlWebpackPlugin({
