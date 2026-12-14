@@ -46,9 +46,9 @@
     },
     "signTx": {
       "nftIn": "NFT eingehend",
-      "gasLimitNotEnough": "Das Gaslimit muss mindestens {{min}} betragen.",
-      "gasLimitLessThanExpect": "Das Gaslimit liegt unter dem empfohlenen Wert.",
-      "gasLimitLessThanGasUsed": "Das Gaslimit liegt unter dem geschätzten Verbrauch. Die Transaktion kann fehlschlagen.",
+      "gasLimitNotEnough": "Das Gas Limit muss mindestens {{min}} betragen.",
+      "gasLimitLessThanExpect": "Das Gas Limit liegt unter dem empfohlenen Wert.",
+      "gasLimitLessThanGasUsed": "Das Gas Limit liegt unter dem geschätzten Verbrauch. Die Transaktion kann fehlschlagen.",
       "nativeTokenNotEngouthForGas": "Sie haben nicht genügend Gas in Ihrer Wallet",
       "nonceLowerThanExpect": "Nonce ist zu niedrig, das Minimum sollte {{0}} sein",
       "canOnlyUseImportedAddress": "Mit einer Watch-only-Adresse können Sie keine Transaktionen signieren",
@@ -72,7 +72,7 @@
       "gasPriceMedian": "Median der letzten 100 On-Chain-Transaktionen: ",
       "myNativeTokenBalance": "Mein Gas-Guthaben: ",
       "gasLimitEmptyAlert": "Bitte geben Sie das Gas Limit ein",
-      "gasLimitMinValueAlert": "Das Gaslimit muss mindestens {{min}} betragen.",
+      "gasLimitMinValueAlert": "Das Gas Limit muss mindestens {{min}} betragen.",
       "balanceChange": {
         "successTitle": "Transaktionssimulations-Ergebnisse",
         "failedTitle": "Transaktionssimulation fehlgeschlagen",
@@ -366,7 +366,7 @@
       "errorRetry": {
         "InvalidTx": "Ungültige Transaktion.",
         "gasLimitTooLow": "Gas Limit zu niedrig",
-        "gasExceedsBlockGasLimit": "Gas überschreitet das Blockgaslimit. Bitte anpassen und erneut versuchen.",
+        "gasExceedsBlockGasLimit": "Gas überschreitet das Gas Limit des Blocks. Bitte anpassen und erneut versuchen.",
         "alreadySubmitted": "Transaktion bereits eingereicht. Doppelte Transaktion erkannt.",
         "nonceTooLow": "Die Nonce ist zu niedrig. Wir aktualisieren sie auf {{nonce}}. Klicken Sie auf „Erneut versuchen“, um die Änderung zu bestätigen und es erneut zu versuchen.",
         "gasPriceTooLow": "Der Gaspreis ist zu niedrig. Wir erhöhen ihn um 30 %, damit Ihre Transaktion bestätigt werden kann. Klicken Sie auf „Erneut versuchen“, um die Änderung zu bestätigen und es erneut zu versuchen.",
