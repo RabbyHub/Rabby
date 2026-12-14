@@ -4626,6 +4626,12 @@
     },
     "workspace": {
       "brand": "Secure Terminal",
+      "addressSwitcher": {
+        "label": "Switch address",
+        "trigger": "Switch address, current: {{name}}",
+        "pin": "Pin {{name}}",
+        "unpin": "Unpin {{name}}"
+      },
       "nav": {
         "label": "Wallet navigation",
         "assets": "Assets",

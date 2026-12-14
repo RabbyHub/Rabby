@@ -4,6 +4,7 @@ import { Link, NavLink } from 'react-router-dom';
 import IconRabby from 'ui/assets/rabby.svg';
 import { RcIconMoreCC } from 'ui/assets/workspace';
 import { DEFAULT_PATH, MORE_PATH, PRIMARY_NAV } from '../routes';
+import { AddressSwitcher } from './AddressSwitcher';
 import { PageContainer } from './PageContainer';
 
 export const WorkspaceHeader = () => {
@@ -46,6 +47,8 @@ export const WorkspaceHeader = () => {
             <RcIconMoreCC className="h-18 w-18" />
           </NavLink>
         </div>
+
+        <AddressSwitcher />
       </PageContainer>
     </header>
   );
