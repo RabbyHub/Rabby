@@ -47,13 +47,9 @@ type InModalApprovalAssetRowProps = {
   onOpenLink?: () => void;
 };
 
-export const InModalApprovalAssetRow: React.FC<InModalApprovalAssetRowProps> = ({
-  approval,
-  spender,
-  isSelected,
-  onToggleSelection,
-  onOpenLink,
-}) => {
+export const InModalApprovalAssetRow: React.FC<
+  InModalApprovalAssetRowProps
+> = ({ approval, spender, isSelected, onToggleSelection, onOpenLink }) => {
   const { t } = useTranslation();
 
   const { spenderInfo, spenderValues } = React.useMemo(() => {
@@ -119,8 +115,8 @@ export const InModalApprovalAssetRow: React.FC<InModalApprovalAssetRowProps> = (
               spenderValues
                 ? spenderValues.displayAmount
                 : 'amount' in spender
-                ? (spender.amount as string)
-                : ''
+                  ? (spender.amount as string)
+                  : ''
             }
           />
         ) : null}

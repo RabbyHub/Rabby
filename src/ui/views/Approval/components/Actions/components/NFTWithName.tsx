@@ -45,7 +45,8 @@ const NFTWithName = ({
           style={textStyle}
           className={clsx('name', {
             'flex-1': !showTokenLabel,
-            'cursor-pointer hover:underline hover:text-r-blue-default': hasHover,
+            'cursor-pointer hover:underline hover:text-r-blue-default':
+              hasHover,
           })}
           title={nft?.name || '-'}
         >
@@ -68,7 +69,7 @@ const NFTWithName = ({
       </div>
       {focusingNFT && (
         <ModalPreviewNFTItem
-          nft={(focusingNFT as unknown) as TransferingNFTItem}
+          nft={focusingNFT as unknown as TransferingNFTItem}
           onCancel={(e) => {
             e.stopPropagation();
             setFocusingNFT(null);

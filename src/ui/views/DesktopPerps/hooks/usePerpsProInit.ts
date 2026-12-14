@@ -175,10 +175,8 @@ export const usePerpsProInit = (isActive = true) => {
           }
           return true;
         }
-        const {
-          vault,
-          agentAddress,
-        } = await wallet.getOrCreatePerpsAgentWallet(initAccount.address);
+        const { vault, agentAddress } =
+          await wallet.getOrCreatePerpsAgentWallet(initAccount.address);
         if (isStale()) return false;
         // 开始恢复登录态
         initPerpsAgentAccount(initAccount.address, vault, agentAddress);

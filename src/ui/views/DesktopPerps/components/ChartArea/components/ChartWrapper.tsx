@@ -21,12 +21,8 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({
   interval: propInterval,
   onIntervalChange,
 }) => {
-  const {
-    marketDataMap,
-    clearinghouseState,
-    openOrders,
-    sizeDisplayUnit,
-  } = useRabbySelector((state) => state.perps);
+  const { marketDataMap, clearinghouseState, openOrders, sizeDisplayUnit } =
+    useRabbySelector((state) => state.perps);
   const { isDarkTheme } = useThemeMode();
   const { i18n } = useTranslation();
 
@@ -116,7 +112,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({
 
       return undefined;
     };
-    const isTriggerOrder = (order: typeof openOrders[number]) => {
+    const isTriggerOrder = (order: (typeof openOrders)[number]) => {
       const orderType = String(order.orderType || '').toLowerCase();
       return (
         !!order.isTrigger ||
@@ -125,14 +121,14 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({
         orderType.includes('take profit')
       );
     };
-    const getOrderLinePrice = (order: typeof openOrders[number]) => {
+    const getOrderLinePrice = (order: (typeof openOrders)[number]) => {
       const price = isTriggerOrder(order)
         ? firstPositiveValue(order.triggerPx, order.limitPx)
         : firstPositiveValue(order.limitPx, order.triggerPx);
 
       return Number(price || 0);
     };
-    const getOrderSize = (order: typeof openOrders[number]) => {
+    const getOrderSize = (order: (typeof openOrders)[number]) => {
       const explicitSize = firstPositiveValue(order.sz, order.origSz);
       if (explicitSize) return explicitSize;
 
@@ -164,8 +160,8 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({
             order.orderType === 'Take Profit Market'
               ? 'tp'
               : order.orderType === 'Stop Market'
-              ? 'sl'
-              : undefined,
+                ? 'sl'
+                : undefined,
           triggerCondition: order.triggerCondition,
           isTrigger: order.isTrigger,
           isPositionTpsl: order.isPositionTpsl,

@@ -228,19 +228,15 @@ const GasSelectorHeader = ({
   );
   const [customGasEstimated, setCustomGasEstimated] = useState<number>(0);
 
-  const {
-    rules,
-    processedRules,
-    openRuleDrawer,
-    initSecurityEngine,
-  } = useSecurityEngineStore(
-    useShallow((s) => ({
-      rules: s.rules,
-      processedRules: s.currentTx.processedRules,
-      openRuleDrawer: s.openRuleDrawer,
-      initSecurityEngine: s.init,
-    }))
-  );
+  const { rules, processedRules, openRuleDrawer, initSecurityEngine } =
+    useSecurityEngineStore(
+      useShallow((s) => ({
+        rules: s.rules,
+        processedRules: s.currentTx.processedRules,
+        openRuleDrawer: s.openRuleDrawer,
+        initSecurityEngine: s.init,
+      }))
+    );
 
   const loadCustomGasData = useCallback(
     async (custom?: number): Promise<GasLevel> => {
@@ -1249,14 +1245,8 @@ export const GasMethod = (props: {
   tips?: React.ReactNode;
   title?: React.ReactNode;
 }) => {
-  const {
-    title,
-    active,
-    onChange,
-    ActiveComponent,
-    BlurComponent,
-    tips,
-  } = props;
+  const { title, active, onChange, ActiveComponent, BlurComponent, tips } =
+    props;
   return (
     <Tooltip
       title={tips}

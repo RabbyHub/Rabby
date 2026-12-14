@@ -152,31 +152,31 @@ export const useTokenPair = (userAddress: string) => {
     (state) => state.selectedFromToken
   );
   const storeSelectedToToken = useSwapStore((state) => state.selectedToToken);
-  const {
-    oChain,
-    defaultSelectedFromToken,
-    defaultSelectedToToken,
-  } = useMemo(() => {
-    const selectedChain = storeSelectedChain || CHAINS_ENUM.ETH;
-    const selectedFromToken = isTokenOnChain(
-      storeSelectedFromToken,
-      selectedChain
-    )
-      ? storeSelectedFromToken
-      : undefined;
-    const selectedToToken = isTokenOnChain(storeSelectedToToken, selectedChain)
-      ? storeSelectedToToken
-      : undefined;
+  const { oChain, defaultSelectedFromToken, defaultSelectedToToken } =
+    useMemo(() => {
+      const selectedChain = storeSelectedChain || CHAINS_ENUM.ETH;
+      const selectedFromToken = isTokenOnChain(
+        storeSelectedFromToken,
+        selectedChain
+      )
+        ? storeSelectedFromToken
+        : undefined;
+      const selectedToToken = isTokenOnChain(
+        storeSelectedToToken,
+        selectedChain
+      )
+        ? storeSelectedToToken
+        : undefined;
 
-    return {
-      oChain: selectedChain,
-      defaultSelectedFromToken: selectedFromToken,
-      defaultSelectedToToken:
-        selectedToToken?.id !== selectedFromToken?.id
-          ? selectedToToken
-          : undefined,
-    };
-  }, [storeSelectedChain, storeSelectedFromToken, storeSelectedToToken]);
+      return {
+        oChain: selectedChain,
+        defaultSelectedFromToken: selectedFromToken,
+        defaultSelectedToToken:
+          selectedToToken?.id !== selectedFromToken?.id
+            ? selectedToToken
+            : undefined,
+      };
+    }, [storeSelectedChain, storeSelectedFromToken, storeSelectedToToken]);
   const setSelectedChain = useSwapStore((s) => s.setSelectedChain);
   const setSelectedFromToken = useSwapStore((s) => s.setSelectedFromToken);
   const setSelectedToToken = useSwapStore((s) => s.setSelectedToToken);
@@ -452,20 +452,18 @@ export const useTokenPair = (userAddress: string) => {
     [chain]
   );
 
-  const {
-    value: tempoGasTokenInfo,
-    loading: isTempoGasTokenLoading,
-  } = useAsync(async () => {
-    if (!userAddress || !isTempoSwapChain) {
-      return null;
-    }
+  const { value: tempoGasTokenInfo, loading: isTempoGasTokenLoading } =
+    useAsync(async () => {
+      if (!userAddress || !isTempoSwapChain) {
+        return null;
+      }
 
-    return getGasTokenBalance({
-      wallet,
-      address: userAddress,
-      chainId: findChainByEnum(chain)!.id,
-    });
-  }, [wallet, userAddress, chain, refreshId, isTempoSwapChain]);
+      return getGasTokenBalance({
+        wallet,
+        address: userAddress,
+        chainId: findChainByEnum(chain)!.id,
+      });
+    }, [wallet, userAddress, chain, refreshId, isTempoSwapChain]);
 
   const payTokenIsTempoFeeToken = useMemo(() => {
     if (
@@ -706,9 +704,8 @@ export const useTokenPair = (userAddress: string) => {
       feeRate
     ) && inSufficientCanGetQuote;
 
-  const [autoSuggestSlippage, setAutoSuggestSlippage] = useState(
-    autoSlippageValue
-  );
+  const [autoSuggestSlippage, setAutoSuggestSlippage] =
+    useState(autoSlippageValue);
 
   const { autoSlippage, setSlippage } = slippageObj;
   useEffect(() => {
@@ -782,94 +779,92 @@ export const useTokenPair = (userAddress: string) => {
   });
 
   const { getAllQuotes, validSlippage } = useQuoteMethods();
-  const [
-    { loading: quoteLoading, error: quotesError },
-    getQuotes,
-  ] = useAsyncFn(async () => {
-    if (expiredTimer.current) {
-      clearTimeout(expiredTimer.current);
-      expiredTimer.current = undefined;
-    }
-    if (depositFlowActiveRef.current || quoteRefreshLockedRef.current) {
-      setPending(false);
-      return;
-    }
-
-    fetchIdRef.current += 1;
-    const currentFetchId = fetchIdRef.current;
-    setQuoteRequestId(currentFetchId);
-    if (canRunQuoteRequest && receiveToken && !isDraggingSlider) {
-      refreshTokensInfo();
-
-      setQuotesList((e) =>
-        e.map((q) => ({ ...q, loading: true, isBest: false }))
-      );
-      let slippage = slippageObj.slippage;
-      if (slippageObj.autoSlippage) {
-        try {
-          const suggestSlippage = await wallet.openapi.suggestSlippage({
-            chain_id: findChainByEnum(chain)!.serverId,
-            slippage: new BigNumber(slippageObj.slippage || '0.1')
-              .div(100)
-              .toFixed(),
-            from_token_id: payToken.id,
-            to_token_id: receiveToken.id,
-            from_token_amount: inputAmount,
-          });
-
-          slippage = suggestSlippage.suggest_slippage
-            ? new BigNumber(suggestSlippage.suggest_slippage)
-                .times(100)
-                .toFixed()
-            : slippageObj.slippage || '0.1';
-          if (currentFetchId === fetchIdRef.current) {
-            setAutoSuggestSlippage(slippage);
-          }
-        } catch (error) {
-          console.log('suggest_slippage error', error);
-        }
+  const [{ loading: quoteLoading, error: quotesError }, getQuotes] =
+    useAsyncFn(async () => {
+      if (expiredTimer.current) {
+        clearTimeout(expiredTimer.current);
+        expiredTimer.current = undefined;
       }
-
-      if (currentFetchId !== fetchIdRef.current) {
+      if (depositFlowActiveRef.current || quoteRefreshLockedRef.current) {
+        setPending(false);
         return;
       }
 
-      return getAllQuotes({
-        userAddress,
-        payToken,
-        receiveToken,
-        slippage: slippage,
-        chain,
-        payAmount: inputAmount,
-        fee: feeRate,
-        setQuote: setQuote(currentFetchId),
-        inSufficient,
-      }).finally(() => {
+      fetchIdRef.current += 1;
+      const currentFetchId = fetchIdRef.current;
+      setQuoteRequestId(currentFetchId);
+      if (canRunQuoteRequest && receiveToken && !isDraggingSlider) {
+        refreshTokensInfo();
+
+        setQuotesList((e) =>
+          e.map((q) => ({ ...q, loading: true, isBest: false }))
+        );
+        let slippage = slippageObj.slippage;
+        if (slippageObj.autoSlippage) {
+          try {
+            const suggestSlippage = await wallet.openapi.suggestSlippage({
+              chain_id: findChainByEnum(chain)!.serverId,
+              slippage: new BigNumber(slippageObj.slippage || '0.1')
+                .div(100)
+                .toFixed(),
+              from_token_id: payToken.id,
+              to_token_id: receiveToken.id,
+              from_token_amount: inputAmount,
+            });
+
+            slippage = suggestSlippage.suggest_slippage
+              ? new BigNumber(suggestSlippage.suggest_slippage)
+                  .times(100)
+                  .toFixed()
+              : slippageObj.slippage || '0.1';
+            if (currentFetchId === fetchIdRef.current) {
+              setAutoSuggestSlippage(slippage);
+            }
+          } catch (error) {
+            console.log('suggest_slippage error', error);
+          }
+        }
+
         if (currentFetchId !== fetchIdRef.current) {
           return;
         }
-        setPending(false);
-        setShowMoreVisible(true);
-      });
-    } else {
-      setActiveProvider(undefined);
-    }
-  }, [
-    setActiveProvider,
-    canRunQuoteRequest,
-    setQuotesList,
-    setQuote,
-    refreshId,
-    userAddress,
-    payToken?.id,
-    receiveToken?.id,
-    chain,
-    inputAmount,
-    feeRate,
-    slippageObj.slippage,
-    slippageObj.autoSlippage,
-    isDraggingSlider,
-  ]);
+
+        return getAllQuotes({
+          userAddress,
+          payToken,
+          receiveToken,
+          slippage: slippage,
+          chain,
+          payAmount: inputAmount,
+          fee: feeRate,
+          setQuote: setQuote(currentFetchId),
+          inSufficient,
+        }).finally(() => {
+          if (currentFetchId !== fetchIdRef.current) {
+            return;
+          }
+          setPending(false);
+          setShowMoreVisible(true);
+        });
+      } else {
+        setActiveProvider(undefined);
+      }
+    }, [
+      setActiveProvider,
+      canRunQuoteRequest,
+      setQuotesList,
+      setQuote,
+      refreshId,
+      userAddress,
+      payToken?.id,
+      receiveToken?.id,
+      chain,
+      inputAmount,
+      feeRate,
+      slippageObj.slippage,
+      slippageObj.autoSlippage,
+      isDraggingSlider,
+    ]);
 
   useEffect(() => {
     if (canRunQuoteRequest && !quoteRefreshLockedRef.current) {
@@ -888,15 +883,13 @@ export const useTokenPair = (userAddress: string) => {
     refreshId,
   ]);
 
-  const {
-    run: debouncedGetQuotes,
-    cancel: cancelQuoteDebounce,
-  } = useDebounceFn(
-    () => {
-      getQuotes();
-    },
-    { wait: 1000 }
-  );
+  const { run: debouncedGetQuotes, cancel: cancelQuoteDebounce } =
+    useDebounceFn(
+      () => {
+        getQuotes();
+      },
+      { wait: 1000 }
+    );
 
   useEffect(() => {
     debouncedGetQuotes();

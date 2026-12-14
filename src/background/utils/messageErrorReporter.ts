@@ -13,7 +13,8 @@ import {
 // '…'`), and the first line of the stack repeats the message, so their errors
 // never leave with the original text. The pattern also covers methods added
 // later; the set lists the ones whose name doesn't say so.
-const SECRET_METHOD_PATTERN = /private_?key|mnemonic|seed|passphrase|keystore|json|password|slip39/iu;
+const SECRET_METHOD_PATTERN =
+  /private_?key|mnemonic|seed|passphrase|keystore|json|password|slip39/iu;
 const SECRET_METHODS = new Set([
   'boot',
   'unlock',

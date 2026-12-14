@@ -18,7 +18,7 @@ import { openInTab } from '@/ui/utils';
 type SpendersHost = ApprovalItem['list'][number];
 
 export function getAbiType<
-  T extends SpendersHost = ApprovalItem['list'][number]
+  T extends SpendersHost = ApprovalItem['list'][number],
 >(spenderHost: T) {
   if ('is_erc721' in spenderHost && spenderHost.is_erc721) return 'ERC721';
   if ('is_erc1155' in spenderHost && spenderHost.is_erc1155) return 'ERC1155';
@@ -32,8 +32,8 @@ export function checkoutContractSpender(
   return 'spender' in contractApproval
     ? contractApproval.spender
     : 'spenders' in contractApproval
-    ? contractApproval.spenders?.[0]
-    : null;
+      ? contractApproval.spenders?.[0]
+      : null;
 }
 
 export function openScanLinkFromChainItem(
@@ -76,7 +76,8 @@ export function getContractNFTType(
   };
 
   if ('spender' in contractApprovalItem) {
-    const maybeNFTSpender = contractApprovalItem.spender as SpenderInNFTApproval;
+    const maybeNFTSpender =
+      contractApprovalItem.spender as SpenderInNFTApproval;
 
     result.isNFTCollection = !!maybeNFTSpender.$assetParent?.nftContract;
     result.isNFTToken =
@@ -89,7 +90,7 @@ export function getContractNFTType(
 }
 
 export const findIndexRevokeList = <
-  T extends SpendersHost = ApprovalItem['list'][number]
+  T extends SpendersHost = ApprovalItem['list'][number],
 >(
   list: ApprovalSpenderItemToBeRevoked[],
   input: {
@@ -110,7 +111,7 @@ export const findIndexRevokeList = <
   if (item.type === 'contract') {
     let assetApprovalSpender =
       'assetApprovalSpender' in input
-        ? input.assetApprovalSpender ?? null
+        ? (input.assetApprovalSpender ?? null)
         : null;
     const itemIsContractApproval =
       'itemIsContractApproval' in input ? input.itemIsContractApproval : false;

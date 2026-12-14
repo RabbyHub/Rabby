@@ -558,9 +558,8 @@ export const usePendingHardwareGasAccountLogin = ({
   const { sig, accountId, pendingHardwareAccount } = useGasAccountSign();
   const { login } = useGasAccountMethods();
   const { allSortedAccountList } = useAccounts();
-  const [isLoggingPendingHardware, setIsLoggingPendingHardware] = useState(
-    false
-  );
+  const [isLoggingPendingHardware, setIsLoggingPendingHardware] =
+    useState(false);
 
   const pendingHardwareLoginAccount = useMemo(
     () =>

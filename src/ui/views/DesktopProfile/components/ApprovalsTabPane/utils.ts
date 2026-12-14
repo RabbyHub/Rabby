@@ -87,7 +87,7 @@ function getAbiType<T extends SpendersHost = ApprovalItem['list'][number]>(
   return '';
 }
 export const findIndexRevokeList = <
-  T extends SpendersHost = ApprovalItem['list'][number]
+  T extends SpendersHost = ApprovalItem['list'][number],
 >(
   list: ApprovalSpenderItemToBeRevoked[],
   input: {
@@ -108,7 +108,7 @@ export const findIndexRevokeList = <
   if (item.type === 'contract') {
     let assetApprovalSpender =
       'assetApprovalSpender' in input
-        ? input.assetApprovalSpender ?? null
+        ? (input.assetApprovalSpender ?? null)
         : null;
     const itemIsContractApproval =
       'itemIsContractApproval' in input ? input.itemIsContractApproval : false;
@@ -222,7 +222,7 @@ export function encodeRevokeItem(item: ApprovalSpenderItemToBeRevoked) {
 
 export function decodeRevokeItem(key: string) {
   const [, query] = key.split('?');
-  const obj = (query2obj(query) as any) as ApprovalSpenderItemToBeRevoked;
+  const obj = query2obj(query) as any as ApprovalSpenderItemToBeRevoked;
 
   for (const objKey in obj) {
     if (obj[objKey] === 'null') {
@@ -250,7 +250,7 @@ export const toRevokeItem = <T extends ApprovalItem>(
         ? '$indexderSpender' in spenderHost
           ? spenderHost.$indexderSpender
           : null
-        : assetApprovalSpenderOrIsContractItem ?? null;
+        : (assetApprovalSpenderOrIsContractItem ?? null);
 
     const permit2Id = assetApprovalSpender?.permit2_id;
 
@@ -305,8 +305,8 @@ export const toRevokeItem = <T extends ApprovalItem>(
     const abi = nftInfo?.is_erc721
       ? 'ERC721'
       : nftInfo?.is_erc1155
-      ? 'ERC1155'
-      : '';
+        ? 'ERC1155'
+        : '';
     return {
       approvalType: 'nft',
       chainServerId: item?.chain,

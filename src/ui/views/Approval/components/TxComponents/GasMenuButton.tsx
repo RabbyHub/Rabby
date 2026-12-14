@@ -55,10 +55,10 @@ export const GasLevelIcon: React.FC<{
     level === 'slow'
       ? GasLevelNormalSVG
       : level === 'normal'
-      ? GasLevelFastSVG
-      : level === 'fast'
-      ? GasLevelInstantSVG
-      : GasLevelCustomSVG;
+        ? GasLevelFastSVG
+        : level === 'fast'
+          ? GasLevelInstantSVG
+          : GasLevelCustomSVG;
   return (
     <div>
       <GasLevelSVG

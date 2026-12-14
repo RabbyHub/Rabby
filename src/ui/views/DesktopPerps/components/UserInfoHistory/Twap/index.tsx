@@ -32,12 +32,8 @@ type TwapOrder = {
 };
 
 export const Twap: React.FC = () => {
-  const {
-    twapStates,
-    twapHistory,
-    twapSliceFills,
-    marketDataMap,
-  } = useRabbySelector((store) => store.perps);
+  const { twapStates, twapHistory, twapSliceFills, marketDataMap } =
+    useRabbySelector((store) => store.perps);
   const { t } = useTranslation();
   const dispatch = useRabbyDispatch();
   const [activeTab, setActiveTab] = useState<'active' | 'history' | 'filled'>(
@@ -507,15 +503,15 @@ export const Twap: React.FC = () => {
             record.status === 'activated'
               ? t('page.perpsPro.userInfo.twap.activated')
               : record.status === 'finished'
-              ? t('page.perpsPro.userInfo.twap.completed')
-              : t('page.perpsPro.userInfo.twap.terminated');
+                ? t('page.perpsPro.userInfo.twap.completed')
+                : t('page.perpsPro.userInfo.twap.terminated');
 
           const statusColor =
             record.status === 'activated'
               ? 'text-rb-green-default'
               : record.status === 'finished'
-              ? 'text-rb-neutral-foot'
-              : 'text-rb-red-default';
+                ? 'text-rb-neutral-foot'
+                : 'text-rb-red-default';
 
           return (
             <div className={clsx('text-[12px] leading-[14px] ', statusColor)}>

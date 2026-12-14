@@ -87,10 +87,10 @@ export const CustomTestnetTokenDetail = ({
     );
   }, [history, token, chain?.enum, onClose, setVisible]);
 
-  const customizeHasNotAdd = useMemo(() => !isNativeToken && !isAdded, [
-    isNativeToken,
-    isAdded,
-  ]);
+  const customizeHasNotAdd = useMemo(
+    () => !isNativeToken && !isAdded,
+    [isNativeToken, isAdded]
+  );
 
   return (
     <div className="custom-testnet-token-detail" ref={ref}>
@@ -126,7 +126,7 @@ export const CustomTestnetTokenDetail = ({
         className={clsx('token-detail-body flex flex-col gap-12', 'pt-[0px]')}
       >
         <BlockedTopTips
-          token={(token as any) as TokenItem}
+          token={token as any as TokenItem}
           isAdded={isAdded}
           onOpen={() => addToken(token)}
           onClose={() => removeToken(token)}

@@ -119,7 +119,11 @@ export const PerpsInviteContent = (props: ConnectProps) => {
     handleClose();
   });
 
-  const { run: handleInvite, data: isSuccess, loading } = useRequest(
+  const {
+    run: handleInvite,
+    data: isSuccess,
+    loading,
+  } = useRequest(
     async () => {
       if (!selectedAccount) {
         throw new Error('Please select an account');

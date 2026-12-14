@@ -329,10 +329,10 @@ export class SignatureManager {
       ? gasMethod === 'gasAccount'
         ? !gasAccountCanPay
         : useGasLess
-        ? false
-        : !!loading ||
-          !ctx?.txsCalc?.length ||
-          !!ctx.checkErrors?.some((e) => e.level === 'forbidden')
+          ? false
+          : !!loading ||
+            !ctx?.txsCalc?.length ||
+            !!ctx.checkErrors?.some((e) => e.level === 'forbidden')
       : false;
 
     const autoUseGasFreeMethod =

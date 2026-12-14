@@ -546,8 +546,8 @@ export const InlineLimitClose: React.FC<InlineLimitCloseProps> = ({
             !isPriceValid
               ? 'border-rb-red-default'
               : priceFocused
-              ? 'border-rb-brand-default'
-              : 'border-rb-neutral-line hover:border-rb-brand-default'
+                ? 'border-rb-brand-default'
+                : 'border-rb-neutral-line hover:border-rb-brand-default'
           )}
           placeholder="Price"
           value={limitPrice}
@@ -605,8 +605,8 @@ export const InlineLimitClose: React.FC<InlineLimitCloseProps> = ({
               isSizeOverMax || sizeNum <= 0
                 ? 'border-rb-red-default'
                 : sizeFocused
-                ? 'border-rb-brand-default'
-                : 'border-rb-neutral-line hover:border-rb-brand-default'
+                  ? 'border-rb-brand-default'
+                  : 'border-rb-neutral-line hover:border-rb-brand-default'
             )}
             placeholder="Size"
             value={sizeInput}

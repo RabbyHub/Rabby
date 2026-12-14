@@ -1,7 +1,7 @@
 import BigNumber from 'bignumber.js';
 
 export const sortAccountsByBalance = <
-  T extends { address: string; balance: number }[]
+  T extends { address: string; balance: number }[],
 >(
   accounts: T
 ) => {

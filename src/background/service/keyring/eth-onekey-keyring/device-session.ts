@@ -30,7 +30,10 @@ const errorMessages = {
 };
 
 export class OneKeyError extends Error {
-  constructor(readonly code: number | string, readonly detail: string) {
+  constructor(
+    readonly code: number | string,
+    readonly detail: string
+  ) {
     const key: string | undefined = errorMessages[code];
     super(`${code}: ${key ? t('background.keyring.onekey.' + key) : detail}`);
     if (Number(code) === HardwareErrorCode.WebDeviceNotFoundOrNeedsPermission) {

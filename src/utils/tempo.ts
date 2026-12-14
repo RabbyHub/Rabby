@@ -345,13 +345,13 @@ const normalizeCall = (
       typeof call.value === 'string'
         ? call.value
         : typeof call.value === 'number' || typeof call.value === 'bigint'
-        ? toHex(call.value)
-        : typeof topLevel.value === 'string'
-        ? topLevel.value
-        : typeof topLevel.value === 'number' ||
-          typeof topLevel.value === 'bigint'
-        ? toHex(topLevel.value)
-        : '0x0'
+          ? toHex(call.value)
+          : typeof topLevel.value === 'string'
+            ? topLevel.value
+            : typeof topLevel.value === 'number' ||
+                typeof topLevel.value === 'bigint'
+              ? toHex(topLevel.value)
+              : '0x0'
     ),
   };
 
@@ -411,8 +411,8 @@ export const buildTempoTransaction = <T extends TxWithTempoExtras<TempoTxLike>>(
       options?.forceTempoType === false
         ? tx.type
         : isTempoTxType(tx.type)
-        ? tx.type
-        : '0x76',
+          ? tx.type
+          : '0x76',
     calls: tx.calls,
     feeToken: tx.feeToken,
     nonceKey: tx.nonceKey,
@@ -429,7 +429,7 @@ export const buildTempoTransaction = <T extends TxWithTempoExtras<TempoTxLike>>(
 };
 
 export const buildTempoBatchTransaction = <
-  T extends TxWithTempoExtras<TempoTxLike>
+  T extends TxWithTempoExtras<TempoTxLike>,
 >(
   txs: T[],
   options?: {
@@ -481,7 +481,7 @@ const readAddressByMethod = async (params: {
   wallet: WalletControllerType;
   userAddress: string;
   chainServerId: string;
-  functionName: typeof FEE_MANAGER_READ_METHODS[number];
+  functionName: (typeof FEE_MANAGER_READ_METHODS)[number];
 }) => {
   const { wallet, userAddress, chainServerId, functionName } = params;
   const methodAbi = [{ ...userTokenAbi[0], name: functionName }] as const;
@@ -1224,11 +1224,11 @@ export const loadTempoFeeTokenOptionsState = async (params: {
     currentFeeTokenId || fetchedCurrentFeeTokenInfo?.tokenId || '';
   const resolvedHasUserFeeTokenPreference = fetchedCurrentFeeTokenInfo
     ? fetchedCurrentFeeTokenInfo.isUserPreference
-    : hasUserFeeTokenPreference ??
+    : (hasUserFeeTokenPreference ??
       // Without the flag, only a non-pathUSD current token is known to be a
       // stored preference (pathUSD is also the no-preference default).
       (!!currentFeeTokenId &&
-        !isSameTokenId(currentFeeTokenId, TEMPO_PATH_USD_TOKEN));
+        !isSameTokenId(currentFeeTokenId, TEMPO_PATH_USD_TOKEN)));
   const options: TempoFeeTokenOption[] = userAddress
     ? await listTempoFeeTokenOptions({
         wallet,

@@ -77,7 +77,7 @@ const getPoolIdFromSearch = (search: string) => {
   return value || undefined;
 };
 
-const toSdkPool = (pool: StakingPool) => (pool as unknown) as SdkStakingPool;
+const toSdkPool = (pool: StakingPool) => pool as unknown as SdkStakingPool;
 
 const StakingDetail = () => {
   const { t } = useTranslation();
@@ -88,9 +88,10 @@ const StakingDetail = () => {
   const bottomActionAnchorRef = useRef<HTMLDivElement>(null);
   const bottomActionRef = useRef<HTMLDivElement>(null);
   const [showBottomActionDivider, setShowBottomActionDivider] = useState(false);
-  const poolId = useMemo(() => getPoolIdFromSearch(location.search), [
-    location.search,
-  ]);
+  const poolId = useMemo(
+    () => getPoolIdFromSearch(location.search),
+    [location.search]
+  );
   const [metric, setMetric] = useState<StakingPoolCurveMetric>('tvl');
   const [activeTab, setActiveTab] = useState<DetailTabKey>('about');
   const [erc4626Action, setErc4626Action] = useState<Erc4626Action | null>(

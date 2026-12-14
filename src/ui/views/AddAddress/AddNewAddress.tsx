@@ -265,16 +265,22 @@ export const AddNewAddress: React.FC<{
 
   React.useEffect(() => {
     setExpandedMap((prev) =>
-      groups.reduce((acc, group) => {
-        acc[group.key] = prev[group.key] ?? true;
-        return acc;
-      }, {} as Record<string, boolean>)
+      groups.reduce(
+        (acc, group) => {
+          acc[group.key] = prev[group.key] ?? true;
+          return acc;
+        },
+        {} as Record<string, boolean>
+      )
     );
     setShowAllMap((prev) =>
-      groups.reduce((acc, group) => {
-        acc[group.key] = prev[group.key] ?? false;
-        return acc;
-      }, {} as Record<string, boolean>)
+      groups.reduce(
+        (acc, group) => {
+          acc[group.key] = prev[group.key] ?? false;
+          return acc;
+        },
+        {} as Record<string, boolean>
+      )
     );
   }, [groups]);
 

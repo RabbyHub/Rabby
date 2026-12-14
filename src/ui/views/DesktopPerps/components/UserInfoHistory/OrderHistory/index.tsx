@@ -129,8 +129,8 @@ export const OrderHistory: React.FC = () => {
                   ? 'Close Short'
                   : 'Long'
                 : isReduceOnly
-                ? 'Close Long'
-                : 'Short'}
+                  ? 'Close Long'
+                  : 'Short'}
             </div>
           );
         },

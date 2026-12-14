@@ -21,7 +21,7 @@ export const bridgeHistoryStatusKey = (
     .join('|');
 
 export const findLocalBridgeTx = <
-  T extends { hash?: string; acceleratedHash?: string }
+  T extends { hash?: string; acceleratedHash?: string },
 >(
   locals: T[],
   txId?: string

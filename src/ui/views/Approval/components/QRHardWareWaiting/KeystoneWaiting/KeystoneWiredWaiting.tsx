@@ -36,7 +36,7 @@ const buildKeystoneSignPayload = (payload: any) => {
   return new UREncoder(
     new UR(
       Buffer.from(
-        (payload.cbor as unknown) as WithImplicitCoercion<string>,
+        payload.cbor as unknown as WithImplicitCoercion<string>,
         'hex'
       ),
       payload.type

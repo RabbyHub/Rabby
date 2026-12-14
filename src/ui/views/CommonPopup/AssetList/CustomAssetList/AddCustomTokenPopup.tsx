@@ -60,13 +60,14 @@ export const AddCustomTokenPopup = ({ visible, onClose, onConfirm }: Props) => {
   const { t } = useTranslation();
   const [form] = useForm();
 
-  const {
-    tokenList,
-    resetSearchResult,
-    searchCustomToken,
-  } = useFindCustomToken();
+  const { tokenList, resetSearchResult, searchCustomToken } =
+    useFindCustomToken();
 
-  const { runAsync: doSearch, loading: isSearchingToken, error } = useRequest(
+  const {
+    runAsync: doSearch,
+    loading: isSearchingToken,
+    error,
+  } = useRequest(
     async () => {
       if (!chain?.id || !tokenId) {
         return null;

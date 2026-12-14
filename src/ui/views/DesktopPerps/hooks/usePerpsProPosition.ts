@@ -32,12 +32,14 @@ const formatTriggerPx = (px?: string) => {
 
 /** Error strings of the rejected orders in an exchange response's statuses. */
 const getOrderStatusErrors = (res: unknown): string[] => {
-  const statuses = (res as
-    | {
-        response?: { data?: { statuses?: unknown } };
-      }
-    | null
-    | undefined)?.response?.data?.statuses;
+  const statuses = (
+    res as
+      | {
+          response?: { data?: { statuses?: unknown } };
+        }
+      | null
+      | undefined
+  )?.response?.data?.statuses;
   if (!Array.isArray(statuses)) return [];
   return statuses.flatMap((s) =>
     typeof s === 'object' && s !== null && (s as { error?: string }).error
@@ -47,12 +49,14 @@ const getOrderStatusErrors = (res: unknown): string[] => {
 };
 
 const hasOrderStatuses = (res: unknown): boolean => {
-  const statuses = (res as
-    | {
-        response?: { data?: { statuses?: unknown } };
-      }
-    | null
-    | undefined)?.response?.data?.statuses;
+  const statuses = (
+    res as
+      | {
+          response?: { data?: { statuses?: unknown } };
+        }
+      | null
+      | undefined
+  )?.response?.data?.statuses;
   return Array.isArray(statuses) && statuses.length > 0;
 };
 
@@ -61,11 +65,8 @@ export const usePerpsProPosition = () => {
     (state) => state.perps.currentPerpsAccount
   );
   const soundEnabled = useRabbySelector((state) => state.perps.soundEnabled);
-  const {
-    handleActionApproveStatus,
-    needEnableTrading,
-    executeSignatures,
-  } = usePerpsProState();
+  const { handleActionApproveStatus, needEnableTrading, executeSignatures } =
+    usePerpsProState();
   const { t } = useTranslation();
   const wallet = useWallet();
   const dispatch = useRabbyDispatch();
@@ -111,9 +112,8 @@ export const usePerpsProPosition = () => {
         return false;
       }
 
-      const agentWalletPreference = await wallet.getAgentWalletPreference(
-        masterAddress
-      );
+      const agentWalletPreference =
+        await wallet.getAgentWalletPreference(masterAddress);
       const agentAddress = agentWalletPreference?.agentAddress;
       if (agentAddress && errorMessage.includes(agentAddress)) {
         console.warn('handle action agent is expired, logout');
@@ -1024,7 +1024,7 @@ export const usePerpsProPosition = () => {
           const res = await sdk.exchange?.cancelOrder(params);
           if (
             res?.response.data.statuses.every(
-              (item) => ((item as unknown) as string) === 'success'
+              (item) => (item as unknown as string) === 'success'
             )
           ) {
             const num = params.length;

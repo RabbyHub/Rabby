@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useHistory } from 'react-router-dom';
 
 export const useHDWalletUnlockAndRedirect = (
-  type: typeof KEYRING_CLASS.HARDWARE[keyof typeof KEYRING_CLASS.HARDWARE]
+  type: (typeof KEYRING_CLASS.HARDWARE)[keyof typeof KEYRING_CLASS.HARDWARE]
 ) => {
   const { t } = useTranslation();
 

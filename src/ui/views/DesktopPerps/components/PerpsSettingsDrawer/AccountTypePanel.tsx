@@ -42,7 +42,7 @@ export const ACCOUNT_TYPE_OPTIONS = [
   },
 ] as const;
 
-export type PerpsAccountTypeOption = typeof ACCOUNT_TYPE_OPTIONS[number];
+export type PerpsAccountTypeOption = (typeof ACCOUNT_TYPE_OPTIONS)[number];
 
 /**
  * Mirrors `usePerpsAccount`'s `isUnifiedAccount` / `isPortfolioMargin`

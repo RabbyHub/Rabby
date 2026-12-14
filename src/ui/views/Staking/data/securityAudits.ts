@@ -12,8 +12,7 @@ export interface StakingSecurityAudit {
 }
 
 const AUDIT_FIRM_LOGO_URLS: Record<string, string> = {
-  ABDK:
-    'https://static-assets.debank.com/files/b5e205ae-2916-4a2b-ae97-557756d340a5.png',
+  ABDK: 'https://static-assets.debank.com/files/b5e205ae-2916-4a2b-ae97-557756d340a5.png',
   Cantina:
     'https://static-assets.debank.com/files/7d0e43c5-053d-44c6-827f-19e0b60ae9ea.svg',
   ChainSecurity:

@@ -32,7 +32,12 @@ const ImportGnosisAddress: React.FC<{
   const [form] = useForm();
   const { show, contextHolder } = useRepeatImportConfirm();
   const successTitle = t('page.newAddress.addressAdded');
-  const { data: chainList, runAsync, error, loading } = useRequest(
+  const {
+    data: chainList,
+    runAsync,
+    error,
+    loading,
+  } = useRequest(
     async (address: string) => {
       const res = await wallet.fetchGnosisChainList(address);
       if (!res.length) {

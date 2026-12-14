@@ -7,19 +7,18 @@ type Option = {
   label: string;
 };
 
-export type PillsSwitchProps<
-  T extends readonly Option[] | Option[]
-> = React.HTMLAttributes<HTMLDivElement> & {
-  value?: T[number]['key'];
-  options?: T;
-  onTabChange?: (key: T[number]['key']) => any;
-  itemClassname?: string;
-  itemClassnameActive?: string;
-  itemClassnameInActive?: string;
-};
+export type PillsSwitchProps<T extends readonly Option[] | Option[]> =
+  React.HTMLAttributes<HTMLDivElement> & {
+    value?: T[number]['key'];
+    options?: T;
+    onTabChange?: (key: T[number]['key']) => any;
+    itemClassname?: string;
+    itemClassnameActive?: string;
+    itemClassnameInActive?: string;
+  };
 
 export default function PillsSwitch<T extends readonly Option[] | Option[]>({
-  options = ([] as unknown) as T,
+  options = [] as unknown as T,
   value,
   onTabChange,
   itemClassname,

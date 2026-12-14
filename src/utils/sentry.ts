@@ -34,7 +34,8 @@ const LONG_HEX_PATTERN = /\b0x[a-f\d]{41,}\b/giu;
 const UNPREFIXED_HEX_PATTERN = /\b(?=[a-f\d]*[a-f])[a-f\d]{40,}\b/giu;
 // BIP32 extended keys: a private one is a whole wallet, a public one links
 // every address derived from it.
-const EXTENDED_KEY_PATTERN = /\b[tuvxyz](?:prv|pub)[1-9A-HJ-NP-Za-km-z]{100,}\b/gu;
+const EXTENDED_KEY_PATTERN =
+  /\b[tuvxyz](?:prv|pub)[1-9A-HJ-NP-Za-km-z]{100,}\b/gu;
 // Runs of 12+ words that could be a mnemonic; only the words that are all on
 // the BIP39 list (3-8 letters each) are redacted.
 const WORD_RUN_PATTERN = /\b[a-z]{3,8}(?:\s+[a-z]{3,8}){11,}\b/giu;
@@ -42,7 +43,8 @@ const MNEMONIC_MIN_WORDS = 12;
 const BIP39_WORDS = new Set(bip39EnglishWordlist);
 // Values under these keys are dropped whatever they look like; booleans and
 // numbers are kept since they can't hold a secret.
-const SENSITIVE_KEY_PATTERN = /mnemonic|seed|private[_-]?key|secret|password|passphrase|keystore|vault/iu;
+const SENSITIVE_KEY_PATTERN =
+  /mnemonic|seed|private[_-]?key|secret|password|passphrase|keystore|vault/iu;
 // Keys whose value is a token contract, never a holder, so the address is kept
 // for debugging. Exact names only, compared without case, `_` or `-`: a loose
 // /token/ would also keep tokenOwner, token_holder or tokenRecipient. Only
@@ -240,7 +242,8 @@ export const RABBY_SENTRY_IGNORE_ERRORS: SentryIgnorePattern[] = [
 // the forwarded stack signature instead. Genuine background-origin reports
 // are real Error instances (see setMessageErrorReporter), so callers must
 // restrict this to non-Error rejections to avoid swallowing them.
-const STALE_BACKGROUND_FORWARDED_STACK = /\.(?:listenCallback|onRequest) \([^)]*background\.js:\d+:\d+\)/;
+const STALE_BACKGROUND_FORWARDED_STACK =
+  /\.(?:listenCallback|onRequest) \([^)]*background\.js:\d+:\d+\)/;
 
 const collectErrorText = (error: unknown, depth = 0): string[] => {
   if (!error || depth > 3) {
@@ -441,9 +444,9 @@ export const applySigningContext = (event: SentryEventLike, error: unknown) => {
     context.wallet_provider === 'ledger' ||
     context.wallet_provider === 'trezor';
   const diagnosticValue = groupsByProviderCode
-    ? context.provider_code ??
+    ? (context.provider_code ??
       context.provider_error_tag ??
-      context.error_category
+      context.error_category)
     : context.error_category;
 
   event.tags = {

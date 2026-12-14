@@ -186,7 +186,11 @@ const Content: React.FC<Props> = (props) => {
     }
   );
 
-  const { data: txs, loading: isBuildingTx, error } = useRequest(
+  const {
+    data: txs,
+    loading: isBuildingTx,
+    error,
+  } = useRequest(
     async () => {
       if (
         !currentAccount ||
@@ -222,7 +226,7 @@ const Content: React.FC<Props> = (props) => {
       if (approveTx) {
         txs.push(approveTx as Tx);
       }
-      txs.push((tx as unknown) as Tx);
+      txs.push(tx as unknown as Tx);
 
       return txs;
     },

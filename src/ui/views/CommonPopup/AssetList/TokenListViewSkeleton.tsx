@@ -68,8 +68,7 @@ export const TokenListViewSkeleton: React.FC<{
         <Skeleton.Input
           active
           classNames={{
-            root:
-              'bg-r-neutral-card-2 rounded-[6px] w-[160px] h-[32px] mr-[auto]',
+            root: 'bg-r-neutral-card-2 rounded-[6px] w-[160px] h-[32px] mr-[auto]',
             content:
               'bg-r-neutral-card-2 rounded-[6px] w-[160px] h-[32px] mr-[auto]',
           }}

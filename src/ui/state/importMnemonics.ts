@@ -37,9 +37,7 @@ type ImportMnemonicsActions = {
   setField: (partials: Partial<ImportMnemonicsState>) => void;
   switchKeyring: (payload: SwitchKeyringPayload) => void;
   getImportedAccountsAsync: () => Promise<void>;
-  getImportedAccounts: (
-    payload?: Record<string, never>
-  ) => Promise<
+  getImportedAccounts: (payload?: Record<string, never>) => Promise<
     Array<{
       address: string;
       index: number;
@@ -213,18 +211,18 @@ export const useImportMnemonicsStore = create<ImportMnemonicsStore>()(
               state.stashKeyringId ?? null
             )
           : end
-          ? await wallet.requestKeyring(
-              KEYRING_TYPE.HdKeyring,
-              'getAddresses',
-              state.stashKeyringId ?? null,
-              start,
-              end
-            )
-          : await wallet.requestKeyring(
-              KEYRING_TYPE.HdKeyring,
-              'getNextPage',
-              state.stashKeyringId ?? null
-            );
+            ? await wallet.requestKeyring(
+                KEYRING_TYPE.HdKeyring,
+                'getAddresses',
+                state.stashKeyringId ?? null,
+                start,
+                end
+              )
+            : await wallet.requestKeyring(
+                KEYRING_TYPE.HdKeyring,
+                'getNextPage',
+                state.stashKeyringId ?? null
+              );
       } else {
         accounts = firstFlag
           ? await wallet.requestHDKeyringByMnemonics(
@@ -233,18 +231,18 @@ export const useImportMnemonicsStore = create<ImportMnemonicsStore>()(
               state.passphrase
             )
           : end
-          ? await wallet.requestHDKeyringByMnemonics(
-              state.finalMnemonics,
-              'getAddresses',
-              state.passphrase,
-              start,
-              end
-            )
-          : await wallet.requestHDKeyringByMnemonics(
-              state.finalMnemonics,
-              'getNextPage',
-              state.passphrase
-            );
+            ? await wallet.requestHDKeyringByMnemonics(
+                state.finalMnemonics,
+                'getAddresses',
+                state.passphrase,
+                start,
+                end
+              )
+            : await wallet.requestHDKeyringByMnemonics(
+                state.finalMnemonics,
+                'getNextPage',
+                state.passphrase
+              );
       }
 
       get().memorizeQuriedAccounts({ accounts });

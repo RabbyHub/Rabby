@@ -1217,8 +1217,8 @@ export const Content: React.FC<Props> = (props) => {
               {isEdit
                 ? t('page.desktopProfile.nft.listingModal.editListing')
                 : isApproved
-                ? t('page.desktopProfile.nft.listingModal.listOn')
-                : t('page.desktopProfile.nft.listingModal.approveAndList')}
+                  ? t('page.desktopProfile.nft.listingModal.listOn')
+                  : t('page.desktopProfile.nft.listingModal.approveAndList')}
             </Button>
             {/* {currentAccount ? (
               <SignProcessButton

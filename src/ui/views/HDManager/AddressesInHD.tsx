@@ -83,7 +83,7 @@ export const AddressesInHD: React.FC<Props> = ({ setting, ...props }) => {
         (await createTask(() =>
           wallet.requestKeyring(keyring, 'getMaxAccountLimit', keyringId, null)
         )) ?? MAX_ACCOUNT_COUNT;
-      for (i = index; i < index + maxCountRef.current; ) {
+      for (i = index; i < index + maxCountRef.current;) {
         if (stoppedRef.current) {
           break;
         }

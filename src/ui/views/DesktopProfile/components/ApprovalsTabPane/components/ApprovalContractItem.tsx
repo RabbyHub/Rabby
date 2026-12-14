@@ -39,9 +39,10 @@ export const ApprovalContractItem = ({
     }
   };
 
-  const risky = useMemo(() => ['danger', 'warning'].includes(item.risk_level), [
-    item.risk_level,
-  ]);
+  const risky = useMemo(
+    () => ['danger', 'warning'].includes(item.risk_level),
+    [item.risk_level]
+  );
 
   useEffect(() => {
     if (risky && setSize && rowRef.current?.getBoundingClientRect) {
@@ -51,9 +52,10 @@ export const ApprovalContractItem = ({
 
   const { t } = useTranslation();
 
-  const chainItem = useMemo(() => findChainByServerID(item.chain), [
-    item.chain,
-  ]);
+  const chainItem = useMemo(
+    () => findChainByServerID(item.chain),
+    [item.chain]
+  );
 
   return (
     <div

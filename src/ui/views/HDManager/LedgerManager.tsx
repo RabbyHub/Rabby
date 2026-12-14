@@ -25,17 +25,12 @@ const LEDGER_TYPE = HARDWARE_KEYRING_TYPES.Ledger.type;
 export const LedgerManager: React.FC = () => {
   const wallet = useWallet();
   const [visibleAdvanced, setVisibleAdvanced] = React.useState(false);
-  const [setting, setSetting] = React.useState<SettingData>(
-    DEFAULT_SETTING_DATA
-  );
+  const [setting, setSetting] =
+    React.useState<SettingData>(DEFAULT_SETTING_DATA);
   const [initAccounts, setInitAccounts] = React.useState<InitAccounts>();
   const [loading, setLoading] = React.useState(false);
-  const {
-    getCurrentAccounts,
-    createTask,
-    keyringId,
-    setSelectedAccounts,
-  } = React.useContext(HDManagerStateContext);
+  const { getCurrentAccounts, createTask, keyringId, setSelectedAccounts } =
+    React.useContext(HDManagerStateContext);
 
   const openAdvanced = React.useCallback(() => {
     if (loading) {

@@ -95,12 +95,12 @@ export const PerpsAccountCard: React.FC<PerpsAccountCardProps> = ({
   const viewState: 'zero' | 'loading' | 'error' | 'data' = !address
     ? 'zero'
     : portfolioData == null
-    ? portfolioFailed
-      ? 'error'
-      : 'loading'
-    : isPortfolioEmpty
-    ? 'zero'
-    : 'data';
+      ? portfolioFailed
+        ? 'error'
+        : 'loading'
+      : isPortfolioEmpty
+        ? 'zero'
+        : 'data';
 
   // Only a fully-loaded, non-empty portfolio can expand into the chart
   // (matches spec's canExpandChart = !!portfolioData && !isPortfolioEmpty).
@@ -189,8 +189,9 @@ export const PerpsAccountCard: React.FC<PerpsAccountCardProps> = ({
   // watch Available (WS) fill in while the headline sits at $0.00. Let the
   // live value carry the headline there; the chart still treats the all-zero
   // series as empty (no expand) until real history lands.
-  const liveHeadline = viewState === 'zero' ? liveValue ?? 0 : 0;
-  const headlineValue = viewState === 'data' ? displayValue ?? 0 : liveHeadline;
+  const liveHeadline = viewState === 'zero' ? (liveValue ?? 0) : 0;
+  const headlineValue =
+    viewState === 'data' ? (displayValue ?? 0) : liveHeadline;
 
   // The popover also explains the account mode, so it shows even when spot /
   // staking are empty — only an all-zero Portfolio Value hides it (that also
@@ -201,8 +202,8 @@ export const PerpsAccountCard: React.FC<PerpsAccountCardProps> = ({
   const breakdownMode: PerpsBreakdownMode = isPortfolioMargin
     ? 'portfolioMargin'
     : isUnifiedAccount
-    ? 'unified'
-    : 'manual';
+      ? 'unified'
+      : 'manual';
   const showBreakdown = headlineValue > 0 && isUserDataReady;
 
   const valueDisplay = useMemo(() => {

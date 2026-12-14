@@ -53,7 +53,7 @@ interface Erc4626ActionModalProps {
   onSubmitted: (payload: { hash: string }) => void;
 }
 
-const toSdkPool = (pool: StakingPool) => (pool as unknown) as SdkStakingPool;
+const toSdkPool = (pool: StakingPool) => pool as unknown as SdkStakingPool;
 
 const getAmountUsdText = (amount: string, price?: number | null) => {
   const value = new BigNumber(amount || 0).multipliedBy(price || 0);
@@ -183,44 +183,42 @@ export const Erc4626ActionModal = ({
     }
   }, [maxRedeemRaw, percent]);
 
-  const {
-    data: previewRedeemAssetsRawData,
-    loading: previewRedeemLoading,
-  } = useRequest(
-    async () => {
-      if (
-        !visible ||
-        action !== 'withdraw' ||
-        !entry ||
-        BigInt(selectedRedeemSharesRaw || '0') <= 0n
-      ) {
-        return '0';
+  const { data: previewRedeemAssetsRawData, loading: previewRedeemLoading } =
+    useRequest(
+      async () => {
+        if (
+          !visible ||
+          action !== 'withdraw' ||
+          !entry ||
+          BigInt(selectedRedeemSharesRaw || '0') <= 0n
+        ) {
+          return '0';
+        }
+
+        const rawAssets = await readStakingContract({
+          wallet,
+          chainServerId: pool.chain_id,
+          account,
+          address: entry.vault,
+          abi: ERC4626_ABI,
+          functionName: 'previewRedeem',
+          args: [BigInt(selectedRedeemSharesRaw)],
+        });
+
+        return String(rawAssets || 0);
+      },
+      {
+        ready: visible && action === 'withdraw' && !!entry,
+        refreshDeps: [
+          account.address,
+          action,
+          entry?.vault,
+          pool.chain_id,
+          selectedRedeemSharesRaw,
+          visible,
+        ],
       }
-
-      const rawAssets = await readStakingContract({
-        wallet,
-        chainServerId: pool.chain_id,
-        account,
-        address: entry.vault,
-        abi: ERC4626_ABI,
-        functionName: 'previewRedeem',
-        args: [BigInt(selectedRedeemSharesRaw)],
-      });
-
-      return String(rawAssets || 0);
-    },
-    {
-      ready: visible && action === 'withdraw' && !!entry,
-      refreshDeps: [
-        account.address,
-        action,
-        entry?.vault,
-        pool.chain_id,
-        selectedRedeemSharesRaw,
-        visible,
-      ],
-    }
-  );
+    );
 
   const previewRedeemAssetsRaw = previewRedeemAssetsRawData || '0';
   const withdrawPreviewReady =
@@ -243,10 +241,10 @@ export const Erc4626ActionModal = ({
   const disabledReason = !entry
     ? t('page.staking.actionModal.unsupportedPool')
     : !chainInfo
-    ? t('page.staking.actionModal.unsupportedChain')
-    : actionState?.is_supported !== true
-    ? actionState?.reason || t('page.staking.actionModal.unavailable')
-    : undefined;
+      ? t('page.staking.actionModal.unsupportedChain')
+      : actionState?.is_supported !== true
+        ? actionState?.reason || t('page.staking.actionModal.unavailable')
+        : undefined;
   const selectedRedeemShares = useMemo(() => {
     try {
       return BigInt(selectedRedeemSharesRaw || '0');

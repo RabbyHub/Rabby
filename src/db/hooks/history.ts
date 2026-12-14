@@ -60,9 +60,10 @@ export const useQueryDbHistory = (options: {
 
   const { loading: isSyncing } = useSyncDbHistory({ account });
 
-  const isSupportAccount = useMemo(() => isSupportDBAccount(account), [
-    account,
-  ]);
+  const isSupportAccount = useMemo(
+    () => isSupportDBAccount(account),
+    [account]
+  );
 
   // Small txs from the whitelist or the user's own addresses are not spam.
   const whitelist = useWhitelistStore((state) => state.whitelists);

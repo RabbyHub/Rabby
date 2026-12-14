@@ -5,17 +5,19 @@ import {
 } from '@/constant/offscreen-communication';
 import { OneKeyBridgeInterface } from './onekey-bridge-interface';
 
-const relay = (action: OneKeyAction) => async (...params: unknown[]) => {
-  const response = await browser.runtime.sendMessage({
-    target: OffscreenCommunicationTarget.onekeyOffscreen,
-    action,
-    params,
-  });
-  if (typeof response?.error === 'string') {
-    throw Object.assign(new Error(response.error), { code: response.code });
-  }
-  return response;
-};
+const relay =
+  (action: OneKeyAction) =>
+  async (...params: unknown[]) => {
+    const response = await browser.runtime.sendMessage({
+      target: OffscreenCommunicationTarget.onekeyOffscreen,
+      action,
+      params,
+    });
+    if (typeof response?.error === 'string') {
+      throw Object.assign(new Error(response.error), { code: response.code });
+    }
+    return response;
+  };
 
 export default class OneKeyOffscreenBridge implements OneKeyBridgeInterface {
   init = relay(OneKeyAction.init);

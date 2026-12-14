@@ -237,14 +237,14 @@ export const BridgeStatusPopup = ({
     data.status === 'fromFailed'
       ? data.fromToken
       : data.status === 'allSuccess'
-      ? data.actualToToken ?? data.toToken
-      : data.toToken;
+        ? (data.actualToToken ?? data.toToken)
+        : data.toToken;
   const receiveAmount =
     data.status === 'fromFailed'
       ? data.fromAmount
       : data.status === 'allSuccess'
-      ? data.actualToAmount ?? data.toAmount
-      : data.toAmount;
+        ? (data.actualToAmount ?? data.toAmount)
+        : data.toAmount;
   const fromChain = findChain({ serverId: data.fromToken?.chain });
   const toChain = findChain({ serverId: receiveToken?.chain });
   const refundChain = findChain({

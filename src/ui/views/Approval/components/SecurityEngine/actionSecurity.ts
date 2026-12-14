@@ -50,11 +50,9 @@ export function getActionSecurityGate(
     }
   }
 
-  const securityLevel = [
-    Level.FORBIDDEN,
-    Level.DANGER,
-    Level.WARNING,
-  ].find((level) => pendingLevels.has(level));
+  const securityLevel = [Level.FORBIDDEN, Level.DANGER, Level.WARNING].find(
+    (level) => pendingLevels.has(level)
+  );
   return {
     securityLevel,
     hasUnProcessSecurityResult,

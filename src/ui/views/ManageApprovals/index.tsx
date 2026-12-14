@@ -74,7 +74,7 @@ const ManageApprovalsContent: React.FC = () => {
         onChange={(activeKey) => {
           scrollTabsToTop();
           setFilterType(
-            activeKey as typeof FILTER_TYPES[keyof typeof FILTER_TYPES]
+            activeKey as (typeof FILTER_TYPES)[keyof typeof FILTER_TYPES]
           );
         }}
         centered

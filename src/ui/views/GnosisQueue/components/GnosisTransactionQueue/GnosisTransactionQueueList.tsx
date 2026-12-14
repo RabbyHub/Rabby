@@ -547,10 +547,8 @@ export const GnosisTransactionQueueList = (props: {
     Record<string, SafeTransactionItem[]>
   >({});
   const [submitDrawerVisible, setSubmitDrawerVisible] = useState(false);
-  const [
-    submitTransaction,
-    setSubmitTransaction,
-  ] = useState<SafeTransactionItem | null>(null);
+  const [submitTransaction, setSubmitTransaction] =
+    useState<SafeTransactionItem | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadFaild, setIsLoadFaild] = useState(false);

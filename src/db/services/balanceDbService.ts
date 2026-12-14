@@ -28,10 +28,13 @@ class BalanceDbService {
   async queryBalanceMap(): Promise<Record<string, BalanceCacheData>> {
     const rows = await db.balance.toArray();
 
-    return rows.reduce((map, row) => {
-      map[row.address] = normalizeBalanceCacheData(row);
-      return map;
-    }, {} as Record<string, BalanceCacheData>);
+    return rows.reduce(
+      (map, row) => {
+        map[row.address] = normalizeBalanceCacheData(row);
+        return map;
+      },
+      {} as Record<string, BalanceCacheData>
+    );
   }
 
   async putBalance(address: string, balance: BalanceCacheInput) {

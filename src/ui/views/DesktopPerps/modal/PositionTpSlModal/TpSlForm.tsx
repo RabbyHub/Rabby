@@ -117,8 +117,8 @@ export const TpSlForm: React.FC<TpSlFormProps> = ({
           ? editingOrder
           : undefined
         : mode === 'positionModify'
-        ? existingOrders?.[kind]
-        : undefined;
+          ? existingOrders?.[kind]
+          : undefined;
       return order
         ? {
             ...draft,
@@ -188,23 +188,23 @@ export const TpSlForm: React.FC<TpSlFormProps> = ({
     scope !== 'partial'
       ? null
       : isPartialModify && editingOrder && !amountTouched
-      ? editingOrder.remainingSize
-      : resolvePartialTpSlSize({
-          source: amountSource,
-          percent,
-          amountInput,
-          unit,
-          positionSize: position.size,
-          markPrice,
-          szDecimals,
-        });
+        ? editingOrder.remainingSize
+        : resolvePartialTpSlSize({
+            source: amountSource,
+            percent,
+            amountInput,
+            unit,
+            positionSize: position.size,
+            markPrice,
+            szDecimals,
+          });
 
   const ctx: TpSlCalcContext = {
     scope,
     direction: position.direction,
     entryPrice: position.entryPx,
     leverage: position.leverage,
-    size: scope === 'partial' ? partialSize ?? '' : position.size,
+    size: scope === 'partial' ? (partialSize ?? '') : position.size,
     szDecimals,
     markPrice,
     liquidationPrice: position.liquidationPx,

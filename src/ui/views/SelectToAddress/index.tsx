@@ -289,10 +289,8 @@ const SelectToAddress = () => {
     return t('page.selectToAddress.title');
   }, [searchParams.type, t]);
 
-  const [
-    isShowNonWhitelistedTxPwdModal,
-    setIsShowNonWhitelistedTxPwdModal,
-  ] = useState(false);
+  const [isShowNonWhitelistedTxPwdModal, setIsShowNonWhitelistedTxPwdModal] =
+    useState(false);
 
   const [itemToConfirm, setItemToConfirm] = useState<{
     address: string;
@@ -385,8 +383,8 @@ const SelectToAddress = () => {
                         focusTab === 'whitelist'
                           ? 'text-r-green-default'
                           : isDarkTheme
-                          ? 'text-r-neutral-foot'
-                          : 'text-r-neutral-foot'
+                            ? 'text-r-neutral-foot'
+                            : 'text-r-neutral-foot'
                       )}
                     />
                     {t('page.selectToAddress.tabs.whitelist')}

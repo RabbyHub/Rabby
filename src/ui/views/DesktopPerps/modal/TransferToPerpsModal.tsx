@@ -55,9 +55,10 @@ export const TransferToPerpsModal: React.FC<TransferToPerpsModalProps> = ({
   }, [visible]);
 
   const spotUsdc = spotBalancesMap[getSpotBalanceKey('USDC')];
-  const balanceBN = useMemo(() => new BigNumber(spotUsdc?.available || 0), [
-    spotUsdc?.available,
-  ]);
+  const balanceBN = useMemo(
+    () => new BigNumber(spotUsdc?.available || 0),
+    [spotUsdc?.available]
+  );
 
   const amountBN = useMemo(() => new BigNumber(amount || 0), [amount]);
 

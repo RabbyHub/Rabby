@@ -38,8 +38,8 @@ export const MarketSlippage: React.FC<MarketSlippageProps> = ({
   const valueColor = overThreshold
     ? 'text-r-red-default'
     : isWarning
-    ? 'text-r-orange-default'
-    : 'text-r-neutral-title-1';
+      ? 'text-r-orange-default'
+      : 'text-r-neutral-title-1';
 
   return (
     <div className={wrapperClassName}>

@@ -78,9 +78,10 @@ const Selector = ({
 }) => {
   const { t } = useTranslation();
 
-  const isSelectChain = useMemo(() => status === SelectorStatus.Chain, [
-    status,
-  ]);
+  const isSelectChain = useMemo(
+    () => status === SelectorStatus.Chain,
+    [status]
+  );
 
   const sortedList = useMemo(
     () =>
@@ -297,10 +298,8 @@ const WithdrawContent = ({
     SelectorStatus.Hidden
   );
   const [chain, setChain] = useState<RechargeChainItem>();
-  const [
-    selectAddressChainList,
-    setSelectAddressChainList,
-  ] = useState<WithdrawListAddressItem>();
+  const [selectAddressChainList, setSelectAddressChainList] =
+    useState<WithdrawListAddressItem>();
   const { sig, accountId } = useGasAccountSign();
   const wallet = useWallet();
   const [btnLoading, setBtnLoading] = useState(false);
@@ -656,12 +655,8 @@ export const WithdrawPopup = (
     gasAccountInfo?: GasAccountInfo;
   }
 ) => {
-  const {
-    balance,
-    handleRefreshHistory,
-    gasAccountInfo,
-    ...popupProps
-  } = props;
+  const { balance, handleRefreshHistory, gasAccountInfo, ...popupProps } =
+    props;
 
   return (
     <>

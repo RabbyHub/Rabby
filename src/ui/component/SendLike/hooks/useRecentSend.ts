@@ -40,8 +40,8 @@ function markFirstItems(arr: TransactionGroup[]): DisplayHistoryItem[] {
         'completedAt' in item && item.completedAt
           ? item.completedAt
           : 'isPending' in item && item.isPending
-          ? Date.now()
-          : 0,
+            ? Date.now()
+            : 0,
     };
 
     const prev = arr[i - 1];
@@ -55,8 +55,8 @@ function markFirstItems(arr: TransactionGroup[]): DisplayHistoryItem[] {
         'completedAt' in prev && prev.completedAt
           ? prev.completedAt
           : 'isPending' in prev && prev.isPending
-          ? Date.now()
-          : 0;
+            ? Date.now()
+            : 0;
       const prevDate = dayjs(prevTime);
       if (newItem.time && !curDate.isSame(prevDate, 'day')) {
         newItem.isDateStart = true;
@@ -77,10 +77,8 @@ const fetchLocalSendTx = async (
   wallet: WalletControllerType,
   address: string
 ) => {
-  const {
-    completeds: _completeds,
-    pendings: _pendings,
-  } = await wallet.getTransactionHistory(address);
+  const { completeds: _completeds, pendings: _pendings } =
+    await wallet.getTransactionHistory(address);
 
   return [..._pendings, ..._completeds].filter((item) => {
     const chain = findChain({ id: item.chainId });
@@ -251,10 +249,8 @@ export function useToAddressPositiveTips({
     return !!toAddress && whitelist?.some((w) => isSameAddress(w, toAddress));
   }, [toAddress, whitelist]);
 
-  const {
-    recentHistory: recentSendToHistory,
-    reFetch,
-  } = useRecentSendToHistoryFor(toAddress);
+  const { recentHistory: recentSendToHistory, reFetch } =
+    useRecentSendToHistoryFor(toAddress);
   const toAddressIsRecentlySend = recentSendToHistory.length > 0;
   const hasPositiveTips =
     toAddressIsRecentlySend || inWhitelist || !!isMyImported;

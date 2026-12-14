@@ -83,10 +83,8 @@ const MiniSignTxV2 = ({ isDesktop }: { isDesktop?: boolean }) => {
   );
   const instance = useSignatureInstance();
   const state = useSignatureStoreOf(instance);
-  const [
-    gasAccountDepositVisible,
-    setGasAccountDepositVisible,
-  ] = React.useState(false);
+  const [gasAccountDepositVisible, setGasAccountDepositVisible] =
+    React.useState(false);
   const depositFlowActive = useGasAccountDepositFlowActive();
 
   const { ctx, config, error, status } = state;
@@ -243,12 +241,10 @@ const MiniSignTxV2 = ({ isDesktop }: { isDesktop?: boolean }) => {
     []
   );
   const [tempoGasTokenLoading, setTempoGasTokenLoading] = React.useState(false);
-  const [
-    tempoPreferredFeeTokenId,
-    setTempoPreferredFeeTokenId,
-  ] = React.useState('');
+  const [tempoPreferredFeeTokenId, setTempoPreferredFeeTokenId] =
+    React.useState('');
   const txFeeToken =
-    (((ctx?.txs?.[0] as unknown) as TxWithTempoExtras)?.feeToken as
+    ((ctx?.txs?.[0] as unknown as TxWithTempoExtras)?.feeToken as
       | string
       | undefined) || '';
   const maxGasCostRawAmount = React.useMemo(
@@ -587,8 +583,8 @@ const MiniSignTxV2 = ({ isDesktop }: { isDesktop?: boolean }) => {
     currentAccount?.type === KEYRING_CLASS.HARDWARE.LEDGER
       ? LedgerSVG
       : currentAccount?.type === KEYRING_CLASS.HARDWARE.ONEKEY
-      ? OneKeySVG
-      : null;
+        ? OneKeySVG
+        : null;
 
   const hdType =
     currentAccount!.type === KEYRING_CLASS.HARDWARE.LEDGER
@@ -932,9 +928,9 @@ const MiniSignTxV2 = ({ isDesktop }: { isDesktop?: boolean }) => {
                   checkErrors && checkErrors?.[0]?.code === 3001
                     ? undefined
                     : checkErrors.find((item) => item.level === 'forbidden')
-                    ? checkErrors.find((item) => item.level === 'forbidden')!
-                        .msg
-                    : undefined
+                      ? checkErrors.find((item) => item.level === 'forbidden')!
+                          .msg
+                      : undefined
                 }
                 disabledProcess={disabledProcess}
                 disableSignBtn={disableSignBtn}
@@ -1203,8 +1199,8 @@ const MiniSignTxV2 = ({ isDesktop }: { isDesktop?: boolean }) => {
             checkErrors && checkErrors?.[0]?.code === 3001
               ? undefined
               : checkErrors.find((item) => item.level === 'forbidden')
-              ? checkErrors.find((item) => item.level === 'forbidden')!.msg
-              : undefined
+                ? checkErrors.find((item) => item.level === 'forbidden')!.msg
+                : undefined
           }
           disabledProcess={disabledProcess}
           disableSignBtn={disableSignBtn}

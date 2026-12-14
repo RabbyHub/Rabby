@@ -5,8 +5,10 @@ import {
 } from '@rabby-wallet/rabby-api/dist/types';
 import { EntityTable } from 'dexie';
 
-export interface TxHistoryItemRow
-  extends Omit<TxHistoryItem, 'sends' | 'receives'> {
+export interface TxHistoryItemRow extends Omit<
+  TxHistoryItem,
+  'sends' | 'receives'
+> {
   owner_addr: string;
   sends: (TxHistoryItem['sends'][number] & { token: TokenItem })[];
   receives: (TxHistoryItem['receives'][number] & { token: TokenItem })[];

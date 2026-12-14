@@ -490,7 +490,7 @@ export const getDefaultPerpsState = (): PerpsState =>
     isSpotStateReady: false,
     portfolioMap: {},
     ...getInitTradingState(),
-  } as PerpsState);
+  }) as PerpsState;
 
 type PerpsReducerMap = Record<
   string,
@@ -1298,9 +1298,8 @@ const createPerpsEffects = (dispatch: PerpsDispatch) => ({
 
   async fetchPerpPermission(address: string, rootState: PerpsRootState) {
     try {
-      const {
-        has_permission,
-      } = await rootState.app.wallet.openapi.getPerpPermission({ id: address });
+      const { has_permission } =
+        await rootState.app.wallet.openapi.getPerpPermission({ id: address });
       dispatch.perps.setHasPermission(has_permission);
     } catch (error) {
       // Fail closed: an unverified address must not keep the default `true`.
@@ -1717,7 +1716,7 @@ const createPerpsEffects = (dispatch: PerpsDispatch) => ({
     const sdk = getPerpsSDK();
     const res = await sdk.info.getUserFills();
     dispatch.perps.patchState({
-      userFills: ((res as unknown) as WsFill[]).slice(0, 2000),
+      userFills: (res as unknown as WsFill[]).slice(0, 2000),
     });
   },
 
@@ -1782,11 +1781,10 @@ const createPerpsEffects = (dispatch: PerpsDispatch) => ({
           if (topAssetsCache.length > 0) {
             return topAssetsCache;
           }
-          const topAssets = await rootState.app.wallet.openapi.getPerpTopTokenListV3(
-            {
+          const topAssets =
+            await rootState.app.wallet.openapi.getPerpTopTokenListV3({
               dex_id: 'all',
-            }
-          );
+            });
           if (topAssets.length > 0) {
             topAssetsCache = topAssets;
             return topAssets;
@@ -1804,11 +1802,10 @@ const createPerpsEffects = (dispatch: PerpsDispatch) => ({
           return perpsCategoryCache;
         }
         try {
-          const categories = await rootState.app.wallet.openapi.getPerpTokenCategories(
-            {
+          const categories =
+            await rootState.app.wallet.openapi.getPerpTokenCategories({
               lang: 'en-US',
-            }
-          );
+            });
           if (categories.length > 0) {
             perpsCategoryCache = categories;
             return categories;
@@ -1869,83 +1866,81 @@ const createPerpsEffects = (dispatch: PerpsDispatch) => ({
     const sdk = getPerpsSDK();
     const subscriptions: (() => void)[] = [];
     dispatch.perps.unsubscribeAll(undefined);
-    const {
-      unsubscribe: unsubscribeAllDexsAssetCtxs,
-    } = sdk.ws.subscribeToAllDexsAssetCtxs((data) => {
-      const { ctxs } = data;
-      dispatch.perps.updateMarketData(ctxs);
-    });
+    const { unsubscribe: unsubscribeAllDexsAssetCtxs } =
+      sdk.ws.subscribeToAllDexsAssetCtxs((data) => {
+        const { ctxs } = data;
+        dispatch.perps.updateMarketData(ctxs);
+      });
     subscriptions.push(unsubscribeAllDexsAssetCtxs);
 
     // Combined spot+perp fast price feed (supersedes the throttled
     // allDexsAssetCtxs/sac feeds). Decoded by the SDK; merged as deltas here.
-    const {
-      unsubscribe: unsubscribeFastAssetCtxs,
-    } = sdk.ws.subscribeToFastAssetCtxs((data) => {
-      dispatch.perps.mergeFastAssetCtxs(data);
-    });
+    const { unsubscribe: unsubscribeFastAssetCtxs } =
+      sdk.ws.subscribeToFastAssetCtxs((data) => {
+        dispatch.perps.mergeFastAssetCtxs(data);
+      });
     subscriptions.push(unsubscribeFastAssetCtxs);
-    const {
-      unsubscribe: unsubscribeClearinghouseState,
-    } = sdk.ws.subscribeToAllDexsClearinghouseState(address, (data) => {
-      const { clearinghouseStates } = data;
-      const user = (data as any).user;
-      if (
-        !isSameAddress(user, address) ||
-        !isSameAddress(
-          address,
-          usePerpsStore.getState().currentPerpsAccount?.address || ''
-        )
-      ) {
-        return;
-      }
-      // Drop the frame if max-time isn't newer than what we have; otherwise
-      // bulk-replace in one dispatch (per-key patches would notify N times).
-      const latestState = usePerpsStore.getState();
-      const nextMap: Record<string, ClearinghouseState> = {};
-      let frameTime = 0;
-      for (const [dexName, dexState] of clearinghouseStates) {
-        if (dexState) {
-          nextMap[dexName] = dexState;
-          if ((dexState.time ?? 0) > frameTime) {
-            frameTime = dexState.time ?? 0;
+    const { unsubscribe: unsubscribeClearinghouseState } =
+      sdk.ws.subscribeToAllDexsClearinghouseState(address, (data) => {
+        const { clearinghouseStates } = data;
+        const user = (data as any).user;
+        if (
+          !isSameAddress(user, address) ||
+          !isSameAddress(
+            address,
+            usePerpsStore.getState().currentPerpsAccount?.address || ''
+          )
+        ) {
+          return;
+        }
+        // Drop the frame if max-time isn't newer than what we have; otherwise
+        // bulk-replace in one dispatch (per-key patches would notify N times).
+        const latestState = usePerpsStore.getState();
+        const nextMap: Record<string, ClearinghouseState> = {};
+        let frameTime = 0;
+        for (const [dexName, dexState] of clearinghouseStates) {
+          if (dexState) {
+            nextMap[dexName] = dexState;
+            if ((dexState.time ?? 0) > frameTime) {
+              frameTime = dexState.time ?? 0;
+            }
           }
         }
-      }
-      const existingDexMap = latestState.dexClearinghouseStates || {};
-      let existingFrameTime = 0;
-      for (const key of Object.keys(existingDexMap)) {
-        const t = existingDexMap[key]?.time ?? 0;
-        if (t > existingFrameTime) existingFrameTime = t;
-      }
-      if (frameTime <= existingFrameTime) {
-        return;
-      }
-      const clearinghouseState = formatAllDexsClearinghouseState(
-        clearinghouseStates
-      );
-      if (!clearinghouseState) {
-        return;
-      }
-      if (latestState.userAbstraction === UserAbstractionResp.unifiedAccount) {
-        const perpsWithdrawable = new BigNumber(
-          clearinghouseState.withdrawable || 0
-        );
-        clearinghouseState.perpsWithdrawable = perpsWithdrawable.toString();
-        const usdcAvailable =
-          latestState.spotState.balancesMap?.[getSpotBalanceKey('USDC')]
-            ?.available || 0;
-        clearinghouseState.withdrawable = perpsWithdrawable
-          .plus(usdcAvailable)
-          .toString();
-      }
-      dispatch.perps.patchState({ dexClearinghouseStates: nextMap });
-      dispatch.perps.patchClearinghouseState(clearinghouseState);
-      dispatch.perps.setClearinghouseStateMapBySingle({
-        address,
-        clearinghouseState,
+        const existingDexMap = latestState.dexClearinghouseStates || {};
+        let existingFrameTime = 0;
+        for (const key of Object.keys(existingDexMap)) {
+          const t = existingDexMap[key]?.time ?? 0;
+          if (t > existingFrameTime) existingFrameTime = t;
+        }
+        if (frameTime <= existingFrameTime) {
+          return;
+        }
+        const clearinghouseState =
+          formatAllDexsClearinghouseState(clearinghouseStates);
+        if (!clearinghouseState) {
+          return;
+        }
+        if (
+          latestState.userAbstraction === UserAbstractionResp.unifiedAccount
+        ) {
+          const perpsWithdrawable = new BigNumber(
+            clearinghouseState.withdrawable || 0
+          );
+          clearinghouseState.perpsWithdrawable = perpsWithdrawable.toString();
+          const usdcAvailable =
+            latestState.spotState.balancesMap?.[getSpotBalanceKey('USDC')]
+              ?.available || 0;
+          clearinghouseState.withdrawable = perpsWithdrawable
+            .plus(usdcAvailable)
+            .toString();
+        }
+        dispatch.perps.patchState({ dexClearinghouseStates: nextMap });
+        dispatch.perps.patchClearinghouseState(clearinghouseState);
+        dispatch.perps.setClearinghouseStateMapBySingle({
+          address,
+          clearinghouseState,
+        });
       });
-    });
     subscriptions.push(unsubscribeClearinghouseState);
 
     const { unsubscribe: unsubscribeSpotState } = sdk.ws.subscribeToSpotState(
@@ -1982,109 +1977,103 @@ const createPerpsEffects = (dispatch: PerpsDispatch) => ({
     subscriptions.push(unsubscribeOpenOrders);
 
     if (isPro) {
-      const {
-        unsubscribe: unsubscribeUserFunding,
-      } = sdk.ws.subscribeToUserFunding((data) => {
-        const { fundings, user, isSnapshot } = data;
-        if (!isSameAddress(user, address)) {
-          return;
-        }
+      const { unsubscribe: unsubscribeUserFunding } =
+        sdk.ws.subscribeToUserFunding((data) => {
+          const { fundings, user, isSnapshot } = data;
+          if (!isSameAddress(user, address)) {
+            return;
+          }
 
-        dispatch.perps.patchStatsListBySnapshot({
-          listName: 'userFunding',
-          list: fundings,
-          isSnapshot: isSnapshot || false,
+          dispatch.perps.patchStatsListBySnapshot({
+            listName: 'userFunding',
+            list: fundings,
+            isSnapshot: isSnapshot || false,
+          });
         });
-      });
       subscriptions.push(unsubscribeUserFunding);
 
-      const {
-        unsubscribe: unsubscribeUserHistoricalOrders,
-      } = sdk.ws.subscribeToUserHistoricalOrders((data) => {
-        const { orderHistory, user, isSnapshot } = data;
-        if (!isSameAddress(user, address)) {
-          return;
-        }
+      const { unsubscribe: unsubscribeUserHistoricalOrders } =
+        sdk.ws.subscribeToUserHistoricalOrders((data) => {
+          const { orderHistory, user, isSnapshot } = data;
+          if (!isSameAddress(user, address)) {
+            return;
+          }
 
-        if (!isSnapshot) {
-          handleUpdateHistoricalOrders(
-            orderHistory,
-            usePerpsStore.getState().soundEnabled
-          );
-        }
+          if (!isSnapshot) {
+            handleUpdateHistoricalOrders(
+              orderHistory,
+              usePerpsStore.getState().soundEnabled
+            );
+          }
 
-        dispatch.perps.patchStatsListBySnapshot({
-          listName: 'historicalOrders',
-          list: orderHistory,
-          isSnapshot: isSnapshot || false,
+          dispatch.perps.patchStatsListBySnapshot({
+            listName: 'historicalOrders',
+            list: orderHistory,
+            isSnapshot: isSnapshot || false,
+          });
         });
-      });
       subscriptions.push(unsubscribeUserHistoricalOrders);
 
-      const {
-        unsubscribe: unsubscribeTwapStates,
-      } = sdk.ws.subscribeToTwapStates((data) => {
-        const { states, user } = data;
-        if (!isSameAddress(user, address)) {
-          return;
-        }
-        dispatch.perps.patchState({ twapStates: states });
-      });
+      const { unsubscribe: unsubscribeTwapStates } =
+        sdk.ws.subscribeToTwapStates((data) => {
+          const { states, user } = data;
+          if (!isSameAddress(user, address)) {
+            return;
+          }
+          dispatch.perps.patchState({ twapStates: states });
+        });
       subscriptions.push(unsubscribeTwapStates);
 
-      const {
-        unsubscribe: unsubscribeUserTwapHistory,
-      } = sdk.ws.subscribeToUserTwapHistory((data) => {
-        const { history, user, isSnapshot } = data;
-        if (!isSameAddress(user, address)) {
-          return;
-        }
-        dispatch.perps.patchStatsListBySnapshot({
-          listName: 'twapHistory',
-          list: history,
-          isSnapshot: isSnapshot || false,
+      const { unsubscribe: unsubscribeUserTwapHistory } =
+        sdk.ws.subscribeToUserTwapHistory((data) => {
+          const { history, user, isSnapshot } = data;
+          if (!isSameAddress(user, address)) {
+            return;
+          }
+          dispatch.perps.patchStatsListBySnapshot({
+            listName: 'twapHistory',
+            list: history,
+            isSnapshot: isSnapshot || false,
+          });
         });
-      });
       subscriptions.push(unsubscribeUserTwapHistory);
 
-      const {
-        unsubscribe: unsubscribeUserTwapSliceFills,
-      } = sdk.ws.subscribeToUserTwapSliceFills((data) => {
-        const { twapSliceFills, user, isSnapshot } = data;
-        if (!isSameAddress(user, address)) {
-          return;
-        }
+      const { unsubscribe: unsubscribeUserTwapSliceFills } =
+        sdk.ws.subscribeToUserTwapSliceFills((data) => {
+          const { twapSliceFills, user, isSnapshot } = data;
+          if (!isSameAddress(user, address)) {
+            return;
+          }
 
-        if (!isSnapshot) {
-          handleUpdateTwapSliceFills(
-            twapSliceFills,
-            usePerpsStore.getState().soundEnabled
-          );
-        }
+          if (!isSnapshot) {
+            handleUpdateTwapSliceFills(
+              twapSliceFills,
+              usePerpsStore.getState().soundEnabled
+            );
+          }
 
-        dispatch.perps.patchStatsListBySnapshot({
-          listName: 'twapSliceFills',
-          list: twapSliceFills,
-          isSnapshot: isSnapshot || false,
+          dispatch.perps.patchStatsListBySnapshot({
+            listName: 'twapSliceFills',
+            list: twapSliceFills,
+            isSnapshot: isSnapshot || false,
+          });
         });
-      });
       subscriptions.push(unsubscribeUserTwapSliceFills);
     }
 
-    const {
-      unsubscribe: unsubscribeUserNonFundingLedgerUpdates,
-    } = sdk.ws.subscribeToUserNonFundingLedgerUpdates((data) => {
-      const { nonFundingLedgerUpdates, user, isSnapshot } = data;
-      if (!isSameAddress(user, address)) {
-        return;
-      }
+    const { unsubscribe: unsubscribeUserNonFundingLedgerUpdates } =
+      sdk.ws.subscribeToUserNonFundingLedgerUpdates((data) => {
+        const { nonFundingLedgerUpdates, user, isSnapshot } = data;
+        if (!isSameAddress(user, address)) {
+          return;
+        }
 
-      dispatch.perps.setUserNonFundingLedgerUpdates({
-        list: nonFundingLedgerUpdates,
-        isSnapshot: isSnapshot || false,
-        needShowToast: isPro,
+        dispatch.perps.setUserNonFundingLedgerUpdates({
+          list: nonFundingLedgerUpdates,
+          isSnapshot: isSnapshot || false,
+          needShowToast: isPro,
+        });
       });
-    });
     subscriptions.push(unsubscribeUserNonFundingLedgerUpdates);
 
     const { unsubscribe: unsubscribeFills } = sdk.ws.subscribeToUserFills(
@@ -2161,7 +2150,8 @@ const createPerpsEffects = (dispatch: PerpsDispatch) => ({
   // Desktop Pro effects
   async initFavoritedCoins(_: void | undefined, rootState: PerpsRootState) {
     try {
-      const favoritedCoins = await rootState.app.wallet.getPerpsFavoritedCoins();
+      const favoritedCoins =
+        await rootState.app.wallet.getPerpsFavoritedCoins();
       dispatch.perps.setFavoritedCoins(favoritedCoins);
     } catch (error) {
       console.error('Failed to load favorited coins:', error);
@@ -2219,7 +2209,8 @@ const createPerpsEffects = (dispatch: PerpsDispatch) => ({
     rootState: PerpsRootState
   ) {
     try {
-      const preferences = await rootState.app.wallet.getPerpsMarginModePreferences();
+      const preferences =
+        await rootState.app.wallet.getPerpsMarginModePreferences();
       dispatch.perps.setMarginModePreferences(preferences || {});
     } catch (error) {
       console.error('Failed to load margin mode preferences:', error);
@@ -2246,7 +2237,8 @@ const createPerpsEffects = (dispatch: PerpsDispatch) => ({
     rootState: PerpsRootState
   ) {
     try {
-      const preferences = await rootState.app.wallet.getPerpsTpslModePreferences();
+      const preferences =
+        await rootState.app.wallet.getPerpsTpslModePreferences();
       dispatch.perps.setTpslModePreferences(
         preferences || DEFAULT_POSITION_TPSL_MODE_PREFERENCES
       );
@@ -2362,7 +2354,8 @@ const createPerpsEffects = (dispatch: PerpsDispatch) => ({
 
   async initOrderConfirmations(_: void | undefined, rootState: PerpsRootState) {
     try {
-      const confirmations = await rootState.app.wallet.getPerpsOrderConfirmations();
+      const confirmations =
+        await rootState.app.wallet.getPerpsOrderConfirmations();
       dispatch.perps.setOrderConfirmations(confirmations ?? {});
     } catch (error) {
       console.error('Failed to load perps order confirmations:', error);
@@ -2445,7 +2438,7 @@ const createPerpsEffects = (dispatch: PerpsDispatch) => ({
 });
 
 type PerpsReducerActions = {
-  [Key in keyof typeof perpsReducers]: typeof perpsReducers[Key] extends (
+  [Key in keyof typeof perpsReducers]: (typeof perpsReducers)[Key] extends (
     state: PerpsState,
     ...args: infer Args
   ) => PerpsState
@@ -2455,7 +2448,7 @@ type PerpsReducerActions = {
 
 type DropRootState<Args extends unknown[]> = Args extends [
   ...infer Payload,
-  PerpsRootState
+  PerpsRootState,
 ]
   ? Payload
   : Args;
@@ -2463,7 +2456,9 @@ type DropRootState<Args extends unknown[]> = Args extends [
 type PerpsEffectImplementations = ReturnType<typeof createPerpsEffects>;
 
 type PerpsEffectActions = {
-  [Key in keyof PerpsEffectImplementations]: PerpsEffectImplementations[Key] extends (
+  [
+    Key in keyof PerpsEffectImplementations
+  ]: PerpsEffectImplementations[Key] extends (
     ...args: infer Args
   ) => infer Result
     ? (...args: DropRootState<Args>) => Result

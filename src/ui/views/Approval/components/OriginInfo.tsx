@@ -28,23 +28,17 @@ export const OriginInfo: React.FC<Props> = ({
 }) => {
   const wallet = useWallet();
 
-  const [
-    connectedSite,
-    setConnectedSite,
-  ] = React.useState<ConnectedSite | null>(null);
-  const {
-    rules,
-    processedRules,
-    openRuleDrawer,
-    initSecurityEngine,
-  } = useSecurityEngineStore(
-    useShallow((s) => ({
-      rules: s.rules,
-      processedRules: s.currentTx.processedRules,
-      openRuleDrawer: s.openRuleDrawer,
-      initSecurityEngine: s.init,
-    }))
-  );
+  const [connectedSite, setConnectedSite] =
+    React.useState<ConnectedSite | null>(null);
+  const { rules, processedRules, openRuleDrawer, initSecurityEngine } =
+    useSecurityEngineStore(
+      useShallow((s) => ({
+        rules: s.rules,
+        processedRules: s.currentTx.processedRules,
+        openRuleDrawer: s.openRuleDrawer,
+        initSecurityEngine: s.init,
+      }))
+    );
 
   const currentChain = useMemo(() => {
     if (origin === INTERNAL_REQUEST_ORIGIN) {

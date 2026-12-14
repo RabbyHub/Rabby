@@ -21,9 +21,8 @@ export const BitBox02Manager: React.FC = () => {
     HDManagerStateContext
   );
   const [visibleAdvanced, setVisibleAdvanced] = React.useState(false);
-  const [setting, setSetting] = React.useState<SettingData>(
-    DEFAULT_SETTING_DATA
-  );
+  const [setting, setSetting] =
+    React.useState<SettingData>(DEFAULT_SETTING_DATA);
   const [firstFetchAccounts, setFirstFetchAccounts] = React.useState(false);
 
   const openAdvanced = React.useCallback(() => {

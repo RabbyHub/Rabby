@@ -32,9 +32,8 @@ export default function RateModalTriggerOnSettings({
 
   const [userSelectedStar, setUserSelectedStar] = useState(0);
 
-  const {
-    top10TotalBalanceText: totalBalanceText,
-  } = useTotalBalanceTextForRate();
+  const { top10TotalBalanceText: totalBalanceText } =
+    useTotalBalanceTextForRate();
 
   if (!shouldShowRateGuideOnHome) return null;
 

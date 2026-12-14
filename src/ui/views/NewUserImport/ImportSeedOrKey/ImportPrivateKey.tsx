@@ -54,7 +54,11 @@ export const ImportPrivateKey = () => {
     history.push('/new-user/import/private-key/set-password');
   });
 
-  const { runAsync: privateKeyValidator, error, loading } = useRequest(
+  const {
+    runAsync: privateKeyValidator,
+    error,
+    loading,
+  } = useRequest(
     async (_, value: string) => {
       if (!value) {
         throw new Error(t('page.newUserImport.importPrivateKey.required'));

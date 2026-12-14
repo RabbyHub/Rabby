@@ -1,20 +1,13 @@
 import { createContextState } from '@/ui/hooks/contextState';
 
-const [
-  SettingVisibleProvider,
-  useSettingVisible,
-  useSetSettingVisible,
-] = createContextState(false);
+const [SettingVisibleProvider, useSettingVisible, useSetSettingVisible] =
+  createContextState(false);
 
-const [
-  QuoteVisibleProvider,
-  useQuoteVisible,
-  useSetQuoteVisible,
-] = createContextState(false);
+const [QuoteVisibleProvider, useQuoteVisible, useSetQuoteVisible] =
+  createContextState(false);
 
-const [RefreshIdProvider, useRefreshId, useSetRefreshId] = createContextState(
-  0
-);
+const [RefreshIdProvider, useRefreshId, useSetRefreshId] =
+  createContextState(0);
 
 export { SettingVisibleProvider, useSettingVisible, useSetSettingVisible };
 

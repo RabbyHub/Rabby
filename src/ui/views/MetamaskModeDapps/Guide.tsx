@@ -20,7 +20,11 @@ export const MetamaskModeDappsGuide = () => {
   const { t } = useTranslation();
   const { isDarkTheme } = useThemeMode();
 
-  const { data: site, mutate, runAsync } = useRequest(async () => {
+  const {
+    data: site,
+    mutate,
+    runAsync,
+  } = useRequest(async () => {
     const tab = await getCurrentTab();
     if (tab?.id == null || !tab.url) return;
     const domain = getOriginFromUrl(tab.url);

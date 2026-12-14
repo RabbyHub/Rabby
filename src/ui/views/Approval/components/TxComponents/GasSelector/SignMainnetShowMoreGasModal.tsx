@@ -269,22 +269,20 @@ export const SignMainnetShowMoreGasModal = ({
                   ? !!displayGasAccountCost &&
                     !displayGasAccountCost.chain_not_support
                   : !displayGasAccountCost?.chain_not_support;
-                const levelGasAccountBalanceEnough = isGasAccountBalanceEnoughForDisplay(
-                  {
+                const levelGasAccountBalanceEnough =
+                  isGasAccountBalanceEnoughForDisplay({
                     gasAccountCost: displayGasAccountCost,
                     pendingHardwareGasAccountBalance,
-                  }
-                );
+                  });
 
-                const levelSupportedUseGasAccount = canDisplaySharedGasAccountForApproval(
-                  {
+                const levelSupportedUseGasAccount =
+                  canDisplaySharedGasAccountForApproval({
                     gasAccountBalanceEnough: levelGasAccountBalanceEnough,
                     gasAccountChainSupported,
                     noCustomRPC: noCustomRPCEnabled,
                     gasAccountErrMsg: displayGasAccountCost?.err_msg,
                     isWalletConnect,
-                  }
-                );
+                  });
 
                 const levelNativeNotEnough = isCustom
                   ? undefined

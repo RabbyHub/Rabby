@@ -117,10 +117,8 @@ export const FooterBar: React.FC<Props> = ({
   gasTipsApprovalUiStyle = false,
   ...props
 }) => {
-  const [
-    connectedSite,
-    setConnectedSite,
-  ] = React.useState<ConnectedSite | null>(null);
+  const [connectedSite, setConnectedSite] =
+    React.useState<ConnectedSite | null>(null);
   const account = gnosisAccount || currentAccount;
   const wallet = useWallet();
   const { t } = useTranslation();

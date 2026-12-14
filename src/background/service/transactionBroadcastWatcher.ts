@@ -182,4 +182,5 @@ class TransactionBroadcastWatcher {
   };
 }
 
-export const transactionBroadcastWatchService = new TransactionBroadcastWatcher();
+export const transactionBroadcastWatchService =
+  new TransactionBroadcastWatcher();

@@ -418,10 +418,8 @@ const SignTx = ({
   const [isReady, setIsReady] = useState(false);
   const [nonceChanged, setNonceChanged] = useState(false);
   const [canProcess, setCanProcess] = useState(true);
-  const [
-    cantProcessReason,
-    setCantProcessReason,
-  ] = useState<ReactNode | null>();
+  const [cantProcessReason, setCantProcessReason] =
+    useState<ReactNode | null>();
   const [gasPriceMedian, setGasPriceMedian] = useState<null | number>(null);
   const [recommendGasLimit, setRecommendGasLimit] = useState<string>('');
   const [gasUsed, setGasUsed] = useState(0);
@@ -483,10 +481,8 @@ const SignTx = ({
       contract_protocol_name: '',
     },
   });
-  const [
-    preparedActions,
-    setPreparedActions,
-  ] = useState<PreparedTxActions | null>(null);
+  const [preparedActions, setPreparedActions] =
+    useState<PreparedTxActions | null>(null);
   const preparedActionsRef = useRef(preparedActions);
   preparedActionsRef.current = preparedActions;
   const actionData = preparedActions?.actions[0]?.data || {};
@@ -689,9 +685,8 @@ const SignTx = ({
   const [manualGasMethod, setManualGasMethod] = useState<
     ApprovalGasMethod | undefined
   >(undefined);
-  const [gasAccountDepositVisible, setGasAccountDepositVisible] = useState(
-    false
-  );
+  const [gasAccountDepositVisible, setGasAccountDepositVisible] =
+    useState(false);
   const depositFlowActive = useGasAccountDepositFlowActive();
   const [realNonce, setRealNonce] = useState('');
   const [gasLimit, setGasLimit] = useState<string | undefined>(undefined);
@@ -712,9 +707,10 @@ const SignTx = ({
   // as the no-preference default, and only the latter falls back to OUSD.
   const tempoHasUserFeeTokenPreferenceRef = useRef<boolean | undefined>();
   const [tempoPreferredFeeTokenId, setTempoPreferredFeeTokenId] = useState('');
-  const checkTxValueInBalance = useMemo(() => !isTempoChain(chain?.serverId), [
-    chain?.serverId,
-  ]);
+  const checkTxValueInBalance = useMemo(
+    () => !isTempoChain(chain?.serverId),
+    [chain?.serverId]
+  );
   const executeEngine = wallet.executeSecurityEngine;
   const [securityReload, setSecurityReload] = useState(0);
   const [securityError, setSecurityError] = useState(false);
@@ -1132,7 +1128,11 @@ const SignTx = ({
     if (res.gas.success) {
       estimateGas = res.gas.gas_limit || res.gas.gas_used;
     }
-    const { gas: gasRaw, needRatio, gasUsed } = await wallet.getRecommendGas({
+    const {
+      gas: gasRaw,
+      needRatio,
+      gasUsed,
+    } = await wallet.getRecommendGas({
       gasUsed: res.gas.gas_used,
       gas: estimateGas,
       tx,
@@ -1334,7 +1334,7 @@ const SignTx = ({
     // rebuilding it here retries the same pre-exec.
     const preExecRetryRequest = res.pre_exec.success
       ? undefined
-      : preExecRequest ?? (await buildPreExecRequest());
+      : (preExecRequest ?? (await buildPreExecRequest()));
     if (explainEpochRef.current !== detailEpoch) {
       return;
     }
@@ -1371,7 +1371,7 @@ const SignTx = ({
           },
           tx: simulatedTx,
           apiProvider: isTestnet(chain.serverId)
-            ? ((wallet.fakeTestnetOpenapi as unknown) as any)
+            ? (wallet.fakeTestnetOpenapi as unknown as any)
             : wallet.openapi,
         } as const;
       };
@@ -1694,18 +1694,16 @@ const SignTx = ({
     return;
   };
 
-  const {
-    loading: isSubmittingGnosis,
-    runAsync: runHandleGnosisSign,
-  } = useRequest(handleGnosisSign, {
-    manual: true,
-    onError: (error) => {
-      message.error({
-        content: error.message,
-        className: 'modal-support-darkmode',
-      });
-    },
-  });
+  const { loading: isSubmittingGnosis, runAsync: runHandleGnosisSign } =
+    useRequest(handleGnosisSign, {
+      manual: true,
+      onError: (error) => {
+        message.error({
+          content: error.message,
+          className: 'modal-support-darkmode',
+        });
+      },
+    });
 
   const handleCoboArugsConfirm = async (account: Account) => {
     if (!coboArgusInfo || !(await canSubmitCurrentApproval())) return;
@@ -1851,7 +1849,7 @@ const SignTx = ({
       validAfter: tempoTx.validAfter,
     };
     const shouldUseTempoTx = shouldUseTempoTransaction({
-      tx: (transaction as unknown) as Record<string, unknown>,
+      tx: transaction as unknown as Record<string, unknown>,
       chainServerId: chain.serverId,
       isGasAccount: shouldUseTempoCallsForGasAccount,
       accountType: currentAccount.type,
@@ -2362,9 +2360,8 @@ const SignTx = ({
         isGnosisAccountType ||
         isCoboArgusAccountType)
     ) {
-      preparedBlockPromiseRef.current = syncDefaultRPCPromise.then(
-        loadLatestBlock
-      );
+      preparedBlockPromiseRef.current =
+        syncDefaultRPCPromise.then(loadLatestBlock);
     }
     const hasCustomRPCResultPromise = wallet.hasCustomRPC(chain.enum).then(
       (value) => {
@@ -3112,8 +3109,8 @@ const SignTx = ({
               checkErrors && checkErrors?.[0]?.code === 3001
                 ? undefined
                 : checkErrors.find((item) => item.level === 'forbidden')
-                ? checkErrors.find((item) => item.level === 'forbidden')!.msg
-                : cantProcessReason
+                  ? checkErrors.find((item) => item.level === 'forbidden')!.msg
+                  : cantProcessReason
             }
             disabledProcess={
               !isReady ||

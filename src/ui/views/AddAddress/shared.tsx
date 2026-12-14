@@ -129,31 +129,31 @@ export const useAddAddressWalletOptions = ({
 
   const brandWallets = React.useMemo(
     () =>
-      (Object.values(WALLET_BRAND_CONTENT)
-        .map((item) => {
-          if (item.hidden) {
-            return null;
-          }
-          return {
-            leftIcon: item.leftIcon || item.image,
-            content: item.name,
-            brand: item.brand,
-            connectType: item.connectType,
-            image: item.image,
-            onClick: () => {
-              if (item.preventClick) {
-                return;
-              }
-              connectRouter(item, params);
-            },
-            category: item.category,
-            preventClick: item.preventClick,
-            tipI18nKey: item.tipI18nKey,
-          } as WalletBrandItem;
-        })
-        .filter(Boolean) as WalletBrandItem[]).sort(
-        (a, b) => getSortNum(a.brand) - getSortNum(b.brand)
-      ),
+      (
+        Object.values(WALLET_BRAND_CONTENT)
+          .map((item) => {
+            if (item.hidden) {
+              return null;
+            }
+            return {
+              leftIcon: item.leftIcon || item.image,
+              content: item.name,
+              brand: item.brand,
+              connectType: item.connectType,
+              image: item.image,
+              onClick: () => {
+                if (item.preventClick) {
+                  return;
+                }
+                connectRouter(item, params);
+              },
+              category: item.category,
+              preventClick: item.preventClick,
+              tipI18nKey: item.tipI18nKey,
+            } as WalletBrandItem;
+          })
+          .filter(Boolean) as WalletBrandItem[]
+      ).sort((a, b) => getSortNum(a.brand) - getSortNum(b.brand)),
     [connectRouter, params?.approvalId]
   );
 

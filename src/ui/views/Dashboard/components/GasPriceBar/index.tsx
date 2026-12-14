@@ -94,8 +94,8 @@ export const GasPriceBar: React.FC<Props> = ({ currentConnectedSiteChain }) => {
                   percentage > 0
                     ? 'text-r-green-default'
                     : percentage === 0
-                    ? 'text-r-neutral-body'
-                    : 'text-r-red-default'
+                      ? 'text-r-neutral-body'
+                      : 'text-r-red-default'
                 )}
               >
                 {percentage >= 0 && '+'}

@@ -213,10 +213,13 @@ export const filterKeyringData = (
         const filteredSubKeys = subKeys.filter((item) =>
           addresses.some((address) => isSameAddress(item, address))
         );
-        data[key] = filteredSubKeys.reduce((acc, subKey) => {
-          acc[subKey] = value[subKey];
-          return acc;
-        }, {} as Record<string, any>);
+        data[key] = filteredSubKeys.reduce(
+          (acc, subKey) => {
+            acc[subKey] = value[subKey];
+            return acc;
+          },
+          {} as Record<string, any>
+        );
       }
     }
   }
@@ -268,11 +271,13 @@ export const isSupportDBAccount = (account?: Account | null) => {
     return false;
   }
   return (
-    ([
-      KEYRING_CLASS.MNEMONIC,
-      KEYRING_CLASS.PRIVATE_KEY,
-      KEYRING_CLASS.GNOSIS,
-    ] as string[]).includes(account.type) ||
+    (
+      [
+        KEYRING_CLASS.MNEMONIC,
+        KEYRING_CLASS.PRIVATE_KEY,
+        KEYRING_CLASS.GNOSIS,
+      ] as string[]
+    ).includes(account.type) ||
     !!Object.values(HARDWARE_KEYRING_TYPES).find(
       (item) => item.type === account.type
     )
@@ -283,9 +288,11 @@ export const isSupportSmallSwapAccount = (account?: Account | null) => {
   if (!account) {
     return false;
   }
-  return ([
-    KEYRING_CLASS.MNEMONIC,
-    KEYRING_CLASS.PRIVATE_KEY,
-    KEYRING_CLASS.HARDWARE.LEDGER,
-  ] as string[]).includes(account.type);
+  return (
+    [
+      KEYRING_CLASS.MNEMONIC,
+      KEYRING_CLASS.PRIVATE_KEY,
+      KEYRING_CLASS.HARDWARE.LEDGER,
+    ] as string[]
+  ).includes(account.type);
 };

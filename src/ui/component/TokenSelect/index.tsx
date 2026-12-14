@@ -173,36 +173,32 @@ const TokenSelect = forwardRef<
       realtimeMode: true,
     });
 
-    const {
-      value: swapTokenList,
-      loading: swapTokenListLoading,
-    } = useAsync(async () => {
-      if (!currentAccount || !useSwapTokenList || !tokenSelectorVisible)
-        return [];
-      const list = await wallet.openapi.getSwapTokenList(
-        currentAccount.address,
-        queryConds.chainServerId ? queryConds.chainServerId : undefined
-      );
-      return list;
-    }, [
-      queryConds.chainServerId,
-      currentAccount,
-      useSwapTokenList,
-      tokenSelectorVisible,
-    ]);
+    const { value: swapTokenList, loading: swapTokenListLoading } =
+      useAsync(async () => {
+        if (!currentAccount || !useSwapTokenList || !tokenSelectorVisible)
+          return [];
+        const list = await wallet.openapi.getSwapTokenList(
+          currentAccount.address,
+          queryConds.chainServerId ? queryConds.chainServerId : undefined
+        );
+        return list;
+      }, [
+        queryConds.chainServerId,
+        currentAccount,
+        useSwapTokenList,
+        tokenSelectorVisible,
+      ]);
 
     const allDisplayTokens = useMemo(() => {
       if (useSwapTokenList) return swapTokenList || [];
       return allTokens.map(abstractTokenToTokenItem);
     }, [allTokens, swapTokenList, useSwapTokenList]);
 
-    const {
-      isLoading: isSearchLoading,
-      list: searchedTokenByQuery,
-    } = useSearchToken(currentAccount?.address, queryConds.keyword, {
-      chainServerId: queryConds.chainServerId,
-      withBalance: isSwapType || type === 'bridgeFrom' ? false : true,
-    });
+    const { isLoading: isSearchLoading, list: searchedTokenByQuery } =
+      useSearchToken(currentAccount?.address, queryConds.keyword, {
+        chainServerId: queryConds.chainServerId,
+        withBalance: isSwapType || type === 'bridgeFrom' ? false : true,
+      });
 
     const isSwapTo = type === 'swapTo';
 
@@ -272,8 +268,8 @@ const TokenSelect = forwardRef<
       !!(queryConds.keyword
         ? isSearchLoading || remoteSwapToSearchTokensLoading
         : useSwapTokenList
-        ? swapTokenListLoading
-        : isLoadingAllTokens || (lpTokenMode && isAllTokenLoading)) ||
+          ? swapTokenListLoading
+          : isLoadingAllTokens || (lpTokenMode && isAllTokenLoading)) ||
       initLoading;
 
     const handleSearchTokens = React.useCallback(async (ctx) => {

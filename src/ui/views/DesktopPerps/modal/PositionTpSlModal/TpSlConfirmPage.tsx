@@ -30,8 +30,8 @@ const ConfirmRow: React.FC<{
         tone === 'up'
           ? 'text-rb-green-default'
           : tone === 'down'
-          ? 'text-rb-red-default'
-          : 'text-rb-neutral-title-1'
+            ? 'text-rb-red-default'
+            : 'text-rb-neutral-title-1'
       )}
     >
       {value}

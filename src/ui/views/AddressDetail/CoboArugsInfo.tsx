@@ -11,9 +11,10 @@ import styles from './CoboArugsInfo.module.css';
 export const CoboArgusInfo = ({ address }: { address: string }) => {
   const { t } = useTranslation();
   const wallet = useWallet();
-  const [accountDetail, setAccountDetail] = React.useState<
-    Awaited<ReturnType<typeof wallet['coboSafeGetAccountDetail']>>
-  >();
+  const [accountDetail, setAccountDetail] =
+    React.useState<
+      Awaited<ReturnType<(typeof wallet)['coboSafeGetAccountDetail']>>
+    >();
   const [delegates, setDelegates] = React.useState<string[]>([]);
   const [isLoading, setIsLoading] = React.useState<boolean>(true);
 

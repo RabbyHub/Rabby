@@ -212,17 +212,15 @@ const flowContext = flow
         try {
           const isUnlock = keyringService.memStore.getState().isUnlocked;
 
-          const {
-            defaultChain,
-            defaultAccount,
-          } = await notificationService.requestApproval(
-            {
-              params: { origin, name, icon, $ctx: data.$ctx },
-              account: ctx.request.account,
-              approvalComponent: 'Connect',
-            },
-            { height: isUnlock ? 800 : 628 }
-          );
+          const { defaultChain, defaultAccount } =
+            await notificationService.requestApproval(
+              {
+                params: { origin, name, icon, $ctx: data.$ctx },
+                account: ctx.request.account,
+                approvalComponent: 'Connect',
+              },
+              { height: isUnlock ? 800 : 628 }
+            );
 
           const isEnabledDappAccount = preferenceService.getPreference(
             'isEnabledDappAccount'
@@ -330,8 +328,8 @@ const flowContext = flow
       const hasEip7702Authorization = Boolean(
         (Array.isArray(signTx?.authorizationList) &&
           signTx.authorizationList.length > 0) ||
-          approvalCtx?.eip7702Revoke ||
-          approvalCtx?.eip7702RevokeAuthorization
+        approvalCtx?.eip7702Revoke ||
+        approvalCtx?.eip7702RevokeAuthorization
       );
       const signTxChain = signTx
         ? findChain({ id: Number(signTx.chainId) })
@@ -510,148 +508,147 @@ const flowContext = flow
     let waitingId: string | undefined;
     let activeAttempts = 0;
 
-    const createRequestDeferFn = (
-      originApprovalRes: typeof approvalRes
-    ) => async (isRetry = false) =>
-      new Promise((resolve, reject) => {
-        if (originApprovalRes?.isGnosis) {
-          return resolve(undefined);
-        }
-        const waitSignComponentPromise =
-          isSignApproval(approvalType) && uiRequestComponent
-            ? waitSignComponentAmounted(
-                waiting?.signal,
-                waiting ? (id) => !!id && id === waitingId : undefined
-              )
-            : Promise.resolve();
-
-        const task = waitSignComponentPromise.then(() => {
-          if (waiting?.signal.aborted) {
-            throw ethErrors.provider.userRejectedRequest();
+    const createRequestDeferFn =
+      (originApprovalRes: typeof approvalRes) =>
+      async (isRetry = false) =>
+        new Promise((resolve, reject) => {
+          if (originApprovalRes?.isGnosis) {
+            return resolve(undefined);
           }
-          let _approvalRes = originApprovalRes;
+          const waitSignComponentPromise =
+            isSignApproval(approvalType) && uiRequestComponent
+              ? waitSignComponentAmounted(
+                  waiting?.signal,
+                  waiting ? (id) => !!id && id === waitingId : undefined
+                )
+              : Promise.resolve();
 
-          if (
-            isRetry &&
-            approvalType === 'SignTx' &&
-            mapMethod === 'ethSendTransaction'
-          ) {
-            _approvalRes = { ...originApprovalRes };
-            const {
-              getRetryTxType,
-              getRetryTxRecommendNonce,
-            } = bgRetryTxMethods;
-            const retryType = getRetryTxType();
-            switch (retryType) {
-              case 'nonce': {
-                const recommendNonce = getRetryTxRecommendNonce();
-                if (recommendNonce === _approvalRes.nonce) {
-                  _approvalRes.nonce = intToHex(
-                    hexToNumber(recommendNonce as '0x${string}') + 1
+          const task = waitSignComponentPromise.then(() => {
+            if (waiting?.signal.aborted) {
+              throw ethErrors.provider.userRejectedRequest();
+            }
+            let _approvalRes = originApprovalRes;
+
+            if (
+              isRetry &&
+              approvalType === 'SignTx' &&
+              mapMethod === 'ethSendTransaction'
+            ) {
+              _approvalRes = { ...originApprovalRes };
+              const { getRetryTxType, getRetryTxRecommendNonce } =
+                bgRetryTxMethods;
+              const retryType = getRetryTxType();
+              switch (retryType) {
+                case 'nonce': {
+                  const recommendNonce = getRetryTxRecommendNonce();
+                  if (recommendNonce === _approvalRes.nonce) {
+                    _approvalRes.nonce = intToHex(
+                      hexToNumber(recommendNonce as '0x${string}') + 1
+                    );
+                  } else {
+                    _approvalRes.nonce = recommendNonce;
+                  }
+
+                  break;
+                }
+
+                case 'gasPrice': {
+                  if (_approvalRes.gasPrice) {
+                    _approvalRes.gasPrice = `0x${new BigNumber(
+                      new BigNumber(_approvalRes.gasPrice, 16)
+                        .times(1.3)
+                        .toFixed(0)
+                    ).toString(16)}`;
+                  }
+                  if (_approvalRes.maxFeePerGas) {
+                    _approvalRes.maxFeePerGas = `0x${new BigNumber(
+                      new BigNumber(_approvalRes.maxFeePerGas, 16)
+                        .times(1.3)
+                        .toFixed(0)
+                    ).toString(16)}`;
+                  }
+                  break;
+                }
+
+                default:
+                  break;
+              }
+              if (retryType) {
+                if (!approvalRes?.isGnosis) {
+                  notificationService.setCurrentRequestDeferFn(
+                    createRequestDeferFn(_approvalRes)
                   );
-                } else {
-                  _approvalRes.nonce = recommendNonce;
                 }
-
-                break;
-              }
-
-              case 'gasPrice': {
-                if (_approvalRes.gasPrice) {
-                  _approvalRes.gasPrice = `0x${new BigNumber(
-                    new BigNumber(_approvalRes.gasPrice, 16)
-                      .times(1.3)
-                      .toFixed(0)
-                  ).toString(16)}`;
-                }
-                if (_approvalRes.maxFeePerGas) {
-                  _approvalRes.maxFeePerGas = `0x${new BigNumber(
-                    new BigNumber(_approvalRes.maxFeePerGas, 16)
-                      .times(1.3)
-                      .toFixed(0)
-                  ).toString(16)}`;
-                }
-                break;
-              }
-
-              default:
-                break;
-            }
-            if (retryType) {
-              if (!approvalRes?.isGnosis) {
-                notificationService.setCurrentRequestDeferFn(
-                  createRequestDeferFn(_approvalRes)
-                );
               }
             }
-          }
 
-          activeAttempts++;
-          return Promise.resolve(
-            ctx.controllerMethod.call(providerController, {
-              ...request,
-              approvalRes: _approvalRes,
-            })
-          )
-            .then((result) => {
-              if (waiting?.signal.aborted)
-                throw ethErrors.provider.userRejectedRequest();
-              if (isSignApproval(approvalType)) {
-                eventBus.emit(EVENTS.broadcastToUI, {
+            activeAttempts++;
+            return Promise.resolve(
+              ctx.controllerMethod.call(providerController, {
+                ...request,
+                approvalRes: _approvalRes,
+              })
+            )
+              .then((result) => {
+                if (waiting?.signal.aborted)
+                  throw ethErrors.provider.userRejectedRequest();
+                if (isSignApproval(approvalType)) {
+                  eventBus.emit(EVENTS.broadcastToUI, {
+                    method: EVENTS.SIGN_FINISHED,
+                    params: {
+                      success: true,
+                      data: result,
+                      signingOperation,
+                      ...(waitingId && { approvalId: waitingId }),
+                    },
+                  });
+                }
+                return result;
+              })
+              .then(resolve)
+              .catch((e: any) => {
+                if (waiting?.signal.aborted) {
+                  reject(e);
+                  return;
+                }
+                console.error(e);
+                const payload = {
                   method: EVENTS.SIGN_FINISHED,
                   params: {
-                    success: true,
-                    data: result,
+                    success: false,
+                    errorMsg: e?.message || JSON.stringify(e),
                     signingOperation,
                     ...(waitingId && { approvalId: waitingId }),
                   },
-                });
-              }
-              return result;
-            })
-            .then(resolve)
-            .catch((e: any) => {
-              if (waiting?.signal.aborted) {
-                reject(e);
-                return;
-              }
-              console.error(e);
-              const payload = {
-                method: EVENTS.SIGN_FINISHED,
-                params: {
-                  success: false,
-                  errorMsg: e?.message || JSON.stringify(e),
-                  signingOperation,
-                  ...(waitingId && { approvalId: waitingId }),
-                },
-              };
-              if (e.method && !waitingId) {
-                payload.method = e.method;
-                payload.params = e.message;
-              }
-
-              const signingCarrier = takeSigningCarrier(e);
-              if (signingCarrier) {
-                if (!isSigningCarrierReported(signingCarrier)) {
-                  Sentry.captureException(signingCarrier);
+                };
+                if (e.method && !waitingId) {
+                  payload.method = e.method;
+                  payload.params = e.message;
                 }
-              } else if (
-                !isUserCancelledSigningError(e) &&
-                (!isSignApproval(approvalType) || (e && typeof e === 'object'))
-              ) {
-                Sentry.captureException(e);
-              }
-              if (isSignApproval(approvalType)) {
-                eventBus.emit(EVENTS.broadcastToUI, payload);
-              }
-              reject(e);
-            })
-            .finally(() => {
-              activeAttempts--;
-            });
+
+                const signingCarrier = takeSigningCarrier(e);
+                if (signingCarrier) {
+                  if (!isSigningCarrierReported(signingCarrier)) {
+                    Sentry.captureException(signingCarrier);
+                  }
+                } else if (
+                  !isUserCancelledSigningError(e) &&
+                  (!isSignApproval(approvalType) ||
+                    (e && typeof e === 'object'))
+                ) {
+                  Sentry.captureException(e);
+                }
+                if (isSignApproval(approvalType)) {
+                  eventBus.emit(EVENTS.broadcastToUI, payload);
+                }
+                reject(e);
+              })
+              .finally(() => {
+                activeAttempts--;
+              });
+          });
+          void task.catch(reject);
         });
-        void task.catch(reject);
-      });
 
     const requestDeferFn = createRequestDeferFn(approvalRes);
 

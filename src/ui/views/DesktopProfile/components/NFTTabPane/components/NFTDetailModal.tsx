@@ -84,15 +84,13 @@ const Content: React.FC<Props> = (props) => {
     }
   );
 
-  const {
-    data: listingOrdersRes,
-    loading: isLoadingListing,
-  } = useNFTListingOrders({
-    maker: currentAccount?.address,
-    chain_id: nftDetail?.chain,
-    collection_id: nftDetail?.contract_id,
-    inner_id: nftDetail?.inner_id,
-  });
+  const { data: listingOrdersRes, loading: isLoadingListing } =
+    useNFTListingOrders({
+      maker: currentAccount?.address,
+      chain_id: nftDetail?.chain,
+      collection_id: nftDetail?.contract_id,
+      inner_id: nftDetail?.inner_id,
+    });
 
   const loading = isLoadingDetail || isLoadingListing;
 

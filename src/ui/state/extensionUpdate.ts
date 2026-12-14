@@ -30,7 +30,7 @@ export const selectExtensionUpdateLevel = ({
 }: Pick<ExtensionUpdateStore, 'versionInfo'>) =>
   versionInfo?.version.level === 4
     ? versionInfo.version.level
-    : versionInfo?.latest_version.level ?? 0;
+    : (versionInfo?.latest_version.level ?? 0);
 
 export const selectExtensionUpdateChangelog = (
   { versionInfo }: Pick<ExtensionUpdateStore, 'versionInfo'>,

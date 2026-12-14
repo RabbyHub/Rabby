@@ -4,9 +4,8 @@ import { createContext, useContext, useState } from 'react';
 
 export function createContextState<T>(initialState: T) {
   const StateContext = createContext<T>(initialState);
-  const DispatchContext = createContext<
-    React.Dispatch<React.SetStateAction<T>>
-  >(noop);
+  const DispatchContext =
+    createContext<React.Dispatch<React.SetStateAction<T>>>(noop);
 
   const useValue = () => useContext(StateContext);
   const useSetValue = () => useContext(DispatchContext);

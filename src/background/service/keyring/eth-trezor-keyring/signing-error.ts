@@ -51,7 +51,7 @@ export const getTrezorSigningDiagnostics = (
   const code =
     failureCode && failureCode in CATEGORY_BY_CODE
       ? failureCode
-      : codeFromMessage(error) ?? failureCode;
+      : (codeFromMessage(error) ?? failureCode);
   return {
     wallet_provider: 'trezor' as const,
     transport: 'usb' as const,

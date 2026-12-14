@@ -20,10 +20,8 @@ export const PerpsLimitOrdersSection: React.FC<{
 }> = ({ rows, marketDataMap, className, disableCoinNavigation }) => {
   const { t } = useTranslation();
   const { isDarkTheme } = useThemeMode();
-  const {
-    handleCancelLimitOrders,
-    handleActionApproveStatus,
-  } = usePerpsPosition();
+  const { handleCancelLimitOrders, handleActionApproveStatus } =
+    usePerpsPosition();
   const [activeRow, setActiveRow] = useState<LimitOrderRow | null>(null);
   const history = useHistory();
 

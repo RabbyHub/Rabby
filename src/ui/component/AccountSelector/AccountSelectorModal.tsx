@@ -74,83 +74,81 @@ export const AccountSelectorModal = ({
   );
   const debouncedSearchKeyword = useSyncStaleValue(searchKeyword, 250);
 
-  const {
-    accountList,
-    filteredAccounts,
-    noAnyAccount,
-    noAnySearchedAccount,
-  } = useMemo(() => {
-    const result = {
-      accountList: allSortedAccountList,
-      filteredAccounts: [] as typeof sortedAccountsList,
-      noAnyAccount: false,
-      noAnySearchedAccount: false,
-    };
+  const { accountList, filteredAccounts, noAnyAccount, noAnySearchedAccount } =
+    useMemo(() => {
+      const result = {
+        accountList: allSortedAccountList,
+        filteredAccounts: [] as typeof sortedAccountsList,
+        noAnyAccount: false,
+        noAnySearchedAccount: false,
+      };
 
-    result.filteredAccounts = [...result.accountList];
-    if (addressSortStore.sortType === 'addressType') {
-      result.filteredAccounts = sortedAccountsList;
-    }
-
-    if (debouncedSearchKeyword) {
-      const lKeyword = debouncedSearchKeyword.toLowerCase();
-
+      result.filteredAccounts = [...result.accountList];
       if (addressSortStore.sortType === 'addressType') {
-        result.filteredAccounts = (result.filteredAccounts as IDisplayedAccountWithBalance[][])
-          .map((group) =>
-            group.filter((account) => {
-              const lowerAddress = account.address.toLowerCase();
-              const aliasName = account.alianName?.toLowerCase();
-              let addrIncludeKw = false;
-              if (lKeyword.replace(/^0x/, '').length >= 2) {
-                addrIncludeKw = account.address
-                  .toLowerCase()
-                  .includes(lKeyword.toLowerCase());
-              }
-
-              return (
-                lowerAddress === lKeyword ||
-                aliasName?.includes(lKeyword) ||
-                addrIncludeKw
-              );
-            })
-          )
-          .filter((group) => group.length > 0);
-      } else {
-        result.filteredAccounts = result.accountList.filter((account) => {
-          const lowerAddress = account.address.toLowerCase();
-          const aliasName = account.alianName?.toLowerCase();
-          let addrIncludeKw = false;
-          if (lKeyword.replace(/^0x/, '').length >= 2) {
-            addrIncludeKw = account.address
-              .toLowerCase()
-              .includes(lKeyword.toLowerCase());
-          }
-
-          return (
-            lowerAddress === lKeyword ||
-            aliasName?.includes(lKeyword) ||
-            addrIncludeKw
-          );
-        });
+        result.filteredAccounts = sortedAccountsList;
       }
-    }
 
-    result.noAnyAccount = result.accountList.length <= 0 && !loadingAccounts;
-    result.noAnySearchedAccount =
-      result.filteredAccounts.length <= 0 && !loadingAccounts;
+      if (debouncedSearchKeyword) {
+        const lKeyword = debouncedSearchKeyword.toLowerCase();
 
-    return {
-      ...result,
-      filteredAccounts: flatten(result.filteredAccounts),
-    };
-  }, [
-    allSortedAccountList,
-    addressSortStore.sortType,
-    debouncedSearchKeyword,
-    loadingAccounts,
-    sortedAccountsList,
-  ]);
+        if (addressSortStore.sortType === 'addressType') {
+          result.filteredAccounts = (
+            result.filteredAccounts as IDisplayedAccountWithBalance[][]
+          )
+            .map((group) =>
+              group.filter((account) => {
+                const lowerAddress = account.address.toLowerCase();
+                const aliasName = account.alianName?.toLowerCase();
+                let addrIncludeKw = false;
+                if (lKeyword.replace(/^0x/, '').length >= 2) {
+                  addrIncludeKw = account.address
+                    .toLowerCase()
+                    .includes(lKeyword.toLowerCase());
+                }
+
+                return (
+                  lowerAddress === lKeyword ||
+                  aliasName?.includes(lKeyword) ||
+                  addrIncludeKw
+                );
+              })
+            )
+            .filter((group) => group.length > 0);
+        } else {
+          result.filteredAccounts = result.accountList.filter((account) => {
+            const lowerAddress = account.address.toLowerCase();
+            const aliasName = account.alianName?.toLowerCase();
+            let addrIncludeKw = false;
+            if (lKeyword.replace(/^0x/, '').length >= 2) {
+              addrIncludeKw = account.address
+                .toLowerCase()
+                .includes(lKeyword.toLowerCase());
+            }
+
+            return (
+              lowerAddress === lKeyword ||
+              aliasName?.includes(lKeyword) ||
+              addrIncludeKw
+            );
+          });
+        }
+      }
+
+      result.noAnyAccount = result.accountList.length <= 0 && !loadingAccounts;
+      result.noAnySearchedAccount =
+        result.filteredAccounts.length <= 0 && !loadingAccounts;
+
+      return {
+        ...result,
+        filteredAccounts: flatten(result.filteredAccounts),
+      };
+    }, [
+      allSortedAccountList,
+      addressSortStore.sortType,
+      debouncedSearchKeyword,
+      loadingAccounts,
+      sortedAccountsList,
+    ]);
 
   const whitelist = useWhitelistStore((state) => state.whitelists);
 

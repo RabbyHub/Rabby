@@ -152,7 +152,8 @@ export const CommonAction = ({
                 <Row>
                   {formatTokenAmount(
                     new BigNumber(
-                      (requireData as ContractCallRequireData).payNativeTokenAmount
+                      (requireData as ContractCallRequireData)
+                        .payNativeTokenAmount
                     )
                       .div(1e18)
                       .toFixed()

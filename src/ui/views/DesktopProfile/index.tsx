@@ -467,9 +467,8 @@ const DesktopProfileContent: React.FC<DesktopProfileProps> = ({
 const DesktopProfilePrefetched: React.FC<
   DesktopProfileProps & { currentAddress: string }
 > = ({ currentAddress, ...props }) => {
-  const { dashboardBalanceCacheInited } = useHomeBalanceViewOuterPrefetch(
-    currentAddress
-  );
+  const { dashboardBalanceCacheInited } =
+    useHomeBalanceViewOuterPrefetch(currentAddress);
 
   if (!dashboardBalanceCacheInited) {
     return null;

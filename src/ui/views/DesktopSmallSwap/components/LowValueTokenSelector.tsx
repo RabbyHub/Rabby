@@ -59,12 +59,10 @@ export const LowValueTokenSelector: React.FC<LowValueTokenSelectorProps> = ({
   const { t } = useTranslation();
   const showStatus = task?.status !== 'idle';
 
-  const [
-    currentThreshold = 10,
-    setCurrentThreshold,
-  ] = useLocalStorageState<number>('ui-desktop-low-value-token-threshold', {
-    defaultValue: 10,
-  });
+  const [currentThreshold = 10, setCurrentThreshold] =
+    useLocalStorageState<number>('ui-desktop-low-value-token-threshold', {
+      defaultValue: 10,
+    });
 
   const filteredTokenList = useMemo(() => {
     return sortBy(

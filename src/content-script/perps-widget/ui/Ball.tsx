@@ -111,8 +111,8 @@ export const Ball: React.FC<BallProps> = ({ totalPnl }) => {
     pnlNumber > 0
       ? 'rabby-perps-widget__pnl rabby-perps-widget__pnl-pos'
       : pnlNumber < 0
-      ? 'rabby-perps-widget__pnl rabby-perps-widget__pnl-neg'
-      : 'rabby-perps-widget__pnl';
+        ? 'rabby-perps-widget__pnl rabby-perps-widget__pnl-neg'
+        : 'rabby-perps-widget__pnl';
 
   return (
     <>

@@ -11,18 +11,10 @@ import { useEIP7702Approvals } from '../hooks/useEIP7702Approvals';
 export const ApprovalsBottomBar: React.FC = () => {
   const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const {
-    filterType,
-    currentRevokeList,
-    revokeSummary,
-    onRevoke,
-  } = useApprovalsPage();
-  const {
-    selectedRows,
-    handleEIP7702Revoke,
-    refresh,
-    isSupportedAccount,
-  } = useEIP7702Approvals();
+  const { filterType, currentRevokeList, revokeSummary, onRevoke } =
+    useApprovalsPage();
+  const { selectedRows, handleEIP7702Revoke, refresh, isSupportedAccount } =
+    useEIP7702Approvals();
 
   const isEIP7702 = filterType === FILTER_TYPES.EIP7702;
 

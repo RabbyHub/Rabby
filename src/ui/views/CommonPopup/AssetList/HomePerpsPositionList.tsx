@@ -54,12 +54,11 @@ export const HomePerpsPositionList: React.FC<{
     if (hasPositions && needFetchMarket) {
       dispatch.perps.fetchMarketData(undefined);
       const sdk = getPerpsSDK();
-      const {
-        unsubscribe: unsubscribeAllDexsAssetCtxs,
-      } = sdk.ws.subscribeToAllDexsAssetCtxs((data) => {
-        const { ctxs } = data;
-        dispatch.perps.updateMarketData(ctxs);
-      });
+      const { unsubscribe: unsubscribeAllDexsAssetCtxs } =
+        sdk.ws.subscribeToAllDexsAssetCtxs((data) => {
+          const { ctxs } = data;
+          dispatch.perps.updateMarketData(ctxs);
+        });
       return () => {
         unsubscribeAllDexsAssetCtxs();
       };

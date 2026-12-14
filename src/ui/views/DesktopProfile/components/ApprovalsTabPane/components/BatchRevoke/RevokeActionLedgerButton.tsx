@@ -52,10 +52,8 @@ export const RevokeActionLedgerButton: React.FC<{
     addRevokeTask,
     currentApprovalRef,
   } = task;
-  const [
-    visibleLedgerConnectModal,
-    setVisibleLedgerConnectModal,
-  ] = React.useState(false);
+  const [visibleLedgerConnectModal, setVisibleLedgerConnectModal] =
+    React.useState(false);
 
   React.useEffect(() => {
     const listener = (msg) => {

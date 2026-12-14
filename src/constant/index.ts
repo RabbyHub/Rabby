@@ -948,12 +948,14 @@ export const KEYRING_ICONS = {
 } as const;
 
 type BasicKeyringNames = {
-  [P in keyof typeof KEYRING_TYPE]: typeof KEYRING_TYPE[P];
+  [P in keyof typeof KEYRING_TYPE]: (typeof KEYRING_TYPE)[P];
 };
 export type BasicKeyrings = BasicKeyringNames[keyof BasicKeyringNames];
 
 type HardwareKeyringNames = {
-  [P in keyof typeof HARDWARE_KEYRING_TYPES]: typeof HARDWARE_KEYRING_TYPES[P]['type'];
+  [
+    P in keyof typeof HARDWARE_KEYRING_TYPES
+  ]: (typeof HARDWARE_KEYRING_TYPES)[P]['type'];
 };
 export type HardwareKeyrings = HardwareKeyringNames[keyof HardwareKeyringNames];
 
@@ -1065,8 +1067,8 @@ export const RC_KEYRING_ICONS = Object.entries(NEXT_KEYRING_ICONS).reduce(
   },
   {} as {
     [P in keyof typeof NEXT_KEYRING_ICONS]: {
-      rcDark: typeof NEXT_KEYRING_ICONS[P]['rcDark'];
-      rcLight: typeof NEXT_KEYRING_ICONS[P]['rcLight'];
+      rcDark: (typeof NEXT_KEYRING_ICONS)[P]['rcDark'];
+      rcLight: (typeof NEXT_KEYRING_ICONS)[P]['rcLight'];
     };
   }
 );
@@ -1432,10 +1434,13 @@ export const WALLET_SORT_SCORE = [
   WALLET_BRAND_TYPES.FIREBLOCKS,
   WALLET_BRAND_TYPES.JADE,
   WALLET_BRAND_TYPES.MPCVault,
-].reduce((pre, now, i) => {
-  pre[now] = i + 1;
-  return pre;
-}, {} as { [k: string]: number });
+].reduce(
+  (pre, now, i) => {
+    pre[now] = i + 1;
+    return pre;
+  },
+  {} as { [k: string]: number }
+);
 
 export const SWAP_FEE_ADDRESS = '0x39041F1B366fE33F9A5a79dE5120F2Aee2577ebc';
 
@@ -1571,9 +1576,9 @@ export enum CANCEL_TX_TYPE {
 export const REJECT_SIGN_TEXT_KEYRINGS = [KEYRING_TYPE.CoboArgusKeyring];
 
 export enum DARK_MODE_TYPE {
-  'light' = 0,
-  'dark' = 1,
-  'system' = 2,
+  light = 0,
+  dark = 1,
+  system = 2,
 }
 
 export const ThemeModes = [

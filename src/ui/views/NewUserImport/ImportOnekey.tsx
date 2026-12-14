@@ -63,10 +63,11 @@ export const NewUserImportOneKey = () => {
             stashKeyringIdRef.current
           );
         } else if (result.type === 'crypto-account') {
-          stashKeyringIdRef.current = await wallet.submitQRHardwareCryptoAccount(
-            result.cbor.toString('hex'),
-            stashKeyringIdRef.current
-          );
+          stashKeyringIdRef.current =
+            await wallet.submitQRHardwareCryptoAccount(
+              result.cbor.toString('hex'),
+              stashKeyringIdRef.current
+            );
         } else if (result.type === 'crypto-multi-accounts') {
           const ethAccount = findEthAccountByMultiAccounts(result);
 

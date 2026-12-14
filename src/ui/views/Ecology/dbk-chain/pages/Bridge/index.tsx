@@ -26,28 +26,22 @@ import styles from './index.module.css';
 export const DbkChainBridge = () => {
   const inputRef = React.useRef<InputRef>(null);
   const [isShowActivityPopup, setIsShowActivityPopup] = React.useState(false);
-  const [
-    isShowWithdrawConfirmPopup,
-    setIsShowWithdrawConfirmPopup,
-  ] = React.useState(false);
+  const [isShowWithdrawConfirmPopup, setIsShowWithdrawConfirmPopup] =
+    React.useState(false);
 
   const { t } = useTranslation();
 
   const { clientL1, clientL2 } = useCreateViemClient();
 
-  const {
-    data: bridgeHistory,
-    loadMore: loadMoreHistory,
-  } = useQueryDbkBridgeHistory();
+  const { data: bridgeHistory, loadMore: loadMoreHistory } =
+    useQueryDbkBridgeHistory();
 
-  const {
-    data: statusRes,
-    refreshAsync: runCheckBridgeStatus,
-  } = useCheckBridgeStatus({
-    clientL1,
-    clientL2,
-    list: bridgeHistory?.list || [],
-  });
+  const { data: statusRes, refreshAsync: runCheckBridgeStatus } =
+    useCheckBridgeStatus({
+      clientL1,
+      clientL2,
+      list: bridgeHistory?.list || [],
+    });
 
   const historyList = useMemo(() => {
     const list = bridgeHistory?.list || [];

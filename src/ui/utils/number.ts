@@ -155,7 +155,7 @@ export const numberWithCommasIsLtOne = (
   }
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-expect-error
-  precision = x < 1 ? 4 : precision ?? 2;
+  precision = x < 1 ? 4 : (precision ?? 2);
   const parts: string[] = Number(x).toFixed(precision).split('.');
 
   parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -401,8 +401,8 @@ export const calcPercent = (
   const percent = pre
     ? ((delta / pre) * 100).toFixed(precision)
     : next
-    ? '100.00'
-    : '0.00';
+      ? '100.00'
+      : '0.00';
 
   return `${needSign && delta >= 0 ? '+' : ''}${percent}%`;
 };

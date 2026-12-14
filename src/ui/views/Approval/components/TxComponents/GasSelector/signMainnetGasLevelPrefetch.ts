@@ -6,7 +6,8 @@ export const SIGN_MAINNET_SUPPORTED_GAS_LEVELS = [
   'fast',
 ] as const;
 
-export type SignMainnetSupportedGasLevel = typeof SIGN_MAINNET_SUPPORTED_GAS_LEVELS[number];
+export type SignMainnetSupportedGasLevel =
+  (typeof SIGN_MAINNET_SUPPORTED_GAS_LEVELS)[number];
 
 const SIGN_MAINNET_CUSTOM_DOWNGRADE_LEVELS: SignMainnetSupportedGasLevel[] = [
   'normal',
@@ -171,8 +172,8 @@ export const resolveSignMainnetAutoDowngradeGasLevel = ({
     selectedIndex >= 0
       ? SIGN_MAINNET_SUPPORTED_GAS_LEVELS.slice(0, selectedIndex).reverse()
       : customDowngradeLevel
-      ? [customDowngradeLevel]
-      : [];
+        ? [customDowngradeLevel]
+        : [];
 
   if (!lowerLevels.length && !selectedSupportedLevel) {
     return null;

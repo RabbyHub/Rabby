@@ -581,7 +581,7 @@ export const isSameTriggerPrice = (a?: string, b?: string) => {
  * Used when a batch call threw on one leg and the other may have landed.
  */
 export const findPlacedPartialTpSlLegs = <
-  L extends Pick<TpSlCommandLeg, 'kind' | 'triggerPrice'>
+  L extends Pick<TpSlCommandLeg, 'kind' | 'triggerPrice'>,
 >(
   legs: L[],
   orders: PositionTpSlOrder[],

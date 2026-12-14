@@ -17,8 +17,8 @@ const isDesktop = getUiType().isDesktop;
 const getContainer = isTab
   ? '.js-rabby-popup-container'
   : isDesktop
-  ? '.js-rabby-desktop-swap-container'
-  : undefined;
+    ? '.js-rabby-desktop-swap-container'
+    : undefined;
 
 export const Header = ({
   onOpenInTab,

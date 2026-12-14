@@ -249,9 +249,10 @@ export const useAccountStore = create<AccountStore>()((set, get) => ({
     return account || null;
   },
   async getSceneAccountMap() {
-    const sceneAccountMap = await wallet.getPreference<
-      AccountState['sceneAccountMap']
-    >('sceneAccountMap');
+    const sceneAccountMap =
+      await wallet.getPreference<AccountState['sceneAccountMap']>(
+        'sceneAccountMap'
+      );
     if (sceneAccountMap) {
       set({ sceneAccountMap });
     }
@@ -429,13 +430,16 @@ export const useAccountStore = create<AccountStore>()((set, get) => ({
       );
       const testnetMatteredChainBalances = (
         result.testnet?.chain_list || []
-      ).reduce((balances, chain) => {
-        const chainUsdValue = coerceFloat(chain.usd_value);
-        if (isChainMattered(chainUsdValue, testnetTotalUsdValue)) {
-          balances[chain.id] = formatChainToDisplay(chain);
-        }
-        return balances;
-      }, {} as AccountState['testnetMatteredChainBalances']);
+      ).reduce(
+        (balances, chain) => {
+          const chainUsdValue = coerceFloat(chain.usd_value);
+          if (isChainMattered(chainUsdValue, testnetTotalUsdValue)) {
+            balances[chain.id] = formatChainToDisplay(chain);
+          }
+          return balances;
+        },
+        {} as AccountState['testnetMatteredChainBalances']
+      );
 
       set({ matteredChainBalances, testnetMatteredChainBalances });
       return { matteredChainBalances, testnetMatteredChainBalances };

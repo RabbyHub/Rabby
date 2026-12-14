@@ -55,10 +55,8 @@ export const useSwapMainRenderState = ({
   directSign,
   pending,
 }: UseSwapMainRenderStateParams) => {
-  const [
-    swapProgressStatus,
-    setSwapProgressStatus,
-  ] = useState<SwapProgressStatus>(null);
+  const [swapProgressStatus, setSwapProgressStatus] =
+    useState<SwapProgressStatus>(null);
 
   const amountAvailable = Number(form.inputAmount) > 0;
   const hasTokenPair = !!form.payToken && !!form.receiveToken;

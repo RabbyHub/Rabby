@@ -28,9 +28,8 @@ export const MarginModeModal: React.FC<MarginModeModalProps> = ({
 }) => {
   const [isConfirming, setIsConfirming] = React.useState(false);
   const { t } = useTranslation();
-  const [selectedMode, setSelectedMode] = React.useState<MarginMode>(
-    currentMode
-  );
+  const [selectedMode, setSelectedMode] =
+    React.useState<MarginMode>(currentMode);
 
   React.useEffect(() => {
     if (visible) {

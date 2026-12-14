@@ -124,8 +124,8 @@ export class DisplayedProject implements AbstractProject {
     this._netWorthChangePercent = preUsdValue
       ? calcPercent(preUsdValue, this.netWorth, 2, true)
       : this.netWorth
-      ? '+100.00%'
-      : '+0.00%';
+        ? '+100.00%'
+        : '+0.00%';
 
     this._portfolios = this._portfolios?.map(
       (m) => this._portfolioDict[m.id] || m
@@ -289,8 +289,8 @@ class DisplayedPortfolio implements AbstractPortfolio {
     this._changePercentStr = preNetworth
       ? calcPercent(preNetworth, this.netWorth, 2, true)
       : this.netWorth
-      ? '+100.00%'
-      : '+0.00%';
+        ? '+100.00%'
+        : '+0.00%';
 
     this._tokenList = this._tokenList.map((t) => this._tokenDict[t.id] || t);
     this._historyPatched = true;
@@ -397,8 +397,8 @@ export class DisplayedToken implements AbstractPortfolioToken {
     this._usdValueChangePercent = preUsdValue
       ? calcPercent(preUsdValue, this._usdValue, 2, true)
       : this._usdValue
-      ? '+100.00%'
-      : '+0.00%';
+        ? '+100.00%'
+        : '+0.00%';
 
     this._realUsdValueChange = this._realUsdValue! - preValue;
   }

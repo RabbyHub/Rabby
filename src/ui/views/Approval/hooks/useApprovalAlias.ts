@@ -11,10 +11,13 @@ export const useApprovalAlias = () => {
   const wallet = useWallet();
 
   const accountMap = React.useMemo(() => {
-    return accounts.reduce((acc, account) => {
-      acc[account.address] = account;
-      return acc;
-    }, {} as Record<string, AccountWithAliasName>);
+    return accounts.reduce(
+      (acc, account) => {
+        acc[account.address] = account;
+        return acc;
+      },
+      {} as Record<string, AccountWithAliasName>
+    );
   }, [accounts]);
 
   const add = React.useCallback(

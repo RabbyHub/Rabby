@@ -66,7 +66,7 @@ export class CoboSafeAccount {
       extra,
     ];
     if (useHint) {
-      const calldata = ((abiCoder as unknown) as AbiCoder).encodeFunctionCall(
+      const calldata = (abiCoder as unknown as AbiCoder).encodeFunctionCall(
         {
           inputs: [
             {
@@ -151,7 +151,7 @@ export class CoboSafeAccount {
         },
         chainId
       );
-      const ret = ((abiCoder as unknown) as AbiCoder).decodeParameter(
+      const ret = (abiCoder as unknown as AbiCoder).decodeParameter(
         'tuple(bool,bytes,bytes)',
         hint
       );

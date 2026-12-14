@@ -32,12 +32,10 @@ export const CreateAddressSuccess: React.FC<{
   const location = useLocation<CreateAddressSuccessState>();
   const wallet = useWallet();
   const { t } = useTranslation();
-  const {
-    openAddMoreAddressesPage,
-    openBackupSeedPhrasePage,
-  } = useCreateAddressActions({
-    onNavigate,
-  });
+  const { openAddMoreAddressesPage, openBackupSeedPhrasePage } =
+    useCreateAddressActions({
+      onNavigate,
+    });
 
   const state = React.useMemo(
     () => (outerState || location.state || {}) as CreateAddressSuccessState,
@@ -45,9 +43,10 @@ export const CreateAddressSuccess: React.FC<{
   );
   const title = state.title || t('page.newAddress.newSeedPhraseCreated');
   const description = state.description || '';
-  const addresses = React.useMemo(() => normalizeSuccessAddresses(state), [
-    state,
-  ]);
+  const addresses = React.useMemo(
+    () => normalizeSuccessAddresses(state),
+    [state]
+  );
   const successAddressCardsRef = React.useRef<SuccessAddressCardsRef>(null);
   const secondaryAction = React.useMemo(
     () => getCreateAddressSuccessSecondaryAction(state),

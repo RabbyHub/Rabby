@@ -85,11 +85,8 @@ const GasAccountInner = () => {
     });
   }, [loginVisible, refreshDiscovery]);
   const historyState = useGasAccountHistory();
-  const {
-    claimGift,
-    currentEligibleAddress,
-    checkAddressesEligibility,
-  } = useGasAccountEligibility();
+  const { claimGift, currentEligibleAddress, checkAddressesEligibility } =
+    useGasAccountEligibility();
   const { value: pendingHardwareGasAccountInfo } = useGasAccountInfoV2({
     address: pendingHardwareAccount?.address,
   });
@@ -269,10 +266,10 @@ const GasAccountInner = () => {
   const primaryButtonContent = showEmptyState
     ? emptyStatePrimaryContent || t('page.gasAccount.depositNow')
     : !isLogin && pendingHardwareAccount
-    ? t('page.gasAccount.signWithPendingHardwareToUse', {
-        addressAlias: BRAND_ALIAN_TYPE_TEXT[pendingHardwareAccount.type],
-      })
-    : t('page.gasAccount.depositNow');
+      ? t('page.gasAccount.signWithPendingHardwareToUse', {
+          addressAlias: BRAND_ALIAN_TYPE_TEXT[pendingHardwareAccount.type],
+        })
+      : t('page.gasAccount.depositNow');
   const handlePrimaryButtonPress = showEmptyState
     ? handleEmptyStatePrimaryPress
     : handleUserStatePrimaryPress;

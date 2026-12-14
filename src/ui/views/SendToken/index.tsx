@@ -133,7 +133,7 @@ const isDesktop = getUiType().isDesktop;
 const getContainer =
   isTab || isDesktop ? '.js-rabby-popup-container' : undefined;
 
-const abiCoder = (abiCoderInst as unknown) as AbiCoder;
+const abiCoder = abiCoderInst as unknown as AbiCoder;
 
 function findInstanceLevel(gasList: GasLevel[]) {
   if (!gasList.length) return;
@@ -388,10 +388,8 @@ const SendToken = () => {
   const [cacheAmount, setCacheAmount] = useState('0');
   const [isLoading, setIsLoading] = useState(true);
   const [balanceError, setBalanceError] = useState<string | null>(null);
-  const [
-    balanceErrorDisplayOverride,
-    setBalanceErrorDisplayOverride,
-  ] = useState(() => paramAmountBalanceError);
+  const [balanceErrorDisplayOverride, setBalanceErrorDisplayOverride] =
+    useState(() => paramAmountBalanceError);
 
   useEffect(() => {
     setBalanceErrorDisplayOverride(paramAmountBalanceError);
@@ -434,15 +432,13 @@ const SendToken = () => {
     [wallet, history, form, currentToken]
   );
 
-  const [
-    { showGasReserved, clickedMax, isEstimatingGas },
-    setSendMaxInfo,
-  ] = useState({
-    /** @deprecated */
-    showGasReserved: false,
-    clickedMax: false,
-    isEstimatingGas: false,
-  });
+  const [{ showGasReserved, clickedMax, isEstimatingGas }, setSendMaxInfo] =
+    useState({
+      /** @deprecated */
+      showGasReserved: false,
+      clickedMax: false,
+      isEstimatingGas: false,
+    });
 
   const setShowGasReserved = useCallback((show: boolean) => {
     setSendMaxInfo((prev) => ({
@@ -470,7 +466,12 @@ const SendToken = () => {
     }),
     [clickedMax, form]
   );
-  const { instance, openDirect, prefetch, close: closeSign } = useMiniSigner({
+  const {
+    instance,
+    openDirect,
+    prefetch,
+    close: closeSign,
+  } = useMiniSigner({
     account: currentAccount!,
     chainServerId: chainItem?.serverId,
     autoResetGasStoreOnChainChange: true,
@@ -617,9 +618,9 @@ const SendToken = () => {
             shortReason: t('page.sendToken.noSupprotTokenForSafe_short'),
           };
         }
-        const contactChains = Object.entries(
-          addressDesc?.contract || {}
-        ).map(([chain]) => chain?.toLowerCase());
+        const contactChains = Object.entries(addressDesc?.contract || {}).map(
+          ([chain]) => chain?.toLowerCase()
+        );
         if (
           contactChains.length > 0 &&
           !contactChains.includes(token?.chain?.toLowerCase())
@@ -664,9 +665,9 @@ const SendToken = () => {
           shortReason: t('page.sendToken.noSupprotTokenForSafe_short'),
         };
       }
-      const contactChains = Object.entries(
-        addressDesc?.contract || {}
-      ).map(([chain]) => chain?.toLowerCase());
+      const contactChains = Object.entries(addressDesc?.contract || {}).map(
+        ([chain]) => chain?.toLowerCase()
+      );
       if (
         contactChains.length > 0 &&
         !contactChains.includes(chain?.toLowerCase())
@@ -718,59 +719,59 @@ const SendToken = () => {
     isMyImported,
   });
 
-  const {
-    mostImportantRisks,
-    hasRiskForToAddress,
-    hasRiskForToken,
-  } = React.useMemo(() => {
-    const ret = {
-      risksForToAddress: [] as { value: string }[],
-      risksForToken: [] as { value: string }[],
-      mostImportantRisks: [] as { value: string }[],
-    };
-    if (risks.length) {
-      const sorted = (!toAddressPositiveTips.hasPositiveTips
-        ? [...risks]
-        : [...risks].filter((item) => item.type !== RiskType.NEVER_SEND)
-      ).sort(sortRisksDesc);
+  const { mostImportantRisks, hasRiskForToAddress, hasRiskForToken } =
+    React.useMemo(() => {
+      const ret = {
+        risksForToAddress: [] as { value: string }[],
+        risksForToken: [] as { value: string }[],
+        mostImportantRisks: [] as { value: string }[],
+      };
+      if (risks.length) {
+        const sorted = (
+          !toAddressPositiveTips.hasPositiveTips
+            ? [...risks]
+            : [...risks].filter((item) => item.type !== RiskType.NEVER_SEND)
+        ).sort(sortRisksDesc);
 
-      ret.risksForToAddress = sorted
-        .slice(0, 1)
-        .map((item) => ({ value: item.value }));
-    }
-
-    if (!ret.risksForToAddress.length) {
-      const disableCheck = currentToken ? disableItemCheck(currentToken) : null;
-
-      if (disableCheck?.disable) {
-        ret.risksForToken.push({ value: disableCheck.shortReason });
+        ret.risksForToAddress = sorted
+          .slice(0, 1)
+          .map((item) => ({ value: item.value }));
       }
-    }
 
-    if (appIsDebugPkg) {
-      if (ret.risksForToAddress.length && ret.risksForToken.length) {
-        throw new Error(
-          'Address risk and Token risk should not appear at the same time'
-        );
+      if (!ret.risksForToAddress.length) {
+        const disableCheck = currentToken
+          ? disableItemCheck(currentToken)
+          : null;
+
+        if (disableCheck?.disable) {
+          ret.risksForToken.push({ value: disableCheck.shortReason });
+        }
       }
-    }
 
-    ret.mostImportantRisks = [
-      ...ret.risksForToAddress,
-      ...ret.risksForToken,
-    ].slice(0, 1);
+      if (appIsDebugPkg) {
+        if (ret.risksForToAddress.length && ret.risksForToken.length) {
+          throw new Error(
+            'Address risk and Token risk should not appear at the same time'
+          );
+        }
+      }
 
-    return {
-      mostImportantRisks: ret.mostImportantRisks,
-      hasRiskForToAddress: !!ret.risksForToAddress.length,
-      hasRiskForToken: !!ret.risksForToken.length,
-    };
-  }, [
-    toAddressPositiveTips.hasPositiveTips,
-    currentToken,
-    risks,
-    disableItemCheck,
-  ]);
+      ret.mostImportantRisks = [
+        ...ret.risksForToAddress,
+        ...ret.risksForToken,
+      ].slice(0, 1);
+
+      return {
+        mostImportantRisks: ret.mostImportantRisks,
+        hasRiskForToAddress: !!ret.risksForToAddress.length,
+        hasRiskForToken: !!ret.risksForToken.length,
+      };
+    }, [
+      toAddressPositiveTips.hasPositiveTips,
+      currentToken,
+      risks,
+      disableItemCheck,
+    ]);
 
   const agreeRequiredChecked =
     (hasRiskForToAddress && agreeRequiredChecks.forToAddress) ||
@@ -889,20 +890,18 @@ const SendToken = () => {
     const list: GasLevel[] = chainItem?.isTestnet
       ? await wallet.getCustomTestnetGasMarket({ chainId: chainItem.id })
       : params?.from
-      ? await wallet.gasMarketV2({
-          chain: chainItem!,
-          tx: params,
-        })
-      : [];
+        ? await wallet.gasMarketV2({
+            chain: chainItem!,
+            tx: params,
+          })
+        : [];
     return list;
   }, [chainItem, form, getParams, wallet]);
 
-  const [
-    { value: gasList, loading: loadingGasList },
-    loadGasList,
-  ] = useAsyncFn(() => {
-    return fetchGasList();
-  }, [fetchGasList]);
+  const [{ value: gasList, loading: loadingGasList }, loadGasList] =
+    useAsyncFn(() => {
+      return fetchGasList();
+    }, [fetchGasList]);
 
   const loadGasListAndResolve = useCallback(async () => {
     const result = {
@@ -1098,7 +1097,8 @@ const SendToken = () => {
             error === MINI_SIGN_ERROR.USER_CANCELLED ||
             error === MINI_SIGN_ERROR.CANT_PROCESS
           ) {
-            const hasPendingTopUpResume = !!topUpFormValuesRef.current.getSnapshot();
+            const hasPendingTopUpResume =
+              !!topUpFormValuesRef.current.getSnapshot();
             if (!hasPendingTopUpResume && !isGasAccountDepositFlowActive()) {
               prefetchDirectSendTx(params as Tx);
             }
@@ -1115,9 +1115,8 @@ const SendToken = () => {
 
       if (isNativeToken) {
         // L2 has extra validation fee so we can not set gasLimit as 21000 when send native token
-        const couldSpecifyIntrinsicGas = !CAN_NOT_SPECIFY_INTRINSIC_GAS_CHAINS.includes(
-          chain.enum
-        );
+        const couldSpecifyIntrinsicGas =
+          !CAN_NOT_SPECIFY_INTRINSIC_GAS_CHAINS.includes(chain.enum);
 
         try {
           const code = await wallet.requestETHRpc<any>(
@@ -1333,9 +1332,10 @@ const SendToken = () => {
   ]);
   const amount = useSyncStaleValue(formAmount, 300);
   const address = form.getFieldValue('to');
-  const currentTokenKey = useMemo(() => getSendAmountTokenKey(currentToken), [
-    currentToken,
-  ]);
+  const currentTokenKey = useMemo(
+    () => getSendAmountTokenKey(currentToken),
+    [currentToken]
+  );
   const currentTokenUsdPrice = useMemo(() => {
     return isValidUsdPrice(currentToken?.price)
       ? Number(currentToken?.price)
@@ -1652,9 +1652,8 @@ const SendToken = () => {
 
         if (isNativeToken) {
           // L2 has extra validation fee so we can not set gasLimit as 21000 when send native token
-          const couldSpecifyIntrinsicGas = !CAN_NOT_SPECIFY_INTRINSIC_GAS_CHAINS.includes(
-            chain.enum
-          );
+          const couldSpecifyIntrinsicGas =
+            !CAN_NOT_SPECIFY_INTRINSIC_GAS_CHAINS.includes(chain.enum);
 
           try {
             const code = await wallet.requestETHRpc<any>(
@@ -1824,8 +1823,11 @@ const SendToken = () => {
         amountInputState?: SendAmountInputUrlState | null;
       }
     ) => {
-      const { token, updateSliderValue = true, updateHistoryState = true } =
-        opts || {};
+      const {
+        token,
+        updateSliderValue = true,
+        updateHistoryState = true,
+      } = opts || {};
       const nextAmountInputState =
         opts?.amountInputState !== undefined
           ? opts.amountInputState
@@ -1915,9 +1917,8 @@ const SendToken = () => {
   const clearAmountAfterSuccessfulSend = useCallback(async () => {
     if (gnosisReplaceContext) {
       try {
-        const didConsumeGnosisReplaceContext = await clearGnosisReplaceContext(
-          gnosisReplaceContext
-        );
+        const didConsumeGnosisReplaceContext =
+          await clearGnosisReplaceContext(gnosisReplaceContext);
         if (!didConsumeGnosisReplaceContext) {
           return;
         }
@@ -1982,8 +1983,8 @@ const SendToken = () => {
         opts?.amountInputState !== undefined
           ? opts.amountInputState
           : amountInputMode === 'usd'
-          ? applyDerivedAmountInputStateForTokenAmount(nextAmount)
-          : undefined;
+            ? applyDerivedAmountInputStateForTokenAmount(nextAmount)
+            : undefined;
       form.setFieldsValue(nextValues);
       handleFormValuesChange(null, nextValues, {
         updateSliderValue: opts?.updateSliderValue,
@@ -2428,10 +2429,10 @@ const SendToken = () => {
     [currentToken, form, setShowGasReserved]
   );
 
-  const couldReserveGas = useMemo(() => isNativeToken && !isGnosisSafe, [
-    isGnosisSafe,
-    isNativeToken,
-  ]);
+  const couldReserveGas = useMemo(
+    () => isNativeToken && !isGnosisSafe,
+    [isGnosisSafe, isNativeToken]
+  );
   const handleMaxInfoChanged = useCallback(
     async (
       input?: { gasLevel?: GasLevel },
@@ -3027,9 +3028,10 @@ const SendToken = () => {
   }, [currentToken, clickedMax, selectedGasLevel]);
 
   const tokenSymbol = currentToken ? getTokenSymbol(currentToken) : '';
-  const safeFormAmount = useMemo(() => getSafeAmountBn(displayAmountForUsd), [
-    displayAmountForUsd,
-  ]);
+  const safeFormAmount = useMemo(
+    () => getSafeAmountBn(displayAmountForUsd),
+    [displayAmountForUsd]
+  );
   const shouldShowSmallUsdMaxAmountText =
     amountInputMode === 'usd' &&
     amountInputDisplayState.shouldShowSmallUsdMaxAmount;
@@ -3157,21 +3159,18 @@ const SendToken = () => {
               toAddressPositiveTips={toAddressPositiveTips}
               cexInfo={addressDesc?.cex}
               onClick={() => {
-                const amountInputQueryFields = getCurrentAmountInputQueryFields();
-                const amountBalanceErrorQueryFields: Record<
-                  string,
-                  string
-                > = amountInputInsufficientError
-                  ? { [AMOUNT_BALANCE_ERROR_QUERY_KEY]: '1' }
-                  : {};
-                const gnosisReplaceQueryFields: Record<
-                  string,
-                  string
-                > = gnosisReplaceQueryValue
-                  ? {
-                      [GNOSIS_REPLACE_QUERY_KEY]: gnosisReplaceQueryValue,
-                    }
-                  : {};
+                const amountInputQueryFields =
+                  getCurrentAmountInputQueryFields();
+                const amountBalanceErrorQueryFields: Record<string, string> =
+                  amountInputInsufficientError
+                    ? { [AMOUNT_BALANCE_ERROR_QUERY_KEY]: '1' }
+                    : {};
+                const gnosisReplaceQueryFields: Record<string, string> =
+                  gnosisReplaceQueryValue
+                    ? {
+                        [GNOSIS_REPLACE_QUERY_KEY]: gnosisReplaceQueryValue,
+                      }
+                    : {};
                 if (isDesktop) {
                   history.push(
                     `${history.location.pathname}?${obj2query({

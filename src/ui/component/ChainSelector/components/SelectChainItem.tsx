@@ -17,9 +17,7 @@ import ThemeIcon from '../../ThemeMode/ThemeIcon';
 import { TestnetChainLogo } from '../../TestnetChainLogo';
 import { useCustomRPCStore } from '@/ui/state/customRPC';
 
-export type TDisableCheckChainFn = (
-  chain: string
-) => {
+export type TDisableCheckChainFn = (chain: string) => {
   disable: boolean;
   reason: string;
   shortReason: string;

@@ -37,10 +37,10 @@ export const HistoryList = ({
     address,
     items: data || [],
   });
-  const rows = useMemo(() => mergeHistoryWithBridge(data || [], bridges), [
-    bridges,
-    data,
-  ]);
+  const rows = useMemo(
+    () => mergeHistoryWithBridge(data || [], bridges),
+    [bridges, data]
+  );
   const rowsRef = useRef(rows);
   rowsRef.current = rows;
   const [locals, setLocals] = useState<BridgeTxHistoryItem[]>([]);
@@ -73,10 +73,8 @@ export const HistoryList = ({
         : t('page.transactions.noMore.title')
       : undefined;
 
-  const [
-    focusingHistoryItem,
-    setFocusingHistoryItem,
-  ] = React.useState<HistoryItemActionContext | null>(null);
+  const [focusingHistoryItem, setFocusingHistoryItem] =
+    React.useState<HistoryItemActionContext | null>(null);
 
   return (
     <div className="overflow-auto h-full" ref={ref}>

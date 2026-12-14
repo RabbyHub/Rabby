@@ -104,37 +104,36 @@ export const BridgeToken = ({
     return false;
   }, [token, chain, isFromToken]);
 
-  const isTempoBridgeChain = useMemo(() => isTempoChain(chainObj?.serverId), [
-    chainObj?.serverId,
-  ]);
+  const isTempoBridgeChain = useMemo(
+    () => isTempoChain(chainObj?.serverId),
+    [chainObj?.serverId]
+  );
 
-  const {
-    value: tempoGasTokenInfo,
-    loading: isTempoGasTokenLoading,
-  } = useAsync(async () => {
-    if (
-      !isFromToken ||
-      !chainObj?.id ||
-      !isTempoBridgeChain ||
-      !token?.id ||
-      !userAddress
-    ) {
-      return null;
-    }
+  const { value: tempoGasTokenInfo, loading: isTempoGasTokenLoading } =
+    useAsync(async () => {
+      if (
+        !isFromToken ||
+        !chainObj?.id ||
+        !isTempoBridgeChain ||
+        !token?.id ||
+        !userAddress
+      ) {
+        return null;
+      }
 
-    return getGasTokenBalance({
+      return getGasTokenBalance({
+        wallet,
+        address: userAddress,
+        chainId: chainObj.id,
+      });
+    }, [
       wallet,
-      address: userAddress,
-      chainId: chainObj.id,
-    });
-  }, [
-    wallet,
-    userAddress,
-    isFromToken,
-    chainObj?.id,
-    token?.id,
-    isTempoBridgeChain,
-  ]);
+      userAddress,
+      isFromToken,
+      chainObj?.id,
+      token?.id,
+      isTempoBridgeChain,
+    ]);
 
   const fromTokenIsTempoFeeToken = useMemo(() => {
     if (
@@ -301,10 +300,10 @@ export const BridgeToken = ({
     }
   }, [value]);
 
-  const showNoQuote = useMemo(() => isToToken && !!noQuote, [
-    noQuote,
-    isToToken,
-  ]);
+  const showNoQuote = useMemo(
+    () => isToToken && !!noQuote,
+    [noQuote, isToToken]
+  );
 
   const useValue = useMemo(() => {
     if (token && value) {

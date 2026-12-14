@@ -207,12 +207,8 @@ const buildTempoSubmitTxFromSerialized = (params: {
   fallbackCalls?: Array<Record<string, any>>;
   shouldIgnoreFeeToken?: boolean;
 }) => {
-  const {
-    serializedTx,
-    approvalRes,
-    fallbackCalls,
-    shouldIgnoreFeeToken,
-  } = params;
+  const { serializedTx, approvalRes, fallbackCalls, shouldIgnoreFeeToken } =
+    params;
   const normalizedSerializedTx = normalizeSerializedTxHex(serializedTx);
   if (!normalizedSerializedTx) return undefined;
   if (!/^0x[0-9a-fA-F]+$/.test(normalizedSerializedTx)) return undefined;
@@ -409,8 +405,9 @@ const signTypedDataVlidation = ({
     throw ethErrors.rpc.invalidParams('invalid typed data');
   }
   if (!permissionService.isInternalOrigin(session!.origin)) {
-    const currentChain = permissionService.getConnectedSite(session!.origin)
-      ?.chain;
+    const currentChain = permissionService.getConnectedSite(
+      session!.origin
+    )?.chain;
     if (jsonData.domain.chainId) {
       const chainItem = findChainByEnum(currentChain);
       if (
@@ -826,13 +823,11 @@ class ProviderController extends BaseController {
 
         for (const authorization of eip7702RevokeAuthorization) {
           assertSigningActive();
-          const signature: string = await keyringService.signEip7702Authorization(
-            keyring,
-            {
+          const signature: string =
+            await keyringService.signEip7702Authorization(keyring, {
               from: txParams.from,
               authorization: authorization,
-            }
-          );
+            });
           const r = signature.slice(0, 66) as `0x${string}`;
           const s = add0x(signature.slice(66, 130));
           const v = parseInt(signature.slice(130, 132), 16);
@@ -875,9 +870,12 @@ class ProviderController extends BaseController {
     let opts;
     opts = extra;
     if (currentAccount.type === KEYRING_TYPE.GnosisKeyring) {
-      buildinProvider.currentProvider.currentAccount = approvalRes!.account!.address;
-      buildinProvider.currentProvider.currentAccountType = approvalRes!.account!.type;
-      buildinProvider.currentProvider.currentAccountBrand = approvalRes!.account!.brandName;
+      buildinProvider.currentProvider.currentAccount =
+        approvalRes!.account!.address;
+      buildinProvider.currentProvider.currentAccountType =
+        approvalRes!.account!.type;
+      buildinProvider.currentProvider.currentAccountBrand =
+        approvalRes!.account!.brandName;
       try {
         const provider = new ethers.providers.Web3Provider(
           buildinProvider.currentProvider
@@ -1216,8 +1214,8 @@ class ProviderController extends BaseController {
                 gas_type: isGasAccount
                   ? 'gas_account'
                   : isGasLess
-                  ? 'gasless'
-                  : null,
+                    ? 'gasless'
+                    : null,
               },
               sig,
               mev_share_model: pushType === 'mev' ? 'rabby' : '',
@@ -1258,14 +1256,12 @@ class ProviderController extends BaseController {
               }
 
               try {
-                const [
-                  fePushedHash,
-                  url,
-                ] = await RPCService.defaultRPCSubmitTxWithFallback(
-                  chainServerId,
-                  'eth_sendRawTransaction',
-                  [rawTx]
-                );
+                const [fePushedHash, url] =
+                  await RPCService.defaultRPCSubmitTxWithFallback(
+                    chainServerId,
+                    'eth_sendRawTransaction',
+                    [rawTx]
+                  );
 
                 hash = fePushedHash;
 
@@ -1284,9 +1280,8 @@ class ProviderController extends BaseController {
                 fePushedError =
                   fePushError ?? new Error('Frontend RPC push failed');
 
-                const urls = RPCService.getDefaultRPCByChainServerId(
-                  chainServerId
-                );
+                const urls =
+                  RPCService.getDefaultRPCByChainServerId(chainServerId);
                 params.frontend_push_result = {
                   success: false,
                   has_pushed: true,

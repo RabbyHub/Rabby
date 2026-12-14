@@ -23,9 +23,8 @@ const useEditableSuccessAddresses = (
   addresses: CreateAddressSuccessAddress[]
 ) => {
   const wallet = useWallet();
-  const [items, setItems] = React.useState<CreateAddressSuccessAddress[]>(
-    addresses
-  );
+  const [items, setItems] =
+    React.useState<CreateAddressSuccessAddress[]>(addresses);
   const inputRefs = React.useRef<Record<string, InputRef | null>>({});
   const committedAliasRef = React.useRef<Record<string, string>>({});
 
@@ -252,13 +251,8 @@ export const SuccessAddressCards = React.forwardRef<
     addresses: CreateAddressSuccessAddress[];
   }
 >(function SuccessAddressCards({ addresses }, ref) {
-  const {
-    items,
-    setItems,
-    inputRefs,
-    commitAlias,
-    commitAllAliases,
-  } = useEditableSuccessAddresses(addresses);
+  const { items, setItems, inputRefs, commitAlias, commitAllAliases } =
+    useEditableSuccessAddresses(addresses);
   const virtuosoRef = React.useRef<VirtuosoHandle>(null);
   const [pendingFocusAddress, setPendingFocusAddress] = React.useState('');
   const handleAliasChange = React.useCallback(

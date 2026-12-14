@@ -67,12 +67,9 @@ type InModalApprovalContractRowProps = {
   onToggleSelection?: (ctx: ToggleCtx) => void;
 };
 
-export const InModalApprovalContractRow: React.FC<InModalApprovalContractRowProps> = ({
-  approval,
-  contractApproval,
-  isSelected,
-  onToggleSelection,
-}) => {
+export const InModalApprovalContractRow: React.FC<
+  InModalApprovalContractRowProps
+> = ({ approval, contractApproval, isSelected, onToggleSelection }) => {
   const { spender, associatedSpender } = React.useMemo(() => {
     return {
       spender: checkoutContractSpender(contractApproval),
@@ -83,50 +80,46 @@ export const InModalApprovalContractRow: React.FC<InModalApprovalContractRowProp
     };
   }, [contractApproval]);
 
-  const {
-    itemName,
-    maybeTokenInfo,
-    maybeNFTInfo,
-    spenderValues,
-  } = React.useMemo(() => {
-    const maybeContractForNFT = maybeNFTLikeItem(contractApproval);
+  const { itemName, maybeTokenInfo, maybeNFTInfo, spenderValues } =
+    React.useMemo(() => {
+      const maybeContractForNFT = maybeNFTLikeItem(contractApproval);
 
-    const itemName = !maybeContractForNFT
-      ? getTokenSymbol(contractApproval)
-      : 'inner_id' in contractApproval
-      ? ensureSuffix(
-          contractApproval.contract_name || 'Unknown',
-          ` #${contractApproval.inner_id}`
-        )
-      : contractApproval.contract_name || 'Unknown';
+      const itemName = !maybeContractForNFT
+        ? getTokenSymbol(contractApproval)
+        : 'inner_id' in contractApproval
+          ? ensureSuffix(
+              contractApproval.contract_name || 'Unknown',
+              ` #${contractApproval.inner_id}`
+            )
+          : contractApproval.contract_name || 'Unknown';
 
-    const isToken = 'logo_url' in contractApproval;
-    const maybeTokenInfo = {
-      isToken,
-      tokenLogoUrl: isToken ? contractApproval.logo_url : null,
-    };
+      const isToken = 'logo_url' in contractApproval;
+      const maybeTokenInfo = {
+        isToken,
+        tokenLogoUrl: isToken ? contractApproval.logo_url : null,
+      };
 
-    const maybeNFTInfo = {
-      nftBadgeType: !maybeContractForNFT
-        ? null
-        : getContractNFTType(contractApproval).nftBadgeType,
-      nftImageURL:
-        (contractApproval as NFTApproval)?.content ||
-        ((contractApproval as any)?.collection?.logo_url as string),
-    };
+      const maybeNFTInfo = {
+        nftBadgeType: !maybeContractForNFT
+          ? null
+          : getContractNFTType(contractApproval).nftBadgeType,
+        nftImageURL:
+          (contractApproval as NFTApproval)?.content ||
+          ((contractApproval as any)?.collection?.logo_url as string),
+      };
 
-    const spenderValues = associatedSpender
-      ? getSpenderApprovalAmount(associatedSpender)
-      : null;
+      const spenderValues = associatedSpender
+        ? getSpenderApprovalAmount(associatedSpender)
+        : null;
 
-    return {
-      itemName,
-      maybeTokenInfo,
-      maybeNFTInfo,
-      spender,
-      spenderValues,
-    };
-  }, [contractApproval, spender, associatedSpender]);
+      return {
+        itemName,
+        maybeTokenInfo,
+        maybeNFTInfo,
+        spender,
+        spenderValues,
+      };
+    }, [contractApproval, spender, associatedSpender]);
 
   const handleToggleSelection = useMemoizedFn(() => {
     onToggleSelection?.({ spender, approval, contractApproval });
@@ -207,8 +200,8 @@ export const InModalApprovalContractRow: React.FC<InModalApprovalContractRowProp
               spenderValues
                 ? spenderValues.displayAmount
                 : 'amount' in contractApproval
-                ? contractApproval.amount
-                : ''
+                  ? contractApproval.amount
+                  : ''
             }
             balanceValue={spenderValues ? spenderValues.displayBalanceText : ''}
           />

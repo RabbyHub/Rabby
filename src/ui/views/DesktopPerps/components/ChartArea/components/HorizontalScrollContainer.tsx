@@ -17,7 +17,9 @@ interface HorizontalScrollContainerProps {
   arrowClassName?: string;
 }
 
-export const HorizontalScrollContainer: React.FC<HorizontalScrollContainerProps> = ({
+export const HorizontalScrollContainer: React.FC<
+  HorizontalScrollContainerProps
+> = ({
   children,
   className = '',
   scrollStep = 200,

@@ -17,7 +17,7 @@ import { query2obj } from '@/ui/utils/url';
  * use `query2obj(history.location.search)` instead.
  */
 export const useSearchParams = <
-  T extends object = Record<string, string | undefined>
+  T extends object = Record<string, string | undefined>,
 >() => {
   const { search } = useLocation();
   return useMemo(() => query2obj(search) as T, [search]);

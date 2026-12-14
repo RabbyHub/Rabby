@@ -260,11 +260,8 @@ export const AccountList: React.FC<Props> = ({
     };
   }, [loading]);
 
-  const {
-    accountsMap,
-    pendingMap,
-    createQueryAccountJob,
-  } = useQueryAccountsInfo();
+  const { accountsMap, pendingMap, createQueryAccountJob } =
+    useQueryAccountsInfo();
 
   const initRef = useRef(false);
 
@@ -408,9 +405,10 @@ export const AccountList: React.FC<Props> = ({
             key="aliasName"
             className="cell-note"
             render={(value, record) => {
-              const account = (isLazyImport && tab === 'hd'
-                ? selectedAccounts
-                : currentAccounts
+              const account = (
+                isLazyImport && tab === 'hd'
+                  ? selectedAccounts
+                  : currentAccounts
               )?.find((item) => isSameAddress(item.address, record.address));
               return !record.address ? (
                 <AccountListSkeleton align="left" width={100} />

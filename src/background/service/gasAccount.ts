@@ -197,7 +197,8 @@ class GasAccountService {
 
     this.store.pendingHardwareAccount = payload.pendingHardwareAccount;
     this.store.autoLoginAccount = payload.autoLoginAccount;
-    this.store.accountsWithGasAccountBalance = nextAccountsWithGasAccountBalance;
+    this.store.accountsWithGasAccountBalance =
+      nextAccountsWithGasAccountBalance;
 
     if (hasChanged) {
       eventBus.emit(EVENTS.broadcastToUI, {

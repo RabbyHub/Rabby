@@ -565,8 +565,12 @@ export class WalletController extends BaseController {
       approvalRequestId?: string;
     }
   ) => {
-    const { isBuild = false, account, session, approvalRequestId } =
-      options || {};
+    const {
+      isBuild = false,
+      account,
+      session,
+      approvalRequestId,
+    } = options || {};
     if (isBuild) {
       return Promise.resolve<T>(data as T);
     }
@@ -651,7 +655,7 @@ export class WalletController extends BaseController {
       from: account!.address,
       to: tokenId,
       value: '0x0',
-      data: ((abiCoder as unknown) as AbiCoder).encodeFunctionCall(
+      data: (abiCoder as unknown as AbiCoder).encodeFunctionCall(
         {
           name: 'transfer',
           type: 'function',
@@ -676,10 +680,7 @@ export class WalletController extends BaseController {
       params.to = to;
       delete params.data;
       params.value = addHexPrefix(
-        ((abiCoder as unknown) as AbiCoder).encodeParameter(
-          'uint256',
-          rawAmount
-        )
+        (abiCoder as unknown as AbiCoder).encodeParameter('uint256', rawAmount)
       );
     }
 
@@ -1546,7 +1547,7 @@ export class WalletController extends BaseController {
       from: account.address,
       to: id,
       chainId: chainId,
-      data: ((abiCoder as unknown) as AbiCoder).encodeFunctionCall(
+      data: (abiCoder as unknown as AbiCoder).encodeFunctionCall(
         {
           constant: false,
           inputs: [
@@ -1711,7 +1712,7 @@ export class WalletController extends BaseController {
           from: account.address,
           to: DBK_NFT_CONTRACT_ADDRESS,
           chainId: DBK_CHAIN_ID,
-          data: ((abiCoder as unknown) as AbiCoder).encodeFunctionCall(
+          data: (abiCoder as unknown as AbiCoder).encodeFunctionCall(
             {
               name: 'mint',
               inputs: [],
@@ -1762,7 +1763,7 @@ export class WalletController extends BaseController {
                 from: account.address,
                 to: contractId,
                 chainId: chainId,
-                data: ((abiCoder as unknown) as AbiCoder).encodeFunctionCall(
+                data: (abiCoder as unknown as AbiCoder).encodeFunctionCall(
                   {
                     inputs: [
                       {
@@ -1800,7 +1801,7 @@ export class WalletController extends BaseController {
                 from: account.address,
                 to: contractId,
                 chainId: chainId,
-                data: ((abiCoder as unknown) as AbiCoder).encodeFunctionCall(
+                data: (abiCoder as unknown as AbiCoder).encodeFunctionCall(
                   {
                     constant: false,
                     inputs: [
@@ -1839,7 +1840,7 @@ export class WalletController extends BaseController {
             {
               from: account.address,
               to: contractId,
-              data: ((abiCoder as unknown) as AbiCoder).encodeFunctionCall(
+              data: (abiCoder as unknown as AbiCoder).encodeFunctionCall(
                 {
                   constant: false,
                   inputs: [
@@ -2332,9 +2333,8 @@ export class WalletController extends BaseController {
       // fallback to legacy preference cache below
     }
 
-    const legacyBalance = preferenceService.getBalanceAboutCacheByAddress(
-      address
-    )?.totalBalance;
+    const legacyBalance =
+      preferenceService.getBalanceAboutCacheByAddress(address)?.totalBalance;
 
     return legacyBalance ? normalizeBalanceCacheData(legacyBalance) : null;
   };
@@ -2662,9 +2662,9 @@ export class WalletController extends BaseController {
     const isGasAccountSwitchableType = (type?: string) =>
       !!type && !NON_SWITCHABLE_GAS_ACCOUNT_TYPES.has(type);
 
-    const visibleAccounts = (
-      await this.getAllVisibleAccountsArray()
-    ).filter((account) => isGasAccountSwitchableType(account.type));
+    const visibleAccounts = (await this.getAllVisibleAccountsArray()).filter(
+      (account) => isGasAccountSwitchableType(account.type)
+    );
 
     const currentGasAccount = gasAccountService.getGasAccountData('account');
 
@@ -3780,9 +3780,8 @@ export class WalletController extends BaseController {
         if (stashId !== null && stashId !== undefined) {
           keyring = stashKeyrings[stashId];
         } else {
-          const WalletConnectKeyring = keyringService.getKeyringClassForType(
-            keyringType
-          );
+          const WalletConnectKeyring =
+            keyringService.getKeyringClassForType(keyringType);
           keyring = new WalletConnectKeyring(GET_WALLETCONNECT_CONFIG());
         }
         isNewKey = true;
@@ -3945,10 +3944,8 @@ export class WalletController extends BaseController {
       }
     }
 
-    const {
-      keyrings,
-      duplicateAddresses,
-    } = await keyringService.importPrivateKeys(privateKeys);
+    const { keyrings, duplicateAddresses } =
+      await keyringService.importPrivateKeys(privateKeys);
     const accounts = await Promise.all(
       keyrings.map((keyring) => this._getAccountFromKeyring(keyring))
     );
@@ -4605,9 +4602,8 @@ export class WalletController extends BaseController {
       try {
         keyring = this.#getKeyringByType(keyringType);
       } catch {
-        const keystoneKeyring = keyringService.getKeyringClassForType(
-          keyringType
-        );
+        const keystoneKeyring =
+          keyringService.getKeyringClassForType(keyringType);
         keyring = new keystoneKeyring({
           bridge: await getKeyringBridge(keyringType),
         });
@@ -4634,9 +4630,8 @@ export class WalletController extends BaseController {
       try {
         keyring = this.#getKeyringByType(keyringType);
       } catch {
-        const keystoneKeyring = keyringService.getKeyringClassForType(
-          keyringType
-        );
+        const keystoneKeyring =
+          keyringService.getKeyringClassForType(keyringType);
         keyring = new keystoneKeyring({
           bridge: await getKeyringBridge(keyringType),
         });
@@ -5011,10 +5006,9 @@ export class WalletController extends BaseController {
     address
   ) => transactionHistoryService.getBridgeTxHistory(address);
 
-  getRecentPendingTxHistory: typeof transactionHistoryService.getRecentPendingTxHistory = (
-    address,
-    type
-  ) => transactionHistoryService.getRecentPendingTxHistory(address, type);
+  getRecentPendingTxHistory: typeof transactionHistoryService.getRecentPendingTxHistory =
+    (address, type) =>
+      transactionHistoryService.getRecentPendingTxHistory(address, type);
   addCacheHistoryData: typeof transactionHistoryService.addCacheHistoryData = (
     key,
     data,
@@ -5027,17 +5021,15 @@ export class WalletController extends BaseController {
     type
   ) =>
     transactionHistoryService.getRecentTxHistory(address, hash, chainId, type);
-  updateBridgeGasAccountTx: typeof transactionHistoryService.updateBridgeGasAccountTx = (
-    params
-  ) => transactionHistoryService.updateBridgeGasAccountTx(params);
+  updateBridgeGasAccountTx: typeof transactionHistoryService.updateBridgeGasAccountTx =
+    (params) => transactionHistoryService.updateBridgeGasAccountTx(params);
   checkIsGasDepositTx: typeof transactionHistoryService.checkIsGasDepositTx = (
     params
   ) => transactionHistoryService.checkIsGasDepositTx(params);
-  checkIsGasDepositTxs: typeof transactionHistoryService.checkIsGasDepositTxs = (
-    params
-  ) => transactionHistoryService.checkIsGasDepositTxs(params);
-  getGasDepositTxKeys: typeof transactionHistoryService.getGasDepositTxKeys = () =>
-    transactionHistoryService.getGasDepositTxKeys();
+  checkIsGasDepositTxs: typeof transactionHistoryService.checkIsGasDepositTxs =
+    (params) => transactionHistoryService.checkIsGasDepositTxs(params);
+  getGasDepositTxKeys: typeof transactionHistoryService.getGasDepositTxKeys =
+    () => transactionHistoryService.getGasDepositTxKeys();
   completeBridgeTxHistory = (
     from_tx_id: string,
     chainId: number,
@@ -5060,7 +5052,7 @@ export class WalletController extends BaseController {
   addSigningTx = (tx: Tx) => transactionHistoryService.addSigningTx(tx);
 
   updateSigningTx = (
-    ...args: Parameters<typeof transactionHistoryService['updateSigningTx']>
+    ...args: Parameters<(typeof transactionHistoryService)['updateSigningTx']>
   ) => transactionHistoryService.updateSigningTx(...args);
 
   removeSigningTx = (id: string) =>
@@ -5075,9 +5067,8 @@ export class WalletController extends BaseController {
     transactionHistoryService.getPendingTxsByNonce(address, chainId, nonce);
 
   getSkipedTxs = async (address: string) => {
-    const { pendings: pendingList } = transactionHistoryService.getList(
-      address
-    );
+    const { pendings: pendingList } =
+      transactionHistoryService.getList(address);
     const dict = groupBy(pendingList, (item) => item.chainId);
 
     const res: Record<string, { chainId: number; nonce: number }[]> = {};
@@ -5447,28 +5438,28 @@ export class WalletController extends BaseController {
 
     const revokeList: (() => Promise<void>)[] = [
       ...Object.entries(revokeSummary.permit2Revokes).map(
-        ([permit2Key, item]) => async () => {
-          try {
-            const { chainServerId, permit2ContractId } = decodePermit2GroupKey(
-              permit2Key
-            );
-            if (!permit2ContractId) return;
-            if (chainServerId !== item.chainServerId) {
-              console.warn(`chainServerId ${chainServerId} not match`, item);
-              return;
-            }
+        ([permit2Key, item]) =>
+          async () => {
+            try {
+              const { chainServerId, permit2ContractId } =
+                decodePermit2GroupKey(permit2Key);
+              if (!permit2ContractId) return;
+              if (chainServerId !== item.chainServerId) {
+                console.warn(`chainServerId ${chainServerId} not match`, item);
+                return;
+              }
 
-            await this.lockdownPermit2({
-              id: permit2ContractId,
-              chainServerId: item.chainServerId,
-              tokenSpenders: item.tokenSpenders,
-            });
-          } catch (error) {
-            abortRevoke.abort();
-            if (!appIsProd) console.error(error);
-            console.error('batch revoke permit2 error', item);
+              await this.lockdownPermit2({
+                id: permit2ContractId,
+                chainServerId: item.chainServerId,
+                tokenSpenders: item.tokenSpenders,
+              });
+            } catch (error) {
+              abortRevoke.abort();
+              if (!appIsProd) console.error(error);
+              console.error('batch revoke permit2 error', item);
+            }
           }
-        }
       ),
       ...revokeSummary.generalRevokes.map((e) => async () => {
         try {
@@ -5744,9 +5735,8 @@ export class WalletController extends BaseController {
     try {
       keyring = this.#getKeyringByType(keyringType);
     } catch {
-      const keystoneKeyring = keyringService.getKeyringClassForType(
-        keyringType
-      );
+      const keystoneKeyring =
+        keyringService.getKeyringClassForType(keyringType);
       keyring = new keystoneKeyring({
         bridge: await getKeyringBridge(keyringType),
       });
@@ -5847,9 +5837,8 @@ export class WalletController extends BaseController {
     try {
       keyring = this.#getKeyringByType(keyringType);
     } catch {
-      const CoboArgusKeyring = keyringService.getKeyringClassForType(
-        keyringType
-      );
+      const CoboArgusKeyring =
+        keyringService.getKeyringClassForType(keyringType);
       keyring = new CoboArgusKeyring({});
       isNewKey = true;
     }
@@ -5927,9 +5916,8 @@ export class WalletController extends BaseController {
         keyring = this.#getKeyringByType(keyringType);
       }
     } catch {
-      const CoinbaseKeyring = keyringService.getKeyringClassForType(
-        keyringType
-      );
+      const CoinbaseKeyring =
+        keyringService.getKeyringClassForType(keyringType);
       keyring = new CoinbaseKeyring();
       isNewKey = true;
     }
@@ -5993,9 +5981,8 @@ export class WalletController extends BaseController {
       if (stashId !== null && stashId !== undefined) {
         keyring = stashKeyrings[stashId];
       } else {
-        const coinbaseKeyring = keyringService.getKeyringClassForType(
-          keyringType
-        );
+        const coinbaseKeyring =
+          keyringService.getKeyringClassForType(keyringType);
         keyring = new coinbaseKeyring();
       }
       isNewKey = true;
@@ -6504,9 +6491,8 @@ export class WalletController extends BaseController {
     keyringService.getUnencryptedKeyringTypes();
 
   getSyncDataString = async (filteredAccounts: Account[]) => {
-    const { vault, accounts } = await keyringService.getSyncVault(
-      filteredAccounts
-    );
+    const { vault, accounts } =
+      await keyringService.getSyncVault(filteredAccounts);
     const whitelist = await this.getWhitelist();
     const highligtedAddresses = await this.getHighlightedAddresses();
     const alianNames = await this.getAllAlianName();
@@ -6531,11 +6517,10 @@ export class WalletController extends BaseController {
     });
   };
 
-  setRateGuideLastExposure: typeof preferenceService.setRateGuideLastExposure = async (
-    ...args
-  ) => {
-    return preferenceService.setRateGuideLastExposure(...args);
-  };
+  setRateGuideLastExposure: typeof preferenceService.setRateGuideLastExposure =
+    async (...args) => {
+      return preferenceService.setRateGuideLastExposure(...args);
+    };
 
   /**
    * 领取gift奖励
@@ -6862,7 +6847,8 @@ export class WalletController extends BaseController {
         if (perpsAccount?.address) {
           mySceneAddresses.Perps = perpsAccount.address;
         }
-        const gasAccount = gasAccountService.getGasAccountData() as GasAccountServiceStore;
+        const gasAccount =
+          gasAccountService.getGasAccountData() as GasAccountServiceStore;
         if (gasAccount?.account?.address) {
           mySceneAddresses.GasAccount = gasAccount?.account?.address;
         }
@@ -7088,9 +7074,10 @@ export class WalletController extends BaseController {
           'currency'
         );
       }
-      const orderNFTQuantity = order.protocol_data.parameters.consideration.find(
-        (item) => isSameAddress(item.token, collectionId)
-      )?.startAmount;
+      const orderNFTQuantity =
+        order.protocol_data.parameters.consideration.find((item) =>
+          isSameAddress(item.token, collectionId)
+        )?.startAmount;
       if (!orderNFTQuantity || !(BigInt(orderNFTQuantity) > BigInt(0))) {
         throw new NFTOrderVerifyError('cannot resolve offer quantity');
       }

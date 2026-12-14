@@ -90,8 +90,8 @@ export const LeverageInput: React.FC<LeverageInputProps> = ({
               value == null
                 ? 'text-r-neutral-foot'
                 : errorMessage?.length
-                ? 'text-r-red-default'
-                : 'text-r-neutral-body'
+                  ? 'text-r-red-default'
+                  : 'text-r-neutral-body'
             )}
           >
             x

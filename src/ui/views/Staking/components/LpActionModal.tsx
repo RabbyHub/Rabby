@@ -108,7 +108,7 @@ const V3_RANGE_OPTIONS: Array<{ label: V3RangeOption; bps: number }> = [
 const PRICE_DIFF_CONFIRM_THRESHOLD = 0.05;
 const Q96 = new BigNumber(2).pow(96);
 
-const toSdkPool = (pool: StakingPool) => (pool as unknown) as SdkStakingPool;
+const toSdkPool = (pool: StakingPool) => pool as unknown as SdkStakingPool;
 
 const toRawDecimal = (amount: string, decimals: number) =>
   parseUnits(amount || '0', decimals).toString();
@@ -457,8 +457,8 @@ export const LpActionModal = ({
     action === 'deposit'
       ? t('page.staking.actions.deposit')
       : action === 'withdraw'
-      ? t('page.staking.actions.withdraw')
-      : t('page.staking.actions.claim');
+        ? t('page.staking.actions.withdraw')
+        : t('page.staking.actions.claim');
   const isV2 = pool.type === 'univ2';
   const isV3 = pool.type === 'univ3';
   const isPositionAction = !!position?.raw?.univ3;
@@ -634,8 +634,8 @@ export const LpActionModal = ({
   const disabledReason = !chainInfo
     ? t('page.staking.actionModal.unsupportedChain')
     : actionState?.is_supported !== true
-    ? actionState?.reason || t('page.staking.actionModal.unavailable')
-    : undefined;
+      ? actionState?.reason || t('page.staking.actionModal.unavailable')
+      : undefined;
   const amount0PrecisionExceeded =
     action === 'deposit' &&
     !!amount0 &&
@@ -685,9 +685,10 @@ export const LpActionModal = ({
     () => getTokenBalanceRaw(normalizedTokens.token1Info),
     [normalizedTokens.token1Info]
   );
-  const v3SelectedRange = useMemo(() => getSelectedV3Range(v3RangePreset), [
-    v3RangePreset,
-  ]);
+  const v3SelectedRange = useMemo(
+    () => getSelectedV3Range(v3RangePreset),
+    [v3RangePreset]
+  );
   const v3PositionInputAvailability = useMemo(() => {
     const raw = position?.raw?.univ3;
     if (!isV3PositionDeposit || !raw || !univ3PoolState) {
@@ -937,12 +938,12 @@ export const LpActionModal = ({
           })
         : null
       : isV3 && univ3PoolState
-      ? getV3PoolPrice({
-          sqrtPriceX96: univ3PoolState.sqrtPriceX96,
-          token0Decimals: normalizedTokens.token0Info.decimals,
-          token1Decimals: normalizedTokens.token1Info.decimals,
-        })
-      : null;
+        ? getV3PoolPrice({
+            sqrtPriceX96: univ3PoolState.sqrtPriceX96,
+            token0Decimals: normalizedTokens.token0Info.decimals,
+            token1Decimals: normalizedTokens.token1Info.decimals,
+          })
+        : null;
 
     if (!poolPrice || !poolPrice.isFinite() || poolPrice.lte(0)) {
       return null;
@@ -1025,9 +1026,11 @@ export const LpActionModal = ({
     v3WithdrawQuote,
   ]);
 
-  const v3QuotedRange = (v3DepositQuote as {
-    range?: StakingUniv3RangeBps;
-  } | null)?.range;
+  const v3QuotedRange = (
+    v3DepositQuote as {
+      range?: StakingUniv3RangeBps;
+    } | null
+  )?.range;
   const expectedBurnTokenId = useMemo(() => {
     const raw = position?.raw?.univ3;
     if (!isV3 || action !== 'withdraw' || !raw || !v3WithdrawQuote) {
@@ -1638,11 +1641,11 @@ export const LpActionModal = ({
       ? showSingleAssetDepositTip
         ? 444 + (needsPriceConfirm ? 24 : 0)
         : isV3 && !isPositionAction
-        ? 490 + (needsPriceConfirm ? 24 : 0)
-        : 460 + (needsPriceConfirm ? 24 : 0)
+          ? 490 + (needsPriceConfirm ? 24 : 0)
+          : 460 + (needsPriceConfirm ? 24 : 0)
       : action === 'claim'
-      ? 340
-      : 480;
+        ? 340
+        : 480;
   const loading = tokenLoading && action !== 'claim';
   const handleCancel = useCallback(() => {
     onCancel();

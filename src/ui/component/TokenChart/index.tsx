@@ -67,10 +67,10 @@ export const TokenCharts = ({ token: _token, className }: TokenChartsProps) => {
     return token?.amount || _token.amount || 0;
   }, [token, _token.amount]);
 
-  const amount = useMemo(() => (priceType === 'holding' ? amountSum : 1), [
-    priceType,
-    amountSum,
-  ]);
+  const amount = useMemo(
+    () => (priceType === 'holding' ? amountSum : 1),
+    [priceType, amountSum]
+  );
 
   const unHold = !tokenLoading && !amountSum;
 
@@ -203,9 +203,8 @@ export const TokenCharts = ({ token: _token, className }: TokenChartsProps) => {
     return `var(--color-curve-token-${!isUp ? 'red' : 'green'})`;
   }, [isUp]);
 
-  const [curveHoverPoint, setHoverCurvePoint] = useState<
-    typeof data['list'][number]
-  >();
+  const [curveHoverPoint, setHoverCurvePoint] =
+    useState<(typeof data)['list'][number]>();
 
   const handleHoverCurve = (data) => {
     setHoverCurvePoint(data);
@@ -291,8 +290,8 @@ export const TokenCharts = ({ token: _token, className }: TokenChartsProps) => {
               {unHold || !data?.list.length
                 ? ''
                 : displayItem?.isLoss
-                ? '-'
-                : '+'}
+                  ? '-'
+                  : '+'}
               {displayItem.changePercent}
               {curveHoverPoint ? `(${curveHoverPoint?.change})` : ''}
             </div>

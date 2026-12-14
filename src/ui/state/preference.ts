@@ -55,9 +55,8 @@ export interface PreferenceState {
   desktopTokensAllMode?: boolean;
 }
 
-type PreferenceValue<
-  Key extends keyof PreferenceState | undefined
-> = Key extends keyof PreferenceState ? PreferenceState[Key] : PreferenceState;
+type PreferenceValue<Key extends keyof PreferenceState | undefined> =
+  Key extends keyof PreferenceState ? PreferenceState[Key] : PreferenceState;
 
 export type PreferenceActions = {
   setField: (payload: Partial<PreferenceState>) => void;
@@ -175,7 +174,7 @@ export const usePreferenceStore = create<PreferenceStore>()((set, get) => ({
     return get().getPreference();
   },
   async getPreference<
-    Key extends keyof PreferenceState | undefined = undefined
+    Key extends keyof PreferenceState | undefined = undefined,
   >(key?: Key) {
     const value = await wallet.getPreference(key);
     if (key) {

@@ -46,10 +46,9 @@ export const EIP7702Panel: React.FC<EIP7702PanelProps> = ({
   const isAllowed = React.useMemo(() => {
     return (
       !!currentAccount?.type &&
-      ([
-        KEYRING_TYPE.HdKeyring,
-        KEYRING_TYPE.SimpleKeyring,
-      ] as string[]).includes(currentAccount?.type || '')
+      (
+        [KEYRING_TYPE.HdKeyring, KEYRING_TYPE.SimpleKeyring] as string[]
+      ).includes(currentAccount?.type || '')
     );
   }, [currentAccount?.type]);
 

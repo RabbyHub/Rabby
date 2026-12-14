@@ -20,9 +20,8 @@ export const useTransactionsStore = create<TransactionsStore>()((set) => ({
   ...getDefaultTransactionsState(),
 
   async getPendingTxCountAsync(address) {
-    const pendingTransactionCount = await wallet.getPendingCount<number>(
-      address
-    );
+    const pendingTransactionCount =
+      await wallet.getPendingCount<number>(address);
     set({ pendingTransactionCount });
     return pendingTransactionCount;
   },

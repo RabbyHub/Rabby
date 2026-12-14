@@ -11,11 +11,9 @@ interface HistoryTransferDetailPopupProps extends Omit<PopupProps, 'onCancel'> {
   onCancel: () => void;
 }
 
-export const HistoryTransferDetailPopup: React.FC<HistoryTransferDetailPopupProps> = ({
-  open: visible,
-  item,
-  onCancel,
-}) => {
+export const HistoryTransferDetailPopup: React.FC<
+  HistoryTransferDetailPopupProps
+> = ({ open: visible, item, onCancel }) => {
   const { t } = useTranslation();
   const isToSpot = item?.destinationDex === 'spot';
   const actionText = isToSpot

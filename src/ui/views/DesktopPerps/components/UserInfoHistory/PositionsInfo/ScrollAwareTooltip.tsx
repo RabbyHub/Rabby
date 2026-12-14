@@ -130,8 +130,8 @@ export const ScrollAwareTooltip = React.forwardRef<
     visible !== undefined
       ? visible && isAnchorInView
       : isAnchorInView
-      ? undefined
-      : false;
+        ? undefined
+        : false;
 
   return (
     <Tooltip {...restProps} open={finalVisible} ref={setTooltipRef}>

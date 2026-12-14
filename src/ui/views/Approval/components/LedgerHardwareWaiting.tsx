@@ -64,17 +64,10 @@ const LedgerHardwareWaiting = ({
   account: Account;
   approvalId?: string;
 }) => {
-  const {
-    height,
-    setTitle,
-    setVisible,
-    setHeight,
-    closePopup,
-    setPopupProps,
-  } = useCommonPopupView();
-  const [statusProp, setStatusProp] = React.useState<
-    ApprovalPopupContainerProps['status']
-  >('SENDING');
+  const { height, setTitle, setVisible, setHeight, closePopup, setPopupProps } =
+    useCommonPopupView();
+  const [statusProp, setStatusProp] =
+    React.useState<ApprovalPopupContainerProps['status']>('SENDING');
   const [content, setContent] = React.useState('');
   const [description, setDescription] = React.useState('');
   const wallet = useWallet();
