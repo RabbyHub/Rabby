@@ -4,7 +4,7 @@ import { ExplainTxResponse } from '@/background/service/openapi';
 import { erc20Abi, hexToString, isHex, stringToHex } from 'viem';
 import eventBus from '@/eventBus';
 import { EVENTS } from '@/constant';
-import { WalletController, WalletControllerType } from './WalletContext';
+import { WalletControllerType } from './WalletContext';
 
 const erc20Interface = new ethers.utils.Interface(erc20Abi);
 
@@ -131,69 +131,6 @@ export function getCustomTxParamsData(
   }
 }
 
-export function varyTxSignType(txDetail: ExplainTxResponse | null) {
-  let isNFT = false;
-  let isToken = false;
-  let gaCategory: 'Security' | 'Send' = 'Send';
-  let gaAction:
-    | 'signTx'
-    | 'signDeclineTokenApproval'
-    | 'signDeclineNFTApproval'
-    | 'signDeclineTokenAndNFTApproval' = 'signTx';
-
-  if (
-    txDetail?.type_deploy_contract ||
-    txDetail?.type_cancel_tx ||
-    txDetail?.type_call
-  ) {
-    // nothing to do
-  }
-  if (
-    txDetail?.type_cancel_token_approval ||
-    txDetail?.type_cancel_single_nft_approval ||
-    txDetail?.type_cancel_nft_collection_approval
-  ) {
-    gaCategory = 'Security';
-  } else {
-    gaCategory = 'Send';
-  }
-
-  if (
-    txDetail?.type_send ||
-    txDetail?.type_cancel_token_approval ||
-    txDetail?.type_token_approval
-  ) {
-    isToken = true;
-  }
-
-  if (
-    txDetail?.type_cancel_single_nft_approval ||
-    txDetail?.type_cancel_nft_collection_approval ||
-    txDetail?.type_single_nft_approval ||
-    txDetail?.type_nft_collection_approval ||
-    txDetail?.type_nft_send
-  ) {
-    isNFT = true;
-  }
-
-  if (gaCategory === 'Security') {
-    if (isToken && !isNFT) {
-      gaAction = 'signDeclineTokenApproval';
-    } else if (!isToken && isNFT) {
-      gaAction = 'signDeclineNFTApproval';
-    } else if (isToken && isNFT) {
-      gaAction = 'signDeclineTokenAndNFTApproval';
-    }
-  }
-
-  return {
-    gaCategory,
-    gaAction,
-    isNFT,
-    isToken,
-  };
-}
-
 /**
  * @description accept input data as hex or string, and return the formatted result
  */
@@ -261,24 +198,56 @@ export function formatTxExplainAbiData(abi?: ExplainTxResponse['abi'] | null) {
   ].join('');
 }
 
+export type TxCompletedReceipt = {
+  hash: string;
+  success: boolean;
+  gasUsed?: number;
+};
+
 export const waitForTxCompleted = async ({
   wallet,
   hash,
   chainServerId,
+  onReceipt,
 }: {
   hash: string;
   chainServerId: string;
   wallet: WalletControllerType;
+  /**
+   * Awaited once a receipt is known, before the returned promise settles.
+   * Use it to complete local history (see completeLocalTxOnReceipt) when the
+   * caller sends the next tx right after this one.
+   */
+  onReceipt?: (receipt: TxCompletedReceipt) => unknown;
 }) => {
   return await new Promise((resolve, reject) => {
+    let settled = false;
+
+    const settle = async (receipt: TxCompletedReceipt) => {
+      if (settled) return;
+      settled = true;
+      unsubscribe();
+      if (onReceipt) {
+        try {
+          await onReceipt(receipt);
+        } catch (e) {
+          console.error('[waitForTxCompleted] onReceipt failed', e);
+        }
+      }
+      if (receipt.success) {
+        resolve(true);
+      } else {
+        reject(new Error('tx failed'));
+      }
+    };
+
     const handler = (res) => {
       if (res?.hash === hash) {
-        if (res?.status && Number(res.status) !== 0) {
-          resolve(true);
-        } else {
-          reject(new Error('tx failed'));
-        }
-        unsubscribe();
+        settle({
+          hash,
+          success: !!res?.status && Number(res.status) !== 0,
+          gasUsed: typeof res?.gasUsed === 'number' ? res.gasUsed : undefined,
+        });
       }
     };
 
@@ -289,12 +258,11 @@ export const waitForTxCompleted = async ({
 
     wallet.getRpcTxReceipt(chainServerId, hash).then((res) => {
       if (res.code === 0) {
-        if (res?.status) {
-          resolve(true);
-        } else {
-          reject(new Error('tx failed'));
-        }
-        unsubscribe();
+        settle({
+          hash,
+          success: !!res?.status,
+          gasUsed: res.gas_used,
+        });
       }
     });
   });

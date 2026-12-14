@@ -8,18 +8,12 @@ import AddressItem from 'ui/component/AddressList/AddressItem';
 import { getUiType, bindApproval, useApproval } from 'ui/utils';
 import { Account } from 'background/service/preference';
 import clsx from 'clsx';
-import {
-  KEYRING_ICONS,
-  WALLET_BRAND_CONTENT,
-  KEYRING_CLASS,
-  HardwareKeyrings,
-} from 'consts';
+import { KEYRING_ICONS, WALLET_BRAND_CONTENT, KEYRING_CLASS } from 'consts';
 import { IconImportSuccess } from 'ui/assets';
 import SuccessLogo from 'ui/assets/success-logo.svg';
-import './index.less';
-import { useMedia } from 'react-use';
+import './index.css';
 import { useRabbyDispatch } from '@/ui/store';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { UI_TYPE } from '@/constant/ui';
 import { RcCreateAddressSuccessIcon } from '@/ui/assets/add-address';
 import {
@@ -70,7 +64,7 @@ const ImportSuccess = ({
   const dispatch = useRabbyDispatch();
   const addressItems = useRef(new Array(state.accounts?.length));
   const { t } = useTranslation();
-  const isWide = useMedia('(min-width: 401px)') && isPopup;
+  const isWide = (UI_TYPE.isTab || UI_TYPE.isDesktop) && isPopup;
   const {
     accounts,
     hasDivider = true,

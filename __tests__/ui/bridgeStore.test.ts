@@ -8,7 +8,7 @@ import {
 import { wallet } from '@/ui/wallet';
 import { BROADCAST_TO_UI_EVENTS } from '@/utils/broadcastToUI';
 import { findChain } from '@/utils/chain';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import type { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 
 jest.mock(

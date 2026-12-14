@@ -1,4 +1,3 @@
-import BigNumber from 'bignumber.js';
 import { Account } from 'background/service/preference';
 import { MarketData, perpsActions, usePerpsStore } from '@/ui/state/perps';
 import { Meta, MarginTable } from '@rabby-wallet/hyperliquid-sdk';
@@ -8,9 +7,8 @@ import {
   PERPS_POSITION_RISK_LEVEL,
   PERPS_BUILD_FEE_RECEIVE_ADDRESS,
   PerpsQuoteAsset,
-  COLLATERAL_TOKEN_TO_QUOTE,
 } from './constants';
-import { useWallet, WalletController } from '@/ui/utils';
+import { useWallet } from '@/ui/utils';
 import { KEYRING_CLASS } from '@/constant';
 import { getPerpsSDK } from './sdkManager';
 import { formatTpOrSlPrice, validatePriceInput } from './pricePrecision';

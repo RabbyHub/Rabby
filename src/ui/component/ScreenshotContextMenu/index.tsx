@@ -56,6 +56,11 @@ const getSnapdomOptions = (viewport: {
 }): SnapdomOptions => ({
   backgroundColor: getComputedStyle(document.body).backgroundColor,
   dpr: window.devicePixelRatio,
+  embedFonts: true,
+  excludeFonts: {
+    domains: ['fonts.gstatic.com'],
+    families: ['Noto Sans JP'],
+  },
   fast: true,
   height: viewport.height,
   width: viewport.width,
@@ -325,13 +330,13 @@ export const ScreenshotContextMenu = () => {
         centered
         className="rabby-screenshot-modal modal-support-darkmode"
         footer={false}
-        visible={modalVisible}
+        open={modalVisible}
         width={360}
         zIndex={SCREENSHOT_MODAL_Z_INDEX}
         onCancel={handleCancel}
         closable={false}
-        bodyStyle={{ padding: 0 }}
-        destroyOnClose
+        styles={{ body: { padding: 0 } }}
+        destroyOnHidden
       >
         <div className="flex flex-col h-[500px]">
           <header className="px-[20px]">

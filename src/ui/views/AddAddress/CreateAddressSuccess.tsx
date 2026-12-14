@@ -39,9 +39,10 @@ export const CreateAddressSuccess: React.FC<{
     onNavigate,
   });
 
-  const state = (outerState ||
-    location.state ||
-    {}) as CreateAddressSuccessState;
+  const state = React.useMemo(
+    () => (outerState || location.state || {}) as CreateAddressSuccessState,
+    [outerState, location.state]
+  );
   const title = state.title || t('page.newAddress.newSeedPhraseCreated');
   const description = state.description || '';
   const addresses = React.useMemo(() => normalizeSuccessAddresses(state), [
@@ -216,7 +217,7 @@ export const CreateAddressSuccess: React.FC<{
           secondaryAction.kind === 'backup' ? (
             <Button
               size="large"
-              type="ghost"
+              ghost
               className={clsx(
                 'mt-12',
                 'w-full h-[44px] rounded-[8px] text-[13px] leading-[16px] font-medium',

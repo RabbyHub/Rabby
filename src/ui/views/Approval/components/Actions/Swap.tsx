@@ -1,4 +1,4 @@
-import React, { useMemo, useEffect } from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import { Table, Col, Row } from './components/Table';
@@ -64,7 +64,7 @@ const Swap = ({
         item.chainId === chain.serverId &&
         isSameAddress(item.address, requireData.id)
     );
-  }, [contractWhitelist, requireData]);
+  }, [contractWhitelist, requireData, chain.serverId]);
 
   const engineResultMap = useMemo(() => {
     const map: Record<string, Result> = {};

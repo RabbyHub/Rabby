@@ -1,7 +1,11 @@
-import { supportedChainToChain, updateChainStore } from '@/utils/chain';
+import {
+  supportedChainToChain,
+  updateChainStore,
+  getEthChain,
+} from '@/utils/chain';
 import { isManifestV3 } from '@/utils/env';
-import { Chain } from '@debank/common';
-import { CHAINS, CHAINS_ENUM } from 'consts';
+import { Chain } from '@/types/chain';
+import { CHAINS_ENUM } from 'consts';
 import browser from 'webextension-polyfill';
 import { ALARMS_SYNC_CHAINS } from '../utils/alarms';
 import { http } from '../utils/http';
@@ -76,7 +80,7 @@ class SyncChainService {
    * broadcasts.
    */
   disconnectSitesWithUnsupportedChain = () => {
-    const ethChain = CHAINS[CHAINS_ENUM.ETH];
+    const ethChain = getEthChain();
     permissionService
       .resetSitesWithUnsupportedChain()
       .filter((site) => site.isConnected)

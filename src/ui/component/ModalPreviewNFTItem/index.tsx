@@ -19,7 +19,7 @@ export default function ModalPreviewNFTItem({
   const { chainName } = React.useMemo(() => {
     const chainName = getChain(nft?.chain)?.name || '-';
     return { chainName };
-  }, [collectProperty]);
+  }, [nft?.chain]);
 
   const { t } = useTranslation();
   const { isDarkTheme } = useThemeMode();
@@ -27,7 +27,7 @@ export default function ModalPreviewNFTItem({
   return (
     <Modal
       {...props}
-      visible={!!nft}
+      open={!!nft}
       centered
       width={330}
       cancelText={null}

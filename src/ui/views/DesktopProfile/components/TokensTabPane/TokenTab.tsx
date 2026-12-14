@@ -15,7 +15,6 @@ import { useTranslation } from 'react-i18next';
 import MainnetTestnetSwitchTabs from './components/switchTestTab';
 import { TokenList } from './TokenList';
 import { LpTokenSwitch } from './components/LpTokenSwitch';
-import { isLpToken } from '@/ui/utils/portfolio/lpToken';
 import { ReactComponent as SearchSVG } from '@/ui/assets/search.svg';
 import { cn } from '@/ui/utils/cn';
 import styles from './TokenTab.module.css';
@@ -120,6 +119,7 @@ export const TokenTab = ({
               'border   rounded-[12px]',
               inputActive ? 'border-rb-brand-default' : 'border-rb-neutral-line'
             )}
+            classNames={{ input: styles.field }}
             placeholder={t('page.dashboard.assets.table.searchToken')}
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}

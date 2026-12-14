@@ -11,22 +11,20 @@ import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { getPerpsSDK, getBboSDK } from '@/ui/views/Perps/sdkManager';
 import { splitNumberByStep } from '@/ui/utils';
-import { Dropdown, Menu, Select, Skeleton } from 'antd';
+import { Dropdown, Menu, Skeleton } from 'antd';
 import { ReactComponent as RcIconBuySell } from '@/ui/assets/perps/icon-buy-sell.svg';
 import { ReactComponent as RcIconBuy } from '@/ui/assets/perps/icon-buy.svg';
 import { ReactComponent as RcIconSell } from '@/ui/assets/perps/icon-sell.svg';
 import eventBus from '@/eventBus';
 import { EVENTS } from '@/constant';
-import {
-  RcIconArrowDownCC,
-  RcIconArrowDownPerpsCC,
-} from '@/ui/assets/desktop/common';
+import { RcIconArrowDownPerpsCC } from '@/ui/assets/desktop/common';
 import { Trade } from '..';
 import { getPerpTickOptions } from '../../../utils';
 import { formatPerpsCoin, formatPerpsValueKMB } from '../../../utils';
 import {
   PERPS_DROPDOWN_ALIGN,
   PERPS_DROPDOWN_MENU_CLASS,
+  PERPS_DROPDOWN_MENU_CLASS_NAMES,
   PERPS_DROPDOWN_TRIGGER_CLASS,
 } from '../../TradingPanel/components/PerpsDropdown';
 // View modes
@@ -114,7 +112,7 @@ export const OrderBook: React.FC<{ latestTrade?: Trade }> = ({
 
   const szDecimals = useMemo(() => {
     return marketDataMap[selectedCoin]?.szDecimals ?? 5;
-  }, [currentMarketData, selectedCoin]);
+  }, [selectedCoin, marketDataMap]);
 
   const quoteAsset = marketDataMap[selectedCoin]?.quoteAsset ?? 'USDC';
   const pxDecimals = marketDataMap[selectedCoin]?.pxDecimals ?? 2;
@@ -132,6 +130,7 @@ export const OrderBook: React.FC<{ latestTrade?: Trade }> = ({
   // For BTC (szDecimals=5): baseTickSize = 1 → 1, 2, 5, 10, 100, 1000
   // For ETH (szDecimals=4): baseTickSize = 0.1 → 0.1, 0.2, 0.5, 1, 10, 100
   // For SOL (szDecimals=2): baseTickSize = 0.01 → 0.01, 0.02, 0.05, 0.1, 1, 10
+  const hasMarkPx = markPx > 0;
   const aggregationLevels = useMemo<AggregationConfig[]>(() => {
     if (!markPx || !isInitialized) return [];
     const result = getPerpTickOptions(markPx, szDecimals);
@@ -143,10 +142,10 @@ export const OrderBook: React.FC<{ latestTrade?: Trade }> = ({
         label: level.displayPrice.toString(),
       };
     });
-    // Depend on `markPx > 0` (a boundary signal) rather than markPx itself:
+    // Depend on `hasMarkPx` (a boundary signal) rather than markPx itself:
     // recompute only when price crosses the 0 boundary (no price → has price),
     // not on every WS tick. The tick options only care about price magnitude.
-  }, [markPx > 0, szDecimals, selectedCoin, isInitialized]);
+  }, [hasMarkPx, szDecimals, selectedCoin, isInitialized]);
 
   useEffect(() => {
     setAggregationIndex(0);
@@ -176,7 +175,7 @@ export const OrderBook: React.FC<{ latestTrade?: Trade }> = ({
         },
       });
     },
-    []
+    [dispatch.perps]
   );
 
   // Subscribe to order book data via WebSocket
@@ -506,21 +505,30 @@ export const OrderBook: React.FC<{ latestTrade?: Trade }> = ({
           <span className="col-span-4">
             <Skeleton.Button
               active
-              className="h-[14px] block rounded-[4px]"
+              classNames={{
+                root: 'h-[14px] block rounded-[4px]',
+                content: 'h-[14px] block rounded-[4px]',
+              }}
               style={{ width: 60, minWidth: 60 }}
             />
           </span>
           <span className="col-span-3 flex justify-end">
             <Skeleton.Button
               active
-              className="h-[14px] block rounded-[4px]"
+              classNames={{
+                root: 'h-[14px] block rounded-[4px]',
+                content: 'h-[14px] block rounded-[4px]',
+              }}
               style={{ width: 50, minWidth: 50 }}
             />
           </span>
           <span className="col-span-3 flex justify-end">
             <Skeleton.Button
               active
-              className="h-[14px] block rounded-[4px]"
+              classNames={{
+                root: 'h-[14px] block rounded-[4px]',
+                content: 'h-[14px] block rounded-[4px]',
+              }}
               style={{ width: 60, minWidth: 60 }}
             />
           </span>
@@ -578,19 +586,19 @@ export const OrderBook: React.FC<{ latestTrade?: Trade }> = ({
             transitionName=""
             forceRender={true}
             align={PERPS_DROPDOWN_ALIGN}
-            overlay={
+            popupRender={() => (
               <Menu
                 className={PERPS_DROPDOWN_MENU_CLASS}
+                classNames={PERPS_DROPDOWN_MENU_CLASS_NAMES}
                 onClick={(info) =>
                   dispatch.perps.updateQuoteUnit(info.key as 'base' | 'usd')
                 }
-              >
-                <Menu.Item key="base">
-                  {formatPerpsCoin(selectedCoin)}
-                </Menu.Item>
-                <Menu.Item key="usd">{quoteAsset}</Menu.Item>
-              </Menu>
-            }
+                items={[
+                  { key: 'base', label: formatPerpsCoin(selectedCoin) },
+                  { key: 'usd', label: quoteAsset },
+                ]}
+              />
+            )}
           >
             <button type="button" className={PERPS_DROPDOWN_TRIGGER_CLASS}>
               {quoteUnit === 'base'
@@ -606,18 +614,19 @@ export const OrderBook: React.FC<{ latestTrade?: Trade }> = ({
             forceRender={true}
             transitionName=""
             align={PERPS_DROPDOWN_ALIGN}
-            overlay={
+            popupRender={() => (
               <Menu
                 className={PERPS_DROPDOWN_MENU_CLASS}
+                classNames={PERPS_DROPDOWN_MENU_CLASS_NAMES}
                 onClick={(info) =>
                   setAggregationIndex((info.key as unknown) as number)
                 }
-              >
-                {aggregationLevels.map((level, index) => (
-                  <Menu.Item key={index}>{level.label}</Menu.Item>
-                ))}
-              </Menu>
-            }
+                items={aggregationLevels.map((level, index) => ({
+                  key: index,
+                  label: level.label,
+                }))}
+              />
+            )}
           >
             <button type="button" className={PERPS_DROPDOWN_TRIGGER_CLASS}>
               {selectedAggregation?.label || ''}
@@ -657,7 +666,10 @@ export const OrderBook: React.FC<{ latestTrade?: Trade }> = ({
             <div className="flex items-center px-[12px] h-40">
               <Skeleton.Button
                 active
-                className="h-[20px] block rounded-[4px]"
+                classNames={{
+                  root: 'h-[20px] block rounded-[4px]',
+                  content: 'h-[20px] block rounded-[4px]',
+                }}
                 style={{ width: 100, minWidth: 100 }}
               />
             </div>

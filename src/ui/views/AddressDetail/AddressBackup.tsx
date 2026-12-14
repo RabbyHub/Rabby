@@ -1,9 +1,9 @@
 import React from 'react';
 import AuthenticationModalPromise from 'ui/component/AuthenticationModal';
 import { useWallet } from 'ui/utils';
-import './style.less';
+import './style.css';
 import { ReactComponent as IconArrowRight } from 'ui/assets/arrow-right-gray.svg';
-import { useForm } from 'antd/lib/form/Form';
+import { useForm } from 'antd/es/form/Form';
 import { useHistory } from 'react-router-dom';
 import { KEYRING_TYPE } from '@/constant';
 import { useTranslation } from 'react-i18next';

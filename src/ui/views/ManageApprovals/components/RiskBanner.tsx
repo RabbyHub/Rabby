@@ -1,5 +1,4 @@
 import React from 'react';
-import { WarningFilled } from '@ant-design/icons';
 import { ReactComponent as RcIconWaringCC } from '@/ui/assets/warning-cc.svg';
 import clsx from 'clsx';
 

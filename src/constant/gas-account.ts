@@ -1,4 +1,4 @@
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 
 export const L2_DEPOSIT_ADDRESS_MAP: Record<string, string> = {
   [CHAINS_ENUM.ETH]: '0x205e94337bc61657b4b698046c3c2c5c1d2fb8f1',

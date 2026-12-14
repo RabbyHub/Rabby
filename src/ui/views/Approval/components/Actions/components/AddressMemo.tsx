@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Form, Input, InputRef } from 'antd';
-import { useForm } from 'antd/lib/form/Form';
+import { useForm } from 'antd/es/form/Form';
 import { Popup } from 'ui/component';
 
 import IconEdit from 'ui/assets/editpen.svg';
@@ -34,10 +34,12 @@ const AddressMemo = ({ address }: { address: string }) => {
     const { destroy } = Popup.info({
       title: t('component.Contact.EditModal.title'),
       isSupportDarkMode: true,
-      height: 224,
+      size: 224,
       isNew: true,
-      bodyStyle: {
-        padding: '0 20px',
+      styles: {
+        body: {
+          padding: '0 20px',
+        },
       },
       content: (
         <div className={styles.form}>
@@ -79,7 +81,7 @@ const AddressMemo = ({ address }: { address: string }) => {
             <div className="text-center flex gap-x-16 mt-20">
               <Button
                 size="large"
-                type="ghost"
+                ghost
                 onClick={() => destroy()}
                 className={clsx(
                   'w-[200px]',

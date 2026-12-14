@@ -96,21 +96,23 @@ export const EditMarketSlippage: React.FC<EditMarketSlippageProps> = ({
 
   return (
     <Modal
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
       footer={null}
       width={400}
       centered
-      bodyStyle={{
-        padding: 0,
-      }}
-      maskStyle={{
-        zIndex: 1000,
-        backdropFilter: 'blur(8px)',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+      styles={{
+        body: {
+          padding: 0,
+        },
+        mask: {
+          zIndex: 1000,
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
       }}
       closeIcon={ModalCloseIcon}
-      destroyOnClose
+      destroyOnHidden
       className="modal-support-darkmode desktop-perps-slippage-modal"
     >
       <div className="bg-rb-neutral-bg-2 flex flex-col h-full">
@@ -159,7 +161,7 @@ export const EditMarketSlippage: React.FC<EditMarketSlippageProps> = ({
           <Button
             block
             size="large"
-            type="ghost"
+            ghost
             onClick={onCancel}
             className={clsx(
               'h-[44px]',

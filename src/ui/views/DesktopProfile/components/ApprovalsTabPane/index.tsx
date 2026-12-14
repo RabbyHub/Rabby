@@ -8,22 +8,21 @@ import React, {
   useRef,
 } from 'react';
 import { Alert, Tooltip } from 'antd';
-import type { ColumnType, TableProps } from 'antd/lib/table';
+import type { ColumnType, TableProps } from 'antd/es/table';
 import { InfoCircleOutlined } from '@ant-design/icons';
 
 import { formatUsdValue, isSameAddress, useWallet } from 'ui/utils';
-import './style.less';
+import './style.css';
 
-import { Chain, CHAINS_ENUM } from '@debank/common';
+import { Chain, CHAINS_ENUM } from '@/types/chain';
 import { getEIP7702RevokeSupportedChains } from '@/constant/eip7702';
 import { findChainByEnum, findChainByServerID } from '@/utils/chain';
 
 import {
   HandleClickTableRow,
-  IVGridContextualPayload,
+  IVirtualTableCellPayload,
   VirtualTable,
 } from './components/Table';
-import { VariableSizeGrid as VGrid } from 'react-window';
 import PillsSwitch from '@/ui/component/PillsSwitch';
 
 import IconSearch from 'ui/assets/search.svg';
@@ -65,7 +64,7 @@ import {
   TableSelectResult,
 } from './utils';
 import { IconWithChain } from '@/ui/component/TokenWithChain';
-import { SorterResult } from 'antd/lib/table/interface';
+import { SorterResult } from 'antd/es/table/interface';
 import { RevokeApprovalModal } from './components/RevokeApprovalModal';
 import { RISKY_ROW_HEIGHT, ROW_HEIGHT } from './constant';
 import { RevokeButton, RevokeEIP7702Button } from './components/RevokeButton';
@@ -75,12 +74,9 @@ import { IS_WINDOWS, KEYRING_CLASS } from '@/constant';
 import ApprovalsNameAndAddr, {
   getCellNameAndAddrClasses,
 } from './components/NameAndAddr';
-import NetSwitchTabs, {
-  useSwitchNetTab,
-} from '@/ui/component/PillsSwitch/NetSwitchTabs';
+import { useSwitchNetTab } from '@/ui/component/PillsSwitch/NetSwitchTabs';
 import { useTranslation } from 'react-i18next';
-import { useReloadPageOnCurrentAccountChanged } from '@/ui/hooks/backgroundState/useAccount';
-import { useMemoizedFn, useTitle } from 'ahooks';
+import { useMemoizedFn } from 'ahooks';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { useThemeMode } from '@/ui/hooks/usePreference';
 import { useConfirmRevokeModal } from './components/BatchRevoke/useConfirmRevokeModal';
@@ -222,8 +218,12 @@ function getColumnsForContract({
                 addressSuffix={
                   <>
                     <Tooltip
-                      overlayClassName="J-table__tooltip disable-ant-overwrite"
-                      overlay={contractName}
+                      classNames={{
+                        root: 'J-table__tooltip disable-ant-overwrite',
+                        container: 'J-tooltip-container',
+                        arrow: 'J-tooltip-arrow',
+                      }}
+                      title={contractName}
                     >
                       <span className="contract-name ml-[4px]">
                         ({row.name || 'Unknown'})
@@ -260,7 +260,7 @@ function getColumnsForContract({
                     <InfoCircleOutlined className="text-white pt-[4px] self-start" />
                   }
                   banner
-                  message={
+                  title={
                     <span className="text-12 text-white">{row.risk_alert}</span>
                   }
                   type={'error'}
@@ -282,8 +282,13 @@ function getColumnsForContract({
               'page.approvals.tableConfig.byContracts.columnTitle.contractTrustValue'
             )}
             <Tooltip
-              overlayClassName="J-table__tooltip tip-column-contract-trust-value disable-ant-overwrite"
-              overlay={
+              classNames={{
+                root:
+                  'J-table__tooltip tip-column-contract-trust-value disable-ant-overwrite',
+                container: 'J-tooltip-container w-[350px]',
+                arrow: 'J-tooltip-arrow',
+              }}
+              title={
                 <div className="text-[12px]">
                   <p>
                     {/* Trust value refers to the total asset value approved and
@@ -345,14 +350,18 @@ function getColumnsForContract({
 
         return (
           <Tooltip
-            overlayClassName={clsx(
-              'J-risk-cell__tooltip disable-ant-overwrite tip-trust-value',
-              {
-                'is-warning': isWarning,
-                'is-danger': isDanger,
-              }
-            )}
-            overlay={
+            classNames={{
+              root: clsx(
+                'J-risk-cell__tooltip disable-ant-overwrite tip-trust-value',
+                {
+                  'is-warning': isWarning,
+                  'is-danger': isDanger,
+                }
+              ),
+              container: 'J-tooltip-container',
+              arrow: 'J-tooltip-arrow',
+            }}
+            title={
               <div className="text-[12px]">
                 {isWarning && (
                   <p>
@@ -374,7 +383,7 @@ function getColumnsForContract({
             }
             {...(!isDanger &&
               !isWarning && {
-                visible: false,
+                open: false,
               })}
             // // leave here for debug
             // {...(isDanger || isWarning) && {
@@ -438,14 +447,18 @@ function getColumnsForContract({
 
         return (
           <Tooltip
-            overlayClassName={clsx(
-              'J-risk-cell__tooltip disable-ant-overwrite tip-recent-revokes',
-              {
-                'is-warning': isWarning,
-                'is-danger': isDanger,
-              }
-            )}
-            overlay={
+            classNames={{
+              root: clsx(
+                'J-risk-cell__tooltip disable-ant-overwrite tip-recent-revokes',
+                {
+                  'is-warning': isWarning,
+                  'is-danger': isDanger,
+                }
+              ),
+              container: 'J-tooltip-container',
+              arrow: 'J-tooltip-arrow',
+            }}
+            title={
               <div className="text-[12px]">
                 {isWarning && (
                   <p>
@@ -470,7 +483,7 @@ function getColumnsForContract({
             }
             {...(!isDanger &&
               !isWarning && {
-                visible: false,
+                open: false,
               })}
             // // leave here for debug
             // {...(isDanger || isWarning) && {
@@ -740,13 +753,17 @@ function getColumnsForAsset({
           <div className="text-14 overflow-hidden">
             <div>
               <Tooltip
-                overlayClassName="J-table__tooltip disable-ant-overwrite"
+                classNames={{
+                  root: 'J-table__tooltip disable-ant-overwrite',
+                  container: 'J-tooltip-container',
+                  arrow: 'J-tooltip-arrow',
+                }}
                 // Approved Amount
-                overlay={t(
+                title={t(
                   'page.approvals.tableConfig.byAssets.columnCell.approvedAmount.tipApprovedAmount'
                 )}
-                align={{ offset: [0, 3] }}
-                arrowPointAtCenter
+                align={{ offset: [0, -5] }}
+                arrow={{ pointAtCenter: true }}
               >
                 <span className="text-r-neutral-title-1 truncate block">
                   {spendValues.displayAmountText}
@@ -755,13 +772,17 @@ function getColumnsForAsset({
             </div>
             <div className="mt-4">
               <Tooltip
-                overlayClassName="J-table__tooltip disable-ant-overwrite"
+                classNames={{
+                  root: 'J-table__tooltip disable-ant-overwrite',
+                  container: 'J-tooltip-container',
+                  arrow: 'J-tooltip-arrow',
+                }}
                 // My Balance
-                overlay={t(
+                title={t(
                   'page.approvals.tableConfig.byAssets.columnCell.approvedAmount.tipMyBalance'
                 )}
-                align={{ offset: [0, 3] }}
-                arrowPointAtCenter
+                align={{ offset: [0, -5] }}
+                arrow={{ pointAtCenter: true }}
               >
                 <span className="text-r-neutral-foot">
                   {spendValues.displayBalanceText}
@@ -929,12 +950,12 @@ const getRowHeight = (row: ContractApprovalItem) => {
   return ROW_HEIGHT;
 };
 
-const getCellKey = (params: IVGridContextualPayload<ContractApprovalItem>) => {
-  return `${params.rowIndex}-${params.columnIndex}-${params.record.id}`;
+const getRowKey = (record: ContractApprovalItem, rowIndex: number) => {
+  return `${rowIndex}-${record.id}`;
 };
 
 const getCellClassName = (
-  ctx: IVGridContextualPayload<ContractApprovalItem>,
+  ctx: IVirtualTableCellPayload<ContractApprovalItem>,
   selectedRows: ApprovalSpenderItemToBeRevoked[]
 ) => {
   const riskResult = getFinalRiskInfo(ctx.record);
@@ -957,7 +978,7 @@ const getCellClassName = (
 };
 
 const getCellClassNameForAsset = (
-  ctx: IVGridContextualPayload<AssetApprovalSpender>,
+  ctx: IVirtualTableCellPayload<AssetApprovalSpender>,
   selectedRows: ApprovalSpenderItemToBeRevoked[]
 ) => {
   // check if current row is selected
@@ -981,7 +1002,6 @@ type PageTableProps<
   containerHeight: number;
   selectedRows: ApprovalSpenderItemToBeRevoked[];
   onClickRow?: HandleClickTableRow<T>;
-  vGridRef: React.RefObject<VGrid>;
   className?: string;
   toggleAllAssetRevoke?: (list: AssetApprovalSpender[]) => void;
   toggleAllContractRevoke?: (list: ContractApprovalItem[]) => void;
@@ -995,7 +1015,6 @@ function TableByContracts({
   containerHeight,
   selectedRows = [],
   onClickRow,
-  vGridRef,
   className,
   onChangeSelectedContractSpenders,
   toggleAllContractRevoke,
@@ -1018,21 +1037,6 @@ function TableByContracts({
         ...sorter,
         order: sorter.order ?? getNextSort(prev.order) ?? DEFAULT_SORT_ORDER,
       }));
-      vGridRef.current?.resetAfterRowIndex(0, true);
-    },
-    [vGridRef]
-  );
-
-  const getContractListTotalHeight = useCallback(
-    (rows: readonly ContractApprovalItem[]) => {
-      return rows.reduce((accu, row) => {
-        if (isRiskyContract(row)) {
-          accu += RISKY_ROW_HEIGHT;
-        } else {
-          accu += ROW_HEIGHT;
-        }
-        return accu;
-      }, 0);
     },
     []
   );
@@ -1068,7 +1072,6 @@ function TableByContracts({
     <VirtualTable<ContractApprovalItem>
       isDesktop={isDesktop}
       loading={isLoading}
-      vGridRef={vGridRef}
       className={clsx(className, 'J_table_by_contracts', isDarkTheme && 'dark')}
       markHoverRow={false}
       columns={columnsForContracts}
@@ -1081,9 +1084,8 @@ function TableByContracts({
       dataSource={dataSource}
       scroll={{ y: containerHeight, x: '100%' }}
       onClickRow={onClickRowInspection}
-      getTotalHeight={getContractListTotalHeight}
       getRowHeight={getRowHeight}
-      getCellKey={getCellKey}
+      getRowKey={getRowKey}
       getCellClassName={(ctx) => getCellClassName(ctx, selectedRows)}
       onChange={handleChange}
     />
@@ -1097,7 +1099,6 @@ function TableByAssetSpenders({
   containerHeight,
   onClickRow,
   selectedRows = [],
-  vGridRef,
   className,
   toggleAllAssetRevoke,
   isSelectedAll,
@@ -1130,7 +1131,6 @@ function TableByAssetSpenders({
     <VirtualTable<AssetApprovalSpender>
       isDesktop={isDesktop}
       loading={isLoading}
-      vGridRef={vGridRef}
       className={clsx(className, 'J_table_by_assets')}
       markHoverRow={false}
       columns={getColumnsForAsset({
@@ -1165,7 +1165,6 @@ function TableByEIP7702({
   containerHeight,
   selectedRows = [],
   onClickRow,
-  vGridRef,
   className,
   toggleSelectAll,
   isSelectedAll,
@@ -1180,7 +1179,6 @@ function TableByEIP7702({
   containerHeight: number;
   selectedRows: EIP7702Delegated[];
   onClickRow?: HandleClickTableRow<EIP7702Delegated>;
-  vGridRef: React.RefObject<VGrid>;
   className?: string;
   toggleSelectAll: () => void;
   isActive?: boolean;
@@ -1215,7 +1213,7 @@ function TableByEIP7702({
                     chain={e}
                     size="small"
                     tooltipProps={{
-                      visible: false,
+                      open: false,
                     }}
                   />
                   {chainInfo.name}
@@ -1228,7 +1226,6 @@ function TableByEIP7702({
       <VirtualTable<EIP7702Delegated>
         isDesktop={isDesktop}
         loading={isLoading}
-        vGridRef={vGridRef}
         className={clsx(className, 'J_table_by_eip_7702')}
         markHoverRow={false}
         columns={getColumnsForEIP7702({
@@ -1292,9 +1289,6 @@ export const ApprovalsTabPane = ({
 
     filterType,
     setFilterType,
-
-    vGridRefContracts,
-    vGridRefAsset,
   } = useApprovalsPage({ isTestnet: selectedTab === 'testnet', chain });
 
   const [tab, setTab] = React.useState<typeof filterType | 'eip-7702'>(
@@ -1308,7 +1302,6 @@ export const ApprovalsTabPane = ({
     setSearchEIP7702Kw,
     selectedRows: eip7702SelectedRows,
     setSelectedRows: setEIP7702SelectedRows,
-    vGridRefEIP7702,
     handleEIP7702Revoke,
   } = useEIP7702ApprovalsQuery({ isActive: tab === 'eip-7702', chain });
 
@@ -1605,7 +1598,6 @@ export const ApprovalsTabPane = ({
                   isDarkTheme={isDarkTheme}
                   isLoading={isLoading}
                   className={tab === 'contract' ? '' : 'hidden'}
-                  vGridRef={vGridRefContracts}
                   containerHeight={yValue}
                   emptyStatus={contractEmptyStatus}
                   dataSource={displaySortedContractList}
@@ -1623,7 +1615,6 @@ export const ApprovalsTabPane = ({
                 <TableByAssetSpenders
                   className={tab === 'assets' ? '' : 'hidden'}
                   isLoading={isLoading}
-                  vGridRef={vGridRefAsset}
                   containerHeight={yValue}
                   emptyStatus={assetEmptyStatus}
                   dataSource={displaySortedAssetsList}
@@ -1639,7 +1630,6 @@ export const ApprovalsTabPane = ({
                   isActive={tab === 'eip-7702'}
                   className={tab === 'eip-7702' ? '' : 'hidden'}
                   isLoading={eip7702Loading}
-                  vGridRef={vGridRefEIP7702}
                   containerHeight={yValue}
                   emptyStatus={delegationAddresses?.length ? false : '7702'}
                   dataSource={delegationAddresses || []}

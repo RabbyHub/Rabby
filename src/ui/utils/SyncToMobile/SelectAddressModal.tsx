@@ -9,6 +9,7 @@ import { IDisplayedAccountWithBalance } from '@/ui/state/accountToDisplay';
 import { isSameAccount, SYNC_KEYRING_TYPES } from '@/utils/account';
 import { HARDWARE_KEYRING_TYPES, KEYRING_CLASS } from '@/constant';
 import styles from './SelectAddressModal.module.css';
+import { useMount } from 'ahooks';
 
 interface Props {
   visible: boolean;
@@ -62,9 +63,9 @@ export const SelectAddressModal: React.FC<Props> = ({
     fetchAllAccounts,
   } = useAccounts();
 
-  React.useEffect(() => {
+  useMount(() => {
     fetchAllAccounts();
-  }, []);
+  });
 
   const handleSelectAddress = React.useCallback(
     (acc: IDisplayedAccountWithBalance) => {
@@ -85,11 +86,11 @@ export const SelectAddressModal: React.FC<Props> = ({
   return (
     <Modal
       className={styles.modal}
-      visible={visible}
+      open={visible}
       onCancel={onClose}
       onOk={() => onConfirm?.(selected)}
       width={400}
-      destroyOnClose
+      destroyOnHidden
     >
       <h1
         className={clsx(

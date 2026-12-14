@@ -19,7 +19,6 @@ jest.mock('background/service', () => ({
   },
 }));
 jest.mock('consts', () => ({
-  CHAINS: { ETH: { serverId: 'eth' } },
   CHAINS_ENUM: { ETH: 'ETH' },
   SAFE_RPC_METHODS: [],
   INTERNAL_REQUEST_ORIGIN: 'https://rabby.io',
@@ -29,6 +28,7 @@ jest.mock('consts', () => ({
 jest.mock('@/utils/chain', () => ({
   findChain: jest.fn(),
   findChainByEnum: jest.fn(),
+  getEthChain: jest.fn(() => ({ serverId: 'eth' })),
 }));
 jest.mock('@/i18n', () => ({ t: (key: string) => key }));
 jest.mock('@/utils', () => ({}));

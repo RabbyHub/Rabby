@@ -19,7 +19,6 @@ import clsx from 'clsx';
 import { CHAINS_ENUM } from 'consts';
 import IconSearch from 'ui/assets/search.svg';
 
-import { useWallet } from '@/ui/utils';
 import {
   findChain,
   findChainByEnum,
@@ -245,13 +244,12 @@ const ChainSelectorModal = ({
     <>
       <Drawer
         title={title}
-        width="400px"
-        height={height}
+        size={height}
         closable={showClosableIcon && !!title}
         placement={'bottom'}
-        visible={visible}
+        open={visible}
         onClose={handleCancel}
-        className={clsx(
+        rootClassName={clsx(
           'custom-popup is-support-darkmode is-new',
           'chain-selector__modal',
           // isLoading && 'disable-body-scroll',
@@ -259,8 +257,13 @@ const ChainSelectorModal = ({
           !title && 'no-title',
           className
         )}
+        classNames={{
+          wrapper: 'max-h-[calc(100vh-40px)]',
+          section: 'chain-selector__modal-section',
+          body: 'chain-selector__modal-body',
+        }}
         zIndex={zIndex}
-        destroyOnClose
+        destroyOnHidden
         closeIcon={
           <RcIconCloseCC className="w-[20px] h-[20px] text-r-neutral-foot" />
         }
@@ -278,6 +281,7 @@ const ChainSelectorModal = ({
           unmatteredList.length === 0 &&
           !search ? null : (
             <Input
+              classNames={{ root: 'chain-selector__modal-search' }}
               prefix={<img src={IconSearch} />}
               // Search chain
               placeholder={t('component.ChainSelectorModal.searchPlaceholder')}

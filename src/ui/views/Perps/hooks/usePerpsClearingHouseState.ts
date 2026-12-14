@@ -1,5 +1,4 @@
 import { useRequest } from 'ahooks';
-import { getPerpsSDK } from '../sdkManager';
 import { getCustomClearinghouseState } from '../../DesktopPerps/utils';
 
 export const usePerpsClearHouseState = (params?: {

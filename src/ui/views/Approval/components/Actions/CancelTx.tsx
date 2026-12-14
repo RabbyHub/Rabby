@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { Chain } from 'background/service/openapi';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import { maxBy } from 'lodash';
@@ -53,7 +53,7 @@ const CancelTx = ({
       }
     });
     return tx as { type: string; gasPrice: number } | null;
-  }, [requireData]);
+  }, [requireData, t]);
 
   const canCancel = useMemo(() => {
     if (!pendingTx) return true;

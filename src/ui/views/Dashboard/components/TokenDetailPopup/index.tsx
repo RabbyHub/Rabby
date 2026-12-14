@@ -2,11 +2,12 @@ import { TokenItem } from '@/background/service/openapi';
 import { Popup } from '@/ui/component';
 import React from 'react';
 import TokenDetail from './TokenDetail';
-import './style.less';
+import './style.css';
 import { getUiType, isSameAddress, useWallet } from '@/ui/utils';
 import { Account, Token } from '@/background/service/preference';
 import { useRabbyDispatch } from 'ui/store';
 import { useLocation } from 'react-router-dom';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { DrawerProps } from 'antd';
 
 const isDesktop = getUiType().isDesktop;
@@ -46,12 +47,11 @@ export const TokenDetailPopup = ({
   const [isAdded, setIsAdded] = React.useState(false);
 
   const location = useLocation();
-  const action = new URLSearchParams(location.search).get('action');
+  const { action } = useSearchParams();
   const isInDesktopActionModal =
     isDesktop &&
     (action === 'send' || action === 'swap' || action === 'bridge');
-  const isInSendModal =
-    new URLSearchParams(location.search).get('action') === 'send';
+  const isInSendModal = action === 'send';
   const getContainer = isInDesktopActionModal
     ? isInSendModal
       ? '.js-rabby-popup-container'
@@ -76,7 +76,7 @@ export const TokenDetailPopup = ({
         isSameAddress(item.address, token.id) && item.chain === token.chain
     );
     setIsAdded(isAdded);
-  }, [token]);
+  }, [token, wallet]);
 
   React.useEffect(() => {
     checkIsAdded();
@@ -86,11 +86,15 @@ export const TokenDetailPopup = ({
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       closable={true}
-      height={popupHeight}
+      size={popupHeight}
       onClose={onClose}
       className="token-detail-popup"
+      classNames={{
+        body: 'token-detail-popup-body',
+        section: 'token-detail-popup-section',
+      }}
       push={false}
       getContainer={getContainer}
     >

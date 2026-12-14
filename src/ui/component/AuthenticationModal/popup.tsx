@@ -35,7 +35,7 @@ function useQuestionsCheck(checklist: string[], defaultChecked?: boolean) {
       content: item,
       checked: !!defaultChecked,
     }));
-  }, []);
+  }, [checklist, defaultChecked]);
 
   const [questionChecks, setQuestionChecks] = React.useState(QUESTIONS);
 
@@ -154,10 +154,10 @@ const AuthenticationPopup = ({
         { 'has-desc': !!description },
         containerClassName
       )}
-      visible={visible}
+      open={visible}
       title={title}
       onCancel={handleCancel}
-      height={height}
+      size={height}
       isSupportDarkMode
       getContainer={getContainer}
       push={false}

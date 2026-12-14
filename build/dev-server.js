@@ -7,19 +7,26 @@ const { createConfig } = require('./create-config');
 
 // code-inspector (click an element in a page to open its source) starts a
 // server of its own, so it is added here rather than in createConfig
-async function createCodeInspectorPlugin() {
-  const [{ codeInspectorPlugin }, { startServer }] = await Promise.all([
+async function addCodeInspectorPlugin(uiConfig) {
+  const [{ codeInspectorPlugin }, inspector] = await Promise.all([
     import('code-inspector-plugin'),
     import('@code-inspector/core'),
   ]);
-  const plugin = codeInspectorPlugin({ bundler: 'webpack' });
-  await startServer(plugin.options, {
+  // cache: true stops the plugin from stamping the ui cache with a new version
+  // at every start, which discarded the whole persistent cache each time
+  const plugin = codeInspectorPlugin({ bundler: 'webpack', cache: true });
+  const record = {
     port: 0,
     entry: '',
     output: plugin.options.output,
     envDir: process.cwd(),
-  });
-  return plugin;
+  };
+  await inspector.startServer(plugin.options, record);
+  // The inspector port is compiled into the ui entry without webpack seeing
+  // it, so the cache is reused only while the port is unchanged.
+  const { port } = inspector.getProjectRecord(record);
+  uiConfig.cache = { ...uiConfig.cache, version: `inspector-${port}` };
+  uiConfig.plugins.push(plugin);
 }
 
 async function startDevServer() {
@@ -29,7 +36,7 @@ async function startDevServer() {
     target: process.argv[2],
     mode: 'hot',
   });
-  uiConfig.plugins.push(await createCodeInspectorPlugin());
+  await addCodeInspectorPlugin(uiConfig);
 
   const app = express();
   const port = require('./dev-port');

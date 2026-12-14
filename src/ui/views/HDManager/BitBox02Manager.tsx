@@ -1,6 +1,7 @@
 import { Modal } from 'antd';
 import React from 'react';
 import {
+  ADVANCED_MODAL_CLASS_NAMES,
   AdvancedSettings,
   DEFAULT_SETTING_DATA,
   SettingData,
@@ -40,19 +41,22 @@ export const BitBox02Manager: React.FC = () => {
       type: HDPathType.BIP44,
     });
     setLoading(false);
-  }, []);
+  }, [getCurrentAccounts, setting]);
   const fetchCurrentAccountsRetry = useAsyncRetry(fetchCurrentAccounts);
   const [preventLoading, setPreventLoading] = React.useState(false);
 
-  const onConfirmAdvanced = React.useCallback(async (data: SettingData) => {
-    setVisibleAdvanced(false);
-    await fetchCurrentAccounts();
-    setSetting({
-      ...data,
-      type: HDPathType.BIP44,
-    });
-    setSelectedAccounts([]);
-  }, []);
+  const onConfirmAdvanced = React.useCallback(
+    async (data: SettingData) => {
+      setVisibleAdvanced(false);
+      await fetchCurrentAccounts();
+      setSetting({
+        ...data,
+        type: HDPathType.BIP44,
+      });
+      setSelectedAccounts([]);
+    },
+    [fetchCurrentAccounts, setSelectedAccounts]
+  );
   const { t } = useTranslation();
 
   React.useEffect(() => {
@@ -99,10 +103,11 @@ export const BitBox02Manager: React.FC = () => {
       />
 
       <CustomModal
-        destroyOnClose
+        destroyOnHidden
         className="AdvancedModal modal-support-darkmode"
+        classNames={ADVANCED_MODAL_CLASS_NAMES}
         title={t('page.newAddress.hd.customAddressHdPath')}
-        visible={visibleAdvanced}
+        open={visibleAdvanced}
         centered
         width={840}
         footer={[]}

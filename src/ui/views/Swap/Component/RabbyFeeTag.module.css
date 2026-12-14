@@ -1,38 +1,26 @@
 .globalActive :global(.rabby-fee-discount-popover) {
-  &:global(.ant-popover-placement-topRight) {
-    /* Visible height of Ant Design's 8px arrow with a 2px rounded tip. */
-    padding-bottom: calc(10px - 2px * 1.41421356237);
-  }
-  & :global(.ant-popover-content) {
+  & .popoverContainer {
     border-radius: 8px;
     backdrop-filter: blur(8.718px);
   }
-  & :global(.ant-popover-inner) {
+  & .popoverContainer {
     width: 240px;
     border: 0.5px solid var(--r-neutral-line);
     border-radius: 8px;
     background: rgba(var(--r-neutral-bg-1-rgb), 0.9);
     box-shadow: 0 13px 15px rgba(0, 0, 0, 0.05), 0 4px 6.5px rgba(0, 0, 0, 0.05);
   }
-  &:global(.ant-popover-placement-topRight) :global(.ant-popover-arrow) {
-    right: 12px;
+  /* Arrow centered 23px in from the bubble's right edge. */
+  &:global(.ant-popover-placement-topRight) .popoverArrow {
+    right: calc(23px - var(--ant-size-popup-arrow) / 2);
     bottom: 1px;
   }
-  & :global(.ant-popover-inner-content) {
-    width: 100%;
-    padding: 10px 8px;
-  }
-  & :global(.ant-popover-arrow-content) {
-    --antd-arrow-background-color: rgba(var(--r-neutral-bg-1-rgb), 0.9);
+  & .popoverArrow {
+    --ant-tooltip-arrow-background-color: rgba(var(--r-neutral-bg-1-rgb), 0.9);
 
     &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
       border-right: 0.5px solid var(--r-neutral-line);
       border-bottom: 0.5px solid var(--r-neutral-line);
-      border-radius: inherit;
-      pointer-events: none;
     }
   }
 }

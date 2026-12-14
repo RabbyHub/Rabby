@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Input, Form, Button, InputRef, Modal } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useHistory } from 'react-router-dom';
 import {
   useWallet,
   useApproval,
@@ -17,7 +17,7 @@ import { ReactComponent as PasswordSwitchSVG } from '@/ui/assets/dashboard/setti
 import { ReactComponent as BiometricSwitchSVG } from '@/ui/assets/dashboard/settings/biometric.svg';
 import clsx from 'clsx';
 import { FullscreenContainer } from '@/ui/component/FullscreenContainer';
-import qs from 'qs';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { isString } from 'lodash';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import {
@@ -58,7 +58,6 @@ const Unlock = () => {
     biometricSunsetModalVisible,
     setBiometricSunsetModalVisible,
   ] = useState(false);
-  const location = useLocation();
   const [inputError, setInputError] = React.useState('');
   const biometricUnlockEnabled = useRabbySelector(
     (state) => state.preference.biometricUnlockEnabled
@@ -72,11 +71,7 @@ const Unlock = () => {
   const biometricUnlockIv = useRabbySelector(
     (state) => state.preference.biometricUnlockIv
   );
-  const query = useMemo(() => {
-    return qs.parse(location.search, {
-      ignoreQueryPrefix: true,
-    });
-  }, [location.search]);
+  const query = useSearchParams();
   const dispatch = useRabbyDispatch();
   const inputErrorNode = useMemo(() => {
     if (!inputError) return null;
@@ -301,7 +296,7 @@ const Unlock = () => {
 
   useEffect(() => {
     wallet.savedUnencryptedKeyringData().then(setHasForgotPassword);
-  }, []);
+  }, [wallet]);
 
   useEffect(() => {
     if (UiType.isTab || UiType.isDesktop) {
@@ -402,18 +397,20 @@ const Unlock = () => {
             </footer>
 
             <Modal
-              visible={biometricSunsetModalVisible}
+              open={biometricSunsetModalVisible}
               onCancel={() => setBiometricSunsetModalVisible(false)}
               className="modal-support-darkmode"
-              bodyStyle={{
-                padding: 0,
-                background: 'var(--r-neutral-bg1, #FFF)',
+              styles={{
+                body: {
+                  padding: 0,
+                  background: 'var(--r-neutral-bg1, #FFF)',
+                },
               }}
               width={360}
               footer={null}
               closable={false}
               centered
-              destroyOnClose
+              destroyOnHidden
             >
               <div className="pt-[30px] px-[20px] text-center">
                 <div className="text-r-neutral-title1 text-[16px] font-medium leading-[20px]">

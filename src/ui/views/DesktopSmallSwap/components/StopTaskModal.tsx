@@ -14,20 +14,22 @@ export const StopTaskModal: React.FC<{
   useDocumentClass(styles.globalActive);
   return (
     <Modal
-      visible={visible}
+      open={visible}
       footer={null}
       width={480}
       centered
-      bodyStyle={{
-        padding: 0,
-      }}
-      maskStyle={{
-        zIndex: 1000,
-        backdropFilter: 'blur(8px)',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+      styles={{
+        body: {
+          padding: 0,
+        },
+        mask: {
+          zIndex: 1000,
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
       }}
       closable={false}
-      destroyOnClose
+      destroyOnHidden
       className="modal-support-darkmode small-swap-stop-task-modal"
     >
       <div className="flex flex-col h-full p-[24px]">

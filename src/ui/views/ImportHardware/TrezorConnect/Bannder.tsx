@@ -1,5 +1,4 @@
 import React from 'react';
-import { ReactComponent as LedgerBannerArrowSVG } from '@/ui/assets/ledger/button-arrow-cc.svg';
 import clsx from 'clsx';
 
 interface Props {

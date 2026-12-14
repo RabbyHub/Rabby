@@ -1,21 +1,19 @@
-import { PositionAndOpenOrder } from '@/ui/state/perps';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
-import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
-import { message, Table } from 'antd';
-import { ColumnType } from 'antd/lib/table';
-import clsx from 'clsx';
-import React, { useCallback, useMemo, useEffect, useState } from 'react';
+import { splitNumberByStep } from '@/ui/utils';
+import { message } from 'antd';
+import { ColumnType } from 'antd/es/table';
+import React, { useCallback, useMemo } from 'react';
 import { CommonTable } from '../CommonTable';
-import { UserHistoricalOrders, WsFill } from '@rabby-wallet/hyperliquid-sdk';
+import { UserHistoricalOrders } from '@rabby-wallet/hyperliquid-sdk';
 import dayjs from 'dayjs';
 import BigNumber from 'bignumber.js';
 import { sortBy } from 'lodash';
-import { formatPercent } from '@/ui/views/Perps/utils';
 import { useTranslation } from 'react-i18next';
 import { getPerpsSDK } from '@/ui/views/Perps/sdkManager';
 import { DashedUnderlineText } from '../../DashedUnderlineText';
 import { formatPerpsOrderStatus } from '@/ui/views/DesktopPerps/utils';
 import { PerpsDisplayCoinName } from '@/ui/views/Perps/components/PerpsDisplayCoinName';
+import { useMount } from 'ahooks';
 
 export const OrderHistory: React.FC = () => {
   const dispatch = useRabbyDispatch();
@@ -38,11 +36,11 @@ export const OrderHistory: React.FC = () => {
     sdk.info.getUserHistoricalOrders().then((res) => {
       dispatch.perps.patchState({ historicalOrders: res.slice(0, 2000) });
     });
-  }, []);
+  }, [dispatch.perps]);
 
-  useEffect(() => {
+  useMount(() => {
     fetchHistoricalOrders();
-  }, []);
+  });
 
   const columns = useMemo<ColumnType<UserHistoricalOrders>[]>(
     () => [
@@ -282,7 +280,7 @@ export const OrderHistory: React.FC = () => {
         },
       },
     ],
-    [marketDataMap, t]
+    [marketDataMap, t, dispatch.perps]
   );
   // The order table has many columns. Instead of squeezing them until values
   // overflow, give the whole table a minimum width: above it the columns stretch

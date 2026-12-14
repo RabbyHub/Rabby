@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Input, Form, Spin } from 'antd';
 import { useHistory } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import QRCode from 'qrcode.react';
 import QRCodeReader from 'ui/component/QRCodeReader';
 import { isValidAddress } from '@ethereumjs/util';
 import { Popup, StrayPageWithButton } from 'ui/component';
@@ -11,7 +10,7 @@ import { openInternalPageInTab } from 'ui/utils/webapi';
 import { EVENTS, KEYRING_CLASS } from 'consts';
 import { ReactComponent as RcIconArrowDown } from 'ui/assets/big-arrow-down.svg';
 import IconEnter from 'ui/assets/enter.svg';
-import { useMedia } from 'react-use';
+import { UI_TYPE } from '@/constant/ui';
 import clsx from 'clsx';
 import { Modal } from 'ui/component';
 import IconBack from 'ui/assets/icon-back.svg';
@@ -41,7 +40,7 @@ const ImportWatchAddress: React.FC<{
 
   const [QRScanModalVisible, setQRScanModalVisible] = useState(false);
   const [tags, setTags] = useState<string[]>([]);
-  const isWide = useMedia('(min-width: 401px)');
+  const isWide = UI_TYPE.isTab || UI_TYPE.isDesktop;
   const isValidAddr = isValidAddress(inputAddress.trim());
   const { show, contextHolder } = useRepeatImportConfirm();
   const ModalComponent = isWide ? Modal : Popup;
@@ -146,7 +145,7 @@ const ImportWatchAddress: React.FC<{
   const handleImportByQrcode = () => {
     setQRScanModalVisible(true);
   };
-  const handleValuesChange = ({ address }: { address: string }) => {
+  const handleValuesChange = ({ address = '' }: { address?: string }) => {
     setTags([]);
     const trimmedAddress = address?.trim();
     if (isValidAddress(trimmedAddress)) {
@@ -229,7 +228,7 @@ const ImportWatchAddress: React.FC<{
       <div className="rabby-container widget-has-ant-input">
         <div className="relative">
           <Form.Item
-            className="pt-32 px-20"
+            className="import-watchmode-form-item pt-32 px-20"
             name="address"
             validateStatus={isNameNotFound ? 'error' : undefined}
             help={
@@ -278,12 +277,13 @@ const ImportWatchAddress: React.FC<{
       </div>
       <ModalComponent
         closable={false}
-        height={448}
+        // Modal's `height` was a style on its root; Popup sizes from `size`.
+        {...(isWide ? { style: { height: 448 } } : { size: 448 })}
         className="walletconnect-modal"
-        visible={QRScanModalVisible}
+        open={QRScanModalVisible}
         onCancel={handleQRScanModalCancel}
         // width={360}
-        destroyOnClose
+        destroyOnHidden
       >
         <p className="guide text-20 font-medium text-r-neutral-title1">
           {t('page.newAddress.addContacts.cameraTitle')}

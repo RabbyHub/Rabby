@@ -3,15 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { useAsyncRetry } from 'react-use';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import { Button, Drawer, Modal, Skeleton } from 'antd';
-import { useScroll } from 'react-use';
-import { useSize, useDebounceFn } from 'ahooks';
+import { useSize, useDebounceFn, useScroll } from 'ahooks';
 import { cloneDeep } from 'lodash';
 import { useQuery } from '@tanstack/react-query';
 import { createQueryKey } from '@/ui/query/queryKey';
 import { underline2Camelcase } from '@/background/utils';
 import {
   ALIAS_ADDRESS,
-  CHAINS,
   INTERNAL_REQUEST_ORIGIN,
   KEYRING_CLASS,
   KEYRING_TYPE,
@@ -36,10 +34,7 @@ import {
   SecurityEngineScopeProvider,
   useSecurityEngineStore,
 } from '@/ui/state/securityEngine';
-import {
-  filterPrimaryType,
-  parseSignTypedDataMessage,
-} from './SignTypedDataExplain/parseSignTypedDataMessage';
+import { parseSignTypedDataMessage } from './SignTypedDataExplain/parseSignTypedDataMessage';
 import { useSecurityEngine } from 'ui/utils/securityEngine';
 import RuleDrawer from './SecurityEngine/RuleDrawer';
 import { getActionSecurityGate } from './SecurityEngine/actionSecurity';
@@ -54,7 +49,7 @@ import {
   Level,
   defaultRules,
 } from '@rabby-wallet/rabby-security-engine/dist/rules';
-import { isTestnetChainId, findChain } from '@/utils/chain';
+import { isTestnetChainId, findChain, getEthChain } from '@/utils/chain';
 import { TokenDetailPopup } from '@/ui/views/Dashboard/components/TokenDetailPopup';
 import { useSignStore } from '@/ui/state/sign';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
@@ -392,7 +387,7 @@ const SignTypedData = ({
   }, [currentChainId, isSignTypedDataV1, normalizedSignTypedData]);
   const addressData = useSignMessageAddressData({
     tokens: messageTokens || [],
-    chain: chain || CHAINS.ETH,
+    chain: chain || getEthChain(),
     accountAddress: currentAccount.address,
   });
 
@@ -590,7 +585,7 @@ const SignTypedData = ({
       return;
     const evaluation = securityEvaluation;
     const modal = Modal.info({
-      maskClosable: false,
+      mask: { closable: false },
       closable: false,
       width: 320,
       centered: true,
@@ -707,7 +702,7 @@ const SignTypedData = ({
       type: 'typed_data',
       actionData: data,
       sender: currentAccount.address,
-      chainId: chainServerId || CHAINS.ETH.serverId,
+      chainId: chainServerId || getEthChain().serverId,
       walletProvider: {
         ethRpc: wallet.requestETHRpc,
         hasPrivateKeyInWallet: wallet.hasPrivateKeyInWallet,
@@ -743,7 +738,7 @@ const SignTypedData = ({
       type: 'typed_data',
       actionData: data,
       requireData,
-      chainId: chainServerId || CHAINS.ETH.serverId,
+      chainId: chainServerId || getEthChain().serverId,
       isTestnet: isTestnetChainId(data.chainId),
       provider: {
         getTimeSpan,
@@ -900,9 +895,7 @@ const SignTypedData = ({
         },
         extra: {
           popupProps: {
-            maskStyle: {
-              backgroundColor: 'transparent',
-            },
+            styles: { mask: { backgroundColor: 'transparent' } },
           },
         },
       });
@@ -1016,13 +1009,13 @@ const SignTypedData = ({
   ]);
 
   useEffect(() => {
-    if (scrollRef.current && scrollInfo && scrollRefSize) {
+    if (scrollRef.current && scrollRefSize) {
       const avaliableHeight =
         scrollRef.current.scrollHeight - scrollRefSize.height;
       if (avaliableHeight <= 0) {
         setFooterShowShadow(false);
       } else {
-        setFooterShowShadow(avaliableHeight - 20 > scrollInfo.y);
+        setFooterShowShadow(avaliableHeight - 20 > (scrollInfo?.top ?? 0));
       }
     }
   }, [scrollInfo, scrollRefSize]);
@@ -1118,11 +1111,11 @@ const SignTypedData = ({
         {isGnosisAccount && safeInfo && (
           <Drawer
             placement="bottom"
-            height="400px"
-            className="gnosis-drawer is-support-darkmode"
-            visible={drawerVisible}
+            size="400px"
+            rootClassName="gnosis-drawer is-support-darkmode"
+            open={drawerVisible}
             onClose={() => setDrawerVisible(false)}
-            maskClosable
+            mask={{ closable: true }}
           >
             <GnosisDrawer
               safeInfo={safeInfo}
@@ -1140,14 +1133,16 @@ const SignTypedData = ({
         {isGnosisAccount && safeInfo && currentGnosisAdmin && (
           <Drawer
             placement="bottom"
-            height="fit-content"
-            className="gnosis-footer-bar is-support-darkmode"
-            visible={gnosisFooterBarVisible}
+            size="fit-content"
+            rootClassName="gnosis-footer-bar is-support-darkmode"
+            open={gnosisFooterBarVisible}
             onClose={() => setGnosisFooterBarVisible(false)}
-            maskClosable
+            mask={{ closable: true }}
             closable={false}
-            bodyStyle={{
-              padding: 0,
+            styles={{
+              body: {
+                padding: 0,
+              },
             }}
           >
             <FooterBar

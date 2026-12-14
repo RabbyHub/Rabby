@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useCallback, Fragment } from 'react';
+import React, { useEffect, useRef, useCallback } from 'react';
 import { Modal } from 'antd';
 import { useHistory } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -91,7 +91,7 @@ export const useInitCheck = (addressDesc?: AddrDescResponse['desc']) => {
           okText: t('global.proceedButton'),
           cancelText: t('global.cancelButton'),
           cancelButtonProps: {
-            type: 'ghost',
+            ghost: true,
             className: 'text-r-blue-default border-r-blue-default',
           },
           onOk() {

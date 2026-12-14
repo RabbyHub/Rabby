@@ -20,7 +20,7 @@ import {
 import { findChain } from './chain';
 import { getEIP7702MiniGasLimit } from '@/background/utils/7702';
 import type { WalletControllerType } from '@/ui/utils';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import i18n from '@/i18n';
 import { Account } from 'background/service/preference';
 import type { ChainGas } from 'background/service/preference';

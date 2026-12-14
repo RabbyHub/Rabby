@@ -1,4 +1,3 @@
-import { last } from 'lodash';
 import { createPersistStore } from 'background/utils';
 import { getRandomBytesSync } from 'ethereum-cryptography/random.js';
 import { secp256k1 } from 'ethereum-cryptography/secp256k1.js';

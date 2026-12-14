@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import { Card } from '@/ui/component/NewUserImport';
 import rabbyLogo from '@/ui/assets/unlock/rabby.svg';
 import { Button } from 'antd';
 import clsx from 'clsx';
@@ -17,11 +16,11 @@ export const Guide = () => {
 
   const gotoCreate = React.useCallback(() => {
     history.push('/new-user/create-seed-phrase');
-  }, []);
+  }, [history]);
 
   const gotoImport = React.useCallback(() => {
     history.push('/new-user/import-wallet-type');
-  }, []);
+  }, [history]);
 
   const { isDarkTheme } = useThemeMode();
   const UiType = getUiType();

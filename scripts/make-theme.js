@@ -2,7 +2,6 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const lessVarsToJs = require('less-vars-to-js');
 const tinycolor2 = require('tinycolor2');
 
 const {
@@ -215,43 +214,4 @@ ${lines.join(LINE_BREAK)}
   );
 
   console.log('[rabby] make-theme tailwind theme success!');
-}
-
-makeVarsInJs: {
-  const varsLess = fs.readFileSync(
-    path.resolve(ROOT, './src/ui/style/var.less'),
-    'utf8'
-  );
-
-  const palette = lessVarsToJs(varsLess, {
-    resolveVariables: true,
-    stripPrefix: false,
-  });
-
-  Object.entries(palette).forEach(([key, value]) => {
-    palette[key] = value.trim().replace(/\r\n/g, '').replace(/\n/g, '');
-  });
-
-  const fname = path.basename(__filename);
-
-  fs.writeFileSync(
-    path.resolve(ROOT, './src/ui/style/var-defs.ts'),
-    `\
-/* eslint-disable */
-/* this file is genetared by ${fname} automatically, never modify it manually! */
-const LessPalette = ${JSON.stringify(palette, null, '  ')};
-
-export function ellipsis(){
-  return \`
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  \`
-}
-
-export default LessPalette;
-`
-  );
-
-  console.log('[rabby] make-theme js version success!');
 }

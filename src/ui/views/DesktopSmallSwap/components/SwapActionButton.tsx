@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { BatchSwapTaskType } from '../hooks/useBatchSwapTask';
 import { Button, Tooltip } from 'antd';
 import { Account } from '@/background/service/preference';
-import { KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
+import { KEYRING_CLASS } from '@/constant';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { SwapActionLedgerButton } from './SwapActionLedgerButton';
@@ -43,7 +43,6 @@ export const SwapActionButton: React.FC<{
           <Tooltip
             title={t('page.desktopSmallSwap.unsupportedWalletType')}
             placement="top"
-            overlayClassName="rectangle"
           >
             <div className="flex-1">
               <Button

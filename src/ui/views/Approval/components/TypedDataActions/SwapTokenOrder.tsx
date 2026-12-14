@@ -1,5 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
-import BigNumber from 'bignumber.js';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chain } from 'background/service/openapi';
 import { Result } from '@rabby-wallet/rabby-security-engine';
@@ -59,7 +58,7 @@ const Permit = ({
         item.chainId === chain.serverId &&
         isSameAddress(item.address, requireData.id)
     );
-  }, [contractWhitelist, requireData]);
+  }, [contractWhitelist, requireData, chain.serverId]);
 
   const hasReceiver = useMemo(() => {
     return !isSameAddress(receiver, requireData.sender);

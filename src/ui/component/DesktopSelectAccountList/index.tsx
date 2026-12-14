@@ -4,20 +4,18 @@ import { useHistory, useLocation } from 'react-router-dom';
 import { AddressViewer } from 'ui/component';
 import { useRabbyDispatch } from '@/ui/store';
 import clsx from 'clsx';
-import { EVENTS, KEYRING_TYPE } from '@/constant';
+import { KEYRING_TYPE } from '@/constant';
 import { RcIconCopyCC } from '@/ui/assets/desktop/common';
 import { RcIconAddWalletCC, RcIconMoreCC } from '@/ui/assets/desktop/profile';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { useAccounts } from '@/ui/hooks/useAccounts';
 import { useBrandIcon } from '@/ui/hooks/useBrandIcon';
-import { useEventBusListener } from '@/ui/hooks/useEventBusListener';
 import { IDisplayedAccountWithBalance } from '@/ui/state/accountToDisplay';
 import { useDesktopProfileStore } from '@/ui/state/desktopProfile';
 import { isSameAddress, splitNumberByStep } from '@/ui/utils';
-import { onBackgroundStoreChanged } from '@/ui/utils/broadcastToUI';
 import { obj2query } from '@/ui/utils/url';
 import { isSameAccount } from '@/utils/account';
-import { useMemoizedFn } from 'ahooks';
+import { useMemoizedFn, useMount } from 'ahooks';
 import { flatten } from 'lodash';
 import { Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 import { ReactComponent as RcIconPinnedFill } from 'ui/assets/icon-pinned-fill.svg';
@@ -57,16 +55,16 @@ export const DesktopSelectAccountList: React.FC<DesktopSelectAccountListProps> =
     );
   }, [sortedAccountsList]);
 
-  useEffect(() => {
+  useMount(() => {
     fetchAllAccounts();
-  }, []);
+  });
 
   const switchAccount = useCallback(
     async (account: typeof accountsList[number]) => {
       shouldScrollRef.current = false;
       await dispatch.account.changeAccountAsync(account);
     },
-    [dispatch?.account?.changeAccountAsync]
+    [dispatch.account]
   );
 
   const scrollToCurrent = useMemoizedFn(() => {
@@ -83,7 +81,7 @@ export const DesktopSelectAccountList: React.FC<DesktopSelectAccountListProps> =
       scrollToCurrent();
     }
     shouldScrollRef.current = true;
-  }, [currentAccount?.address]);
+  }, [currentAccount?.address, scrollToCurrent]);
 
   const height = useMemo(() => {
     return Math.min(filteredAccounts.length + 1, 8) * 74 - 12;
@@ -225,7 +223,6 @@ const AccountItem: React.FC<{
                     address: item.address,
                     type: item.type,
                     brandName: item.brandName,
-                    //@ts-expect-error byImport is boolean
                     byImport: item.byImport || '',
                   })}`
                 );

@@ -7,7 +7,7 @@ import { AccountInfo } from './components/AccountInfo';
 import { StatusBar } from './components/StatusBar';
 import { ResizableVSplit } from './components/ResizableVSplit';
 import { DesktopPerpsTopBar } from './components/DesktopPerpsTopBar';
-import './index.less';
+import './index.css';
 import { usePerpsProInit } from './hooks/usePerpsProInit';
 import {
   DepositWithdrawModal,
@@ -45,7 +45,7 @@ export const DesktopPerps: React.FC<{ isActive?: boolean }> = ({
   usePerpsProInit(isActive);
 
   // Tagging the document body lets the page-scoped token overrides in
-  // index.less (350 regular weight, 80%-alpha line colors) cascade everywhere —
+  // index.css (350 regular weight, 80%-alpha line colors) cascade everywhere —
   // including portaled modals / tooltips / toasts. Keyed to isActive, not
   // mount: the page stays mounted (hidden) after leaving /desktop/perps, and
   // the tag must not leak onto the other desktop views.

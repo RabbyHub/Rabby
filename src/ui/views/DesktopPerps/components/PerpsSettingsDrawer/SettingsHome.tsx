@@ -97,7 +97,7 @@ export const SettingsHome: React.FC<{
             size="small"
             checked={soundEnabled}
             onChange={handleSoundChange}
-            className="desktop-perps-settings-switch"
+            className="desktop-perps-settings-switch min-w-28 w-28 shrink-0"
           />
         </StopRowClick>
       </SettingsRow>
@@ -111,7 +111,7 @@ export const SettingsHome: React.FC<{
             size="small"
             checked={showPopularTradings}
             onChange={handlePopularTradingsChange}
-            className="desktop-perps-settings-switch"
+            className="desktop-perps-settings-switch min-w-28 w-28 shrink-0"
           />
         </StopRowClick>
       </SettingsRow>

@@ -21,9 +21,13 @@ export const ChainList = ({
   isTestnet?: boolean;
 }) => {
   const { data, visible, apps } = useCommonPopupView();
-  const chainList = isTestnet
-    ? (data?.matteredTestnetChainBalances as DisplayChainWithWhiteLogo[]) ?? []
-    : (data?.matteredChainBalances as DisplayChainWithWhiteLogo[]) ?? [];
+  const matteredChainBalances = isTestnet
+    ? data?.matteredTestnetChainBalances
+    : data?.matteredChainBalances;
+  const chainList = React.useMemo(
+    () => (matteredChainBalances as DisplayChainWithWhiteLogo[]) ?? [],
+    [matteredChainBalances]
+  );
   const balance = isTestnet
     ? (data?.testnetBalance as number) ?? 0
     : (data?.balance as number) ?? 0;
@@ -94,7 +98,10 @@ export const ChainList = ({
     return (
       <Skeleton.Input
         active
-        className="block rounded-[6px] w-[360px] h-[68px] bg-r-neutral-card-2"
+        classNames={{
+          root: 'block rounded-[6px] w-[360px] h-[68px] bg-r-neutral-card-2',
+          content: 'block rounded-[6px] w-[360px] h-[68px] bg-r-neutral-card-2',
+        }}
       />
     );
   }

@@ -16,29 +16,22 @@ import { getTokenSymbol } from '@/ui/utils/token';
 import { useWallet } from '@/ui/utils';
 import IconUnknown from '@/ui/assets/token-default.svg';
 import { useHistory } from 'react-router-dom';
-import { transactionHistoryService } from '@/background/service';
 import { useRabbySelector } from '@/ui/store';
-import {
-  SvgPendingSpin,
-  SvgIcPending,
-  SvgIcSuccess,
-  SvgIcWarning,
-} from 'ui/assets';
+import { SvgIcPending, SvgIcSuccess, SvgIcWarning } from 'ui/assets';
 
 import type {
   SwapTxHistoryItem,
   SendTxHistoryItem,
-  BridgeTxHistoryItem,
   SendNftTxHistoryItem,
   ApproveTokenTxHistoryItem,
 } from '@/background/service/transactionHistory';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { DrawerProps, Image } from 'antd';
+import { DrawerProps, Image, Tooltip } from 'antd';
 import { BridgeHistory, TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { getUiType } from '@/ui/utils';
 import NFTAvatar from '../../Dashboard/components/NFT/NFTAvatar';
 import { PendingTxStatusPopup } from './PendingTxStatusPopup';
 import { useShallow } from 'zustand/react/shallow';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const isDesktop = getUiType().isDesktop;
 type PendingTxData =
@@ -81,16 +74,17 @@ const TokenWithChain = ({ token, chain }: { token: string; chain: string }) => {
         fallback={IconUnknown}
         preview={false}
       />
-      <TooltipWithMagnetArrow
+      <Tooltip
+        getPopupContainer={getParentPopupContainer}
         title={chainItem?.name}
-        className="rectangle w-[max-content]"
+        classNames={{ root: 'w-[max-content]' }}
       >
         <img
           className="w-12 h-12 absolute right-[-4px] bottom-[-4px] rounded-full"
           src={chainItem?.logo || IconUnknown}
           alt={chainItem?.name}
         />
-      </TooltipWithMagnetArrow>
+      </Tooltip>
     </div>
   );
 };
@@ -141,7 +135,7 @@ export const PendingTxItem = forwardRef<
         type
       );
       setData(historyData as PendingTxData);
-    }, [type, userAddress]);
+    }, [type, userAddress, wallet]);
 
     useEffect(() => {
       fetchHistory();
@@ -292,16 +286,17 @@ export const PendingTxItem = forwardRef<
                         }
                         className="w-[20px] h-[20px]"
                       />
-                      <TooltipWithMagnetArrow
+                      <Tooltip
+                        getPopupContainer={getParentPopupContainer}
                         title={sendChainItem?.name}
-                        className="rectangle w-[max-content]"
+                        classNames={{ root: 'w-[max-content]' }}
                       >
                         <img
                           className="w-12 h-12 absolute right-[-4px] bottom-[-4px] rounded-full"
                           src={sendChainItem?.logo || IconUnknown}
                           alt={sendChainItem?.name}
                         />
-                      </TooltipWithMagnetArrow>
+                      </Tooltip>
                     </div>
                   ) : (
                     <TokenWithChain

@@ -1,7 +1,6 @@
 import clsx from 'clsx';
 import React from 'react';
 import { ReactComponent as LowValueSVG } from '@/ui/assets/dashboard/low-value.svg';
-import { ReactComponent as LowValueArrowSVG } from '@/ui/assets/dashboard/low-value-arrow.svg';
 import { AbstractPortfolioToken } from '@/ui/utils/portfolio/types';
 import BigNumber from 'bignumber.js';
 import { splitNumberByStep, useCommonPopupView } from '@/ui/utils';
@@ -62,16 +61,18 @@ export const TokenLowValueItem: React.FC<Props> = ({ className, list }) => {
           </div>
         }
         isNew
-        height={500}
-        visible={visible}
+        size={500}
+        open={visible}
         closable
         push={false}
         onClose={(e) => {
           e?.stopPropagation();
           setVisible(false);
         }}
-        bodyStyle={{
-          padding: '20px 20px 0',
+        styles={{
+          body: {
+            padding: '20px 20px 0',
+          },
         }}
         isSupportDarkMode
       >

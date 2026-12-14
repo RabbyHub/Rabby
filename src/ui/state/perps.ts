@@ -3,24 +3,17 @@ import {
   AssetCtx,
   AssetPosition,
   ClearinghouseState,
-  InfoClient,
   MarginSummary,
   OpenOrder,
-  UserFill,
-  UserFunding,
   UserHistoricalOrders,
   WsActiveAssetCtx,
   WsActiveAssetData,
   WsFill,
-  WsUserFills,
-  wsUserNonFundingLedgerUpdates,
   WsUserFunding,
   UserNonFundingLedgerUpdates,
   WsTwapStates,
   UserTwapHistory,
   UserTwapSliceFill,
-  WsAllClearinghouseStates,
-  SpotClearinghouseState,
   SpotMeta,
   FFastAssetCtx,
   WsFastAssetCtxs,
@@ -50,7 +43,6 @@ import type {
   PerpsOrderConfirmations,
   PerpsOrderConfirmType,
 } from '@/constant/perps';
-import { maxBy } from 'lodash';
 import eventBus from '@/eventBus';
 import { EVENTS } from '@/constant';
 import { isSameAddress, sleep } from '../utils';
@@ -66,7 +58,6 @@ import {
   fetchAllDexsRaw,
 } from '../views/DesktopPerps/utils';
 import {
-  OrderType,
   OrderSide,
   PositionSize,
   TPSLConfig,

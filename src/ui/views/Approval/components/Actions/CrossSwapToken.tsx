@@ -1,5 +1,4 @@
-import React, { useMemo, useEffect } from 'react';
-import { BigNumber } from 'bignumber.js';
+import React, { useMemo } from 'react';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import { useTranslation } from 'react-i18next';
 import { Table, Col, Row } from './components/Table';
@@ -61,7 +60,7 @@ const CrossSwapToken = ({
         item.chainId === chain.serverId &&
         isSameAddress(item.address, requireData.id)
     );
-  }, [contractWhitelist, requireData]);
+  }, [contractWhitelist, requireData, chain.serverId]);
 
   const engineResultMap = useMemo(() => {
     const map: Record<string, Result> = {};

@@ -27,13 +27,13 @@ export const RabbyPointsPopup = ({ visible, onClose }: Props) => {
 
   return (
     <Popup
-      visible={visible}
-      height={'fit-content'}
+      open={visible}
+      size={'fit-content'}
       onClose={onClose}
       push={false}
       closable={true}
       title={t('page.dashboard.rabbyPointsPopup.title')}
-      bodyStyle={{ padding: 0 }}
+      styles={{ body: { padding: 0 } }}
     >
       <div className="flex flex-col items-center justify-center pt-[16px] pb-[22px]">
         <RcIconRabbyPoints />

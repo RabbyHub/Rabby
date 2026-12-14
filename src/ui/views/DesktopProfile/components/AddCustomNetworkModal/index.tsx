@@ -14,15 +14,17 @@ export const AddCustomNetworkModal: React.FC<
       width={400}
       title={null}
       centered
-      bodyStyle={{ background: 'transparent', maxHeight: 'unset', padding: 0 }}
+      styles={{
+        body: { background: 'transparent', maxHeight: 'unset', padding: 0 },
+        mask: {
+          zIndex: 1000,
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
+      }}
       footer={null}
       className="modal-support-darkmode"
       zIndex={1000}
-      maskStyle={{
-        zIndex: 1000,
-        backdropFilter: 'blur(8px)',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
-      }}
       closeIcon={
         <div className="pt-[10px]">
           <RcIconClose
@@ -31,7 +33,7 @@ export const AddCustomNetworkModal: React.FC<
           />
         </div>
       }
-      destroyOnClose
+      destroyOnHidden
     >
       <PopupContainer>
         <CustomTestnet inModal onChange={onChange} />

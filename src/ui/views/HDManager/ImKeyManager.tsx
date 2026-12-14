@@ -2,22 +2,17 @@ import React from 'react';
 import { MainContainer } from './MainContainer';
 import { useWallet } from '@/ui/utils';
 import { HARDWARE_KEYRING_TYPES } from '@/constant';
-import { Modal } from 'antd';
 import { ReactComponent as RcSettingSVG } from 'ui/assets/setting-outline.svg';
 import {
+  ADVANCED_MODAL_CLASS_NAMES,
   AdvancedSettings,
   SettingData,
   DEFAULT_SETTING_DATA,
 } from './AdvancedSettings';
 import { HDPathType } from './HDPathTypeButton';
-import { Account } from './AccountList';
 import { HDManagerStateContext } from './utils';
 import { useTranslation } from 'react-i18next';
 import { Modal as CustomModal } from '@/ui/component';
-
-export type InitAccounts = {
-  [key in HDPathType]: Account[];
-};
 
 const IM_KEY_TYPE = HARDWARE_KEYRING_TYPES.ImKey.type;
 
@@ -54,11 +49,14 @@ export const ImKeyManager: React.FC = () => {
     setLoading(false);
   }, []);
 
-  const changeHDPathTask = React.useCallback(async (type: HDPathType) => {
-    await createTask(() =>
-      wallet.requestKeyring(IM_KEY_TYPE, 'setHDPathType', keyringId, type)
-    );
-  }, []);
+  const changeHDPathTask = React.useCallback(
+    async (type: HDPathType) => {
+      await createTask(() =>
+        wallet.requestKeyring(IM_KEY_TYPE, 'setHDPathType', keyringId, type)
+      );
+    },
+    [createTask, keyringId, wallet]
+  );
 
   const { t } = useTranslation();
 
@@ -84,10 +82,11 @@ export const ImKeyManager: React.FC = () => {
       <MainContainer setting={setting} loading={loading} HDName="imKey" />
 
       <CustomModal
-        destroyOnClose
+        destroyOnHidden
         className="AdvancedModal modal-support-darkmode"
+        classNames={ADVANCED_MODAL_CLASS_NAMES}
         title={t('page.newAddress.hd.customAddressHdPath')}
-        visible={visibleAdvanced}
+        open={visibleAdvanced}
         centered
         width={840}
         footer={[]}

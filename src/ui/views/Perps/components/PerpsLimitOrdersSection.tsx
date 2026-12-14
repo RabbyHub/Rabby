@@ -31,16 +31,15 @@ export const PerpsLimitOrdersSection: React.FC<{
     const modal = Modal.info({
       width: 360,
       closable: false,
-      maskClosable: true,
+      mask: { closable: true },
       centered: true,
       title: null,
       className: clsx(
-        'perps-bridge-swap-modal perps-close-all-position-modal',
+        'perps-bridge-swap-modal perps-close-all-position-modal perps-flush-confirm-modal',
         isDarkTheme
           ? 'perps-bridge-swap-modal-dark'
           : 'perps-bridge-swap-modal-light'
       ),
-      bodyStyle: { padding: 0 },
       content: (
         <div
           className={clsx(

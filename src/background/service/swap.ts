@@ -1,14 +1,14 @@
 import { DEX_ENUM } from '@rabby-wallet/rabby-swap';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { createPersistStore, patchPersistStore } from 'background/utils';
-import { GasCache, ChainGas } from './preference';
+import { GasCache } from './preference';
 import { CEX, DEX } from '@/constant';
 import { OpenApiService } from '@rabby-wallet/rabby-api';
 import { openapiService } from 'background/service';
 import { TokenItem } from './openapi';
 import * as Sentry from '@sentry/browser';
 import { getTxMatchData } from '@/utils/tempo';
-import { findChain, findChainByEnum } from '@/utils/chain';
+import { findChainByEnum } from '@/utils/chain';
 import { z } from 'zod';
 
 type ViewKey = keyof typeof CEX | keyof typeof DEX;
@@ -28,8 +28,8 @@ const isTokenItem = (value: unknown): value is TokenItem =>
   typeof value.chain === 'string';
 
 const tokenItemSchema = z.custom<TokenItem>(isTokenItem);
-// Rabby's supported chain list is updated independently of @debank/common,
-// so valid runtime enums can be newer than its static CHAINS_ENUM values.
+// Chains the server added after this build are valid too, so this does not
+// check against the names listed in CHAINS_ENUM.
 const chainSchema = z.string() as z.ZodType<CHAINS_ENUM>;
 const dexSchema = z.custom<DEX_ENUM>((value) =>
   Object.values(DEX_ENUM).includes(value as DEX_ENUM)

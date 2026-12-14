@@ -1,11 +1,5 @@
-import { Drawer, Input, Modal, ModalProps } from 'antd';
-import React, {
-  ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { Input, Modal, ModalProps } from 'antd';
+import React, { ReactNode, useEffect, useMemo, useState } from 'react';
 
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import {
@@ -190,7 +184,7 @@ export const ChainSelectorLargeModal = ({
     <Modal
       width={400}
       footer={null}
-      visible={visible}
+      open={visible}
       onCancel={handleCancel}
       className={clsx(
         'custom-popup is-support-darkmode',
@@ -199,9 +193,13 @@ export const ChainSelectorLargeModal = ({
         connection && 'connection',
         className
       )}
+      classNames={{
+        container: 'chain-selector-large-modal-container',
+        body: 'chain-selector-large-modal-body',
+      }}
       closeIcon={closeIcon}
       centered
-      destroyOnClose
+      destroyOnHidden
       {...rest}
     >
       <div className={styles.wrapper}>
@@ -222,6 +220,13 @@ export const ChainSelectorLargeModal = ({
             value={search}
             allowClear
             className="bg-r-neutral-card-1 hover:border-rabby-blue-default"
+            classNames={{
+              root: 'chain-selector-large-modal-search',
+              input: clsx(
+                'chain-selector-large-modal-search-input',
+                styles.searchInput
+              ),
+            }}
           />
         </header>
         {isLoading ? (

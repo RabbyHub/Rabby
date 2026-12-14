@@ -17,7 +17,11 @@ import { Modal, Popup } from '@/ui/component';
 import { MiniApprovalPopupContainer } from '../Popup/MiniApprovalPopupContainer';
 import { ReactComponent as LedgerSVG } from 'ui/assets/walletlogo/ledger.svg';
 import { ReactComponent as OneKeySVG } from 'ui/assets/walletlogo/onekey.svg';
-import { isLedgerLockError } from '@/ui/utils/ledger';
+import {
+  getLedgerBlindSigningDisabledText,
+  isLedgerBlindSigningDisabledError,
+  isLedgerLockError,
+} from '@/ui/utils/ledger';
 import { INTERNAL_REQUEST_SESSION, KEYRING_CLASS } from 'consts';
 import { useThemeMode } from '@/ui/hooks/usePreference';
 import { useAsync } from 'react-use';
@@ -152,6 +156,8 @@ const MiniSignTxV2 = ({ isDesktop }: { isDesktop?: boolean }) => {
     const getLedgerError = (description: string) => {
       if (isLedgerLockError(description)) {
         return t('page.signFooterBar.ledger.unlockAlert');
+      } else if (isLedgerBlindSigningDisabledError(description)) {
+        return getLedgerBlindSigningDisabledText(t, description);
       } else if (
         description.includes('0x6e00') ||
         description.includes('0x6b00')
@@ -693,17 +699,19 @@ const MiniSignTxV2 = ({ isDesktop }: { isDesktop?: boolean }) => {
           <Modal
             getContainer={config.getContainer}
             transitionName=""
-            visible={true}
-            maskClosable={false}
+            open={true}
+            mask={{ closable: false }}
             centered
             cancelText={null}
             okText={null}
             footer={null}
             width={'auto'}
             closable={false}
-            bodyStyle={{ padding: 0 }}
-            maskStyle={{
-              backgroundColor: 'transparent',
+            styles={{
+              body: { padding: 0 },
+              mask: {
+                backgroundColor: 'transparent',
+              },
             }}
             style={{
               border: 'none',
@@ -711,9 +719,9 @@ const MiniSignTxV2 = ({ isDesktop }: { isDesktop?: boolean }) => {
           />
         ) : null}
         <Popup
-          height={'fit-content'}
-          visible={errorPopupVisible}
-          bodyStyle={{ padding: 0 }}
+          size={'fit-content'}
+          open={errorPopupVisible}
+          styles={{ body: { padding: 0 } }}
           getContainer={desktopMiniSignerGetContainer}
         >
           <MiniApprovalPopupContainer
@@ -731,21 +739,21 @@ const MiniSignTxV2 = ({ isDesktop }: { isDesktop?: boolean }) => {
           />
         </Popup>
         <Modal
-          visible={visible}
-          onClose={handleCancel}
-          maskClosable={!loading}
+          open={visible}
+          mask={{ closable: !loading }}
           closable={false}
-          bodyStyle={{ padding: 0, maxHeight: 600, height: 600 }}
-          destroyOnClose={false}
-          forceRender
-          maskStyle={{
-            background: 'rgba(0,0,0,0.3)',
-            backdropFilter: 'blur(8px)',
+          styles={{
+            body: { padding: 0, maxHeight: 600, height: 600 },
+            mask: {
+              background: 'rgba(0,0,0,0.3)',
+              backdropFilter: 'blur(8px)',
+            },
           }}
+          destroyOnHidden={false}
+          forceRender
           key={`${currentAccount?.address}-${currentAccount?.type}`}
           width={400}
           centered
-          content
           className="modal-support-darkmode"
         >
           <PopupContainer>
@@ -972,19 +980,21 @@ const MiniSignTxV2 = ({ isDesktop }: { isDesktop?: boolean }) => {
     <>
       {showDirectTransparentOverlay ? (
         <Modal
-          getContainer={config?.getContainer}
+          getContainer={config?.getContainer as ModalProps['getContainer']}
           transitionName=""
-          visible={true}
-          maskClosable={false}
+          open={true}
+          mask={{ closable: false }}
           centered
           cancelText={null}
           okText={null}
           footer={null}
           width={'auto'}
           closable={false}
-          bodyStyle={{ padding: 0 }}
-          maskStyle={{
-            backgroundColor: 'transparent',
+          styles={{
+            body: { padding: 0 },
+            mask: {
+              backgroundColor: 'transparent',
+            },
           }}
           style={{
             border: 'none',
@@ -992,9 +1002,9 @@ const MiniSignTxV2 = ({ isDesktop }: { isDesktop?: boolean }) => {
         />
       ) : null}
       <Popup
-        height={'fit-content'}
-        visible={errorPopupVisible}
-        bodyStyle={{ padding: 0 }}
+        size={'fit-content'}
+        open={errorPopupVisible}
+        styles={{ body: { padding: 0 } }}
         getContainer={config?.getContainer}
         push={false}
       >
@@ -1015,19 +1025,23 @@ const MiniSignTxV2 = ({ isDesktop }: { isDesktop?: boolean }) => {
 
       <Popup
         placement="bottom"
-        height="fit-content"
+        size="fit-content"
         className="is-support-darkmode"
-        visible={visible && !errorPopupVisible}
+        open={visible && !errorPopupVisible}
         onClose={handleCancel}
-        maskClosable={!loading}
+        mask={{ closable: !loading }}
         closable={false}
-        bodyStyle={{ padding: 0 }}
-        push={false}
-        destroyOnClose={false}
-        forceRender
-        maskStyle={{
-          backgroundColor: !isDarkTheme ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.6)',
+        styles={{
+          body: { padding: 0 },
+          mask: {
+            backgroundColor: !isDarkTheme
+              ? 'rgba(0,0,0,0.2)'
+              : 'rgba(0,0,0,0.6)',
+          },
         }}
+        push={false}
+        destroyOnHidden={false}
+        forceRender
         getContainer={visible ? config?.getContainer : undefined}
         key={`${currentAccount?.address}-${currentAccount?.type}`}
       >

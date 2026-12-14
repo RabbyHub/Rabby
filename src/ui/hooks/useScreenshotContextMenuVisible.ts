@@ -1,22 +1,6 @@
 import { useEffect } from 'react';
 import { useWallet } from '@/ui/utils';
 
-export const useScreenshotContextMenuVisible = (visible: boolean) => {
-  const wallet = useWallet();
-
-  useEffect(() => {
-    wallet.setScreenshotContextMenuVisible(visible).catch(() => {
-      // Background may be unavailable while the extension page is closing.
-    });
-
-    return () => {
-      wallet.setScreenshotContextMenuVisible(true).catch(() => {
-        // Background may be unavailable while the extension page is closing.
-      });
-    };
-  }, [visible, wallet]);
-};
-
 export const useHideScreenshotContextMenu = () => {
   const wallet = useWallet();
 

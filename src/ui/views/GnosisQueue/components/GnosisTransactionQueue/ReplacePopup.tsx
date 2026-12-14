@@ -33,11 +33,11 @@ export const ReplacePopup = ({
   return (
     <Popup
       title={t('page.safeQueue.ReplacePopup.title')}
-      visible={visible}
+      open={visible}
       onCancel={onClose}
       closable
       className="safe-replace-popup"
-      height={250}
+      size={250}
       getContainer={getContainer}
     >
       <div>

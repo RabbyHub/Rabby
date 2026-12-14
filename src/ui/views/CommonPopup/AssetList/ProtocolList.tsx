@@ -228,7 +228,7 @@ export const ProtocolItem = ({
             </span>
             {!!isAppChain && (
               <Tooltip
-                overlayClassName="app-chain-tooltip"
+                classNames={{ root: 'app-chain-tooltip' }}
                 title={t('component.ChainItem.appChain', {
                   chain: protocol.name,
                 })}

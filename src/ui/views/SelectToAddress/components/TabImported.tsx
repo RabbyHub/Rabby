@@ -1,19 +1,16 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import clsx from 'clsx';
-import { useHistory, useLocation } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 
 import { AccountItem } from '@/ui/component/AccountSelector/AccountItem';
 import { ellipsisAddress } from '@/ui/utils/address';
 
-import { getUiType, isSameAddress, useWallet } from '@/ui/utils';
+import { getUiType } from '@/ui/utils';
 import { useRabbySelector } from '@/ui/store';
 import { useWhitelistStore } from '@/ui/state/whitelist';
 import { groupBy } from 'lodash';
 import { findAccountByPriority, filterMyAccounts } from '@/utils/account';
 
 import type { Account } from '@/background/service/preference';
-import { VerifyPwdForNonWhitelisted } from '@/ui/component/Whitelist/Modal';
 import styles from './TabImported.module.css';
 
 const isTab = getUiType().isTab;

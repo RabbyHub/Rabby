@@ -1,17 +1,13 @@
-import {
-  MarketData,
-  PositionAndOpenOrder,
-  usePerpsStore,
-} from '@/ui/state/perps';
+import { usePerpsStore } from '@/ui/state/perps';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
-import { formatUsdValue, sleep, splitNumberByStep } from '@/ui/utils';
-import { Button, message, Modal, Table, Tooltip } from 'antd';
-import { ColumnType } from 'antd/lib/table';
+import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
+import { Button, Modal, Tooltip } from 'antd';
+import { ColumnType } from 'antd/es/table';
 import clsx from 'clsx';
+import { cn } from '@/ui/utils/cn';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CommonTable } from '../CommonTable';
 import BigNumber from 'bignumber.js';
-import { ReactComponent as RcIconAlarmCC } from '@/ui/assets/perps/icon-alarm-cc.svg';
 import {
   calculateDistanceToLiquidation,
   formatPerpsPct,
@@ -19,13 +15,9 @@ import {
 import { RcIconEditCC } from '@/ui/assets/desktop/common';
 import { EditMarginModal } from '../../../modal/EditMarginModal';
 import { useMemoizedFn } from 'ahooks';
-import { getPerpsSDK } from '@/ui/views/Perps/sdkManager';
 import { Trans, useTranslation } from 'react-i18next';
-import { usePerpsPosition } from '@/ui/views/Perps/hooks/usePerpsPosition';
-import { noop, set } from 'lodash';
 import { PerpsBlueBorderedButton } from '@/ui/views/Perps/components/BlueBorderedButton';
 import { useThemeMode } from '@/ui/hooks/usePreference';
-import * as Sentry from '@sentry/browser';
 import { ClosePositionModal } from '../../../modal/ClosePositionModal';
 import { PositionTpSlModal } from '../../../modal/PositionTpSlModal';
 import {
@@ -35,7 +27,6 @@ import {
   collectPositionTpSlOrders,
   findNearestTpSlOrder,
 } from '../../../positionTpSl';
-import { DistanceRiskTag } from './DistanceRiskTag';
 import { InlineLimitClose } from './InlineLimitClose';
 import { usePerpsProPosition } from '../../../hooks/usePerpsProPosition';
 import { LeverageModal } from '../../TradingPanel/components';
@@ -226,7 +217,7 @@ export const PositionsInfo: React.FC = () => {
     const modal = Modal.info({
       width: 400,
       closable: false,
-      maskClosable: true,
+      mask: { closable: true },
       centered: true,
       title: null,
       icon: null,
@@ -454,7 +445,6 @@ export const PositionsInfo: React.FC = () => {
             <div className="flex items-center gap-[4px]">
               {new BigNumber(record.liquidationPx).gt(0) ? (
                 <Tooltip
-                  overlayClassName="rectangle"
                   title={
                     record.direction === 'Long'
                       ? t('page.perpsPro.userInfo.distanceRiskTag.goingDown', {
@@ -578,7 +568,7 @@ export const PositionsInfo: React.FC = () => {
           const isGain = Number(record.sinceOpenFunding) < 0;
           return (
             <div
-              className={clsx(
+              className={cn(
                 'text-[12px] leading-[14px]  text-rb-neutral-foot',
                 isGain ? 'text-rb-green-default' : 'text-rb-red-default'
               )}

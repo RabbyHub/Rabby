@@ -8,7 +8,7 @@
   background: var(--r-neutral-card-1, #fff);
 }
 
-.footer :global(.ant-btn) {
+.footer :global(.rabby-button-root) {
   width: 100%;
   height: 48px;
 }

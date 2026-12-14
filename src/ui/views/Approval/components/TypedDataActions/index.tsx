@@ -25,8 +25,7 @@ import CreateKey from '../TextActions/CreateKey';
 import VerifyAddress from '../TextActions/VerifyAddress';
 import BatchSellNFT from './BatchSellNFT';
 import BatchPermit2 from './BatchPermit2';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { ReactComponent as IconQuestionMark } from 'ui/assets/sign/question-mark.svg';
+import { DecodeTooltip } from '@/ui/views/Approval/components/DecodeTooltip';
 import clsx from 'clsx';
 import { NoActionAlert } from '../NoActionAlert/NoActionAlert';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
@@ -36,7 +35,7 @@ import CoboSafeModificationDelegatedAddress from './CoboSafeModificationDelegate
 import CoboSafeModificationTokenApproval from './CoboSafeModificationTokenApproval';
 import { CommonAction } from '../CommonAction';
 import { ActionWrapper } from '../ActionWrapper';
-import { CHAINS, CHAINS_ENUM, Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { OriginInfo } from '../OriginInfo';
 import { Card } from '../Card';
 import { MessageWrapper, SignMessageContent } from '../TextActions';
@@ -52,6 +51,7 @@ import { Copy } from 'ui/component';
 import { SignMessageHighlightToken } from '../signMessageHighlighter';
 import { SignMessageAddressDataMap } from '../signMessageAddressData';
 import { SecurityEngineScopeProvider } from '@/ui/state/securityEngine';
+import { getEthChain } from '@/utils/chain';
 
 export interface MultiActionProps {
   actionList: ParsedTypedDataActionData[] | ParsedTransactionActionData[];
@@ -104,10 +104,7 @@ const ActionItem = ({
         <div className="left">
           <span>{actionName}</span>
           {isUnknown && (
-            <TooltipWithMagnetArrow
-              inApproval
-              placement="bottom"
-              overlayClassName="rectangle w-[max-content] decode-tooltip"
+            <DecodeTooltip
               title={
                 <NoActionAlert
                   account={account}
@@ -117,9 +114,7 @@ const ActionItem = ({
                   }}
                 />
               }
-            >
-              <IconQuestionMark className="w-14 text-r-neutral-foot ml-2 mt-2" />
-            </TooltipWithMagnetArrow>
+            />
           )}
         </div>
         <div className="right">
@@ -316,7 +311,7 @@ const ActionItem = ({
 const Actions = ({
   data,
   requireData,
-  chain = CHAINS[CHAINS_ENUM.ETH],
+  chain = getEthChain(),
   engineResults,
   raw,
   copyMessage,

@@ -88,7 +88,6 @@ const HistoryItem = ({
       <div className="text-14 font-medium text-r-neutral-title-1 flex items-center gap-4 justify-center">
         {source === 'gas_account_airdrop' && (
           <Tooltip
-            overlayClassName={clsx('rectangle')}
             align={{ targetOffset: [0, 0] }}
             title="Gas Reward for active users"
           >
@@ -114,8 +113,20 @@ const LoadingItem = ({ borderT }: { borderT: boolean }) => {
         'px-16 h-[48px]'
       )}
     >
-      <Skeleton.Input className="rounded w-[68px] h-[16px]" active />
-      <Skeleton.Input className="rounded w-[40px] h-[16px]" active />
+      <Skeleton.Input
+        classNames={{
+          root: 'rounded w-[68px] h-[16px]',
+          content: 'rounded w-[68px] h-[16px]',
+        }}
+        active
+      />
+      <Skeleton.Input
+        classNames={{
+          root: 'rounded w-[40px] h-[16px]',
+          content: 'rounded w-[40px] h-[16px]',
+        }}
+        active
+      />
     </div>
   );
 };

@@ -1,5 +1,14 @@
-import { Button, DrawerProps, Input, InputRef, Skeleton, Tooltip } from 'antd';
-import { ValidateStatus } from 'antd/lib/form/FormItem';
+import {
+  Button,
+  ConfigProvider,
+  DrawerProps,
+  Input,
+  InputRef,
+  Skeleton,
+  Tooltip,
+} from 'antd';
+import { NO_SLOT_CLASSES } from '@/ui/style/antdTheme';
+import { ValidateStatus } from 'antd/es/form/FormItem';
 import {
   GasAccountCheckResult,
   GasLevel,
@@ -8,11 +17,7 @@ import {
 } from 'background/service/openapi';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
-import {
-  MINIMUM_GAS_LIMIT,
-  L2_ENUMS,
-  CAN_ESTIMATE_L1_FEE_CHAINS,
-} from 'consts';
+import { MINIMUM_GAS_LIMIT, CAN_ESTIMATE_L1_FEE_CHAINS } from 'consts';
 import React, {
   useCallback,
   useEffect,
@@ -21,12 +26,10 @@ import React, {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useDebounce } from 'react-use';
+import { useDebounceEffect } from 'ahooks';
 import { ReactComponent as IconInfoSVG } from 'ui/assets/info-cc.svg';
 import { Popup } from 'ui/component';
-import { TooltipWithMagnetArrow } from 'ui/component/Tooltip/TooltipWithMagnetArrow';
 import {
-  formatGasCostUsd,
   formatTokenAmount,
   formatGasHeaderUsdValue,
   formatGasAccountUSDValue,
@@ -59,7 +62,7 @@ import {
 } from './GasSelector/gasCardStyles';
 import { getUiType, useHover, useWallet } from '@/ui/utils';
 import IconUnknown from '@/ui/assets/token-default.svg';
-import { noop } from 'lodash';
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
 
 export interface GasSelectorResponse extends GasLevel {
   gasLimit: number;
@@ -255,7 +258,7 @@ const GasSelectorHeader = ({
           });
       return list.find((item) => item.level === 'custom')!;
     },
-    []
+    [chain, tx, wallet]
   );
 
   const engineResultMap = useMemo(() => {
@@ -387,7 +390,7 @@ const GasSelectorHeader = ({
     return formatGasAccountUSDValue(n || '0');
   }, []);
 
-  useDebounce(
+  useDebounceEffect(
     () => {
       if (
         checkGasLevelIsNotEnough &&
@@ -395,7 +398,6 @@ const GasSelectorHeader = ({
         directSubmit &&
         isReady
       ) {
-        let init = true;
         ['slow', 'normal', 'fast'].forEach((level) => {
           const selectedGas = gasList.find((e) => e.level === level);
           checkGasLevelIsNotEnough(
@@ -414,21 +416,14 @@ const GasSelectorHeader = ({
             'native'
           )
             .then((arr) => {
-              if (init) {
-                setGasIsNotEnough((pre) => ({ ...pre, [level]: arr[0] }));
-              }
+              setGasIsNotEnough((pre) => ({ ...pre, [level]: arr[0] }));
             })
             .catch((e) => {
               console.log('checkGasLevelIsNotEnough native gas error', e);
             });
         });
-
-        return () => {
-          init = false;
-        };
       }
     },
-    100,
     [
       isReady,
       directSubmit,
@@ -439,7 +434,8 @@ const GasSelectorHeader = ({
       chainId,
       isCancel,
       isSpeedUp,
-    ]
+    ],
+    { wait: 100 }
   );
 
   const handleConfirmGas = () => {
@@ -645,7 +641,7 @@ const GasSelectorHeader = ({
     setLoadingGasEstimated(true);
   }, [customGas]);
 
-  useDebounce(
+  useDebounceEffect(
     () => {
       if (isReady || !isFirstTimeLoad) {
         if (customGas === undefined) return;
@@ -666,8 +662,8 @@ const GasSelectorHeader = ({
         });
       }
     },
-    200,
-    [customGas]
+    [customGas],
+    { wait: 200 }
   );
 
   useEffect(() => {
@@ -788,8 +784,20 @@ const GasSelectorHeader = ({
   if (!isReady && isFirstTimeLoad) {
     return (
       <div className="flex items-center justify-between mb-10 h-24">
-        <Skeleton.Input className="rounded w-[130px] h-[20px]" active />
-        <Skeleton.Input className="rounded w-[100px] h-[20px]" active />
+        <Skeleton.Input
+          classNames={{
+            root: 'rounded w-[130px] h-[20px]',
+            content: 'rounded w-[130px] h-[20px]',
+          }}
+          active
+        />
+        <Skeleton.Input
+          classNames={{
+            root: 'rounded w-[100px] h-[20px]',
+            content: 'rounded w-[100px] h-[20px]',
+          }}
+          active
+        />
       </div>
     );
   }
@@ -871,8 +879,8 @@ const GasSelectorHeader = ({
                     </span>
                   </div>
                   <Tooltip
-                    overlayClassName="rectangle max-w-max"
-                    visible={isGasAccountHovering}
+                    classNames={{ root: 'max-w-max' }}
+                    open={isGasAccountHovering}
                     title={
                       <>
                         <div>{t('page.signTx.gasAccount.description')}</div>
@@ -942,16 +950,16 @@ const GasSelectorHeader = ({
                   {chain.needEstimateGas &&
                     !CAN_ESTIMATE_L1_FEE_CHAINS.includes(chain.enum) && (
                       <span className="relative ml-6">
-                        <TooltipWithMagnetArrow
-                          inApproval
+                        <Tooltip
+                          align={APPROVAL_TOOLTIP_ALIGN}
                           title={t('page.signTx.l2GasEstimateTooltip')}
-                          className="rectangle w-[max-content]"
+                          classNames={{ root: 'w-[max-content]' }}
                         >
                           <img
                             src={IconQuestionMark}
                             className="cursor-pointer w-14"
                           />
-                        </TooltipWithMagnetArrow>
+                        </Tooltip>
                       </span>
                     )}
                 </div>
@@ -989,12 +997,12 @@ const GasSelectorHeader = ({
       </div>
       <Popup
         isNew
-        height={'auto'}
-        visible={modalVisible}
+        size={'auto'}
+        open={modalVisible}
         title={t('page.signTx.gasSelectorTitle')}
         className={clsx('gas-modal', uiType.isPop && 'is-popup')}
         onCancel={handleClosePopup}
-        destroyOnClose
+        destroyOnHidden
         closable
         isSupportDarkMode
         getContainer={getContainer}
@@ -1043,7 +1051,6 @@ const GasSelectorHeader = ({
             {t('page.signTx.gasPriceTitle')}
           </div>
           <Tooltip
-            overlayClassName="rectangle"
             title={
               disabled ? t('page.signTx.gasNotRequireForSafeTransaction') : null
             }
@@ -1085,14 +1092,13 @@ const GasSelectorHeader = ({
                               : selectedGas?.level === item.level
                           }
                           min={0}
-                          bordered={false}
+                          variant="borderless"
                           disabled={disabled}
                         />
                       )
                     ) : (
                       <Tooltip
                         title={new BigNumber(item.price / 1e9).toFixed()}
-                        overlayClassName={clsx('rectangle')}
                       >
                         <div>
                           {new BigNumber(item.price / 1e9)
@@ -1106,7 +1112,10 @@ const GasSelectorHeader = ({
                     {item.level === 'custom' ? (
                       notSelectCustomGasAndIsNil ? null : isLoadingGas ? (
                         <Skeleton.Input
-                          className="w-[44px] h-[12px] rounded"
+                          classNames={{
+                            root: 'w-[44px] h-[12px] rounded',
+                            content: 'w-[44px] h-[12px] rounded',
+                          }}
                           active
                         />
                       ) : (
@@ -1165,7 +1174,6 @@ const GasSelectorHeader = ({
                         <li>{t('page.signTx.eip1559Desc2')}</li>
                       </ol>
                     }
-                    overlayClassName="rectangle"
                   >
                     <IconInfoSVG className="mt-2 ml-2 text-r-neutral-foot" />
                   </Tooltip>
@@ -1176,28 +1184,30 @@ const GasSelectorHeader = ({
                       ? t('page.signTx.maxPriorityFeeDisabledAlert')
                       : undefined
                   }
-                  overlayClassName="rectangle"
                 >
                   <div className="priority-slider-body">
-                    <Input
-                      onFocus={(e) => e.target.select()}
-                      value={
-                        maxPriorityFee && typeof maxPriorityFee === 'number'
-                          ? new BigNumber(maxPriorityFee).toFormat({
-                              decimalSeparator: '.',
-                            })
-                          : maxPriorityFee
-                      }
-                      onChange={(e) =>
-                        handleMaxPriorityFeeChange(e.target.value)
-                      }
-                      prefixCls="priority-slider-input h-[52px]"
-                      type="number"
-                      min={0}
-                      max={priorityFeeMax}
-                      step={0.01}
-                      disabled={isSelectCustom && isNilCustomGas}
-                    />
+                    {/* Its own prefixCls keeps this input out of antd's and the project's input styles, so it drops the global input classes too. */}
+                    <ConfigProvider input={NO_SLOT_CLASSES}>
+                      <Input
+                        onFocus={(e) => e.target.select()}
+                        value={
+                          maxPriorityFee && typeof maxPriorityFee === 'number'
+                            ? new BigNumber(maxPriorityFee).toFormat({
+                                decimalSeparator: '.',
+                              })
+                            : maxPriorityFee
+                        }
+                        onChange={(e) =>
+                          handleMaxPriorityFeeChange(e.target.value)
+                        }
+                        prefixCls="priority-slider-input h-[52px]"
+                        type="number"
+                        min={0}
+                        max={priorityFeeMax}
+                        step={0.01}
+                        disabled={isSelectCustom && isNilCustomGas}
+                      />
+                    </ConfigProvider>
                   </div>
                 </Tooltip>
               </div>
@@ -1249,12 +1259,11 @@ export const GasMethod = (props: {
   } = props;
   return (
     <Tooltip
-      overlayClassName="rectangle"
       title={tips}
-      visible={tips ? undefined : false}
+      open={tips ? undefined : false}
       placement="topLeft"
       align={{
-        offset: [-4, 0],
+        offset: [-4, -8],
       }}
     >
       <div

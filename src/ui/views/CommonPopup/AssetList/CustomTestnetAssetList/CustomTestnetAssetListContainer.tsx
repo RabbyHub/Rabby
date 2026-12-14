@@ -1,5 +1,5 @@
 import { useRabbySelector } from '@/ui/store';
-import { isSameAddress, useWallet } from '@/ui/utils';
+import { useWallet } from '@/ui/utils';
 import { useRequest } from 'ahooks';
 import { InputRef } from 'antd';
 import React, { useMemo } from 'react';

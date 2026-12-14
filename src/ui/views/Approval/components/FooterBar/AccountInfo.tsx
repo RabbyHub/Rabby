@@ -5,7 +5,7 @@ import useCurrentBalance from '@/ui/hooks/useCurrentBalance';
 import { splitNumberByStep, useWallet } from '@/ui/utils';
 import clsx from 'clsx';
 import React from 'react';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useBrandIcon } from '@/ui/hooks/useBrandIcon';
@@ -88,9 +88,9 @@ export const AccountInfo: React.FC<Props> = ({
           <img src={brandIcon} className="w-18 h-18" />
 
           <Tooltip
-            overlayClassName="rectangle w-[max-content]"
+            classNames={{ root: 'w-[max-content]' }}
             title={nickname}
-            trigger={enableTooltip ? 'hover' : ''}
+            trigger={enableTooltip ? 'hover' : []}
           >
             <div
               ref={nicknameRef}

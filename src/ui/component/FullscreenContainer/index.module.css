@@ -28,10 +28,10 @@
   & :global(.ant-drawer-bottom) {
     position: absolute;
   }
-  & :global(.ant-drawer-mask) {
+  & :global(.rabby-drawer-mask) {
     border-radius: 8px;
   }
-  & :global(.custom-popup .ant-drawer-content) {
+  & :global(.custom-popup .rabby-drawer-section) {
     border-radius: 8px;
   }
 }

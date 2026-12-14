@@ -13,7 +13,7 @@ import {
   PortfolioItemNft,
   PortfolioItemToken,
 } from '@rabby-wallet/rabby-api/dist/types';
-import { formatUsdValue, splitNumberByStep } from '@/ui/utils/number';
+import { formatUsdValue } from '@/ui/utils/number';
 import LabelWithIcon from './LabelWithIcons';
 import { TokenAvatar } from './TokenAvatar';
 

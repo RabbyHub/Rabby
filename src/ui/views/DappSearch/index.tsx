@@ -1,7 +1,7 @@
 import { ReactComponent as RcIconSearch } from '@/ui/assets/dapp-search/cc-search.svg';
 import { splitNumberByStep, useWallet } from '@/ui/utils';
 import { findChainByEnum } from '@/utils/chain';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { BasicDappInfo } from '@rabby-wallet/rabby-api/dist/types';
 import {
   useDebounce,
@@ -174,6 +174,12 @@ export const DappSearchPage = () => {
                   if (v === debouncedSearchValue) {
                     reloadAsync();
                   }
+                }}
+                classNames={{
+                  input: styles.input,
+                  prefix: 'mr-12',
+                  clear: 'text-r-neutral-foot',
+                  button: { root: styles.searchBtn },
                 }}
               />
             </div>

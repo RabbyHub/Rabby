@@ -5,7 +5,7 @@ import { useHistory } from 'react-router-dom';
 import { isSameAddress, useWallet } from '@/ui/utils';
 import { AccountItem } from '@/ui/component/AccountSelector/AccountItem';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
-import './confirmPopup.less';
+import './confirmPopup.css';
 import { UI_TYPE } from '@/constant/ui';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -29,7 +29,7 @@ export const useRepeatImportConfirm = () => {
     dispatch.addressManagement.getHilightedAddressesAsync().then(() => {
       dispatch.accountToDisplay.getAllAccountsToDisplay();
     });
-  }, []);
+  }, [dispatch.accountToDisplay, dispatch.addressManagement]);
   const show = async ({ address, type }: { address: string; type: string }) => {
     const account = accountsList.find(
       (item) => isSameAddress(item.address, address) && item.type === type
@@ -71,7 +71,7 @@ export const useRepeatImportConfirm = () => {
         cancelText: t('global.Cancel'),
         width: 360,
         centered: true,
-        autoFocusButton: null,
+        focusable: { autoFocusButton: null },
         className: 'confirm-modal',
       }).destroy;
     }

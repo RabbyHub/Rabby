@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Account } from 'background/service/preference';
-import { CHAINS, WALLETCONNECT_STATUS_MAP, EVENTS, CHAINS_ENUM } from 'consts';
+import { WALLETCONNECT_STATUS_MAP, EVENTS, CHAINS_ENUM } from 'consts';
 import {
   bindApproval,
   useApproval,

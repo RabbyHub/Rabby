@@ -3,7 +3,7 @@ import { DEX } from '@/constant';
 import { useSwapStore } from '@/ui/state/swap';
 import { wallet } from '@/ui/wallet';
 import { findChain } from '@/utils/chain';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 
 jest.mock('webextension-polyfill', () => ({

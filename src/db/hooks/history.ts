@@ -1,9 +1,14 @@
 import type { Account } from '@/background/service/preference';
 import { UI_TYPE } from '@/constant/ui';
+import { useWhitelistStore } from '@/ui/state/whitelist';
 import { useWallet } from '@/ui/utils';
-import { isSupportDBAccount } from '@/utils/account';
+import { filterMyAccounts, isSupportDBAccount } from '@/utils/account';
 import { findChain } from '@/utils/chain';
-import { markGasDepositTxs, transformToHistory } from '@/utils/history';
+import {
+  isHiddenByScamFilter,
+  markGasDepositTxs,
+  transformToHistory,
+} from '@/utils/history';
 import { useInfiniteScroll, useRequest } from 'ahooks';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { last, sortBy } from 'lodash';
@@ -59,6 +64,25 @@ export const useQueryDbHistory = (options: {
     account,
   ]);
 
+  // Small txs from the whitelist or the user's own addresses are not spam.
+  const whitelist = useWhitelistStore((state) => state.whitelists);
+  const { data: myAddresses } = useRequest(
+    async () => {
+      const accounts = await wallet.getAllVisibleAccountsArray();
+      return accounts
+        .filter((item) => filterMyAccounts(item).isMyImported)
+        .map((item) => item.address);
+    },
+    { ready: !!isFilterScam }
+  );
+  const trustedSigners = useMemo(
+    () =>
+      new Set(
+        [...whitelist, ...(myAddresses || [])].map((item) => item.toLowerCase())
+      ),
+    [whitelist, myAddresses]
+  );
+
   // Keyed so a new account or filter starts again from the first page
   // without an effect.
   const dbQueryKey = [
@@ -80,6 +104,7 @@ export const useQueryDbHistory = (options: {
     return historyDbService.queryRecent({
       address: account.address,
       isFilterScam,
+      trustedSigners,
       serverChainId,
       limit: dbLimit,
     });
@@ -87,6 +112,7 @@ export const useQueryDbHistory = (options: {
     isSupportAccount,
     account?.address,
     isFilterScam,
+    trustedSigners,
     serverChainId,
     dbLimit,
   ]);
@@ -153,14 +179,14 @@ export const useQueryDbHistory = (options: {
     return data.filter((item) => {
       let flag = true;
       if (isFilterScam) {
-        flag = !item.is_scam && !item.is_small_tx;
+        flag = !isHiddenByScamFilter(item, trustedSigners);
       }
       if (serverChainId) {
         flag = flag && item.chain === serverChainId;
       }
       return flag;
     });
-  }, [apiHistory, apiQueryKey, isFilterScam, serverChainId]);
+  }, [apiHistory, apiQueryKey, isFilterScam, trustedSigners, serverChainId]);
 
   const result = useMemo(() => {
     if (isSupportAccount) {

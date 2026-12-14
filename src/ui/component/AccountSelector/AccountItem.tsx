@@ -3,7 +3,6 @@ import clsx from 'clsx';
 import {
   BRAND_ALIAN_TYPE_TEXT,
   KEYRING_CLASS,
-  KEYRING_TYPE,
   KEYRING_TYPE_TEXT,
   WALLET_BRAND_CONTENT,
 } from 'consts';
@@ -27,7 +26,7 @@ import { splitNumberByStep, useAlias, useCexId } from 'ui/utils';
 import { ReactComponent as RcWhitelistGuardBordered } from '@/ui/assets/component/whitelist-guard-bordered.svg';
 import { ReactComponent as IconEditPen } from 'ui/assets/edit-pen-cc.svg';
 import type { Exchange } from '@/ui/state/exchange';
-import { useForm } from 'antd/lib/form/Form';
+import { useForm } from 'antd/es/form/Form';
 import { cn } from '@/ui/utils/cn';
 import styles from './AccountItem.module.css';
 
@@ -145,7 +144,7 @@ export const AccountItem = memo(
       const { destroy } = Popup.info({
         title: t('page.addressDetail.edit-memo-title'),
         isSupportDarkMode: true,
-        height: 215,
+        size: 215,
         isNew: true,
         getContainer,
         content: (
@@ -201,7 +200,7 @@ export const AccountItem = memo(
               <div className="text-center flex gap-x-16">
                 <Button
                   size="large"
-                  type="ghost"
+                  ghost
                   onClick={() => destroy()}
                   className={clsx(
                     'w-[200px]',
@@ -244,7 +243,7 @@ export const AccountItem = memo(
         onClick={handleClick}
       >
         <Tooltip
-          overlayClassName="rectangle addressType__tooltip"
+          classNames={{ root: 'addressType__tooltip' }}
           placement="topRight"
           title={
             !showWhitelistIcon
@@ -262,7 +261,7 @@ export const AccountItem = memo(
             />
             {showWhitelistIcon ? (
               <Tooltip
-                overlayClassName="rectangle addressType__tooltip"
+                classNames={{ root: 'addressType__tooltip' }}
                 title="Whitelist Address"
               >
                 <div className="absolute w-[18px] h-[18px] whitelist-guard-bordered-view text-r-blue-default">

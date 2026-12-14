@@ -1,6 +1,5 @@
 import React, { ReactNode } from 'react';
 import { cn } from '@/ui/utils/cn';
-import styles from './index.module.css';
 
 interface FieldProps {
   children: ReactNode;
@@ -22,9 +21,11 @@ const Field = ({
   return (
     <div
       className={cn(
-        styles.field,
         'field flex justify-between items-center',
         'px-12 py-0 min-h-[56px] bg-white rounded-[6px]',
+        // Gap between stacked Fields. `:where()` keeps its specificity at 0,
+        // so a caller's own `mt-*` / `my-*` still wins.
+        '[:where(&+&)]:mt-12',
         className
       )}
       onClick={onClick}

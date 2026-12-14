@@ -1,11 +1,10 @@
 import { KEYRING_CATEGORY } from '@/constant';
 import { Checkbox, Popup } from '@/ui/component';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { useAccount } from '@/ui/store-hooks';
+import { Tooltip } from 'antd';
 import { useWallet } from '@/ui/utils';
-import { CHAINS, CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { TxPushType } from '@rabby-wallet/rabby-api/dist/types';
-import { useRequest } from 'ahooks';
+import { useMemoizedFn, useRequest } from 'ahooks';
 import clsx from 'clsx';
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -47,10 +46,7 @@ export const BroadcastMode = ({
   const wallet = useWallet();
   useDocumentClass(styles.globalActive);
   const { data: supportedPushType } = useRequest(
-    () =>
-      wallet.openapi.gasSupportedPushType(
-        findChainByEnum(chain)!.serverId || CHAINS[chain]?.serverId
-      ),
+    () => wallet.openapi.gasSupportedPushType(findChainByEnum(chain)!.serverId),
     {
       refreshDeps: [chain],
     }
@@ -104,7 +100,15 @@ export const BroadcastMode = ({
       result.low_gas.tips = t('page.signTx.BroadcastMode.tips.notSupported');
     }
     return result;
-  }, [supportedPushType, account?.type]);
+  }, [
+    supportedPushType,
+    account?.type,
+    hasCustomRPC,
+    isCancel,
+    isGasTopUp,
+    isSpeedUp,
+    t,
+  ]);
 
   useEffect(() => {
     if (value?.type && disabledMap[value.type]?.disabled) {
@@ -152,7 +156,7 @@ export const BroadcastMode = ({
 
   const selectedOption = options.find((option) => option.value === value.type);
 
-  const handleSelect = React.useCallback((option: typeof options[0]) => {
+  const handleSelect = useMemoizedFn((option: typeof options[0]) => {
     if (option.disabled) {
       return;
     }
@@ -162,7 +166,7 @@ export const BroadcastMode = ({
         option.value === 'low_gas' ? deadlineOptions[1]?.value : undefined,
     });
     setDrawerVisible(false);
-  }, []);
+  });
 
   return (
     <>
@@ -218,10 +222,10 @@ export const BroadcastMode = ({
       <Popup
         isNew
         placement="bottom"
-        height="265px"
-        visible={drawerVisible}
+        size="265px"
+        open={drawerVisible}
         onClose={() => setDrawerVisible(false)}
-        maskClosable
+        mask={{ closable: true }}
         closable
         title={t('page.signTx.BroadcastMode.title')}
         className="broadcast-mode-popup"
@@ -229,15 +233,14 @@ export const BroadcastMode = ({
       >
         <div className={styles.optionList}>
           {options.map((option) => (
-            <TooltipWithMagnetArrow
-              inApproval
+            <Tooltip
               title={option.tips || ''}
-              className="rectangle w-[max-content]"
+              classNames={{ root: 'w-[max-content]' }}
               align={{
-                offset: [0, 34],
+                offset: [0, 26],
               }}
               placement="top"
-              arrowPointAtCenter
+              arrow={{ pointAtCenter: true }}
               key={option.value}
             >
               <div
@@ -261,7 +264,7 @@ export const BroadcastMode = ({
                   />
                 </div>
               </div>
-            </TooltipWithMagnetArrow>
+            </Tooltip>
           ))}
         </div>
       </Popup>

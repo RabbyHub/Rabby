@@ -1,6 +1,6 @@
 import clsx from 'clsx';
+import type { TooltipProps } from 'antd';
 import React from 'react';
-import type { TooltipV6Placement } from '@/ui/component/Tooltip/TooltipV6';
 import { PerpsTooltip } from '../PerpsTooltip';
 
 export const DashedUnderlineText = React.forwardRef<
@@ -10,7 +10,7 @@ export const DashedUnderlineText = React.forwardRef<
     needCursor?: boolean;
     tooltipText?: string | (() => React.ReactNode);
     /** Which side of the text the tooltip opens on (default `top`). */
-    tooltipPlacement?: TooltipV6Placement;
+    tooltipPlacement?: TooltipProps['placement'];
     className?: string;
   } & React.HTMLAttributes<HTMLSpanElement>
 >(

@@ -1,21 +1,15 @@
 /* eslint "react-hooks/exhaustive-deps": ["error"] */
 /* eslint-enable react-hooks/exhaustive-deps */
 import React, { useMemo, forwardRef, HTMLAttributes } from 'react';
-import { CHAINS_ENUM, Chain } from '@debank/common';
+import { CHAINS_ENUM, Chain } from '@/types/chain';
 import { Tooltip } from 'antd';
 import clsx from 'clsx';
 import { useRabbySelector } from '@/ui/store';
 import ChainIcon from '../../ChainIcon';
 import IconCheck from 'ui/assets/check-2.svg';
-import IconPinned, {
-  ReactComponent as RcIconPinned,
-} from 'ui/assets/icon-pinned.svg';
-import IconPinnedFill, {
-  ReactComponent as RcIconPinnedFill,
-} from 'ui/assets/icon-pinned-fill.svg';
-import IconChainBalance, {
-  ReactComponent as RcIconChainBalance,
-} from 'ui/assets/chain-select/chain-balance.svg';
+import { ReactComponent as RcIconPinned } from 'ui/assets/icon-pinned.svg';
+import { ReactComponent as RcIconPinnedFill } from 'ui/assets/icon-pinned-fill.svg';
+import { ReactComponent as RcIconChainBalance } from 'ui/assets/chain-select/chain-balance.svg';
 import { ReactComponent as RcIconWarningCC } from '@/ui/assets/riskWarning-cc.svg';
 
 import { formatUsdValue } from '@/ui/utils';
@@ -91,10 +85,9 @@ export const SelectChainItem = forwardRef(
       <Tooltip
         trigger={['click', 'hover']}
         mouseEnterDelay={3}
-        overlayClassName={clsx('rectangle')}
         placement="top"
         title={finalDisabledTips}
-        visible={disabled ? undefined : false}
+        open={disabled ? undefined : false}
         align={{ targetOffset: [0, -30] }}
       >
         <div
@@ -136,6 +129,7 @@ export const SelectChainItem = forwardRef(
                           : ''
                       }
                       showCustomRPCToolTip
+                      showChainNameTooltip={false}
                     />
                   ) : (
                     <img

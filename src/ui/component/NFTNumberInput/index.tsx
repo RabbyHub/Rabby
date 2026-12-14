@@ -2,7 +2,7 @@ import React, { forwardRef, useImperativeHandle, useRef } from 'react';
 import { Input, Tooltip, InputRef as AntdInputRef } from 'antd';
 import clsx from 'clsx';
 import { NFTItem } from '@/background/service/openapi';
-import './style.less';
+import './style.css';
 import { useTranslation } from 'react-i18next';
 
 interface Props {
@@ -69,9 +69,8 @@ const NumberInput = forwardRef<InputRef, Props>(
           ref={inputEl}
         />
         <Tooltip
-          overlayClassName="rectangle"
           placement="bottomRight"
-          arrowPointAtCenter
+          arrow={{ pointAtCenter: true }}
           title={
             nftItem.is_erc1155
               ? t('component.NFTNumberInput.erc1155Tips', {

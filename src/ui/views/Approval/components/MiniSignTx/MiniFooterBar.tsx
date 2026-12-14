@@ -3,14 +3,13 @@ import { useThemeMode } from '@/ui/hooks/usePreference';
 import { useSecurityEngineStore } from '@/ui/state/securityEngine';
 import { useShallow } from 'zustand/react/shallow';
 import { useWallet } from '@/ui/utils';
-import { findChain } from '@/utils/chain';
-import { Chain } from '@debank/common';
+import { findChain, getEthChain } from '@/utils/chain';
+import { Chain } from '@/types/chain';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import { Level } from '@rabby-wallet/rabby-security-engine/dist/rules';
 import { ConnectedSite } from 'background/service/permission';
 import clsx from 'clsx';
 import {
-  CHAINS,
   INTERNAL_REQUEST_ORIGIN,
   KEYRING_CLASS,
   SecurityEngineLevel,
@@ -163,9 +162,9 @@ export const MiniFooterBar: React.FC<Props> = ({
 
   const currentChain = useMemo(() => {
     if (origin === INTERNAL_REQUEST_ORIGIN) {
-      return props.chain || CHAINS.ETH;
+      return props.chain || getEthChain();
     } else {
-      if (!connectedSite) return CHAINS.ETH;
+      if (!connectedSite) return getEthChain();
       return findChain({
         enum: connectedSite.chain,
       })!;
@@ -209,7 +208,7 @@ export const MiniFooterBar: React.FC<Props> = ({
         site && setConnectedSite(site);
       });
     }
-  }, [origin]);
+  }, [origin, wallet]);
 
   React.useEffect(() => {
     init();

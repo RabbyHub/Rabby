@@ -1,8 +1,3 @@
-import {
-  TokenItem,
-  TxHistoryItem,
-  TxHistoryResult,
-} from '@rabby-wallet/rabby-api/dist/types';
 import { EntityTable } from 'dexie';
 
 export interface SyncItemRow {

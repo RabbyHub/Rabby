@@ -1,13 +1,13 @@
 import { Account } from '@/background/service/preference';
 import { DEX, KEYRING_TYPE } from '@/constant';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
-import { useRabbySelector } from '@/ui/store';
 import { useSwapStore } from '@/ui/state/swap';
-import { formatAmount, useWallet, WalletControllerType } from '@/ui/utils';
+import { useWallet, WalletControllerType } from '@/ui/utils';
 import { waitForTxCompleted } from '@/ui/utils/transaction';
+import { completeLocalTxOnReceipt } from '@/ui/utils/completeLocalTxOnReceipt';
 import { useGasAccountSign } from '@/ui/views/GasAccount/hooks';
 import { findChain } from '@/utils/chain';
-import { Chain, CHAINS_ENUM } from '@debank/common';
+import { Chain, CHAINS_ENUM } from '@/types/chain';
 import {
   ExplainTxResponse,
   TokenItem,
@@ -29,7 +29,6 @@ import {
 import { twoStepChains } from '../../Swap/hooks/twoStepSwap';
 import { DEFAULT_MAX_GAS_COST, DEFAULT_PRICE_IMPACT } from '../constant';
 import { sendTransaction } from '@/ui/utils/sendTransaction';
-export { FailedCode } from '@/ui/utils/sendTransaction';
 
 const TASK_CANCELLED_ERROR_NAME = 'BatchSwapTaskCancelled';
 
@@ -497,6 +496,13 @@ export const useBatchSwapTask = (options: {
                       hash: result.txHash,
                       wallet,
                       chainServerId: options.chain.serverId,
+                      // the next tx (swap after approve, or the next token)
+                      // is pre-executed right away with local pending txs
+                      onReceipt: completeLocalTxOnReceipt({
+                        wallet,
+                        address: options.account.address,
+                        chainId: options.chain.id,
+                      }),
                     });
                   } catch (e) {
                     throw new Error(
@@ -628,7 +634,7 @@ export const useBatchSwapTask = (options: {
       setCurrentToken(null);
       updateStatus('idle');
     },
-    [cancelRunningTasks, updateStatus]
+    [cancelRunningTasks, updateStatus, t]
   );
 
   const pause = React.useCallback(() => {
@@ -706,7 +712,12 @@ export const useBatchSwapTask = (options: {
       usd: totalUsd,
       amount: totalAmount,
     };
-  }, [statusDict, options.receiveToken?.id]);
+  }, [
+    statusDict,
+    options.receiveToken?.id,
+    options.receiveToken?.price,
+    slippage,
+  ]);
 
   const currentTaskIndex = React.useMemo(() => {
     return list.findIndex((item) => item.id === currentToken?.id);

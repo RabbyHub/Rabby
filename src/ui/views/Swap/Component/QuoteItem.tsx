@@ -1,8 +1,9 @@
-import { formatAmount, formatUsdValue, isSameAddress } from '@/ui/utils';
-import { CHAINS_ENUM } from '@debank/common';
+import { formatAmount, formatUsdValue } from '@/ui/utils';
+import { CHAINS_ENUM } from '@/types/chain';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { QuoteResult } from '@rabby-wallet/rabby-swap/dist/quote';
 import clsx from 'clsx';
+import { cn } from '@/ui/utils/cn';
 import React, { useMemo, useCallback, useEffect } from 'react';
 import { QuoteLogo } from './QuoteLogo';
 import BigNumber from 'bignumber.js';
@@ -17,11 +18,11 @@ import {
 } from '../hooks/quote';
 import { useSetQuoteVisible } from '../hooks';
 import { getTokenSymbol } from '@/ui/utils/token';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { useTranslation } from 'react-i18next';
 import { TokenWithChain } from '@/ui/component';
 import { Tooltip } from 'antd';
 import styles from './QuoteItem.module.css';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const GAS_USE_AMOUNT_LIMIT = 2_000_000;
 
@@ -200,15 +201,16 @@ export const DexQuoteItem = (
     quote?.toTokenAmount,
     quote?.toTokenDecimals,
     inSufficient,
-    receiveToken.decimals,
-    receiveToken.price,
-    receiveToken.symbol,
     preExecResult,
     isSdkDataPass,
     bestQuoteAmount,
     bestQuoteGasUsd,
     isBestQuote,
     sortIncludeGasFee,
+    dexId,
+    payAmount,
+    receiveToken,
+    t,
   ]);
 
   const gasFeeTooHigh = useMemo(() => {
@@ -258,6 +260,7 @@ export const DexQuoteItem = (
     gasFeeTooHigh,
     receiveToken,
     onSelect,
+    openSwapQuote,
   ]);
 
   const isWrapToken = useMemo(
@@ -283,18 +286,19 @@ export const DexQuoteItem = (
     return false;
   }, [onlyShow, gasFeeTooHigh, inSufficient, disabled]);
 
+  const { onlyShowErrorQuote, onErrQuote } = props;
   useEffect(() => {
-    if (isErrorQuote && props.onlyShowErrorQuote) {
-      props?.onErrQuote?.((e) => {
+    if (isErrorQuote && onlyShowErrorQuote) {
+      onErrQuote?.((e) => {
         return e.includes(dexId) ? e : [...e, dexId];
       });
     }
-    if (!props.onlyShowErrorQuote && !isErrorQuote) {
-      props?.onErrQuote?.((e) =>
+    if (!onlyShowErrorQuote && !isErrorQuote) {
+      onErrQuote?.((e) =>
         e.includes(dexId) ? e.filter((e) => e !== dexId) : e
       );
     }
-  }, [props.onlyShowErrorQuote, isErrorQuote, dexId, props?.onErrQuote]);
+  }, [onlyShowErrorQuote, isErrorQuote, dexId, onErrQuote]);
 
   if (!isErrorQuote && props.onlyShowErrorQuote) {
     return null;
@@ -306,16 +310,16 @@ export const DexQuoteItem = (
 
   return (
     <Tooltip
-      overlayClassName="rectangle w-[max-content]"
+      classNames={{ root: 'w-[max-content]' }}
       placement="top"
       title={
         gasFeeTooHigh
           ? t('page.swap.Gas-fee-too-high')
           : t('page.swap.insufficient-balance')
       }
-      visible={tooltipVisible}
-      align={{ offset: [0, 30] }}
-      arrowPointAtCenter
+      open={tooltipVisible}
+      align={{ offset: [0, 22] }}
+      arrow={{ pointAtCenter: true }}
     >
       <div
         onClick={onlyShow ? undefined : handleClick}
@@ -361,16 +365,17 @@ export const DexQuoteItem = (
                 {quoteProviderInfo.name}
               </span>
               {!!preExecResult?.shouldApproveToken && (
-                <TooltipWithMagnetArrow
-                  arrowPointAtCenter
-                  overlayClassName="rectangle w-[max-content]"
+                <Tooltip
+                  getPopupContainer={getParentPopupContainer}
+                  arrow={{ pointAtCenter: true }}
+                  classNames={{ root: 'w-[max-content]' }}
                   title={t('page.swap.need-to-approve-token-before-swap')}
                 >
                   <img
                     src={ImgLock}
                     className={clsx(props.combined ? 'h-14 w-14' : 'h-16 w-16')}
                   />
-                </TooltipWithMagnetArrow>
+                </Tooltip>
               )}
             </div>
             {/* receive token */}
@@ -404,7 +409,7 @@ export const DexQuoteItem = (
             <div className="flex items-center justify-between">
               <div className={clsx('flex items-center')}>
                 <div
-                  className={clsx(
+                  className={cn(
                     'inline-flex items-center gap-4 px-4',
                     gasFeeTooHigh && 'bg-r-red-light',
                     inSufficient && 'hidden'
@@ -484,12 +489,13 @@ export const DexQuoteItem = (
 function CheckedIcon({ size = 16 }: { size?: number }) {
   const { t } = useTranslation();
   return (
-    <TooltipWithMagnetArrow
-      arrowPointAtCenter
-      overlayClassName={clsx('rectangle', 'w-[max-content]')}
+    <Tooltip
+      getPopupContainer={getParentPopupContainer}
+      arrow={{ pointAtCenter: true }}
+      classNames={{ root: 'w-[max-content]' }}
       title={t('page.swap.by-transaction-simulation-the-quote-is-valid')}
     >
       <img src={ImgVerified} style={{ width: size, height: size }} />
-    </TooltipWithMagnetArrow>
+    </Tooltip>
   );
 }

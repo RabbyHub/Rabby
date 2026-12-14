@@ -15,7 +15,7 @@ import {
 import { useWalletConnectIcon } from '@/ui/component/WalletConnect/useWalletConnectIcon';
 import { useWalletConnectClockSkew } from '@/ui/component/WalletConnect/useWalletConnectClockSkew';
 import { ClockSkewWarning } from '@/ui/component/WalletConnect/ClockSkewWarning';
-import { useInterval } from 'react-use';
+import { useInterval } from 'ahooks';
 import {
   ApprovalPopupContainer,
   Props as ApprovalPopupContainerProps,
@@ -58,7 +58,7 @@ const Process = ({
       WALLET_BRAND_CONTENT[WALLET_BRAND_NAME_KEY[displayBrandName]]?.icon ||
       WALLET_BRAND_CONTENT.WALLETCONNECT.icon
     );
-  }, [brandRealUrl]);
+  }, [brandRealUrl, displayBrandName]);
   const [sendingCounter, setSendingCounter] = React.useState(
     INIT_SENDING_COUNTER
   );

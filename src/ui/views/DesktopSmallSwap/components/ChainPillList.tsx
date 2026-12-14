@@ -202,7 +202,7 @@ const ChainPill = React.forwardRef<HTMLButtonElement, ChainPillProps>(
           disabled ? 'cursor-not-allowed' : ''
         )}
       >
-        <Tooltip title={data.name} placement="top" overlayClassName="rectangle">
+        <Tooltip title={data.name} placement="top">
           <img src={data.logo_url} className="w-[18px] h-[18px] rounded-full" />
         </Tooltip>
         <div className="text-[15px] leading-[18px]">

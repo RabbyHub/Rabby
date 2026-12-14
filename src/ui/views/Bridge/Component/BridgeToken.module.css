@@ -7,7 +7,7 @@
   background: transparent !important;
   padding-left: 0;
   padding-right: 0;
-  & > :global(.ant-input) {
+  & > :global(.rabby-input-input) {
     color: var(--r-neutral-title1, #192945);
     font-size: 24px;
     font-style: normal;

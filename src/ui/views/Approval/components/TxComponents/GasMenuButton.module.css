@@ -13,7 +13,7 @@
   background: var(--r-blue-light1, #eef1ff);
 }
 
-.menuItem :global(.ant-dropdown-menu-title-content) {
+.menuItem :global(.rabby-menu-item-content) {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -28,12 +28,12 @@
   margin-right: 10px;
 }
 
-.menu :global(.ant-dropdown-menu-item-group-title) {
+.menu :global(.rabby-menu-item-title) {
   padding: 0;
   color: var(--r-neutral-title1, #192945);
 }
 
-.menu :global(.ant-dropdown-menu-item-group-list) {
+.menu :global(.rabby-menu-list) {
   margin: 0;
   padding: 0;
   list-style: none;

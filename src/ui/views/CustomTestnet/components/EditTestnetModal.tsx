@@ -4,7 +4,7 @@ import {
 } from '@/background/service/customTestnet';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { useRequest } from 'ahooks';
-import { Button, Form, Modal } from 'antd';
+import { Button, Form } from 'antd';
 import clsx from 'clsx';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -94,29 +94,32 @@ export const EditCustomTestnetModal = ({
     if (data && visible) {
       form.setFieldsValue(data);
     }
-  }, [data, visible]);
+  }, [data, visible, form]);
 
   useEffect(() => {
     if (!visible) {
       form.resetFields();
     }
-  }, [visible]);
+  }, [visible, form]);
   const history = useHistory();
 
   return (
     <Popup
-      height={height || 520}
-      visible={visible}
+      size={height || 520}
+      open={visible}
       onCancel={onCancel}
-      bodyStyle={{
-        padding: 0,
+      styles={{
+        body: {
+          padding: 0,
+        },
+        mask: maskStyle,
       }}
       getContainer={getContainer}
       zIndex={zIndex || 1001}
       style={{
         zIndex: zIndex || 1001,
       }}
-      maskStyle={maskStyle}
+
       // isSupportDarkMode
     >
       <div className="h-full pt-20 pb-[76px] px-0">

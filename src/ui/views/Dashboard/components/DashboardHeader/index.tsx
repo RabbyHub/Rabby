@@ -10,7 +10,6 @@ import {
 import React, { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHistory } from 'react-router-dom';
-import { useInterval } from 'react-use';
 import { ReactComponent as RcIconCopy } from 'ui/assets/icon-copy-1.svg';
 import WatchLogo from 'ui/assets/waitcup.svg';
 
@@ -32,7 +31,7 @@ import {
   useGasAccountInfoV2,
   useGasAccountLogin,
 } from '@/ui/views/GasAccount/hooks';
-import { useMemoizedFn } from 'ahooks';
+import { useMemoizedFn, useInterval } from 'ahooks';
 import { ReactComponent as IconArrowRight } from 'ui/assets/dashboard/arrow-right.svg';
 import { BalanceView, BalanceViewJumpButton } from '../BalanceView/BalanceView';
 import { useHomeBalanceViewOuterPrefetch } from '../BalanceView/useHomeBalanceView';
@@ -48,6 +47,7 @@ import {
   useLatestRepliedFeedbacks,
   useViewingFeedback,
 } from '@/ui/component/ScreenshotContextMenu/hooks';
+import { trackHomeEntryClick } from '../../trackHomeEntryClick';
 import styles from './index.module.css';
 
 export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
@@ -90,6 +90,7 @@ export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
   );
 
   const handleSwitchAddress = useMemoizedFn(() => {
+    trackHomeEntryClick('wallet_selector');
     history.push('/switch-address');
   });
 
@@ -101,6 +102,7 @@ export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
   const onClickOpenInDesktop = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
+    trackHomeEntryClick('balance_web_entry');
     wallet.openInDesktop('/desktop/profile');
     window.close();
   };
@@ -155,6 +157,7 @@ export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
               viewBox="0 0 16 16"
               className="w-[16px] h-[16px] cursor-pointer opacity-60 hover:opacity-80"
               onClick={() => {
+                trackHomeEntryClick('header_address_copy');
                 copyAddress(currentAccount.address);
               }}
             />
@@ -169,7 +172,10 @@ export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
                 'p-[6px] rounded-[5px] cursor-pointer text-r-neutral-title-2 shrink-0',
                 'bg-[rgba(255,255,255,0.05)] hover:bg-[rgba(255,255,255,0.1)]'
               )}
-              onClick={onSettingClick}
+              onClick={() => {
+                trackHomeEntryClick('header_settings');
+                onSettingClick?.();
+              }}
             >
               <div className="relative">
                 <RcIconSettingCC />
@@ -212,7 +218,10 @@ export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
         )
       )}
       {dashboardBalanceCacheInited && <OfflineChainNotify />}
-      <SeedPhraseBackupAlert className="absolute left-0 right-0 bottom-0" />
+      <SeedPhraseBackupAlert
+        className="absolute left-0 right-0 bottom-0"
+        onBackupClick={() => trackHomeEntryClick('wallet_backup_banner')}
+      />
     </div>
   );
 };
@@ -270,11 +279,11 @@ const FeedbackResponsePopup = ({
     <Popup
       open={visible}
       title={t('component.feedbackPopup.title')}
-      height={'fit-content'}
+      size={'fit-content'}
       closable={false}
       onCancel={finishViewFeedback}
       onClose={finishViewFeedback}
-      bodyStyle={{ padding: '20px 24px 24px 24px' }}
+      styles={{ body: { padding: '20px 24px 24px 24px' } }}
     >
       <div className="flex max-h-[460px] flex-col">
         <div className="relative flex-1 min-h-0 pl-[8px] overflow-auto">
@@ -376,6 +385,7 @@ const GasAccountEntry = () => {
     (evt: React.MouseEvent<HTMLDivElement>) => {
       evt.preventDefault();
       evt.stopPropagation();
+      trackHomeEntryClick('header_gas_account');
       history.push('/gas-account');
     },
     [history]
@@ -386,9 +396,8 @@ const GasAccountEntry = () => {
     <Tooltip
       title={t('page.gasAccount.title')}
       placement="bottom"
-      overlayClassName="rectangle"
       align={{
-        offset: [0, -6],
+        offset: [0, 2],
       }}
     >
       <div

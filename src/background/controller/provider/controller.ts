@@ -27,7 +27,6 @@ import {
   swapService,
   transactionBroadcastWatchService,
   bridgeService,
-  gasAccountService,
   i18n,
 } from 'background/service';
 import { Session } from 'background/service/session';
@@ -35,7 +34,6 @@ import { Tx, TxPushType } from 'background/service/openapi';
 import RpcCache from 'background/utils/rpcCache';
 import Wallet from '../wallet';
 import {
-  CHAINS,
   CHAINS_ENUM,
   SAFE_RPC_METHODS,
   KEYRING_TYPE,
@@ -56,7 +54,7 @@ import {
 import BigNumber from 'bignumber.js';
 import { AddEthereumChainParams } from '@/ui/views/Approval/components/AddChain/type';
 import { formatTxMetaForRpcResult } from 'background/utils/tx';
-import { findChain, findChainByEnum, isTestnet } from '@/utils/chain';
+import { findChain, findChainByEnum, getEthChain } from '@/utils/chain';
 import eventBus from '@/eventBus';
 import {
   CustomTestnetTokenBase,
@@ -66,7 +64,7 @@ import {
 import { isString } from 'lodash';
 import { broadcastChainChanged } from '../utils';
 import { getOriginFromUrl } from '@/utils';
-import { hexToNumber, isAddress, numberToHex, stringToHex, toHex } from 'viem';
+import { hexToNumber, isAddress, stringToHex, toHex } from 'viem';
 import { Transaction as ViemTempoTransaction } from 'viem/tempo';
 import { ProviderRequest } from './type';
 import { assertProviderRequest } from '@/background/utils/assertProviderRequest';
@@ -77,13 +75,9 @@ import {
   parseTypedDataJson,
 } from '@/background/utils/typedDataTypes';
 import { add0x } from '@/ui/utils/address';
-import {
-  EIP7702RevokeMiniGasLimit,
-  removeLeadingZeroes,
-} from '@/background/utils/7702';
+import { removeLeadingZeroes } from '@/background/utils/7702';
 import {
   getTxMatchData,
-  isTempoChain,
   shouldUseTempoTransaction,
   TempoTxCall,
   TxWithTempoExtras,
@@ -461,12 +455,12 @@ class ProviderController extends BaseController {
       origin = INTERNAL_REQUEST_ORIGIN;
     }
 
-    let chainServerId = CHAINS[CHAINS_ENUM.ETH].serverId;
+    let chainServerId = getEthChain().serverId;
     if (site) {
       chainServerId =
         findChain({
           enum: site.chain,
-        })?.serverId || CHAINS[CHAINS_ENUM.ETH].serverId;
+        })?.serverId || getEthChain().serverId;
     }
     if (forceChainServerId) {
       chainServerId = forceChainServerId;

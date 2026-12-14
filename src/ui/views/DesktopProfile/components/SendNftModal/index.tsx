@@ -2,14 +2,12 @@ import { Modal, ModalProps } from 'antd';
 import React, { useMemo } from 'react';
 import SendToken from '../../../SendToken';
 import WhitelistInput from '../../../WhitelistInput';
-import { useLocation } from 'react-router-dom';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import SendNFT from '@/ui/views/SendNFT';
 import { ReactComponent as RcIconClose } from '@/ui/assets/dapp-search/cc-close.svg';
 
 export const SendNftModal: React.FC<ModalProps> = (props) => {
-  const location = useLocation();
-  const sendPageType =
-    new URLSearchParams(location.search).get('sendPageType') || 'sendNft';
+  const sendPageType = useSearchParams().sendPageType || 'sendNft';
 
   const SendPage = useMemo(() => {
     if (sendPageType === 'sendNft') {
@@ -28,14 +26,16 @@ export const SendNftModal: React.FC<ModalProps> = (props) => {
       className="modal-support-darkmode"
       width={400}
       title={null}
-      bodyStyle={{ background: 'transparent', maxHeight: 'unset', padding: 0 }}
+      styles={{
+        body: { background: 'transparent', maxHeight: 'unset', padding: 0 },
+        mask: { zIndex: 1000 },
+      }}
       footer={null}
       zIndex={1000}
-      maskStyle={{ zIndex: 1000 }}
       closeIcon={
         <RcIconClose viewBox="0 0 14 14" className="h-[20px] w-[20px]" />
       }
-      destroyOnClose
+      destroyOnHidden
     >
       {SendPage}
     </Modal>

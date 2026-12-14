@@ -2,7 +2,7 @@ import type {
   GasSelectionOptions,
   SignerConfig,
 } from '@/ui/component/MiniSignV2/domain/types';
-import type { GasLevel, Tx } from '@rabby-wallet/rabby-api/dist/types';
+import type { Tx } from '@rabby-wallet/rabby-api/dist/types';
 import type { SignerCtx } from '@/ui/component/MiniSignV2/domain/ctx';
 
 export type SignatureStatus =

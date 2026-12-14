@@ -1,13 +1,14 @@
 import { ConnectedSite } from '@/background/service/permission';
 import { FallbackSiteLogo } from '@/ui/component';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 import { findChainByEnum } from '@/utils/chain';
 import clsx from 'clsx';
 import React, { forwardRef, memo } from 'react';
 import { ReactComponent as RcIconDisconnect } from 'ui/assets/icon-disconnect.svg';
 import { ReactComponent as RcIconPinned } from 'ui/assets/icon-pinned.svg';
 import { ReactComponent as RcIconPinnedFill } from 'ui/assets/icon-pinned-fill.svg';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface ConnectionItemProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onClick'> {
@@ -40,16 +41,17 @@ export const Item = memo(
                   borderRadius: '50%',
                 }}
               />
-              <TooltipWithMagnetArrow
+              <Tooltip
+                getPopupContainer={getParentPopupContainer}
                 title={chainItem?.name}
-                className="rectangle w-[max-content]"
+                classNames={{ root: 'w-[max-content]' }}
               >
                 <img
                   className="connect-chain"
                   src={chainItem?.logo}
                   alt={chainItem?.name}
                 />
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             </div>
             <div className="flex items-center gap-[4px] min-w-0">
               <div className="site-item-content flex-1 truncate">

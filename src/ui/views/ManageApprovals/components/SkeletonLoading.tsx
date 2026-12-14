@@ -14,7 +14,10 @@ export const SkeletonLoading: React.FC = () => {
           <Skeleton.Avatar active shape="circle" className="block" size={28} />
           <Skeleton.Button
             active
-            className="w-[110px] h-[18px] rounded-[4px]"
+            classNames={{
+              root: 'w-[110px] h-[18px] rounded-[4px]',
+              content: 'w-[110px] h-[18px] rounded-[4px]',
+            }}
           />
         </div>
       ))}

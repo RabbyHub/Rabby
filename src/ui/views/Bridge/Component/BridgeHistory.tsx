@@ -16,7 +16,7 @@ import { ReactComponent as RcIconRouteArrow } from 'ui/assets/bridge/IconRouteAr
 import { ReactComponent as RcIconHistoryChainArrow } from 'ui/assets/bridge/IconHistoryChainArrow.svg';
 import { ReactComponent as RcIconCopyCC } from 'ui/assets/icon-copy-cc.svg';
 import clsx from 'clsx';
-import SkeletonInput from 'antd/lib/skeleton/Input';
+import SkeletonInput from 'antd/es/skeleton/Input';
 import { DrawerProps, message } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { findChain } from '@/utils/chain';
@@ -104,10 +104,11 @@ const TxHashActions = ({
       <button
         type="button"
         className="inline-flex h-14 w-14 shrink-0 items-center justify-center bg-transparent p-0 text-r-neutral-foot"
-        onClick={(event) => {
+        onClick={async (event) => {
           event.stopPropagation();
-          copyTextToClipboard(txId);
-          message.success(t('global.copied'));
+          if (await copyTextToClipboard(txId)) {
+            message.success(t('global.copied'));
+          }
         }}
       >
         <RcIconCopyCC className="block [&_path]:stroke-[0.875]" />
@@ -576,17 +577,19 @@ export const BridgeTxHistory = ({
   const { t } = useTranslation();
   return (
     <Popup
-      visible={visible}
+      open={visible}
       title={t('page.bridge.history')}
-      height={494}
+      size={494}
       push={false}
       onClose={onClose}
       closable
-      bodyStyle={{
-        paddingTop: 16,
-        paddingBottom: 0,
+      styles={{
+        body: {
+          paddingTop: 16,
+          paddingBottom: 0,
+        },
       }}
-      destroyOnClose
+      destroyOnHidden
       isSupportDarkMode
       isNew
       getContainer={getContainer}

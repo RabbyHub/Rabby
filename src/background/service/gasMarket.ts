@@ -1,4 +1,4 @@
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { CHAINS_ENUM } from 'consts';
 import { getRecommendNonce } from '../controller/walletUtils/sign';
 import openapiService from './openapi';

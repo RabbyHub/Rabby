@@ -7,7 +7,7 @@ import React, {
 } from 'react';
 import { useRabbySelector } from '@/ui/store';
 import { useBridge } from '../hooks/token';
-import { Alert, Button, message, Modal } from 'antd';
+import { Alert, Button, message, Modal, Tooltip } from 'antd';
 import { getUiType, useWallet } from '@/ui/utils';
 import clsx from 'clsx';
 import { QuoteList } from './BridgeQuotes';
@@ -31,7 +31,6 @@ import { BridgeSwitchBtn } from './BridgeSwitchButton';
 import { ReactComponent as RcIconWarningCC } from '@/ui/assets/warning-cc.svg';
 import { Header } from './BridgeHeader';
 import { obj2query } from '@/ui/utils/url';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { useExternalSwapBridgeDapps } from '@/ui/component/ExternalSwapBridgeDappPopup/hooks';
 import {
   ExternalSwapBridgeDappTips,
@@ -172,11 +171,7 @@ export const BridgeContent = () => {
       return t('page.bridge.approve-and-bridge');
     }
     return t('page.bridge.title');
-  }, [
-    selectedBridgeQuote?.shouldApproveToken,
-    showExternalDappTips,
-    externalDapps,
-  ]);
+  }, [selectedBridgeQuote?.shouldApproveToken, showExternalDappTips, t]);
 
   const wallet = useWallet();
   const rbiSource = useRbiSource();
@@ -428,7 +423,7 @@ export const BridgeContent = () => {
       clearTimeout(buildBridgeTxsTimerRef.current);
       buildBridgeTxsTimerRef.current = null;
     }
-  }, [quoteRequestId]);
+  }, [quoteRequestId, mutateTxs]);
 
   const runBuildBridgeTxsForKey = useMemoizedFn((buildKey: string) => {
     const buildPromise = runBuildBridgeTxs(buildKey);
@@ -814,6 +809,8 @@ export const BridgeContent = () => {
     quoteRequestId,
     awaitingTopUpResume,
     depositFlowActive,
+    mutateTxs,
+    runBuildBridgeTxsForKey,
   ]);
 
   useEffect(() => {
@@ -1019,7 +1016,7 @@ export const BridgeContent = () => {
               />
             }
             banner
-            message={
+            title={
               <span
                 className={clsx(
                   'text-13 font-medium',
@@ -1101,14 +1098,14 @@ export const BridgeContent = () => {
                 {t('page.bridge.bridgeDbkBtn')}
               </DbkButton>
             ) : (
-              <TooltipWithMagnetArrow
-                overlayClassName="rectangle w-[max-content]"
+              <Tooltip
+                classNames={{ root: 'w-[max-content]' }}
                 title={
                   !isSupportedChain && externalDapps.length < 1
                     ? t('component.externalSwapBrideDappPopup.noDapps')
                     : t('page.swap.insufficient-balance')
                 }
-                visible={
+                open={
                   !isSupportedChain && externalDapps.length < 1
                     ? undefined
                     : inSufficient && selectedBridgeQuote
@@ -1197,7 +1194,7 @@ export const BridgeContent = () => {
                     )}
                   </RiskTipsWrapper>
                 )}
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             )}
           </div>
         </div>

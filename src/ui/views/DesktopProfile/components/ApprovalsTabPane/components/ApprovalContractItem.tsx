@@ -145,7 +145,7 @@ export const ApprovalContractItem = ({
               <InfoCircleOutlined className="text-white pt-[4px] self-start" />
             }
             banner
-            message={
+            title={
               <span className="text-12 text-white">{item.risk_alert}</span>
             }
             type={'error'}

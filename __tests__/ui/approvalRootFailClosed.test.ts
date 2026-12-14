@@ -61,7 +61,7 @@ describe('Approval root fails closed instead of crashing on an undispatchable ap
         SignTx: ({ approvalId }: { approvalId: string }) =>
           React.createElement('div', null, `SignTx:${approvalId}`),
       },
-      './style.less': {},
+      './style.css': {},
       clsx: (...args: any[]) =>
         args.filter((arg) => typeof arg === 'string').join(' '),
       '@/ui/hooks/useEventBusListener': { useEventBusListener: () => {} },

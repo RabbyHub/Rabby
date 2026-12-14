@@ -1,7 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { useRabbySelector } from '@/ui/store';
 import { HistoryAccountItem, HistoryItem } from './HistoryItem';
-import { Empty } from '@/ui/component';
 import { WsFill } from '@rabby-wallet/hyperliquid-sdk';
 import { useTranslation } from 'react-i18next';
 import { HistoryDetailPopup } from '../popup/HistoryDetailPopup';
@@ -131,7 +130,7 @@ export const HistoryContent: React.FC<{
       )}
 
       <HistoryDetailPopup
-        visible={detailVisible}
+        open={detailVisible}
         orderTpOrSl={
           selectedFill?.oid && fillsOrderTpOrSl[selectedFill.oid]
             ? fillsOrderTpOrSl[selectedFill.oid]
@@ -142,7 +141,7 @@ export const HistoryContent: React.FC<{
       />
 
       <HistoryTransferDetailPopup
-        visible={transferDetailVisible}
+        open={transferDetailVisible}
         item={transferItem}
         onCancel={handleCloseTransferDetail}
       />

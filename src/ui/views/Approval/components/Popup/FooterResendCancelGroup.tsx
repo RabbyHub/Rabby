@@ -50,7 +50,7 @@ export const FooterResendCancelGroup: React.FC<Props> = ({
             'before:content-none'
           )}
           block
-          type="ghost"
+          ghost
           onClick={onCancel}
         >
           {t('global.cancelButton')}

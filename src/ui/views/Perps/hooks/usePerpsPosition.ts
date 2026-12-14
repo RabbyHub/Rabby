@@ -1,4 +1,4 @@
-import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
+import { useRabbyDispatch } from '@/ui/store';
 import { usePerpsStore } from '@/ui/state/perps';
 import { useMemoizedFn } from 'ahooks';
 import { message } from 'antd';

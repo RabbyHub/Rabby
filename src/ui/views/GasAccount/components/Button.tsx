@@ -4,7 +4,7 @@ import { cn } from '@/ui/utils/cn';
 import styles from './Button.module.css';
 
 export const GasAccountRedBorderedButton = React.forwardRef<
-  HTMLElement,
+  HTMLButtonElement | HTMLAnchorElement,
   React.ComponentProps<typeof Button>
 >(({ className, ...rest }, ref) => (
   <Button
@@ -15,7 +15,7 @@ export const GasAccountRedBorderedButton = React.forwardRef<
 ));
 
 export const GasAccountBlueBorderedButton = React.forwardRef<
-  HTMLElement,
+  HTMLButtonElement | HTMLAnchorElement,
   React.ComponentProps<typeof Button>
 >(({ className, ...rest }, ref) => (
   <Button

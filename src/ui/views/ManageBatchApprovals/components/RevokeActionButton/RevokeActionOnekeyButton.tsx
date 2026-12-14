@@ -79,8 +79,8 @@ export const RevokeActionOnekeyButton: React.FC<{
   return (
     <>
       <Popup
-        height={'fit-content'}
-        visible={disconnectTipsModal}
+        size={'fit-content'}
+        open={disconnectTipsModal}
         closable
         onCancel={() => {
           // setDirectSigning(false);
@@ -88,8 +88,10 @@ export const RevokeActionOnekeyButton: React.FC<{
           // props.onCancel?.();
         }}
         title={t('page.dashboard.hd.onekeyIsDisconnected')}
-        maskStyle={{
-          backgroundColor: 'transparent',
+        styles={{
+          mask: {
+            backgroundColor: 'transparent',
+          },
         }}
         // getContainer={getContainer}
         push={false}
@@ -147,15 +149,18 @@ export const RevokeActionOnekeyButton: React.FC<{
       </div>
 
       <Popup
-        height={72}
+        size={72}
         open={task.status === 'active'}
-        maskStyle={{
-          backgroundColor: 'transparent',
+        styles={{
+          mask: {
+            backgroundColor: 'transparent',
+          },
+          body: {
+            padding: 0,
+          },
         }}
         // getContainer={getContainer}
-        bodyStyle={{
-          padding: 0,
-        }}
+
         push={false}
         onCancel={() => {
           task.pause();

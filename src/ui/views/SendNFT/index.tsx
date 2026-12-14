@@ -11,22 +11,17 @@ import clsx from 'clsx';
 import BigNumber from 'bignumber.js';
 import { useTranslation } from 'react-i18next';
 import { useHistory, useLocation } from 'react-router-dom';
-import { Form, message, Button, Modal } from 'antd';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
+import { Form, message, Modal } from 'antd';
 import { isValidAddress, toChecksumAddress } from '@ethereumjs/util';
 import abiCoderInst, { AbiCoder } from 'web3-eth-abi';
 import { useMemoizedFn, useRequest } from 'ahooks';
-import { CHAINS_ENUM, KEYRING_CLASS, KEYRING_TYPE } from 'consts';
-import {
-  useWallet,
-  openInTab,
-  getUiType,
-  openInternalPageInTab,
-} from 'ui/utils';
+import { CHAINS_ENUM } from 'consts';
+import { useWallet, openInTab, getUiType } from 'ui/utils';
 import { PageHeader, AddressViewer, Copy } from 'ui/component';
 import NumberInput from '@/ui/component/NFTNumberInput';
 import NFTAvatar from 'ui/views/Dashboard/components/NFT/NFTAvatar';
-import { ReactComponent as RcIconSwitchCC } from '@/ui/assets/send-token/switch-cc.svg';
-import './style.less';
+import './style.css';
 import { filterRbiSource, useRbiSource } from '@/ui/utils/ga-event';
 import { ReactComponent as RcIconExternal } from 'ui/assets/icon-share-currentcolor.svg';
 import { RcIconJumpBoldCC } from '@/ui/assets/dashboard';
@@ -45,10 +40,8 @@ import {
   DirectSubmitProvider,
   supportedDirectSign,
 } from '@/ui/hooks/useMiniApprovalDirectSign';
-import { DirectSignToConfirmBtn } from '@/ui/component/ToConfirmButton';
 import { ShowMoreOnSend } from '../SendToken/components/SendShowMore';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
-import { ToAddressCard } from '@/ui/component/SendLike/ToAddressCard';
 import { PendingTxItem } from '../Swap/Component/PendingTxItem';
 import { SendNftTxHistoryItem } from '@/background/service/transactionHistory';
 import { AddressInfoTo } from '@/ui/component/SendLike/AddressInfoTo';
@@ -73,6 +66,7 @@ const SendNFT = () => {
   const wallet = useWallet();
   const history = useHistory();
   const { search } = useLocation();
+  const searchParams = useSearchParams();
   const { t } = useTranslation();
   const rbisource = useRbiSource();
   const currentAccount = useCurrentAccount();
@@ -116,8 +110,7 @@ const SendNFT = () => {
   );
 
   const nftItem = useMemo(() => {
-    const query = new URLSearchParams(search);
-    const nftItemParam = query.get('nftItem');
+    const nftItemParam = searchParams.nftItem;
 
     if (nftItemParam) {
       try {
@@ -129,13 +122,9 @@ const SendNFT = () => {
       }
     }
     return null;
-  }, [search]);
+  }, [searchParams.nftItem]);
 
-  const toAddress = useMemo(() => {
-    const query = new URLSearchParams(search);
-    const toParam = query.get('to');
-    return toParam || '';
-  }, [search]);
+  const toAddress = searchParams.to || '';
 
   const updateUrlAmount = useCallback(
     (newAmount: number) => {
@@ -635,7 +624,7 @@ const SendNFT = () => {
         </PageHeader>
         <Form
           form={form}
-          onFinish={handleSubmit}
+          onFinish={(values) => handleSubmit(values)}
           initialValues={{
             to: toAddress,
             amount: getInitialAmount(),

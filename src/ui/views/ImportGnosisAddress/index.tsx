@@ -1,7 +1,7 @@
 import { LoadingOutlined } from '@ant-design/icons';
 import { useRequest } from 'ahooks';
 import { Button, Form, Input } from 'antd';
-import { useForm } from 'antd/lib/form/Form';
+import { useForm } from 'antd/es/form/Form';
 import { KEYRING_CLASS, KEYRING_TYPE, WALLET_BRAND_CATEGORY } from 'consts';
 import { isValidAddress } from '@ethereumjs/util';
 import React, { useState } from 'react';
@@ -11,11 +11,9 @@ import IconBack from 'ui/assets/icon-back.svg';
 import IconGnosis from 'ui/assets/walletlogo/safe.svg';
 import { useWallet } from 'ui/utils';
 import { useRepeatImportConfirm } from '@/ui/utils/useRepeatImportConfirm';
-import './style.less';
+import './style.css';
 import { safeJSONParse } from '@/utils';
-import clsx from 'clsx';
 import { UI_TYPE } from '@/constant/ui';
-import qs from 'qs';
 import { twMerge } from 'tailwind-merge';
 
 const ImportGnosisAddress: React.FC<{

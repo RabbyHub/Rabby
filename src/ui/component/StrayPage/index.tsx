@@ -46,7 +46,7 @@ const StrayPage = ({
     style={style}
   >
     <SvgIconSlogon className="absolute top-[-48px] hidden lg:block" />
-    <Spin spinning={spinning} size="large">
+    <Spin spinning={spinning} size="large" containerClassName="h-full">
       <div className={cx({ 'sm:px-20': !noPadding }, 'h-full flex flex-col')}>
         {header && (
           <StrayHeader className={headerClassName || 'mb-60'} {...header} />

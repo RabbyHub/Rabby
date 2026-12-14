@@ -1,5 +1,5 @@
 import { Account } from '@/background/service/preference';
-import { KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
+import { KEYRING_TYPE } from '@/constant';
 import { ReactComponent as RcArrowDownSVG } from '@/ui/assets/dashboard/arrow-down-cc.svg';
 import { RcIconCopyCC } from '@/ui/assets/desktop/common';
 import { RcIconAddWalletCC } from '@/ui/assets/desktop/profile';
@@ -12,22 +12,21 @@ import { formatUsdValue, splitNumberByStep, useAlias } from '@/ui/utils';
 import { getPerpsSDK } from '@/ui/views/Perps/sdkManager';
 import { isSameAccount, isSupportSmallSwapAccount } from '@/utils/account';
 import { ClearinghouseState } from '@rabby-wallet/hyperliquid-sdk';
-import { useMemoizedFn, useRequest } from 'ahooks';
+import { useMemoizedFn, useRequest, useMount } from 'ahooks';
 import { Popover, Tooltip } from 'antd';
 import clsx from 'clsx';
+import { cn } from '@/ui/utils/cn';
 import { flatten, sortBy } from 'lodash';
 import React, { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMount } from 'react-use';
 import { Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 import { AddressViewer } from 'ui/component';
 import { CopyChecked } from '../CopyChecked';
-import './styles.less';
+import './styles.css';
 import { getCustomClearinghouseState } from '@/ui/views/DesktopPerps/utils';
 import BigNumber from 'bignumber.js';
 import { useEventBusListener } from '@/ui/hooks/useEventBusListener';
 import { EVENTS } from '@/constant';
-import { usePerpsAccount } from '@/ui/views/Perps/hooks/usePerpsAccount';
 
 interface DesktopAccountSelectorProps {
   value?: Account | null;
@@ -81,8 +80,13 @@ export const DesktopAccountSelector: React.FC<DesktopAccountSelectorProps> = ({
     <>
       <Popover
         placement="bottomRight"
+        arrow={false}
         trigger={['hover']}
-        overlayClassName={'desktop-account-selector-popover'}
+        classNames={{
+          root: 'desktop-account-selector-popover',
+          container: 'desktop-account-selector-popover-container',
+          content: 'p-0',
+        }}
         content={
           <AccountList
             scene={scene}
@@ -93,14 +97,14 @@ export const DesktopAccountSelector: React.FC<DesktopAccountSelectorProps> = ({
             }}
           />
         }
-        visible={disabled ? false : isOpen}
-        onVisibleChange={(visible) => {
+        open={disabled ? false : isOpen}
+        onOpenChange={(visible) => {
           if (disabled) {
             return;
           }
           setIsOpen(visible);
         }}
-        destroyTooltipOnHide
+        destroyOnHidden
       >
         <div
           aria-disabled={disabled}
@@ -172,7 +176,7 @@ const useAccountList = (options?: { scene?: Scene }) => {
       }
       return item.type !== KEYRING_TYPE.WatchAddressKeyring;
     });
-  }, [sortedAccountsList]);
+  }, [sortedAccountsList, scene]);
 
   useRequest(
     async () => {
@@ -415,10 +419,10 @@ const AccountItem: React.FC<{
   }, [clearinghouseState]);
 
   return (
-    <Tooltip title={tips} overlayClassName="rectangle">
+    <Tooltip title={tips}>
       <div className={clsx(!isLast ? 'pb-[12px]' : '', 'group min-h-[1px]')}>
         <div
-          className={clsx(
+          className={cn(
             'rounded-[12px] px-[12px] py-[11px] cursor-pointer flex items-center gap-[8px] min-h-[62px]',
             'border-solid border-[0.5px]',
             'desktop-account-item',

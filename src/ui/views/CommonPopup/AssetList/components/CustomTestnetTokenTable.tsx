@@ -7,7 +7,6 @@ import {
 } from '../CustomTestnetAssetList/CustomTestnetTokenItem';
 import { TBody, THeadCell, THeader, Table } from './Table';
 import { useWallet } from '@/ui/utils';
-import { useRequest } from 'ahooks';
 
 export interface Props {
   list?: TokenItemProps['item'][];

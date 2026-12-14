@@ -79,7 +79,10 @@ export const NftPreviewSection: React.FC<Props> = ({
                 return (
                   <Skeleton.Input
                     key={index}
-                    className="w-[48px] h-[48px] rounded-[4px]"
+                    classNames={{
+                      root: 'w-[48px] h-[48px] rounded-[4px]',
+                      content: 'w-[48px] h-[48px] rounded-[4px]',
+                    }}
                     active
                   />
                 );

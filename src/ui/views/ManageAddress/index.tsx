@@ -10,7 +10,7 @@ import { ReactComponent as RcIconPlusButton } from '@/ui/assets/import/plus.svg'
 
 import { openInternalPageInTab, useWallet } from '@/ui/utils';
 
-import { useHistory, useLocation } from 'react-router-dom';
+import { useHistory } from 'react-router-dom';
 import AuthenticationModalPromise from '@/ui/component/AuthenticationModal';
 import { AddressDeleteModal } from './AddressDeleteModal';
 import { Button, message, Spin } from 'antd';
@@ -21,10 +21,9 @@ import { SeedPhraseDeleteModal } from './SeedPhraseDelete';
 import { AccountList } from './List';
 import { LedgerHDPathTypeLabel } from '@/ui/utils/ledger';
 import { useTranslation } from 'react-i18next';
-import { query2obj } from '@/ui/utils/url';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
 import { ReactComponent as RcIconEmpty } from '@/ui/assets/empty-cc.svg';
-import styles from './index.module.css';
 
 const buildRemoveAddressPayload = (
   item: IDisplayedAccountWithBalance,
@@ -40,21 +39,18 @@ const buildRemoveAddressPayload = (
 const ManageAddress = () => {
   const { t } = useTranslation();
   const history = useHistory();
-  const { search } = useLocation();
+  const query = useSearchParams();
   const [{ back = false }] = useState<{
     back?: boolean;
-  }>(query2obj(search));
+  }>(query);
 
   const wallet = useWallet();
 
   const dispatch = useRabbyDispatch();
 
-  const location = useLocation();
-
-  const [currentIndex, setCurrentIndex] = useState(() => {
-    const searchParams = new URLSearchParams(location.search);
-    return Number(searchParams.get('index') || 0);
-  });
+  const [currentIndex, setCurrentIndex] = useState(() =>
+    Number(query.index || 0)
+  );
 
   const { accountGroup, highlightedAddresses } = useWalletTypeData();
 
@@ -100,7 +96,7 @@ const ManageAddress = () => {
         wallet,
       });
     },
-    [wallet]
+    [wallet, t]
   );
 
   const updateInfoAndSetCurrentIndex = useCallback(
@@ -112,7 +108,7 @@ const ManageAddress = () => {
           : pre
       );
     },
-    [typedWalletIdList, dispatch?.accountToDisplay?.getAllAccountsToDisplay]
+    [typedWalletIdList, TypedWalletObj, dispatch.accountToDisplay]
   );
 
   const handleOpenDeleteModal = useCallback(
@@ -150,11 +146,7 @@ const ManageAddress = () => {
 
       setOpen(true);
     },
-    [
-      AuthenticationDeleteModalPromise,
-      wallet?.removeAddresses,
-      updateInfoAndSetCurrentIndex,
-    ]
+    [AuthenticationDeleteModalPromise, updateInfoAndSetCurrentIndex, t, wallet]
   );
 
   const handleConfirmDeleteAddress = async () => {
@@ -256,11 +248,11 @@ const ManageAddress = () => {
 
   return (
     <div className="page-address-management px-0 pb-0 bg-r-neutral-bg-2 overflow-hidden">
-      <div className={`${styles.spinWrapper} h-full`}>
+      <div className="h-full">
         <Spin
           spinning={batchDeleting}
           className="h-full"
-          wrapperClassName="h-full"
+          classNames={{ container: 'h-full' }}
         >
           <div className="h-full flex flex-col">
             <div className="px-20">
@@ -385,7 +377,7 @@ const ManageAddress = () => {
                       {t('page.manageAddress.add-address')}
                     </Button>
                     <Button
-                      type="ghost"
+                      ghost
                       className="w-[186px] h-[44px] rounder-[4px] mt-12 text-r-red-default text-15 font-medium  border-rabby-red-default"
                       onClick={handleDeleteEmptySeedPhrase}
                     >

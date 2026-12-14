@@ -19,7 +19,7 @@ export const FirstNoticeDialog = ({
 
   return (
     <Modal
-      visible={visible}
+      open={visible}
       title={
         <>
           <div className="first-notice-title">
@@ -33,8 +33,8 @@ export const FirstNoticeDialog = ({
       centered
       width={360}
       closeIcon={<img src={Close} width={16} height={16} alt="" />}
-      destroyOnClose
-      maskStyle={{ background: 'rgba(0, 0, 0, 0.4)' }}
+      destroyOnHidden
+      styles={{ mask: { background: 'rgba(0, 0, 0, 0.4)' } }}
       footer={
         <Button
           type="primary"

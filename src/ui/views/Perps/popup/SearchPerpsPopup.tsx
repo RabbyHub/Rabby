@@ -175,15 +175,15 @@ export const SearchPerpsPopup: React.FC<SearchPerpsPopupProps> = ({
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       closable
       onCancel={onCancel}
       isSupportDarkMode
       closeIcon={closeIcon}
-      bodyStyle={{ padding: 0 }}
-      destroyOnClose
+      styles={{ body: { padding: 0 } }}
+      destroyOnHidden
       title={null}
-      height={540}
+      size={540}
     >
       <div className="flex flex-col h-full bg-r-neutral-bg2 rounded-t-[16px]">
         <div className="text-20 font-medium text-r-neutral-title-1 text-center mt-12 mb-8">

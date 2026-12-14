@@ -1,6 +1,5 @@
 import { useRabbyDispatch } from '@/ui/store';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
-import clsx from 'clsx';
 import React, { ReactNode } from 'react';
 import IconUnknown from 'ui/assets/token-default.svg';
 import { cn } from '@/ui/utils/cn';

@@ -29,7 +29,7 @@ import { RabbyFeeTag } from '../../Swap/Component/RabbyFeeTag';
 import type { RabbyFeeTier } from '../../Swap/hooks/fee';
 import { findChainByServerID } from '@/utils/chain';
 import BigNumber from 'bignumber.js';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { intToHex, useWallet } from '@/ui/utils';
 import _, { noop } from 'lodash';
 import {
@@ -204,7 +204,7 @@ export const BridgeShowMore = ({
         {quoteLoading ? (
           <Skeleton.Input
             active
-            className="rounded"
+            classNames={{ root: 'rounded', content: 'rounded' }}
             style={{
               width: 52,
               height: 12,
@@ -298,10 +298,9 @@ export const BridgeShowMore = ({
                 -{data.diff}%
                 <Tooltip
                   align={{
-                    offset: [10, 0],
+                    offset: [10, -8],
                   }}
                   placement={'topRight'}
-                  overlayClassName="rectangle"
                   title={
                     <div className="flex flex-col gap-4 py-[5px] text-13">
                       <div>
@@ -331,7 +330,7 @@ export const BridgeShowMore = ({
         )}
       </>
     );
-  }, [data, quoteLoading, toToken, fromToken]);
+  }, [data, quoteLoading, toToken, fromToken, amount, t, toAmount]);
 
   const rabbyFeeContentRender = () => (
     <ListItem name={t('page.swap.rabbyFee.title')} className="mt-12 h-18">
@@ -405,7 +404,6 @@ export const BridgeShowMore = ({
             name={
               <Tooltip
                 placement={'topLeft'}
-                overlayClassName="rectangle"
                 title={t('page.swap.preferMEVTip')}
               >
                 <span>{t('page.swap.preferMEV')}</span>
@@ -415,14 +413,14 @@ export const BridgeShowMore = ({
           >
             <Tooltip
               placement={'topRight'}
-              arrowPointAtCenter
+              arrow={{ pointAtCenter: true }}
               // Arrow center: 13px right inset + half its 22px container.
-              align={{ offset: [24, -4] }}
-              overlayClassName="rectangle"
+              align={{ offset: [24, -12] }}
               title={t('page.swap.preferMEVTip')}
             >
               <Switch
                 className={styles.preferMEVGuardSwitch}
+                classNames={{ indicator: styles.preferMEVGuardSwitchHandle }}
                 checked={originPreferMEVGuarded}
                 onChange={switchPreferMEV}
               />
@@ -1224,7 +1222,7 @@ export const DirectSignGasInfo = ({
           {fallbackSourceSelector ?? sourceSelector}
           <Skeleton.Input
             active
-            className="rounded"
+            classNames={{ root: 'rounded', content: 'rounded' }}
             style={{
               width: 52,
               height: 12,

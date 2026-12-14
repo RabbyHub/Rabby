@@ -30,12 +30,12 @@ export const ChainSelectPopup: React.FC<ChainSelectPopupProps> = ({
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
-      height={popupHeight}
+      size={popupHeight}
       isSupportDarkMode
-      bodyStyle={{ padding: 0 }}
-      destroyOnClose
+      styles={{ body: { padding: 0 } }}
+      destroyOnHidden
       closable
       closeIcon={
         <SvgIconCross className="w-14 fill-current text-r-neutral-title-1" />

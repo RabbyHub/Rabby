@@ -4,8 +4,8 @@ import {
 } from '@/background/service/customTestnet';
 import { CustomTestnetForm } from '@/ui/views/CustomTestnet/components/CustomTestnetForm';
 import { useRequest } from 'ahooks';
-import { Button, Spin } from 'antd';
-import { useForm } from 'antd/lib/form/Form';
+import { Button } from 'antd';
+import { useForm } from 'antd/es/form/Form';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
 import React from 'react';
@@ -84,7 +84,7 @@ const SwitchChain = ({
       if ('error' in res) {
         form.setFields([
           {
-            name: res.error.key,
+            name: res.error.key as keyof TestnetChainBase,
             errors: [res.error.message],
           },
         ]);

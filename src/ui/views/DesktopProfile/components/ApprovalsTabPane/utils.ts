@@ -13,13 +13,13 @@ import {
   compareContractApprovalItemByRiskLevel,
 } from '@/utils/approval';
 import { ApprovalSpenderItemToBeRevoked } from '@/utils/approve';
-import { SorterResult } from 'antd/lib/table/interface';
+import { SorterResult } from 'antd/es/table/interface';
 import {
   NFTApproval,
   NFTApprovalContract,
   Spender,
 } from '@rabby-wallet/rabby-api/dist/types';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { getUiType, openInTab } from '@/ui/utils';
 import { getAddressScanLink } from '@/utils';
 import { obj2query, query2obj } from '@/ui/utils/url';
@@ -75,14 +75,6 @@ export function checkCompareContractItem(
 
 export function encodeRevokeItemIndex(approval: ApprovalItem) {
   return `${approval.chain}:${approval.id}`;
-}
-
-export function getFirstSpender(spenderHost: ApprovalItem['list'][number]) {
-  if ('spender' in spenderHost) return spenderHost.spender;
-
-  if ('spenders' in spenderHost) return spenderHost.spenders[0];
-
-  return undefined;
 }
 
 type SpendersHost = ApprovalItem['list'][number];

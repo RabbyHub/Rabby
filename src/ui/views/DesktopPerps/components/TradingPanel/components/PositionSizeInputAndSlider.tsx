@@ -6,11 +6,8 @@ import BigNumber from 'bignumber.js';
 import {
   calcAssetAmountByNotional,
   calcAssetNotionalByAmount,
-  removeTrailingZeros,
   validateAmountInput,
-  formatAmount,
   validateNotionalInput,
-  formatNotional,
 } from '../utils';
 import { DesktopPerpsInput } from '../../DesktopPerpsInput';
 import { formatPerpsCoin } from '../../../utils';
@@ -308,7 +305,7 @@ export const PositionSizeInputAndSlider: React.FC<PositionSizeInputAndSliderProp
     if (defaultMax) {
       handlePercentageChange(100);
     }
-  }, [defaultMax]);
+  }, [defaultMax, handlePercentageChange]);
 
   return (
     <>
@@ -345,7 +342,7 @@ export const PositionSizeInputAndSlider: React.FC<PositionSizeInputAndSliderProp
             onChange={handleSliderChange}
             step={1}
             marks={SLIDER_MARKS}
-            tooltipVisible={false}
+            tooltip={{ open: false }}
           />
           {/* Preset Points */}
           <div className="relative ml-2">

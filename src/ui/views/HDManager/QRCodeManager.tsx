@@ -1,6 +1,7 @@
 import { Modal } from 'antd';
 import React from 'react';
 import {
+  ADVANCED_MODAL_CLASS_NAMES,
   AdvancedSettings,
   DEFAULT_SETTING_DATA,
   SettingData,
@@ -68,7 +69,7 @@ export const QRCodeManager: React.FC<Props> = ({ brand }) => {
         type: currentType,
       });
     },
-    []
+    [keyringId, setting, wallet]
   );
 
   const fetchCurrentAccounts = React.useCallback(
@@ -83,7 +84,7 @@ export const QRCodeManager: React.FC<Props> = ({ brand }) => {
       await fetchInitCurrentPathType(nextSetting);
       setLoading(false);
     },
-    []
+    [fetchInitCurrentPathType, getCurrentAccounts]
   );
   const fetchCurrentAccountsRetry = useAsyncRetry(fetchCurrentAccounts);
 
@@ -104,53 +105,67 @@ export const QRCodeManager: React.FC<Props> = ({ brand }) => {
     [currentAccountsRef, wallet, keyringId]
   );
 
-  const onConfirmAdvanced = React.useCallback(async (data: SettingData) => {
-    setVisibleAdvanced(false);
+  const onConfirmAdvanced = React.useCallback(
+    async (data: SettingData) => {
+      setVisibleAdvanced(false);
 
-    const { type = HDPathType.BIP44, ...rest } = data;
-    if (isKeystone) {
-      try {
-        setLoading(true);
-
-        if (setting.type && type !== setting.type) {
-          /**
-           * This code is written to be consistent with the behavior of importing wallets via QR Code.
-           */
-          await removeAddressAndForgetDevice(false);
-        }
-
+      const { type = HDPathType.BIP44, ...rest } = data;
+      if (isKeystone) {
         try {
-          await wallet.requestKeyring(
-            KEYSTONE_TYPE,
-            'getAddressesViaUSB',
-            keyringId,
-            type
-          );
-        } catch (e) {
-          // ignore
-          console.error(e);
-        }
+          setLoading(true);
 
-        await getCurrentAccounts({ resetInitialAccounts: true });
-        setLoading(false);
-      } catch (error) {
-        history.goBack();
-        keystoneErrorCatcher(error);
+          if (setting.type && type !== setting.type) {
+            /**
+             * This code is written to be consistent with the behavior of importing wallets via QR Code.
+             */
+            await removeAddressAndForgetDevice(false);
+          }
+
+          try {
+            await wallet.requestKeyring(
+              KEYSTONE_TYPE,
+              'getAddressesViaUSB',
+              keyringId,
+              type
+            );
+          } catch (e) {
+            // ignore
+            console.error(e);
+          }
+
+          await getCurrentAccounts({ resetInitialAccounts: true });
+          setLoading(false);
+        } catch (error) {
+          history.goBack();
+          keystoneErrorCatcher(error);
+        }
+        rest.startNo =
+          type === HDPathType.LedgerLive
+            ? DEFAULT_SETTING_DATA.startNo
+            : rest.startNo;
       }
-      rest.startNo =
-        type === HDPathType.LedgerLive
-          ? DEFAULT_SETTING_DATA.startNo
-          : rest.startNo;
-    }
-    await fetchCurrentAccounts(
-      {
-        type,
-        ...rest,
-      },
-      { resetInitialAccounts: true }
-    );
-    setSelectedAccounts([]);
-  }, []);
+      await fetchCurrentAccounts(
+        {
+          type,
+          ...rest,
+        },
+        { resetInitialAccounts: true }
+      );
+      setSelectedAccounts([]);
+    },
+    [
+      fetchCurrentAccounts,
+      getCurrentAccounts,
+      history,
+      isKeystone,
+      keyringId,
+      keystoneErrorCatcher,
+      removeAddressAndForgetDevice,
+      setSelectedAccounts,
+      setting.type,
+      wallet,
+    ]
+  );
 
   React.useEffect(() => {
     currentAccountsRef.current = currentAccounts;
@@ -186,10 +201,10 @@ export const QRCodeManager: React.FC<Props> = ({ brand }) => {
       okCancel: false,
       centered: true,
       closable: true,
-      maskClosable: true,
+      mask: { closable: true },
       className: 'hd-manager-switch-modal modal-support-darkmode',
     });
-  }, []);
+  }, [brand, history, removeAddressAndForgetDevice, t]);
 
   return (
     <>
@@ -216,10 +231,11 @@ export const QRCodeManager: React.FC<Props> = ({ brand }) => {
       />
 
       <CustomModal
-        destroyOnClose
+        destroyOnHidden
         className="AdvancedModal modal-support-darkmode"
+        classNames={ADVANCED_MODAL_CLASS_NAMES}
         title={t('page.newAddress.hd.customAddressHdPath')}
-        visible={visibleAdvanced}
+        open={visibleAdvanced}
         centered
         width={840}
         footer={[]}

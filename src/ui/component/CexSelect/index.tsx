@@ -42,21 +42,22 @@ export const CexListSelectModal = ({
   return (
     <Drawer
       title={title || t('page.sendPoly.selectExchangeSource')}
-      width="400px"
-      height={height}
+      size={height}
       closable={showClosableIcon}
       placement={'bottom'}
-      visible={visible}
+      open={visible}
       onClose={onCancel}
-      className={clsx('custom-popup is-support-darkmode is-new', className)}
+      rootClassName={clsx('custom-popup is-support-darkmode is-new', className)}
       zIndex={zIndex}
-      destroyOnClose
+      destroyOnHidden
       closeIcon={
         <RcIconCloseCC className="w-[20px] h-[20px] text-r-neutral-foot" />
       }
       getContainer={getContainer}
-      bodyStyle={{
-        paddingBottom: 0,
+      styles={{
+        body: {
+          paddingBottom: 0,
+        },
       }}
     >
       {exchanges.map((cex) => (

@@ -25,7 +25,11 @@ import {
   ApprovalPopupContainer,
   Props as ApprovalPopupContainerProps,
 } from './Popup/ApprovalPopupContainer';
-import { isLedgerLockError } from '@/ui/utils/ledger';
+import {
+  getLedgerBlindSigningDisabledText,
+  isLedgerBlindSigningDisabledError,
+  isLedgerLockError,
+} from '@/ui/utils/ledger';
 import { useGetTxFailedResultInWaiting } from '@/ui/hooks/useMiniApprovalDirectSign';
 
 interface ApprovalParams {
@@ -308,6 +312,8 @@ const LedgerHardwareWaiting = ({
   const currentDescription = React.useMemo(() => {
     if (isLedgerLockError(description)) {
       return t('page.signFooterBar.ledger.unlockAlert');
+    } else if (isLedgerBlindSigningDisabledError(description)) {
+      return getLedgerBlindSigningDisabledText(t, description);
     } else if (
       description.includes('0x6e00') ||
       description.includes('0x6b00')
@@ -318,11 +324,13 @@ const LedgerHardwareWaiting = ({
     }
 
     return description;
-  }, [description]);
+  }, [description, t]);
 
   const showOriginDesc = React.useCallback(() => {
     if (isLedgerLockError(description)) {
       return t('page.signFooterBar.ledger.unlockAlert');
+    } else if (isLedgerBlindSigningDisabledError(description)) {
+      return getLedgerBlindSigningDisabledText(t, description);
     } else if (
       description.includes('0x6e00') ||
       description.includes('0x6b00')
@@ -344,6 +352,7 @@ const LedgerHardwareWaiting = ({
     showOriginDesc,
   });
 
+  const failedRetryType = txFailedResult?.[1];
   React.useEffect(() => {
     if (
       [
@@ -352,12 +361,12 @@ const LedgerHardwareWaiting = ({
       ].includes(connectStatus)
     ) {
       setContent(
-        txFailedResult?.[1]
+        failedRetryType
           ? t('page.signFooterBar.qrcode.txFailedRetry')
           : t('page.signFooterBar.qrcode.txFailed')
       );
     }
-  }, [txFailedResult?.[1], connectStatus]);
+  }, [failedRetryType, connectStatus]);
 
   return (
     <ApprovalPopupContainer
@@ -367,27 +376,7 @@ const LedgerHardwareWaiting = ({
       onRetry={() => handleRetry()}
       onDone={() => setIsClickDone(true)}
       onCancel={handleCancel}
-      description={
-        <>
-          {txFailedResult?.[0] || currentDescription}
-          {currentDescription.includes('EthAppPleaseEnableContractData') && (
-            <a
-              className="underline text-r-blue-default block text-center mt-8"
-              href="https://support.ledger.com/hc/en-us/articles/4405481324433-Enable-blind-signing-in-the-Ethereum-ETH-app?docs=true"
-              onClick={(e) => {
-                e.preventDefault();
-                window.open(
-                  e.currentTarget.href,
-                  '_blank',
-                  'noopener,noreferrer'
-                );
-              }}
-            >
-              {t('page.signFooterBar.ledger.blindSigTutorial')}
-            </a>
-          )}
-        </>
-      }
+      description={txFailedResult?.[0] || currentDescription}
       content={content}
       hasMoreDescription={statusProp === 'REJECTED' || statusProp === 'FAILED'}
       retryUpdateType={txFailedResult?.[1] ?? 'origin'}

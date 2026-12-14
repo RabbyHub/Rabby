@@ -1,4 +1,4 @@
-import type { Chain } from '@debank/common';
+import type { Chain } from '@/types/chain';
 import { create } from 'zustand';
 
 import type {

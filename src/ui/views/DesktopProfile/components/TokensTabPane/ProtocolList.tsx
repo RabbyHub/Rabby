@@ -7,7 +7,6 @@ import { AbstractProject } from 'ui/utils/portfolio/types';
 import { DisplayedProject } from 'ui/utils/portfolio/project';
 import { IconWithChain } from '@/ui/component/TokenWithChain';
 import { openInTab, useWallet } from '@/ui/utils';
-import { ReactComponent as RcOpenExternalCC } from '@/ui/assets/open-external-cc.svg';
 import { ReactComponent as RcIconInfoCC } from '@/ui/assets/info-cc.svg';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { ReactComponent as RcIconDropdown } from '@/ui/assets/dashboard/dropdown-cc.svg';
@@ -187,7 +186,9 @@ const ProtocolItem = ({
           >
             {protocol.id === 'hyperliquid' && isShowPerpsInvite ? (
               <Tooltip
-                overlayClassName="app-chain-tooltip rectangle addressType__tooltip"
+                classNames={{
+                  root: 'app-chain-tooltip addressType__tooltip',
+                }}
                 title={t('component.ChainItem.hyperliquidCode')}
               >
                 <span
@@ -214,7 +215,9 @@ const ProtocolItem = ({
 
             {!!isAppChain && (
               <Tooltip
-                overlayClassName="app-chain-tooltip rectangle addressType__tooltip"
+                classNames={{
+                  root: 'app-chain-tooltip addressType__tooltip',
+                }}
                 title={t('component.ChainItem.appChain', {
                   chain: protocol.name,
                 })}

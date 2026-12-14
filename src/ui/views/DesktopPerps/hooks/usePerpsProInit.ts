@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { usePerpsDefaultAccount } from '../../Perps/hooks/usePerpsDefaultAccount';
 import {
   getPerpsSDK,
@@ -9,10 +10,13 @@ import {
 } from '../../Perps/sdkManager';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { useWallet } from '@/ui/utils';
-import { usePerpsProState } from './usePerpsProState';
+import {
+  usePerpsProState,
+  getPerpsProApproveFlowVersion,
+  consumePerpsProExplicitLogin,
+} from './usePerpsProState';
 import { checkSelfSignBuilderFee } from '../../Perps/utils';
 import { preloadSound } from '@/ui/utils/sound';
-import { DARK_MODE_TYPE } from '@/constant';
 import { useRequest } from 'ahooks';
 
 export const usePerpsProInit = (isActive = true) => {
@@ -32,9 +36,7 @@ export const usePerpsProInit = (isActive = true) => {
   const history = useHistory();
   const location = useLocation();
 
-  const urlCoin = useMemo(() => {
-    return new URLSearchParams(location.search).get('coin');
-  }, [location.search]);
+  const { coin: urlCoin } = useSearchParams();
 
   // Init persisted settings + coin (URL coin > persisted coin)
   useEffect(() => {
@@ -96,7 +98,7 @@ export const usePerpsProInit = (isActive = true) => {
     return () => {
       unsubscribe();
     };
-  }, [selectedCoin]);
+  }, [selectedCoin, dispatch.perps]);
 
   useEffect(() => {
     if (!selectedCoin || !currentPerpsAccount?.address) {
@@ -114,7 +116,7 @@ export const usePerpsProInit = (isActive = true) => {
     return () => {
       unsubscribe();
     };
-  }, [selectedCoin, currentPerpsAccount?.address]);
+  }, [selectedCoin, currentPerpsAccount?.address, dispatch.perps]);
 
   const lang = useRabbySelector((state) => state.preference.locale);
 
@@ -135,40 +137,65 @@ export const usePerpsProInit = (isActive = true) => {
       return;
     }
 
+    let cancelled = false;
+    const flowVersion = getPerpsProApproveFlowVersion();
+    const isStale = () =>
+      cancelled || flowVersion !== getPerpsProApproveFlowVersion();
+
     const initIsLogin = async () => {
       try {
         const initAccount = currentPerpsAccount;
         if (!initAccount) {
           return false;
         }
+        // If explicit login() already initialized this account (e.g. account
+        // switch before initial marketData resolved), don't re-run agent init
+        // or ensureLoginApproveSign — just finish marketData + initialized.
+        if (consumePerpsProExplicitLogin(initAccount.address)) {
+          await dispatch.perps.fetchMarketData(undefined);
+          if (!cancelled) {
+            dispatch.perps.setInitialized(true);
+          }
+          return true;
+        }
         // self-sign passive init: install externalSign, log in, mark builder-fee
         // status. No signing — signs lazily on the first user action.
         if (isSelfSignPerpsAccount(initAccount.type)) {
           await applyPerpsSigner(initAccount, wallet);
+          if (isStale()) return false;
           await dispatch.perps.loginPerpsAccount({
             account: initAccount,
             isPro: true,
           });
+          if (isStale()) return false;
           checkSelfSignBuilderFee();
           await dispatch.perps.fetchMarketData(undefined);
-          dispatch.perps.setInitialized(true);
+          if (!cancelled) {
+            dispatch.perps.setInitialized(true);
+          }
           return true;
         }
         const {
           vault,
           agentAddress,
         } = await wallet.getOrCreatePerpsAgentWallet(initAccount.address);
+        if (isStale()) return false;
         // 开始恢复登录态
         initPerpsAgentAccount(initAccount.address, vault, agentAddress);
         await dispatch.perps.loginPerpsAccount({
           account: initAccount,
           isPro: true,
         });
-        ensureLoginApproveSign(initAccount, agentAddress);
+        if (isStale()) return false;
 
-        await dispatch.perps.fetchMarketData(undefined);
+        await Promise.all([
+          ensureLoginApproveSign(initAccount, agentAddress),
+          dispatch.perps.fetchMarketData(undefined),
+        ]);
 
-        dispatch.perps.setInitialized(true);
+        if (!cancelled) {
+          dispatch.perps.setInitialized(true);
+        }
         return true;
       } catch (error) {
         console.error('Failed to init Perps state:', error);
@@ -176,6 +203,10 @@ export const usePerpsProInit = (isActive = true) => {
     };
 
     initIsLogin();
+
+    return () => {
+      cancelled = true;
+    };
   }, [
     wallet,
     dispatch,

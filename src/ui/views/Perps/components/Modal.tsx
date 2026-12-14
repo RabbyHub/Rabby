@@ -22,15 +22,15 @@ export const PerpsModal = ({
   const { isDarkTheme } = useThemeMode();
   return (
     <Modal
-      destroyOnClose
+      destroyOnHidden
       className={clsx(
         'perps-bridge-swap-modal',
         isDarkTheme
           ? 'perps-bridge-swap-modal-dark'
           : 'perps-bridge-swap-modal-light'
       )}
-      bodyStyle={{ borderRadius: '4px' }}
-      visible={visible}
+      styles={{ body: { borderRadius: '4px' } }}
+      open={visible}
       centered
       closable={false}
       footer={null}

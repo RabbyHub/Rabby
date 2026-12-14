@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { RcIconMinusCC, RcIconPlusCC } from '../assets/desktop/common';
-import clsx from 'clsx';
 import { Tooltip } from 'antd';
 import { cn } from '@/ui/utils/cn';
 import styles from './StepInput.module.css';
@@ -126,11 +125,7 @@ export const StepInput: React.FC<StepInputProps> = ({
           aria-label="increment"
           className="step-btn"
         >
-          <Tooltip
-            placement="top"
-            overlayClassName={clsx('rectangle')}
-            title={maxTooltip}
-          >
+          <Tooltip placement="top" title={maxTooltip}>
             <RcIconPlusCC className="opacity-50" />
           </Tooltip>
         </button>

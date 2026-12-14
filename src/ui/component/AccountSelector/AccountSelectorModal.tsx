@@ -169,26 +169,31 @@ export const AccountSelectorModal = ({
     <>
       <Drawer
         title={title}
-        width="400px"
-        height={height}
+        size={height}
         closable={showClosableIcon && !!title}
         placement={'bottom'}
-        visible={visible}
+        open={visible}
         onClose={handleCancel}
-        className={clsx('custom-popup is-support-darkmode is-new', className)}
+        rootClassName={clsx(
+          'custom-popup is-support-darkmode is-new',
+          className
+        )}
         zIndex={zIndex}
-        destroyOnClose
+        destroyOnHidden
         closeIcon={
           <RcIconCloseCC className="w-[20px] h-[20px] text-r-neutral-foot" />
         }
         getContainer={getContainer}
-        bodyStyle={{
-          paddingBottom: 0,
+        styles={{
+          body: {
+            paddingBottom: 0,
+          },
         }}
       >
         <div className={styles.wrapper}>
           <header className="header">
             <Input
+              classNames={{ root: styles.search }}
               prefix={<img src={IconSearch} />}
               placeholder={t(
                 'component.AccountSelectorModal.searchPlaceholder'
@@ -223,7 +228,10 @@ export const AccountSelectorModal = ({
               const isLast = !next;
 
               return (
-                <>
+                // The group gap is padding on the row, not a margin on the
+                // card: a margin would collapse out of the row box Virtuoso
+                // measures.
+                <div className={isGroupLast ? 'pb-16' : undefined}>
                   <div
                     style={{
                       borderBottom:
@@ -239,7 +247,6 @@ export const AccountSelectorModal = ({
                         ? {
                             borderBottomLeftRadius: 12,
                             borderBottomRightRadius: 12,
-                            marginBottom: 16,
                             borderBottom: 'none',
                           }
                         : {}),
@@ -288,7 +295,7 @@ export const AccountSelectorModal = ({
                     />
                   </div>
                   {isLast ? <div className="h-[8px]"></div> : null}
-                </>
+                </div>
               );
             }}
             increaseViewportBy={100}

@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { Modal, Button } from 'antd';
+import React, { useMemo } from 'react';
+import { Button } from 'antd';
 import { useTranslation } from 'react-i18next';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
@@ -8,22 +8,17 @@ import {
   calculateDistanceToLiquidation,
   calLiquidationPrice,
   calTransferMarginRequired,
-  formatPercent,
   formatPerpsPct,
 } from '../utils';
 import { TokenImg } from '../components/TokenImg';
 import Popup from '@/ui/component/Popup';
 import { WsActiveAssetCtx } from '@rabby-wallet/hyperliquid-sdk';
 import { AssetPriceInfo } from '../components/AssetPriceInfo';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { MarginInput } from '../components/MarginInput';
 import { MarketData } from '@/ui/state/perps';
 import { PERPS_MARGIN_SIGNIFICANT_DIGITS } from '../constants';
 import { MarginEditInput } from '../components/MarginEditInput';
 import { ReactComponent as RcIconAlarmCC } from '@/ui/assets/perps/icon-alarm-cc.svg';
 import { useRequest } from 'ahooks';
-import { DistanceRiskTag } from '../../DesktopPerps/components/UserInfoHistory/PositionsInfo/DistanceRiskTag';
-import { formatPerpsCoin } from '../../DesktopPerps/utils';
 import { PerpsDisplayCoinName } from '../components/PerpsDisplayCoinName';
 
 export interface EditMarginPopupProps {
@@ -71,7 +66,7 @@ export const EditMarginPopup: React.FC<EditMarginPopupProps> = ({
   const [margin, setMargin] = React.useState('');
   const markPrice = useMemo(() => {
     return Number(activeAssetCtx?.markPx || currentAssetCtx?.markPx || 0);
-  }, [activeAssetCtx]);
+  }, [activeAssetCtx, currentAssetCtx?.markPx]);
 
   const marginNormalized = useMemo(() => {
     const newMargin = margin.startsWith('$') ? margin.slice(1) : margin;
@@ -97,15 +92,14 @@ export const EditMarginPopup: React.FC<EditMarginPopupProps> = ({
       leverageMax
     ).toFixed(pxDecimals);
   }, [
-    marginUsed,
     markPrice,
-    leverage,
     leverageMax,
     margin,
     direction,
     positionSize,
     pxDecimals,
     noChangeMargin,
+    marginNormalized,
   ]);
 
   const minMargin = useMemo(() => {
@@ -204,13 +198,13 @@ export const EditMarginPopup: React.FC<EditMarginPopupProps> = ({
   return (
     <Popup
       placement="bottom"
-      height={564}
+      size={564}
       isSupportDarkMode
-      bodyStyle={{ padding: 0 }}
-      destroyOnClose
+      styles={{ body: { padding: 0 } }}
+      destroyOnHidden
       push={false}
       closable
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
     >
       <div className="flex flex-col h-full bg-r-neutral-bg2 rounded-t-[16px]">

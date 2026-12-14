@@ -12,8 +12,7 @@ import { ReactComponent as RcIconUndoCC } from '@/ui/assets/bridge/IconUndoCC.sv
 import { ReactComponent as RcImgArrowCC } from '@/ui/assets/bridge/ImgArrowCC.svg';
 import IconUnknown from '@/ui/assets/token-default.svg';
 import { SvgIcPending } from 'ui/assets';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { Image } from 'antd';
+import { Image, Tooltip } from 'antd';
 import { getUiType, openInTab } from '@/ui/utils';
 import { formatTokenAmount, formatUsdValue } from '@/ui/utils/number';
 import { getTokenSymbol } from '@/ui/utils/token';
@@ -25,6 +24,7 @@ import {
   getBridgePopupRefreshMs,
   getBridgePopupState,
 } from '../utils/progressBar';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const SPIN_STYLE = { animation: 'spin 1.5s linear infinite' };
 const SPINNER_CLASS = 'h-16 w-16 shrink-0 animate-spin [&_path]:stroke-current';
@@ -47,9 +47,10 @@ const TokenWithChain = ({
         width={24}
         height={24}
       />
-      <TooltipWithMagnetArrow
+      <Tooltip
+        getPopupContainer={getParentPopupContainer}
         title={chainItem?.name}
-        className="rectangle w-max"
+        classNames={{ root: 'w-max' }}
       >
         <img
           className="absolute left-[14px] top-[-4px] h-[14px] w-[14px] rounded-full object-cover"
@@ -58,7 +59,7 @@ const TokenWithChain = ({
           width={14}
           height={14}
         />
-      </TooltipWithMagnetArrow>
+      </Tooltip>
     </div>
   );
 };

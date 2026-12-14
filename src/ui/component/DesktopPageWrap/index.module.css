@@ -17,7 +17,7 @@
   }
 
   /* antd */
-  & :global(.ant-tabs-tab) {
+  & .tabsItem {
     color: var(--r-neutral-foot, #6a7587);
     font-size: 18px;
     font-weight: 400;
@@ -29,27 +29,27 @@
       color: var(--r-blue-default, #4c65ff);
     }
   }
-  & :global(.ant-tabs > .ant-tabs-nav .ant-tabs-nav-wrap) {
+  & :global(.rabby-tabs-root > .rabby-tabs-header .ant-tabs-nav-wrap) {
     padding-left: 20px;
   }
-  & :global(.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn) {
+  & :global(.rabby-tabs-item.ant-tabs-tab-active .ant-tabs-tab-btn) {
     color: var(--r-blue-default, #4c65ff);
     font-weight: 700;
     font-size: 18px;
     text-shadow: none;
   }
-  & :global(.ant-tabs-top > .ant-tabs-nav .ant-tabs-ink-bar) {
+  & :global(.ant-tabs-top) > .tabsHeader .tabsIndicator {
     height: 4px;
     border-radius: 4px 4px 0 0;
     background-color: var(--r-blue-default, #4c65ff);
   }
-  & :global(.ant-tabs-top > .ant-tabs-nav) {
+  & :global(.ant-tabs-top) > .tabsHeader {
     margin-bottom: 0;
     position: sticky;
     z-index: 10;
     background: var(--rb-neutral-bg-1, #fff);
   }
-  & :global(.ant-tabs-top > .ant-tabs-nav::before) {
+  & :global(.ant-tabs-top) > .tabsHeader::before {
     border-bottom: 1px solid var(--rb-neutral-bg-4, #ebedf0);
   }
 }

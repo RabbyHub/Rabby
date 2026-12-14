@@ -28,19 +28,27 @@
       }
     }
   },
-  "node_modules/rc-align/es/Align.js": {
-    "global": {
-      "allow": {
-        "addEventListener": "r",
-        "removeEventListener": "r"
-      }
-    }
-  },
-  "node_modules/rc-motion/es/util/motion.js": {
+  "node_modules/@rc-component/motion/es/util/motion.js": {
     "global": {
       "allow": {
         "AnimationEvent": "r",
         "TransitionEvent": "r"
+      }
+    }
+  },
+  "node_modules/@rc-component/virtual-list/es/hooks/useScrollDrag.js": {
+    "global": {
+      "allow": {
+        "scrollX": "r",
+        "scrollY": "r"
+      }
+    }
+  },
+  "node_modules/compute-scroll-into-view/dist/index.js": {
+    "global": {
+      "allow": {
+        "scrollX": "r",
+        "scrollY": "r"
       }
     }
   },
@@ -174,14 +182,6 @@
       "disallow": []
     }
   },
-  "node_modules/@metamask/post-message-stream/node_modules/readable-stream/lib/_stream_writable.js": {
-    "global": {
-      "allow": {
-        "localStorage": "r"
-      },
-      "disallow": []
-    }
-  },
   "node_modules/node-fetch/browser.js": {
     "global": {
       "allow": {
@@ -265,14 +265,6 @@
     "global": {
       "allow": {
         "WebSocket": "r"
-      },
-      "disallow": []
-    }
-  },
-  "node_modules/@keystonehq/metamask-airgapped-keyring/node_modules/readable-stream/lib/_stream_writable.js": {
-    "global": {
-      "allow": {
-        "localStorage": "r"
       },
       "disallow": []
     }
@@ -476,16 +468,6 @@
       "disallow": []
     }
   },
-  "node_modules/recharts/node_modules/lodash/_freeGlobal.js": {
-    "global": {
-      "allow": {
-        "Buffer": "r",
-        "process": "r",
-        "__core-js_shared__": "r"
-      },
-      "disallow": []
-    }
-  },
   "node_modules/dexie/dist/dexie.js": {
     "global": {
       "allow": {
@@ -534,52 +516,8 @@
       "disallow": []
     }
   },
-  "node_modules/stream-browserify/node_modules/readable-stream/lib/_stream_writable.js": {
-    "global": {
-      "allow": {
-        "localStorage": "r"
-      },
-      "disallow": []
-    }
-  },
-  "node_modules/@rabby-wallet/rabby-api/node_modules/lodash/lodash.js": {
-    "global": {
-      "allow": {
-        "process": "r",
-        "__core-js_shared__": "r",
-        "_": "rw",
-        "Buffer": "r",
-        "clearTimeout": "r",
-        "setTimeout": "r"
-      },
-      "disallow": []
-    }
-  },
   "node_modules/@sentry/core/build/esm/utils/worldwide.js": {
     "enable": false
-  },
-  "node_modules/antd/node_modules/lodash/_freeGlobal.js": {
-    "global": {
-      "allow": {
-        "__core-js_shared__": "r",
-        "Buffer": "r",
-        "process": "r"
-      },
-      "disallow": []
-    }
-  },
-  "node_modules/@metamask/utils/node_modules/lodash/lodash.js": {
-    "global": {
-      "allow": {
-        "process": "r",
-        "__core-js_shared__": "r",
-        "_": "rw",
-        "Buffer": "r",
-        "clearTimeout": "r",
-        "setTimeout": "r"
-      },
-      "disallow": []
-    }
   },
   "node_modules/@ethersproject/random/lib.esm/random.js": {
     "global": {
@@ -608,41 +546,10 @@
       "disallow": []
     }
   },
-  "node_modules/keccak/node_modules/readable-stream/lib/_stream_writable.js": {
-    "global": {
-      "allow": {
-        "localStorage": "r"
-      },
-      "disallow": []
-    }
-  },
-  "node_modules/@rabby-wallet/eth-simple-keyring/node_modules/lodash/lodash.js": {
-    "global": {
-      "allow": {
-        "process": "r",
-        "__core-js_shared__": "r",
-        "_": "rw",
-        "Buffer": "r",
-        "clearTimeout": "r",
-        "setTimeout": "r"
-      },
-      "disallow": []
-    }
-  },
   "node_modules/split-on-first/index.js": {
     "global": {
       "allow": {
         "WebSocket": "r"
-      },
-      "disallow": []
-    }
-  },
-  "node_modules/gridplus-sdk/node_modules/lodash/_freeGlobal.js": {
-    "global": {
-      "allow": {
-        "__core-js_shared__": "r",
-        "Buffer": "r",
-        "process": "r"
       },
       "disallow": []
     }

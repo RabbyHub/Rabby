@@ -13,7 +13,7 @@ import {
   WALLET_BRAND_CATEGORY,
   KEYRING_CLASS,
 } from 'consts';
-import './style.less';
+import './style.css';
 import clsx from 'clsx';
 import IconWalletConnect from 'ui/assets/walletlogo/walletconnect.svg';
 import { useSessionStatus } from '@/ui/component/WalletConnect/useSessionStatus';
@@ -23,8 +23,6 @@ import { ConnectedSite } from '@/background/service/permission';
 import { findChainByEnum } from '@/utils/chain';
 import { useRepeatImportConfirm } from '@/ui/utils/useRepeatImportConfirm';
 import { UI_TYPE } from '@/constant/ui';
-import { action } from 'webextension-polyfill';
-import qs from 'qs';
 import { WALLETCONNECT_CLOCK_SKEW } from '@/utils/walletconnect-error';
 
 const WalletConnectName = WALLET_BRAND_CONTENT['WALLETCONNECT']?.name;
@@ -63,7 +61,7 @@ const WalletConnectTemplate: React.FC<{
     const domain = getOriginFromUrl(tab.url);
     const current = await wallet.getCurrentSite(tab.id, domain);
     siteRef.current = current;
-  }, []);
+  }, [wallet]);
 
   const [run, loading] = useWalletRequest(wallet.importWalletConnect, {
     onSuccess(accounts) {

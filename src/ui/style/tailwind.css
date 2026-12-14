@@ -1,11 +1,16 @@
-/* Layer order for the whole UI. antd and the project's Less/CSS are wrapped in
-   `legacy` by build/postcss-cascade-layer.js, so Tailwind utilities beat them
-   without !important. Must come before @import "tailwindcss". */
-@layer properties, theme, base, legacy, components, utilities;
+/* Layer order for the whole UI. build/postcss-cascade-layer.js wraps antd's
+   CSS in `antd` and the project's Less/CSS in `legacy`, so project overrides
+   beat antd and Tailwind utilities beat both without !important. Must come
+   before @import "tailwindcss". */
+@layer properties, theme, base, antd, legacy, components, utilities;
 
 @source "../";
 
-@import 'tailwindcss';
+/* source(none): scan only the @source above. Left to auto-detect, Tailwind
+   starts at the project root and hands every top-level directory to webpack
+   as a context dependency, and webpack then walks all of them on each dev
+   start, .claude/worktrees and the node_modules inside it included. */
+@import 'tailwindcss' source(none);
 /* Colors: generated from src/constant/theme-colors.js by scripts/make-theme.js. */
 @import './tailwind-theme.css';
 

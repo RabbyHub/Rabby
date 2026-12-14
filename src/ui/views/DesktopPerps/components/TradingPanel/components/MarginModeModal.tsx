@@ -2,8 +2,6 @@ import React from 'react';
 import { Button, Modal } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { MarginMode } from '../../../types';
-import { ModalCloseIcon } from '@/ui/views/DesktopProfile/components/TokenDetailModal';
-import { Checkbox } from '@/ui/component';
 import clsx from 'clsx';
 import { SvgIconCross } from 'ui/assets';
 import { PerpsCheckbox } from './PerpsCheckbox';
@@ -57,24 +55,30 @@ export const MarginModeModal: React.FC<MarginModeModalProps> = ({
 
   return (
     <Modal
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
       footer={null}
       width={400}
       centered={!positionStyle}
       style={positionStyle}
-      bodyStyle={{
-        padding: 0,
-      }}
-      maskStyle={{
-        zIndex: 1000,
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+      styles={{
+        body: {
+          padding: 0,
+        },
+        mask: {
+          zIndex: 1000,
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
       }}
       closeIcon={
         <SvgIconCross className="w-14 fill-current text-rb-neutral-body" />
       }
-      destroyOnClose
+      destroyOnHidden
       className="modal-support-darkmode desktop-perps-modal-surface  desktop-perps-margin-mode-modal"
+      classNames={{
+        container: 'desktop-perps-modal-surface-container',
+        close: 'desktop-perps-modal-surface-close',
+      }}
     >
       <div className="bg-rb-neutral-bg-0 flex flex-col h-full">
         <div className="px-20 pt-16 flex-1 pb-24">

@@ -1,6 +1,6 @@
 .input {
   &,
-  & > :global(.ant-input) {
+  & > .inner {
     height: 40px;
     font-weight: 500;
     box-shadow: none;

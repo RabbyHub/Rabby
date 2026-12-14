@@ -24,10 +24,10 @@ export const SelectAddressPopup: React.FC<Props> = ({
   const { t } = useTranslation();
   return (
     <Popup
-      maskClosable
-      visible={visible}
+      mask={{ closable: true }}
+      open={visible}
       title={t('page.newAddress.coboSafe.findTheAssociatedSafeAddress')}
-      height={227}
+      size={227}
       isSupportDarkMode
       getContainer={getContainer}
     >

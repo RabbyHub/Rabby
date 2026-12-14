@@ -61,7 +61,7 @@ import {
   getStakingMainTxHash,
 } from './utils/tx';
 import { shouldShowStakingPortfolio } from './utils/portfolioVisibility';
-import './style.less';
+import './style.css';
 
 type Erc4626Action = 'deposit' | 'withdraw';
 type LpAction = 'deposit' | 'withdraw' | 'claim';

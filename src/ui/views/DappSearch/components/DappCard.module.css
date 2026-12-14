@@ -1,9 +1,12 @@
 .globalActive :global(.dapp-search-card-tooltip) {
-  & :global(.ant-tooltip-inner) {
+  & .tooltipContainer {
     background-color: var(--r-neutral-black, #000) !important;
   }
 
-  & :global(.ant-tooltip-arrow-content) {
-    background-color: var(--r-neutral-black, #000) !important;
+  & .tooltipArrow {
+    --ant-tooltip-arrow-background-color: var(
+      --r-neutral-black,
+      #000
+    ) !important;
   }
 }

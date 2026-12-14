@@ -2,7 +2,6 @@ import { Tabs } from 'antd';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { openIndexPage } from '@/background/webapi/tab';
 import { RcIconJumpBoldCC } from '@/ui/assets/dashboard';
 import {
   useCurrentAccount,
@@ -27,7 +26,7 @@ import {
   useApprovalsPage,
   useApprovalsPageOnTop,
 } from './hooks/useManageApprovalsPage';
-import { openInTab, useWallet } from '@/ui/utils';
+import { openInTab } from '@/ui/utils';
 import { cn } from '@/ui/utils/cn';
 import styles from './index.module.css';
 
@@ -39,7 +38,7 @@ const ManageApprovalsContent: React.FC = () => {
 
   const scrollTabsToTop = React.useCallback(() => {
     const tabsContentHolder = containerRef.current?.querySelector<HTMLElement>(
-      '.ant-tabs-content-holder'
+      '.ant-tabs-body-holder'
     );
     if (tabsContentHolder) {
       tabsContentHolder.scrollTop = 0;
@@ -79,29 +78,33 @@ const ManageApprovalsContent: React.FC = () => {
           );
         }}
         centered
-        className="flex-1 min-h-0 overflow-auto"
-      >
-        <Tabs.TabPane
-          tab={t('page.manageApprovals.tabs.contracts')}
-          key={FILTER_TYPES.contract}
-        >
-          <ListByContracts />
-        </Tabs.TabPane>
-
-        <Tabs.TabPane
-          tab={t('page.manageApprovals.tabs.assets')}
-          key={FILTER_TYPES.assets}
-        >
-          <ListByAssets />
-        </Tabs.TabPane>
-
-        <Tabs.TabPane
-          tab={`EIP-7702${eip7702TotalCount ? ` (${eip7702TotalCount})` : ''}`}
-          key={FILTER_TYPES.EIP7702}
-        >
-          <EIP7702RevokeList />
-        </Tabs.TabPane>
-      </Tabs>
+        className="flex-1 min-h-0 overflow-auto flex flex-col h-full"
+        classNames={{
+          root: styles.tabs,
+          header: cn(styles.tabsHeader, 'mb-0'),
+          content: 'pt-16 px-20',
+          item: 'text-r-neutral-body text-13 font-medium leading-[16px] m-0',
+        }}
+        items={[
+          {
+            key: FILTER_TYPES.contract,
+            label: t('page.manageApprovals.tabs.contracts'),
+            children: <ListByContracts />,
+          },
+          {
+            key: FILTER_TYPES.assets,
+            label: t('page.manageApprovals.tabs.assets'),
+            children: <ListByAssets />,
+          },
+          {
+            key: FILTER_TYPES.EIP7702,
+            label: `EIP-7702${
+              eip7702TotalCount ? ` (${eip7702TotalCount})` : ''
+            }`,
+            children: <EIP7702RevokeList />,
+          },
+        ]}
+      />
 
       <ApprovalsBottomBar />
 

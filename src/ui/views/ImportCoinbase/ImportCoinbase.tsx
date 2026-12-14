@@ -7,12 +7,11 @@ import IconBack from 'ui/assets/icon-back.svg';
 import { ScanCopyQRCode } from 'ui/component';
 import eventBus from '@/eventBus';
 import { EVENTS, WALLET_BRAND_CONTENT } from 'consts';
-import './style.less';
+import './style.css';
 import { useSessionStatus } from '@/ui/component/WalletConnect/useSessionStatus';
 import { SESSION_STATUS_MAP } from '@rabby-wallet/eth-coinbase-keyring/dist/type';
 import clsx from 'clsx';
 import { UI_TYPE } from '@/constant/ui';
-import qs from 'qs';
 
 const COINBASE = WALLET_BRAND_CONTENT.Coinbase;
 

@@ -5,7 +5,7 @@
     -webkit-appearance: none;
     margin: 0; /* <-- Apparently some margin are still there even though it's hidden */
   }
-  & :global(.ant-input) {
+  & :global(.rabby-input-input) {
     border: none !important;
     background: transparent !important;
     font-size: 28px;

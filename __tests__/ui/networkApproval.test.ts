@@ -40,7 +40,7 @@ jest.mock('antd', () => ({
   },
   Spin: () => null,
 }));
-jest.mock('antd/lib/form/Form', () => ({ useForm: () => [mockForm] }));
+jest.mock('antd/es/form/Form', () => ({ useForm: () => [mockForm] }));
 jest.mock('@ant-design/icons', () => ({ LoadingOutlined: () => null }));
 jest.mock('@/ui/views/CustomTestnet/components/CustomTestnetForm', () => ({
   CustomTestnetForm: () => null,

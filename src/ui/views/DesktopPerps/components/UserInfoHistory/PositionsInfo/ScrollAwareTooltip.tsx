@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import ReactDOM from 'react-dom';
 import { Tooltip } from 'antd';
-import { TooltipProps } from 'antd/lib/tooltip';
+import { TooltipProps, TooltipRef } from 'antd/es/tooltip';
 
 function getScrollParents(el: HTMLElement): (HTMLElement | Window)[] {
   const parents: (HTMLElement | Window)[] = [];
@@ -41,14 +40,23 @@ function isElementInScrollParents(
 
 /**
  * Wrapper around antd Tooltip that:
- * 1. Calls forcePopupAlign() on ancestor scroll / resize
+ * 1. Calls forceAlign() on ancestor scroll / resize
  * 2. Hides the tooltip when the anchor is scrolled out of any scroll container (horizontal or vertical)
  * 3. Re-checks on parent container resize
  */
-export const ScrollAwareTooltip: React.FC<
+export const ScrollAwareTooltip = React.forwardRef<
+  TooltipRef,
   TooltipProps & { extraTip?: never }
-> = ({ children, visible, ...restProps }) => {
-  const tooltipRef = useRef<any>(null);
+>(function ScrollAwareTooltip({ children, open: visible, ...restProps }, ref) {
+  const tooltipRef = useRef<TooltipRef | null>(null);
+  const setTooltipRef = useCallback(
+    (node: TooltipRef | null) => {
+      tooltipRef.current = node;
+      if (typeof ref === 'function') ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref]
+  );
   const rafRef = useRef(0);
   const domRef = useRef<HTMLElement | null>(null);
   const scrollParentsRef = useRef<(HTMLElement | Window)[]>([]);
@@ -62,7 +70,7 @@ export const ScrollAwareTooltip: React.FC<
     setIsAnchorInView(inView);
 
     if (inView) {
-      tooltipRef.current?.forcePopupAlign?.();
+      tooltipRef.current?.forceAlign();
     }
   }, []);
 
@@ -76,8 +84,7 @@ export const ScrollAwareTooltip: React.FC<
   }, [checkVisibility]);
 
   useEffect(() => {
-    // eslint-disable-next-line react/no-find-dom-node
-    const dom = ReactDOM.findDOMNode(tooltipRef.current) as HTMLElement | null;
+    const dom = tooltipRef.current?.nativeElement;
     if (!dom) return;
 
     domRef.current = dom;
@@ -127,8 +134,8 @@ export const ScrollAwareTooltip: React.FC<
       : false;
 
   return (
-    <Tooltip {...restProps} visible={finalVisible} ref={tooltipRef}>
+    <Tooltip {...restProps} open={finalVisible} ref={setTooltipRef}>
       {children}
     </Tooltip>
   );
-};
+});

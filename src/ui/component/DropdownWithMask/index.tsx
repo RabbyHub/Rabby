@@ -22,7 +22,6 @@ const DropdownWithMask = ({
   open,
   onOpenChange,
   zIndex = 1050,
-  overlayStyle,
   ...props
 }: DropdownWithMaskProps) => {
   useEffect(() => {
@@ -64,7 +63,7 @@ const DropdownWithMask = ({
         open={open}
         onOpenChange={onOpenChange}
         getPopupContainer={() => document.body}
-        overlayStyle={{ ...overlayStyle, zIndex }}
+        styles={{ root: { zIndex } }}
       />
     </>
   );

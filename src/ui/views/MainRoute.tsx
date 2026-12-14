@@ -34,15 +34,12 @@ import { getUiType, useWallet } from '../utils';
 import CustomRPC from './CustomRPC';
 import { CommonPopup } from './CommonPopup';
 import ManageAddress from './ManageAddress';
-import { NFTView } from './NFTView';
 import { QRCodeConnect } from './ImportHardware/QRCodeConnect';
 import { KeystoneConnect } from './ImportHardware/KeystoneConnect';
 import { ImportCoboArgus } from './ImportCoboArgus/ImportCoboArgus';
 import { ImportCoinbase } from './ImportCoinbase/ImportCoinbase';
 import { DappSearchPage } from './DappSearch';
-import RabbyPoints from './RabbyPoints';
 import { ImKeyConnect } from './ImportHardware/ImKeyConnect';
-import InputMnemonics from './ImportMnemonics/InputMnemonics';
 import ImportHardware from './ImportHardware';
 import { CustomTestnet } from './CustomTestnet';
 import { AddNewAddress } from './AddAddress/AddNewAddress';
@@ -75,7 +72,7 @@ import {
   MetamaskModeDappsGuide,
   MetamaskModeDappsList,
 } from './MetamaskModeDapps';
-import { ga4 } from '@/utils/ga4';
+import { ga4 } from '@/utils/analytics/ga4';
 import { getPageViewPath } from '../utils/ga-event';
 import { ConnectApproval } from './Approval/components/Connect/SelectWalletApproval';
 import { SyncToMobile } from '../utils/SyncToMobile/SyncToMobile';
@@ -126,7 +123,7 @@ const LogUserActive = () => {
         );
       }
     })();
-  }, []);
+  }, [wallet]);
 
   return null;
 };
@@ -232,9 +229,6 @@ const Main = () => {
         <Route exact path="/biometric-unlock-setup">
           <BiometricUnlockSetup />
         </Route>
-        <PrivateRoute exact path="/import/mnemonics">
-          <InputMnemonics />
-        </PrivateRoute>
         <PrivateRoute exact path="/import/select-address">
           <SelectAddress />
         </PrivateRoute>
@@ -267,9 +261,6 @@ const Main = () => {
         </PrivateRoute>
         <PrivateRoute exact path="/popup/import/success">
           <ImportSuccess isPopup />
-        </PrivateRoute>
-        <PrivateRoute exact path="/import/success">
-          <ImportSuccess />
         </PrivateRoute>
 
         <PrivateRoute exact path="/add-address/new-address">
@@ -394,12 +385,6 @@ const Main = () => {
         </PrivateRoute>
         <PrivateRoute exact path="/metamask-mode-dapps/list">
           <MetamaskModeDappsList />
-        </PrivateRoute>
-        <PrivateRoute exact path="/nft">
-          <NFTView />
-        </PrivateRoute>
-        <PrivateRoute exact path="/rabby-points">
-          <RabbyPoints />
         </PrivateRoute>
         <PrivateRoute path="/ecology/:chainId">
           <Ecology />

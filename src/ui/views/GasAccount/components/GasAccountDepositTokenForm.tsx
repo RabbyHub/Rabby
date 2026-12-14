@@ -16,7 +16,8 @@ import React, {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAsync, useDebounce } from 'react-use';
+import { useAsync } from 'react-use';
+import { useDebounceEffect } from 'ahooks';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import {
   GasAccountAvailableToken,
@@ -58,9 +59,7 @@ import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.sv
 import { ReactComponent as RcIconInfo } from 'ui/assets/info-cc.svg';
 import { findChainByServerID } from '@/utils/chain';
 import { CHAINS_ENUM } from '@/types/chain';
-import { DirectSignToConfirmBtn } from '@/ui/component/ToConfirmButton';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
-import { KEYRING_CLASS } from '@/constant';
 import { findAccountByPriority } from '@/utils/account';
 
 interface GasAccountDepositTokenFormProps {
@@ -130,12 +129,12 @@ export const GasAccountDepositTokenForm: React.FC<GasAccountDepositTokenFormProp
   if (!allSortedAccountList.length) {
     return (
       <Popup
-        visible={visible}
+        open={visible}
         onCancel={onClose}
-        height={GAS_ACCOUNT_DEPOSIT_POPUP_HEIGHT}
+        size={GAS_ACCOUNT_DEPOSIT_POPUP_HEIGHT}
         isSupportDarkMode
-        bodyStyle={{ padding: 0, height: '100%' }}
-        destroyOnClose
+        styles={{ body: { padding: 0, height: '100%' } }}
+        destroyOnHidden
         closable={false}
         push={false}
         getContainer={getContainer}
@@ -590,7 +589,7 @@ const GasAccountDepositTokenFormInner: React.FC<
     }
   }, [resetBridgeQuoteState, shouldResetBridgeQuote]);
 
-  useDebounce(
+  useDebounceEffect(
     () => {
       if (!canFetchBridgeQuote) {
         return;
@@ -639,7 +638,6 @@ const GasAccountDepositTokenFormInner: React.FC<
           }
         });
     },
-    300,
     [
       amountValue,
       canFetchBridgeQuote,
@@ -647,7 +645,8 @@ const GasAccountDepositTokenFormInner: React.FC<
       selectedOwnerAddress,
       validationMessages.fetchQuoteFailed,
       wallet,
-    ]
+    ],
+    { wait: 300 }
   );
 
   const handleInputChange = useCallback(
@@ -892,7 +891,7 @@ const GasAccountDepositTokenFormInner: React.FC<
         throw error;
       }
     },
-    [closeSign, openDirect, openUI, resetGasStore]
+    [closeSign, openDirect, openUI, resetGasStore, getContainer]
   );
 
   const afterBridgeTopUpGasAccount = useCallback(
@@ -1242,6 +1241,7 @@ const GasAccountDepositTokenFormInner: React.FC<
     submitDirectDeposit,
     t,
     waitForDepositResult,
+    closeSign,
   ]);
 
   const amountTokenText = selectedToken
@@ -1263,12 +1263,12 @@ const GasAccountDepositTokenFormInner: React.FC<
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       onCancel={onClose}
-      height={GAS_ACCOUNT_DEPOSIT_POPUP_HEIGHT}
+      size={GAS_ACCOUNT_DEPOSIT_POPUP_HEIGHT}
       isSupportDarkMode
-      bodyStyle={{ padding: 0, height: '100%' }}
-      destroyOnClose
+      styles={{ body: { padding: 0, height: '100%' } }}
+      destroyOnHidden
       closable={false}
       push={false}
       getContainer={getContainer}
@@ -1419,7 +1419,10 @@ const GasAccountDepositTokenFormInner: React.FC<
                     {quoteLoading ? (
                       <Skeleton.Button
                         active
-                        className="h-[18px] rounded-[4px]"
+                        classNames={{
+                          root: 'h-[18px] rounded-[4px]',
+                          content: 'h-[18px] rounded-[4px]',
+                        }}
                         style={{ width: 160 }}
                       />
                     ) : (
@@ -1428,7 +1431,6 @@ const GasAccountDepositTokenFormInner: React.FC<
                     {selectedToken.gasAccountDepositType === 'bridge' &&
                     !quoteLoading ? (
                       <Tooltip
-                        overlayClassName={clsx('rectangle')}
                         placement="top"
                         title={
                           <div className="max-w-[300px]">

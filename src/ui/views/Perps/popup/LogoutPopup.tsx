@@ -7,7 +7,6 @@ import { CopyChecked } from '@/ui/component/CopyChecked';
 import { useAlias } from '@/ui/utils';
 import { useBrandIcon } from '@/ui/hooks/useBrandIcon';
 import { Account } from '@/background/service/preference';
-import { Button } from 'antd';
 import {
   GasAccountBlueBorderedButton,
   GasAccountRedBorderedButton,
@@ -118,12 +117,14 @@ export const PerpsLogoutPopup = (
   return (
     <Popup
       placement="bottom"
-      height={280}
+      size={280}
       isSupportDarkMode
-      bodyStyle={{
-        padding: 0,
+      styles={{
+        body: {
+          padding: 0,
+        },
       }}
-      destroyOnClose
+      destroyOnHidden
       push={false}
       closable={false}
       {...rest}

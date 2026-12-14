@@ -58,10 +58,10 @@
     transition: none;
     background-color: transparent;
   }
-  &:global(.ant-btn)[disabled],
-  &:global(.ant-btn)[disabled]:hover,
-  &:global(.ant-btn)[disabled]:focus,
-  &:global(.ant-btn)[disabled]:active {
+  &:global(.rabby-button-root)[disabled],
+  &:global(.rabby-button-root)[disabled]:hover,
+  &:global(.rabby-button-root)[disabled]:focus,
+  &:global(.rabby-button-root)[disabled]:active {
     background-color: transparent;
     color: var(--r-blue-default, #7084ff);
     border: 1px solid var(--r-blue-default, #7084ff);

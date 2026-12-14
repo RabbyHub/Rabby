@@ -128,13 +128,15 @@ export const GasAccountLoginPopup = (props: PopupProps) => {
   return (
     <Popup
       placement="bottom"
-      height={440}
+      size={440}
       isSupportDarkMode
       isNew
-      bodyStyle={{
-        padding: 0,
+      styles={{
+        body: {
+          padding: 0,
+        },
       }}
-      destroyOnClose
+      destroyOnHidden
       closable
       {...props}
     >

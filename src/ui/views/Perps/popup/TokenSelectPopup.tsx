@@ -1,15 +1,11 @@
-import React, { CSSProperties } from 'react';
-import { message, Modal, Skeleton, Spin } from 'antd';
+import React from 'react';
+import { Modal, Skeleton } from 'antd';
 import Popup, { PopupProps } from '@/ui/component/Popup';
 import { formatUsdValue, useWallet } from '@/ui/utils';
-import { formatAmount, formatNumber } from '../../../utils/number';
-import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
-import { useAsync } from 'react-use';
-import { Button, Space, Tooltip } from 'antd';
+import { formatAmount } from '../../../utils/number';
+import { Button } from 'antd';
 import clsx from 'clsx';
 import { ReactComponent as RcIconArrow } from 'ui/assets/perps/IconArrow.svg';
-import { ReactComponent as RcIconLoginLoading } from 'ui/assets/perps/IconLoginLoading.svg';
-import { batchQueryTokens } from '@/ui/utils/portfolio/tokenUtils';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import {
   ARB_USDC_TOKEN_ID,
@@ -23,7 +19,7 @@ import {
 import { useMemoizedFn } from 'ahooks';
 import { TokenWithChain } from '@/ui/component';
 import { getTokenSymbol } from '@/ui/utils/token';
-import { FixedSizeList } from 'react-window';
+import { Virtuoso } from 'react-virtuoso';
 import { useTranslation } from 'react-i18next';
 import { useHistory } from 'react-router-dom';
 import { PerpsBlueBorderedButton } from '../components/BlueBorderedButton';
@@ -42,7 +38,7 @@ export type TokenSelectPopupProps = PopupProps & {
 };
 
 export const TokenSelectPopup: React.FC<TokenSelectPopupProps> = ({
-  visible,
+  open: visible,
   onCancel,
   onSelect,
   tokenListLoading,
@@ -101,7 +97,7 @@ export const TokenSelectPopup: React.FC<TokenSelectPopupProps> = ({
     items.sort((a, b) => b.amount * b.price - a.amount * a.price);
 
     return items;
-  }, [list, isWithdrawMode]);
+  }, [list, isWithdrawMode, withdrawItems]);
 
   const handleClickToken = useMemoizedFn(async (token: TokenItem) => {
     if (clickLoading) return;
@@ -127,7 +123,7 @@ export const TokenSelectPopup: React.FC<TokenSelectPopupProps> = ({
           const modal = Modal.confirm({
             width: 360,
             closable: false,
-            maskClosable: true,
+            mask: { closable: true },
             centered: true,
             title: null,
             className: clsx(
@@ -193,7 +189,7 @@ export const TokenSelectPopup: React.FC<TokenSelectPopupProps> = ({
           const modal = Modal.info({
             width: 360,
             closable: false,
-            maskClosable: true,
+            mask: { closable: true },
             centered: true,
             title: null,
             className: clsx(
@@ -263,22 +259,12 @@ export const TokenSelectPopup: React.FC<TokenSelectPopupProps> = ({
     }
   });
 
-  const Row = React.useCallback(
-    ({
-      index,
-      data,
-      style,
-    }: {
-      index: number;
-      data: TokenItem[];
-      style: CSSProperties;
-    }) => {
-      const item = data[index];
-
-      // react-window sizes the slot inline (itemSize 64), so the 8px gap is
-      // padding on the slot and the card's height lives on an inner element.
+  const renderRow = React.useCallback(
+    (_index: number, item: TokenItem) => {
+      // The row is exactly fixedItemHeight (64) tall: the 8px gap is bottom
+      // padding, and the card's 56px height lives on an inner element.
       return (
-        <div key={item.id} style={style} className="pb-8">
+        <div className="h-[64px] pb-8">
           <div
             className={clsx(
               'flex justify-between items-center cursor-pointer h-[56px] border border-transparent',
@@ -338,25 +324,32 @@ export const TokenSelectPopup: React.FC<TokenSelectPopupProps> = ({
         </div>
       );
     },
-    [handleClickToken, isWithdrawMode, withdrawBalanceMap]
+    [
+      handleClickToken,
+      isWithdrawMode,
+      withdrawBalanceMap,
+      isDirectDepositToken,
+      t,
+    ]
   );
 
   return (
     <Popup
       placement="bottom"
-      width={'100%'}
-      visible={visible}
+      open={visible}
       onClose={onCancel}
       onCancel={onCancel}
       getContainer={false}
-      bodyStyle={{
-        padding: 0,
-      }}
-      contentWrapperStyle={{
-        boxShadow: '0px -12px 20px rgba(82, 86, 115, 0.1)',
-        borderRadius: '16px 16px 0px 0',
-        height: 500,
-        overflow: 'hidden',
+      styles={{
+        body: {
+          padding: 0,
+        },
+        wrapper: {
+          boxShadow: '0px -12px 20px rgba(82, 86, 115, 0.1)',
+          borderRadius: '16px 16px 0px 0',
+          height: 500,
+          overflow: 'hidden',
+        },
       }}
       closable
     >
@@ -378,14 +371,20 @@ export const TokenSelectPopup: React.FC<TokenSelectPopupProps> = ({
                     <Skeleton.Avatar active={true} size={24} shape="circle" />
                     <Skeleton.Button
                       active={true}
-                      className="h-[16px] block rounded-[8px]"
+                      classNames={{
+                        root: 'h-[16px] block rounded-[8px]',
+                        content: 'h-[16px] block rounded-[8px]',
+                      }}
                       style={{ width: 80 }}
                     />
                   </div>
                   <div className="flex flex-col gap-4 items-end">
                     <Skeleton.Button
                       active={true}
-                      className="h-[16px] block rounded-[8px]"
+                      classNames={{
+                        root: 'h-[16px] block rounded-[8px]',
+                        content: 'h-[16px] block rounded-[8px]',
+                      }}
                       style={{ width: 80 }}
                     />
                   </div>
@@ -393,15 +392,12 @@ export const TokenSelectPopup: React.FC<TokenSelectPopupProps> = ({
               ))}
             </div>
           ) : (
-            <FixedSizeList
-              width={'100%'}
-              height={444}
-              itemCount={sortedList?.length || 0}
-              itemData={sortedList}
-              itemSize={64}
-            >
-              {Row}
-            </FixedSizeList>
+            <Virtuoso
+              style={{ height: 444, width: '100%' }}
+              data={sortedList}
+              fixedItemHeight={64}
+              itemContent={renderRow}
+            />
           )}
         </div>
       </div>

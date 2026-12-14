@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import { Button, message } from 'antd';
 import { useMemoizedFn } from 'ahooks';
 import { useHistory, useLocation } from 'react-router-dom';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { Virtuoso } from 'react-virtuoso';
 import { KEYRING_CLASS } from '@/constant';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
@@ -210,11 +211,11 @@ const SettingsSheet = ({
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       onCancel={onClose}
       getContainer={getContainer}
-      height={540}
-      bodyStyle={{ padding: 0 }}
+      size={540}
+      styles={{ body: { padding: 0 } }}
       isSupportDarkMode
       isNew
       closable={false}
@@ -324,16 +325,14 @@ export const AddMoreAddressesFromSeedPhrase: React.FC<{
     onNavigate,
   });
 
-  const query = React.useMemo(() => new URLSearchParams(location.search), [
-    location.search,
-  ]);
+  const query = useSearchParams();
   const state = React.useMemo(
     () =>
       ({
         publicKey:
           (outerState as AddMoreAddressesState | undefined)?.publicKey ||
           location.state?.publicKey ||
-          query.get('publicKey') ||
+          query.publicKey ||
           '',
         successState:
           (outerState as AddMoreAddressesState | undefined)?.successState ||

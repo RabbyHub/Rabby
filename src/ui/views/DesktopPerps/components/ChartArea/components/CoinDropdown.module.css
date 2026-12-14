@@ -8,12 +8,12 @@
   &:global(.ant-input-affix-wrapper-focused) {
     border-color: var(--r-blue-default, #7084ff) !important;
   }
-  & :global(.ant-input) {
+  & :global(.rabby-input-input) {
     background-color: transparent !important;
     color: var(--rb-neutral-title-1, #192945) !important;
     font-size: 12px;
   }
-  & :global(.ant-input-prefix) {
+  & :global(.rabby-input-prefix) {
     margin-right: 6px;
   }
   & input::placeholder {

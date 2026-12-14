@@ -59,12 +59,12 @@ const AuthenticationModal: React.FC<AuthenticationModalProps> = ({
 
   return (
     <Modal
-      visible={visible}
+      open={visible}
       centered
       width={400}
       onCancel={closeAndReject}
-      destroyOnClose
-      maskClosable={true}
+      destroyOnHidden
+      mask={{ closable: true }}
       footer={null}
       closable={false}
       className="custom-popup is-support-darkmode authentication-modal"

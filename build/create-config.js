@@ -24,7 +24,6 @@ const webpack = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const TSConfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
 const ESLintWebpackPlugin = require('eslint-webpack-plugin');
-const tsImportPluginFactory = require('ts-import-plugin');
 const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 const CopyPlugin = require('copy-webpack-plugin');
 const MinimizerPlugin = require('minimizer-webpack-plugin');
@@ -85,19 +84,6 @@ const PROVIDED_GLOBALS = {
   dayjs: 'dayjs',
 };
 
-const DAYJS_PLUGINS = [
-  'isSameOrBefore',
-  'isSameOrAfter',
-  'advancedFormat',
-  'customParseFormat',
-  'weekday',
-  'weekYear',
-  'weekOfYear',
-  'isMoment',
-  'localeData',
-  'localizedFormat',
-];
-
 const WATCH_OPTIONS = {
   ignored: [
     '**/public',
@@ -142,38 +128,6 @@ const scriptRule = ({ reactRefresh }) => {
         },
       },
       {
-        test: /[\\/]ui[\\/]index.tsx/,
-        use: [
-          {
-            loader: 'ts-loader',
-            options: {
-              transpileOnly: true,
-              getCustomTransformers: () => ({
-                before: [
-                  tsImportPluginFactory({
-                    libraryName: 'antd',
-                    libraryDirectory: 'lib',
-                    style: true,
-                  }),
-                  ...refreshTransformers(),
-                ],
-              }),
-              compilerOptions: {
-                module: 'es2015',
-              },
-            },
-          },
-          {
-            loader: paths.rootResolve(
-              'node_modules/antd-dayjs-webpack-plugin/src/init-loader'
-            ),
-            options: {
-              plugins: DAYJS_PLUGINS,
-            },
-          },
-        ],
-      },
-      {
         loader: 'ts-loader',
         options: {
           transpileOnly: true,
@@ -189,52 +143,6 @@ const scriptRule = ({ reactRefresh }) => {
 const styleRules = ({ disableStyleSourceMap }) => {
   const sourceMapOption = disableStyleSourceMap ? { sourceMap: false } : {};
   return [
-    {
-      test: /\.less$/,
-      use: [
-        'style-loader',
-        {
-          loader: 'css-loader',
-          options: {
-            importLoaders: 1,
-            ...sourceMapOption,
-          },
-        },
-        {
-          loader: 'postcss-loader',
-          options: {
-            ...sourceMapOption,
-            postcssOptions: {
-              plugins: [
-                require('postcss-nested'),
-                require('postcss-custom-properties'),
-                require('autoprefixer'),
-                require('./postcss-cascade-layer'),
-              ],
-            },
-          },
-        },
-        {
-          loader: 'less-loader',
-          options: {
-            ...sourceMapOption,
-            lessOptions: {
-              javascriptEnabled: true,
-            },
-          },
-        },
-        {
-          loader: 'style-resources-loader',
-          options: {
-            patterns: [
-              path.resolve(__dirname, '../src/ui/style/var.less'),
-              path.resolve(__dirname, '../src/ui/style/mixin.less'),
-            ],
-            injector: 'append',
-          },
-        },
-      ],
-    },
     {
       test: /\.css$/,
       use: [
@@ -263,7 +171,11 @@ const ASSET_RULES = [
   {
     test: /\.svg$/,
     use: [
-      '@svgr/webpack',
+      {
+        // antd 6 anchors popups to the trigger child's ref, not findDOMNode.
+        loader: '@svgr/webpack',
+        options: { ref: true },
+      },
       {
         loader: 'url-loader',
         options: {
@@ -454,6 +366,9 @@ function createConfig({ target: targetName, mode } = {}) {
       'process.env.RABBY_SENTRY_DSN': JSON.stringify(
         process.env.RABBY_SENTRY_DSN
       ),
+      'process.env.RABBY_MIXPANEL_TOKEN': JSON.stringify(
+        process.env.RABBY_MIXPANEL_TOKEN
+      ),
       // lets code drop the other manifest's modules at build time
       'process.env.IS_MANIFEST_MV3': JSON.stringify(target.isMv3),
       'process.env.BUILD_ENV': JSON.stringify(isDev ? 'DEV' : 'PRO'),
@@ -476,7 +391,6 @@ function createConfig({ target: targetName, mode } = {}) {
         }`
       ),
       moment: require.resolve('dayjs'),
-      '@debank/common': require.resolve('@debank/common/dist/index-rabby'),
     },
     plugins: [new TSConfigPathsPlugin()],
     fallback: {

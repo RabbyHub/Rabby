@@ -2,11 +2,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import BigNumber from 'bignumber.js';
-import { Skeleton } from 'antd';
+import { Skeleton, Tooltip } from 'antd';
 import { Account } from '@/background/service/preference';
 import { formatUsdValue, useWallet } from '@/ui/utils';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { usePerpsAccount } from '../hooks/usePerpsAccount';
 import { usePerpsPortfolioLiveValue } from '../hooks/usePerpsPortfolioLiveValue';
 import {
@@ -30,6 +29,7 @@ import { ReactComponent as RcIconPerpsGuideLogoDark } from '@/ui/assets/perps/Ic
 import perpsGuideBg from '@/ui/assets/perps/IconPerpsGuideBg.svg';
 import perpsGuideBgDark from '@/ui/assets/perps/IconPerpsGuideBgDark.svg';
 import { useThemeMode } from '@/ui/hooks/usePreference';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface PerpsAccountCardProps {
   currentPerpsAccount: Account | null;
@@ -208,7 +208,13 @@ export const PerpsAccountCard: React.FC<PerpsAccountCardProps> = ({
   const valueDisplay = useMemo(() => {
     if (viewState === 'loading') {
       return (
-        <Skeleton.Input active className="w-[132px] h-[28px] rounded-[4px]" />
+        <Skeleton.Input
+          active
+          classNames={{
+            root: 'w-[132px] h-[28px] rounded-[4px]',
+            content: 'w-[132px] h-[28px] rounded-[4px]',
+          }}
+        />
       );
     }
     if (viewState === 'error') return '--';
@@ -258,10 +264,6 @@ export const PerpsAccountCard: React.FC<PerpsAccountCardProps> = ({
   return (
     <>
       <div
-        // No overflow-hidden here: the breakdown popover renders inside this
-        // node (TooltipWithMagnetArrow's getPopupContainer returns the
-        // trigger's parent) and must not be clipped. The bottom bar below
-        // carries its own rounded-b corner instead.
         // 2px stroke per Figma: pure white in light; mobile's 8% white in
         // dark, where a solid white ring would glare.
         className={clsx(
@@ -287,14 +289,14 @@ export const PerpsAccountCard: React.FC<PerpsAccountCardProps> = ({
             )}
           >
             <div className="flex flex-col gap-8">
-              {/* 标题行。TooltipWithMagnetArrow 要求触发元素的父级 position: relative；
-                  Figma 的触发区是「文字 + info 图标」整体，hover 时整体变 r-blue-default，
+              {/* 标题行。Figma 的触发区是「文字 + info 图标」整体，hover 时整体变 r-blue-default，
                   所以两者包在同一个 span 里作为触发元素，色类放在 span 上让 -cc 图标继承。 */}
               <div className="flex items-center relative">
-                <TooltipWithMagnetArrow
-                  overlayClassName="rectangle perps-portfolio-breakdown"
+                <Tooltip
+                  getPopupContainer={getParentPopupContainer}
+                  classNames={{ root: 'perps-portfolio-breakdown' }}
                   // Popover flush with the label's left edge (Figma); the
-                  // magnet arrow still points at the trigger's centre.
+                  // arrow still points at the trigger's centre.
                   placement="bottomLeft"
                   title={
                     showBreakdown ? (
@@ -318,7 +320,7 @@ export const PerpsAccountCard: React.FC<PerpsAccountCardProps> = ({
                       <RcIconInfoCC className="w-[14px] h-[14px]" />
                     )}
                   </span>
-                </TooltipWithMagnetArrow>
+                </Tooltip>
               </div>
               {/* 金额 */}
               <div className="text-[24px] font-bold leading-[28px] text-r-neutral-title-1">
@@ -343,7 +345,10 @@ export const PerpsAccountCard: React.FC<PerpsAccountCardProps> = ({
               (viewState === 'loading' ? (
                 <Skeleton.Input
                   active
-                  className="w-[140px] h-[60px] rounded-[4px]"
+                  classNames={{
+                    root: 'w-[140px] h-[60px] rounded-[4px]',
+                    content: 'w-[140px] h-[60px] rounded-[4px]',
+                  }}
                 />
               ) : (
                 <div onMouseEnter={() => setIsHovered(true)}>{chart}</div>
@@ -377,7 +382,10 @@ export const PerpsAccountCard: React.FC<PerpsAccountCardProps> = ({
               // Never render a fake $0 before the slices Available depends on land.
               <Skeleton.Input
                 active
-                className="w-[84px] h-[20px] rounded-[4px]"
+                classNames={{
+                  root: 'w-[84px] h-[20px] rounded-[4px]',
+                  content: 'w-[84px] h-[20px] rounded-[4px]',
+                }}
               />
             )}
           </div>

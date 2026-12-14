@@ -6,7 +6,7 @@ import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReactComponent as RcArrowDownSVG } from '@/ui/assets/dashboard/arrow-down-cc.svg';
 import IconCheck from 'ui/assets/check-2.svg';
-import './styles.less';
+import './styles.css';
 import { useShallow } from 'zustand/react/shallow';
 
 export const LangSelector: React.FC = () => {
@@ -34,9 +34,10 @@ export const LangSelector: React.FC = () => {
 
   return (
     <Popover
-      overlayClassName={'lang-selector-popover'}
-      visible={isOpen}
-      onVisibleChange={(visible) => setIsOpen(visible)}
+      arrow={false}
+      classNames={{ root: 'lang-selector-popover' }}
+      open={isOpen}
+      onOpenChange={(visible) => setIsOpen(visible)}
       content={
         <div className="flex flex-wrap w-[360px]">
           {LANGS.map((lang) => (

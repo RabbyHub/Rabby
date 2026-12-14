@@ -116,7 +116,9 @@ function createRequest(config: AxiosRequestConfig) {
   if (typeof config.withCredentials !== 'undefined') {
     options.credentials = config.withCredentials ? 'include' : 'omit';
   }
-  if (config.signal) options.signal = config.signal;
+  // axios types this as its GenericAbortSignal; callers pass a real
+  // AbortSignal, which is what Request needs
+  if (config.signal) options.signal = config.signal as AbortSignal;
 
   return new Request(axios.getUri(config), options);
 }

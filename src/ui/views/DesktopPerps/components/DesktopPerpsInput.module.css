@@ -5,14 +5,14 @@
     margin: 0;
   }
 
-  &:global(.ant-input-affix-wrapper) {
+  &.affix {
     border-radius: 8px;
     border: 1px solid var(--rb-neutral-line, #e0e5ec);
     background: var(--rb-neutral-bg-1, #fff);
     padding: 11px;
     line-height: 1;
 
-    & :global(.ant-input) {
+    & .field {
       background: transparent;
       border: none;
       border-radius: 0;
@@ -28,7 +28,7 @@
       }
     }
 
-    &:global(.text-right) :global(.ant-input) {
+    &:global(.text-right) .field {
       text-align: right;
     }
   }

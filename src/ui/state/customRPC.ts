@@ -1,4 +1,4 @@
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 
 import type { CustomRPCServiceStore } from '@/background/service/rpc';
 import { CUSTOM_RPC_ENABLED } from '@/constant';

@@ -3,7 +3,7 @@ import ChainSelectorInForm, {
 } from '@/ui/component/ChainSelector/InForm';
 import TokenSelect from '@/ui/component/TokenSelect';
 import { findChainByEnum, findChainByServerID } from '@/utils/chain';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { DrawerProps, Input, InputRef } from 'antd';
 import clsx from 'clsx';
@@ -19,7 +19,7 @@ import {
 import BigNumber from 'bignumber.js';
 import { MaxButton } from '../../SendToken/components/MaxButton';
 import { tokenAmountBn } from '@/ui/utils/token';
-import SkeletonInput from 'antd/lib/skeleton/Input';
+import SkeletonInput from 'antd/es/skeleton/Input';
 import BridgeToTokenSelect from './BridgeToTokenSelect';
 import { useRabbySelector } from '@/ui/store';
 import { useAsync } from 'react-use';
@@ -30,6 +30,7 @@ import {
 } from '@/utils/transaction';
 import { isTempoChain } from '@/utils/tempo';
 import { AutoSizeAmountInput } from '@/ui/component/AutoSizeAmountInput';
+import { useChainGasMarket } from '@/ui/hooks/useChainGasMarket';
 import styles from './BridgeToken.module.css';
 
 export const BridgeToken = ({
@@ -192,15 +193,13 @@ export const BridgeToken = ({
     [chain]
   );
 
-  const { value: gasList } = useAsync(async () => {
-    if (!isFromToken) {
-      return [];
-    }
+  const chainServerId = chainObj?.serverId;
 
-    return wallet.gasMarketV2({
-      chainId: findChainByEnum(chain)!.serverId,
-    });
-  }, [chain, isFromToken]);
+  const { gasList, ready: isGasMarketReady } = useChainGasMarket({
+    chainServerId,
+    enabled: isFromToken,
+    loadGasMarket: (id) => wallet.gasMarketV2({ chainId: id }),
+  });
 
   const applyMaxAmount = React.useCallback(() => {
     if (!token) {
@@ -210,6 +209,7 @@ export const BridgeToken = ({
     if (
       isFromToken &&
       fromTokenIsGasToken &&
+      isGasMarketReady &&
       gasList &&
       gasTokenDecimals !== undefined
     ) {
@@ -243,6 +243,7 @@ export const BridgeToken = ({
     token,
     isFromToken,
     fromTokenIsGasToken,
+    isGasMarketReady,
     gasList,
     gasTokenDecimals,
     gasLimit,
@@ -265,7 +266,7 @@ export const BridgeToken = ({
         }, 200);
       }
     },
-    [token, onInputChange, onChangeToken]
+    [token, onInputChange, onChangeToken, chain]
   );
 
   const changeChain = React.useCallback(
@@ -300,7 +301,10 @@ export const BridgeToken = ({
     }
   }, [value]);
 
-  const showNoQuote = useMemo(() => isToToken && !!noQuote, [type, noQuote]);
+  const showNoQuote = useMemo(() => isToToken && !!noQuote, [
+    noQuote,
+    isToToken,
+  ]);
 
   const useValue = useMemo(() => {
     if (token && value) {
@@ -309,7 +313,7 @@ export const BridgeToken = ({
       );
     }
     return '$0.00';
-  }, [token?.price, value]);
+  }, [value, token]);
 
   const inputChange = React.useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -348,6 +352,7 @@ export const BridgeToken = ({
       isFromToken &&
       isReserveMaxRef.current &&
       token &&
+      isGasMarketReady &&
       gasList &&
       (!isTempoBridgeChain || !isTempoGasTokenLoading)
     ) {
@@ -356,6 +361,7 @@ export const BridgeToken = ({
   }, [
     isFromToken,
     token,
+    isGasMarketReady,
     gasList,
     isTempoBridgeChain,
     isTempoGasTokenLoading,
@@ -500,18 +506,12 @@ export const BridgeToken = ({
               </span>
             </div>
             {isFromToken && (
-              // <TooltipWithMagnetArrow
-              //   visible={fromTokenIsNativeToken ? undefined : false}
-              //   className="rectangle w-[max-content]"
-              //   title={t('page.bridge.max-tips')}
-              // >
               <MaxButton
                 className={clsx('ml-0', disabled && 'pointer-events-none')}
                 onClick={handleMax}
               >
                 {t('page.swap.max')}
               </MaxButton>
-              // </TooltipWithMagnetArrow>
             )}
           </div>
         </div>

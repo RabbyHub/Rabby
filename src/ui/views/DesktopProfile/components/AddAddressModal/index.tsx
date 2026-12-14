@@ -16,7 +16,7 @@ import ImportSuccess from '@/ui/views/ImportSuccess';
 import ImportWatchAddress from '@/ui/views/ImportWatchAddress';
 import WalletConnectTemplate from '@/ui/views/WalletConnect';
 import { useMemoizedFn } from 'ahooks';
-import { Modal, ModalProps } from 'antd';
+import { Modal } from 'antd';
 import clsx from 'clsx';
 import React, { useMemo } from 'react';
 
@@ -40,7 +40,7 @@ export const AddAddressModal: React.FC = () => {
 
   return (
     <Modal
-      visible={state.visible}
+      open={state.visible}
       onCancel={() => {
         setAddAddress({ visible: false, importType: '' });
       }}
@@ -57,15 +57,17 @@ export const AddAddressModal: React.FC = () => {
         />
       }
       footer={null}
-      bodyStyle={{
-        maxHeight: 'unset',
-        padding: 0,
+      styles={{
+        body: {
+          maxHeight: 'unset',
+          padding: 0,
+        },
+        mask: {
+          background: 'rgba(0, 0, 0, 0.30)',
+          backdropFilter: 'blur(8px)',
+        },
       }}
-      maskStyle={{
-        background: 'rgba(0, 0, 0, 0.30)',
-        backdropFilter: 'blur(8px)',
-      }}
-      destroyOnClose
+      destroyOnHidden
     >
       <AddAddressModalContent />
     </Modal>

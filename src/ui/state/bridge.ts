@@ -5,8 +5,8 @@ import type { BridgeServiceStore } from '@/background/service/bridge';
 import type { BridgeAggregator } from '@/background/service/openapi';
 import { DEFAULT_BRIDGE_AGGREGATOR } from '@/constant/bridge';
 import { wallet } from '@/ui/wallet';
-import { CHAINS, CHAINS_ENUM } from 'consts';
-import { ensureChainListValid, findChainByServerID } from '@/utils/chain';
+import { CHAINS_ENUM } from 'consts';
+import { ensureChainListValid, serverIdToChainEnum } from '@/utils/chain';
 import { createExtensionStoreOptions } from './createStore/createExtensionStoreOptions';
 import { createRabbyStore } from './createStore/createRabbyStore';
 
@@ -80,13 +80,9 @@ export const useBridgeStore = createRabbyStore<BridgeStore>(
     async fetchSupportedChains() {
       const chains = await wallet.openapi.getBridgeSupportChainV2();
       if (chains.length) {
-        const mappings = Object.values(CHAINS).reduce((result, chain) => {
-          result[chain.serverId] = chain.enum;
-          return result;
-        }, {} as Record<string, CHAINS_ENUM>);
         set({
-          supportedChains: chains.map(
-            (chain) => findChainByServerID(chain)?.enum || mappings[chain]
+          supportedChains: chains.map((serverId) =>
+            serverIdToChainEnum(serverId)
           ),
         });
       }

@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import { Card } from '@/ui/component/NewUserImport';
 import { Link, useHistory } from 'react-router-dom';
 import { Button, Form, Input } from 'antd';
 import WordsMatrix from '@/ui/component/WordsMatrix';
@@ -10,7 +9,6 @@ import { useTranslation } from 'react-i18next';
 import { useNewUserGuideStore } from '../hooks/useNewUserGuideStore';
 import * as bip39 from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english';
-import { useRequest } from 'ahooks';
 import styles from './ImportSeedPhrase.module.css';
 
 type IFormStates = {
@@ -53,7 +51,7 @@ const ImportSeedPhraseContent = () => {
         }
       }
     },
-    [isSlip39]
+    [isSlip39, wallet]
   );
 
   useEffect(() => {
@@ -81,7 +79,7 @@ const ImportSeedPhraseContent = () => {
         passphrase: '',
       });
     }
-  }, [needPassphrase]);
+  }, [needPassphrase, form]);
 
   const [secretShares, setSecretShares] = React.useState<string[]>([]);
   const checkSlip39Mnemonics = React.useCallback(
@@ -100,7 +98,7 @@ const ImportSeedPhraseContent = () => {
         console.log('slip39GetThreshold error', err);
       }
     },
-    [isSlip39]
+    [isSlip39, form, wallet]
   );
 
   const [errMsgs, setErrMsgs] = React.useState<string[]>();
@@ -123,7 +121,7 @@ const ImportSeedPhraseContent = () => {
         return false;
       }
     },
-    [isSlip39]
+    [isSlip39, wallet]
   );
 
   const run = React.useCallback(
@@ -158,7 +156,7 @@ const ImportSeedPhraseContent = () => {
         ]);
       }
     },
-    [validateMnemonic, checkSubmitSlip39Mnemonics, setStore, form, t]
+    [validateMnemonic, checkSubmitSlip39Mnemonics, setStore, form, t, history]
   );
 
   return (

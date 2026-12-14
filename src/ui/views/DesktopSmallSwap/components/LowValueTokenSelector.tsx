@@ -3,14 +3,13 @@ import React, { useMemo } from 'react';
 
 import IconUnknown from '@/ui/assets/token-default.svg';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { formatAmount, formatUsdValue } from '@/ui/utils';
 import {
   defaultTokenFilter,
   isUnknownToken,
 } from '@/ui/utils/portfolio/lpToken';
 import { getTokenSymbol } from '@/ui/utils/token';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { useInterval, useLocalStorageState, useMemoizedFn } from 'ahooks';
 import { Image, Tooltip } from 'antd';
@@ -26,6 +25,7 @@ import { BatchSwapTaskType } from '../hooks/useBatchSwapTask';
 import { CheckboxV2 } from './Checkbox';
 import { UnknownTag } from '@/ui/component';
 import styles from './LowValueTokenSelector.module.css';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const COLUMN_WIDTH = {
   select: 52,
@@ -76,7 +76,7 @@ export const LowValueTokenSelector: React.FC<LowValueTokenSelectorProps> = ({
       ),
       (item) => -(item.amount * item.price || 0)
     );
-  }, [tokenList, currentThreshold]);
+  }, [tokenList, currentThreshold, chain?.nativeTokenAddress]);
 
   const [now, setNow] = React.useState(Date.now());
   useInterval(() => {
@@ -133,11 +133,7 @@ export const LowValueTokenSelector: React.FC<LowValueTokenSelectorProps> = ({
     }
     return (
       <div className="flex justify-end">
-        <Tooltip
-          overlayClassName="rectangle"
-          title={item.message}
-          placement="top"
-        >
+        <Tooltip title={item.message} placement="top">
           {item.status === 'idle' && <ThemeIcon src={RcIconStatusIdle} />}
           {item.status === 'pending' && <ThemeIcon src={RcIconStatusPending} />}
           {item.status === 'success' && <ThemeIcon src={RcIconStatusSuccess} />}
@@ -292,16 +288,17 @@ export const LowValueTokenSelector: React.FC<LowValueTokenSelectorProps> = ({
                           fallback={IconUnknown}
                           preview={false}
                         />
-                        <TooltipWithMagnetArrow
+                        <Tooltip
+                          getPopupContainer={getParentPopupContainer}
                           title={chain?.name}
-                          className="rectangle w-[max-content]"
+                          classNames={{ root: 'w-[max-content]' }}
                         >
                           <img
                             className="w-[14px] h-[14px] absolute right-[-2px] bottom-[-2px] rounded-full"
                             src={chain?.logo || IconUnknown}
                             alt={record.chain}
                           />
-                        </TooltipWithMagnetArrow>
+                        </Tooltip>
                       </div>
                       <div
                         title={getTokenSymbol(record)}

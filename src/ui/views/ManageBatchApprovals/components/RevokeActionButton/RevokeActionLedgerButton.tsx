@@ -14,7 +14,7 @@ import {
   isLedgerLockError,
 } from '@/ui/utils/ledger';
 import { Ledger } from '@/ui/views/CommonPopup/Ledger';
-import { Modal, Popup } from '@/ui/component';
+import { Popup } from '@/ui/component';
 import { BatchRevokeTaskType } from '../../hooks/useBatchRevokeTask';
 
 const buttonBaseClass = clsx(
@@ -45,7 +45,13 @@ export const RevokeActionLedgerButton: React.FC<{
 }> = ({ task, onDone }) => {
   const { t } = useTranslation();
   const { status } = useLedgerStatus();
-  const { totalApprovals, currentApprovalIndex } = task;
+  const {
+    totalApprovals,
+    currentApprovalIndex,
+    pause,
+    addRevokeTask,
+    currentApprovalRef,
+  } = task;
   const [
     visibleLedgerConnectModal,
     setVisibleLedgerConnectModal,
@@ -59,10 +65,10 @@ export const RevokeActionLedgerButton: React.FC<{
         isLedgerConnectionRecoverableError(message)
       ) {
         setVisibleLedgerConnectModal(true);
-        task.pause();
+        pause();
 
         if (!isLedgerDisconnectedError(message)) {
-          task.addRevokeTask(task.currentApprovalRef.current!, 1);
+          addRevokeTask(currentApprovalRef.current!, 1);
         }
       }
     };
@@ -72,7 +78,7 @@ export const RevokeActionLedgerButton: React.FC<{
     return () => {
       eventBus.removeEventListener(EVENTS.COMMON_HARDWARE.REJECTED, listener);
     };
-  }, [task.addRevokeTask]);
+  }, [addRevokeTask, pause, currentApprovalRef]);
 
   React.useEffect(() => {
     if (task.status === 'active' && status === 'DISCONNECTED') {
@@ -83,8 +89,8 @@ export const RevokeActionLedgerButton: React.FC<{
   return (
     <>
       <Popup
-        height={320}
-        visible={visibleLedgerConnectModal}
+        size={320}
+        open={visibleLedgerConnectModal}
         closable
         onCancel={() => {
           // setDirectSigning(false);
@@ -92,8 +98,10 @@ export const RevokeActionLedgerButton: React.FC<{
           // props.onCancel?.();
         }}
         title={t('page.dashboard.hd.ledgerIsDisconnected')}
-        maskStyle={{
-          backgroundColor: 'transparent',
+        styles={{
+          mask: {
+            backgroundColor: 'transparent',
+          },
         }}
         // getContainer={getContainer}
         push={false}
@@ -144,15 +152,18 @@ export const RevokeActionLedgerButton: React.FC<{
       </div>
 
       <Popup
-        height={72}
+        size={72}
         open={task.status === 'active'}
-        maskStyle={{
-          backgroundColor: 'transparent',
+        styles={{
+          mask: {
+            backgroundColor: 'transparent',
+          },
+          body: {
+            padding: 0,
+          },
         }}
         // getContainer={getContainer}
-        bodyStyle={{
-          padding: 0,
-        }}
+
         push={false}
         onCancel={() => {
           task.pause();

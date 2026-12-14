@@ -5,7 +5,7 @@ import { tokenPriceQueryOptions } from '@/ui/query/resources/tokenPrice';
 import { useRabbySelector } from '@/ui/store';
 import { splitNumberByStep } from '@/ui/utils';
 import { findChainByEnum } from '@/utils/chain';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from 'antd';
 import clsx from 'clsx';
@@ -71,7 +71,13 @@ export const GasPriceBar: React.FC<Props> = ({ currentConnectedSiteChain }) => {
           />
         )}
         {currentPriceLoading ? (
-          <Skeleton.Button className="h-[14px] bg-transparent" active={true} />
+          <Skeleton.Button
+            classNames={{
+              root: 'h-[14px] bg-transparent',
+              content: 'h-[14px] bg-transparent',
+            }}
+            active={true}
+          />
         ) : (
           <div className="flex items-center gap-[3px]">
             <div className="text-r-neutral-title1 text-[13px] leading-[16px] font-medium">
@@ -105,7 +111,13 @@ export const GasPriceBar: React.FC<Props> = ({ currentConnectedSiteChain }) => {
           className="w-[16px] h-[16px] relative -top-1"
         />
         {gasPriceLoading ? (
-          <Skeleton.Button className="h-[14px] bg-transparent" active={true} />
+          <Skeleton.Button
+            classNames={{
+              root: 'h-[14px] bg-transparent',
+              content: 'h-[14px] bg-transparent',
+            }}
+            active={true}
+          />
         ) : (
           <>
             <div className="text-r-neutral-title1 text-[13px] leading-[16px] font-medium">

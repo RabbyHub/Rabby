@@ -11,12 +11,11 @@ import { ReactComponent as RcIconInfo } from 'ui/assets/info-cc.svg';
 import { AssetPosition, OpenOrder } from '@rabby-wallet/hyperliquid-sdk';
 import clsx from 'clsx';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHistory } from 'react-router-dom';
 import { TokenImg } from '../../Perps/components/TokenImg';
 import { usePerpsClearHouseState } from '../../Perps/hooks/usePerpsClearingHouseState';
-import RiskLevelPopup from '../../Perps/popup/RiskLevelPopup';
 import { getPerpsSDK } from '../../Perps/sdkManager';
 import { DistanceRiskTag } from '../../DesktopPerps/components/UserInfoHistory/PositionsInfo/DistanceRiskTag';
 import {
@@ -27,6 +26,7 @@ import { UI_TYPE } from '@/constant/ui';
 import { PerpsDisplayCoinName } from '../../Perps/components/PerpsDisplayCoinName';
 import { obj2query } from '@/ui/utils/url';
 import { Tooltip } from 'antd';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const isDesktop = UI_TYPE.isDesktop;
 
@@ -64,7 +64,7 @@ export const HomePerpsPositionList: React.FC<{
         unsubscribeAllDexsAssetCtxs();
       };
     }
-  }, [hasPositions, needFetchMarket]);
+  }, [hasPositions, needFetchMarket, dispatch.perps]);
 
   if (!hasPositions) {
     return null;
@@ -175,13 +175,14 @@ const PositionItem: React.FC<{
                 item={marketData}
                 className="text-[13px] leading-[16px] font-medium"
               />
-              <span className="text-[11px] leading-[14px] font-medium px-4 h-[18px] flex items-center justify-center rounded-[4px] bg-rb-blue-light-1 text-rb-blue-default gap-2">
+              <span className="relative text-[11px] leading-[14px] font-medium px-4 h-[18px] flex items-center justify-center rounded-[4px] bg-rb-blue-light-1 text-rb-blue-default gap-2">
                 {leverageType === 'cross'
                   ? t('page.perps.cross')
                   : t('page.perps.isolated')}
                 {leverageType === 'cross' && (
                   <Tooltip
-                    overlayClassName="rectangle"
+                    getPopupContainer={getParentPopupContainer}
+                    classNames={{ root: 'font-normal' }}
                     placement="top"
                     title={t('page.perps.crossMarginLiqPriceTip')}
                   >

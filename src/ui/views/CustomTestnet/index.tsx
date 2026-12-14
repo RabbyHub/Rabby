@@ -15,7 +15,6 @@ import { EditCustomTestnetModal } from './components/EditTestnetModal';
 import { Emtpy } from './components/Empty';
 import { useHistory } from 'react-router-dom';
 import { sortBy } from 'lodash';
-import { FullscreenContainer } from '@/ui/component/FullscreenContainer';
 import clsx from 'clsx';
 
 export const CustomTestnet = ({

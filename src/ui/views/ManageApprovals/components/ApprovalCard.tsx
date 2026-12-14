@@ -1,5 +1,4 @@
 import React from 'react';
-import { RightOutlined } from '@ant-design/icons';
 
 import { RiskBanner } from './RiskBanner';
 import { AssetAvatar } from './AssetAvatar';

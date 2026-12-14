@@ -1,11 +1,11 @@
 import { MarketData } from '@/ui/state/perps';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
-import { useMemoizedFn } from 'ahooks';
+import { useMemoizedFn, useMount } from 'ahooks';
 import { Button, Modal } from 'antd';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.svg';
 import { DesktopPerpsInput } from '../components/DesktopPerpsInput';
@@ -105,7 +105,7 @@ const ClosePositionModalContent: React.FC<Omit<Props, 'visible'>> = ({
     limitPrice,
     position.entryPx,
     position.size,
-    position.leverage,
+    type,
   ]);
 
   const closedPnl = useMemo(() => {
@@ -125,7 +125,6 @@ const ClosePositionModalContent: React.FC<Omit<Props, 'visible'>> = ({
     marketPrice,
     position.direction,
     position.entryPx,
-    position.size,
     type,
   ]);
 
@@ -250,19 +249,11 @@ const ClosePositionModalContent: React.FC<Omit<Props, 'visible'>> = ({
       isValid: error === '',
       error,
     };
-  }, [
-    type,
-    positionSize.notionalValue,
-    limitPrice,
-    position.size,
-    positionSize.amount,
-    marketData.maxUsdValueSize,
-    t,
-  ]);
+  }, [type, positionSize.notionalValue, position.size, positionSize.amount, t]);
 
-  useEffect(() => {
+  useMount(() => {
     handleMidClick();
-  }, []);
+  });
 
   const baseAsset = formatPerpsCoin(position.coin);
   const quoteAsset = marketData.quoteAsset || 'USDC';
@@ -665,7 +656,7 @@ const ClosePositionModalContent: React.FC<Omit<Props, 'visible'>> = ({
           <Button
             block
             size="large"
-            type="ghost"
+            ghost
             onClick={onCancel}
             className={clsx(
               'h-[44px]',
@@ -710,20 +701,26 @@ export const ClosePositionModal: React.FC<Props> = ({
 }) => {
   return (
     <Modal
-      bodyStyle={{ padding: 0, maxHeight: 'unset' }}
+      styles={{
+        body: { padding: 0, maxHeight: 'unset' },
+        mask: {
+          zIndex: 1000,
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
+      }}
       centered
-      destroyOnClose
+      destroyOnHidden
       closable
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
       footer={null}
       width={400}
-      maskStyle={{
-        zIndex: 1000,
-        backdropFilter: 'blur(8px)',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
-      }}
       className={clsx('modal-support-darkmode', 'desktop-perps-modal-surface')}
+      classNames={{
+        container: 'desktop-perps-modal-surface-container',
+        close: 'desktop-perps-modal-surface-close',
+      }}
       closeIcon={
         <RcIconCloseCC className="w-[20px] h-[20px] text-rb-neutral-body" />
       }

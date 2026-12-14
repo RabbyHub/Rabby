@@ -55,7 +55,7 @@ export const AddressSortPopup = ({
           label: t('page.manageAddress.sort-by-address-note'),
         },
       ] as const,
-    []
+    [t]
   );
   return (
     <Popup
@@ -65,8 +65,8 @@ export const AddressSortPopup = ({
         </span>
       }
       closable
-      visible={open}
-      height={258}
+      open={open}
+      size={258}
       onCancel={onCancel}
       isSupportDarkMode
     >

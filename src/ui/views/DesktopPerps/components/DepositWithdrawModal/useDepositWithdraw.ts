@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { message } from 'antd';
-import { useMemoizedFn } from 'ahooks';
+import { useMemoizedFn, useDebounceEffect } from 'ahooks';
 import { useWallet, isSameAddress } from '@/ui/utils';
-import { useAsync, useDebounce } from 'react-use';
+import { useAsync } from 'react-use';
 import { toChecksumAddress } from '@ethereumjs/util';
 import BigNumber from 'bignumber.js';
 import abiCoderInst, { AbiCoder } from 'web3-eth-abi';
@@ -18,10 +18,6 @@ import {
   HYPE_USDC_TOKEN_SERVER_CHAIN,
   HYPE_CORE_DEPOSIT_WALLET,
   HYPE_CORE_DEPOSIT_PERPS_DEX,
-  HYPE_USDC_TOKEN_ITEM,
-  HYPE_EVM_BRIDGE_ADDRESS,
-  HYPE_SEND_ASSET_TOKEN,
-  isHypeWithdrawToken,
   HYPE_EVM_BRIDGE_ADDRESS_MAP,
   HYPE_SEND_ASSET_TOKEN_MAP,
   WITHDRAW_CHAIN_TOKENS,
@@ -777,15 +773,21 @@ export const useDepositWithdraw = (
   });
 
   // Debounce update mini sign tx
-  useDebounce(updateMiniSignTx, 300, [
-    gasPrice,
-    usdValue,
-    visible,
-    type,
-    tokenInfo,
-    selectedToken,
-    isHypeDeposit,
-  ]);
+  useDebounceEffect(
+    () => {
+      updateMiniSignTx();
+    },
+    [
+      gasPrice,
+      usdValue,
+      visible,
+      type,
+      tokenInfo,
+      selectedToken,
+      isHypeDeposit,
+    ],
+    { wait: 300 }
+  );
 
   // Clear optimistically on input change so the debounce wait isn't shown as an
   // error; updateMiniSignTx re-sets it only on a real failure.

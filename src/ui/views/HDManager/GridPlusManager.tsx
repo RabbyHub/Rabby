@@ -1,6 +1,7 @@
 import { Modal } from 'antd';
 import React from 'react';
 import {
+  ADVANCED_MODAL_CLASS_NAMES,
   AdvancedSettings,
   DEFAULT_SETTING_DATA,
   SettingData,
@@ -15,6 +16,7 @@ import { HARDWARE_KEYRING_TYPES } from '@/constant';
 import { fetchAccountsInfo, HDManagerStateContext } from './utils';
 import { useTranslation } from 'react-i18next';
 import { Modal as CustomModal } from '@/ui/component';
+import { useMount } from 'ahooks';
 
 export type InitAccounts = {
   [key in HDPathType]: Account[];
@@ -93,16 +95,19 @@ export const GridPlusManager: React.FC = () => {
     }
 
     setLoading(false);
-  }, []);
+  }, [createTask, keyringId, wallet]);
 
-  const changeHDPathTask = React.useCallback(async (type: HDPathType) => {
-    await createTask(() =>
-      wallet.requestKeyring(GRIDPLUS_TYPE, 'setHDPathType', keyringId, type)
-    );
-  }, []);
+  const changeHDPathTask = React.useCallback(
+    async (type: HDPathType) => {
+      await createTask(() =>
+        wallet.requestKeyring(GRIDPLUS_TYPE, 'setHDPathType', keyringId, type)
+      );
+    },
+    [createTask, keyringId, wallet]
+  );
   const refreshCurrentAccounts = React.useCallback(
     () => createTask(() => getCurrentAccounts({ resetInitialAccounts: true })),
-    []
+    [createTask, getCurrentAccounts]
   );
 
   const detectInitialHDPathType = React.useCallback(
@@ -133,12 +138,12 @@ export const GridPlusManager: React.FC = () => {
 
       return initialHDPathType;
     },
-    []
+    [changeHDPathTask, refreshCurrentAccounts]
   );
 
-  React.useEffect(() => {
+  useMount(() => {
     fetchInitAccountsTask();
-  }, []);
+  });
   const { t } = useTranslation();
   const openSwitchHD = React.useCallback(async () => {
     Modal.error({
@@ -162,10 +167,10 @@ export const GridPlusManager: React.FC = () => {
       okCancel: false,
       centered: true,
       closable: true,
-      maskClosable: true,
+      mask: { closable: true },
       className: 'hd-manager-switch-modal modal-support-darkmode',
     });
-  }, []);
+  }, [keyringId, t, wallet]);
 
   return (
     <>
@@ -187,10 +192,11 @@ export const GridPlusManager: React.FC = () => {
       <MainContainer setting={setting} loading={loading} HDName={'GridPlus'} />
 
       <CustomModal
-        destroyOnClose
+        destroyOnHidden
         className="AdvancedModal modal-support-darkmode"
+        classNames={ADVANCED_MODAL_CLASS_NAMES}
         title={t('page.newAddress.hd.customAddressHdPath')}
-        visible={visibleAdvanced}
+        open={visibleAdvanced}
         centered
         width={840}
         footer={[]}

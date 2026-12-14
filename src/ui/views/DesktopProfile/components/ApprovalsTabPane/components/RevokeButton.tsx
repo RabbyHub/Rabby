@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect } from 'react';
+import React, { useCallback, useLayoutEffect } from 'react';
 import { Button, Modal } from 'antd';
 import { Trans, useTranslation } from 'react-i18next';
 import { RevokeSummary } from '@/utils/approve';
@@ -48,7 +48,7 @@ export const RevokeButton: React.FC<Props> = ({
     } finally {
       setIsRevokeLoading(false);
     }
-  }, [onRevoke]);
+  }, [onRevoke, isRevokeLoading]);
 
   const handleRevoke = React.useCallback(() => {
     const hasPackedPermit2Sign = Object.values(
@@ -91,7 +91,13 @@ export const RevokeButton: React.FC<Props> = ({
         className: 'w-[100%] h-[44px]',
       },
     });
-  }, [handleOnRevoke, enableBatchRevoke, t]);
+  }, [
+    handleOnRevoke,
+    enableBatchRevoke,
+    t,
+    revokeSummary.permit2Revokes,
+    revokeSummary.statics.txCount,
+  ]);
 
   const revokeTxCount = revokeSummary.statics.txCount;
   const spenderCount = revokeSummary.statics.spenderCount;
@@ -107,6 +113,7 @@ export const RevokeButton: React.FC<Props> = ({
       <Button
         loading={isRevokeLoading}
         className="w-[280px] h-[56px] text-[15px] leading-[18px] rounded-[16px] am-revoke-btn"
+        classNames={{ root: 'am-revoke-btn-root' }}
         type="primary"
         size="large"
         disabled={!revokeTxCount}
@@ -142,13 +149,14 @@ export const RevokeEIP7702Button = ({
     } finally {
       setIsRevokeLoading(false);
     }
-  }, [onRevoke]);
+  }, [onRevoke, isRevokeLoading]);
 
   return (
     <>
       <Button
         loading={isRevokeLoading}
         className="w-[280px] h-[56px] text-[15px] leading-[18px] rounded-[16px] am-revoke-btn"
+        classNames={{ root: 'am-revoke-btn-root' }}
         type="primary"
         size="large"
         disabled={!selectedCount}

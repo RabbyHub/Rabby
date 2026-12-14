@@ -2,10 +2,9 @@ import FallbackImage from '@/ui/component/FallbackSiteLogo';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { openInTab } from '@/ui/utils';
 import { BasicDappInfo } from '@rabby-wallet/rabby-api/dist/types';
-import { Divider, Tooltip } from 'antd';
-import Paragraph from 'antd/lib/typography/Paragraph';
+import { Tooltip } from 'antd';
+import Paragraph from 'antd/es/typography/Paragraph';
 import clsx from 'clsx';
-import { range } from 'lodash';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReactComponent as RcIconArrow } from 'ui/assets/dapp-search/cc-arrow.svg';
@@ -66,7 +65,11 @@ export const DappCard = ({
               {data.collected_list?.length ? (
                 <Tooltip
                   getPopupContainer={() => ref.current || document.body}
-                  overlayClassName="rectangle dapp-search-card-tooltip"
+                  classNames={{
+                    root: 'dapp-search-card-tooltip',
+                    container: styles.tooltipContainer,
+                    arrow: styles.tooltipArrow,
+                  }}
                   title={
                     <div>
                       <div className="text-[12px] leading-[14px] text-r-neutral-title2 mb-[6px]">

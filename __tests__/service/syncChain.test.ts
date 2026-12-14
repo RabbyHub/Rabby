@@ -1,11 +1,11 @@
 jest.mock('@/constant', () => ({
-  CHAINS: { ETH: { hex: '0x1', network: '1' } },
   CHAINS_ENUM: { ETH: 'ETH' },
 }));
 
 jest.mock('@/utils/chain', () => ({
   supportedChainToChain: jest.fn((item) => item),
   updateChainStore: jest.fn(),
+  getEthChain: jest.fn(() => ({ hex: '0x1', network: '1' })),
 }));
 
 jest.mock('@/utils/env', () => ({ isManifestV3: true }));

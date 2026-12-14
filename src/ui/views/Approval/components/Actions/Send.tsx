@@ -1,14 +1,12 @@
-import React, { useEffect, useMemo } from 'react';
-import BigNumber from 'bignumber.js';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import {
   SendRequireData,
   ParsedTransactionActionData,
 } from '@rabby-wallet/rabby-action';
-import { formatTokenAmount, formatUsdValue } from 'ui/utils/number';
+import { formatTokenAmount } from 'ui/utils/number';
 import { ellipsisTokenSymbol, getTokenSymbol } from 'ui/utils/token';
-import { useRabbyDispatch } from '@/ui/store';
 import { Table, Col, Row } from './components/Table';
 import * as Values from './components/Values';
 import LogoWithText from './components/LogoWithText';

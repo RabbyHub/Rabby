@@ -7,7 +7,7 @@ import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { copyAddress } from '@/ui/utils/clipboard';
 import { OfflineChainNotify } from '@/ui/views/Dashboard/components/OfflineChainNotify';
 import { findChain, findChainByEnum, getChainList } from '@/utils/chain';
-import { useRequest } from 'ahooks';
+import { useRequest, useMount } from 'ahooks';
 import { Button } from 'antd';
 import { Account } from 'background/service/preference';
 import clsx from 'clsx';
@@ -19,15 +19,15 @@ import {
 import QRCode from 'qrcode.react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useHistory } from 'react-router-dom';
+import { useHistory } from 'react-router-dom';
 import { ReactComponent as IconBack } from 'ui/assets/back.svg';
 import { ReactComponent as RcIconCopy } from 'ui/assets/icon-copy-1-cc.svg';
 import IconEyeHide from 'ui/assets/icon-eye-hide.svg';
 import IconEye from 'ui/assets/icon-eye.svg';
 import { ReactComponent as RcIconWarning } from 'ui/assets/icon-warning-large.svg';
 import { splitNumberByStep, useWallet } from 'ui/utils';
-import { query2obj } from 'ui/utils/url';
-import './style.less';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
+import './style.css';
 import { sortBy } from 'lodash';
 import { EditCustomTestnetModal } from '../CustomTestnet/components/EditTestnetModal';
 import { useThemeMode } from '@/ui/hooks/usePreference';
@@ -45,7 +45,7 @@ const useAccount = () => {
       setAccount(a);
       setAddress(a!.address.toLowerCase());
     });
-  }, []);
+  }, [wallet]);
   useEffect(() => {
     if (address) {
       wallet.getAlianName(address).then(setName);
@@ -57,7 +57,7 @@ const useAccount = () => {
         .getInMemoryAddressBalance(address)
         .then((d) => setBalance(d.total_usd_value));
     }
-  }, [address]);
+  }, [address, wallet]);
 
   return {
     ...account,
@@ -75,9 +75,7 @@ const Receive = () => {
   const { isDarkTheme } = useThemeMode();
 
   const account = useAccount();
-  const qs = useMemo(() => query2obj(history.location.search), [
-    history.location.search,
-  ]);
+  const qs = useSearchParams();
   const [chainEnum, setChainEnum] = useState<CHAINS_ENUM | undefined>(
     qs.chain ? (qs.chain as CHAINS_ENUM) : undefined
   );
@@ -126,7 +124,7 @@ const Receive = () => {
       list = list.filter((item) => safeSupportChains.includes(item.enum));
     }
 
-    const pinedList = [
+    const pinedList: CHAINS_ENUM[] = [
       CHAINS_ENUM.ETH,
       CHAINS_ENUM.BASE,
       CHAINS_ENUM.ARBITRUM,
@@ -158,15 +156,15 @@ const Receive = () => {
       return;
     }
   };
-  useEffect(() => {
+  useMount(() => {
     init();
-  }, []);
+  });
   useEffect(() => {
     if (account?.type !== KEYRING_CLASS.WATCH) {
       return;
     }
     const modal = Modal.info({
-      maskClosable: false,
+      mask: { closable: false },
       closable: false,
       className: 'page-receive-modal modal-support-darkmode',
       content: (

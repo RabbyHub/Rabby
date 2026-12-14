@@ -1,7 +1,7 @@
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { useCustomRPCStore } from '@/ui/state/customRPC';
 import { findChain, findChainByEnum, getTestnetChainList } from '@/utils/chain';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { Button, Switch, message } from 'antd';
 import type { RPCItem } from 'background/service/rpc';
 import React, { useEffect, useMemo, useState } from 'react';

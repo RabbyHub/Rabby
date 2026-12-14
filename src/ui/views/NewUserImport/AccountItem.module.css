@@ -13,7 +13,7 @@
 }
 
 .accountItemInput {
-  &:global(.ant-input) {
+  &:global(.rabby-input-input) {
     width: 100%;
     height: 56px;
     border: none;

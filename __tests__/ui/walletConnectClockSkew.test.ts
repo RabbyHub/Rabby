@@ -1,4 +1,4 @@
-import React, { act, createElement } from 'react';
+import { act, createElement } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import eventBus from '@/eventBus';
 import { EVENTS, CHAINS_ENUM, WALLETCONNECT_STATUS_MAP } from '@/constant';
@@ -52,7 +52,10 @@ jest.mock('@/ui/component/WalletConnect/useDisplayBrandName', () => ({
 jest.mock('@/ui/component/WalletConnect/useWalletConnectIcon', () => ({
   useWalletConnectIcon: () => '',
 }));
-jest.mock('react-use', () => ({ useInterval: jest.fn() }));
+jest.mock('ahooks', () => ({
+  ...jest.requireActual('ahooks'),
+  useInterval: jest.fn(),
+}));
 jest.mock('@/ui/component/Spin', () => ({
   __esModule: true,
   default: () => require('react').createElement('div', { role: 'progressbar' }),

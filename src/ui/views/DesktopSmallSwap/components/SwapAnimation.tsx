@@ -1,5 +1,5 @@
 import IconUnknown from '@/ui/assets/token-default.svg';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { Image } from 'antd';
 import clsx from 'clsx';

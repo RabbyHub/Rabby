@@ -4,7 +4,6 @@ import { runInNewContext } from 'vm';
 import * as ts from 'typescript';
 
 jest.mock('@/constant', () => ({
-  CHAINS: {},
   CHAINS_ENUM: { ETH: 'ETH' },
   INTERNAL_REQUEST_ORIGIN: 'https://rabby.io',
   SIGN_PERMISSION_TYPES: {},

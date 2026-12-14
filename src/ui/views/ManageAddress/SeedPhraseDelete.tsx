@@ -34,9 +34,9 @@ export const SeedPhraseDeleteModal = ({
   const { t } = useTranslation();
   return (
     <Popup
-      visible={visible}
+      open={visible}
       title={t('page.manageAddress.seed-phrase-delete-title')}
-      height={emptyAddress ? 150 : 224}
+      size={emptyAddress ? 150 : 224}
       onClose={onClose}
       isSupportDarkMode
     >

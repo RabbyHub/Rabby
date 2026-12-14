@@ -1,11 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Form, Modal } from 'antd';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useHistory } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { URDecoder } from '@ngraveio/bc-ur';
 import QRCodeReader from 'ui/component/QRCodeReader';
 import { useWallet } from 'ui/utils';
-import { openInternalPageInTab } from 'ui/utils/webapi';
 import * as Sentry from '@sentry/browser';
 import {
   HARDWARE_KEYRING_TYPES,
@@ -18,7 +17,7 @@ import clsx from 'clsx';
 import Progress from '@/ui/component/Progress';
 import PillsSwitch from '@/ui/component/PillsSwitch';
 import { Button } from 'antd';
-import { query2obj } from '@/ui/utils/url';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { withHardwareImportSelectAddressSource } from '@/ui/views/SelectAddress/route';
 
 const KEYSTONE_TYPE = HARDWARE_KEYRING_TYPES.Keystone.type;
@@ -38,8 +37,7 @@ export const KeystoneConnect = () => {
   const [connectType, setConnectType] = useState<ConnectType>(ConnectType.USB);
   const [scan, setScan] = useState(false);
   const stashKeyringIdRef = useRef<number | null>(null);
-  const { search } = useLocation();
-  const qs = query2obj(search);
+  const qs = useSearchParams();
   const isReconnect = !!qs.reconnect;
   const brandInfo = WALLET_BRAND_CONTENT.Keystone;
 
@@ -60,7 +58,7 @@ export const KeystoneConnect = () => {
         content: t('page.newAddress.unableToImport.description', [brand]),
         okText: t('global.ok'),
         centered: true,
-        maskClosable: true,
+        mask: { closable: true },
         className: 'text-center modal-support-darkmode',
       });
       return false;

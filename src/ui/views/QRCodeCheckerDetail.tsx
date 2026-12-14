@@ -34,11 +34,11 @@ const QRCodeCheckerDetail = ({
     <Drawer
       title="Error"
       placement="bottom"
-      className="signature-qr-checker-drawer"
-      visible={visible}
-      destroyOnClose
+      rootClassName="signature-qr-checker-drawer"
+      open={visible}
+      destroyOnHidden
       onClose={onCancel}
-      height={620}
+      size={620}
       closeIcon={
         <img src={IconArrowRight} className="w-14 icon icon-drawer-close" />
       }

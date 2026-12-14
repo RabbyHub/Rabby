@@ -87,6 +87,7 @@ const StrayFooterNav = memo(
               onClick={handleBack}
               size="large"
               className="flex-1 mr-16 h-[44px]"
+              classNames={{ root: 'stray-footer-nav-btn' }}
             >
               {BackButtonContent}
             </Button>
@@ -98,6 +99,7 @@ const StrayFooterNav = memo(
               onClick={onNextClick}
               size="large"
               className={cx('h-[44px]', 'flex-1')}
+              classNames={{ root: 'stray-footer-nav-btn' }}
               type="primary"
               loading={nextLoading}
             >

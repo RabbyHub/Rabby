@@ -19,7 +19,6 @@ export { default as i18n } from './i18n';
 export { default as unTriggerTxCounter } from './unTriggerTxCounter';
 export { default as securityEngineService } from './securityEngine';
 export * from './transactionBroadcastWatcher';
-export { default as RabbyPointsService } from './rabbyPoints';
 export { default as HDKeyRingLastAddAddrTimeService } from './HDKeyRingLastAddAddrTime';
 export { default as bridgeService } from './bridge';
 export { default as gasAccountService } from './gasAccount';

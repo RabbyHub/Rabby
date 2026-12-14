@@ -29,7 +29,7 @@ import {
 import { useStakingFilters } from './hooks/useStakingFilters';
 import { useStakingPools } from './hooks/useStakingPools';
 import type { StakingFilterItem, StakingProtocol } from './types';
-import './style.less';
+import './style.css';
 
 const PAGE_LIMIT = 50;
 type StakingRouteState = {
@@ -152,7 +152,7 @@ const Staking = () => {
     [filters?.chains]
   );
 
-  const pools = poolList?.pools || [];
+  const pools = useMemo(() => poolList?.pools || [], [poolList?.pools]);
   const protocolHoldingMap = useMemo(
     () =>
       pools.reduce<Record<string, boolean>>((result, pool) => {
@@ -242,6 +242,12 @@ const Staking = () => {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           allowClear
+          classNames={{
+            root: 'staking-search-root',
+            input: 'staking-search-input',
+            prefix: 'text-r-neutral-foot',
+            clear: 'text-r-neutral-foot',
+          }}
         />
 
         <div className="mt-[12px] flex h-[32px] items-center justify-between">
@@ -286,6 +292,7 @@ const Staking = () => {
             <Switch
               size="small"
               className="staking-holding-switch"
+              classNames={{ indicator: 'staking-holding-switch-handle' }}
               checked={myHoldingOnly}
               disabled={!account?.address}
               onChange={handleMyHoldingOnlyChange}

@@ -7,7 +7,7 @@ import clsx from 'clsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ReactComponent as RcIconArrowRightCC } from 'ui/assets/arrow-right-1-cc.svg';
 import IconRabby from 'ui/assets/rabby.svg';
-import { KEYRING_CLASS, SWAP_SUPPORT_CHAINS } from '@/constant';
+import { SWAP_SUPPORT_CHAINS } from '@/constant';
 import { db } from '@/db';
 import { useWallet } from '@/ui/utils';
 import { useTokens } from '@/ui/utils/portfolio/token';
@@ -107,11 +107,10 @@ const DesktopSmallSwapContent: React.FC = () => {
     setChainServerId(serverId);
   });
 
-  const chain = useMemo(() => {
-    return findChain({
-      serverId: chainServerId,
-    });
-  }, [chainList, chainServerId]);
+  // Not memoized: findChain reads the chain store, which a deps array cannot see.
+  const chain = findChain({
+    serverId: chainServerId,
+  });
 
   const {
     tokens: allTokens,
@@ -213,7 +212,7 @@ const DesktopSmallSwapContent: React.FC = () => {
     if (task.status === 'completed') {
       handleRefresh();
     }
-  }, [task.status]);
+  }, [task.status, handleRefresh]);
 
   const location = useLocation();
   useMount(() => {

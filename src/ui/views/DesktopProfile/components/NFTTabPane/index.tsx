@@ -10,7 +10,7 @@ import { Skeleton, Switch } from 'antd';
 import clsx from 'clsx';
 import { omit, range } from 'lodash';
 import React, { useEffect } from 'react';
-import { useSetState } from 'react-use';
+import { useSetState } from 'ahooks';
 import { AcceptOfferModal } from './components/AcceptOfferModal';
 import { CancelListingModal } from './components/CancelListingModal';
 import { CreateListingModal } from './components/CreateListingModal';
@@ -110,14 +110,26 @@ export const NFTTabPane: React.FC<{ selectChainId?: string }> = ({
       isEditListing: false,
       resultState: null,
     });
-  }, [currentAccount?.address]);
+  }, [currentAccount?.address, setState]);
 
   return (
     <div className="py-[16px] px-[20px]">
       {loading ? (
         <div className="flex items-center justify-between mb-[16px]">
-          <Skeleton.Input className="w-[100px] h-[30px] rounded-[4px]" active />
-          <Skeleton.Input className="w-[198px] h-[30px] rounded-[4px]" active />
+          <Skeleton.Input
+            classNames={{
+              root: 'w-[100px] h-[30px] rounded-[4px]',
+              content: 'w-[100px] h-[30px] rounded-[4px]',
+            }}
+            active
+          />
+          <Skeleton.Input
+            classNames={{
+              root: 'w-[198px] h-[30px] rounded-[4px]',
+              content: 'w-[198px] h-[30px] rounded-[4px]',
+            }}
+            active
+          />
         </div>
       ) : (
         <header className="flex items-center justify-between mb-[16px]">
@@ -151,11 +163,17 @@ export const NFTTabPane: React.FC<{ selectChainId?: string }> = ({
               {range(10).map((i) => (
                 <div key={i} className={clsx('w-[204px]')}>
                   <Skeleton.Input
-                    className="w-[198px] h-[198px] rounded-[4px]"
+                    classNames={{
+                      root: 'w-[198px] h-[198px] rounded-[4px]',
+                      content: 'w-[198px] h-[198px] rounded-[4px]',
+                    }}
                     active
                   />
                   <Skeleton.Input
-                    className="w-[198px] h-[24px] rounded-[4px]"
+                    classNames={{
+                      root: 'w-[198px] h-[24px] rounded-[4px]',
+                      content: 'w-[198px] h-[24px] rounded-[4px]',
+                    }}
                     active
                   />
                 </div>
@@ -189,7 +207,7 @@ export const NFTTabPane: React.FC<{ selectChainId?: string }> = ({
         </div>
       </main>
       <NFTDetailModal
-        visible={state.detailModalVisible}
+        open={state.detailModalVisible}
         onCancel={() => {
           setState({
             detailModalVisible: false,
@@ -253,7 +271,7 @@ export const NFTTabPane: React.FC<{ selectChainId?: string }> = ({
         }}
       />
       <CancelListingModal
-        visible={state.cancelModalVisible}
+        open={state.cancelModalVisible}
         nftDetail={state.nftDetail}
         listingOrders={state.listingOrders}
         onCancel={() => {
@@ -284,7 +302,7 @@ export const NFTTabPane: React.FC<{ selectChainId?: string }> = ({
         }}
       />
       <CreateListingModal
-        visible={state.listingModalVisible}
+        open={state.listingModalVisible}
         nftDetail={state.nftDetail}
         listingOrders={state.listingOrders}
         isEdit={state.isEditListing}
@@ -331,7 +349,7 @@ export const NFTTabPane: React.FC<{ selectChainId?: string }> = ({
         // }}
       />
       <AcceptOfferModal
-        visible={state.acceptModalVisible}
+        open={state.acceptModalVisible}
         nftDetail={state.nftDetail}
         onCancel={() => {
           setState({
@@ -362,7 +380,7 @@ export const NFTTabPane: React.FC<{ selectChainId?: string }> = ({
       />
       <ResultModal
         nftDetail={state.nftDetail}
-        visible={state.resultModalVisible}
+        open={state.resultModalVisible}
         onCancel={() => {
           setState({
             resultModalVisible: false,

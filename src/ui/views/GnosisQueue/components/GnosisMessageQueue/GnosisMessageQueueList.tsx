@@ -1,6 +1,4 @@
-import dayjs from 'dayjs';
-import { groupBy } from 'lodash';
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useGnosisSafeInfo } from '@/ui/hooks/useGnosisSafeInfo';
@@ -22,13 +20,6 @@ interface TransactionConfirmationsProps {
   threshold: number;
   owners: string[];
 }
-
-export type ConfirmationProps = {
-  owner: string;
-  type: string;
-  hash: string;
-  signature: string | null;
-};
 
 // todo validate
 const verifyConfirmation = ({

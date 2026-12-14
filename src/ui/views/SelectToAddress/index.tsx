@@ -2,16 +2,17 @@
 /* eslint-enable react-hooks/exhaustive-deps */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import clsx from 'clsx';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useHistory } from 'react-router-dom';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { isValidAddress } from '@ethereumjs/util';
 import { useTranslation } from 'react-i18next';
-import { Button, message, Tabs } from 'antd';
+import { Tabs } from 'antd';
 import { groupBy } from 'lodash';
 import PQueue from 'p-queue';
 
 import { findAccountByPriority } from '@/utils/account';
 import { FullscreenContainer } from '@/ui/component/FullscreenContainer';
-import { getUiType, isSameAddress, openInternalPageInTab } from '@/ui/utils';
+import { getUiType, isSameAddress } from '@/ui/utils';
 import { PageHeader } from '@/ui/component';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { useWhitelistStore } from '@/ui/state/whitelist';
@@ -28,15 +29,13 @@ import TabWhitelist from './components/TabWhitelist';
 const unimportedBalancesCache: Record<string, number> = {};
 const queue = new PQueue({ interval: 1000, intervalCap: 8, concurrency: 8 }); // 每秒最多5个
 
-import './style.less';
+import './style.css';
 import TabImported from './components/TabImported';
 import { useThemeMode } from '@/ui/hooks/usePreference';
-import { query2obj } from '@/ui/utils/url';
 import {
   PwdForNonWhitelistedTxModal,
   VerifyPwdForNonWhitelisted,
 } from '@/ui/component/Whitelist/Modal';
-import { Account } from '@rabby-wallet/eth-walletconnect-keyring/type';
 import styles from './index.module.css';
 
 const isTab = getUiType().isTab;
@@ -75,7 +74,7 @@ const handleGotoSendToken = (
 
 const SelectToAddress = () => {
   const history = useHistory();
-  const { search } = useLocation();
+  const searchParams = useSearchParams();
   const dispatch = useRabbyDispatch();
   const wallet = useWallet();
   const { t } = useTranslation();
@@ -115,10 +114,7 @@ const SelectToAddress = () => {
       .map((w) => padWatchAccount(w));
   }, [importedWhitelistAccounts, whitelist]);
 
-  const nftItem = useMemo(() => {
-    const query = new URLSearchParams(search);
-    return query.get('nftItem') || null;
-  }, [search]);
+  const nftItem = searchParams.nftItem || null;
 
   const handleGotoSendNFT = useCallback(
     (address: string) => {
@@ -287,13 +283,11 @@ const SelectToAddress = () => {
   const { isDarkTheme } = useThemeMode();
 
   const pageTitle = useMemo(() => {
-    const query = new URLSearchParams(history.location.search);
-    const type = query.get('type');
-    if (type === 'send-token') {
+    if (searchParams.type === 'send-token') {
       return t('page.selectToAddress.typedTitle.send');
     }
     return t('page.selectToAddress.title');
-  }, [history.location.search, t]);
+  }, [searchParams.type, t]);
 
   const [
     isShowNonWhitelistedTxPwdModal,
@@ -361,66 +355,70 @@ const SelectToAddress = () => {
         {!inputingAddress && (
           <Tabs
             className="w-full select-to-address-tabs overflow-hidden"
+            classNames={{
+              header: 'select-to-address-tabs-header',
+              item: 'select-to-address-tabs-item pt-4 pb-8 px-0',
+              body: 'static',
+              indicator: 'h-2 rounded-t-[4px]',
+            }}
             centered
             activeKey={focusTab}
             onChange={(key: any) => setFocusTab(key)}
             animated={false}
-          >
-            <Tabs.TabPane
-              key="whitelist"
-              // forceRender
-              tab={
-                <div
-                  className={clsx(
-                    'flex flex-row items-center justify-center',
-                    focusTab === 'whitelist'
-                      ? 'text-r-neutral-title1 font-semibold'
-                      : 'text-r-neutral-foot'
-                  )}
-                >
-                  <RcWhitelistGuardCC
-                    width={18}
-                    height={18}
+            items={[
+              {
+                key: 'whitelist',
+                label: (
+                  <div
                     className={clsx(
-                      'mr-[4px]',
+                      'flex flex-row items-center justify-center',
                       focusTab === 'whitelist'
-                        ? 'text-r-green-default'
-                        : isDarkTheme
-                        ? 'text-r-neutral-foot'
+                        ? 'text-r-neutral-title1 font-semibold'
                         : 'text-r-neutral-foot'
                     )}
+                  >
+                    <RcWhitelistGuardCC
+                      width={18}
+                      height={18}
+                      className={clsx(
+                        'mr-[4px]',
+                        focusTab === 'whitelist'
+                          ? 'text-r-green-default'
+                          : isDarkTheme
+                          ? 'text-r-neutral-foot'
+                          : 'text-r-neutral-foot'
+                      )}
+                    />
+                    {t('page.selectToAddress.tabs.whitelist')}
+                  </div>
+                ),
+                children: (
+                  <TabWhitelist
+                    unimportedBalances={unimportedBalances}
+                    handleChange={handleConfirmAccount}
+                    onManagePwdForNonWhitelistedTx={() => {
+                      setIsShowNonWhitelistedTxPwdModal(true);
+                    }}
                   />
-                  {t('page.selectToAddress.tabs.whitelist')}
-                </div>
-              }
-            >
-              <TabWhitelist
-                unimportedBalances={unimportedBalances}
-                handleChange={handleConfirmAccount}
-                onManagePwdForNonWhitelistedTx={() => {
-                  setIsShowNonWhitelistedTxPwdModal(true);
-                }}
-              />
-            </Tabs.TabPane>
-
-            <Tabs.TabPane
-              key="imported"
-              // forceRender
-              tab={
-                <span
-                  className={clsx(
-                    focusTab === 'imported'
-                      ? 'text-r-neutral-title1 font-semibold'
-                      : 'text-r-neutral-foot'
-                  )}
-                >
-                  {t('page.selectToAddress.tabs.imported')}
-                </span>
-              }
-            >
-              <TabImported handleChange={handleSelectAccount} />
-            </Tabs.TabPane>
-          </Tabs>
+                ),
+              },
+              {
+                key: 'imported',
+                label: (
+                  <span
+                    className={clsx(
+                      focusTab === 'imported'
+                        ? 'text-r-neutral-title1 font-semibold'
+                        : 'text-r-neutral-foot'
+                    )}
+                  >
+                    {t('page.selectToAddress.tabs.imported')}
+                  </span>
+                ),
+                children: <TabImported handleChange={handleSelectAccount} />,
+              },
+            ]}
+          />
         )}
       </div>
       <PwdForNonWhitelistedTxModal

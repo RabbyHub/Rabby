@@ -157,13 +157,11 @@ describe('SignTypedData security lifecycle', () => {
       react: React,
       '@tanstack/react-query': { useQuery },
       '@/ui/query/queryKey': { createQueryKey },
-      'react-use': {
-        useAsyncRetry,
-        useScroll: () => undefined,
-      },
+      'react-use': { useAsyncRetry },
       'react-i18next': { useTranslation: () => ({ t: (key: string) => key }) },
       ahooks: {
         useSize: () => undefined,
+        useScroll: () => undefined,
         useDebounceFn: (fn: any) => ({ run: fn }),
       },
       antd: {
@@ -189,7 +187,6 @@ describe('SignTypedData security lifecycle', () => {
       '@/utils/signEvent': jest.requireActual('@/utils/signEvent'),
       consts: {
         ALIAS_ADDRESS: {},
-        CHAINS: { ETH: { serverId: 'eth' } },
         INTERNAL_REQUEST_ORIGIN: 'internal',
         KEYRING_CLASS: { HARDWARE: { LEDGER: 'Ledger' } },
         KEYRING_TYPE: {
@@ -265,6 +262,7 @@ describe('SignTypedData security lifecycle', () => {
         defaultRules: [],
       },
       '@/utils/chain': {
+        getEthChain: () => ({ id: 1, serverId: 'eth' }),
         isTestnetChainId: (chainId: unknown) =>
           isTestnet || Number(chainId) === 421614,
         findChain: ({

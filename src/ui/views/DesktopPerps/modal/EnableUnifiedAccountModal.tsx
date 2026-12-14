@@ -38,14 +38,14 @@ export const EnableUnifiedAccountModal: React.FC<EnableUnifiedAccountModalProps>
 
   return (
     <Modal
-      visible={visible}
+      open={visible}
       onCancel={loading ? undefined : onCancel}
       footer={null}
       width={400}
       centered
       zIndex={zIndex}
       closable={false}
-      maskClosable={!loading}
+      mask={{ closable: !loading }}
       keyboard={!loading}
       className={clsx(
         'modal-support-darkmode perps-bridge-swap-modal perps-close-all-position-modal',

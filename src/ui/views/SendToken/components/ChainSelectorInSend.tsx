@@ -1,21 +1,14 @@
 /* eslint "react-hooks/exhaustive-deps": ["error"] */
 /* eslint-enable react-hooks/exhaustive-deps */
-import React, {
-  InsHTMLAttributes,
-  useCallback,
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-} from 'react';
-import clsx from 'clsx';
-import { CHAINS_ENUM } from '@debank/common';
+import React, { useCallback, useImperativeHandle } from 'react';
+import { CHAINS_ENUM } from '@/types/chain';
 
 import { useState } from 'react';
 import { SelectChainListProps } from '@/ui/component/ChainSelector/components/SelectChainList';
 import ChainSelectorModal from '@/ui/component/ChainSelector/Modal';
 import { findChain } from '@/utils/chain';
 import { useTranslation } from 'react-i18next';
-import { DrawerProps, Modal, Skeleton } from 'antd';
+import { DrawerProps, Modal } from 'antd';
 import { TDisableCheckChainFn } from '@/ui/component/ChainSelector/components/SelectChainItem';
 import { RiskWarningTitle } from '@/ui/component/RiskWarningTitle';
 import { useDocumentClass } from '@/ui/hooks/useDocumentClass';
@@ -101,7 +94,7 @@ export const ChainSelectorInSend = React.forwardRef<
               okText: t('global.proceedButton'),
               cancelText: t('global.cancelButton'),
               cancelButtonProps: {
-                type: 'ghost',
+                ghost: true,
                 className: 'text-r-blue-default border-r-blue-default',
               },
               onOk() {

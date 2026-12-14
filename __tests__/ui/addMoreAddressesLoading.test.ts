@@ -87,8 +87,8 @@ jest.mock('antd', () => ({
 jest.mock('@/ui/component', () => ({
   PageHeader: ({ children, rightSlot }: any) =>
     React.createElement('header', null, children, rightSlot),
-  Popup: ({ visible, children }: any) =>
-    visible ? React.createElement('div', { role: 'dialog' }, children) : null,
+  Popup: ({ open, children }: any) =>
+    open ? React.createElement('div', { role: 'dialog' }, children) : null,
 }));
 jest.mock('@/ui/assets/add-address', () => ({
   RcAddMoreAddressesSettingIcon: () => null,

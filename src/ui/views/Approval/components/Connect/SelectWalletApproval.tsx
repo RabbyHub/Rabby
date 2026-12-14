@@ -7,7 +7,7 @@ import { useApproval, useWallet } from 'ui/utils';
 import clsx from 'clsx';
 import Connect from '.';
 import { ApprovalUtilsProvider } from '../../hooks/useApprovalUtils';
-import '../../style.less';
+import '../../style.css';
 
 export const ConnectApproval: React.FC<{
   className?: string;

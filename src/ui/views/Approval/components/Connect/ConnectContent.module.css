@@ -81,16 +81,16 @@
   background: var(--r-neutral-card-1, #fff);
 }
 
-.footer :global(.ant-btn) {
+.footer :global(.rabby-button-root) {
   width: 100%;
   height: 48px;
 }
 
-.footer :global(.ant-btn:nth-child(1)) {
+.footer :global(.rabby-button-root:nth-child(1)) {
   margin-bottom: 12px;
 }
 
-.footer :global(.ant-btn:nth-last-child(1)) {
+.footer :global(.rabby-button-root:nth-last-child(1)) {
   margin-top: 16px;
 }
 

@@ -1,7 +1,7 @@
 {
   "root": true,
   "parser": "@typescript-eslint/parser",
-  "plugins": ["@typescript-eslint", "react", "react-hooks"],
+  "plugins": ["@typescript-eslint", "react", "react-hooks", "unused-imports"],
   "extends": [
     "eslint:recommended",
     "plugin:@typescript-eslint/recommended",
@@ -17,6 +17,11 @@
     "@typescript-eslint/no-explicit-any": "off",
     "@typescript-eslint/no-non-null-assertion": "off",
     "@typescript-eslint/no-unused-vars": "off",
+    "unused-imports/no-unused-imports": "error",
+    "react-you-might-not-need-an-effect/no-event-handler": "off",
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": "off",
+    "react-you-might-not-need-an-effect/no-chain-state-updates": "off",
+    "react-you-might-not-need-an-effect/no-initialize-state": "off",
     "no-restricted-imports": [
       "error",
       {
@@ -27,8 +32,21 @@
           },
           {
             "name": "react-use",
-            "importNames": ["useCss"],
-            "message": "useCss injects styles at runtime, outside the cascade layers, so they beat every Tailwind class. Use Tailwind classes, or a .module.css for antd internals (AGENTS.md, \"Styling Conventions\")."
+            "importNames": [
+              "useCss",
+              "useDebounce",
+              "useInterval",
+              "useMount",
+              "useSetState",
+              "usePrevious",
+              "useClickAway",
+              "useScroll",
+              "useThrottleFn",
+              "useToggle",
+              "useMedia",
+              "createGlobalState"
+            ],
+            "message": "useCss injects styles at runtime, outside the cascade layers, so they beat every Tailwind class. Use Tailwind classes, or a .module.css for antd internals (AGENTS.md, \"Styling Conventions\"). The other names are utility hooks that moved to ahooks or src/ui/hooks, whose signatures differ: useDebounce -> ahooks useDebounceEffect or useDebounceFn with an explicit wait (default 1000 ms), or useDebouncedValue from @/ui/hooks/useDebounceValue for a debounced input (skills/rabby-data-fetching/SKILL.md); usePrevious -> usePreviousRender from @/ui/hooks/usePreviousRender (ahooks usePrevious returns the last different value); useMedia -> UI_TYPE from @/constant/ui for popup-vs-tab layouts, or window.matchMedia; createGlobalState -> a zustand store; useThrottleFn -> ahooks useThrottle or useThrottledValueLeading/Trailing; the rest -> the ahooks hook of the same name."
           }
         ],
         "patterns": [
@@ -39,6 +57,33 @@
           {
             "group": ["react-use/lib/useCss", "react-use/esm/useCss"],
             "message": "useCss injects styles at runtime, outside the cascade layers, so they beat every Tailwind class. Use Tailwind classes, or a .module.css for antd internals (AGENTS.md, \"Styling Conventions\")."
+          },
+          {
+            "group": [
+              "react-use/lib/useDebounce",
+              "react-use/esm/useDebounce",
+              "react-use/lib/useInterval",
+              "react-use/esm/useInterval",
+              "react-use/lib/useMount",
+              "react-use/esm/useMount",
+              "react-use/lib/useSetState",
+              "react-use/esm/useSetState",
+              "react-use/lib/usePrevious",
+              "react-use/esm/usePrevious",
+              "react-use/lib/useClickAway",
+              "react-use/esm/useClickAway",
+              "react-use/lib/useScroll",
+              "react-use/esm/useScroll",
+              "react-use/lib/useThrottleFn",
+              "react-use/esm/useThrottleFn",
+              "react-use/lib/useToggle",
+              "react-use/esm/useToggle",
+              "react-use/lib/useMedia",
+              "react-use/esm/useMedia",
+              "react-use/lib/factory/createGlobalState",
+              "react-use/esm/factory/createGlobalState"
+            ],
+            "message": "This utility hook moved to ahooks or src/ui/hooks, whose signatures differ: useDebounce -> ahooks useDebounceEffect or useDebounceFn with an explicit wait (default 1000 ms), or useDebouncedValue from @/ui/hooks/useDebounceValue for a debounced input (skills/rabby-data-fetching/SKILL.md); usePrevious -> usePreviousRender from @/ui/hooks/usePreviousRender (ahooks usePrevious returns the last different value); useMedia -> UI_TYPE from @/constant/ui for popup-vs-tab layouts, or window.matchMedia; createGlobalState -> a zustand store; useThrottleFn -> ahooks useThrottle or useThrottledValueLeading/Trailing; the rest -> the ahooks hook of the same name."
           }
         ]
       }
@@ -56,6 +101,18 @@
       {
         "selector": "CallExpression[callee.name=/^(useRabbySelector|use[A-Z]\\w*Store)$/] > ArrowFunctionExpression > LogicalExpression > :matches(ObjectExpression, ArrayExpression).right",
         "message": "A `|| []` / `?? {}` fallback in a selector is a new value on every call. Use a constant defined outside the component."
+      },
+      {
+        "selector": "JSXOpeningElement[name.object.name='Skeleton'][name.property.name=/^(Input|Button)$/] > JSXAttribute[name.name='className']",
+        "message": "antd 6 puts className on the Skeleton wrapper only, so it no longer sizes the bar inside. Use classNames={{ root, content }}: root is the wrapper, content is the bar."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name=/^(Tooltip|Popover|Popconfirm|Dropdown)$/] > JSXAttribute[name.name='className']",
+        "message": "antd 6 accepts className on Tooltip, Popover, Popconfirm and Dropdown but drops it without a warning (antd 4 put it on the child). Style the popup with classNames={{ root }}, or put the class on the child element."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Drawer'] > JSXAttribute[name.name=/^(className|style)$/]",
+        "message": "antd 6 puts a Drawer's className and style on the panel, not on the root as antd 4 did, and the drawer CSS here expects the root. Use rootClassName and rootStyle, or classNames.section and styles.section for the panel."
       }
     ],
     "prettier/prettier": [

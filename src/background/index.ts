@@ -52,7 +52,6 @@ import {
   permissionService,
   preferenceService,
   removedTokensService,
-  RabbyPointsService,
   RPCService,
   securityEngineService,
   sessionService,
@@ -94,7 +93,7 @@ import rpcCache from './utils/rpcCache';
 import { reportMessageError } from './utils/messageErrorReporter';
 import { storage } from './webapi';
 import { metamaskModeService } from './service/metamaskModeService';
-import { ga4 } from '@/utils/ga4';
+import { ga4 } from '@/utils/analytics/ga4';
 import { ALARMS_SYNC_DEFAULT_RPC, ALARMS_USER_ENABLE } from './utils/alarms';
 import { subscribeTxCompleted } from './subscriptions/rateGuidance';
 import extensionUpdateService from './service/extensionUpdate';
@@ -147,7 +146,12 @@ async function restoreAppState() {
   await swapService.init();
   await RPCService.init();
   await securityEngineService.init();
-  await RabbyPointsService.init();
+  // Rabby Points is retired; drop the per-address signatures older versions stored.
+  if ((await storage.get('RabbyPoints')) !== undefined) {
+    await storage.remove('RabbyPoints').catch((error) => {
+      console.error('[restoreAppState] failed to remove RabbyPoints', error);
+    });
+  }
   await HDKeyRingLastAddAddrTimeService.init();
   await bridgeService.init();
   await gasAccountService.init();

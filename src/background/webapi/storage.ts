@@ -21,6 +21,11 @@ const set = async (prop: string, value: any): Promise<void> => {
   cacheMap.set(prop, value);
 };
 
+const remove = async (prop: string): Promise<void> => {
+  await browser.storage.local.remove(prop);
+  cacheMap?.delete(prop);
+};
+
 const byteInUse = async (): Promise<number> => {
   return new Promise((resolve, reject) => {
     if (chrome) {
@@ -36,5 +41,6 @@ const byteInUse = async (): Promise<number> => {
 export default {
   get,
   set,
+  remove,
   byteInUse,
 };

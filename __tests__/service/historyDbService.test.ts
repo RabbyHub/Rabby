@@ -32,6 +32,7 @@ jest.mock('@/db/services/syncDbService', () => ({
 }));
 
 jest.mock('@/utils/history', () => ({
+  ...jest.requireActual('@/utils/history'),
   transformToHistory: jest.fn(),
 }));
 
@@ -726,6 +727,32 @@ describe('historyDbService 90-day retention', () => {
     expect(predicate({ chain: 'bsc' })).toBe(false);
     expect(predicate({ chain: 'eth', is_scam: true })).toBe(false);
     expect(predicate({ chain: 'eth', is_small_tx: true })).toBe(false);
+  });
+
+  test('keeps small txs signed by a trusted address', async () => {
+    const contact = '0x00000000000000000000000000000000000000cd';
+    await historyDbService.queryRecent({
+      address: OWNER,
+      isFilterScam: true,
+      trustedSigners: new Set([contact]),
+    });
+    const predicate = mockHistoryCollection.and.mock.calls[0][0];
+    const smallTx = {
+      chain: 'eth',
+      is_small_tx: true,
+      tx: { from_addr: contact },
+      receives: [
+        {
+          amount: 0.01,
+          token_id: 'usdt',
+          token: { id: 'usdt', is_core: true, price: 1 },
+        },
+      ],
+    };
+
+    expect(predicate(smallTx)).toBe(true);
+    expect(predicate({ ...smallTx, is_scam: true })).toBe(false);
+    expect(predicate({ ...smallTx, receives: [] })).toBe(false);
   });
 
   test('deletes rows older than 90 days', async () => {

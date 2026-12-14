@@ -14,7 +14,7 @@ import TokenSelector, { isSwapTokenType } from '../TokenSelector';
 import styles from './index.module.css';
 import { ReactComponent as SvgIconArrowDownTriangle } from '@/ui/assets/swap/arrow-caret-down2.svg';
 import { useTokens } from '@/ui/utils/portfolio/token';
-import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
+import { useRabbySelector } from '@/ui/store';
 import { uniqBy } from 'lodash';
 import { CHAINS_ENUM } from '@/constant';
 import useSearchToken from '@/ui/hooks/useSearchToken';
@@ -52,7 +52,7 @@ interface CommonProps {
       }) => React.ReactNode)
     | React.ReactNode;
   disabledTips?: React.ReactNode;
-  drawerHeight?: string | number;
+  drawerHeight?: number;
   supportChains?: CHAINS_ENUM[];
   getContainer?: DrawerProps['getContainer'];
   onStartSelectChain?: () => void;

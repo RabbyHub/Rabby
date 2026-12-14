@@ -11,7 +11,8 @@ import clsx from 'clsx';
 import BigNumber from 'bignumber.js';
 import { useTranslation } from 'react-i18next';
 import { useHistory, useLocation } from 'react-router-dom';
-import { useAsyncFn, usePrevious } from 'react-use';
+import { useAsyncFn } from 'react-use';
+import { usePreviousRender } from '@/ui/hooks/usePreviousRender';
 import { Form, message, Modal } from 'antd';
 import abiCoderInst, { AbiCoder } from 'web3-eth-abi';
 import { useMemoizedFn } from 'ahooks';
@@ -29,15 +30,8 @@ import {
   MINIMUM_GAS_LIMIT,
   CAN_ESTIMATE_L1_FEE_CHAINS,
   CAN_NOT_SPECIFY_INTRINSIC_GAS_CHAINS,
-  KEYRING_TYPE,
 } from 'consts';
-import { useRabbySelector } from 'ui/store';
-import {
-  getUiType,
-  isSameAddress,
-  openInternalPageInTab,
-  useWallet,
-} from 'ui/utils';
+import { getUiType, isSameAddress, useWallet } from 'ui/utils';
 import { obj2query, query2obj } from 'ui/utils/url';
 import {
   coerceFloat,
@@ -47,19 +41,17 @@ import {
 } from 'ui/utils/number';
 import TokenAmountInput from 'ui/component/TokenAmountInput';
 import {
-  Cex,
   GasLevel,
   TokenItem,
   TokenItemWithEntity,
   Tx,
 } from 'background/service/openapi';
 import { PageHeader } from 'ui/component';
-// import { ReactComponent as RcIconSwitchCC } from '@/ui/assets/send-token/switch-cc.svg';
 
-import './style.less';
+import './style.css';
 import { filterRbiSource, useRbiSource } from '@/ui/utils/ga-event';
 import { findChain, findChainByEnum, findChainByID } from '@/utils/chain';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import {
   checkIfTokenBalanceEnough,
   customTestnetTokenToTokenItem,
@@ -76,23 +68,18 @@ import { withAccountChange } from '@/ui/utils/withAccountChange';
 import { useRequest } from 'ahooks';
 import { FullscreenContainer } from '@/ui/component/FullscreenContainer';
 import { useAddressInfo } from '@/ui/hooks/useAddressInfo';
-import { ellipsisAddress } from '@/ui/utils/address';
 import { useInitCheck } from './useInitCheck';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
 import {
   DirectSubmitProvider,
   supportedDirectSign,
-  supportedHardwareDirectSign,
 } from '@/ui/hooks/useMiniApprovalDirectSign';
-import { DirectSignToConfirmBtn } from '@/ui/component/ToConfirmButton';
 import { ShowMoreOnSend } from './components/SendShowMore';
 import { PendingTxItem } from '../Swap/Component/PendingTxItem';
 import { SendTxHistoryItem } from '@/background/service/transactionHistory';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
-import ChainSelectorInForm from '@/ui/component/ChainSelector/InForm';
 import { TDisableCheckChainFn } from '@/ui/component/ChainSelector/components/SelectChainItem';
-import { AddressInfoFrom } from '@/ui/component/SendLike/AddressInfoFrom';
 import { AddressInfoTo } from '@/ui/component/SendLike/AddressInfoTo';
 import BottomArea from './components/BottomArea';
 import {
@@ -106,10 +93,8 @@ import {
 } from '@/ui/views/GasAccount/hooks/runtime';
 // import { SendSlider } from '@/ui/component/SendLike/Slider';
 import { appIsDebugPkg } from '@/utils/env';
-import { add, debounce } from 'lodash';
 import useSyncStaleValue from '@/ui/hooks/useDebounceValue';
 import { useToAddressPositiveTips } from '@/ui/component/SendLike/hooks/useRecentSend';
-import { ChainSelectorInSend } from './components/ChainSelectorInSend';
 import { getCexIds } from '@/ui/utils/portfolio/tokenUtils';
 import { resolveTempoDefaultTokenId } from '@/utils/tempo';
 import {
@@ -357,7 +342,7 @@ const SendToken = () => {
   }, [search]);
   const currentAccount = useCurrentAccount();
   const currentAccountAddress = currentAccount?.address;
-  const [chain, setChain] = useState(CHAINS_ENUM.ETH);
+  const [chain, setChain] = useState<CHAINS_ENUM>(CHAINS_ENUM.ETH);
   const chainItem = useMemo(() => findChain({ enum: chain }), [chain]);
   const [currentToken, setCurrentToken] = useState<TokenItem | null>(
     DEFAULT_TOKEN
@@ -2032,7 +2017,7 @@ const SendToken = () => {
     });
   }, [cancelClickedMax, form, handleFormValuesChange, resetAmountInputState]);
 
-  const previousAccountAddress = usePrevious(currentAccount?.address);
+  const previousAccountAddress = usePreviousRender(currentAccount?.address);
   useEffect(() => {
     if (
       previousAccountAddress &&
@@ -3409,7 +3394,7 @@ const SendToken = () => {
             handleGasLevelChanged(gasLevel);
           }}
           gasList={gasList}
-          visible={reserveGasOpen}
+          open={reserveGasOpen}
           isLoading={loadingGasList}
           rawHexBalance={currentToken?.raw_amount_hex_str || '0'}
           onClose={() => handleReserveGasClose()}

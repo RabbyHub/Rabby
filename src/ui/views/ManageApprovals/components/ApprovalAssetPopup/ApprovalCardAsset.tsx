@@ -5,7 +5,6 @@ import { ensureSuffix } from '@/utils/string';
 import type { AssetApprovalItem } from '../../hooks/useManageApprovalsPage';
 import { AssetAvatar } from '../AssetAvatar';
 import { coerceFloat, formatAmount } from '@/ui/utils';
-import NFTAvatar from '@/ui/views/Dashboard/components/NFT/NFTAvatar';
 
 function formatBalance(value?: string | number | null) {
   if (value === null || value === undefined || value === '') {

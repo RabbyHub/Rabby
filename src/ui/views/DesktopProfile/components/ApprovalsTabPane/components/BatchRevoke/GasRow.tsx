@@ -2,7 +2,7 @@ import React from 'react';
 import { AssetApprovalSpenderWithStatus } from './useBatchRevokeTask';
 import { formatGasCostUsd, formatTokenAmount } from '@/ui/utils';
 import { findChainByServerID } from '@/utils/chain';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import clsx from 'clsx';
 
 interface Props {

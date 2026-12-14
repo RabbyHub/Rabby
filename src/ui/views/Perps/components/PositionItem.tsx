@@ -5,16 +5,12 @@ import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
 import { MarketData } from '@/ui/state/perps';
 import { TokenImg } from './TokenImg';
 import { ReactComponent as RcIconInfo } from 'ui/assets/info-cc.svg';
-import { ReactComponent as RcIconArrowRight } from '@/ui/assets/dashboard/settings/icon-right-arrow-cc.svg';
-import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
-import { PerpsBlueBorderedButton } from './BlueBorderedButton';
 import { useTranslation } from 'react-i18next';
-import { format } from 'path';
-import { formatPerpsCoin } from '../../DesktopPerps/utils';
 import { PerpsDisplayCoinName } from './PerpsDisplayCoinName';
 import { DistanceRiskTag } from '../../DesktopPerps/components/UserInfoHistory/PositionsInfo/DistanceRiskTag';
 import { calculateDistanceToLiquidation, formatPerpsPct } from '../utils';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const formatPct = (v: number) => `${(v * 100).toFixed(2)}%`;
 
@@ -135,8 +131,8 @@ export const PositionItem: React.FC<{
             >
               {side} {leverageText}
             </span>
-            <TooltipWithMagnetArrow
-              overlayClassName="rectangle"
+            <Tooltip
+              getPopupContainer={getParentPopupContainer}
               placement="top"
               title={
                 leverageType === 'cross'
@@ -157,7 +153,7 @@ export const PositionItem: React.FC<{
                   />
                 )}
               </span>
-            </TooltipWithMagnetArrow>
+            </Tooltip>
             {!hasStopLoss && (
               <DistanceRiskTag
                 isLong={isLong}

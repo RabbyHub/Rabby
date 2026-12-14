@@ -1,15 +1,16 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import BigNumber from 'bignumber.js';
-import { formatTokenAmount } from 'ui/utils/number';
 import { Col, Row, Table } from './components/Table';
+import { PayNativeTokenNotice } from './components/PayNativeTokenNotice';
 
 const DeployContract = ({
   payNativeTokenAmount,
   nativeTokenSymbol,
+  nativeTokenDecimals,
 }: {
   payNativeTokenAmount: string | number;
   nativeTokenSymbol: string;
+  nativeTokenDecimals: number;
 }) => {
   const { t } = useTranslation();
 
@@ -20,21 +21,11 @@ const DeployContract = ({
           <Row isTitle>{t('page.signTx.deployContract.descriptionTitle')}</Row>
           <Row wrap>{t('page.signTx.deployContract.description')}</Row>
         </Col>
-        {new BigNumber(payNativeTokenAmount).gt(0) && (
-          <Col>
-            <Row isTitle>
-              {t('page.signTx.contractCall.payNativeToken', {
-                symbol: nativeTokenSymbol,
-              })}
-            </Row>
-            <Row>
-              {formatTokenAmount(
-                new BigNumber(payNativeTokenAmount).div(1e18).toFixed()
-              )}{' '}
-              {nativeTokenSymbol}
-            </Row>
-          </Col>
-        )}
+        <PayNativeTokenNotice
+          payNativeTokenAmount={payNativeTokenAmount}
+          nativeTokenSymbol={nativeTokenSymbol}
+          nativeTokenDecimals={nativeTokenDecimals}
+        />
       </Table>
     </div>
   );

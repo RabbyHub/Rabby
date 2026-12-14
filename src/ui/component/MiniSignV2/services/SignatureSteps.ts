@@ -32,7 +32,6 @@ import { getTimeSpan } from '@/ui/utils/time';
 import {
   ALIAS_ADDRESS,
   CAN_ESTIMATE_L1_FEE_CHAINS,
-  CHAINS_ENUM,
   INTERNAL_REQUEST_ORIGIN,
   SUPPORT_1559_KEYRING_TYPE,
 } from 'consts';
@@ -52,7 +51,6 @@ import type { WalletControllerType } from '@/ui/utils';
 import type {
   PreparedContext,
   CalcItem,
-  RetryInfo,
   SendOptions,
   GasSelectionOptions,
   SecurityResult,

@@ -6,25 +6,18 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { PageHeader, TokenWithChain } from '@/ui/component';
+import { PageHeader } from '@/ui/component';
 import { useHistory } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  formatUsdValue,
-  sleep,
-  splitNumberByStep,
-  useWallet,
-} from '@/ui/utils';
-import { ReactComponent as RcIconBackTopCC } from '@/ui/assets/perps/IconBackTopCC.svg';
+import { useWallet } from '@/ui/utils';
 import { ReactComponent as RcIconBoldJump } from '@/ui/assets/perps/IconBoldJump.svg';
 import { ReactComponent as RcIconHyperLogo } from '@/ui/assets/perps/IconHyperLogo.svg';
-import { AssetPosition, HyperliquidSDK } from '@rabby-wallet/hyperliquid-sdk';
+import { AssetPosition } from '@rabby-wallet/hyperliquid-sdk';
 import { Button, message, Modal } from 'antd';
 import { PerpsLoginPopup } from '../popup/LoginPopup';
 import { PerpsLogoutPopup } from '../popup/LogoutPopup';
 import { usePerpsDeposit } from '../hooks/usePerpsDeposit';
 import { usePerpsState } from '../hooks/usePerpsState';
-import { PerpsLoginContent } from '../components/LoginContent';
 import clsx from 'clsx';
 import { PerpsBlueBorderedButton } from '../components/BlueBorderedButton';
 import { PerpsDepositAmountPopup } from '../popup/DepositAmountPopup';
@@ -47,13 +40,7 @@ import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { TopPermissionTips } from '../components/TopPermissionTips';
 import { PerpsModal } from '../components/Modal';
 import { PerpsLoading } from '../components/Loading';
-import {
-  ARB_USDC_TOKEN_ID,
-  ARB_USDC_TOKEN_SERVER_CHAIN,
-  PERPS_BUILDER_INFO,
-} from '../constants';
 import { useMemoizedFn } from 'ahooks';
-import { getPerpsSDK } from '../sdkManager';
 import { capturePerpsError } from '../sentry';
 import { RiskLevelPopup } from '../popup/RiskLevelPopup';
 import { useThemeMode } from '@/ui/hooks/usePreference';
@@ -204,7 +191,7 @@ export const Perps: React.FC = () => {
     dispatch.perps.initFavoritedCoins(undefined);
     dispatch.perps.initCandleInterval(undefined);
     dispatch.perps.initMarginModePreferences(undefined);
-  }, []);
+  }, [dispatch.perps]);
 
   const canUseDirectSubmitTx = useMemo(
     () => supportedDirectSign(currentPerpsAccount?.type || ''),
@@ -320,18 +307,15 @@ export const Perps: React.FC = () => {
     const modal = Modal.info({
       width: 360,
       closable: false,
-      maskClosable: true,
+      mask: { closable: true },
       centered: true,
       title: null,
       className: clsx(
-        'perps-bridge-swap-modal perps-close-all-position-modal',
+        'perps-bridge-swap-modal perps-close-all-position-modal perps-flush-confirm-modal',
         isDarkTheme
           ? 'perps-bridge-swap-modal-dark'
           : 'perps-bridge-swap-modal-light'
       ),
-      bodyStyle: {
-        padding: 0,
-      },
       content: (
         <>
           <div
@@ -526,7 +510,7 @@ export const Perps: React.FC = () => {
         )}
       </div>
       <PerpsLoginPopup
-        visible={loginVisible}
+        open={loginVisible}
         onLogin={async (account) => {
           await login(account);
           setLoginVisible(false);
@@ -537,7 +521,7 @@ export const Perps: React.FC = () => {
         perpsAccount={currentPerpsAccount}
       />
       <PerpsLogoutPopup
-        visible={logoutVisible}
+        open={logoutVisible}
         account={currentPerpsAccount}
         onLogout={() => {
           logout(currentPerpsAccount?.address || '');
@@ -548,7 +532,7 @@ export const Perps: React.FC = () => {
         }}
       />
       <EnableUnifiedAccountPopup
-        visible={enableUnifiedVisible}
+        open={enableUnifiedVisible}
         onCancel={() => {
           setEnableUnifiedVisible(false);
           setPendingSwapAfterEnable(false);
@@ -565,7 +549,7 @@ export const Perps: React.FC = () => {
         }}
       />
       <SpotSwapPopup
-        visible={swapVisible}
+        open={swapVisible}
         sourceAsset={swapSourceAsset}
         targetAsset={swapTargetAsset}
         disableSwitch={!!swapTargetAsset}
@@ -581,7 +565,7 @@ export const Perps: React.FC = () => {
       />
       <PerpsDepositAmountPopup
         resetBridgeQuoteLoading={resetBridgeQuoteLoading}
-        visible={amountVisible}
+        open={amountVisible}
         miniTxs={miniTxs}
         quoteLoading={quoteLoading}
         bridgeQuote={bridgeQuote}
@@ -599,13 +583,13 @@ export const Perps: React.FC = () => {
         handleSignDepositDirect={handleSignDepositDirect}
       />
       <PerpsWithdrawPopup
-        visible={withdrawVisible}
+        open={withdrawVisible}
         currentPerpsAccount={currentPerpsAccount}
         handleWithdraw={handleWithdraw}
         onClose={() => setWithdrawVisible(false)}
       />
       <NewUserProcessPopup
-        visible={newUserProcessVisible}
+        open={newUserProcessVisible}
         onCancel={async () => {
           setNewUserProcessVisible(false);
         }}

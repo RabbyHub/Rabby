@@ -6,19 +6,18 @@ import React, {
   useState,
 } from 'react';
 import { useParams, useHistory } from 'react-router-dom';
+import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { useTranslation } from 'react-i18next';
 import { formatUsdValue, useWallet } from '@/ui/utils';
-import { Button, Switch, message } from 'antd';
+import { Button, message } from 'antd';
 import clsx from 'clsx';
 import { PerpsChart } from '../components/Chart';
-import { PERPS_MAX_NTL_VALUE, PERPS_BUILDER_INFO } from '../constants';
-import * as Sentry from '@sentry/browser';
+import { PERPS_MAX_NTL_VALUE } from '../constants';
 import { useMemoizedFn } from 'ahooks';
 import { ReactComponent as RcIconTitleSelect } from 'ui/assets/perps/IconTitleSelect.svg';
 import { ReactComponent as RcIconTitleSelectDark } from 'ui/assets/perps/IconTitleSelectDark.svg';
 import { EditMarginPopup } from '../popup/EditMarginPopup';
 import { RiskLevelPopup } from '../popup/RiskLevelPopup';
-import { CancelOrderParams } from '@rabby-wallet/hyperliquid-sdk';
 import { formatUsdValueKMB } from '../../Dashboard/components/TokenDetailPopup/utils';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { PerpsOpenPositionPopup } from '../popup/OpenPositionPopup';
@@ -47,8 +46,6 @@ import { ReactComponent as RcIconNotCollected } from '@/ui/assets/perps/IconUnCo
 import { RcIconJumpBoldCC } from '@/ui/assets/dashboard';
 import { obj2query } from '@/ui/utils/url';
 import { AddPositionPopup } from '../popup/AddPositionPopup';
-import usePerpsState from '../hooks/usePerpsState';
-import { MiniTypedDataApproval } from '../../Approval/components/MiniSignTypedData/MiniTypeDataApproval';
 import { formatPerpsDexName } from '../../DesktopPerps/utils';
 import { PerpsDisplayCoinName } from '../components/PerpsDisplayCoinName';
 import { usePerpsAccount } from '../hooks/usePerpsAccount';
@@ -57,7 +54,6 @@ import { useActiveAssetSubscription } from '../hooks/useActiveAssetSubscription'
 import { PerpsLimitOrdersSection } from '../components/PerpsLimitOrdersSection';
 import { useDetailLimitOrders } from '../hooks/useLimitOrders';
 import { resolveCrossMarginAvailableAfterMaintenance } from '../utils';
-import { DistanceRiskTag } from '../../DesktopPerps/components/UserInfoHistory/PositionsInfo/DistanceRiskTag';
 import { EnableUnifiedAccountPopup } from '../popup/EnableUnifiedAccountPopup';
 import { SpotSwapPopup } from '../popup/SpotSwapPopup';
 import { PerpsQuoteAsset, SWAP_REQUIRED_QUOTE_ASSETS } from '../constants';
@@ -103,13 +99,10 @@ export const PerpsSingleCoin = () => {
   const [isPreparingSign, setIsPreparingSign] = useState(false);
 
   const [searchPopupVisible, setSearchPopupVisible] = useState(false);
+  const { direction } = useSearchParams();
   const [positionDirection, setPositionDirection] = React.useState<
     'Long' | 'Short'
-  >(() => {
-    const params = new URLSearchParams(history.location.search);
-    const dir = params.get('direction');
-    return dir === 'Short' ? 'Short' : 'Long';
-  });
+  >(() => (direction === 'Short' ? 'Short' : 'Long'));
   const [closePositionVisible, setClosePositionVisible] = React.useState(false);
   const [editMarginVisible, setEditMarginVisible] = useState(false);
   const [addPositionVisible, setAddPositionVisible] = useState(false);
@@ -249,7 +242,7 @@ export const PerpsSingleCoin = () => {
   );
   useEffect(() => {
     setCurrentTpOrSl({ tpPrice, slPrice });
-  }, [tpPrice, slPrice]);
+  }, [tpPrice, slPrice, setCurrentTpOrSl]);
 
   const {
     handleOpenPosition,
@@ -391,7 +384,7 @@ export const PerpsSingleCoin = () => {
 
   const showOpenPosition = useMemo(() => {
     return history.location.search.includes('openPosition=true');
-  }, []);
+  }, [history.location.search]);
 
   const canOpenPosition =
     hasPermission &&
@@ -435,7 +428,7 @@ export const PerpsSingleCoin = () => {
 
   const markPrice = useMemo(() => {
     return Number(activeAssetCtx?.markPx || currentAssetCtx?.markPx || 0);
-  }, [activeAssetCtx]);
+  }, [activeAssetCtx, currentAssetCtx?.markPx]);
 
   // Position data if exists
   const positionData = useMemo(
@@ -845,7 +838,7 @@ export const PerpsSingleCoin = () => {
       <PerpsOpenPositionPopup
         currentAssetCtx={currentAssetCtx}
         activeAssetCtx={activeAssetCtx}
-        visible={openPositionVisible}
+        open={openPositionVisible}
         direction={positionDirection}
         maxNtlValue={Number(
           currentAssetCtx?.maxUsdValueSize || PERPS_MAX_NTL_VALUE
@@ -920,7 +913,7 @@ export const PerpsSingleCoin = () => {
       />
 
       <PerpsDepositAmountPopup
-        visible={amountVisible}
+        open={amountVisible}
         resetBridgeQuoteLoading={resetBridgeQuoteLoading}
         quoteLoading={quoteLoading}
         bridgeQuote={bridgeQuote}
@@ -952,7 +945,7 @@ export const PerpsSingleCoin = () => {
       />
 
       <EnableUnifiedAccountPopup
-        visible={enableUnifiedVisible}
+        open={enableUnifiedVisible}
         onCancel={() => setEnableUnifiedVisible(false)}
         onConfirm={async () => {
           const ok = await handleEnableUnifiedAccount();
@@ -967,7 +960,7 @@ export const PerpsSingleCoin = () => {
         }}
       />
       <SpotSwapPopup
-        visible={swapVisible}
+        open={swapVisible}
         targetAsset={swapTargetAsset}
         onDeposit={() => {
           // Stack deposit on top — keep swap popup (and its form state)

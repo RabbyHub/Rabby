@@ -103,8 +103,10 @@ export default ({
   }): void;
 }) => {
   const { destroy } = Popup.info({
-    bodyStyle: {
-      padding: '16px 20px 0',
+    styles: {
+      body: {
+        padding: '16px 20px 0',
+      },
     },
     isNew: true,
     content: (
@@ -118,7 +120,7 @@ export default ({
         }}
       />
     ),
-    height: 260,
+    size: 260,
     closable: true,
     title: i18n.t('page.signTx.myMarkWithContract', {
       chainName: chain?.name,

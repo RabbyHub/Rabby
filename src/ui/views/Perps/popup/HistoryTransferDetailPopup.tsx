@@ -12,7 +12,7 @@ interface HistoryTransferDetailPopupProps extends Omit<PopupProps, 'onCancel'> {
 }
 
 export const HistoryTransferDetailPopup: React.FC<HistoryTransferDetailPopupProps> = ({
-  visible,
+  open: visible,
   item,
   onCancel,
 }) => {
@@ -25,13 +25,13 @@ export const HistoryTransferDetailPopup: React.FC<HistoryTransferDetailPopupProp
   return (
     <Popup
       placement="bottom"
-      height={360}
+      size={360}
       isSupportDarkMode
-      bodyStyle={{ padding: 0 }}
-      destroyOnClose
+      styles={{ body: { padding: 0 } }}
+      destroyOnHidden
       push={true}
       closable
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
     >
       <div className="flex flex-col h-full bg-r-neutral-bg2 rounded-t-[16px]">

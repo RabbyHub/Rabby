@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useMemo } from 'react';
 import { Button, Skeleton, Tooltip } from 'antd';
 import Popup, { PopupProps } from '@/ui/component/Popup';
 import { useTranslation } from 'react-i18next';
-import { useAsync, useDebounce } from 'react-use';
+import { useAsync } from 'react-use';
+import { useDebounceEffect } from 'ahooks';
 import { ReactComponent as RcIconInfo } from '@/ui/assets/perps/IconInfo.svg';
 import {
   batchQueryTokens,
@@ -58,7 +59,7 @@ export type PerpsDepositAmountPopupProps = PopupProps & {
 };
 
 export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = ({
-  visible,
+  open: visible,
   quoteLoading,
   bridgeQuote,
   isPreparingSign,
@@ -117,7 +118,7 @@ export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = (
     );
     setTokenList(tokenRes);
     return res;
-  }, [currentPerpsAccount?.address, visible]);
+  }, [currentPerpsAccount?.address, visible, wallet]);
 
   useEffect(() => {
     fetchTokenList();
@@ -295,7 +296,14 @@ export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = (
         );
       }
     }
-  }, [tokenInfo, nativeTokenDecimals, gasList, gasLimit, tokenIsNativeToken]);
+  }, [
+    tokenInfo,
+    nativeTokenDecimals,
+    gasList,
+    gasLimit,
+    tokenIsNativeToken,
+    isDirectDeposit,
+  ]);
 
   const handlePercentage = React.useCallback(
     (pct: number) => {
@@ -311,7 +319,7 @@ export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = (
   );
 
   // Debounced mini sign tx update so each keystroke doesn't refire
-  useDebounce(
+  useDebounceEffect(
     () => {
       if (!visible) return;
       if (!isValidAmount) return;
@@ -322,8 +330,8 @@ export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = (
         false
       );
     },
-    300,
-    [gasPrice, usdValue, visible, updateMiniSignTx, tokenInfo]
+    [gasPrice, usdValue, visible, updateMiniSignTx, tokenInfo],
+    { wait: 300 }
   );
 
   useEffect(() => {
@@ -363,13 +371,13 @@ export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = (
   return (
     <Popup
       placement="bottom"
-      height={400}
+      size={400}
       isSupportDarkMode
-      bodyStyle={{ padding: 0 }}
-      destroyOnClose
+      styles={{ body: { padding: 0 } }}
+      destroyOnHidden
       push={false}
       closable
-      visible={visible}
+      open={visible}
       onCancel={onClose}
     >
       <div className="flex flex-col h-full bg-r-neutral-bg2 rounded-t-[16px]">
@@ -494,7 +502,10 @@ export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = (
               <div className="mb-10 h-[18px] flex flex-row items-center justify-center">
                 <Skeleton.Button
                   active={true}
-                  className="h-[16px] mb-8 block rounded-[4px]"
+                  classNames={{
+                    root: 'h-[16px] mb-8 block rounded-[4px]',
+                    content: 'h-[16px] mb-8 block rounded-[4px]',
+                  }}
                   style={{ width: 128 }}
                 />
               </div>
@@ -506,7 +517,6 @@ export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = (
                   })}
                 </div>
                 <Tooltip
-                  overlayClassName={clsx('rectangle')}
                   placement="top"
                   title={t(
                     'page.perps.depositAmountPopup.estReceiveTooltipV2',
@@ -594,7 +604,7 @@ export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = (
       </div>
 
       <TokenSelectPopup
-        visible={tokenVisible}
+        open={tokenVisible}
         tokenListLoading={tokenListLoading}
         changeAccount={async () => {
           if (currentPerpsAccount) {

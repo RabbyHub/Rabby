@@ -10,7 +10,7 @@
   flex-shrink: 0;
 }
 
-.wrapper :global(.header.header .ant-input-affix-wrapper) {
+.wrapper :global(.header.header) .search {
   border: 1px solid var(--r-neutral-line, rgba(255, 255, 255, 0.1));
   background: var(--r-neutral-card-1, rgba(255, 255, 255, 0.06));
   border-radius: 6px;
@@ -18,11 +18,11 @@
   border-width: 1px;
 }
 
-.wrapper :global(.header.header .ant-input-affix-wrapper input::placeholder) {
+.wrapper :global(.header.header) .search input::placeholder {
   color: var(--r-neutral-foot, #6a7587);
 }
 
-.wrapper :global(.header.header .ant-input-affix-wrapper:focus),
+.wrapper :global(.header.header) .search:focus,
 .wrapper :global(.header.header .ant-input-affix-wrapper-focused) {
   border-color: var(--r-blue-default);
 }

@@ -23,7 +23,10 @@ export const PerpsHomeBalance = ({
       <div className="absolute bottom-[6px] text-[11px] font-medium">
         <Skeleton.Button
           active
-          className="h-[10px] block rounded-[2px]"
+          classNames={{
+            root: 'h-[10px] block rounded-[2px]',
+            content: 'h-[10px] block rounded-[2px]',
+          }}
           style={{ width: 42 }}
         />
       </div>

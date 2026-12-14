@@ -1,5 +1,4 @@
 import {
-  openapiService,
   i18n,
   transactionHistoryService,
   RPCService,
@@ -13,11 +12,24 @@ import { EVENTS } from '@/constant';
 import { interval } from '@/background/utils/interval';
 import { findChain, findChainByEnum } from '@/utils/chain';
 import { customTestnetService } from './customTestnet';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 
 const DEFAULT_DURATION = 5000; // default 5 seconds
 const MIN_DURATION = 2000; // minimum 2 seconds
 const MAX_DURATION = 5000; // maximum 5 seconds
+
+// RPC receipts carry gasUsed as hex; custom testnet (viem) ones as bigint.
+const parseReceiptGasUsed = (gasUsed: unknown) => {
+  if (gasUsed === undefined || gasUsed === null || gasUsed === '') {
+    return undefined;
+  }
+  try {
+    const value = Number(BigInt(gasUsed as string | number | bigint));
+    return Number.isFinite(value) ? value : undefined;
+  } catch {
+    return undefined;
+  }
+};
 
 class Transaction {
   createdTime = 0;
@@ -113,11 +125,24 @@ class TransactionWatcher {
     const [address] = id.split('_');
     let gasUsed: number | undefined;
     if (txReceipt) {
-      gasUsed = await transactionHistoryService.reloadTx({
+      // Complete local history with the receipt we already have before
+      // broadcasting TX_COMPLETED: reloadTx would query RPC again, and if that
+      // query misses, listeners that send the next tx on TX_COMPLETED would
+      // still see this one as pending in their pre-exec.
+      gasUsed = transactionHistoryService.completeTxByReceipt({
         address,
-        nonce: Number(nonce),
         chainId: chainItem.id,
+        hash,
+        success: txReceipt.status === '0x1',
+        gasUsed: parseReceiptGasUsed(txReceipt.gasUsed),
       });
+      if (gasUsed === undefined) {
+        gasUsed = await transactionHistoryService.reloadTx({
+          address,
+          nonce: Number(nonce),
+          chainId: chainItem.id,
+        });
+      }
     }
 
     const title =

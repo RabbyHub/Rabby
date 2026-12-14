@@ -7,7 +7,6 @@ import { Chain } from 'background/service/openapi';
 import { MultiSigRequireData } from '@rabby-wallet/rabby-action';
 import LogoWithText from '../Actions/components/LogoWithText';
 import { Result } from '@rabby-wallet/rabby-security-engine';
-import { CHAINS } from 'consts';
 import { findChain } from '@/utils/chain';
 import { SubCol, SubRow, SubTable } from '../Actions/components/SubTable';
 

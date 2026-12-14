@@ -16,8 +16,8 @@ jest.mock('react-markdown', () => ({
 }));
 
 jest.mock('antd', () => ({
-  Modal: jest.fn(({ visible, title, children, footer, onCancel }: any) =>
-    visible
+  Modal: jest.fn(({ open, title, children, footer, onCancel }: any) =>
+    open
       ? require('react').createElement(
           'div',
           { role: 'dialog' },
@@ -88,7 +88,7 @@ describe('first notice dialog', () => {
     expect(((Modal as unknown) as jest.Mock).mock.calls[0][0]).toMatchObject({
       width: 360,
       centered: true,
-      destroyOnClose: true,
+      destroyOnHidden: true,
     });
     expect(onClose).not.toHaveBeenCalled();
   });

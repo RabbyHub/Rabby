@@ -37,9 +37,9 @@ export const Tips: React.FC<Props> = ({
       {children}
       <HelperTooltip
         title={title}
-        arrowPointAtCenter
+        arrow={{ pointAtCenter: true }}
         placement={placement}
-        overlayClassName={overlayClassName}
+        classNames={{ root: overlayClassName }}
       >
         <Icon className={iconClassName} width={size} height={size} />
       </HelperTooltip>
