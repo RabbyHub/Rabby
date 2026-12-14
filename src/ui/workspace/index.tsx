@@ -6,7 +6,7 @@ import '../style/tailwind.css';
 import '../style/cssvars.css';
 import '../style/cssvars-custom.css';
 import '../style/index.css';
-import { WorkspaceApp } from './WorkspaceApp';
+import { App } from './App';
 
 const rootContainer = document.getElementById('root');
 
@@ -14,7 +14,7 @@ if (rootContainer) {
   createRoot(rootContainer).render(
     // Labels suspend until the English bundle has loaded (src/i18n.ts).
     <Suspense fallback={null}>
-      <WorkspaceApp />
+      <App />
     </Suspense>
   );
 }

@@ -1,0 +1,77 @@
+import React, { Suspense } from 'react';
+import { useTranslation } from 'react-i18next';
+import { HashRouter, Redirect, Route, Switch } from 'react-router-dom';
+import { PagePlaceholder } from './components/PagePlaceholder';
+import { MoreSidebar } from './layout/MoreSidebar';
+import { PageContainer } from './layout/PageContainer';
+import { SectionTabs } from './layout/SectionTabs';
+import { WorkspaceLayout } from './layout/WorkspaceLayout';
+import {
+  DEFAULT_PATH,
+  MORE_PATH,
+  MORE_PAGES,
+  PRIMARY_NAV,
+  WorkspacePage,
+} from './routes';
+
+/** A route's page, or a placeholder while the page is not built. */
+const RoutePage = ({ page }: { page: WorkspacePage }) => {
+  const { t } = useTranslation();
+  const Page = page.component;
+
+  if (!Page) {
+    return <PagePlaceholder title={t(page.labelKey)} />;
+  }
+  // Pages are lazy: only the page area waits for its chunk, not the
+  // navigation around it.
+  return (
+    <Suspense fallback={null}>
+      <Page />
+    </Suspense>
+  );
+};
+
+/** One of the given pages by path; any other path opens the first. */
+const PageSwitch = ({ pages }: { pages: WorkspacePage[] }) => (
+  <Switch>
+    {pages.map((page) => (
+      <Route key={page.path} path={page.path}>
+        <RoutePage page={page} />
+      </Route>
+    ))}
+    <Redirect to={pages[0].path} />
+  </Switch>
+);
+
+export const App = () => (
+  <HashRouter>
+    <WorkspaceLayout>
+      <Switch>
+        {PRIMARY_NAV.map((section) => (
+          <Route key={section.path} path={section.path}>
+            {section.tabs ? (
+              <PageContainer className="pt-12 pb-24">
+                <SectionTabs
+                  labelKey={section.tabs.labelKey}
+                  pages={section.tabs.pages}
+                />
+                <PageSwitch pages={section.tabs.pages} />
+              </PageContainer>
+            ) : (
+              <PageContainer className="py-24">
+                <RoutePage page={section} />
+              </PageContainer>
+            )}
+          </Route>
+        ))}
+        <Route path={MORE_PATH}>
+          <PageContainer className="grid grid-cols-[clamp(214px,22%,286px)_minmax(0,1fr)] items-start gap-[18px] py-24">
+            <MoreSidebar />
+            <PageSwitch pages={MORE_PAGES} />
+          </PageContainer>
+        </Route>
+        <Redirect to={DEFAULT_PATH} />
+      </Switch>
+    </WorkspaceLayout>
+  </HashRouter>
+);

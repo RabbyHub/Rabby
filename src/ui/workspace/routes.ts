@@ -1,4 +1,4 @@
-import type { FC, SVGProps } from 'react';
+import type { ComponentType, FC, SVGProps } from 'react';
 import {
   RcIconAddWalletCC,
   RcIconAddressesCC,
@@ -25,39 +25,46 @@ import {
 
 type SvgIcon = FC<SVGProps<SVGSVGElement>>;
 
-export type WorkspaceNavItem = {
+/**
+ * One route of the workspace. A page lives in `pages/`, in a folder that
+ * follows its path (`/trade/swap` is `pages/Trade/Swap`), and is loaded on
+ * demand: `component: lazy(() => import('./pages/Trade/Swap'))`. Until it is
+ * built, `component` stays unset and the route shows a placeholder.
+ */
+export type WorkspacePage = {
   path: string;
   labelKey: string;
   Icon?: SvgIcon;
+  component?: ComponentType;
+};
+
+/** A primary section: one page, or a row of tabs with a page each. */
+export type WorkspaceSection = WorkspacePage & {
+  tabs?: {
+    labelKey: string;
+    pages: WorkspacePage[];
+  };
 };
 
 /** Colors of the icon tiles in the More list. */
 export type MoreIconTone = 'brand' | 'orange' | 'green' | 'blue' | 'neutral';
 
-export type MoreNavItem = WorkspaceNavItem & {
+export type MorePage = WorkspacePage & {
   Icon: SvgIcon;
   /** Unset for a full-color icon, which is drawn without a tile. */
   tone?: MoreIconTone;
 };
 
-export type MoreNavGroup = {
+export type MorePageGroup = {
   key: string;
   titleKey?: string;
-  items: MoreNavItem[];
+  pages: MorePage[];
 };
 
 export const DEFAULT_PATH = '/assets';
 export const MORE_PATH = '/more';
 
-export const PRIMARY_NAV: WorkspaceNavItem[] = [
-  { path: '/assets', labelKey: 'page.workspace.nav.assets' },
-  { path: '/trade', labelKey: 'page.workspace.nav.trade' },
-  { path: '/perps', labelKey: 'page.workspace.nav.perps' },
-  { path: '/security', labelKey: 'page.workspace.nav.security' },
-  { path: '/dapps', labelKey: 'page.workspace.nav.dapps' },
-];
-
-export const TRADE_TABS: WorkspaceNavItem[] = [
+const TRADE_TABS: WorkspacePage[] = [
   {
     path: '/trade/swap',
     labelKey: 'page.workspace.trade.swap',
@@ -80,7 +87,7 @@ export const TRADE_TABS: WorkspaceNavItem[] = [
   },
 ];
 
-export const SECURITY_TABS: WorkspaceNavItem[] = [
+const SECURITY_TABS: WorkspacePage[] = [
   {
     path: '/security/signatures',
     labelKey: 'page.workspace.security.signatures',
@@ -108,10 +115,28 @@ export const SECURITY_TABS: WorkspaceNavItem[] = [
   },
 ];
 
-export const MORE_GROUPS: MoreNavGroup[] = [
+/** The header's navigation, in order. */
+export const PRIMARY_NAV: WorkspaceSection[] = [
+  { path: '/assets', labelKey: 'page.workspace.nav.assets' },
+  {
+    path: '/trade',
+    labelKey: 'page.workspace.nav.trade',
+    tabs: { labelKey: 'page.workspace.trade.label', pages: TRADE_TABS },
+  },
+  { path: '/perps', labelKey: 'page.workspace.nav.perps' },
+  {
+    path: '/security',
+    labelKey: 'page.workspace.nav.security',
+    tabs: { labelKey: 'page.workspace.security.label', pages: SECURITY_TABS },
+  },
+  { path: '/dapps', labelKey: 'page.workspace.nav.dapps' },
+];
+
+/** The More page's list, reached from the header's More button. */
+export const MORE_GROUPS: MorePageGroup[] = [
   {
     key: 'wallet',
-    items: [
+    pages: [
       {
         path: '/more/add-wallet',
         labelKey: 'page.workspace.more.addWallet',
@@ -140,7 +165,7 @@ export const MORE_GROUPS: MoreNavGroup[] = [
   {
     key: 'settings',
     titleKey: 'page.workspace.more.settings',
-    items: [
+    pages: [
       {
         path: '/more/auto-lock',
         labelKey: 'page.workspace.more.autoLock',
@@ -193,4 +218,4 @@ export const MORE_GROUPS: MoreNavGroup[] = [
   },
 ];
 
-export const MORE_ITEMS = MORE_GROUPS.flatMap((group) => group.items);
+export const MORE_PAGES = MORE_GROUPS.flatMap((group) => group.pages);
