@@ -39,10 +39,18 @@ const mockPreferenceService = {
 };
 
 jest.mock('background/service', () => ({
-  keyringService: mockKeyringService,
-  notificationService: mockNotificationService,
-  permissionService: mockPermissionService,
-  preferenceService: mockPreferenceService,
+  get keyringService() {
+    return mockKeyringService;
+  },
+  get notificationService() {
+    return mockNotificationService;
+  },
+  get permissionService() {
+    return mockPermissionService;
+  },
+  get preferenceService() {
+    return mockPreferenceService;
+  },
 }));
 
 // Stand-ins for the two signing methods exercise the real rpcFlow middleware
@@ -66,7 +74,9 @@ Reflect.defineMetadata(
 );
 jest.mock('@/background/controller/provider/controller', () => ({
   __esModule: true,
-  default: fakeController,
+  get default() {
+    return fakeController;
+  },
 }));
 
 jest.mock('@/background/controller/provider/gnosisController', () => ({

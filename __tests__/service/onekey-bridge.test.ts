@@ -17,8 +17,12 @@ jest.mock('@onekeyfe/hd-web-sdk', () => ({
   __esModule: true,
   default: {
     HardwareWebSdk: {
-      init,
-      on,
+      get init() {
+        return init;
+      },
+      get on() {
+        return on;
+      },
       uiResponse: jest.fn(),
     },
   },

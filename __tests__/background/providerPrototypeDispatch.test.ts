@@ -27,20 +27,32 @@ const mockSessionService = {
 
 jest.mock('@/background/controller/provider/rpcFlow', () => ({
   __esModule: true,
-  default: mockRpcFlow,
+  get default() {
+    return mockRpcFlow;
+  },
 }));
 jest.mock('@/background/controller/provider/internalMethod', () => ({
   __esModule: true,
-  default: mockInternalMethod,
+  get default() {
+    return mockInternalMethod;
+  },
 }));
 jest.mock('background/webapi', () => ({
   tab: { on: jest.fn() },
 }));
 jest.mock('background/service', () => ({
-  keyringService: mockKeyringService,
-  preferenceService: mockPreferenceService,
-  permissionService: mockPermissionService,
-  sessionService: mockSessionService,
+  get keyringService() {
+    return mockKeyringService;
+  },
+  get preferenceService() {
+    return mockPreferenceService;
+  },
+  get permissionService() {
+    return mockPermissionService;
+  },
+  get sessionService() {
+    return mockSessionService;
+  },
 }));
 jest.mock('@/constant', () => ({
   INTERNAL_REQUEST_ORIGIN: 'chrome-extension://rabby',

@@ -11,7 +11,9 @@ const mockWallet = {
 
 jest.mock('@/background/controller/provider/controller', () => ({
   __esModule: true,
-  default: mockProviderController,
+  get default() {
+    return mockProviderController;
+  },
 }));
 jest.mock('background/service/preference', () => ({
   __esModule: true,
@@ -19,11 +21,15 @@ jest.mock('background/service/preference', () => ({
 }));
 jest.mock('background/service/notification', () => ({
   __esModule: true,
-  default: mockNotificationService,
+  get default() {
+    return mockNotificationService;
+  },
 }));
 jest.mock('@/background/controller/wallet', () => ({
   __esModule: true,
-  default: mockWallet,
+  get default() {
+    return mockWallet;
+  },
 }));
 jest.mock('consts', () => ({
   CHAINS_ENUM: { ETH: 'ETH' },
