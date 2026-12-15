@@ -1,4 +1,5 @@
 import Browser from 'webextension-polyfill';
+import i18n from 'i18next';
 import { getSentryEnv } from '@/utils/env';
 import { shouldReportUserBehaviorData } from '@/utils/user-data-tracking';
 
@@ -110,6 +111,11 @@ export class MixpanelAnalytics {
             $insert_id: self.crypto.randomUUID(),
             platform: 'extension',
             extension_version: process.env.release || '0.0.0',
+            // The language Rabby shows, a code from _raw/locales/index.json.
+            // Read from i18next, not storage: the UI and the background
+            // service set it to the saved locale before anything tracks, and
+            // a storage read could not finish before the popup closes.
+            app_language: i18n.language,
             // production, debug or development, as Sentry's environment.
             // Debug packages share the production token, so this is what
             // keeps their events apart.
