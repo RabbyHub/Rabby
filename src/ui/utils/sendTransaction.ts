@@ -44,6 +44,7 @@ import {
   TxWithTempoExtras,
   toTempoCallsTx,
 } from '@/utils/tempo';
+import { resolveInternalPendingScope } from '@/utils/preExecScope';
 
 // fail code
 export enum FailedCode {
@@ -221,6 +222,11 @@ export const sendTransaction = async ({
         wallet,
         address,
         chainId: tx.chainId,
+        scope: resolveInternalPendingScope({
+          ga,
+          isSpeedUp: (tx as any)?.isSpeedUp,
+          isCancel: (tx as any)?.isCancel,
+        }),
       }),
     }));
 

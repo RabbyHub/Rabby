@@ -114,6 +114,7 @@ function fixture() {
     getApproval: jest.fn().mockResolvedValue(approval),
     approvalId: approval.id,
     getPendingTxs: jest.fn().mockResolvedValue([{ nonce: '0x5' }]),
+    pendingTxScope: 'swap',
     wallet: {
       openapi: { preExecTx },
       getRecommendGas: jest
@@ -223,6 +224,9 @@ test('a late result cannot revert a confirmed nonce, gas limit or gas price edit
     pending_tx_list: [{ nonce: '0x5' }],
     updateNonce: false,
   });
+  expect(context.getPendingTxs).toHaveBeenCalledWith(
+    expect.objectContaining({ recommendNonce: '0x7', scope: 'swap' })
+  );
   expect(context.setTxDetail).toHaveBeenCalledTimes(1);
   expect(context.setGasUsed).toHaveBeenCalledWith(35000);
   expect(context.gasLimit).toBe('0xfde8');

@@ -70,6 +70,7 @@ import {
   toTempoCallsTx,
   TxWithTempoExtras,
 } from '@/utils/tempo';
+import { resolveInternalPendingScope } from '@/utils/preExecScope';
 
 const pickTempoTxFields = (tx: TxWithTempoExtras<Tx>) => ({
   type: tx.type,
@@ -640,6 +641,11 @@ export class SignatureSteps {
       wallet,
       address: account.address,
       chainId: txs[0].chainId,
+      scope: resolveInternalPendingScope({
+        ga: config?.ga,
+        isSpeedUp: (txs[0] as any)?.isSpeedUp,
+        isCancel: (txs[0] as any)?.isCancel,
+      }),
     });
 
     const preExecProcess = async (index: number) => {
