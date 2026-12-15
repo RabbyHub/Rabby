@@ -254,6 +254,7 @@
      * height: calc(100vh - 60px);
      */
     display: flex;
+    flex-direction: column;
     height: 100%;
     align-items: center;
     justify-content: center;
@@ -262,7 +263,8 @@
     .no-data {
       width: 100px;
       height: 100px;
-      margin-top: 0;
+      /* Reset all sides: Dashboard's global `.no-data` sets `margin: 135px auto`. */
+      margin: 0;
     }
     .load-faild {
       width: 100px;
