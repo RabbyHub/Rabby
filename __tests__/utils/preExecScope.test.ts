@@ -1,5 +1,8 @@
 import {
-  isPendingTxInScope,
+  NFT_TRADE_GA,
+  REVOKE_GA,
+  getNextNonceOfScope,
+  isTxGroupInScope,
   resolveInternalPendingScope,
   resolvePreExecScope,
   resolveSignTxPendingScope,
@@ -27,6 +30,9 @@ describe('resolvePreExecScope', () => {
     [{ category: 'GasAccount', action: 'deposit' }, 'gasAccount'],
     [{ category: 'DappActions', action: 'withdraw' }, 'dappActions'],
     [{ category: 'Send', source: 'sendToken', preExecScope: 'swap' }, 'swap'],
+    [{ preExecScope: 'smallSwap' }, 'smallSwap'],
+    [NFT_TRADE_GA, 'nftTrade'],
+    [REVOKE_GA, 'revoke'],
   ])('%j -> %s', (ga, scope) => {
     expect(resolvePreExecScope(ga)).toBe(scope);
   });
@@ -87,7 +93,7 @@ describe('resolveInternalPendingScope', () => {
   });
 });
 
-describe('isPendingTxInScope', () => {
+describe('isTxGroupInScope', () => {
   const group = (origin: string, ga?: Record<string, unknown>) => ({
     $ctx: ga ? { ga } : undefined,
     txs: [{ site: { origin } }] as any,
@@ -95,23 +101,75 @@ describe('isPendingTxInScope', () => {
 
   test('matches only internal txs of the same feature', () => {
     expect(
-      isPendingTxInScope(group(INTERNAL_ORIGIN, { source: 'swap' }), 'swap')
+      isTxGroupInScope(group(INTERNAL_ORIGIN, { source: 'swap' }), 'swap')
     ).toBe(true);
     expect(
-      isPendingTxInScope(
-        group(INTERNAL_ORIGIN, { source: 'sendToken' }),
-        'swap'
-      )
+      isTxGroupInScope(group(INTERNAL_ORIGIN, { source: 'sendToken' }), 'swap')
     ).toBe(false);
     expect(
-      isPendingTxInScope(group(DAPP_ORIGIN, { source: 'swap' }), 'swap')
+      isTxGroupInScope(group(DAPP_ORIGIN, { source: 'swap' }), 'swap')
     ).toBe(false);
   });
 
   test("'all' matches everything and null matches nothing", () => {
-    expect(isPendingTxInScope(group(DAPP_ORIGIN), 'all')).toBe(true);
+    expect(isTxGroupInScope(group(DAPP_ORIGIN), 'all')).toBe(true);
     expect(
-      isPendingTxInScope(group(INTERNAL_ORIGIN, { source: 'swap' }), null)
+      isTxGroupInScope(group(INTERNAL_ORIGIN, { source: 'swap' }), null)
     ).toBe(false);
+  });
+});
+
+describe('getNextNonceOfScope', () => {
+  const group = (
+    nonce: number,
+    {
+      chainId = 1,
+      origin = INTERNAL_ORIGIN,
+      ga = { source: 'swap' } as Record<string, unknown> | undefined,
+      isSubmitFailed = false,
+      isWithdrawed = false,
+    } = {}
+  ) => ({
+    chainId,
+    nonce,
+    isSubmitFailed,
+    $ctx: ga ? { ga } : undefined,
+    txs: [
+      { site: { origin }, isWithdrawed, rawTx: { gasPrice: '0x1' } },
+    ] as any,
+  });
+
+  test("follows only the feature's own txs, completed ones included", () => {
+    expect(
+      getNextNonceOfScope(
+        [
+          group(3),
+          group(5, { ga: { source: 'sendToken' } }),
+          group(6, { origin: DAPP_ORIGIN }),
+          group(7, { chainId: 2 }),
+          group(4, { ga: { source: 'approvalAndSwap|tokenApproval' } }),
+        ],
+        1,
+        'swap'
+      )
+    ).toBe(5);
+  });
+
+  test('skips txs that never went out', () => {
+    expect(
+      getNextNonceOfScope(
+        [
+          group(2),
+          group(3, { isSubmitFailed: true }),
+          group(4, { isWithdrawed: true }),
+        ],
+        1,
+        'swap'
+      )
+    ).toBe(3);
+  });
+
+  test('returns null when the feature has no tx on the chain', () => {
+    expect(getNextNonceOfScope([group(2)], 1, 'bridge')).toBeNull();
   });
 });

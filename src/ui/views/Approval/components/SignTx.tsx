@@ -661,8 +661,8 @@ const SignTx = ({
   // EIP-7702 requests that must not be signed never reach this component:
   // SignTxWrap renders EIP7702Warning for them instead (see shouldBlockEIP7702Tx).
   const enable7702 = (is7702 && isSpeedUp) || params?.$ctx?.eip7702Revoke;
-  // must match the scope the background preparation resolves in
-  // startSignTxPreparation
+  // The local txs the nonce and the pre-exec pending list follow; must match
+  // the scope the background preparation resolves in startSignTxPreparation.
   const pendingTxScope = resolveSignTxPendingScope({
     origin,
     ga: params?.$ctx?.ga,
@@ -1251,6 +1251,7 @@ const SignTx = ({
                 | number
                 | bigint
                 | undefined,
+              scope: pendingTxScope,
             });
           }
         }
@@ -2405,6 +2406,7 @@ const SignTx = ({
           | number
           | bigint
           | undefined,
+        scope: pendingTxScope,
       });
     }
     const is1559 =

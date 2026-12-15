@@ -9,6 +9,7 @@ import useAsync from 'react-use/lib/useAsync';
 import type { RetryUpdateType } from '@/background/utils/errorTxRetry';
 import { useApproval, useWallet } from '../utils';
 import { create } from 'zustand';
+import { resolveSignTxPendingScope } from '@/utils/preExecScope';
 
 const useDirectSigningStore = create<{ directSigning: boolean }>()(() => ({
   directSigning: false,
@@ -148,6 +149,11 @@ export const useGetTxFailedResultInWaiting = ({
           from: from,
           chainId: chainId,
           nonce: nonce,
+          // as SignTx resolves it for the failed tx's own nonce
+          scope: resolveSignTxPendingScope({
+            origin: approval.data.origin,
+            ga: (approval.data.params as any)?.$ctx?.ga,
+          }),
         });
 
         return wallet.getTxFailedResult(description || '', {

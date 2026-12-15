@@ -43,7 +43,7 @@ import {
 } from './tempo';
 import { TEMPO_OUSD_TOKEN, TEMPO_PATH_USD_TOKEN } from '@/constant/tempo';
 import { findMaxGasTx } from './tx';
-import { isPendingTxInScope } from './preExecScope';
+import { isTxGroupInScope } from './preExecScope';
 import type { PendingTxScope } from './preExecScope';
 
 export interface ApprovalRes extends Tx {
@@ -987,7 +987,7 @@ export const buildPendingTxList = (
     .filter(
       (item) =>
         new BigNumber(item.nonce).lt(recommendNonce) &&
-        isPendingTxInScope(item, scope)
+        isTxGroupInScope(item, scope)
     )
     .sort((a, b) =>
       new BigNumber(a.nonce).minus(new BigNumber(b.nonce)).toNumber()

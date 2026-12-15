@@ -51,7 +51,10 @@ export const startSignTxPreparation = ({
   id: string;
   tx: Tx;
   origin?: string;
-  /** The request's `$ctx.ga`; with `origin`, picks the pending txs to replay. */
+  /**
+   * The request's `$ctx.ga`; with `origin`, picks the local txs the nonce and
+   * the pre-exec pending list follow.
+   */
   ga?: Record<string, unknown>;
   /**
    * The approval's account address, the same value SignTx passes as `addr` /
@@ -77,11 +80,19 @@ export const startSignTxPreparation = ({
     isSpeedUp: intent.isSpeedUp,
     isCancel: intent.isCancel,
   });
+  // must match the scope SignTx resolves for its fallback request
+  const pendingScope = resolveSignTxPendingScope({
+    origin,
+    ga,
+    isSpeedUp: intent.isSpeedUp,
+    isCancel: intent.isCancel,
+  });
   const recommendNonce = updateNonce
     ? getRecommendNonce({
         from: tx.from,
         chainId,
         nonceKey: (tx as any).nonceKey,
+        scope: pendingScope,
       })
     : Promise.resolve(tx.nonce);
   const loadGasMarket = (customGasPrice: number) =>
@@ -107,13 +118,6 @@ export const startSignTxPreparation = ({
   const preparedTx = initialGasSelection.then(
     ({ tx: selectedTx }) => selectedTx
   );
-  // must match the scope SignTx resolves for its fallback request
-  const pendingScope = resolveSignTxPendingScope({
-    origin,
-    ga,
-    isSpeedUp: intent.isSpeedUp,
-    isCancel: intent.isCancel,
-  });
   const pendingTxList: Promise<Tx[]> = pendingScope
     ? Promise.all([
         recommendNonce,
