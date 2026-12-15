@@ -2347,18 +2347,11 @@
       "console": "r"
     }
   },
-  "@rabby-wallet/eth-trezor-keyring > @ethereumjs/util > @noble/hashes": {
-    "enable": true,
-    "global": {
-      "TextEncoder": "r",
-      "crypto": "r"
-    }
-  },
   "@rabby-wallet/eth-trezor-keyring > @ethereumjs/util > ethereum-cryptography": {
     "enable": true,
     "require": [
       "@noble/secp256k1",
-      "@rabby-wallet/eth-trezor-keyring > @ethereumjs/util > @noble/hashes"
+      "@rabby-wallet/eth-trezor-keyring > @noble/hashes"
     ],
     "global": {
       "TextDecoder": "r",
@@ -2368,13 +2361,14 @@
   "@rabby-wallet/eth-trezor-keyring > @metamask/eth-sig-util": {
     "enable": true,
     "require": [
+      "@metamask/abi-utils",
+      "@metamask/utils",
+      "@rabby-wallet/eth-trezor-keyring > @ethereumjs/rlp",
       "@rabby-wallet/eth-trezor-keyring > @metamask/eth-sig-util > @ethereumjs/util",
-      "@rabby-wallet/eth-trezor-keyring > @metamask/eth-sig-util > ethereum-cryptography",
-      "bn.js",
+      "@rabby-wallet/eth-trezor-keyring > @scure/base",
       "buffer",
-      "ethjs-util",
-      "tweetnacl",
-      "tweetnacl-util"
+      "ethereum-cryptography",
+      "tweetnacl"
     ],
     "global": {
       "Buffer": "r"
@@ -2384,8 +2378,8 @@
     "enable": true,
     "require": [
       "@rabby-wallet/eth-trezor-keyring > @ethereumjs/rlp",
-      "@rabby-wallet/eth-trezor-keyring > @metamask/eth-sig-util > @ethereumjs/util > ethereum-cryptography",
       "buffer",
+      "ethereum-cryptography",
       "events",
       "micro-ftch"
     ],
@@ -2394,48 +2388,18 @@
       "console": "r"
     }
   },
-  "@rabby-wallet/eth-trezor-keyring > @metamask/eth-sig-util > @ethereumjs/util > ethereum-cryptography": {
-    "enable": true,
-    "require": [
-      "@rabby-wallet/eth-trezor-keyring > @noble/curves",
-      "@rabby-wallet/eth-trezor-keyring > @noble/hashes"
-    ],
-    "global": {
-      "TextDecoder": "r",
-      "crypto": "r"
-    }
-  },
-  "@rabby-wallet/eth-trezor-keyring > @metamask/eth-sig-util > ethereum-cryptography": {
-    "enable": true,
-    "require": [
-      "@rabby-wallet/eth-trezor-keyring > @metamask/eth-sig-util > ethereum-cryptography > @noble/hashes"
-    ],
-    "global": {
-      "TextDecoder": "r",
-      "crypto": "r"
-    }
-  },
-  "@rabby-wallet/eth-trezor-keyring > @metamask/eth-sig-util > ethereum-cryptography > @noble/hashes": {
-    "enable": true,
-    "global": {
-      "TextEncoder": "r",
-      "crypto": "r"
-    }
-  },
-  "@rabby-wallet/eth-trezor-keyring > @noble/curves": {
-    "enable": true,
-    "require": [
-      "@rabby-wallet/eth-trezor-keyring > @noble/hashes"
-    ],
-    "global": {
-      "TextEncoder": "r"
-    }
-  },
   "@rabby-wallet/eth-trezor-keyring > @noble/hashes": {
     "enable": true,
     "global": {
       "TextEncoder": "r",
       "crypto": "r"
+    }
+  },
+  "@rabby-wallet/eth-trezor-keyring > @scure/base": {
+    "enable": true,
+    "global": {
+      "TextDecoder": "r",
+      "TextEncoder": "r"
     }
   },
   "@rabby-wallet/eth-trezor-keyring > @trezor/connect-plugin-ethereum": {

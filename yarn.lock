@@ -4022,20 +4022,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/eth-sig-util@npm:5.0.2":
-  version: 5.0.2
-  resolution: "@metamask/eth-sig-util@npm:5.0.2"
-  dependencies:
-    "@ethereumjs/util": "npm:^8.0.0"
-    bn.js: "npm:^4.11.8"
-    ethereum-cryptography: "npm:^1.1.2"
-    ethjs-util: "npm:^0.1.6"
-    tweetnacl: "npm:^1.0.3"
-    tweetnacl-util: "npm:^0.15.1"
-  checksum: 10c0/4840c554aef21e5ef2e7b7a1d2eb28f1054eb2a06131fc2ec3178d443f17d11cc9993483ab166df1aa17380289ca642604b009a92290141f40e459485617ad72
-  languageName: node
-  linkType: hard
-
 "@metamask/eth-sig-util@npm:5.1.0":
   version: 5.1.0
   resolution: "@metamask/eth-sig-util@npm:5.1.0"
@@ -14624,6 +14610,37 @@ __metadata:
     secp256k1: "npm:5.0.1"
     uuid: "npm:^10.0.0"
   checksum: 10c0/3603aa107e9a249f435385ea85b50c5952585cf835d5928c407e93bb9ab4f1472bac9de3a76cab24969063407eb383151b4576d496020485383f6f85aaac2b8c
+  languageName: node
+  linkType: hard
+
+"gridplus-sdk@patch:gridplus-sdk@npm%3A3.2.0#~/.yarn/patches/gridplus-sdk-npm-3.2.0-96669fef3c.patch":
+  version: 3.2.0
+  resolution: "gridplus-sdk@patch:gridplus-sdk@npm%3A3.2.0#~/.yarn/patches/gridplus-sdk-npm-3.2.0-96669fef3c.patch::version=3.2.0&hash=ef4d2f"
+  dependencies:
+    "@ethereumjs/common": "npm:^4.4.0"
+    "@ethereumjs/rlp": "npm:^5.0.2"
+    "@ethereumjs/tx": "npm:^5.4.0"
+    "@ethersproject/abi": "npm:^5.7.0"
+    "@metamask/eth-sig-util": "npm:^8.0.0"
+    "@types/uuid": "npm:^10.0.0"
+    aes-js: "npm:^3.1.2"
+    bech32: "npm:^2.0.0"
+    bignumber.js: "npm:^9.1.2"
+    bitwise: "npm:^2.2.1"
+    bn.js: "npm:^5.2.1"
+    bs58check: "npm:^4.0.0"
+    buffer: "npm:^6.0.3"
+    cbor: "npm:^10.0.2"
+    cbor-bigdecimal: "npm:^10.0.2"
+    crc-32: "npm:^1.2.2"
+    elliptic: "npm:6.5.7"
+    ethers: "npm:^6.13.4"
+    hash.js: "npm:^1.1.7"
+    js-sha3: "npm:^0.9.3"
+    lodash: "npm:^4.17.21"
+    secp256k1: "npm:5.0.1"
+    uuid: "npm:^10.0.0"
+  checksum: 10c0/0135dcfcbdc914904e044f86a920ed6f20050c4b894197c9a01afd865c47aa67f9c9dbcc62c9025d529a4a6c43536224cb342b5a80f6e089356dd02aaaf4a076
   languageName: node
   linkType: hard
 
