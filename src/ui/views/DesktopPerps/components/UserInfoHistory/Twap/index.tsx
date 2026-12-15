@@ -15,6 +15,7 @@ import { usePerpsProPosition } from '../../../hooks/usePerpsProPosition';
 import { DashedUnderlineText } from '../../DashedUnderlineText';
 import { formatPerpsCoin } from '../../../utils';
 import { PerpsDisplayCoinName } from '@/ui/views/Perps/components/PerpsDisplayCoinName';
+import { PerpsViewOnlyGuard } from '../../../viewOnly';
 
 type TwapOrder = {
   twapId: number;
@@ -347,17 +348,19 @@ export const Twap: React.FC = () => {
         render: (_, record) => {
           return (
             <div className="flex items-center">
-              <div
-                className="text-12 px-12 h-24 flex items-center justify-center bg-rb-red-light-1 text-rb-red-default cursor-pointer rounded-[3px]"
-                onClick={() =>
-                  handleCancelTWAPOrder({
-                    coin: record.coin,
-                    twapId: record.twapId,
-                  })
-                }
-              >
-                {t('page.perpsPro.userInfo.terminate')}
-              </div>
+              <PerpsViewOnlyGuard>
+                <div
+                  className="text-12 px-12 h-24 flex items-center justify-center bg-rb-red-light-1 text-rb-red-default cursor-pointer rounded-[3px]"
+                  onClick={() =>
+                    handleCancelTWAPOrder({
+                      coin: record.coin,
+                      twapId: record.twapId,
+                    })
+                  }
+                >
+                  {t('page.perpsPro.userInfo.terminate')}
+                </div>
+              </PerpsViewOnlyGuard>
             </div>
           );
         },

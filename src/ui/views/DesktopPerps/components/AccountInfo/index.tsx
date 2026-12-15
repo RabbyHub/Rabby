@@ -5,6 +5,7 @@ import { formatPerpsUsd } from './utils';
 import { DashedUnderlineText } from '../DashedUnderlineText';
 import { usePerpsPopupNav } from '@/ui/views/DesktopPerps/hooks/usePerpsPopupNav';
 import { RatioGaugeIcon, ratioColor } from './RatioGauge';
+import { PerpsViewOnlyGuard } from '../../viewOnly';
 import {
   usePerpsAccountSummary,
   SummaryRow as SummaryRowData,
@@ -110,22 +111,24 @@ export const AccountInfo: React.FC = () => {
           ))}
         </div>
 
-        <div className="flex items-center gap-[8px]">
-          <button
-            type="button"
-            className={actionButtonClass}
-            onClick={() => openPerpsPopup('deposit')}
-          >
-            {t('page.perpsPro.accountInfo.deposit')}
-          </button>
-          <button
-            type="button"
-            className={actionButtonClass}
-            onClick={() => openPerpsPopup('withdraw')}
-          >
-            {t('page.perpsPro.accountInfo.withdraw')}
-          </button>
-        </div>
+        <PerpsViewOnlyGuard className="w-full">
+          <div className="flex items-center gap-[8px] w-full">
+            <button
+              type="button"
+              className={actionButtonClass}
+              onClick={() => openPerpsPopup('deposit')}
+            >
+              {t('page.perpsPro.accountInfo.deposit')}
+            </button>
+            <button
+              type="button"
+              className={actionButtonClass}
+              onClick={() => openPerpsPopup('withdraw')}
+            >
+              {t('page.perpsPro.accountInfo.withdraw')}
+            </button>
+          </div>
+        </PerpsViewOnlyGuard>
       </div>
     </div>
   );

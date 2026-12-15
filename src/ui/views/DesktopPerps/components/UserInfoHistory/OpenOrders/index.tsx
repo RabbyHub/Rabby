@@ -14,6 +14,7 @@ import { usePerpsProPosition } from '@/ui/views/DesktopPerps/hooks/usePerpsProPo
 import { DashedUnderlineText } from '../../DashedUnderlineText';
 import { formatPerpsCoin } from '../../../utils';
 import { PerpsDisplayCoinName } from '@/ui/views/Perps/components/PerpsDisplayCoinName';
+import { PerpsViewOnlyGuard } from '../../../viewOnly';
 
 export const OpenOrders: React.FC = () => {
   const { openOrders: _orders, marketDataMap } = useRabbySelector(
@@ -259,12 +260,14 @@ export const OpenOrders: React.FC = () => {
       },
       {
         title: (
-          <div
-            className="text-rb-neutral-foot cursor-pointer underline  hover:text-rb-brand-default"
-            onClick={handleCloseAll}
-          >
-            {t('page.perpsPro.userInfo.openOrders.cancelAll')}
-          </div>
+          <PerpsViewOnlyGuard>
+            <div
+              className="text-rb-neutral-foot cursor-pointer underline  hover:text-rb-brand-default"
+              onClick={handleCloseAll}
+            >
+              {t('page.perpsPro.userInfo.openOrders.cancelAll')}
+            </div>
+          </PerpsViewOnlyGuard>
         ),
         align: 'center',
         key: 'oid',
@@ -272,20 +275,22 @@ export const OpenOrders: React.FC = () => {
         render: (_, record) => {
           return (
             <div className="flex justify-center">
-              <button
-                type="button"
-                className={clsx(
-                  'bg-rb-neutral-bg-5 rounded-[3px] px-12 h-24 flex items-center justify-center',
-                  'border border-transparent',
-                  'hover:border-rb-brand-default',
-                  'text-12 text-r-neutral-title-1'
-                )}
-                onClick={() => {
-                  handleCancelOrder([{ oid: record.oid, coin: record.coin }]);
-                }}
-              >
-                {t('page.perpsPro.userInfo.openOrders.cancel')}
-              </button>
+              <PerpsViewOnlyGuard>
+                <button
+                  type="button"
+                  className={clsx(
+                    'bg-rb-neutral-bg-5 rounded-[3px] px-12 h-24 flex items-center justify-center',
+                    'border border-transparent',
+                    'hover:border-rb-brand-default',
+                    'text-12 text-r-neutral-title-1'
+                  )}
+                  onClick={() => {
+                    handleCancelOrder([{ oid: record.oid, coin: record.coin }]);
+                  }}
+                >
+                  {t('page.perpsPro.userInfo.openOrders.cancel')}
+                </button>
+              </PerpsViewOnlyGuard>
             </div>
           );
         },

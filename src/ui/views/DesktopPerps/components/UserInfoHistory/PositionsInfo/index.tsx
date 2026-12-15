@@ -40,6 +40,7 @@ import { PerpsDisplayCoinName } from '@/ui/views/Perps/components/PerpsDisplayCo
 import { PerpsQuoteAsset } from '@/ui/views/Perps/constants';
 import perpsToast from '../../PerpsToast';
 import { usePerpsAccount } from '@/ui/views/Perps/hooks/usePerpsAccount';
+import { PerpsViewOnlyGuard } from '../../../viewOnly';
 
 export interface PositionFormatData {
   direction: 'Long' | 'Short';
@@ -282,21 +283,23 @@ export const PositionsInfo: React.FC = () => {
 
   const renderTpSlAdd = (coin: string, tab: TpSlScope) => (
     <div className="flex items-center">
-      <button
-        type="button"
-        className={clsx(
-          'bg-rb-neutral-bg-5 rounded-[3px] px-12 h-24',
-          'border border-transparent',
-          'hover:border-rb-brand-default',
-          'text-12 text-r-neutral-title-1'
-        )}
-        onClick={(e) => {
-          e.stopPropagation();
-          openTpSlModal(coin, tab);
-        }}
-      >
-        {t('page.perpsPro.positionTpSl.add')}
-      </button>
+      <PerpsViewOnlyGuard>
+        <button
+          type="button"
+          className={clsx(
+            'bg-rb-neutral-bg-5 rounded-[3px] px-12 h-24',
+            'border border-transparent',
+            'hover:border-rb-brand-default',
+            'text-12 text-r-neutral-title-1'
+          )}
+          onClick={(e) => {
+            e.stopPropagation();
+            openTpSlModal(coin, tab);
+          }}
+        >
+          {t('page.perpsPro.positionTpSl.add')}
+        </button>
+      </PerpsViewOnlyGuard>
     </div>
   );
 
@@ -327,13 +330,15 @@ export const PositionsInfo: React.FC = () => {
   );
 
   const renderTpSlEdit = (coin: string, tab: TpSlScope) => (
-    <RcIconEditCC
-      className="h-[16px] w-[16px] shrink-0 text-rb-neutral-foot cursor-pointer hover:text-r-blue-default"
-      onClick={(e) => {
-        e.stopPropagation();
-        openTpSlModal(coin, tab);
-      }}
-    />
+    <PerpsViewOnlyGuard className="shrink-0">
+      <RcIconEditCC
+        className="h-[16px] w-[16px] shrink-0 text-rb-neutral-foot cursor-pointer hover:text-r-blue-default"
+        onClick={(e) => {
+          e.stopPropagation();
+          openTpSlModal(coin, tab);
+        }}
+      />
+    </PerpsViewOnlyGuard>
   );
 
   const columns = useMemo<ColumnType<PositionFormatData>[]>(
@@ -378,17 +383,19 @@ export const PositionsInfo: React.FC = () => {
                       : 'text-rb-red-default'
                   )}
                 >
-                  <span
-                    className={clsx(
-                      'text-[12px] leading-[14px] hover:font-bold hover:text-rb-brand-default cursor-pointer'
-                    )}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleClickLeverage(record.coin, record.leverage);
-                    }}
-                  >
-                    {record.leverage}x{' '}
-                  </span>
+                  <PerpsViewOnlyGuard>
+                    <span
+                      className={clsx(
+                        'text-[12px] leading-[14px] hover:font-bold hover:text-rb-brand-default cursor-pointer'
+                      )}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleClickLeverage(record.coin, record.leverage);
+                      }}
+                    >
+                      {record.leverage}x{' '}
+                    </span>
+                  </PerpsViewOnlyGuard>
                   {record.direction === 'Long' ? 'Long' : 'Short'}
                 </div>
               </div>
@@ -486,14 +493,16 @@ export const PositionsInfo: React.FC = () => {
                 </div>
               </div>
               {record.type === 'isolated' && (
-                <RcIconEditCC
-                  className="text-rb-neutral-foot cursor-pointer hover:text-r-blue-default"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedCoin(record.coin);
-                    setEditMarginVisible(true);
-                  }}
-                />
+                <PerpsViewOnlyGuard>
+                  <RcIconEditCC
+                    className="text-rb-neutral-foot cursor-pointer hover:text-r-blue-default"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedCoin(record.coin);
+                      setEditMarginVisible(true);
+                    }}
+                  />
+                </PerpsViewOnlyGuard>
               )}
             </div>
           );
@@ -581,12 +590,14 @@ export const PositionsInfo: React.FC = () => {
       {
         title: (
           <div className="flex">
-            <div
-              className="text-rb-brand-default cursor-pointer text-[12px] hover:text-r-neutral-title-1 transition-colors whitespace-nowrap"
-              onClick={handleClickCloseAll}
-            >
-              MKT Close ALL
-            </div>
+            <PerpsViewOnlyGuard>
+              <div
+                className="text-rb-brand-default cursor-pointer text-[12px] hover:text-r-neutral-title-1 transition-colors whitespace-nowrap"
+                onClick={handleClickCloseAll}
+              >
+                MKT Close ALL
+              </div>
+            </PerpsViewOnlyGuard>
           </div>
         ),
         key: 'closeAction',
@@ -594,10 +605,12 @@ export const PositionsInfo: React.FC = () => {
         dataIndex: 'closeAction',
         render: (_, record) => {
           return (
-            <InlineLimitClose
-              record={record}
-              marketData={marketDataMap[record.coin] || ({} as any)}
-            />
+            <PerpsViewOnlyGuard>
+              <InlineLimitClose
+                record={record}
+                marketData={marketDataMap[record.coin] || ({} as any)}
+              />
+            </PerpsViewOnlyGuard>
           );
         },
       },
@@ -609,33 +622,35 @@ export const PositionsInfo: React.FC = () => {
         render: (_, record) => {
           return (
             <div className="flex">
-              <button
-                type="button"
-                className={clsx(
-                  'bg-rb-neutral-bg-5 rounded-[3px] px-12 h-24',
-                  'border border-transparent',
-                  'hover:border-rb-brand-default',
-                  'text-12 text-r-neutral-title-1'
-                )}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  // Reverse opens new opposite exposure; plain closes stay
-                  // available to denied addresses.
-                  if (!usePerpsStore.getState().hasPermission) {
-                    perpsToast.error({
-                      title: t(
-                        'page.perpsPro.tradingPanel.notAvailableInRegion'
-                      ),
-                    });
-                    return;
-                  }
-                  setSelectedCoin(record.coin);
-                  setClosePositionType('reverse');
-                  setClosePositionVisible(true);
-                }}
-              >
-                {t('page.perpsPro.userInfo.positionInfo.reverse')}
-              </button>
+              <PerpsViewOnlyGuard>
+                <button
+                  type="button"
+                  className={clsx(
+                    'bg-rb-neutral-bg-5 rounded-[3px] px-12 h-24',
+                    'border border-transparent',
+                    'hover:border-rb-brand-default',
+                    'text-12 text-r-neutral-title-1'
+                  )}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    // Reverse opens new opposite exposure; plain closes stay
+                    // available to denied addresses.
+                    if (!usePerpsStore.getState().hasPermission) {
+                      perpsToast.error({
+                        title: t(
+                          'page.perpsPro.tradingPanel.notAvailableInRegion'
+                        ),
+                      });
+                      return;
+                    }
+                    setSelectedCoin(record.coin);
+                    setClosePositionType('reverse');
+                    setClosePositionVisible(true);
+                  }}
+                >
+                  {t('page.perpsPro.userInfo.positionInfo.reverse')}
+                </button>
+              </PerpsViewOnlyGuard>
             </div>
           );
         },

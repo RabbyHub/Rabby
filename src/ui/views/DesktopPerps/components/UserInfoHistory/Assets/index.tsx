@@ -12,6 +12,7 @@ import {
 } from '@/ui/views/Perps/constants';
 import { usePerpsPopupNav } from '@/ui/views/DesktopPerps/hooks/usePerpsPopupNav';
 import { CommonTable } from '../CommonTable';
+import { PerpsViewOnlyGuard } from '../../../viewOnly';
 
 type RowAction = 'swap' | 'enable-unified' | 'transfer-to-perps' | 'none';
 
@@ -172,12 +173,14 @@ export const Assets: React.FC = () => {
               ? t('page.perpsPro.userInfo.assets.enableUnifiedAccount')
               : t('page.perpsPro.userInfo.assets.transferToPerps');
           return (
-            <a
-              className="text-[13px] leading-[16px] text-r-blue-default cursor-pointer"
-              onClick={() => onActionClick(record)}
-            >
-              {label}
-            </a>
+            <PerpsViewOnlyGuard>
+              <a
+                className="text-[13px] leading-[16px] text-r-blue-default cursor-pointer"
+                onClick={() => onActionClick(record)}
+              >
+                {label}
+              </a>
+            </PerpsViewOnlyGuard>
           );
         },
       },

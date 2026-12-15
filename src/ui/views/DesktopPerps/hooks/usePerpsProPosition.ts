@@ -23,6 +23,7 @@ import {
 import { SignAction, usePerpsProState } from './usePerpsProState';
 import { KEYRING_CLASS } from '@/constant';
 import { formatPerpsCoin } from '../utils';
+import { usePerpsViewOnlyReason } from '../viewOnly';
 
 const formatTriggerPx = (px?: string) => {
   // avoid '.15' input error from hy validator
@@ -69,6 +70,7 @@ export const usePerpsProPosition = () => {
   const { t } = useTranslation();
   const wallet = useWallet();
   const dispatch = useRabbyDispatch();
+  const viewOnlyReason = usePerpsViewOnlyReason();
 
   const autoSendNewApproveAgent = useMemoizedFn(async () => {
     try {
@@ -140,6 +142,11 @@ export const usePerpsProPosition = () => {
       params: P,
       errorMessage: string
     ): Promise<T | undefined> => {
+      // Read-only account: refuse before any approval or signing prompt.
+      if (viewOnlyReason) {
+        perpsToast.info({ title: viewOnlyReason });
+        return;
+      }
       try {
         await handleActionApproveStatus();
         return await operation(params);
