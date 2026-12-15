@@ -1,5 +1,6 @@
 import React, { Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { ConfigProvider } from 'antd';
 import { addResourceBundle, changeLanguage } from 'src/i18n';
 
@@ -9,6 +10,7 @@ import '../style/cssvars.css';
 import '../style/cssvars-custom.css';
 import '../style/antd-overwrite.css';
 import '../style/index.css';
+import { queryClient } from '../query';
 import { initializeContactBookStore } from '../state/contactBook';
 import { initializePreferenceStore } from '../state/preference';
 import { initializeWalletStatusStore } from '../state/walletStatus';
@@ -43,11 +45,13 @@ const rootContainer = document.getElementById('root');
 
 if (rootContainer) {
   createRoot(rootContainer).render(
-    <AntdProvider>
-      {/* Labels suspend until the English bundle has loaded (src/i18n.ts). */}
-      <Suspense fallback={null}>
-        <App />
-      </Suspense>
-    </AntdProvider>
+    <QueryClientProvider client={queryClient}>
+      <AntdProvider>
+        {/* Labels suspend until the English bundle has loaded (src/i18n.ts). */}
+        <Suspense fallback={null}>
+          <App />
+        </Suspense>
+      </AntdProvider>
+    </QueryClientProvider>
   );
 }

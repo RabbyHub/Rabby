@@ -5,6 +5,7 @@ import IconRabby from 'ui/assets/rabby.svg';
 import { RcIconMoreCC } from 'ui/assets/workspace';
 import { DEFAULT_PATH, MORE_PATH, PRIMARY_NAV } from '../routes';
 import { AddressSwitcher } from './AddressSwitcher';
+import { HeaderActionsSlot } from './HeaderActions';
 import { PageContainer } from './PageContainer';
 
 export const WorkspaceHeader = () => {
@@ -48,7 +49,10 @@ export const WorkspaceHeader = () => {
           </NavLink>
         </div>
 
-        <AddressSwitcher />
+        <div className="flex min-w-0 items-center justify-self-end gap-8">
+          <HeaderActionsSlot className="flex shrink-0 items-center gap-8 empty:hidden" />
+          <AddressSwitcher />
+        </div>
       </PageContainer>
     </header>
   );

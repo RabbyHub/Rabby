@@ -44,6 +44,12 @@ export type WorkspaceSection = WorkspacePage & {
     labelKey: string;
     pages: WorkspacePage[];
   };
+  /**
+   * The page fills the whole area under the header, edge to edge, and lays
+   * itself out (e.g. a trading screen), instead of sitting in the content
+   * column.
+   */
+  fullBleed?: boolean;
 };
 
 /** Colors of the icon tiles in the More list. */

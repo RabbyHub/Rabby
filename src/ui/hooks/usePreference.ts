@@ -46,8 +46,9 @@ function isPerpsProPage() {
 }
 
 function isFinalDarkMode(themeMode: DARK_MODE_TYPE, isDarkOnSystem: boolean) {
-  // The Perps pro page lives must be always dark.
-  if (isPerpsProPage()) {
+  // The Perps pro page lives must be always dark, and so is the workspace
+  // page (workspace.html fixes `dark` on <html>).
+  if (isPerpsProPage() || uiTypes.isWorkspace) {
     return true;
   }
 

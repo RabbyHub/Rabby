@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HashRouter, Redirect, Route, Switch } from 'react-router-dom';
 import { WalletController, WalletProvider } from '../utils/WalletContext';
@@ -49,6 +49,9 @@ const PageSwitch = ({ pages }: { pages: WorkspacePage[] }) => (
 // looser type does not accept; the main UI passes it through an `any` prop.
 const walletController = (wallet as unknown) as WalletController;
 
+// Loaded apart from the navigation: only pages that sign need it.
+const SigningHosts = lazy(() => import('./components/SigningHosts'));
+
 export const App = () => (
   <WalletProvider wallet={walletController}>
     <HashRouter>
@@ -56,7 +59,9 @@ export const App = () => (
         <Switch>
           {PRIMARY_NAV.map((section) => (
             <Route key={section.path} path={section.path}>
-              {section.tabs ? (
+              {section.fullBleed ? (
+                <RoutePage page={section} />
+              ) : section.tabs ? (
                 <PageContainer className="pt-12 pb-24">
                   <SectionTabs
                     labelKey={section.tabs.labelKey}
@@ -80,6 +85,9 @@ export const App = () => (
           <Redirect to={DEFAULT_PATH} />
         </Switch>
       </WorkspaceLayout>
+      <Suspense fallback={null}>
+        <SigningHosts />
+      </Suspense>
     </HashRouter>
   </WalletProvider>
 );
