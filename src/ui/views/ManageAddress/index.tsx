@@ -251,7 +251,7 @@ const ManageAddress = () => {
   }
 
   return (
-    <div className="page-address-management px-0 pb-0 bg-r-neutral-bg-2 overflow-hidden">
+    <div className="h-[100vh] bg-r-neutral-bg-2 overflow-hidden">
       <div className="h-full">
         <Spin
           spinning={batchDeleting}

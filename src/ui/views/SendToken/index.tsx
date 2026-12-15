@@ -54,7 +54,7 @@ import {
 } from 'background/service/openapi';
 import { PageHeader } from 'ui/component';
 
-import './style.css';
+import sendPageStyles from '@/ui/component/SendLike/sendPage.module.css';
 import { filterRbiSource, useRbiSource } from '@/ui/utils/ga-event';
 import { findChain, findChainByEnum, findChainByID } from '@/utils/chain';
 import { Chain } from '@/types/chain';
@@ -3128,7 +3128,7 @@ const SendToken = () => {
     <FullscreenContainer className={isDesktop ? 'h-[600px]' : 'h-[700px]'}>
       <div
         className={clsx(
-          'send-token',
+          sendPageStyles.sendToken,
           isTab || isDesktop
             ? 'w-full h-full overflow-auto min-h-0 rounded-[16px] shadow-[0px_40px_80px_0px_rgba(43,57,143,0.40)'
             : ''

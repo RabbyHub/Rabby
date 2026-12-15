@@ -34,6 +34,7 @@ import TabWhitelist from './components/TabWhitelist';
 const unimportedBalancesCache: Record<string, number> = {};
 const queue = new PQueue({ interval: 1000, intervalCap: 8, concurrency: 8 }); // 每秒最多5个
 
+import sendPageStyles from '@/ui/component/SendLike/sendPage.module.css';
 import './style.css';
 import TabImported from './components/TabImported';
 import { useThemeMode } from '@/ui/hooks/usePreference';
@@ -312,7 +313,8 @@ const SelectToAddress = () => {
     >
       <div
         className={clsx(
-          'send-token select-to-address-page relative overflow-y-scroll',
+          sendPageStyles.sendToken,
+          'select-to-address-page relative overflow-y-scroll',
           isTab || isDesktop
             ? 'w-full h-full overflow-auto min-h-0 rounded-[16px] shadow-[0px_40px_80px_0px_rgba(43,57,143,0.40)'
             : ''
