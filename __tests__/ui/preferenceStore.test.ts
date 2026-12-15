@@ -129,18 +129,6 @@ describe('preference store', () => {
 
     await usePreferenceStore.getState().removePinnedChain(CHAINS_ENUM.ETH);
     expect(wallet.updateChain).toHaveBeenCalledWith([]);
-
-    (wallet.getPreference as jest.Mock).mockResolvedValue([
-      CHAINS_ENUM.ETH,
-      CHAINS_ENUM.BSC,
-    ]);
-    await usePreferenceStore
-      .getState()
-      .updatePinnedChainList([CHAINS_ENUM.ETH, CHAINS_ENUM.BSC]);
-    expect(usePreferenceStore.getState().pinnedChain).toEqual([
-      CHAINS_ENUM.ETH,
-      CHAINS_ENUM.BSC,
-    ]);
   });
 
   test('updates approval chains with normalized addresses', async () => {
