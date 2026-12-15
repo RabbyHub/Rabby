@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import type { ComponentType, FC, SVGProps } from 'react';
 import {
   RcIconAddWalletCC,
@@ -129,7 +130,12 @@ export const PRIMARY_NAV: WorkspaceSection[] = [
     labelKey: 'page.workspace.nav.trade',
     tabs: { labelKey: 'page.workspace.trade.label', pages: TRADE_TABS },
   },
-  { path: '/perps', labelKey: 'page.workspace.nav.perps' },
+  {
+    path: '/perps',
+    labelKey: 'page.workspace.nav.perps',
+    component: lazy(() => import('./pages/Perps')),
+    fullBleed: true,
+  },
   {
     path: '/security',
     labelKey: 'page.workspace.nav.security',

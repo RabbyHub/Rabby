@@ -4671,6 +4671,19 @@
         "connectedSites": "Connected websites",
         "networks": "Supported networks",
         "preferences": "Extension preferences"
+      },
+      "perps": {
+        "unlockHint": "Unlock Rabby to use Perps.",
+        "loading": "Loading Perps…",
+        "switching": "Loading Perps for this address…",
+        "setupFailed": "Trading couldn't be set up for this address. You can still view it.",
+        "retry": "Retry",
+        "viewOnly": {
+          "title": "View only",
+          "watch": "Watch-only addresses can view Perps but can't trade.",
+          "safe": "Safe addresses can view Perps but can't trade.",
+          "failed": "Trading isn't available for this address right now."
+        }
       }
     }
   },
