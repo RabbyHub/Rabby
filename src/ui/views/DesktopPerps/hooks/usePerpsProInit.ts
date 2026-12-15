@@ -19,9 +19,22 @@ import { checkSelfSignBuilderFee } from '../../Perps/utils';
 import { preloadSound } from '@/ui/utils/sound';
 import { useRequest } from 'ahooks';
 
-export const usePerpsProInit = (isActive = true) => {
+export const usePerpsProInit = (
+  isActive = true,
+  {
+    accountManagedByCaller = false,
+  }: {
+    /**
+     * The caller chooses the Perps account and logs it in (the workspace page
+     * follows its header's address). Skips picking a default account and the
+     * initial login below; the rest of the setup is shared.
+     */
+    accountManagedByCaller?: boolean;
+  } = {}
+) => {
   usePerpsDefaultAccount({
     isPro: true,
+    disabled: accountManagedByCaller,
   });
 
   const { ensureLoginApproveSign } = usePerpsProState();
@@ -133,7 +146,7 @@ export const usePerpsProInit = (isActive = true) => {
   );
 
   useEffect(() => {
-    if (isInitialized) {
+    if (isInitialized || accountManagedByCaller) {
       return;
     }
 
@@ -211,6 +224,7 @@ export const usePerpsProInit = (isActive = true) => {
     wallet,
     dispatch,
     isInitialized,
+    accountManagedByCaller,
     currentPerpsAccount?.address,
     currentPerpsAccount?.type,
   ]);

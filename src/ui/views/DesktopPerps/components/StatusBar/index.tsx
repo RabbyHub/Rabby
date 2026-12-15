@@ -711,9 +711,12 @@ const PopularTickers: React.FC = () => {
   );
 };
 
-export const StatusBar: React.FC<{ onOpenSettings?: () => void }> = ({
-  onOpenSettings,
-}) => {
+export const StatusBar: React.FC<{
+  onOpenSettings?: () => void;
+  /** `inline` renders in the page's flow (the workspace page) instead of
+   *  pinned to the bottom of the window. */
+  placement?: 'fixed' | 'inline';
+}> = ({ onOpenSettings, placement = 'fixed' }) => {
   const showPopularTradings = useRabbySelector(
     (state) => state.perps.showPopularTradings
   );
@@ -740,7 +743,13 @@ export const StatusBar: React.FC<{ onOpenSettings?: () => void }> = ({
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-rb-neutral-bg-page p-[6px] z-30">
+    <div
+      className={
+        placement === 'inline'
+          ? 'shrink-0'
+          : 'fixed bottom-0 left-0 right-0 bg-rb-neutral-bg-page p-[6px] z-30'
+      }
+    >
       <div className="h-[32px] rounded-[6px] bg-rb-neutral-bg-1 flex items-center overflow-hidden px-[12px] gap-[12px]">
         <div className="desktop-perps-status-side flex items-center">
           <OnlineStatus online={isConnected} />

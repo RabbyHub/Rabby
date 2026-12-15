@@ -9,6 +9,7 @@ import { ReactComponent as RcIconArrowDownPerpsCC } from '@/ui/assets/perps/icon
 import BigNumber from 'bignumber.js';
 import { PerpsDropdown } from './PerpsDropdown';
 import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
+import { perpsLocalStorageKey } from '../../../perpsLocalStorage';
 
 interface TPSLSettingsProps {
   config: TPSLConfig;
@@ -299,7 +300,7 @@ export const TPSLSettings: React.FC<TPSLSettingsProps> = ({
       });
       // Persist setting mode across order types and trading pairs
       try {
-        const key = `perps_tpsl_mode_${type}`;
+        const key = perpsLocalStorageKey(`perps_tpsl_mode_${type}`);
         localStorage.setItem(key, mode);
       } catch (e) {
         // ignore localStorage errors

@@ -29,7 +29,11 @@ interface Tab {
   number?: number;
 }
 
-export const UserInfoHistory: React.FC = () => {
+export const UserInfoHistory: React.FC<{
+  /** The floating widget on websites is an extension setting; the workspace
+   *  page does not offer it. */
+  hideFloatingWidgetToggle?: boolean;
+}> = ({ hideFloatingWidgetToggle = false }) => {
   const {
     clearinghouseState,
     openOrders,
@@ -195,7 +199,7 @@ export const UserInfoHistory: React.FC = () => {
             }}
           />
         </div>
-        <FloatingWidgetToggle />
+        {hideFloatingWidgetToggle ? null : <FloatingWidgetToggle />}
       </div>
       <div className="flex-1 overflow-hidden min-h-0">
         <div className="text-rb-neutral-secondary text-12 whitespace-nowrap h-full">

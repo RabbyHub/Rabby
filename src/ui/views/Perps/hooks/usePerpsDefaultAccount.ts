@@ -8,8 +8,11 @@ import { ClearinghouseState } from '@rabby-wallet/hyperliquid-sdk';
 
 export const usePerpsDefaultAccount = ({
   isPro = false,
+  disabled = false,
 }: {
   isPro?: boolean;
+  /** The caller picks the Perps account itself (the workspace page). */
+  disabled?: boolean;
 }) => {
   const dispatch = useRabbyDispatch();
   const wallet = useWallet();
@@ -21,7 +24,7 @@ export const usePerpsDefaultAccount = ({
 
   return useRequest(
     async () => {
-      if (isInitialized) {
+      if (isInitialized || disabled) {
         return;
       }
       try {

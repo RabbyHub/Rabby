@@ -220,6 +220,14 @@ export const usePerpsPopupNav = () => {
     });
   });
 
+  /** Close every popup at once, without adding a history entry. */
+  const closeAllPerpsPopups = useMemoizedFn(() => {
+    writeParams((sp) => {
+      writeStack(sp, []);
+      clearAuxParams(sp);
+    }, true);
+  });
+
   return {
     action,
     actions,
@@ -232,6 +240,7 @@ export const usePerpsPopupNav = () => {
     openPerpsPopup,
     closePerpsPopup,
     advancePerpsPopup,
+    closeAllPerpsPopups,
   };
 };
 

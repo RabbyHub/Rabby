@@ -12,6 +12,7 @@ import clsx from 'clsx';
 import { ReactComponent as RcIconArrowDownPerpsCC } from '@/ui/assets/perps/icon-arrow-down.svg';
 import { ReactComponent as RcIconInfo } from 'ui/assets/info-cc.svg';
 import perpsToast from '../../PerpsToast';
+import { perpsLocalStorageKey } from '../../../perpsLocalStorage';
 
 interface TopModeStatusProps {
   orderType: OrderType;
@@ -171,7 +172,9 @@ export const TopModeStatus: React.FC<TopModeStatusProps> = ({
   // Remember last selected advanced type in localStorage
   const [lastAdvancedType, setLastAdvancedType] = React.useState<OrderType>(
     () => {
-      const cached = localStorage.getItem(LAST_ADVANCED_KEY);
+      const cached = localStorage.getItem(
+        perpsLocalStorageKey(LAST_ADVANCED_KEY)
+      );
       if (
         cached &&
         ADVANCED_OPTIONS.some((o) => o.value === (cached as OrderType))
@@ -186,7 +189,7 @@ export const TopModeStatus: React.FC<TopModeStatusProps> = ({
   React.useEffect(() => {
     if (!isPrimaryTab(orderType)) {
       setLastAdvancedType(orderType);
-      localStorage.setItem(LAST_ADVANCED_KEY, orderType);
+      localStorage.setItem(perpsLocalStorageKey(LAST_ADVANCED_KEY), orderType);
     }
   }, [orderType]);
 

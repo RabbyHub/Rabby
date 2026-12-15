@@ -10,12 +10,14 @@ import {
   TakeOrStopMarketTradingContainer,
   TakeOrStopLimitTradingContainer,
 } from './containers';
+import { perpsLocalStorageKey } from '../../perpsLocalStorage';
+
 const ORDER_TYPE_KEY = 'rabby_perps_last_order_type';
 
 export const TradingPanel: React.FC = () => {
   const dispatch = useRabbyDispatch();
   const [orderType, setOrderType] = React.useState<OrderType>(() => {
-    const cached = localStorage.getItem(ORDER_TYPE_KEY);
+    const cached = localStorage.getItem(perpsLocalStorageKey(ORDER_TYPE_KEY));
     if (cached && Object.values(OrderType).includes(cached as OrderType)) {
       return cached as OrderType;
     }
@@ -24,7 +26,7 @@ export const TradingPanel: React.FC = () => {
 
   const handleOrderTypeChange = (type: OrderType) => {
     setOrderType(type);
-    localStorage.setItem(ORDER_TYPE_KEY, type);
+    localStorage.setItem(perpsLocalStorageKey(ORDER_TYPE_KEY), type);
     dispatch.perps.patchState({
       tradingPositionSize: { amount: '', notionalValue: '' },
       tradingPercentage: 0,

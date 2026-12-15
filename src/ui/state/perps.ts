@@ -73,6 +73,7 @@ import {
   PortfolioData,
 } from '@/ui/views/Perps/utils/perpsPortfolio';
 import { StakingSummaryAmounts } from '@/ui/views/Perps/utils/accountPricing';
+import { perpsLocalStorageKey } from '@/ui/views/DesktopPerps/perpsLocalStorage';
 
 export interface PositionAndOpenOrder extends AssetPosition {
   openOrders: OpenOrder[];
@@ -138,7 +139,9 @@ const getSavedTpslMode = (
   type: 'takeProfit' | 'stopLoss'
 ): 'price' | 'pnl' | 'roi' => {
   try {
-    const val = localStorage.getItem(`perps_tpsl_mode_${type}`);
+    const val = localStorage.getItem(
+      perpsLocalStorageKey(`perps_tpsl_mode_${type}`)
+    );
     if (val && (VALID_TPSL_MODES as readonly string[]).includes(val)) {
       return val as 'price' | 'pnl' | 'roi';
     }
@@ -1234,6 +1237,18 @@ const perpsReducers = definePerpsReducers({
 type PerpsRootState = {
   app: { wallet: typeof wallet };
   perps: PerpsState;
+};
+
+let storeWallet: typeof wallet = wallet;
+
+/**
+ * Replaces the wallet the store's effects call. The workspace page keeps its
+ * own Perps preferences and account, so it installs a wrapper that answers
+ * those calls itself. The popup and Perps Pro never call this and keep the
+ * background wallet.
+ */
+export const setPerpsStoreWallet = (next: typeof wallet) => {
+  storeWallet = next;
 };
 
 type PerpsDispatch = {
@@ -2552,7 +2567,7 @@ export const usePerpsStore = create<PerpsStore>()((set, get) => {
               effectArgs.push(undefined);
             }
             return runEffect(...effectArgs, {
-              app: { wallet },
+              app: { wallet: storeWallet },
               perps: get(),
             });
           }
