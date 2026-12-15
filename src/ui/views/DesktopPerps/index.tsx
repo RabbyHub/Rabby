@@ -9,17 +9,10 @@ import { ResizableVSplit } from './components/ResizableVSplit';
 import { DesktopPerpsTopBar } from './components/DesktopPerpsTopBar';
 import './index.css';
 import { usePerpsProInit } from './hooks/usePerpsProInit';
-import {
-  DepositWithdrawModal,
-  DepositWithdrawModalType,
-} from './components/DepositWithdrawModal';
-import { SpotSwapModal } from './modal/SpotSwapModal';
-import { EnableUnifiedAccountModal } from './modal/EnableUnifiedAccountModal';
-import { TransferToPerpsModal } from './modal/TransferToPerpsModal';
+import { DepositWithdrawModalType } from './components/DepositWithdrawModal';
+import { PerpsActionModals } from './components/PerpsActionModals';
 import { PerpsSettingsDrawer } from './components/PerpsSettingsDrawer';
 import { OrderConfirmProvider } from './modal/OrderConfirmProvider';
-import { usePerpsPopupNav } from './hooks/usePerpsPopupNav';
-import { usePerpsActions } from '@/ui/views/Perps/hooks/usePerpsActions';
 import { useMount } from 'ahooks';
 import { reportWebPageView } from '@/ui/utils/ga-event';
 import { useLocation } from 'react-router-dom';
@@ -57,19 +50,6 @@ export const DesktopPerps: React.FC<{ isActive?: boolean }> = ({
     };
   }, [isActive]);
 
-  const {
-    action,
-    source,
-    target,
-    disableSwitch,
-    next,
-    isActionOpen,
-    getActionZIndex,
-    closePerpsPopup,
-    advancePerpsPopup,
-    openPerpsPopup,
-  } = usePerpsPopupNav();
-  const { handleEnableUnifiedAccount } = usePerpsActions();
   const [settingsVisible, setSettingsVisible] = useState(false);
 
   const location = useLocation();
@@ -167,47 +147,7 @@ export const DesktopPerps: React.FC<{ isActive?: boolean }> = ({
         destroyOnClose
       /> */}
 
-      <DepositWithdrawModal
-        visible={isActionOpen('deposit') || isActionOpen('withdraw')}
-        type={action === 'withdraw' ? 'withdraw' : 'deposit'}
-        zIndex={getActionZIndex('deposit') ?? getActionZIndex('withdraw')}
-        onCancel={closePerpsPopup}
-      />
-
-      <SpotSwapModal
-        visible={isActionOpen('swap')}
-        zIndex={getActionZIndex('swap')}
-        sourceAsset={source}
-        targetAsset={target}
-        disableSwitch={disableSwitch}
-        onDeposit={() => {
-          openPerpsPopup('deposit');
-        }}
-        onClose={closePerpsPopup}
-      />
-
-      <EnableUnifiedAccountModal
-        visible={isActionOpen('enable-unified')}
-        zIndex={getActionZIndex('enable-unified')}
-        onCancel={closePerpsPopup}
-        onConfirm={async () => {
-          const ok = await handleEnableUnifiedAccount();
-          if (ok && next) {
-            // We took over the close path by advancing to the chained popup.
-            // Return false so the modal skips its own onCancel call, which
-            // would otherwise wipe the freshly pushed URL params.
-            advancePerpsPopup();
-            return false;
-          }
-          return ok;
-        }}
-      />
-
-      <TransferToPerpsModal
-        visible={isActionOpen('transfer-to-perps')}
-        zIndex={getActionZIndex('transfer-to-perps')}
-        onClose={closePerpsPopup}
-      />
+      <PerpsActionModals />
 
       <PerpsSettingsDrawer
         visible={settingsVisible}
