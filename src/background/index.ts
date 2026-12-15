@@ -64,6 +64,7 @@ import {
   whitelistService,
   OfflineChainsService,
   perpsService,
+  workspacePerpsService,
   transactionsService,
   feedbackService,
 } from './service';
@@ -160,6 +161,7 @@ async function restoreAppState() {
   await OfflineChainsService.init();
   await syncChainService.init();
   await perpsService.init();
+  await workspacePerpsService.init();
   await transactionsService.init();
   await feedbackService.init();
 

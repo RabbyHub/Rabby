@@ -25,4 +25,5 @@ export { default as gasAccountService } from './gasAccount';
 export { default as uninstalledService } from './uninstalled';
 export { default as OfflineChainsService } from './offlineChain';
 export { default as perpsService } from './perps';
+export { default as workspacePerpsService } from './workspacePerps';
 export { default as feedbackService } from './feedback';

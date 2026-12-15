@@ -35,6 +35,7 @@ import {
   uninstalledService,
   OfflineChainsService,
   perpsService,
+  workspacePerpsService,
   feedbackService,
 } from 'background/service';
 import type { GasAccountServiceStore } from 'background/service/gasAccount';
@@ -2555,6 +2556,8 @@ export class WalletController extends BaseController {
         return swapService.getSwap() as PersistedStoreMap[Key];
       case 'whitelist':
         return whitelistService.getStore() as PersistedStoreMap[Key];
+      case 'workspacePerps':
+        return workspacePerpsService.store as PersistedStoreMap[Key];
       default:
         throw new Error(`Unknown persisted store: ${String(key)}`);
     }
@@ -2624,6 +2627,11 @@ export class WalletController extends BaseController {
         return;
       case 'whitelist':
         whitelistService.patchStore(patch as PersistedStorePatch<'whitelist'>);
+        return;
+      case 'workspacePerps':
+        workspacePerpsService.patchStore(
+          patch as PersistedStorePatch<'workspacePerps'>
+        );
         return;
       default:
         throw new Error(`Unknown persisted store: ${String(key)}`);

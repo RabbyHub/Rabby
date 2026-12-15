@@ -6,6 +6,7 @@ import type { CustomRPCServiceStore } from '@/background/service/rpc';
 import type { RemovedTokensServiceStore } from '@/background/service/removedTokens';
 import type { SwapServiceStore } from '@/background/service/swap';
 import type { WhitelistStore } from '@/background/service/whitelist';
+import type { WorkspacePerpsServiceStore } from '@/background/service/workspacePerps';
 import type { PublicOpenapiStore } from '@/services/openapi';
 
 export type PersistedStoreMap = {
@@ -18,6 +19,7 @@ export type PersistedStoreMap = {
   removedTokens: RemovedTokensServiceStore;
   swap: SwapServiceStore;
   whitelist: WhitelistStore;
+  workspacePerps: WorkspacePerpsServiceStore;
 };
 
 export type PersistedStoreKey = keyof PersistedStoreMap;
