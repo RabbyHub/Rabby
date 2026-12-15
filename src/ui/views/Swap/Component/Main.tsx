@@ -773,6 +773,12 @@ export const Main = () => {
     prefetch({
       txs: currentTxs || [],
       getContainer,
+      // openDirect reuses this pre-exec, which only replays the pending txs
+      // of the feature its `ga` names; openDirect passes the full `ga`.
+      ga: {
+        category: 'Swap',
+        source: 'swap',
+      },
       // checkGasFeeTooHigh: true,
       // enableSecurityEngine: true,
     }).catch(() => {

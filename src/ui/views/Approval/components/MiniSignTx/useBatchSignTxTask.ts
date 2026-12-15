@@ -12,6 +12,7 @@ import {
 } from '@/ui/utils/ledger';
 import { useSetDirectSigning } from '@/ui/hooks/useMiniApprovalDirectSign';
 import BigNumber from 'bignumber.js';
+import { resolveInternalPendingScope } from '@/utils/preExecScope';
 
 type TxStatus = 'sended' | 'signed' | 'idle' | 'failed';
 
@@ -81,6 +82,9 @@ export const useBatchSignTxTask = ({ ga }: { ga?: Record<string, any> }) => {
         }
       }
 
+      // The first tx sent again in this retry takes the retry nonce and the
+      // ones after it follow in order, so no two share a nonce.
+      let firstRetryIndex: number | null = null;
       for (let index = 0; index < list.length; index++) {
         let item = list[index];
         const options = item.options;
@@ -91,6 +95,9 @@ export const useBatchSignTxTask = ({ ga }: { ga?: Record<string, any> }) => {
 
         if (isRetry) {
           item = retryTxs.current[index];
+          if (firstRetryIndex === null) {
+            firstRetryIndex = index;
+          }
         }
         const tx = item.tx;
 
@@ -99,7 +106,9 @@ export const useBatchSignTxTask = ({ ga }: { ga?: Record<string, any> }) => {
           switch (retryType) {
             case 'nonce': {
               const recommendNonce = await getRetryTxRecommendNonce();
-              tx.nonce = recommendNonce;
+              tx.nonce = `0x${new BigNumber(recommendNonce)
+                .plus(index - (firstRetryIndex ?? index))
+                .toString(16)}`;
               break;
             }
 
@@ -182,6 +191,11 @@ export const useBatchSignTxTask = ({ ga }: { ga?: Record<string, any> }) => {
                 from: tx.from,
                 chainId: tx.chainId,
                 nonce: tx.nonce,
+                scope: resolveInternalPendingScope({
+                  ga,
+                  isSpeedUp: (tx as any)?.isSpeedUp,
+                  isCancel: (tx as any)?.isCancel,
+                }),
               });
             } catch (error) {
               console.error(

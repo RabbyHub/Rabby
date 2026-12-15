@@ -5521,9 +5521,12 @@ export class WalletController extends BaseController {
           })?.id;
           if (!chainId) throw new Error(t('background.error.invalidChainId'));
 
+          // The authorization nonce is bound to this tx's nonce, so it
+          // queues behind every local tx of the account.
           const _nonce = await this.getRecommendNonce({
             from: account.address,
             chainId,
+            scope: 'all',
           });
 
           const nonce = fromHex(_nonce as `0x${string}`, 'number') + 1;
@@ -5588,9 +5591,12 @@ export class WalletController extends BaseController {
           })?.id;
           if (!chainId) throw new Error(t('background.error.invalidChainId'));
 
+          // The authorization nonce is bound to this tx's nonce, so it
+          // queues behind every local tx of the account.
           const _nonce = await this.getRecommendNonce({
             from: account.address,
             chainId,
+            scope: 'all',
           });
 
           const nonce = fromHex(_nonce as `0x${string}`, 'number') + 1;

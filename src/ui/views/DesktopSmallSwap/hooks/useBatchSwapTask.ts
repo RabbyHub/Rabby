@@ -30,6 +30,12 @@ import {
 import { twoStepChains } from '../../Swap/hooks/twoStepSwap';
 import { DEFAULT_MAX_GAS_COST, DEFAULT_PRICE_IMPACT } from '../constant';
 import { sendTransaction } from '@/ui/utils/sendTransaction';
+import { PRE_EXEC_SCOPE } from '@/utils/preExecScope';
+
+// Only declares the feature: each token's txs then follow the ones sent for
+// the token before it, for the nonce and the pre-exec pending list, even when
+// the RPC still reports the old count right after a receipt.
+const SMALL_SWAP_GA = { preExecScope: PRE_EXEC_SCOPE.SmallSwap };
 
 const TASK_CANCELLED_ERROR_NAME = 'BatchSwapTaskCancelled';
 
@@ -473,6 +479,7 @@ export const useBatchSwapTask = (options: {
               for (const txsGroup of txsArray) {
                 await prefetch({
                   txs: txsGroup,
+                  ga: SMALL_SWAP_GA,
                   onPreExecChange(p) {
                     console.log('preExec change', p);
                     result.preExecResult = p;
@@ -484,6 +491,7 @@ export const useBatchSwapTask = (options: {
                 });
                 const res = await openDirect({
                   txs: txsGroup,
+                  ga: SMALL_SWAP_GA,
                   onPreExecError() {
                     result.isSimulationFailed = true;
                   },
@@ -536,6 +544,7 @@ export const useBatchSwapTask = (options: {
                   //   category: 'Swap',
                   //   source: 'swap',
                   // },
+                  ga: SMALL_SWAP_GA,
                 });
                 result.txHash = res.txHash;
                 result.preExecResult = res.preExecResult;

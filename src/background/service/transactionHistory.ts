@@ -17,6 +17,8 @@ import { nanoid } from 'nanoid';
 import { findChain, findChainByID } from '@/utils/chain';
 import { makeTransactionId } from '@/utils/transaction';
 import { getGasDepositTxKey } from '@/utils/history';
+import { getNextNonceOfScope } from '@/utils/preExecScope';
+import type { PendingTxScope } from '@/utils/preExecScope';
 import { sortBy } from 'lodash';
 import {
   checkIsPendingTxGroup,
@@ -1621,10 +1623,25 @@ class TxHistory {
     return null;
   }
 
-  getNonceByChain(address: string, chainId: number) {
+  /**
+   * The next nonce after the local txs of `scope` on the chain, or null when
+   * there are none (see `PendingTxScope`). Only `'all'` also accounts for txs
+   * still on a signing page, which carry no feature.
+   */
+  getNonceByChain(
+    address: string,
+    chainId: number,
+    scope: PendingTxScope = 'all'
+  ) {
+    if (!scope) {
+      return null;
+    }
     const list = Object.values(
       this.store.transactions[address.toLowerCase()] || {}
     );
+    if (scope !== 'all') {
+      return getNextNonceOfScope(list, chainId, scope);
+    }
     const maxNonceTx = maxBy(
       list.filter((item) => {
         const maxGasTx = findMaxGasTx(item.txs);

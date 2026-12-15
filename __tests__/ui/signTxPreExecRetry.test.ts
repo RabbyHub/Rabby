@@ -4,6 +4,10 @@ import { runInNewContext } from 'vm';
 import ts from 'typescript';
 import BigNumber from 'bignumber.js';
 import { isEqual } from 'lodash';
+import { isTxGroupInScope } from '@/utils/preExecScope';
+import { findMaxGasTx } from '@/utils/tx';
+
+jest.mock('@/constant', () => ({ INTERNAL_REQUEST_ORIGIN: 'internal' }));
 
 // Run the real retry pipeline and gas editor without mounting unrelated wallet UI.
 function readCallbacks(file: string, names: string[]) {
@@ -75,20 +79,27 @@ const tx = {
   gas: '0x7530',
 };
 
-function pendingGroup(nonce: number) {
+function pendingGroup(nonce: number, source = 'swap') {
   return {
     chainId: tx.chainId,
     nonce,
-    txs: [{ rawTx: { ...tx, nonce: `0x${nonce.toString(16)}` } }],
+    $ctx: { ga: { source } },
+    txs: [
+      {
+        site: { origin: 'internal' },
+        rawTx: { ...tx, nonce: `0x${nonce.toString(16)}` },
+      },
+    ],
   };
 }
 
-function fixture() {
+function fixture(pendingTxScope: 'swap' | null = null) {
+  const origin = pendingTxScope ? 'internal' : 'dapp';
   const preExecTx = jest.fn().mockResolvedValue(success);
   const retry = {
     request: {
       tx,
-      origin: 'dapp',
+      origin,
       address: tx.from,
       pending_tx_list: [] as { nonce: string }[],
       delegate_call: false,
@@ -107,7 +118,7 @@ function fixture() {
     nativeTokenBalance: '1',
     realNonce: tx.nonce,
     gasLimit: tx.gas,
-    origin: 'dapp',
+    origin,
     INTERNAL_REQUEST_ORIGIN: 'internal',
     updateNonce: true,
     manuallyChangeGasLimit: false,
@@ -128,6 +139,9 @@ function fixture() {
     PRE_EXEC_RETRY_INTERVAL: 1000,
     getApproval: jest.fn().mockResolvedValue(approval),
     approvalId: approval.id,
+    pendingTxScope,
+    isTxGroupInScope,
+    findMaxGasTx,
     wallet: {
       openapi: { preExecTx },
       getTransactionHistory: jest.fn().mockResolvedValue({ pendings: [] }),
@@ -172,6 +186,7 @@ function fixture() {
   for (const [name, code] of Object.entries(callbacks)) {
     context[name] = runInNewContext(code, context);
   }
+  context.getPendingTxs = jest.fn(context.getPendingTxs);
   return {
     context,
     preExecTx,
@@ -188,6 +203,8 @@ test('applies a successful retry once and keeps the same nonce and fee', async (
   const { context, preExecTx, retry, run } = fixture();
   expect(await run()).toBe(true);
   expect(preExecTx).toHaveBeenCalledTimes(1);
+  expect(context.wallet.getTransactionHistory).not.toHaveBeenCalled();
+  expect(preExecTx.mock.calls[0][0].pending_tx_list).toEqual([]);
   expect(retry.prepareActions.mock.calls[0][0]).toBe(success);
   expect(context.setTxDetail).toHaveBeenCalledWith(success);
   expect(context.setGasUsed).toHaveBeenCalledWith(35000);
@@ -202,10 +219,10 @@ test('applies a successful retry once and keeps the same nonce and fee', async (
 });
 
 test('drops a completed transaction on the next retry even when the signing nonce stays the same', async () => {
-  const { context, preExecTx, retry, run } = fixture();
+  const { context, preExecTx, retry, run } = fixture('swap');
   retry.request.pending_tx_list = [{ nonce: '0x3' }];
   context.wallet.getTransactionHistory.mockResolvedValueOnce({
-    pendings: [pendingGroup(3)],
+    pendings: [pendingGroup(2, 'sendToken'), pendingGroup(3)],
   });
   preExecTx.mockResolvedValueOnce({ pre_exec: { success: false } });
 
@@ -237,7 +254,7 @@ test('invalidates old risk acknowledgements when simulated action inputs change'
 });
 
 test('keeps edited fees and gas limit when pending history changes under the same nonce', async () => {
-  const { context, preExecTx, run, render } = fixture();
+  const { context, preExecTx, run, render } = fixture('swap');
   context.support1559 = true;
   context.tx = { ...tx, gasPrice: undefined, data: '0x1234', value: '0xa' };
   const started = deferred<void>();
@@ -294,7 +311,7 @@ test('a calldata edit invalidates a retry before its simulation can be applied',
 });
 
 test('a late result cannot revert a confirmed nonce, gas limit or gas price edit', async () => {
-  const { context, preExecTx, run, render } = fixture();
+  const { context, preExecTx, run, render } = fixture('swap');
   const sent = deferred<void>();
   const response = deferred<typeof success>();
   preExecTx.mockImplementationOnce(() => {
@@ -318,7 +335,7 @@ test('a late result cannot revert a confirmed nonce, gas limit or gas price edit
   expect(context.setTxDetail).not.toHaveBeenCalled();
 
   context.wallet.getTransactionHistory.mockResolvedValue({
-    pendings: [pendingGroup(5), pendingGroup(7)],
+    pendings: [pendingGroup(5), pendingGroup(6, 'bridge'), pendingGroup(7)],
   });
   expect(await run()).toBe(true);
   expect(preExecTx.mock.calls[1][0]).toMatchObject({
@@ -326,6 +343,9 @@ test('a late result cannot revert a confirmed nonce, gas limit or gas price edit
     pending_tx_list: [{ nonce: '0x5' }],
     updateNonce: false,
   });
+  expect(context.getPendingTxs).toHaveBeenCalledWith(
+    expect.objectContaining({ recommendNonce: '0x7', scope: 'swap' })
+  );
   expect(context.setTxDetail).toHaveBeenCalledTimes(1);
   expect(context.setGasUsed).toHaveBeenCalledWith(35000);
   expect(context.gasLimit).toBe('0xfde8');
