@@ -263,7 +263,6 @@
     .no-data {
       width: 100px;
       height: 100px;
-      /* Reset all sides: Dashboard's global `.no-data` sets `margin: 135px auto`. */
       margin: 0;
     }
     .load-faild {

@@ -178,18 +178,6 @@
       }
     }
   }
-  &__empty {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    .no-data {
-      width: 100px;
-      height: 100px;
-      margin: 135px auto 0;
-    }
-  }
   &__bottom {
     display: flex;
     flex: 1;
