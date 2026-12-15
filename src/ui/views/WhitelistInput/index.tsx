@@ -25,6 +25,7 @@ import { ReactComponent as RcIconContactCC } from '@/ui/assets/contact-cc.svg';
 import { useExchangeStore } from '@/ui/state/exchange';
 import { getNormalizedAddressInputAfterPaste } from '@/ui/utils/addressInput';
 
+import sendPageStyles from '@/ui/component/SendLike/sendPage.module.css';
 import './styles.css';
 import styles from './index.module.css';
 
@@ -289,7 +290,7 @@ const WhitelistInput = () => {
     <FullscreenContainer className={isDesktop ? 'h-[600px]' : 'h-[700px]'}>
       <div
         className={clsx(
-          'send-token',
+          sendPageStyles.sendToken,
           isDesktop || isTab
             ? 'w-full h-full overflow-auto min-h-0 rounded-[12px] shadow-[0px_40px_80px_0px_rgba(43,57,143,0.40)'
             : ''

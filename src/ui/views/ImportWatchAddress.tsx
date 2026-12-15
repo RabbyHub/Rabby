@@ -290,7 +290,7 @@ const ImportWatchAddress: React.FC<{
           {t('page.newAddress.addContacts.cameraTitle')}
         </p>
         <RcIconArrowDown className="icon icon-arrow-down" />
-        <div className="qrcode border-none w-[260px] h-[260px] mx-auto p-0">
+        <div className="qrcode relative flex items-center justify-center bg-white border-none w-[260px] h-[260px] mx-auto p-0">
           <QRCodeReader
             width={260}
             height={260}
