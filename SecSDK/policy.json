@@ -24122,63 +24122,19 @@
       "node_modules/buffer/index.js"
     ]
   },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/_sha2.js": {
-    "enable": true,
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/_assert.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/utils.js"
-    ]
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/cryptoBrowser.js": {
-    "enable": true,
-    "global": {
-      "crypto": "r"
-    }
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/hmac.js": {
-    "enable": true,
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/_assert.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/utils.js"
-    ]
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/sha256.js": {
-    "enable": true,
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/_sha2.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/utils.js"
-    ]
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/sha3.js": {
-    "enable": true,
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/_assert.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/_u64.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/utils.js"
-    ]
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/utils.js": {
-    "enable": true,
-    "global": {
-      "TextEncoder": "r"
-    },
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/cryptoBrowser.js"
-    ]
-  },
   "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/ethereum-cryptography/keccak.js": {
     "enable": true,
     "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/sha3.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/ethereum-cryptography/utils.js"
+      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/ethereum-cryptography/utils.js",
+      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/sha3.js"
     ]
   },
   "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/ethereum-cryptography/secp256k1.js": {
     "enable": true,
     "require": [
       "node_modules/@noble/secp256k1/lib/index.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/hmac.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/sha256.js"
+      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/hmac.js",
+      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/sha256.js"
     ]
   },
   "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/ethereum-cryptography/utils.js": {
@@ -24188,8 +24144,8 @@
       "crypto": "r"
     },
     "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/_assert.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/util/node_modules/@noble/hashes/utils.js"
+      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/_assert.js",
+      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/utils.js"
     ]
   },
   "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/dist/encryption.js": {
@@ -24199,22 +24155,9 @@
     },
     "require": [
       "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/dist/utils.js",
+      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@scure/base/lib/index.js",
       "node_modules/buffer/index.js",
-      "node_modules/tweetnacl-util/nacl-util.js",
       "node_modules/tweetnacl/nacl-fast.js"
-    ]
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/dist/ethereumjs-abi-utils.js": {
-    "enable": true,
-    "global": {
-      "Buffer": "r"
-    },
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/dist/utils.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/dist/index.js",
-      "node_modules/bn.js/lib/bn.js",
-      "node_modules/buffer/index.js",
-      "node_modules/ethjs-util/lib/index.js"
     ]
   },
   "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/dist/index.js": {
@@ -24222,6 +24165,7 @@
     "require": [
       "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/dist/encryption.js",
       "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/dist/personal-sign.js",
+      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/dist/sign-eip7702-authorization.js",
       "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/dist/sign-typed-data.js",
       "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/dist/utils.js"
     ]
@@ -24233,18 +24177,30 @@
       "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/dist/index.js"
     ]
   },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/dist/sign-typed-data.js": {
+  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/dist/sign-eip7702-authorization.js": {
     "enable": true,
     "global": {
       "Buffer": "r"
     },
     "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/dist/ethereumjs-abi-utils.js",
+      "node_modules/@metamask/utils/dist/index.cjs",
+      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@ethereumjs/rlp/dist/index.js",
       "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/dist/utils.js",
       "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/dist/index.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/ethereum-cryptography/keccak.js",
       "node_modules/buffer/index.js",
-      "node_modules/ethjs-util/lib/index.js"
+      "node_modules/ethereum-cryptography/keccak.js"
+    ]
+  },
+  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/dist/sign-typed-data.js": {
+    "enable": true,
+    "require": [
+      "node_modules/@metamask/abi-utils/dist/index.js",
+      "node_modules/@metamask/abi-utils/dist/parsers/index.js",
+      "node_modules/@metamask/abi-utils/dist/utils/index.js",
+      "node_modules/@metamask/utils/dist/index.cjs",
+      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/dist/utils.js",
+      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/dist/index.js",
+      "node_modules/ethereum-cryptography/keccak.js"
     ]
   },
   "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/dist/utils.js": {
@@ -24253,9 +24209,9 @@
       "Buffer": "r"
     },
     "require": [
+      "node_modules/@metamask/utils/dist/index.cjs",
       "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/dist/index.js",
-      "node_modules/buffer/index.js",
-      "node_modules/ethjs-util/lib/index.js"
+      "node_modules/buffer/index.js"
     ]
   },
   "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/dist/account.js": {
@@ -24269,10 +24225,10 @@
       "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/dist/constants.js",
       "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/dist/helpers.js",
       "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/dist/internal.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/node_modules/ethereum-cryptography/keccak.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/node_modules/ethereum-cryptography/secp256k1.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/node_modules/ethereum-cryptography/utils.js",
-      "node_modules/buffer/index.js"
+      "node_modules/buffer/index.js",
+      "node_modules/ethereum-cryptography/keccak.js",
+      "node_modules/ethereum-cryptography/secp256k1.js",
+      "node_modules/ethereum-cryptography/utils.js"
     ]
   },
   "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/dist/address.js": {
@@ -24306,8 +24262,8 @@
   "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/dist/constants.js": {
     "enable": true,
     "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/node_modules/ethereum-cryptography/secp256k1.js",
-      "node_modules/buffer/index.js"
+      "node_modules/buffer/index.js",
+      "node_modules/ethereum-cryptography/secp256k1.js"
     ]
   },
   "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/dist/helpers.js": {
@@ -24368,9 +24324,9 @@
       "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/dist/bytes.js",
       "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/dist/constants.js",
       "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/dist/helpers.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/node_modules/ethereum-cryptography/keccak.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/node_modules/ethereum-cryptography/secp256k1.js",
-      "node_modules/buffer/index.js"
+      "node_modules/buffer/index.js",
+      "node_modules/ethereum-cryptography/keccak.js",
+      "node_modules/ethereum-cryptography/secp256k1.js"
     ]
   },
   "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/dist/types.js": {
@@ -24392,133 +24348,14 @@
       "node_modules/buffer/index.js"
     ]
   },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/node_modules/ethereum-cryptography/keccak.js": {
-    "enable": true,
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/node_modules/ethereum-cryptography/utils.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/sha3.js"
-    ]
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/node_modules/ethereum-cryptography/secp256k1.js": {
-    "enable": true,
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/secp256k1.js"
-    ]
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/@ethereumjs/util/node_modules/ethereum-cryptography/utils.js": {
-    "enable": true,
-    "global": {
-      "TextDecoder": "r",
-      "crypto": "r"
-    },
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/_assert.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/utils.js"
-    ]
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/ethereum-cryptography/keccak.js": {
-    "enable": true,
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/ethereum-cryptography/node_modules/@noble/hashes/sha3.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/ethereum-cryptography/utils.js"
-    ]
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/ethereum-cryptography/node_modules/@noble/hashes/cryptoBrowser.js": {
-    "enable": true,
-    "global": {
-      "crypto": "r"
-    }
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/ethereum-cryptography/node_modules/@noble/hashes/sha3.js": {
-    "enable": true,
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/ethereum-cryptography/node_modules/@noble/hashes/_assert.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/ethereum-cryptography/node_modules/@noble/hashes/_u64.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/ethereum-cryptography/node_modules/@noble/hashes/utils.js"
-    ]
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/ethereum-cryptography/node_modules/@noble/hashes/utils.js": {
-    "enable": true,
-    "global": {
-      "TextEncoder": "r"
-    },
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/ethereum-cryptography/node_modules/@noble/hashes/cryptoBrowser.js"
-    ]
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/ethereum-cryptography/utils.js": {
-    "enable": true,
-    "global": {
-      "TextDecoder": "r",
-      "crypto": "r"
-    },
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/ethereum-cryptography/node_modules/@noble/hashes/_assert.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@metamask/eth-sig-util/node_modules/ethereum-cryptography/node_modules/@noble/hashes/utils.js"
-    ]
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/_shortw_utils.js": {
-    "enable": true,
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/abstract/weierstrass.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/hmac.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/utils.js"
-    ]
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/abstract/curve.js": {
-    "enable": true,
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/abstract/modular.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/abstract/utils.js"
-    ]
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/abstract/hash-to-curve.js": {
-    "enable": true,
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/abstract/modular.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/abstract/utils.js"
-    ]
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/abstract/modular.js": {
-    "enable": true,
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/abstract/utils.js"
-    ]
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/abstract/utils.js": {
-    "enable": true,
-    "global": {
-      "TextEncoder": "r"
-    }
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/abstract/weierstrass.js": {
-    "enable": true,
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/abstract/curve.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/abstract/modular.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/abstract/utils.js"
-    ]
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/secp256k1.js": {
-    "enable": true,
-    "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/_shortw_utils.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/abstract/hash-to-curve.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/abstract/modular.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/abstract/utils.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/curves/abstract/weierstrass.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/sha256.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/utils.js"
-    ]
-  },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/_md.js": {
+  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/_sha2.js": {
     "enable": true,
     "require": [
       "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/_assert.js",
       "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/utils.js"
     ]
   },
-  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/crypto.js": {
+  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/cryptoBrowser.js": {
     "enable": true,
     "global": {
       "crypto": "r"
@@ -24534,7 +24371,7 @@
   "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/sha256.js": {
     "enable": true,
     "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/_md.js",
+      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/_sha2.js",
       "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/utils.js"
     ]
   },
@@ -24552,9 +24389,15 @@
       "TextEncoder": "r"
     },
     "require": [
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/_assert.js",
-      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/crypto.js"
+      "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@noble/hashes/cryptoBrowser.js"
     ]
+  },
+  "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@scure/base/lib/index.js": {
+    "enable": true,
+    "global": {
+      "TextDecoder": "r",
+      "TextEncoder": "r"
+    }
   },
   "node_modules/@rabby-wallet/eth-trezor-keyring/node_modules/@trezor/connect-plugin-ethereum/lib/index.js": {
     "enable": true,
@@ -50858,6 +50701,12 @@
       "node_modules/gopd/gOPD.js"
     ]
   },
+  "node_modules/gridplus-sdk/dist/eip712Integer.cjs": {
+    "enable": true,
+    "require": [
+      "node_modules/gridplus-sdk/node_modules/bignumber.js/bignumber.js"
+    ]
+  },
   "node_modules/gridplus-sdk/dist/index.cjs": {
     "enable": true,
     "global": {
@@ -50883,6 +50732,7 @@
       "node_modules/buffer/index.js",
       "node_modules/cbor/lib/cbor.js",
       "node_modules/crc-32/crc32.js",
+      "node_modules/gridplus-sdk/dist/eip712Integer.cjs",
       "node_modules/gridplus-sdk/node_modules/@metamask/eth-sig-util/dist/index.js",
       "node_modules/gridplus-sdk/node_modules/aes-js/index.js",
       "node_modules/gridplus-sdk/node_modules/bech32/dist/index.js",
