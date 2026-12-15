@@ -1329,9 +1329,8 @@ const SignTx = ({
     if (explainEpochRef.current !== detailEpoch) {
       return;
     }
-    // The prepared path's request was built in the background from the same
-    // tx (SignTx adopted the prepared one), nonce and pending list, so
-    // rebuilding it here retries the same pre-exec.
+    // Recover the original request for the prepared path. Retries use the
+    // current edits and pending history when building the next request.
     const preExecRetryRequest = res.pre_exec.success
       ? undefined
       : preExecRequest ?? (await buildPreExecRequest());
@@ -1507,15 +1506,14 @@ const SignTx = ({
         ...tx,
         gas: manuallyChangeGasLimit ? gasLimit : request.tx.gas,
       };
-      const pendingTxList =
-        nonce === request.tx.nonce
-          ? request.pending_tx_list
-          : await getPendingTxs({
-              recommendNonce: nonce,
-              wallet,
-              address: request.address,
-              chainId,
-            });
+      // Earlier transactions can confirm without changing the selected nonce.
+      // Use it only as the upper bound for the latest local pending history.
+      const pendingTxList = await getPendingTxs({
+        recommendNonce: nonce,
+        wallet,
+        address: request.address,
+        chainId,
+      });
       if (!isCurrent()) return false;
       const nextRequest = buildPreExecTxRequest({
         tx: retryTx,
