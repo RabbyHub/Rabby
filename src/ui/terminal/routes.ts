@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import type { ComponentType, FC, SVGProps } from 'react';
 import {
   RcIconAddWalletCC,
@@ -117,7 +118,11 @@ const SECURITY_TABS: TerminalPage[] = [
 
 /** The header's navigation, in order. */
 export const PRIMARY_NAV: TerminalSection[] = [
-  { path: '/assets', labelKey: 'page.terminal.nav.assets' },
+  {
+    path: '/assets',
+    labelKey: 'page.terminal.nav.assets',
+    component: lazy(() => import('./pages/Assets')),
+  },
   {
     path: '/trade',
     labelKey: 'page.terminal.nav.trade',

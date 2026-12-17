@@ -65,7 +65,9 @@ export const App = () => (
                   <PageSwitch pages={section.tabs.pages} />
                 </PageContainer>
               ) : (
-                <PageContainer className="py-24">
+                // A single page fills the window's height, so its rows
+                // can size to it.
+                <PageContainer className="flex min-h-full flex-col py-20">
                   <RoutePage page={section} />
                 </PageContainer>
               )}

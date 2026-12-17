@@ -4642,6 +4642,12 @@
         "more": "More",
         "addAddress": "Add address"
       },
+      "assets": {
+        "balance": "Total Balance",
+        "shortcuts": "Shortcuts",
+        "tokens": "Tokens & DeFi",
+        "history": "Transaction History"
+      },
       "trade": {
         "label": "Trading tools",
         "swap": "Swap",
