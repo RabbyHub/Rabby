@@ -1,7 +1,11 @@
 import React from 'react';
 import { cn } from '@/ui/utils/cn';
 
-/** The terminal's content column, shared by the header and every page. */
+/**
+ * The terminal's content column, shared by the header and every page: the
+ * design's content width (1316px, 70% on wide windows), with at least 20px
+ * on each side when the window is narrower.
+ */
 export const PageContainer = ({
   className,
   children,
@@ -11,7 +15,7 @@ export const PageContainer = ({
 }) => (
   <div
     className={cn(
-      'mx-auto w-full max-w-[1536px] px-[clamp(18px,3.4vw,44px)]',
+      'mx-auto w-[min(100%-40px,var(--term-content-width))]',
       className
     )}
   >

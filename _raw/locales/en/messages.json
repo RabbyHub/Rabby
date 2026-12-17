@@ -4635,11 +4635,12 @@
       "nav": {
         "label": "Wallet navigation",
         "assets": "Assets",
-        "trade": "Trade",
+        "trade": "Trading",
         "perps": "Perps",
         "security": "Security",
         "dapps": "Websites",
-        "more": "More"
+        "more": "More",
+        "addAddress": "Add address"
       },
       "trade": {
         "label": "Trading tools",
