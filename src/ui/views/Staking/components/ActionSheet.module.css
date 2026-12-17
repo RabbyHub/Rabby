@@ -1,0 +1,110 @@
+/* `.custom-popup.is-support-darkmode` paints the drawer section; the extra
+   classes outrank it. */
+.sheet:global(.custom-popup.is-support-darkmode) :global(.rabby-drawer-section) {
+  border-radius: 16px 16px 0 0;
+  background: var(--r-neutral-card1);
+  box-shadow: 0 -12px 20px rgba(19, 20, 26, 0.05);
+}
+
+:global(.dark)
+  .sheet:global(.custom-popup.is-support-darkmode)
+  :global(.rabby-drawer-section) {
+  background: var(--r-neutral-bg2);
+  box-shadow: 0 -12px 20px rgba(0, 0, 0, 0.24);
+}
+
+.sheet :global(.rabby-drawer-header) {
+  height: 60px;
+  padding: 0;
+}
+
+.sheet :global(.rabby-drawer-title) {
+  width: 100%;
+  height: 60px;
+  color: var(--r-neutral-title1);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+.sheet :global(.rabby-drawer-body) {
+  padding: 0;
+}
+
+/* A plain 16px dot on a 2px rail in place of SwapSlider's ringed handle. */
+.slider {
+  --rail: #e5e9ef;
+  --handle-shadow: 0 2px 6px rgba(28, 31, 53, 0.2);
+}
+
+:global(.dark) .slider {
+  --rail: var(--r-neutral-line);
+  --handle-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+}
+
+.slider:global(.rabby-slider-root) :global(.rabby-slider-handle) {
+  width: 16px;
+  height: 16px;
+  /* antd 6 pins the handle to the top; this centers it on the rail below the 14px padding. */
+  top: 8px;
+  /* antd 6's handle is square; its shadow must stay round. */
+  border-radius: 50%;
+}
+
+.slider:global(.rabby-slider-root) :global(.rabby-slider-handle)::before {
+  display: none;
+}
+
+.slider:global(.rabby-slider-root) :global(.rabby-slider-handle)::after {
+  width: 16px;
+  height: 16px;
+  background: var(--r-blue-default);
+  box-shadow: none;
+}
+
+.slider:global(.rabby-slider-root) :global(.rabby-slider-rail),
+.slider:global(.rabby-slider-root):hover :global(.rabby-slider-rail) {
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--rail);
+}
+
+.slider:global(.rabby-slider-root) :global(.rabby-slider-track),
+.slider:global(.rabby-slider-root):hover :global(.rabby-slider-track) {
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--r-blue-default);
+}
+
+.slider:global(.rabby-slider-root) :global(.rabby-slider-handle),
+.slider:global(.rabby-slider-root)
+  :global(.rabby-slider-handle:not(.ant-tooltip-open)),
+.slider:global(.rabby-slider-root):hover :global(.rabby-slider-handle),
+.slider:global(.rabby-slider-root):hover
+  :global(.rabby-slider-handle:not(.ant-tooltip-open)) {
+  border-color: var(--r-blue-default);
+  box-shadow: var(--handle-shadow);
+}
+
+.slider:global(.rabby-slider-root):hover :global(.rabby-slider-handle)::after {
+  width: 16px;
+  height: 16px;
+}
+
+.card {
+  border: 0.5px solid var(--r-blue-light1);
+  background: linear-gradient(
+    112deg,
+    rgba(var(--r-blue-light1-rgb), 0.25) 0%,
+    rgba(var(--r-blue-light1-rgb), 0) 100%
+  );
+}
+
+:global(.dark) .card {
+  border-color: rgba(var(--r-blue-default-rgb), 0.26);
+  background: linear-gradient(
+    112deg,
+    rgba(var(--r-blue-light1-rgb), 0.45) 0%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+}

@@ -149,7 +149,7 @@ const StakingDetail = () => {
   const claim = useStakingSubmit({
     account,
     pool: visualPool,
-    label: t('page.staking.actions.claim'),
+    action: 'claim',
   });
 
   useEffect(() => {

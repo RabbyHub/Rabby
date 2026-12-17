@@ -1,5 +1,5 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { Button, Skeleton } from 'antd';
+import React, { useMemo, useState } from 'react';
+import { Skeleton } from 'antd';
 import { useRequest } from 'ahooks';
 import BigNumber from 'bignumber.js';
 import { formatUnits, parseUnits } from 'ethers/lib/utils';
@@ -12,49 +12,35 @@ import {
   getErc4626PoolEntry,
 } from '@rabby-wallet/staking-sdk';
 import type { StakingPool as SdkStakingPool } from '@rabby-wallet/staking-sdk';
-import type { TokenItem } from 'background/service/openapi';
 
 import type { Account } from '@/background/service/preference';
-import { Popup } from '@/ui/component';
-import { formatUsdValue, useWallet } from '@/ui/utils';
-import { findChainByServerID } from '@/utils/chain';
+import { useWallet } from '@/ui/utils';
 
-import { ActionPopupTitle } from './ActionModalShared';
 import {
-  Erc4626ActionError,
-  Erc4626DepositContent,
-  Erc4626WithdrawContent,
-} from './Erc4626ActionModalSections';
+  ActionFooter,
+  ActionSheet,
+  AmountInput,
+  PercentPicker,
+  ReceivePreview,
+  ReceiveRow,
+  loadSheetToken,
+  usdText,
+} from './ActionSheet';
 import type { StakingPool } from '../types';
 import { useStakingSubmit } from '../hooks/useStakingSubmit';
 import {
   formatStakingAmount,
   formatStakingUsd,
-  getStakingTokenBalanceAmount,
   isStakingAmountPrecisionExceeded,
-  normalizeStakingAmountInput,
 } from '../utils/format';
 import { readStakingContract } from '../utils/tx';
-import './actionModal.css';
 
-type Erc4626Action = 'deposit' | 'withdraw';
-
-interface Erc4626ActionModalProps {
-  action: Erc4626Action;
-  pool: StakingPool;
-  account: Account;
-  onCancel: () => void;
-  onSubmitted: (payload: { hash: string }) => void;
-}
-
-const toSdkPool = (pool: StakingPool) => (pool as unknown) as SdkStakingPool;
-
-const getAmountUsdText = (amount: string, price?: number | null) => {
-  const value = new BigNumber(amount || 0).multipliedBy(price || 0);
-  if (!value.isFinite()) {
-    return '$0.00';
+const toBigInt = (value: string) => {
+  try {
+    return BigInt(value || '0');
+  } catch {
+    return 0n;
   }
-  return formatUsdValue(value.toString());
 };
 
 export const Erc4626ActionModal = ({
@@ -63,344 +49,202 @@ export const Erc4626ActionModal = ({
   account,
   onCancel,
   onSubmitted,
-}: Erc4626ActionModalProps) => {
+}: {
+  action: 'deposit' | 'withdraw';
+  pool: StakingPool;
+  account: Account;
+  onCancel: () => void;
+  onSubmitted: (payload: { hash: string }) => void;
+}) => {
   const { t } = useTranslation();
   const wallet = useWallet();
+  const deposit = action === 'deposit';
   const [amount, setAmount] = useState('');
   const [percent, setPercent] = useState(100);
-  const [selectedPercentPreset, setSelectedPercentPreset] = useState<
-    number | null
-  >(null);
-  const chainInfo = findChainByServerID(pool.chain_id);
+  const sdkPool = (pool as unknown) as SdkStakingPool;
   const entry = useMemo(() => {
     try {
-      return getErc4626PoolEntry(toSdkPool(pool));
+      return getErc4626PoolEntry(sdkPool);
     } catch {
       return null;
     }
-  }, [pool]);
+  }, [sdkPool]);
   const asset = pool.tokens.supplies[0];
   const assetId = entry?.asset || asset?.id;
-  const actionState = pool.actions?.[action];
-  const actionLabel =
-    action === 'deposit'
-      ? t('page.staking.actions.deposit')
-      : t('page.staking.actions.withdraw');
+  const submitter = useStakingSubmit({ account, pool, action });
+  const { label, submitting } = submitter;
+  const disabledReason = entry
+    ? submitter.disabledReason
+    : t('page.staking.actionModal.unsupportedPool');
+  const readVault = (functionName: string, args: unknown[]) =>
+    readStakingContract({
+      wallet,
+      chainServerId: pool.chain_id,
+      account,
+      address: entry!.vault,
+      abi: ERC4626_ABI,
+      functionName,
+      args,
+    }).then((value) => String(value || 0));
 
-  const { data: tokenInfo, loading: tokenLoading } = useRequest(
-    async () => {
-      if (!assetId) {
-        return;
-      }
-      return wallet.openapi.getToken(account.address, pool.chain_id, assetId);
-    },
-    {
-      ready: !!assetId,
-      refreshDeps: [account.address, assetId, pool.chain_id],
-    }
-  );
-
-  const decimals = tokenInfo?.decimals ?? asset?.decimals ?? 18;
-  const balance = getStakingTokenBalanceAmount(tokenInfo, tokenInfo?.amount);
-  const tokenPrice = tokenInfo?.price ?? asset?.price;
-  const actionToken = useMemo(
+  const { data: token, loading: tokenLoading } = useRequest(
     () =>
-      asset
-        ? ({
-            id: assetId || asset.id,
-            chain: asset.chain_id || pool.chain_id,
-            symbol: asset.symbol,
-            display_symbol: asset.symbol,
-            logo_url: asset.logo_url || tokenInfo?.logo_url,
-            amount: Number(balance || 0),
-            decimals,
-            price: tokenPrice,
-            raw_amount_hex_str: tokenInfo?.raw_amount_hex_str,
-          } as TokenItem)
-        : null,
-    [
-      asset,
-      assetId,
-      balance,
-      decimals,
-      pool.chain_id,
-      tokenInfo?.logo_url,
-      tokenInfo?.raw_amount_hex_str,
-      tokenPrice,
-    ]
+      loadSheetToken(wallet, account.address, pool.chain_id, asset, assetId!),
+    { ready: !!assetId, refreshDeps: [account.address, assetId, pool.chain_id] }
   );
+  const decimals = token?.decimals ?? asset?.decimals ?? 18;
+  const balance = token?.balance ?? '0';
+  const price = token?.price ?? asset?.price;
+  const icon = token?.token ?? asset;
 
-  const { data: maxRedeemRawData, loading: maxRedeemLoading } = useRequest(
+  const { data: maxRedeem, loading: maxRedeemLoading } = useRequest(
     async () => {
-      if (action !== 'withdraw') {
-        return '0';
-      }
       if (!entry) {
         throw new Error(t('page.staking.actionModal.unsupportedErc4626Pool'));
       }
-
-      const rawMaxRedeem = await readStakingContract({
-        wallet,
-        chainServerId: pool.chain_id,
-        account,
-        address: entry.vault,
-        abi: ERC4626_ABI,
-        functionName: 'maxRedeem',
-        args: [account.address],
-      });
-
-      return String(rawMaxRedeem || 0);
+      return readVault('maxRedeem', [account.address]);
     },
     {
-      ready: action === 'withdraw',
+      ready: !deposit,
       refreshDeps: [account.address, action, entry?.vault, pool.chain_id],
     }
   );
+  const shares = (
+    (toBigInt(maxRedeem || '0') * BigInt(percent)) /
+    100n
+  ).toString();
 
-  const maxRedeemRaw = maxRedeemRawData || '0';
-  const selectedRedeemSharesRaw = useMemo(() => {
-    try {
-      return (
-        (BigInt(maxRedeemRaw || '0') * BigInt(percent)) /
-        100n
-      ).toString();
-    } catch {
-      return '0';
-    }
-  }, [maxRedeemRaw, percent]);
-
-  const {
-    data: previewRedeemAssetsRawData,
-    loading: previewRedeemLoading,
-  } = useRequest(
-    async () => {
-      if (
-        action !== 'withdraw' ||
-        !entry ||
-        BigInt(selectedRedeemSharesRaw || '0') <= 0n
-      ) {
-        return '0';
-      }
-
-      const rawAssets = await readStakingContract({
-        wallet,
-        chainServerId: pool.chain_id,
-        account,
-        address: entry.vault,
-        abi: ERC4626_ABI,
-        functionName: 'previewRedeem',
-        args: [BigInt(selectedRedeemSharesRaw)],
-      });
-
-      return String(rawAssets || 0);
-    },
+  // Each slider step re-quotes; a debounce would leave the preview stale.
+  const { data: preview, loading: previewLoading } = useRequest(
+    async () =>
+      BigInt(shares) > 0n ? readVault('previewRedeem', [BigInt(shares)]) : '0',
     {
-      ready: action === 'withdraw' && !!entry,
+      ready: !deposit && !!entry,
       refreshDeps: [
         account.address,
         action,
         entry?.vault,
         pool.chain_id,
-        selectedRedeemSharesRaw,
+        shares,
       ],
     }
   );
 
-  const previewRedeemAssetsRaw = previewRedeemAssetsRawData || '0';
-  const withdrawPreviewReady =
-    action !== 'withdraw' ||
-    (maxRedeemRawData !== undefined &&
-      previewRedeemAssetsRawData !== undefined);
-  const maxAmount = balance;
-  const amountNumber = new BigNumber(amount || '0');
-  const maxAmountNumber = new BigNumber(maxAmount || '0');
-  const amountPrecisionExceeded = isStakingAmountPrecisionExceeded(
-    amount,
-    decimals
-  );
-  const depositAmountInvalid =
-    !amount ||
-    !amountNumber.isFinite() ||
-    amountNumber.lte(0) ||
-    amountPrecisionExceeded ||
-    (maxAmountNumber.isFinite() && amountNumber.gt(maxAmountNumber));
-  const disabledReason = !entry
-    ? t('page.staking.actionModal.unsupportedPool')
-    : !chainInfo
-    ? t('page.staking.actionModal.unsupportedChain')
-    : actionState?.is_supported !== true
-    ? actionState?.reason || t('page.staking.actionModal.unavailable')
-    : undefined;
-  const selectedRedeemShares = useMemo(() => {
-    try {
-      return BigInt(selectedRedeemSharesRaw || '0');
-    } catch {
-      return 0n;
-    }
-  }, [selectedRedeemSharesRaw]);
-  const previewRedeemAssets = useMemo(() => {
-    try {
-      return BigInt(previewRedeemAssetsRaw || '0');
-    } catch {
-      return 0n;
-    }
-  }, [previewRedeemAssetsRaw]);
+  const amountBn = new BigNumber(amount || '0');
+  const balanceBn = new BigNumber(balance || '0');
+  const precisionExceeded = isStakingAmountPrecisionExceeded(amount, decimals);
+  const overBalance = amountBn.gt(balanceBn);
   const withdrawInvalid =
-    action === 'withdraw' &&
-    (selectedRedeemShares <= 0n || previewRedeemAssets <= 0n);
-  const showWithdrawInvalidMessage =
-    withdrawInvalid &&
-    percent > 0 &&
-    withdrawPreviewReady &&
-    !maxRedeemLoading &&
-    !previewRedeemLoading;
+    !deposit && (BigInt(shares) <= 0n || toBigInt(preview || '0') <= 0n);
   const canSubmit =
     !disabledReason &&
-    (action === 'deposit'
-      ? !depositAmountInvalid
-      : !previewRedeemLoading && !withdrawInvalid);
-  const { submitting, submit } = useStakingSubmit({
-    account,
-    pool,
-    label: actionLabel,
-  });
+    (deposit
+      ? !!amount &&
+        amountBn.isFinite() &&
+        amountBn.gt(0) &&
+        !precisionExceeded &&
+        !(balanceBn.isFinite() && overBalance)
+      : !previewLoading && !withdrawInvalid);
+  const error =
+    disabledReason ||
+    (deposit
+      ? overBalance &&
+        t('page.staking.actionModal.insufficientBalance', {
+          symbols: asset?.symbol || t('page.staking.actionModal.tokenFallback'),
+        })
+      : withdrawInvalid &&
+        percent > 0 &&
+        maxRedeem !== undefined &&
+        preview !== undefined &&
+        !maxRedeemLoading &&
+        !previewLoading &&
+        t('page.staking.actionModal.noWithdrawablePosition')) ||
+    undefined;
+  const received = formatUnits(preview || '0', decimals);
+  const previewPending = previewLoading && preview === undefined;
 
   const handleSubmit = () => {
     if (!canSubmit) {
       return;
     }
-    submit(
+    submitter.submit(
       (evmChainId) => {
         if (!entry) {
           throw new Error(t('page.staking.actionModal.unsupportedErc4626Pool'));
         }
         const common = {
-          pool: toSdkPool(pool),
+          pool: sdkPool,
           from: account.address,
           receiver: account.address,
           evmChainId,
         };
-        return action === 'deposit'
+        return deposit
           ? buildErc4626DepositTx({
               ...common,
               assets: parseUnits(amount, decimals).toString(),
             })
-          : buildErc4626RedeemTx({
-              ...common,
-              shares: selectedRedeemSharesRaw,
-              owner: account.address,
-            });
+          : buildErc4626RedeemTx({ ...common, shares, owner: account.address });
       },
       (hash) => onSubmitted({ hash })
     );
   };
 
-  const onAmountChange = useCallback(
-    (value: string) => {
-      const nextValue = normalizeStakingAmountInput(value, decimals);
-      if (nextValue !== null) {
-        setAmount(nextValue);
-      }
-    },
-    [decimals]
-  );
-
-  const maxLoading =
-    tokenLoading || (action === 'withdraw' && maxRedeemLoading);
-  const amountUsdText = getAmountUsdText(amount, tokenPrice);
-  const balanceText = formatStakingAmount(maxAmount || '0');
-  const redeemReceiveAmount = formatUnits(previewRedeemAssetsRaw, decimals);
-  const redeemReceiveUsd = new BigNumber(redeemReceiveAmount || 0)
-    .multipliedBy(tokenPrice || 0)
-    .toNumber();
-  const redeemReceiveText = formatStakingAmount(redeemReceiveAmount);
-  const redeemReceiveUsdText = formatStakingUsd(redeemReceiveUsd);
-  const showRedeemPreviewPlaceholder =
-    previewRedeemLoading && previewRedeemAssetsRawData === undefined;
-  const handlePercentChange = useCallback((value: number) => {
-    setPercent(value);
-    setSelectedPercentPreset(null);
-  }, []);
-  const handlePercentPresetChange = useCallback((value: number) => {
-    setPercent(value);
-    setSelectedPercentPreset(value);
-  }, []);
-  const depositBalanceError = amountNumber.gt(maxAmountNumber);
-  const depositAmountError = depositBalanceError || amountPrecisionExceeded;
-
   return (
-    <Popup
-      open
-      title={
-        <ActionPopupTitle
-          title={actionLabel}
-          onBack={onCancel}
-          className="staking-action-title"
-          backClassName="staking-action-title-back"
-        />
-      }
-      onCancel={onCancel}
-      size={action === 'withdraw' ? 408 : 258}
-      closable={false}
-      isNew
-      isSupportDarkMode
-      className="staking-action-popup"
-    >
-      <div className="text-r-neutral-title1">
-        {maxLoading ? (
-          <div className="px-[20px] py-[24px]">
-            <Skeleton active paragraph={{ rows: 2 }} title={false} />
-          </div>
-        ) : (
-          <>
-            {action === 'deposit' ? (
-              <Erc4626DepositContent
-                amount={amount}
-                amountError={depositAmountError}
-                amountUsdText={amountUsdText}
-                actionToken={actionToken}
-                assetSymbol={asset?.symbol}
-                balanceText={balanceText}
-                onAmountChange={onAmountChange}
-                onMax={() => setAmount(maxAmount || '')}
-              />
-            ) : (
-              <Erc4626WithdrawContent
-                percent={percent}
-                onPercentChange={handlePercentChange}
-                selectedPresetPercent={selectedPercentPreset}
-                onPresetPercentChange={handlePercentPresetChange}
-                actionToken={actionToken}
-                previewRedeemLoading={showRedeemPreviewPlaceholder}
-                redeemReceiveText={redeemReceiveText}
-                redeemReceiveUsdText={redeemReceiveUsdText}
-                assetSymbol={asset?.symbol}
-              />
-            )}
-
-            <div className="staking-action-footer">
-              <Erc4626ActionError
-                disabledReason={disabledReason}
-                action={action}
-                depositBalanceError={depositBalanceError}
-                showWithdrawInvalidMessage={showWithdrawInvalidMessage}
-                assetSymbol={asset?.symbol}
-              />
-
-              <Button
-                type="primary"
-                block
-                className="staking-action-submit"
-                loading={submitting}
-                disabled={!canSubmit}
-                onClick={handleSubmit}
-              >
-                {actionLabel}
-              </Button>
+    <ActionSheet title={label} height={deposit ? 258 : 408} onBack={onCancel}>
+      {tokenLoading || (!deposit && maxRedeemLoading) ? (
+        <div className="px-20 py-24">
+          <Skeleton active paragraph={{ rows: 2 }} title={false} />
+        </div>
+      ) : (
+        <>
+          {deposit ? (
+            <AmountInput
+              value={amount}
+              decimals={decimals}
+              onChange={setAmount}
+              onMax={() => setAmount(balance || '')}
+              token={icon}
+              chain={pool.chain_id}
+              balance={formatStakingAmount(balance || '0')}
+              usd={usdText(amount, price)}
+              error={overBalance || precisionExceeded}
+            />
+          ) : (
+            <div className="px-20">
+              <PercentPicker percent={percent} onChange={setPercent} />
+              <ReceivePreview>
+                <ReceiveRow
+                  token={icon}
+                  chain={pool.chain_id}
+                  amount={
+                    previewPending
+                      ? '-'
+                      : `${formatStakingAmount(received)} ${
+                          asset?.symbol || ''
+                        }`
+                  }
+                  usd={
+                    previewPending
+                      ? '-'
+                      : formatStakingUsd(
+                          new BigNumber(received || 0)
+                            .multipliedBy(price || 0)
+                            .toNumber()
+                        )
+                  }
+                />
+              </ReceivePreview>
             </div>
-          </>
-        )}
-      </div>
-    </Popup>
+          )}
+          <ActionFooter
+            error={error}
+            label={label}
+            disabled={!canSubmit}
+            loading={submitting}
+            onSubmit={handleSubmit}
+          />
+        </>
+      )}
+    </ActionSheet>
   );
 };

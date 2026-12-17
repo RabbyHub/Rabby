@@ -23,15 +23,26 @@ import { buildStakingTxs } from '../utils/tx';
 export const useStakingSubmit = ({
   account,
   pool,
-  label,
+  action,
 }: {
   account: Account | null | undefined;
   pool: StakingPool | undefined;
-  label: string;
+  action: 'deposit' | 'withdraw' | 'claim';
 }) => {
   const { t } = useTranslation();
   const wallet = useWallet();
   const chainServerId = pool?.chain_id || 'eth';
+  const label = {
+    deposit: t('page.staking.actions.deposit'),
+    withdraw: t('page.staking.actions.withdraw'),
+    claim: t('page.staking.actions.claim'),
+  }[action];
+  const actionState = pool?.actions?.[action];
+  const disabledReason = !findChainByServerID(chainServerId)
+    ? t('page.staking.actionModal.unsupportedChain')
+    : actionState?.is_supported !== true
+    ? actionState?.reason || t('page.staking.actionModal.unavailable')
+    : undefined;
   const { openUI, resetGasStore, close } = useMiniSigner({
     account,
     chainServerId,
@@ -135,5 +146,5 @@ export const useStakingSubmit = ({
     setSubmitting(false);
   };
 
-  return { submitting, submit };
+  return { label, disabledReason, submitting, submit };
 };
