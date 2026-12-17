@@ -2,7 +2,7 @@ import React from 'react';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 
-import type { DetailTabKey } from './DetailSectionUtils';
+export type DetailTabKey = 'portfolio' | 'about' | 'security';
 
 export const DetailTabs = ({
   activeTab,
@@ -32,25 +32,6 @@ export const DetailTabs = ({
 );
 
 export const BottomActionBar = ({
-  disabled,
-  onClick,
-  showDivider,
-  actionRef,
-}: {
-  disabled?: boolean;
-  onClick: () => void;
-  showDivider?: boolean;
-  actionRef?: React.Ref<HTMLDivElement>;
-}) => (
-  <BottomActionBarInner
-    actionRef={actionRef}
-    disabled={disabled}
-    showDivider={showDivider}
-    onClick={onClick}
-  />
-);
-
-const BottomActionBarInner = ({
   disabled,
   onClick,
   showDivider,

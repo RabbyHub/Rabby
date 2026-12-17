@@ -231,16 +231,6 @@ const MetricSwitch = ({
   metric: StakingPoolCurveMetric;
   setMetric: (metric: StakingPoolCurveMetric) => void;
   pool: StakingPool;
-}) => <MetricSwitchInner metric={metric} setMetric={setMetric} pool={pool} />;
-
-const MetricSwitchInner = ({
-  metric,
-  setMetric,
-  pool,
-}: {
-  metric: StakingPoolCurveMetric;
-  setMetric: (metric: StakingPoolCurveMetric) => void;
-  pool: StakingPool;
 }) => {
   const { t } = useTranslation();
 
@@ -264,28 +254,6 @@ const MetricSwitchInner = ({
 };
 
 export const DetailSummary = ({
-  pool,
-  curve,
-  curveLoading,
-  metric,
-  setMetric,
-}: {
-  pool: StakingPool;
-  curve: StakingPoolCurvePoint[];
-  curveLoading: boolean;
-  metric: StakingPoolCurveMetric;
-  setMetric: (metric: StakingPoolCurveMetric) => void;
-}) => (
-  <DetailSummaryInner
-    pool={pool}
-    curve={curve}
-    curveLoading={curveLoading}
-    metric={metric}
-    setMetric={setMetric}
-  />
-);
-
-const DetailSummaryInner = ({
   pool,
   curve,
   curveLoading,

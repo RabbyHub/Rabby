@@ -30,16 +30,17 @@ import { findChainByServerID } from '@/utils/chain';
 
 import { Erc4626ActionModal } from './components/Erc4626ActionModal';
 import { LpActionModal } from './components/LpActionModal';
+import { AboutTab } from './components/DetailAboutSection';
+import { BottomActionBar, DetailTabs } from './components/DetailControls';
+import type { DetailTabKey } from './components/DetailControls';
 import {
-  AboutTab,
-  BottomActionBar,
-  DetailSummary,
-  DetailTabs,
   PortfolioTab,
-  SecurityTab,
   getActionSupported,
-  getVisualPool,
-} from './components/DetailSections';
+} from './components/DetailPortfolioSection';
+import type { StakingAction } from './components/DetailPortfolioSection';
+import { SecurityTab } from './components/DetailSecuritySection';
+import { DetailSummary } from './components/DetailSummarySection';
+import { getDisplayProtocol } from './components/ListSections';
 import { useStakingFilters } from './hooks/useStakingFilters';
 import { useStakingPoolCurve } from './hooks/useStakingPoolCurve';
 import { useStakingPoolDetail } from './hooks/useStakingPoolDetail';
@@ -47,7 +48,6 @@ import { useStakingPendingActions } from './hooks/useStakingPendingActions';
 import type { StakingUniv3RangeBps } from './hooks/useStakingPendingActions';
 import { useStakingPositionSummary } from './hooks/useStakingPositionSummary';
 import type { StakingPositionItem } from './hooks/useStakingPositionSummary';
-import type { DetailTabKey, StakingAction } from './components/DetailSections';
 import type {
   StakingPool,
   StakingPoolCurveMetric,
@@ -130,7 +130,10 @@ const StakingDetail = () => {
   );
 
   const visualPool = useMemo(
-    () => (pool ? getVisualPool(pool, protocolMap) : undefined),
+    () =>
+      pool
+        ? { ...pool, protocol: getDisplayProtocol(pool, protocolMap) }
+        : undefined,
     [pool, protocolMap]
   );
   const {
@@ -441,8 +444,7 @@ const StakingDetail = () => {
 
   const handleAction = (
     action: StakingAction,
-    position?: StakingPositionItem,
-    claimPositions?: StakingPositionItem[]
+    position?: StakingPositionItem
   ) => {
     if (!visualPool) {
       return;
@@ -455,15 +457,11 @@ const StakingDetail = () => {
 
     if (visualPool.type === 'univ2' || visualPool.type === 'univ3') {
       if (visualPool.type === 'univ3' && action === 'claim') {
-        handleDirectClaim(position, claimPositions);
+        handleDirectClaim(position);
         return;
       }
 
-      setLpAction({
-        action,
-        position,
-        claimPositions,
-      });
+      setLpAction({ action, position });
       return;
     }
 

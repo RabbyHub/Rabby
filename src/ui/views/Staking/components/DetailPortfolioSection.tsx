@@ -20,8 +20,11 @@ import type {
 } from '../hooks/useStakingPendingActions';
 import type { StakingPool } from '../types';
 import { formatStakingAmount, formatStakingUsd } from '../utils/format';
-import { getActionSupported } from './DetailSectionUtils';
-import type { StakingAction } from './DetailSectionUtils';
+
+export type StakingAction = StakingPendingAction['action'];
+
+export const getActionSupported = (pool: StakingPool, action: StakingAction) =>
+  pool.actions?.[action]?.is_supported === true;
 
 const PortfolioAssetRow = ({
   asset,
@@ -259,18 +262,16 @@ const PortfolioCard = ({
 
 const InlineActionButton = ({
   children,
-  variant,
   disabled,
   onClick,
 }: {
   children: React.ReactNode;
-  variant: 'primary' | 'secondary';
   disabled?: boolean;
   onClick: () => void;
 }) => (
   <button
     type="button"
-    className={clsx('staking-inline-action', `is-${variant}`)}
+    className="staking-inline-action"
     disabled={disabled}
     onClick={onClick}
   >
@@ -411,14 +412,12 @@ const PortfolioPositionCard = ({
     >
       <div className="staking-position-actions">
         <InlineActionButton
-          variant="primary"
           disabled={depositDisabled}
           onClick={() => onAction('deposit', position)}
         >
           {t('page.staking.actions.deposit')}
         </InlineActionButton>
         <InlineActionButton
-          variant="secondary"
           disabled={withdrawDisabled}
           onClick={() => onAction('withdraw', position)}
         >
@@ -431,29 +430,19 @@ const PortfolioPositionCard = ({
 
 const PortfolioRewardsCard = ({
   pool,
-  positions,
+  position,
   accountReady,
-  showEmpty = false,
   onAction,
 }: {
   pool: StakingPool;
-  positions: StakingPositionItem[];
+  position: StakingPositionItem;
   accountReady: boolean;
-  showEmpty?: boolean;
-  onAction: (
-    action: StakingAction,
-    position?: StakingPositionItem,
-    claimPositions?: StakingPositionItem[]
-  ) => void;
+  onAction: (action: StakingAction, position?: StakingPositionItem) => void;
 }) => {
   const { t } = useTranslation();
-  const rows = mergePositionAssets(positions.flatMap((item) => item.rewards));
+  const rows = mergePositionAssets(position.rewards);
   const claimDisabled =
     !accountReady || !rows.length || !getActionSupported(pool, 'claim');
-
-  if (!rows.length && !showEmpty) {
-    return null;
-  }
 
   return (
     <PortfolioCard
@@ -465,19 +454,8 @@ const PortfolioRewardsCard = ({
     >
       <div className="staking-position-actions">
         <InlineActionButton
-          variant="secondary"
           disabled={claimDisabled}
-          onClick={() => {
-            const singlePosition =
-              positions.length === 1 && positions[0]?.raw?.univ3
-                ? positions[0]
-                : undefined;
-            onAction(
-              'claim',
-              singlePosition,
-              singlePosition ? undefined : positions
-            );
-          }}
+          onClick={() => onAction('claim', position)}
         >
           {t('page.staking.actions.claim')}
         </InlineActionButton>
@@ -503,11 +481,7 @@ export const PortfolioTab = ({
   error?: Error;
   pendingActions: StakingPendingAction[];
   univ3PositionRanges?: Record<string, StakingUniv3RangeBps>;
-  onAction: (
-    action: StakingAction,
-    position?: StakingPositionItem,
-    claimPositions?: StakingPositionItem[]
-  ) => void;
+  onAction: (action: StakingAction, position?: StakingPositionItem) => void;
 }) => {
   const { t } = useTranslation();
   const depositDisabled = !accountReady || !getActionSupported(pool, 'deposit');
@@ -555,9 +529,8 @@ export const PortfolioTab = ({
                 />
                 <PortfolioRewardsCard
                   pool={pool}
-                  positions={[position]}
+                  position={position}
                   accountReady={accountReady}
-                  showEmpty
                   onAction={onAction}
                 />
               </React.Fragment>
@@ -576,14 +549,12 @@ export const PortfolioTab = ({
           >
             <div className="staking-position-actions">
               <InlineActionButton
-                variant="primary"
                 disabled={depositDisabled}
                 onClick={() => onAction('deposit')}
               >
                 {t('page.staking.actions.deposit')}
               </InlineActionButton>
               <InlineActionButton
-                variant="secondary"
                 disabled={withdrawDisabled || !summary?.positions.length}
                 onClick={() => onAction('withdraw', summary?.positions[0])}
               >
@@ -605,14 +576,12 @@ export const PortfolioTab = ({
         >
           <div className="staking-position-actions">
             <InlineActionButton
-              variant="primary"
               disabled={depositDisabled}
               onClick={() => onAction('deposit', summary?.positions[0])}
             >
               {t('page.staking.actions.deposit')}
             </InlineActionButton>
             <InlineActionButton
-              variant="secondary"
               disabled={withdrawDisabled}
               onClick={() => onAction('withdraw', summary?.positions[0])}
             >
@@ -621,25 +590,6 @@ export const PortfolioTab = ({
           </div>
         </PortfolioCard>
       )}
-      {pool.type !== 'univ3' && summary?.rewards.length ? (
-        <PortfolioRewardsCard
-          pool={pool}
-          positions={
-            summary.positions.length
-              ? summary.positions
-              : [
-                  {
-                    id: 'rewards',
-                    type: pool.type,
-                    supplied: [],
-                    rewards: summary.rewards,
-                  },
-                ]
-          }
-          accountReady={accountReady}
-          onAction={onAction}
-        />
-      ) : null}
     </div>
   );
 };

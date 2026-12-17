@@ -92,28 +92,6 @@ export const getBurnedUniv3TokenId = ({
   return '';
 };
 
-export const hasBurnedUniv3TokenId = ({
-  receipt,
-  accountAddress,
-  tokenId,
-}: {
-  receipt: StakingTxReceipt | null;
-  accountAddress: string;
-  tokenId?: string;
-}) => {
-  if (!tokenId) {
-    return false;
-  }
-
-  return (
-    getBurnedUniv3TokenId({
-      receipt,
-      accountAddress,
-      tokenId,
-    }) === tokenId
-  );
-};
-
 export const isUniv3OwnerQueryForNonexistentTokenError = (error: unknown) => {
   let message = '';
   if (typeof error === 'string') {

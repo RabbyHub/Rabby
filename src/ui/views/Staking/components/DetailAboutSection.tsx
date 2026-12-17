@@ -74,24 +74,11 @@ const getTwitterHandleFromUrl = (url?: string | null) => {
   }
 };
 
-const isTwitterLink = (link: StakingLink) => {
-  const label = `${link.type || ''} ${link.name || ''}`.toLowerCase();
-  return (
-    label.includes('twitter') ||
-    label.includes('x(') ||
-    !!getTwitterHandleFromUrl(link.url)
-  );
-};
-
 const getLinkDisplayText = (link: StakingLink) => {
-  if (isTwitterLink(link)) {
-    const handle = getTwitterHandleFromUrl(link.url);
-    if (handle) {
-      return `@${handle}`;
-    }
-  }
-
-  return link.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const handle = getTwitterHandleFromUrl(link.url);
+  return handle
+    ? `@${handle}`
+    : link.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 };
 
 const getTokenAddress = (token?: StakingToken) => token?.id || '-';
@@ -112,21 +99,11 @@ const getUptime = (pool: StakingPool, t: TFunction) => {
   return t('page.staking.about.days', { count: days });
 };
 
-const openPoolAddress = (pool: StakingPool) => {
-  const chain = findChainByServerID(pool.chain_id);
-  if (!chain?.scanLink || !pool.pool_address) {
-    return;
+const openAddress = (chainServerId: string, address?: string | null) => {
+  const chain = findChainByServerID(chainServerId);
+  if (chain?.scanLink && address && address !== '-') {
+    openInTab(getAddressScanLink(chain.scanLink, address), false);
   }
-  openInTab(getAddressScanLink(chain.scanLink, pool.pool_address), false);
-};
-
-const openTokenAddress = (pool: StakingPool, token?: StakingToken) => {
-  const chain = findChainByServerID(token?.chain_id || pool.chain_id);
-  const address = getTokenAddress(token);
-  if (!chain?.scanLink || !address || address === '-') {
-    return;
-  }
-  openInTab(getAddressScanLink(chain.scanLink, address), false);
 };
 
 const AddressValue = ({
@@ -196,7 +173,9 @@ const TokenAddressField = ({
 }) => (
   <AddressValue
     value={getTokenAddress(token)}
-    onClick={() => openTokenAddress(pool, token)}
+    onClick={() =>
+      openAddress(token?.chain_id || pool.chain_id, getTokenAddress(token))
+    }
   />
 );
 
@@ -215,7 +194,7 @@ const PoolInfoSection = ({ pool }: { pool: StakingPool }) => {
         <FieldBlock label={t('page.staking.about.poolAddress')}>
           <AddressValue
             value={pool.pool_address}
-            onClick={() => openPoolAddress(pool)}
+            onClick={() => openAddress(pool.chain_id, pool.pool_address)}
           />
         </FieldBlock>
         <FieldBlock label={t('page.staking.about.uptime')}>

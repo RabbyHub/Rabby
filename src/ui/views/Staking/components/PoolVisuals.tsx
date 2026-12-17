@@ -17,8 +17,6 @@ const getTokenKey = (token: StakingToken, index: number) =>
 const getFallbackSymbol = (value?: string) =>
   (value || '?').slice(0, 1).toUpperCase();
 
-export type StakingVisualSize = 'list' | 'detail' | 'mini';
-
 export const TokenLogos = ({
   tokens,
   chainServerId,
@@ -26,7 +24,7 @@ export const TokenLogos = ({
 }: {
   tokens: StakingToken[];
   chainServerId?: string;
-  size?: StakingVisualSize;
+  size?: 'list' | 'detail' | 'mini';
 }) => {
   const visibleTokens = tokens.slice(0, 2);
   const chain = chainServerId ? findChainByServerID(chainServerId) : undefined;
@@ -71,13 +69,7 @@ export const TokenLogos = ({
   }[size];
 
   return (
-    <div
-      className={clsx(
-        'relative shrink-0',
-        config.height,
-        size === 'mini' ? config.width : isPair ? config.width : config.width
-      )}
-    >
+    <div className={clsx('relative shrink-0', config.height, config.width)}>
       {visibleTokens.map((token, index) => (
         <div
           key={getTokenKey(token, index)}

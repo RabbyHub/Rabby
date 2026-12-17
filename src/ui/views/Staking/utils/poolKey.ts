@@ -28,7 +28,7 @@ const parseFeeSuffix = (text?: string) => {
   return Number.isInteger(fee) && fee > 0 ? fee : undefined;
 };
 
-export const getStakingV3Fee = (pool: StakingPool) => {
+const getStakingV3Fee = (pool: StakingPool) => {
   if (pool.fee !== undefined && pool.fee !== null) {
     const fee = Number(pool.fee);
     if (Number.isInteger(fee) && fee > 0) {
