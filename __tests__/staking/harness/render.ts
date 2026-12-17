@@ -102,7 +102,13 @@ export const mountPage = (Page: React.ComponentType, url: string) => {
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
-  mounted.push({ root, container });
+  const entry = { root, container };
+  mounted.push(entry);
+  const unmount = () => {
+    act(() => root.unmount());
+    container.remove();
+    mounted = mounted.filter((item) => item !== entry);
+  };
   act(() => {
     root.render(
       React.createElement(
@@ -116,7 +122,7 @@ export const mountPage = (Page: React.ComponentType, url: string) => {
       )
     );
   });
-  return { history, container };
+  return { history, container, unmount };
 };
 
 /** Lets pending promises and timers run for `ms` of fake time. */
