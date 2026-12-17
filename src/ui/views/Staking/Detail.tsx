@@ -1,34 +1,16 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Empty, message } from 'antd';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
-import type { Hex } from 'viem';
 
-import {
-  buildUniv3CollectTx,
-  encodeUniv3Collect,
-  encodeUniv3Multicall,
-  resolveUniv3PoolEntryWithClient,
-} from '@rabby-wallet/staking-sdk';
-import type {
-  StakingPool as SdkStakingPool,
-  StakingTxBuildResult,
-  Univ3PoolKey,
-} from '@rabby-wallet/staking-sdk';
+import { buildUniv3CollectTx } from '@rabby-wallet/staking-sdk';
+import type { StakingPool as SdkStakingPool } from '@rabby-wallet/staking-sdk';
 
 import { PageHeader } from '@/ui/component';
-import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
 import { useRabbySelector } from '@/ui/store';
 import { useWallet } from '@/ui/utils';
-import { findChainByServerID } from '@/utils/chain';
 
 import { Erc4626ActionModal } from './components/Erc4626ActionModal';
 import { LpActionModal } from './components/LpActionModal';
@@ -45,19 +27,14 @@ import { useStakingPendingActions } from './hooks/useStakingPendingActions';
 import { useStakingPositionSummary } from './hooks/useStakingPositionSummary';
 import type { StakingPositionItem } from './hooks/useStakingPositionSummary';
 import type { StakingPool, StakingPoolCurveMetric } from './types';
-import { useStakingMiniSign } from './hooks/useStakingMiniSign';
+import { useStakingSubmit } from './hooks/useStakingSubmit';
 import {
   getListedStakingPool,
   stakingCurveQueryOptions,
   stakingFiltersQueryOptions,
   stakingPoolQueryOptions,
 } from './queries';
-import { normalizeStakingPoolToPoolKey } from './utils/poolKey';
-import {
-  buildStakingMiniSignTxs,
-  createStakingReadContractClient,
-  getStakingMainTxHash,
-} from './utils/tx';
+import { resolveStakingUniv3Entry } from './utils/tx';
 import {
   hasStakingPortfolioData,
   shouldShowStakingPortfolio,
@@ -65,13 +42,11 @@ import {
 import './style.css';
 
 type DetailTab = 'portfolio' | 'about' | 'security';
-type Erc4626Action = 'deposit' | 'withdraw';
-type LpAction = 'deposit' | 'withdraw' | 'claim';
+type SheetAction = 'deposit' | 'withdraw';
 
 interface PendingLpAction {
-  action: LpAction;
+  action: SheetAction;
   position?: StakingPositionItem | null;
-  claimPositions?: StakingPositionItem[];
 }
 
 const toSdkPool = (pool: StakingPool) => (pool as unknown) as SdkStakingPool;
@@ -88,11 +63,8 @@ const StakingDetail = () => {
     new URLSearchParams(location.search).get('pool_id') || undefined;
   const [metric, setMetric] = useState<StakingPoolCurveMetric>('tvl');
   const [pickedTab, setPickedTab] = useState<{ key: string; tab: DetailTab }>();
-  const [erc4626Action, setErc4626Action] = useState<Erc4626Action | null>(
-    null
-  );
+  const [erc4626Action, setErc4626Action] = useState<SheetAction | null>(null);
   const [lpAction, setLpAction] = useState<PendingLpAction | null>(null);
-  const [claimSubmitting, setClaimSubmitting] = useState(false);
   const { data: filters } = useQuery(
     stakingFiltersQueryOptions(account?.address)
   );
@@ -138,9 +110,10 @@ const StakingDetail = () => {
     account,
     positions,
   });
-  const { sign: signClaim } = useStakingMiniSign({
+  const claim = useStakingSubmit({
     account,
-    chainServerId: visualPool?.chain_id || 'eth',
+    pool: loadedPool,
+    action: 'claim',
   });
 
   const hasPortfolioData = hasStakingPortfolioData(positionSummary);
@@ -187,166 +160,57 @@ const StakingDetail = () => {
     return () => observer.disconnect();
   }, [showBottomAction]);
 
-  const handleDirectClaim = useCallback(
-    async (
-      position?: StakingPositionItem,
-      claimPositions?: StakingPositionItem[]
-    ) => {
-      if (
-        !account ||
-        !visualPool ||
-        visualPool.type !== 'univ3' ||
-        claimSubmitting
-      ) {
-        return;
-      }
-
-      const claimTargets = position?.raw?.univ3
-        ? [position]
-        : (claimPositions || []).filter((item) => item.raw?.univ3);
-      if (!claimTargets.length) {
-        message.error(t('page.staking.actionModal.noClaimableRewards'));
-        return;
-      }
-
-      try {
-        setClaimSubmitting(true);
-        const chainInfo = findChainByServerID(visualPool.chain_id);
-        if (!chainInfo) {
-          throw new Error(t('page.staking.actionModal.unsupportedChain'));
-        }
-
-        const client = createStakingReadContractClient({
-          wallet,
-          chainServerId: visualPool.chain_id,
-          account,
-        });
-        const key = normalizeStakingPoolToPoolKey(visualPool) as Univ3PoolKey;
-        const univ3Entry = await resolveUniv3PoolEntryWithClient({
-          key,
-          client,
-        });
-        const common = {
-          pool: toSdkPool(visualPool),
+  // Each rewards card claims its own V3 position, signed without a sheet.
+  const claimRewards = (pool: StakingPool, position?: StakingPositionItem) => {
+    const raw = position?.raw?.univ3;
+    if (!account || claim.submitting) {
+      return;
+    }
+    if (!position || !raw) {
+      message.error(t('page.staking.actionModal.noClaimableRewards'));
+      return;
+    }
+    claim.submit(
+      async (evmChainId) =>
+        buildUniv3CollectTx({
+          pool: toSdkPool(pool),
           from: account.address,
           receiver: account.address,
-          evmChainId: chainInfo.id,
-          addressBook: [univ3Entry],
-        };
-        let buildResult: StakingTxBuildResult;
-
-        if (claimTargets.length === 1) {
-          const raw = claimTargets[0].raw!.univ3!;
-          buildResult = buildUniv3CollectTx({
-            ...common,
-            tokenId: raw.tokenId,
-            position: {
-              token0: raw.token0,
-              token1: raw.token1,
-              fee: raw.fee,
-            },
-          });
-        } else {
-          const calls = claimTargets.map((item) =>
-            encodeUniv3Collect({
-              tokenId: item.raw!.univ3!.tokenId,
-              receiver: account.address,
-            })
-          );
-          buildResult = {
-            tx: {
-              from: account.address as `0x${string}`,
-              to: univ3Entry.nonfungiblePositionManager,
-              data: encodeUniv3Multicall(calls as Hex[]),
-              value: '0x0',
-              chainId: chainInfo.id,
-            },
-            meta: {
-              poolId: visualPool.id,
-              chainId: visualPool.chain_id,
-              type: visualPool.type,
-              protocolId: visualPool.protocol.id,
-              addressVerification: univ3Entry.verification,
-            },
-          };
-        }
-
-        const { txs } = await buildStakingMiniSignTxs({
-          wallet,
-          chainServerId: visualPool.chain_id,
-          evmChainId: chainInfo.id,
-          account,
-          buildResult,
-        });
-        const hashes = await signClaim({
-          txs,
-          trigger: t('page.staking.actions.claim'),
-          logo: visualPool.protocol.logo_url,
-        });
-        const hash = getStakingMainTxHash(hashes);
-
-        if (hash) {
-          addPendingAction({
-            hash,
-            action: 'claim',
-            positionId: position?.id,
-            claimPositionIds: position
-              ? undefined
-              : claimTargets.map((item) => item.id),
-          });
-        }
-      } catch (error) {
-        if (
-          error === MINI_SIGN_ERROR.USER_CANCELLED ||
-          error === MINI_SIGN_ERROR.CANT_PROCESS
-        ) {
-          return;
-        }
-        console.error('staking claim action error', error);
-        message.error(
-          t('page.staking.actionModal.submitFailed', {
-            action: t('page.staking.actions.claim').toLowerCase(),
-          })
-        );
-      } finally {
-        setClaimSubmitting(false);
-      }
-    },
-    [
-      account,
-      addPendingAction,
-      claimSubmitting,
-      signClaim,
-      t,
-      visualPool,
-      wallet,
-    ]
-  );
+          evmChainId,
+          addressBook: [
+            await resolveStakingUniv3Entry({ wallet, pool, account }),
+          ],
+          tokenId: raw.tokenId,
+          position: { token0: raw.token0, token1: raw.token1, fee: raw.fee },
+        }),
+      (hash) =>
+        addPendingAction({ hash, action: 'claim', positionId: position.id })
+    );
+  };
 
   const handleAction = (
     action: StakingAction,
     position?: StakingPositionItem
   ) => {
-    if (!visualPool || isPlaceholderData) {
+    // Nothing starts while the list's copy of the pool stands in.
+    if (!loadedPool) {
       return;
     }
-
-    if (visualPool.type === 'erc4626' && action !== 'claim') {
-      setErc4626Action(action);
-      return;
-    }
-
-    if (visualPool.type === 'univ2' || visualPool.type === 'univ3') {
-      if (visualPool.type === 'univ3' && action === 'claim') {
-        handleDirectClaim(position);
-        return;
+    if (action === 'claim') {
+      if (loadedPool.type === 'univ3') {
+        claimRewards(loadedPool, position);
+      } else {
+        message.info(t('page.staking.detail.unsupportedAction'));
       }
-
-      setLpAction({ action, position });
       return;
     }
-
-    message.info(t('page.staking.detail.unsupportedAction'));
+    if (loadedPool.type === 'erc4626') {
+      setErc4626Action(action);
+    } else if (loadedPool.type === 'univ2' || loadedPool.type === 'univ3') {
+      setLpAction({ action, position });
+    } else {
+      message.info(t('page.staking.detail.unsupportedAction'));
+    }
   };
 
   const actionDisabled =
@@ -454,7 +318,6 @@ const StakingDetail = () => {
 
           {account && erc4626Action ? (
             <Erc4626ActionModal
-              visible={!!erc4626Action}
               action={erc4626Action}
               pool={visualPool}
               account={account}
@@ -471,21 +334,16 @@ const StakingDetail = () => {
 
           {account && lpAction ? (
             <LpActionModal
-              visible={!!lpAction}
               action={lpAction.action}
               pool={visualPool}
               account={account}
               position={lpAction.position}
-              claimPositions={lpAction.claimPositions}
               onCancel={() => setLpAction(null)}
               onSubmitted={({ hash, expectedBurnTokenId, univ3Range }) => {
                 addPendingAction({
                   hash,
                   action: lpAction.action,
                   positionId: lpAction.position?.id,
-                  claimPositionIds: lpAction.claimPositions?.map(
-                    (position) => position.id
-                  ),
                   expectedBurnTokenId,
                   univ3Range,
                 });

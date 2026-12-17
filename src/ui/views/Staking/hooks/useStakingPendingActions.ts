@@ -54,8 +54,6 @@ export interface AddStakingPendingActionPayload {
   hash: string;
   action: StakingPendingActionKind;
   positionId?: string;
-  /** Unused: every claim names its position. Kept for the modals' callers. */
-  claimPositionIds?: string[];
   expectedBurnTokenId?: string;
   univ3Range?: StakingUniv3RangeBps;
 }

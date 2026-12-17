@@ -264,7 +264,6 @@ export const pendingRecord = (stored: any) => ({
   poolId: stored.poolId,
   poolType: stored.poolType,
   positionId: stored.positionId,
-  claimPositionIds: stored.claimPositionIds,
   expectedBurnTokenId: stored.expectedBurnTokenId,
   univ3Range: stored.univ3Range,
 });

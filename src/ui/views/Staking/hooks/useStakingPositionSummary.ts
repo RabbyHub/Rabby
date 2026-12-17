@@ -6,7 +6,6 @@ import BigNumber from 'bignumber.js';
 import { formatUnits } from 'ethers/lib/utils';
 
 import type { Account } from '@/background/service/preference';
-import { createQueryKey } from '@/ui/query';
 import { tokenQueryOptions } from '@/ui/query/resources/token';
 import { useWallet } from '@/ui/utils';
 
@@ -17,22 +16,18 @@ import {
   UNIV3_POOL_ABI,
   getErc4626PoolEntry,
   quoteUniv3DecreaseLiquidity,
-  resolveUniv2PoolEntryWithClient,
-  resolveUniv3PoolEntryWithClient,
 } from '@rabby-wallet/staking-sdk';
 import type {
   StakingPool as SdkStakingPool,
-  Univ2PoolKey,
-  Univ3PoolKey,
   Univ3QuotePoolState,
 } from '@rabby-wallet/staking-sdk';
 
 import type { StakingPool, StakingToken } from '../types';
 import type { StakingUniv3RangeBps } from './useStakingPendingActions';
-import { normalizeStakingPoolToPoolKey } from '../utils/poolKey';
 import {
-  createStakingReadContractClient,
   readStakingContract,
+  resolveStakingUniv2Entry,
+  resolveStakingUniv3Entry,
 } from '../utils/tx';
 
 export interface StakingPositionAsset {
@@ -97,8 +92,7 @@ const findToken = (
 
 /**
  * Reads the account's positions in a pool from chain. Token prices and
- * decimals load alongside the chain reads; a pool's verified contract
- * addresses are resolved once per QueryClient, since they never change.
+ * decimals load alongside the chain reads.
  */
 export const readStakingPositionSummary = async ({
   wallet,
@@ -119,22 +113,6 @@ export const readStakingPositionSummary = async ({
       chainServerId: pool.chain_id,
       account,
       ...request,
-    });
-  const client = createStakingReadContractClient({
-    wallet,
-    chainServerId: pool.chain_id,
-    account,
-  });
-  const resolveEntry = <T>(resolve: () => Promise<T>) =>
-    queryClient.fetchQuery({
-      queryKey: createQueryKey(
-        'stakingPoolEntry',
-        { chainId: pool.chain_id },
-        { poolId: pool.id }
-      ),
-      queryFn: resolve,
-      staleTime: Infinity,
-      gcTime: Infinity,
     });
 
   // Price and decimals of each supply token; the pool's copy on failure.
@@ -221,12 +199,7 @@ export const readStakingPositionSummary = async ({
   }
 
   if (pool.type === 'univ2') {
-    const entry = await resolveEntry(() =>
-      resolveUniv2PoolEntryWithClient({
-        key: normalizeStakingPoolToPoolKey(pool) as Univ2PoolKey,
-        client,
-      })
-    );
+    const entry = await resolveStakingUniv2Entry({ wallet, pool, account });
     const [reserves, totalSupply, lpBalance] = await Promise.all([
       call({
         address: entry.pair,
@@ -280,12 +253,7 @@ export const readStakingPositionSummary = async ({
     return { supplied: [], rewards: [], positions: [] };
   }
 
-  const entry = await resolveEntry(() =>
-    resolveUniv3PoolEntryWithClient({
-      key: normalizeStakingPoolToPoolKey(pool) as Univ3PoolKey,
-      client,
-    })
-  );
+  const entry = await resolveStakingUniv3Entry({ wallet, pool, account });
   const token0 = findToken(pool, entry.token0, 0);
   const token1 = findToken(pool, entry.token1, 1);
   const npm = (functionName: string, args: readonly unknown[]) =>
