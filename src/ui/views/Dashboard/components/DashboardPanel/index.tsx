@@ -44,13 +44,19 @@ import {
   RcIconTransactionsCC,
   RcIconConvertDustCC,
   RcIconStakingCC,
+  RcIconTerminalCC,
 } from 'ui/assets/dashboard/panel';
 
 import { useThemeMode } from '@/ui/hooks/usePreference';
 import { usePerpsDefaultAccount } from '@/ui/views/Perps/hooks/usePerpsDefaultAccount';
 import { useMemoizedFn, useMount, useScroll } from 'ahooks';
 import { isEqual } from 'lodash';
-import { openInTab, openInternalPageInTab, useWallet } from 'ui/utils';
+import {
+  openInTab,
+  openInternalPageInTab,
+  openTerminalInTab,
+  useWallet,
+} from 'ui/utils';
 import { EcologyPopup } from '../EcologyPopup';
 import { RabbyPointsPopup } from '../RabbyPointsPopup';
 import { RecentConnectionsPopup } from '../RecentConnections';
@@ -452,6 +458,14 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
         history.push('/staking');
       },
     } as IPanelItem,
+    terminal: {
+      icon: RcIconTerminalCC,
+      content: t('page.dashboard.home.panel.terminal'),
+      onClick: () => {
+        openTerminalInTab();
+      },
+      isFullscreen: true,
+    } as IPanelItem,
   };
 
   const defaultPanelKeys = useMemo<(keyof typeof panelItems)[]>(() => {
@@ -468,6 +482,8 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       'dapps',
       'convertDust',
       'points',
+      // Last, so a saved order keeps its places and gains it at the end.
+      'terminal',
     ];
   }, []);
 

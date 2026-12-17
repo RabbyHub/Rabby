@@ -2639,7 +2639,8 @@
           "perpsPositions_other": "{{count}} Positions",
           "dragTip": "Long-press feature to reorder",
           "convertDust": "Convert Dust",
-          "staking": "Staking"
+          "staking": "Staking",
+          "terminal": "Secure Terminal"
         },
         "comingSoon": "Coming soon",
         "soon": "Soon",
