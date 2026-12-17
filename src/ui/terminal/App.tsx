@@ -15,6 +15,7 @@ import {
   PRIMARY_NAV,
   TerminalPage,
 } from './routes';
+import { TerminalAntdProvider } from './style/AntdProvider';
 
 /** A route's page, or a placeholder while the page is not built. */
 const RoutePage = ({ page }: { page: TerminalPage }) => {
@@ -50,38 +51,40 @@ const PageSwitch = ({ pages }: { pages: TerminalPage[] }) => (
 const walletController = (wallet as unknown) as WalletController;
 
 export const App = () => (
-  <WalletProvider wallet={walletController}>
-    <HashRouter>
-      <TerminalLayout>
-        <Switch>
-          {PRIMARY_NAV.map((section) => (
-            <Route key={section.path} path={section.path}>
-              {section.tabs ? (
-                <PageContainer className="pt-12 pb-24">
-                  <SectionTabs
-                    labelKey={section.tabs.labelKey}
-                    pages={section.tabs.pages}
-                  />
-                  <PageSwitch pages={section.tabs.pages} />
-                </PageContainer>
-              ) : (
-                // A single page fills the window's height, so its rows
-                // can size to it.
-                <PageContainer className="flex min-h-full flex-col py-20">
-                  <RoutePage page={section} />
-                </PageContainer>
-              )}
+  <TerminalAntdProvider>
+    <WalletProvider wallet={walletController}>
+      <HashRouter>
+        <TerminalLayout>
+          <Switch>
+            {PRIMARY_NAV.map((section) => (
+              <Route key={section.path} path={section.path}>
+                {section.tabs ? (
+                  <PageContainer className="pt-12 pb-24">
+                    <SectionTabs
+                      labelKey={section.tabs.labelKey}
+                      pages={section.tabs.pages}
+                    />
+                    <PageSwitch pages={section.tabs.pages} />
+                  </PageContainer>
+                ) : (
+                  // A single page fills the window's height, so its rows
+                  // can size to it.
+                  <PageContainer className="flex min-h-full flex-col py-20">
+                    <RoutePage page={section} />
+                  </PageContainer>
+                )}
+              </Route>
+            ))}
+            <Route path={MORE_PATH}>
+              <PageContainer className="grid grid-cols-[clamp(214px,22%,286px)_minmax(0,1fr)] items-start gap-[18px] py-24">
+                <MoreSidebar />
+                <PageSwitch pages={MORE_PAGES} />
+              </PageContainer>
             </Route>
-          ))}
-          <Route path={MORE_PATH}>
-            <PageContainer className="grid grid-cols-[clamp(214px,22%,286px)_minmax(0,1fr)] items-start gap-[18px] py-24">
-              <MoreSidebar />
-              <PageSwitch pages={MORE_PAGES} />
-            </PageContainer>
-          </Route>
-          <Redirect to={DEFAULT_PATH} />
-        </Switch>
-      </TerminalLayout>
-    </HashRouter>
-  </WalletProvider>
+            <Redirect to={DEFAULT_PATH} />
+          </Switch>
+        </TerminalLayout>
+      </HashRouter>
+    </WalletProvider>
+  </TerminalAntdProvider>
 );

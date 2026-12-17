@@ -13,13 +13,15 @@ import './style/tokens.css';
 import { initializeContactBookStore } from '../state/contactBook';
 import { initializePreferenceStore } from '../state/preference';
 import { initializeWalletStatusStore } from '../state/walletStatus';
-import { AntdProvider } from '../style/AntdProvider';
 import { wallet } from '../wallet';
 import { App } from './App';
+import { TerminalAntdProvider } from './style/AntdProvider';
 
 // antd's static methods, such as the "Copied" toast, render outside the tree.
 ConfigProvider.config({
-  holderRender: (children) => <AntdProvider>{children}</AntdProvider>,
+  holderRender: (children) => (
+    <TerminalAntdProvider>{children}</TerminalAntdProvider>
+  ),
 });
 
 const logError = (step: string) => (error: unknown) => {
@@ -44,11 +46,9 @@ const rootContainer = document.getElementById('root');
 
 if (rootContainer) {
   createRoot(rootContainer).render(
-    <AntdProvider>
-      {/* Labels suspend until the English bundle has loaded (src/i18n.ts). */}
-      <Suspense fallback={null}>
-        <App />
-      </Suspense>
-    </AntdProvider>
+    // Labels suspend until the English bundle has loaded (src/i18n.ts).
+    <Suspense fallback={null}>
+      <App />
+    </Suspense>
   );
 }
