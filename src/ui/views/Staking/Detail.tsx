@@ -7,6 +7,7 @@ import React, {
 } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Empty, message } from 'antd';
+import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import type { Hex } from 'viem';
@@ -32,8 +33,6 @@ import { findChainByServerID } from '@/utils/chain';
 import { Erc4626ActionModal } from './components/Erc4626ActionModal';
 import { LpActionModal } from './components/LpActionModal';
 import { AboutTab } from './components/DetailAboutSection';
-import { BottomActionBar, DetailTabs } from './components/DetailControls';
-import type { DetailTabKey } from './components/DetailControls';
 import {
   PortfolioTab,
   getActionSupported,
@@ -64,9 +63,13 @@ import {
   createStakingReadContractClient,
   getStakingMainTxHash,
 } from './utils/tx';
-import { shouldShowStakingPortfolio } from './utils/portfolioVisibility';
+import {
+  hasStakingPortfolioData,
+  shouldShowStakingPortfolio,
+} from './utils/portfolioVisibility';
 import './style.css';
 
+type DetailTab = 'portfolio' | 'about' | 'security';
 type Erc4626Action = 'deposit' | 'withdraw';
 type LpAction = 'deposit' | 'withdraw' | 'claim';
 
@@ -89,15 +92,13 @@ const StakingDetail = () => {
   const wallet = useWallet();
   const queryClient = useQueryClient();
   const account = useRabbySelector((state) => state.account.currentAccount);
-  const pageRef = useRef<HTMLDivElement>(null);
-  const bottomActionAnchorRef = useRef<HTMLDivElement>(null);
-  const bottomActionRef = useRef<HTMLDivElement>(null);
-  const [showBottomActionDivider, setShowBottomActionDivider] = useState(false);
+  const bottomActionEndRef = useRef<HTMLDivElement>(null);
+  const [bottomActionStuck, setBottomActionStuck] = useState(false);
   const poolId = useMemo(() => getPoolIdFromSearch(location.search), [
     location.search,
   ]);
   const [metric, setMetric] = useState<StakingPoolCurveMetric>('tvl');
-  const [activeTab, setActiveTab] = useState<DetailTabKey>('about');
+  const [pickedTab, setPickedTab] = useState<{ key: string; tab: DetailTab }>();
   const [erc4626Action, setErc4626Action] = useState<Erc4626Action | null>(
     null
   );
@@ -188,20 +189,7 @@ const StakingDetail = () => {
     setLocalUniv3Ranges({});
   }, [account?.address, poolId]);
 
-  const hasPortfolioData = useMemo(() => {
-    if (!positionSummary) {
-      return false;
-    }
-    return (
-      positionSummary.positions.length > 0 ||
-      positionSummary.supplied.some(
-        (asset) => BigInt(asset.rawAmount || '0') > 0n
-      ) ||
-      positionSummary.rewards.some(
-        (asset) => BigInt(asset.rawAmount || '0') > 0n
-      )
-    );
-  }, [positionSummary]);
+  const hasPortfolioData = hasStakingPortfolioData(positionSummary);
   const hasActivePendingAction = pendingActions.some(
     (pending) => pending.status === 'pending'
   );
@@ -214,38 +202,14 @@ const StakingDetail = () => {
     positionSummaryError: !!positionError,
   });
 
-  const tabs = useMemo(
-    () =>
-      shouldShowPortfolio
-        ? [
-            {
-              key: 'portfolio' as const,
-              label: t('page.staking.tabs.portfolio'),
-            },
-            { key: 'about' as const, label: t('page.staking.tabs.about') },
-            {
-              key: 'security' as const,
-              label: t('page.staking.tabs.security'),
-            },
-          ]
-        : [
-            { key: 'about' as const, label: t('page.staking.tabs.about') },
-            {
-              key: 'security' as const,
-              label: t('page.staking.tabs.security'),
-            },
-          ],
-    [shouldShowPortfolio, t]
-  );
-  const displayedTab = tabs.some((tab) => tab.key === activeTab)
-    ? activeTab
-    : tabs[0]?.key || 'about';
-
-  useEffect(() => {
-    if (visualPool) {
-      setActiveTab(shouldShowPortfolio ? 'portfolio' : 'about');
-    }
-  }, [shouldShowPortfolio, visualPool?.id]);
+  // The portfolio opens first when it shows; a picked tab lasts until the
+  // pool or the portfolio's visibility changes.
+  const tabs: DetailTab[] = shouldShowPortfolio
+    ? ['portfolio', 'about', 'security']
+    : ['about', 'security'];
+  const tabsKey = `${visualPool?.id}:${shouldShowPortfolio}`;
+  const displayedTab = pickedTab?.key === tabsKey ? pickedTab.tab : tabs[0];
+  const showBottomAction = !!visualPool && !shouldShowPortfolio;
 
   useEffect(() => {
     if (detailError) {
@@ -255,67 +219,19 @@ const StakingDetail = () => {
     }
   }, [curveError, detailError, t]);
 
+  // The deposit bar is sticky; it gets a top border while content scrolls
+  // under it, i.e. while the end of its natural place is out of view.
   useEffect(() => {
-    if (!visualPool || shouldShowPortfolio) {
-      setShowBottomActionDivider(false);
+    const end = bottomActionEndRef.current;
+    if (!showBottomAction || !end) {
       return;
     }
-
-    let frame = 0;
-    const updateDivider = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const anchor = bottomActionAnchorRef.current;
-        const actionBar = bottomActionRef.current;
-        if (!anchor || !actionBar) {
-          setShowBottomActionDivider(false);
-          return;
-        }
-
-        const anchorTop = anchor.getBoundingClientRect().top;
-        const actionTop = actionBar.getBoundingClientRect().top;
-        const next = anchorTop > actionTop + 1;
-        setShowBottomActionDivider((prev) => (prev === next ? prev : next));
-      });
-    };
-
-    updateDivider();
-    window.addEventListener('resize', updateDivider);
-    window.addEventListener('scroll', updateDivider, true);
-
-    const resizeObserver =
-      typeof ResizeObserver === 'undefined'
-        ? null
-        : new ResizeObserver(updateDivider);
-    if (resizeObserver) {
-      if (bottomActionAnchorRef.current) {
-        resizeObserver.observe(bottomActionAnchorRef.current);
-      }
-      if (bottomActionRef.current) {
-        resizeObserver.observe(bottomActionRef.current);
-      }
-      if (pageRef.current) {
-        resizeObserver.observe(pageRef.current);
-      }
-    }
-
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('resize', updateDivider);
-      window.removeEventListener('scroll', updateDivider, true);
-      resizeObserver?.disconnect();
-    };
-  }, [
-    activeTab,
-    curve.length,
-    curvePending,
-    detailFetching,
-    displayedTab,
-    positionLoading,
-    positionSummary,
-    shouldShowPortfolio,
-    visualPool,
-  ]);
+    const observer = new IntersectionObserver(([entry]) =>
+      setBottomActionStuck(!entry.isIntersecting)
+    );
+    observer.observe(end);
+    return () => observer.disconnect();
+  }, [showBottomAction]);
 
   const handleDirectClaim = useCallback(
     async (
@@ -483,10 +399,7 @@ const StakingDetail = () => {
     !account || !loadedPool || !getActionSupported(loadedPool, 'deposit');
 
   return (
-    <div
-      ref={pageRef}
-      className="staking-detail-page min-h-screen bg-r-neutral-bg1 text-r-neutral-title1"
-    >
+    <div className="staking-detail-page min-h-screen bg-r-neutral-bg1 text-r-neutral-title1">
       <PageHeader
         fixed
         contentClassName="switch-account thin-header h-[60px] mb-0"
@@ -514,11 +427,29 @@ const StakingDetail = () => {
             />
 
             <div className="mt-[0px] bg-r-neutral-bg1">
-              <DetailTabs
-                tabs={tabs}
-                activeTab={displayedTab}
-                onChange={setActiveTab}
-              />
+              <div
+                className={clsx(
+                  'staking-tabs',
+                  tabs.length === 3 && 'is-three'
+                )}
+              >
+                {tabs.map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    className={clsx(
+                      'staking-tab-item',
+                      displayedTab === tab && 'is-active'
+                    )}
+                    onClick={() => setPickedTab({ key: tabsKey, tab })}
+                  >
+                    {t(`page.staking.tabs.${tab}`)}
+                    {displayedTab === tab ? (
+                      <span className="staking-tab-line" />
+                    ) : null}
+                  </button>
+                ))}
+              </div>
               <div className="pt-[20px]">
                 {displayedTab === 'portfolio' ? (
                   <PortfolioTab
@@ -542,15 +473,24 @@ const StakingDetail = () => {
             </div>
           </div>
 
-          {!shouldShowPortfolio ? (
+          {showBottomAction ? (
             <>
-              <div ref={bottomActionAnchorRef} />
-              <BottomActionBar
-                actionRef={bottomActionRef}
-                disabled={actionDisabled}
-                showDivider={showBottomActionDivider}
-                onClick={() => handleAction('deposit')}
-              />
+              <div
+                className={clsx(
+                  'staking-bottom-action',
+                  bottomActionStuck && 'has-divider'
+                )}
+              >
+                <button
+                  type="button"
+                  className="staking-primary-action"
+                  disabled={actionDisabled}
+                  onClick={() => handleAction('deposit')}
+                >
+                  {t('page.staking.actions.deposit')}
+                </button>
+              </div>
+              <div ref={bottomActionEndRef} />
             </>
           ) : null}
 

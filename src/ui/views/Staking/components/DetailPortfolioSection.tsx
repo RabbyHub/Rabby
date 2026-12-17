@@ -20,10 +20,8 @@ import type {
 } from '../hooks/useStakingPendingActions';
 import type { StakingPool } from '../types';
 import { formatStakingAmount, formatStakingUsd } from '../utils/format';
-import {
-  getPendingActionDisplayTokens,
-  getPositiveAssets,
-} from '../utils/pendingResolution';
+import { getPendingActionDisplayTokens } from '../utils/pendingResolution';
+import { hasStakingPortfolioData } from '../utils/portfolioVisibility';
 
 export type StakingAction = StakingPendingAction['action'];
 
@@ -332,13 +330,8 @@ export const PortfolioTab = ({
     );
   }
 
-  const hasPortfolioContent =
-    !!summary &&
-    (summary.positions.length > 0 ||
-      getPositiveAssets(summary.supplied).length > 0 ||
-      getPositiveAssets(summary.rewards).length > 0);
   const showPendingOnly =
-    !hasPortfolioContent &&
+    !hasStakingPortfolioData(summary) &&
     pendingActions.some((pending) => pending.status === 'pending');
   const cardProps = { pool, accountReady, onAction };
   const noSupplied = t('page.staking.portfolio.noSuppliedAssets');

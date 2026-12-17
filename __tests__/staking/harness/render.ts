@@ -47,7 +47,7 @@ const reactActEnvironment = globalThis as typeof globalThis & {
   IS_REACT_ACT_ENVIRONMENT?: boolean;
 };
 
-class NoopResizeObserver {
+class NoopObserver {
   observe() {}
   unobserve() {}
   disconnect() {}
@@ -60,7 +60,9 @@ export const setupPageTest = () => {
   beforeEach(() => {
     reactActEnvironment.IS_REACT_ACT_ENVIRONMENT = true;
     timers.useFakeTimers({ now: START_TIME });
-    (globalThis as any).ResizeObserver = NoopResizeObserver;
+    (globalThis as any).ResizeObserver = NoopObserver;
+    // jsdom has no layout; the detail page's sticky bar border never shows.
+    (globalThis as any).IntersectionObserver = NoopObserver;
     // jsdom has no matchMedia; the theme and antd's responsive hooks read it.
     window.matchMedia = ((query: string) => ({
       matches: false,
