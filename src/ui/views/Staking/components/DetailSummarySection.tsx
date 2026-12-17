@@ -10,6 +10,8 @@ import {
   YAxis,
 } from 'recharts';
 
+import { cn } from '@/ui/utils/cn';
+
 import { PoolTags, TokenLogos } from './PoolVisuals';
 import type {
   StakingPool,
@@ -83,12 +85,12 @@ const CurveTooltip = ({
   const dateLabel = payload[0]?.payload?.label || label;
 
   return (
-    <div className="staking-chart-tooltip">
-      <div className="staking-chart-tooltip-date">{dateLabel}</div>
-      <div className="staking-chart-tooltip-row">
-        <div className="staking-chart-tooltip-label">
+    <div className="flex min-w-[110px] flex-col gap-8 rounded-[8px] border-[0.5px] border-r-neutral-line bg-r-neutral-card1 p-8 text-12 font-normal text-r-neutral-body shadow-(--staking-chart-tooltip-shadow)">
+      <div className="whitespace-nowrap text-r-neutral-foot">{dateLabel}</div>
+      <div className="flex w-full items-center justify-between gap-12 whitespace-nowrap">
+        <div className="flex items-center gap-4">
           <span
-            className="staking-chart-tooltip-marker"
+            className="h-[11px] w-[11px] shrink-0 rounded-[4px]"
             style={{ background: markerColor }}
           />
           <span>{metricLabel}</span>
@@ -98,6 +100,9 @@ const CurveTooltip = ({
     </div>
   );
 };
+
+const CHART_BOX =
+  'h-[96px] w-[360px] rounded-[8px] bg-(--staking-chart-placeholder-bg)';
 
 const PoolCurve = ({
   points,
@@ -123,12 +128,17 @@ const PoolCurve = ({
   );
 
   if (loading) {
-    return <div className="staking-chart-skeleton" />;
+    return <div className={CHART_BOX} />;
   }
 
   if (!chartData.length) {
     return (
-      <div className="staking-chart-empty text-r-neutral-foot">
+      <div
+        className={cn(
+          CHART_BOX,
+          'flex items-center justify-center text-13 text-r-neutral-foot'
+        )}
+      >
         {t('page.staking.detail.noChartData')}
       </div>
     );
@@ -194,14 +204,16 @@ const MetricSwitch = ({
   const { t } = useTranslation();
 
   return (
-    <div className="staking-metric-switch">
+    <div className="inline-flex h-24 items-center rounded-[4px] bg-(--staking-segment-bg) px-[3px] py-2">
       {(['tvl', 'apr'] as StakingPoolCurveMetric[]).map((item) => (
         <button
           key={item}
           type="button"
           className={clsx(
-            'staking-metric-switch-item',
-            metric === item && 'is-active'
+            'inline-flex h-20 min-w-[41px] items-center justify-center rounded-[4px] border-0 px-8 py-2 text-13 leading-[16px]',
+            metric === item
+              ? 'bg-(--staking-segment-active-bg) font-medium text-r-neutral-title1'
+              : 'bg-transparent text-r-neutral-foot'
           )}
           onClick={() => setMetric(item)}
         >

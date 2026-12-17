@@ -115,7 +115,7 @@ const AddressValue = ({
 }) => (
   <button
     type="button"
-    className="staking-link-value"
+    className="inline-flex max-w-full items-center gap-4 border-0 bg-transparent p-0 text-13 leading-[20px] text-r-neutral-title1"
     disabled={!value || value === '-'}
     onClick={onClick}
   >
@@ -179,6 +179,9 @@ const TokenAddressField = ({
   />
 );
 
+const SECTION_TITLE =
+  'mb-[16px] text-[15px] leading-[18px] font-bold text-(--staking-section-title-color)';
+
 const PoolInfoSection = ({ pool }: { pool: StakingPool }) => {
   const { t } = useTranslation();
   const token1 = pool.tokens.supplies[0];
@@ -187,9 +190,7 @@ const PoolInfoSection = ({ pool }: { pool: StakingPool }) => {
 
   return (
     <section className="px-[20px]">
-      <div className="staking-section-title mb-[16px] text-[15px] leading-[18px] font-bold">
-        {t('page.staking.about.pool')}
-      </div>
+      <div className={SECTION_TITLE}>{t('page.staking.about.pool')}</div>
       <div className="grid grid-cols-2 gap-x-[48px] gap-y-[16px]">
         <FieldBlock label={t('page.staking.about.poolAddress')}>
           <AddressValue
@@ -252,17 +253,17 @@ const AboutProtocolSection = ({
 
   return (
     <section className="px-[20px]">
-      <div className="staking-section-title mb-[16px] text-[15px] leading-[18px] font-bold">
+      <div className={SECTION_TITLE}>
         {t('page.staking.about.aboutProtocol', { protocol: protocolName })}
       </div>
       {loading ? (
         // The list's copy of the pool has no description or links.
-        <div className="staking-detail-loading-skeleton h-[60px] w-full rounded-[8px]" />
+        <div className="h-[60px] w-full rounded-[8px] bg-(--staking-skeleton-bg)" />
       ) : (
         <div
           className={clsx(
-            'staking-about-desc text-[13px] leading-[20px] text-r-neutral-title1',
-            collapsed && 'is-collapsed'
+            'text-[13px] leading-[20px] text-r-neutral-title1',
+            collapsed && 'max-h-[60px] overflow-hidden'
           )}
         >
           {description || t('page.staking.about.noDescription')}
@@ -317,7 +318,7 @@ export const AboutTab = ({
   pool: StakingPool;
   loading?: boolean;
 }) => (
-  <div className="staking-about-tab">
+  <div className="flex flex-col gap-20 pb-[41px]">
     <PoolInfoSection pool={pool} />
     <AboutProtocolSection pool={pool} loading={loading} />
   </div>

@@ -3,6 +3,7 @@ import { Tooltip } from 'antd';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 
+import { cn } from '@/ui/utils/cn';
 import { findChainByServerID } from '@/utils/chain';
 
 import type { StakingPool, StakingProtocol, StakingToken } from '../types';
@@ -199,7 +200,12 @@ export const PoolTags = ({
       .slice(0, 2)
       .map((tag) => tag.name),
   ];
-  const chip = clsx('staking-chip', size === 'detail' && 'staking-chip-detail');
+  const chip = clsx(
+    'inline-flex items-center justify-center rounded-[4px] border-[0.5px] border-r-neutral-line bg-transparent px-4 py-2 whitespace-nowrap text-r-neutral-foot',
+    size === 'detail'
+      ? 'h-18 text-12 font-normal'
+      : 'h-16 text-[10px] leading-[12px] font-medium'
+  );
 
   return (
     <div
@@ -208,7 +214,7 @@ export const PoolTags = ({
         size === 'detail' ? 'gap-[6px]' : 'mt-[2px] gap-[2px]'
       )}
     >
-      <span className="staking-chip staking-chip-icon">
+      <span className={cn(chip, 'h-18 w-[22px]')}>
         <ProtocolLogo protocol={protocol} size={14} />
       </span>
       {names.map((name, index) => (

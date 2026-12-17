@@ -353,7 +353,7 @@ const StakingDetail = () => {
     !account || !loadedPool || !getActionSupported(loadedPool, 'deposit');
 
   return (
-    <div className="staking-detail-page min-h-screen bg-r-neutral-bg1 text-r-neutral-title1">
+    <div className="staking-detail-page flex min-h-screen flex-col bg-r-neutral-bg1 text-r-neutral-title1">
       <PageHeader
         fixed
         contentClassName="switch-account thin-header h-[60px] mb-0"
@@ -365,13 +365,13 @@ const StakingDetail = () => {
 
       {detailFetching && !visualPool ? (
         <div className="px-[20px] py-[10px]">
-          <div className="staking-detail-loading-skeleton h-[44px] w-[180px] rounded-[8px]" />
-          <div className="staking-detail-loading-skeleton mt-[16px] h-[24px] w-full rounded-[8px]" />
-          <div className="staking-detail-loading-skeleton mt-[16px] h-[96px] w-[360px] rounded-[8px]" />
+          <div className="h-[44px] w-[180px] rounded-[8px] bg-(--staking-skeleton-bg)" />
+          <div className="mt-[16px] h-[24px] w-full rounded-[8px] bg-(--staking-skeleton-bg)" />
+          <div className="mt-[16px] h-[96px] w-[360px] rounded-[8px] bg-(--staking-skeleton-bg)" />
         </div>
       ) : visualPool ? (
         <>
-          <div className="staking-detail-main">
+          <div className="staking-detail-main flex-[1_0_auto]">
             <DetailSummary
               pool={visualPool}
               curve={curve}
@@ -381,25 +381,27 @@ const StakingDetail = () => {
             />
 
             <div className="mt-[0px] bg-r-neutral-bg1">
-              <div
-                className={clsx(
-                  'staking-tabs',
-                  tabs.length === 3 && 'is-three'
-                )}
-              >
+              <div className="flex h-40 w-full border-b-[0.5px] border-r-neutral-line">
                 {tabs.map((tab) => (
                   <button
                     key={tab}
                     type="button"
                     className={clsx(
-                      'staking-tab-item',
-                      displayedTab === tab && 'is-active'
+                      'staking-tab-item relative flex flex-1 items-center justify-center border-0 bg-transparent text-15',
+                      displayedTab === tab
+                        ? 'font-semibold text-r-blue-default'
+                        : 'font-medium text-r-neutral-foot'
                     )}
                     onClick={() => setPickedTab({ key: tabsKey, tab })}
                   >
                     {t(`page.staking.tabs.${tab}`)}
                     {displayedTab === tab ? (
-                      <span className="staking-tab-line" />
+                      <span
+                        className={clsx(
+                          'absolute bottom-0 left-1/2 h-2 -translate-x-1/2 rounded-[1px] bg-r-blue-default',
+                          tabs.length === 3 ? 'w-full' : 'w-[133px]'
+                        )}
+                      />
                     ) : null}
                   </button>
                 ))}
@@ -431,13 +433,15 @@ const StakingDetail = () => {
             <>
               <div
                 className={clsx(
-                  'staking-bottom-action',
-                  bottomActionStuck && 'has-divider'
+                  'sticky bottom-0 z-2 w-[400px] border-t bg-r-neutral-bg1 p-20',
+                  bottomActionStuck
+                    ? 'border-r-neutral-line'
+                    : 'border-transparent'
                 )}
               >
                 <button
                   type="button"
-                  className="staking-primary-action"
+                  className="flex h-[44px] w-[352px] items-center justify-center rounded-[8px] border-0 bg-r-blue-default text-15 font-medium text-r-neutral-title2 disabled:opacity-50"
                   disabled={actionDisabled}
                   onClick={() => handleAction('deposit')}
                 >
