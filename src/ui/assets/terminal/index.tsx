@@ -9,6 +9,9 @@ export const RcIconSafe = (props: React.SVGProps<SVGSVGElement>) => (
   <RcLogoSafe viewBox="0 0 100 100" {...props} />
 );
 
+export { ReactComponent as RcIconPinCC } from './pin-cc.svg';
+export { ReactComponent as RcIconPinFillCC } from './pin-fill-cc.svg';
+
 export { ReactComponent as RcIconSwapCC } from './swap-cc.svg';
 export { ReactComponent as RcIconBridgeCC } from './bridge-cc.svg';
 export { ReactComponent as RcIconDustCC } from './dust-cc.svg';

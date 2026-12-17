@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMemoizedFn } from 'ahooks';
 import type { Account } from '@/background/service/preference';
+import { KEYRING_TYPE } from '@/constant';
 import { RcIconCopyCC } from '@/ui/assets/desktop/common';
 import { CopyChecked } from '@/ui/component/CopyChecked';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
@@ -15,8 +16,23 @@ import { ellipsis } from '@/ui/utils/address';
 import { cn } from '@/ui/utils/cn';
 import { useSyncCurrentAccount } from '@/ui/utils/withAccountChange';
 import { isSameAccount } from '@/utils/account';
-import { ReactComponent as RcIconPinnedFill } from 'ui/assets/icon-pinned-fill.svg';
-import { ReactComponent as RcIconPinned } from 'ui/assets/icon-pinned.svg';
+import { RcIconPinCC, RcIconPinFillCC } from 'ui/assets/terminal';
+import IconPrivateKey from 'ui/assets/terminal/address-type-private-key.svg';
+import IconSafe from 'ui/assets/terminal/address-type-safe.svg';
+import IconSeedPhrase from 'ui/assets/terminal/address-type-seed-phrase.svg';
+import IconWatch from 'ui/assets/terminal/address-type-watch.svg';
+import IconChevron from 'ui/assets/terminal/nav-chevron.svg';
+
+/**
+ * The design's address-type icons. Other addresses (hardware and connected
+ * wallets) keep their brand logo, which tells which device or app holds them.
+ */
+const ADDRESS_TYPE_ICONS: Partial<Record<string, string>> = {
+  [KEYRING_TYPE.HdKeyring]: IconSeedPhrase,
+  [KEYRING_TYPE.SimpleKeyring]: IconPrivateKey,
+  [KEYRING_TYPE.GnosisKeyring]: IconSafe,
+  [KEYRING_TYPE.WatchAddressKeyring]: IconWatch,
+};
 
 /**
  * The header's address switcher. It is shown only while the wallet is set up
@@ -44,6 +60,7 @@ const AddressSwitcherMenu = () => {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const menuId = useId();
+  const openedByKeyboardRef = useRef(false);
 
   // Follows switches made in the popup or another Rabby page.
   useSyncCurrentAccount();
@@ -58,9 +75,11 @@ const AddressSwitcherMenu = () => {
     if (open) fetchAllAccounts();
   }, [open, fetchAllAccounts]);
 
-  // Open on the current address, focused, so the arrow and Tab keys start there.
+  // Opened from the keyboard, the list starts focused on the current address,
+  // so Tab moves on from there. Opened with the pointer, focus stays on the
+  // trigger, so the list opens without a focus ring.
   useEffect(() => {
-    if (!open) return;
+    if (!open || !openedByKeyboardRef.current) return;
     listRef.current
       ?.querySelector<HTMLButtonElement>(
         '[data-account-option][aria-pressed="true"]'
@@ -101,37 +120,33 @@ const AddressSwitcherMenu = () => {
   const name = currentAccount.alianName || ellipsis(currentAccount.address);
 
   return (
-    <div ref={rootRef} className="relative flex min-w-0 justify-self-end">
+    <div ref={rootRef} className="relative flex min-w-0">
       <button
         ref={triggerRef}
         type="button"
         aria-expanded={open}
         aria-controls={menuId}
         aria-label={t('page.terminal.addressSwitcher.trigger', { name })}
-        onClick={() => setOpen((value) => !value)}
-        className="group flex min-h-[36px] max-w-full min-w-0 items-center gap-[7px] rounded-[8px] bg-r-neutral-card-1 px-10 py-6 text-r-neutral-title-1 hover:bg-r-neutral-line aria-expanded:bg-r-neutral-line"
+        onClick={(event) => {
+          // Enter and Space click with no pointer, which leaves detail at 0.
+          openedByKeyboardRef.current = event.detail === 0;
+          setOpen((value) => !value);
+        }}
+        className="group flex max-w-full min-w-0 items-center gap-4 rounded-term-element border border-solid border-term-card-bg-small bg-term-card-bg-small p-8 hover:border-term-line-card-sm aria-expanded:border-term-line-card-sm"
       >
-        <AccountIcon account={currentAccount} className="h-20 w-20" />
-        <span className="min-w-0 truncate text-14 leading-[20px] font-semibold">
+        <AccountIcon account={currentAccount} className="h-16 w-16" />
+        <span className="min-w-0 truncate text-term-body-14 font-bold text-term-text-body">
           {name}
         </span>
-        <span className="shrink-0 text-13 leading-[18px] text-r-neutral-foot max-[1100px]:hidden">
+        <span className="shrink-0 text-term-body-14 font-medium text-term-text-foot max-[1280px]:hidden">
           {ellipsis(currentAccount.address)}
         </span>
-        <svg
-          viewBox="0 0 10 6"
-          aria-hidden="true"
-          className="h-[6px] w-[10px] shrink-0 text-r-neutral-foot transition-transform group-aria-expanded:rotate-180"
-        >
-          <path
-            d="M1 1l4 4 4-4"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        {/* The file is a right-pointing chevron; the design turns it down. */}
+        <img
+          src={IconChevron}
+          alt=""
+          className="h-[14px] w-[14px] shrink-0 rotate-90 transition-transform group-aria-expanded:-rotate-90"
+        />
       </button>
 
       {open ? (
@@ -139,29 +154,33 @@ const AddressSwitcherMenu = () => {
           id={menuId}
           role="group"
           aria-label={t('page.terminal.addressSwitcher.label')}
-          className="absolute top-[calc(100%+8px)] right-0 z-[80] flex w-[368px] max-w-[calc(100vw-16px)] flex-col rounded-[12px] border border-solid border-r-neutral-line bg-r-neutral-bg-2 p-10"
+          className="absolute top-[calc(100%+8px)] right-0 z-[80] w-[368px] max-w-[calc(100vw-16px)] overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-1"
         >
-          <div className="px-4 pb-8 text-12 leading-[16px] text-r-neutral-foot">
-            {t('page.terminal.addressSwitcher.label')}
+          {/* The spec's card colors are translucent: the panel's opaque
+              base keeps the page underneath from showing through. */}
+          <div className="flex flex-col gap-2 bg-term-card-bg-medium p-8">
+            <div className="px-12 py-4 text-term-caption-1 font-medium text-term-text-sec">
+              {t('page.terminal.addressSwitcher.label')}
+            </div>
+            <ul
+              ref={listRef}
+              className="flex max-h-[55vh] flex-col gap-4 overflow-y-auto"
+            >
+              {allSortedAccountList.map((account) => (
+                <AccountRow
+                  key={`${account.type}-${account.brandName}-${account.address}`}
+                  account={account}
+                  selected={isSameAccount(account, currentAccount)}
+                  pinned={highlightedAddresses.some(
+                    (highlighted) =>
+                      isSameAddress(highlighted.address, account.address) &&
+                      highlighted.brandName === account.brandName
+                  )}
+                  onSelect={switchTo}
+                />
+              ))}
+            </ul>
           </div>
-          <ul
-            ref={listRef}
-            className="flex max-h-[55vh] flex-col gap-8 overflow-y-auto"
-          >
-            {allSortedAccountList.map((account) => (
-              <AccountRow
-                key={`${account.type}-${account.brandName}-${account.address}`}
-                account={account}
-                selected={isSameAccount(account, currentAccount)}
-                pinned={highlightedAddresses.some(
-                  (highlighted) =>
-                    isSameAddress(highlighted.address, account.address) &&
-                    highlighted.brandName === account.brandName
-                )}
-                onSelect={switchTo}
-              />
-            ))}
-          </ul>
         </div>
       ) : null}
     </div>
@@ -176,7 +195,8 @@ const AccountIcon = ({
   className?: string;
 }) => {
   // The terminal is always dark, whatever the theme setting.
-  const icon = useBrandIcon({ ...account, darkTheme: true });
+  const brandIcon = useBrandIcon({ ...account, darkTheme: true });
+  const icon = ADDRESS_TYPE_ICONS[account.type] ?? brandIcon;
   return (
     <img
       src={icon}
@@ -208,24 +228,31 @@ const AccountRow = ({
   );
 
   return (
+    // The spec's list row: 52px high, 12px in from each side (border
+    // included), a 32px icon. The border is always there, so selecting or
+    // hovering a row only recolors it. The type is a step down from the
+    // spec's full-width list (16px bold): in a narrow menu, the name stands
+    // out by its brighter color, not by weight.
     <li
       className={cn(
-        'group relative grid min-h-[58px] grid-cols-[28px_minmax(0,1fr)] items-center gap-12 rounded-[8px] px-14 py-[9px]',
+        'group relative flex h-[52px] shrink-0 items-center gap-12 rounded-term-element border border-solid px-[11px]',
         selected
-          ? 'bg-rb-brand-light-1'
-          : 'bg-r-neutral-card-1 hover:bg-r-neutral-line'
+          ? 'border-term-brand-disable bg-term-brand-1'
+          : 'border-transparent hover:border-term-card-bg-large hover:bg-term-card-bg-large'
       )}
     >
-      <AccountIcon account={account} className="h-28 w-28" />
-      <div className="flex min-w-0 flex-col gap-2">
+      <AccountIcon account={account} className="h-32 w-32" />
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex min-w-0 items-center gap-4">
-          {/* Its ::after covers the row, so a click anywhere on it switches. */}
+          {/* Its ::after covers the row, so a click anywhere on it switches;
+              the focus ring is drawn inside the row, which the list's
+              scrolling would otherwise clip. */}
           <button
             type="button"
             data-account-option
             aria-pressed={selected}
             onClick={() => onSelect(account)}
-            className="min-w-0 truncate text-left text-14 leading-[20px] font-semibold text-r-neutral-title-1 outline-none after:absolute after:inset-0 after:rounded-[8px] focus-visible:after:outline-2 focus-visible:after:outline-rb-brand-default"
+            className="min-w-0 truncate text-left text-term-body-14 font-medium text-term-title-1 outline-none after:absolute after:-inset-px after:rounded-term-element focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-term-brand-default"
           >
             {name}
           </button>
@@ -241,32 +268,33 @@ const AccountRow = ({
               })
             }
             className={cn(
-              'relative z-10 grid h-20 w-20 shrink-0 place-items-center rounded-[4px] hover:bg-r-neutral-card-2',
-              !pinned &&
-                'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100'
+              'relative z-10 grid h-20 w-20 shrink-0 place-items-center rounded-[4px] hover:bg-term-card-bg-small',
+              pinned
+                ? 'text-term-brand-default'
+                : 'text-term-text-foot opacity-0 group-focus-within:opacity-100 group-hover:opacity-100'
             )}
           >
             {pinned ? (
-              <RcIconPinnedFill className="h-16 w-16" />
+              <RcIconPinFillCC className="h-16 w-16" />
             ) : (
-              <RcIconPinned className="h-16 w-16" />
+              <RcIconPinCC className="h-16 w-16" />
             )}
           </button>
         </div>
-        <div className="flex min-w-0 items-center gap-4 text-12 leading-[16px] text-r-neutral-foot">
+        <div className="flex min-w-0 items-center gap-4 text-term-caption-1 font-medium text-term-text-foot">
           <span className="shrink-0">{ellipsis(account.address)}</span>
           <CopyChecked
             addr={account.address}
             copyIcon={RcIconCopyCC}
             className="relative z-10 shrink-0 cursor-pointer"
-            copyClassName="text-r-neutral-foot hover:text-r-neutral-title-1"
-            checkedClassName="text-rb-green-default"
+            copyClassName="text-term-text-foot hover:text-term-text-body"
+            checkedClassName="text-term-green-default"
           />
-          <span className="ml-auto min-w-0 truncate">
-            ${splitNumberByStep(account.balance?.toFixed(2) ?? '0')}
-          </span>
         </div>
       </div>
+      <span className="shrink-0 text-term-body-14 font-medium text-term-text-body tabular-nums">
+        ${splitNumberByStep(account.balance?.toFixed(2) ?? '0')}
+      </span>
     </li>
   );
 };
