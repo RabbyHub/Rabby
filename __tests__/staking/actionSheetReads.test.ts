@@ -39,7 +39,8 @@ const sheetReads = async (button: string) => {
 };
 
 // Upper bounds on what an action sheet reads when it opens: fewer is
-// welcome, more is a regression.
+// welcome, more is a regression. A pool's contracts are resolved once, so a
+// second open reads only the pool's state.
 describe('Staking action sheets: chain reads', () => {
   setupPageTest();
 
@@ -48,7 +49,7 @@ describe('Staking action sheets: chain reads', () => {
     await openDetail(Detail, POOL_ID.UNIV2);
     // Pair lookup and token order, then reserves, supply and LP balance.
     expect(await sheetReads(DEPOSIT)).toBeLessThanOrEqual(7);
-    expect(await sheetReads(DEPOSIT)).toBeLessThanOrEqual(7);
+    expect(await sheetReads(DEPOSIT)).toBeLessThanOrEqual(3);
   });
 
   test('Uniswap V3 deposit sheet', async () => {
@@ -56,7 +57,7 @@ describe('Staking action sheets: chain reads', () => {
     await openDetail(Detail, POOL_ID.UNIV3);
     // Pool lookup, tokens, fee and tick spacing, then slot0.
     expect(await sheetReads(DEPOSIT)).toBeLessThanOrEqual(7);
-    expect(await sheetReads(DEPOSIT)).toBeLessThanOrEqual(7);
+    expect(await sheetReads(DEPOSIT)).toBeLessThanOrEqual(1);
   });
 
   test('ERC4626 withdraw sheet', async () => {

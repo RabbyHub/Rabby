@@ -105,35 +105,47 @@ type StakingEntryArgs = {
   account?: Account;
 };
 
+// A pool's contracts never change on-chain, so each wallet resolves them
+// once. A failed resolve is dropped and the next call retries.
+const entryCache = new WeakMap<object, Map<string, Promise<unknown>>>();
+
+const resolveEntry = <T>(
+  { wallet, pool, account }: StakingEntryArgs,
+  resolve: (
+    key: ReturnType<typeof normalizeStakingPoolToPoolKey>,
+    client: Univ2ReadContractClient & Univ3ReadContractClient
+  ) => Promise<T>
+) => {
+  const key = normalizeStakingPoolToPoolKey(pool);
+  const id = JSON.stringify(key);
+  const entries = entryCache.get(wallet) || new Map();
+  entryCache.set(wallet, entries);
+  if (!entries.has(id)) {
+    const entry = resolve(
+      key,
+      createStakingReadContractClient({
+        wallet,
+        chainServerId: pool.chain_id,
+        account,
+      })
+    );
+    entries.set(id, entry);
+    entry.catch(() => entries.delete(id));
+  }
+  return entries.get(id) as Promise<T>;
+};
+
 /** The pool's verified V2 contracts, read on-chain against the SDK allowlist. */
-export const resolveStakingUniv2Entry = ({
-  wallet,
-  pool,
-  account,
-}: StakingEntryArgs) =>
-  resolveUniv2PoolEntryWithClient({
-    key: normalizeStakingPoolToPoolKey(pool) as Univ2PoolKey,
-    client: createStakingReadContractClient({
-      wallet,
-      chainServerId: pool.chain_id,
-      account,
-    }),
-  });
+export const resolveStakingUniv2Entry = (args: StakingEntryArgs) =>
+  resolveEntry(args, (key, client) =>
+    resolveUniv2PoolEntryWithClient({ key: key as Univ2PoolKey, client })
+  );
 
 /** The pool's verified V3 contracts, read on-chain against the SDK allowlist. */
-export const resolveStakingUniv3Entry = ({
-  wallet,
-  pool,
-  account,
-}: StakingEntryArgs) =>
-  resolveUniv3PoolEntryWithClient({
-    key: normalizeStakingPoolToPoolKey(pool) as Univ3PoolKey,
-    client: createStakingReadContractClient({
-      wallet,
-      chainServerId: pool.chain_id,
-      account,
-    }),
-  });
+export const resolveStakingUniv3Entry = (args: StakingEntryArgs) =>
+  resolveEntry(args, (key, client) =>
+    resolveUniv3PoolEntryWithClient({ key: key as Univ3PoolKey, client })
+  );
 
 /**
  * The txs to sign for one staking action: the approvals it still needs, in
