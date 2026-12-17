@@ -8,7 +8,6 @@ import clsx from 'clsx';
 import { CANCEL_TX_TYPE, INTERNAL_REQUEST_ORIGIN } from 'consts';
 import { intToHex } from '@ethereumjs/util';
 import maxBy from 'lodash/maxBy';
-import minBy from 'lodash/minBy';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SvgPendingSpin } from 'ui/assets';
@@ -22,7 +21,12 @@ import { TransactionExplain } from './TransactionExplain';
 import { TransactionWebsite } from './TransactionWebsite';
 import { CancelTxPopup } from './CancelTxPopup';
 import { TransactionPendingTag } from './TransactionPendingTag';
-import { checkIsPendingTxGroup, findMaxGasTx } from '@/utils/tx';
+import {
+  checkIsPendingTxGroup,
+  findMaxGasTx,
+  findOriginTx,
+  isInitialTx,
+} from '@/utils/tx';
 import { useLoadTxData } from '../hooks';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { findChain } from '@/utils/chain';
@@ -65,7 +69,7 @@ export const TransactionItem = ({
   const chain = findChain({
     id: item.chainId,
   });
-  const originTx = minBy(item.txs, (tx) => tx.createdAt)!;
+  const originTx = findOriginTx(item.txs)!;
   const maxGasTx = findMaxGasTx(item.txs);
   const completedTx = item.txs.find(
     (tx) => tx.isCompleted && !tx.isSubmitFailed && !tx.isWithdrawed
@@ -576,7 +580,10 @@ export const TransactionItem = ({
                   })}
                   key={tx.hash || tx.reqId || index}
                 >
-                  <ChildrenTxText tx={tx} originTx={originTx} />
+                  <ChildrenTxText
+                    tx={tx}
+                    isInitial={isInitialTx(tx, item.txs)}
+                  />
                   <div className="ahead">
                     <>
                       {Number(tx.rawTx.gasPrice || tx.rawTx.maxFeePerGas || 0) /
