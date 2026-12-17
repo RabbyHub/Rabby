@@ -42,17 +42,6 @@ export interface StakingPositionAsset {
   usdValue: number | null;
 }
 
-export interface StakingUniv2PositionRaw {
-  pair: string;
-  lpToken: string;
-  token0: string;
-  token1: string;
-  reserve0: string;
-  reserve1: string;
-  totalSupply: string;
-  lpBalance: string;
-}
-
 export interface StakingUniv3PositionRaw {
   tokenId: string;
   token0: string;
@@ -74,7 +63,6 @@ export interface StakingPositionItem {
   supplied: StakingPositionAsset[];
   rewards: StakingPositionAsset[];
   raw?: {
-    univ2?: StakingUniv2PositionRaw;
     univ3?: StakingUniv3PositionRaw;
   };
 }
@@ -281,26 +269,7 @@ export const readStakingPositionSummary = async ({
     return {
       supplied,
       rewards: [],
-      positions: [
-        {
-          id: entry.lpToken,
-          type: 'univ2',
-          supplied,
-          rewards: [],
-          raw: {
-            univ2: {
-              pair: entry.pair,
-              lpToken: entry.lpToken,
-              token0: entry.token0,
-              token1: entry.token1,
-              reserve0: reserve0.toString(),
-              reserve1: reserve1.toString(),
-              totalSupply: totalSupply.toString(),
-              lpBalance: lpBalance.toString(),
-            },
-          },
-        },
-      ],
+      positions: [{ id: entry.lpToken, type: 'univ2', supplied, rewards: [] }],
     };
   }
 

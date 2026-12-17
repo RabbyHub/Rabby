@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import clsx from 'clsx';
 import dayjs from 'dayjs';
+import { uniqBy } from 'lodash';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
@@ -13,72 +14,44 @@ import { ExternalIcon } from '../icons';
 import type { StakingLink, StakingPool, StakingToken } from '../types';
 import { shortenStakingAddress } from '../utils/format';
 
-const getPoolLinks = (pool: StakingPool, t: TFunction) => {
-  const links: StakingLink[] = [];
+/** The protocol's site and X account, then its other links, each URL once. */
+const getPoolLinks = (pool: StakingPool, t: TFunction): StakingLink[] =>
+  uniqBy(
+    [
+      {
+        type: 'website',
+        name: t('page.staking.about.officialWebsite'),
+        url: pool.protocol.site_url || '',
+      },
+      {
+        type: 'twitter',
+        name: t('page.staking.about.twitter'),
+        url: pool.protocol.twitter_url || '',
+      },
+      ...(pool.protocol.about?.links || []),
+    ].filter((link) => link.url),
+    'url'
+  );
 
-  if (pool.protocol.site_url) {
-    links.push({
-      type: 'website',
-      name: t('page.staking.about.officialWebsite'),
-      url: pool.protocol.site_url,
-    });
-  }
-
-  if (pool.protocol.twitter_url) {
-    links.push({
-      type: 'twitter',
-      name: t('page.staking.about.twitter'),
-      url: pool.protocol.twitter_url,
-    });
-  }
-
-  if (pool.protocol.about?.links?.length) {
-    links.push(...pool.protocol.about.links);
-  }
-
-  const seen = new Set<string>();
-  return links.filter((link) => {
-    if (!link.url || seen.has(link.url)) {
-      return false;
-    }
-    seen.add(link.url);
-    return true;
-  });
-};
-
-const getTwitterHandleFromUrl = (url?: string | null) => {
-  if (!url) {
-    return '';
-  }
-
+/** `@handle` for an X profile URL, else the URL without its scheme. */
+const getLinkDisplayText = ({ url }: StakingLink) => {
   try {
-    const parsed = new URL(url);
-    const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
-    if (host !== 'twitter.com' && host !== 'x.com') {
-      return '';
+    const { hostname, pathname } = new URL(url);
+    const segment = pathname.split('/').filter(Boolean)[0] || '';
+    const handle = segment.replace(/^@/, '');
+    if (
+      ['twitter.com', 'x.com'].includes(
+        hostname.replace(/^www\./, '').toLowerCase()
+      ) &&
+      handle &&
+      !['home', 'intent', 'share', 'i'].includes(segment.toLowerCase())
+    ) {
+      return `@${handle}`;
     }
-
-    const handle = parsed.pathname.split('/').filter(Boolean)[0];
-    if (!handle) {
-      return '';
-    }
-
-    const reservedPaths = ['home', 'intent', 'share', 'i'];
-    if (reservedPaths.includes(handle.toLowerCase())) {
-      return '';
-    }
-
-    return handle.replace(/^@/, '');
   } catch {
-    return '';
+    // Not a URL: shown as is below.
   }
-};
-
-const getLinkDisplayText = (link: StakingLink) => {
-  const handle = getTwitterHandleFromUrl(link.url);
-  return handle
-    ? `@${handle}`
-    : link.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 };
 
 const getTokenAddress = (token?: StakingToken) => token?.id || '-';
