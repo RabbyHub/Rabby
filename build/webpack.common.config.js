@@ -59,7 +59,7 @@ const config = {
     'content-script': paths.rootResolve('src/content-script/index.ts'),
     pageProvider: paths.rootResolve('src/content-script/page-provider.ts'),
     ui: paths.rootResolve('src/ui/index.tsx'),
-    workspace: paths.rootResolve('src/ui/workspace/index.tsx'),
+    terminal: paths.rootResolve('src/ui/terminal/index.tsx'),
     offscreen: paths.rootResolve('src/offscreen/scripts/offscreen.ts'),
   },
   output: {
@@ -207,9 +207,9 @@ const config = {
     }),
     new HtmlWebpackPlugin({
       inject: true,
-      template: paths.workspaceHtml,
-      chunks: ['workspace'],
-      filename: 'workspace.html',
+      template: paths.terminalHtml,
+      chunks: ['terminal'],
+      filename: 'terminal.html',
     }),
     new HtmlWebpackPlugin({
       inject: true,

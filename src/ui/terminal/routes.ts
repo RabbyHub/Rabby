@@ -21,17 +21,17 @@ import {
   RcIconSwapCC,
   RcIconTransferSettingsCC,
   RcIconWrapCC,
-} from 'ui/assets/workspace';
+} from 'ui/assets/terminal';
 
 type SvgIcon = FC<SVGProps<SVGSVGElement>>;
 
 /**
- * One route of the workspace. A page lives in `pages/`, in a folder that
+ * One route of the terminal. A page lives in `pages/`, in a folder that
  * follows its path (`/trade/swap` is `pages/Trade/Swap`), and is loaded on
  * demand: `component: lazy(() => import('./pages/Trade/Swap'))`. Until it is
  * built, `component` stays unset and the route shows a placeholder.
  */
-export type WorkspacePage = {
+export type TerminalPage = {
   path: string;
   labelKey: string;
   Icon?: SvgIcon;
@@ -39,17 +39,17 @@ export type WorkspacePage = {
 };
 
 /** A primary section: one page, or a row of tabs with a page each. */
-export type WorkspaceSection = WorkspacePage & {
+export type TerminalSection = TerminalPage & {
   tabs?: {
     labelKey: string;
-    pages: WorkspacePage[];
+    pages: TerminalPage[];
   };
 };
 
 /** Colors of the icon tiles in the More list. */
 export type MoreIconTone = 'brand' | 'orange' | 'green' | 'blue' | 'neutral';
 
-export type MorePage = WorkspacePage & {
+export type MorePage = TerminalPage & {
   Icon: SvgIcon;
   /** Unset for a full-color icon, which is drawn without a tile. */
   tone?: MoreIconTone;
@@ -64,72 +64,72 @@ export type MorePageGroup = {
 export const DEFAULT_PATH = '/assets';
 export const MORE_PATH = '/more';
 
-const TRADE_TABS: WorkspacePage[] = [
+const TRADE_TABS: TerminalPage[] = [
   {
     path: '/trade/swap',
-    labelKey: 'page.workspace.trade.swap',
+    labelKey: 'page.terminal.trade.swap',
     Icon: RcIconSwapCC,
   },
   {
     path: '/trade/bridge',
-    labelKey: 'page.workspace.trade.bridge',
+    labelKey: 'page.terminal.trade.bridge',
     Icon: RcIconBridgeCC,
   },
   {
     path: '/trade/dust',
-    labelKey: 'page.workspace.trade.dust',
+    labelKey: 'page.terminal.trade.dust',
     Icon: RcIconDustCC,
   },
   {
     path: '/trade/wrap',
-    labelKey: 'page.workspace.trade.wrap',
+    labelKey: 'page.terminal.trade.wrap',
     Icon: RcIconWrapCC,
   },
 ];
 
-const SECURITY_TABS: WorkspacePage[] = [
+const SECURITY_TABS: TerminalPage[] = [
   {
     path: '/security/signatures',
-    labelKey: 'page.workspace.security.signatures',
+    labelKey: 'page.terminal.security.signatures',
     Icon: RcIconSignatureCC,
   },
   {
     path: '/security/transfer-settings',
-    labelKey: 'page.workspace.security.transferSettings',
+    labelKey: 'page.terminal.security.transferSettings',
     Icon: RcIconTransferSettingsCC,
   },
   {
     path: '/security/approvals',
-    labelKey: 'page.workspace.security.approvals',
+    labelKey: 'page.terminal.security.approvals',
     Icon: RcIconApprovalsCC,
   },
   {
     path: '/security/delegations',
-    labelKey: 'page.workspace.security.delegations',
+    labelKey: 'page.terminal.security.delegations',
     Icon: RcIconDelegationsCC,
   },
   {
     path: '/security/quantum-migration',
-    labelKey: 'page.workspace.security.quantumMigration',
+    labelKey: 'page.terminal.security.quantumMigration',
     Icon: RcIconQuantumMigrationCC,
   },
 ];
 
 /** The header's navigation, in order. */
-export const PRIMARY_NAV: WorkspaceSection[] = [
-  { path: '/assets', labelKey: 'page.workspace.nav.assets' },
+export const PRIMARY_NAV: TerminalSection[] = [
+  { path: '/assets', labelKey: 'page.terminal.nav.assets' },
   {
     path: '/trade',
-    labelKey: 'page.workspace.nav.trade',
-    tabs: { labelKey: 'page.workspace.trade.label', pages: TRADE_TABS },
+    labelKey: 'page.terminal.nav.trade',
+    tabs: { labelKey: 'page.terminal.trade.label', pages: TRADE_TABS },
   },
-  { path: '/perps', labelKey: 'page.workspace.nav.perps' },
+  { path: '/perps', labelKey: 'page.terminal.nav.perps' },
   {
     path: '/security',
-    labelKey: 'page.workspace.nav.security',
-    tabs: { labelKey: 'page.workspace.security.label', pages: SECURITY_TABS },
+    labelKey: 'page.terminal.nav.security',
+    tabs: { labelKey: 'page.terminal.security.label', pages: SECURITY_TABS },
   },
-  { path: '/dapps', labelKey: 'page.workspace.nav.dapps' },
+  { path: '/dapps', labelKey: 'page.terminal.nav.dapps' },
 ];
 
 /** The More page's list, reached from the header's More button. */
@@ -139,24 +139,24 @@ export const MORE_GROUPS: MorePageGroup[] = [
     pages: [
       {
         path: '/more/add-wallet',
-        labelKey: 'page.workspace.more.addWallet',
+        labelKey: 'page.terminal.more.addWallet',
         Icon: RcIconAddWalletCC,
         tone: 'brand',
       },
       {
         path: '/more/addresses',
-        labelKey: 'page.workspace.more.addresses',
+        labelKey: 'page.terminal.more.addresses',
         Icon: RcIconAddressesCC,
         tone: 'brand',
       },
       {
         path: '/more/multisig',
-        labelKey: 'page.workspace.more.multisig',
+        labelKey: 'page.terminal.more.multisig',
         Icon: RcIconSafe,
       },
       {
         path: '/more/gas-top-up',
-        labelKey: 'page.workspace.more.gasTopUp',
+        labelKey: 'page.terminal.more.gasTopUp',
         Icon: RcIconGasTopUpCC,
         tone: 'orange',
       },
@@ -164,53 +164,53 @@ export const MORE_GROUPS: MorePageGroup[] = [
   },
   {
     key: 'settings',
-    titleKey: 'page.workspace.more.settings',
+    titleKey: 'page.terminal.more.settings',
     pages: [
       {
         path: '/more/auto-lock',
-        labelKey: 'page.workspace.more.autoLock',
+        labelKey: 'page.terminal.more.autoLock',
         Icon: RcIconAutoLockCC,
         tone: 'orange',
       },
       {
         path: '/more/change-password',
-        labelKey: 'page.workspace.more.changePassword',
+        labelKey: 'page.terminal.more.changePassword',
         Icon: RcIconChangePasswordCC,
         tone: 'orange',
       },
       {
         path: '/more/language',
-        labelKey: 'page.workspace.more.language',
+        labelKey: 'page.terminal.more.language',
         Icon: RcIconLanguageCC,
         tone: 'green',
       },
       {
         path: '/more/currency',
-        labelKey: 'page.workspace.more.currency',
+        labelKey: 'page.terminal.more.currency',
         Icon: RcIconCurrencyCC,
         tone: 'green',
       },
       {
         path: '/more/support',
-        labelKey: 'page.workspace.more.support',
+        labelKey: 'page.terminal.more.support',
         Icon: RcIconSupportCC,
         tone: 'blue',
       },
       {
         path: '/more/connected-sites',
-        labelKey: 'page.workspace.more.connectedSites',
+        labelKey: 'page.terminal.more.connectedSites',
         Icon: RcIconConnectedSitesCC,
         tone: 'brand',
       },
       {
         path: '/more/networks',
-        labelKey: 'page.workspace.more.networks',
+        labelKey: 'page.terminal.more.networks',
         Icon: RcIconNetworksCC,
         tone: 'brand',
       },
       {
         path: '/more/preferences',
-        labelKey: 'page.workspace.more.preferences',
+        labelKey: 'page.terminal.more.preferences',
         Icon: RcIconPreferencesCC,
         tone: 'neutral',
       },

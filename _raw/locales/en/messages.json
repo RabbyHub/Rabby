@@ -4624,7 +4624,7 @@
       "approvalsCount": "{{count}} approvals",
       "approvalsCount_one": "{{count}} approval"
     },
-    "workspace": {
+    "terminal": {
       "brand": "Secure Terminal",
       "addressSwitcher": {
         "label": "Switch address",

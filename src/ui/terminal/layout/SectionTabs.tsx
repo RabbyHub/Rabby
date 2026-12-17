@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
-import type { WorkspacePage } from '../routes';
+import type { TerminalPage } from '../routes';
 
 /** The row of tabs of a section that has them (Trade, Security). */
 export const SectionTabs = ({
@@ -9,7 +9,7 @@ export const SectionTabs = ({
   pages,
 }: {
   labelKey: string;
-  pages: WorkspacePage[];
+  pages: TerminalPage[];
 }) => {
   const { t } = useTranslation();
 

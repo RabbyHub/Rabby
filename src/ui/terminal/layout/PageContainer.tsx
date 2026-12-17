@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn } from '@/ui/utils/cn';
 
-/** The workspace's content column, shared by the header and every page. */
+/** The terminal's content column, shared by the header and every page. */
 export const PageContainer = ({
   className,
   children,

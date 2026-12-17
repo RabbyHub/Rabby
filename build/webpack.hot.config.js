@@ -229,14 +229,14 @@ const uiConfig = {
           `webpack-hot-middleware/client?path=http://localhost:${devPort}/__webpack_hmr&timeout=20000&reload=true`,
           paths.rootResolve('src/ui/index.tsx'),
         ],
-        workspace: [
+        terminal: [
           `webpack-hot-middleware/client?path=http://localhost:${devPort}/__webpack_hmr&timeout=20000&reload=true`,
-          paths.rootResolve('src/ui/workspace/index.tsx'),
+          paths.rootResolve('src/ui/terminal/index.tsx'),
         ],
       }
     : {
         ui: paths.rootResolve('src/ui/index.tsx'),
-        workspace: paths.rootResolve('src/ui/workspace/index.tsx'),
+        terminal: paths.rootResolve('src/ui/terminal/index.tsx'),
       },
   module: {
     rules: [
@@ -342,9 +342,9 @@ const uiConfig = {
     }),
     new HtmlWebpackPlugin({
       inject: true,
-      template: paths.workspaceHtml,
-      chunks: ['workspace'],
-      filename: 'workspace.html',
+      template: paths.terminalHtml,
+      chunks: ['terminal'],
+      filename: 'terminal.html',
     }),
   ].filter(Boolean),
 };

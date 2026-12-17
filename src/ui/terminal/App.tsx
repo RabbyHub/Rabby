@@ -7,17 +7,17 @@ import { PagePlaceholder } from './components/PagePlaceholder';
 import { MoreSidebar } from './layout/MoreSidebar';
 import { PageContainer } from './layout/PageContainer';
 import { SectionTabs } from './layout/SectionTabs';
-import { WorkspaceLayout } from './layout/WorkspaceLayout';
+import { TerminalLayout } from './layout/TerminalLayout';
 import {
   DEFAULT_PATH,
   MORE_PATH,
   MORE_PAGES,
   PRIMARY_NAV,
-  WorkspacePage,
+  TerminalPage,
 } from './routes';
 
 /** A route's page, or a placeholder while the page is not built. */
-const RoutePage = ({ page }: { page: WorkspacePage }) => {
+const RoutePage = ({ page }: { page: TerminalPage }) => {
   const { t } = useTranslation();
   const Page = page.component;
 
@@ -34,7 +34,7 @@ const RoutePage = ({ page }: { page: WorkspacePage }) => {
 };
 
 /** One of the given pages by path; any other path opens the first. */
-const PageSwitch = ({ pages }: { pages: WorkspacePage[] }) => (
+const PageSwitch = ({ pages }: { pages: TerminalPage[] }) => (
   <Switch>
     {pages.map((page) => (
       <Route key={page.path} path={page.path}>
@@ -52,7 +52,7 @@ const walletController = (wallet as unknown) as WalletController;
 export const App = () => (
   <WalletProvider wallet={walletController}>
     <HashRouter>
-      <WorkspaceLayout>
+      <TerminalLayout>
         <Switch>
           {PRIMARY_NAV.map((section) => (
             <Route key={section.path} path={section.path}>
@@ -79,7 +79,7 @@ export const App = () => (
           </Route>
           <Redirect to={DEFAULT_PATH} />
         </Switch>
-      </WorkspaceLayout>
+      </TerminalLayout>
     </HashRouter>
   </WalletProvider>
 );

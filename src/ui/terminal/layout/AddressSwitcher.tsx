@@ -92,7 +92,7 @@ const AddressSwitcherMenu = () => {
     if (currentAccount && isSameAccount(account, currentAccount)) return;
     // The background rejects any pending approval when the account changes.
     dispatch.account.changeAccountAsync(account).catch((error) => {
-      console.error('[workspace] failed to switch address', error);
+      console.error('[terminal] failed to switch address', error);
     });
   });
 
@@ -107,7 +107,7 @@ const AddressSwitcherMenu = () => {
         type="button"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={t('page.workspace.addressSwitcher.trigger', { name })}
+        aria-label={t('page.terminal.addressSwitcher.trigger', { name })}
         onClick={() => setOpen((value) => !value)}
         className="group flex min-h-[36px] max-w-full min-w-0 items-center gap-[7px] rounded-[8px] bg-r-neutral-card-1 px-10 py-6 text-r-neutral-title-1 hover:bg-r-neutral-line aria-expanded:bg-r-neutral-line"
       >
@@ -138,11 +138,11 @@ const AddressSwitcherMenu = () => {
         <div
           id={menuId}
           role="group"
-          aria-label={t('page.workspace.addressSwitcher.label')}
+          aria-label={t('page.terminal.addressSwitcher.label')}
           className="absolute top-[calc(100%+8px)] right-0 z-[80] flex w-[368px] max-w-[calc(100vw-16px)] flex-col rounded-[12px] border border-solid border-r-neutral-line bg-r-neutral-bg-2 p-10"
         >
           <div className="px-4 pb-8 text-12 leading-[16px] text-r-neutral-foot">
-            {t('page.workspace.addressSwitcher.label')}
+            {t('page.terminal.addressSwitcher.label')}
           </div>
           <ul
             ref={listRef}
@@ -175,7 +175,7 @@ const AccountIcon = ({
   account: Account;
   className?: string;
 }) => {
-  // The workspace is always dark, whatever the theme setting.
+  // The terminal is always dark, whatever the theme setting.
   const icon = useBrandIcon({ ...account, darkTheme: true });
   return (
     <img
@@ -202,8 +202,8 @@ const AccountRow = ({
   const name = account.alianName || ellipsis(account.address);
   const pinLabel = t(
     pinned
-      ? 'page.workspace.addressSwitcher.unpin'
-      : 'page.workspace.addressSwitcher.pin',
+      ? 'page.terminal.addressSwitcher.unpin'
+      : 'page.terminal.addressSwitcher.pin',
     { name }
   );
 

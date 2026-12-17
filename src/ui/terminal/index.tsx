@@ -22,7 +22,7 @@ ConfigProvider.config({
 });
 
 const logError = (step: string) => (error: unknown) => {
-  console.error(`[workspace] ${step} failed`, error);
+  console.error(`[terminal] ${step} failed`, error);
 };
 
 // The navigation needs nothing from the background, so the page renders at

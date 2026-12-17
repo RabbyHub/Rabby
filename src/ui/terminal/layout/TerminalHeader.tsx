@@ -2,12 +2,12 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router-dom';
 import IconRabby from 'ui/assets/rabby.svg';
-import { RcIconMoreCC } from 'ui/assets/workspace';
+import { RcIconMoreCC } from 'ui/assets/terminal';
 import { DEFAULT_PATH, MORE_PATH, PRIMARY_NAV } from '../routes';
 import { AddressSwitcher } from './AddressSwitcher';
 import { PageContainer } from './PageContainer';
 
-export const WorkspaceHeader = () => {
+export const TerminalHeader = () => {
   const { t } = useTranslation();
 
   return (
@@ -19,13 +19,13 @@ export const WorkspaceHeader = () => {
         >
           <img src={IconRabby} alt="" className="h-[26px] w-[30px] shrink-0" />
           <span className="truncate text-[16px] leading-[20px] font-semibold tracking-[-0.02em]">
-            {t('page.workspace.brand')}
+            {t('page.terminal.brand')}
           </span>
         </Link>
 
         <div className="flex items-center gap-8">
           <nav
-            aria-label={t('page.workspace.nav.label')}
+            aria-label={t('page.terminal.nav.label')}
             className="flex items-center gap-2 rounded-full bg-r-neutral-card-1 px-[5px] py-[2px]"
           >
             {PRIMARY_NAV.map((item) => (
@@ -40,8 +40,8 @@ export const WorkspaceHeader = () => {
           </nav>
           <NavLink
             to={MORE_PATH}
-            aria-label={t('page.workspace.nav.more')}
-            title={t('page.workspace.nav.more')}
+            aria-label={t('page.terminal.nav.more')}
+            title={t('page.terminal.nav.more')}
             className="grid h-[36px] w-[36px] place-items-center rounded-[8px] text-r-neutral-foot hover:bg-r-neutral-card-1 hover:text-r-neutral-title-1 aria-[current=page]:bg-rb-brand-light-1 aria-[current=page]:text-r-neutral-title-1"
           >
             <RcIconMoreCC className="h-18 w-18" />

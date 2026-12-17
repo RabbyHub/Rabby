@@ -18,7 +18,7 @@ export const MoreSidebar = () => {
 
   return (
     <nav
-      aria-label={t('page.workspace.more.label')}
+      aria-label={t('page.terminal.more.label')}
       className="flex flex-col gap-10 rounded-[16px] bg-r-neutral-card-1 p-8"
     >
       {MORE_GROUPS.map((group) => (
