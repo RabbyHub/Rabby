@@ -96,22 +96,24 @@ export const stakingFiltersQueryOptions = (address: string | undefined) =>
 
 export const stakingPoolQueryOptions = (
   address: string | undefined,
-  poolId: string
+  poolId: string | undefined
 ) =>
   queryOptions({
     queryKey: createQueryKey('stakingPool', { address }, { poolId }),
     queryFn: () =>
-      wallet.openapi.getStakingPool({ pool_id: poolId, user_addr: address }),
+      wallet.openapi.getStakingPool({ pool_id: poolId!, user_addr: address }),
     select: selectPool,
+    enabled: !!poolId,
   });
 
 export const stakingCurveQueryOptions = (
-  poolId: string,
+  poolId: string | undefined,
   metric: StakingPoolCurveMetric
 ) =>
   queryOptions({
     queryKey: createQueryKey('stakingPoolCurve', {}, { poolId, metric }),
     queryFn: () =>
-      wallet.openapi.getStakingPoolCurve({ pool_id: poolId, metric }),
+      wallet.openapi.getStakingPoolCurve({ pool_id: poolId!, metric }),
     select: normalizeStakingPoolCurve,
+    enabled: !!poolId,
   });

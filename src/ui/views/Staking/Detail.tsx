@@ -5,6 +5,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Button, Empty, message } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
@@ -41,9 +42,6 @@ import type { StakingAction } from './components/DetailPortfolioSection';
 import { SecurityTab } from './components/DetailSecuritySection';
 import { DetailSummary } from './components/DetailSummarySection';
 import { getDisplayProtocol } from './components/ListSections';
-import { useStakingFilters } from './hooks/useStakingFilters';
-import { useStakingPoolCurve } from './hooks/useStakingPoolCurve';
-import { useStakingPoolDetail } from './hooks/useStakingPoolDetail';
 import { useStakingPendingActions } from './hooks/useStakingPendingActions';
 import type { StakingUniv3RangeBps } from './hooks/useStakingPendingActions';
 import { useStakingPositionSummary } from './hooks/useStakingPositionSummary';
@@ -54,6 +52,11 @@ import type {
   StakingProtocol,
 } from './types';
 import { useStakingMiniSign } from './hooks/useStakingMiniSign';
+import {
+  stakingCurveQueryOptions,
+  stakingFiltersQueryOptions,
+  stakingPoolQueryOptions,
+} from './queries';
 import { normalizeStakingPoolToPoolKey } from './utils/poolKey';
 import {
   buildStakingMiniSignTxs,
@@ -102,20 +105,21 @@ const StakingDetail = () => {
   const [localUniv3Ranges, setLocalUniv3Ranges] = useState<
     Record<string, StakingUniv3RangeBps>
   >({});
-  const { data: filters } = useStakingFilters();
+  const { data: filters } = useQuery(
+    stakingFiltersQueryOptions(account?.address)
+  );
   const {
     data: pool,
-    loading: detailLoading,
+    isFetching: detailFetching,
     error: detailError,
-    refresh: refreshDetail,
-    refreshAsync: refreshDetailAsync,
-  } = useStakingPoolDetail(poolId);
+    refetch: refetchDetail,
+  } = useQuery(stakingPoolQueryOptions(account?.address, poolId));
   const {
     data: curve = [],
-    loading: curveLoading,
+    isPending: curvePending,
     error: curveError,
-    refreshAsync: refreshCurveAsync,
-  } = useStakingPoolCurve(poolId, metric);
+    refetch: refetchCurve,
+  } = useQuery(stakingCurveQueryOptions(poolId, metric));
 
   const protocolMap = useMemo(
     () =>
@@ -162,8 +166,8 @@ const StakingDetail = () => {
     pool: visualPool,
     account,
     positionSummary,
-    refreshDetailAsync,
-    refreshCurveAsync,
+    refreshDetailAsync: refetchDetail,
+    refreshCurveAsync: refetchCurve,
     refreshPositionAsync,
     onMintedUniv3TokenId: handleMintedUniv3TokenId,
   });
@@ -297,8 +301,8 @@ const StakingDetail = () => {
   }, [
     activeTab,
     curve.length,
-    curveLoading,
-    detailLoading,
+    curvePending,
+    detailFetching,
     displayedTab,
     positionLoading,
     positionSummary,
@@ -485,7 +489,7 @@ const StakingDetail = () => {
         {t('page.staking.title')}
       </PageHeader>
 
-      {detailLoading && !visualPool ? (
+      {detailFetching && !visualPool ? (
         <div className="px-[20px] py-[10px]">
           <div className="staking-detail-loading-skeleton h-[44px] w-[180px] rounded-[8px]" />
           <div className="staking-detail-loading-skeleton mt-[16px] h-[24px] w-full rounded-[8px]" />
@@ -497,7 +501,7 @@ const StakingDetail = () => {
             <DetailSummary
               pool={visualPool}
               curve={curve}
-              curveLoading={curveLoading}
+              curveLoading={curvePending}
               metric={metric}
               setMetric={setMetric}
             />
@@ -588,7 +592,7 @@ const StakingDetail = () => {
       ) : detailError ? (
         <div className="pt-[56px] flex flex-col items-center">
           <Empty description={t('page.staking.error.failedLoadPool')} />
-          <Button className="mt-[12px]" onClick={refreshDetail}>
+          <Button className="mt-[12px]" onClick={() => refetchDetail()}>
             {t('page.staking.actions.retry')}
           </Button>
         </div>

@@ -188,7 +188,7 @@ export const useStakingPendingActions = ({
   pool?: StakingPool;
   account?: Account | null;
   positionSummary?: StakingPositionSummary;
-  refreshDetailAsync: () => Promise<StakingPool | undefined>;
+  refreshDetailAsync: () => Promise<unknown>;
   refreshCurveAsync?: () => Promise<unknown>;
   refreshPositionAsync: () => Promise<StakingPositionSummary | undefined>;
   onMintedUniv3TokenId: (tokenId: string, range?: StakingUniv3RangeBps) => void;
