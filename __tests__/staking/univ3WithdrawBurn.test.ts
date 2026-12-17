@@ -256,7 +256,6 @@ describe('Univ3 withdraw burn handling', () => {
       {
         supplied: [],
         rewards: [],
-        positionsCount: 0,
         positions: [],
       }
     );

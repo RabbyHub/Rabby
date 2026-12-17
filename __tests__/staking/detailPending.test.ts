@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-var-requires -- jest.mock factories load the shared harness */
 import { ERC4626_ABI } from '@rabby-wallet/staking-sdk';
+import { toFunctionSelector } from 'viem';
 import type { Abi } from 'viem';
 
 import { USER, env, setAllowance, storedPendingActions } from './harness/env';
@@ -26,6 +27,7 @@ import {
 import {
   ADDR,
   POOL_ID,
+  V3_IN_RANGE,
   V3_WITH_FEES,
   setupSusds,
   setupUniv3,
@@ -53,6 +55,8 @@ const topic = (value: string | bigint) =>
   `0x${BigInt(value).toString(16).padStart(64, '0')}`;
 
 /** An ERC721 Transfer log of the Uniswap V3 position manager. */
+const POSITIONS = toFunctionSelector('positions(uint256)');
+
 const nftTransfer = (from: string, to: string, tokenId: string) => ({
   address: ADDR.V3_NPM,
   topics: [TRANSFER, topic(from), topic(to), topic(tokenId)],
@@ -188,6 +192,32 @@ describe('Staking detail: pending actions', () => {
     // The card shows the range the deposit chose, not one read back.
     expect(hasText('page.staking.portfolio.priceRange: 0%~+20%')).toBe(true);
     expect(elementsWithText(SUPPLIED)).toHaveLength(1);
+  });
+
+  test('a V3 deposit polls the position until its liquidity grows', async () => {
+    setupUniv3();
+    await openDetail(Detail, POOL_ID.UNIV3, { holding: true });
+    await openSheetFrom(DEPOSIT, 0);
+    typeInto(sheetInputs()[0], '500');
+    await settle(100);
+    await submitSheet(DEPOSIT);
+    const factoryReads = env.chain.readCount({ to: ADDR.V3_FACTORY });
+    const positionReads = () =>
+      env.chain.readCount({ to: ADDR.V3_NPM, selector: POSITIONS });
+
+    landTx({ status: '0x1', to: ADDR.V3_NPM, logs: [] });
+    const before = positionReads();
+    await settle(9_000);
+    expect(hasText(PENDING)).toBe(true);
+    expect(positionReads()).toBeGreaterThan(before);
+    // Polling re-reads positions, not the pool's verified addresses.
+    expect(env.chain.readCount({ to: ADDR.V3_FACTORY })).toBe(factoryReads);
+
+    setupUniv3({
+      positions: [{ ...V3_IN_RANGE, liquidity: V3_IN_RANGE.liquidity * 2n }],
+    });
+    await waitFor(() => hasText(SUCCEED), { what: 'succeed', timeout: 10_000 });
+    expect(storedPendingActions(POOL_ID.UNIV3)).toEqual([]);
   });
 
   test('a full V3 withdraw resolves from the burn log of its receipt', async () => {

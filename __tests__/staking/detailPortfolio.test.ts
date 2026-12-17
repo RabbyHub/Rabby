@@ -164,13 +164,13 @@ describe('Staking detail: portfolio', () => {
     // ownerOf, positions and a static collect per position.
     expect(env.chain.readCount({ to: ADDR.V3_NPM })).toBeLessThanOrEqual(6);
     expect(apiCalls('getStakingPool')).toBeLessThanOrEqual(1);
-    // Two tokens, currently fetched 10 times.
-    expect(apiCalls('getToken')).toBeLessThanOrEqual(10);
+    // Two tokens, fetched once each.
+    expect(apiCalls('getToken')).toBeLessThanOrEqual(2);
 
     // An idle page does not poll.
     await settle(120_000);
     expect(env.chain.readCount()).toBeLessThanOrEqual(13);
-    expect(apiCalls('getToken')).toBeLessThanOrEqual(10);
+    expect(apiCalls('getToken')).toBeLessThanOrEqual(2);
     expect(apiCalls('getStakingPool')).toBeLessThanOrEqual(1);
     expect(apiCalls('getStakingPoolCurve')).toBeLessThanOrEqual(1);
   });
