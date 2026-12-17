@@ -1,0 +1,142 @@
+/* Rabby Web design system, from the Figma file "Rabby-web2026" (the spec
+   section: color system, typography, layout, components).
+
+   Loaded only by the terminal entry (src/ui/terminal/index.tsx), so these
+   variables exist on terminal.html and nowhere else. They do not touch the
+   extension's --r-* / --rb-* variables. The page is always dark, so there is
+   one set of values.
+
+   Names follow the Figma variables with a term- prefix (Figma `card-bg-Large`
+   is --term-card-bg-large). The Tailwind classes for them are defined in
+   ./tailwind-theme.css. */
+:root {
+  /* -------------------- Colors (38) -------------------- */
+
+  /* Brand: one RGB, levels by opacity */
+  --term-brand-1: #4c65ff1f; /* 12%, tag / card background */
+  --term-brand-2: #4c65ff40; /* 25%, tag / card background */
+  --term-brand-disable: #4c65ff66; /* 40%, tag / card background, disabled */
+  --term-brand-4: #4c65ffb2; /* 70%, secondary button, icon */
+  --term-brand-default: #4c65ff; /* primary button, icon, selected */
+
+  /* Text */
+  --term-title-1: #eef2fb; /* title */
+  --term-text-body: #c1c6de; /* body */
+  --term-text-foot: #6e738c; /* secondary body */
+  --term-text-sec: #525569; /* secondary, supporting info, icon */
+  --term-text-info: #353845; /* placeholder, extra info */
+
+  /* Background & card. Nested cards still use card-bg-large and
+     line-card-lg; card-bg-small and line-card-sm are only for cards, tags,
+     inputs and small elements that must stand out. */
+  --term-bg-1: #18181c; /* product background */
+  --term-card-bg-large: #e8ebf808; /* level-1 / large card */
+  --term-card-bg-medium: #e8ebf80a; /* level-2 / medium card */
+  --term-card-bg-small: #e8ebf80d; /* level-3 / small card */
+  --term-card-bg-input: #0000001a; /* input, dropdown and other input fields */
+
+  /* Line */
+  --term-line-card-lg: #8ba1fe0d; /* large card border */
+  --term-line-card-sm: #8ba1fe1a; /* small card / input / tag border */
+  --term-line: #8ba1fe1a; /* divider */
+
+  /* Red: errors and warnings */
+  --term-red-bg-1: #ff453a1a;
+  --term-red-bg-2: #ff453a33;
+  --term-red-disable: #ff453a66;
+  --term-red-4: #ff453ad9;
+  --term-red-default: #ff453a;
+
+  /* Orange: cautions and states that need attention */
+  --term-orange-bg-1: #ff9f0a1a;
+  --term-orange-bg-2: #ff9f0a3d;
+  --term-orange-disable: #ff9f0a70;
+  --term-orange-4: #ff9f0ab2;
+  --term-orange-default: #ff9f0a;
+
+  /* Green: positive states */
+  --term-green-bg-1: #58c66924;
+  --term-green-bg-2: #58c66945;
+  --term-green-disable: #58c66966;
+  --term-green-4: #58c669cc;
+  --term-green-default: #58c669;
+
+  /* Blue: clickable and in-progress states */
+  --term-blue-bg-1: #0a84ff24;
+  --term-blue-bg-2: #0a84ff45;
+  --term-blue-disable: #0a84ff66;
+  --term-blue-4: #0a84ffb2;
+  --term-blue-default: #0a84ff;
+
+  /* -------------------- Typography -------------------- */
+
+  /* SF Pro Rounded is not bundled: it renders only where it is installed;
+     elsewhere the system font applies. */
+  --term-font-family: 'SF Pro Rounded', ui-rounded, -apple-system,
+    BlinkMacSystemFont, 'Helvetica Neue', Roboto, sans-serif;
+  --term-font-weight-regular: 400;
+  --term-font-weight-medium: 500;
+  --term-font-weight-bold: 700;
+
+  /* Small text, tags */
+  --term-font-size-tag-label: 10px;
+  --term-line-height-tag-label: 12px;
+  --term-font-size-caption-1: 12px;
+  --term-line-height-caption-1: 16px;
+  --term-font-size-caption-2: 13px;
+  --term-line-height-caption-2: 16px;
+  /* Body */
+  --term-font-size-body-14: 14px;
+  --term-line-height-body-14: 18px;
+  --term-font-size-body-16: 16px;
+  --term-line-height-body-16: 20px;
+  /* Section titles, subtitles; large body text */
+  --term-font-size-subtitle-17: 17px;
+  --term-line-height-subtitle-17: 22px;
+  --term-font-size-subtitle-18: 18px;
+  --term-line-height-subtitle-18: 22px;
+  /* Titles, figures */
+  --term-font-size-title-20: 20px;
+  --term-line-height-title-20: 24px;
+  --term-font-size-title-22: 22px;
+  --term-line-height-title-22: 28px;
+  --term-font-size-title-24: 24px;
+  --term-line-height-title-24: 28px;
+  /* Data display */
+  --term-font-size-data-28: 28px;
+  --term-line-height-data-28: 32px;
+  --term-font-size-data-36: 36px;
+  --term-line-height-data-36: 44px;
+
+  /* -------------------- Layout -------------------- */
+
+  /* The product panel (--term-bg-1) sits on --term-page-bg, inset on every
+     side, with rounded corners. */
+  --term-page-bg: #f5f7ff;
+  --term-page-inset: 20px;
+  --term-radius-page: 20px;
+  /* Content area, centered in the panel: 1316px, or 70% of the panel from
+     a 1920px-wide window on. Perps is exempt. The percentage resolves
+     against the element that uses the variable. */
+  --term-content-width: max(1316px, 70%);
+  --term-grid-columns: 12;
+  --term-grid-gap: 20px;
+  --term-grid-padding: 20px;
+
+  /* -------------------- Components -------------------- */
+
+  /* Card: background --term-card-bg-large, border --term-line-card-lg */
+  --term-radius-card: 12px;
+  --term-card-padding-x: 16px;
+  --term-card-gap: 12px; /* between cards in a group */
+  --term-card-gap-compact: 8px;
+  /* Small elements inside a card (tab, tag, input) */
+  --term-radius-element: 8px;
+  --term-element-padding-x: 12px;
+
+  /* List */
+  --term-list-row-height: 52px;
+  --term-list-row-padding-x: 12px;
+  --term-list-row-gap: 4px;
+  --term-list-icon-size: 32px;
+}

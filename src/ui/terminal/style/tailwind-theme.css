@@ -1,0 +1,93 @@
+/* Tailwind classes for the terminal design tokens in ./tokens.css, imported
+   at the end of src/ui/style/tailwind.css (after its `--text-*: initial`).
+
+   Every value is a var() with no fallback: the variables exist only on the
+   terminal page, so a term- class used anywhere else sets nothing. Use them
+   only under src/ui/terminal.
+
+   Colors:  bg-term-card-bg-large, text-term-title-1, border-term-line-card-lg ...
+   Type:    text-term-body-14 (size and line height) with font-medium etc.,
+            font-term (family)
+   Radius:  rounded-term-page, rounded-term-card, rounded-term-element
+
+   New keys must also be registered in src/ui/utils/cn.ts. */
+@theme inline {
+  --color-term-brand-1: var(--term-brand-1);
+  --color-term-brand-2: var(--term-brand-2);
+  --color-term-brand-disable: var(--term-brand-disable);
+  --color-term-brand-4: var(--term-brand-4);
+  --color-term-brand-default: var(--term-brand-default);
+
+  --color-term-title-1: var(--term-title-1);
+  --color-term-text-body: var(--term-text-body);
+  --color-term-text-foot: var(--term-text-foot);
+  --color-term-text-sec: var(--term-text-sec);
+  --color-term-text-info: var(--term-text-info);
+
+  --color-term-bg-1: var(--term-bg-1);
+  --color-term-card-bg-large: var(--term-card-bg-large);
+  --color-term-card-bg-medium: var(--term-card-bg-medium);
+  --color-term-card-bg-small: var(--term-card-bg-small);
+  --color-term-card-bg-input: var(--term-card-bg-input);
+
+  --color-term-line-card-lg: var(--term-line-card-lg);
+  --color-term-line-card-sm: var(--term-line-card-sm);
+  --color-term-line: var(--term-line);
+
+  --color-term-red-bg-1: var(--term-red-bg-1);
+  --color-term-red-bg-2: var(--term-red-bg-2);
+  --color-term-red-disable: var(--term-red-disable);
+  --color-term-red-4: var(--term-red-4);
+  --color-term-red-default: var(--term-red-default);
+
+  --color-term-orange-bg-1: var(--term-orange-bg-1);
+  --color-term-orange-bg-2: var(--term-orange-bg-2);
+  --color-term-orange-disable: var(--term-orange-disable);
+  --color-term-orange-4: var(--term-orange-4);
+  --color-term-orange-default: var(--term-orange-default);
+
+  --color-term-green-bg-1: var(--term-green-bg-1);
+  --color-term-green-bg-2: var(--term-green-bg-2);
+  --color-term-green-disable: var(--term-green-disable);
+  --color-term-green-4: var(--term-green-4);
+  --color-term-green-default: var(--term-green-default);
+
+  --color-term-blue-bg-1: var(--term-blue-bg-1);
+  --color-term-blue-bg-2: var(--term-blue-bg-2);
+  --color-term-blue-disable: var(--term-blue-disable);
+  --color-term-blue-4: var(--term-blue-4);
+  --color-term-blue-default: var(--term-blue-default);
+
+  --color-term-page-bg: var(--term-page-bg);
+
+  --font-term: var(--term-font-family);
+
+  --text-term-tag-label: var(--term-font-size-tag-label);
+  --text-term-tag-label--line-height: var(--term-line-height-tag-label);
+  --text-term-caption-1: var(--term-font-size-caption-1);
+  --text-term-caption-1--line-height: var(--term-line-height-caption-1);
+  --text-term-caption-2: var(--term-font-size-caption-2);
+  --text-term-caption-2--line-height: var(--term-line-height-caption-2);
+  --text-term-body-14: var(--term-font-size-body-14);
+  --text-term-body-14--line-height: var(--term-line-height-body-14);
+  --text-term-body-16: var(--term-font-size-body-16);
+  --text-term-body-16--line-height: var(--term-line-height-body-16);
+  --text-term-subtitle-17: var(--term-font-size-subtitle-17);
+  --text-term-subtitle-17--line-height: var(--term-line-height-subtitle-17);
+  --text-term-subtitle-18: var(--term-font-size-subtitle-18);
+  --text-term-subtitle-18--line-height: var(--term-line-height-subtitle-18);
+  --text-term-title-20: var(--term-font-size-title-20);
+  --text-term-title-20--line-height: var(--term-line-height-title-20);
+  --text-term-title-22: var(--term-font-size-title-22);
+  --text-term-title-22--line-height: var(--term-line-height-title-22);
+  --text-term-title-24: var(--term-font-size-title-24);
+  --text-term-title-24--line-height: var(--term-line-height-title-24);
+  --text-term-data-28: var(--term-font-size-data-28);
+  --text-term-data-28--line-height: var(--term-line-height-data-28);
+  --text-term-data-36: var(--term-font-size-data-36);
+  --text-term-data-36--line-height: var(--term-line-height-data-36);
+
+  --radius-term-page: var(--term-radius-page);
+  --radius-term-card: var(--term-radius-card);
+  --radius-term-element: var(--term-radius-element);
+}

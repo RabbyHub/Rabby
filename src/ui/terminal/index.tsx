@@ -9,6 +9,7 @@ import '../style/cssvars.css';
 import '../style/cssvars-custom.css';
 import '../style/antd-overwrite.css';
 import '../style/index.css';
+import './style/tokens.css';
 import { initializeContactBookStore } from '../state/contactBook';
 import { initializePreferenceStore } from '../state/preference';
 import { initializeWalletStatusStore } from '../state/walletStatus';
