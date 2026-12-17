@@ -9,20 +9,12 @@ import { Button, Empty, message } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 
-import {
-  buildUniv3CollectTx,
-  resolveUniv3PoolEntryWithClient,
-} from '@rabby-wallet/staking-sdk';
-import type {
-  StakingPool as SdkStakingPool,
-  Univ3PoolKey,
-} from '@rabby-wallet/staking-sdk';
+import { buildUniv3CollectTx } from '@rabby-wallet/staking-sdk';
+import type { StakingPool as SdkStakingPool } from '@rabby-wallet/staking-sdk';
 
 import { PageHeader } from '@/ui/component';
-import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
 import { useRabbySelector } from '@/ui/store';
 import { useWallet } from '@/ui/utils';
-import { findChainByServerID } from '@/utils/chain';
 
 import { Erc4626ActionModal } from './components/Erc4626ActionModal';
 import { LpActionModal } from './components/LpActionModal';
@@ -49,13 +41,8 @@ import type {
   StakingPoolCurveMetric,
   StakingProtocol,
 } from './types';
-import { useStakingMiniSign } from './hooks/useStakingMiniSign';
-import { normalizeStakingPoolToPoolKey } from './utils/poolKey';
-import {
-  buildStakingMiniSignTxs,
-  createStakingReadContractClient,
-  getStakingMainTxHash,
-} from './utils/tx';
+import { useStakingSubmit } from './hooks/useStakingSubmit';
+import { resolveStakingUniv3Entry } from './utils/tx';
 import { shouldShowStakingPortfolio } from './utils/portfolioVisibility';
 import './style.css';
 
@@ -93,7 +80,6 @@ const StakingDetail = () => {
     null
   );
   const [lpAction, setLpAction] = useState<PendingLpAction | null>(null);
-  const [claimSubmitting, setClaimSubmitting] = useState(false);
   const [localUniv3TokenIds, setLocalUniv3TokenIds] = useState<string[]>([]);
   const [localUniv3Ranges, setLocalUniv3Ranges] = useState<
     Record<string, StakingUniv3RangeBps>
@@ -160,9 +146,10 @@ const StakingDetail = () => {
     refreshPositionAsync,
     onMintedUniv3TokenId: handleMintedUniv3TokenId,
   });
-  const { sign: signClaim } = useStakingMiniSign({
+  const claim = useStakingSubmit({
     account,
-    chainServerId: visualPool?.chain_id || 'eth',
+    pool: visualPool,
+    label: t('page.staking.actions.claim'),
   });
 
   useEffect(() => {
@@ -299,102 +286,45 @@ const StakingDetail = () => {
     visualPool,
   ]);
 
-  const handleDirectClaim = useCallback(
-    async (
-      position?: StakingPositionItem,
-      // Rewards cards pass one position each, so a position always comes.
-      _claimPositions?: StakingPositionItem[]
-    ) => {
-      if (
-        !account ||
-        !visualPool ||
-        visualPool.type !== 'univ3' ||
-        claimSubmitting
-      ) {
-        return;
-      }
-
-      const raw = position?.raw?.univ3;
-      if (!position || !raw) {
-        message.error(t('page.staking.actionModal.noClaimableRewards'));
-        return;
-      }
-
-      try {
-        setClaimSubmitting(true);
-        const chainInfo = findChainByServerID(visualPool.chain_id);
-        if (!chainInfo) {
-          throw new Error(t('page.staking.actionModal.unsupportedChain'));
-        }
-
-        const client = createStakingReadContractClient({
-          wallet,
-          chainServerId: visualPool.chain_id,
-          account,
-        });
-        const key = normalizeStakingPoolToPoolKey(visualPool) as Univ3PoolKey;
-        const univ3Entry = await resolveUniv3PoolEntryWithClient({
-          key,
-          client,
-        });
-        const buildResult = buildUniv3CollectTx({
+  const handleDirectClaim = (
+    position?: StakingPositionItem,
+    // Rewards cards pass one position each, so a position always comes.
+    _claimPositions?: StakingPositionItem[]
+  ) => {
+    if (
+      !account ||
+      !visualPool ||
+      visualPool.type !== 'univ3' ||
+      claim.submitting
+    ) {
+      return;
+    }
+    const raw = position?.raw?.univ3;
+    if (!position || !raw) {
+      message.error(t('page.staking.actionModal.noClaimableRewards'));
+      return;
+    }
+    claim.submit(
+      async (evmChainId) =>
+        buildUniv3CollectTx({
           pool: toSdkPool(visualPool),
           from: account.address,
           receiver: account.address,
-          evmChainId: chainInfo.id,
-          addressBook: [univ3Entry],
+          evmChainId,
+          addressBook: [
+            await resolveStakingUniv3Entry({
+              wallet,
+              pool: visualPool,
+              account,
+            }),
+          ],
           tokenId: raw.tokenId,
-          position: {
-            token0: raw.token0,
-            token1: raw.token1,
-            fee: raw.fee,
-          },
-        });
-
-        const { txs } = await buildStakingMiniSignTxs({
-          wallet,
-          chainServerId: visualPool.chain_id,
-          evmChainId: chainInfo.id,
-          account,
-          buildResult,
-        });
-        const hashes = await signClaim({
-          txs,
-          trigger: t('page.staking.actions.claim'),
-          logo: visualPool.protocol.logo_url,
-        });
-        const hash = getStakingMainTxHash(hashes);
-
-        if (hash) {
-          addPendingAction({ hash, action: 'claim', positionId: position.id });
-        }
-      } catch (error) {
-        if (
-          error === MINI_SIGN_ERROR.USER_CANCELLED ||
-          error === MINI_SIGN_ERROR.CANT_PROCESS
-        ) {
-          return;
-        }
-        console.error('staking claim action error', error);
-        message.error(
-          t('page.staking.actionModal.submitFailed', {
-            action: t('page.staking.actions.claim').toLowerCase(),
-          })
-        );
-      } finally {
-        setClaimSubmitting(false);
-      }
-    },
-    [
-      account,
-      addPendingAction,
-      claimSubmitting,
-      signClaim,
-      t,
-      visualPool,
-      wallet,
-    ]
-  );
+          position: { token0: raw.token0, token1: raw.token1, fee: raw.fee },
+        }),
+      (hash) =>
+        addPendingAction({ hash, action: 'claim', positionId: position.id })
+    );
+  };
 
   const handleAction = (
     action: StakingAction,

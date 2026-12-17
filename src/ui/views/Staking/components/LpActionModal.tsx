@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Button, Skeleton, message } from 'antd';
+import { Button, Skeleton } from 'antd';
 import { useRequest } from 'ahooks';
 import BigNumber from 'bignumber.js';
 import { formatUnits, parseUnits } from 'ethers/lib/utils';
@@ -36,7 +36,6 @@ import type {
 
 import type { Account } from '@/background/service/preference';
 import { Popup } from '@/ui/component';
-import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
 import { formatPrice, isSameAddress, useWallet } from '@/ui/utils';
 import { findChainByServerID } from '@/utils/chain';
 
@@ -54,16 +53,14 @@ import type {
 import type { StakingPool, StakingToken } from '../types';
 import type { StakingPositionItem } from '../hooks/useStakingPositionSummary';
 import type { StakingUniv3RangeBps } from '../hooks/useStakingPendingActions';
-import { useStakingMiniSign } from '../hooks/useStakingMiniSign';
+import { useStakingSubmit } from '../hooks/useStakingSubmit';
 import {
   getStakingTokenBalanceAmount,
   isStakingAmountPrecisionExceeded,
 } from '../utils/format';
 import { normalizeStakingPoolToPoolKey } from '../utils/poolKey';
 import {
-  buildStakingMiniSignTxs,
   createStakingReadContractClient,
-  getStakingMainTxHash,
   readStakingContract,
 } from '../utils/tx';
 import { isFullUniv3Withdraw } from '../utils/univ3Withdraw';
@@ -407,10 +404,6 @@ export const LpActionModal = ({
 }: LpActionModalProps) => {
   const { t } = useTranslation();
   const wallet = useWallet();
-  const { sign } = useStakingMiniSign({
-    account,
-    chainServerId: pool.chain_id,
-  });
   const chainInfo = findChainByServerID(pool.chain_id);
   const [amount0, setAmount0] = useState('');
   const [amount1, setAmount1] = useState('');
@@ -425,7 +418,6 @@ export const LpActionModal = ({
   const [selectedPercentPreset, setSelectedPercentPreset] = useState<
     number | null
   >(null);
-  const [submitting, setSubmitting] = useState(false);
 
   const token0 = pool.tokens.supplies[0];
   const token1 = pool.tokens.supplies[1];
@@ -433,6 +425,11 @@ export const LpActionModal = ({
     action === 'deposit'
       ? t('page.staking.actions.deposit')
       : t('page.staking.actions.withdraw');
+  const { submitting, submit } = useStakingSubmit({
+    account,
+    pool,
+    label: title,
+  });
   const isV2 = pool.type === 'univ2';
   const isV3 = pool.type === 'univ3';
   const isPositionAction = !!position?.raw?.univ3;
@@ -983,17 +980,13 @@ export const LpActionModal = ({
       : undefined;
   }, [action, isV3, position, v3WithdrawQuote]);
 
-  const buildTxs = useCallback(async () => {
-    if (!chainInfo) {
-      throw new Error(t('page.staking.actionModal.unsupportedChain'));
-    }
-
+  const buildTx = (evmChainId: number) => {
     let buildResult: StakingTxBuildResult;
     const common = {
       pool: toSdkPool(pool),
       from: account.address,
       receiver: account.address,
-      evmChainId: chainInfo.id,
+      evmChainId,
     };
 
     if (isV2) {
@@ -1088,97 +1081,24 @@ export const LpActionModal = ({
       throw new Error(t('page.staking.actionModal.unsupportedLpPool'));
     }
 
-    return buildStakingMiniSignTxs({
-      wallet,
-      chainServerId: pool.chain_id,
-      evmChainId: chainInfo.id,
-      account,
-      buildResult,
-    });
-  }, [
-    account,
-    action,
-    chainInfo,
-    expectedBurnTokenId,
-    isV2,
-    isV3,
-    pool,
-    position,
-    t,
-    univ2Entry,
-    univ3Entry,
-    v2AddQuote,
-    v2WithdrawQuote,
-    v3DepositQuote,
-    v3WithdrawQuote,
-    wallet,
-  ]);
+    return buildResult;
+  };
 
-  const handleSubmit = useCallback(async () => {
-    if (!canSubmit) {
+  const handleSubmit = () => {
+    if (!canSubmit || (needsPriceConfirm && !priceWarningAccepted)) {
       return;
     }
-    if (needsPriceConfirm && !priceWarningAccepted) {
-      return;
-    }
-
-    let submitted = false;
-    try {
-      setSubmitting(true);
-      const { txs } = await buildTxs();
-      const hashes = await sign({
-        txs,
-        trigger: title,
-        logo: pool.protocol.logo_url,
-      });
-      const mainHash = getStakingMainTxHash(hashes);
-
-      if (mainHash) {
-        setSubmitting(false);
-        submitted = true;
-        onSubmitted({
-          hash: mainHash,
-          expectedBurnTokenId,
-          univ3Range:
-            action === 'deposit' && isV3 && !position?.raw?.univ3
-              ? v3QuotedRange
-              : undefined,
-        });
-      }
-    } catch (error) {
-      if (
-        error === MINI_SIGN_ERROR.USER_CANCELLED ||
-        error === MINI_SIGN_ERROR.CANT_PROCESS
-      ) {
-        return;
-      }
-      console.error('staking lp action error', error);
-      message.error(
-        t('page.staking.actionModal.submitFailed', {
-          action: title.toLowerCase(),
-        })
-      );
-    } finally {
-      if (!submitted) {
-        setSubmitting(false);
-      }
-    }
-  }, [
-    action,
-    buildTxs,
-    canSubmit,
-    expectedBurnTokenId,
-    isV3,
-    needsPriceConfirm,
-    onSubmitted,
-    priceWarningAccepted,
-    pool,
-    position,
-    sign,
-    t,
-    title,
-    v3QuotedRange,
-  ]);
+    submit(buildTx, (hash) =>
+      onSubmitted({
+        hash,
+        expectedBurnTokenId,
+        univ3Range:
+          action === 'deposit' && isV3 && !position?.raw?.univ3
+            ? v3QuotedRange
+            : undefined,
+      })
+    );
+  };
 
   const getV2CounterValue = useCallback(
     (side: TokenInputSide, value: string) => {

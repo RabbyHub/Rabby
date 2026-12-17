@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Button, Skeleton, message } from 'antd';
+import { Button, Skeleton } from 'antd';
 import { useRequest } from 'ahooks';
 import BigNumber from 'bignumber.js';
 import { formatUnits, parseUnits } from 'ethers/lib/utils';
@@ -16,7 +16,6 @@ import type { TokenItem } from 'background/service/openapi';
 
 import type { Account } from '@/background/service/preference';
 import { Popup } from '@/ui/component';
-import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
 import { formatUsdValue, useWallet } from '@/ui/utils';
 import { findChainByServerID } from '@/utils/chain';
 
@@ -27,7 +26,7 @@ import {
   Erc4626WithdrawContent,
 } from './Erc4626ActionModalSections';
 import type { StakingPool } from '../types';
-import { useStakingMiniSign } from '../hooks/useStakingMiniSign';
+import { useStakingSubmit } from '../hooks/useStakingSubmit';
 import {
   formatStakingAmount,
   formatStakingUsd,
@@ -35,11 +34,7 @@ import {
   isStakingAmountPrecisionExceeded,
   normalizeStakingAmountInput,
 } from '../utils/format';
-import {
-  buildStakingMiniSignTxs,
-  getStakingMainTxHash,
-  readStakingContract,
-} from '../utils/tx';
+import { readStakingContract } from '../utils/tx';
 import './actionModal.css';
 
 type Erc4626Action = 'deposit' | 'withdraw';
@@ -76,7 +71,6 @@ export const Erc4626ActionModal = ({
   const [selectedPercentPreset, setSelectedPercentPreset] = useState<
     number | null
   >(null);
-  const [submitting, setSubmitting] = useState(false);
   const chainInfo = findChainByServerID(pool.chain_id);
   const entry = useMemo(() => {
     try {
@@ -265,96 +259,41 @@ export const Erc4626ActionModal = ({
     (action === 'deposit'
       ? !depositAmountInvalid
       : !previewRedeemLoading && !withdrawInvalid);
-  const { sign } = useStakingMiniSign({
+  const { submitting, submit } = useStakingSubmit({
     account,
-    chainServerId: pool.chain_id,
+    pool,
+    label: actionLabel,
   });
 
-  const buildTxs = useCallback(async () => {
-    if (!chainInfo) {
-      throw new Error(t('page.staking.actionModal.unsupportedChain'));
-    }
-    if (!entry) {
-      throw new Error(t('page.staking.actionModal.unsupportedErc4626Pool'));
-    }
-
-    const common = {
-      pool: toSdkPool(pool),
-      from: account.address,
-      receiver: account.address,
-      evmChainId: chainInfo.id,
-    };
-    const buildResult =
-      action === 'deposit'
-        ? buildErc4626DepositTx({
-            ...common,
-            assets: parseUnits(amount, decimals).toString(),
-          })
-        : buildErc4626RedeemTx({
-            ...common,
-            shares: selectedRedeemSharesRaw,
-            owner: account.address,
-          });
-
-    return buildStakingMiniSignTxs({
-      wallet,
-      chainServerId: pool.chain_id,
-      evmChainId: chainInfo.id,
-      account,
-      buildResult,
-    });
-  }, [
-    account,
-    action,
-    amount,
-    chainInfo,
-    decimals,
-    entry,
-    pool,
-    selectedRedeemSharesRaw,
-    t,
-    wallet,
-  ]);
-
-  const handleSubmit = useCallback(async () => {
+  const handleSubmit = () => {
     if (!canSubmit) {
       return;
     }
-
-    let submitted = false;
-    try {
-      setSubmitting(true);
-      const { txs } = await buildTxs();
-      const hashes = await sign({
-        txs,
-        trigger: actionLabel,
-        logo: pool.protocol.logo_url,
-      });
-      const hash = getStakingMainTxHash(hashes);
-      if (hash) {
-        setSubmitting(false);
-        submitted = true;
-        onSubmitted({ hash });
-      }
-    } catch (error) {
-      if (
-        error === MINI_SIGN_ERROR.USER_CANCELLED ||
-        error === MINI_SIGN_ERROR.CANT_PROCESS
-      ) {
-        return;
-      }
-      console.error('staking erc4626 action error', error);
-      message.error(
-        t('page.staking.actionModal.submitFailed', {
-          action: actionLabel.toLowerCase(),
-        })
-      );
-    } finally {
-      if (!submitted) {
-        setSubmitting(false);
-      }
-    }
-  }, [actionLabel, buildTxs, canSubmit, onSubmitted, pool, sign, t]);
+    submit(
+      (evmChainId) => {
+        if (!entry) {
+          throw new Error(t('page.staking.actionModal.unsupportedErc4626Pool'));
+        }
+        const common = {
+          pool: toSdkPool(pool),
+          from: account.address,
+          receiver: account.address,
+          evmChainId,
+        };
+        return action === 'deposit'
+          ? buildErc4626DepositTx({
+              ...common,
+              assets: parseUnits(amount, decimals).toString(),
+            })
+          : buildErc4626RedeemTx({
+              ...common,
+              shares: selectedRedeemSharesRaw,
+              owner: account.address,
+            });
+      },
+      (hash) => onSubmitted({ hash })
+    );
+  };
 
   const onAmountChange = useCallback(
     (value: string) => {
