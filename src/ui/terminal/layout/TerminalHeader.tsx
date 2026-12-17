@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, NavLink, useRouteMatch } from 'react-router-dom';
+import { Link, matchPath, NavLink, useLocation } from 'react-router-dom';
 import IconAdd from 'ui/assets/terminal/nav-add.svg';
 import IconLogo from 'ui/assets/terminal/nav-logo.svg';
 import IconMoreActive from 'ui/assets/terminal/nav-more-active.svg';
@@ -14,8 +14,11 @@ const ADD_WALLET_PATH = `${MORE_PATH}/add-wallet`;
 
 export const TerminalHeader = () => {
   const { t } = useTranslation();
-  // The design's "more" state has no add button or address switcher.
-  const onMorePage = !!useRouteMatch(MORE_PATH);
+  const { pathname } = useLocation();
+  // More pages belong to no section, so they show no tools.
+  const tools =
+    PRIMARY_NAV.find((section) => matchPath(pathname, section.path))
+      ?.headerTools ?? [];
 
   return (
     <header className="shrink-0 font-term">
@@ -84,19 +87,33 @@ export const TerminalHeader = () => {
           </NavLink>
         </div>
 
-        {onMorePage ? null : (
+        {tools.length ? (
           <div className="flex max-w-full min-w-0 items-center gap-8 justify-self-end">
-            <Link
-              to={ADD_WALLET_PATH}
-              aria-label={t('page.terminal.nav.addAddress')}
-              title={t('page.terminal.nav.addAddress')}
-              className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-term-element border border-solid border-term-card-bg-small bg-term-card-bg-small hover:border-term-line-card-sm"
-            >
-              <img src={IconAdd} alt="" className="h-20 w-20" />
-            </Link>
-            <AddressSwitcher />
+            {tools.includes('addWallet') ? (
+              <Link
+                to={ADD_WALLET_PATH}
+                aria-label={t('page.terminal.nav.addAddress')}
+                title={t('page.terminal.nav.addAddress')}
+                className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-term-element border border-solid border-term-card-bg-small bg-term-card-bg-small hover:border-term-line-card-sm"
+              >
+                <img src={IconAdd} alt="" className="h-20 w-20" />
+              </Link>
+            ) : null}
+            {tools.includes('perpsDeposit') ? (
+              // As tall as the address switcher beside it. It will open the
+              // Perps page's deposit dialog, which is not built yet; until
+              // then it is disabled.
+              <button
+                type="button"
+                disabled
+                className="h-[36px] shrink-0 cursor-pointer rounded-term-element border border-solid border-term-card-bg-small bg-term-card-bg-small px-14 font-term text-term-body-14 font-bold whitespace-nowrap text-term-text-body enabled:hover:border-term-line-card-sm disabled:cursor-not-allowed disabled:text-term-text-sec"
+              >
+                {t('page.terminal.nav.deposit')}
+              </button>
+            ) : null}
+            {tools.includes('addressSwitcher') ? <AddressSwitcher /> : null}
           </div>
-        )}
+        ) : null}
       </PageContainer>
     </header>
   );

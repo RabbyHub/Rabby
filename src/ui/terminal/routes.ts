@@ -39,12 +39,20 @@ export type TerminalPage = {
   component?: ComponentType;
 };
 
+/**
+ * A control the header shows right of the navigation. The header draws a
+ * section's tools in this order: add wallet, Perps deposit, address switcher.
+ */
+export type HeaderTool = 'addWallet' | 'perpsDeposit' | 'addressSwitcher';
+
 /** A primary section: one page, or a row of tabs with a page each. */
 export type TerminalSection = TerminalPage & {
   tabs?: {
     labelKey: string;
     pages: TerminalPage[];
   };
+  /** Unset: the right of the header stays empty on this section's pages. */
+  headerTools?: HeaderTool[];
 };
 
 /** Colors of the icon tiles in the More list. */
@@ -122,13 +130,19 @@ export const PRIMARY_NAV: TerminalSection[] = [
     path: '/assets',
     labelKey: 'page.terminal.nav.assets',
     component: lazy(() => import('./pages/Assets')),
+    headerTools: ['addWallet', 'addressSwitcher'],
   },
   {
     path: '/trade',
     labelKey: 'page.terminal.nav.trade',
     tabs: { labelKey: 'page.terminal.trade.label', pages: TRADE_TABS },
+    headerTools: ['addressSwitcher'],
   },
-  { path: '/perps', labelKey: 'page.terminal.nav.perps' },
+  {
+    path: '/perps',
+    labelKey: 'page.terminal.nav.perps',
+    headerTools: ['perpsDeposit', 'addressSwitcher'],
+  },
   {
     path: '/security',
     labelKey: 'page.terminal.nav.security',

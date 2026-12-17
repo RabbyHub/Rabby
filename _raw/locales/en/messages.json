@@ -4640,7 +4640,8 @@
         "security": "Security",
         "dapps": "Websites",
         "more": "More",
-        "addAddress": "Add address"
+        "addAddress": "Add address",
+        "deposit": "Deposit"
       },
       "mark": {
         "title": "Anti-phishing mark",
