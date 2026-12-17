@@ -3,7 +3,13 @@ import { ERC4626_ABI } from '@rabby-wallet/staking-sdk';
 import { toFunctionSelector } from 'viem';
 import type { Abi } from 'viem';
 
-import { USER, env, setAllowance, storedPendingActions } from './harness/env';
+import {
+  USER,
+  env,
+  setAllowance,
+  storedPendingActions,
+  wallet,
+} from './harness/env';
 import {
   DEPOSIT,
   PENDING,
@@ -56,6 +62,10 @@ const topic = (value: string | bigint) =>
 
 /** An ERC721 Transfer log of the Uniswap V3 position manager. */
 const POSITIONS = toFunctionSelector('positions(uint256)');
+const BALANCE_OF = toFunctionSelector('balanceOf(address)');
+
+const apiCalls = (name: string) =>
+  (wallet.openapi as any)[name].mock.calls.length as number;
 
 const nftTransfer = (from: string, to: string, tokenId: string) => ({
   address: ADDR.V3_NPM,
@@ -166,6 +176,45 @@ describe('Staking detail: pending actions', () => {
     });
 
     expect(storedPendingActions(POOL_ID.SUSDS)).toEqual([]);
+  });
+
+  test('two pending actions share one position read and one detail refresh per tick', async () => {
+    setupSusds();
+    setAllowance(ADDR.USDS, ADDR.SUSDS_VAULT, (500n * E18).toString());
+    await openDetail(Detail, POOL_ID.SUSDS, { holding: true });
+    await depositSusds('100');
+    const first = lastIssuedHash();
+    await depositSusds('50');
+    landTx({ status: '0x1', to: ADDR.SUSDS_VAULT, logs: [] }, first);
+    landTx({ status: '0x1', to: ADDR.SUSDS_VAULT, logs: [] });
+    await settle(100);
+
+    const shareReads = () =>
+      env.chain.readCount({ to: ADDR.SUSDS_VAULT, selector: BALANCE_OF });
+    const before = {
+      shares: shareReads(),
+      pool: apiCalls('getStakingPool'),
+      curve: apiCalls('getStakingPoolCurve'),
+    };
+    // The balance has not moved yet: three ticks of polling.
+    await settle(9_000);
+    expect(shareReads() - before.shares).toBeLessThanOrEqual(3);
+    expect(apiCalls('getStakingPool') - before.pool).toBeLessThanOrEqual(3);
+    // The chart refreshes only once an action succeeds.
+    expect(apiCalls('getStakingPoolCurve')).toBe(before.curve);
+  });
+
+  test('leaving the page stops polling', async () => {
+    setupSusds({ shares: 0n });
+    setAllowance(ADDR.USDS, ADDR.SUSDS_VAULT, (500n * E18).toString());
+    const page = await openDetail(Detail, POOL_ID.SUSDS);
+    await depositSusds('100');
+    await settle(3_000);
+    page.unmount();
+    const requests = receiptRequests();
+
+    await settle(60_000);
+    expect(receiptRequests()).toBe(requests);
   });
 
   test('a new V3 position is tracked from the mint log before the backend lists it', async () => {

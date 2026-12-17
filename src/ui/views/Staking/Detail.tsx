@@ -125,7 +125,6 @@ const StakingDetail = () => {
     data: curve = [],
     isPending: curvePending,
     error: curveError,
-    refetch: refetchCurve,
   } = useQuery(stakingCurveQueryOptions(poolId, metric));
 
   const protocolMap = useMemo(
@@ -153,7 +152,7 @@ const StakingDetail = () => {
     data: positionSummary,
     loading: positionLoading,
     error: positionError,
-    refreshAsync: refreshPositionAsync,
+    mutate: setPositionSummary,
   } = useStakingPositionSummary(loadedPool, account, localUniv3TokenIds);
 
   const handleMintedUniv3TokenId = useCallback(
@@ -175,9 +174,8 @@ const StakingDetail = () => {
     pool: loadedPool,
     account,
     positionSummary,
-    refreshDetailAsync: refetchDetail,
-    refreshCurveAsync: refetchCurve,
-    refreshPositionAsync,
+    extraTokenIds: localUniv3TokenIds,
+    onPositionSummary: setPositionSummary,
     onMintedUniv3TokenId: handleMintedUniv3TokenId,
   });
   const { sign: signClaim } = useStakingMiniSign({

@@ -1,16 +1,15 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useLatest, useMemoizedFn } from 'ahooks';
 import { UNIV3_NPM_ABI } from '@rabby-wallet/staking-sdk';
 
 import type { Account } from '@/background/service/preference';
+import { createQueryKey } from '@/ui/query';
 import { useWallet } from '@/ui/utils';
 
+import { stakingPoolQueryOptions } from '../queries';
 import type { StakingPool, StakingToken } from '../types';
+import { readStakingPositionSummary } from './useStakingPositionSummary';
 import type { StakingPositionSummary } from './useStakingPositionSummary';
 import { readStakingContract, waitForStakingTxReceipt } from '../utils/tx';
 import type { StakingTxReceipt } from '../utils/tx';
@@ -59,435 +58,324 @@ export interface AddStakingPendingActionPayload {
   univ3Range?: StakingUniv3RangeBps;
 }
 
-const DATA_REFRESH_INTERVAL = 3000;
-const STAKING_PENDING_ACTIONS_STORAGE_PREFIX = 'rabby-staking-pending-actions';
+const POLL_INTERVAL = 3000;
+const STORAGE_PREFIX = 'rabby-staking-pending-actions';
 
 const wait = (ms: number) =>
   new Promise((resolve) => {
     setTimeout(resolve, ms);
   });
 
-const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
+const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 
-const isStakingPositionSnapshot = (
-  value: unknown
-): value is StakingPositionSnapshot =>
-  isPlainRecord(value) &&
-  typeof value.positionsCount === 'number' &&
-  Array.isArray(value.positionIds) &&
-  isPlainRecord(value.suppliedByToken) &&
-  isPlainRecord(value.rewardsByToken) &&
-  isPlainRecord(value.univ3Positions);
-
-const isStoredPendingAction = (
+const isStoredAction = (
   value: unknown,
-  poolId?: string,
-  poolType?: StakingPool['type']
-): value is StakingPendingAction => {
-  if (!poolId || !poolType || !isPlainRecord(value)) {
-    return false;
-  }
+  pool: StakingPool
+): value is StakingPendingAction =>
+  isRecord(value) &&
+  typeof value.id === 'string' &&
+  typeof value.hash === 'string' &&
+  ['deposit', 'withdraw', 'claim'].includes(value.action as string) &&
+  value.status === 'pending' &&
+  value.poolId === pool.id &&
+  value.poolType === pool.type &&
+  typeof value.submittedAt === 'number' &&
+  isRecord(value.baseline) &&
+  typeof value.baseline.positionsCount === 'number' &&
+  Array.isArray(value.baseline.positionIds) &&
+  isRecord(value.baseline.suppliedByToken) &&
+  isRecord(value.baseline.rewardsByToken) &&
+  isRecord(value.baseline.univ3Positions);
 
-  return (
-    typeof value.id === 'string' &&
-    typeof value.hash === 'string' &&
-    (value.action === 'deposit' ||
-      value.action === 'withdraw' ||
-      value.action === 'claim') &&
-    value.status === 'pending' &&
-    value.poolId === poolId &&
-    value.poolType === poolType &&
-    typeof value.submittedAt === 'number' &&
-    isStakingPositionSnapshot(value.baseline)
-  );
-};
-
-const getStakingPendingActionsStorageKey = (
-  accountAddress?: string,
-  pool?: StakingPool
-) => {
-  if (!accountAddress || !pool?.id) {
-    return '';
-  }
-
-  return [
-    STAKING_PENDING_ACTIONS_STORAGE_PREFIX,
-    accountAddress.toLowerCase(),
-    pool.chain_id,
-    pool.id,
-  ].join(':');
-};
-
-const readStakingPendingActionsFromStorage = (
-  storageKey: string,
-  poolId?: string,
-  poolType?: StakingPool['type']
-): StakingPendingAction[] => {
-  if (!storageKey || !poolId || !poolType || typeof window === 'undefined') {
+/** The account's still-pending actions in a pool, kept across reloads. */
+const readStoredActions = (key: string, pool?: StakingPool) => {
+  if (!key || !pool) {
     return [];
   }
-
   try {
-    const raw = window.localStorage.getItem(storageKey);
-    if (!raw) {
-      return [];
-    }
-
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(window.localStorage.getItem(key) || '[]');
     if (!Array.isArray(parsed)) {
-      window.localStorage.removeItem(storageKey);
+      window.localStorage.removeItem(key);
       return [];
     }
-
-    return parsed.filter((item) =>
-      isStoredPendingAction(item, poolId, poolType)
-    );
+    return parsed.filter((item) => isStoredAction(item, pool));
   } catch {
     return [];
   }
 };
 
-const writeStakingPendingActionsToStorage = (
-  storageKey: string,
-  pendingActions: StakingPendingAction[]
-) => {
-  if (!storageKey || typeof window === 'undefined') {
-    return;
-  }
-
+const writeStoredActions = (key: string, actions: StakingPendingAction[]) => {
+  const pending = actions.filter((item) => item.status === 'pending');
   try {
-    const pendingOnly = pendingActions.filter(
-      (pending) => pending.status === 'pending'
-    );
-    if (!pendingOnly.length) {
-      window.localStorage.removeItem(storageKey);
-      return;
+    if (pending.length) {
+      window.localStorage.setItem(key, JSON.stringify(pending));
+    } else {
+      window.localStorage.removeItem(key);
     }
-
-    window.localStorage.setItem(storageKey, JSON.stringify(pendingOnly));
   } catch {
-    // Ignore storage quota/security errors; the in-memory banner still works.
+    // Quota or security errors: the in-memory cards still work.
   }
 };
 
-const getReceiptToAddress = (receipt: StakingTxReceipt | null) => {
-  const to = typeof receipt?.to === 'string' ? receipt.to : '';
-  return /^0x[0-9a-fA-F]{40}$/.test(to) ? (to as `0x${string}`) : undefined;
-};
+const getReceiptToAddress = (receipt: StakingTxReceipt) =>
+  typeof receipt.to === 'string' && /^0x[0-9a-fA-F]{40}$/.test(receipt.to)
+    ? (receipt.to as `0x${string}`)
+    : undefined;
 
+/**
+ * Tracks submitted staking txs until the chain shows their effect. One loop
+ * polls every pending action each 3s: it fetches missing receipts, follows
+ * a V3 mint to its new position, resolves a full V3 withdraw from its burn,
+ * and reads the position once for the rest.
+ */
 export const useStakingPendingActions = ({
   pool,
   account,
   positionSummary,
-  refreshDetailAsync,
-  refreshCurveAsync,
-  refreshPositionAsync,
+  extraTokenIds,
+  onPositionSummary,
   onMintedUniv3TokenId,
 }: {
   pool?: StakingPool;
   account?: Account | null;
   positionSummary?: StakingPositionSummary;
-  refreshDetailAsync: () => Promise<unknown>;
-  refreshCurveAsync?: () => Promise<unknown>;
-  refreshPositionAsync: () => Promise<StakingPositionSummary | undefined>;
+  /** V3 positions minted on this page that the backend may not list yet. */
+  extraTokenIds: string[];
+  onPositionSummary: (summary: StakingPositionSummary) => void;
   onMintedUniv3TokenId: (tokenId: string, range?: StakingUniv3RangeBps) => void;
 }) => {
   const wallet = useWallet();
-  const [pendingActions, setPendingActions] = useState<StakingPendingAction[]>(
-    []
-  );
-  const processingRef = useRef(new Set<string>());
-  const mountedRef = useRef(true);
-  const isRestoringPendingActionsRef = useRef(false);
-  const pendingActionsRef = useRef(pendingActions);
-  const positionSummaryRef = useRef(positionSummary);
-  const refreshDetailAsyncRef = useRef(refreshDetailAsync);
-  const refreshCurveAsyncRef = useRef(refreshCurveAsync);
-  const refreshPositionAsyncRef = useRef(refreshPositionAsync);
-  const onMintedUniv3TokenIdRef = useRef(onMintedUniv3TokenId);
-  const pendingStorageKey = getStakingPendingActionsStorageKey(
-    account?.address,
-    pool
-  );
+  const queryClient = useQueryClient();
+  const key =
+    account?.address && pool
+      ? [
+          STORAGE_PREFIX,
+          account.address.toLowerCase(),
+          pool.chain_id,
+          pool.id,
+        ].join(':')
+      : '';
+  const [state, setState] = useState(() => ({
+    key,
+    actions: readStoredActions(key, pool),
+  }));
+  if (state.key !== key) {
+    setState({ key, actions: readStoredActions(key, pool) });
+  }
+  const pendingActions = state.key === key ? state.actions : [];
+  const hasPending = pendingActions.some((item) => item.status === 'pending');
+  const receipts = useRef(new Map<string, StakingTxReceipt>());
+  const latest = useLatest({
+    pool,
+    account,
+    pendingActions,
+    positionSummary,
+    extraTokenIds,
+    onPositionSummary,
+    onMintedUniv3TokenId,
+  });
 
   useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    pendingActionsRef.current = pendingActions;
-  }, [pendingActions]);
-
-  useEffect(() => {
-    positionSummaryRef.current = positionSummary;
-  }, [positionSummary]);
-
-  useEffect(() => {
-    refreshDetailAsyncRef.current = refreshDetailAsync;
-  }, [refreshDetailAsync]);
-
-  useEffect(() => {
-    refreshCurveAsyncRef.current = refreshCurveAsync;
-  }, [refreshCurveAsync]);
-
-  useEffect(() => {
-    refreshPositionAsyncRef.current = refreshPositionAsync;
-  }, [refreshPositionAsync]);
-
-  useEffect(() => {
-    onMintedUniv3TokenIdRef.current = onMintedUniv3TokenId;
-  }, [onMintedUniv3TokenId]);
-
-  useLayoutEffect(() => {
-    processingRef.current.clear();
-    isRestoringPendingActionsRef.current = true;
-    setPendingActions(
-      readStakingPendingActionsFromStorage(
-        pendingStorageKey,
-        pool?.id,
-        pool?.type
-      )
-    );
-  }, [pendingStorageKey, pool?.id, pool?.type]);
-
-  useLayoutEffect(() => {
-    if (isRestoringPendingActionsRef.current) {
-      isRestoringPendingActionsRef.current = false;
-      return;
+    if (state.key) {
+      writeStoredActions(state.key, state.actions);
     }
+  }, [state]);
 
-    writeStakingPendingActionsToStorage(pendingStorageKey, pendingActions);
-  }, [pendingActions, pendingStorageKey]);
-
-  const updatePendingActionStatus = useCallback(
-    (id: string, status: StakingPendingActionStatus) => {
-      setPendingActions((prev) =>
-        prev.map((item) => (item.id === id ? { ...item, status } : item))
-      );
-    },
-    []
-  );
-
-  const addPendingAction = useCallback(
+  const addPendingAction = useMemoizedFn(
     (payload: AddStakingPendingActionPayload) => {
       if (!pool || !payload.hash) {
         return;
       }
-
-      setPendingActions((prev) => {
-        if (prev.some((item) => item.hash === payload.hash)) {
-          return prev;
-        }
-
-        return [
-          {
-            id: `${payload.hash}-${Date.now()}`,
-            hash: payload.hash,
-            action: payload.action,
-            status: 'pending',
-            poolId: pool.id,
-            poolType: pool.type,
-            positionId: payload.positionId,
-            expectedBurnTokenId: payload.expectedBurnTokenId,
-            univ3Range: payload.univ3Range,
-            displayTokens: getPendingActionDisplayTokens({
-              action: payload.action,
-              pool,
-              positionId: payload.positionId,
-              summary: positionSummaryRef.current,
-            }),
-            submittedAt: Date.now(),
-            baseline: createStakingPositionSnapshot(positionSummaryRef.current),
-          },
-          ...prev,
-        ];
-      });
-    },
-    [pool]
+      const action: StakingPendingAction = {
+        id: `${payload.hash}-${Date.now()}`,
+        hash: payload.hash,
+        action: payload.action,
+        status: 'pending',
+        poolId: pool.id,
+        poolType: pool.type,
+        positionId: payload.positionId,
+        expectedBurnTokenId: payload.expectedBurnTokenId,
+        univ3Range: payload.univ3Range,
+        displayTokens: getPendingActionDisplayTokens({
+          action: payload.action,
+          pool,
+          positionId: payload.positionId,
+          summary: positionSummary,
+        }),
+        submittedAt: Date.now(),
+        baseline: createStakingPositionSnapshot(positionSummary),
+      };
+      setState((prev) =>
+        prev.actions.some((item) => item.hash === payload.hash)
+          ? prev
+          : { ...prev, actions: [action, ...prev.actions] }
+      );
+    }
   );
 
-  const isPendingActionPending = useCallback((id: string) => {
-    return pendingActionsRef.current.some(
-      (item) => item.id === id && item.status === 'pending'
+  const poll = useMemoizedFn(async (stopped: () => boolean) => {
+    const { pool, account, extraTokenIds } = latest.current;
+    if (!pool || !account) {
+      return;
+    }
+    const chainServerId = pool.chain_id;
+    const pending = latest.current.pendingActions.filter(
+      (item) => item.status === 'pending'
     );
-  }, []);
+    const results = new Map<string, StakingPendingActionStatus>();
+    const minted: string[] = [];
 
-  const refreshStakingData = useCallback(() => {
-    const tasks = [
-      () => refreshDetailAsyncRef.current(),
-      () => refreshCurveAsyncRef.current?.(),
-      () => refreshPositionAsyncRef.current(),
-    ];
-
-    void Promise.allSettled(tasks.map((task) => Promise.resolve().then(task)));
-  }, []);
-
-  const processPendingAction = useCallback(
-    async (pending: StakingPendingAction) => {
-      if (!pool || !account) {
-        return;
-      }
-
-      try {
-        let receipt = await waitForStakingTxReceipt({
-          wallet,
-          chainServerId: pool.chain_id,
-          account,
-          hash: pending.hash,
-          attempts: 120,
-          interval: 3000,
-        });
-
-        if (!mountedRef.current || !isPendingActionPending(pending.id)) {
-          return;
-        }
-
-        while (
-          !receipt &&
-          mountedRef.current &&
-          isPendingActionPending(pending.id)
-        ) {
-          await wait(DATA_REFRESH_INTERVAL);
-          receipt = await waitForStakingTxReceipt({
-            wallet,
-            chainServerId: pool.chain_id,
-            account,
-            hash: pending.hash,
-            attempts: 1,
-            interval: 0,
-          });
-        }
-
-        if (
-          pending.action === 'deposit' &&
-          pending.poolType === 'univ3' &&
-          !pending.positionId
-        ) {
-          const mintedTokenId = getMintedUniv3TokenId(receipt, account.address);
-          if (mintedTokenId) {
-            onMintedUniv3TokenIdRef.current(mintedTokenId, pending.univ3Range);
-            await wait(0);
-          }
-        }
-
-        const expectedBurnTokenId =
-          pending.action === 'withdraw' && pending.poolType === 'univ3'
-            ? pending.expectedBurnTokenId
-            : undefined;
-
-        if (expectedBurnTokenId) {
-          while (mountedRef.current && isPendingActionPending(pending.id)) {
-            const burnedUniv3TokenId = getBurnedUniv3TokenId({
-              receipt,
-              accountAddress: account.address,
-              tokenId: expectedBurnTokenId,
+    await Promise.all(
+      pending
+        .filter((item) => !receipts.current.has(item.id))
+        .map(async (item) => {
+          try {
+            // Throws on a reverted tx.
+            const receipt = await waitForStakingTxReceipt({
+              wallet,
+              chainServerId,
+              account,
+              hash: item.hash,
+              attempts: 1,
+              interval: 0,
             });
-
-            if (burnedUniv3TokenId) {
-              updatePendingActionStatus(pending.id, 'succeed');
-              refreshStakingData();
+            if (!receipt) {
               return;
             }
-
-            const receiptTo = getReceiptToAddress(receipt);
-            if (receiptTo) {
-              try {
-                await readStakingContract({
-                  wallet,
-                  chainServerId: pool.chain_id,
-                  account,
-                  address: receiptTo,
-                  abi: UNIV3_NPM_ABI,
-                  functionName: 'ownerOf',
-                  args: [BigInt(expectedBurnTokenId)],
-                });
-              } catch (error) {
-                if (isUniv3OwnerQueryForNonexistentTokenError(error)) {
-                  if (
-                    !mountedRef.current ||
-                    !isPendingActionPending(pending.id)
-                  ) {
-                    return;
-                  }
-
-                  updatePendingActionStatus(pending.id, 'succeed');
-                  refreshStakingData();
-                  return;
-                }
-              }
+            receipts.current.set(item.id, receipt);
+            const mintedId =
+              item.action === 'deposit' &&
+              item.poolType === 'univ3' &&
+              !item.positionId
+                ? getMintedUniv3TokenId(receipt, account.address)
+                : '';
+            if (mintedId) {
+              minted.push(mintedId);
+              latest.current.onMintedUniv3TokenId(mintedId, item.univ3Range);
             }
-
-            await wait(DATA_REFRESH_INTERVAL);
-            receipt =
-              (await waitForStakingTxReceipt({
-                wallet,
-                chainServerId: pool.chain_id,
-                account,
-                hash: pending.hash,
-                attempts: 1,
-                interval: 0,
-              })) || receipt;
+          } catch (error) {
+            console.error('staking pending action error', error);
+            results.set(item.id, 'failed');
           }
+        })
+    );
 
+    const landed = pending.filter(
+      (item) => receipts.current.has(item.id) && !results.has(item.id)
+    );
+    const isBurn = (item: StakingPendingAction) =>
+      item.action === 'withdraw' &&
+      item.poolType === 'univ3' &&
+      !!item.expectedBurnTokenId;
+
+    // A full V3 withdraw is done once its NFT is burned.
+    await Promise.all(
+      landed.filter(isBurn).map(async (item) => {
+        const receipt = receipts.current.get(item.id)!;
+        if (
+          getBurnedUniv3TokenId({
+            receipt,
+            accountAddress: account.address,
+            tokenId: item.expectedBurnTokenId,
+          })
+        ) {
+          results.set(item.id, 'succeed');
           return;
         }
-
-        while (mountedRef.current && isPendingActionPending(pending.id)) {
-          const nextSummary = await refreshPositionAsyncRef
-            .current()
-            .catch(() => undefined);
-          void Promise.allSettled([
-            Promise.resolve().then(() => refreshDetailAsyncRef.current()),
-            Promise.resolve().then(() => refreshCurveAsyncRef.current?.()),
-          ]);
-
-          const latestSummary = nextSummary || positionSummaryRef.current;
-          if (hasStakingPendingResolved(pending, latestSummary)) {
-            updatePendingActionStatus(pending.id, 'succeed');
-            refreshStakingData();
-            return;
+        const manager = getReceiptToAddress(receipt);
+        try {
+          if (manager) {
+            await readStakingContract({
+              wallet,
+              chainServerId,
+              account,
+              address: manager,
+              abi: UNIV3_NPM_ABI,
+              functionName: 'ownerOf',
+              args: [BigInt(item.expectedBurnTokenId!)],
+            });
           }
+        } catch (error) {
+          if (isUniv3OwnerQueryForNonexistentTokenError(error)) {
+            results.set(item.id, 'succeed');
+          }
+        }
+      })
+    );
 
-          await wait(DATA_REFRESH_INTERVAL);
-        }
-      } catch (error) {
-        if (mountedRef.current) {
-          console.error('staking pending action error', error);
-          updatePendingActionStatus(pending.id, 'failed');
-        }
-      } finally {
-        processingRef.current.delete(pending.id);
+    // The rest are done once the position shows the change.
+    const polled = landed.filter((item) => !isBurn(item));
+    const burned = Array.from(results.values()).includes('succeed');
+    // One read serves every polled action, and drops a burned position.
+    if (polled.length || burned) {
+      const summary = await readStakingPositionSummary({
+        wallet,
+        queryClient,
+        account,
+        pool,
+        extraTokenIds: [...extraTokenIds, ...minted],
+      }).catch(() => undefined);
+      if (stopped()) {
+        return;
       }
-    },
-    [
-      account,
-      isPendingActionPending,
-      pool,
-      refreshStakingData,
-      updatePendingActionStatus,
-      wallet,
-    ]
-  );
+      if (summary) {
+        latest.current.onPositionSummary(summary);
+      }
+      polled.forEach((item) => {
+        if (
+          hasStakingPendingResolved(
+            item,
+            summary || latest.current.positionSummary
+          )
+        ) {
+          results.set(item.id, 'succeed');
+        }
+      });
+    }
+    if (stopped()) {
+      return;
+    }
+
+    const succeeded = Array.from(results.values()).includes('succeed');
+    if (polled.length || succeeded) {
+      void queryClient.invalidateQueries({
+        queryKey: stakingPoolQueryOptions(account.address, pool.id).queryKey,
+      });
+    }
+    if (succeeded) {
+      void queryClient.invalidateQueries({
+        queryKey: createQueryKey('stakingPoolCurve', {}, { poolId: pool.id }),
+      });
+    }
+    if (results.size) {
+      results.forEach((_, id) => receipts.current.delete(id));
+      setState((prev) => ({
+        ...prev,
+        actions: prev.actions.map((item) =>
+          results.has(item.id) && item.status === 'pending'
+            ? { ...item, status: results.get(item.id)! }
+            : item
+        ),
+      }));
+    }
+  });
 
   useEffect(() => {
-    pendingActions.forEach((pending) => {
-      if (pending.status !== 'pending') {
-        return;
+    if (!hasPending || !key) {
+      return;
+    }
+    let stopped = false;
+    (async () => {
+      while (!stopped) {
+        await poll(() => stopped);
+        await wait(POLL_INTERVAL);
       }
-      if (processingRef.current.has(pending.id)) {
-        return;
-      }
-      processingRef.current.add(pending.id);
-      processPendingAction(pending);
-    });
-  }, [pendingActions, processPendingAction]);
+    })();
+    return () => {
+      stopped = true;
+    };
+  }, [hasPending, key, poll]);
 
-  return {
-    pendingActions,
-    addPendingAction,
-  };
+  return { pendingActions, addPendingAction };
 };
