@@ -90,6 +90,18 @@ const findToken = (
   pool.tokens.supplies.find((token) => sameAddress(token.id, address)) ||
   pool.tokens.supplies[fallbackIndex];
 
+/** Price and decimals of a pool's supply token, as the summary reads them. */
+export const stakingTokenQueryOptions = (
+  address: string,
+  pool: StakingPool,
+  token: StakingToken
+) =>
+  tokenQueryOptions({
+    address,
+    chainServerId: token.chain_id || pool.chain_id,
+    tokenId: token.id,
+  });
+
 /**
  * Reads the account's positions in a pool from chain. Token prices and
  * decimals load alongside the chain reads.
@@ -119,13 +131,7 @@ export const readStakingPositionSummary = async ({
   const metas = Promise.all(
     pool.tokens.supplies.map(async (token) => {
       const apiToken = await queryClient
-        .fetchQuery(
-          tokenQueryOptions({
-            address: account.address,
-            chainServerId: token.chain_id || pool.chain_id,
-            tokenId: token.id,
-          })
-        )
+        .fetchQuery(stakingTokenQueryOptions(account.address, pool, token))
         .catch(() => undefined);
       return {
         ...token,

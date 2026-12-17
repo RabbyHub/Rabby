@@ -24,7 +24,10 @@ import { SecurityTab } from './components/DetailSecuritySection';
 import { DetailSummary } from './components/DetailSummarySection';
 import { getDisplayProtocol } from './components/ListSections';
 import { useStakingPendingActions } from './hooks/useStakingPendingActions';
-import { useStakingPositionSummary } from './hooks/useStakingPositionSummary';
+import {
+  stakingTokenQueryOptions,
+  useStakingPositionSummary,
+} from './hooks/useStakingPositionSummary';
 import type { StakingPositionItem } from './hooks/useStakingPositionSummary';
 import type { StakingPool, StakingPoolCurveMetric } from './types';
 import { useStakingSubmit } from './hooks/useStakingSubmit';
@@ -137,6 +140,18 @@ const StakingDetail = () => {
   const tabsKey = `${visualPool?.id}:${shouldShowPortfolio}`;
   const displayedTab = pickedTab?.key === tabsKey ? pickedTab.tab : tabs[0];
   const showBottomAction = !!visualPool && !shouldShowPortfolio;
+
+  // Token prices load alongside the detail, not after it: the position
+  // summary then finds them in the cache.
+  useEffect(() => {
+    pool?.tokens.supplies.forEach((token) => {
+      if (account) {
+        void queryClient.prefetchQuery(
+          stakingTokenQueryOptions(account.address, pool, token)
+        );
+      }
+    });
+  }, [account, pool, queryClient]);
 
   useEffect(() => {
     if (detailError) {
