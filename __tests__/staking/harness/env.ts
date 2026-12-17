@@ -317,4 +317,24 @@ export const mockModules = {
     ...jest.requireActual('@/ui/hooks/useSigner'),
     useMiniSigner: () => signer,
   }),
+  // jsdom has no layout, so a real Virtuoso renders an arbitrary slice. Render
+  // every row so list tests see the whole list, as a tall viewport would.
+  virtuoso: () => {
+    const React = jest.requireActual('react');
+    return {
+      ...jest.requireActual('react-virtuoso'),
+      Virtuoso: ({ data = [], itemContent, computeItemKey, className }: any) =>
+        React.createElement(
+          'div',
+          { className },
+          data.map((item: unknown, index: number) =>
+            React.createElement(
+              React.Fragment,
+              { key: computeItemKey ? computeItemKey(index, item) : index },
+              itemContent(index, item)
+            )
+          )
+        ),
+    };
+  },
 };

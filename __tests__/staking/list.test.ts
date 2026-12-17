@@ -22,6 +22,9 @@ jest.mock('@/ui/wallet', () => require('./harness/env').mockModules.wallet());
 jest.mock('@/ui/hooks/useSigner', () =>
   require('./harness/env').mockModules.signer()
 );
+jest.mock('react-virtuoso', () =>
+  require('./harness/env').mockModules.virtuoso()
+);
 
 const { List } = loadPages();
 
@@ -132,6 +135,7 @@ describe('Staking list page', () => {
       { ...BASE_PARAMS, q: 'weth' },
     ]);
     expect(query(history)).toEqual({ q: 'weth' });
+    await settle(50);
     expect(cards().length).toBeGreaterThan(0);
     cards().forEach((card) => expect(textOf(card)).toContain('WETH'));
   });

@@ -242,9 +242,6 @@ body.dark .staking-selector-popup {
 }
 
 .staking-list-page .staking-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
   width: 360px;
   margin: 12px auto 0;
 }

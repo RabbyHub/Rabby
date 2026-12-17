@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Input } from 'antd';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
@@ -214,7 +214,7 @@ export const StakingPoolCard = ({
 };
 
 export const StakingSkeleton = () => (
-  <div className="staking-list">
+  <div className="staking-list flex flex-col gap-[6px]">
     {Array.from({ length: 7 }).map((_, index) => (
       <div key={index} className="staking-skeleton-row">
         <div className="staking-skeleton-avatar" />
@@ -266,47 +266,44 @@ export const StakingEmpty = ({
   );
 };
 
-export const ProtocolSelectorPopup = ({
+export interface StakingSelectorItem {
+  id: string;
+  name: string;
+  logo: React.ReactNode;
+  holding?: boolean;
+}
+
+export const StakingSelectorPopup = ({
   visible,
-  protocols,
-  selectedProtocolId,
-  protocolHoldingMap,
+  placeholder,
+  emptyText,
+  items,
+  selectedId,
   onClose,
   onSelect,
 }: {
   visible: boolean;
-  protocols: StakingProtocol[];
-  selectedProtocolId?: string;
-  protocolHoldingMap: Record<string, boolean>;
+  placeholder: string;
+  emptyText: string;
+  items: StakingSelectorItem[];
+  selectedId?: string;
   onClose: () => void;
-  onSelect: (protocolId?: string) => void;
+  onSelect: (id: string) => void;
 }) => {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
-
-  const filteredProtocols = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
-
-    if (!keyword) {
-      return protocols;
-    }
-
-    return protocols.filter((protocol) => {
-      const name = protocol.name || protocol.id;
-      return (
-        name.toLowerCase().includes(keyword) ||
-        protocol.id.toLowerCase().includes(keyword)
-      );
-    });
-  }, [protocols, search]);
-
-  const handleSelect = (protocolId?: string) => {
-    onSelect(protocolId);
+  const keyword = search.trim().toLowerCase();
+  const filtered = keyword
+    ? items.filter(
+        (item) =>
+          item.name.toLowerCase().includes(keyword) ||
+          item.id.toLowerCase().includes(keyword)
+      )
+    : items;
+  const close = (id?: string) => {
     setSearch('');
-  };
-  const handleClose = () => {
-    setSearch('');
-    onClose();
+    if (id) onSelect(id);
+    else onClose();
   };
 
   return (
@@ -320,7 +317,7 @@ export const ProtocolSelectorPopup = ({
         section: 'staking-selector-popup-section',
         body: 'staking-selector-popup-drawer-body',
       }}
-      onCancel={handleClose}
+      onCancel={() => close()}
     >
       <div className="staking-selector-popup-body">
         <Input
@@ -335,149 +332,38 @@ export const ProtocolSelectorPopup = ({
               <SearchIcon />
             </span>
           }
-          placeholder={t('page.staking.filter.searchProtocol')}
+          placeholder={placeholder}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
 
         <div className="staking-selector-list">
-          {filteredProtocols.map((protocol) => {
-            const hasHolding =
-              protocol.is_holding || protocolHoldingMap[protocol.id];
-
-            return (
-              <button
-                key={protocol.id}
-                type="button"
-                className={clsx(
-                  'staking-selector-row',
-                  selectedProtocolId === protocol.id && 'is-selected'
-                )}
-                onClick={() => handleSelect(protocol.id)}
-              >
-                <ProtocolLogo protocol={protocol} size={32} />
-                <span className="min-w-0 truncate text-[15px] leading-[18px] font-medium text-r-neutral-title1">
-                  {protocol.name || protocol.id}
+          {filtered.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={clsx(
+                'staking-selector-row',
+                selectedId === item.id && 'is-selected'
+              )}
+              onClick={() => close(item.id)}
+            >
+              {item.logo}
+              <span className="min-w-0 truncate text-[15px] leading-[18px] font-medium text-r-neutral-title1">
+                {item.name}
+              </span>
+              {item.holding ? (
+                <span className="staking-holding-ribbon">
+                  {t('page.staking.holding')}
                 </span>
-                {hasHolding ? (
-                  <span className="staking-holding-ribbon">
-                    {t('page.staking.holding')}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
+              ) : null}
+            </button>
+          ))}
 
-          {!filteredProtocols.length ? (
+          {!filtered.length ? (
             <div className="staking-selector-empty">
               <EmptyPoolsIcon />
-              <div>{t('page.staking.empty.noProtocols')}</div>
-            </div>
-          ) : null}
-        </div>
-      </div>
-    </Popup>
-  );
-};
-
-export const ChainSelectorPopup = ({
-  visible,
-  chains,
-  selectedChainId,
-  onClose,
-  onSelect,
-}: {
-  visible: boolean;
-  chains: StakingFilterItem[];
-  selectedChainId?: string;
-  onClose: () => void;
-  onSelect: (chainId?: string) => void;
-}) => {
-  const { t } = useTranslation();
-  const [search, setSearch] = useState('');
-
-  const filteredChains = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
-
-    if (!keyword) {
-      return chains;
-    }
-
-    return chains.filter((filterChain) => {
-      const chain = getDisplayChain(filterChain);
-      return (
-        chain.name.toLowerCase().includes(keyword) ||
-        chain.id.toLowerCase().includes(keyword)
-      );
-    });
-  }, [chains, search]);
-
-  const handleSelect = (nextChainId?: string) => {
-    onSelect(nextChainId);
-    setSearch('');
-  };
-  const handleClose = () => {
-    setSearch('');
-    onClose();
-  };
-
-  return (
-    <Popup
-      open={visible}
-      size={540}
-      isNew
-      isSupportDarkMode
-      className="staking-selector-popup"
-      classNames={{
-        section: 'staking-selector-popup-section',
-        body: 'staking-selector-popup-drawer-body',
-      }}
-      onCancel={handleClose}
-    >
-      <div className="staking-selector-popup-body">
-        <Input
-          className="staking-selector-search h-[44px]"
-          classNames={{
-            root: 'staking-selector-search-root',
-            input: 'staking-selector-search-input',
-            prefix: 'text-r-neutral-foot',
-          }}
-          prefix={
-            <span className="flex text-r-neutral-foot">
-              <SearchIcon />
-            </span>
-          }
-          placeholder={t('page.staking.filter.searchChain')}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-
-        <div className="staking-selector-list">
-          {filteredChains.map((filterChain) => {
-            const chain = getDisplayChain(filterChain);
-
-            return (
-              <button
-                key={filterChain.id}
-                type="button"
-                className={clsx(
-                  'staking-selector-row',
-                  selectedChainId === filterChain.id && 'is-selected'
-                )}
-                onClick={() => handleSelect(filterChain.id)}
-              >
-                <ChainLogo chain={chain} size={32} />
-                <span className="min-w-0 truncate text-[15px] leading-[18px] font-medium text-r-neutral-title1">
-                  {chain.name}
-                </span>
-              </button>
-            );
-          })}
-
-          {!filteredChains.length ? (
-            <div className="staking-selector-empty">
-              <EmptyPoolsIcon />
-              <div>{t('page.staking.empty.noChains')}</div>
+              <div>{emptyText}</div>
             </div>
           ) : null}
         </div>
