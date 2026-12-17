@@ -45,10 +45,11 @@ import {
 import './style.css';
 
 type DetailTab = 'portfolio' | 'about' | 'security';
-type SheetAction = 'deposit' | 'withdraw';
-
-interface PendingLpAction {
-  action: SheetAction;
+// An open deposit or withdraw sheet, tied to the account and pool it opened
+// on: switching either closes it.
+interface Sheet {
+  key: string;
+  action: 'deposit' | 'withdraw';
   position?: StakingPositionItem | null;
 }
 
@@ -66,8 +67,7 @@ const StakingDetail = () => {
     new URLSearchParams(location.search).get('pool_id') || undefined;
   const [metric, setMetric] = useState<StakingPoolCurveMetric>('tvl');
   const [pickedTab, setPickedTab] = useState<{ key: string; tab: DetailTab }>();
-  const [erc4626Action, setErc4626Action] = useState<SheetAction | null>(null);
-  const [lpAction, setLpAction] = useState<PendingLpAction | null>(null);
+  const [sheet, setSheet] = useState<Sheet>();
   const { data: filters } = useQuery(
     stakingFiltersQueryOptions(account?.address)
   );
@@ -102,6 +102,12 @@ const StakingDetail = () => {
   );
   // Positions, pending actions and every action wait for the real detail.
   const loadedPool = isPlaceholderData ? undefined : visualPool;
+  const sheetKey = `${account?.address}:${loadedPool?.id}`;
+  const openSheet = sheet?.key === sheetKey ? sheet : undefined;
+  if (sheet && !openSheet) {
+    setSheet(undefined);
+  }
+  const closeSheet = () => setSheet(undefined);
   const positions = useStakingPositionSummary(loadedPool, account);
   const {
     data: positionSummary,
@@ -219,10 +225,8 @@ const StakingDetail = () => {
       }
       return;
     }
-    if (loadedPool.type === 'erc4626') {
-      setErc4626Action(action);
-    } else if (loadedPool.type === 'univ2' || loadedPool.type === 'univ3') {
-      setLpAction({ action, position });
+    if (['erc4626', 'univ2', 'univ3'].includes(loadedPool.type)) {
+      setSheet({ key: sheetKey, action, position });
     } else {
       message.info(t('page.staking.detail.unsupportedAction'));
     }
@@ -331,40 +335,37 @@ const StakingDetail = () => {
             </>
           ) : null}
 
-          {account && erc4626Action ? (
-            <Erc4626ActionModal
-              action={erc4626Action}
-              pool={visualPool}
-              account={account}
-              onCancel={() => setErc4626Action(null)}
-              onSubmitted={({ hash }) => {
-                addPendingAction({
-                  hash,
-                  action: erc4626Action,
-                });
-                setErc4626Action(null);
-              }}
-            />
-          ) : null}
-
-          {account && lpAction ? (
-            <LpActionModal
-              action={lpAction.action}
-              pool={visualPool}
-              account={account}
-              position={lpAction.position}
-              onCancel={() => setLpAction(null)}
-              onSubmitted={({ hash, expectedBurnTokenId, univ3Range }) => {
-                addPendingAction({
-                  hash,
-                  action: lpAction.action,
-                  positionId: lpAction.position?.id,
-                  expectedBurnTokenId,
-                  univ3Range,
-                });
-                setLpAction(null);
-              }}
-            />
+          {account && loadedPool && openSheet ? (
+            loadedPool.type === 'erc4626' ? (
+              <Erc4626ActionModal
+                action={openSheet.action}
+                pool={loadedPool}
+                account={account}
+                onCancel={closeSheet}
+                onSubmitted={({ hash }) => {
+                  addPendingAction({ hash, action: openSheet.action });
+                  closeSheet();
+                }}
+              />
+            ) : (
+              <LpActionModal
+                action={openSheet.action}
+                pool={loadedPool}
+                account={account}
+                position={openSheet.position}
+                onCancel={closeSheet}
+                onSubmitted={({ hash, expectedBurnTokenId, univ3Range }) => {
+                  addPendingAction({
+                    hash,
+                    action: openSheet.action,
+                    positionId: openSheet.position?.id,
+                    expectedBurnTokenId,
+                    univ3Range,
+                  });
+                  closeSheet();
+                }}
+              />
+            )
           ) : null}
         </>
       ) : detailError ? (
