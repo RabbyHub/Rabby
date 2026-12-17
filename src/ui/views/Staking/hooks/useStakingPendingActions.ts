@@ -16,6 +16,7 @@ import { readStakingContract, waitForStakingTxReceipt } from '../utils/tx';
 import type { StakingTxReceipt } from '../utils/tx';
 import {
   createStakingPositionSnapshot,
+  getPendingActionDisplayTokens,
   hasStakingPendingResolved,
 } from '../utils/pendingResolution';
 import type { StakingPositionSnapshot } from '../utils/pendingResolution';
@@ -41,7 +42,6 @@ export interface StakingPendingAction {
   poolId: string;
   poolType: StakingPool['type'];
   positionId?: string;
-  claimPositionIds?: string[];
   expectedBurnTokenId?: string;
   univ3Range?: StakingUniv3RangeBps;
   displayTokens?: StakingToken[];
@@ -53,6 +53,7 @@ export interface AddStakingPendingActionPayload {
   hash: string;
   action: StakingPendingActionKind;
   positionId?: string;
+  /** Unused: every claim names its position. Kept for the modals' callers. */
   claimPositionIds?: string[];
   expectedBurnTokenId?: string;
   univ3Range?: StakingUniv3RangeBps;
@@ -170,69 +171,9 @@ const writeStakingPendingActionsToStorage = (
   }
 };
 
-const safeBigInt = (value?: string | number | bigint | null) => {
-  try {
-    return BigInt(value || 0);
-  } catch {
-    return 0n;
-  }
-};
-
-const getPositiveAssets = <T extends { rawAmount?: string }>(assets: T[]) =>
-  assets.filter((asset) => safeBigInt(asset.rawAmount) > 0n);
-
 const getReceiptToAddress = (receipt: StakingTxReceipt | null) => {
   const to = typeof receipt?.to === 'string' ? receipt.to : '';
   return /^0x[0-9a-fA-F]{40}$/.test(to) ? (to as `0x${string}`) : undefined;
-};
-
-const getPendingActionDisplayTokens = ({
-  action,
-  pool,
-  positionId,
-  claimPositionIds,
-  summary,
-}: {
-  action: StakingPendingActionKind;
-  pool: StakingPool;
-  positionId?: string;
-  claimPositionIds?: string[];
-  summary?: StakingPositionSummary;
-}) => {
-  if (action === 'claim') {
-    const targetIds = claimPositionIds?.length
-      ? claimPositionIds
-      : positionId
-      ? [positionId]
-      : [];
-    const targetPositions = targetIds.length
-      ? (summary?.positions || []).filter((position) =>
-          targetIds.includes(position.id)
-        )
-      : summary?.positions || [];
-    const rewardTokens = getPositiveAssets(
-      targetPositions.flatMap((position) => position.rewards)
-    ).map((asset) => asset.token);
-
-    return rewardTokens.length
-      ? rewardTokens
-      : pool.tokens.rewards.length
-      ? pool.tokens.rewards
-      : pool.tokens.supplies;
-  }
-
-  if (action === 'withdraw') {
-    const position = positionId
-      ? summary?.positions.find((item) => item.id === positionId)
-      : undefined;
-    const suppliedTokens = getPositiveAssets(
-      position?.supplied || summary?.supplied || []
-    ).map((asset) => asset.token);
-
-    return suppliedTokens.length ? suppliedTokens : pool.tokens.supplies;
-  }
-
-  return pool.tokens.supplies;
 };
 
 export const useStakingPendingActions = ({
@@ -351,14 +292,12 @@ export const useStakingPendingActions = ({
             poolId: pool.id,
             poolType: pool.type,
             positionId: payload.positionId,
-            claimPositionIds: payload.claimPositionIds,
             expectedBurnTokenId: payload.expectedBurnTokenId,
             univ3Range: payload.univ3Range,
             displayTokens: getPendingActionDisplayTokens({
               action: payload.action,
               pool,
               positionId: payload.positionId,
-              claimPositionIds: payload.claimPositionIds,
               summary: positionSummaryRef.current,
             }),
             submittedAt: Date.now(),

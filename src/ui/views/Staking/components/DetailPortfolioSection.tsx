@@ -20,6 +20,10 @@ import type {
 } from '../hooks/useStakingPendingActions';
 import type { StakingPool } from '../types';
 import { formatStakingAmount, formatStakingUsd } from '../utils/format';
+import {
+  getPendingActionDisplayTokens,
+  getPositiveAssets,
+} from '../utils/pendingResolution';
 
 export type StakingAction = StakingPendingAction['action'];
 
@@ -50,32 +54,6 @@ const PortfolioAssetRow = ({
     </span>
   </div>
 );
-
-const PortfolioRows = ({
-  rows,
-  pool,
-  emptyText,
-}: {
-  rows: StakingPositionAsset[];
-  pool: StakingPool;
-  emptyText: string;
-}) => {
-  if (!rows.length) {
-    return <div className="staking-position-empty">{emptyText}</div>;
-  }
-
-  return (
-    <div className="staking-position-rows">
-      {rows.map((asset) => (
-        <PortfolioAssetRow
-          key={`${asset.token.chain_id || pool.chain_id}-${asset.token.id}`}
-          asset={asset}
-          pool={pool}
-        />
-      ))}
-    </div>
-  );
-};
 
 const PendingTokenIcon = ({
   token,
@@ -113,58 +91,6 @@ const PendingTokenGroup = ({
   );
 };
 
-const getPositiveAssets = (assets: StakingPositionAsset[]) =>
-  assets.filter((asset) => new BigNumber(asset.rawAmount || 0).gt(0));
-
-const getPendingActionTokens = ({
-  pending,
-  pool,
-  summary,
-}: {
-  pending: StakingPendingAction;
-  pool: StakingPool;
-  summary?: StakingPositionSummary;
-}) => {
-  if (pending.displayTokens?.length) {
-    return pending.displayTokens;
-  }
-
-  if (pending.action === 'claim') {
-    const targetIds = pending.claimPositionIds?.length
-      ? pending.claimPositionIds
-      : pending.positionId
-      ? [pending.positionId]
-      : [];
-    const targetPositions = targetIds.length
-      ? (summary?.positions || []).filter((position) =>
-          targetIds.includes(position.id)
-        )
-      : summary?.positions || [];
-    const rewardTokens = getPositiveAssets(
-      targetPositions.flatMap((position) => position.rewards)
-    ).map((asset) => asset.token);
-
-    return rewardTokens.length
-      ? rewardTokens
-      : pool.tokens.rewards.length
-      ? pool.tokens.rewards
-      : pool.tokens.supplies;
-  }
-
-  if (pending.action === 'withdraw') {
-    const position = pending.positionId
-      ? summary?.positions.find((item) => item.id === pending.positionId)
-      : undefined;
-    const suppliedTokens = getPositiveAssets(
-      position?.supplied || summary?.supplied || []
-    ).map((asset) => asset.token);
-
-    return suppliedTokens.length ? suppliedTokens : pool.tokens.supplies;
-  }
-
-  return pool.tokens.supplies;
-};
-
 const PendingActionCard = ({
   pending,
   pool,
@@ -175,7 +101,9 @@ const PendingActionCard = ({
   summary?: StakingPositionSummary;
 }) => {
   const { t } = useTranslation();
-  const tokens = getPendingActionTokens({ pending, pool, summary });
+  const tokens = pending.displayTokens?.length
+    ? pending.displayTokens
+    : getPendingActionDisplayTokens({ ...pending, pool, summary });
   const isProtocolToWallet =
     pending.action === 'withdraw' || pending.action === 'claim';
   const tokenGroup = <PendingTokenGroup tokens={tokens} />;
@@ -224,23 +152,32 @@ const PortfolioCardSkeleton = () => {
   );
 };
 
+interface CardAction {
+  action: StakingAction;
+  position?: StakingPositionItem;
+  disabled?: boolean;
+}
+
 const PortfolioCard = ({
-  title,
-  rows,
+  variant,
   pool,
-  variant = 'supplied',
+  rows,
   emptyText,
   rangeText,
-  children,
+  actions,
+  accountReady,
+  onAction,
 }: {
-  title: string;
-  rows: StakingPositionAsset[];
+  variant: 'supplied' | 'rewards';
   pool: StakingPool;
-  variant?: 'supplied' | 'rewards';
+  rows: StakingPositionAsset[];
   emptyText: string;
   rangeText?: string;
-  children?: React.ReactNode;
+  actions: CardAction[];
+  accountReady: boolean;
+  onAction: (action: StakingAction, position?: StakingPositionItem) => void;
 }) => {
+  const { t } = useTranslation();
   const CardIcon = variant === 'rewards' ? RewardsCardIcon : SuppliedCardIcon;
 
   return (
@@ -249,65 +186,43 @@ const PortfolioCard = ({
         className={clsx('staking-position-card-icon', `is-${variant}`)}
       />
       <div className="staking-position-heading">
-        <div className="staking-position-title">{title}</div>
+        <div className="staking-position-title">
+          {t(`page.staking.portfolio.${variant}`)}
+        </div>
         {rangeText ? (
           <div className="staking-position-range">{rangeText}</div>
         ) : null}
       </div>
-      <PortfolioRows rows={rows} pool={pool} emptyText={emptyText} />
-      {children}
+      {rows.length ? (
+        <div className="staking-position-rows">
+          {rows.map((asset) => (
+            <PortfolioAssetRow
+              key={`${asset.token.chain_id || pool.chain_id}-${asset.token.id}`}
+              asset={asset}
+              pool={pool}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="staking-position-empty">{emptyText}</div>
+      )}
+      <div className="staking-position-actions">
+        {actions.map(({ action, position, disabled }) => (
+          <button
+            key={action}
+            type="button"
+            className="staking-inline-action"
+            disabled={
+              disabled || !accountReady || !getActionSupported(pool, action)
+            }
+            onClick={() => onAction(action, position)}
+          >
+            {t(`page.staking.actions.${action}`)}
+          </button>
+        ))}
+      </div>
     </div>
   );
-};
-
-const InlineActionButton = ({
-  children,
-  disabled,
-  onClick,
-}: {
-  children: React.ReactNode;
-  disabled?: boolean;
-  onClick: () => void;
-}) => (
-  <button
-    type="button"
-    className="staking-inline-action"
-    disabled={disabled}
-    onClick={onClick}
-  >
-    {children}
-  </button>
-);
-
-const mergePositionAssets = (assets: StakingPositionAsset[]) => {
-  const merged = new Map<string, StakingPositionAsset>();
-
-  assets.forEach((asset) => {
-    const key = `${asset.token.chain_id || ''}-${asset.token.id}`.toLowerCase();
-    const current = merged.get(key);
-    if (!current) {
-      merged.set(key, asset);
-      return;
-    }
-
-    merged.set(key, {
-      ...current,
-      amount: new BigNumber(current.amount || 0)
-        .plus(asset.amount || 0)
-        .toString(),
-      rawAmount: new BigNumber(current.rawAmount || 0)
-        .plus(asset.rawAmount || 0)
-        .toFixed(0),
-      usdValue:
-        current.usdValue === null && asset.usdValue === null
-          ? null
-          : new BigNumber(current.usdValue || 0)
-              .plus(asset.usdValue || 0)
-              .toNumber(),
-    });
-  });
-
-  return Array.from(merged.values());
 };
 
 const formatPositionRangePercent = (value: BigNumber) => {
@@ -326,142 +241,66 @@ const formatPositionRangePercent = (value: BigNumber) => {
   return `${sign}${rounded}%`;
 };
 
-const getSqrtPriceX96AsBigNumber = (value: string | bigint) =>
-  new BigNumber(value.toString());
+/** Percent from the current price to `sqrtPriceX96`'s price. */
+const getPriceDistance = (sqrtPriceX96: bigint, currentSqrtPrice: BigNumber) =>
+  new BigNumber(sqrtPriceX96.toString())
+    .div(currentSqrtPrice)
+    .pow(2)
+    .minus(1)
+    .multipliedBy(100);
+
+/**
+ * The range the deposit chose when this page minted the position, else the
+ * range read from its ticks.
+ */
+const getPositionRange = (
+  position: StakingPositionItem,
+  range: StakingUniv3RangeBps | undefined
+): [BigNumber, BigNumber] | undefined => {
+  if (range) {
+    return [
+      new BigNumber(range.lowerBps).div(-100),
+      new BigNumber(range.upperBps).div(100),
+    ];
+  }
+
+  const raw = position.raw?.univ3;
+  if (!raw) {
+    return undefined;
+  }
+  try {
+    const currentSqrtPrice = new BigNumber(
+      raw.poolState.sqrtPriceX96.toString()
+    );
+    if (!currentSqrtPrice.isFinite() || currentSqrtPrice.lte(0)) {
+      return undefined;
+    }
+    return [
+      getPriceDistance(
+        getSqrtRatioAtUniv3Tick(raw.tickLower),
+        currentSqrtPrice
+      ),
+      getPriceDistance(
+        getSqrtRatioAtUniv3Tick(raw.tickUpper),
+        currentSqrtPrice
+      ),
+    ];
+  } catch {
+    return undefined;
+  }
+};
 
 const getPositionRangeText = (
   position: StakingPositionItem,
   range: StakingUniv3RangeBps | undefined,
   t: TFunction
 ) => {
-  if (range) {
-    return `${t(
-      'page.staking.portfolio.priceRange'
-    )}: ${formatPositionRangePercent(
-      new BigNumber(range.lowerBps).div(-100)
-    )}~${formatPositionRangePercent(new BigNumber(range.upperBps).div(100))}`;
-  }
-
-  const raw = position.raw?.univ3;
-  if (!raw) {
-    return '';
-  }
-
-  try {
-    const currentSqrtPrice = getSqrtPriceX96AsBigNumber(
-      raw.poolState.sqrtPriceX96
-    );
-    if (!currentSqrtPrice.isFinite() || currentSqrtPrice.lte(0)) {
-      return '';
-    }
-
-    const lowerSqrtPrice = getSqrtPriceX96AsBigNumber(
-      getSqrtRatioAtUniv3Tick(raw.tickLower)
-    );
-    const upperSqrtPrice = getSqrtPriceX96AsBigNumber(
-      getSqrtRatioAtUniv3Tick(raw.tickUpper)
-    );
-    const lowerPercent = lowerSqrtPrice
-      .div(currentSqrtPrice)
-      .pow(2)
-      .minus(1)
-      .multipliedBy(100);
-    const upperPercent = upperSqrtPrice
-      .div(currentSqrtPrice)
-      .pow(2)
-      .minus(1)
-      .multipliedBy(100);
-
-    const lowerText = formatPositionRangePercent(lowerPercent);
-    const upperText = formatPositionRangePercent(upperPercent);
-    return lowerText && upperText
-      ? `${t('page.staking.portfolio.priceRange')}: ${lowerText}~${upperText}`
-      : '';
-  } catch {
-    return '';
-  }
-};
-
-const PortfolioPositionCard = ({
-  pool,
-  position,
-  range,
-  accountReady,
-  onAction,
-}: {
-  pool: StakingPool;
-  position: StakingPositionItem;
-  range?: StakingUniv3RangeBps;
-  accountReady: boolean;
-  onAction: (action: StakingAction, position?: StakingPositionItem) => void;
-}) => {
-  const { t } = useTranslation();
-  const depositDisabled = !accountReady || !getActionSupported(pool, 'deposit');
-  const withdrawDisabled =
-    !accountReady ||
-    !position.supplied.length ||
-    !getActionSupported(pool, 'withdraw');
-
-  return (
-    <PortfolioCard
-      title={t('page.staking.portfolio.supplied')}
-      rows={position.supplied}
-      pool={pool}
-      emptyText={t('page.staking.portfolio.noSuppliedAssets')}
-      rangeText={getPositionRangeText(position, range, t)}
-    >
-      <div className="staking-position-actions">
-        <InlineActionButton
-          disabled={depositDisabled}
-          onClick={() => onAction('deposit', position)}
-        >
-          {t('page.staking.actions.deposit')}
-        </InlineActionButton>
-        <InlineActionButton
-          disabled={withdrawDisabled}
-          onClick={() => onAction('withdraw', position)}
-        >
-          {t('page.staking.actions.withdraw')}
-        </InlineActionButton>
-      </div>
-    </PortfolioCard>
+  const [lower, upper] = (getPositionRange(position, range) || []).map(
+    formatPositionRangePercent
   );
-};
-
-const PortfolioRewardsCard = ({
-  pool,
-  position,
-  accountReady,
-  onAction,
-}: {
-  pool: StakingPool;
-  position: StakingPositionItem;
-  accountReady: boolean;
-  onAction: (action: StakingAction, position?: StakingPositionItem) => void;
-}) => {
-  const { t } = useTranslation();
-  const rows = mergePositionAssets(position.rewards);
-  const claimDisabled =
-    !accountReady || !rows.length || !getActionSupported(pool, 'claim');
-
-  return (
-    <PortfolioCard
-      title={t('page.staking.portfolio.rewards')}
-      rows={rows}
-      pool={pool}
-      variant="rewards"
-      emptyText={t('page.staking.portfolio.noRewards')}
-    >
-      <div className="staking-position-actions">
-        <InlineActionButton
-          disabled={claimDisabled}
-          onClick={() => onAction('claim', position)}
-        >
-          {t('page.staking.actions.claim')}
-        </InlineActionButton>
-      </div>
-    </PortfolioCard>
-  );
+  return lower && upper
+    ? `${t('page.staking.portfolio.priceRange')}: ${lower}~${upper}`
+    : '';
 };
 
 export const PortfolioTab = ({
@@ -484,18 +323,6 @@ export const PortfolioTab = ({
   onAction: (action: StakingAction, position?: StakingPositionItem) => void;
 }) => {
   const { t } = useTranslation();
-  const depositDisabled = !accountReady || !getActionSupported(pool, 'deposit');
-  const withdrawDisabled =
-    !accountReady || !getActionSupported(pool, 'withdraw');
-  const hasPortfolioContent =
-    !!summary &&
-    (summary.positions.length > 0 ||
-      getPositiveAssets(summary.supplied).length > 0 ||
-      getPositiveAssets(summary.rewards).length > 0);
-  const hasActivePendingAction = pendingActions.some(
-    (pending) => pending.status === 'pending'
-  );
-  const showPendingOnly = hasActivePendingAction && !hasPortfolioContent;
 
   if (loading && !summary && !pendingActions.length) {
     return (
@@ -504,6 +331,18 @@ export const PortfolioTab = ({
       </div>
     );
   }
+
+  const hasPortfolioContent =
+    !!summary &&
+    (summary.positions.length > 0 ||
+      getPositiveAssets(summary.supplied).length > 0 ||
+      getPositiveAssets(summary.rewards).length > 0);
+  const showPendingOnly =
+    !hasPortfolioContent &&
+    pendingActions.some((pending) => pending.status === 'pending');
+  const cardProps = { pool, accountReady, onAction };
+  const noSupplied = t('page.staking.portfolio.noSuppliedAssets');
+  const firstPosition = summary?.positions[0];
 
   return (
     <div className="staking-position-panel">
@@ -515,80 +354,63 @@ export const PortfolioTab = ({
           summary={summary}
         />
       ))}
-      {showPendingOnly ? null : pool.type === 'univ3' ? (
+      {showPendingOnly ? null : pool.type === 'univ3' &&
         summary?.positions.length ? (
-          <>
-            {summary.positions.map((position) => (
-              <React.Fragment key={position.id}>
-                <PortfolioPositionCard
-                  pool={pool}
-                  position={position}
-                  range={univ3PositionRanges?.[position.id]}
-                  accountReady={accountReady}
-                  onAction={onAction}
-                />
-                <PortfolioRewardsCard
-                  pool={pool}
-                  position={position}
-                  accountReady={accountReady}
-                  onAction={onAction}
-                />
-              </React.Fragment>
-            ))}
-          </>
-        ) : (
-          <PortfolioCard
-            title={t('page.staking.portfolio.supplied')}
-            rows={summary?.supplied || []}
-            pool={pool}
-            emptyText={
-              error
-                ? t('page.staking.error.failedLoadPosition')
-                : t('page.staking.portfolio.noSuppliedAssets')
-            }
-          >
-            <div className="staking-position-actions">
-              <InlineActionButton
-                disabled={depositDisabled}
-                onClick={() => onAction('deposit')}
-              >
-                {t('page.staking.actions.deposit')}
-              </InlineActionButton>
-              <InlineActionButton
-                disabled={withdrawDisabled || !summary?.positions.length}
-                onClick={() => onAction('withdraw', summary?.positions[0])}
-              >
-                {t('page.staking.actions.withdraw')}
-              </InlineActionButton>
-            </div>
-          </PortfolioCard>
-        )
+        // Each V3 position is an NFT with its own range and uncollected fees.
+        summary.positions.map((position) => (
+          <React.Fragment key={position.id}>
+            <PortfolioCard
+              {...cardProps}
+              variant="supplied"
+              rows={position.supplied}
+              emptyText={noSupplied}
+              rangeText={getPositionRangeText(
+                position,
+                univ3PositionRanges?.[position.id],
+                t
+              )}
+              actions={[
+                { action: 'deposit', position },
+                {
+                  action: 'withdraw',
+                  position,
+                  disabled: !position.supplied.length,
+                },
+              ]}
+            />
+            <PortfolioCard
+              {...cardProps}
+              variant="rewards"
+              rows={position.rewards}
+              emptyText={t('page.staking.portfolio.noRewards')}
+              actions={[
+                {
+                  action: 'claim',
+                  position,
+                  disabled: !position.rewards.length,
+                },
+              ]}
+            />
+          </React.Fragment>
+        ))
       ) : (
         <PortfolioCard
-          title={t('page.staking.portfolio.supplied')}
+          {...cardProps}
+          variant="supplied"
           rows={summary?.supplied || []}
-          pool={pool}
           emptyText={
-            error
-              ? t('page.staking.error.failedLoadPosition')
-              : t('page.staking.portfolio.noSuppliedAssets')
+            error ? t('page.staking.error.failedLoadPosition') : noSupplied
           }
-        >
-          <div className="staking-position-actions">
-            <InlineActionButton
-              disabled={depositDisabled}
-              onClick={() => onAction('deposit', summary?.positions[0])}
-            >
-              {t('page.staking.actions.deposit')}
-            </InlineActionButton>
-            <InlineActionButton
-              disabled={withdrawDisabled}
-              onClick={() => onAction('withdraw', summary?.positions[0])}
-            >
-              {t('page.staking.actions.withdraw')}
-            </InlineActionButton>
-          </div>
-        </PortfolioCard>
+          actions={[
+            { action: 'deposit', position: firstPosition },
+            // A V3 pool with no position has nothing to withdraw.
+            {
+              action: 'withdraw',
+              position: firstPosition,
+              disabled: pool.type === 'univ3',
+            },
+          ]}
+        />
       )}
     </div>
   );

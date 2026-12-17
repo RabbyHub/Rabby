@@ -7,12 +7,7 @@ import { useHistory } from 'react-router-dom';
 import { Popup } from '@/ui/component';
 import { findChainByServerID } from '@/utils/chain';
 
-import {
-  PoolTypeTag,
-  ProtocolIconChip,
-  ProtocolLogo,
-  TokenLogos,
-} from './PoolVisuals';
+import { PoolTags, ProtocolLogo, TokenLogos } from './PoolVisuals';
 import {
   CloseIcon,
   DownIcon,
@@ -150,17 +145,6 @@ export const StakingPoolCard = ({
 }) => {
   const { t } = useTranslation();
   const history = useHistory();
-  const feeTag = pool.tags?.find((tag) => /\d+(\.\d+)?%/.test(tag.name));
-  const builtInTagNames = new Set([
-    'yield',
-    'lp',
-    'v2',
-    'v3',
-    feeTag?.name?.toLowerCase() || '',
-  ]);
-  const extraTags = (pool.tags || [])
-    .filter((tag) => !builtInTagNames.has(tag.name.toLowerCase()))
-    .slice(0, 2);
 
   return (
     <button
@@ -180,18 +164,7 @@ export const StakingPoolCard = ({
           <div className="truncate text-[15px] leading-[18px] font-medium text-r-neutral-title1">
             {pool.display_name || pool.name || pool.id}
           </div>
-          <div className="mt-[2px] flex min-w-0 items-center gap-[2px] overflow-hidden">
-            <ProtocolIconChip protocol={protocol} />
-            <PoolTypeTag pool={pool} />
-            {feeTag ? (
-              <span className="staking-chip">{feeTag.name}</span>
-            ) : null}
-            {extraTags.map((tag) => (
-              <span key={tag.id || tag.name} className="staking-chip">
-                {tag.name}
-              </span>
-            ))}
-          </div>
+          <PoolTags pool={pool} protocol={protocol} />
         </div>
       </div>
 

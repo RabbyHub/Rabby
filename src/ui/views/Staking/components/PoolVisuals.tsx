@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { findChainByServerID } from '@/utils/chain';
 
 import type { StakingPool, StakingProtocol, StakingToken } from '../types';
+import { getStakingFeeTag } from '../utils/poolKey';
 
 const tokenLogoFallback = (event: React.SyntheticEvent<HTMLImageElement>) => {
   event.currentTarget.style.display = 'none';
@@ -163,42 +164,58 @@ export const ProtocolLogo = ({
   );
 };
 
-export const ProtocolIconChip = ({
-  protocol,
-  className,
-}: {
-  protocol: StakingProtocol;
-  className?: string;
-}) => (
-  <span className={clsx('staking-chip staking-chip-icon', className)}>
-    <ProtocolLogo protocol={protocol} size={14} />
-  </span>
-);
-
-export const PoolTypeTag = ({
+/**
+ * The protocol, pool type, fee and up to two other tags of a pool. The
+ * backend also sends the type and fee as tags; they are shown once.
+ */
+export const PoolTags = ({
   pool,
+  protocol,
   size = 'list',
 }: {
   pool: StakingPool;
+  protocol: StakingProtocol;
   size?: 'list' | 'detail';
 }) => {
   const { t } = useTranslation();
-  const className = clsx(
-    size === 'detail' ? 'staking-chip staking-chip-detail' : 'staking-chip'
-  );
-
-  if (pool.type === 'erc4626') {
-    return <span className={className}>{t('page.staking.metrics.yield')}</span>;
-  }
+  const feeTag = getStakingFeeTag(pool);
+  const shownTags = new Set([
+    'yield',
+    'lp',
+    'v2',
+    'v3',
+    feeTag?.name.toLowerCase() || '',
+  ]);
+  const names = [
+    ...(pool.type === 'erc4626'
+      ? [t('page.staking.metrics.yield')]
+      : [
+          t('page.staking.metrics.lp'),
+          t(`page.staking.metrics.${pool.type === 'univ3' ? 'v3' : 'v2'}`),
+        ]),
+    ...(feeTag ? [feeTag.name] : []),
+    ...(pool.tags || [])
+      .filter((tag) => !shownTags.has(tag.name.toLowerCase()))
+      .slice(0, 2)
+      .map((tag) => tag.name),
+  ];
+  const chip = clsx('staking-chip', size === 'detail' && 'staking-chip-detail');
 
   return (
-    <>
-      <span className={className}>{t('page.staking.metrics.lp')}</span>
-      <span className={className}>
-        {pool.type === 'univ3'
-          ? t('page.staking.metrics.v3')
-          : t('page.staking.metrics.v2')}
+    <div
+      className={clsx(
+        'flex min-w-0 items-center overflow-hidden',
+        size === 'detail' ? 'gap-[6px]' : 'mt-[2px] gap-[2px]'
+      )}
+    >
+      <span className="staking-chip staking-chip-icon">
+        <ProtocolLogo protocol={protocol} size={14} />
       </span>
-    </>
+      {names.map((name, index) => (
+        <span key={`${index}-${name}`} className={chip}>
+          {name}
+        </span>
+      ))}
+    </div>
   );
 };

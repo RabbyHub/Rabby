@@ -10,7 +10,7 @@ import {
   YAxis,
 } from 'recharts';
 
-import { PoolTypeTag, ProtocolIconChip, TokenLogos } from './PoolVisuals';
+import { PoolTags, TokenLogos } from './PoolVisuals';
 import type {
   StakingPool,
   StakingPoolCurveMetric,
@@ -21,24 +21,6 @@ import {
   formatStakingPercent,
   formatStakingTVL,
 } from '../utils/format';
-
-const getFeeTag = (pool: StakingPool) =>
-  pool.tags?.find((tag) => /\d+(\.\d+)?%/.test(tag.name));
-
-const getExtraTags = (pool: StakingPool) => {
-  const feeTag = getFeeTag(pool);
-  const builtInTagNames = new Set([
-    'yield',
-    'lp',
-    'v2',
-    'v3',
-    feeTag?.name?.toLowerCase() || '',
-  ]);
-
-  return (pool.tags || [])
-    .filter((tag) => !builtInTagNames.has(tag.name.toLowerCase()))
-    .slice(0, 2);
-};
 
 const getMetricText = (pool: StakingPool, metric: StakingPoolCurveMetric) =>
   metric === 'apr'
@@ -72,29 +54,6 @@ const formatChartDateLabel = (timestamp: number) => {
   const date = dayjs.unix(timestamp);
   const day = date.date();
   return `${date.format('MMM')} ${day}${getOrdinalSuffix(day)}`;
-};
-
-const DetailTags = ({ pool }: { pool: StakingPool }) => {
-  const feeTag = getFeeTag(pool);
-  const extraTags = getExtraTags(pool);
-
-  return (
-    <div className="flex min-w-0 items-center gap-[6px] overflow-hidden">
-      <ProtocolIconChip protocol={pool.protocol} />
-      <PoolTypeTag pool={pool} size="detail" />
-      {feeTag ? (
-        <span className="staking-chip staking-chip-detail">{feeTag.name}</span>
-      ) : null}
-      {extraTags.map((tag) => (
-        <span
-          key={tag.id || tag.name}
-          className="staking-chip staking-chip-detail"
-        >
-          {tag.name}
-        </span>
-      ))}
-    </div>
-  );
 };
 
 const CurveTooltip = ({
@@ -285,7 +244,7 @@ export const DetailSummary = ({
           <div className="truncate text-[22px] leading-[20px] font-bold text-r-neutral-title1">
             {pool.display_name || pool.name || pool.id}
           </div>
-          <DetailTags pool={pool} />
+          <PoolTags pool={pool} protocol={pool.protocol} size="detail" />
         </div>
       </div>
 
