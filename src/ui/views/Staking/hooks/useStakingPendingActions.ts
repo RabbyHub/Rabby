@@ -9,8 +9,10 @@ import { useWallet } from '@/ui/utils';
 
 import { stakingPoolQueryOptions } from '../queries';
 import type { StakingPool, StakingToken } from '../types';
-import { readStakingPositionSummary } from './useStakingPositionSummary';
-import type { StakingPositionSummary } from './useStakingPositionSummary';
+import {
+  readStakingPositionSummary,
+  useStakingPositionSummary,
+} from './useStakingPositionSummary';
 import { readStakingContract, waitForStakingTxReceipt } from '../utils/tx';
 import type { StakingTxReceipt } from '../utils/tx';
 import {
@@ -132,18 +134,11 @@ const getReceiptToAddress = (receipt: StakingTxReceipt) =>
 export const useStakingPendingActions = ({
   pool,
   account,
-  positionSummary,
-  extraTokenIds,
-  onPositionSummary,
-  onMintedUniv3TokenId,
+  positions,
 }: {
   pool?: StakingPool;
   account?: Account | null;
-  positionSummary?: StakingPositionSummary;
-  /** V3 positions minted on this page that the backend may not list yet. */
-  extraTokenIds: string[];
-  onPositionSummary: (summary: StakingPositionSummary) => void;
-  onMintedUniv3TokenId: (tokenId: string, range?: StakingUniv3RangeBps) => void;
+  positions: ReturnType<typeof useStakingPositionSummary>;
 }) => {
   const wallet = useWallet();
   const queryClient = useQueryClient();
@@ -166,15 +161,7 @@ export const useStakingPendingActions = ({
   const pendingActions = state.key === key ? state.actions : [];
   const hasPending = pendingActions.some((item) => item.status === 'pending');
   const receipts = useRef(new Map<string, StakingTxReceipt>());
-  const latest = useLatest({
-    pool,
-    account,
-    pendingActions,
-    positionSummary,
-    extraTokenIds,
-    onPositionSummary,
-    onMintedUniv3TokenId,
-  });
+  const latest = useLatest({ pool, account, pendingActions, positions });
 
   useEffect(() => {
     if (state.key) {
@@ -201,10 +188,10 @@ export const useStakingPendingActions = ({
           action: payload.action,
           pool,
           positionId: payload.positionId,
-          summary: positionSummary,
+          summary: positions.data,
         }),
         submittedAt: Date.now(),
-        baseline: createStakingPositionSnapshot(positionSummary),
+        baseline: createStakingPositionSnapshot(positions.data),
       };
       setState((prev) =>
         prev.actions.some((item) => item.hash === payload.hash)
@@ -215,7 +202,7 @@ export const useStakingPendingActions = ({
   );
 
   const poll = useMemoizedFn(async (stopped: () => boolean) => {
-    const { pool, account, extraTokenIds } = latest.current;
+    const { pool, account, positions } = latest.current;
     if (!pool || !account) {
       return;
     }
@@ -252,7 +239,7 @@ export const useStakingPendingActions = ({
                 : '';
             if (mintedId) {
               minted.push(mintedId);
-              latest.current.onMintedUniv3TokenId(mintedId, item.univ3Range);
+              positions.addMintedPosition(mintedId, item.univ3Range);
             }
           } catch (error) {
             console.error('staking pending action error', error);
@@ -314,21 +301,16 @@ export const useStakingPendingActions = ({
         queryClient,
         account,
         pool,
-        extraTokenIds: [...extraTokenIds, ...minted],
+        extraTokenIds: [...positions.extraTokenIds, ...minted],
       }).catch(() => undefined);
       if (stopped()) {
         return;
       }
       if (summary) {
-        latest.current.onPositionSummary(summary);
+        positions.mutate(summary);
       }
       polled.forEach((item) => {
-        if (
-          hasStakingPendingResolved(
-            item,
-            summary || latest.current.positionSummary
-          )
-        ) {
+        if (hasStakingPendingResolved(item, summary || positions.data)) {
           results.set(item.id, 'succeed');
         }
       });

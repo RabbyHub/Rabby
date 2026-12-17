@@ -317,7 +317,7 @@ export const PortfolioTab = ({
   loading: boolean;
   error?: Error;
   pendingActions: StakingPendingAction[];
-  univ3PositionRanges?: Record<string, StakingUniv3RangeBps>;
+  univ3PositionRanges?: Record<string, StakingUniv3RangeBps | undefined>;
   onAction: (action: StakingAction, position?: StakingPositionItem) => void;
 }) => {
   const { t } = useTranslation();

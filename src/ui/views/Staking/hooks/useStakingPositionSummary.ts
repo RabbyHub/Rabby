@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
-import { useRequest } from 'ahooks';
+import { useMemoizedFn, useRequest } from 'ahooks';
 import BigNumber from 'bignumber.js';
 import { formatUnits } from 'ethers/lib/utils';
 
@@ -27,6 +28,7 @@ import type {
 } from '@rabby-wallet/staking-sdk';
 
 import type { StakingPool, StakingToken } from '../types';
+import type { StakingUniv3RangeBps } from './useStakingPendingActions';
 import { normalizeStakingPoolToPoolKey } from '../utils/poolKey';
 import {
   createStakingReadContractClient,
@@ -470,15 +472,34 @@ export const readStakingPositionSummary = async ({
   return { supplied, rewards, positions };
 };
 
+/**
+ * The account's positions in the pool, including V3 positions minted on this
+ * page that the backend may not list yet, with the range each deposit chose.
+ */
 export const useStakingPositionSummary = (
   pool: StakingPool | undefined,
-  account: Account | null | undefined,
-  extraTokenIds: string[] = []
+  account: Account | null | undefined
 ) => {
   const wallet = useWallet();
   const queryClient = useQueryClient();
-
-  return useRequest(
+  const key = `${account?.address}:${pool?.id}`;
+  const [minted, setMinted] = useState({
+    key,
+    ranges: {} as Record<string, StakingUniv3RangeBps | undefined>,
+  });
+  if (minted.key !== key) {
+    setMinted({ key, ranges: {} });
+  }
+  const univ3Ranges = minted.key === key ? minted.ranges : {};
+  const extraTokenIds = Object.keys(univ3Ranges);
+  const addMintedPosition = useMemoizedFn(
+    (tokenId: string, range?: StakingUniv3RangeBps) =>
+      setMinted((prev) => ({
+        ...prev,
+        ranges: { ...prev.ranges, [tokenId]: range ?? prev.ranges[tokenId] },
+      }))
+  );
+  const request = useRequest(
     async () =>
       pool && account
         ? readStakingPositionSummary({
@@ -501,4 +522,6 @@ export const useStakingPositionSummary = (
       ],
     }
   );
+
+  return { ...request, extraTokenIds, univ3Ranges, addMintedPosition };
 };

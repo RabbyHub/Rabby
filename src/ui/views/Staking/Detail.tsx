@@ -42,14 +42,9 @@ import { SecurityTab } from './components/DetailSecuritySection';
 import { DetailSummary } from './components/DetailSummarySection';
 import { getDisplayProtocol } from './components/ListSections';
 import { useStakingPendingActions } from './hooks/useStakingPendingActions';
-import type { StakingUniv3RangeBps } from './hooks/useStakingPendingActions';
 import { useStakingPositionSummary } from './hooks/useStakingPositionSummary';
 import type { StakingPositionItem } from './hooks/useStakingPositionSummary';
-import type {
-  StakingPool,
-  StakingPoolCurveMetric,
-  StakingProtocol,
-} from './types';
+import type { StakingPool, StakingPoolCurveMetric } from './types';
 import { useStakingMiniSign } from './hooks/useStakingMiniSign';
 import {
   getListedStakingPool,
@@ -79,11 +74,6 @@ interface PendingLpAction {
   claimPositions?: StakingPositionItem[];
 }
 
-const getPoolIdFromSearch = (search: string) => {
-  const value = new URLSearchParams(search).get('pool_id');
-  return value || undefined;
-};
-
 const toSdkPool = (pool: StakingPool) => (pool as unknown) as SdkStakingPool;
 
 const StakingDetail = () => {
@@ -94,9 +84,8 @@ const StakingDetail = () => {
   const account = useRabbySelector((state) => state.account.currentAccount);
   const bottomActionEndRef = useRef<HTMLDivElement>(null);
   const [bottomActionStuck, setBottomActionStuck] = useState(false);
-  const poolId = useMemo(() => getPoolIdFromSearch(location.search), [
-    location.search,
-  ]);
+  const poolId =
+    new URLSearchParams(location.search).get('pool_id') || undefined;
   const [metric, setMetric] = useState<StakingPoolCurveMetric>('tvl');
   const [pickedTab, setPickedTab] = useState<{ key: string; tab: DetailTab }>();
   const [erc4626Action, setErc4626Action] = useState<Erc4626Action | null>(
@@ -104,10 +93,6 @@ const StakingDetail = () => {
   );
   const [lpAction, setLpAction] = useState<PendingLpAction | null>(null);
   const [claimSubmitting, setClaimSubmitting] = useState(false);
-  const [localUniv3TokenIds, setLocalUniv3TokenIds] = useState<string[]>([]);
-  const [localUniv3Ranges, setLocalUniv3Ranges] = useState<
-    Record<string, StakingUniv3RangeBps>
-  >({});
   const { data: filters } = useQuery(
     stakingFiltersQueryOptions(account?.address)
   );
@@ -128,66 +113,35 @@ const StakingDetail = () => {
     error: curveError,
   } = useQuery(stakingCurveQueryOptions(poolId, metric));
 
-  const protocolMap = useMemo(
-    () =>
-      (filters?.protocols || []).reduce<Record<string, StakingProtocol>>(
-        (result, protocol) => {
-          result[protocol.id] = protocol;
-          return result;
-        },
-        {}
-      ),
-    [filters?.protocols]
-  );
-
+  // The pool with the filter list's protocol name and logo as fallbacks.
   const visualPool = useMemo(
     () =>
-      pool
-        ? { ...pool, protocol: getDisplayProtocol(pool, protocolMap) }
-        : undefined,
-    [pool, protocolMap]
+      pool && {
+        ...pool,
+        protocol: getDisplayProtocol(
+          pool,
+          Object.fromEntries((filters?.protocols || []).map((p) => [p.id, p]))
+        ),
+      },
+    [pool, filters?.protocols]
   );
   // Positions, pending actions and every action wait for the real detail.
   const loadedPool = isPlaceholderData ? undefined : visualPool;
+  const positions = useStakingPositionSummary(loadedPool, account);
   const {
     data: positionSummary,
     loading: positionLoading,
     error: positionError,
-    mutate: setPositionSummary,
-  } = useStakingPositionSummary(loadedPool, account, localUniv3TokenIds);
-
-  const handleMintedUniv3TokenId = useCallback(
-    (tokenId: string, range?: StakingUniv3RangeBps) => {
-      setLocalUniv3TokenIds((prev) =>
-        prev.includes(tokenId) ? prev : [...prev, tokenId]
-      );
-      if (range) {
-        setLocalUniv3Ranges((prev) => ({
-          ...prev,
-          [tokenId]: range,
-        }));
-      }
-    },
-    []
-  );
-
+  } = positions;
   const { pendingActions, addPendingAction } = useStakingPendingActions({
     pool: loadedPool,
     account,
-    positionSummary,
-    extraTokenIds: localUniv3TokenIds,
-    onPositionSummary: setPositionSummary,
-    onMintedUniv3TokenId: handleMintedUniv3TokenId,
+    positions,
   });
   const { sign: signClaim } = useStakingMiniSign({
     account,
     chainServerId: visualPool?.chain_id || 'eth',
   });
-
-  useEffect(() => {
-    setLocalUniv3TokenIds([]);
-    setLocalUniv3Ranges({});
-  }, [account?.address, poolId]);
 
   const hasPortfolioData = hasStakingPortfolioData(positionSummary);
   const hasActivePendingAction = pendingActions.some(
@@ -459,7 +413,7 @@ const StakingDetail = () => {
                     loading={positionLoading || isPlaceholderData}
                     error={positionError}
                     pendingActions={pendingActions}
-                    univ3PositionRanges={localUniv3Ranges}
+                    univ3PositionRanges={positions.univ3Ranges}
                     onAction={handleAction}
                   />
                 ) : null}
