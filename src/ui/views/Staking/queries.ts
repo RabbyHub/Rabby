@@ -2,6 +2,7 @@ import {
   experimental_streamedQuery,
   queryOptions,
 } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 
 import { createQueryKey } from '@/ui/query';
 import { wallet } from '@/ui/wallet';
@@ -117,3 +118,24 @@ export const stakingCurveQueryOptions = (
     select: normalizeStakingPoolCurve,
     enabled: !!poolId,
   });
+
+/**
+ * The pool as a cached list page has it, shown while its detail loads. A list
+ * pool has no `actions` or `protocol.about`, so nothing may act on it.
+ */
+export const getListedStakingPool = (
+  queryClient: QueryClient,
+  address: string | undefined,
+  poolId: string | undefined
+): StakingPoolDetailResponseApi | undefined => {
+  const lists = queryClient.getQueriesData<StakingPoolListResponseApi[]>({
+    queryKey: createQueryKey('stakingPools', { address }),
+  });
+  for (const [, pages] of lists) {
+    const pool = pages?.flatMap(poolsOf).find((item) => item.id === poolId);
+    if (pool) {
+      return { pool };
+    }
+  }
+  return undefined;
+};

@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Empty, message } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
@@ -53,6 +53,7 @@ import type {
 } from './types';
 import { useStakingMiniSign } from './hooks/useStakingMiniSign';
 import {
+  getListedStakingPool,
   stakingCurveQueryOptions,
   stakingFiltersQueryOptions,
   stakingPoolQueryOptions,
@@ -86,6 +87,7 @@ const StakingDetail = () => {
   const { t } = useTranslation();
   const location = useLocation();
   const wallet = useWallet();
+  const queryClient = useQueryClient();
   const account = useRabbySelector((state) => state.account.currentAccount);
   const pageRef = useRef<HTMLDivElement>(null);
   const bottomActionAnchorRef = useRef<HTMLDivElement>(null);
@@ -110,10 +112,15 @@ const StakingDetail = () => {
   );
   const {
     data: pool,
+    isPlaceholderData,
     isFetching: detailFetching,
     error: detailError,
     refetch: refetchDetail,
-  } = useQuery(stakingPoolQueryOptions(account?.address, poolId));
+  } = useQuery({
+    ...stakingPoolQueryOptions(account?.address, poolId),
+    placeholderData: () =>
+      getListedStakingPool(queryClient, account?.address, poolId),
+  });
   const {
     data: curve = [],
     isPending: curvePending,
@@ -140,12 +147,14 @@ const StakingDetail = () => {
         : undefined,
     [pool, protocolMap]
   );
+  // Positions, pending actions and every action wait for the real detail.
+  const loadedPool = isPlaceholderData ? undefined : visualPool;
   const {
     data: positionSummary,
     loading: positionLoading,
     error: positionError,
     refreshAsync: refreshPositionAsync,
-  } = useStakingPositionSummary(visualPool, account, localUniv3TokenIds);
+  } = useStakingPositionSummary(loadedPool, account, localUniv3TokenIds);
 
   const handleMintedUniv3TokenId = useCallback(
     (tokenId: string, range?: StakingUniv3RangeBps) => {
@@ -163,7 +172,7 @@ const StakingDetail = () => {
   );
 
   const { pendingActions, addPendingAction } = useStakingPendingActions({
-    pool: visualPool,
+    pool: loadedPool,
     account,
     positionSummary,
     refreshDetailAsync: refetchDetail,
@@ -450,7 +459,7 @@ const StakingDetail = () => {
     action: StakingAction,
     position?: StakingPositionItem
   ) => {
-    if (!visualPool) {
+    if (!visualPool || isPlaceholderData) {
       return;
     }
 
@@ -473,7 +482,7 @@ const StakingDetail = () => {
   };
 
   const actionDisabled =
-    !account || !visualPool || !getActionSupported(visualPool, 'deposit');
+    !account || !loadedPool || !getActionSupported(loadedPool, 'deposit');
 
   return (
     <div
@@ -518,7 +527,7 @@ const StakingDetail = () => {
                     pool={visualPool}
                     accountReady={!!account}
                     summary={positionSummary}
-                    loading={positionLoading}
+                    loading={positionLoading || isPlaceholderData}
                     error={positionError}
                     pendingActions={pendingActions}
                     univ3PositionRanges={localUniv3Ranges}
@@ -526,7 +535,7 @@ const StakingDetail = () => {
                   />
                 ) : null}
                 {displayedTab === 'about' ? (
-                  <AboutTab pool={visualPool} />
+                  <AboutTab pool={visualPool} loading={isPlaceholderData} />
                 ) : null}
                 {displayedTab === 'security' ? (
                   <SecurityTab pool={visualPool} />

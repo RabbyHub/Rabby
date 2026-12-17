@@ -235,7 +235,13 @@ const PoolInfoSection = ({ pool }: { pool: StakingPool }) => {
   );
 };
 
-const AboutProtocolSection = ({ pool }: { pool: StakingPool }) => {
+const AboutProtocolSection = ({
+  pool,
+  loading,
+}: {
+  pool: StakingPool;
+  loading?: boolean;
+}) => {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const description = pool.protocol.about?.description;
@@ -249,14 +255,19 @@ const AboutProtocolSection = ({ pool }: { pool: StakingPool }) => {
       <div className="staking-section-title mb-[16px] text-[15px] leading-[18px] font-bold">
         {t('page.staking.about.aboutProtocol', { protocol: protocolName })}
       </div>
-      <div
-        className={clsx(
-          'staking-about-desc text-[13px] leading-[20px] text-r-neutral-title1',
-          collapsed && 'is-collapsed'
-        )}
-      >
-        {description || t('page.staking.about.noDescription')}
-      </div>
+      {loading ? (
+        // The list's copy of the pool has no description or links.
+        <div className="staking-detail-loading-skeleton h-[60px] w-full rounded-[8px]" />
+      ) : (
+        <div
+          className={clsx(
+            'staking-about-desc text-[13px] leading-[20px] text-r-neutral-title1',
+            collapsed && 'is-collapsed'
+          )}
+        >
+          {description || t('page.staking.about.noDescription')}
+        </div>
+      )}
       {description && description.length > 150 ? (
         <button
           type="button"
@@ -299,9 +310,15 @@ const AboutProtocolSection = ({ pool }: { pool: StakingPool }) => {
   );
 };
 
-export const AboutTab = ({ pool }: { pool: StakingPool }) => (
+export const AboutTab = ({
+  pool,
+  loading,
+}: {
+  pool: StakingPool;
+  loading?: boolean;
+}) => (
   <div className="staking-about-tab">
     <PoolInfoSection pool={pool} />
-    <AboutProtocolSection pool={pool} />
+    <AboutProtocolSection pool={pool} loading={loading} />
   </div>
 );
