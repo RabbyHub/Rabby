@@ -7,6 +7,7 @@ import IconMoreActive from 'ui/assets/terminal/nav-more-active.svg';
 import IconMore from 'ui/assets/terminal/nav-more.svg';
 import { DEFAULT_PATH, MORE_PATH, PRIMARY_NAV } from '../routes';
 import { AddressSwitcher } from './AddressSwitcher';
+import { AntiPhishingMarkButton } from './AntiPhishingMark';
 import { PageContainer } from './PageContainer';
 
 const ADD_WALLET_PATH = `${MORE_PATH}/add-wallet`;
@@ -19,21 +20,25 @@ export const TerminalHeader = () => {
   return (
     <header className="shrink-0 font-term">
       <PageContainer className="grid h-[60px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-12">
-        <Link
-          to={DEFAULT_PATH}
-          className="flex max-w-full min-w-0 items-center gap-6 justify-self-start hover:opacity-80"
-        >
-          <span className="grid h-[36px] w-[36px] shrink-0 place-items-center">
-            <img
-              src={IconLogo}
-              alt=""
-              className="h-[25.0541px] w-[28.8581px] translate-x-[0.43px] -translate-y-[0.47px]"
-            />
-          </span>
-          <span className="truncate text-term-body-16 font-bold text-term-brand-default">
-            {t('page.terminal.brand')}
-          </span>
-        </Link>
+        <div className="flex max-w-full min-w-0 items-center gap-12 justify-self-start">
+          <Link
+            to={DEFAULT_PATH}
+            className="flex min-w-0 items-center gap-6 hover:opacity-80"
+          >
+            <span className="grid h-[36px] w-[36px] shrink-0 place-items-center">
+              <img
+                src={IconLogo}
+                alt=""
+                className="h-[25.0541px] w-[28.8581px] translate-x-[0.43px] -translate-y-[0.47px]"
+              />
+            </span>
+            <span className="truncate text-term-body-16 font-bold text-term-brand-default">
+              {t('page.terminal.brand')}
+            </span>
+          </Link>
+          {/* Shrinks last: the brand name truncates before the mark does. */}
+          <AntiPhishingMarkButton />
+        </div>
 
         <div className="flex items-center gap-8">
           <nav

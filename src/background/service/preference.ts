@@ -24,6 +24,11 @@ import {
   RateGuideLastExposure,
 } from '@/utils/rateGuidance';
 import { findChain } from '@/utils/chain';
+import {
+  AntiPhishingMark,
+  createRandomAntiPhishingMark,
+  isValidAntiPhishingMark,
+} from '@/utils/antiPhishingMark';
 
 const version = process.env.release || '0';
 
@@ -190,6 +195,9 @@ export interface PreferenceStore {
   perpsWidgetGuideShown?: boolean;
   perpsWidgetBlockedHosts?: string[];
   perpsWidgetBallPosition?: { x: number; y: number } | null;
+
+  /** Created on first read; see getAntiPhishingMark. */
+  antiPhishingMark?: AntiPhishingMark;
 }
 
 export interface AddressSortStore {
@@ -426,6 +434,30 @@ class PreferenceService {
     if (this.store.perpsWidgetBallPosition === undefined) {
       this.store.perpsWidgetBallPosition = null;
     }
+  };
+
+  /**
+   * The user's anti-phishing mark. The first read creates a random one, so
+   * every wallet starts with its own mark rather than a shared default.
+   */
+  getAntiPhishingMark = (): AntiPhishingMark => {
+    let mark = this.store.antiPhishingMark;
+    if (!isValidAntiPhishingMark(mark)) {
+      mark = createRandomAntiPhishingMark();
+      this.store.antiPhishingMark = mark;
+    }
+    return { ...mark };
+  };
+  setAntiPhishingMark = (mark: AntiPhishingMark) => {
+    if (!isValidAntiPhishingMark(mark)) {
+      throw new Error('Invalid anti-phishing mark');
+    }
+    // Only the known fields are kept.
+    this.store.antiPhishingMark = {
+      phrase: mark.phrase,
+      shape: mark.shape,
+      tone: mark.tone,
+    };
   };
 
   getPerpsWidgetEnabled = () => this.store.perpsWidgetEnabled === true;
