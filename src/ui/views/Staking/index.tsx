@@ -13,6 +13,7 @@ import { SearchIcon } from './icons';
 import {
   ChainLogo,
   ProtocolLogo,
+  STAKING_LIST,
   StakingEmpty,
   StakingFilterTrigger,
   StakingPoolCard,
@@ -143,7 +144,7 @@ const Staking = () => {
         />
 
         <div className="mt-[12px] flex h-[32px] items-center justify-between">
-          <div className="staking-filter-list">
+          <div className="flex max-w-[228px] min-w-0 flex-[0_1_228px] items-center gap-8 overflow-hidden">
             <StakingFilterTrigger
               placeholder={t('page.staking.filter.allProtocol')}
               variant="protocol"
@@ -173,8 +174,8 @@ const Staking = () => {
               onClear={() => setFilters({ chainId: undefined })}
             />
           </div>
-          <div className="staking-holding-filter">
-            <span className="staking-holding-label text-[12px] leading-[14px] font-medium text-r-neutral-body">
+          <div className="flex w-[100px] shrink-0 items-center gap-4">
+            <span className="flex-none whitespace-nowrap text-[12px] leading-[14px] font-medium text-r-neutral-body">
               {t('page.staking.myHolding')}
             </span>
             <Switch
@@ -243,7 +244,7 @@ const Staking = () => {
           </div>
         ) : pools.length ? (
           <Virtuoso
-            className="staking-list"
+            className={STAKING_LIST}
             // #root, not the window, scrolls in the popup and tab pages.
             customScrollParent={document.getElementById('root') ?? undefined}
             data={pools}
