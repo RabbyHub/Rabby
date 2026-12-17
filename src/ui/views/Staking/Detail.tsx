@@ -8,17 +8,13 @@ import React, {
 import { Button, Empty, message } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
-import type { Hex } from 'viem';
 
 import {
   buildUniv3CollectTx,
-  encodeUniv3Collect,
-  encodeUniv3Multicall,
   resolveUniv3PoolEntryWithClient,
 } from '@rabby-wallet/staking-sdk';
 import type {
   StakingPool as SdkStakingPool,
-  StakingTxBuildResult,
   Univ3PoolKey,
 } from '@rabby-wallet/staking-sdk';
 
@@ -306,7 +302,8 @@ const StakingDetail = () => {
   const handleDirectClaim = useCallback(
     async (
       position?: StakingPositionItem,
-      claimPositions?: StakingPositionItem[]
+      // Rewards cards pass one position each, so a position always comes.
+      _claimPositions?: StakingPositionItem[]
     ) => {
       if (
         !account ||
@@ -317,10 +314,8 @@ const StakingDetail = () => {
         return;
       }
 
-      const claimTargets = position?.raw?.univ3
-        ? [position]
-        : (claimPositions || []).filter((item) => item.raw?.univ3);
-      if (!claimTargets.length) {
+      const raw = position?.raw?.univ3;
+      if (!position || !raw) {
         message.error(t('page.staking.actionModal.noClaimableRewards'));
         return;
       }
@@ -342,50 +337,19 @@ const StakingDetail = () => {
           key,
           client,
         });
-        const common = {
+        const buildResult = buildUniv3CollectTx({
           pool: toSdkPool(visualPool),
           from: account.address,
           receiver: account.address,
           evmChainId: chainInfo.id,
           addressBook: [univ3Entry],
-        };
-        let buildResult: StakingTxBuildResult;
-
-        if (claimTargets.length === 1) {
-          const raw = claimTargets[0].raw!.univ3!;
-          buildResult = buildUniv3CollectTx({
-            ...common,
-            tokenId: raw.tokenId,
-            position: {
-              token0: raw.token0,
-              token1: raw.token1,
-              fee: raw.fee,
-            },
-          });
-        } else {
-          const calls = claimTargets.map((item) =>
-            encodeUniv3Collect({
-              tokenId: item.raw!.univ3!.tokenId,
-              receiver: account.address,
-            })
-          );
-          buildResult = {
-            tx: {
-              from: account.address as `0x${string}`,
-              to: univ3Entry.nonfungiblePositionManager,
-              data: encodeUniv3Multicall(calls as Hex[]),
-              value: '0x0',
-              chainId: chainInfo.id,
-            },
-            meta: {
-              poolId: visualPool.id,
-              chainId: visualPool.chain_id,
-              type: visualPool.type,
-              protocolId: visualPool.protocol.id,
-              addressVerification: univ3Entry.verification,
-            },
-          };
-        }
+          tokenId: raw.tokenId,
+          position: {
+            token0: raw.token0,
+            token1: raw.token1,
+            fee: raw.fee,
+          },
+        });
 
         const { txs } = await buildStakingMiniSignTxs({
           wallet,
@@ -402,14 +366,7 @@ const StakingDetail = () => {
         const hash = getStakingMainTxHash(hashes);
 
         if (hash) {
-          addPendingAction({
-            hash,
-            action: 'claim',
-            positionId: position?.id,
-            claimPositionIds: position
-              ? undefined
-              : claimTargets.map((item) => item.id),
-          });
+          addPendingAction({ hash, action: 'claim', positionId: position.id });
         }
       } catch (error) {
         if (
@@ -547,7 +504,6 @@ const StakingDetail = () => {
 
           {account && erc4626Action ? (
             <Erc4626ActionModal
-              visible={!!erc4626Action}
               action={erc4626Action}
               pool={visualPool}
               account={account}
@@ -562,23 +518,20 @@ const StakingDetail = () => {
             />
           ) : null}
 
-          {account && lpAction ? (
+          {/* Claims never open a sheet: univ3 claims sign directly and the
+              other LP pools have no rewards to claim. */}
+          {account && lpAction && lpAction.action !== 'claim' ? (
             <LpActionModal
-              visible={!!lpAction}
               action={lpAction.action}
               pool={visualPool}
               account={account}
               position={lpAction.position}
-              claimPositions={lpAction.claimPositions}
               onCancel={() => setLpAction(null)}
               onSubmitted={({ hash, expectedBurnTokenId, univ3Range }) => {
                 addPendingAction({
                   hash,
                   action: lpAction.action,
                   positionId: lpAction.position?.id,
-                  claimPositionIds: lpAction.claimPositions?.map(
-                    (position) => position.id
-                  ),
                   expectedBurnTokenId,
                   univ3Range,
                 });

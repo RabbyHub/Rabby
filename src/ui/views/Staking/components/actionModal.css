@@ -79,14 +79,6 @@ body.dark .staking-lp-action-popup {
   color: var(--r-neutral-title1);
 }
 
-.staking-action-popup .rabby-drawer-close {
-  right: 20px;
-  top: 20px;
-  width: 20px;
-  height: 20px;
-  padding: 0;
-}
-
 .staking-action-popup .rabby-drawer-body {
   padding: 0;
 }
@@ -435,14 +427,6 @@ body.dark .staking-lp-action-popup {
   overflow: hidden;
 }
 
-.staking-lp-action-popup .rabby-drawer-close {
-  right: 20px;
-  top: 20px;
-  width: 20px;
-  height: 20px;
-  padding: 0;
-}
-
 .staking-lp-action-body {
   width: 400px;
   height: 100%;
@@ -573,13 +557,6 @@ body.dark .staking-lp-action-popup {
   font-size: 18px;
   line-height: 20px;
   font-weight: 500;
-}
-
-.staking-lp-input-label {
-  margin-bottom: 8px;
-  color: var(--r-neutral-foot);
-  font-size: 12px;
-  line-height: 14px;
 }
 
 .staking-lp-input-row {
@@ -853,12 +830,6 @@ body.dark .staking-lp-action-popup {
   align-items: center;
   gap: 8px;
   color: var(--r-neutral-body);
-}
-
-.staking-lp-empty {
-  color: var(--r-neutral-foot);
-  font-size: 13px;
-  line-height: 20px;
 }
 
 .staking-lp-footer-messages {

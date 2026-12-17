@@ -45,7 +45,6 @@ import './actionModal.css';
 type Erc4626Action = 'deposit' | 'withdraw';
 
 interface Erc4626ActionModalProps {
-  visible: boolean;
   action: Erc4626Action;
   pool: StakingPool;
   account: Account;
@@ -64,7 +63,6 @@ const getAmountUsdText = (amount: string, price?: number | null) => {
 };
 
 export const Erc4626ActionModal = ({
-  visible,
   action,
   pool,
   account,
@@ -97,14 +95,14 @@ export const Erc4626ActionModal = ({
 
   const { data: tokenInfo, loading: tokenLoading } = useRequest(
     async () => {
-      if (!visible || !assetId) {
+      if (!assetId) {
         return;
       }
       return wallet.openapi.getToken(account.address, pool.chain_id, assetId);
     },
     {
-      ready: visible && !!assetId,
-      refreshDeps: [account.address, assetId, pool.chain_id, visible],
+      ready: !!assetId,
+      refreshDeps: [account.address, assetId, pool.chain_id],
     }
   );
 
@@ -140,7 +138,7 @@ export const Erc4626ActionModal = ({
 
   const { data: maxRedeemRawData, loading: maxRedeemLoading } = useRequest(
     async () => {
-      if (!visible || action !== 'withdraw') {
+      if (action !== 'withdraw') {
         return '0';
       }
       if (!entry) {
@@ -160,14 +158,8 @@ export const Erc4626ActionModal = ({
       return String(rawMaxRedeem || 0);
     },
     {
-      ready: visible && action === 'withdraw',
-      refreshDeps: [
-        account.address,
-        action,
-        entry?.vault,
-        pool.chain_id,
-        visible,
-      ],
+      ready: action === 'withdraw',
+      refreshDeps: [account.address, action, entry?.vault, pool.chain_id],
     }
   );
 
@@ -189,7 +181,6 @@ export const Erc4626ActionModal = ({
   } = useRequest(
     async () => {
       if (
-        !visible ||
         action !== 'withdraw' ||
         !entry ||
         BigInt(selectedRedeemSharesRaw || '0') <= 0n
@@ -210,14 +201,13 @@ export const Erc4626ActionModal = ({
       return String(rawAssets || 0);
     },
     {
-      ready: visible && action === 'withdraw' && !!entry,
+      ready: action === 'withdraw' && !!entry,
       refreshDeps: [
         account.address,
         action,
         entry?.vault,
         pool.chain_id,
         selectedRedeemSharesRaw,
-        visible,
       ],
     }
   );
@@ -342,9 +332,6 @@ export const Erc4626ActionModal = ({
       });
       const hash = getStakingMainTxHash(hashes);
       if (hash) {
-        setAmount('');
-        setPercent(100);
-        setSelectedPercentPreset(null);
         setSubmitting(false);
         submitted = true;
         onSubmitted({ hash });
@@ -379,13 +366,6 @@ export const Erc4626ActionModal = ({
     [decimals]
   );
 
-  const resetAndCancel = () => {
-    setAmount('');
-    setPercent(100);
-    setSelectedPercentPreset(null);
-    onCancel();
-  };
-
   const maxLoading =
     tokenLoading || (action === 'withdraw' && maxRedeemLoading);
   const amountUsdText = getAmountUsdText(amount, tokenPrice);
@@ -411,16 +391,16 @@ export const Erc4626ActionModal = ({
 
   return (
     <Popup
-      open={visible}
+      open
       title={
         <ActionPopupTitle
           title={actionLabel}
-          onBack={resetAndCancel}
+          onBack={onCancel}
           className="staking-action-title"
           backClassName="staking-action-title-back"
         />
       }
-      onCancel={resetAndCancel}
+      onCancel={onCancel}
       size={action === 'withdraw' ? 408 : 258}
       closable={false}
       isNew

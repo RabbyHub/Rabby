@@ -29,37 +29,6 @@ export const Erc4626DepositContent = ({
   balanceText: string;
   onAmountChange: (value: string) => void;
   onMax: () => void;
-}) => (
-  <Erc4626DepositContentInner
-    amount={amount}
-    amountError={amountError}
-    amountUsdText={amountUsdText}
-    actionToken={actionToken}
-    assetSymbol={assetSymbol}
-    balanceText={balanceText}
-    onAmountChange={onAmountChange}
-    onMax={onMax}
-  />
-);
-
-const Erc4626DepositContentInner = ({
-  amount,
-  amountError,
-  amountUsdText,
-  actionToken,
-  assetSymbol,
-  balanceText,
-  onAmountChange,
-  onMax,
-}: {
-  amount: string;
-  amountError: boolean;
-  amountUsdText: string;
-  actionToken?: TokenItem | null;
-  assetSymbol?: string;
-  balanceText: string;
-  onAmountChange: (value: string) => void;
-  onMax: () => void;
 }) => {
   const { t } = useTranslation();
   const amountInputRef = React.useRef<InputRef>(null);
@@ -121,40 +90,6 @@ const Erc4626DepositContentInner = ({
 };
 
 export const Erc4626WithdrawContent = ({
-  percent,
-  onPercentChange,
-  selectedPresetPercent,
-  onPresetPercentChange,
-  actionToken,
-  previewRedeemLoading,
-  redeemReceiveText,
-  redeemReceiveUsdText,
-  assetSymbol,
-}: {
-  percent: number;
-  onPercentChange: (value: number) => void;
-  selectedPresetPercent?: number | null;
-  onPresetPercentChange: (value: number) => void;
-  actionToken?: TokenItem | null;
-  previewRedeemLoading: boolean;
-  redeemReceiveText: string;
-  redeemReceiveUsdText: string;
-  assetSymbol?: string;
-}) => (
-  <Erc4626WithdrawContentInner
-    percent={percent}
-    onPercentChange={onPercentChange}
-    selectedPresetPercent={selectedPresetPercent}
-    onPresetPercentChange={onPresetPercentChange}
-    actionToken={actionToken}
-    previewRedeemLoading={previewRedeemLoading}
-    redeemReceiveText={redeemReceiveText}
-    redeemReceiveUsdText={redeemReceiveUsdText}
-    assetSymbol={assetSymbol}
-  />
-);
-
-const Erc4626WithdrawContentInner = ({
   percent,
   onPercentChange,
   selectedPresetPercent,

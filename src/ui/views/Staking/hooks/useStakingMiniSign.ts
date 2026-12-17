@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback } from 'react';
 import type { Tx } from '@rabby-wallet/rabby-api/dist/types';
 
 import type { Account } from '@/background/service/preference';
@@ -57,14 +57,6 @@ export const useStakingMiniSign = ({
     autoResetGasStoreOnChainChange: true,
   });
 
-  const baseGa = useMemo(
-    () => ({
-      category: 'Staking',
-      source: 'Staking',
-    }),
-    []
-  );
-
   const sign = useCallback(
     async ({
       txs,
@@ -75,10 +67,7 @@ export const useStakingMiniSign = ({
       trigger: string;
       logo?: string;
     }) => {
-      const ga = {
-        ...baseGa,
-        trigger,
-      };
+      const ga = { category: 'Staking', source: 'Staking', trigger };
 
       const runFullSign = async () => {
         const hashes: string[] = [];
@@ -92,13 +81,6 @@ export const useStakingMiniSign = ({
               },
             })
           );
-        }
-        if (process.env.DEBUG) {
-          console.debug('[staking sign hashes]', {
-            mode: 'full',
-            trigger,
-            hashes,
-          });
         }
         return hashes;
       };
@@ -122,15 +104,7 @@ export const useStakingMiniSign = ({
       };
 
       try {
-        const hashes = await openUI(signerConfig);
-        if (process.env.DEBUG) {
-          console.debug('[staking sign hashes]', {
-            mode: 'direct',
-            trigger,
-            hashes,
-          });
-        }
-        return hashes;
+        return await openUI(signerConfig);
       } catch (error) {
         if (error === MINI_SIGN_ERROR.USER_CANCELLED) {
           throw error;
@@ -138,15 +112,7 @@ export const useStakingMiniSign = ({
         return runFullSign();
       }
     },
-    [
-      account?.type,
-      baseGa,
-      chainServerId,
-      closeSign,
-      openUI,
-      resetGasStore,
-      wallet,
-    ]
+    [account?.type, chainServerId, closeSign, openUI, resetGasStore, wallet]
   );
 
   return {

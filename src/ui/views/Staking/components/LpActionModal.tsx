@@ -4,7 +4,6 @@ import { useRequest } from 'ahooks';
 import BigNumber from 'bignumber.js';
 import { formatUnits, parseUnits } from 'ethers/lib/utils';
 import type { TokenItem } from 'background/service/openapi';
-import type { Hex } from 'viem';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -12,12 +11,9 @@ import {
   UNIV3_POOL_ABI,
   buildUniv2AddLiquidityTx,
   buildUniv2RemoveLiquidityTx,
-  buildUniv3CollectTx,
   buildUniv3DecreaseAndCollectTx,
   buildUniv3IncreaseLiquidityTx,
   buildUniv3MintTx,
-  encodeUniv3Collect,
-  encodeUniv3Multicall,
   getSqrtRatioAtUniv3Tick,
   getUniv3AmountsForLiquidity,
   getUniv3LiquidityForAmount0,
@@ -41,12 +37,11 @@ import type {
 import type { Account } from '@/background/service/preference';
 import { Popup } from '@/ui/component';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
-import { formatPrice, useWallet } from '@/ui/utils';
+import { formatPrice, isSameAddress, useWallet } from '@/ui/utils';
 import { findChainByServerID } from '@/utils/chain';
 
 import { ActionPopupTitle } from './ActionModalShared';
 import {
-  LpClaimContent,
   LpDepositContent,
   LpFooterMessages,
   LpPercentActionContent,
@@ -74,7 +69,7 @@ import {
 import { isFullUniv3Withdraw } from '../utils/univ3Withdraw';
 import './actionModal.css';
 
-type LpAction = 'deposit' | 'withdraw' | 'claim';
+type LpAction = 'deposit' | 'withdraw';
 type V3PositionInputAvailability = TokenInputSide | 'both';
 type V3QuotedRangeForDisplay = StakingUniv3RangeBps & {
   mode?: string;
@@ -82,12 +77,10 @@ type V3QuotedRangeForDisplay = StakingUniv3RangeBps & {
 };
 
 interface LpActionModalProps {
-  visible: boolean;
   action: LpAction;
   pool: StakingPool;
   account: Account;
   position?: StakingPositionItem | null;
-  claimPositions?: StakingPositionItem[];
   onCancel: () => void;
   onSubmitted: (payload: {
     hash: string;
@@ -136,9 +129,6 @@ const rawToDecimalInput = (raw: string | bigint, decimals: number) => {
 
 const toDeadline = () =>
   Math.floor(Date.now() / 1000 + DEFAULT_DEADLINE_SECONDS).toString();
-
-const sameAddress = (left?: string | null, right?: string | null) =>
-  !!left && !!right && left.toLowerCase() === right.toLowerCase();
 
 const getTokenBalanceRaw = (tokenInfo?: TokenBalanceInfo) =>
   tokenInfo ? toRawBigInt(tokenInfo.balance, tokenInfo.decimals) : 0n;
@@ -358,7 +348,7 @@ const findToken = (
   address?: string,
   fallbackIndex = 0
 ) =>
-  tokens.find((token) => sameAddress(token.id, address)) ||
+  tokens.find((token) => isSameAddress(token.id, address || '')) ||
   tokens[fallbackIndex];
 
 const buildTokenBalanceInfo = async ({
@@ -408,12 +398,10 @@ const buildTokenBalanceInfo = async ({
 };
 
 export const LpActionModal = ({
-  visible,
   action,
   pool,
   account,
   position,
-  claimPositions,
   onCancel,
   onSubmitted,
 }: LpActionModalProps) => {
@@ -439,26 +427,12 @@ export const LpActionModal = ({
   >(null);
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (!visible) {
-      setAmount0('');
-      setAmount1('');
-      setLastInputSide(null);
-      setV3RangePreset(V3_DEFAULT_RANGE_PRESET);
-      setPriceWarningAccepted(false);
-      setPercent(100);
-      setSelectedPercentPreset(null);
-    }
-  }, [visible]);
-
   const token0 = pool.tokens.supplies[0];
   const token1 = pool.tokens.supplies[1];
   const title =
     action === 'deposit'
       ? t('page.staking.actions.deposit')
-      : action === 'withdraw'
-      ? t('page.staking.actions.withdraw')
-      : t('page.staking.actions.claim');
+      : t('page.staking.actions.withdraw');
   const isV2 = pool.type === 'univ2';
   const isV3 = pool.type === 'univ3';
   const isPositionAction = !!position?.raw?.univ3;
@@ -467,9 +441,6 @@ export const LpActionModal = ({
 
   const { data: tokenInfos, loading: tokenLoading } = useRequest(
     async () => {
-      if (!visible || action === 'claim') {
-        return [];
-      }
       const tokens = [token0, token1].filter(Boolean) as StakingToken[];
       return Promise.all(
         tokens.map((token) =>
@@ -478,16 +449,13 @@ export const LpActionModal = ({
       );
     },
     {
-      ready: visible && action !== 'claim' && !!token0 && !!token1,
-      refreshDeps: [account.address, pool.chain_id, pool.id, visible, action],
+      ready: !!token0 && !!token1,
+      refreshDeps: [account.address, pool.chain_id, pool.id, action],
     }
   );
 
   const { data: univ2Entry } = useRequest(
     async () => {
-      if (!visible || !isV2) {
-        return null;
-      }
       const client = createStakingReadContractClient({
         wallet,
         chainServerId: pool.chain_id,
@@ -499,16 +467,13 @@ export const LpActionModal = ({
       });
     },
     {
-      ready: visible && isV2,
-      refreshDeps: [account.address, pool.chain_id, pool.id, visible],
+      ready: isV2,
+      refreshDeps: [account.address, pool.chain_id, pool.id],
     }
   );
 
   const { data: univ3Entry } = useRequest(
     async () => {
-      if (!visible || !isV3) {
-        return null;
-      }
       const client = createStakingReadContractClient({
         wallet,
         chainServerId: pool.chain_id,
@@ -520,14 +485,14 @@ export const LpActionModal = ({
       });
     },
     {
-      ready: visible && isV3,
-      refreshDeps: [account.address, pool.chain_id, pool.id, visible],
+      ready: isV3,
+      refreshDeps: [account.address, pool.chain_id, pool.id],
     }
   );
 
   const { data: univ2Facts } = useRequest(
     async () => {
-      if (!visible || !univ2Entry) {
+      if (!univ2Entry) {
         return null;
       }
       const [rawReserves, rawTotalSupply, rawLpBalance] = await Promise.all([
@@ -566,20 +531,14 @@ export const LpActionModal = ({
       };
     },
     {
-      ready: visible && isV2 && !!univ2Entry,
-      refreshDeps: [
-        account.address,
-        pool.chain_id,
-        pool.id,
-        visible,
-        univ2Entry?.pair,
-      ],
+      ready: isV2 && !!univ2Entry,
+      refreshDeps: [account.address, pool.chain_id, pool.id, univ2Entry?.pair],
     }
   );
 
   const { data: univ3PoolState } = useRequest(
     async () => {
-      if (!visible || !univ3Entry) {
+      if (!univ3Entry) {
         return null;
       }
       const slot0 = (await readStakingContract({
@@ -600,14 +559,8 @@ export const LpActionModal = ({
       };
     },
     {
-      ready: visible && isV3 && !!univ3Entry,
-      refreshDeps: [
-        account.address,
-        pool.chain_id,
-        pool.id,
-        visible,
-        univ3Entry?.pool,
-      ],
+      ready: isV3 && !!univ3Entry,
+      refreshDeps: [account.address, pool.chain_id, pool.id, univ3Entry?.pool],
     }
   );
 
@@ -622,11 +575,13 @@ export const LpActionModal = ({
     const resolvedToken1 = univ2Entry?.token1 || univ3Entry?.token1;
     return {
       token0Info:
-        tokenInfos.find((item) => sameAddress(item.token.id, resolvedToken0)) ||
-        tokenInfos[0],
+        tokenInfos.find((item) =>
+          isSameAddress(item.token.id, resolvedToken0 || '')
+        ) || tokenInfos[0],
       token1Info:
-        tokenInfos.find((item) => sameAddress(item.token.id, resolvedToken1)) ||
-        tokenInfos[1],
+        tokenInfos.find((item) =>
+          isSameAddress(item.token.id, resolvedToken1 || '')
+        ) || tokenInfos[1],
     };
   }, [tokenInfos, univ2Entry, univ3Entry]);
 
@@ -838,16 +793,6 @@ export const LpActionModal = ({
     }
   }, [action, isV3, percent, position, univ3PoolState]);
 
-  const claimTargets = useMemo(() => {
-    if (action !== 'claim') {
-      return [];
-    }
-    if (position?.raw?.univ3) {
-      return [position];
-    }
-    return (claimPositions || []).filter((item) => item.raw?.univ3);
-  }, [action, claimPositions, position]);
-
   const requiredRaw0ForBalance = useMemo(() => {
     if (action !== 'deposit') {
       return 0n;
@@ -1006,15 +951,11 @@ export const LpActionModal = ({
             (hasPositiveRaw(v3DepositQuote.amount0) ||
               hasPositiveRaw(v3DepositQuote.amount1));
     }
-    if (action === 'withdraw') {
-      return isV2 ? !!v2WithdrawQuote : !!v3WithdrawQuote;
-    }
-    return !!claimTargets.length;
+    return isV2 ? !!v2WithdrawQuote : !!v3WithdrawQuote;
   }, [
     action,
     amountInputError,
     balanceError,
-    claimTargets.length,
     disabledReason,
     isV2,
     v2AddQuote,
@@ -1041,39 +982,6 @@ export const LpActionModal = ({
       ? raw.tokenId
       : undefined;
   }, [action, isV3, position, v3WithdrawQuote]);
-
-  const buildUniv3ClaimAllTx = useCallback((): StakingTxBuildResult => {
-    if (!chainInfo || !univ3Entry || !claimTargets.length) {
-      throw new Error(t('page.staking.actionModal.noClaimableRewards'));
-    }
-
-    const calls = claimTargets
-      .map((item) => item.raw?.univ3)
-      .filter(Boolean)
-      .map((raw) =>
-        encodeUniv3Collect({
-          tokenId: raw!.tokenId,
-          receiver: account.address,
-        })
-      );
-
-    return {
-      tx: {
-        from: account.address as `0x${string}`,
-        to: univ3Entry.nonfungiblePositionManager,
-        data: encodeUniv3Multicall(calls as Hex[]),
-        value: '0x0',
-        chainId: chainInfo.id,
-      },
-      meta: {
-        poolId: pool.id,
-        chainId: pool.chain_id,
-        type: pool.type,
-        protocolId: pool.protocol.id,
-        addressVerification: univ3Entry.verification,
-      },
-    };
-  }, [account.address, chainInfo, claimTargets, pool, t, univ3Entry]);
 
   const buildTxs = useCallback(async () => {
     if (!chainInfo) {
@@ -1105,7 +1013,7 @@ export const LpActionModal = ({
           amount1Min: v2AddQuote.amount1Min.toString(),
           deadline: toDeadline(),
         });
-      } else if (action === 'withdraw') {
+      } else {
         if (!v2WithdrawQuote) {
           throw new Error(t('page.staking.actionModal.noLpPositionToWithdraw'));
         }
@@ -1117,8 +1025,6 @@ export const LpActionModal = ({
           amount1Min: v2WithdrawQuote.amount1Min,
           deadline: toDeadline(),
         });
-      } else {
-        throw new Error(t('page.staking.actionModal.v2RewardsUnsupported'));
       }
     } else if (isV3) {
       if (!univ3Entry) {
@@ -1149,7 +1055,7 @@ export const LpActionModal = ({
             deadline: toDeadline(),
           });
         }
-      } else if (action === 'withdraw') {
+      } else {
         const raw = position?.raw?.univ3;
         if (!raw || !v3WithdrawQuote) {
           throw new Error(
@@ -1177,20 +1083,6 @@ export const LpActionModal = ({
               }
             : v3WithdrawParams
         );
-      } else if (claimTargets.length === 1 && claimTargets[0].raw?.univ3) {
-        const raw = claimTargets[0].raw.univ3;
-        buildResult = buildUniv3CollectTx({
-          ...common,
-          addressBook: [univ3Entry],
-          tokenId: raw.tokenId,
-          position: {
-            token0: raw.token0,
-            token1: raw.token1,
-            fee: raw.fee,
-          },
-        });
-      } else {
-        buildResult = buildUniv3ClaimAllTx();
       }
     } else {
       throw new Error(t('page.staking.actionModal.unsupportedLpPool'));
@@ -1206,9 +1098,7 @@ export const LpActionModal = ({
   }, [
     account,
     action,
-    buildUniv3ClaimAllTx,
     chainInfo,
-    claimTargets,
     expectedBurnTokenId,
     isV2,
     isV3,
@@ -1640,13 +1530,7 @@ export const LpActionModal = ({
         : isV3 && !isPositionAction
         ? 490 + (needsPriceConfirm ? 24 : 0)
         : 460 + (needsPriceConfirm ? 24 : 0)
-      : action === 'claim'
-      ? 340
       : 480;
-  const loading = tokenLoading && action !== 'claim';
-  const handleCancel = useCallback(() => {
-    onCancel();
-  }, [onCancel]);
   const footerError = disabledReason || balanceError || '';
   const priceWarningTitle = priceDiffInfo
     ? t('page.staking.actionModal.poolPriceTitle', {
@@ -1661,16 +1545,16 @@ export const LpActionModal = ({
 
   return (
     <Popup
-      open={visible}
+      open
       title={
         <ActionPopupTitle
           title={title}
-          onBack={handleCancel}
+          onBack={onCancel}
           className="staking-lp-action-title"
           backClassName="staking-lp-action-title-back"
         />
       }
-      onCancel={handleCancel}
+      onCancel={onCancel}
       size={popupHeight}
       closable={false}
       isNew
@@ -1678,7 +1562,7 @@ export const LpActionModal = ({
       className="staking-lp-action-popup"
     >
       <div className="staking-lp-action-body">
-        {loading ? (
+        {tokenLoading ? (
           <div className="staking-lp-action-content is-loading">
             <Skeleton active paragraph={{ rows: 4 }} title={false} />
           </div>
@@ -1707,7 +1591,6 @@ export const LpActionModal = ({
                   token0MaxDisabled={token0MaxDisabled}
                   token1MaxDisabled={token1MaxDisabled}
                   rangeText={rangeText}
-                  v2AddQuote={v2AddQuote}
                 />
               ) : null}
               {action === 'withdraw' ? (
@@ -1722,9 +1605,6 @@ export const LpActionModal = ({
                   previewToken1={previewToken1}
                   pool={pool}
                 />
-              ) : null}
-              {action === 'claim' ? (
-                <LpClaimContent claimTargets={claimTargets} pool={pool} />
               ) : null}
             </div>
             <div className="staking-lp-action-footer">

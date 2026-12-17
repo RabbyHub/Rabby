@@ -14,7 +14,6 @@ import { SwapSlider } from '@/ui/views/Swap/Component/Slider';
 import { formatUsdValue } from '@/ui/utils';
 
 import type { StakingPool, StakingToken } from '../types';
-import type { StakingPositionItem } from '../hooks/useStakingPositionSummary';
 import {
   formatStakingAmount,
   formatStakingUsd,
@@ -38,35 +37,12 @@ export type LpV3RangeSelectorOption = {
   bps: number;
 };
 
-type LpUnusedQuote = {
-  amount0Unused: bigint;
-  amount1Unused: bigint;
-};
-
 const getTokenUsdText = (amount: string, price?: number | null) => {
   const value = new BigNumber(amount || 0).multipliedBy(price || 0);
   return value.isFinite() ? formatUsdValue(value.toString()) : '$0.00';
 };
 
-const mergePreviewAssets = (
-  assets: Array<{ token: StakingToken; rawAmount: string }>
-) => {
-  const merged = new Map<string, { token: StakingToken; rawAmount: bigint }>();
-
-  assets.forEach((asset) => {
-    const key = `${asset.token.chain_id || ''}-${asset.token.id}`.toLowerCase();
-    const current = merged.get(key);
-    merged.set(key, {
-      token: current?.token || asset.token,
-      rawAmount: (current?.rawAmount || 0n) + BigInt(asset.rawAmount || '0'),
-    });
-  });
-
-  return Array.from(merged.values());
-};
-
-export const LpAmountInputBlock = ({
-  label,
+const LpAmountInputBlock = ({
   value,
   tokenInfo,
   onChange,
@@ -75,38 +51,6 @@ export const LpAmountInputBlock = ({
   disabled,
   maxDisabled,
 }: {
-  label?: string;
-  value: string;
-  tokenInfo?: LpActionModalTokenBalanceInfo;
-  onChange: (value: string) => void;
-  onMax?: () => void;
-  error?: boolean;
-  disabled?: boolean;
-  maxDisabled?: boolean;
-}) => (
-  <LpAmountInputBlockInner
-    label={label}
-    value={value}
-    tokenInfo={tokenInfo}
-    onChange={onChange}
-    onMax={onMax}
-    error={error}
-    disabled={disabled}
-    maxDisabled={maxDisabled}
-  />
-);
-
-const LpAmountInputBlockInner = ({
-  label,
-  value,
-  tokenInfo,
-  onChange,
-  onMax,
-  error,
-  disabled,
-  maxDisabled,
-}: {
-  label?: string;
   value: string;
   tokenInfo?: LpActionModalTokenBalanceInfo;
   onChange: (value: string) => void;
@@ -126,7 +70,6 @@ const LpAmountInputBlockInner = ({
         disabled && 'is-disabled'
       )}
     >
-      {label ? <div className="staking-lp-input-label">{label}</div> : null}
       <div className="staking-lp-input-row">
         <div className="staking-lp-input-main">
           <AutoSizeAmountInput
@@ -305,41 +248,6 @@ const SingleAssetDepositTip = ({ visible }: { visible?: boolean }) => {
   );
 };
 
-const UnusedInfoRow = ({
-  quote,
-  token0Info,
-  token1Info,
-}: {
-  quote?: LpUnusedQuote | null;
-  token0Info?: LpActionModalTokenBalanceInfo;
-  token1Info?: LpActionModalTokenBalanceInfo;
-}) => {
-  const { t } = useTranslation();
-
-  if (!quote || (quote.amount0Unused <= 0n && quote.amount1Unused <= 0n)) {
-    return null;
-  }
-
-  return (
-    <div className="staking-lp-info-row">
-      <span>{t('page.staking.actionModal.unused')}</span>
-      <span>
-        {formatUnits(
-          quote.amount0Unused.toString(),
-          token0Info?.decimals || 18
-        )}{' '}
-        {token0Info?.token.symbol || ''}
-        {' / '}
-        {formatUnits(
-          quote.amount1Unused.toString(),
-          token1Info?.decimals || 18
-        )}{' '}
-        {token1Info?.token.symbol || ''}
-      </span>
-    </div>
-  );
-};
-
 export const LpDepositContent = ({
   isV3,
   isPositionAction,
@@ -361,7 +269,6 @@ export const LpDepositContent = ({
   token0MaxDisabled,
   token1MaxDisabled,
   rangeText,
-  v2AddQuote,
 }: {
   isV3: boolean;
   isPositionAction: boolean;
@@ -383,77 +290,6 @@ export const LpDepositContent = ({
   token0MaxDisabled?: boolean;
   token1MaxDisabled?: boolean;
   rangeText?: string;
-  v2AddQuote?: LpUnusedQuote | null;
-}) => (
-  <LpDepositContentInner
-    isV3={isV3}
-    isPositionAction={isPositionAction}
-    rangeOptions={rangeOptions}
-    rangePreset={rangePreset}
-    onRangePresetChange={onRangePresetChange}
-    amount0={amount0}
-    amount1={amount1}
-    token0Info={token0Info}
-    token1Info={token1Info}
-    onAmount0Change={onAmount0Change}
-    onAmount1Change={onAmount1Change}
-    onMax0={onMax0}
-    onMax1={onMax1}
-    token0Insufficient={token0Insufficient}
-    token1Insufficient={token1Insufficient}
-    token0Disabled={token0Disabled}
-    token1Disabled={token1Disabled}
-    token0MaxDisabled={token0MaxDisabled}
-    token1MaxDisabled={token1MaxDisabled}
-    rangeText={rangeText}
-    v2AddQuote={v2AddQuote}
-  />
-);
-
-const LpDepositContentInner = ({
-  isV3,
-  isPositionAction,
-  rangeOptions,
-  rangePreset,
-  onRangePresetChange,
-  amount0,
-  amount1,
-  token0Info,
-  token1Info,
-  onAmount0Change,
-  onAmount1Change,
-  onMax0,
-  onMax1,
-  token0Insufficient,
-  token1Insufficient,
-  token0Disabled,
-  token1Disabled,
-  token0MaxDisabled,
-  token1MaxDisabled,
-  rangeText,
-  v2AddQuote,
-}: {
-  isV3: boolean;
-  isPositionAction: boolean;
-  rangeOptions: LpV3RangeSelectorOption[];
-  rangePreset: LpV3RangeOption;
-  onRangePresetChange: (value: LpV3RangeOption) => void;
-  amount0: string;
-  amount1: string;
-  token0Info?: LpActionModalTokenBalanceInfo;
-  token1Info?: LpActionModalTokenBalanceInfo;
-  onAmount0Change: (value: string) => void;
-  onAmount1Change: (value: string) => void;
-  onMax0: () => void;
-  onMax1: () => void;
-  token0Insufficient: boolean;
-  token1Insufficient: boolean;
-  token0Disabled?: boolean;
-  token1Disabled?: boolean;
-  token0MaxDisabled?: boolean;
-  token1MaxDisabled?: boolean;
-  rangeText?: string;
-  v2AddQuote?: LpUnusedQuote | null;
 }) => {
   const { t } = useTranslation();
   const showSingleAssetTip =
@@ -496,51 +332,12 @@ const LpDepositContentInner = ({
             <span>{rangeText}</span>
           </div>
         ) : null}
-        <UnusedInfoRow
-          quote={v2AddQuote}
-          token0Info={token0Info}
-          token1Info={token1Info}
-        />
       </div>
     </>
   );
 };
 
 export const LpPercentActionContent = ({
-  percent,
-  onPercentChange,
-  selectedPresetPercent,
-  onPresetPercentChange,
-  receive0,
-  receive1,
-  previewToken0,
-  previewToken1,
-  pool,
-}: {
-  percent: number;
-  onPercentChange: (value: number) => void;
-  selectedPresetPercent?: number | null;
-  onPresetPercentChange: (value: number) => void;
-  receive0: bigint;
-  receive1: bigint;
-  previewToken0?: StakingToken;
-  previewToken1?: StakingToken;
-  pool: StakingPool;
-}) => (
-  <LpPercentActionContentInner
-    percent={percent}
-    onPercentChange={onPercentChange}
-    selectedPresetPercent={selectedPresetPercent}
-    onPresetPercentChange={onPresetPercentChange}
-    receive0={receive0}
-    receive1={receive1}
-    previewToken0={previewToken0}
-    previewToken1={previewToken1}
-    pool={pool}
-  />
-);
-
-const LpPercentActionContentInner = ({
   percent,
   onPercentChange,
   selectedPresetPercent,
@@ -610,52 +407,6 @@ const LpPercentActionContentInner = ({
         </div>
       </div>
     </>
-  );
-};
-
-export const LpClaimContent = ({
-  claimTargets,
-  pool,
-}: {
-  claimTargets: StakingPositionItem[];
-  pool: StakingPool;
-}) => {
-  const { t } = useTranslation();
-  const rows = mergePreviewAssets(
-    claimTargets.flatMap((item) =>
-      item.rewards.map((asset) => ({
-        token: asset.token,
-        rawAmount: asset.rawAmount,
-      }))
-    )
-  );
-
-  return (
-    <div className="staking-lp-preview">
-      <div className="staking-lp-preview-title">
-        {claimTargets.length > 1
-          ? t('page.staking.portfolio.rewardsWithCount', {
-              count: claimTargets.length,
-            })
-          : t('page.staking.portfolio.rewards')}
-      </div>
-      <div className="staking-lp-preview-card">
-        {rows.length ? (
-          rows.map((asset) => (
-            <LpAssetPreviewRow
-              key={`${asset.token.chain_id || pool.chain_id}-${asset.token.id}`}
-              token={asset.token}
-              rawAmount={asset.rawAmount}
-              pool={pool}
-            />
-          ))
-        ) : (
-          <div className="staking-lp-empty">
-            {t('page.staking.actionModal.noClaimableRewards')}
-          </div>
-        )}
-      </div>
-    </div>
   );
 };
 
