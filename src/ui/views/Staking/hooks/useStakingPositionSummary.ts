@@ -523,5 +523,15 @@ export const useStakingPositionSummary = (
     }
   );
 
-  return { ...request, extraTokenIds, univ3Ranges, addMintedPosition };
+  return {
+    ...request,
+    // ahooks starts the first read in an effect, a render after the pool
+    // arrives; that render has no summary and must not show an empty one.
+    loading:
+      request.loading ||
+      (!!pool && !!account && !request.data && !request.error),
+    extraTokenIds,
+    univ3Ranges,
+    addMintedPosition,
+  };
 };

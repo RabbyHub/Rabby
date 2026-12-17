@@ -109,10 +109,24 @@ describe('Staking detail opened from the list', () => {
     await settle(5000);
     expect(positionReads()).toBe(0);
 
+    // Nothing renders an empty portfolio between the detail and the summary.
+    const shown: string[] = [];
+    const observer = new MutationObserver((records) =>
+      records.forEach((record) =>
+        record.addedNodes.forEach((node) => shown.push(node.textContent || ''))
+      )
+    );
+    observer.observe(document.body, { childList: true, subtree: true });
     release();
     await waitFor(() => pageButtons(WITHDRAW).length > 0, {
       what: 'portfolio actions',
     });
+    observer.disconnect();
     expect(positionReads()).toBeGreaterThan(0);
+    expect(
+      shown.filter((text) =>
+        text.includes('page.staking.portfolio.noSuppliedAssets')
+      )
+    ).toEqual([]);
   });
 });
