@@ -89,8 +89,16 @@ const ANIMALS = [
   'Yak',
 ];
 
-const randomIndex = (count: number) =>
-  crypto.getRandomValues(new Uint32Array(1))[0] % count;
+const randomIndex = (count: number) => {
+  // 2^32 is rarely a multiple of `count`, so `value % count` alone would pick
+  // the first indexes slightly more often. Values from that uneven top end
+  // are drawn again.
+  const limit = 2 ** 32 - (2 ** 32 % count);
+  for (;;) {
+    const value = crypto.getRandomValues(new Uint32Array(1))[0];
+    if (value < limit) return value % count;
+  }
+};
 
 /** A new mark, so that no two wallets start with the same one. */
 export const createRandomAntiPhishingMark = (): AntiPhishingMark => ({
