@@ -1,6 +1,6 @@
 import { INTERNAL_REQUEST_ORIGIN } from '@/constant';
 import type { TransactionGroup } from '@/background/service/transactionHistory';
-import { findMaxGasTx } from './tx';
+import { findMaxGasTx, findOriginTx } from './tx';
 
 /**
  * The built-in feature a transaction belongs to. It decides two things:
@@ -166,10 +166,11 @@ export const isTxGroupInScope = (
   if (scope === 'all') {
     return true;
   }
-  // The first tx of a group is the original one; speed-ups / cancels of a
-  // dapp tx are sent from Rabby but keep the dapp's `$ctx`.
+  // The group's `$ctx` belongs to its origin tx (the first one, or the new
+  // tx that reused its nonce); speed-ups / cancels of a dapp tx are sent from
+  // Rabby but keep the dapp's `$ctx`.
   return (
-    group.txs[0]?.site?.origin === INTERNAL_REQUEST_ORIGIN &&
+    findOriginTx(group.txs)?.site?.origin === INTERNAL_REQUEST_ORIGIN &&
     resolvePreExecScope(group.$ctx?.ga) === scope
   );
 };
