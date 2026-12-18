@@ -82,7 +82,6 @@ export type PreferenceActions = {
   }) => Promise<void>;
   addPinnedChain: (chain: CHAINS_ENUM) => Promise<void>;
   removePinnedChain: (chain: CHAINS_ENUM) => Promise<void>;
-  updatePinnedChainList: (chains: CHAINS_ENUM[]) => Promise<void>;
   setAutoLockTime: (time: number) => Promise<void>;
   setIsHideEcologyNoticeDict: (
     patch: Record<string | number, boolean>
@@ -234,11 +233,6 @@ export const usePreferenceStore = create<PreferenceStore>()((set, get) => ({
   async removePinnedChain(chain) {
     const list = get().pinnedChain.filter((item) => item !== chain);
     await wallet.updateChain(list);
-    void get().getPreference('pinnedChain');
-  },
-  async updatePinnedChainList(chains) {
-    set({ pinnedChain: chains });
-    await wallet.updateChain(chains);
     void get().getPreference('pinnedChain');
   },
   async setAutoLockTime(time) {
