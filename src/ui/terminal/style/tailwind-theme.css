@@ -59,6 +59,7 @@
   --color-term-blue-default: var(--term-blue-default);
 
   --color-term-page-bg: var(--term-page-bg);
+  --color-term-mask: var(--term-mask);
 
   --font-term: var(--term-font-family);
 

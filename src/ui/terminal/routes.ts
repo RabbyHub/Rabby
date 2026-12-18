@@ -148,7 +148,12 @@ export const PRIMARY_NAV: TerminalSection[] = [
     labelKey: 'page.terminal.nav.security',
     tabs: { labelKey: 'page.terminal.security.label', pages: SECURITY_TABS },
   },
-  { path: '/dapps', labelKey: 'page.terminal.nav.dapps' },
+  {
+    path: '/dapps',
+    labelKey: 'page.terminal.nav.dapps',
+    // An open site is `/dapps/<id>`; the page reads it from the path.
+    component: lazy(() => import('./pages/Dapps')),
+  },
 ];
 
 /** The More page's list, reached from the header's More button. */

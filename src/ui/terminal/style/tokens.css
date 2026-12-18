@@ -139,4 +139,8 @@
   --term-list-row-padding-x: 12px;
   --term-list-row-gap: 4px;
   --term-list-icon-size: 32px;
+
+  /* Dialog: the backdrop behind a modal dialog. Not in the spec; the
+     prototype's network window dims the page this much. */
+  --term-mask: #00000099;
 }

@@ -4633,6 +4633,18 @@
         "pin": "Pin {{name}}",
         "unpin": "Unpin {{name}}"
       },
+      "network": {
+        "trigger": "Switch network, current: {{name}}",
+        "title": "Select network",
+        "order": "Network sort order",
+        "popularity": "By popularity",
+        "balance": "By asset balance",
+        "close": "Close network selector",
+        "search": "Search by network name, symbol, or chain ID",
+        "noResults": "No matching networks",
+        "pin": "Pin {{name}}",
+        "unpin": "Unpin {{name}}"
+      },
       "nav": {
         "label": "Wallet navigation",
         "assets": "Assets",
@@ -4677,6 +4689,52 @@
         "shortcuts": "Shortcuts",
         "tokens": "Tokens & DeFi",
         "history": "Transaction History"
+      },
+      "dapps": {
+        "directory": "Website directory",
+        "search": "Search websites",
+        "collapse": "Collapse website list",
+        "expand": "Expand website list",
+        "pinned": "Pinned",
+        "pin": "Pin {{name}}",
+        "unpin": "Unpin {{name}}",
+        "noResults": "No matching websites",
+        "categories": {
+          "swapsBridges": "Swaps & Bridges",
+          "stakingLending": "Staking & Lending",
+          "liquidityPools": "Liquidity Pools",
+          "assetManagement": "Asset Management",
+          "paymentsStreaming": "Payments & Streaming",
+          "yieldMarkets": "Yield Markets",
+          "approvalsSecurity": "Approvals & Security",
+          "nftMarketplaces": "NFT Marketplaces",
+          "identityCredentials": "Identity & Credentials"
+        },
+        "details": "Website details",
+        "guardMode": "Guard Mode",
+        "signatures": "Signature Requests",
+        "signaturesPlaceholder": "Signature requests from this website will be listed here.",
+        "close": "Close {{name}}",
+        "frameTitle": "{{name}} website",
+        "siteSwitch": "{{name}}'s address and network",
+        "overview": {
+          "description": "Select a website from the list to open it in an isolated frame.",
+          "domainTitle": "Check the domain",
+          "domainBody": "The first tab shows the website's domain. Guard Mode shows the origin of the page in the frame.",
+          "restrictionsTitle": "No pop-ups or redirects",
+          "restrictionsBody": "The frame cannot open new windows or take this tab to another page."
+        },
+        "facts": {
+          "origin": "Embedded origin",
+          "isolation": "Isolation",
+          "isolationValue": "Isolated sandbox",
+          "newWindows": "Opening new windows",
+          "redirects": "Redirecting this tab",
+          "blocked": "Blocked",
+          "category": "Category",
+          "url": "Website URL",
+          "open": "Open official website"
+        }
       },
       "trade": {
         "label": "Trading tools",
