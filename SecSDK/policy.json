@@ -4330,7 +4330,6 @@
   "ahooks": {
     "enable": true,
     "require": [
-      "intersection-observer",
       "lodash",
       "react",
       "resize-observer-polyfill",
@@ -4351,7 +4350,6 @@
       "navigator": "r",
       "pageXOffset": "r",
       "pageYOffset": "r",
-      "process": "r",
       "removeEventListener": "r",
       "requestAnimationFrame": "r",
       "setInterval": "r",
@@ -5871,17 +5869,6 @@
       "process": "r"
     }
   },
-  "intersection-observer": {
-    "enable": true,
-    "global": {
-      "IntersectionObserver": "rw",
-      "IntersectionObserverEntry": "rw",
-      "document": "r",
-      "getComputedStyle": "r",
-      "performance": "r",
-      "setTimeout": "r"
-    }
-  },
   "is-arguments": {
     "enable": true,
     "require": [
@@ -6750,17 +6737,6 @@
     "global": {
       "process": "r",
       "setTimeout": "r"
-    }
-  },
-  "react-use": {
-    "enable": true,
-    "require": [
-      "react",
-      "tslib"
-    ],
-    "global": {
-      "console": "r",
-      "process": "r"
     }
   },
   "react-virtuoso": {
