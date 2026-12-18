@@ -1,6 +1,6 @@
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import { Simulate } from 'react-dom/test-utils';
+import { fireEvent } from '@testing-library/react';
 import Form from 'antd/lib/form';
 import type { FormInstance } from 'antd/lib/form';
 import { isValidAddress } from '@ethereumjs/util';
@@ -185,8 +185,7 @@ describe('watch address ENS input', () => {
   async function typeAddress(value: string) {
     await act(async () => {
       const input = container.querySelector('textarea')!;
-      input.value = value;
-      Simulate.change(input);
+      fireEvent.change(input, { target: { value } });
     });
     await flushFormWatch();
   }

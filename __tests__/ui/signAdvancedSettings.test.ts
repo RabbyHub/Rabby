@@ -1,6 +1,6 @@
 import { act, createElement } from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import { Simulate } from 'react-dom/test-utils';
+import { fireEvent } from '@testing-library/react';
 import { SignAdvancedSettings } from '@/ui/views/Approval/components/SignAdvancedSettings';
 
 jest.mock('consts', () => ({ MINIMUM_GAS_LIMIT: 21000 }));
@@ -60,8 +60,7 @@ describe('advanced transaction settings during a pre-exec refresh', () => {
   const fields = () => container.querySelectorAll('input');
   const edit = (field: HTMLInputElement, value: string) =>
     act(() => {
-      field.value = value;
-      Simulate.change(field);
+      fireEvent.change(field, { target: { value } });
     });
 
   beforeEach(() => {
