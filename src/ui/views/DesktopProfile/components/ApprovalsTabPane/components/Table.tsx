@@ -83,13 +83,7 @@ type IVirtualTableContext<RecordType> = {
   rowList: readonly RecordType[];
   getRowHeight?: GetRowHeight<RecordType>;
   sortingKey?: SorterResult<RecordType>['columnKey'];
-  hoveredRowIndex?: number | null;
   onClickRow?: HandleClickTableRow<RecordType>;
-  onMouseEnterCell?: (
-    ctx: IVirtualTableCellPayload<RecordType> & {
-      event: React.MouseEvent<HTMLDivElement>;
-    }
-  ) => void;
   getCellClassName?: (
     ctx: IVirtualTableCellPayload<RecordType>
   ) => string | undefined;
@@ -127,8 +121,6 @@ function TableCell<RecordType extends object = any>({
     columnWidths,
     getCellClassName,
     onClickRow,
-    hoveredRowIndex,
-    onMouseEnterCell,
     sortingKey,
   } = context;
 
@@ -171,7 +163,6 @@ function TableCell<RecordType extends object = any>({
           'is-last-row': rowIndex === rowList.length - 1,
           'is-first-cell': columnIndex === 0,
           'is-last-cell': columnIndex === columns.length - 1,
-          'is-hovered-row-cell': hoveredRowIndex === rowIndex,
           'is-sorting-cell': columnConfig.key === sortingKey,
         }
       )}
@@ -188,18 +179,6 @@ function TableCell<RecordType extends object = any>({
           columnIndex,
           columnKey: columnConfig.key,
         })
-      }
-      onMouseEnter={
-        !onMouseEnterCell
-          ? undefined
-          : (event) => {
-              return onMouseEnterCell?.({
-                event,
-                rowIndex,
-                columnIndex,
-                record,
-              });
-            }
       }
     >
       <div className={clsx('am-virtual-table-cell-inner')}>{cellNode}</div>
@@ -247,7 +226,6 @@ export type HandleClickTableRow<T> = (ctx: {
 }) => any;
 
 export function VirtualTable<RecordType extends object>({
-  markHoverRow,
   onClickRow,
   getRowHeight,
   getRowKey,
@@ -259,7 +237,6 @@ export function VirtualTable<RecordType extends object>({
   isDesktop,
   ...props
 }: TableProps<RecordType> & {
-  markHoverRow?: boolean;
   onClickRow?: HandleClickTableRow<RecordType>;
   /** Height of a row, ROW_HEIGHT by default */
   getRowHeight?: GetRowHeight<RecordType>;
@@ -313,12 +290,6 @@ export function VirtualTable<RecordType extends object>({
       }
     },
   }));
-
-  const [hoveredRowIndex, setHoveredRowIndex] = useState<number | null>(null);
-  const onLeaveTableBodyWrapper = useCallback(() => {
-    if (!markHoverRow) return;
-    setHoveredRowIndex(null);
-  }, [markHoverRow]);
 
   const isLoading = useMemo(() => {
     return typeof props.loading === 'object'
@@ -375,10 +346,7 @@ export function VirtualTable<RecordType extends object>({
         scrollerRef={(element) => {
           scrollerRef.current = element as HTMLElement | null;
         }}
-        className={clsx(
-          'am-virtual-grid',
-          markHoverRow && 'am-virtual-grid__supported-hover-row'
-        )}
+        className="am-virtual-grid"
         style={{ height: tableHeight, width: tableWidth }}
         data={rowList}
         context={{
@@ -388,12 +356,6 @@ export function VirtualTable<RecordType extends object>({
           getRowHeight,
           sortingKey: sortedInfo?.columnKey,
           onClickRow,
-          hoveredRowIndex: !markHoverRow ? -1 : hoveredRowIndex,
-          onMouseEnterCell: !markHoverRow
-            ? undefined
-            : (ctx) => {
-                setHoveredRowIndex(ctx.rowIndex);
-              },
           getCellClassName,
         }}
         computeItemKey={(rowIndex, record) =>
@@ -405,19 +367,6 @@ export function VirtualTable<RecordType extends object>({
           onScroll({ scrollLeft: event.currentTarget.scrollLeft });
         }}
       />
-    );
-  };
-
-  const renderTableBody = (...args: Parameters<typeof renderVirtualList>) => {
-    if (!markHoverRow) return renderVirtualList(...args);
-
-    return (
-      <div
-        className="am-table-vgrid-wrapper"
-        onMouseLeave={onLeaveTableBodyWrapper}
-      >
-        {renderVirtualList(...args)}
-      </div>
     );
   };
 
@@ -476,7 +425,7 @@ export function VirtualTable<RecordType extends object>({
             header: {
               cell: TableHeadCell,
             },
-            body: !markHoverRow ? renderVirtualList : renderTableBody,
+            body: renderVirtualList,
           }}
         />
       </ResizeObserver>

@@ -6,7 +6,6 @@ import { modalCloseIcon20 } from '@/ui/component/Modal';
 import { useWallet } from '@/ui/utils';
 
 interface Props {
-  isLoading?: boolean;
   revokeSummary: RevokeSummary;
   onRevoke: () => any | Promise<any>;
   enableBatchRevoke?: boolean;
@@ -137,7 +136,6 @@ export const RevokeEIP7702Button = ({
   const { t } = useTranslation();
 
   const [isRevokeLoading, setIsRevokeLoading] = React.useState(false);
-  const wallet = useWallet();
   const handleOnRevoke = useCallback(async () => {
     if (isRevokeLoading) return;
 

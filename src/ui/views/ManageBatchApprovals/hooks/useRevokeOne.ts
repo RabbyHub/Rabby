@@ -17,7 +17,7 @@ export const useRevokeOne = ({
   chainServerId?: string;
 }) => {
   const wallet = useWallet();
-  const { openDirect, prefetch, close: closeSign } = useMiniSigner({
+  const { openDirect, close: closeSign } = useMiniSigner({
     account: account!,
     chainServerId: chainServerId,
     autoResetGasStoreOnChainChange: true,
