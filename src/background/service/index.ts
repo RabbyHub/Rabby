@@ -13,6 +13,7 @@ export { default as transactionsService } from './transactions';
 export { default as contactBookService } from './contactBook';
 export { default as signTextHistoryService } from './signTextHistory';
 export { default as whitelistService } from './whitelist';
+export { default as bunkerService } from './bunker';
 export { default as swapService } from './swap';
 export { default as RPCService } from './rpc';
 export { default as i18n } from './i18n';

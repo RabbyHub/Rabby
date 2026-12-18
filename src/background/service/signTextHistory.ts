@@ -85,6 +85,13 @@ class PermissionService {
     return list.sort((a, b) => (a.createAt - b.createAt > 0 ? -1 : 1));
   };
 
+  /** At the limit, older messages have already been dropped. */
+  isFull = () =>
+    Object.values(this.store.history).reduce(
+      (total, list) => total + list.length,
+      0
+    ) >= this._txHistoryLimit;
+
   removeList = (address: string) => {
     delete this.store.history[address.toLowerCase()];
   };
