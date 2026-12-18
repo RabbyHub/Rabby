@@ -2,6 +2,7 @@
  * @jest-environment jsdom
  */
 import { randomUUID } from 'crypto';
+import i18n from 'i18next';
 import browser from 'webextension-polyfill';
 import {
   getClientProperties,
@@ -113,6 +114,17 @@ describe('Mixpanel tracking', () => {
     await mixpanel.track('page_view');
 
     expect(sentEvents()[0].properties.distinct_id).toBe(mixpanelDistinctId);
+  });
+
+  test('sends the language Rabby shows when the event fires', async () => {
+    await i18n.init({ lng: 'en' });
+    const mixpanel = new MixpanelAnalytics('test-token');
+    await i18n.changeLanguage('zh-CN');
+
+    await mixpanel.track('page_view', { app_language: 'ja' });
+
+    // The switch made after the client was created, and not the caller's.
+    expect(sentEvents()[0].properties.app_language).toBe('zh-CN');
   });
 
   test('marks events from debug packages', async () => {

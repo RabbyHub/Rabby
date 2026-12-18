@@ -2,7 +2,6 @@ import { Button } from 'antd';
 import clsx from 'clsx';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-
 import { BatchRevokeTaskType } from '../../hooks/useBatchRevokeTask';
 
 export const RevokeActionCommonButton: React.FC<{

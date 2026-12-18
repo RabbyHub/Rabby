@@ -1,5 +1,4 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { Popup } from 'ui/component';
 import { getEIP7702RevokeSupportedChains } from '@/constant/eip7702';
@@ -15,7 +14,6 @@ export const EIP7702SupportedChainsPopup: React.FC<EIP7702SupportedChainsPopupPr
   visible,
   onCancel,
 }) => {
-  const { t } = useTranslation();
   const supportedChains = getEIP7702RevokeSupportedChains();
 
   return (

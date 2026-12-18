@@ -380,13 +380,27 @@ export const PerpsSingleCoin = () => {
   const isLocalWallet =
     currentPerpsAccount?.type === KEYRING_TYPE.HdKeyring ||
     currentPerpsAccount?.type === KEYRING_TYPE.SimpleKeyring;
-  const hasAutoTriggeredApprove = React.useRef(false);
+  const autoApprovedAddressRef = React.useRef<string | null>(null);
   useEffect(() => {
-    if (hasAutoTriggeredApprove.current) return;
-    if (!currentPerpsAccount || !accountNeedApprove || !isLocalWallet) return;
-    hasAutoTriggeredApprove.current = true;
+    const address = currentPerpsAccount?.address?.toLowerCase();
+    if (
+      !address ||
+      autoApprovedAddressRef.current === address ||
+      !accountNeedApprove ||
+      !isLocalWallet ||
+      needDepositFirst
+    ) {
+      return;
+    }
+    autoApprovedAddressRef.current = address;
     handleActionApproveStatus().catch(() => {});
-  }, [isLocalWallet, accountNeedApprove, handleActionApproveStatus]);
+  }, [
+    currentPerpsAccount?.address,
+    isLocalWallet,
+    accountNeedApprove,
+    needDepositFirst,
+    handleActionApproveStatus,
+  ]);
 
   const showOpenPosition = useMemo(() => {
     return location.search.includes('openPosition=true');

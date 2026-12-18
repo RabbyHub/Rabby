@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 // import { openNFTLinkFromChainItem } from '@/ui/views/ApprovalManagePage/utils';
 import { findChainByServerID } from '@/utils/chain';
 import { UI_TYPE } from '@/constant/ui';
-import { openNFTLinkFromChainItem } from '@/ui/views/DesktopProfile/components/ApprovalsTabPane/utils';
+import { openNFTLinkFromChainItem } from '@/ui/utils/approvals/scanLink';
 
 interface ContentProps {
   data?: NFTItem;
