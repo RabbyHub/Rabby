@@ -26,7 +26,7 @@ export const ApprovalsBottomBar: React.FC = () => {
 
   const isEIP7702 = filterType === FILTER_TYPES.EIP7702;
 
-  const { couldSubmit, buttonTitle, isDisabled } = React.useMemo(() => {
+  const { buttonTitle, isDisabled } = React.useMemo(() => {
     const revokeCount = isEIP7702
       ? selectedRows.length
       : revokeSummary.statics.txCount;
@@ -36,7 +36,6 @@ export const ApprovalsBottomBar: React.FC = () => {
     const unsupported = isEIP7702 && !isSupportedAccount;
 
     return {
-      couldSubmit: !!revokeCount,
       buttonTitle: [
         t('page.manageApprovals.revoke'),
         revokeCount ? ` (${displayCount})` : '',

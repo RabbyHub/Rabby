@@ -1,5 +1,5 @@
 import React from 'react';
-import { Route, Redirect, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router';
 import {
   resolvePrivateRouteDecision,
   useWalletStatusStore,
@@ -31,15 +31,15 @@ export const PrivateRouteGuard = ({ children }) => {
   if (decision === 'pending') {
     return <></>;
   }
-  return <Redirect to={to} />;
+  return <Navigate to={to} replace />;
 };
 
-const PrivateRoute = ({ children, ...rest }) => {
+// Layout route for every page that needs an unlocked wallet.
+const PrivateRoute = () => {
   return (
-    <Route
-      {...rest}
-      render={() => <PrivateRouteGuard>{children}</PrivateRouteGuard>}
-    />
+    <PrivateRouteGuard>
+      <Outlet />
+    </PrivateRouteGuard>
   );
 };
 

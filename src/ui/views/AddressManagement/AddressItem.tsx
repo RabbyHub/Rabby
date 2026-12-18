@@ -30,6 +30,7 @@ import SkeletonInput from 'antd/es/skeleton/Input';
 import { CommonSignal } from '@/ui/component/ConnectStatus/CommonSignal';
 import { useBrandIcon } from '@/ui/hooks/useBrandIcon';
 import { useHandleDeleteHdKeyringAndSimpleKeyringAccount } from '@/ui/hooks/useDeleteHdOrPrivateKeyringAddress';
+import styles from './AddressItem.module.css';
 
 export interface AddressItemProps {
   balance: number;
@@ -158,7 +159,13 @@ const AddressItem = memo(
     });
 
     return (
-      <div className={clsx(className, 'rabby-address-item-container relative')}>
+      <div
+        className={clsx(
+          className,
+          styles.container,
+          'rabby-address-item-container relative'
+        )}
+      >
         {canFastDeleteAccount && (
           <div className="absolute icon-delete-container w-[20px] left-[-20px] h-full top-0 justify-center items-center">
             <RcIconDeleteAddress
@@ -175,6 +182,7 @@ const AddressItem = memo(
         >
           <div
             className={clsx(
+              styles.item,
               'rabby-address-item relative',
               isCurrentAccount ? 'is-current bg-r-blue-default pr-0' : 'group',
               !isCurrentAccount && (enableSwitch ? 'is-switch' : 'is-detail')
@@ -191,6 +199,7 @@ const AddressItem = memo(
             )} */}
             <div
               className={clsx(
+                styles.left,
                 'rabby-address-item-left',
                 isCurrentAccount && 'w-[calc(100%-34px)] pr-0'
               )}
@@ -221,14 +230,14 @@ const AddressItem = memo(
                 </div>
               </Tooltip>
 
-              <div className={clsx('rabby-address-item-content ml-[12px]')}>
+              <div className={clsx(styles.content, 'ml-[12px]')}>
                 {
-                  <div className="rabby-address-item-title" ref={titleRef}>
+                  <div className={styles.title} ref={titleRef}>
                     {
                       <>
                         <div
                           className={clsx(
-                            'rabby-address-item-alias',
+                            styles.alias,
                             isCurrentAccount && 'text-white'
                           )}
                           title={alias}
@@ -317,7 +326,8 @@ const AddressItem = memo(
             </div>
             <div
               className={clsx(
-                'rabby-address-item-arrow absolute h-full top-0 right-0 bottom-0 items-center justify-center',
+                styles.arrow,
+                'absolute h-full top-0 right-0 bottom-0 items-center justify-center',
                 isCurrentAccount ? 'w-[20px] mr-12' : 'w-[44px]'
               )}
               onClick={

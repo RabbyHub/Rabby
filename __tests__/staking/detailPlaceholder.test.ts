@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-var-requires -- jest.mock factories load the shared harness */
 import React from 'react';
-import { Route, Switch } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
 
 import { env, wallet } from './harness/env';
 import { DEPOSIT, WITHDRAW, pageButtons } from './harness/flows';
@@ -32,10 +32,16 @@ const { Detail, List } = loadPages();
 
 const App = () =>
   React.createElement(
-    Switch,
+    Routes,
     null,
-    React.createElement(Route, { path: '/staking/detail', component: Detail }),
-    React.createElement(Route, { path: '/staking', component: List })
+    React.createElement(Route, {
+      path: '/staking/detail',
+      element: React.createElement(Detail),
+    }),
+    React.createElement(Route, {
+      path: '/staking',
+      element: React.createElement(List),
+    })
   );
 
 /** Holds every pool detail request until the returned function runs. */

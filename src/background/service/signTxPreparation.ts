@@ -7,6 +7,7 @@ import {
   shouldUpdateNonce,
 } from '@/utils/transaction';
 import type { InitialGasSelection, TxIntent } from '@/utils/transaction';
+import { resolveSignTxPendingScope } from '@/utils/preExecScope';
 import { getRecommendNonce } from '../controller/walletUtils/sign';
 import { gasMarketV2 } from './gasMarket';
 import openapiService from './openapi';
@@ -44,11 +45,17 @@ export const startSignTxPreparation = ({
   chainId,
   support1559,
   delegateCall,
+  ga,
   ...intent
 }: TxIntent & {
   id: string;
   tx: Tx;
   origin?: string;
+  /**
+   * The request's `$ctx.ga`; with `origin`, picks the local txs the nonce and
+   * the pre-exec pending list follow.
+   */
+  ga?: Record<string, unknown>;
   /**
    * The approval's account address, the same value SignTx passes as `addr` /
    * `address`. `tx.from` is the same account but carries whatever casing the
@@ -73,11 +80,19 @@ export const startSignTxPreparation = ({
     isSpeedUp: intent.isSpeedUp,
     isCancel: intent.isCancel,
   });
+  // must match the scope SignTx resolves for its fallback request
+  const pendingScope = resolveSignTxPendingScope({
+    origin,
+    ga,
+    isSpeedUp: intent.isSpeedUp,
+    isCancel: intent.isCancel,
+  });
   const recommendNonce = updateNonce
     ? getRecommendNonce({
         from: tx.from,
         chainId,
         nonceKey: (tx as any).nonceKey,
+        scope: pendingScope,
       })
     : Promise.resolve(tx.nonce);
   const loadGasMarket = (customGasPrice: number) =>
@@ -103,11 +118,14 @@ export const startSignTxPreparation = ({
   const preparedTx = initialGasSelection.then(
     ({ tx: selectedTx }) => selectedTx
   );
-  const pendingTxs = getPendingHistory(address, chainId);
-  const pendingTxList = Promise.all([
-    recommendNonce,
-    pendingTxs,
-  ]).then(([nonce, pendings]) => buildPendingTxList(pendings, nonce));
+  const pendingTxList: Promise<Tx[]> = pendingScope
+    ? Promise.all([
+        recommendNonce,
+        getPendingHistory(address, chainId),
+      ]).then(([nonce, pendings]) =>
+        buildPendingTxList(pendings, nonce, pendingScope)
+      )
+    : Promise.resolve([]);
   const explainNonce = recommendNonce.then(
     (nonce) => nonce || tx.nonce || '0x1'
   );

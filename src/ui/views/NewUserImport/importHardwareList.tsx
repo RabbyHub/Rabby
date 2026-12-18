@@ -12,11 +12,11 @@ import clsx from 'clsx';
 import { obj2query } from '@/ui/utils/url';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 
 export const ImportHardwareList = () => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const tipList = React.useMemo(
     () => [
@@ -74,10 +74,10 @@ export const ImportHardwareList = () => {
   ) => {
     switch (type) {
       case KEYRING_TYPE.SimpleKeyring:
-        history.push('/new-user/import/private-key');
+        navigate('/new-user/import/private-key');
         break;
       case KEYRING_TYPE.HdKeyring:
-        history.push('/new-user/import/seed-phrase');
+        navigate('/new-user/import/seed-phrase');
         break;
       case KEYRING_CLASS.HARDWARE.LEDGER:
       case KEYRING_CLASS.HARDWARE.KEYSTONE:
@@ -86,16 +86,16 @@ export const ImportHardwareList = () => {
       case KEYRING_CLASS.HARDWARE.GRIDPLUS:
       case KEYRING_CLASS.HARDWARE.BITBOX02:
       case KEYRING_CLASS.HARDWARE.IMKEY:
-        history.push({
+        navigate({
           pathname: `/new-user/import/${type}/set-password`,
           search: brand ? obj2query({ brand }) : '',
         });
         break;
       case KEYRING_CLASS.GNOSIS:
-        history.push('/new-user/import/gnosis-address');
+        navigate('/new-user/import/gnosis-address');
         break;
       default:
-        history.push('/new-user/import/seed-phrase');
+        navigate('/new-user/import/seed-phrase');
         break;
     }
   };
@@ -104,10 +104,10 @@ export const ImportHardwareList = () => {
     <Card
       className="relative h-[520px] pb-0 flex flex-col justify-start"
       onBack={() => {
-        if (history.length) {
-          history.goBack();
+        if (window.history.length) {
+          navigate(-1);
         } else {
-          history.replace('/new-user/guide');
+          navigate('/new-user/guide', { replace: true });
         }
       }}
       title={t('page.newUserImport.importHardwareList.title')}

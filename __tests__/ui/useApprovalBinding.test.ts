@@ -9,9 +9,9 @@ const mockWallet = {
   coboSafeResetCurrentAccount: jest.fn(),
 };
 const mockDeviceConnect = jest.fn();
-const mockHistory = { replace: jest.fn(), push: jest.fn() };
+const mockNavigate = jest.fn();
 
-jest.mock('react-router-dom', () => ({ useHistory: () => mockHistory }));
+jest.mock('react-router', () => ({ useNavigate: () => mockNavigate }));
 jest.mock('@/ui/utils/WalletContext', () => ({ useWallet: () => mockWallet }));
 jest.mock('@/constant', () => ({ KEYRING_CLASS: {}, KEYRING_TYPE: {} }));
 jest.mock('@/ui/utils/ledger', () => ({}));
@@ -77,8 +77,7 @@ describe('approval gesture binding', () => {
     expect(mockWallet.resolveApprovalFor).not.toHaveBeenCalled();
     expect(mockWallet.rejectApprovalFor).not.toHaveBeenCalled();
     expect(mockDeviceConnect).not.toHaveBeenCalled();
-    expect(mockHistory.replace).not.toHaveBeenCalled();
-    expect(mockHistory.push).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   test('rechecks the security gate after device connection waits', async () => {
@@ -160,14 +159,14 @@ describe('approval gesture binding', () => {
       forceReject: false,
     });
     jest.runAllTimers();
-    expect(mockHistory.replace).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   test('sends the explicit cancellation flag with the bound approval', async () => {
     mount({ approvalId: approval.id, approvalComponent: 'SignTx' });
-    expect(
-      await approvalHook[2]('user cancel', { userCancelled: true })
-    ).toBe(true);
+    expect(await approvalHook[2]('user cancel', { userCancelled: true })).toBe(
+      true
+    );
     expect(mockWallet.rejectApprovalFor).toHaveBeenCalledWith({
       approval: { id: approval.id, component: 'SignTx' },
       error: 'user cancel',
@@ -209,15 +208,15 @@ describe('approval gesture binding', () => {
       expect(jest.getTimerCount()).toBe(1);
       jest.runOnlyPendingTimers();
       expect(await pending).toBe(true);
-      expect(mockHistory.replace).toHaveBeenLastCalledWith('/');
+      expect(mockNavigate).toHaveBeenLastCalledWith('/', { replace: true });
       expect(closePopup).toHaveBeenCalledTimes(1);
-      expect(
-        mockHistory.replace.mock.invocationCallOrder.slice(-1)[0]
-      ).toBeLessThan(closePopup.mock.invocationCallOrder[0]);
+      expect(mockNavigate.mock.invocationCallOrder.slice(-1)[0]).toBeLessThan(
+        closePopup.mock.invocationCallOrder[0]
+      );
     }
 
     expect(mockWallet.resolveApprovalFor).toHaveBeenCalledTimes(2);
-    expect(mockHistory.replace).toHaveBeenCalledTimes(2);
+    expect(mockNavigate).toHaveBeenCalledTimes(2);
   });
 
   test('stay resolves immediately without scheduling navigation', async () => {
@@ -227,7 +226,7 @@ describe('approval gesture binding', () => {
 
     expect(mockWallet.resolveApprovalFor).toHaveBeenCalledTimes(1);
     expect(jest.getTimerCount()).toBe(0);
-    expect(mockHistory.replace).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   test('skips navigation if another action unmounts a settled approval before its timer', async () => {
@@ -241,7 +240,7 @@ describe('approval gesture binding', () => {
     jest.runOnlyPendingTimers();
 
     expect(await pending).toBe(true);
-    expect(mockHistory.replace).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   test('reject is not gated by the extra canResolve readiness check, only by ownership', async () => {

@@ -9,7 +9,7 @@ import {
 } from 'consts';
 import React, { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ReactComponent as RcIconCopy } from 'ui/assets/icon-copy-1.svg';
 import WatchLogo from 'ui/assets/waitcup.svg';
 
@@ -54,7 +54,7 @@ export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
   onSettingClick,
 }) => {
   const showUpdateBadge = useExtensionUpdateBadge();
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
 
   const currentAccount = useCurrentAccount();
@@ -91,7 +91,7 @@ export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
 
   const handleSwitchAddress = useMemoizedFn(() => {
     trackHomeEntryClick('wallet_selector');
-    history.push('/switch-address');
+    navigate('/switch-address');
   });
 
   const brandIcon = useWalletConnectIcon(currentAccount);
@@ -345,7 +345,7 @@ const FeedbackResponsePopup = ({
 };
 
 const GasAccountEntry = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const pendingHardwareAccount = useRabbySelector(
     (state) => state.gasAccount.pendingHardwareAccount
   );
@@ -386,9 +386,9 @@ const GasAccountEntry = () => {
       evt.preventDefault();
       evt.stopPropagation();
       trackHomeEntryClick('header_gas_account');
-      history.push('/gas-account');
+      navigate('/gas-account');
     },
-    [history]
+    [navigate]
   );
   const { t } = useTranslation();
 

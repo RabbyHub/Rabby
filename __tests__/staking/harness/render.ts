@@ -2,11 +2,10 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { Router } from 'react-router-dom';
-import { createMemoryHistory } from 'history';
+import { MemoryRouter, useLocation } from 'react-router';
+import type { Location } from 'react-router';
 import { message } from 'antd';
 import { clearCache } from 'ahooks';
-import type { MemoryHistory } from 'history';
 
 import { createQueryClient } from '@/ui/query';
 import { WalletProvider } from '@/ui/utils/WalletContext';
@@ -100,7 +99,12 @@ export const setupPageTest = () => {
 };
 
 export const mountPage = (Page: React.ComponentType, url: string) => {
-  const history: MemoryHistory = createMemoryHistory({ initialEntries: [url] });
+  // The current URL, read the way the tests read a history object.
+  const history = { location: (undefined as unknown) as Location };
+  const LocationProbe = () => {
+    history.location = useLocation();
+    return null;
+  };
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
@@ -119,7 +123,12 @@ export const mountPage = (Page: React.ComponentType, url: string) => {
         React.createElement(
           WalletProvider,
           { wallet },
-          React.createElement(Router, { history }, React.createElement(Page))
+          React.createElement(
+            MemoryRouter,
+            { initialEntries: [url] },
+            React.createElement(Page),
+            React.createElement(LocationProbe)
+          )
         )
       )
     );

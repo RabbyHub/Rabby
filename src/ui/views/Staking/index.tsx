@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Button, Input, Switch, message } from 'antd';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import { Virtuoso } from 'react-virtuoso';
 
 import { PageHeader } from '@/ui/component';
@@ -59,7 +59,7 @@ const toSearch = (filters: StakingListFilters) => {
 
 const Staking = () => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const location = useLocation();
   const address = useRabbySelector(
     (state) => state.account.currentAccount?.address
@@ -72,10 +72,14 @@ const Staking = () => {
   const [selector, setSelector] = useState<'protocol' | 'chain'>();
 
   const setFilters = (patch: Partial<StakingListFilters>) =>
-    history.replace({
-      ...location,
-      search: toSearch({ ...filters, ...patch }),
-    });
+    navigate(
+      {
+        pathname: location.pathname,
+        search: toSearch({ ...filters, ...patch }),
+        hash: location.hash,
+      },
+      { replace: true, state: location.state }
+    );
 
   const listFilters = { ...filters, q };
   const filtersQuery = useQuery(stakingFiltersQueryOptions(address));

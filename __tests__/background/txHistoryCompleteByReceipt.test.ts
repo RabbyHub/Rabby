@@ -2,6 +2,7 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { runInNewContext } from 'vm';
 import * as ts from 'typescript';
+import { restoreGroupOwner } from '@/utils/tx';
 
 // Extract the real members so the test does not boot every background service.
 const extract = (file: string, names: string[]) => {
@@ -111,6 +112,7 @@ const createHistory = () => {
       findChain: ({ id }) => ({ id, serverId: 'base', isTestnet: false }),
       customTestnetService: {},
       setTimeout: jest.fn(),
+      restoreGroupOwner,
     }
   );
   return {

@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Empty, message } from 'antd';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 
 import { buildUniv3CollectTx } from '@rabby-wallet/staking-sdk';
 import type { StakingPool as SdkStakingPool } from '@rabby-wallet/staking-sdk';

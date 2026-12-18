@@ -23,7 +23,7 @@ import { SafeTransactionDataPartial } from '@safe-global/types-kit';
 import { useRequest, useMount } from 'ahooks';
 import { CHAINS_ENUM, INTERNAL_REQUEST_ORIGIN, KEYRING_CLASS } from 'consts';
 import { intToHex, toChecksumAddress } from '@ethereumjs/util';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { Virtuoso } from 'react-virtuoso';
 import IconUser from 'ui/assets/address-management.svg';
 import IconChecked from 'ui/assets/checked.svg';
@@ -394,7 +394,7 @@ const GnosisTransactionItem = ({
     }
   };
 
-  const history = useHistory();
+  const navigate = useNavigate();
   const handleReplace = async (type: string) => {
     if (type === 'send') {
       const search = new URLSearchParams();
@@ -408,15 +408,17 @@ const GnosisTransactionItem = ({
       );
       if (UI_TYPE.isDesktop) {
         search.set('action', 'send');
-        history.replace(`/desktop/profile?${search.toString()}`);
+        navigate(`/desktop/profile?${search.toString()}`, { replace: true });
       } else {
-        history.replace({
-          pathname: '/send-token',
-          search: `?${search.toString()}`,
-          state: {
-            from: '/gnosis-queue',
-          },
-        });
+        navigate(
+          { pathname: '/send-token', search: `?${search.toString()}` },
+          {
+            replace: true,
+            state: {
+              from: '/gnosis-queue',
+            },
+          }
+        );
       }
     } else if (type === 'reject') {
       const params = {
@@ -555,7 +557,8 @@ export const GnosisTransactionQueueList = (props: {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadFaild, setIsLoadFaild] = useState(false);
   const [account] = useAccount();
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const { data: safeInfo, loading: isSafeInfoLoading } = useGnosisSafeInfo({
     address: account?.address,
@@ -680,10 +683,11 @@ export const GnosisTransactionQueueList = (props: {
       await wallet.execGnosisTransaction(account);
       setIsSubmitting(false);
       if (UI_TYPE.isDesktop) {
-        history.replace(
-          history.location.pathname.startsWith('/desktop/profile')
-            ? history.location.pathname
-            : '/desktop/profile'
+        navigate(
+          location.pathname.startsWith('/desktop/profile')
+            ? location.pathname
+            : '/desktop/profile',
+          { replace: true }
         );
       } else {
         window.close();
