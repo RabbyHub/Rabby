@@ -60,9 +60,11 @@ export const NFTTabPane: React.FC<{ selectChainId?: string }> = ({
   });
 
   const currentAccount = useCurrentAccount();
-  const { collections, isLoading: loading, refresh } = useNFTCollections(
-    currentAccount?.address
-  );
+  const {
+    collections,
+    isLoading: loading,
+    refresh,
+  } = useNFTCollections(currentAccount?.address);
 
   const list = React.useMemo(() => {
     const result: {

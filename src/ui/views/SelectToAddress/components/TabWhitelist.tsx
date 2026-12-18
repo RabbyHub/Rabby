@@ -49,9 +49,9 @@ const getContainer =
 
 const DND_DISABLED_SELECTOR = '.icon-delete-container, .edit-pen, .copy-icon';
 
-const handleDndDisabledPointerDownCapture: React.PointerEventHandler<HTMLDivElement> = (
-  event
-) => {
+const handleDndDisabledPointerDownCapture: React.PointerEventHandler<
+  HTMLDivElement
+> = (event) => {
   const target = event.target;
   if (target instanceof Element && target.closest(DND_DISABLED_SELECTOR)) {
     event.stopPropagation();
@@ -230,7 +230,7 @@ export default function TabWhitelist({
 
   const importedWhitelistAccountMap = useMemo(() => {
     return importedWhitelistAccounts.reduce<
-      Record<string, typeof importedWhitelistAccounts[number]>
+      Record<string, (typeof importedWhitelistAccounts)[number]>
     >((acc, item) => {
       acc[item.address.toLowerCase()] = item;
       return acc;

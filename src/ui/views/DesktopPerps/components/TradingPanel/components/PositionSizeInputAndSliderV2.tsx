@@ -20,10 +20,13 @@ import type { PerpsQuoteAsset } from '@/ui/views/Perps/constants';
 
 const PRESET_POINTS = [0, 25, 50, 75, 100];
 
-const SLIDER_MARKS = PRESET_POINTS.reduce((acc, point) => {
-  acc[point] = ' '; // Show only the handle, no labels
-  return acc;
-}, {} as Record<number, string>);
+const SLIDER_MARKS = PRESET_POINTS.reduce(
+  (acc, point) => {
+    acc[point] = ' '; // Show only the handle, no labels
+    return acc;
+  },
+  {} as Record<number, string>
+);
 
 interface PositionSizeInputAndSliderV2Props {
   price: number | string;
@@ -41,7 +44,9 @@ interface PositionSizeInputAndSliderV2Props {
   reduceOnly?: boolean;
 }
 
-export const PositionSizeInputAndSliderV2: React.FC<PositionSizeInputAndSliderV2Props> = ({
+export const PositionSizeInputAndSliderV2: React.FC<
+  PositionSizeInputAndSliderV2Props
+> = ({
   price,
   maxBuyTradeSize,
   maxSellTradeSize,

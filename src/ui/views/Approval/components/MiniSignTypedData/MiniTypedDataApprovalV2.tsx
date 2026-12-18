@@ -53,8 +53,8 @@ export const MiniTypedDataApprovalV2: React.FC<{
     currentAccount?.type === KEYRING_CLASS.HARDWARE.LEDGER
       ? LedgerSVG
       : currentAccount?.type === KEYRING_CLASS.HARDWARE.ONEKEY
-      ? OneKeySVG
-      : null;
+        ? OneKeySVG
+        : null;
 
   const content = useMemo(() => {
     return t('page.signFooterBar.qrcode.txFailed');

@@ -70,10 +70,8 @@ export const OrderBook: React.FC<{ latestTrade?: Trade }> = ({
   const [aggregationIndex, setAggregationIndex] = useState<number>(0);
   const [bids, setBids] = useState<OrderBookLevel[]>([]);
   const [asks, setAsks] = useState<OrderBookLevel[]>([]);
-  const [
-    hoveredOrder,
-    setHoveredOrder,
-  ] = useState<OrderBookTooltipState | null>(null);
+  const [hoveredOrder, setHoveredOrder] =
+    useState<OrderBookTooltipState | null>(null);
 
   // Dynamic row count based on container height
   const ORDER_ROW_HEIGHT = 20;
@@ -161,7 +159,7 @@ export const OrderBook: React.FC<{ latestTrade?: Trade }> = ({
     (
       levels: [
         { px: string; sz: string; n: number }[],
-        { px: string; sz: string; n: number }[]
+        { px: string; sz: string; n: number }[],
       ]
     ) => {
       const rawBids = levels[0] || [];
@@ -619,7 +617,7 @@ export const OrderBook: React.FC<{ latestTrade?: Trade }> = ({
                 className={PERPS_DROPDOWN_MENU_CLASS}
                 classNames={PERPS_DROPDOWN_MENU_CLASS_NAMES}
                 onClick={(info) =>
-                  setAggregationIndex((info.key as unknown) as number)
+                  setAggregationIndex(info.key as unknown as number)
                 }
                 items={aggregationLevels.map((level, index) => ({
                   key: index,

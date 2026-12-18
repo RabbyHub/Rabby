@@ -84,30 +84,28 @@ const Receive = () => {
 
   const { t } = useTranslation();
 
-  const {
-    data: safeSupportChains,
-    loading: safeSupportChainsLoading,
-  } = useRequest(
-    async () => {
-      if (!account?.address || account.type !== KEYRING_CLASS.GNOSIS) {
-        return;
-      }
-      const chainIds = await wallet.getGnosisNetworkIds(account.address);
-      const chains: CHAINS_ENUM[] = [];
-      chainIds.forEach((id) => {
-        const chain = findChain({
-          networkId: id,
-        });
-        if (chain) {
-          chains.push(chain.enum);
+  const { data: safeSupportChains, loading: safeSupportChainsLoading } =
+    useRequest(
+      async () => {
+        if (!account?.address || account.type !== KEYRING_CLASS.GNOSIS) {
+          return;
         }
-      });
-      return chains;
-    },
-    {
-      refreshDeps: [account?.address, account?.type],
-    }
-  );
+        const chainIds = await wallet.getGnosisNetworkIds(account.address);
+        const chains: CHAINS_ENUM[] = [];
+        chainIds.forEach((id) => {
+          const chain = findChain({
+            networkId: id,
+          });
+          if (chain) {
+            chains.push(chain.enum);
+          }
+        });
+        return chains;
+      },
+      {
+        refreshDeps: [account?.address, account?.type],
+      }
+    );
 
   const isSafeSupportChainsReady =
     !!account.address &&

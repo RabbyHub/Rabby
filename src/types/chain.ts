@@ -187,7 +187,7 @@ export const CHAINS_ENUM = {
 } as const;
 
 /** A chain listed in `CHAINS_ENUM`. Use for tables that only cover those */
-export type KnownChainEnum = typeof CHAINS_ENUM[keyof typeof CHAINS_ENUM];
+export type KnownChainEnum = (typeof CHAINS_ENUM)[keyof typeof CHAINS_ENUM];
 
 /** Any chain, including ones the server added after this build */
 export type CHAINS_ENUM =

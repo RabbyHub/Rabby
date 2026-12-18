@@ -129,12 +129,12 @@ export const useEIP7702ApprovalsQuery = ({
         )
         .map(
           (e, _, arr) =>
-            (({
+            ({
               ...e!,
               address: currentAccount!.address,
               alias: currentAccount!.alianName,
               list: arr,
-            } as any) as EIP7702Delegated)
+            }) as any as EIP7702Delegated
         ),
     [value, currentAccount, chain, searchEIP7702Kw, error]
   );

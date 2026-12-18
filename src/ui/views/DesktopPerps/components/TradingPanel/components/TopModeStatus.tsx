@@ -119,8 +119,8 @@ export const TopModeStatus: React.FC<TopModeStatusProps> = ({
   const marginModeDisabledReason = currentMarketData?.onlyIsolated
     ? t('page.perpsPro.marginMode.onlyIsolatedSupported')
     : hasPosition
-    ? t('page.perps.cannotChangeMarginModeWithOpenPositions')
-    : null;
+      ? t('page.perps.cannotChangeMarginModeWithOpenPositions')
+      : null;
 
   const handleMarginModeClick = () => {
     if (marginModeDisabledReason) return;

@@ -5,7 +5,8 @@
  * 3. Can't have non-numeric characters
  */
 export const INPUT_NUMBER_RE = /^(?!0{2,})[0-9]*(?!.*\..*\.)[0-9.]*$/;
-export const INPUT_NUMBER_WITH_GROUP_SEPARATOR_RE = /^[1-9]\d{0,2}(?:,\d{3})+(?:\.\d*)?$/;
+export const INPUT_NUMBER_WITH_GROUP_SEPARATOR_RE =
+  /^[1-9]\d{0,2}(?:,\d{3})+(?:\.\d*)?$/;
 
 // filter start with 0 or 0.
 // replace start with . to 0.

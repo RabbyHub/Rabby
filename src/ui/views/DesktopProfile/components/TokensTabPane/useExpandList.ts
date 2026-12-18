@@ -12,7 +12,7 @@ import { useMemo } from 'react';
 const MIN_ASSETS_THREADHOLD = 0.001;
 
 export const getExpandListSwitch = <
-  T extends { netWorth?: number; _usdValue?: number }
+  T extends { netWorth?: number; _usdValue?: number },
 >(
   list?: T[],
   totalValue?: number
@@ -33,7 +33,7 @@ export const getExpandListSwitch = <
 };
 
 export const useExpandList = <
-  T extends { netWorth?: number; _usdValue?: number }
+  T extends { netWorth?: number; _usdValue?: number },
 >(
   list?: T[],
   totalValue?: number,

@@ -67,8 +67,8 @@ const isDesktop = getUiType().isDesktop;
 const getContainer = isTab
   ? '.js-rabby-popup-container'
   : isDesktop
-  ? '.js-rabby-desktop-swap-container'
-  : undefined;
+    ? '.js-rabby-desktop-swap-container'
+    : undefined;
 
 const BUILD_BRIDGE_TXS_DEBOUNCE_MS = 500;
 
@@ -538,7 +538,12 @@ export const BridgeContent = () => {
     slippageState,
   ]);
 
-  const { instance, openDirect, prefetch, close: closeSign } = useMiniSigner({
+  const {
+    instance,
+    openDirect,
+    prefetch,
+    close: closeSign,
+  } = useMiniSigner({
     account: currentAccount!,
     chainServerId: findChainByEnum(fromChain)?.serverId || '',
     autoResetGasStoreOnChainChange: true,
@@ -1109,8 +1114,8 @@ export const BridgeContent = () => {
                   !isSupportedChain && externalDapps.length < 1
                     ? undefined
                     : inSufficient && selectedBridgeQuote
-                    ? undefined
-                    : false
+                      ? undefined
+                      : false
                 }
               >
                 {canUseDirectSubmitTx &&

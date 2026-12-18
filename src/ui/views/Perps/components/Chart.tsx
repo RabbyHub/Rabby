@@ -284,9 +284,10 @@ const LightweightKlineChart: React.FC<ChartProps> = ({
   const [chartGen, setChartGen] = useState(0);
   const colors = useMemo(() => getThemeColors(isDarkTheme), [isDarkTheme]);
   const isWeekly = candleMenuKey === CANDLE_MENU_KEY_V2.ONE_WEEK;
-  const timeLocalization = useMemo(() => createTimeLocalization(isWeekly), [
-    isWeekly,
-  ]);
+  const timeLocalization = useMemo(
+    () => createTimeLocalization(isWeekly),
+    [isWeekly]
+  );
 
   // Update price lines function
   const updatePriceLines = useCallback(() => {

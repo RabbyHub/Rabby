@@ -1,21 +1,10 @@
-const webpackMerge = require('webpack-merge');
+const { createConfig } = require('./build/create-config');
 
-const configs = {
-  dev: require('./build/webpack.dev.config'),
-  pro: require('./build/webpack.pro.config'),
-  debug: require('./build/webpack.debug.config'),
-  sourcemap: require('./build/webpack.sourcemap.config'),
-};
-
-const config = (env = {}) => {
-  if (env.config) {
-    process.env.RABBY_BUILD_ENV = env.config;
-    const commonConfig = require('./build/webpack.common.config');
-    return webpackMerge.merge(commonConfig, configs[env.config]);
+// webpack --env mode=<mode> --env target=<target>
+// The package.json scripts pass both through build/run.js.
+module.exports = (env = {}) => {
+  if (env.mode === 'hot') {
+    throw new Error('hot builds run in build/dev-server.js: yarn dev:hot');
   }
-
-  const commonConfig = require('./build/webpack.common.config');
-  return commonConfig;
+  return createConfig({ target: env.target, mode: env.mode });
 };
-
-module.exports = config;

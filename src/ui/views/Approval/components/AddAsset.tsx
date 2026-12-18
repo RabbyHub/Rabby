@@ -88,13 +88,10 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
   const [currentChain, setCurrentChain] = useState<
     Chain | TestnetChain | null | undefined
   >(null);
-  const [
-    customTestnetToken,
-    setCustomTestnetToken,
-  ] = useState<CustomTestnetToken | null>(null);
-  const [isCustomTestnetTokenAdded, setIsCustomTestnetTokenAdded] = useState(
-    false
-  );
+  const [customTestnetToken, setCustomTestnetToken] =
+    useState<CustomTestnetToken | null>(null);
+  const [isCustomTestnetTokenAdded, setIsCustomTestnetTokenAdded] =
+    useState(false);
   const [entityLoading, setEntityLoading] = React.useState(true);
 
   const getTokenEntity = React.useCallback(async () => {
@@ -461,7 +458,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
                 </div>
               </div>
               <TokenCharts
-                token={(customTestnetToken as any) as TokenItem}
+                token={customTestnetToken as any as TokenItem}
               ></TokenCharts>
               <div className="flex flex-col gap-3 bg-r-neutral-card-1 rounded-[8px]">
                 <div className="balance-content overflow-hidden flex flex-col gap-8 px-16 py-12">

@@ -92,80 +92,78 @@ const AddressManagement = () => {
   const debouncedSearchKeyword = useSyncStaleValue(searchKeyword, 250);
   const wallet = useWallet();
 
-  const {
-    accountList,
-    filteredAccounts,
-    noAnyAccount,
-    noAnySearchedAccount,
-  } = useMemo(() => {
-    const result = {
-      accountList: allSortedAccountList,
-      filteredAccounts: [] as typeof sortedAccountsList,
-      noAnyAccount: false,
-      noAnySearchedAccount: false,
-    };
+  const { accountList, filteredAccounts, noAnyAccount, noAnySearchedAccount } =
+    useMemo(() => {
+      const result = {
+        accountList: allSortedAccountList,
+        filteredAccounts: [] as typeof sortedAccountsList,
+        noAnyAccount: false,
+        noAnySearchedAccount: false,
+      };
 
-    result.filteredAccounts = [...result.accountList];
-    if (addressSortStore.sortType === 'addressType') {
-      result.filteredAccounts = sortedAccountsList;
-    }
-
-    if (debouncedSearchKeyword) {
-      const lKeyword = debouncedSearchKeyword.toLowerCase();
-
+      result.filteredAccounts = [...result.accountList];
       if (addressSortStore.sortType === 'addressType') {
-        result.filteredAccounts = (result.filteredAccounts as IDisplayedAccountWithBalance[][])
-          .map((group) =>
-            group.filter((account) => {
-              const lowerAddress = account.address.toLowerCase();
-              const aliasName = account.alianName?.toLowerCase();
-              let addrIncludeKw = false;
-              if (lKeyword.replace(/^0x/, '').length >= 2) {
-                addrIncludeKw = account.address
-                  .toLowerCase()
-                  .includes(lKeyword.toLowerCase());
-              }
-
-              return (
-                lowerAddress === lKeyword ||
-                aliasName?.includes(lKeyword) ||
-                addrIncludeKw
-              );
-            })
-          )
-          .filter((group) => group.length > 0);
-      } else {
-        result.filteredAccounts = result.accountList.filter((account) => {
-          const lowerAddress = account.address.toLowerCase();
-          const aliasName = account.alianName?.toLowerCase();
-          let addrIncludeKw = false;
-          if (lKeyword.replace(/^0x/, '').length >= 2) {
-            addrIncludeKw = account.address
-              .toLowerCase()
-              .includes(lKeyword.toLowerCase());
-          }
-
-          return (
-            lowerAddress === lKeyword ||
-            aliasName?.includes(lKeyword) ||
-            addrIncludeKw
-          );
-        });
+        result.filteredAccounts = sortedAccountsList;
       }
-    }
 
-    result.noAnyAccount = result.accountList.length <= 0 && !loadingAccounts;
-    result.noAnySearchedAccount =
-      result.filteredAccounts.length <= 0 && !loadingAccounts;
+      if (debouncedSearchKeyword) {
+        const lKeyword = debouncedSearchKeyword.toLowerCase();
 
-    return result;
-  }, [
-    sortedAccountsList,
-    debouncedSearchKeyword,
-    addressSortStore.sortType,
-    allSortedAccountList,
-    loadingAccounts,
-  ]);
+        if (addressSortStore.sortType === 'addressType') {
+          result.filteredAccounts = (
+            result.filteredAccounts as IDisplayedAccountWithBalance[][]
+          )
+            .map((group) =>
+              group.filter((account) => {
+                const lowerAddress = account.address.toLowerCase();
+                const aliasName = account.alianName?.toLowerCase();
+                let addrIncludeKw = false;
+                if (lKeyword.replace(/^0x/, '').length >= 2) {
+                  addrIncludeKw = account.address
+                    .toLowerCase()
+                    .includes(lKeyword.toLowerCase());
+                }
+
+                return (
+                  lowerAddress === lKeyword ||
+                  aliasName?.includes(lKeyword) ||
+                  addrIncludeKw
+                );
+              })
+            )
+            .filter((group) => group.length > 0);
+        } else {
+          result.filteredAccounts = result.accountList.filter((account) => {
+            const lowerAddress = account.address.toLowerCase();
+            const aliasName = account.alianName?.toLowerCase();
+            let addrIncludeKw = false;
+            if (lKeyword.replace(/^0x/, '').length >= 2) {
+              addrIncludeKw = account.address
+                .toLowerCase()
+                .includes(lKeyword.toLowerCase());
+            }
+
+            return (
+              lowerAddress === lKeyword ||
+              aliasName?.includes(lKeyword) ||
+              addrIncludeKw
+            );
+          });
+        }
+      }
+
+      result.noAnyAccount = result.accountList.length <= 0 && !loadingAccounts;
+      result.noAnySearchedAccount =
+        result.filteredAccounts.length <= 0 && !loadingAccounts;
+
+      return result;
+    }, [
+      sortedAccountsList,
+      debouncedSearchKeyword,
+      addressSortStore.sortType,
+      allSortedAccountList,
+      loadingAccounts,
+    ]);
 
   useMount(() => {
     fetchAllAccounts();
@@ -260,7 +258,7 @@ const AddressManagement = () => {
   }, [history]);
 
   const switchAccount = useCallback(
-    async (account: typeof accountsList[number]) => {
+    async (account: (typeof accountsList)[number]) => {
       await dispatch.account.changeAccountAsync(account);
       history.push('/dashboard');
     },
@@ -285,7 +283,7 @@ const AddressManagement = () => {
   const renderRow = useCallback(
     (
       index: number,
-      account: typeof accountsList[number] | typeof accountsList
+      account: (typeof accountsList)[number] | typeof accountsList
     ) => {
       const isLast = index === filteredAccounts.length - 1;
       // The last non-watch address, followed by a gap before the watch-only
@@ -299,11 +297,11 @@ const AddressManagement = () => {
           ? 'pb-[48px]'
           : 'pb-32'
         : isLastNormal
-        ? 'pb-24'
-        : 'pb-8';
+          ? 'pb-24'
+          : 'pb-8';
 
       const render = (
-        account: typeof accountsList[number],
+        account: (typeof accountsList)[number],
         isGroup = false
       ) => {
         const favorited = highlightedAddresses.some(
@@ -388,7 +386,7 @@ const AddressManagement = () => {
         );
       }
 
-      return render(account as typeof accountsList[number]);
+      return render(account as (typeof accountsList)[number]);
     },
     [
       highlightedAddresses,
@@ -446,10 +444,10 @@ const AddressManagement = () => {
     currentAccountIndex === -1
       ? 461
       : hasStatusBar
-      ? 358
-      : showBackupWarning
-      ? 372
-      : 416;
+        ? 358
+        : showBackupWarning
+          ? 372
+          : 416;
 
   // Only the list's first mount restores the saved offset; a list remounted
   // by a sort or search change starts at the top.
@@ -545,8 +543,8 @@ const AddressManagement = () => {
                     type: accountList[currentAccountIndex].type,
                     brandName: accountList[currentAccountIndex].brandName,
                     byImport:
-                      ((accountList[currentAccountIndex]
-                        .byImport as unknown) as string) || '',
+                      (accountList[currentAccountIndex]
+                        .byImport as unknown as string) || '',
                   })}`
                 );
               }}

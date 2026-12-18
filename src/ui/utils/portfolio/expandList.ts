@@ -8,7 +8,7 @@ import { useSwitch } from '../switch';
 // 3. portfolio will not expand if usd value is more than 1000
 // 4. only expand if expand count more than 3
 export const getExpandListSwitch = <
-  T extends { netWorth?: number; _usdValue?: number }
+  T extends { netWorth?: number; _usdValue?: number },
 >(
   list?: T[],
   totalValue?: number,
@@ -35,7 +35,7 @@ export const getExpandListSwitch = <
 };
 
 export const useExpandList = <
-  T extends { netWorth?: number; _usdValue?: number }
+  T extends { netWorth?: number; _usdValue?: number },
 >(
   list?: T[],
   totalValue?: number,

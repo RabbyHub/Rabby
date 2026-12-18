@@ -33,7 +33,7 @@ const buildRemoveAddressPayload = (
     string,
     string,
     string | undefined,
-    boolean
+    boolean,
   ];
 
 const ManageAddress = () => {

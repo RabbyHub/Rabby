@@ -48,7 +48,7 @@ import { usePerpsAccount } from '@/ui/views/Perps/hooks/usePerpsAccount';
 import { useHypeWithdrawGasReserve } from '@/ui/views/Perps/hooks/useHypeWithdrawGasReserve';
 import { useTwoStepSwap } from '@/ui/views/Swap/hooks/twoStepSwap';
 
-const abiCoder = (abiCoderInst as unknown) as AbiCoder;
+const abiCoder = abiCoderInst as unknown as AbiCoder;
 
 interface PerpBridgeHistory {
   from_chain_id: string;
@@ -99,10 +99,8 @@ export const useDepositWithdraw = (
   const [miniSignTx, setMiniSignTx] = useState<Tx[] | null>(null);
   const [cacheUsdValue, setCacheUsdValue] = useState<number>(0);
   const [quoteLoading, setQuoteLoading] = useState<boolean>(false);
-  const [
-    cacheBridgeHistory,
-    setCacheBridgeHistory,
-  ] = useState<PerpBridgeHistory | null>(null);
+  const [cacheBridgeHistory, setCacheBridgeHistory] =
+    useState<PerpBridgeHistory | null>(null);
   const [bridgeQuote, setBridgeQuote] = useState<PerpBridgeQuote | null>(null);
   // Track failure explicitly: inferring it from `!quoteLoading && !bridgeQuote?.tx`
   // also matched the 300ms debounce wait before the quote starts, flashing the error.

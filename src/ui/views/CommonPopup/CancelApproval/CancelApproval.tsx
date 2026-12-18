@@ -5,11 +5,8 @@ import { useTranslation } from 'react-i18next';
 
 export const CancelApproval = () => {
   const { data, setTitle, setHeight, closePopup } = useCommonPopupView();
-  const {
-    onCancel,
-    displayBlockedRequestApproval,
-    displayCancelAllApproval,
-  } = data;
+  const { onCancel, displayBlockedRequestApproval, displayCancelAllApproval } =
+    data;
   const wallet = useWallet();
   const [pendingApprovalCount, setPendingApprovalCount] = React.useState(0);
   const { t } = useTranslation();

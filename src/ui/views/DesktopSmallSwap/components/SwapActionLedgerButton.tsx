@@ -46,10 +46,8 @@ export const SwapActionLedgerButton: React.FC<{
   const currentApprovalIndex = task.currentTaskIndex;
   const { pause, addTask, currentApprovalRef } = task;
   const totalApprovals = task?.list?.length || 1;
-  const [
-    visibleLedgerConnectModal,
-    setVisibleLedgerConnectModal,
-  ] = React.useState(false);
+  const [visibleLedgerConnectModal, setVisibleLedgerConnectModal] =
+    React.useState(false);
 
   React.useEffect(() => {
     const listener = (msg) => {

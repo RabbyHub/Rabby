@@ -91,10 +91,8 @@ const AddressItem = memo(
     const titleRef = useRef<HTMLDivElement>(null);
     const dispatch = useRabbyDispatch();
 
-    const {
-      deleteAccount: deletePrivateKeyOrHD,
-      renderDelete,
-    } = useHandleDeleteHdKeyringAndSimpleKeyringAccount();
+    const { deleteAccount: deletePrivateKeyOrHD, renderDelete } =
+      useHandleDeleteHdKeyringAndSimpleKeyringAccount();
 
     const canFastDeleteAccount = useMemo(
       // not privacy secret

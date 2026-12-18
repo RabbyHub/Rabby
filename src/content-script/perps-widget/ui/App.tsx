@@ -230,14 +230,14 @@ export const App: React.FC = () => {
   const containerStyle: React.CSSProperties = isDragging
     ? { left: `${pos.x}px`, top: `${pos.y}px` }
     : flipUp
-    ? {
-        ...sideAnchor,
-        bottom: `${Math.max(
-          0,
-          window.innerHeight - pos.y - COLLAPSED_HEIGHT
-        )}px`,
-      }
-    : { ...sideAnchor, top: `${pos.y}px` };
+      ? {
+          ...sideAnchor,
+          bottom: `${Math.max(
+            0,
+            window.innerHeight - pos.y - COLLAPSED_HEIGHT
+          )}px`,
+        }
+      : { ...sideAnchor, top: `${pos.y}px` };
 
   const className = [
     'rabby-perps-widget',

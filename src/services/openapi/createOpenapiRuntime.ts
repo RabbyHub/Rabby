@@ -34,11 +34,12 @@ export type CreateUIOpenapiRuntimeOptions = OpenapiRuntimeCommonOptions & {
   onReconnect?: (listener: () => void) => () => void;
 };
 
-export type CreateBackgroundOpenapiRuntimeOptions = OpenapiRuntimeCommonOptions & {
-  kind: 'background';
-  store: OpenapiClientStore;
-  initializeStore: () => Promise<void>;
-};
+export type CreateBackgroundOpenapiRuntimeOptions =
+  OpenapiRuntimeCommonOptions & {
+    kind: 'background';
+    store: OpenapiClientStore;
+    initializeStore: () => Promise<void>;
+  };
 
 export type CreateOpenapiRuntimeOptions =
   | CreateUIOpenapiRuntimeOptions

@@ -26,16 +26,11 @@ const TREZOR_TYPE = HARDWARE_KEYRING_TYPES.Trezor.type;
 export const TrezorManager: React.FC<Props> = ({ HDName = 'Trezor' }) => {
   const wallet = useWallet();
   const [loading, setLoading] = React.useState(true);
-  const {
-    getCurrentAccounts,
-    createTask,
-    keyringId,
-    setSelectedAccounts,
-  } = React.useContext(HDManagerStateContext);
+  const { getCurrentAccounts, createTask, keyringId, setSelectedAccounts } =
+    React.useContext(HDManagerStateContext);
   const [visibleAdvanced, setVisibleAdvanced] = React.useState(false);
-  const [setting, setSetting] = React.useState<SettingData>(
-    DEFAULT_SETTING_DATA
-  );
+  const [setting, setSetting] =
+    React.useState<SettingData>(DEFAULT_SETTING_DATA);
   const [firstFetchAccounts, setFirstFetchAccounts] = React.useState(false);
   const [preventLoading, setPreventLoading] = React.useState(false);
 

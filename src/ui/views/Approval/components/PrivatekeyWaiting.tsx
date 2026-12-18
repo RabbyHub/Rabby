@@ -63,13 +63,8 @@ export const PrivatekeyWaiting = ({
   approvalId?: string;
 }) => {
   const wallet = useWallet();
-  const {
-    setTitle,
-    setVisible,
-    closePopup,
-    setHeight,
-    setPopupProps,
-  } = useCommonPopupView();
+  const { setTitle, setVisible, closePopup, setHeight, setPopupProps } =
+    useCommonPopupView();
   // Removed on unmount; see useScopedEventBusListener.
   const addScopedListener = useScopedEventBusListener();
   const [getApproval, resolveApproval, rejectApproval] = useApproval(
@@ -90,9 +85,8 @@ export const PrivatekeyWaiting = ({
     data: any;
     approvalId: string;
   }>();
-  const [statusProp, setStatusProp] = React.useState<
-    ApprovalPopupContainerProps['status']
-  >('SENDING');
+  const [statusProp, setStatusProp] =
+    React.useState<ApprovalPopupContainerProps['status']>('SENDING');
   const [content, setContent] = React.useState('');
   const [description, setDescription] = React.useState('');
 

@@ -20,3 +20,13 @@ index 7c7fddd..bf0b754 100644
                      if (e.message.includes('3000')) {
                          yield this.initSDK();
                          (_b = this.onAfterSessionCreated) === null || _b === void 0 ? void 0 : _b.call(this, '');
+diff --git a/node_modules/@rabby-wallet/eth-walletconnect-keyring/utils.ts b/node_modules/@rabby-wallet/eth-walletconnect-keyring/utils.ts
+--- a/node_modules/@rabby-wallet/eth-walletconnect-keyring/utils.ts
++++ b/node_modules/@rabby-wallet/eth-walletconnect-keyring/utils.ts
+@@ -24,5 +24,5 @@ export const getChainId = (common) => {
+ };
+ 
+ export const bufferToHex = (buffer: Buffer | ArrayBuffer) => {
+-  return `0x${Buffer.from(buffer).toString('hex')}`;
++  return `0x${Buffer.from(buffer as ArrayBuffer).toString('hex')}`;
+ };

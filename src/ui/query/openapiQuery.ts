@@ -96,8 +96,10 @@ export const openapiQueryOptions = <M extends OpenapiReadMethod>(
   queryOptions({
     queryKey: openapiQueryKey(method, args, scope),
     queryFn: () =>
-      ((wallet.openapi as unknown) as Record<
-        M,
-        (...params: OpenapiArgs<M>) => Promise<OpenapiResult<M>>
-      >)[method](...args),
+      (
+        wallet.openapi as unknown as Record<
+          M,
+          (...params: OpenapiArgs<M>) => Promise<OpenapiResult<M>>
+        >
+      )[method](...args),
   });

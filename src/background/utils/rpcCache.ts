@@ -46,9 +46,9 @@ class RpcCache {
       const { timeoutId } = this.state.get(key)!;
       clearTimeout(timeoutId);
 
-      const id = (setTimeout(() => {
+      const id = setTimeout(() => {
         this.state.delete(key);
-      }, expireTime) as unknown) as number;
+      }, expireTime) as unknown as number;
 
       this.state.set(key, {
         result: data.result,
@@ -57,9 +57,9 @@ class RpcCache {
       });
     } else {
       const methodState: CacheState = new Map();
-      const timeoutId = (setTimeout(() => {
+      const timeoutId = setTimeout(() => {
         methodState.delete(key);
-      }, expireTime) as unknown) as number;
+      }, expireTime) as unknown as number;
 
       this.state.set(key, { result: data.result, timeoutId, expireTime });
     }
@@ -98,9 +98,9 @@ class RpcCache {
     }-${latestBlockNumber}-${JSON.stringify(data.params)}`;
     const cache = this.getIfExist(key);
     if (cache) {
-      const timeoutId = (setTimeout(() => {
+      const timeoutId = setTimeout(() => {
         this.state.delete(key);
-      }, expireTime) as unknown) as number;
+      }, expireTime) as unknown as number;
       this.state.set(key, {
         timeoutId,
         result: cache.result,

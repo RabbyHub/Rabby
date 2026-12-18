@@ -16,16 +16,12 @@ export const TestnetChainList = ({
 }) => {
   const { visible } = useCommonPopupView();
   const testnetList = useRabbySelector((store) => store.chains.testnetList);
-  const chainList = useMemo(() => sortBy(testnetList, (item) => item.name), [
-    testnetList,
-  ]);
-  const {
-    showMore,
-    setShowMore,
-    expand,
-    collapse,
-    rootRef,
-  } = useExpandableList();
+  const chainList = useMemo(
+    () => sortBy(testnetList, (item) => item.name),
+    [testnetList]
+  );
+  const { showMore, setShowMore, expand, collapse, rootRef } =
+    useExpandableList();
   const [activeChainId, setActiveChainId] = React.useState<string | null>(null);
   const { t } = useTranslation();
 

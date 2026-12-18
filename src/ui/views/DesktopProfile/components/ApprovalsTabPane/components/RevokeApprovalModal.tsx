@@ -212,11 +212,11 @@ export const RevokeApprovalModal = (props: {
         const itemName = !maybeContractForNFT
           ? getTokenSymbol(spenderHost)
           : 'inner_id' in spenderHost
-          ? ensureSuffix(
-              spenderHost.contract_name || 'Unknown',
-              ` #${spenderHost.inner_id}`
-            )
-          : spenderHost.contract_name || 'Unknown';
+            ? ensureSuffix(
+                spenderHost.contract_name || 'Unknown',
+                ` #${spenderHost.inner_id}`
+              )
+            : spenderHost.contract_name || 'Unknown';
         /**
          * @description
          * 1. In general, the items from [host].spenders/[host].spender have same properties about nft/nft-collection/amounts, so we just need to check the first of them
@@ -275,7 +275,7 @@ export const RevokeApprovalModal = (props: {
                   width="24px"
                   height="24px"
                   hideChainIcon
-                  token={(spenderHost as unknown) as TokenItem}
+                  token={spenderHost as unknown as TokenItem}
                 />
               ) : (
                 <NFTAvatar

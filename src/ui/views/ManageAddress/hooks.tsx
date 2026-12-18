@@ -225,13 +225,15 @@ export const useWalletTypeData = () => {
       .sort((a, b) => b.length - a.length)
       .map((item) => getTypeGroup(item)) as TypeKeyringGroup[];
 
-    const v = (Object.values({
-      ...omit(walletGroup, [
-        KEYRING_TYPE['WatchAddressKeyring'],
-        KEYRING_TYPE['HdKeyring'],
-        KEYRING_CLASS.HARDWARE.LEDGER,
-      ]),
-    }) as DisplayedAccount[][]).map((item) => [getTypeGroup(item)]);
+    const v = (
+      Object.values({
+        ...omit(walletGroup, [
+          KEYRING_TYPE['WatchAddressKeyring'],
+          KEYRING_TYPE['HdKeyring'],
+          KEYRING_CLASS.HARDWARE.LEDGER,
+        ]),
+      }) as DisplayedAccount[][]
+    ).map((item) => [getTypeGroup(item)]);
 
     v.push(hdKeyRingList, ledgerList);
 
@@ -256,12 +258,15 @@ export const useWalletTypeData = () => {
       );
     }
 
-    const result = list.reduce((pre, cur) => {
-      pre[
-        cur.type + cur.brandName + cur.hdPathBasePublicKey + cur.publicKey
-      ] = cur;
-      return pre;
-    }, {} as Record<string, typeof list[number]>);
+    const result = list.reduce(
+      (pre, cur) => {
+        pre[
+          cur.type + cur.brandName + cur.hdPathBasePublicKey + cur.publicKey
+        ] = cur;
+        return pre;
+      },
+      {} as Record<string, (typeof list)[number]>
+    );
 
     sortIdList.current = sortIdList.current.filter((e) => !!result[e]);
     return [result, sortIdList.current] as const;

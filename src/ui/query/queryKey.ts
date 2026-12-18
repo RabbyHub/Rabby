@@ -25,7 +25,7 @@ const normalizeQueryScope = ({
  * addresses from creating duplicate cache entries.
  */
 export const createQueryKey = <
-  TParams extends Record<string, unknown> = Record<string, never>
+  TParams extends Record<string, unknown> = Record<string, never>,
 >(
   resourceName: string,
   scope: QueryScope = {},

@@ -206,8 +206,8 @@ export const TradeHistory: React.FC = () => {
                 Number(closedPnl) === 0
                   ? 'text-rb-neutral-foot'
                   : Number(closedPnl) > 0
-                  ? 'text-rb-green-default'
-                  : 'text-rb-red-default'
+                    ? 'text-rb-green-default'
+                    : 'text-rb-red-default'
               )}
             >
               {Number(closedPnl) === 0 ? (

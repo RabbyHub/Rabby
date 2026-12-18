@@ -156,7 +156,7 @@ export const BroadcastMode = ({
 
   const selectedOption = options.find((option) => option.value === value.type);
 
-  const handleSelect = useMemoizedFn((option: typeof options[0]) => {
+  const handleSelect = useMemoizedFn((option: (typeof options)[0]) => {
     if (option.disabled) {
       return;
     }

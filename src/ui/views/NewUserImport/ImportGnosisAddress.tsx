@@ -22,7 +22,11 @@ export const NewUserImportGnosisAddress = () => {
   const [errorMessage, setErrorMessage] = useState('');
 
   const [form] = Form.useForm<{ address: string }>();
-  const { data: chainList, runAsync, loading } = useRequest(
+  const {
+    data: chainList,
+    runAsync,
+    loading,
+  } = useRequest(
     async (address: string) => {
       const res = await wallet.fetchGnosisChainList(address);
       if (!res.length) {

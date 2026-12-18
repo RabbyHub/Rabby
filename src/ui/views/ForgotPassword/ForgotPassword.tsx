@@ -14,14 +14,11 @@ export const ForgotPassword = () => {
   const history = useHistory();
   const wallet = useWallet();
   // seed phrase, private key, etc.
-  const [hasEncryptedKeyringData, setHasEncryptedKeyringData] = React.useState(
-    false
-  );
+  const [hasEncryptedKeyringData, setHasEncryptedKeyringData] =
+    React.useState(false);
   // hardware wallet, watch address, etc.
-  const [
-    hasUnencryptedKeyringData,
-    setHasUnencryptedKeyringData,
-  ] = React.useState(false);
+  const [hasUnencryptedKeyringData, setHasUnencryptedKeyringData] =
+    React.useState(false);
   const [keyringTypes, setKeyringTypes] = React.useState<string[]>([]);
   const [step, setStep] = React.useState<
     'entry' | 'reset-confirm' | 'reset-tip' | 'reset-password' | 'reset-success'

@@ -318,7 +318,7 @@ class TxHistory {
   }
 
   filterOutTxDataOnBootstrap() {
-    const deprecatedTxs = ({} as any) as typeof this.store.transactions;
+    const deprecatedTxs = {} as any as typeof this.store.transactions;
     const actualTxs = cloneDeep({ ...this.store.transactions });
     const pendingTxIdsToRemove: string[] = [];
 

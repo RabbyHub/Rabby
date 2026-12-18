@@ -10,10 +10,8 @@ export const useActiveAssetSubscription = (coin: string, address?: string) => {
   const [activeAssetCtx, setActiveAssetCtx] = useState<
     WsActiveAssetCtx['ctx'] | null
   >(null);
-  const [
-    activeAssetData,
-    setActiveAssetData,
-  ] = useState<WsActiveAssetData | null>(null);
+  const [activeAssetData, setActiveAssetData] =
+    useState<WsActiveAssetData | null>(null);
 
   useEffect(() => {
     // The detail page swaps `coin` in place — drop the previous coin's payload

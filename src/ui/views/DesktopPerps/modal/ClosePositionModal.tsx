@@ -128,10 +128,8 @@ const ClosePositionModalContent: React.FC<Omit<Props, 'visible'>> = ({
     type,
   ]);
 
-  const {
-    handleOpenLimitOrder,
-    handleCloseWithMarketOrder,
-  } = usePerpsProPosition();
+  const { handleOpenLimitOrder, handleCloseWithMarketOrder } =
+    usePerpsProPosition();
 
   const doSubmit = useMemoizedFn(async () => {
     const isBuy = position.direction === 'Short';
@@ -263,66 +261,64 @@ const ClosePositionModalContent: React.FC<Omit<Props, 'visible'>> = ({
   // toggle.
   const requestConfirm = useOrderConfirm();
 
-  const buildConfirmContent = useMemoizedFn(
-    (): OrderConfirmContent => {
-      const isLong = position.direction === 'Long';
-      const isProfit = closedPnl.isGreaterThanOrEqualTo(0);
+  const buildConfirmContent = useMemoizedFn((): OrderConfirmContent => {
+    const isLong = position.direction === 'Long';
+    const isProfit = closedPnl.isGreaterThanOrEqualTo(0);
 
-      return {
-        title: `${baseAsset}-${quoteAsset}`,
-        titleSuffix: {
-          // Coloured by the trade the close places, not by the position being
-          // closed: closing a long sells (red), closing a short buys (green).
-          text: isLong
-            ? t('page.perpsPro.orderConfirm.closeLong')
-            : t('page.perpsPro.orderConfirm.closeShort'),
-          tone: isLong ? 'down' : 'up',
+    return {
+      title: `${baseAsset}-${quoteAsset}`,
+      titleSuffix: {
+        // Coloured by the trade the close places, not by the position being
+        // closed: closing a long sells (red), closing a short buys (green).
+        text: isLong
+          ? t('page.perpsPro.orderConfirm.closeLong')
+          : t('page.perpsPro.orderConfirm.closeShort'),
+        tone: isLong ? 'down' : 'up',
+      },
+      sections: [
+        {
+          key: 'close',
+          rows: [
+            {
+              key: 'price',
+              label: t('page.perpsPro.orderConfirm.price'),
+              value:
+                type === 'limit'
+                  ? `${splitNumberByStep(limitPrice)} ${quoteAsset}`
+                  : t('page.perpsPro.orderConfirm.marketPrice'),
+            },
+            {
+              key: 'amount',
+              label: t('page.perpsPro.orderConfirm.amount'),
+              value: (
+                <ConfirmAmount
+                  amount={positionSize.amount || '0'}
+                  coin={position.coin}
+                  price={type === 'limit' ? limitPrice : marketPrice}
+                  quoteAsset={quoteAsset}
+                />
+              ),
+            },
+            {
+              key: 'estPnl',
+              label: t('page.perpsPro.orderConfirm.estPnl'),
+              tone: isProfit ? 'up' : 'down',
+              // Only the number is tinted; the unit stays title-1 per design.
+              value: (
+                <>
+                  <span>
+                    {isProfit ? '+' : '-'}
+                    {splitNumberByStep(closedPnl.abs().toFixed(2))}
+                  </span>
+                  <span className="text-rb-neutral-title-1">{` ${quoteAsset}`}</span>
+                </>
+              ),
+            },
+          ],
         },
-        sections: [
-          {
-            key: 'close',
-            rows: [
-              {
-                key: 'price',
-                label: t('page.perpsPro.orderConfirm.price'),
-                value:
-                  type === 'limit'
-                    ? `${splitNumberByStep(limitPrice)} ${quoteAsset}`
-                    : t('page.perpsPro.orderConfirm.marketPrice'),
-              },
-              {
-                key: 'amount',
-                label: t('page.perpsPro.orderConfirm.amount'),
-                value: (
-                  <ConfirmAmount
-                    amount={positionSize.amount || '0'}
-                    coin={position.coin}
-                    price={type === 'limit' ? limitPrice : marketPrice}
-                    quoteAsset={quoteAsset}
-                  />
-                ),
-              },
-              {
-                key: 'estPnl',
-                label: t('page.perpsPro.orderConfirm.estPnl'),
-                tone: isProfit ? 'up' : 'down',
-                // Only the number is tinted; the unit stays title-1 per design.
-                value: (
-                  <>
-                    <span>
-                      {isProfit ? '+' : '-'}
-                      {splitNumberByStep(closedPnl.abs().toFixed(2))}
-                    </span>
-                    <span className="text-rb-neutral-title-1">{` ${quoteAsset}`}</span>
-                  </>
-                ),
-              },
-            ],
-          },
-        ],
-      };
-    }
-  );
+      ],
+    };
+  });
 
   const handleSubmitClick = useMemoizedFn(() => {
     const confirmType = type === 'limit' ? 'closeLimit' : 'closeMarket';

@@ -80,9 +80,8 @@ const ImportKeyOrSeed: React.FC<{
 
   const [selectedTab, setSelectedTab] = React.useState<ImportTab>(currentTab);
   const [submitting, setSubmitting] = React.useState(false);
-  const [formValues, setFormValues] = React.useState<ImportFormValues>(
-    defaultFormValues
-  );
+  const [formValues, setFormValues] =
+    React.useState<ImportFormValues>(defaultFormValues);
   const [needPassphrase, setNeedPassphrase] = React.useState(false);
   const [slip39ErrorIndex, setSlip39ErrorIndex] = React.useState<number>(-1);
   const [isSlip39, setIsSlip39] = React.useState(false);
@@ -276,10 +275,8 @@ const ImportKeyOrSeed: React.FC<{
         throw new Error(t('page.newAddress.theSeedPhraseIsInvalidPleaseCheck'));
       }
 
-      const {
-        keyringId: stashKeyringId,
-        isExistedKR,
-      } = await wallet.generateKeyringWithMnemonic(seedPhrase, passphrase);
+      const { keyringId: stashKeyringId, isExistedKR } =
+        await wallet.generateKeyringWithMnemonic(seedPhrase, passphrase);
       const keyring = await wallet.getKeyringByMnemonic(seedPhrase, passphrase);
 
       useImportMnemonicsStore.getState().switchKeyring({

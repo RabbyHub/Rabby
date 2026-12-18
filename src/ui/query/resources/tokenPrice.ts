@@ -9,10 +9,8 @@ export const tokenPriceQueryOptions = (tokenId: string) =>
   queryOptions({
     queryKey: tokenPriceQueryKey(tokenId),
     queryFn: async () => {
-      const {
-        change_percent = 0,
-        last_price = 0,
-      } = await wallet.openapi.tokenPrice(tokenId);
+      const { change_percent = 0, last_price = 0 } =
+        await wallet.openapi.tokenPrice(tokenId);
 
       return {
         currentPrice: last_price,

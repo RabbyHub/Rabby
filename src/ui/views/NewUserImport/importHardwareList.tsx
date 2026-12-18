@@ -69,8 +69,8 @@ export const ImportHardwareList = () => {
   );
 
   const gotoImport = (
-    type: typeof tipList[number]['type'],
-    brand?: typeof tipList[number]['brand']
+    type: (typeof tipList)[number]['type'],
+    brand?: (typeof tipList)[number]['brand']
   ) => {
     switch (type) {
       case KEYRING_TYPE.SimpleKeyring:

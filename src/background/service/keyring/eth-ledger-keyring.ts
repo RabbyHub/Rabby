@@ -108,11 +108,7 @@ const LEDGER_APP_CONFIGURATION_TIMEOUT = 3000;
 // Ethereum app GET_APP_CONFIGURATION (CLA 0xe0, INS 0x06, no data). Bit 0 of
 // the first response byte is the app's Blind signing setting.
 const GET_ETH_APP_CONFIGURATION_APDU = Uint8Array.from([
-  0xe0,
-  0x06,
-  0x00,
-  0x00,
-  0x00,
+  0xe0, 0x06, 0x00, 0x00, 0x00,
 ]);
 const LEDGER_ERROR_KEYS = [
   '_tag',
@@ -310,12 +306,12 @@ const getEthContextModule = (
     networkTimeoutMs: LEDGER_CLEAR_SIGNING_NETWORK_TIMEOUT,
   })
     .setChain(ContextModuleChainID.Ethereum)
-    .setBlindSigningReporter(({
+    .setBlindSigningReporter({
       report: async (params) => {
         onBlindSigningReport?.(params);
         return undefined;
       },
-    } as unknown) as BlindSigningReporter)
+    } as unknown as BlindSigningReporter)
     .build();
 
 const stringifyLedgerErrorValue = (value: unknown, key?: string): string => {
@@ -367,8 +363,8 @@ const normalizeLedgerStatusWord = (value: unknown) => {
     typeof value === 'number'
       ? value.toString(16)
       : typeof value === 'string'
-      ? value.replace(/^0x/iu, '').toLowerCase()
-      : '';
+        ? value.replace(/^0x/iu, '').toLowerCase()
+        : '';
   return /^[0-9a-f]{1,4}$/u.test(normalized) ? normalized : '';
 };
 
@@ -1051,10 +1047,10 @@ class LedgerBridgeKeyring {
         statusWord === '6985' && isLedgerUserCancellation(error)
           ? 'user_cancelled'
           : statusWord === '5515' || providerReason === 'device_locked'
-          ? 'device_locked'
-          : providerReason === 'device_disconnected'
-          ? 'disconnected'
-          : 'unknown',
+            ? 'device_locked'
+            : providerReason === 'device_disconnected'
+              ? 'disconnected'
+              : 'unknown',
       ...(statusWord ? { provider_code: `0x${statusWord}` } : {}),
       ...(providerErrorTag ? { provider_error_tag: providerErrorTag } : {}),
       ...(providerReason ? { provider_reason: providerReason } : {}),
@@ -1147,9 +1143,11 @@ class LedgerBridgeKeyring {
         if (!recoverConnectionOpening || !isLedgerConnectionOpeningError(e)) {
           if (!recoverConnectionOpening && isLedgerConnectionOpeningError(e)) {
             if (typeof e === 'object' && e !== null) {
-              (e as {
-                ledgerConnectionRecoveryAttempted?: boolean;
-              }).ledgerConnectionRecoveryAttempted = true;
+              (
+                e as {
+                  ledgerConnectionRecoveryAttempted?: boolean;
+                }
+              ).ledgerConnectionRecoveryAttempted = true;
             }
           }
           throw e;
@@ -1750,9 +1748,8 @@ class LedgerBridgeKeyring {
     await this.unlock();
     const addresses = await this.getAccounts();
     const pathBase = this.hdPath;
-    const { publicKey: currentPublicKey } = await this.getLedgerAddress(
-      pathBase
-    );
+    const { publicKey: currentPublicKey } =
+      await this.getLedgerAddress(pathBase);
     const hdPathType = this.getHDPathTypeFromPath(pathBase);
     const accounts: Account[] = [];
     for (let i = 0; i < addresses.length; i++) {

@@ -184,9 +184,13 @@ const PositionTpSlContent: React.FC<ContentProps> = ({
         const szDecimals = marketData.szDecimals ?? 5;
         const toTpsl = (leg: TpSlCommandLeg) =>
           leg.kind === 'takeProfit' ? ('tp' as const) : ('sl' as const);
-        const legs = command.legs.filter((leg): leg is TpSlCommandLeg & {
-          size: string;
-        } => Boolean(leg.size));
+        const legs = command.legs.filter(
+          (
+            leg
+          ): leg is TpSlCommandLeg & {
+            size: string;
+          } => Boolean(leg.size)
+        );
         const creates = legs.filter((leg) => leg.action === 'create');
         const succeeded: TpSlCommandLeg[] = [];
         const knownOids = new Set(orders.map((order) => order.oid));
@@ -492,12 +496,12 @@ const PositionTpSlContent: React.FC<ContentProps> = ({
     page === 'confirm'
       ? t('page.perpsPro.positionTpSl.confirmTitle')
       : page === 'add'
-      ? t('page.perpsPro.positionTpSl.addTitle')
-      : page === 'modify'
-      ? tab === 'position'
-        ? t('page.perpsPro.positionTpSl.modifyPositionTitle')
-        : t('page.perpsPro.positionTpSl.modifyTitle')
-      : t('page.perpsPro.positionTpSl.title');
+        ? t('page.perpsPro.positionTpSl.addTitle')
+        : page === 'modify'
+          ? tab === 'position'
+            ? t('page.perpsPro.positionTpSl.modifyPositionTitle')
+            : t('page.perpsPro.positionTpSl.modifyTitle')
+          : t('page.perpsPro.positionTpSl.title');
 
   return (
     <div className="flex h-[780px] max-h-[calc(100vh-40px)] flex-col bg-rb-neutral-bg-1">

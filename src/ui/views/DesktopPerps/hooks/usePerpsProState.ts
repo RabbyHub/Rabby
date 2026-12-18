@@ -157,35 +157,33 @@ export const usePerpsProState = () => {
     }
   });
 
-  const prepareSignActions = useMemoizedFn(
-    async (): Promise<SignAction[]> => {
-      const sdk = getPerpsSDK();
+  const prepareSignActions = useMemoizedFn(async (): Promise<SignAction[]> => {
+    const sdk = getPerpsSDK();
 
-      const signActions: SignAction[] = [
-        {
-          action: sdk.exchange?.prepareApproveAgent(),
-          type: 'approveAgent',
-          signature: '',
-        },
-      ];
+    const signActions: SignAction[] = [
+      {
+        action: sdk.exchange?.prepareApproveAgent(),
+        type: 'approveAgent',
+        signature: '',
+      },
+    ];
 
-      const maxFee = await sdk.info.getMaxBuilderFee(
-        PERPS_BUILD_FEE_RECEIVE_ADDRESS
-      );
-      if (!maxFee) {
-        const buildAction = sdk.exchange?.prepareApproveBuilderFee({
-          builder: PERPS_BUILD_FEE_RECEIVE_ADDRESS,
-        });
-        signActions.push({
-          action: buildAction,
-          type: 'approveBuilderFee',
-          signature: '',
-        });
-      }
-
-      return signActions;
+    const maxFee = await sdk.info.getMaxBuilderFee(
+      PERPS_BUILD_FEE_RECEIVE_ADDRESS
+    );
+    if (!maxFee) {
+      const buildAction = sdk.exchange?.prepareApproveBuilderFee({
+        builder: PERPS_BUILD_FEE_RECEIVE_ADDRESS,
+      });
+      signActions.push({
+        action: buildAction,
+        type: 'approveBuilderFee',
+        signature: '',
+      });
     }
-  );
+
+    return signActions;
+  });
 
   const executeSignTypedData = useMemoizedFn(
     async (actions: any[], account: Account) => {
@@ -363,10 +361,8 @@ export const usePerpsProState = () => {
         }
 
         if (checkResult.isExpired) {
-          const {
-            agentAddress: newAgentAddress,
-            vault,
-          } = await wallet.createPerpsAgentWallet(account.address);
+          const { agentAddress: newAgentAddress, vault } =
+            await wallet.createPerpsAgentWallet(account.address);
           if (isStale()) {
             return;
           }
@@ -519,9 +515,8 @@ export const usePerpsProState = () => {
       if (needsApproveAgent) {
         // Sync SDK with the latest stored agent before preparing signing
         // data so the user does not sign an already-replaced agent address.
-        const storedAgentWallet = await wallet.getPerpsAgentWallet(
-          targetAccountAddress
-        );
+        const storedAgentWallet =
+          await wallet.getPerpsAgentWallet(targetAccountAddress);
         if (approveVersion !== approveFlowVersion) {
           return;
         }
@@ -566,9 +561,8 @@ export const usePerpsProState = () => {
       }
 
       if (signedAgentAddress) {
-        const latestAgentWallet = await wallet.getPerpsAgentWallet(
-          targetAccountAddress
-        );
+        const latestAgentWallet =
+          await wallet.getPerpsAgentWallet(targetAccountAddress);
         if (approveVersion !== approveFlowVersion) {
           return;
         }

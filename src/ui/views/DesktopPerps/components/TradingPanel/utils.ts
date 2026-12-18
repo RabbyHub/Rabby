@@ -275,9 +275,8 @@ export const calculateMaxScaleTotalSize = (
     // Margin for order i per unit totalSize: margin_i = sizeCoeff * price / leverage
     const marginPerUnit = sizeCoeff.multipliedBy(price).dividedBy(leverageBN);
 
-    totalMarginPerUnitTotalSize = totalMarginPerUnitTotalSize.plus(
-      marginPerUnit
-    );
+    totalMarginPerUnitTotalSize =
+      totalMarginPerUnitTotalSize.plus(marginPerUnit);
   }
 
   // Calculate maximum totalSize: totalSize = availableBalance / totalMarginPerUnitTotalSize

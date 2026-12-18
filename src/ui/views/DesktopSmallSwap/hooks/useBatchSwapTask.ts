@@ -297,16 +297,21 @@ export const useBatchSwapTask = (options: {
   );
   const { getSingleQuote } = useQuoteMethods();
 
-  const { openDirect, prefetch, close: closeSign } = useMiniSigner({
+  const {
+    openDirect,
+    prefetch,
+    close: closeSign,
+  } = useMiniSigner({
     account: account!,
     chainServerId: chain?.serverId || '',
     autoResetGasStoreOnChainChange: true,
   });
 
   const supportedDEXList = useSwapStore((s) => s.supportedDEXList);
-  const dexList = useMemo(() => supportedDEXList.filter((e) => DEX[e]), [
-    supportedDEXList,
-  ]);
+  const dexList = useMemo(
+    () => supportedDEXList.filter((e) => DEX[e]),
+    [supportedDEXList]
+  );
 
   const getDexId = useMemoizedFn(() => {
     const randomIndex = random(0, dexList.length - 1);
@@ -537,8 +542,8 @@ export const useBatchSwapTask = (options: {
                 });
                 result.txHash = res.txHash;
                 result.preExecResult = res.preExecResult;
-                result.isSimulationFailed = !res.preExecResult?.pre_exec
-                  ?.success;
+                result.isSimulationFailed =
+                  !res.preExecResult?.pre_exec?.success;
               }
             }
             console.log('sendTransaction result', result);
@@ -586,9 +591,9 @@ export const useBatchSwapTask = (options: {
                     e === 'Gas not enough'
                       ? t('page.desktopSmallSwap.failReason.gasNotEnough')
                       : e.name === 'SubmitTxFailed'
-                      ? t('page.desktopSmallSwap.failReason.submitFailed')
-                      : e.message ||
-                        t('page.desktopSmallSwap.failReason.submitFailed'),
+                        ? t('page.desktopSmallSwap.failReason.submitFailed')
+                        : e.message ||
+                          t('page.desktopSmallSwap.failReason.submitFailed'),
                   createdAt: Date.now(),
                 },
               }));
@@ -622,13 +627,16 @@ export const useBatchSwapTask = (options: {
       cancelRunningTasks();
       setList(dataSource);
       setStatusDict(
-        dataSource.reduce((dict, item) => {
-          dict[item.id] = {
-            status: 'idle',
-            message: t('page.desktopSmallSwap.status.idle'),
-          };
-          return dict;
-        }, {} as Record<string, TaskItemStatus>)
+        dataSource.reduce(
+          (dict, item) => {
+            dict[item.id] = {
+              status: 'idle',
+              message: t('page.desktopSmallSwap.status.idle'),
+            };
+            return dict;
+          },
+          {} as Record<string, TaskItemStatus>
+        )
       );
       setTxStatus('idle');
       setCurrentToken(null);

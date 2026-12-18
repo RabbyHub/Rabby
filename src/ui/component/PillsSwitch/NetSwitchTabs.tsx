@@ -24,10 +24,10 @@ export function useSwitchNetTab(options?: { hideTestnetTab?: boolean }) {
   const { hideTestnetTab = false } = options || {};
 
   const [selectedTab, setSelectedTab] = useState<OptionType['key']>('mainnet');
-  const alwaysMain = useMemo(() => !isShowTestnet || hideTestnetTab, [
-    isShowTestnet,
-    hideTestnetTab,
-  ]);
+  const alwaysMain = useMemo(
+    () => !isShowTestnet || hideTestnetTab,
+    [isShowTestnet, hideTestnetTab]
+  );
 
   const onTabChange = useCallback(
     (key: OptionType['key']) => {

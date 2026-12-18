@@ -94,7 +94,11 @@ export const GnosisMessageQueueList = (props: {
     networkId,
   });
 
-  const { data: list, loading: isLoading, error: isLoadFaild } = useRequest(
+  const {
+    data: list,
+    loading: isLoading,
+    error: isLoadFaild,
+  } = useRequest(
     async () => {
       const account = (await wallet.syncGetCurrentAccount())!;
 

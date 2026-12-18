@@ -352,16 +352,14 @@ export const fetchAllDexsRaw = async (
   const sdk = getPerpsSDK();
   const perpDexs = await getCachedPerpDexs(sdk);
   return Promise.all(
-    perpDexs.map(
-      async (dex): Promise<[string, ClearinghouseState]> => {
-        const name = dex?.name ?? '';
-        const res = await sdk.info.getClearingHouseState(
-          address,
-          name || undefined
-        );
-        return [name, res];
-      }
-    )
+    perpDexs.map(async (dex): Promise<[string, ClearinghouseState]> => {
+      const name = dex?.name ?? '';
+      const res = await sdk.info.getClearingHouseState(
+        address,
+        name || undefined
+      );
+      return [name, res];
+    })
   );
 };
 
@@ -521,7 +519,7 @@ export const formatSpotState = (spotState: SpotClearinghouseState) => {
   const tokenToAvailableAfterMaintenance = Array.isArray(
     spotState?.tokenToAvailableAfterMaintenance
   )
-    ? spotState.tokenToAvailableAfterMaintenance ?? null
+    ? (spotState.tokenToAvailableAfterMaintenance ?? null)
     : null;
 
   // Portfolio-margin account-level fields (server-computed; present only for PM

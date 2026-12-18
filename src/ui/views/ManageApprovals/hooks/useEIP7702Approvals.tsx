@@ -113,7 +113,11 @@ export const useEIP7702ApprovalsQuery = ({
 
   const [selectedRows, setSelectedRows] = useState<EIP7702Delegated[]>([]);
 
-  const { data: value, loading, error } = useRequest(
+  const {
+    data: value,
+    loading,
+    error,
+  } = useRequest(
     async () => {
       if (!isActive || !accountAddress || !wallet.requestETHRpc) {
         return [];
@@ -139,12 +143,12 @@ export const useEIP7702ApprovalsQuery = ({
       ?.filter((item) => !!item && (chain ? item.chain === chain : true))
       .map(
         (e, _, arr) =>
-          (({
+          ({
             ...e!,
             address: currentAccount.address,
             alias: currentAccount.alianName,
             list: arr,
-          } as any) as EIP7702Delegated)
+          }) as any as EIP7702Delegated
       );
   }, [error, value, chain, currentAccount]);
 
@@ -290,8 +294,8 @@ type EIP7702ApprovalsContextValue = {
   handleEIP7702Revoke: () => Promise<void>;
 };
 
-const EIP7702ApprovalsContext = React.createContext<EIP7702ApprovalsContextValue>(
-  {
+const EIP7702ApprovalsContext =
+  React.createContext<EIP7702ApprovalsContextValue>({
     accountAddress: undefined,
     isLoading: false,
     error: undefined,
@@ -304,8 +308,7 @@ const EIP7702ApprovalsContext = React.createContext<EIP7702ApprovalsContextValue
     clearSelectedRows: () => {},
     refresh: () => {},
     handleEIP7702Revoke: async () => {},
-  }
-);
+  });
 
 export function useEIP7702Approvals() {
   return React.useContext(EIP7702ApprovalsContext);

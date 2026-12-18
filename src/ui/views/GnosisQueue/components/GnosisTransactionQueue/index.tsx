@@ -61,10 +61,13 @@ export const GnosisTransactionQueue = () => {
   const tabs = useMemo(() => {
     return getTabs(
       networks || [],
-      (pendingTxs?.results || []).reduce((res, item) => {
-        res[item.networkId] = item.txs;
-        return res;
-      }, {} as Record<string, SafeTransactionItem[]>)
+      (pendingTxs?.results || []).reduce(
+        (res, item) => {
+          res[item.networkId] = item.txs;
+          return res;
+        },
+        {} as Record<string, SafeTransactionItem[]>
+      )
     );
   }, [networks, pendingTxs]);
 

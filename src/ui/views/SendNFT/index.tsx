@@ -60,7 +60,7 @@ const isDesktop = getUiType().isDesktop;
 const getContainer =
   isTab || isDesktop ? '.js-rabby-popup-container' : undefined;
 
-const abiCoder = (abiCoderInst as unknown) as AbiCoder;
+const abiCoder = abiCoderInst as unknown as AbiCoder;
 
 const SendNFT = () => {
   const wallet = useWallet();
@@ -190,9 +190,10 @@ const SendNFT = () => {
       mostImportantRisks: [] as { value: string }[],
     };
     if (risks.length) {
-      const sorted = (!toAddressPositiveTips.hasPositiveTips
-        ? [...risks]
-        : [...risks].filter((item) => item.type !== RiskType.NEVER_SEND)
+      const sorted = (
+        !toAddressPositiveTips.hasPositiveTips
+          ? [...risks]
+          : [...risks].filter((item) => item.type !== RiskType.NEVER_SEND)
       ).sort(sortRisksDesc);
 
       ret.risksForToAddress = sorted

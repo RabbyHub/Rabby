@@ -283,8 +283,7 @@ function getColumnsForContract({
             )}
             <Tooltip
               classNames={{
-                root:
-                  'J-table__tooltip tip-column-contract-trust-value disable-ant-overwrite',
+                root: 'J-table__tooltip tip-column-contract-trust-value disable-ant-overwrite',
                 container: 'J-tooltip-container w-[350px]',
                 arrow: 'J-tooltip-arrow',
               }}
@@ -993,7 +992,7 @@ const getCellClassNameForAsset = (
 };
 
 type PageTableProps<
-  T extends ContractApprovalItem | AssetApprovalSpender | EIP7702Delegated
+  T extends ContractApprovalItem | AssetApprovalSpender | EIP7702Delegated,
 > = {
   isDarkTheme?: boolean;
   isLoading: boolean;
@@ -1031,15 +1030,15 @@ function TableByContracts({
     order: 'ascend',
   });
 
-  const handleChange: TableProps<ContractApprovalItem>['onChange'] = useCallback(
-    (pagination, filters, sorter) => {
+  const handleChange: TableProps<ContractApprovalItem>['onChange'] =
+    useCallback((pagination, filters, sorter) => {
+      // only one column sorts at a time, so antd passes a single result
+      const current = Array.isArray(sorter) ? sorter[0] : sorter;
       setSortedInfo((prev) => ({
-        ...sorter,
-        order: sorter.order ?? getNextSort(prev.order) ?? DEFAULT_SORT_ORDER,
+        ...current,
+        order: current?.order ?? getNextSort(prev.order) ?? DEFAULT_SORT_ORDER,
       }));
-    },
-    []
-  );
+    }, []);
 
   const { onClickRowInspection } = useInspectRowItem(onClickRow);
 
@@ -1112,15 +1111,15 @@ function TableByAssetSpenders({
     order: DEFAULT_SORT_ORDER,
   });
 
-  const handleChange: TableProps<AssetApprovalSpender>['onChange'] = useCallback(
-    (pagination, filters, sorter) => {
+  const handleChange: TableProps<AssetApprovalSpender>['onChange'] =
+    useCallback((pagination, filters, sorter) => {
+      // only one column sorts at a time, so antd passes a single result
+      const current = Array.isArray(sorter) ? sorter[0] : sorter;
       setSortedInfo((prev) => ({
-        ...sorter,
-        order: sorter.order ?? getNextSort(prev.order) ?? DEFAULT_SORT_ORDER,
+        ...current,
+        order: current?.order ?? getNextSort(prev.order) ?? DEFAULT_SORT_ORDER,
       }));
-    },
-    []
-  );
+    }, []);
 
   const { onClickRowInspection } = useInspectRowItem(onClickRow);
   const { t } = useTranslation();
@@ -1243,8 +1242,8 @@ function TableByEIP7702({
           emptyStatus === '7702'
             ? t('page.approvals.component.table.bodyEmpty.7702')
             : emptyStatus === 'no-matched'
-            ? t('page.approvals.component.table.bodyEmpty.noMatchText')
-            : t('page.approvals.component.table.bodyEmpty.noDataText')
+              ? t('page.approvals.component.table.bodyEmpty.noMatchText')
+              : t('page.approvals.component.table.bodyEmpty.noDataText')
         }
         dataSource={dataSource}
         scroll={{ y: containerHeight, x: '100%' }}
@@ -1325,20 +1324,16 @@ export const ApprovalsTabPane = ({
   const { yValue } = useTableScrollableHeight({ isShowTestnet });
 
   const [visibleRevokeModal, setVisibleRevokeModal] = React.useState(false);
-  const [
-    selectedContract,
-    setSelectedContract,
-  ] = React.useState<ContractApprovalItem>();
+  const [selectedContract, setSelectedContract] =
+    React.useState<ContractApprovalItem>();
   const selectedContractKey = useMemo(() => {
     return selectedContract ? encodeRevokeItemIndex(selectedContract) : '';
   }, [selectedContract]);
-  const handleClickContractRow: HandleClickTableRow<ContractApprovalItem> = React.useCallback(
-    (ctx) => {
+  const handleClickContractRow: HandleClickTableRow<ContractApprovalItem> =
+    React.useCallback((ctx) => {
       setSelectedContract(ctx.record);
       setVisibleRevokeModal(true);
-    },
-    []
-  );
+    }, []);
 
   const {
     handleClickAssetRow,

@@ -143,7 +143,7 @@ export const SignMainnetSwapGasQuotePopup = ({
     );
   };
 
-  const renderGasLevel = (gas: typeof gasList[number]) => {
+  const renderGasLevel = (gas: (typeof gasList)[number]) => {
     const gwei = new BigNumber(gas.price / 1e9).toFixed().slice(0, 8);
     const levelTitle = t(getGasLevelI18nKey(gas.level));
     const isActive = selectedGas?.level === gas.level;

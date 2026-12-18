@@ -36,9 +36,10 @@ export const ImportAddressSuccess: React.FC<{
     () => (outerState || location.state || {}) as CreateAddressSuccessState,
     [outerState, location.state]
   );
-  const addresses = React.useMemo(() => normalizeSuccessAddresses(state), [
-    state,
-  ]);
+  const addresses = React.useMemo(
+    () => normalizeSuccessAddresses(state),
+    [state]
+  );
   const title =
     state.title ||
     t('page.newAddress.addressAddedCount', {

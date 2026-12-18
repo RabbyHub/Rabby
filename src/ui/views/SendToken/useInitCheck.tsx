@@ -45,9 +45,9 @@ export const useInitCheck = (addressDesc?: AddrDescResponse['desc']) => {
             reason: t('page.sendToken.noSupprotTokenForSafe'),
           };
         }
-        const contactChains = Object.entries(
-          toDesc?.contract || {}
-        ).map(([chain]) => chain?.toLowerCase());
+        const contactChains = Object.entries(toDesc?.contract || {}).map(
+          ([chain]) => chain?.toLowerCase()
+        );
         if (
           contactChains.length > 0 &&
           !contactChains.includes(chain?.toLowerCase())

@@ -21,7 +21,7 @@ export type ApprovalItem =
 
 export type NFTInfoHost =
   | NFTApproval
-  | /* nft (token) */ NFTApprovalContract /* nft-contract */;
+  | /* nft (token) */ NFTApprovalContract; /* nft-contract */
 
 export type AssetApprovalItem = TokenApprovalItem | NftApprovalItem;
 export type AssetApprovalSpender =
@@ -37,10 +37,10 @@ type ContractFor = 'nft' | 'nft-contract' | 'token';
 type GetContractTypeByContractFor<T extends ContractFor> = T extends 'nft'
   ? NFTApproval
   : T extends 'nft-contract'
-  ? NFTApprovalContract
-  : T extends 'token'
-  ? TokenApprovalIndexedBySpender
-  : unknown;
+    ? NFTApprovalContract
+    : T extends 'token'
+      ? TokenApprovalIndexedBySpender
+      : unknown;
 
 export type ContractApprovalItem<T extends ContractFor = ContractFor> = {
   name: string;
@@ -116,7 +116,7 @@ export const RiskNumMap = {
   warning: 10,
   danger: 100,
 } as const;
-type RiskLevelScore = typeof RiskNumMap[ApprovalRiskLevel];
+type RiskLevelScore = (typeof RiskNumMap)[ApprovalRiskLevel];
 
 export type ComputedRiskEvaluation = {
   serverRiskScore: RiskLevelScore;
@@ -212,10 +212,10 @@ export function getContractRiskEvaluation(
     revoke_user_count < 10
       ? 'safe'
       : revoke_user_count > approve_user_count * 4
-      ? 'danger'
-      : revoke_user_count > approve_user_count * 2
-      ? 'warning'
-      : 'safe';
+        ? 'danger'
+        : revoke_user_count > approve_user_count * 2
+          ? 'warning'
+          : 'safe';
 
   const clientApprovalScore = coerceInteger(
     RiskNumMap[clientApprovalLevel],

@@ -115,9 +115,12 @@ class CurrencyService {
         }
       });
     } else {
-      this.timer = setInterval(() => {
-        this.syncCurrencyList();
-      }, periodInMinutes * 60 * 1000);
+      this.timer = setInterval(
+        () => {
+          this.syncCurrencyList();
+        },
+        periodInMinutes * 60 * 1000
+      );
     }
   };
 }

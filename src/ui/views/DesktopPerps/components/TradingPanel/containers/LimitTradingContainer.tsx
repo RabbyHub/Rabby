@@ -138,9 +138,8 @@ export const LimitTradingContainer: React.FC<TradingContainerProps> = () => {
     }
   }, [midPrice, szDecimals]);
 
-  const [limitOrderType, setLimitOrderType] = React.useState<LimitOrderType>(
-    'Gtc'
-  );
+  const [limitOrderType, setLimitOrderType] =
+    React.useState<LimitOrderType>('Gtc');
 
   // BBO state
   const [bboEnabled, setBboEnabled] = React.useState(false);
@@ -822,8 +821,8 @@ export const LimitTradingContainer: React.FC<TradingContainerProps> = () => {
                 bboEnabled
                   ? 'bg-rb-brand-light-1 text-rb-neutral-title-1 border-rb-brand-default'
                   : canEnableBbo
-                  ? 'bg-rb-neutral-bg-2 text-r-neutral-title-1 border-transparent hover:border-rb-brand-default'
-                  : 'bg-rb-neutral-bg-2 text-r-neutral-title-1 border-transparent opacity-50'
+                    ? 'bg-rb-neutral-bg-2 text-r-neutral-title-1 border-transparent hover:border-rb-brand-default'
+                    : 'bg-rb-neutral-bg-2 text-r-neutral-title-1 border-transparent opacity-50'
               )}
               onClick={handleBboToggle}
             >

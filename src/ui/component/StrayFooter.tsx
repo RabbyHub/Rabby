@@ -25,8 +25,9 @@ export interface StrayFooterNavProps {
   footerFixed?: boolean;
 }
 
-interface CompoundedComponent
-  extends React.MemoExoticComponent<React.FunctionComponent<StrayFooterProps>> {
+interface CompoundedComponent extends React.MemoExoticComponent<
+  React.FunctionComponent<StrayFooterProps>
+> {
   Nav: typeof StrayFooterNav;
 }
 

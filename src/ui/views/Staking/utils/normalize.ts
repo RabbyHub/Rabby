@@ -74,7 +74,7 @@ const normalizeCurvePoint = (
 ): StakingPoolCurvePoint | null => {
   const timestamp = Array.isArray(point)
     ? point[0]
-    : point.timestamp ?? point.time_at ?? point.date_at;
+    : (point.timestamp ?? point.time_at ?? point.date_at);
   const value = Array.isArray(point) ? point[1] : point.value;
 
   if (

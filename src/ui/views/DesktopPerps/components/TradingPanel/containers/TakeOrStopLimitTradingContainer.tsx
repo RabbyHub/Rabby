@@ -41,9 +41,9 @@ interface ConditionalLimitOrder {
   reduceOnly: boolean;
 }
 
-export const TakeOrStopLimitTradingContainer: React.FC<TakeOrStopLimitTradingContainerProps> = ({
-  takeOrStop,
-}) => {
+export const TakeOrStopLimitTradingContainer: React.FC<
+  TakeOrStopLimitTradingContainerProps
+> = ({ takeOrStop }) => {
   const { t } = useTranslation();
 
   // Get data from perpsState
@@ -271,15 +271,13 @@ export const TakeOrStopLimitTradingContainer: React.FC<TakeOrStopLimitTradingCon
     return String(Number(positionSize.amount) || 0);
   };
 
-  const buildOrder = useMemoizedFn(
-    (isBuy: boolean): ConditionalLimitOrder => ({
-      isBuy,
-      size: getDirectionTradeSize(isBuy),
-      triggerPx: triggerPrice,
-      limitPx: limitPrice,
-      reduceOnly,
-    })
-  );
+  const buildOrder = useMemoizedFn((isBuy: boolean): ConditionalLimitOrder => ({
+    isBuy,
+    size: getDirectionTradeSize(isBuy),
+    triggerPx: triggerPrice,
+    limitPx: limitPrice,
+    reduceOnly,
+  }));
 
   /**
    * Runs at click time so the confirmation dialog never opens on an order that

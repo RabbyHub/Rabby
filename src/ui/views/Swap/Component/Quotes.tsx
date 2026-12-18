@@ -19,17 +19,16 @@ import clsx from 'clsx';
 import { useSwapStore } from '@/ui/state/swap';
 import { DrawerProps } from 'antd';
 
-interface QuotesProps
-  extends Omit<
-    QuoteItemProps,
-    | 'bestQuoteAmount'
-    | 'bestQuoteGasUsd'
-    | 'name'
-    | 'quote'
-    | 'active'
-    | 'isBestQuote'
-    | 'quoteProviderInfo'
-  > {
+interface QuotesProps extends Omit<
+  QuoteItemProps,
+  | 'bestQuoteAmount'
+  | 'bestQuoteGasUsd'
+  | 'name'
+  | 'quote'
+  | 'active'
+  | 'isBestQuote'
+  | 'quoteProviderInfo'
+> {
   list?: TDexQuoteData[];
   activeName?: string;
   visible: boolean;
@@ -161,7 +160,7 @@ export const Quotes = ({
               active={activeName === name}
               inSufficient={inSufficient}
               preExecResult={params.preExecResult}
-              quote={(data as unknown) as any}
+              quote={data as unknown as any}
               name={name}
               isBestQuote={idx === 0}
               bestQuoteAmount={`${bestQuoteAmount}`}
@@ -218,7 +217,7 @@ export const Quotes = ({
               active={activeName === name}
               inSufficient={inSufficient}
               preExecResult={params.preExecResult}
-              quote={(data as unknown) as any}
+              quote={data as unknown as any}
               name={name}
               isBestQuote={idx === 0}
               bestQuoteAmount={`${bestQuoteAmount}`}

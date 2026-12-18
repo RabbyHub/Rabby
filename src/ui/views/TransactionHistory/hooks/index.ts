@@ -20,9 +20,8 @@ export const useLoadTxRequests = (
     onSuccess?: (data: Record<string, TxRequest>) => void;
   }
 ) => {
-  const { unbroadcastedTxs, broadcastedTxs } = getPendingGroupCategory(
-    pendings
-  );
+  const { unbroadcastedTxs, broadcastedTxs } =
+    getPendingGroupCategory(pendings);
   const list = [...unbroadcastedTxs, ...broadcastedTxs];
   const wallet = useWallet();
   const testnetTxs: TransactionHistoryItem[] = [];

@@ -14,10 +14,13 @@ import { formatPerpsCoin } from '../../../utils';
 const PRESET_POINTS = [0, 25, 50, 75, 100];
 
 // Create marks for the slider
-const SLIDER_MARKS = PRESET_POINTS.reduce((acc, point) => {
-  acc[point] = ' '; // Show only the handle, no labels
-  return acc;
-}, {} as Record<number, string>);
+const SLIDER_MARKS = PRESET_POINTS.reduce(
+  (acc, point) => {
+    acc[point] = ' '; // Show only the handle, no labels
+    return acc;
+  },
+  {} as Record<number, string>
+);
 
 interface PositionSizeInputAndSliderProps {
   defaultMax?: boolean;
@@ -35,7 +38,9 @@ interface PositionSizeInputAndSliderProps {
   pinToAmount?: boolean;
 }
 
-export const PositionSizeInputAndSlider: React.FC<PositionSizeInputAndSliderProps> = ({
+export const PositionSizeInputAndSlider: React.FC<
+  PositionSizeInputAndSliderProps
+> = ({
   defaultMax,
   price,
   maxTradeSize,
@@ -50,10 +55,8 @@ export const PositionSizeInputAndSlider: React.FC<PositionSizeInputAndSliderProp
   reduceOnly,
   pinToAmount,
 }) => {
-  const [
-    percentageInputValue,
-    setPercentageInputValue,
-  ] = React.useState<string>(percentage.toString());
+  const [percentageInputValue, setPercentageInputValue] =
+    React.useState<string>(percentage.toString());
 
   React.useEffect(() => {
     setPercentageInputValue(isNaN(percentage) ? '' : percentage.toString());

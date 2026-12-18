@@ -29,10 +29,9 @@ interface DesktopSelectAccountListProps {
   autoCollapse?: boolean;
 }
 
-export const DesktopSelectAccountList: React.FC<DesktopSelectAccountListProps> = ({
-  isShowApprovalAlert = false,
-  autoCollapse = false,
-}) => {
+export const DesktopSelectAccountList: React.FC<
+  DesktopSelectAccountListProps
+> = ({ isShowApprovalAlert = false, autoCollapse = false }) => {
   const { t } = useTranslation();
   const history = useHistory();
   const location = useLocation();
@@ -60,7 +59,7 @@ export const DesktopSelectAccountList: React.FC<DesktopSelectAccountListProps> =
   });
 
   const switchAccount = useCallback(
-    async (account: typeof accountsList[number]) => {
+    async (account: (typeof accountsList)[number]) => {
       shouldScrollRef.current = false;
       await dispatch.account.changeAccountAsync(account);
     },

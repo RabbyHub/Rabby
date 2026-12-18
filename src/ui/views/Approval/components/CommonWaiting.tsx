@@ -62,13 +62,8 @@ export const CommonWaiting = ({
   approvalId?: string;
 }) => {
   const wallet = useWallet();
-  const {
-    setHeight,
-    setTitle,
-    setVisible,
-    closePopup,
-    setPopupProps,
-  } = useCommonPopupView();
+  const { setHeight, setTitle, setVisible, closePopup, setPopupProps } =
+    useCommonPopupView();
   // Removed on unmount; see useScopedEventBusListener.
   const addScopedListener = useScopedEventBusListener();
   const [getApproval, resolveApproval, rejectApproval] = useApproval(
@@ -92,9 +87,8 @@ export const CommonWaiting = ({
     data: any;
     approvalId: string;
   }>();
-  const [statusProp, setStatusProp] = React.useState<
-    ApprovalPopupContainerProps['status']
-  >('SENDING');
+  const [statusProp, setStatusProp] =
+    React.useState<ApprovalPopupContainerProps['status']>('SENDING');
   const [content, setContent] = React.useState('');
   const [description, setDescription] = React.useState('');
 

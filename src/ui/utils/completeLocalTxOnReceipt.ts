@@ -10,20 +10,22 @@ import type { WalletControllerType } from './WalletContext';
  * which otherwise stays pending until transactionWatcher's next poll, so the
  * mined tx would be replayed as pending.
  */
-export const completeLocalTxOnReceipt = ({
-  wallet,
-  address,
-  chainId,
-}: {
-  wallet: WalletControllerType;
-  address: string;
-  chainId: number;
-}) => async (receipt: TxCompletedReceipt) => {
-  await wallet.completeTxByReceipt({
+export const completeLocalTxOnReceipt =
+  ({
+    wallet,
     address,
     chainId,
-    hash: receipt.hash,
-    success: receipt.success,
-    gasUsed: receipt.gasUsed,
-  });
-};
+  }: {
+    wallet: WalletControllerType;
+    address: string;
+    chainId: number;
+  }) =>
+  async (receipt: TxCompletedReceipt) => {
+    await wallet.completeTxByReceipt({
+      address,
+      chainId,
+      hash: receipt.hash,
+      success: receipt.success,
+      gasUsed: receipt.gasUsed,
+    });
+  };

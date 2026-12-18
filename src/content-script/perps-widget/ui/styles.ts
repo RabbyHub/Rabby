@@ -408,7 +408,9 @@ export function installStyles(root: ShadowRoot): void {
     cachedSheet.replaceSync(STYLES);
   }
   // Project's lib.dom doesn't declare adoptedStyleSheets yet; cast narrowly.
-  (root as ShadowRoot & {
-    adoptedStyleSheets: CSSStyleSheet[];
-  }).adoptedStyleSheets = [cachedSheet];
+  (
+    root as ShadowRoot & {
+      adoptedStyleSheets: CSSStyleSheet[];
+    }
+  ).adoptedStyleSheets = [cachedSheet];
 }

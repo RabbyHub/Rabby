@@ -10,7 +10,7 @@ import { createSyncedBackgroundStorage } from './createSyncedBackgroundStorage';
 
 type ExtensionStoreOptions<
   State extends Record<string, unknown>,
-  Key extends PersistedStoreKey
+  Key extends PersistedStoreKey,
 > = Omit<RabbyStoreOptions<State>, 'storage' | 'sync'> & {
   storageKey: Key;
 };
@@ -43,7 +43,7 @@ const restoreClearedKeys = (changedKeys: string[], partials: object) => {
  */
 export const createExtensionStoreOptions = <
   State extends Record<string, unknown>,
-  Key extends PersistedStoreKey
+  Key extends PersistedStoreKey,
 >({
   storageKey,
   ...options
@@ -56,13 +56,13 @@ export const createExtensionStoreOptions = <
       return {
         origin: snapshot.origin,
         revision: snapshot.revision,
-        state: (snapshot.state as unknown) as Partial<State>,
+        state: snapshot.state as unknown as Partial<State>,
       };
     },
     async set({ changedKeys, partials }) {
       await wallet.setStorageItem(
         storageKey,
-        (partials as unknown) as PersistedStorePatch<Key>,
+        partials as unknown as PersistedStorePatch<Key>,
         clearedKeysOf(changedKeys, partials)
       );
     },

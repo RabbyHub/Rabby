@@ -1,17 +1,20 @@
-const { exec } = require('child_process');
+// Empties a target's output folder: node build/clean.js [target]
+// (chrome-mv3 when no target is given). build/run.js calls it before each build.
+const fs = require('fs');
+const path = require('path');
 
-const MANIFEST_TYPE = process.env.MANIFEST_TYPE || 'chrome-mv3';
+const { getTarget } = require('./targets');
 
-exec(
-  MANIFEST_TYPE.endsWith('-mv2') 
-    ? 
-    'mkdir -p dist-mv2 && rm -rf dist-mv2/*' 
-    : 
-    'mkdir -p dist && rm -rf dist/*', 
-  (error) => {
-    if (error) {
-      console.error(`exec error: ${error}`);
-      return;
-    }
+const clean = (targetName) => {
+  const { outputPath } = getTarget(targetName);
+  fs.mkdirSync(outputPath, { recursive: true });
+  for (const entry of fs.readdirSync(outputPath)) {
+    fs.rmSync(path.join(outputPath, entry), { recursive: true, force: true });
   }
-);
+};
+
+if (require.main === module) {
+  clean(process.argv[2] || 'chrome-mv3');
+}
+
+module.exports = { clean };

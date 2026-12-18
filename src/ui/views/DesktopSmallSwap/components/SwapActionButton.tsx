@@ -12,9 +12,10 @@ export const SwapActionButton: React.FC<{
   task?: BatchSwapTaskType | null;
   account?: Account | null;
 }> = ({ task, account }) => {
-  const isSupported = useMemo(() => isSupportSmallSwapAccount(account), [
-    account,
-  ]);
+  const isSupported = useMemo(
+    () => isSupportSmallSwapAccount(account),
+    [account]
+  );
   const { t } = useTranslation();
 
   if (!task) {

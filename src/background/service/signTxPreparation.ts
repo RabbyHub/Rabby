@@ -23,7 +23,9 @@ type Preparation = {
       PromiseSettledResult<string>,
       PromiseSettledResult<Tx[]>,
       PromiseSettledResult<Awaited<ReturnType<typeof openapiService.parseTx>>>,
-      PromiseSettledResult<Awaited<ReturnType<typeof openapiService.preExecTx>>>
+      PromiseSettledResult<
+        Awaited<ReturnType<typeof openapiService.preExecTx>>
+      >,
     ];
     resolvedAt: number;
   }>;
@@ -104,10 +106,9 @@ export const startSignTxPreparation = ({
     ({ tx: selectedTx }) => selectedTx
   );
   const pendingTxs = getPendingHistory(address, chainId);
-  const pendingTxList = Promise.all([
-    recommendNonce,
-    pendingTxs,
-  ]).then(([nonce, pendings]) => buildPendingTxList(pendings, nonce));
+  const pendingTxList = Promise.all([recommendNonce, pendingTxs]).then(
+    ([nonce, pendings]) => buildPendingTxList(pendings, nonce)
+  );
   const explainNonce = recommendNonce.then(
     (nonce) => nonce || tx.nonce || '0x1'
   );

@@ -89,7 +89,11 @@ export function useLatestRepliedFeedbacks() {
     [localFeedbacks]
   );
 
-  const { data: lastRepliedFeedback, loading, error } = useRequest(
+  const {
+    data: lastRepliedFeedback,
+    loading,
+    error,
+  } = useRequest(
     async () => {
       if (!localFeedbackIds.length) return undefined;
 
@@ -116,9 +120,8 @@ export function useLatestRepliedFeedbacks() {
 
 export function useViewingFeedback() {
   const { removeLocalFeedback } = useScreenshotFeedbacks();
-  const [currentViewingFeedback, setCurrentViewingFeedback] = useState(
-    viewingFeedback
-  );
+  const [currentViewingFeedback, setCurrentViewingFeedback] =
+    useState(viewingFeedback);
 
   const startViewingFeedback = useCallback((feedback: UserFeedbackItem) => {
     viewingFeedback = feedback;

@@ -304,7 +304,7 @@ export class SignatureManager {
       !!ctx?.gasAccount?.balance_is_enough &&
       !ctx?.gasAccount.chain_not_support &&
       !!ctx?.gasAccount.is_gas_account &&
-      !(ctx?.gasAccount as any).err_msg;
+      !(ctx?.gasAccount as any)?.err_msg;
 
     const canUseGasLess = !!ctx?.gasless?.is_gasless;
     let gasLessConfig =
@@ -329,10 +329,10 @@ export class SignatureManager {
       ? gasMethod === 'gasAccount'
         ? !gasAccountCanPay
         : useGasLess
-        ? false
-        : !!loading ||
-          !ctx?.txsCalc?.length ||
-          !!ctx.checkErrors?.some((e) => e.level === 'forbidden')
+          ? false
+          : !!loading ||
+            !ctx?.txsCalc?.length ||
+            !!ctx.checkErrors?.some((e) => e.level === 'forbidden')
       : false;
 
     const autoUseGasFreeMethod =

@@ -60,11 +60,8 @@ export const usePerpsAccountSummary = (): AccountSummary => {
   const spotMeta = useRabbySelector((s) => s.perps.spotMeta);
   const marketDataMap = useRabbySelector((s) => s.perps.marketDataMap);
 
-  const {
-    accountValue,
-    isUnifiedAccount,
-    isPortfolioMargin,
-  } = usePerpsAccount();
+  const { accountValue, isUnifiedAccount, isPortfolioMargin } =
+    usePerpsAccount();
 
   return useMemo<AccountSummary>(() => {
     const tk = (k: string) => t(`page.perpsPro.accountInfo.${k}`);

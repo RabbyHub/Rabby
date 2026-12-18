@@ -37,9 +37,9 @@ interface ConditionalMarketOrder {
   reduceOnly: boolean;
 }
 
-export const TakeOrStopMarketTradingContainer: React.FC<TakeOrStopMarketTradingContainerProps> = ({
-  takeOrStop,
-}) => {
+export const TakeOrStopMarketTradingContainer: React.FC<
+  TakeOrStopMarketTradingContainerProps
+> = ({ takeOrStop }) => {
   const { t } = useTranslation();
 
   // Get data from perpsState

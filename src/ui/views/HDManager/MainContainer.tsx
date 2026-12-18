@@ -29,13 +29,8 @@ export const MainContainer: React.FC<Props> = ({
   firstFetchAccounts,
   preventLoading,
 }) => {
-  const {
-    getCurrentAccounts,
-    currentAccounts,
-    setTab,
-    tab,
-    createTask,
-  } = React.useContext(HDManagerStateContext);
+  const { getCurrentAccounts, currentAccounts, setTab, tab, createTask } =
+    React.useContext(HDManagerStateContext);
 
   React.useEffect(() => {
     const handleFocus = () => {

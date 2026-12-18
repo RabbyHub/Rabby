@@ -92,11 +92,13 @@ function parseSupportedChains(payload) {
 }
 
 function parseWhitelist(source) {
-  const listPattern = /export const EIP7702_REVOKE_CHAIN_CANDIDATES = \[\n([\s\S]*?)\n\] as CHAINS_ENUM\[\];/;
+  const listPattern =
+    /export const EIP7702_REVOKE_CHAIN_CANDIDATES = \[\n([\s\S]*?)\n\] as CHAINS_ENUM\[\];/;
   const match = listPattern.exec(source);
   if (!match) throw new Error('EIP-7702 whitelist was not found');
 
-  const entryPattern = /CHAINS_ENUM\.([A-Z][A-Z0-9_]*)|'([A-Z][A-Z0-9_]*)'\s+as\s+CHAINS_ENUM/g;
+  const entryPattern =
+    /CHAINS_ENUM\.([A-Z][A-Z0-9_]*)|'([A-Z][A-Z0-9_]*)'\s+as\s+CHAINS_ENUM/g;
   const enums = [...match[1].matchAll(entryPattern)].map(
     (entry) => entry[1] || entry[2]
   );

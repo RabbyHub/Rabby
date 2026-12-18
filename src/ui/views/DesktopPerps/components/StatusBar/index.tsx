@@ -216,10 +216,8 @@ const PopularTickers: React.FC = () => {
   const [tickerLiveValueMap, setTickerLiveValueMap] = useState<
     Record<string, TickerMarket>
   >({});
-  const [
-    tickerWidthBudget,
-    setTickerWidthBudget,
-  ] = useState<TickerTextWidthBudgetMap>({});
+  const [tickerWidthBudget, setTickerWidthBudget] =
+    useState<TickerTextWidthBudgetMap>({});
   const [tickerVisibleCount, setTickerVisibleCount] = useState(
     TICKER_FALLBACK_MARKET_COUNT
   );
@@ -305,10 +303,13 @@ const PopularTickers: React.FC = () => {
       const budgets = tickerWidthBudgetRef.current;
       if (snapshotMarkets.length === 0 || visibleCount === 0) return;
 
-      const latestMap = latestMarkets.reduce((acc, item) => {
-        acc[item.name] = item;
-        return acc;
-      }, {} as Record<string, TickerMarket>);
+      const latestMap = latestMarkets.reduce(
+        (acc, item) => {
+          acc[item.name] = item;
+          return acc;
+        },
+        {} as Record<string, TickerMarket>
+      );
       const visibleSnapshotMarkets = snapshotMarkets.slice(0, visibleCount);
 
       setTickerLiveValueMap((prev) => {

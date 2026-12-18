@@ -115,12 +115,10 @@ export const useDbkChainBridge = ({
       manual: true,
     }
   );
-  const {
-    runAsync: handleWithdraw,
-    loading: isWithdrawSubmitting,
-  } = useRequest(_handleWithdraw, {
-    manual: true,
-  });
+  const { runAsync: handleWithdraw, loading: isWithdrawSubmitting } =
+    useRequest(_handleWithdraw, {
+      manual: true,
+    });
 
   const handleWithdrawStep = useMemoizedFn(
     async (item: DbkBridgeHistoryItem, status: DbkBridgeStatus) => {
@@ -137,7 +135,7 @@ export const useDbkChainBridge = ({
 
           // 2. Build parameters to prove the withdrawal on the L2.
           const args = await clientL2.buildProveWithdrawal({
-            account: (account!.address as unknown) as `0x${string}`,
+            account: account!.address as unknown as `0x${string}`,
             output,
             withdrawal,
           });
@@ -169,7 +167,7 @@ export const useDbkChainBridge = ({
           // });
 
           await writeContract(clientL1, {
-            account: (account!.address as unknown) as `0x${string}`,
+            account: account!.address as unknown as `0x${string}`,
             abi: optimismPortalABI,
             address:
               clientL2.chain?.contracts?.portal?.[clientL1.chain.id].address,

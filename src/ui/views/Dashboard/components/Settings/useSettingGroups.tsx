@@ -154,10 +154,8 @@ export const useSettingGroups = ({
   const [perpsIncludeWatchForTest, setPerpsIncludeWatchForTest] = useState(
     () => localStorage.getItem(PERPS_TEST_INCLUDE_WATCH_KEY) === '1'
   );
-  const {
-    mockExposureRateGuide,
-    resetExposureRateGuide,
-  } = useMakeMockDataForRateGuideExposure();
+  const { mockExposureRateGuide, resetExposureRateGuide } =
+    useMakeMockDataForRateGuideExposure();
 
   const featureGroup: SettingGroup = {
     label: t('page.dashboard.settings.features.label'),

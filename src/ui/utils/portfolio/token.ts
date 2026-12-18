@@ -353,20 +353,18 @@ export const useTokens = (
     disableRecommended,
   ]);
 
-  const {
-    value: recommendedTokens,
-    loading: loadingRecommendedTokens,
-  } = useAsync(async () => {
-    if (!shouldLoadRecommended || !userAddr) {
-      return [];
-    }
-    const list = await wallet.openapi.getSwapTokenList(
-      userAddr,
-      chainServerId || ''
-    );
+  const { value: recommendedTokens, loading: loadingRecommendedTokens } =
+    useAsync(async () => {
+      if (!shouldLoadRecommended || !userAddr) {
+        return [];
+      }
+      const list = await wallet.openapi.getSwapTokenList(
+        userAddr,
+        chainServerId || ''
+      );
 
-    return list.map(parseTokenItem);
-  }, [shouldLoadRecommended, userAddr, chainServerId]);
+      return list.map(parseTokenItem);
+    }, [shouldLoadRecommended, userAddr, chainServerId]);
 
   const tokens = useMemo(() => {
     const list = isTestnet

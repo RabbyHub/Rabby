@@ -395,11 +395,11 @@ export const useQuoteMethods = () => {
     }): Promise<TDexQuoteData> => {
       const chainInfo = findChainByEnum(chain)!;
       const recommendNonceTask = !inSufficient
-        ? sharedTasks?.recommendNonceTask ??
+        ? (sharedTasks?.recommendNonceTask ??
           getRecommendNonceOnce({
             from: userAddress,
             chainId: chainInfo.id,
-          })
+          }))
         : null;
       try {
         const getData = () =>
@@ -733,8 +733,10 @@ export const getRouter = (
 
 const INTERNAL_REQUEST_ORIGIN = window.location.origin;
 
-interface getPreExecResultParams
-  extends Omit<getDexQuoteParams, 'fee' | 'slippage'> {
+interface getPreExecResultParams extends Omit<
+  getDexQuoteParams,
+  'fee' | 'slippage'
+> {
   quote: QuoteResult;
 }
 

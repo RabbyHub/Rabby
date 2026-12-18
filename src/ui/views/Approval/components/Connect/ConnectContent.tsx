@@ -413,9 +413,8 @@ export const ConnectContent = (
     });
     queue.add(async () => {
       try {
-        const {
-          collect_list,
-        } = await wallet.openapi.getOriginThirdPartyCollectList(origin);
+        const { collect_list } =
+          await wallet.openapi.getOriginThirdPartyCollectList(origin);
         collectList = collect_list;
       } catch (e) {
         collectList = [];
@@ -548,10 +547,8 @@ export const ConnectContent = (
     setRuleDrawerVisible(true);
   };
 
-  const [
-    displayBlockedRequestApproval,
-    setDisplayBlockedRequestApproval,
-  ] = React.useState<boolean>(false);
+  const [displayBlockedRequestApproval, setDisplayBlockedRequestApproval] =
+    React.useState<boolean>(false);
   const { activePopup, setData } = useCommonPopupView();
 
   React.useEffect(() => {

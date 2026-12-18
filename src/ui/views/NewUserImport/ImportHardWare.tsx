@@ -16,7 +16,7 @@ import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
 
 export const NewUserImportHardware = () => {
   const { type } = useParams<{
-    type: typeof KEYRING_CLASS.HARDWARE[keyof typeof KEYRING_CLASS.HARDWARE];
+    type: (typeof KEYRING_CLASS.HARDWARE)[keyof typeof KEYRING_CLASS.HARDWARE];
   }>();
   const history = useHistory();
   const { t } = useTranslation();

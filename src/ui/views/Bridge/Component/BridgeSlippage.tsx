@@ -74,9 +74,8 @@ export const BridgeSlippage = memo((props: BridgeSlippageProps) => {
   const [popupVisible, setPopupVisible] = useState(false);
   const [draftValue, setDraftValue] = useState(value);
   const [draftAutoSlippage, setDraftAutoSlippage] = useState(autoSlippage);
-  const [draftIsCustomSlippage, setDraftIsCustomSlippage] = useState(
-    isCustomSlippage
-  );
+  const [draftIsCustomSlippage, setDraftIsCustomSlippage] =
+    useState(isCustomSlippage);
   const inputRef = useRef<InputRef>(null);
   const shouldCommitOnCloseRef = useRef(false);
   const draftValidationRequestIdRef = useRef(0);
@@ -150,8 +149,8 @@ export const BridgeSlippage = memo((props: BridgeSlippageProps) => {
       ? undefined
       : draftValidationInfo.suggest_slippage
     : shouldShowRecommend
-    ? recommendValue
-    : undefined;
+      ? recommendValue
+      : undefined;
 
   const draftTips = useMemo(() => {
     if (isDraftLow) {

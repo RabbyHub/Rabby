@@ -102,17 +102,18 @@ export default class KeystoneKeyring extends MetaMaskKeyring {
       timeout: 100000,
     });
     await transport.close();
-    return (isLegacy
-      ? new EthLegacy(transport!)
-      : new Eth(transport!)) as GetDeviceReturnType<T>;
+    return (
+      isLegacy ? new EthLegacy(transport!) : new Eth(transport!)
+    ) as GetDeviceReturnType<T>;
   };
 
   async getAddressesViaUSB(
     type: KeystoneHDPathType = KeystoneHDPathType.BIP44
   ) {
     const keystoneEth = await this.getKeystoneDevice();
-    const path = keystoneAccountTypeModel.find((model) => model.type === type)!
-      .hdpath;
+    const path = keystoneAccountTypeModel.find(
+      (model) => model.type === type
+    )!.hdpath;
     if (type === KeystoneHDPathType.LedgerLive) {
       const results: GetAddressResultType[] = [];
       let mfp = Buffer.from('', 'hex');
@@ -290,8 +291,8 @@ export default class KeystoneKeyring extends MetaMaskKeyring {
       brand === 'Keystone'
         ? 'keystone'
         : brand === 'NGRAVE ZERO'
-        ? 'ngravezero'
-        : undefined;
+          ? 'ngravezero'
+          : undefined;
     return {
       wallet_provider: provider,
       transport: 'qr',

@@ -12,7 +12,7 @@ type SetStateArgs<State> =
         | State
         | Partial<State>
         | ((state: State) => State | Partial<State>),
-      replace?: false
+      replace?: false,
     ]
   | [state: State | ((state: State) => State), replace: true];
 
@@ -60,9 +60,8 @@ const defaultPartialize = <State extends Record<string, unknown>>(
   const persistedState: Partial<State> = {};
   Object.entries(state).forEach(([key, value]) => {
     if (typeof value !== 'function') {
-      persistedState[
-        key as FieldName<State>
-      ] = value as State[FieldName<State>];
+      persistedState[key as FieldName<State>] =
+        value as State[FieldName<State>];
     }
   });
   return persistedState;
@@ -256,9 +255,8 @@ export const createRabbyStore = <State extends Record<string, unknown>>(
     });
     return hydration;
   };
-  const disposeRemoteSubscription = options.sync?.engine.subscribe(
-    applySyncedUpdate
-  );
+  const disposeRemoteSubscription =
+    options.sync?.engine.subscribe(applySyncedUpdate);
   const disposeReconnectSubscription = options.sync?.engine.onReconnect?.(
     () => {
       if (!hydrated || destroyed) return;

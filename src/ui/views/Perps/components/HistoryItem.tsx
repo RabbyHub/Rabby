@@ -99,25 +99,25 @@ export const HistoryAccountItem: React.FC<HistoryAccountItemProps> = ({
       ? t('page.perps.transferToSpot')
       : t('page.perps.transferToPerps')
     : isRealDeposit
-    ? t('page.perps.deposit')
-    : t('page.perps.withdraw');
+      ? t('page.perps.deposit')
+      : t('page.perps.withdraw');
 
   const isSuccess = status === 'success';
   const amountSign = isSuccess
     ? isTransfer
       ? ''
       : isRealDeposit
-      ? '+'
-      : '-'
+        ? '+'
+        : '-'
     : isTransfer || isRealDeposit
-    ? '+'
-    : '-';
+      ? '+'
+      : '-';
   const amountColor =
     isSuccess && isTransfer
       ? 'text-r-neutral-title-1'
       : isTransfer || isRealDeposit
-      ? 'text-r-green-default'
-      : 'text-r-red-default';
+        ? 'text-r-green-default'
+        : 'text-r-red-default';
 
   return (
     <div
@@ -184,9 +184,11 @@ export const HistoryItem: React.FC<HistoryItemProps> = ({
     isBuy: boolean;
   } => {
     if (!coin) return null;
-    const entry = (Object.entries(SPOT_STABLE_COIN_NAME) as Array<
-      [Exclude<PerpsQuoteAsset, 'USDC'>, string]
-    >).find(([, v]) => v === coin);
+    const entry = (
+      Object.entries(SPOT_STABLE_COIN_NAME) as Array<
+        [Exclude<PerpsQuoteAsset, 'USDC'>, string]
+      >
+    ).find(([, v]) => v === coin);
     if (!entry) return null;
     return { symbol: entry[0], isBuy: side === 'B' };
   }, [coin, side]);

@@ -98,13 +98,12 @@ export const initPerpsAgentAccount = (
 
 // externalSign callback: master signs each L1 action with its own keyring key
 // (EIP-712 V4) — no agent wallet; silent for pk/mnemonic.
-const makePerpsExternalSign = (
-  account: Account,
-  wallet: WalletControllerType
-) => (typedData: any): Promise<string> =>
-  wallet.signTypedData(account.type, account.address, typedData, {
-    version: 'V4',
-  });
+const makePerpsExternalSign =
+  (account: Account, wallet: WalletControllerType) =>
+  (typedData: any): Promise<string> =>
+    wallet.signTypedData(account.type, account.address, typedData, {
+      version: 'V4',
+    });
 
 // Configure the SDK signer: self-sign (pk/mnemonic) installs externalSign and
 // uses no agent; other types fall back to the agent vault + approveAgent flow.
@@ -123,11 +122,8 @@ export const applyPerpsSigner = async (
     sdk.setExternalSign(makePerpsExternalSign(account, wallet));
     return { agentAddress: account.address, isSelfSign: true, isCreate: false };
   }
-  const {
-    vault,
-    agentAddress,
-    isCreate,
-  } = await wallet.getOrCreatePerpsAgentWallet(account.address);
+  const { vault, agentAddress, isCreate } =
+    await wallet.getOrCreatePerpsAgentWallet(account.address);
   initPerpsAgentAccount(account.address, vault, agentAddress);
   return { agentAddress, isSelfSign: false, isCreate };
 };

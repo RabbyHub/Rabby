@@ -59,11 +59,7 @@ const MNEMONICS_COUNTS: IMnemonicsCount[] = [12, 15, 18, 21, 24];
 const DISPLAYED_MNEMONICS_COUNTS: IMnemonicsCount[] = [12, 15, 18, 21, 24];
 const MORE_MNEMONICS_COUNTS: IMnemonicsCount[] = [];
 const NEED_PASSPHRASE_MNEMONICS_COUNTS: IMnemonicsCount[] = [
-  12,
-  15,
-  18,
-  21,
-  24,
+  12, 15, 18, 21, 24,
 ];
 
 const SLIP39_MNEMONICS_COUNTS: { passphrase: boolean }[] = [
@@ -642,8 +638,8 @@ function MnemonicsInputs({
                       newUserImport
                         ? 'pl-[10px]'
                         : compact
-                        ? 'pl-[24px] pr-[12px]'
-                        : 'pl-[46px]',
+                          ? 'pl-[24px] pr-[12px]'
+                          : 'pl-[46px]',
                       isCurrentFocusing && 'ant-input-focused',
                       {
                         'opacity-50':

@@ -231,20 +231,15 @@ export const CoinDropdown: React.FC<CoinDropdownProps> = ({
   const { t, i18n } = useTranslation();
   const [dropdownVisible, setDropdownVisible] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string>(
-    CATEGORY_ALL_ID
-  );
+  const [selectedCategoryId, setSelectedCategoryId] =
+    useState<string>(CATEGORY_ALL_ID);
   const [sortField, setSortField] = useState<SortField>('dayNtlVlm');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<InputRef | null>(null);
   const listRef = useRef<VirtuosoHandle>(null);
-  const {
-    marketData,
-    favoritedCoins,
-    marketDataMap,
-    marketDataCategories,
-  } = useRabbySelector((state) => state.perps);
+  const { marketData, favoritedCoins, marketDataMap, marketDataCategories } =
+    useRabbySelector((state) => state.perps);
 
   const marketItem = marketDataMap[coin];
 

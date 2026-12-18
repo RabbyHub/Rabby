@@ -81,15 +81,12 @@ const TokenDetail = ({
   );
   const removedTokensReady = useRemovedTokens((state) => state.isReady);
   const [moreMenuVisible, setMoreMenuVisible] = React.useState(false);
-  const [
-    removeConfirmToken,
-    setRemoveConfirmToken,
-  ] = React.useState<TokenItem | null>(null);
+  const [removeConfirmToken, setRemoveConfirmToken] =
+    React.useState<TokenItem | null>(null);
 
   const [entityLoading, setEntityLoading] = React.useState(true);
-  const [tokenWithAmount, setTokenWithAmount] = React.useState<TokenItem>(
-    token
-  );
+  const [tokenWithAmount, setTokenWithAmount] =
+    React.useState<TokenItem>(token);
   const [tokenEntity, setTokenEntity] = React.useState<TokenEntityDetail>();
   const _currentAccount = useCurrentAccount();
   const currentAccount = account || _currentAccount;
@@ -200,8 +197,8 @@ const TokenDetail = ({
   const footerScene = hideOperationButtons
     ? 'hidden'
     : isSwap || isSend || isBridge
-    ? 'confirm'
-    : 'portfolioDisplay';
+      ? 'confirm'
+      : 'portfolioDisplay';
   const isPortfolioDisplay = footerScene === 'portfolioDisplay';
   const canRemoveToken = isPortfolioDisplay && !isRemoved;
 

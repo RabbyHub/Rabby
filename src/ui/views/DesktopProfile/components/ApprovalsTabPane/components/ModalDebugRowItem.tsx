@@ -7,7 +7,7 @@ import { EIP7702Delegated } from '../useEIP7702Approvals';
 
 const IS_WINDOWS = detectClientOS() === 'win32';
 export function useInspectRowItem<
-  T extends ContractApprovalItem | AssetApprovalSpender | EIP7702Delegated
+  T extends ContractApprovalItem | AssetApprovalSpender | EIP7702Delegated,
 >(origOnClickRow?: HandleClickTableRow<T>) {
   // const [selectedRow, setSelectedRow] = useState<T | null>(null);
   const onClickRowInspection: HandleClickTableRow<T> = useCallback(

@@ -262,10 +262,10 @@ export const ImportOrCreatedSuccess = () => {
           {isCreated && !addMore
             ? t('page.newAddress.newSeedPhraseCreated')
             : addMore
-            ? t('page.newAddress.addressAddedCount', {
-                count: accounts.filter((e) => e.address).length,
-              })
-            : t('page.newAddress.addressImported')}
+              ? t('page.newAddress.addressAddedCount', {
+                  count: accounts.filter((e) => e.address).length,
+                })
+              : t('page.newAddress.addressImported')}
         </div>
 
         <div className="text-center text-[15px] leading-[18px] text-r-neutral-foot mt-[8px]">

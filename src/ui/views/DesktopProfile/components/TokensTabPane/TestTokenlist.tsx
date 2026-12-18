@@ -120,7 +120,12 @@ export const CustomTestnetAssetList: React.FC<Props> = ({
 
   const wallet = useWallet();
 
-  const { data: _list, loading, mutate, refreshAsync } = useRequest(
+  const {
+    data: _list,
+    loading,
+    mutate,
+    refreshAsync,
+  } = useRequest(
     async () => {
       return wallet.getCustomTestnetTokenList({
         address: currentAccount!.address,

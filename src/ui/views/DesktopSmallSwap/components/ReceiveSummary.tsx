@@ -21,6 +21,7 @@ import { SwapAnimation } from './SwapAnimation';
 import { ReactComponent as RcIconFailed } from '@/ui/assets/small-swap/failed.svg';
 import { SwapActionButton } from './SwapActionButton';
 import { getParentPopupContainer } from '@/ui/utils/popupContainer';
+import createSuccessAnimation from '@/ui/assets/animation/animation-create-success.min.json';
 
 type ReceiveSummaryProps = {
   totalValue?: number;
@@ -42,18 +43,19 @@ export const ReceiveSummary: React.FC<ReceiveSummaryProps> = ({
   const ref = React.useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
 
-  const [priceImpactPopupVisible, setPriceImpactPopupVisible] = React.useState(
-    false
-  );
+  const [priceImpactPopupVisible, setPriceImpactPopupVisible] =
+    React.useState(false);
   const [gasPopupVisible, setGasPopupVisible] = React.useState(false);
 
   const previousUsd = usePrevious(task?.finalReceive?.usd || 0);
 
-  const isSupported = !!([
-    KEYRING_TYPE.HdKeyring,
-    KEYRING_TYPE.SimpleKeyring,
-    KEYRING_CLASS.HARDWARE.LEDGER,
-  ] as string[]).includes(account?.type || '');
+  const isSupported = !!(
+    [
+      KEYRING_TYPE.HdKeyring,
+      KEYRING_TYPE.SimpleKeyring,
+      KEYRING_CLASS.HARDWARE.LEDGER,
+    ] as string[]
+  ).includes(account?.type || '');
 
   const isShowTips = useMemo(() => {
     if (
@@ -99,7 +101,7 @@ export const ReceiveSummary: React.FC<ReceiveSummaryProps> = ({
             <div className="flex-1 pt-[12px]">
               {isSuccess ? (
                 <Lottie
-                  animationData={require('@/ui/assets/animation/animation-create-success.min.json')}
+                  animationData={createSuccessAnimation}
                   loop={false}
                   style={{ width: 130, height: 130, margin: '0 auto' }}
                 />

@@ -6,7 +6,7 @@ export { useRemovedTokensStore as useRemovedTokens } from '@/ui/state/removedTok
 
 /** Filters portfolio browsing only; search keeps removed tokens visible. */
 export const usePortfolioDisplayTokens = <
-  T extends { id: string; chain: string; _tokenId?: string }
+  T extends { id: string; chain: string; _tokenId?: string },
 >(
   tokens: T[],
   isSearch = false

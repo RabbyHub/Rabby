@@ -8,12 +8,13 @@ import { prefetchGasAccountBridgeSupportTokenList } from '@/ui/views/GasAccount/
 
 type GetGasAccountData = {
   (): Promise<GasAccountServiceStore>;
-  <Key extends keyof GasAccountServiceStore>(key: Key): Promise<
-    GasAccountServiceStore[Key]
-  >;
+  <Key extends keyof GasAccountServiceStore>(
+    key: Key
+  ): Promise<GasAccountServiceStore[Key]>;
 };
 
-const getGasAccountData = (wallet.getGasAccountData as unknown) as GetGasAccountData;
+const getGasAccountData =
+  wallet.getGasAccountData as unknown as GetGasAccountData;
 
 export type GasAccountState = Partial<GasAccountServiceStore>;
 

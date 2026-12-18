@@ -14,7 +14,7 @@ import {
   Tx,
 } from '@rabby-wallet/rabby-api/dist/types';
 
-const abiCoder = (abiCoderInst as unknown) as AbiCoder;
+const abiCoder = abiCoderInst as unknown as AbiCoder;
 export const MAX_GAS_ACCOUNT_DEPOSIT_USD = 500;
 
 export const getGasAccountDirectDepositAddress = (chainServerId?: string) => {
@@ -193,10 +193,10 @@ export const buildGasAccountBridgeTxs = async ({
       token.chain,
       account
     );
-    const allowance = (abiCoder.decodeParameter(
+    const allowance = abiCoder.decodeParameter(
       'uint256',
       allowanceHex
-    ) as unknown) as string;
+    ) as unknown as string;
     const tokenApproved = new BigNumber(allowance).gte(rawAmount);
 
     if (!tokenApproved) {

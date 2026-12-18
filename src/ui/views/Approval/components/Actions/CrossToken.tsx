@@ -32,27 +32,18 @@ const Swap = ({
   chain: Chain;
   engineResults: Result[];
 }) => {
-  const {
-    payToken,
-    receiveToken,
-    usdValueDiff,
-    usdValuePercentage,
-    receiver,
-  } = data!;
+  const { payToken, receiveToken, usdValueDiff, usdValuePercentage, receiver } =
+    data!;
 
-  const {
-    rules,
-    processedRules,
-    contractWhitelist,
-    openRuleDrawer,
-  } = useSecurityEngineStore(
-    useShallow((s) => ({
-      rules: s.rules,
-      processedRules: s.currentTx.processedRules,
-      contractWhitelist: s.userData.contractWhitelist,
-      openRuleDrawer: s.openRuleDrawer,
-    }))
-  );
+  const { rules, processedRules, contractWhitelist, openRuleDrawer } =
+    useSecurityEngineStore(
+      useShallow((s) => ({
+        rules: s.rules,
+        processedRules: s.currentTx.processedRules,
+        contractWhitelist: s.userData.contractWhitelist,
+        openRuleDrawer: s.openRuleDrawer,
+      }))
+    );
 
   const { t } = useTranslation();
 

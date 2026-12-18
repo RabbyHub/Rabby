@@ -28,11 +28,8 @@ interface AssetRow {
 
 export const Assets: React.FC = () => {
   const { t } = useTranslation();
-  const {
-    isUnifiedAccount,
-    isPortfolioMargin,
-    spotBalancesMap,
-  } = usePerpsAccount();
+  const { isUnifiedAccount, isPortfolioMargin, spotBalancesMap } =
+    usePerpsAccount();
   const clearinghouseState = useRabbySelector(
     (s) => s.perps.clearinghouseState
   );
@@ -169,8 +166,8 @@ export const Assets: React.FC = () => {
             record.action === 'swap'
               ? t('page.perpsPro.userInfo.assets.swapStablecoins')
               : record.action === 'enable-unified'
-              ? t('page.perpsPro.userInfo.assets.enableUnifiedAccount')
-              : t('page.perpsPro.userInfo.assets.transferToPerps');
+                ? t('page.perpsPro.userInfo.assets.enableUnifiedAccount')
+                : t('page.perpsPro.userInfo.assets.transferToPerps');
           return (
             <a
               className="text-[13px] leading-[16px] text-r-blue-default cursor-pointer"

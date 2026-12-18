@@ -56,9 +56,11 @@ export const HistoryDetailPopup: React.FC<HistoryDetailPopupProps> = ({
     isBuy: boolean;
   } => {
     if (!coin) return null;
-    const entry = (Object.entries(SPOT_STABLE_COIN_NAME) as Array<
-      [Exclude<PerpsQuoteAsset, 'USDC'>, string]
-    >).find(([, v]) => v === coin);
+    const entry = (
+      Object.entries(SPOT_STABLE_COIN_NAME) as Array<
+        [Exclude<PerpsQuoteAsset, 'USDC'>, string]
+      >
+    ).find(([, v]) => v === coin);
     if (!entry) return null;
     return { symbol: entry[0], isBuy: side === 'B' };
   }, [coin, side]);

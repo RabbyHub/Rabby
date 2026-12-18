@@ -188,10 +188,10 @@ export const BridgeShowMore = ({
 
   const showSourceFallback = insufficient || !fromToken || !supportDirectSign;
 
-  const durationText = useMemo(() => formatBridgeDuration(duration, t), [
-    duration,
-    t,
-  ]);
+  const durationText = useMemo(
+    () => formatBridgeDuration(duration, t),
+    [duration, t]
+  );
 
   const durationColor = useMemo(
     () => getBridgeDurationColor(duration, BRIDGE_DURATION_FAST_COLOR.detail),
@@ -502,14 +502,14 @@ export const DirectSignGasInfo = ({
     () => (cachedTokenList || []).map(abstractTokenToTokenItem),
     [cachedTokenList]
   );
-  const [gasAccountDepositVisible, setGasAccountDepositVisible] = useState(
-    false
-  );
+  const [gasAccountDepositVisible, setGasAccountDepositVisible] =
+    useState(false);
   const depositFlowActive = useGasAccountDepositFlowActive();
 
-  const chain = useMemo(() => findChainByServerID(chainServeId), [
-    chainServeId,
-  ]);
+  const chain = useMemo(
+    () => findChainByServerID(chainServeId),
+    [chainServeId]
+  );
   const chainId = chain?.id || 0;
   const chainEnum = chain?.enum;
 
@@ -614,9 +614,10 @@ export const DirectSignGasInfo = ({
       ),
     [txsResult]
   );
-  const maxGasCostRawAmountText = useMemo(() => maxGasCostRawAmount.toFixed(), [
-    maxGasCostRawAmount,
-  ]);
+  const maxGasCostRawAmountText = useMemo(
+    () => maxGasCostRawAmount.toFixed(),
+    [maxGasCostRawAmount]
+  );
   const maxGasCostRawAmountIn18 = useMemo(
     () => calcTempoMaxGasCostRawAmountIn18(txs || []),
     [txs]
@@ -699,8 +700,8 @@ export const DirectSignGasInfo = ({
   const disabledProcess = payGasByGasAccount
     ? !gasAccountCanPay
     : useGasLess
-    ? false
-    : !txsResult.length || !!checkErrors.some((e) => e.level === 'forbidden');
+      ? false
+      : !txsResult.length || !!checkErrors.some((e) => e.level === 'forbidden');
 
   // Gasless 切换
   const handleToggleGasless = (value) => {

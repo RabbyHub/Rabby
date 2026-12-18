@@ -8,7 +8,7 @@ export interface ImKeyBridgeInterface {
       keyof ETHSingleton,
       'getAddress' | 'signMessage' | 'signTransaction'
     > &
-      string
+      string,
   >(
     method: Method,
     params: Parameters<ETHSingleton[Method]>

@@ -130,8 +130,8 @@ const getPendingActionTokens = ({
     const targetIds = pending.claimPositionIds?.length
       ? pending.claimPositionIds
       : pending.positionId
-      ? [pending.positionId]
-      : [];
+        ? [pending.positionId]
+        : [];
     const targetPositions = targetIds.length
       ? (summary?.positions || []).filter((position) =>
           targetIds.includes(position.id)
@@ -144,8 +144,8 @@ const getPendingActionTokens = ({
     return rewardTokens.length
       ? rewardTokens
       : pool.tokens.rewards.length
-      ? pool.tokens.rewards
-      : pool.tokens.supplies;
+        ? pool.tokens.rewards
+        : pool.tokens.supplies;
   }
 
   if (pending.action === 'withdraw') {
@@ -181,8 +181,8 @@ const PendingActionCard = ({
     pending.status === 'succeed'
       ? t('page.staking.portfolio.succeed')
       : pending.status === 'failed'
-      ? t('page.staking.portfolio.failed')
-      : t('page.staking.portfolio.pending');
+        ? t('page.staking.portfolio.failed')
+        : t('page.staking.portfolio.pending');
 
   return (
     <div className="staking-pending-card">

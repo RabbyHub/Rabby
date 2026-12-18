@@ -235,7 +235,11 @@ export const sendTransaction = async ({
   if (preExecResult.gas.success) {
     estimateGas = preExecResult.gas.gas_limit || preExecResult.gas.gas_used;
   }
-  const { gas: gasRaw, needRatio, gasUsed } = await wallet.getRecommendGas({
+  const {
+    gas: gasRaw,
+    needRatio,
+    gasUsed,
+  } = await wallet.getRecommendGas({
     gasUsed: preExecResult.gas.gas_used,
     gas: estimateGas,
     tx,
@@ -537,7 +541,7 @@ export const sendTransaction = async ({
           }),
     },
     apiProvider: isTestnet(chain.serverId)
-      ? ((wallet.fakeTestnetOpenapi as unknown) as any)
+      ? (wallet.fakeTestnetOpenapi as unknown as any)
       : wallet.openapi,
   });
 
@@ -566,9 +570,8 @@ export const sendTransaction = async ({
   onProgress?.('builded');
 
   if (process.env.DEBUG) {
-    const { DEBUG_MOCK_SUBMIT } = await Browser.storage.local.get(
-      'DEBUG_MOCK_SUBMIT'
-    );
+    const { DEBUG_MOCK_SUBMIT } =
+      await Browser.storage.local.get('DEBUG_MOCK_SUBMIT');
 
     if (DEBUG_MOCK_SUBMIT) {
       return {
@@ -853,7 +856,7 @@ export const sendTransactionByMiniSignV2 = async ({
             }),
       },
       apiProvider: isTestnet(chain.serverId)
-        ? ((wallet.fakeTestnetOpenapi as unknown) as any)
+        ? (wallet.fakeTestnetOpenapi as unknown as any)
         : wallet.openapi,
     });
 

@@ -200,18 +200,19 @@ export enum CandlePeriod {
  * payload in both bundles for a path that almost never runs.
  */
 export const loadDefaultTopAsset = async (): Promise<PerpTopTokenV3[]> =>
-  ((await import('./constants/PerpsTopAsset.json'))
-    .default as unknown) as PerpTopTokenV3[];
+  (await import('./constants/PerpsTopAsset.json'))
+    .default as unknown as PerpTopTokenV3[];
 
 export const loadDefaultAssetCategory = async (): Promise<
   PerpTopTokenCategory[]
 > =>
-  ((await import('./constants/PerpsAssetCategory.json'))
-    .default as unknown) as PerpTopTokenCategory[];
+  (await import('./constants/PerpsAssetCategory.json'))
+    .default as unknown as PerpTopTokenCategory[];
 
 const INIT_PERPS_BUILD_FEE_RECEIVE_ADDRESS =
   '0x85F35D8b864139febf47c09a754E89505e33466A';
-export const PERPS_BUILD_FEE_RECEIVE_ADDRESS = INIT_PERPS_BUILD_FEE_RECEIVE_ADDRESS.toLowerCase();
+export const PERPS_BUILD_FEE_RECEIVE_ADDRESS =
+  INIT_PERPS_BUILD_FEE_RECEIVE_ADDRESS.toLowerCase();
 
 // Hyperliquid builder fees use tenths of a basis point: 40 = 4 bps = 0.04%.
 export const PERPS_BUILD_FEE = 40;
