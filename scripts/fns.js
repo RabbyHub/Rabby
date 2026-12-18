@@ -94,7 +94,7 @@ async function createConsistentZip(
 const [, , srcDir, destZip, gitUTC0Time, isMV3] = process.argv;
 const packageVersion = require('../package.json').version;
 const buildEnvOverrides = {
-  MANIFEST_TYPE: isMV3 ? 'chrome-mv3' : 'chrome-mv2',
+  MANIFEST_TYPE: (isMV3 ?? true) ? 'chrome-mv3' : 'chrome-mv2',
   VERSION: packageVersion,
 };
 
