@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Card } from '@/ui/component/NewUserImport';
-import { useHistory, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import {
   KEYRING_CLASS,
   WALLET_BRAND_CONTENT,
@@ -15,10 +15,10 @@ import { useMount } from 'ahooks';
 import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
 
 export const NewUserImportHardware = () => {
-  const { type } = useParams<{
+  const { type } = useParams() as {
     type: typeof KEYRING_CLASS.HARDWARE[keyof typeof KEYRING_CLASS.HARDWARE];
-  }>();
-  const history = useHistory();
+  };
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const oneKeyTips = React.useMemo(
     () => [
@@ -131,17 +131,17 @@ export const NewUserImportHardware = () => {
 
   useMount(async () => {
     if (!store.password) {
-      history.replace('/new-user/guide');
+      navigate('/new-user/guide', { replace: true });
     }
   });
 
   return (
     <Card
       onBack={() => {
-        if (history.length) {
-          history.goBack();
+        if (window.history.length) {
+          navigate(-1);
         } else {
-          history.replace(`/new-user/import/${type}/set-password`);
+          navigate(`/new-user/import/${type}/set-password`, { replace: true });
         }
       }}
       className="flex flex-col justify-center"

@@ -1,0 +1,129 @@
+diff --git a/dist/eip712Integer.cjs b/dist/eip712Integer.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..80288196bcbffee9bab496b2a3b2f17dd32e5730
+--- /dev/null
++++ b/dist/eip712Integer.cjs
+@@ -0,0 +1,37 @@
++const BigNumber = require("bignumber.js");
++
++// Match the wallet's integer semantics before producing either representation.
++// In particular, never pass an unrecognized numeric string to Buffer.from(hex).
++function parseEIP712Integer(data, type, forJSParser) {
++  const bracket = type.lastIndexOf("[");
++  if (bracket !== -1) {
++    const length = type.slice(bracket + 1, -1);
++    if (!Array.isArray(data) || (length && data.length !== Number(length))) {
++      throw new Error("Invalid EIP-712 integer array");
++    }
++    const elementType = type.slice(0, bracket);
++    return data.map(item => parseEIP712Integer(item, elementType, forJSParser));
++  }
++
++  const signed = type.startsWith("int");
++  const width = type.slice(signed ? 3 : 4);
++  const bits = Number(width || 256);
++  if (width.startsWith("0") || bits < 8 || bits > 256 || bits % 8 !== 0) {
++    throw new Error("Invalid EIP-712 integer width");
++  }
++  const valid = typeof data === "string"
++    ? /^(?:-?\d+|0x[0-9a-f]+|0b[01]+|0o[0-7]+)$/i.test(data)
++    : Number.isSafeInteger(data);
++  if (!valid) throw new Error("Invalid EIP-712 integer");
++  const value = BigInt(data);
++  const bounded = signed ? BigInt.asIntN(bits, value) : BigInt.asUintN(bits, value);
++  if (value !== bounded) throw new Error("EIP-712 integer out of range");
++
++  if (!forJSParser) return new BigNumber(value.toString());
++  if (signed) return value.toString();
++  // The SDK's response validator reads unsigned chainId in base 16.
++  const hex = value.toString(16);
++  return "0x" + (hex.length % 2 ? "0" : "") + hex;
++}
++
++module.exports = parseEIP712Integer;
+diff --git a/dist/index.cjs b/dist/index.cjs
+index 541b353a2d7f467cd38b18bcc473ef3f37459428..3173aad2f1d240df64c2e53710c172b31477d9ce 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -2203,6 +2203,7 @@ var bitcoin_default = {
+ var import_common = require("@ethereumjs/common");
+ var import_tx2 = require("@ethereumjs/tx");
+ var import_bignumber2 = __toESM(require("bignumber.js"), 1);
++var parseEIP712Integer = require("./eip712Integer.cjs");
+ var import_eth_sig_util = require("@metamask/eth-sig-util");
+ var import_js_sha33 = require("js-sha3");
+ var import_rlp2 = require("@ethereumjs/rlp");
+@@ -2792,7 +2793,8 @@ function getExtraData(payload, input) {
+ function parseEIP712Msg(msg, typeName, types, forJSParser = false) {
+   const type = types[typeName];
+   type.forEach((item) => {
+-    const isArrayType = item.type.indexOf("[") > -1;
++    // Keep integer array dimensions for shape checks and recursive parsing.
++    const isArrayType = item.type.indexOf("[") > -1 && !/^u?int\d*\[/.test(item.type);
+     const singularType = isArrayType ? item.type.slice(0, item.type.indexOf("[")) : item.type;
+     const isCustomType = Object.keys(types).indexOf(singularType) > -1;
+     if (isCustomType && Array.isArray(msg)) {
+@@ -2873,18 +2875,8 @@ function parseEIP712Item(data, type, forJSParser = false) {
+     if (forJSParser) {
+       data = `0x${data.toString("hex")}`;
+     }
+-  } else if (ethMsgProtocol.TYPED_DATA.typeCodes[type] && type.indexOf("uint") === -1 && type.indexOf("int") > -1) {
+-    data = new import_bignumber2.default(data);
+-  } else if (ethMsgProtocol.TYPED_DATA.typeCodes[type] && (type.indexOf("uint") > -1 || type.indexOf("int") > -1)) {
+-    let b = ensureHexBuffer(data);
+-    if (b.length === 0) {
+-      b = Buffer.from("00", "hex");
+-    }
+-    if (forJSParser) {
+-      data = `0x${b.toString("hex")}`;
+-    } else {
+-      data = new import_bignumber2.default(b.toString("hex"), 16);
+-    }
++  } else if (/^u?int\d*(\[\d*\])*$/.test(type)) {
++    data = parseEIP712Integer(data, type, forJSParser);
+   } else if (type === "bool") {
+     data = data === true ? 1 : 0;
+   }
+diff --git a/dist/index.js b/dist/index.js
+index ecf8b7f3e6550c82f42287b2d311d27f1f104741..02b7a9300d0948b3db85251e0bef72bfa45fbb5f 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -2137,6 +2137,7 @@ var bitcoin_default = {
+ import { Chain, Common, Hardfork } from "@ethereumjs/common";
+ import { TransactionFactory } from "@ethereumjs/tx";
+ import BN2 from "bignumber.js";
++import parseEIP712Integer from "./eip712Integer.cjs";
+ import { SignTypedDataVersion, TypedDataUtils } from "@metamask/eth-sig-util";
+ import { keccak256 as keccak2563 } from "js-sha3";
+ import { RLP as RLP2 } from "@ethereumjs/rlp";
+@@ -2726,7 +2727,8 @@ function getExtraData(payload, input) {
+ function parseEIP712Msg(msg, typeName, types, forJSParser = false) {
+   const type = types[typeName];
+   type.forEach((item) => {
+-    const isArrayType = item.type.indexOf("[") > -1;
++    // Keep integer array dimensions for shape checks and recursive parsing.
++    const isArrayType = item.type.indexOf("[") > -1 && !/^u?int\d*\[/.test(item.type);
+     const singularType = isArrayType ? item.type.slice(0, item.type.indexOf("[")) : item.type;
+     const isCustomType = Object.keys(types).indexOf(singularType) > -1;
+     if (isCustomType && Array.isArray(msg)) {
+@@ -2807,18 +2809,8 @@ function parseEIP712Item(data, type, forJSParser = false) {
+     if (forJSParser) {
+       data = `0x${data.toString("hex")}`;
+     }
+-  } else if (ethMsgProtocol.TYPED_DATA.typeCodes[type] && type.indexOf("uint") === -1 && type.indexOf("int") > -1) {
+-    data = new BN2(data);
+-  } else if (ethMsgProtocol.TYPED_DATA.typeCodes[type] && (type.indexOf("uint") > -1 || type.indexOf("int") > -1)) {
+-    let b = ensureHexBuffer(data);
+-    if (b.length === 0) {
+-      b = Buffer.from("00", "hex");
+-    }
+-    if (forJSParser) {
+-      data = `0x${b.toString("hex")}`;
+-    } else {
+-      data = new BN2(b.toString("hex"), 16);
+-    }
++  } else if (/^u?int\d*(\[\d*\])*$/.test(type)) {
++    data = parseEIP712Integer(data, type, forJSParser);
+   } else if (type === "bool") {
+     data = data === true ? 1 : 0;
+   }

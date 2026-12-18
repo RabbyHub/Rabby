@@ -42,6 +42,9 @@ import {
   shouldUseTempoTransaction,
 } from './tempo';
 import { TEMPO_OUSD_TOKEN, TEMPO_PATH_USD_TOKEN } from '@/constant/tempo';
+import { findMaxGasTx } from './tx';
+import { isTxGroupInScope } from './preExecScope';
+import type { PendingTxScope } from './preExecScope';
 
 export interface ApprovalRes extends Tx {
   type?: string;
@@ -939,39 +942,58 @@ export const resolveTempoProtocolFallbackGasToken = async ({
   }
 };
 
+/**
+ * Local pending txs a pre-exec replays before the tx being signed, filtered
+ * by `scope` (see `PendingTxScope`).
+ */
 export const getPendingTxs = async ({
   recommendNonce,
   wallet,
   address,
   chainId,
+  scope,
 }: {
   recommendNonce: string;
   wallet: WalletControllerType;
   address: string;
   chainId: number;
-}) => {
+  scope: PendingTxScope;
+}): Promise<Tx[]> => {
+  if (!scope) {
+    return [];
+  }
+
   const { pendings } = await wallet.getTransactionHistory(address);
 
   return buildPendingTxList(
     pendings.filter((item) => item.chainId === chainId),
-    recommendNonce
+    recommendNonce,
+    scope
   );
 };
 
+/**
+ * Each nonce contributes only the tx expected to land (the max-gas one), not
+ * every speed-up / cancel attempt sharing that nonce.
+ */
 export const buildPendingTxList = (
   pendings: Awaited<
     ReturnType<WalletControllerType['getTransactionHistory']>
   >['pendings'],
-  recommendNonce: string
-) =>
+  recommendNonce: string,
+  scope: PendingTxScope
+): Tx[] =>
   pendings
-    .filter((item) => new BigNumber(item.nonce).lt(recommendNonce))
+    .filter(
+      (item) =>
+        new BigNumber(item.nonce).lt(recommendNonce) &&
+        isTxGroupInScope(item, scope)
+    )
     .sort((a, b) =>
       new BigNumber(a.nonce).minus(new BigNumber(b.nonce)).toNumber()
     )
-    .reduce((result, item) => {
-      return result.concat(item.txs.map((tx) => tx.rawTx));
-    }, [] as Tx[])
+    .map((item) => findMaxGasTx(item.txs)?.rawTx)
+    .filter((item): item is Tx => !!item)
     .map((item) => ({
       from: item.from,
       to: item.to,

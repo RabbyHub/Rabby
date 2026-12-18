@@ -18,6 +18,7 @@
     "^dexie$",
     "^gridplus-sdk > ethers$",
     "^gridplus-sdk$",
+    "^react-router$",
     "^stream-http$",
     "^viem$",
     "^xstate$"
@@ -191,7 +192,8 @@
     "^@rabby-wallet/rabby-api$",
     "^@sentry/core$",
     "^p-retry$",
-    "^p-timeout$"
+    "^p-timeout$",
+    "^react-router$"
   ],
   "DOMMatrix": ["^@zumer/snapdom$"],
   "DOMRectReadOnly": ["^resize-observer-polyfill$"],
@@ -237,7 +239,8 @@
     "^@onekeyfe/hd-web-sdk$",
     "^@rabby-wallet/gnosis-sdk > axios$",
     "^axios$",
-    "^form-data$"
+    "^form-data$",
+    "^react-router$"
   ],
   "HTMLBodyElement": ["^@rc-component/trigger$"],
   "HTMLCanvasElement": ["^@zumer/snapdom$"],
@@ -253,7 +256,8 @@
     "^@zumer/snapdom$",
     "^@zxing/browser$",
     "^antd$",
-    "^object-inspect$"
+    "^object-inspect$",
+    "^react-router$"
   ],
   "HTMLEmbedElement": ["^@zumer/snapdom$"],
   "HTMLHtmlElement": ["^@rc-component/trigger$"],
@@ -273,7 +277,8 @@
     "^@sentry/core$",
     "^gridplus-sdk > ethers$",
     "^micro-ftch$",
-    "^node-fetch$"
+    "^node-fetch$",
+    "^react-router$"
   ],
   "Howl": ["^lottie-web$"],
   "IDBKeyRange": ["^dexie$"],
@@ -290,7 +295,8 @@
     "^ahooks$",
     "^antd$",
     "^countup\\.js$",
-    "^intersection-observer$"
+    "^intersection-observer$",
+    "^react-router$"
   ],
   "IntersectionObserverEntry": ["^intersection-observer$"],
   "JS_MD5_NO_ARRAY_BUFFER": ["^js-md5$"],
@@ -345,6 +351,7 @@
   "MutationObserver": [
     "^@onekeyfe/hd-web-sdk$",
     "^@zumer/snapdom$",
+    "^react-router$",
     "^resize-observer-polyfill$"
   ],
   "Node": [
@@ -362,9 +369,16 @@
     "^@imkey/web3-provider$",
     "^@ledgerhq/device-management-kit$",
     "^@onekeyfe/hd-core > axios$",
-    "^@onekeyfe/hd-web-sdk$"
+    "^@onekeyfe/hd-web-sdk$",
+    "^react-router$"
   ],
-  "Request": ["^@sentry/core$", "^gridplus-sdk$", "^node-fetch$", "^viem$"],
+  "Request": [
+    "^@sentry/core$",
+    "^gridplus-sdk$",
+    "^node-fetch$",
+    "^react-router$",
+    "^viem$"
+  ],
   "ResizeObserver": [
     "^@dnd-kit/core$",
     "^@rc-component/resize-observer$",
@@ -375,7 +389,7 @@
     "^react-virtuoso$",
     "^resize-observer-polyfill$"
   ],
-  "Response": ["^@sentry/core$", "^node-fetch$"],
+  "Response": ["^@sentry/core$", "^node-fetch$", "^react-router$"],
   "SENTRY_RELEASE": ["^@sentry/core$"],
   "SENTRY_SDK_SOURCE": ["^@sentry/core$"],
   "SVGElement": [
@@ -418,8 +432,7 @@
     "^@rabby-wallet/eth-simple-keyring > @metamask/eth-sig-util > @metamask/utils$",
     "^@rabby-wallet/eth-simple-keyring > @metamask/eth-sig-util > @scure/base$",
     "^@rabby-wallet/eth-trezor-keyring > @ethereumjs/util > ethereum-cryptography$",
-    "^@rabby-wallet/eth-trezor-keyring > @metamask/eth-sig-util > @ethereumjs/util > ethereum-cryptography$",
-    "^@rabby-wallet/eth-trezor-keyring > @metamask/eth-sig-util > ethereum-cryptography$",
+    "^@rabby-wallet/eth-trezor-keyring > @scure/base$",
     "^@rabby-wallet/hyperliquid-sdk > @msgpack/msgpack$",
     "^@rabby-wallet/rabby-sign$",
     "^@safe-global/protocol-kit$",
@@ -439,6 +452,7 @@
     "^micro-ftch$",
     "^multiformats$",
     "^nofilter$",
+    "^react-router$",
     "^uint8arrays > multiformats$",
     "^uint8arrays$",
     "^viem > ox$",
@@ -482,10 +496,8 @@
     "^@rabby-wallet/eth-simple-keyring > @metamask/eth-sig-util > @metamask/utils$",
     "^@rabby-wallet/eth-simple-keyring > @metamask/eth-sig-util > @scure/base$",
     "^@rabby-wallet/eth-trezor-keyring > @ethereumjs/rlp$",
-    "^@rabby-wallet/eth-trezor-keyring > @ethereumjs/util > @noble/hashes$",
-    "^@rabby-wallet/eth-trezor-keyring > @metamask/eth-sig-util > ethereum-cryptography > @noble/hashes$",
-    "^@rabby-wallet/eth-trezor-keyring > @noble/curves$",
     "^@rabby-wallet/eth-trezor-keyring > @noble/hashes$",
+    "^@rabby-wallet/eth-trezor-keyring > @scure/base$",
     "^@rabby-wallet/hyperliquid-sdk > @metamask/eth-sig-util > @ethereumjs/rlp$",
     "^@rabby-wallet/hyperliquid-sdk > @msgpack/msgpack$",
     "^@rabby-wallet/rabby-sign$",
@@ -514,6 +526,7 @@
     "^gridplus-sdk > @scure/base$",
     "^gridplus-sdk > ethers > @noble/hashes$",
     "^multiformats$",
+    "^react-router$",
     "^uint8arrays > multiformats$",
     "^uint8arrays$",
     "^viem > @noble/curves$",
@@ -522,6 +535,7 @@
     "^web3-utils > @ethereumjs/rlp$"
   ],
   "TextEvent": ["^react-dom$"],
+  "TransformStream": ["^react-router$"],
   "TransitionEvent": ["^@rc-component/motion$", "^react-dom$"],
   "URL": [
     "^@coinbase/wallet-sdk$",
@@ -545,6 +559,7 @@
     "^lottie-web$",
     "^micro-ftch$",
     "^react-idle-timer$",
+    "^react-router$",
     "^vfile$",
     "^viem$",
     "^zod$"
@@ -557,7 +572,8 @@
     "^@sentry/core$",
     "^@trezor/connect-web$",
     "^@walletconnect/utils$",
-    "^axios$"
+    "^axios$",
+    "^react-router$"
   ],
   "Uint64Array": ["^dexie$"],
   "Utils": ["^gridplus-sdk$"],
@@ -610,6 +626,7 @@
   "XMLSerializer": ["^@zumer/snapdom$"],
   "Zepto": ["^ua-parser-js$"],
   "_": ["^@onekeyfe/hd-web-sdk$", "^lodash$"],
+  "__FLIGHT_DATA": ["^react-router$"],
   "__REACT_DEVTOOLS_GLOBAL_HOOK__": ["^react-dom$"],
   "__REDUX_DEVTOOLS_EXTENSION__": ["^zustand$"],
   "__SENTRY_BROWSER_BUNDLE__": ["^@sentry/core$", "^@sentry/utils$"],
@@ -636,6 +653,12 @@
   "__generator": ["^@imkey/web3-provider$"],
   "__importDefault": ["^@imkey/web3-provider$"],
   "__importStar": ["^@imkey/web3-provider$"],
+  "__reactRouterContext": ["^react-router$"],
+  "__reactRouterDataRouter": ["^react-router$"],
+  "__reactRouterHdrActive": ["^react-router$"],
+  "__reactRouterManifest": ["^react-router$"],
+  "__reactRouterRouteModules": ["^react-router$"],
+  "__reactRouterVersion": ["^react-router$"],
   "__read": ["^@imkey/web3-provider$"],
   "__setModuleDefault": ["^@imkey/web3-provider$"],
   "__webpack_nonce__": ["^style-loader$"],
@@ -669,9 +692,9 @@
     "^@walletconnect/utils$",
     "^ahooks$",
     "^dexie$",
-    "^history$",
     "^react-dom$",
     "^react-idle-timer$",
+    "^react-router$",
     "^recharts$",
     "^resize-observer-polyfill$"
   ],
@@ -821,6 +844,7 @@
     "^react-countup$",
     "^react-dom$",
     "^react-idle-timer$",
+    "^react-router$",
     "^react-virtuoso$",
     "^recharts$",
     "^retry$",
@@ -832,7 +856,7 @@
   ],
   "clipboardData": ["^react-dom$"],
   "commonLogger": ["^@onekeyfe/hd-web-sdk$"],
-  "confirm": ["^history$"],
+  "confirm": ["^react-router$"],
   "console": [
     "^@ant-design/icons$",
     "^@coinbase/wallet-sdk > rxjs$",
@@ -941,6 +965,7 @@
     "^react-i18next$",
     "^react-idle-timer$",
     "^react-markdown$",
+    "^react-router$",
     "^react-smooth$",
     "^react-use$",
     "^react-virtuoso$",
@@ -993,11 +1018,7 @@
     "^@rabby-wallet/eth-lattice-keyring > @ethereumjs/util > ethereum-cryptography$",
     "^@rabby-wallet/eth-lattice-keyring > @noble/hashes$",
     "^@rabby-wallet/eth-simple-keyring > @metamask/eth-sig-util > @metamask/utils$",
-    "^@rabby-wallet/eth-trezor-keyring > @ethereumjs/util > @noble/hashes$",
     "^@rabby-wallet/eth-trezor-keyring > @ethereumjs/util > ethereum-cryptography$",
-    "^@rabby-wallet/eth-trezor-keyring > @metamask/eth-sig-util > @ethereumjs/util > ethereum-cryptography$",
-    "^@rabby-wallet/eth-trezor-keyring > @metamask/eth-sig-util > ethereum-cryptography > @noble/hashes$",
-    "^@rabby-wallet/eth-trezor-keyring > @metamask/eth-sig-util > ethereum-cryptography$",
     "^@rabby-wallet/eth-trezor-keyring > @noble/hashes$",
     "^@rabby-wallet/gnosis-sdk > @safe-global/protocol-kit$",
     "^@rabby-wallet/page-provider > nanoid$",
@@ -1139,7 +1160,6 @@
     "^decode-named-character-reference$",
     "^detect-browser$",
     "^fancy-canvas$",
-    "^history$",
     "^intersection-observer$",
     "^is-callable$",
     "^jpeg-js$",
@@ -1150,6 +1170,7 @@
     "^react-dom$",
     "^react-idle-timer$",
     "^react-resize-detector$",
+    "^react-router$",
     "^react-virtuoso$",
     "^recharts$",
     "^resize-observer-polyfill$",
@@ -1196,6 +1217,7 @@
     "^gridplus-sdk$",
     "^micro-ftch$",
     "^node-fetch$",
+    "^react-router$",
     "^viem$"
   ],
   "frameElement": ["^@coinbase/wallet-sdk$"],
@@ -1257,7 +1279,6 @@
     "^protobufjs$",
     "^randombytes$",
     "^randomfill$",
-    "^react-router$",
     "^readable-stream$",
     "^reflect-metadata$",
     "^resize-observer-polyfill$",
@@ -1269,7 +1290,7 @@
     "^which-typed-array$",
     "^xstate$"
   ],
-  "history": ["^@sentry/core$", "^history$"],
+  "history": ["^@sentry/core$", "^react-router$"],
   "importScripts": ["^@onekeyfe/hd-core > axios$", "^@onekeyfe/hd-web-sdk$"],
   "indexedDB": ["^dexie$", "^idb-keyval$"],
   "innerHeight": [
@@ -1320,12 +1341,12 @@
     "^@zumer/snapdom$",
     "^axios$",
     "^dexie$",
-    "^history$",
     "^lightweight-charts$",
     "^lottie-web$",
+    "^react-router$",
     "^viem > ox$"
   ],
-  "matchMedia": ["^@zumer/snapdom$", "^antd$"],
+  "matchMedia": ["^@zumer/snapdom$", "^antd$", "^react-router$"],
   "msCrypto": [
     "^@imkey/web3-provider$",
     "^@keystonehq/base-eth-keyring > uuid$",
@@ -1378,10 +1399,10 @@
     "^debug$",
     "^detect-browser$",
     "^dexie$",
-    "^history$",
     "^is-mobile$",
     "^lightweight-charts$",
     "^lottie-web$",
+    "^react-router$",
     "^react-virtuoso$",
     "^scheduler$",
     "^ua-parser-js$",
@@ -1397,7 +1418,7 @@
     "^@trezor/connect-web$",
     "^@walletconnect/utils$"
   ],
-  "origin": ["^@trezor/connect-web$"],
+  "origin": ["^@trezor/connect-web$", "^react-router$"],
   "pageXOffset": [
     "^@rc-component/color-picker$",
     "^@rc-component/table$",
@@ -1503,7 +1524,6 @@
     "^gridplus-sdk > js-sha3$",
     "^gridplus-sdk$",
     "^hash-base > readable-stream$",
-    "^history$",
     "^immer$",
     "^js-md5$",
     "^js-sha3$",
@@ -1519,13 +1539,12 @@
     "^react$",
     "^react-dom$",
     "^react-is$",
-    "^react-markdown > react-is$",
     "^react-router$",
-    "^react-router-dom$",
     "^react-smooth$",
     "^react-transition-group$",
     "^react-use$",
     "^readable-stream$",
+    "^recharts > react-is$",
     "^recharts$",
     "^reflect-metadata$",
     "^scheduler$",
@@ -1567,9 +1586,9 @@
     "^@trezor/connect-web$",
     "^@walletconnect/core$",
     "^ahooks$",
-    "^history$",
     "^react-dom$",
     "^react-idle-timer$",
+    "^react-router$",
     "^recharts$",
     "^resize-observer-polyfill$"
   ],
@@ -1590,6 +1609,7 @@
   ],
   "requestIdleCallback": ["^@zumer/snapdom$"],
   "screen": ["^@trezor/env-utils$"],
+  "scrollTo": ["^react-router$"],
   "scrollX": [
     "^@dnd-kit/core$",
     "^@rc-component/virtual-list$",
@@ -1598,8 +1618,10 @@
   "scrollY": [
     "^@dnd-kit/core$",
     "^@rc-component/virtual-list$",
-    "^compute-scroll-into-view$"
+    "^compute-scroll-into-view$",
+    "^react-router$"
   ],
+  "sessionStorage": ["^react-router$"],
   "setImmediate": [
     "^@onekeyfe/hd-core > axios$",
     "^@onekeyfe/hd-web-sdk$",
@@ -1726,6 +1748,7 @@
     "^react-dom$",
     "^react-i18next$",
     "^react-idle-timer$",
+    "^react-router$",
     "^react-transition-group$",
     "^react-virtuoso$",
     "^recharts$",

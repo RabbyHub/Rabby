@@ -2,18 +2,12 @@ import { Button } from 'antd';
 import clsx from 'clsx';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { BatchRevokeTaskType } from './useBatchRevokeTask';
-import { useLedgerStatus } from '@/ui/component/ConnectStatus/useLedgerStatus';
+import { BatchRevokeTaskType } from '@/ui/views/ManageBatchApprovals/hooks/useBatchRevokeTask';
+import { useLedgerRevokeRecovery } from '@/ui/views/ManageBatchApprovals/hooks/useLedgerRevokeRecovery';
 import { CommonAccount } from '@/ui/views/Approval/components/FooterBar/CommonAccount';
-import { EVENTS, WALLET_BRAND_CONTENT } from '@/constant';
+import { WALLET_BRAND_CONTENT } from '@/constant';
 import { ReactComponent as LedgerPressSVG } from '@/ui/assets/ledger/press.svg';
 import { Dots } from '@/ui/views/Approval/components/Popup/Dots';
-import eventBus from '@/eventBus';
-import {
-  isLedgerConnectionRecoverableError,
-  isLedgerDisconnectedError,
-  isLedgerLockError,
-} from '@/ui/utils/ledger';
 import { Ledger } from '@/ui/views/CommonPopup/Ledger';
 import { Modal } from '@/ui/component';
 
@@ -44,47 +38,11 @@ export const RevokeActionLedgerButton: React.FC<{
   onDone: () => void;
 }> = ({ task, onDone }) => {
   const { t } = useTranslation();
-  const { status } = useLedgerStatus();
-  const {
-    totalApprovals,
-    currentApprovalIndex,
-    pause,
-    addRevokeTask,
-    currentApprovalRef,
-  } = task;
+  const { totalApprovals, currentApprovalIndex } = task;
   const [
     visibleLedgerConnectModal,
     setVisibleLedgerConnectModal,
-  ] = React.useState(false);
-
-  React.useEffect(() => {
-    const listener = (msg) => {
-      const message = String(msg || '');
-      if (
-        isLedgerLockError(message) ||
-        isLedgerConnectionRecoverableError(message)
-      ) {
-        setVisibleLedgerConnectModal(true);
-        pause();
-
-        if (!isLedgerDisconnectedError(message)) {
-          addRevokeTask(currentApprovalRef.current!, 1);
-        }
-      }
-    };
-
-    eventBus.addEventListener(EVENTS.COMMON_HARDWARE.REJECTED, listener);
-
-    return () => {
-      eventBus.removeEventListener(EVENTS.COMMON_HARDWARE.REJECTED, listener);
-    };
-  }, [addRevokeTask, pause, currentApprovalRef]);
-
-  React.useEffect(() => {
-    if (task.status === 'active' && status === 'DISCONNECTED') {
-      eventBus.emit(EVENTS.COMMON_HARDWARE.REJECTED, 'DISCONNECTED');
-    }
-  }, [task.status, status]);
+  ] = useLedgerRevokeRecovery(task);
 
   return (
     <>

@@ -2,7 +2,7 @@ import React from 'react';
 import clsx from 'clsx';
 import { useWallet } from '@/ui/utils';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { Location, useNavigate, useLocation } from 'react-router';
 import { Button, message } from 'antd';
 import { useMemoizedFn } from 'ahooks';
 import browser from 'webextension-polyfill';
@@ -28,8 +28,8 @@ export const CreateAddressSuccess: React.FC<{
   onNavigate?: AddAddressNavigateHandler;
   state?: Record<string, any>;
 }> = ({ isInModal, onNavigate, state: outerState }) => {
-  const history = useHistory();
-  const location = useLocation<CreateAddressSuccessState>();
+  const navigate = useNavigate();
+  const location = useLocation() as Location<CreateAddressSuccessState>;
   const wallet = useWallet();
   const { t } = useTranslation();
   const {
@@ -64,7 +64,7 @@ export const CreateAddressSuccess: React.FC<{
       if (onNavigate) {
         onNavigate('done');
       } else {
-        history.push('/dashboard');
+        navigate('/dashboard');
       }
     } catch (error) {
       message.error(
@@ -97,7 +97,7 @@ export const CreateAddressSuccess: React.FC<{
       if (onNavigate) {
         onNavigate('done');
       } else {
-        history.push('/dashboard');
+        navigate('/dashboard');
       }
     } catch (error) {
       message.error(

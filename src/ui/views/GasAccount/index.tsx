@@ -19,7 +19,7 @@ import {
 } from './hooks';
 
 import { GasAccountLogoutPopup } from './components/GasAccountLogoutPopup';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import {
   GasAccountRefreshIdProvider,
   GasAccountHistoryRefreshIdProvider,
@@ -47,14 +47,14 @@ const GasAccountInner = () => {
 
   const [withdrawVisible, setWithdrawVisible] = useState(false);
 
-  const history = useHistory();
+  const navigate = useNavigate();
   const gotoDashboard = () => {
-    history.push('/dashboard');
+    navigate('/dashboard');
   };
 
   const goBack = () => {
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
     } else {
       gotoDashboard();
     }
@@ -360,9 +360,7 @@ const GasAccountInner = () => {
 };
 
 export const GasAccount = () => {
-  const { search } = useLocation<{
-    resetId: string;
-  }>();
+  const { search } = useLocation();
   const resetKey = useMemo(() => {
     const query = new URLSearchParams(search || '');
     return query.get('resetKey') || '';

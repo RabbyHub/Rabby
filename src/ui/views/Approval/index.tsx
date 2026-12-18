@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Approval } from 'background/service/notification';
 import { useWallet, useApproval } from 'ui/utils';
 import { IExtractFromPromise } from '@/ui/utils/type';
@@ -15,7 +15,7 @@ import { EVENTS } from '@/constant';
 const Approval: React.FC<{
   className?: string;
 }> = ({ className }) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   // const [account, setAccount] = useState('');
   const wallet = useWallet();
   const [getApproval] = useApproval(null);
@@ -31,7 +31,7 @@ const Approval: React.FC<{
   const init = async () => {
     const approval = await getApproval();
     if (!approval) {
-      history.replace('/');
+      navigate('/', { replace: true });
       return null;
     }
 
@@ -46,7 +46,7 @@ const Approval: React.FC<{
           component: approval.data.approvalComponent,
         },
       });
-      history.replace('/');
+      navigate('/', { replace: true });
       return null;
     }
 

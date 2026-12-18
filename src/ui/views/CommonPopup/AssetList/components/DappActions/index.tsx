@@ -169,11 +169,19 @@ const DappActions = ({
         `component.DappActions.${isQueueWithdraw ? 'withdraw' : actionType}`
       );
 
+      // Shared by mini sign and the per-tx fallback, so the action's pre-exec
+      // replays its own pending approval in both paths.
+      const ga = {
+        category: 'DappActions',
+        action: title,
+      };
+
       const runFallback = async () => {
         for (const tx of txs) {
           await wallet.sendRequest<string>({
             method: 'eth_sendTransaction',
             params: [tx],
+            $ctx: { ga },
           });
         }
         setVisible(false);
@@ -203,10 +211,7 @@ const DappActions = ({
           onRedirectToDeposit: () => {
             setVisible(false);
           },
-          ga: {
-            category: 'DappActions',
-            action: title,
-          },
+          ga,
         } as const;
         try {
           await openUI(signerConfig);

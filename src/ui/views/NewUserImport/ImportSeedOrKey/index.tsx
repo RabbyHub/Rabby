@@ -3,13 +3,13 @@ import PillsSwitch from '@/ui/component/PillsSwitch';
 import clsx from 'clsx';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ImportPrivateKey } from './ImportPrivateKey';
 import { ImportSeedPhrase } from './ImportSeedPhrase';
 import { useHideScreenshotContextMenu } from '@/ui/hooks/useScreenshotContextMenuVisible';
 
 export const ImportSeedOrKey = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const { t } = useTranslation();
 
@@ -36,10 +36,10 @@ export const ImportSeedOrKey = () => {
   return (
     <Card
       onBack={() => {
-        if (history.length) {
-          history.goBack();
+        if (window.history.length) {
+          navigate(-1);
         } else {
-          history.replace('/new-user/import-list');
+          navigate('/new-user/import-list', { replace: true });
         }
       }}
       className="flex flex-col min-h-[520px]"

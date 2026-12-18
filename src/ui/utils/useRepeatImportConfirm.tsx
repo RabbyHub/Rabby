@@ -1,7 +1,7 @@
 import { Modal } from 'antd';
 import { useTranslation } from 'react-i18next';
 import React, { useEffect } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { isSameAddress, useWallet } from '@/ui/utils';
 import { AccountItem } from '@/ui/component/AccountSelector/AccountItem';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
@@ -16,7 +16,8 @@ export const useRepeatImportConfirm = () => {
   const wallet = useWallet();
   const { t } = useTranslation();
   const [modal, contextHolder] = Modal.useModal();
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const { accountsList } = useRabbySelector(
     useShallow((s) => ({
@@ -61,9 +62,9 @@ export const useRepeatImportConfirm = () => {
         onOk: () => {
           wallet.changeAccount(account).then(() => {
             if (UI_TYPE.isDesktop) {
-              history.replace(history.location.pathname);
+              navigate(location.pathname, { replace: true });
             } else {
-              history.push('/dashboard');
+              navigate('/dashboard');
             }
           });
         },

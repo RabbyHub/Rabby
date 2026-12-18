@@ -15,7 +15,7 @@ import { SpecialTokenListPopup } from './components/TokenButton';
 import { TestnetChainList } from './TestnetChainList';
 import { useFilteredTokens } from './useFilteredTokens';
 import { RcIconJumpBoldCC } from '@/ui/assets/dashboard';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 
 export const AssetList = ({
   visible,
@@ -31,7 +31,7 @@ export const AssetList = ({
   const [selectTestnetChainId, setSelectTestnetChainId] = useState<
     string | null
   >(null);
-  const history = useHistory();
+  const navigate = useNavigate();
   const handleSelectChainChange = (id: string | null) => {
     setSelectChainId(id);
   };
@@ -103,7 +103,7 @@ export const AssetList = ({
                   className="w-[200px] h-[44px] mt-[50px]"
                   onClick={() => {
                     // setIsShowAddModal(true);
-                    history.push('/receive');
+                    navigate('/receive');
                     onClose?.();
                   }}
                 >

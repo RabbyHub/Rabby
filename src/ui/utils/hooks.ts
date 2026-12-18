@@ -1,6 +1,6 @@
 import { KEYRING_CLASS, KEYRING_TYPE } from './../../constant/index';
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Approval, ApprovalKind } from 'background/service/notification';
 import { useWallet } from './WalletContext';
 import { KEYRING_TYPE_TEXT, WALLET_BRAND_CONTENT } from '@/constant';
@@ -34,7 +34,7 @@ export const bindApproval = (
 // ever settle binding.approvalId/approvalComponent.
 export const useApproval = (binding: ApprovalBinding | null) => {
   const wallet = useWallet();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { showPopup, enablePopup } = useApprovalPopup();
 
   const getApproval: () => Promise<Approval> = wallet.getApproval;
@@ -111,7 +111,7 @@ export const useApproval = (binding: ApprovalBinding | null) => {
     if (data && enablePopup(data.type)) {
       showPopup();
     } else {
-      history.replace('/');
+      navigate('/', { replace: true });
     }
     return true;
   };
@@ -143,7 +143,7 @@ export const useApproval = (binding: ApprovalBinding | null) => {
     });
     if (!result.accepted) return false;
     if (!stay && mounted.current) {
-      history.push('/');
+      navigate('/');
     }
     return true;
   };

@@ -1,0 +1,203 @@
+.item {
+  position: relative;
+  background: var(--r-neutral-card-1, rgba(255, 255, 255, 0.06));
+  border-radius: 6px;
+  margin-bottom: 12px;
+  box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.08);
+}
+
+.main {
+  padding: 8px 12px 16px;
+}
+
+.item :global(.tx-explain) {
+  display: inline-flex;
+  margin: 0;
+  align-items: center;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 18px;
+  color: var(--r-neutral-title-1, #f7fafc);
+  flex: 1;
+}
+
+.item :global(.tx-explain) :global(.icon-explain) {
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  border-radius: 2px;
+}
+
+.item :global(.tx-explain) :global(.tx-explain__text) {
+  overflow: hidden;
+  max-width: 250px;
+  cursor: pointer;
+}
+
+.item :global(.tx-explain) :global(.tx-explain__text) span {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.item :global(.tx-explain) :global(.tx-explain__text) :global(.icon-external) {
+  display: none;
+  margin-left: 6px;
+}
+
+.item
+  :global(.tx-explain)
+  :global(.tx-explain__text)
+  :global(.icon-external)
+  path {
+  fill: var(--r-neutral-foot, #babec5);
+}
+
+.item :global(.tx-explain) :global(.tx-explain__text):hover {
+  text-decoration: underline;
+}
+
+.item
+  :global(.tx-explain)
+  :global(.tx-explain__text):hover
+  :global(.icon-external) {
+  display: block;
+}
+
+.item :global(.pending) {
+  position: absolute;
+  top: 0;
+  left: 12px;
+  border-radius: 0px 0px 4px 4px;
+  background: var(--r-orange-light, #645d50);
+  padding: 4px 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 12px;
+  color: var(--r-orange-default, #ffc64a);
+  font-weight: 400;
+  line-height: 14px;
+  gap: 4px;
+}
+
+.item :global(.pending) :global(.icon-pending-spin) {
+  width: 12px;
+  height: 12px;
+  animation: global(spining) 1.5s infinite linear;
+}
+
+.item :global(.pending) :global(.icon-pending-spin) path {
+  fill: var(--r-orange-default, #ffc64a);
+}
+
+.item :global(.tx-id):global(.tx-id) {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--r-neutral-foot, #babec5);
+  margin-bottom: 14px;
+  line-height: 14px;
+  text-decoration: none;
+}
+
+.item :global(.tx-footer) {
+  margin-top: 16px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.item :global(.tx-footer__actions) {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-right: -5px;
+}
+
+.item :global(.tx-footer__actions) :global(.icon-action) {
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+}
+
+.item :global(.tx-footer__actions) :global(.icon-action):nth-child(1) {
+  margin-right: 4px;
+}
+
+.item :global(.tx-footer__actions) :global(.icon-action):nth-last-child(1) {
+  margin-left: 4px;
+}
+
+.item :global(.tx-footer__actions) :global(.hr) {
+  width: 0.5px;
+  height: 12px;
+  background-color: var(--r-neutral-line);
+}
+
+.item :global(.ahead) {
+  font-size: 12px;
+  line-height: 14px;
+  color: var(--r-neutral-foot, #6a7587);
+}
+
+.children {
+  background-color: var(--r-neutral-card2, #f2f4f7);
+  border-radius: 0px 0px 4px 4px;
+  padding: 12px;
+  font-size: 12px;
+  line-height: 14px;
+  color: var(--r-neutral-foot, #babec5);
+}
+
+.children :global(.pending-detail) {
+  display: flex;
+  align-items: center;
+  color: #707280;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.children :global(.pending-detail) :global(.icon-question-mark) {
+  width: 10px;
+  height: 10px;
+  margin-left: 6px;
+}
+
+.childrenItem {
+  display: flex;
+  margin-bottom: 10px;
+}
+
+.childrenItem :global(.tx-type) {
+  width: 95px;
+}
+
+.childrenItem :global(.ahead) {
+  flex: 1;
+  margin-left: 25px;
+  font-size: 12px;
+}
+
+.childrenItem :global(.icon-spin) {
+  animation: global(spining) 1.5s infinite linear;
+}
+
+.childrenItem :global(.icon-spin) path {
+  fill: var(--r-neutral-foot, #babec5);
+}
+
+.childrenItem:nth-last-child(1) {
+  margin-bottom: 0;
+}
+
+:global(.tx-history__pending) .item :global(.tx-footer) {
+  margin-top: 12px;
+}
+
+:global(.tx-history__completed) .item .main {
+  padding-bottom: 16px;
+}
+
+.pendingDetailTooltip :global(.rabby-tooltip-container) {
+  transform: translateX(60px);
+}
