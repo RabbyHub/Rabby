@@ -6,22 +6,22 @@ Although `content-script` share the same dom with `dapp`, but the context is dif
 
 `content-script` will inject the `provider` with a inline script element at `document_start`.
 
-`content-script` also generate a random value as the `broadcastChannel`(_broadcastChannelMessage.ts_) name, to establish channel between `content-script` and `ethereum provider`.
+`content-script` connects to the page provider through a `WindowPostMessageStream`. The stream uses the fixed names `rabby-content-script` and `rabby-page-provider`; its implementation is in `src/utils/message/broadcastChannelMessage.ts`.
 
 ## message pass
 
 ### from dapp
 
-when dapp use the provider function, like `ethereum.request`, the `provider` will send a message to `content-script` with `broadcastChannel`.
+when dapp uses a provider function such as `ethereum.request`, the page provider sends a message to `content-script` through the `WindowPostMessageStream`.
 
 ### to background
 
-the `content-script` will connect `background` in the start through `runtime.connect()`.(_portMessage.ts_)
+the `content-script` will connect `background` in the start through `runtime.connect()` (`src/utils/message/portMessage.ts`).
 
 after `content-script` receive the message from dapp, it will send the message to background, using the `runtime channel`.
 
-in a nutshell, the extension can only handle **one** request at the same time for each page. before the request solved, other requests are queued to send.
+requests are queued by the provider and can be handled concurrently, up to a limit of 1,000 in-flight requests. Requests beyond that limit wait in the queue until an in-flight request completes.
 
 ## request queue
 
-the request will be queued in the `provider` when dapp page's `visibility === hidden`.
+the provider queue is not tied to page visibility: requests are queued when the concurrency limit is reached, whether the page is visible or hidden.
