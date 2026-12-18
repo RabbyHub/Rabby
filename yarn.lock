@@ -8217,7 +8217,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/js-cookie@npm:^3.0.0, @types/js-cookie@npm:^3.0.6":
+"@types/js-cookie@npm:^3.0.0":
   version: 3.0.6
   resolution: "@types/js-cookie@npm:3.0.6"
   checksum: 10c0/173afaf5ea9d86c22395b9d2a00b6adb0006dcfef165d6dcb0395cdc32f5a5dcf9c3c60f97194119963a15849b8f85121e1ae730b03e40bc0c29b84396ba22f9
@@ -9810,14 +9810,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ahooks@npm:3.9.7":
-  version: 3.9.7
-  resolution: "ahooks@npm:3.9.7"
+"ahooks@npm:3.11.0":
+  version: 3.11.0
+  resolution: "ahooks@npm:3.11.0"
   dependencies:
     "@babel/runtime": "npm:^7.21.0"
-    "@types/js-cookie": "npm:^3.0.6"
     dayjs: "npm:^1.9.1"
-    intersection-observer: "npm:^0.12.0"
     js-cookie: "npm:^3.0.5"
     lodash: "npm:^4.17.21"
     react-fast-compare: "npm:^3.2.2"
@@ -9827,7 +9825,7 @@ __metadata:
   peerDependencies:
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10c0/52d04d7aec85c582190c3ec01b0f94a6f39995a208d6c4687ef62e0b3e3ddaded168fec1fe78fb99249ac55563fd288afef05243d4e2d217ca8bfc9f6ae70a64
+  checksum: 10c0/c23bc1f9e7e91a82f048283a428360f84af2352c316ae18ba156cf983035a9456620f465430cd375d8ae4b83cb6d3e77b5a95c63784e461a8d16b126fb0bd285
   languageName: node
   linkType: hard
 
@@ -15267,13 +15265,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"intersection-observer@npm:^0.12.0":
-  version: 0.12.2
-  resolution: "intersection-observer@npm:0.12.2"
-  checksum: 10c0/9591f46b2b742f5801ed69dbc8860f487771b4af8361e7a5dcb28a377beff2ba56336a2b090af261825430d225dae9417121496d2e6925e000e4a469958843ff
-  languageName: node
-  linkType: hard
-
 "inversify@npm:7.5.1":
   version: 7.5.1
   resolution: "inversify@npm:7.5.1"
@@ -19534,7 +19525,7 @@ __metadata:
     "@zumer/snapdom": "npm:2.12.0"
     "@zxing/browser": "npm:0.0.10"
     "@zxing/library": "npm:0.8.0"
-    ahooks: "npm:3.9.7"
+    ahooks: "npm:3.11.0"
     antd: "npm:6.7.1"
     archiver: "npm:7.0.1"
     axios: "npm:0.35.0"

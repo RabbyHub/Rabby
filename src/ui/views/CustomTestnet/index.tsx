@@ -17,6 +17,12 @@ import { useNavigate, useLocation } from 'react-router';
 import { sortBy } from 'lodash';
 import clsx from 'clsx';
 
+type CustomTestnetState = {
+  isShowModal: boolean;
+  current?: TestnetChainBase | null;
+  isEdit: boolean;
+};
+
 export const CustomTestnet = ({
   inModal,
   onChange,
@@ -29,15 +35,13 @@ export const CustomTestnet = ({
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [state, setState] = useSetState<{
-    isShowModal: boolean;
-    current?: TestnetChainBase | null;
-    isEdit: boolean;
-  }>({
+  const [state, setState] = useSetState<CustomTestnetState>({
     isShowModal: false,
     current: null,
     isEdit: false,
-    ...(location?.state as any),
+    // Not `as any`: an `any` argument matches ahooks' no-initial-state
+    // overload, which types the state as Partial.
+    ...(location?.state as Partial<CustomTestnetState> | undefined),
   });
 
   const handleAddClick = () => {
