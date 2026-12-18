@@ -82,17 +82,12 @@ import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { TDisableCheckChainFn } from '@/ui/component/ChainSelector/components/SelectChainItem';
 import { AddressInfoTo } from '@/ui/component/SendLike/AddressInfoTo';
 import BottomArea from './components/BottomArea';
-import {
-  RiskType,
-  sortRisksDesc,
-  useAddressRisks,
-} from '@/ui/hooks/useAddressRisk';
+import { useSendTokenRisks } from './useSendTokenRisks';
 import {
   isGasAccountDepositFlowActive,
   useGasAccountDepositFlowActive,
 } from '@/ui/views/GasAccount/hooks/runtime';
 // import { SendSlider } from '@/ui/component/SendLike/Slider';
-import { appIsDebugPkg } from '@/utils/env';
 import useSyncStaleValue from '@/ui/hooks/useDebounceValue';
 import { useToAddressPositiveTips } from '@/ui/component/SendLike/hooks/useRecentSend';
 import { getCexIds } from '@/ui/utils/portfolio/tokenUtils';
@@ -687,94 +682,26 @@ const SendToken = () => {
     [addressDesc, t]
   );
 
-  const [agreeRequiredChecks, setAgreeRequiredChecks] = useState({
-    forToAddress: false,
-    forToken: false,
-  });
-  const { loading: loadingRisks, risks } = useAddressRisks({
-    toAddress: toAddress || '',
-    fromAddress: currentAccount?.address,
-    forbiddenCheck: useMemo(() => {
-      return {
-        user_addr: currentAccount?.address || '',
-        to_addr: toAddress || '',
-        chain_id: chainItem?.serverId,
-        id: currentToken?.id || '',
-      };
-    }, [
-      currentAccount?.address,
-      toAddress,
-      chainItem?.serverId,
-      currentToken?.id,
-    ]),
-    onLoadFinished: useCallback(() => {
-      setAgreeRequiredChecks((prev) => ({ ...prev, forToAddress: false }));
-    }, []),
-    scene: 'send-token',
-  });
-
   const toAddressPositiveTips = useToAddressPositiveTips({
     toAddress,
     isMyImported,
   });
-
+  const tokenCheck = currentToken && disableItemCheck(currentToken);
   const {
     mostImportantRisks,
-    hasRiskForToAddress,
-    hasRiskForToken,
-  } = React.useMemo(() => {
-    const ret = {
-      risksForToAddress: [] as { value: string }[],
-      risksForToken: [] as { value: string }[],
-      mostImportantRisks: [] as { value: string }[],
-    };
-    if (risks.length) {
-      const sorted = (!toAddressPositiveTips.hasPositiveTips
-        ? [...risks]
-        : [...risks].filter((item) => item.type !== RiskType.NEVER_SEND)
-      ).sort(sortRisksDesc);
-
-      ret.risksForToAddress = sorted
-        .slice(0, 1)
-        .map((item) => ({ value: item.value }));
-    }
-
-    if (!ret.risksForToAddress.length) {
-      const disableCheck = currentToken ? disableItemCheck(currentToken) : null;
-
-      if (disableCheck?.disable) {
-        ret.risksForToken.push({ value: disableCheck.shortReason });
-      }
-    }
-
-    if (appIsDebugPkg) {
-      if (ret.risksForToAddress.length && ret.risksForToken.length) {
-        throw new Error(
-          'Address risk and Token risk should not appear at the same time'
-        );
-      }
-    }
-
-    ret.mostImportantRisks = [
-      ...ret.risksForToAddress,
-      ...ret.risksForToken,
-    ].slice(0, 1);
-
-    return {
-      mostImportantRisks: ret.mostImportantRisks,
-      hasRiskForToAddress: !!ret.risksForToAddress.length,
-      hasRiskForToken: !!ret.risksForToken.length,
-    };
-  }, [
-    toAddressPositiveTips.hasPositiveTips,
-    currentToken,
-    risks,
-    disableItemCheck,
-  ]);
-
-  const agreeRequiredChecked =
-    (hasRiskForToAddress && agreeRequiredChecks.forToAddress) ||
-    (hasRiskForToken && agreeRequiredChecks.forToken);
+    checked: agreeRequiredChecked,
+    setChecked: setRiskChecked,
+    canSubmit: risksConfirmed,
+    spoofingCheckFailed,
+  } = useSendTokenRisks({
+    fromAddress: currentAccountAddress,
+    accountType: currentAccount?.type,
+    toAddress,
+    chainId: chainItem?.serverId,
+    tokenId: currentToken?.id,
+    hasPositiveTips: toAddressPositiveTips.hasPositiveTips,
+    tokenRisk: tokenCheck?.disable ? tokenCheck.shortReason : undefined,
+  });
 
   const currentTokenChainId = useMemo(
     () =>
@@ -800,11 +727,7 @@ const SendToken = () => {
     new BigNumber(form.getFieldValue('amount')).gte(0) &&
     !isLoading;
 
-  const canSubmit =
-    canSubmitBasic &&
-    !loadingRisks &&
-    (!hasRiskForToAddress || agreeRequiredChecked) &&
-    (!hasRiskForToken || agreeRequiredChecked);
+  const canSubmit = canSubmitBasic && risksConfirmed;
 
   const isNativeToken =
     !!chainItem && currentToken?.id === chainItem.nativeTokenAddress;
@@ -1024,11 +947,19 @@ const SendToken = () => {
     }
     return (
       canSubmitBasic &&
+      // Full signing runs its own spoofing check if the form check failed.
+      !spoofingCheckFailed &&
       supportedDirectSign(currentAccount?.type || '') &&
       !chainItem?.isTestnet &&
       !sendToOtherChainContract
     );
-  }, [canSubmitBasic, chainItem, currentAccount?.type, addressDesc]);
+  }, [
+    canSubmitBasic,
+    chainItem,
+    currentAccount?.type,
+    addressDesc,
+    spoofingCheckFailed,
+  ]);
 
   const { runAsync: handleSubmit, loading: isSubmitLoading } = useRequest(
     async ({
@@ -1042,6 +973,8 @@ const SendToken = () => {
         message.error(t('page.signTx.errorRetry.InvalidTx'));
         return;
       }
+      if (!canSubmit) return;
+      setRiskChecked(false);
       const params = getParams({
         to: toAddress,
         amount,
@@ -2167,13 +2100,9 @@ const SendToken = () => {
       }
       setIsLoading(false);
 
-      if (result && disableItemCheck(result).disable) {
-        setAgreeRequiredChecks((prev) => ({ ...prev, forToken: false }));
-      }
-
       return result;
     },
-    [wallet, estimateGasOnChain, disableItemCheck, form, t]
+    [wallet, estimateGasOnChain, form, t]
   );
 
   const handleAmountChange = useCallback(() => {
@@ -3360,13 +3289,7 @@ const SendToken = () => {
           <BottomArea
             mostImportantRisks={mostImportantRisks}
             agreeRequiredChecked={agreeRequiredChecked}
-            onCheck={(newVal) => {
-              setAgreeRequiredChecks((prev) => ({
-                ...prev,
-                ...(hasRiskForToAddress && { forToAddress: newVal }),
-                ...(hasRiskForToken && { forToken: newVal }),
-              }));
-            }}
+            onCheck={setRiskChecked}
             currentAccount={currentAccount}
             isSubmitLoading={isSubmitLoading}
             canSubmit={canSubmit}
@@ -3378,11 +3301,6 @@ const SendToken = () => {
                 to: form.getFieldValue('to'),
                 amount: form.getFieldValue('amount'),
               });
-              setAgreeRequiredChecks((prev) => ({
-                ...prev,
-                forToAddress: false,
-                forToken: false,
-              }));
             }}
           />
         </Form>
