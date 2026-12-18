@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { Modal } from 'antd';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { AddrDescResponse } from '@rabby-wallet/rabby-api/dist/types';
 import { query2obj } from '@/ui/utils/url';
@@ -8,7 +8,8 @@ import { useWallet } from '@/ui/utils';
 import { RiskWarningTitle } from '@/ui/component/RiskWarningTitle';
 
 export const useInitCheck = (addressDesc?: AddrDescResponse['desc']) => {
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
   const wallet = useWallet();
   const { t } = useTranslation();
 
@@ -67,7 +68,7 @@ export const useInitCheck = (addressDesc?: AddrDescResponse['desc']) => {
   );
 
   useEffect(() => {
-    const qs = query2obj(history.location.search);
+    const qs = query2obj(location.search);
     const toAddress = qs.to;
     if (!qs.token || !toAddress) {
       checkedRef.current = true;
@@ -104,18 +105,11 @@ export const useInitCheck = (addressDesc?: AddrDescResponse['desc']) => {
             }
           },
           onCancel() {
-            history.goBack();
+            navigate(-1);
           },
         });
         return;
       }
     });
-  }, [
-    history.location.search,
-    addressDesc,
-    checkFn,
-    history,
-    t,
-    wallet.openapi,
-  ]);
+  }, [location.search, addressDesc, checkFn, navigate, t, wallet.openapi]);
 };

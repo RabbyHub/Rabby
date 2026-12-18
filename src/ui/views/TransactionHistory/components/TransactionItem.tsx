@@ -39,6 +39,7 @@ import { supportedDirectSign } from '@/ui/hooks/useMiniApprovalDirectSign';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
 import { usePopupContainer } from '@/ui/hooks/usePopupContainer';
+import styles from './TransactionItem.module.css';
 const isDesktop = getUiType().isDesktop;
 
 export const TransactionItem = ({
@@ -416,7 +417,7 @@ export const TransactionItem = ({
 
   return (
     <div
-      className={clsx('tx-history__item', {
+      className={clsx(styles.item, {
         'opacity-50':
           isCanceled ||
           item.isFailed ||
@@ -424,7 +425,7 @@ export const TransactionItem = ({
           maxGasTx.isWithdrawed,
       })}
     >
-      <div className="tx-history__item--main">
+      <div className={styles.main}>
         <TransactionPendingTag
           item={item}
           onReBroadcast={handleReBroadcast}
@@ -555,12 +556,12 @@ export const TransactionItem = ({
       </div>
       {isPending && item.txs.length > 1 && (
         <div className="px-2 pb-2 pt-0">
-          <div className="tx-history__item--children">
+          <div className={styles.children}>
             <div className="pending-detail">
               {t('page.activities.signedTx.common.pendingDetail')}
               <Tooltip
                 title={t('page.activities.signedTx.tips.pendingDetail')}
-                classNames={{ root: 'pending-detail__tooltip' }}
+                classNames={{ root: styles.pendingDetailTooltip }}
                 autoAdjustOverflow={false}
               >
                 <img
@@ -574,7 +575,7 @@ export const TransactionItem = ({
               .sort((a, b) => b.createdAt - a.createdAt)
               .map((tx, index) => (
                 <div
-                  className={clsx('tx-history__item--children__item', {
+                  className={clsx(styles.childrenItem, {
                     'opacity-50': index >= 1,
                   })}
                   key={tx.hash || tx.reqId || index}

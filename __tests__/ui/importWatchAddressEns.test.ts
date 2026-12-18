@@ -26,12 +26,8 @@ const wallet = {
   clearPageStateCache: jest.fn(),
   setPageStateCache: jest.fn(),
 };
-const history = {
-  location: { pathname: '/import/watch-address' },
-  length: 1,
-  goBack: jest.fn(),
-  replace: jest.fn(),
-};
+const navigate = jest.fn();
+const location = { pathname: '/import/watch-address' };
 const scanListeners = new Set<(data: { address: string }) => void>();
 let formInstance: FormInstance;
 
@@ -77,7 +73,10 @@ function loadImportWatchAddress() {
       },
       Spin: () => React.createElement('span', { role: 'status' }),
     },
-    'react-router-dom': { useHistory: () => history },
+    'react-router': {
+      useNavigate: () => navigate,
+      useLocation: () => location,
+    },
     'react-i18next': { useTranslation: () => ({ t: (key: string) => key }) },
     'ui/component/QRCodeReader': Empty,
     '@ethereumjs/util': { isValidAddress },

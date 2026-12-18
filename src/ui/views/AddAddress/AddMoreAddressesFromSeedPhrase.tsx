@@ -2,8 +2,12 @@ import React from 'react';
 import clsx from 'clsx';
 import { Button, message } from 'antd';
 import { useMemoizedFn } from 'ahooks';
-import { useHistory, useLocation } from 'react-router-dom';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
+import {
+  Location,
+  useNavigate,
+  useLocation,
+  useSearchParams,
+} from 'react-router';
 import { Virtuoso } from 'react-virtuoso';
 import { KEYRING_CLASS } from '@/constant';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
@@ -310,8 +314,8 @@ export const AddMoreAddressesFromSeedPhrase: React.FC<{
   onNavigate?: AddAddressNavigateHandler;
   state?: Record<string, any>;
 }> = ({ isInModal, onNavigate, state: outerState }) => {
-  const history = useHistory();
-  const location = useLocation<AddMoreAddressesState>();
+  const navigate = useNavigate();
+  const location = useLocation() as Location<AddMoreAddressesState>;
   const wallet = useWallet();
   const balanceLoader = React.useMemo(
     () => createAddressBalanceLoader(wallet.openapi),
@@ -325,20 +329,20 @@ export const AddMoreAddressesFromSeedPhrase: React.FC<{
     onNavigate,
   });
 
-  const query = useSearchParams();
+  const [searchParams] = useSearchParams();
   const state = React.useMemo(
     () =>
       ({
         publicKey:
           (outerState as AddMoreAddressesState | undefined)?.publicKey ||
           location.state?.publicKey ||
-          query.publicKey ||
+          searchParams.get('publicKey') ||
           '',
         successState:
           (outerState as AddMoreAddressesState | undefined)?.successState ||
           location.state?.successState,
       } as AddMoreAddressesState),
-    [location.state, outerState, query]
+    [location.state, outerState, searchParams]
   );
 
   const [keyringId, setKeyringId] = React.useState<number | null>(null);
@@ -364,21 +368,18 @@ export const AddMoreAddressesFromSeedPhrase: React.FC<{
         onNavigate('create-address-success', state.successState);
         return;
       }
-      history.push({
-        pathname: CREATE_ADDRESS_SUCCESS_PATH,
-        state: state.successState,
-      });
+      navigate(CREATE_ADDRESS_SUCCESS_PATH, { state: state.successState });
       return;
     }
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
       return;
     }
     if (onNavigate) {
       onNavigate('done');
       return;
     }
-    history.push('/dashboard');
+    navigate('/dashboard');
   });
 
   const loadAccounts = useMemoizedFn(async (params?: SettingData) => {

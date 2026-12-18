@@ -5,8 +5,7 @@ import { TokenEntityDetail, TokenItem } from 'background/service/openapi';
 import clsx from 'clsx';
 import React, { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
+import { useNavigate, useLocation, useSearchParams } from 'react-router';
 import IconUnknown from '@/ui/assets/token-default.svg';
 import { Image } from 'antd';
 import {
@@ -139,10 +138,11 @@ const TokenDetail = ({
 
   const { setVisible } = useCommonPopupView();
 
-  const history = useHistory();
+  const navigate = useNavigate();
   const location = useLocation();
 
-  const { action } = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const action = searchParams.get('action');
 
   const isSwap =
     location.pathname === '/dex-swap' || (action === 'swap' && isDesktop);
@@ -180,17 +180,17 @@ const TokenDetail = ({
       handleInTokenSelect(token);
     } else {
       if (isDesktop) {
-        history.push(
+        navigate(
           `${desktopPathname}?action=send&rbisource=tokendetail&token=${token?.chain}:${token?.id}`
         );
       } else {
-        history.push(
+        navigate(
           `/send-token?rbisource=tokendetail&token=${token?.chain}:${token?.id}`
         );
       }
     }
   }, [
-    history,
+    navigate,
     token,
     isSend,
     handleInTokenSelect,
@@ -203,19 +203,19 @@ const TokenDetail = ({
     setVisible(false);
     onClose?.();
     if (isDesktop) {
-      history.push(
+      navigate(
         `${desktopPathname}?rbisource=tokendetail&action=receive&chain=${
           getChain(token?.chain)?.enum
         }&token=${encodeURIComponent(token?.symbol ?? '')}`
       );
     } else {
-      history.push(
+      navigate(
         `/receive?rbisource=tokendetail&chain=${
           getChain(token?.chain)?.enum
         }&token=${encodeURIComponent(token?.symbol ?? '')}`
       );
     }
-  }, [history, token, desktopPathname, onClose, setVisible]);
+  }, [navigate, token, desktopPathname, onClose, setVisible]);
 
   const gotoBridge = useCallback(() => {
     setVisible(false);
@@ -224,17 +224,17 @@ const TokenDetail = ({
       handleInTokenSelect(token);
     } else {
       if (isDesktop) {
-        history.push(
+        navigate(
           `${desktopPathname}?rbisource=tokendetail&action=bridge&fromChainServerId=${token?.chain}&fromTokenId=${token?.id}`
         );
       } else {
-        history.push(
+        navigate(
           `/bridge?rbisource=tokendetail&fromChainServerId=${token?.chain}&fromTokenId=${token?.id}`
         );
       }
     }
   }, [
-    history,
+    navigate,
     token,
     desktopPathname,
     handleInTokenSelect,
@@ -250,17 +250,17 @@ const TokenDetail = ({
       handleInTokenSelect(token);
     } else {
       if (isDesktop) {
-        history.push(
+        navigate(
           `${desktopPathname}?rbisource=tokendetail&action=swap&chain=${token?.chain}&payTokenId=${token?.id}`
         );
       } else {
-        history.push(
+        navigate(
           `/dex-swap?rbisource=tokendetail&chain=${token?.chain}&payTokenId=${token?.id}`
         );
       }
     }
   }, [
-    history,
+    navigate,
     token,
     isSwap,
     handleInTokenSelect,
@@ -616,7 +616,7 @@ const TokenDetail = ({
                 onClick={() => {
                   setVisible(false);
                   onClose?.();
-                  history.push(
+                  navigate(
                     `/ecology/${DBK_CHAIN_ID}/bridge?activeTab=withdraw`
                   );
                 }}

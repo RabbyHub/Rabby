@@ -4,7 +4,7 @@ import { useWallet } from '@/ui/utils';
 import { obj2query } from '@/ui/utils/url';
 import { useMemoizedFn } from 'ahooks';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import type { AddAddressNavigateHandler } from './shared';
 
 export const CREATE_ADDRESS_SUCCESS_PATH =
@@ -115,7 +115,8 @@ export const useCreateAddressActions = ({
 }: {
   onNavigate?: AddAddressNavigateHandler;
 } = {}) => {
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
   const wallet = useWallet();
   const dispatch = useRabbyDispatch();
   const { t } = useTranslation();
@@ -155,9 +156,8 @@ export const useCreateAddressActions = ({
         return;
       }
 
-      const method = options?.replace ? history.replace : history.push;
-      method({
-        pathname: CREATE_ADDRESS_SUCCESS_PATH,
+      navigate(CREATE_ADDRESS_SUCCESS_PATH, {
+        replace: options?.replace,
         state: nextState,
       });
     }
@@ -174,9 +174,8 @@ export const useCreateAddressActions = ({
         return;
       }
 
-      const method = options?.replace ? history.replace : history.push;
-      method({
-        pathname: IMPORT_ADDRESS_SUCCESS_PATH,
+      navigate(IMPORT_ADDRESS_SUCCESS_PATH, {
+        replace: options?.replace,
         state: nextState,
       });
     }
@@ -189,22 +188,19 @@ export const useCreateAddressActions = ({
         return;
       }
 
-      history.push({
-        pathname: ADD_MORE_ADDRESSES_PATH,
-        state,
-      });
+      navigate(ADD_MORE_ADDRESSES_PATH, { state });
     }
   );
 
   const openBackupSeedPhrasePage = useMemoizedFn(
     (state: BackupSeedPhrasePageState) => {
-      const nextRoute = getBackupSeedPhrasePageRoute({
-        currentPathname: history.location.pathname,
+      const { state: routeState, ...to } = getBackupSeedPhrasePageRoute({
+        currentPathname: location.pathname,
         isInModalFlow: !!onNavigate,
         state,
       });
 
-      history.push(nextRoute);
+      navigate(to, { state: routeState });
 
       if (onNavigate) {
         onNavigate('done');

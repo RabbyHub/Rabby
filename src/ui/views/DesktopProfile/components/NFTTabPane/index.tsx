@@ -17,7 +17,7 @@ import { CreateListingModal } from './components/CreateListingModal';
 import { NFTCardItem } from './components/NFTCardItem';
 import { NFTDetailModal } from './components/NFTDetailModal';
 import { ResultModal } from './components/ResultModal';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { useListenTxReload } from '../../hooks/useListenTxReload';
 import { useTranslation } from 'react-i18next';
 import { EmptyIcon } from '../TokensTabPane/TokenListEmpty';
@@ -28,7 +28,8 @@ export const NFTTabPane: React.FC<{ selectChainId?: string }> = ({
   const { t } = useTranslation();
   const [isAll, setIsAll] = React.useState(false);
 
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const [state, setState] = useSetState<{
     current: {
@@ -262,7 +263,9 @@ export const NFTTabPane: React.FC<{ selectChainId?: string }> = ({
           );
           query.set('action', 'send');
           query.set('sendPageType', 'sendNft');
-          history.replace(`${history.location.pathname}?${query.toString()}`);
+          navigate(`${location.pathname}?${query.toString()}`, {
+            replace: true,
+          });
           setState({
             detailModalVisible: false,
             current: null,

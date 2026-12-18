@@ -5,7 +5,7 @@
  */
 import React from 'react';
 import { act } from 'react';
-import { Route } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { VirtuosoMockContext } from 'react-virtuoso';
 
 import { makeApprovalsFixture } from './fixture';
@@ -108,6 +108,17 @@ async function popupTab(root: ParentNode, label: RegExp) {
 const popupRevokeButton = (root: ParentNode) =>
   findByText(root, 'footer button', /^Revoke/);
 
+// Records the state of each navigation to the batch revoke page.
+const BatchRevokeRoute = ({ routed }: { routed: any[] }) => {
+  const location = useLocation();
+  React.useEffect(() => {
+    if (location.pathname === '/revoke-approvals/batch-revoke') {
+      routed.push(location.state);
+    }
+  }, [location, routed]);
+  return null;
+};
+
 function mountPopup(accountType: string, calls: WalletCall[], routed: any[]) {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const { ManageApprovals } = require('@/ui/views/ManageApprovals');
@@ -117,13 +128,7 @@ function mountPopup(accountType: string, calls: WalletCall[], routed: any[]) {
         React.Fragment,
         null,
         React.createElement(ManageApprovals),
-        React.createElement(Route, {
-          path: '/revoke-approvals/batch-revoke',
-          render: ({ location }: any) => {
-            routed.push(location.state);
-            return null;
-          },
-        })
+        React.createElement(BatchRevokeRoute, { routed })
       )
     ),
     fixture,
@@ -229,20 +234,10 @@ test('popup batch revoke page renders the handed-off list', async () => {
     ManageBatchRevokeApprovals,
     // eslint-disable-next-line @typescript-eslint/no-var-requires
   } = require('@/ui/views/ManageBatchApprovals');
-  const {
-    MemoryRouter,
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-  } = require('react-router-dom');
   const page = await mountPage(
-    React.createElement(
-      MemoryRouter,
-      {
-        initialEntries: [{ pathname: '/revoke-approvals/batch-revoke', state }],
-      },
-      React.createElement(ManageBatchRevokeApprovals)
-    ),
+    React.createElement(ManageBatchRevokeApprovals),
     fixture,
-    '/',
+    { pathname: '/revoke-approvals/batch-revoke', state },
     { accountType: 'HD Key Tree', calls }
   );
   expect(text(page.el)).toMatchSnapshot();

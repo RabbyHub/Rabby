@@ -2,11 +2,10 @@ import { useMemoizedFn } from 'ahooks';
 import { CHAINS_ENUM } from 'consts';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router';
 import { sleep, bindApproval, useApproval, useWallet } from 'ui/utils';
 import { ConnectContent } from './ConnectContent';
 import { EIP6963ProviderInfo, SelectWallet } from './SelectWallet';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { PerpsInviteContent } from './PerpsInviteContent';
 
 interface ConnectProps {
@@ -21,20 +20,20 @@ const Connect = (props: ConnectProps) => {
     params: { icon, origin, name, $ctx },
     approvalId,
   } = props;
-  const { state } = useLocation<{
+  const state = useLocation().state as {
     showChainsModal?: boolean;
-  }>();
+  };
   const { showChainsModal = false } = state ?? {};
   const [, , rejectApproval] = useApproval(bindApproval(approvalId, 'Connect'));
   const { t } = useTranslation();
   const wallet = useWallet();
 
-  const history = useHistory();
+  const navigate = useNavigate();
   const location = useLocation();
-  const query = useSearchParams();
+  const [searchParams] = useSearchParams();
 
   const [isShowSelectWallet, setIsShowSelectWallet] = useState(
-    !!$ctx?.providers?.length && !query.ignoreOtherWallet
+    !!$ctx?.providers?.length && !searchParams.get('ignoreOtherWallet')
   );
 
   const [isShowHyperliquidInvite, setIsShowHyperliquidInvite] = useState(false);
@@ -45,9 +44,9 @@ const Connect = (props: ConnectProps) => {
         if (await wallet.isUnlocked()) {
           setIsShowSelectWallet(false);
         } else {
-          history.replace(
-            `/unlock?from=${encodeURIComponent(location.pathname)}`
-          );
+          navigate(`/unlock?from=${encodeURIComponent(location.pathname)}`, {
+            replace: true,
+          });
         }
         return;
       }

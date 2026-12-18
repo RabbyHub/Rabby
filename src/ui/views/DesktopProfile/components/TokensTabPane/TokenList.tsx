@@ -13,7 +13,7 @@ import { useSticky } from '@/ui/hooks/useSticky';
 import { concatAndSort } from '@/ui/utils/portfolio/tokenUtils';
 import { AbstractPortfolioToken } from '@/ui/utils/portfolio/types';
 import { uniqBy } from 'lodash';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { usePortfolioDisplayTokens } from '@/ui/hooks/useRemovedTokens';
 
 export interface Props {

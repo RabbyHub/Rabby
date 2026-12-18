@@ -37,7 +37,7 @@ import { useTranslation } from 'react-i18next';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
 import { useMemoizedFn, useRequest, useDebounceEffect } from 'ahooks';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
-import { useHistory } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { LowCreditModal } from './LowCreditModal';
 import { SwapTokenItem } from './Token';
 import { BridgeSwitchBtn } from '../../Bridge/Component/BridgeSwitchButton';
@@ -612,7 +612,7 @@ export const Main = () => {
   //   !showLoss;
 
   const [swapDappOpen, setSwapDappOpen] = useState(false);
-  const history = useHistory();
+  const location = useLocation();
 
   const [miniSignLoading, setMiniSignLoading] = useState(false);
   const topUpFormValuesRef = useRef(
@@ -688,7 +688,7 @@ export const Main = () => {
   const persistSwapPageState = useCallback(async () => {
     await wallet.setPageStateCache({
       path: '/swap',
-      search: history.location.search,
+      search: location.search,
       params: {},
       states: {
         chain,
@@ -704,7 +704,7 @@ export const Main = () => {
     });
   }, [
     wallet,
-    history.location.search,
+    location.search,
     chain,
     payToken,
     receiveToken,

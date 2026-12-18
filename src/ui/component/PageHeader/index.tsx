@@ -8,7 +8,7 @@ import clsx from 'clsx';
 import { cn } from '@/ui/utils/cn';
 import React, { ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ReactComponent as RcIconBackNew } from 'ui/assets/back-new.svg';
 import IconBack from 'ui/assets/back.svg';
 import { ReactComponent as RcIconClose } from 'ui/assets/component/close-cc.svg';
@@ -65,7 +65,7 @@ const PageHeader = ({
   onSwitchAccountClick?: () => void;
   onBeforeSwitchAccountChange?: (nextAccount: Account) => void | Promise<void>;
 }) => {
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const { currentAccount } = useSceneAccountInfo();
 
@@ -88,14 +88,14 @@ const PageHeader = ({
           headerClassName
         )}
       >
-        {(forceShowBack || (canBack && history.length > 1)) && (
+        {(forceShowBack || (canBack && window.history.length > 1)) && (
           <div
             className={cn(
               'icon-back-container hit-slop-8 absolute left-0 bottom-0 h-20 cursor-pointer',
               isSwitchAccount && 'top-[50%] [transform:translateY(-50%)]',
               backCn
             )}
-            onClick={onBack || (() => history.goBack())}
+            onClick={onBack || (() => navigate(-1))}
           >
             <ThemeIcon
               src={keepBackLightVersion ? IconBack : RcIconBackNew}
@@ -135,10 +135,10 @@ const PageHeader = ({
             onClick={() => {
               if (onClose) {
                 onClose();
-              } else if (history.length > 1) {
-                history.goBack();
+              } else if (window.history.length > 1) {
+                navigate(-1);
               } else {
-                history.replace('/');
+                navigate('/', { replace: true });
               }
             }}
           />

@@ -12,7 +12,7 @@ import {
   KEYRING_CLASS,
 } from '@/constant';
 import IconSuccess from 'ui/assets/success.svg';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { usePopupContainer } from '@/ui/hooks/usePopupContainer';
 import { UI_TYPE } from '@/constant/ui';
 import { useHandleDeleteHdKeyringAndSimpleKeyringAccount } from '@/ui/hooks/useDeleteHdOrPrivateKeyringAddress';
@@ -33,7 +33,8 @@ export const AddressDelete = ({
   const wallet = useWallet();
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
   const { getContainer } = usePopupContainer();
   const dispatch = useRabbyDispatch();
 
@@ -56,10 +57,10 @@ export const AddressDelete = ({
     });
     setVisible(false);
     if (UI_TYPE.isDesktop) {
-      history.replace(history.location.pathname);
+      navigate(location.pathname, { replace: true });
     } else {
       setTimeout(() => {
-        history.goBack();
+        navigate(-1);
       }, 500);
     }
   };
@@ -82,10 +83,10 @@ export const AddressDelete = ({
         onFinished: () => {
           setVisible(false);
           if (UI_TYPE.isDesktop) {
-            history.replace(history.location.pathname);
+            navigate(location.pathname, { replace: true });
           } else {
             setTimeout(() => {
-              history.goBack();
+              navigate(-1);
             }, 500);
           }
         },

@@ -13,6 +13,7 @@ import IconInfo from 'ui/assets/signature-record/info.svg';
 import { sinceTime } from 'ui/utils';
 import { MempoolList } from './MempoolList';
 import { getParentPopupContainer } from '@/ui/utils/popupContainer';
+import styles from './TransactionPendingTag.module.css';
 
 export const TransactionPendingTag = ({
   item,
@@ -44,7 +45,7 @@ export const TransactionPendingTag = ({
   if (maxGasTx.hash) {
     return (
       <Popover
-        classNames={{ root: 'mempool-list-popover' }}
+        classNames={{ root: styles.mempoolListPopover }}
         placement="bottomLeft"
         arrow={false}
         destroyOnHidden

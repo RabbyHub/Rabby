@@ -5,7 +5,7 @@ import clsx from 'clsx';
 import { CHAINS_ENUM, KEYRING_TYPE } from 'consts';
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import IconDapps from 'ui/assets/dapps.svg';
 import { ReactComponent as RCIconDisconnectCC } from 'ui/assets/dashboard/current-connection/cc-disconnect.svg';
 import IconMetamaskMode from 'ui/assets/metamask-mode-circle.svg';
@@ -31,10 +31,10 @@ export const CurrentConnection = memo((props: CurrentConnectionProps) => {
   const wallet = useWallet();
   const { t } = useTranslation();
   const [site, setSite] = useState<ConnectedSite | null>(null);
-  const { state } = useLocation<{
+  const state = useLocation().state as {
     trigger?: string;
     showChainsModal?: boolean;
-  }>();
+  };
   const { showChainsModal = false, trigger } = state ?? {};
 
   const isEnabledDappAccount = useRabbySelector((s) => {
