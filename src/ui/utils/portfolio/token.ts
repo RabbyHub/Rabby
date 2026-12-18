@@ -78,7 +78,7 @@ export const useTokens = (
   const userAddrRef = useRef('');
   const chainIdRef = useRef<string | undefined>(undefined);
 
-  const abortProcess = useRef<AbortController>();
+  const abortProcess = useRef<AbortController>(undefined);
   const callCountRef = useRef(0);
 
   const isTestnet = useMemo(() => {

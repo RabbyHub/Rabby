@@ -404,7 +404,7 @@ const SignTx = ({
   const securityEngineCtx = useRef<any>(null);
   const logId = useRef('');
   const explainEpochRef = useRef(0);
-  const refreshedPreExecEpochRef = useRef<number>();
+  const refreshedPreExecEpochRef = useRef<number>(undefined);
   const hasRefreshedPreExec =
     refreshedPreExecEpochRef.current === explainEpochRef.current;
   const txRevisionRef = useRef(0);
@@ -719,7 +719,9 @@ const SignTx = ({
   const [tempoCurrentFeeTokenId, setTempoCurrentFeeTokenId] = useState('');
   // Kept with tempoCurrentFeeTokenId: a stored pathUSD preference looks the same
   // as the no-preference default, and only the latter falls back to OUSD.
-  const tempoHasUserFeeTokenPreferenceRef = useRef<boolean | undefined>();
+  const tempoHasUserFeeTokenPreferenceRef = useRef<boolean | undefined>(
+    undefined
+  );
   const [tempoPreferredFeeTokenId, setTempoPreferredFeeTokenId] = useState('');
   const checkTxValueInBalance = useMemo(() => !isTempoChain(chain?.serverId), [
     chain?.serverId,

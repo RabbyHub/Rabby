@@ -197,7 +197,7 @@ export const Main = () => {
     [chain, mevProtection]
   );
 
-  const inputRef = useRef<InputRef>();
+  const inputRef = useRef<InputRef>(undefined);
 
   useLayoutEffect(() => {
     if (payToken?.id) {
@@ -436,7 +436,9 @@ export const Main = () => {
   } = useRequest(buildSwapTxs, {
     manual: true,
   });
-  const runBuildSwapTxsRef = useRef<ReturnType<typeof runBuildSwapTxs>>();
+  const runBuildSwapTxsRef = useRef<ReturnType<typeof runBuildSwapTxs>>(
+    undefined
+  );
   const runBuildSwapTxsKeyRef = useRef('');
   const buildSwapTxsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null

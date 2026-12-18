@@ -10,7 +10,9 @@ import {
 
 export type AmountInputOverflowPosition = 'start' | 'end';
 
-export type AmountInputRef = RefObject<InputRef> | RefObject<HTMLInputElement>;
+export type AmountInputRef =
+  | RefObject<InputRef | null>
+  | RefObject<HTMLInputElement | null>;
 
 type GetAutoSizeAmountFontSizeParams = {
   containerWidth: number;

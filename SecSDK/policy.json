@@ -3348,10 +3348,10 @@
   "@rc-component/util": {
     "enable": true,
     "require": [
-      "@rc-component/util > react-is",
       "is-mobile",
       "react",
-      "react-dom"
+      "react-dom",
+      "react-is"
     ],
     "global": {
       "Element": "r",
@@ -5785,6 +5785,20 @@
       "function-bind"
     ]
   },
+  "hast-util-to-jsx-runtime": {
+    "enable": true,
+    "require": [
+      "comma-separated-tokens",
+      "devlop",
+      "estree-util-is-identifier-name",
+      "hast-util-whitespace",
+      "property-information",
+      "space-separated-tokens",
+      "style-to-object",
+      "unist-util-position",
+      "vfile-message"
+    ]
+  },
   "hdkey": {
     "enable": true,
     "require": [
@@ -6114,12 +6128,6 @@
       "safe-buffer"
     ]
   },
-  "mdast-util-definitions": {
-    "enable": true,
-    "require": [
-      "unist-util-visit"
-    ]
-  },
   "mdast-util-from-markdown": {
     "enable": true,
     "require": [
@@ -6135,13 +6143,19 @@
   "mdast-util-to-hast": {
     "enable": true,
     "require": [
-      "mdast-util-definitions",
-      "mdurl",
-      "unist-builder",
-      "unist-util-generated",
+      "devlop",
+      "mdast-util-to-hast > @ungap/structured-clone",
+      "micromark-util-sanitize-uri",
+      "trim-lines",
       "unist-util-position",
       "unist-util-visit"
     ]
+  },
+  "mdast-util-to-hast > @ungap/structured-clone": {
+    "enable": true,
+    "global": {
+      "structuredClone": "r"
+    }
   },
   "micro-ftch": {
     "enable": true,
@@ -6172,9 +6186,13 @@
       "micromark-util-character",
       "micromark-util-chunked",
       "micromark-util-combine-extensions",
+      "micromark-util-edit-map",
       "micromark-util-resolve-all",
       "micromark-util-subtokenize"
-    ]
+    ],
+    "global": {
+      "TextDecoder": "r"
+    }
   },
   "micromark-core-commonmark": {
     "enable": true,
@@ -6188,6 +6206,7 @@
       "micromark-util-character",
       "micromark-util-chunked",
       "micromark-util-classify-character",
+      "micromark-util-edit-map",
       "micromark-util-html-tag-name",
       "micromark-util-normalize-identifier",
       "micromark-util-resolve-all",
@@ -6243,6 +6262,12 @@
     "require": [
       "decode-named-character-reference",
       "micromark-util-decode-numeric-character-reference"
+    ]
+  },
+  "micromark-util-sanitize-uri": {
+    "enable": true,
+    "require": [
+      "micromark-util-character"
     ]
   },
   "micromark-util-subtokenize": {
@@ -6499,8 +6524,15 @@
   },
   "react": {
     "enable": true,
+    "require": [
+      "process"
+    ],
     "global": {
-      "process": "r"
+      "ErrorEvent": "r",
+      "console": "r",
+      "dispatchEvent": "r",
+      "process": "r",
+      "reportError": "r"
     }
   },
   "react-countup": {
@@ -6520,28 +6552,61 @@
   "react-dom": {
     "enable": true,
     "require": [
+      "process",
       "react",
-      "scheduler"
+      "react-dom > scheduler"
     ],
     "global": {
+      "AbortController": "r",
+      "AbortSignal": "r",
       "AnimationEvent": "r",
+      "CSS": "r",
       "CompositionEvent": "r",
+      "DOMRect": "r",
+      "ErrorEvent": "r",
+      "FormData": "r",
+      "HTMLElement": "r",
       "HTMLIFrameElement": "r",
-      "MSApp": "r",
+      "Node": "r",
       "TextEvent": "r",
       "TransitionEvent": "r",
       "__REACT_DEVTOOLS_GLOBAL_HOOK__": "r",
       "addEventListener": "r",
+      "btoa": "r",
       "clearTimeout": "r",
       "clipboardData": "r",
       "console": "r",
+      "devicePixelRatio": "r",
+      "dispatchEvent": "r",
       "document": "r",
       "event": "r",
+      "getComputedStyle": "r",
+      "innerHeight": "r",
+      "matchMedia": "r",
+      "navigation": "r",
+      "navigator": "r",
       "nodeName": "r",
+      "performance": "r",
       "process": "r",
       "queueMicrotask": "r",
       "removeEventListener": "r",
       "reportError": "r",
+      "requestAnimationFrame": "r",
+      "scrollTo": "r",
+      "scrollX": "r",
+      "scrollY": "r",
+      "setTimeout": "r"
+    }
+  },
+  "react-dom > scheduler": {
+    "enable": true,
+    "global": {
+      "MessageChannel": "r",
+      "clearTimeout": "r",
+      "console": "r",
+      "performance": "r",
+      "process": "r",
+      "setImmediate": "r",
       "setTimeout": "r"
     }
   },
@@ -6580,32 +6645,19 @@
       "setTimeout": "r"
     }
   },
-  "react-is": {
-    "enable": true,
-    "global": {
-      "process": "r"
-    }
-  },
   "react-markdown": {
     "enable": true,
     "require": [
-      "comma-separated-tokens",
-      "hast-util-whitespace",
-      "prop-types",
-      "property-information",
+      "devlop",
+      "hast-util-to-jsx-runtime",
+      "html-url-attributes",
       "react",
-      "react-is",
       "remark-parse",
       "remark-rehype",
-      "space-separated-tokens",
-      "style-to-object",
       "unified",
       "unist-util-visit",
       "vfile"
-    ],
-    "global": {
-      "console": "r"
-    }
+    ]
   },
   "react-resize-detector": {
     "enable": true,
@@ -6753,10 +6805,10 @@
       "d3-shape",
       "lodash",
       "react",
+      "react-is",
       "react-resize-detector",
       "react-smooth",
       "recharts > eventemitter3",
-      "recharts > react-is",
       "recharts-scale",
       "reduce-css-calc",
       "victory-vendor"
@@ -6776,12 +6828,6 @@
       "requestAnimationFrame": "r",
       "setImmediate": "r",
       "setTimeout": "r"
-    }
-  },
-  "recharts > react-is": {
-    "enable": true,
-    "global": {
-      "process": "r"
     }
   },
   "recharts-scale": {
@@ -6903,19 +6949,6 @@
       "es-errors",
       "is-regex"
     ]
-  },
-  "scheduler": {
-    "enable": true,
-    "global": {
-      "MessageChannel": "r",
-      "clearTimeout": "r",
-      "console": "r",
-      "navigator": "r",
-      "performance": "r",
-      "process": "r",
-      "setImmediate": "r",
-      "setTimeout": "r"
-    }
   },
   "scroll-into-view-if-needed": {
     "enable": true,
@@ -7206,8 +7239,8 @@
     "enable": true,
     "require": [
       "bail",
+      "devlop",
       "extend",
-      "is-buffer",
       "is-plain-obj",
       "trough",
       "vfile"
@@ -7296,10 +7329,10 @@
   "vfile": {
     "enable": true,
     "require": [
-      "is-buffer",
       "vfile-message"
     ],
     "global": {
+      "TextDecoder": "r",
       "URL": "r"
     }
   },
