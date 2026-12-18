@@ -22,7 +22,6 @@ import { tokenAmountBn } from '@/ui/utils/token';
 import SkeletonInput from 'antd/es/skeleton/Input';
 import BridgeToTokenSelect from './BridgeToTokenSelect';
 import { useRabbySelector } from '@/ui/store';
-import { useAsync } from 'react-use';
 import { ReactComponent as RcIconWalletCC } from '@/ui/assets/swap/wallet-cc.svg';
 import {
   convert18RawToTokenRaw,
@@ -32,6 +31,7 @@ import { isTempoChain } from '@/utils/tempo';
 import { AutoSizeAmountInput } from '@/ui/component/AutoSizeAmountInput';
 import { useChainGasMarket } from '@/ui/hooks/useChainGasMarket';
 import styles from './BridgeToken.module.css';
+import { useRequest } from 'ahooks';
 
 export const BridgeToken = ({
   type = 'from',
@@ -109,32 +109,40 @@ export const BridgeToken = ({
   ]);
 
   const {
-    value: tempoGasTokenInfo,
+    data: tempoGasTokenData,
+    error: tempoGasTokenError,
     loading: isTempoGasTokenLoading,
-  } = useAsync(async () => {
-    if (
-      !isFromToken ||
-      !chainObj?.id ||
-      !isTempoBridgeChain ||
-      !token?.id ||
-      !userAddress
-    ) {
-      return null;
-    }
+  } = useRequest(
+    async () => {
+      if (
+        !isFromToken ||
+        !chainObj?.id ||
+        !isTempoBridgeChain ||
+        !token?.id ||
+        !userAddress
+      ) {
+        return null;
+      }
 
-    return getGasTokenBalance({
-      wallet,
-      address: userAddress,
-      chainId: chainObj.id,
-    });
-  }, [
-    wallet,
-    userAddress,
-    isFromToken,
-    chainObj?.id,
-    token?.id,
-    isTempoBridgeChain,
-  ]);
+      return getGasTokenBalance({
+        wallet,
+        address: userAddress,
+        chainId: chainObj.id,
+      });
+    },
+    {
+      refreshDeps: [
+        wallet,
+        userAddress,
+        isFromToken,
+        chainObj?.id,
+        token?.id,
+        isTempoBridgeChain,
+      ],
+    }
+  );
+  // Not the previous chain's gas token after a failed fetch.
+  const tempoGasTokenInfo = tempoGasTokenError ? undefined : tempoGasTokenData;
 
   const fromTokenIsTempoFeeToken = useMemo(() => {
     if (

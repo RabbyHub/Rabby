@@ -1,9 +1,8 @@
 import React, { ReactNode, useEffect, useMemo, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAsyncRetry } from 'react-use';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import { Button, Drawer, Modal, Skeleton } from 'antd';
-import { useSize, useDebounceFn, useScroll } from 'ahooks';
+import { useSize, useDebounceFn, useScroll, useRequest } from 'ahooks';
 import { cloneDeep } from 'lodash';
 import { useQuery } from '@tanstack/react-query';
 import { createQueryKey } from '@/ui/query/queryKey';
@@ -392,31 +391,36 @@ const SignTypedData = ({
   });
 
   const {
-    value: parsedResponse,
+    data: parsedResponseData,
     loading,
     error,
-    retry: retryParse,
-  } = useAsyncRetry(async () => {
-    if (isGnosisAccount) {
-      if (!isViewGnosisSafe) {
-        wallet.clearGnosisMessage();
+    refresh: retryParse,
+  } = useRequest(
+    async () => {
+      if (isGnosisAccount) {
+        if (!isViewGnosisSafe) {
+          wallet.clearGnosisMessage();
+        }
       }
-    }
-    if (!isSignTypedDataV1 && normalizedSignTypedData) {
-      const chainId = normalizedSignTypedData?.domain?.chainId;
-      if (isTestnetChainId(chainId)) {
-        return { requestKey, response: null };
+      if (!isSignTypedDataV1 && normalizedSignTypedData) {
+        const chainId = normalizedSignTypedData?.domain?.chainId;
+        if (isTestnetChainId(chainId)) {
+          return { requestKey, response: null };
+        }
+        const response = await wallet.openapi.parseCommon({
+          typed_data: normalizedSignTypedData,
+          user_addr: currentAccount!.address,
+          origin: session.origin,
+        });
+        if (!response) throw new Error('Missing typed-data parse response');
+        return { requestKey, response };
       }
-      const response = await wallet.openapi.parseCommon({
-        typed_data: normalizedSignTypedData,
-        user_addr: currentAccount!.address,
-        origin: session.origin,
-      });
-      if (!response) throw new Error('Missing typed-data parse response');
-      return { requestKey, response };
-    }
-    return { requestKey, response: null };
-  }, [requestKey, isSignTypedDataV1, normalizedSignTypedData]);
+      return { requestKey, response: null };
+    },
+    { refreshDeps: [requestKey, isSignTypedDataV1, normalizedSignTypedData] }
+  );
+  // A failed parse leaves no result, not the previous one.
+  const parsedResponse = error ? undefined : parsedResponseData;
   const typedDataActionData =
     parsedResponse?.requestKey === requestKey ? parsedResponse.response : null;
   const currentPreparedActions =

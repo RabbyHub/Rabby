@@ -1,7 +1,6 @@
 /* eslint "react-hooks/exhaustive-deps": ["error"] */
 /* eslint-enable react-hooks/exhaustive-deps */
 import React, { useState, useRef, useMemo, useLayoutEffect } from 'react';
-import { useAsyncFn } from 'react-use';
 
 import PQueue from 'p-queue';
 
@@ -37,6 +36,7 @@ import {
 import { summarizeRevoke } from '@/utils/approve';
 import { Chain, CHAINS_ENUM } from '@/types/chain';
 import { findChainByServerID } from '@/utils/chain';
+import { useRequest } from 'ahooks';
 
 /**
  * The table gets the window height minus the page chrome above it (200px) and
@@ -119,39 +119,39 @@ export function useApprovalsPage(options?: { chain?: CHAINS_ENUM }) {
     tokenMap: {},
     nftMap: {},
   });
-  const [
-    { loading: loadingMaybeWrong, error },
-    loadApprovals,
-  ] = useAsyncFn(async () => {
-    setIsLoadingOnAsyncFn(true);
+  const { loading: loadingMaybeWrong, error, run: loadApprovals } = useRequest(
+    async () => {
+      setIsLoadingOnAsyncFn(true);
 
-    const openapiClient = wallet.openapi;
+      const openapiClient = wallet.openapi;
 
-    const userAddress = account!.address;
-    const usedChainList = await openapiClient.usedChainList(userAddress);
-    await queueRef.current.clear();
+      const userAddress = account!.address;
+      const usedChainList = await openapiClient.usedChainList(userAddress);
+      await queueRef.current.clear();
 
-    const nextApprovalsData = await fetchApprovalsOnChains({
-      openapi: openapiClient,
-      address: userAddress,
-      chains: usedChainList,
-      queue: queueRef.current,
-      displayFallbacks: true,
-    });
+      const nextApprovalsData = await fetchApprovalsOnChains({
+        openapi: openapiClient,
+        address: userAddress,
+        chains: usedChainList,
+        queue: queueRef.current,
+        displayFallbacks: true,
+      });
 
-    sortTokenOrNFTApprovalsSpenderList(nextApprovalsData.tokenMap);
-    sortTokenOrNFTApprovalsSpenderList(nextApprovalsData.nftMap);
+      sortTokenOrNFTApprovalsSpenderList(nextApprovalsData.tokenMap);
+      sortTokenOrNFTApprovalsSpenderList(nextApprovalsData.nftMap);
 
-    setIsLoadingOnAsyncFn(false);
+      setIsLoadingOnAsyncFn(false);
 
-    setApprovalsData(nextApprovalsData);
+      setApprovalsData(nextApprovalsData);
 
-    return [
-      nextApprovalsData.contractMap,
-      nextApprovalsData.tokenMap,
-      nextApprovalsData.nftMap,
-    ];
-  }, [account?.address]);
+      return [
+        nextApprovalsData.contractMap,
+        nextApprovalsData.tokenMap,
+        nextApprovalsData.nftMap,
+      ];
+    },
+    { manual: true }
+  );
 
   const isLoading = isLoadingOnAsyncFn && loadingMaybeWrong;
 
