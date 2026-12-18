@@ -1087,6 +1087,7 @@ class ProviderController extends BaseController {
           origin,
           $ctx: options?.data?.$ctx,
           isDropFailed: true,
+          isReplacement: !isSpeedUp && !isCancel,
         });
         transactionHistoryService.removeSigningTx(signingTxId!);
         if (hash) {

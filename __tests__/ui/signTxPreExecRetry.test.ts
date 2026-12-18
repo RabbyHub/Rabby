@@ -4,6 +4,12 @@ import { runInNewContext } from 'vm';
 import ts from 'typescript';
 import BigNumber from 'bignumber.js';
 import { isEqual } from 'lodash';
+import { isTxGroupInScope } from '@/utils/preExecScope';
+import { findMaxGasTx } from '@/utils/tx';
+
+jest.mock('@/constant', () => ({
+  INTERNAL_REQUEST_ORIGIN: 'chrome-extension://rabby',
+}));
 
 // Run the real retry pipeline and gas editor without mounting unrelated wallet UI.
 function readCallbacks(file: string, names: string[]) {
@@ -75,11 +81,18 @@ const tx = {
   gas: '0x7530',
 };
 
-function pendingGroup(nonce: number) {
+// A pending Rabby tx of the feature being signed (see `pendingTxScope`).
+function pendingGroup(nonce: number, source = 'swap') {
   return {
     chainId: tx.chainId,
     nonce,
-    txs: [{ rawTx: { ...tx, nonce: `0x${nonce.toString(16)}` } }],
+    $ctx: { ga: { source } },
+    txs: [
+      {
+        rawTx: { ...tx, nonce: `0x${nonce.toString(16)}` },
+        site: { origin: 'chrome-extension://rabby' },
+      },
+    ],
   };
 }
 
@@ -128,6 +141,9 @@ function fixture() {
     PRE_EXEC_RETRY_INTERVAL: 1000,
     getApproval: jest.fn().mockResolvedValue(approval),
     approvalId: approval.id,
+    pendingTxScope: 'swap',
+    isTxGroupInScope,
+    findMaxGasTx,
     wallet: {
       openapi: { preExecTx },
       getTransactionHistory: jest.fn().mockResolvedValue({ pendings: [] }),
@@ -392,4 +408,26 @@ test('schedules one timer after a failed retry resolves and stops at success', a
   expect(preExecTx).toHaveBeenCalledTimes(2);
   expect(context.setTxDetail).toHaveBeenCalledTimes(1);
   expect(context.setTimeout).toHaveBeenCalledTimes(2);
+});
+
+test("a retry replays only the pending txs of the signing tx's feature", async () => {
+  const { context, preExecTx, run } = fixture();
+  context.wallet.getTransactionHistory.mockResolvedValue({
+    pendings: [pendingGroup(3), pendingGroup(2, 'sendToken')],
+  });
+  expect(await run()).toBe(true);
+  expect(preExecTx.mock.calls[0][0].pending_tx_list).toEqual([
+    expect.objectContaining({ nonce: '0x3' }),
+  ]);
+});
+
+test('a retry of a tx without a feature replays no pending tx', async () => {
+  const { context, preExecTx, run } = fixture();
+  context.pendingTxScope = null;
+  context.wallet.getTransactionHistory.mockResolvedValue({
+    pendings: [pendingGroup(3)],
+  });
+  expect(await run()).toBe(true);
+  expect(preExecTx.mock.calls[0][0].pending_tx_list).toEqual([]);
+  expect(context.wallet.getTransactionHistory).not.toHaveBeenCalled();
 });

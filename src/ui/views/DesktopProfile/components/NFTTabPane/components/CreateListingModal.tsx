@@ -47,6 +47,7 @@ import { useListenTxReload } from '../../../hooks/useListenTxReload';
 import { useTranslation } from 'react-i18next';
 import { useNFTListingOrders } from '../hooks/useNFTListingOrders';
 import styles from './CreateListingModal.module.css';
+import { NFT_TRADE_GA } from '@/utils/preExecScope';
 
 const options = [
   {
@@ -559,6 +560,7 @@ export const Content: React.FC<Props> = (props) => {
               const hash = await wallet.sendRequest<string>({
                 method: 'eth_sendTransaction',
                 params: [tx],
+                $ctx: { ga: NFT_TRADE_GA },
               });
               result.push(hash);
               await waitForTxCompleted({

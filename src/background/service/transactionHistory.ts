@@ -17,11 +17,15 @@ import { nanoid } from 'nanoid';
 import { findChain, findChainByID } from '@/utils/chain';
 import { makeTransactionId } from '@/utils/transaction';
 import { getGasDepositTxKey } from '@/utils/history';
+import { getNextNonceOfScope } from '@/utils/preExecScope';
+import type { PendingTxScope } from '@/utils/preExecScope';
 import { sortBy } from 'lodash';
 import {
   checkIsPendingTxGroup,
   checkIsSubmittedTxGroup,
   findMaxGasTx,
+  replaceGroupOwner,
+  restoreGroupOwner,
 } from '@/utils/tx';
 import eventBus from '@/eventBus';
 import { customTestnetService } from './customTestnet';
@@ -48,6 +52,10 @@ export interface TransactionHistoryItem {
   isGasDeposit?: boolean;
   explain?: TransactionGroup['explain'];
   action?: TransactionGroup['action'];
+  /** A new tx that reused the nonce of a pending one, not a speed-up / cancel. */
+  isReplacement?: boolean;
+  /** Only on txs that have owned a replaced group; see `replaceGroupOwner`. */
+  $ctx?: any;
 }
 
 export interface TransactionSigningItem {
@@ -691,6 +699,9 @@ class TxHistory {
     }
     if (this.store.transactions[from][key]) {
       const group = this.store.transactions[from][key];
+      // Only new txs get here; this one never went out, so the group keeps
+      // standing for the pending tx.
+      tx.isReplacement = true;
       group.txs.push(tx);
       this._setStoreTransaction({
         ...this.store.transactions,
@@ -727,6 +738,7 @@ class TxHistory {
     origin,
     $ctx,
     isDropFailed = true,
+    isReplacement = false,
   }: {
     tx: TransactionHistoryItem;
     explain: TransactionGroup['explain'];
@@ -734,6 +746,8 @@ class TxHistory {
     origin: string;
     $ctx?: any;
     isDropFailed?: boolean;
+    /** A new tx rather than a speed-up / cancel of the tx with this nonce. */
+    isReplacement?: boolean;
   }) {
     const nonce = Number(tx.rawTx.nonce);
     const chainId = tx.rawTx.chainId;
@@ -794,6 +808,16 @@ class TxHistory {
       if (isDropFailed && isFailed) {
         addNewTxGroup();
       } else {
+        // A new tx that reused a pending nonce (another feature or a dapp
+        // since the nonce is scoped per feature) replaces that tx on chain,
+        // so the group now stands for it, not for the tx it replaced.
+        if (isReplacement) {
+          replaceGroupOwner(group, tx, {
+            $ctx,
+            explain,
+            action: actionData,
+          });
+        }
         group.txs.push(tx);
         if (group.isSubmitFailed) {
           group.isSubmitFailed = false;
@@ -1386,6 +1410,7 @@ class TxHistory {
         target.txs[index].gasUsed = gasUsed;
       }
     }
+    restoreGroupOwner(target);
     this._setStoreTransaction({
       ...this.store.transactions,
       [normalizedAddress]: {
@@ -1621,10 +1646,25 @@ class TxHistory {
     return null;
   }
 
-  getNonceByChain(address: string, chainId: number) {
+  /**
+   * The next nonce after the local txs of `scope` on the chain, or null when
+   * there are none (see `PendingTxScope`). Only `'all'` also accounts for txs
+   * still on a signing page, which carry no feature.
+   */
+  getNonceByChain(
+    address: string,
+    chainId: number,
+    scope: PendingTxScope = 'all'
+  ) {
+    if (!scope) {
+      return null;
+    }
     const list = Object.values(
       this.store.transactions[address.toLowerCase()] || {}
     );
+    if (scope !== 'all') {
+      return getNextNonceOfScope(list, chainId, scope);
+    }
     const maxNonceTx = maxBy(
       list.filter((item) => {
         const maxGasTx = findMaxGasTx(item.txs);

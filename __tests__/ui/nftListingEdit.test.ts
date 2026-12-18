@@ -100,6 +100,7 @@ describe('NFT listing edits invalidate old authority', () => {
       calcMinReceiveAmount: ({ gross }: { gross: bigint }) => gross,
       verifyCreateListingTypedData: jest.fn(),
       waitForTxCompleted: jest.fn(async () => undefined),
+      NFT_TRADE_GA: { preExecScope: 'nftTrade' },
       wallet: {
         buildCancelNFTListTx: jest.fn(async () => ({ data: 'cancel' })),
         buildSetApprovedForAllTx: jest.fn(async () => ({ data: 'approve' })),
@@ -237,6 +238,12 @@ describe('NFT listing edits invalidate old authority', () => {
       const pending = run();
       for (let i = 0; i < 10; i++) await Promise.resolve();
       expect(context.wallet.sendRequest).toHaveBeenCalledTimes(1);
+      // each tx of the listing follows the ones sent before it
+      expect(context.wallet.sendRequest).toHaveBeenCalledWith(
+        expect.objectContaining({
+          $ctx: { ga: { preExecScope: 'nftTrade' } },
+        })
+      );
       expect(context.waitForTxCompleted).toHaveBeenCalledWith(
         expect.objectContaining({ hash: 'cancel-hash' })
       );
