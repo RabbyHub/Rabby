@@ -209,7 +209,7 @@ export const useStakingPendingActions = ({
       (item) => item.status === 'pending'
     );
     const results = new Map<string, StakingPendingActionStatus>();
-    const minted: string[] = [];
+    const fetched = new Map<string, StakingTxReceipt>();
 
     await Promise.all(
       pending
@@ -225,19 +225,8 @@ export const useStakingPendingActions = ({
               attempts: 1,
               interval: 0,
             });
-            if (!receipt) {
-              return;
-            }
-            receipts.current.set(item.id, receipt);
-            const mintedId =
-              item.action === 'deposit' &&
-              item.poolType === 'univ3' &&
-              !item.positionId
-                ? getMintedUniv3TokenId(receipt, account.address)
-                : '';
-            if (mintedId) {
-              minted.push(mintedId);
-              positions.addMintedPosition(mintedId, item.univ3Range);
+            if (receipt) {
+              fetched.set(item.id, receipt);
             }
           } catch (error) {
             console.error('staking pending action error', error);
@@ -245,6 +234,29 @@ export const useStakingPendingActions = ({
           }
         })
     );
+    // A poll stopped by an account or pool switch must not touch the new
+    // scope's receipts or minted positions.
+    if (stopped()) {
+      return;
+    }
+    const minted: string[] = [];
+    pending.forEach((item) => {
+      const receipt = fetched.get(item.id);
+      if (!receipt) {
+        return;
+      }
+      receipts.current.set(item.id, receipt);
+      const mintedId =
+        item.action === 'deposit' &&
+        item.poolType === 'univ3' &&
+        !item.positionId
+          ? getMintedUniv3TokenId(receipt, account.address)
+          : '';
+      if (mintedId) {
+        minted.push(mintedId);
+        positions.addMintedPosition(mintedId, item.univ3Range);
+      }
+    });
 
     const landed = pending.filter(
       (item) => receipts.current.has(item.id) && !results.has(item.id)
@@ -345,6 +357,10 @@ export const useStakingPendingActions = ({
     if (!hasPending || !key) {
       return;
     }
+    // Receipts are cached per account and pool. The position summary forgets
+    // its minted V3 positions when either changes, so a restored scope reads
+    // its receipts again and replays their mint logs.
+    receipts.current = new Map();
     let stopped = false;
     (async () => {
       while (!stopped) {

@@ -1,7 +1,10 @@
 /* eslint-disable @typescript-eslint/no-var-requires -- jest.mock factories load the shared harness */
+import { act } from 'react';
 import { ERC4626_ABI } from '@rabby-wallet/staking-sdk';
 import { toFunctionSelector } from 'viem';
 import type { Abi } from 'viem';
+
+import { useAccountStore } from '@/ui/state/account';
 
 import {
   USER,
@@ -240,6 +243,47 @@ describe('Staking detail: pending actions', () => {
     expect(storedPendingActions(POOL_ID.UNIV3)).toEqual([]);
     // The card shows the range the deposit chose, not one read back.
     expect(hasText('page.staking.portfolio.priceRange: 0%~+20%')).toBe(true);
+    expect(elementsWithText(SUPPLIED)).toHaveLength(1);
+  });
+
+  test('a V3 mint pending across an account switch still resolves from its mint log', async () => {
+    setupUniv3({ positions: [] });
+    await openDetail(Detail, POOL_ID.UNIV3);
+    await openSheetFrom(DEPOSIT);
+    typeInto(sheetInputs()[0], '1000');
+    await settle(100);
+    await submitSheet(DEPOSIT);
+
+    // The receipt lands before the chain serves the new position, so the
+    // first poll caches the receipt and the action stays pending.
+    landTx({
+      status: '0x1',
+      to: ADDR.V3_NPM,
+      logs: [nftTransfer('0x0', USER, '2001')],
+    });
+    await settle(3_500);
+    expect(hasText(PENDING)).toBe(true);
+
+    const first = useAccountStore.getState().currentAccount;
+    await act(async () => {
+      useAccountStore.setState({
+        currentAccount: {
+          ...first,
+          address: '0x2222222222222222222222222222222222222222',
+        } as any,
+      });
+    });
+    await settle(3_500);
+
+    // The position exists on chain; the backend still does not list it.
+    setupUniv3({ positions: [{ ...V3_WITH_FEES, tokenId: '2001' }] });
+    env.pools[POOL_ID.UNIV3].pool.user_position_indexes = [];
+    await act(async () => {
+      useAccountStore.setState({ currentAccount: first });
+    });
+
+    await waitFor(() => hasText(SUCCEED), { what: 'succeed', timeout: 10_000 });
+    expect(storedPendingActions(POOL_ID.UNIV3)).toEqual([]);
     expect(elementsWithText(SUPPLIED)).toHaveLength(1);
   });
 
