@@ -1,4 +1,5 @@
 import React, {
+  startTransition,
   useCallback,
   useEffect,
   useMemo,
@@ -24,7 +25,6 @@ import {
   StakingPoolCard,
   StakingSkeleton,
   getDisplayChain,
-  getDisplayProtocol,
 } from './components/ListSections';
 import { useStakingFilters } from './hooks/useStakingFilters';
 import { useStakingPools } from './hooks/useStakingPools';
@@ -108,6 +108,9 @@ const Staking = () => {
   const [myHoldingOnly, setMyHoldingOnly] = useState<boolean>(
     initialQueryState.myHoldingOnly
   );
+  const [poolHoldingOnly, setPoolHoldingOnly] = useState<boolean>(
+    initialQueryState.myHoldingOnly
+  );
   const debouncedSearch = useDebouncedValue(search, 300);
 
   const {
@@ -124,7 +127,7 @@ const Staking = () => {
     q: debouncedSearch,
     chainId,
     protocolId,
-    myHoldingOnly,
+    myHoldingOnly: poolHoldingOnly,
     start: 0,
     limit: PAGE_LIMIT,
   });
@@ -228,7 +231,17 @@ const Staking = () => {
 
   const handleMyHoldingOnlyChange = useCallback((checked: boolean) => {
     setMyHoldingOnly(checked);
+    startTransition(() => {
+      setPoolHoldingOnly(checked);
+    });
   }, []);
+
+  const handlePoolSelect = useCallback(
+    (poolId: string) => {
+      navigate(`/staking/detail?pool_id=${encodeURIComponent(poolId)}`);
+    },
+    [navigate]
+  );
 
   return (
     <div className="staking-list-page min-h-screen bg-r-neutral-bg2 text-r-neutral-title1">
@@ -304,7 +317,10 @@ const Staking = () => {
             <Switch
               size="small"
               className="staking-holding-switch"
-              classNames={{ indicator: 'staking-holding-switch-handle' }}
+              classNames={{
+                indicator: 'staking-holding-switch-handle',
+                content: 'staking-holding-switch-content',
+              }}
               checked={myHoldingOnly}
               disabled={!account?.address}
               onChange={handleMyHoldingOnlyChange}
@@ -357,14 +373,15 @@ const Staking = () => {
               <StakingPoolCard
                 key={pool.id}
                 pool={pool}
-                protocol={getDisplayProtocol(pool, protocolMap)}
+                protocolMap={protocolMap}
+                onSelect={handlePoolSelect}
               />
             ))}
           </div>
         ) : (
           <StakingEmpty
             search={debouncedSearch}
-            myHoldingOnly={myHoldingOnly}
+            myHoldingOnly={poolHoldingOnly}
             hasActiveFilter={hasActiveFilter}
           />
         )}
