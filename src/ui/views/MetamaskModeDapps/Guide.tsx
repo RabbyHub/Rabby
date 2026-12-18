@@ -14,6 +14,7 @@ import './style.css';
 import { getOriginFromUrl } from '@/utils';
 import clsx from 'clsx';
 import IconDapps from 'ui/assets/dapps.svg';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 export const MetamaskModeDappsGuide = () => {
   const wallet = useWallet();
@@ -58,7 +59,7 @@ export const MetamaskModeDappsGuide = () => {
         isMetamaskMode: v,
       };
     });
-    runAsync();
+    runAsync().catch(ignoreCancelledError);
   });
 
   return (

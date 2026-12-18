@@ -22,6 +22,7 @@ import { useNFTTradingConfig } from '../hooks/useNFTTradingConfig';
 import { EndTime } from './EndTime';
 import { useNFTListingOrders } from '../hooks/useNFTListingOrders';
 import { useTranslation } from 'react-i18next';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 type Props = ModalProps & {
   nft?: NFTItem;
@@ -504,7 +505,9 @@ const Content: React.FC<Props> = (props) => {
                 <div className="ml-auto text-[15px] leading-[18px] text-r-neutral-foot">
                   {t('page.desktopProfile.nft.detail.ending')}{' '}
                   <EndTime
-                    onEnd={runGetNFTDetail}
+                    onEnd={() => {
+                      runGetNFTDetail().catch(ignoreCancelledError);
+                    }}
                     end={+listingOffer.protocol_data.parameters.endTime}
                   />
                 </div>

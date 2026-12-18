@@ -12,6 +12,7 @@ import {
   useWallet,
 } from '@/ui/utils';
 import { useMount, useRequest } from 'ahooks';
+import { isCancelledError } from '@/ui/utils/cancelledRequest';
 import {
   ALIAS_ADDRESS,
   DEFAULT_GAS_LIMIT_BUFFER,
@@ -508,6 +509,9 @@ export const SignTestnetTx = ({
       });
       setIsReady(true);
     } catch (e) {
+      // Unmounted mid-load, or an edit's explain replaced this one and owns
+      // `isReady` now: nothing failed, so no error modal and no report.
+      if (isCancelledError(e)) return;
       console.error(e);
       if (!customRPCErrorModalRef.current) {
         Modal.error({
@@ -738,10 +742,12 @@ export const SignTestnetTx = ({
         },
       });
     } catch (e) {
+      // A newer edit replaced this explain; it sets `isReady` when it lands.
+      // Setting it here would enable signing beside a stale preview.
+      if (isCancelledError(e)) return;
       console.error(e);
-    } finally {
-      setIsReady(true);
     }
+    setIsReady(true);
   };
 
   const handleCancel = () => {

@@ -16,6 +16,7 @@ import { Emtpy } from './components/Empty';
 import { useNavigate, useLocation } from 'react-router';
 import { sortBy } from 'lodash';
 import clsx from 'clsx';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 type CustomTestnetState = {
   isShowModal: boolean;
@@ -164,7 +165,9 @@ export const CustomTestnet = ({
               key={item.id}
               className="bg-r-neutral-card1"
               onEdit={handleEditClick}
-              onRemove={handleRemoveClick}
+              onRemove={(item) => {
+                handleRemoveClick(item).catch(ignoreCancelledError);
+              }}
               editable
             />
           ))}
@@ -202,7 +205,9 @@ export const CustomTestnet = ({
             },
           });
         }}
-        onConfirm={handleConfirm}
+        onConfirm={() => {
+          handleConfirm().catch(ignoreCancelledError);
+        }}
       />
     </div>
   );

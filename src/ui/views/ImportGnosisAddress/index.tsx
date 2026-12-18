@@ -15,6 +15,7 @@ import './style.css';
 import { safeJSONParse } from '@/utils';
 import { UI_TYPE } from '@/constant/ui';
 import { twMerge } from 'tailwind-merge';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 const ImportGnosisAddress: React.FC<{
   isInModal?: boolean;
@@ -155,7 +156,7 @@ const ImportGnosisAddress: React.FC<{
                 setErrorMessage(t('page.importSafe.error.invalid'));
                 return;
               }
-              runAsync(value);
+              runAsync(value).catch(ignoreCancelledError);
             }}
           >
             <Form.Item
@@ -228,12 +229,12 @@ const ImportGnosisAddress: React.FC<{
           size="large"
           className="w-full h-[44px]"
           disabled={loading || !!errorMessage || !chainList?.length}
-          onClick={() =>
+          onClick={() => {
             handleNext(
               form.getFieldValue('address'),
               (chainList || []).map((chain) => chain.network)
-            )
-          }
+            ).catch(ignoreCancelledError);
+          }}
         >
           {t('global.next')}
         </Button>

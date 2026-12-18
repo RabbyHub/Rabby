@@ -72,6 +72,7 @@ import { useAddressInfo } from '@/ui/hooks/useAddressInfo';
 import { useInitCheck } from './useInitCheck';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 import {
   DirectSubmitProvider,
   supportedDirectSign,
@@ -3076,7 +3077,9 @@ const SendToken = () => {
         <Form
           form={form}
           className="send-token-form pt-[4px]"
-          onFinish={handleSubmit}
+          onFinish={(values) =>
+            handleSubmit(values).catch(ignoreCancelledError)
+          }
           onValuesChange={handleFormValuesChange}
           initialValues={initialFormValues}
         >
@@ -3302,7 +3305,7 @@ const SendToken = () => {
               await handleSubmit({
                 to: form.getFieldValue('to'),
                 amount: form.getFieldValue('amount'),
-              });
+              }).catch(ignoreCancelledError);
             }}
           />
         </Form>
