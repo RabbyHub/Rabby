@@ -241,6 +241,7 @@ import {
 import { nftDbService } from '@/db/services/nftDbService';
 import { BALANCE_SYNC_SCENE, CACHE_VALID_DURATION } from '@/db/constants';
 import { assertGasAccountSignText } from '@/utils/gasAccount';
+import type { AntiPhishingMark } from '@/utils/antiPhishingMark';
 import {
   BalanceCacheData,
   normalizeBalanceCacheData,
@@ -6679,6 +6680,10 @@ export class WalletController extends BaseController {
   };
   getPerpsInviteConfig = perpsService.getInviteConfig;
   setPerpsInviteConfig = perpsService.setInviteConfig;
+
+  getAntiPhishingMark = () => preferenceService.getAntiPhishingMark();
+  setAntiPhishingMark = (mark: AntiPhishingMark) =>
+    preferenceService.setAntiPhishingMark(mark);
 
   /* Perps float widget RPC */
   getPerpsWidgetEnabled = () => preferenceService.getPerpsWidgetEnabled();

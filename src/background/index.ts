@@ -356,7 +356,8 @@ browser.runtime.onConnect.addListener((port) => {
     port.name === 'popup' ||
     port.name === 'notification' ||
     port.name === 'tab' ||
-    port.name === 'desktop'
+    port.name === 'desktop' ||
+    port.name === 'terminal'
   ) {
     const ownUrl = browser.runtime.getURL('/'); // chrome-extension://<id>/
     const senderUrl = port.sender?.url ?? '';

@@ -16,11 +16,14 @@ export const useBrandIcon = ({
   brandName,
   type,
   forceLight,
+  darkTheme,
 }: {
   address: string;
   brandName: string;
   type: string;
   forceLight?: boolean;
+  /** For a page with a fixed theme; otherwise the user's theme setting. */
+  darkTheme?: boolean;
 }) => {
   const brandIcon = useWalletConnectIcon({
     address,
@@ -28,7 +31,8 @@ export const useBrandIcon = ({
     type,
   });
 
-  const { isDarkTheme } = useThemeMode();
+  const { isDarkTheme: isDarkThemeSetting } = useThemeMode();
+  const isDarkTheme = darkTheme ?? isDarkThemeSetting;
 
   const { accountsList } = useRabbySelector(
     useShallow((s) => ({

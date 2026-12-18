@@ -2639,7 +2639,8 @@
           "perpsPositions_other": "{{count}} Positions",
           "dragTip": "Long-press feature to reorder",
           "convertDust": "Convert Dust",
-          "staking": "Staking"
+          "staking": "Staking",
+          "terminal": "Secure Terminal"
         },
         "comingSoon": "Coming soon",
         "soon": "Soon",
@@ -4623,6 +4624,149 @@
       },
       "approvalsCount": "{{count}} approvals",
       "approvalsCount_one": "{{count}} approval"
+    },
+    "terminal": {
+      "brand": "Secure Terminal",
+      "addressSwitcher": {
+        "label": "Switch address",
+        "trigger": "Switch address, current: {{name}}",
+        "pin": "Pin {{name}}",
+        "unpin": "Unpin {{name}}"
+      },
+      "network": {
+        "trigger": "Switch network, current: {{name}}",
+        "title": "Select network",
+        "order": "Network sort order",
+        "popularity": "By popularity",
+        "balance": "By asset balance",
+        "close": "Close network selector",
+        "search": "Search by network name, symbol, or chain ID",
+        "noResults": "No matching networks",
+        "pin": "Pin {{name}}",
+        "unpin": "Unpin {{name}}"
+      },
+      "nav": {
+        "label": "Wallet navigation",
+        "assets": "Assets",
+        "trade": "Trading",
+        "perps": "Perps",
+        "security": "Security",
+        "dapps": "Websites",
+        "more": "More",
+        "addAddress": "Add address",
+        "deposit": "Deposit"
+      },
+      "mark": {
+        "title": "Anti-phishing mark",
+        "description": "Fake websites can't show this mark. If it's missing or different, leave the page.",
+        "close": "Close",
+        "phrase": "Mark phrase",
+        "phrasePlaceholder": "Optional, up to {{count}} characters",
+        "shape": "Mark shape",
+        "tone": "Mark color",
+        "save": "Save mark",
+        "saveFailed": "Couldn't save the mark. Try again.",
+        "openFromToolbar": "Open Rabby from your browser's toolbar to check this mark.",
+        "shapes": {
+          "pentagon": "Pentagon",
+          "diamond": "Diamond",
+          "circle": "Circle",
+          "triangle": "Triangle",
+          "square": "Square",
+          "star": "Star"
+        },
+        "tones": {
+          "purple": "Purple",
+          "blue": "Blue",
+          "green": "Green",
+          "orange": "Orange",
+          "pink": "Pink",
+          "teal": "Teal"
+        }
+      },
+      "assets": {
+        "balance": "Total Balance",
+        "shortcuts": "Shortcuts",
+        "tokens": "Tokens & DeFi",
+        "history": "Transaction History"
+      },
+      "dapps": {
+        "directory": "Website directory",
+        "search": "Search websites",
+        "collapse": "Collapse website list",
+        "expand": "Expand website list",
+        "pinned": "Pinned",
+        "pin": "Pin {{name}}",
+        "unpin": "Unpin {{name}}",
+        "noResults": "No matching websites",
+        "categories": {
+          "swapsBridges": "Swaps & Bridges",
+          "stakingLending": "Staking & Lending",
+          "liquidityPools": "Liquidity Pools",
+          "assetManagement": "Asset Management",
+          "paymentsStreaming": "Payments & Streaming",
+          "yieldMarkets": "Yield Markets",
+          "approvalsSecurity": "Approvals & Security",
+          "nftMarketplaces": "NFT Marketplaces",
+          "identityCredentials": "Identity & Credentials"
+        },
+        "details": "Website details",
+        "guardMode": "Guard Mode",
+        "signatures": "Signature Requests",
+        "signaturesPlaceholder": "Signature requests from this website will be listed here.",
+        "close": "Close {{name}}",
+        "frameTitle": "{{name}} website",
+        "siteSwitch": "{{name}}'s address and network",
+        "overview": {
+          "description": "Select a website from the list to open it in an isolated frame.",
+          "domainTitle": "Check the domain",
+          "domainBody": "The first tab shows the website's domain. Guard Mode shows the origin of the page in the frame.",
+          "restrictionsTitle": "No pop-ups or redirects",
+          "restrictionsBody": "The frame cannot open new windows or take this tab to another page."
+        },
+        "facts": {
+          "origin": "Embedded origin",
+          "isolation": "Isolation",
+          "isolationValue": "Isolated sandbox",
+          "newWindows": "Opening new windows",
+          "redirects": "Redirecting this tab",
+          "blocked": "Blocked",
+          "category": "Category",
+          "url": "Website URL",
+          "open": "Open official website"
+        }
+      },
+      "trade": {
+        "label": "Trading tools",
+        "swap": "Swap",
+        "bridge": "Bridge",
+        "dust": "Dust Conversion",
+        "wrap": "Wrap"
+      },
+      "security": {
+        "label": "Security tools",
+        "signatures": "Signature Requests",
+        "transferSettings": "Transfer Settings",
+        "approvals": "Approvals",
+        "delegations": "EIP-7702 Delegations",
+        "quantumMigration": "Quantum Migration"
+      },
+      "more": {
+        "label": "Tools directory",
+        "settings": "Settings",
+        "addWallet": "Add wallet",
+        "addresses": "Manage addresses",
+        "multisig": "Safe Multisig",
+        "gasTopUp": "Gas top-up",
+        "autoLock": "Auto lock time",
+        "changePassword": "Change password",
+        "language": "Language",
+        "currency": "Display currency",
+        "support": "Contact support",
+        "connectedSites": "Connected websites",
+        "networks": "Supported networks",
+        "preferences": "Extension preferences"
+      }
     }
   },
   "component": {
