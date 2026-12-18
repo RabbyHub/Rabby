@@ -30,7 +30,7 @@ export const useNFTCollections = (
 ) => {
   const { preferCacheOnExists = false, visible = true } = options || {};
   const wallet = useWallet();
-  const abortProcess = useRef<AbortController>();
+  const abortProcess = useRef<AbortController>(undefined);
   const userAddrRef = useRef('');
 
   const [collections, setCollections] = useSafeState<CollectionList[]>([]);

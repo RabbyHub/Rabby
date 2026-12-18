@@ -182,7 +182,7 @@ export const KeystoneWiredWaiting: React.FC<IKeystoneWaitingProps> = ({
   }, [statusProp, t]);
 
   // Retry once per transient USB error.
-  const autoRetriedErrorRef = useRef<Error>();
+  const autoRetriedErrorRef = useRef<Error>(undefined);
   useEffect(() => {
     if (loading || !error || !shouldAutoRetry) return;
     if (autoRetriedErrorRef.current === error) return;
@@ -213,7 +213,7 @@ export const KeystoneWiredWaiting: React.FC<IKeystoneWaitingProps> = ({
     handleSuccess(ur.cbor.toString('hex'));
   });
 
-  const handledValueRef = useRef<unknown>();
+  const handledValueRef = useRef<unknown>(undefined);
   useEffect(() => {
     if (!value?.payload || handledValueRef.current === value) return;
     // Same gate as before: never submit while loading, failed, or already done.

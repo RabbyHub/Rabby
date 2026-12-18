@@ -87,7 +87,7 @@
       }
     }
   },
-  "node_modules/react-dom/cjs/react-dom.development.js": {
+  "node_modules/react-dom/cjs/react-dom-client.development.js": {
     "global": {
       "allow": {
         "HTMLIFrameElement": "r",
@@ -383,7 +383,7 @@
       "disallow": []
     }
   },
-  "node_modules/react-dom/cjs/react-dom.production.min.js": {
+  "node_modules/react-dom/cjs/react-dom-client.production.js": {
     "global": {
       "allow": {
         "HTMLIFrameElement": "r",

@@ -403,7 +403,7 @@ export const useGasAccountDiscovery = ({
         EMPTY_ACCOUNTS_WITH_BALANCE,
     }))
   );
-  const autoLoginAttemptedAddress = useRef<string>();
+  const autoLoginAttemptedAddress = useRef<string>(undefined);
   const { login } = useGasAccountMethods();
 
   const refreshDiscovery = useCallback(
@@ -722,8 +722,8 @@ export const useGasAccountHistory = () => {
   const [loadingMore, setLoadingMore] = useState(false);
   const requestVersionRef = useRef(0);
   const pendingPollCountRef = useRef(0);
-  const txListRef = useRef<HistoryTxList>();
-  const historyAccountIdRef = useRef<string>();
+  const txListRef = useRef<HistoryTxList>(undefined);
+  const historyAccountIdRef = useRef<string>(undefined);
 
   useEffect(() => {
     txListRef.current = txList;
