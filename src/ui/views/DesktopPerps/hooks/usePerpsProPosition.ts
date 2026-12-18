@@ -134,38 +134,36 @@ export const usePerpsProPosition = () => {
   };
 
   // Generic error handler wrapper
-  const withErrorHandler = useMemoizedFn(
-    async <T, P>(
-      operation: (params: P) => Promise<T>,
-      params: P,
-      errorMessage: string
-    ): Promise<T | undefined> => {
-      try {
-        await handleActionApproveStatus();
-        return await operation(params);
-      } catch (error) {
-        const isExpired = await judgeIsUserAgentIsExpired(error?.message || '');
-        if (isExpired) {
-          return;
-        }
-        // builder fee not approved yet — flag for re-prompt, skip Sentry.
-        if (isBuilderFeeNotApprovedError(error?.message)) {
-          dispatch.perps.setAccountNeedApproveBuilderFee(true);
-          perpsToast.error({
-            title: 'Builder fee not approved',
-            description: 'Please try again',
-          });
-          return;
-        }
-        console.error('PERPS', errorMessage, error);
-        perpsToast.error({
-          title: errorMessage,
-          description: error?.message?.toString() || 'unknown error',
-        });
-        capturePerpsError(errorMessage, error, { params });
+  const withErrorHandler = async <T, P>(
+    operation: (params: P) => Promise<T>,
+    params: P,
+    errorMessage: string
+  ): Promise<T | undefined> => {
+    try {
+      await handleActionApproveStatus();
+      return await operation(params);
+    } catch (error) {
+      const isExpired = await judgeIsUserAgentIsExpired(error?.message || '');
+      if (isExpired) {
+        return;
       }
+      // builder fee not approved yet — flag for re-prompt, skip Sentry.
+      if (isBuilderFeeNotApprovedError(error?.message)) {
+        dispatch.perps.setAccountNeedApproveBuilderFee(true);
+        perpsToast.error({
+          title: 'Builder fee not approved',
+          description: 'Please try again',
+        });
+        return;
+      }
+      console.error('PERPS', errorMessage, error);
+      perpsToast.error({
+        title: errorMessage,
+        description: error?.message?.toString() || 'unknown error',
+      });
+      capturePerpsError(errorMessage, error, { params });
     }
-  );
+  };
 
   const handleOpenMarketOrder = useMemoizedFn(
     async (params: {
