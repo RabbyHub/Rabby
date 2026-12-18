@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Copy } from 'ui/component';
 import { useWallet } from 'ui/utils';
 import { InfoCircleOutlined } from '@ant-design/icons';
-import QRCode from 'qrcode.react';
+import { QRCodeCanvas } from 'qrcode.react';
 import { Button } from 'antd';
 import { useNavigate, useLocation } from 'react-router';
 import IconCopy from 'ui/assets/component/icon-copy.svg';
@@ -75,11 +75,11 @@ const AddressBackupPrivateKey: React.FC<{
             {t('page.backupPrivateKey.clickToShowQr')}
           </p>
         </div>
-        <QRCode
+        <QRCodeCanvas
           value={data}
           size={180}
           style={masked ? { filter: 'blur(3px)' } : {}}
-        ></QRCode>
+        ></QRCodeCanvas>
       </div>
       <div className="private-key relative mb-[24px] h-[80px] p-12 overflow-auto break-words rounded-[6px] bg-r-neutral-card1 text-r-neutral-body font-normal text-14 leading-[20px]">
         {!isShowPrivateKey ? (
