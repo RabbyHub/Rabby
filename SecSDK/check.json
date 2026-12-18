@@ -184,6 +184,7 @@
   "CustomEvent": [
     "^@rabby-wallet/page-provider$",
     "^@sentry/utils$",
+    "^ahooks$",
     "^dexie$"
   ],
   "DEBUG_LOGGER_STORAGE_KEY": ["^@onekeyfe/hd-web-sdk$"],
@@ -1123,6 +1124,7 @@
   ],
   "dispatchEvent": [
     "^@rabby-wallet/page-provider$",
+    "^ahooks$",
     "^dexie$",
     "^react$",
     "^react-dom$"

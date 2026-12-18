@@ -8217,10 +8217,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/js-cookie@npm:^2.2.6, @types/js-cookie@npm:^2.x.x":
-  version: 2.2.7
-  resolution: "@types/js-cookie@npm:2.2.7"
-  checksum: 10c0/29196c6829982b5efa79117122a7d62cf4bc2f6397ce8eac1539319ff5dce3b44b2d86f2ac064f2ed3488fb24439358f24af6914fde5c5c4bab9a85728a13a6f
+"@types/js-cookie@npm:^3.0.0, @types/js-cookie@npm:^3.0.6":
+  version: 3.0.6
+  resolution: "@types/js-cookie@npm:3.0.6"
+  checksum: 10c0/173afaf5ea9d86c22395b9d2a00b6adb0006dcfef165d6dcb0395cdc32f5a5dcf9c3c60f97194119963a15849b8f85121e1ae730b03e40bc0c29b84396ba22f9
   languageName: node
   linkType: hard
 
@@ -9810,30 +9810,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ahooks-v3-count@npm:^1.0.0":
-  version: 1.0.0
-  resolution: "ahooks-v3-count@npm:1.0.0"
-  checksum: 10c0/dd091b6a6d3b4ea099152e7d2d8631977e5ba7b9168e90ab8a8c4e812253c44a8b0fa7f9159100f40b1b6c3cc7f8944de98670c73a02dd8a395655af10b5690e
-  languageName: node
-  linkType: hard
-
-"ahooks@npm:3.7.8":
-  version: 3.7.8
-  resolution: "ahooks@npm:3.7.8"
+"ahooks@npm:3.9.7":
+  version: 3.9.7
+  resolution: "ahooks@npm:3.9.7"
   dependencies:
     "@babel/runtime": "npm:^7.21.0"
-    "@types/js-cookie": "npm:^2.x.x"
-    ahooks-v3-count: "npm:^1.0.0"
+    "@types/js-cookie": "npm:^3.0.6"
     dayjs: "npm:^1.9.1"
     intersection-observer: "npm:^0.12.0"
-    js-cookie: "npm:^2.x.x"
+    js-cookie: "npm:^3.0.5"
     lodash: "npm:^4.17.21"
+    react-fast-compare: "npm:^3.2.2"
     resize-observer-polyfill: "npm:^1.5.1"
     screenfull: "npm:^5.0.0"
     tslib: "npm:^2.4.1"
   peerDependencies:
-    react: ^16.8.0 || ^17.0.0 || ^18.0.0
-  checksum: 10c0/d40e39ce12408d5f7cf10b1d445e72348d1d7276b5a27478a6cbe94629d75533e21e71b9b33a603c76d6022569ffebf1d77b8f6c9388a0516a84b95f0a24bd60
+    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+  checksum: 10c0/52d04d7aec85c582190c3ec01b0f94a6f39995a208d6c4687ef62e0b3e3ddaded168fec1fe78fb99249ac55563fd288afef05243d4e2d217ca8bfc9f6ae70a64
   languageName: node
   linkType: hard
 
@@ -16429,10 +16423,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"js-cookie@npm:^2.2.1, js-cookie@npm:^2.x.x":
-  version: 2.2.1
-  resolution: "js-cookie@npm:2.2.1"
-  checksum: 10c0/ee67fc0f8495d0800b851910b5eb5bf49d3033adff6493d55b5c097ca6da46f7fe666b10e2ecb13cfcaf5b88d71c205ce00a7e646de791689bfd053bbb36a376
+"js-cookie@npm:^3.0.0, js-cookie@npm:^3.0.5":
+  version: 3.0.8
+  resolution: "js-cookie@npm:3.0.8"
+  checksum: 10c0/421912a4a55535bda32b3059835864e1182c3af5b4516df00a060edc1fa5a53d38bb8d5a91d5d305e396206f4fd11e829f17850aa5aa8164118c04d8ebf1ff5d
   languageName: node
   linkType: hard
 
@@ -17113,19 +17107,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lottie-react@npm:2.4.0":
-  version: 2.4.0
-  resolution: "lottie-react@npm:2.4.0"
+"lottie-react@npm:2.4.2":
+  version: 2.4.2
+  resolution: "lottie-react@npm:2.4.2"
   dependencies:
-    lottie-web: "npm:^5.10.2"
+    lottie-web: "npm:^5.13.0"
   peerDependencies:
-    react: ^16.8.0 || ^17.0.0 || ^18.0.0
-    react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0
-  checksum: 10c0/5c0ef3f1832b21232fe6826cc021cd90bb0e3c9d63f1047031ce77a0992092f8712b6f3a6aeeaa0f410d918ca557df160b1c776399f69b498c560273767befe0
+    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+  checksum: 10c0/ef893073be335f8a1fc24fd49ab40db0a63722e6fd257c2d5f1e9b5853895cda708cd5293d8d6174fe0bf6057c09ca1762b21aacf193f71ef9b8a07fc02e41eb
   languageName: node
   linkType: hard
 
-"lottie-web@npm:^5.10.2":
+"lottie-web@npm:^5.13.0":
   version: 5.13.0
   resolution: "lottie-web@npm:5.13.0"
   checksum: 10c0/b463ad462169df3f7e04b7f3716274e269842554f1d72b8303ca7245628f2512982a59ae31698b3d57fbcda886228ae160fcb2aa518c6cecd8a95974db2458ee
@@ -17944,7 +17938,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"nano-css@npm:^5.3.1":
+"nano-css@npm:^5.6.2":
   version: 5.6.2
   resolution: "nano-css@npm:5.6.2"
   dependencies:
@@ -19388,12 +19382,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"qrcode.react@npm:3.1.0":
-  version: 3.1.0
-  resolution: "qrcode.react@npm:3.1.0"
+"qrcode.react@npm:4.2.0":
+  version: 4.2.0
+  resolution: "qrcode.react@npm:4.2.0"
   peerDependencies:
-    react: ^16.8.0 || ^17.0.0 || ^18.0.0
-  checksum: 10c0/af183e99ecaad90f7ef14bd027510ae7866935693c53ccf81b172438abbbf7f29c283c5dc7c2141b420d2413960b8f8dca8d9949646475afe669ed638e8fb722
+    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+  checksum: 10c0/68c691d130e5fda2f57cee505ed7aea840e7d02033100687b764601f9595e1116e34c13876628a93e1a5c2b85e4efc27d30b2fda72e2050c02f3e1c4e998d248
   languageName: node
   linkType: hard
 
@@ -19540,7 +19534,7 @@ __metadata:
     "@zumer/snapdom": "npm:2.12.0"
     "@zxing/browser": "npm:0.0.10"
     "@zxing/library": "npm:0.8.0"
-    ahooks: "npm:3.7.8"
+    ahooks: "npm:3.9.7"
     antd: "npm:6.7.1"
     archiver: "npm:7.0.1"
     axios: "npm:0.35.0"
@@ -19584,7 +19578,7 @@ __metadata:
     koa-compose: "npm:4.1.0"
     lightweight-charts: "npm:5.0.8"
     lodash: "npm:4.18.1"
-    lottie-react: "npm:2.4.0"
+    lottie-react: "npm:2.4.2"
     lru-cache: "npm:6.0.0"
     minimizer-webpack-plugin: "npm:5.13.0"
     multiformats: "npm:13.3.2"
@@ -19598,7 +19592,7 @@ __metadata:
     postcss-nested: "npm:5.0.5"
     prettier: "npm:2.2.1"
     process: "npm:0.11.10"
-    qrcode.react: "npm:3.1.0"
+    qrcode.react: "npm:4.2.0"
     raw-loader: "npm:4.0.2"
     react: "npm:19.3.1"
     react-countup: "npm:6.5.0"
@@ -19609,7 +19603,7 @@ __metadata:
     react-refresh: "npm:0.18.0"
     react-refresh-typescript: "npm:2.0.11"
     react-router: "npm:7.18.7"
-    react-use: "npm:17.2.4"
+    react-use: "npm:17.6.1"
     react-virtuoso: "npm:4.18.22"
     recharts: "npm:2.7.1"
     reflect-metadata: "npm:0.1.13"
@@ -19734,6 +19728,13 @@ __metadata:
   peerDependencies:
     react: ^18.3.1
   checksum: 10c0/a752496c1941f958f2e8ac56239172296fcddce1365ce45222d04a1947e0cc5547df3e8447f855a81d6d39f008d7c32eab43db3712077f09e3f67c4874973e85
+  languageName: node
+  linkType: hard
+
+"react-fast-compare@npm:^3.2.2":
+  version: 3.2.4
+  resolution: "react-fast-compare@npm:3.2.4"
+  checksum: 10c0/6c6bc7e091b12a15b685182943d8427147916faf3f19686ba9fbd8118a0a5c79d4f84e6da2c25bbfb9fd385ffa837034aff0971899a405a61e1c7f814dc7c5d6
   languageName: node
   linkType: hard
 
@@ -19909,17 +19910,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-use@npm:17.2.4":
-  version: 17.2.4
-  resolution: "react-use@npm:17.2.4"
+"react-use@npm:17.6.1":
+  version: 17.6.1
+  resolution: "react-use@npm:17.6.1"
   dependencies:
-    "@types/js-cookie": "npm:^2.2.6"
+    "@types/js-cookie": "npm:^3.0.0"
     "@xobotyi/scrollbar-width": "npm:^1.9.5"
     copy-to-clipboard: "npm:^3.3.1"
     fast-deep-equal: "npm:^3.1.3"
     fast-shallow-equal: "npm:^1.0.0"
-    js-cookie: "npm:^2.2.1"
-    nano-css: "npm:^5.3.1"
+    js-cookie: "npm:^3.0.0"
+    nano-css: "npm:^5.6.2"
     react-universal-interface: "npm:^0.6.2"
     resize-observer-polyfill: "npm:^1.5.1"
     screenfull: "npm:^5.1.0"
@@ -19928,9 +19929,9 @@ __metadata:
     ts-easing: "npm:^0.2.0"
     tslib: "npm:^2.1.0"
   peerDependencies:
-    react: ^16.8.0  || ^17.0.0
-    react-dom: ^16.8.0  || ^17.0.0
-  checksum: 10c0/911ede8ead550576ad03de4ee72c28dd02151b2190722671b721c48f9031fe682691114027cf74fe51557e1ecd4b25da1fc1c8c8284313395aa1d38a90b3732c
+    react: "*"
+    react-dom: "*"
+  checksum: 10c0/8b3babd9f7db14624e172d22c2fb30f091d785e97d0aed84e47e52a3ca8dbdc0c094ab797bbd0e754ff2f92be82357c7a46e08dbc85244edfefa21475f760cdf
   languageName: node
   linkType: hard
 
