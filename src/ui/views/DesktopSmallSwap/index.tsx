@@ -30,6 +30,7 @@ import {
 import { useBatchSwapTask } from './hooks/useBatchSwapTask';
 import { useLocation } from 'react-router';
 import { reportWebPageView } from '@/ui/utils/ga-event';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 const DesktopSmallSwapContent: React.FC = () => {
   const dispatch = useRabbyDispatch();
@@ -66,7 +67,7 @@ const DesktopSmallSwapContent: React.FC = () => {
   );
 
   useEffect(() => {
-    fetchChainList();
+    fetchChainList().catch(ignoreCancelledError);
   }, [currentAccount?.address, fetchChainList]);
 
   const chainList = useLiveQuery(() => {
@@ -185,7 +186,7 @@ const DesktopSmallSwapContent: React.FC = () => {
 
   const handleRefresh = useMemoizedFn(() => {
     updateAllTokens();
-    fetchChainList(true);
+    fetchChainList(true).catch(ignoreCancelledError);
   });
 
   useEffect(() => {

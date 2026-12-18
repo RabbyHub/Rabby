@@ -1,6 +1,7 @@
 import { TestnetChainBase } from '@/background/service/customTestnet';
 import { CustomTestnetForm } from '@/ui/views/CustomTestnet/components/CustomTestnetForm';
 import { useRequest } from 'ahooks';
+import { isCancelledError } from '@/ui/utils/cancelledRequest';
 import { Button } from 'antd';
 import { useForm } from 'antd/es/form/Form';
 import clsx from 'clsx';
@@ -78,7 +79,9 @@ const AddChain = ({
     try {
       await runAddChain();
     } catch (error) {
-      if (error?.code === 4001) return;
+      // Dropped mid-request (the approval unmounted, or a second click took
+      // over): leave the approval to whoever is still handling it.
+      if (error?.code === 4001 || isCancelledError(error)) return;
       throw error;
     }
     resolveApproval();

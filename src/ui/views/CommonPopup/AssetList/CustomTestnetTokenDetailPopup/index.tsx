@@ -5,6 +5,7 @@ import React from 'react';
 import './style.css';
 import { CustomTestnetTokenDetail } from './CustomTestnetTokenDetail';
 import { useMemoizedFn, useRequest } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 interface TokenDetailProps {
   visible?: boolean;
@@ -41,14 +42,14 @@ export const CustomTestnetTokenDetailPopup = ({
 
   const handleAddToken = useMemoizedFn(async (token: CustomTestnetToken) => {
     await wallet.addCustomTestnetToken(token);
-    runCheckIsAdded();
+    runCheckIsAdded().catch(ignoreCancelledError);
     onAdd?.(token);
   });
 
   const handleRemoveToken = useMemoizedFn(async (token: CustomTestnetToken) => {
     await wallet.removeCustomTestnetToken(token);
     onRemove?.(token);
-    runCheckIsAdded();
+    runCheckIsAdded().catch(ignoreCancelledError);
   });
 
   return (
