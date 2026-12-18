@@ -6,8 +6,6 @@ import type {
   StakingPoolCurvePoint,
   StakingPoolCurvePointApi,
   StakingPoolCurveResponseApi,
-  StakingPoolList,
-  StakingPoolListResponseApi,
   StakingTokens,
 } from '../types';
 
@@ -28,35 +26,6 @@ export const normalizeStakingPool = (pool: StakingPoolApi): StakingPool => {
     deployment_id: pool.deployment_id || pool.deploymentId,
     metricLabel: pool.metric_label || (pool.type === 'erc4626' ? 'APY' : 'APR'),
     userPositionIndexes: pool.user_position_indexes || [],
-  };
-};
-
-export const normalizeStakingPoolList = (
-  response: StakingPoolListResponseApi | StakingPoolApi[] | undefined,
-  fallback?: { start?: number; limit?: number }
-): StakingPoolList => {
-  if (Array.isArray(response)) {
-    return {
-      pools: response.map(normalizeStakingPool),
-      page: {
-        start: fallback?.start || 0,
-        limit: fallback?.limit || response.length,
-        total: response.length,
-      },
-    };
-  }
-
-  const rawPools = response?.pools || response?.list || [];
-  const start = response?.page?.start ?? fallback?.start ?? 0;
-  const limit = response?.page?.limit ?? fallback?.limit ?? rawPools.length;
-
-  return {
-    pools: rawPools.map(normalizeStakingPool),
-    page: {
-      start,
-      limit,
-      total: response?.page?.total ?? rawPools.length,
-    },
   };
 };
 

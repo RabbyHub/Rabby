@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import clsx from 'clsx';
 import dayjs from 'dayjs';
+import { uniqBy } from 'lodash';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
@@ -13,85 +14,44 @@ import { ExternalIcon } from '../icons';
 import type { StakingLink, StakingPool, StakingToken } from '../types';
 import { shortenStakingAddress } from '../utils/format';
 
-const getPoolLinks = (pool: StakingPool, t: TFunction) => {
-  const links: StakingLink[] = [];
-
-  if (pool.protocol.site_url) {
-    links.push({
-      type: 'website',
-      name: t('page.staking.about.officialWebsite'),
-      url: pool.protocol.site_url,
-    });
-  }
-
-  if (pool.protocol.twitter_url) {
-    links.push({
-      type: 'twitter',
-      name: t('page.staking.about.twitter'),
-      url: pool.protocol.twitter_url,
-    });
-  }
-
-  if (pool.protocol.about?.links?.length) {
-    links.push(...pool.protocol.about.links);
-  }
-
-  const seen = new Set<string>();
-  return links.filter((link) => {
-    if (!link.url || seen.has(link.url)) {
-      return false;
-    }
-    seen.add(link.url);
-    return true;
-  });
-};
-
-const getTwitterHandleFromUrl = (url?: string | null) => {
-  if (!url) {
-    return '';
-  }
-
-  try {
-    const parsed = new URL(url);
-    const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
-    if (host !== 'twitter.com' && host !== 'x.com') {
-      return '';
-    }
-
-    const handle = parsed.pathname.split('/').filter(Boolean)[0];
-    if (!handle) {
-      return '';
-    }
-
-    const reservedPaths = ['home', 'intent', 'share', 'i'];
-    if (reservedPaths.includes(handle.toLowerCase())) {
-      return '';
-    }
-
-    return handle.replace(/^@/, '');
-  } catch {
-    return '';
-  }
-};
-
-const isTwitterLink = (link: StakingLink) => {
-  const label = `${link.type || ''} ${link.name || ''}`.toLowerCase();
-  return (
-    label.includes('twitter') ||
-    label.includes('x(') ||
-    !!getTwitterHandleFromUrl(link.url)
+/** The protocol's site and X account, then its other links, each URL once. */
+const getPoolLinks = (pool: StakingPool, t: TFunction): StakingLink[] =>
+  uniqBy(
+    [
+      {
+        type: 'website',
+        name: t('page.staking.about.officialWebsite'),
+        url: pool.protocol.site_url || '',
+      },
+      {
+        type: 'twitter',
+        name: t('page.staking.about.twitter'),
+        url: pool.protocol.twitter_url || '',
+      },
+      ...(pool.protocol.about?.links || []),
+    ].filter((link) => link.url),
+    'url'
   );
-};
 
-const getLinkDisplayText = (link: StakingLink) => {
-  if (isTwitterLink(link)) {
-    const handle = getTwitterHandleFromUrl(link.url);
-    if (handle) {
+/** `@handle` for an X profile URL, else the URL without its scheme. */
+const getLinkDisplayText = ({ url }: StakingLink) => {
+  try {
+    const { hostname, pathname } = new URL(url);
+    const segment = pathname.split('/').filter(Boolean)[0] || '';
+    const handle = segment.replace(/^@/, '');
+    if (
+      ['twitter.com', 'x.com'].includes(
+        hostname.replace(/^www\./, '').toLowerCase()
+      ) &&
+      handle &&
+      !['home', 'intent', 'share', 'i'].includes(segment.toLowerCase())
+    ) {
       return `@${handle}`;
     }
+  } catch {
+    // Not a URL: shown as is below.
   }
-
-  return link.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 };
 
 const getTokenAddress = (token?: StakingToken) => token?.id || '-';
@@ -112,21 +72,11 @@ const getUptime = (pool: StakingPool, t: TFunction) => {
   return t('page.staking.about.days', { count: days });
 };
 
-const openPoolAddress = (pool: StakingPool) => {
-  const chain = findChainByServerID(pool.chain_id);
-  if (!chain?.scanLink || !pool.pool_address) {
-    return;
+const openAddress = (chainServerId: string, address?: string | null) => {
+  const chain = findChainByServerID(chainServerId);
+  if (chain?.scanLink && address && address !== '-') {
+    openInTab(getAddressScanLink(chain.scanLink, address), false);
   }
-  openInTab(getAddressScanLink(chain.scanLink, pool.pool_address), false);
-};
-
-const openTokenAddress = (pool: StakingPool, token?: StakingToken) => {
-  const chain = findChainByServerID(token?.chain_id || pool.chain_id);
-  const address = getTokenAddress(token);
-  if (!chain?.scanLink || !address || address === '-') {
-    return;
-  }
-  openInTab(getAddressScanLink(chain.scanLink, address), false);
 };
 
 const AddressValue = ({
@@ -138,7 +88,7 @@ const AddressValue = ({
 }) => (
   <button
     type="button"
-    className="staking-link-value"
+    className="inline-flex max-w-full items-center gap-4 border-0 bg-transparent p-0 text-13 leading-[20px] text-r-neutral-title1"
     disabled={!value || value === '-'}
     onClick={onClick}
   >
@@ -196,9 +146,14 @@ const TokenAddressField = ({
 }) => (
   <AddressValue
     value={getTokenAddress(token)}
-    onClick={() => openTokenAddress(pool, token)}
+    onClick={() =>
+      openAddress(token?.chain_id || pool.chain_id, getTokenAddress(token))
+    }
   />
 );
+
+const SECTION_TITLE =
+  'mb-[16px] text-[15px] leading-[18px] font-bold text-(--staking-section-title-color)';
 
 const PoolInfoSection = ({ pool }: { pool: StakingPool }) => {
   const { t } = useTranslation();
@@ -208,14 +163,12 @@ const PoolInfoSection = ({ pool }: { pool: StakingPool }) => {
 
   return (
     <section className="px-[20px]">
-      <div className="staking-section-title mb-[16px] text-[15px] leading-[18px] font-bold">
-        {t('page.staking.about.pool')}
-      </div>
+      <div className={SECTION_TITLE}>{t('page.staking.about.pool')}</div>
       <div className="grid grid-cols-2 gap-x-[48px] gap-y-[16px]">
         <FieldBlock label={t('page.staking.about.poolAddress')}>
           <AddressValue
             value={pool.pool_address}
-            onClick={() => openPoolAddress(pool)}
+            onClick={() => openAddress(pool.chain_id, pool.pool_address)}
           />
         </FieldBlock>
         <FieldBlock label={t('page.staking.about.uptime')}>
@@ -256,7 +209,13 @@ const PoolInfoSection = ({ pool }: { pool: StakingPool }) => {
   );
 };
 
-const AboutProtocolSection = ({ pool }: { pool: StakingPool }) => {
+const AboutProtocolSection = ({
+  pool,
+  loading,
+}: {
+  pool: StakingPool;
+  loading?: boolean;
+}) => {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const description = pool.protocol.about?.description;
@@ -267,17 +226,22 @@ const AboutProtocolSection = ({ pool }: { pool: StakingPool }) => {
 
   return (
     <section className="px-[20px]">
-      <div className="staking-section-title mb-[16px] text-[15px] leading-[18px] font-bold">
+      <div className={SECTION_TITLE}>
         {t('page.staking.about.aboutProtocol', { protocol: protocolName })}
       </div>
-      <div
-        className={clsx(
-          'staking-about-desc text-[13px] leading-[20px] text-r-neutral-title1',
-          collapsed && 'is-collapsed'
-        )}
-      >
-        {description || t('page.staking.about.noDescription')}
-      </div>
+      {loading ? (
+        // The list's copy of the pool has no description or links.
+        <div className="h-[60px] w-full rounded-[8px] bg-(--staking-skeleton-bg)" />
+      ) : (
+        <div
+          className={clsx(
+            'text-[13px] leading-[20px] text-r-neutral-title1',
+            collapsed && 'max-h-[60px] overflow-hidden'
+          )}
+        >
+          {description || t('page.staking.about.noDescription')}
+        </div>
+      )}
       {description && description.length > 150 ? (
         <button
           type="button"
@@ -320,9 +284,15 @@ const AboutProtocolSection = ({ pool }: { pool: StakingPool }) => {
   );
 };
 
-export const AboutTab = ({ pool }: { pool: StakingPool }) => (
-  <div className="staking-about-tab">
+export const AboutTab = ({
+  pool,
+  loading,
+}: {
+  pool: StakingPool;
+  loading?: boolean;
+}) => (
+  <div className="flex flex-col gap-20 pb-[41px]">
     <PoolInfoSection pool={pool} />
-    <AboutProtocolSection pool={pool} />
+    <AboutProtocolSection pool={pool} loading={loading} />
   </div>
 );

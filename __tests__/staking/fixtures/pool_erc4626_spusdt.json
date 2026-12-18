@@ -1,0 +1,71 @@
+{
+  "pool": {
+    "id": "eth:0xe2e7a17dff93280dec073c995595155283e3c372",
+    "pool_address": "0xe2e7a17dff93280dec073c995595155283e3c372",
+    "chain_id": "eth",
+    "type": "erc4626",
+    "metric_label": "APY",
+    "create_at": 1759339667,
+    "name": "Spark Savings USDT",
+    "display_name": "USDT",
+    "tags": [
+      {
+        "id": "yield",
+        "name": "Yield"
+      },
+      {
+        "id": "saving",
+        "name": "Saving"
+      }
+    ],
+    "tvl": 610324774.2724192,
+    "apr": 0.04262737786970949,
+    "is_holding": false,
+    "actions": {
+      "deposit": {
+        "is_supported": true,
+        "reason": ""
+      },
+      "withdraw": {
+        "is_supported": true,
+        "reason": ""
+      }
+    },
+    "protocol": {
+      "id": "spark",
+      "name": "Spark",
+      "logo_url": "https://static.debank.com/image/project/logo_url/spark/0b95814b57b65a74890992aa2ff915cf.png",
+      "about": {
+        "description": "Spark is a yield-focused DeFi protocol from the Sky (formerly MakerDAO) ecosystem. Its Savings vaults are ERC-4626 wrappers that auto-route deposits to the Sky Savings Rate (SSR) and other carefully selected yield sources.\n\nThe yield in this pool comes from the underlying Sky Savings Rate plus related strategies. Interest accrues continuously and is reflected in a monotonically increasing share price (1 spToken redeems progressively more underlying over time). No emissions, no claim button — return is fully compounded into the share value.\n\nLP positions are ERC-20 share tokens (e.g., spETH, spUSDC). They are fungible, transferable, and represent a pro-rata claim on the vault's underlying assets. Withdrawal redeems shares back into the underlying.\n\nRisk: smart-contract risk on the Spark vault and any underlying strategy, plus depeg risk on the underlying stablecoin (where applicable). Yield is variable and the SSR can be adjusted by Sky governance.",
+        "links": [
+          {
+            "name": "Official Website",
+            "url": "https://app.spark.fi/",
+            "logo_url": "https://static.debank.com/image/project/logo_url/spark/0b95814b57b65a74890992aa2ff915cf.png"
+          },
+          {
+            "name": "X(Twitter)",
+            "url": "https://twitter.com/sparkdotfi",
+            "logo_url": "https://static.debank.com/image/project/logo_url/spark/0b95814b57b65a74890992aa2ff915cf.png"
+          }
+        ]
+      }
+    },
+    "tokens": {
+      "supplys": [
+        {
+          "id": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+          "chain": "eth",
+          "name": "Tether USD",
+          "symbol": "USDT",
+          "display_symbol": "",
+          "optimized_symbol": "USDT",
+          "decimals": 6,
+          "logo_url": "https://static.debank.com/image/eth_token/logo_url/0xdac17f958d2ee523a2206206994597c13d831ec7/1a1d8a5b89114dc183f42b3d33eb3522.png",
+          "price": 0.99882
+        }
+      ],
+      "rewards": []
+    }
+  }
+}

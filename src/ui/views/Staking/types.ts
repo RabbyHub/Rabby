@@ -31,15 +31,6 @@ export interface StakingPool extends Omit<StakingPoolApi, 'tokens'> {
   userPositionIndexes: string[];
 }
 
-export interface StakingPoolList {
-  pools: StakingPool[];
-  page: {
-    start: number;
-    limit: number;
-    total: number;
-  };
-}
-
 export interface StakingFilterList {
   protocols: StakingProtocol[];
   chains: StakingFilterItem[];

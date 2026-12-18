@@ -5,76 +5,38 @@ import { normalizeInputNumber } from '@/constant/regexp';
 import { formatTVL, formatTokenAmount, formatUsdValue } from '@/ui/utils';
 import { tokenAmountBn } from '@/ui/utils/token';
 
-export const formatStakingUsd = (value?: number | null) => {
-  if (value === undefined || value === null || Number.isNaN(value)) {
-    return '-';
-  }
-  return formatUsdValue(value);
+/** A finite BigNumber; undefined for null, undefined, NaN and infinities. */
+const toFinite = (value?: string | number | null) => {
+  const number =
+    value === undefined || value === null ? undefined : new BigNumber(value);
+  return number?.isFinite() ? number : undefined;
 };
 
-export const formatStakingTVL = (value?: number | null) => {
-  if (value === undefined || value === null || Number.isNaN(value)) {
-    return '-';
-  }
-  return formatTVL(value);
-};
+export const formatStakingUsd = (value?: number | null) =>
+  toFinite(value) ? formatUsdValue(value!) : '-';
+
+export const formatStakingTVL = (value?: number | null) =>
+  toFinite(value) ? formatTVL(value!) : '-';
 
 export const formatStakingPercent = (value?: number | null) => {
-  if (value === undefined || value === null || Number.isNaN(value)) {
-    return '-';
-  }
-
-  const percent = new BigNumber(value).multipliedBy(100);
-  if (!percent.isFinite()) {
-    return '-';
-  }
-
-  return `${percent.toFixed(2)}%`;
+  const number = toFinite(value);
+  return number ? `${number.multipliedBy(100).toFixed(2)}%` : '-';
 };
 
-export const formatStakingNumber = (value?: number | null) => {
-  if (value === undefined || value === null || Number.isNaN(value)) {
-    return '-';
-  }
-
-  const number = new BigNumber(value);
-  if (!number.isFinite()) {
-    return '-';
-  }
-
-  return number.toFormat(2);
-};
+export const formatStakingNumber = (value?: number | null) =>
+  toFinite(value)?.toFormat(2) ?? '-';
 
 export const formatStakingAmount = (
   value?: string | number | null,
   maxDecimals = 6
 ) => {
-  if (value === undefined || value === null) {
+  const number = toFinite(value);
+  if (!number) {
     return '-';
   }
-
-  const number = new BigNumber(value);
-  if (!number.isFinite()) {
-    return '-';
-  }
-  if (number.isZero()) {
-    return '0';
-  }
-
-  return formatTokenAmount(number.toFixed(), maxDecimals);
-};
-
-export const toStakingPlainAmount = (value?: string | number | null) => {
-  if (value === undefined || value === null) {
-    return '0';
-  }
-
-  const number = new BigNumber(value);
-  if (!number.isFinite()) {
-    return '0';
-  }
-
-  return number.toString(10);
+  return number.isZero()
+    ? '0'
+    : formatTokenAmount(number.toFixed(), maxDecimals);
 };
 
 export const getStakingTokenBalanceAmount = (
@@ -92,7 +54,7 @@ export const getStakingTokenBalanceAmount = (
     }
   }
 
-  return toStakingPlainAmount(fallback ?? token?.amount ?? 0);
+  return toFinite(fallback ?? token?.amount ?? 0)?.toString(10) ?? '0';
 };
 
 export const isStakingAmountPrecisionExceeded = (

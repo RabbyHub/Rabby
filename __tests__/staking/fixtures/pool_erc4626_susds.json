@@ -1,0 +1,71 @@
+{
+  "pool": {
+    "id": "eth:0xa3931d71877c0e7a3148cb7eb4463524fec27fbd",
+    "pool_address": "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd",
+    "chain_id": "eth",
+    "type": "erc4626",
+    "metric_label": "APY",
+    "create_at": 1725455483,
+    "name": "Savings USDS",
+    "display_name": "USDS",
+    "tags": [
+      {
+        "id": "yield",
+        "name": "Yield"
+      },
+      {
+        "id": "saving",
+        "name": "Saving"
+      }
+    ],
+    "tvl": 3103403564.8390956,
+    "apr": 0.0379946232049444,
+    "is_holding": false,
+    "actions": {
+      "deposit": {
+        "is_supported": true,
+        "reason": ""
+      },
+      "withdraw": {
+        "is_supported": true,
+        "reason": ""
+      }
+    },
+    "protocol": {
+      "id": "sky",
+      "name": "Sky",
+      "logo_url": "https://static.debank.com/image/project/logo_url/sky/6ee24b04e01abbd4f2ace465a430fad4.png",
+      "about": {
+        "description": "Sky is the rebrand of MakerDAO and operates the Sky Savings Rate (SSR), a system-level yield distributed to holders of Savings DAI (sDAI) and Savings USDS (sUSDS). The Maker/Sky stack is the longest-running decentralized stablecoin protocol on Ethereum.\n\nThe yield in this pool comes from the SSR — interest revenue Maker/Sky collects on collateralized debt and Treasury holdings, distributed pro-rata to vault holders. Yield accrues continuously into the share price; no rewards, no claim step.\n\nLP positions are ERC-20 share tokens (sDAI for DAI, sUSDS for USDS). These are ERC-4626 vault shares that can be traded, used as collateral in other DeFi, or redeemed back to the underlying stablecoin.\n\nRisk: smart-contract risk on the savings module, governance risk (the SSR rate can be adjusted), and depeg risk on the underlying DAI / USDS stablecoin (although both are heavily collateralized).",
+        "links": [
+          {
+            "name": "Official Website",
+            "url": "https://app.sky.money/",
+            "logo_url": "https://static.debank.com/image/project/logo_url/sky/6ee24b04e01abbd4f2ace465a430fad4.png"
+          },
+          {
+            "name": "X(Twitter)",
+            "url": "https://twitter.com/SkyEcosystem",
+            "logo_url": "https://static.debank.com/image/project/logo_url/sky/6ee24b04e01abbd4f2ace465a430fad4.png"
+          }
+        ]
+      }
+    },
+    "tokens": {
+      "supplys": [
+        {
+          "id": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+          "chain": "eth",
+          "name": "USDS Stablecoin",
+          "symbol": "USDS",
+          "display_symbol": null,
+          "optimized_symbol": "USDS",
+          "decimals": 18,
+          "logo_url": "https://static.debank.com/image/eth_token/logo_url/0xdc035d45d973e3ec169d2276ddab16f1e407384f/78fbc2e73e33fa80fcecfaafa2074887.png",
+          "price": 0.999976
+        }
+      ],
+      "rewards": []
+    }
+  }
+}

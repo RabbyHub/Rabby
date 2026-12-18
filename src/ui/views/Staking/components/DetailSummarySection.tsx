@@ -10,7 +10,9 @@ import {
   YAxis,
 } from 'recharts';
 
-import { PoolTypeTag, ProtocolIconChip, TokenLogos } from './PoolVisuals';
+import { cn } from '@/ui/utils/cn';
+
+import { PoolTags, TokenLogos } from './PoolVisuals';
 import type {
   StakingPool,
   StakingPoolCurveMetric,
@@ -21,24 +23,6 @@ import {
   formatStakingPercent,
   formatStakingTVL,
 } from '../utils/format';
-
-const getFeeTag = (pool: StakingPool) =>
-  pool.tags?.find((tag) => /\d+(\.\d+)?%/.test(tag.name));
-
-const getExtraTags = (pool: StakingPool) => {
-  const feeTag = getFeeTag(pool);
-  const builtInTagNames = new Set([
-    'yield',
-    'lp',
-    'v2',
-    'v3',
-    feeTag?.name?.toLowerCase() || '',
-  ]);
-
-  return (pool.tags || [])
-    .filter((tag) => !builtInTagNames.has(tag.name.toLowerCase()))
-    .slice(0, 2);
-};
 
 const getMetricText = (pool: StakingPool, metric: StakingPoolCurveMetric) =>
   metric === 'apr'
@@ -74,29 +58,6 @@ const formatChartDateLabel = (timestamp: number) => {
   return `${date.format('MMM')} ${day}${getOrdinalSuffix(day)}`;
 };
 
-const DetailTags = ({ pool }: { pool: StakingPool }) => {
-  const feeTag = getFeeTag(pool);
-  const extraTags = getExtraTags(pool);
-
-  return (
-    <div className="flex min-w-0 items-center gap-[6px] overflow-hidden">
-      <ProtocolIconChip protocol={pool.protocol} />
-      <PoolTypeTag pool={pool} size="detail" />
-      {feeTag ? (
-        <span className="staking-chip staking-chip-detail">{feeTag.name}</span>
-      ) : null}
-      {extraTags.map((tag) => (
-        <span
-          key={tag.id || tag.name}
-          className="staking-chip staking-chip-detail"
-        >
-          {tag.name}
-        </span>
-      ))}
-    </div>
-  );
-};
-
 const CurveTooltip = ({
   active,
   payload,
@@ -124,12 +85,12 @@ const CurveTooltip = ({
   const dateLabel = payload[0]?.payload?.label || label;
 
   return (
-    <div className="staking-chart-tooltip">
-      <div className="staking-chart-tooltip-date">{dateLabel}</div>
-      <div className="staking-chart-tooltip-row">
-        <div className="staking-chart-tooltip-label">
+    <div className="flex min-w-[110px] flex-col gap-8 rounded-[8px] border-[0.5px] border-r-neutral-line bg-r-neutral-card1 p-8 text-12 font-normal text-r-neutral-body shadow-(--staking-chart-tooltip-shadow)">
+      <div className="whitespace-nowrap text-r-neutral-foot">{dateLabel}</div>
+      <div className="flex w-full items-center justify-between gap-12 whitespace-nowrap">
+        <div className="flex items-center gap-4">
           <span
-            className="staking-chart-tooltip-marker"
+            className="h-[11px] w-[11px] shrink-0 rounded-[4px]"
             style={{ background: markerColor }}
           />
           <span>{metricLabel}</span>
@@ -139,6 +100,9 @@ const CurveTooltip = ({
     </div>
   );
 };
+
+const CHART_BOX =
+  'h-[96px] w-[360px] rounded-[8px] bg-(--staking-chart-placeholder-bg)';
 
 const PoolCurve = ({
   points,
@@ -164,12 +128,17 @@ const PoolCurve = ({
   );
 
   if (loading) {
-    return <div className="staking-chart-skeleton" />;
+    return <div className={CHART_BOX} />;
   }
 
   if (!chartData.length) {
     return (
-      <div className="staking-chart-empty text-r-neutral-foot">
+      <div
+        className={cn(
+          CHART_BOX,
+          'flex items-center justify-center text-13 text-r-neutral-foot'
+        )}
+      >
         {t('page.staking.detail.noChartData')}
       </div>
     );
@@ -231,28 +200,20 @@ const MetricSwitch = ({
   metric: StakingPoolCurveMetric;
   setMetric: (metric: StakingPoolCurveMetric) => void;
   pool: StakingPool;
-}) => <MetricSwitchInner metric={metric} setMetric={setMetric} pool={pool} />;
-
-const MetricSwitchInner = ({
-  metric,
-  setMetric,
-  pool,
-}: {
-  metric: StakingPoolCurveMetric;
-  setMetric: (metric: StakingPoolCurveMetric) => void;
-  pool: StakingPool;
 }) => {
   const { t } = useTranslation();
 
   return (
-    <div className="staking-metric-switch">
+    <div className="inline-flex h-24 items-center rounded-[4px] bg-(--staking-segment-bg) px-[3px] py-2">
       {(['tvl', 'apr'] as StakingPoolCurveMetric[]).map((item) => (
         <button
           key={item}
           type="button"
           className={clsx(
-            'staking-metric-switch-item',
-            metric === item && 'is-active'
+            'inline-flex h-20 min-w-[41px] items-center justify-center rounded-[4px] border-0 px-8 py-2 text-13 leading-[16px]',
+            metric === item
+              ? 'bg-(--staking-segment-active-bg) font-medium text-r-neutral-title1'
+              : 'bg-transparent text-r-neutral-foot'
           )}
           onClick={() => setMetric(item)}
         >
@@ -264,28 +225,6 @@ const MetricSwitchInner = ({
 };
 
 export const DetailSummary = ({
-  pool,
-  curve,
-  curveLoading,
-  metric,
-  setMetric,
-}: {
-  pool: StakingPool;
-  curve: StakingPoolCurvePoint[];
-  curveLoading: boolean;
-  metric: StakingPoolCurveMetric;
-  setMetric: (metric: StakingPoolCurveMetric) => void;
-}) => (
-  <DetailSummaryInner
-    pool={pool}
-    curve={curve}
-    curveLoading={curveLoading}
-    metric={metric}
-    setMetric={setMetric}
-  />
-);
-
-const DetailSummaryInner = ({
   pool,
   curve,
   curveLoading,
@@ -317,7 +256,7 @@ const DetailSummaryInner = ({
           <div className="truncate text-[22px] leading-[20px] font-bold text-r-neutral-title1">
             {pool.display_name || pool.name || pool.id}
           </div>
-          <DetailTags pool={pool} />
+          <PoolTags pool={pool} protocol={pool.protocol} size="detail" />
         </div>
       </div>
 

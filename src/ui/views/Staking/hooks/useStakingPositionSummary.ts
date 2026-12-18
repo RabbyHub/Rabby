@@ -1,8 +1,12 @@
-import { useRequest } from 'ahooks';
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
+import { useMemoizedFn, useRequest } from 'ahooks';
 import BigNumber from 'bignumber.js';
 import { formatUnits } from 'ethers/lib/utils';
 
 import type { Account } from '@/background/service/preference';
+import { tokenQueryOptions } from '@/ui/query/resources/token';
 import { useWallet } from '@/ui/utils';
 
 import {
@@ -12,21 +16,18 @@ import {
   UNIV3_POOL_ABI,
   getErc4626PoolEntry,
   quoteUniv3DecreaseLiquidity,
-  resolveUniv2PoolEntryWithClient,
-  resolveUniv3PoolEntryWithClient,
 } from '@rabby-wallet/staking-sdk';
 import type {
   StakingPool as SdkStakingPool,
-  Univ2PoolKey,
-  Univ3PoolKey,
   Univ3QuotePoolState,
 } from '@rabby-wallet/staking-sdk';
 
 import type { StakingPool, StakingToken } from '../types';
-import { normalizeStakingPoolToPoolKey } from '../utils/poolKey';
+import type { StakingUniv3RangeBps } from './useStakingPendingActions';
 import {
-  createStakingReadContractClient,
   readStakingContract,
+  resolveStakingUniv2Entry,
+  resolveStakingUniv3Entry,
 } from '../utils/tx';
 
 export interface StakingPositionAsset {
@@ -34,17 +35,6 @@ export interface StakingPositionAsset {
   amount: string;
   rawAmount: string;
   usdValue: number | null;
-}
-
-export interface StakingUniv2PositionRaw {
-  pair: string;
-  lpToken: string;
-  token0: string;
-  token1: string;
-  reserve0: string;
-  reserve1: string;
-  totalSupply: string;
-  lpBalance: string;
 }
 
 export interface StakingUniv3PositionRaw {
@@ -68,7 +58,6 @@ export interface StakingPositionItem {
   supplied: StakingPositionAsset[];
   rewards: StakingPositionAsset[];
   raw?: {
-    univ2?: StakingUniv2PositionRaw;
     univ3?: StakingUniv3PositionRaw;
   };
 }
@@ -76,684 +65,394 @@ export interface StakingPositionItem {
 export interface StakingPositionSummary {
   supplied: StakingPositionAsset[];
   rewards: StakingPositionAsset[];
-  positionsCount: number;
   positions: StakingPositionItem[];
 }
 
-const toSdkPool = (pool: StakingPool) => (pool as unknown) as SdkStakingPool;
+type Wallet = ReturnType<typeof useWallet>;
+type ContractRead = Omit<
+  Parameters<typeof readStakingContract>[0],
+  'wallet' | 'chainServerId' | 'account'
+>;
 
-const sameAddress = (left?: string | null, right?: string | null) =>
-  !!left && !!right && left.toLowerCase() === right.toLowerCase();
+const MAX_UINT128 = 2n ** 128n - 1n;
 
-const toBigInt = (value: unknown): bigint => {
-  if (typeof value === 'bigint') {
-    return value;
-  }
-  if (typeof value === 'number') {
-    return BigInt(value);
-  }
-  return BigInt(String(value || 0));
-};
+const sameAddress = (left?: unknown, right?: string | null) =>
+  !!left && !!right && String(left).toLowerCase() === right.toLowerCase();
 
-const isPositiveRaw = (value: bigint) => value > 0n;
+const toBigInt = (value: unknown) =>
+  typeof value === 'bigint' ? value : BigInt(String(value ?? 0));
 
-const tokenKey = (token?: StakingToken) => token?.id?.toLowerCase() || '';
-
-const MAX_UINT128 = (2n ** 128n - 1n).toString();
-
-const findTokenByAddress = (
-  tokens: StakingToken[],
-  address?: string,
-  fallbackIndex = 0
+const findToken = (
+  pool: StakingPool,
+  address: string | undefined,
+  fallbackIndex: number
 ) =>
-  tokens.find((token) => sameAddress(token.id, address)) ||
-  tokens[fallbackIndex];
+  pool.tokens.supplies.find((token) => sameAddress(token.id, address)) ||
+  pool.tokens.supplies[fallbackIndex];
 
-const mergeRawAmount = (
-  target: Map<string, { token: StakingToken; rawAmount: bigint }>,
-  token: StakingToken | undefined,
-  rawAmount: bigint
-) => {
-  if (!token || !isPositiveRaw(rawAmount)) {
-    return;
-  }
-
-  const key = tokenKey(token);
-  const current = target.get(key);
-  target.set(key, {
-    token,
-    rawAmount: (current?.rawAmount || 0n) + rawAmount,
+/** Price and decimals of a pool's supply token, as the summary reads them. */
+export const stakingTokenQueryOptions = (
+  address: string,
+  pool: StakingPool,
+  token: StakingToken
+) =>
+  tokenQueryOptions({
+    address,
+    chainServerId: token.chain_id || pool.chain_id,
+    tokenId: token.id,
   });
-};
 
-const getTokenMeta = async ({
+/**
+ * Reads the account's positions in a pool from chain. Token prices and
+ * decimals load alongside the chain reads.
+ */
+export const readStakingPositionSummary = async ({
   wallet,
+  queryClient,
   account,
   pool,
-  token,
+  extraTokenIds = [],
 }: {
-  wallet: ReturnType<typeof useWallet>;
+  wallet: Wallet;
+  queryClient: QueryClient;
   account: Account;
   pool: StakingPool;
-  token: StakingToken;
-}) => {
-  try {
-    const apiToken = await wallet.openapi.getToken(
-      account.address,
-      token.chain_id || pool.chain_id,
-      token.id
-    );
+  extraTokenIds?: string[];
+}): Promise<StakingPositionSummary> => {
+  const call = (request: ContractRead) =>
+    readStakingContract({
+      wallet,
+      chainServerId: pool.chain_id,
+      account,
+      ...request,
+    });
 
-    return {
-      token: {
+  // Price and decimals of each supply token; the pool's copy on failure.
+  const metas = Promise.all(
+    pool.tokens.supplies.map(async (token) => {
+      const apiToken = await queryClient
+        .fetchQuery(stakingTokenQueryOptions(account.address, pool, token))
+        .catch(() => undefined);
+      return {
         ...token,
         logo_url: token.logo_url || apiToken?.logo_url,
         decimals: apiToken?.decimals ?? token.decimals,
         price: apiToken?.price ?? token.price,
-      },
-      decimals: apiToken?.decimals ?? token.decimals ?? 18,
-      price: apiToken?.price ?? token.price,
-    };
-  } catch {
-    return {
-      token,
-      decimals: token.decimals ?? 18,
-      price: token.price,
-    };
-  }
-};
-
-const buildPositionAsset = async ({
-  wallet,
-  account,
-  pool,
-  token,
-  rawAmount,
-}: {
-  wallet: ReturnType<typeof useWallet>;
-  account: Account;
-  pool: StakingPool;
-  token: StakingToken;
-  rawAmount: bigint;
-}): Promise<StakingPositionAsset> => {
-  const meta = await getTokenMeta({ wallet, account, pool, token });
-  const amount = formatUnits(rawAmount.toString(), meta.decimals);
-  const usdValue =
-    meta.price === undefined || meta.price === null
-      ? null
-      : new BigNumber(amount).multipliedBy(meta.price).toNumber();
-
-  return {
-    token: meta.token,
-    amount,
-    rawAmount: rawAmount.toString(),
-    usdValue: Number.isFinite(usdValue) ? usdValue : null,
-  };
-};
-
-const buildPositionAssetsFromMap = async ({
-  wallet,
-  account,
-  pool,
-  rawMap,
-}: {
-  wallet: ReturnType<typeof useWallet>;
-  account: Account;
-  pool: StakingPool;
-  rawMap: Map<string, { token: StakingToken; rawAmount: bigint }>;
-}) =>
-  Promise.all(
-    Array.from(rawMap.values()).map((item) =>
-      buildPositionAsset({
-        wallet,
-        account,
-        pool,
-        token: item.token,
-        rawAmount: item.rawAmount,
-      })
-    )
-  );
-
-const readErc4626Position = async ({
-  wallet,
-  account,
-  pool,
-}: {
-  wallet: ReturnType<typeof useWallet>;
-  account: Account;
-  pool: StakingPool;
-}): Promise<StakingPositionSummary> => {
-  const entry = getErc4626PoolEntry(toSdkPool(pool));
-  const token =
-    findTokenByAddress(pool.tokens.supplies, entry.asset, 0) ||
-    pool.tokens.supplies[0];
-
-  if (!token) {
-    return { supplied: [], rewards: [], positionsCount: 0, positions: [] };
-  }
-
-  const rawShares = toBigInt(
-    await readStakingContract({
-      wallet,
-      chainServerId: pool.chain_id,
-      account,
-      address: entry.vault,
-      abi: ERC4626_ABI,
-      functionName: 'balanceOf',
-      args: [account.address],
+      };
     })
   );
-
-  const rawAssets = isPositiveRaw(rawShares)
-    ? toBigInt(
-        await readStakingContract({
-          wallet,
-          chainServerId: pool.chain_id,
-          account,
-          address: entry.vault,
-          abi: ERC4626_ABI,
-          functionName: 'convertToAssets',
-          args: [rawShares],
-        })
-      )
-    : 0n;
-
-  const supplied = [
-    await buildPositionAsset({
-      wallet,
-      account,
-      pool,
-      token,
-      rawAmount: rawAssets,
-    }),
-  ];
-  const positions = isPositiveRaw(rawShares)
-    ? [
-        {
-          id: 'erc4626',
-          type: 'erc4626' as const,
-          supplied,
-          rewards: [],
-        },
-      ]
-    : [];
-
-  return {
-    supplied,
-    rewards: [],
-    positionsCount: isPositiveRaw(rawShares) ? 1 : 0,
-    positions,
-  };
-};
-
-const readUniv2Position = async ({
-  wallet,
-  account,
-  pool,
-}: {
-  wallet: ReturnType<typeof useWallet>;
-  account: Account;
-  pool: StakingPool;
-}): Promise<StakingPositionSummary> => {
-  const client = createStakingReadContractClient({
-    wallet,
-    chainServerId: pool.chain_id,
-    account,
-  });
-  const key = normalizeStakingPoolToPoolKey(pool) as Univ2PoolKey;
-  const entry = await resolveUniv2PoolEntryWithClient({ key, client });
-  const [rawReserves, rawTotalSupply, rawLpBalance] = await Promise.all([
-    readStakingContract({
-      wallet,
-      chainServerId: pool.chain_id,
-      account,
-      address: entry.pair,
-      abi: UNIV2_PAIR_ABI,
-      functionName: 'getReserves',
-    }),
-    readStakingContract({
-      wallet,
-      chainServerId: pool.chain_id,
-      account,
-      address: entry.pair,
-      abi: UNIV2_PAIR_ABI,
-      functionName: 'totalSupply',
-    }),
-    readStakingContract({
-      wallet,
-      chainServerId: pool.chain_id,
-      account,
-      address: entry.lpToken,
-      abi: UNIV2_PAIR_ABI,
-      functionName: 'balanceOf',
-      args: [account.address],
-    }),
-  ]);
-  const reserves = rawReserves as readonly unknown[];
-  const reserve0 = toBigInt(reserves[0]);
-  const reserve1 = toBigInt(reserves[1]);
-  const totalSupply = toBigInt(rawTotalSupply);
-  const lpBalance = toBigInt(rawLpBalance);
-  const token0 = findTokenByAddress(pool.tokens.supplies, entry.token0, 0);
-  const token1 = findTokenByAddress(pool.tokens.supplies, entry.token1, 1);
-
-  if (!isPositiveRaw(lpBalance) || !isPositiveRaw(totalSupply)) {
+  const toAsset = async (
+    token: StakingToken,
+    rawAmount: bigint
+  ): Promise<StakingPositionAsset> => {
+    const meta = (await metas)[pool.tokens.supplies.indexOf(token)];
+    const amount = formatUnits(rawAmount.toString(), meta.decimals ?? 18);
+    const usdValue =
+      meta.price === undefined || meta.price === null
+        ? null
+        : new BigNumber(amount).multipliedBy(meta.price).toNumber();
     return {
-      supplied: await Promise.all(
-        [token0, token1].filter(Boolean).map((token) =>
-          buildPositionAsset({
-            wallet,
-            account,
-            pool,
-            token: token!,
-            rawAmount: 0n,
-          })
-        )
-      ),
+      token: meta,
+      amount,
+      rawAmount: rawAmount.toString(),
+      usdValue: Number.isFinite(usdValue) ? usdValue : null,
+    };
+  };
+  const toAssets = (
+    amounts: Array<[StakingToken | undefined, bigint]>,
+    includeZero = false
+  ) =>
+    Promise.all(
+      amounts
+        .filter(([token, raw]) => !!token && (includeZero || raw > 0n))
+        .map(([token, raw]) => toAsset(token!, raw))
+    );
+
+  if (pool.type === 'erc4626') {
+    const entry = getErc4626PoolEntry((pool as unknown) as SdkStakingPool);
+    const token = findToken(pool, entry.asset, 0);
+    if (!token) {
+      return { supplied: [], rewards: [], positions: [] };
+    }
+    const shares = toBigInt(
+      await call({
+        address: entry.vault,
+        abi: ERC4626_ABI,
+        functionName: 'balanceOf',
+        args: [account.address],
+      })
+    );
+    const assets =
+      shares > 0n
+        ? toBigInt(
+            await call({
+              address: entry.vault,
+              abi: ERC4626_ABI,
+              functionName: 'convertToAssets',
+              args: [shares],
+            })
+          )
+        : 0n;
+    const supplied = [await toAsset(token, assets)];
+    return {
+      supplied,
       rewards: [],
-      positionsCount: 0,
-      positions: [],
+      positions:
+        shares > 0n
+          ? [{ id: 'erc4626', type: 'erc4626', supplied, rewards: [] }]
+          : [],
     };
   }
 
-  const amount0 = (lpBalance * reserve0) / totalSupply;
-  const amount1 = (lpBalance * reserve1) / totalSupply;
-  const suppliedRaw = new Map<
-    string,
-    { token: StakingToken; rawAmount: bigint }
-  >();
-  mergeRawAmount(suppliedRaw, token0, amount0);
-  mergeRawAmount(suppliedRaw, token1, amount1);
-
-  const supplied = await buildPositionAssetsFromMap({
-    wallet,
-    account,
-    pool,
-    rawMap: suppliedRaw,
-  });
-
-  return {
-    supplied,
-    rewards: [],
-    positionsCount: 1,
-    positions: [
-      {
-        id: entry.lpToken,
-        type: 'univ2',
-        supplied,
+  if (pool.type === 'univ2') {
+    const entry = await resolveStakingUniv2Entry({ wallet, pool, account });
+    const [reserves, totalSupply, lpBalance] = await Promise.all([
+      call({
+        address: entry.pair,
+        abi: UNIV2_PAIR_ABI,
+        functionName: 'getReserves',
+      }) as Promise<readonly unknown[]>,
+      call({
+        address: entry.pair,
+        abi: UNIV2_PAIR_ABI,
+        functionName: 'totalSupply',
+      }).then(toBigInt),
+      call({
+        address: entry.lpToken,
+        abi: UNIV2_PAIR_ABI,
+        functionName: 'balanceOf',
+        args: [account.address],
+      }).then(toBigInt),
+    ]);
+    const token0 = findToken(pool, entry.token0, 0);
+    const token1 = findToken(pool, entry.token1, 1);
+    if (lpBalance <= 0n || totalSupply <= 0n) {
+      return {
+        supplied: await toAssets(
+          [
+            [token0, 0n],
+            [token1, 0n],
+          ],
+          true
+        ),
         rewards: [],
-        raw: {
-          univ2: {
-            pair: entry.pair,
-            lpToken: entry.lpToken,
-            token0: entry.token0,
-            token1: entry.token1,
-            reserve0: reserve0.toString(),
-            reserve1: reserve1.toString(),
-            totalSupply: totalSupply.toString(),
-            lpBalance: lpBalance.toString(),
-          },
-        },
-      },
-    ],
-  };
-};
+        positions: [],
+      };
+    }
 
-const buildAssetsForTokenAmounts = async ({
-  wallet,
-  account,
-  pool,
-  amounts,
-  includeZero = false,
-}: {
-  wallet: ReturnType<typeof useWallet>;
-  account: Account;
-  pool: StakingPool;
-  amounts: Array<{ token?: StakingToken; rawAmount: bigint }>;
-  includeZero?: boolean;
-}) =>
-  Promise.all(
-    amounts
-      .filter(
-        ({ token, rawAmount }) => !!token && (includeZero || rawAmount > 0n)
-      )
-      .map(({ token, rawAmount }) =>
-        buildPositionAsset({
-          wallet,
-          account,
-          pool,
-          token: token!,
-          rawAmount,
-        })
-      )
-  );
+    const [reserve0, reserve1] = reserves.map(toBigInt);
+    const supplied = await toAssets([
+      [token0, (lpBalance * reserve0) / totalSupply],
+      [token1, (lpBalance * reserve1) / totalSupply],
+    ]);
+    return {
+      supplied,
+      rewards: [],
+      positions: [{ id: entry.lpToken, type: 'univ2', supplied, rewards: [] }],
+    };
+  }
 
-const readUniv3ClaimableAmounts = async ({
-  wallet,
-  account,
-  pool,
-  entry,
-  tokenId,
-  fallback0,
-  fallback1,
-}: {
-  wallet: ReturnType<typeof useWallet>;
-  account: Account;
-  pool: StakingPool;
-  entry: Awaited<ReturnType<typeof resolveUniv3PoolEntryWithClient>>;
-  tokenId: string;
-  fallback0: bigint;
-  fallback1: bigint;
-}) => {
-  try {
-    const result = (await readStakingContract({
-      wallet,
-      chainServerId: pool.chain_id,
-      account,
+  const tokenIds = Array.from(
+    new Set([...(pool.userPositionIndexes || []), ...extraTokenIds])
+  ).filter(Boolean);
+  if (!tokenIds.length) {
+    return { supplied: [], rewards: [], positions: [] };
+  }
+
+  const entry = await resolveStakingUniv3Entry({ wallet, pool, account });
+  const token0 = findToken(pool, entry.token0, 0);
+  const token1 = findToken(pool, entry.token1, 1);
+  const npm = (functionName: string, args: readonly unknown[]) =>
+    call({
+      address: entry.nonfungiblePositionManager,
+      abi: UNIV3_NPM_ABI,
+      functionName,
+      args,
+    });
+
+  // The position's on-chain state, or null when it is not the account's or
+  // not this pool's.
+  const readPosition = async (tokenId: string) => {
+    const id = BigInt(tokenId);
+    const [owner, position] = (await Promise.all([
+      npm('ownerOf', [id]),
+      npm('positions', [id]),
+    ])) as [unknown, readonly unknown[]];
+    if (
+      !sameAddress(owner, account.address) ||
+      !sameAddress(position[2], entry.token0) ||
+      !sameAddress(position[3], entry.token1) ||
+      Number(position[4]) !== entry.fee
+    ) {
+      return null;
+    }
+    const tokensOwed0 = toBigInt(position[10]);
+    const tokensOwed1 = toBigInt(position[11]);
+    // A static collect returns the fees owed now; tokensOwed lags behind.
+    const claimable = await call({
       from: account.address as `0x${string}`,
       address: entry.nonfungiblePositionManager,
       abi: UNIV3_NPM_ABI,
       functionName: 'collect',
       args: [
         {
-          tokenId: BigInt(tokenId),
+          tokenId: id,
           recipient: account.address,
-          amount0Max: BigInt(MAX_UINT128),
-          amount1Max: BigInt(MAX_UINT128),
+          amount0Max: MAX_UINT128,
+          amount1Max: MAX_UINT128,
         },
       ],
-    })) as readonly unknown[];
-
+    }).then(
+      (result) => (result as readonly unknown[]).slice(0, 2).map(toBigInt),
+      () => [tokensOwed0, tokensOwed1]
+    );
     return {
-      amount0: toBigInt(result[0]),
-      amount1: toBigInt(result[1]),
-    };
-  } catch {
-    return {
-      amount0: fallback0,
-      amount1: fallback1,
-    };
-  }
-};
-
-const readUniv3PositionItem = async ({
-  wallet,
-  account,
-  pool,
-  tokenId,
-  entry,
-  poolState,
-  token0,
-  token1,
-}: {
-  wallet: ReturnType<typeof useWallet>;
-  account: Account;
-  pool: StakingPool;
-  tokenId: string;
-  entry: Awaited<ReturnType<typeof resolveUniv3PoolEntryWithClient>>;
-  poolState: Univ3QuotePoolState;
-  token0?: StakingToken;
-  token1?: StakingToken;
-}): Promise<StakingPositionItem | null> => {
-  try {
-    const [owner, rawPosition] = await Promise.all([
-      readStakingContract({
-        wallet,
-        chainServerId: pool.chain_id,
-        account,
-        address: entry.nonfungiblePositionManager,
-        abi: UNIV3_NPM_ABI,
-        functionName: 'ownerOf',
-        args: [BigInt(tokenId)],
-      }),
-      readStakingContract({
-        wallet,
-        chainServerId: pool.chain_id,
-        account,
-        address: entry.nonfungiblePositionManager,
-        abi: UNIV3_NPM_ABI,
-        functionName: 'positions',
-        args: [BigInt(tokenId)],
-      }),
-    ]);
-
-    if (!sameAddress(String(owner), account.address)) {
-      return null;
-    }
-
-    const position = rawPosition as readonly unknown[];
-    const positionToken0 = String(position[2]);
-    const positionToken1 = String(position[3]);
-    const positionFee = Number(position[4]);
-    const tickLower = Number(position[5]);
-    const tickUpper = Number(position[6]);
-    const liquidity = toBigInt(position[7]);
-    const tokensOwed0 = toBigInt(position[10]);
-    const tokensOwed1 = toBigInt(position[11]);
-
-    if (
-      !sameAddress(positionToken0, entry.token0) ||
-      !sameAddress(positionToken1, entry.token1) ||
-      positionFee !== entry.fee
-    ) {
-      return null;
-    }
-
-    let supplied: StakingPositionAsset[] = [];
-    if (isPositiveRaw(liquidity)) {
-      const quote = quoteUniv3DecreaseLiquidity({
-        poolState,
-        tickLower,
-        tickUpper,
-        liquidity,
-        slippageBps: 0,
-        tokensOwed0,
-        tokensOwed1,
-      });
-
-      supplied = await buildAssetsForTokenAmounts({
-        wallet,
-        account,
-        pool,
-        includeZero: true,
-        amounts: [
-          { token: token0, rawAmount: quote.amount0 },
-          { token: token1, rawAmount: quote.amount1 },
-        ],
-      });
-    }
-
-    const claimable = await readUniv3ClaimableAmounts({
-      wallet,
-      account,
-      pool,
-      entry,
       tokenId,
-      fallback0: tokensOwed0,
-      fallback1: tokensOwed1,
-    });
+      token0: entry.token0,
+      token1: entry.token1,
+      fee: entry.fee,
+      tickLower: Number(position[5]),
+      tickUpper: Number(position[6]),
+      liquidity: toBigInt(position[7]),
+      tokensOwed0,
+      tokensOwed1,
+      claimable,
+    };
+  };
 
-    const rewards = await buildAssetsForTokenAmounts({
-      wallet,
-      account,
-      pool,
-      amounts: [
-        { token: token0, rawAmount: claimable.amount0 },
-        { token: token1, rawAmount: claimable.amount1 },
-      ],
-    });
+  const [poolState, chainPositions] = await Promise.all([
+    call({
+      address: entry.pool,
+      abi: UNIV3_POOL_ABI,
+      functionName: 'slot0',
+    }).then(
+      (slot0): Univ3QuotePoolState => ({
+        sqrtPriceX96: String((slot0 as readonly unknown[])[0]),
+        tickCurrent: Number((slot0 as readonly unknown[])[1]),
+        tickSpacing: entry.tickSpacing,
+        token0: entry.token0,
+        token1: entry.token1,
+        fee: entry.fee,
+      })
+    ),
+    Promise.all(tokenIds.map((id) => readPosition(id).catch(() => null))),
+  ]);
 
+  const toPosition = async ({
+    liquidity,
+    claimable,
+    ...raw
+  }: NonNullable<
+    typeof chainPositions[number]
+  >): Promise<StakingPositionItem> => {
+    const quote =
+      liquidity > 0n
+        ? quoteUniv3DecreaseLiquidity({
+            poolState,
+            tickLower: raw.tickLower,
+            tickUpper: raw.tickUpper,
+            liquidity,
+            slippageBps: 0,
+            tokensOwed0: raw.tokensOwed0,
+            tokensOwed1: raw.tokensOwed1,
+          })
+        : undefined;
+    const [supplied, rewards] = await Promise.all([
+      quote
+        ? toAssets(
+            [
+              [token0, quote.amount0],
+              [token1, quote.amount1],
+            ],
+            true
+          )
+        : [],
+      toAssets([
+        [token0, claimable[0]],
+        [token1, claimable[1]],
+      ]),
+    ]);
     return {
-      id: tokenId,
+      id: raw.tokenId,
       type: 'univ3',
       supplied,
       rewards,
       raw: {
         univ3: {
-          tokenId,
-          token0: entry.token0,
-          token1: entry.token1,
-          fee: entry.fee,
-          tickLower,
-          tickUpper,
+          ...raw,
           liquidity: liquidity.toString(),
-          tokensOwed0: tokensOwed0.toString(),
-          tokensOwed1: tokensOwed1.toString(),
-          claimable0: claimable.amount0.toString(),
-          claimable1: claimable.amount1.toString(),
+          tokensOwed0: raw.tokensOwed0.toString(),
+          tokensOwed1: raw.tokensOwed1.toString(),
+          claimable0: claimable[0].toString(),
+          claimable1: claimable[1].toString(),
           poolState,
         },
       },
     };
-  } catch {
-    return null;
-  }
-};
-
-const readUniv3Position = async ({
-  wallet,
-  account,
-  pool,
-  extraTokenIds = [],
-}: {
-  wallet: ReturnType<typeof useWallet>;
-  account: Account;
-  pool: StakingPool;
-  extraTokenIds?: string[];
-}): Promise<StakingPositionSummary> => {
-  const tokenIds = Array.from(
-    new Set([...(pool.userPositionIndexes || []), ...extraTokenIds])
-  ).filter(Boolean);
-  if (!tokenIds.length) {
-    return { supplied: [], rewards: [], positionsCount: 0, positions: [] };
-  }
-
-  const client = createStakingReadContractClient({
-    wallet,
-    chainServerId: pool.chain_id,
-    account,
-  });
-  const key = normalizeStakingPoolToPoolKey(pool) as Univ3PoolKey;
-  const entry = await resolveUniv3PoolEntryWithClient({ key, client });
-  const slot0 = (await readStakingContract({
-    wallet,
-    chainServerId: pool.chain_id,
-    account,
-    address: entry.pool,
-    abi: UNIV3_POOL_ABI,
-    functionName: 'slot0',
-  })) as readonly unknown[];
-  const poolState = {
-    sqrtPriceX96: String(slot0[0]),
-    tickCurrent: Number(slot0[1]),
-    tickSpacing: entry.tickSpacing,
-    token0: entry.token0,
-    token1: entry.token1,
-    fee: entry.fee,
   };
-  const token0 = findTokenByAddress(pool.tokens.supplies, entry.token0, 0);
-  const token1 = findTokenByAddress(pool.tokens.supplies, entry.token1, 1);
-  const suppliedRaw = new Map<
-    string,
-    { token: StakingToken; rawAmount: bigint }
-  >();
-  const rewardsRaw = new Map<
-    string,
-    { token: StakingToken; rawAmount: bigint }
-  >();
-  const positionItems = (
+  // A position whose state is unreadable or unquotable is left out.
+  const positions = (
     await Promise.all(
-      tokenIds.map((tokenId) =>
-        readUniv3PositionItem({
-          wallet,
-          account,
-          pool,
-          tokenId,
-          entry,
-          poolState,
-          token0,
-          token1,
-        })
-      )
+      chainPositions.map((item) => item && toPosition(item).catch(() => null))
     )
-  ).filter(Boolean) as StakingPositionItem[];
+  ).filter((item): item is StakingPositionItem => !!item);
 
-  positionItems.forEach((item) => {
-    const raw = item.raw?.univ3;
-    if (!raw) {
-      return;
-    }
-    mergeRawAmount(rewardsRaw, token0, BigInt(raw.claimable0));
-    mergeRawAmount(rewardsRaw, token1, BigInt(raw.claimable1));
-
-    if (BigInt(raw.liquidity) > 0n) {
-      const quote = quoteUniv3DecreaseLiquidity({
-        poolState,
-        tickLower: raw.tickLower,
-        tickUpper: raw.tickUpper,
-        liquidity: raw.liquidity,
-        slippageBps: 0,
-        tokensOwed0: raw.tokensOwed0,
-        tokensOwed1: raw.tokensOwed1,
-      });
-
-      mergeRawAmount(suppliedRaw, token0, quote.amount0);
-      mergeRawAmount(suppliedRaw, token1, quote.amount1);
-    }
-  });
-
-  return {
-    supplied: await buildPositionAssetsFromMap({
-      wallet,
-      account,
-      pool,
-      rawMap: suppliedRaw,
-    }),
-    rewards: await buildPositionAssetsFromMap({
-      wallet,
-      account,
-      pool,
-      rawMap: rewardsRaw,
-    }),
-    positionsCount: positionItems.length,
-    positions: positionItems,
-  };
+  // The pool totals add up the positions' amounts per token.
+  const total = (pick: (item: StakingPositionItem) => StakingPositionAsset[]) =>
+    toAssets(
+      [token0, token1].map((token) => [
+        token,
+        positions
+          .flatMap(pick)
+          .filter((asset) => sameAddress(asset.token.id, token?.id))
+          .reduce((sum, asset) => sum + BigInt(asset.rawAmount), 0n),
+      ])
+    );
+  const [supplied, rewards] = await Promise.all([
+    total((item) => item.supplied),
+    total((item) => item.rewards),
+  ]);
+  return { supplied, rewards, positions };
 };
 
-const readPositionSummary = ({
-  wallet,
-  account,
-  pool,
-  extraTokenIds,
-}: {
-  wallet: ReturnType<typeof useWallet>;
-  account: Account;
-  pool: StakingPool;
-  extraTokenIds?: string[];
-}) => {
-  if (pool.type === 'erc4626') {
-    return readErc4626Position({ wallet, account, pool });
-  }
-  if (pool.type === 'univ2') {
-    return readUniv2Position({ wallet, account, pool });
-  }
-  return readUniv3Position({ wallet, account, pool, extraTokenIds });
-};
-
+/**
+ * The account's positions in the pool, including V3 positions minted on this
+ * page that the backend may not list yet, with the range each deposit chose.
+ */
 export const useStakingPositionSummary = (
   pool: StakingPool | undefined,
-  account: Account | null | undefined,
-  extraTokenIds: string[] = []
+  account: Account | null | undefined
 ) => {
   const wallet = useWallet();
-
-  return useRequest(
-    async () => {
-      if (!pool || !account) {
-        return;
-      }
-      return readPositionSummary({ wallet, account, pool, extraTokenIds });
-    },
+  const queryClient = useQueryClient();
+  const key = `${account?.address}:${pool?.id}`;
+  const [minted, setMinted] = useState({
+    key,
+    ranges: {} as Record<string, StakingUniv3RangeBps | undefined>,
+  });
+  if (minted.key !== key) {
+    setMinted({ key, ranges: {} });
+  }
+  const univ3Ranges = minted.key === key ? minted.ranges : {};
+  const extraTokenIds = Object.keys(univ3Ranges);
+  const addMintedPosition = useMemoizedFn(
+    (tokenId: string, range?: StakingUniv3RangeBps) =>
+      setMinted((prev) => ({
+        ...prev,
+        ranges: { ...prev.ranges, [tokenId]: range ?? prev.ranges[tokenId] },
+      }))
+  );
+  const request = useRequest(
+    async () =>
+      pool && account
+        ? readStakingPositionSummary({
+            wallet,
+            queryClient,
+            account,
+            pool,
+            extraTokenIds,
+          })
+        : undefined,
     {
       ready: !!pool && !!account,
       refreshDeps: [
@@ -766,4 +465,16 @@ export const useStakingPositionSummary = (
       ],
     }
   );
+
+  return {
+    ...request,
+    // ahooks starts the first read in an effect, a render after the pool
+    // arrives; that render has no summary and must not show an empty one.
+    loading:
+      request.loading ||
+      (!!pool && !!account && !request.data && !request.error),
+    extraTokenIds,
+    univ3Ranges,
+    addMintedPosition,
+  };
 };

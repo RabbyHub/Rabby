@@ -28,7 +28,11 @@ const parseFeeSuffix = (text?: string) => {
   return Number.isInteger(fee) && fee > 0 ? fee : undefined;
 };
 
-export const getStakingV3Fee = (pool: StakingPool) => {
+/** The tag that names the pool's fee tier, such as "0.05%". */
+export const getStakingFeeTag = (pool: StakingPool) =>
+  pool.tags?.find((tag) => /\d+(?:\.\d+)?%/.test(tag.name));
+
+const getStakingV3Fee = (pool: StakingPool) => {
   if (pool.fee !== undefined && pool.fee !== null) {
     const fee = Number(pool.fee);
     if (Number.isInteger(fee) && fee > 0) {
@@ -36,7 +40,7 @@ export const getStakingV3Fee = (pool: StakingPool) => {
     }
   }
 
-  const feeTag = pool.tags?.find((tag) => /\d+(?:\.\d+)?%/.test(tag.name));
+  const feeTag = getStakingFeeTag(pool);
   const tagFee = feeTag ? parseFeePercent(feeTag.name) : undefined;
   if (tagFee) {
     return tagFee;

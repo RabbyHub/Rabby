@@ -1,0 +1,86 @@
+{
+  "pool": {
+    "id": "eth:0xb4e16d0168e52d35cacd2c6185b44281ec28c9dc",
+    "pool_address": "0xb4e16d0168e52d35cacd2c6185b44281ec28c9dc",
+    "chain_id": "eth",
+    "type": "univ2",
+    "metric_label": "APR",
+    "create_at": 1588710145,
+    "name": "USDC-WETH",
+    "display_name": "USDC-WETH",
+    "tags": [
+      {
+        "id": "lp",
+        "name": "LP"
+      },
+      {
+        "id": "v2",
+        "name": "V2"
+      }
+    ],
+    "tvl": 15391209.358502664,
+    "apr": 0.15819596252782123,
+    "is_holding": false,
+    "actions": {
+      "deposit": {
+        "is_supported": true,
+        "reason": ""
+      },
+      "withdraw": {
+        "is_supported": true,
+        "reason": ""
+      },
+      "claim": {
+        "is_supported": true,
+        "reason": ""
+      }
+    },
+    "protocol": {
+      "id": "uniswap2",
+      "name": "Uniswap V2",
+      "logo_url": "https://static.debank.com/image/project/logo_url/uniswap2/87a541b3b83b041c8d12119e5a0d19f0.png",
+      "about": {
+        "description": "Uniswap V2 is the original mature AMM (automated market maker) protocol on Ethereum, using the constant-product formula x · y = k to maintain the swap ratio between two tokens in a pool. Anyone can become a liquidity provider (LP) and capture the trading fees.\n\nThe yield in this pool comes from swap fees — every trade pays 0.30%, which is automatically added back into the pool reserves. LPs earn a pro-rata share of accumulated fees and collect them when withdrawing their liquidity.\n\nLP positions are represented as ERC-20 LP tokens that stand for your share of the pool. They are freely transferable and can be re-staked into other DeFi protocols to earn additional yield on top.\n\nRisk: When the relative price of the two tokens shifts, the dollar value of an LP position falls below simply holding the tokens — this is called Impermanent Loss (IL). Net positive yield only occurs when fee income outpaces IL.",
+        "links": [
+          {
+            "name": "Official Website",
+            "url": "https://app.uniswap.org/",
+            "logo_url": "https://static.debank.com/image/project/logo_url/uniswap2/87a541b3b83b041c8d12119e5a0d19f0.png"
+          },
+          {
+            "name": "X(Twitter)",
+            "url": "https://twitter.com/Uniswap",
+            "logo_url": "https://static.debank.com/image/project/logo_url/uniswap2/87a541b3b83b041c8d12119e5a0d19f0.png"
+          }
+        ]
+      }
+    },
+    "tokens": {
+      "supplys": [
+        {
+          "id": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+          "chain": "eth",
+          "name": "USD Coin",
+          "symbol": "USDC",
+          "display_symbol": null,
+          "optimized_symbol": "USDC",
+          "decimals": 6,
+          "logo_url": "https://static.debank.com/image/eth_token/logo_url/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48/fffcd27b9efff5a86ab942084c05924d.png",
+          "price": 1.0011012113324658
+        },
+        {
+          "id": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "chain": "eth",
+          "name": "Wrapped Ether",
+          "symbol": "WETH",
+          "display_symbol": null,
+          "optimized_symbol": "WETH",
+          "decimals": 18,
+          "logo_url": "https://static.debank.com/image/eth_token/logo_url/0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2/61844453e63cf81301f845d7864236f6.png",
+          "price": 1409.44
+        }
+      ],
+      "rewards": []
+    }
+  }
+}
