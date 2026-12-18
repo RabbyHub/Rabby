@@ -143,7 +143,7 @@
     "reflect-metadata": "0.1.13",
     "regenerator-runtime": "0.13.11",
     "rxjs": "7.8.2",
-    "semver": "7.5.2",
+    "semver": "7.8.6",
     "stream-browserify": "3.0.0",
     "stream-http": "3.2.0",
     "tailwind-merge": "3.6.0",
