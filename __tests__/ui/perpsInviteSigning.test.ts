@@ -19,10 +19,10 @@ const mockWallet = {
   resolveApprovalFor: jest.fn(),
   rejectApprovalFor: jest.fn(),
 };
-const mockHistory = { replace: jest.fn(), push: jest.fn() };
+const mockNavigate = jest.fn();
 const mockDeviceConnect = jest.fn();
 let mockSetPopup: (visible: boolean) => void;
-jest.mock('react-router-dom', () => ({ useHistory: () => mockHistory }));
+jest.mock('react-router', () => ({ useNavigate: () => mockNavigate }));
 jest.mock('@/ui/utils/WalletContext', () => ({ useWallet: () => mockWallet }));
 jest.mock('@/constant', () => ({ KEYRING_CLASS: {}, KEYRING_TYPE: {} }));
 jest.mock('@/ui/utils/ledger', () => ({}));
@@ -275,7 +275,7 @@ describe('invitation-owned hardware signature', () => {
         nonce: 1,
         signature: 'signature-result',
       });
-      expect(mockHistory.replace).not.toHaveBeenCalled();
+      expect(mockNavigate).not.toHaveBeenCalledWith('/', { replace: true });
       await act(async () => {
         if (ok) submission.resolve(true);
         else submission.reject(new Error('Activation failed'));

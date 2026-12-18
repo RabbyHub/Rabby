@@ -1,0 +1,13 @@
+.mempoolListPopover {
+  padding-top: 3px;
+}
+
+.mempoolListPopover :global(.rabby-popover-content) {
+  padding: 0;
+}
+
+.mempoolListPopover :global(.rabby-popover-container) {
+  border: 0.5px solid var(--r-neutral-line, rgba(255, 255, 255, 0.1));
+  background: var(--r-neutral-bg-1, #3d4251);
+  box-shadow: 0px 8px 24px 0px rgba(0, 0, 0, 0.25);
+}

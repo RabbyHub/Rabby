@@ -11,7 +11,7 @@ import { Button, message } from 'antd';
 import clsx from 'clsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import QRCodeReader from 'ui/component/QRCodeReader';
 import QRCodeCheckerDetail from 'ui/views/QRCodeCheckerDetail';
 import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
@@ -36,7 +36,7 @@ export const NewUserImportOneKey = () => {
   const { store, setStore } = useNewUserGuideStore();
 
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   const decoder = useRef(new URDecoder());
   const [errorMessage, setErrorMessage] = useState('');
@@ -120,17 +120,17 @@ export const NewUserImportOneKey = () => {
     );
     await wallet.boot(store.password);
     await wallet.unlockHardwareAccount(KEYSTONE_TYPE, [0], keyringId, brand);
-    history.push({
+    navigate({
       pathname: '/new-user/success',
       search: `?hd=${KEYSTONE_TYPE}&brand=${brand}&keyringId=${keyringId}`,
     });
   };
 
   const handleClickBack = () => {
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
     } else {
-      history.replace('/');
+      navigate('/', { replace: true });
     }
   };
 
@@ -213,7 +213,7 @@ export const NewUserImportOneKey = () => {
       if (signal.aborted) return;
       usbRequest.current = null;
       setStore({ clearKeyringId: undefined });
-      history.push({
+      navigate({
         pathname: '/new-user/success',
         search: `?hd=${encodeURIComponent(ONEKEY_TYPE)}&keyringId=${id}`,
       });
@@ -240,14 +240,14 @@ export const NewUserImportOneKey = () => {
 
   useMount(async () => {
     if (!store.password) {
-      history.replace('/new-user/guide');
+      navigate('/new-user/guide', { replace: true });
     }
   });
 
   return (
     <Card
       onBack={() => {
-        history.goBack();
+        navigate(-1);
       }}
       className="flex flex-col"
     >

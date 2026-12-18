@@ -15,7 +15,7 @@ import { formatTokenAmount } from '@/ui/utils/number';
 import { getTokenSymbol } from '@/ui/utils/token';
 import { useWallet } from '@/ui/utils';
 import IconUnknown from '@/ui/assets/token-default.svg';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { useRabbySelector } from '@/ui/store';
 import { SvgIcPending, SvgIcSuccess, SvgIcWarning } from 'ui/assets';
 
@@ -113,7 +113,8 @@ export const PendingTxItem = forwardRef<
   ) => {
     const { t } = useTranslation();
     const wallet = useWallet();
-    const history = useHistory();
+    const navigate = useNavigate();
+    const location = useLocation();
     const [data, setData] = useState<PendingTxData | null>(null);
     const [visible, setVisible] = useState(false);
     const { userAddress } = useRabbySelector(
@@ -195,15 +196,15 @@ export const PendingTxItem = forwardRef<
       } else {
         setData(null);
         if (isDesktop) {
-          history.push(
+          navigate(
             `${
-              history.location.pathname.startsWith('/desktop/profile')
-                ? history.location.pathname
+              location.pathname.startsWith('/desktop/profile')
+                ? location.pathname
                 : '/desktop/profile'
             }?action=activities`
           );
         } else {
-          history.push('/activities');
+          navigate('/activities');
         }
       }
     });

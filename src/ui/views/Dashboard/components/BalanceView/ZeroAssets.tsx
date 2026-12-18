@@ -1,14 +1,14 @@
 import React from 'react';
 import IconBg from '@/ui/assets/dashboard/zero-bg.svg';
 import clsx from 'clsx';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useCurrency } from '@/ui/hooks/useCurrency';
 import { formatCurrencyParts } from '@/ui/utils';
 import { trackHomeEntryClick } from '../../trackHomeEntryClick';
 
 export const ZeroAssets = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const { currency } = useCurrency();
   const formattedBalance = formatCurrencyParts(0, { currency });
@@ -37,7 +37,7 @@ export const ZeroAssets = () => {
         )}
         onClick={() => {
           trackHomeEntryClick('deposit_assets_card');
-          history.push('/receive?isZero=1');
+          navigate('/receive?isZero=1');
         }}
       >
         {t('page.dashboard.ZeroAssets.addAssets')}

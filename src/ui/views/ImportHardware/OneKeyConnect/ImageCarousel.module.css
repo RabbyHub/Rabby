@@ -1,0 +1,109 @@
+.carousel {
+  position: absolute;
+  top: 8%;
+  right: -80%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 228px;
+  height: 192px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (max-width: 768px) {
+  .carousel {
+    display: none;
+  }
+}
+
+.carousel :global(.onekey-carousel-bubble) {
+  position: relative;
+  justify-self: end;
+  width: 192px;
+  height: 192px;
+  overflow: hidden;
+}
+
+.carousel :global(.onekey-carousel-content) {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.carousel :global(.onekey-carousel-slide-1) {
+  top: 0;
+  left: 0;
+  width: 125%;
+  height: 125%;
+}
+
+.carousel :global(.onekey-carousel-slide-2) {
+  top: -15%;
+  left: -6%;
+  width: 130%;
+  height: 130%;
+}
+
+.carousel :global(.onekey-carousel-slide-3) {
+  top: -15%;
+  left: -6%;
+  width: 130%;
+  height: 130%;
+}
+
+.carousel :global(.onekey-carousel-slide) {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform: translateX(100%);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.carousel :global(.onekey-carousel-slide):global(.active) {
+  transform: translateX(0);
+}
+
+.carousel :global(.onekey-carousel-slide):global(.prev) {
+  transform: translateX(-100%);
+}
+
+.carousel :global(.onekey-carousel-slide):global(.next) {
+  transform: translateX(100%);
+}
+
+.carousel :global(.onekey-carousel-slide) img {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  pointer-events: none;
+  -webkit-touch-callout: none;
+}
+
+.carousel :global(.onekey-carousel-dots) {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+}
+
+.carousel :global(.onekey-carousel-dot) {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8d8d93;
+  transition: background-color 0.3s ease;
+}
+
+.carousel :global(.onekey-carousel-dot):global(.active) {
+  background: #262627;
+}

@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useHistory, useLocation } from 'react-router-dom';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
+import { useNavigate, useLocation, useSearchParams } from 'react-router';
 import { usePerpsDefaultAccount } from '../../Perps/hooks/usePerpsDefaultAccount';
 import {
   getPerpsSDK,
@@ -33,10 +32,10 @@ export const usePerpsProInit = (isActive = true) => {
   const isInitialized = useRabbySelector((state) => state.perps.isInitialized);
   const dispatch = useRabbyDispatch();
   const wallet = useWallet();
-  const history = useHistory();
+  const navigate = useNavigate();
   const location = useLocation();
 
-  const { coin: urlCoin } = useSearchParams();
+  const urlCoin = useSearchParams()[0].get('coin');
 
   // Init persisted settings + coin (URL coin > persisted coin)
   useEffect(() => {
@@ -76,10 +75,10 @@ export const usePerpsProInit = (isActive = true) => {
     if (selectedCoin && selectedCoin !== urlCoin) {
       const searchParams = new URLSearchParams(location.search);
       searchParams.set('coin', selectedCoin);
-      history.replace({
-        pathname: location.pathname,
-        search: searchParams.toString(),
-      });
+      navigate(
+        { pathname: location.pathname, search: searchParams.toString() },
+        { replace: true }
+      );
     }
   }, [selectedCoin, isActive]);
 

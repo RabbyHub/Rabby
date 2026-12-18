@@ -3,7 +3,7 @@ import {
   AssetApprovalSpenderWithStatus,
   FailedCode,
   FailReason,
-} from './useBatchRevokeTask';
+} from '@/ui/views/ManageBatchApprovals/hooks/useBatchRevokeTask';
 import { ReactComponent as SuccessSVG } from '@/ui/assets/approval/success.svg';
 import { ReactComponent as FailSVG } from '@/ui/assets/approval/fail.svg';
 import { ReactComponent as LoadingSVG } from '@/ui/assets/approval/loading.svg';

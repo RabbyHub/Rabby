@@ -1,16 +1,17 @@
-import { useHistory } from 'react-router-dom';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
+import { useNavigate, useSearchParams } from 'react-router';
 import { KEYRING_CLASS } from 'consts';
 import { withHardwareImportSelectAddressSource } from '../SelectAddress/route';
 
 import './index.css';
 
 const ImportHardware = () => {
-  const history = useHistory();
-  const { connectType, brand } = useSearchParams();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const connectType = searchParams.get('connectType');
+  const brand = searchParams.get('brand') ?? undefined;
   const navSelectAddress = async (hardware) => {
     if (hardware === 'LEDGER') {
-      history.push('/import/hardware/ledger-connect');
+      navigate('/import/hardware/ledger-connect');
       return;
     }
 
@@ -19,14 +20,18 @@ const ImportHardware = () => {
       if (brand) {
         search += `&brand=${brand}`;
       }
-      history.push({
-        pathname: '/import/select-address',
-        state: {
-          keyring: KEYRING_CLASS.HARDWARE[hardware],
-          brand,
+      navigate(
+        {
+          pathname: '/import/select-address',
+          search: withHardwareImportSelectAddressSource(search),
         },
-        search: withHardwareImportSelectAddressSource(search),
-      });
+        {
+          state: {
+            keyring: KEYRING_CLASS.HARDWARE[hardware],
+            brand,
+          },
+        }
+      );
     } catch (err) {
       console.log('connect error', err);
     }

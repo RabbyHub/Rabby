@@ -18,6 +18,7 @@ import { Account } from '@/background/service/preference';
 import { copyTextToClipboard } from '@/ui/utils/clipboard';
 import Spin from './Spin';
 import ThemeIcon from './ThemeMode/ThemeIcon';
+import styles from './ScanCopyQRCode.module.css';
 
 interface Props {
   showURL: boolean;
@@ -77,22 +78,25 @@ const ScanCopyQRCode: React.FC<Props> = ({
 
   return (
     <div>
-      <div className="button-container mt-32 mb-24">
+      <div className={clsx(styles.buttonContainer, 'mt-32 mb-24')}>
         <div
-          className={clsx('cursor-pointer', { active: !showURL })}
+          className={clsx('cursor-pointer', { [styles.active]: !showURL })}
           onClick={() => changeShowURL(false)}
         >
           {t('page.newAddress.walletConnect.qrCode')}
         </div>
         <div
-          className={clsx('cursor-pointer', { active: showURL })}
+          className={clsx('cursor-pointer', { [styles.active]: showURL })}
           onClick={() => changeShowURL(true)}
         >
           {t('page.newAddress.walletConnect.url')}
         </div>
       </div>
       {!showURL && (
-        <div className="qrcode mb-0 relative overflow-hidden" {...hoverProps}>
+        <div
+          className={clsx(styles.qrcode, 'mb-0 relative overflow-hidden')}
+          {...hoverProps}
+        >
           {!qrcodeURL ? (
             <div
               className={clsx(
@@ -106,10 +110,10 @@ const ScanCopyQRCode: React.FC<Props> = ({
             <QRCode value={qrcodeURL} size={170} />
           )}
           {isHovering && (
-            <div className="refresh-container">
-              <div className="refresh-wrapper">
+            <div className={styles.refreshContainer}>
+              <div className={styles.refreshWrapper}>
                 <img
-                  className="qrcode-refresh"
+                  className={styles.qrcodeRefresh}
                   src={IconQRCodeRefresh}
                   onClick={refreshFun}
                 />
@@ -119,7 +123,12 @@ const ScanCopyQRCode: React.FC<Props> = ({
         </div>
       )}
       {showURL && (
-        <div className="url-container mx-auto w-[336px] mt-0 mb-0 h-[200px] overflow-hidden">
+        <div
+          className={clsx(
+            styles.urlContainer,
+            'mx-auto w-[336px] mt-0 mb-0 h-[200px] overflow-hidden'
+          )}
+        >
           {!qrcodeURL ? (
             <div
               className={clsx(
@@ -146,12 +155,15 @@ const ScanCopyQRCode: React.FC<Props> = ({
           <ThemeIcon
             src={RcIconRefresh}
             onClick={refreshFun}
-            className="w-16 h-16 icon-refresh-wallet cursor-pointer"
+            className={clsx(
+              styles.iconRefreshWallet,
+              'w-16 h-16 cursor-pointer'
+            )}
           />
           <ThemeIcon
             src={RcIconCopy}
             onClick={handleCopyCurrentAddress}
-            className={clsx('w-16 h-16 icon-copy-wallet cursor-pointer', {
+            className={clsx(styles.iconCopyWallet, 'w-16 h-16 cursor-pointer', {
               success: copySuccess,
             })}
           />
@@ -160,7 +172,7 @@ const ScanCopyQRCode: React.FC<Props> = ({
 
       {canChangeBridge && (
         <div
-          className="change-bridge"
+          className={styles.changeBridge}
           onClick={() => setShowOpenApiModal(true)}
         >
           <img src={IconBridgeChange} />

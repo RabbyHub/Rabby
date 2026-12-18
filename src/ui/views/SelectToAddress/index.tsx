@@ -2,8 +2,13 @@
 /* eslint-enable react-hooks/exhaustive-deps */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import clsx from 'clsx';
-import { useHistory } from 'react-router-dom';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
+import {
+  Location,
+  NavigateFunction,
+  useNavigate,
+  useLocation,
+  useSearchParams,
+} from 'react-router';
 import { isValidAddress } from '@ethereumjs/util';
 import { useTranslation } from 'react-i18next';
 import { Tabs } from 'antd';
@@ -29,6 +34,7 @@ import TabWhitelist from './components/TabWhitelist';
 const unimportedBalancesCache: Record<string, number> = {};
 const queue = new PQueue({ interval: 1000, intervalCap: 8, concurrency: 8 }); // 每秒最多5个
 
+import sendPageStyles from '@/ui/component/SendLike/sendPage.module.css';
 import './style.css';
 import TabImported from './components/TabImported';
 import { useThemeMode } from '@/ui/hooks/usePreference';
@@ -52,11 +58,12 @@ function getDefaultState() {
 }
 
 const handleGotoSendToken = (
-  history: ReturnType<typeof useHistory>,
+  navigate: NavigateFunction,
+  location: Location,
   address: string,
   type?: string
 ) => {
-  const query = new URLSearchParams(history.location.search);
+  const query = new URLSearchParams(location.search);
   query.set('to', address);
   if (type) {
     query.set('type', type);
@@ -66,15 +73,16 @@ const handleGotoSendToken = (
   if (isDesktop) {
     query.set('action', 'send');
     query.set('sendPageType', 'sendToken');
-    history.replace(`${history.location.pathname}?${query.toString()}`);
+    navigate(`${location.pathname}?${query.toString()}`, { replace: true });
   } else {
-    history.replace(`/send-token?${query.toString()}`);
+    navigate(`/send-token?${query.toString()}`, { replace: true });
   }
 };
 
 const SelectToAddress = () => {
-  const history = useHistory();
-  const searchParams = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const dispatch = useRabbyDispatch();
   const wallet = useWallet();
   const { t } = useTranslation();
@@ -114,23 +122,23 @@ const SelectToAddress = () => {
       .map((w) => padWatchAccount(w));
   }, [importedWhitelistAccounts, whitelist]);
 
-  const nftItem = searchParams.nftItem || null;
+  const nftItem = searchParams.get('nftItem') || null;
 
   const handleGotoSendNFT = useCallback(
     (address: string) => {
-      const query = new URLSearchParams(history.location.search);
+      const query = new URLSearchParams(location.search);
       query.set('to', address);
       query.set('nftItem', nftItem || '');
       // avoid again jump send nft when tx done nft amount error
       if (isDesktop) {
         query.set('action', 'send');
         query.set('sendPageType', 'sendNft');
-        history.replace(`${history.location.pathname}?${query.toString()}`);
+        navigate(`${location.pathname}?${query.toString()}`, { replace: true });
       } else {
-        history.replace(`/send-nft?${query.toString()}`);
+        navigate(`/send-nft?${query.toString()}`, { replace: true });
       }
     },
-    [history, nftItem]
+    [navigate, nftItem, location.pathname, location.search]
   );
 
   const handleGotoSend = useCallback(
@@ -138,10 +146,10 @@ const SelectToAddress = () => {
       if (nftItem) {
         handleGotoSendNFT(address);
       } else {
-        handleGotoSendToken(history, address, type);
+        handleGotoSendToken(navigate, location, address, type);
       }
     },
-    [nftItem, handleGotoSendNFT, history]
+    [nftItem, handleGotoSendNFT, navigate, location]
   );
 
   const handleClickBack = useCallback(() => {
@@ -150,11 +158,11 @@ const SelectToAddress = () => {
     //   return;
     // }
     if (!nftItem) {
-      history.goBack();
+      navigate(-1);
     } else {
       handleGotoSendNFT('');
     }
-  }, [/* inputingAddress,  */ nftItem, history, handleGotoSendNFT]);
+  }, [/* inputingAddress,  */ nftItem, navigate, handleGotoSendNFT]);
 
   const forceUpdateUnimportedBalances = useCallback(
     async (address: string) => {
@@ -270,7 +278,7 @@ const SelectToAddress = () => {
     'whitelist'
   );
   useEffect(() => {
-    const query = new URLSearchParams(history.location.search);
+    const query = new URLSearchParams(location.search);
     const tab = query.get('tab');
     if (!tab) return;
     if (tab === 'imported') {
@@ -278,16 +286,16 @@ const SelectToAddress = () => {
     } else {
       setFocusTab('whitelist');
     }
-  }, [history.location.search]);
+  }, [location.search]);
 
   const { isDarkTheme } = useThemeMode();
 
   const pageTitle = useMemo(() => {
-    if (searchParams.type === 'send-token') {
+    if (searchParams.get('type') === 'send-token') {
       return t('page.selectToAddress.typedTitle.send');
     }
     return t('page.selectToAddress.title');
-  }, [searchParams.type, t]);
+  }, [searchParams, t]);
 
   const [
     isShowNonWhitelistedTxPwdModal,
@@ -305,7 +313,8 @@ const SelectToAddress = () => {
     >
       <div
         className={clsx(
-          'send-token select-to-address-page relative overflow-y-scroll',
+          sendPageStyles.sendToken,
+          'select-to-address-page relative overflow-y-scroll',
           isTab || isDesktop
             ? 'w-full h-full overflow-auto min-h-0 rounded-[16px] shadow-[0px_40px_80px_0px_rgba(43,57,143,0.40)'
             : ''
