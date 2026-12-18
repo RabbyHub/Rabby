@@ -15,7 +15,10 @@ export async function createZipTask(distDir, zipFileName) {
   const files = fs
     .readdirSync(distDir, { recursive: true })
     .map((p) => p.split(path.sep).join('/'))
-    .filter((p) => path.posix.basename(p) !== '.DS_Store')
+    .filter((p) => {
+      const base = path.posix.basename(p);
+      return base !== '.DS_Store' && !base.startsWith('._');
+    })
     .filter((p) => fs.statSync(path.join(distDir, p)).isFile())
     .sort();
 
