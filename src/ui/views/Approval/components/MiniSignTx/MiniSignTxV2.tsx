@@ -24,7 +24,6 @@ import {
 } from '@/ui/utils/ledger';
 import { INTERNAL_REQUEST_SESSION, KEYRING_CLASS } from 'consts';
 import { useThemeMode } from '@/ui/hooks/usePreference';
-import { useAsync } from 'react-use';
 import BigNumber from 'bignumber.js';
 import {
   useGasAccountInfo,
@@ -34,7 +33,7 @@ import { BalanceChangeLoading } from './BalanceChangeLoanding';
 import clsx from 'clsx';
 import { checkGasAndNonce, explainGas } from '@/utils/transaction';
 import { MiniFooterBar } from './MiniFooterBar';
-import { useMemoizedFn } from 'ahooks';
+import { useMemoizedFn, useRequest } from 'ahooks';
 import { ApprovalUtilsProvider } from '../../hooks/useApprovalUtils';
 import {
   useSignatureInstance,
@@ -151,30 +150,34 @@ const MiniSignTxV2 = ({ isDesktop }: { isDesktop?: boolean }) => {
     setManualGasMethod(undefined);
   }, [_visible]);
 
-  const { value } = useAsync(() => {
-    let msg = error?.description || '';
-    const getLedgerError = (description: string) => {
-      if (isLedgerLockError(description)) {
-        return t('page.signFooterBar.ledger.unlockAlert');
-      } else if (isLedgerBlindSigningDisabledError(description)) {
-        return getLedgerBlindSigningDisabledText(t, description);
-      } else if (
-        description.includes('0x6e00') ||
-        description.includes('0x6b00')
-      ) {
-        return t('page.signFooterBar.ledger.updateFirmwareAlert');
-      } else if (description.includes('0x6985')) {
-        return t('page.signFooterBar.ledger.txRejectedByLedger');
+  const { data: txFailedResult, error: txFailedResultError } = useRequest(
+    () => {
+      let msg = error?.description || '';
+      const getLedgerError = (description: string) => {
+        if (isLedgerLockError(description)) {
+          return t('page.signFooterBar.ledger.unlockAlert');
+        } else if (isLedgerBlindSigningDisabledError(description)) {
+          return getLedgerBlindSigningDisabledText(t, description);
+        } else if (
+          description.includes('0x6e00') ||
+          description.includes('0x6b00')
+        ) {
+          return t('page.signFooterBar.ledger.updateFirmwareAlert');
+        } else if (description.includes('0x6985')) {
+          return t('page.signFooterBar.ledger.txRejectedByLedger');
+        }
+        return description;
+      };
+      if (currentAccount?.type === KEYRING_CLASS.HARDWARE.LEDGER) {
+        msg = getLedgerError(msg);
       }
-      return description;
-    };
-    if (currentAccount?.type === KEYRING_CLASS.HARDWARE.LEDGER) {
-      msg = getLedgerError(msg);
-    }
-    return msg
-      ? wallet.getTxFailedResult(msg)
-      : Promise.resolve(['', 'origin']);
-  }, [error, currentAccount?.type]);
+      return msg
+        ? wallet.getTxFailedResult(msg)
+        : Promise.resolve(['', 'origin']);
+    },
+    { refreshDeps: [error, currentAccount?.type] }
+  );
+  const value = txFailedResultError ? undefined : txFailedResult;
 
   const handleAutoChangeGasMethod = useCallback(
     async (method: ApprovalGasMethod) => {

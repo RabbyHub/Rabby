@@ -2,8 +2,7 @@ import React, { useCallback, useEffect, useMemo } from 'react';
 import { Button, Skeleton, Tooltip } from 'antd';
 import Popup, { PopupProps } from '@/ui/component/Popup';
 import { useTranslation } from 'react-i18next';
-import { useAsync } from 'react-use';
-import { useDebounceEffect } from 'ahooks';
+import { useDebounceEffect, useRequest } from 'ahooks';
 import { ReactComponent as RcIconInfo } from '@/ui/assets/perps/IconInfo.svg';
 import {
   batchQueryTokens,
@@ -87,16 +86,21 @@ export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = (
   const [tokenListLoading, setTokenListLoading] = React.useState(false);
   const [gasPrice, setGasPrice] = React.useState<number>(0);
 
-  const { value: _tokenInfo } = useAsync(async () => {
-    if (!currentPerpsAccount?.address || !visible || !selectedToken)
-      return null;
-    const info = await wallet.openapi.getToken(
-      currentPerpsAccount.address,
-      selectedToken?.chain,
-      selectedToken?.id
-    );
-    return info;
-  }, [currentPerpsAccount?.address, visible, selectedToken]);
+  const { data: tokenInfoData, error: tokenInfoError } = useRequest(
+    async () => {
+      if (!currentPerpsAccount?.address || !visible || !selectedToken)
+        return null;
+      const info = await wallet.openapi.getToken(
+        currentPerpsAccount.address,
+        selectedToken?.chain,
+        selectedToken?.id
+      );
+      return info;
+    },
+    { refreshDeps: [currentPerpsAccount?.address, visible, selectedToken] }
+  );
+  // A failed fetch falls back to `selectedToken`, never to the previous token.
+  const _tokenInfo = tokenInfoError ? undefined : tokenInfoData;
 
   const tokenInfo = useMemo(() => {
     return _tokenInfo || selectedToken || ARB_USDC_TOKEN_ITEM;
@@ -199,15 +203,20 @@ export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = (
     [currentPerpsAccount?.type]
   );
 
-  const { value: gasList } = useAsync(async () => {
-    if (!selectedToken?.chain) {
-      return [];
-    }
+  const { data: gasListData, error: gasListError } = useRequest(
+    async () => {
+      if (!selectedToken?.chain) {
+        return [];
+      }
 
-    return wallet.gasMarketV2({
-      chainId: selectedToken.chain,
-    });
-  }, [selectedToken?.chain]);
+      return wallet.gasMarketV2({
+        chainId: selectedToken.chain,
+      });
+    },
+    { refreshDeps: [selectedToken?.chain] }
+  );
+  // Not the previous chain's gas prices after a failed fetch.
+  const gasList = gasListError ? undefined : gasListData;
 
   const chainInfo = useMemo(() => {
     return (
