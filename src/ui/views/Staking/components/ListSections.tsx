@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { Input } from 'antd';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 
 import { Popup } from '@/ui/component';
 import { findChainByServerID } from '@/utils/chain';
@@ -141,15 +140,17 @@ export const StakingFilterTrigger = ({
   );
 };
 
-export const StakingPoolCard = ({
+export const StakingPoolCard = React.memo(function StakingPoolCard({
   pool,
-  protocol,
+  protocolMap,
+  onSelect,
 }: {
   pool: StakingPool;
-  protocol: StakingProtocol;
-}) => {
+  protocolMap: Record<string, StakingProtocol>;
+  onSelect: (poolId: string) => void;
+}) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const protocol = getDisplayProtocol(pool, protocolMap);
   const feeTag = pool.tags?.find((tag) => /\d+(\.\d+)?%/.test(tag.name));
   const builtInTagNames = new Set([
     'yield',
@@ -166,9 +167,7 @@ export const StakingPoolCard = ({
     <button
       type="button"
       className="staking-pool-card group"
-      onClick={() =>
-        navigate(`/staking/detail?pool_id=${encodeURIComponent(pool.id)}`)
-      }
+      onClick={() => onSelect(pool.id)}
     >
       <div className="flex min-w-0 items-center gap-[8px]">
         <TokenLogos
@@ -211,7 +210,7 @@ export const StakingPoolCard = ({
       ) : null}
     </button>
   );
-};
+});
 
 export const StakingSkeleton = () => (
   <div className="staking-list">
