@@ -448,7 +448,8 @@ let oneKeyLockGeneration = 0;
 
 const keystoneMemStoreForwarded = new WeakSet<object>();
 
-// keyring methods the UI may invoke via requestKeyring; anything else is rejected
+// keyring methods the UI may invoke via requestKeyring and
+// requestHDKeyringByMnemonics; anything else is rejected
 const REQUEST_KEYRING_METHOD_ALLOWLIST = new Set([
   'activeAccounts',
   'cleanUp',
@@ -4913,6 +4914,11 @@ export class WalletController extends BaseController {
     passphrase: string,
     ...params: any[]
   ) => {
+    if (!REQUEST_KEYRING_METHOD_ALLOWLIST.has(methodName)) {
+      throw new Error(
+        `requestHDKeyringByMnemonics: method ${methodName} is not allowed`
+      );
+    }
     const keyring = this.getKeyringByMnemonic(mnemonics, passphrase);
     if (!keyring) {
       throw new Error(

@@ -2,6 +2,7 @@ import { MetaMaskKeyring } from '@keystonehq/metamask-airgapped-keyring';
 import { toChecksumAddress } from '@ethereumjs/util';
 import { StoredKeyring } from '@keystonehq/base-eth-keyring';
 import { Eth, default as EthLegacy } from '@keystonehq/hw-app-eth';
+import { URDecoder } from '@ngraveio/bc-ur';
 import { TransportWebUSB } from '@keystonehq/hw-transport-webusb';
 import type { SigningAttempt } from '../signing-diagnostics';
 import {
@@ -138,6 +139,15 @@ export default class KeystoneKeyring extends MetaMaskKeyring {
   }
 
   async signTransactionUrViaUSB(ur: string) {
+    // The UI calls this directly, so accept only the request that a guarded
+    // signing call (keyringService.sign*) already put in the store.
+    const pending = this.getMemStore().getState().sign?.request;
+    if (
+      !pending ||
+      URDecoder.decode(ur).cbor.toString('hex') !== pending.payload.cbor
+    ) {
+      throw new Error('No matching sign request');
+    }
     const keystoneEth = await this.getKeystoneDevice(true);
     return await keystoneEth.signTransactionFromUr(ur);
   }
