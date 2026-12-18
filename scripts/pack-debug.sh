@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+# Packaging must not depend on NODE_ENV/BABEL_ENV from the caller's shell.
+unset NODE_ENV BABEL_ENV
+
 script_dir="$( cd "$( dirname "$0"  )" && pwd  )"
 project_dir=$(dirname "$script_dir")
 systype=$(uname -s)

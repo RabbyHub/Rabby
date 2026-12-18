@@ -4,11 +4,37 @@ const { prompt, BooleanPrompt } = require('enquirer');
 const fs = require('fs-extra');
 const shell = require('shelljs');
 const pkg = require('../package.json');
+const {
+  logBuildArtifacts,
+  logBuildEnvironment,
+} = require('./reproducibility');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const SENTRY_CLI = path.resolve(PROJECT_ROOT, 'node_modules/.bin/sentry-cli');
 const args = process.argv.slice(2);
 const isYesMode = args.includes('--yes') || args.includes('-y');
+
+// Keep release archives independent of the caller's shell. In particular,
+// NODE_ENV=production changes the styled-components transform input and
+// produces a different package hash from the release baseline.
+delete process.env.NODE_ENV;
+delete process.env.BABEL_ENV;
+
+const REQUIRED_RELEASE_ENV = [
+  'ETHERSCAN_KEY',
+  'RABBY_SENTRY_DSN',
+  'RABBY_MIXPANEL_TOKEN',
+];
+const missingReleaseEnv = REQUIRED_RELEASE_ENV.filter(
+  (name) => !process.env[name]
+);
+if (isYesMode && missingReleaseEnv.length > 0) {
+  throw new Error(
+    `[Rabby] Missing required release environment variable(s): ${missingReleaseEnv.join(
+      ', '
+    )}`
+  );
+}
 
 const shellQuote = (value) =>
   `"${String(value).replace(/(["\\$`])/g, '\\$1')}"`;
@@ -157,6 +183,11 @@ async function getBundleOptions() {
 
 async function bundle() {
   const { version, isMV3, isDebug, isRelease } = await getBundleOptions();
+  const buildEnvOverrides = {
+    MANIFEST_TYPE: isMV3 ? 'chrome-mv3' : 'chrome-mv2',
+    VERSION: version,
+  };
+  logBuildEnvironment(buildEnvOverrides);
   // build:pro no longer type-checks or lints; keep both as release gates
   execOrThrow('yarn typecheck');
   execOrThrow('yarn lint');
@@ -194,10 +225,20 @@ async function bundle() {
 }
 async function packed([version, isDebug, , isMV3]) {
   const { createZipTask } = await import('./zip.mjs');
+  const zipFile = `Rabby_v${version}${isDebug ? '_debug' : ''}.zip`;
+  const distDir = isMV3 ? 'dist' : 'dist-mv2';
   await createZipTask(
-    isMV3 ? 'dist' : 'dist-mv2',
-    `Rabby_v${version}${isDebug ? '_debug' : ''}.zip`
+    distDir,
+    zipFile
   );
+  logBuildArtifacts({
+    distDir,
+    zipFile,
+    overrides: {
+      MANIFEST_TYPE: isMV3 ? 'chrome-mv3' : 'chrome-mv2',
+      VERSION: version,
+    },
+  });
 }
 
 bundle().then(release).then(packed);
