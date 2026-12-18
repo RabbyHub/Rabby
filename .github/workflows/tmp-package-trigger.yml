@@ -1,0 +1,91 @@
+name: tmp package trigger
+
+# Announce tmp/** branch updates in Lark so the team can decide whether to
+# start a packaging run. This workflow only sends a chat message; packaging is
+# started from the delivery console or with the `gh workflow run` command
+# shown in the message.
+#
+# Required repository secret:
+#   RABBY_TMP_NOTIFY_WEBHOOK - Lark group custom-bot webhook URL
+# Optional repository secrets:
+#   RABBY_TMP_NOTIFY_SECRET - Lark custom-bot signing secret
+#   RABBY_TMP_NOTIFY_HINT - the trigger hint lines shown under "要不要打包？"
+#     (web console URL and `gh` command; supports {ref}, {sha}, {repo})
+
+on:
+  push:
+    branches:
+      - 'tmp/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Post tmp update prompt to Lark
+        env:
+          LARK_WEBHOOK: ${{ secrets.RABBY_TMP_NOTIFY_WEBHOOK }}
+          LARK_SECRET: ${{ secrets.RABBY_TMP_NOTIFY_SECRET }}
+          TRIGGER_HINT: ${{ secrets.RABBY_TMP_NOTIFY_HINT }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${LARK_WEBHOOK:-}" ]; then
+            echo "::error::RABBY_TMP_NOTIFY_WEBHOOK secret is not configured"
+            exit 1
+          fi
+
+          repo="${GITHUB_REPOSITORY}"
+          ref="${GITHUB_REF_NAME}"
+          sha="${GITHUB_SHA}"
+          sha_short="${sha:0:7}"
+          actor="${GITHUB_ACTOR:-unknown}"
+          commit_url="https://github.com/${repo}/commit/${sha}"
+
+          hint="${TRIGGER_HINT:-}"
+          hint="${hint//\{ref\}/$ref}"
+          hint="${hint//\{sha\}/$sha}"
+          hint="${hint//\{repo\}/$repo}"
+
+          if [ -n "$hint" ]; then
+            text="📦 ${repo} 的 ${ref} 有新提交（${sha_short}，推送人：${actor}）
+          ${commit_url}
+
+          要不要打包？
+          ${hint}"
+          else
+            text="📦 ${repo} 的 ${ref} 有新提交（${sha_short}，推送人：${actor}）
+          ${commit_url}
+
+          要不要打包？"
+          fi
+
+          ts="$(date +%s)"
+          body="$(jq -cn \
+            --arg text "$text" \
+            --arg ts "$ts" \
+            '{msg_type:"text",content:{text:$text},timestamp:$ts}')"
+          if [ -n "${LARK_SECRET:-}" ]; then
+            sign="$(printf '' | openssl dgst -sha256 \
+              -hmac "$(printf '%s\n%s' "$ts" "$LARK_SECRET")" \
+              -binary | base64 | tr -d '\n')"
+            body="$(jq -cn \
+              --arg text "$text" \
+              --arg ts "$ts" \
+              --arg sign "$sign" \
+              '{msg_type:"text",content:{text:$text},timestamp:$ts,sign:$sign}')"
+          fi
+
+          response="$(curl -sS -X POST "$LARK_WEBHOOK" \
+            -H 'Content-Type: application/json' \
+            -d "$body")"
+          echo "$response"
+          code="$(printf '%s' "$response" | jq -r '.code // .StatusCode // 0')"
+          if [ "$code" != "0" ]; then
+            echo "::error::Lark webhook rejected the notification (code=$code)"
+            exit 1
+          fi
