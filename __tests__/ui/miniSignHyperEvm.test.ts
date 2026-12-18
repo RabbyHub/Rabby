@@ -163,6 +163,11 @@ describe('MiniSign HyperEVM gas calculation', () => {
 
   test('preserves preset gas on an ordinary chain without querying HyperEVM mode', async () => {
     const wallet = createWallet();
+    wallet.getRecommendGas.mockResolvedValueOnce({
+      gas: 21_000,
+      gasUsed: 21_000,
+      needRatio: true,
+    });
     const prepared = await prepare(wallet, createTx(21_000, 1));
     expect(prepared.txsCalc[0].gasLimit).toBe(intToHex(21_000));
     expect(
@@ -170,5 +175,34 @@ describe('MiniSign HyperEVM gas calculation', () => {
         ([request]) => request.method === 'eth_usingBigBlocks'
       )
     ).toBe(false);
+  });
+
+  test('replaces an insufficient Ethereum preset in the transaction to sign', async () => {
+    const wallet = createWallet();
+    wallet.getRecommendGas.mockResolvedValueOnce({
+      gas: 204_600,
+      gasUsed: 204_600,
+      needRatio: true,
+    });
+    const prepared = await prepare(wallet, {
+      ...createTx(21_000, 1),
+      value: '0x1',
+    });
+    expect(prepared.txsCalc[0]).toMatchObject({
+      gasLimit: intToHex(306_900),
+      recommendGasLimit: 204_600,
+      tx: { gas: intToHex(306_900), value: '0x1' },
+    });
+    expect(wallet.openapi.historyGasUsed).not.toHaveBeenCalled();
+  });
+
+  test('does not prepare an Ethereum preset when estimation fails', async () => {
+    const wallet = createWallet();
+    wallet.getRecommendGas.mockResolvedValueOnce({
+      gas: 0,
+      gasUsed: 0,
+      needRatio: true,
+    });
+    await expect(prepare(wallet, createTx(21_000, 1))).rejects.toThrow();
   });
 });

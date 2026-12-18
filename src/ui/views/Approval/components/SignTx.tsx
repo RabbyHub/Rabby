@@ -1,3 +1,4 @@
+import { gasLimitFloor, canKeepGasLimit } from '@/utils/transferGas';
 import {
   BlockInfo,
   calcGasLimit,
@@ -1144,7 +1145,8 @@ const SignTx = ({
     if (
       shouldCalculateGasLimit &&
       tx.gas &&
-      origin === INTERNAL_REQUEST_ORIGIN
+      origin === INTERNAL_REQUEST_ORIGIN &&
+      canKeepGasLimit(tx, tx.gas, gas)
     ) {
       nextGasLimit = intToHex(Number(tx.gas)); // use origin gas as gasLimit when tx is an internal tx with gasLimit(i.e. for SendMax native token)
     } else if (shouldCalculateGasLimit) {
@@ -2885,6 +2887,7 @@ const SignTx = ({
 
         {!isGnosisAccount && !isCoboArugsAccount && txDetail && isReady ? (
           <SignAdvancedSettings
+            minimumGasLimit={gasLimitFloor(tx, recommendGasLimit)}
             disabled={isGnosisAccount || isCoboArugsAccount}
             isReady={isReady}
             gasLimit={gasLimit}
