@@ -17107,19 +17107,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lottie-react@npm:2.4.0":
-  version: 2.4.0
-  resolution: "lottie-react@npm:2.4.0"
+"lottie-react@npm:2.4.2":
+  version: 2.4.2
+  resolution: "lottie-react@npm:2.4.2"
   dependencies:
-    lottie-web: "npm:^5.10.2"
+    lottie-web: "npm:^5.13.0"
   peerDependencies:
-    react: ^16.8.0 || ^17.0.0 || ^18.0.0
-    react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0
-  checksum: 10c0/5c0ef3f1832b21232fe6826cc021cd90bb0e3c9d63f1047031ce77a0992092f8712b6f3a6aeeaa0f410d918ca557df160b1c776399f69b498c560273767befe0
+    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+  checksum: 10c0/ef893073be335f8a1fc24fd49ab40db0a63722e6fd257c2d5f1e9b5853895cda708cd5293d8d6174fe0bf6057c09ca1762b21aacf193f71ef9b8a07fc02e41eb
   languageName: node
   linkType: hard
 
-"lottie-web@npm:^5.10.2":
+"lottie-web@npm:^5.13.0":
   version: 5.13.0
   resolution: "lottie-web@npm:5.13.0"
   checksum: 10c0/b463ad462169df3f7e04b7f3716274e269842554f1d72b8303ca7245628f2512982a59ae31698b3d57fbcda886228ae160fcb2aa518c6cecd8a95974db2458ee
@@ -19578,7 +19578,7 @@ __metadata:
     koa-compose: "npm:4.1.0"
     lightweight-charts: "npm:5.0.8"
     lodash: "npm:4.18.1"
-    lottie-react: "npm:2.4.0"
+    lottie-react: "npm:2.4.2"
     lru-cache: "npm:6.0.0"
     minimizer-webpack-plugin: "npm:5.13.0"
     multiformats: "npm:13.3.2"
