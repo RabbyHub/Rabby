@@ -10,6 +10,8 @@ systype=$(uname -s)
 
 . $script_dir/fns.sh --source-only
 
+node "$project_dir/build/reproducibility.js"
+
 # debug, pro
 if [ -z $build_type ]; then
   build_type="debug"

@@ -10,6 +10,8 @@ build_type="debug"
 
 . $script_dir/fns.sh --source-only
 
+node "$project_dir/build/reproducibility.js"
+
 cd $project_dir;
 app_ver=$(node -p "require('./package.json').version")
 

@@ -5,6 +5,7 @@ const fs = require('fs-extra');
 const shell = require('shelljs');
 const pkg = require('../package.json');
 const {
+  assertRequiredBuildEnv,
   logBuildArtifacts,
   logBuildEnvironment,
 } = require('./reproducibility');
@@ -20,21 +21,7 @@ const isYesMode = args.includes('--yes') || args.includes('-y');
 delete process.env.NODE_ENV;
 delete process.env.BABEL_ENV;
 
-const REQUIRED_RELEASE_ENV = [
-  'ETHERSCAN_KEY',
-  'RABBY_SENTRY_DSN',
-  'RABBY_MIXPANEL_TOKEN',
-];
-const missingReleaseEnv = REQUIRED_RELEASE_ENV.filter(
-  (name) => !process.env[name]
-);
-if (isYesMode && missingReleaseEnv.length > 0) {
-  throw new Error(
-    `[Rabby] Missing required release environment variable(s): ${missingReleaseEnv.join(
-      ', '
-    )}`
-  );
-}
+assertRequiredBuildEnv();
 
 const shellQuote = (value) =>
   `"${String(value).replace(/(["\\$`])/g, '\\$1')}"`;

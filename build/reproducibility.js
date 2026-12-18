@@ -20,6 +20,12 @@ const SENSITIVE_ENV_KEYS = new Set([
   'RABBY_MIXPANEL_TOKEN',
 ]);
 
+const REQUIRED_BUILD_ENV = [
+  'ETHERSCAN_KEY',
+  'RABBY_SENTRY_DSN',
+  'RABBY_MIXPANEL_TOKEN',
+];
+
 function isJunkFile(relativePath) {
   const base = path.posix.basename(relativePath);
   return base === '.DS_Store' || base.startsWith('._');
@@ -65,6 +71,17 @@ function getBuildEnvFingerprint(env = process.env, overrides = {}) {
     })
     .join(' ');
   return { fingerprint, status };
+}
+
+function assertRequiredBuildEnv(env = process.env) {
+  const missing = REQUIRED_BUILD_ENV.filter((name) => !env[name]);
+  if (missing.length > 0) {
+    throw new Error(
+      `[Rabby] Missing required build environment variable(s): ${missing.join(
+        ', '
+      )}`
+    );
+  }
 }
 
 function hashDirectoryTree(dir) {
@@ -126,6 +143,8 @@ function logBuildArtifacts({
 
 module.exports = {
   BUILD_ENV_KEYS,
+  REQUIRED_BUILD_ENV,
+  assertRequiredBuildEnv,
   getBuildEnvFingerprint,
   hashDirectoryTree,
   hashFile,
@@ -133,3 +152,13 @@ module.exports = {
   logBuildArtifacts,
   logBuildEnvironment,
 };
+
+if (require.main === module) {
+  try {
+    assertRequiredBuildEnv();
+    console.log('[Rabby] Required build environment is present');
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}
