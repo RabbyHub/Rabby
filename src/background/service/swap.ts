@@ -10,8 +10,18 @@ import * as Sentry from '@sentry/browser';
 import { getTxMatchData } from '@/utils/tempo';
 import { findChainByEnum } from '@/utils/chain';
 import { z } from 'zod';
+import type { SwapBridgeTag } from '@/constant/swapBridgeTag';
 
 type ViewKey = keyof typeof CEX | keyof typeof DEX;
+
+/**
+ * The swap_trade body known before the tx is sent. `tag` is the scenario
+ * that started the swap; it is required so every caller declares one.
+ */
+export type SwapQuoteInfo = Omit<
+  Parameters<OpenApiService['postSwap']>[0],
+  'tx' | 'tx_id'
+> & { tag: SwapBridgeTag };
 
 const isTokenOnChain = (token: TokenItem | undefined, chain: CHAINS_ENUM) => {
   const chainInfo = findChainByEnum(chain);
@@ -115,16 +125,9 @@ class SwapService {
     this.store.selectedToToken = token;
   };
 
-  txQuotes: Record<
-    string,
-    Omit<Parameters<OpenApiService['postSwap']>[0], 'tx' | 'tx_id'>
-  > = {};
+  txQuotes: Record<string, SwapQuoteInfo> = {};
 
-  addTx = (
-    chain: CHAINS_ENUM,
-    data: string,
-    quoteInfo: Omit<Parameters<OpenApiService['postSwap']>[0], 'tx' | 'tx_id'>
-  ) => {
+  addTx = (chain: CHAINS_ENUM, data: string, quoteInfo: SwapQuoteInfo) => {
     this.txQuotes[`${chain}-${getTxMatchData({ data })}`] = quoteInfo;
   };
 
@@ -152,6 +155,7 @@ class SwapService {
             quote: quoteInfo.quote,
             dex_id: quoteInfo.dex_id,
             fee_rate: quoteInfo.fee_rate,
+            tag: quoteInfo.tag,
           },
         });
       });

@@ -25,6 +25,7 @@ import {
 import { DEX_ENUM, DEX_SPENDER_WHITELIST } from '@rabby-wallet/rabby-swap';
 import { useRbiSource } from '@/ui/utils/ga-event';
 import { DEX_WITH_WRAP } from '@/constant';
+import { SWAP_BRIDGE_TAG } from '@/constant/swapBridgeTag';
 import ChainSelectorInForm, {
   ChainSelectorRef,
 } from '@/ui/component/ChainSelector/InForm';
@@ -294,6 +295,7 @@ export const Main = () => {
                 },
                 dex_id: activeProvider?.name || 'WrapToken',
                 fee_rate: Number(feeRate),
+                tag: SWAP_BRIDGE_TAG.Swap,
               },
               addHistoryData: {
                 address: userAddress,
@@ -382,6 +384,7 @@ export const Main = () => {
               },
               dex_id: activeProvider?.name || 'WrapToken',
               fee_rate: Number(feeRate),
+              tag: SWAP_BRIDGE_TAG.Swap,
             },
             addHistoryData: {
               address: userAddress,
@@ -770,6 +773,12 @@ export const Main = () => {
     prefetch({
       txs: currentTxs || [],
       getContainer,
+      // openDirect reuses this pre-exec, which only replays the pending txs
+      // of the feature its `ga` names; openDirect passes the full `ga`.
+      ga: {
+        category: 'Swap',
+        source: 'swap',
+      },
       // checkGasFeeTooHigh: true,
       // enableSecurityEngine: true,
     }).catch(() => {

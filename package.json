@@ -1,6 +1,6 @@
 {
   "name": "rabby",
-  "version": "0.94.19",
+  "version": "0.94.20",
   "description": "A browser plugin for DeFi users",
   "scripts": {
     "clean": "node build/clean.js",
@@ -76,11 +76,11 @@
     "@rabby-wallet/eth-trezor-keyring": "2.6.5",
     "@rabby-wallet/eth-walletconnect-keyring": "2.1.7",
     "@rabby-wallet/eth-watch-keyring": "1.0.0",
-    "@rabby-wallet/gnosis-sdk": "1.4.10",
+    "@rabby-wallet/gnosis-sdk": "1.4.11",
     "@rabby-wallet/hyperliquid-sdk": "1.1.19",
     "@rabby-wallet/page-provider": "0.4.11",
     "@rabby-wallet/rabby-action": "0.1.18",
-    "@rabby-wallet/rabby-api": "0.9.70",
+    "@rabby-wallet/rabby-api": "0.9.71",
     "@rabby-wallet/rabby-bridge": "0.0.20",
     "@rabby-wallet/rabby-security-engine": "2.0.14",
     "@rabby-wallet/rabby-swap": "0.0.98",
