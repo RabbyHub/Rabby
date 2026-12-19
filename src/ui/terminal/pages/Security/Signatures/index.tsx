@@ -4,6 +4,7 @@ import { useHistory, useLocation } from 'react-router-dom';
 import type { TerminalSigningRequestView as RequestView } from '@/background/service/terminalSigning';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
+import { TestHarness } from './TestHarness';
 
 const key = 'page.terminal.security.signaturesPage';
 const card =
@@ -49,11 +50,16 @@ const Review = ({
   const rows = [
     ['origin', request.origin],
     ['operation', request.operation],
-    ['action', request.action],
+    ['signingKind', request.signingKind],
+    [
+      'action',
+      request.action !== request.signingKind ? request.action : undefined,
+    ],
     ['account', request.accountRef],
     ['chain', request.chainId],
     ['signer', t(`${key}.${request.signerKind}`)],
     ['revision', request.revision],
+    ['policyVersion', request.policyVersion],
   ] as const;
   return (
     <article className={cn(card, 'flex flex-col gap-20 p-24 wrap-anywhere')}>
@@ -65,12 +71,33 @@ const Review = ({
       </header>
       {request.summary.description && <p>{request.summary.description}</p>}
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-20 gap-y-12">
-        {rows.map(([label, value]) => value != null && (
-          <React.Fragment key={label}>
-            <dt>{t(`${key}.${label}`)}</dt>
-            <dd className="text-right font-medium text-term-title-1">{value}</dd>
-          </React.Fragment>
-        ))}
+        {rows.map(
+          ([label, value]) =>
+            value != null && (
+              <React.Fragment key={label}>
+                <dt>{t(`${key}.${label}`)}</dt>
+                <dd className="text-right font-medium text-term-title-1">
+                  {value}
+                </dd>
+              </React.Fragment>
+            )
+        )}
+        <dt>{t(`${key}.allowlistMatch`)}</dt>
+        <dd className="text-right">
+          <span
+            className={cn(
+              'inline-block rounded-term-element px-8 py-4 text-term-caption-1 font-medium',
+              {
+                matched: 'bg-term-green-bg-1 text-term-green-default',
+                unmatched: 'bg-term-orange-bg-1 text-term-orange-default',
+                blocked: 'bg-term-red-bg-1 text-term-red-default',
+                not_applicable: 'bg-term-card-bg-small text-term-text-body',
+              }[request.allowlistMatch]
+            )}
+          >
+            {t(`${key}.allowlist.${request.allowlistMatch}`)}
+          </span>
+        </dd>
       </dl>
       <section className="border-t border-solid border-term-line pt-20">
         <h3 className="mb-8 text-term-body-16 font-semibold text-term-title-1">
@@ -81,7 +108,9 @@ const Review = ({
         ))}
       </section>
       <section className="rounded-term-element bg-term-card-bg-small p-16">
-        <h3 className="mb-6 font-semibold text-term-title-1">{t(`${key}.ai`)}</h3>
+        <h3 className="mb-6 font-semibold text-term-title-1">
+          {t(`${key}.ai`)}
+        </h3>
         <p>
           {request.aiReview.status === 'ready' && request.aiReview.summary
             ? request.aiReview.summary
@@ -114,7 +143,10 @@ const Review = ({
           </div>
         </>
       ) : (
-        <div role="status" className="rounded-term-element bg-term-blue-bg-1 p-16">
+        <div
+          role="status"
+          className="rounded-term-element bg-term-blue-bg-1 p-16"
+        >
           {request.settledAt !== undefined
             ? t(`${key}.readOnly`)
             : t(`${key}.waiting`)}
@@ -190,7 +222,9 @@ const RequestBrowser = ({ search }: { search: string }) => {
 
   const selected = requests?.find((r) => r.requestId === selectedId);
   const isHistory = selected ? selected.settledAt !== undefined : showHistory;
-  const visible = requests?.filter((r) => (r.settledAt !== undefined) === isHistory);
+  const visible = requests?.filter(
+    (r) => (r.settledAt !== undefined) === isHistory
+  );
   if (isHistory) visible?.reverse();
 
   const decide = async (decision: 'confirm' | 'reject') => {
@@ -218,7 +252,10 @@ const RequestBrowser = ({ search }: { search: string }) => {
 
   if (!requests) {
     return (
-      <div className={cn(card, 'p-40 text-center text-term-text-body')} role="status">
+      <div
+        className={cn(card, 'p-40 text-center text-term-text-body')}
+        role="status"
+      >
         {t(`${key}.${error ?? 'loading'}`)}
         {error && (
           <button
@@ -239,6 +276,28 @@ const RequestBrowser = ({ search }: { search: string }) => {
 
   return (
     <div className="grid grid-cols-[clamp(240px,30%,360px)_minmax(0,1fr)] items-start gap-20 text-term-body-14 text-term-text-body sm:grid-cols-1">
+      {process.env.BUILD_ENV === 'DEV' && (
+        <TestHarness
+          busy={busy}
+          hasPending={requests.some((r) => r.settledAt === undefined)}
+          onBusyChange={setBusy}
+          onRefresh={(requestId) => {
+            setError(undefined);
+            if (requestId !== undefined) {
+              setSelectedId(requestId);
+              setShowHistory(false);
+              if (search) {
+                history.replace({
+                  search: requestId
+                    ? `?requestId=${encodeURIComponent(requestId)}`
+                    : '',
+                });
+              }
+            }
+            setRefresh((n) => n + 1);
+          }}
+        />
+      )}
       <aside className={cn(card, 'p-12')}>
         <div className="mb-12 flex gap-4 rounded-term-element bg-term-card-bg-input p-4">
           {(['pending', 'history'] as const).map((tab) => (
@@ -273,8 +332,12 @@ const RequestBrowser = ({ search }: { search: string }) => {
                 setError(undefined);
               }}
             >
-              <span className="font-semibold text-term-title-1">{request.origin}</span>
-              <span>{request.operation} · {t(`${key}.chain`)} {request.chainId}</span>
+              <span className="font-semibold text-term-title-1">
+                {request.origin}
+              </span>
+              <span>
+                {request.operation} · {t(`${key}.chain`)} {request.chainId}
+              </span>
               <Badges request={request} />
             </button>
           ))}
@@ -295,7 +358,15 @@ const RequestBrowser = ({ search }: { search: string }) => {
           <Review request={selected} busy={busy} onDecision={decide} />
         ) : (
           <div className={cn(card, 'py-80 text-center')}>
-            {t(`${key}.${selectedId !== null ? 'missing' : requests.length ? 'empty' : 'noRequests'}`)}
+            {t(
+              `${key}.${
+                selectedId !== null
+                  ? 'missing'
+                  : requests.length
+                  ? 'empty'
+                  : 'noRequests'
+              }`
+            )}
           </div>
         )}
       </div>

@@ -2,7 +2,7 @@ import { nanoid } from 'nanoid';
 import { z } from 'zod';
 import { cloneTerminalAllowlist } from './allowlist';
 import type { TerminalAllowlistConfig } from './allowlist';
-import { buildFixtureInput } from './fixtures';
+import { buildFixtureInput, TERMINAL_SIGNING_FIXTURES } from './fixtures';
 import type { TerminalFixtureOverrides } from './fixtures';
 import { evaluateSigningPolicy } from './policy';
 import { isSigningKind, SIGNING_REGISTRY, signingOperation } from './registry';
@@ -155,6 +155,104 @@ export class TerminalSigningService {
   submitFixture(fixtureId: string, overrides?: TerminalFixtureOverrides) {
     return this.submitRequest(buildFixtureInput(fixtureId, overrides));
   }
+
+  private assertHarnessEnabled() {
+    // The debug build also sets DEBUG=true with BUILD_ENV=PRO.
+    if (process.env.BUILD_ENV !== 'DEV' || this.executor !== dryRun) {
+      throw new Error('Terminal signing harness disabled');
+    }
+  }
+
+  listTerminalSigningFixtures = () => {
+    this.assertHarnessEnabled();
+    return TERMINAL_SIGNING_FIXTURES.map(
+      ({ id, label, category, expectedDecision, expectedRiskLevel }) => ({
+        id,
+        label,
+        category,
+        expectedDecision,
+        expectedRiskLevel,
+      })
+    );
+  };
+
+  submitTerminalSigningFixture = (
+    fixtureId: string,
+    approvalComponent: 'TerminalReview' | 'DappPopup' = 'TerminalReview'
+  ) => {
+    this.assertHarnessEnabled();
+    if (
+      approvalComponent !== 'TerminalReview' &&
+      approvalComponent !== 'DappPopup'
+    ) {
+      throw new Error('Invalid fixture approval component');
+    }
+    const session = this.session;
+    return this.submitFixture(fixtureId, {
+      approvalComponent,
+      ...(session && {
+        accountRef: session.accountRef,
+        chainId: session.chainId,
+      }),
+    });
+  };
+
+  simulateTerminalSigningHandoff = (fixtureId: string) => {
+    this.assertHarnessEnabled();
+    // A queued popup has no source approval to transfer.
+    if (this.active) throw new Error('A signing request is already active');
+    const { requestId, activeApproval } = this.submitTerminalSigningFixture(
+      fixtureId,
+      'DappPopup'
+    );
+    const token =
+      activeApproval && this.beginHandoff(requestId, activeApproval);
+    if (!token) throw new Error('Fixture cannot be handed off');
+    return { requestId, handoffId: token.handoffId };
+  };
+
+  simulateTerminalSigningSessionBoundary = (
+    kind: 'lock' | 'unlock' | 'switchAccount' | 'switchChain'
+  ) => {
+    this.assertHarnessEnabled();
+    const next = {
+      locked: false,
+      accountRef: 'account-1',
+      chainId: 1,
+      ...this.session,
+    };
+    switch (kind) {
+      case 'lock':
+      case 'unlock':
+        next.locked = kind === 'lock';
+        break;
+      case 'switchAccount':
+        next.accountRef =
+          next.accountRef === 'account-1' ? 'account-2' : 'account-1';
+        break;
+      case 'switchChain':
+        next.chainId = next.chainId === 1 ? 10 : 1;
+        break;
+      default:
+        throw new Error('Unknown simulated session boundary');
+    }
+    this.onSessionBoundary(next);
+    return next;
+  };
+
+  bumpTerminalSigningPolicyVersion = () => {
+    this.assertHarnessEnabled();
+    this.updateAllowlist({
+      ...this.allowlist,
+      policyVersion: this.allowlist.policyVersion + 1,
+    });
+    return this.allowlist.policyVersion;
+  };
+
+  resetTerminalSigningHarness = () => {
+    this.assertHarnessEnabled();
+    this.resetForTesting();
+  };
 
   resetForTesting() {
     ++this.sessionEpoch;

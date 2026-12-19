@@ -30,6 +30,171 @@ function setup() {
   return { service, execute, request, ref: request.activeApproval! };
 }
 
+describe('terminal signing development harness', () => {
+  const originalEnv = process.env;
+  let service: TerminalSigningService;
+
+  beforeEach(() => {
+    process.env = { ...originalEnv, BUILD_ENV: 'DEV' };
+    service = new TerminalSigningService();
+  });
+
+  afterEach(() => {
+    process.env = originalEnv;
+  });
+
+  it.each(['PRO', 'unknown', ''])(
+    'blocks every helper in "%s" even with DEBUG',
+    (env) => {
+      process.env.BUILD_ENV = env;
+      process.env.DEBUG = 'true';
+      const original = service.submitFixture('personal-message');
+      for (const call of [
+        () => service.listTerminalSigningFixtures(),
+        () => service.submitTerminalSigningFixture('matched-transaction'),
+        () => service.simulateTerminalSigningHandoff('personal-message'),
+        () => service.simulateTerminalSigningSessionBoundary('lock'),
+        () => service.bumpTerminalSigningPolicyVersion(),
+        () => service.resetTerminalSigningHarness(),
+      ]) {
+        expect(call).toThrow('harness disabled');
+      }
+      expect(service.listRequests()).toEqual([original]);
+    }
+  );
+
+  it('refuses a custom executor and unsupported approval components', () => {
+    const { service: custom, execute } = setup();
+    expect(() =>
+      custom.submitTerminalSigningFixture('personal-message')
+    ).toThrow('harness disabled');
+    expect(execute).not.toHaveBeenCalled();
+    expect(() =>
+      service.submitTerminalSigningFixture(
+        'personal-message',
+        'Inline' as never
+      )
+    ).toThrow();
+    expect(service.listRequests()).toEqual([]);
+  });
+
+  it('lists detached metadata and sends every fixture through the default policy', () => {
+    const fixtures = service.listTerminalSigningFixtures();
+    expect(fixtures).toEqual(
+      TERMINAL_SIGNING_FIXTURES.map(({ input: _, ...metadata }) => metadata)
+    );
+    for (const fixture of fixtures) {
+      const request = service.submitTerminalSigningFixture(fixture.id);
+      expect(request).toMatchObject({
+        policyDecision: fixture.expectedDecision,
+        riskLevel: fixture.expectedRiskLevel,
+      });
+      if (request.status === 'awaitingApproval') {
+        expect(request.activeApproval?.approvalComponent).toBe(
+          'TerminalReview'
+        );
+        service.cancelRequest(request.requestId);
+      } else {
+        expect(request.settledAt).toBeDefined();
+      }
+    }
+  });
+
+  it('claims a simulated popup once and never fabricates a signature', async () => {
+    const { requestId, handoffId } = service.simulateTerminalSigningHandoff(
+      'matched-transaction'
+    );
+    expect(service.getRequest(requestId)).toMatchObject({
+      status: 'transferring',
+      activeApproval: undefined,
+    });
+    const claimed = service.claimHandoff(handoffId)!;
+    expect(claimed.activeApproval).toMatchObject({
+      requestId,
+      approvalComponent: 'TerminalReview',
+      ownerGeneration: 2,
+    });
+    expect(service.claimHandoff(handoffId)).toBeUndefined();
+    expect(
+      await service.decideApproval(claimed.activeApproval!, 'confirm')
+    ).toBe(true);
+    expect(service.getRequest(requestId)).toMatchObject({
+      status: 'unavailable',
+      outcomeReason: 'dryRun',
+      activeApproval: undefined,
+    });
+  });
+
+  it('never strands a queued popup or grants a blocked fixture a token', () => {
+    expect(() =>
+      service.simulateTerminalSigningHandoff('blocked-target')
+    ).toThrow();
+    expect(service.listRequests()[0].status).toBe('blocked');
+    service.submitTerminalSigningFixture('personal-message');
+    expect(() =>
+      service.simulateTerminalSigningHandoff('personal-message')
+    ).toThrow();
+    expect(service.listRequests()).toHaveLength(2);
+  });
+
+  it('bumps the current policy, revokes stale consent and resets synthetic state', async () => {
+    const token = service.simulateTerminalSigningHandoff('personal-message');
+    const version = DEFAULT_TERMINAL_ALLOWLIST.policyVersion;
+    expect(service.bumpTerminalSigningPolicyVersion()).toBe(version + 1);
+    expect(service.claimHandoff(token.handoffId)).toBeUndefined();
+    const ref = service.getRequest(token.requestId)!.activeApproval!;
+    expect(service.bumpTerminalSigningPolicyVersion()).toBe(version + 2);
+    expect(await service.decideApproval(ref, 'confirm')).toBe(false);
+    expect(service.getRequest(token.requestId)).toMatchObject({
+      policyVersion: version + 2,
+      revision: 3,
+    });
+    service.simulateTerminalSigningSessionBoundary('lock');
+    service.resetTerminalSigningHarness();
+    expect(service.listRequests()).toEqual([]);
+    expect(
+      service.submitTerminalSigningFixture('personal-message')
+    ).toMatchObject({
+      policyVersion: version,
+      status: 'awaitingApproval',
+    });
+  });
+
+  it.each(['lock', 'unlock', 'switchAccount', 'switchChain'] as const)(
+    'expires the whole simulated queue on %s and requires fresh consent',
+    async (kind) => {
+      const head = service.submitTerminalSigningFixture('personal-message');
+      service.submitTerminalSigningFixture('matched-transaction');
+      const next = service.simulateTerminalSigningSessionBoundary(kind);
+      expect(service.listRequests().map((r) => r.status)).toEqual([
+        'expired',
+        'expired',
+      ]);
+      expect(
+        await service.decideApproval(head.activeApproval!, 'confirm')
+      ).toBe(false);
+      expect(next).toEqual({
+        locked: kind === 'lock',
+        accountRef: kind === 'switchAccount' ? 'account-2' : 'account-1',
+        chainId: kind === 'switchChain' ? 10 : 1,
+      });
+      if (next.locked) {
+        expect(
+          service.submitTerminalSigningFixture('personal-message').status
+        ).toBe('expired');
+        service.simulateTerminalSigningSessionBoundary('unlock');
+      }
+      const token = service.simulateTerminalSigningHandoff('personal-message');
+      expect(service.getRequest(token.requestId)).toMatchObject({
+        accountRef: next.accountRef,
+        chainId: next.chainId,
+      });
+      service.simulateTerminalSigningSessionBoundary(kind);
+      expect(service.claimHandoff(token.handoffId)).toBeUndefined();
+    }
+  );
+});
+
 describe('TerminalSigningService', () => {
   it.each([
     'approvalId',

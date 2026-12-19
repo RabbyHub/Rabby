@@ -6699,6 +6699,20 @@ export class WalletController extends BaseController {
   cancelTerminalSigningRequest = (requestId: string) =>
     terminalSigningService.cancelRequest(requestId);
 
+  // Each simulation entry point rejects non-DEV builds and non-dry-run executors.
+  listTerminalSigningFixtures =
+    terminalSigningService.listTerminalSigningFixtures;
+  submitTerminalSigningFixture =
+    terminalSigningService.submitTerminalSigningFixture;
+  simulateTerminalSigningHandoff =
+    terminalSigningService.simulateTerminalSigningHandoff;
+  simulateTerminalSigningSessionBoundary =
+    terminalSigningService.simulateTerminalSigningSessionBoundary;
+  bumpTerminalSigningPolicyVersion =
+    terminalSigningService.bumpTerminalSigningPolicyVersion;
+  resetTerminalSigningHarness =
+    terminalSigningService.resetTerminalSigningHarness;
+
   /* Perps float widget RPC */
   getPerpsWidgetEnabled = () => preferenceService.getPerpsWidgetEnabled();
   setPerpsWidgetEnabled = (v: boolean) =>
