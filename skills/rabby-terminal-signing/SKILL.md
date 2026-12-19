@@ -7,14 +7,14 @@ metadata:
 
 # Rabby Terminal Signing
 
-Read [the isolation rules](../../docs/secure-terminal-isolation.md) and [Wallet Security Invariants](../../AGENTS.md#wallet-security-invariants) first. For audits, also load [rabby-security-review](../rabby-security-review/SKILL.md).
+Read [Wallet Security Invariants](../../AGENTS.md#wallet-security-invariants) first. For audits, also load [rabby-security-review](../rabby-security-review/SKILL.md). Keep Terminal Signing self-contained inside `terminal.html` and `src/background/service/terminalSigning/` so disabling or removing it never breaks the legacy popup or desktop clients.
 
 ## Architecture and scope
 
 Rabby PR #4450 provides the `terminal.html` architecture. Keep signing authority in the background.
 
 - **Coordinator** — `src/background/service/terminalSigning/` owns the contracts in `types.ts` and the in-memory queue, session, approval ownership and execution in `service.ts`. Return detached request views to the UI.
-- **Bridge** — Keep `WalletController` in `src/background/controller/wallet.ts` limited to listing, reading, deciding, claiming a handoff and cancelling terminal requests. Keep policy and executor access inside the service.
+- **Bridge** — Keep `WalletController` in `src/background/controller/wallet.ts` limited to listing, reading, deciding, claiming a handoff and cancelling terminal requests (plus `DEV`-only `dryRun` harness helpers that fail closed in `PRO` builds, even with `DEBUG` enabled). Keep policy and executor access inside the service.
 - **Review** — `src/ui/terminal/pages/Security/Signatures/index.tsx` renders `/security/signatures` through `useWallet()`. A `requestId` selects a view. A successful claim replaces the single-use `handoffId` in the URL with that request ID. Neither URL parameter conveys consent.
 
 Leave legacy `notificationService`, its queue and existing approval flows untouched until the specific integration is approved. Keep terminal state and cleanup local. Reuse only verified pure utilities after checking their transitive dependencies.
@@ -59,6 +59,6 @@ Make allowlist edits as pure data in `DEFAULT_TERMINAL_ALLOWLIST` in `allowlist.
 
 Keep development and tests on synthetic requests, simulated handoffs and `dryRun`. Use isolated executor doubles for lifecycle and failure tests. Keep real keys, hardware, broadcasts and live DApp approvals out of these tests.
 
-Before wiring `keyringService`, hardware transport, legacy DApp popup handoff or a wider wallet bridge, pause that integration and obtain explicit maintainer sign-off from 赖金明 for the exact scope. Provide the need, isolated alternatives, affected interfaces and permissions, impact on both clients, failure and concurrency checks, and rollback plan. Record the date, approver, scope and limits. Continue isolated work meanwhile.
+Before wiring `keyringService`, hardware transport, legacy DApp popup handoff or a wider wallet bridge, pause that integration and obtain explicit maintainer sign-off from `@jinming0618` for the exact scope. Provide the need, isolated alternatives, affected interfaces and permissions, impact on both clients, failure and concurrency checks, and rollback plan. Record the date, approver, scope and limits. Continue isolated work meanwhile.
 
 Keep key management outside the terminal. Never read existing keys, silently route failures to legacy signing or clear another window's approvals. Approval of an integration preserves every wallet security invariant.
