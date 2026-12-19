@@ -1,4 +1,9 @@
-export type TerminalApprovalComponent = 'Inline' | 'DappPopup' | 'TerminalReview';
+import type { TerminalSigningData, TerminalSigningKind } from './registry';
+
+export type TerminalApprovalComponent =
+  | 'Inline'
+  | 'DappPopup'
+  | 'TerminalReview';
 
 export type TerminalSigningStatus =
   | 'queued'
@@ -15,7 +20,11 @@ export type TerminalSigningStatus =
   | 'uncertain';
 
 export type TerminalRiskLevel = 'low' | 'medium' | 'high' | 'critical';
-export type TerminalPolicyDecision = 'eligible' | 'review' | 'deny' | 'unavailable';
+export type TerminalPolicyDecision =
+  | 'eligible'
+  | 'review'
+  | 'deny'
+  | 'unavailable';
 
 export interface TerminalApprovalRef {
   readonly requestId: string;
@@ -54,19 +63,56 @@ export interface TerminalSigningIntent {
   };
 }
 
-export interface TerminalSigningInput extends TerminalSigningIntent {
-  readonly approvalComponent?: TerminalApprovalComponent;
-  readonly agentSelfSigning?: boolean;
+export type TerminalAllowlistMatch =
+  | 'matched'
+  | 'unmatched'
+  | 'blocked'
+  | 'not_applicable';
+
+export interface TerminalPolicyEvaluation {
+  decision: TerminalPolicyDecision;
+  riskLevel: TerminalRiskLevel;
+  reasons: string[];
+  allowlistMatch: TerminalAllowlistMatch;
+  policyVersion: number;
 }
 
+type Presentation = Pick<
+  TerminalSigningIntent,
+  'operation' | 'action' | 'summary'
+>;
+
+export type TerminalSigningContext = Omit<
+  TerminalSigningIntent,
+  keyof Presentation
+> & {
+  readonly approvalComponent?: TerminalApprovalComponent;
+  readonly agentSelfSigning?: boolean;
+};
+
+export type TypedTerminalSigningInput = TerminalSigningContext &
+  TerminalSigningData &
+  Partial<Presentation>;
+
+export type TerminalSigningInput =
+  | TypedTerminalSigningInput
+  | (TerminalSigningContext &
+      Presentation & {
+        readonly signingKind?: never;
+        readonly payload?: never;
+      });
+
 export interface TerminalSigningRequestView extends TerminalSigningIntent {
+  readonly signingKind: TerminalSigningKind | undefined;
+  readonly policyVersion: number;
+  readonly allowlistMatch: TerminalAllowlistMatch;
   readonly requestId: string;
   readonly stepId: string;
   readonly status: TerminalSigningStatus;
   readonly revision: number;
   readonly riskLevel: TerminalRiskLevel;
   readonly policyDecision: TerminalPolicyDecision;
-  readonly policyReasons: readonly ('agentGrant' | 'agentSelf' | 'verifyIntent')[];
+  readonly policyReasons: readonly string[];
   readonly activeApproval?: TerminalApprovalRef;
   readonly aiReview: {
     readonly status: 'placeholder' | 'ready' | 'unavailable';

@@ -1,5 +1,12 @@
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
+import { cloneTerminalAllowlist } from './allowlist';
+import type { TerminalAllowlistConfig } from './allowlist';
+import { buildFixtureInput } from './fixtures';
+import type { TerminalFixtureOverrides } from './fixtures';
+import { evaluateSigningPolicy } from './policy';
+import { isSigningKind, SIGNING_REGISTRY, signingOperation } from './registry';
+import type { TerminalSigningData } from './registry';
 import type {
   TerminalApprovalComponent,
   TerminalApprovalRef,
@@ -19,7 +26,11 @@ const sessionSchema = z.strictObject({
 });
 const intentSchema = z.strictObject({
   ...sessionSchema.omit({ locked: true }).shape,
-  origin: label,
+  origin: z
+    .string()
+    .min(1)
+    .max(256)
+    .refine((value) => value === value.trim()),
   scope: z.enum(['external', 'internal']),
   operation: label,
   action: label.optional(),
@@ -29,12 +40,21 @@ const intentSchema = z.strictObject({
     description: z.string().trim().max(2048).optional(),
   }),
 });
-const inputSchema = intentSchema.extend({
-  approvalComponent: z.enum(['Inline', 'DappPopup', 'TerminalReview']).optional(),
-  agentSelfSigning: z.boolean().optional(),
-});
+const inputSchema = intentSchema
+  .partial({ operation: true, summary: true })
+  .extend({
+    signingKind: z.string().optional(),
+    payload: z.unknown().optional(),
+    approvalComponent: z
+      .enum(['Inline', 'DappPopup', 'TerminalReview'])
+      .optional(),
+    agentSelfSigning: z.boolean().optional(),
+  });
+
+type RequestInput = z.output<typeof inputSchema>;
 
 interface Entry {
+  input: RequestInput;
   view: TerminalSigningRequestView;
   component: TerminalApprovalComponent;
   epoch: number;
@@ -44,6 +64,7 @@ interface Entry {
 
 type Outcome = Extract<
   TerminalSigningRequestView['status'],
+  | 'blocked'
   | 'rejected'
   | 'expired'
   | 'cancelled'
@@ -53,17 +74,53 @@ type Outcome = Extract<
   | 'uncertain'
 >;
 
-function evaluate(intent: TerminalSigningIntent, agentSelfSigning = false) {
-  const actions = [intent.operation, intent.action];
-  const grant = actions.includes('approveAgent');
-  const agent = agentSelfSigning || actions.includes('agentSelfSigning');
+function prepare(raw: unknown, allowlist: TerminalAllowlistConfig) {
+  const input = inputSchema.parse(raw);
+  const {
+    approvalComponent,
+    agentSelfSigning,
+    payload,
+    signingKind,
+    ...context
+  } = input;
+  let intent: TerminalSigningIntent;
+  if (isSigningKind(signingKind)) {
+    const checked = SIGNING_REGISTRY[signingKind].inspect(payload);
+    if (!checked || checked.payload.chainId !== input.chainId) {
+      throw new Error('Invalid terminal signing payload or chain');
+    }
+    // Keep a private validated copy, never the caller's object or display hints.
+    input.payload = checked.payload;
+    intent = {
+      ...context,
+      operation: signingOperation(signingKind),
+      action: signingKind,
+      summary: checked.summary,
+    };
+  } else if (signingKind !== undefined) {
+    intent = {
+      ...context,
+      operation: signingKind,
+      summary: { title: 'Unsupported signing request' },
+    };
+  } else {
+    if (payload !== undefined) throw new Error('Missing signing kind');
+    intent = intentSchema.parse(context);
+  }
+  const policy = evaluateSigningPolicy(input, allowlist);
   return {
-    ...intent,
-    riskLevel: grant ? 'high' : 'medium',
-    policyDecision: agent ? 'unavailable' : 'review',
-    policyReasons: [agent ? 'agentSelf' : grant ? 'agentGrant' : 'verifyIntent'],
-    aiReview: { status: 'placeholder', redacted: true },
-  } as const;
+    input,
+    fields: {
+      ...intent,
+      signingKind: isSigningKind(signingKind) ? signingKind : undefined,
+      riskLevel: policy.riskLevel,
+      policyDecision: policy.decision,
+      policyReasons: policy.reasons,
+      policyVersion: policy.policyVersion,
+      allowlistMatch: policy.allowlistMatch,
+      aiReview: { status: 'placeholder', redacted: true } as const,
+    },
+  };
 }
 
 function snapshot({ view }: Entry): TerminalSigningRequestView {
@@ -86,16 +143,34 @@ export class TerminalSigningService {
   // Before the first boundary this service runs in a synthetic session.
   private session?: TerminalSigningSession | null;
 
-  constructor(private readonly executor: TerminalSignerExecutor = dryRun) {}
+  private allowlist: TerminalAllowlistConfig;
+
+  constructor(
+    private readonly executor: TerminalSignerExecutor = dryRun,
+    allowlist?: TerminalAllowlistConfig
+  ) {
+    this.allowlist = cloneTerminalAllowlist(allowlist);
+  }
+
+  submitFixture(fixtureId: string, overrides?: TerminalFixtureOverrides) {
+    return this.submitRequest(buildFixtureInput(fixtureId, overrides));
+  }
+
+  resetForTesting() {
+    ++this.sessionEpoch;
+    this.active = undefined;
+    this.entries.clear();
+    this.session = undefined;
+    this.allowlist = cloneTerminalAllowlist();
+  }
 
   submitRequest(input: TerminalSigningInput): TerminalSigningRequestView {
-    const { approvalComponent, agentSelfSigning, ...intent } = inputSchema.parse(
-      input
-    );
+    const prepared = prepare(input, this.allowlist);
     const now = Date.now();
     const entry: Entry = {
+      input: prepared.input,
       view: {
-        ...evaluate(intent, agentSelfSigning),
+        ...prepared.fields,
         requestId: nanoid(),
         stepId: nanoid(),
         status: 'queued',
@@ -104,7 +179,8 @@ export class TerminalSigningService {
         updatedAt: now,
       },
       component:
-        approvalComponent ?? (intent.scope === 'external' ? 'DappPopup' : 'Inline'),
+        prepared.input.approvalComponent ??
+        (prepared.input.scope === 'external' ? 'DappPopup' : 'Inline'),
       generation: 0,
       epoch: this.sessionEpoch,
     };
@@ -126,7 +202,9 @@ export class TerminalSigningService {
   }
 
   private enqueue(entry: Entry) {
-    if (entry.view.policyDecision === 'unavailable') {
+    if (entry.view.policyDecision === 'deny') {
+      this.settle(entry, 'blocked');
+    } else if (entry.view.policyDecision === 'unavailable') {
       this.settle(entry, 'unavailable');
     } else if (!this.inSession(entry)) {
       this.settle(entry, 'expired', 'sessionChanged');
@@ -173,6 +251,10 @@ export class TerminalSigningService {
       this.active = undefined;
       for (const next of this.entries.values()) {
         if (next.view.status === 'queued') {
+          if (!this.inSession(next)) {
+            this.settle(next, 'expired', 'sessionChanged');
+            continue;
+          }
           this.activate(next);
           break;
         }
@@ -196,7 +278,10 @@ export class TerminalSigningService {
     );
   }
 
-  async decideApproval(ref: TerminalApprovalRef, decision: 'confirm' | 'reject') {
+  async decideApproval(
+    ref: TerminalApprovalRef,
+    decision: 'confirm' | 'reject'
+  ) {
     const entry = this.active;
     if (!entry || !this.matches(entry, ref)) return false;
     if (decision === 'reject') {
@@ -216,7 +301,8 @@ export class TerminalSigningService {
     try {
       result = await this.executor.execute(snapshot(entry));
     } catch {
-      if (this.inSession(entry)) this.settle(entry, 'uncertain', 'unknownResult');
+      if (this.inSession(entry))
+        this.settle(entry, 'uncertain', 'unknownResult');
       return false;
     }
     if (!this.inSession(entry)) return false;
@@ -275,13 +361,18 @@ export class TerminalSigningService {
   failHandoff(requestId: string) {
     const entry = this.active;
     if (!entry?.handoff || entry.view.requestId !== requestId) return false;
+    if (!this.inSession(entry)) {
+      this.settle(entry, 'expired', 'sessionChanged');
+      return false;
+    }
     this.activate(entry);
     return true;
   }
 
   private checkTimeout() {
     const token = this.active?.handoff;
-    if (token && Date.now() >= token.expiresAt) this.failHandoff(token.requestId);
+    if (token && Date.now() >= token.expiresAt)
+      this.failHandoff(token.requestId);
   }
 
   private canRevise({ view }: Entry) {
@@ -292,23 +383,56 @@ export class TerminalSigningService {
     );
   }
 
-  reviseRequest(requestId: string, patch: Partial<TerminalSigningIntent>) {
-    const entry = this.entries.get(requestId);
-    if (!entry || !this.canRevise(entry)) return;
-    const intent = intentSchema.parse({
-      ...intentSchema.strip().parse(entry.view),
-      ...intentSchema.partial().parse(patch),
-    });
+  private replacePending(entry: Entry, prepared: ReturnType<typeof prepare>) {
+    entry.input = prepared.input;
     entry.handoff = undefined;
     entry.view = {
       ...entry.view,
-      ...evaluate(intent),
+      ...prepared.fields,
+      status: 'queued',
       revision: entry.view.revision + 1,
       activeApproval: undefined,
       updatedAt: Date.now(),
     };
     this.enqueue(entry);
+  }
+
+  reviseRequest(
+    requestId: string,
+    patch: Partial<TerminalSigningIntent> & {
+      payload?: TerminalSigningData['payload'];
+    }
+  ) {
+    const entry = this.entries.get(requestId);
+    if (!entry || !this.canRevise(entry)) return;
+    const changes = intentSchema
+      .partial()
+      .extend({ payload: z.unknown().optional() })
+      .parse(patch);
+    this.replacePending(
+      entry,
+      prepare({ ...entry.input, ...changes }, this.allowlist)
+    );
     return snapshot(entry);
+  }
+
+  updateAllowlist(next: TerminalAllowlistConfig) {
+    const allowlist = cloneTerminalAllowlist(next);
+    allowlist.policyVersion = z
+      .int()
+      .positive()
+      .parse(Math.max(this.allowlist.policyVersion + 1, next.policyVersion));
+
+    // Stage the entire queue before swapping policies. Never promote a stale
+    // queued approval while blocking its predecessor. Execution already started
+    // retains its slot and cannot be retried by a policy change.
+    const pending = Array.from(this.entries.values())
+      .filter((entry) => this.canRevise(entry))
+      .map((entry) => ({ entry, prepared: prepare(entry.input, allowlist) }));
+    this.allowlist = allowlist;
+    if (this.active && this.canRevise(this.active)) this.active = undefined;
+    for (const { entry, prepared } of pending)
+      this.replacePending(entry, prepared);
   }
 
   cancelRequest(requestId: string) {
