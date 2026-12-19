@@ -14,6 +14,15 @@ These invariants hold for every change. Reviewers must check them even when a PR
 - `broadcastToUI` events reach every window (popup, notification, tab). A listener must not treat a global event (e.g. `UNLOCK_WALLET`) as local user consent for a pending request in its own window.
 - Membership in a relaxation whitelist (e.g. `QUEUE_APPROVAL_COMPONENTS_WHITELIST`) means the component can coexist with other queued approvals; every member must be coexistence-safe.
 
+## Terminal Signing System
+
+Before changing `src/background/service/terminalSigning/`, `src/ui/terminal/pages/Security/Signatures/`, signing allowlists or signing types, load [the Terminal Signing skill](skills/rabby-terminal-signing/SKILL.md).
+
+- Bind each decision to all six fields of the rendered `TerminalApprovalRef`. Consume it once. Only one owner may decide, and neither may decide during handoff.
+- Lock, unlock, account or chain changes expire pending work and seal in-flight executions. Revoke handoffs on session, revision or policy changes.
+- Fail closed on invalid input, untrusted callers or ambiguous results. Version every policy change. AI may only read redacted snapshots.
+- Require high-risk review for `approve_agent`. Agent self-signing is unavailable in V1, with no fallback.
+- Keep `dryRun` simulated. Obtain explicit scope-specific approval before connecting real signers or changing legacy popup and approval flows.
 
 ## Styling Conventions
 
