@@ -39,6 +39,8 @@ import {
 } from 'background/service';
 import type { GasAccountServiceStore } from 'background/service/gasAccount';
 import extensionUpdateService from 'background/service/extensionUpdate';
+import { terminalSigningService } from 'background/service/terminalSigning';
+import type { TerminalApprovalRef } from 'background/service/terminalSigning';
 import {
   clearWalletConnectTransportError,
   getWalletConnectTransportErrorCode,
@@ -6684,6 +6686,18 @@ export class WalletController extends BaseController {
   getAntiPhishingMark = () => preferenceService.getAntiPhishingMark();
   setAntiPhishingMark = (mark: AntiPhishingMark) =>
     preferenceService.setAntiPhishingMark(mark);
+
+  getTerminalSigningRequests = () => terminalSigningService.listRequests();
+  getTerminalSigningRequest = (requestId: string) =>
+    terminalSigningService.getRequest(requestId);
+  decideTerminalSigningRequest = (
+    ref: TerminalApprovalRef,
+    decision: 'confirm' | 'reject'
+  ) => terminalSigningService.decideApproval(ref, decision);
+  claimTerminalSigningHandoff = (handoffId: string) =>
+    terminalSigningService.claimHandoff(handoffId);
+  cancelTerminalSigningRequest = (requestId: string) =>
+    terminalSigningService.cancelRequest(requestId);
 
   /* Perps float widget RPC */
   getPerpsWidgetEnabled = () => preferenceService.getPerpsWidgetEnabled();

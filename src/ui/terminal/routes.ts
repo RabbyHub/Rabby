@@ -101,6 +101,7 @@ const SECURITY_TABS: TerminalPage[] = [
     path: '/security/signatures',
     labelKey: 'page.terminal.security.signatures',
     Icon: RcIconSignatureCC,
+    component: lazy(() => import('./pages/Security/Signatures')),
   },
   {
     path: '/security/transfer-settings',
