@@ -71,7 +71,7 @@ Complete all five steps. Module paths below are relative to `src/background/serv
 4. **Add regressions.** In `__tests__/service/terminalSigning.test.ts`, check the rendered summary, policy outcomes, invalid payloads, stale references and zero executor calls on refusal. Run both commands from the repository root. Never run full Jest or proactively run `yarn build:dev`.
 
    ```sh
-   npx jest --runInBand __tests__/service/terminalSigning.test.ts __tests__/service/terminalSigningBridge.test.ts __tests__/service/terminalSigningHandoffBridge.test.ts __tests__/service/terminalSigningKeyringExecutor.test.ts __tests__/service/terminalSigningTxExecutor.test.ts __tests__/service/terminalSigningHardwareExecutor.test.ts __tests__/service/terminalSigningAllowlistStore.test.ts __tests__/service/terminalSigningEndToEnd.test.ts __tests__/service/terminalSigningTxEndToEnd.test.ts __tests__/service/terminalSigningHardwareEndToEnd.test.ts __tests__/service/terminalSigningTypedDataSummary.test.ts __tests__/service/terminalSigningTxSummary.test.ts __tests__/ui/terminalSignatures.test.ts
+   yarn test:terminal
    yarn typecheck
    ```
 

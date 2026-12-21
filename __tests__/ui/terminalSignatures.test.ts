@@ -7,3 +7,7 @@ describe('Terminal action cards', () => {
 describe('Terminal signatures flow', () => {
   jest.isolateModules(() => require('./terminalSignaturesFlow.test'));
 });
+
+describe('useParsedSigningAction and displayPayloadStore', () => {
+  jest.isolateModules(() => require('./useParsedSigningAction.test'));
+});
