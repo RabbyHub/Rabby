@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router';
+import { useHref, useLocation, useNavigate } from 'react-router';
 import type { TerminalSigningRequestView as RequestView } from '@/background/service/terminalSigning';
 import type { TerminalAllowlistConfig } from '@/background/service/terminalSigning/allowlist';
 import eventBus from '@/eventBus';
@@ -126,12 +126,10 @@ const StatusDot = ({ status }: { status: RequestView['status'] }) => {
 const Review = ({
   request,
   busy,
-  onBack,
   onDecision,
 }: {
   request: RequestView;
   busy: boolean;
-  onBack: () => void;
   onDecision: (decision: 'confirm' | 'reject') => void;
 }) => {
   const { t } = useTranslation();
@@ -156,14 +154,6 @@ const Review = ({
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={onBack}
-          className="cursor-pointer rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-12 py-6 text-term-body-14 font-medium text-term-text-body hover:text-term-title-1 disabled:opacity-50"
-        >
-          ‹ {t(`${key}.backToList`)}
-        </button>
       </header>
 
       <div className="grid grid-cols-12 items-start gap-20 sm:grid-cols-1">
@@ -296,6 +286,18 @@ const RequestBrowser = ({ search }: { search: string }) => {
   const [busy, setBusy] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const [allowlistOpen, setAllowlistOpen] = useState(false);
+  // A request opens in a tab of its own, which carries only its ID: never a
+  // handoff token, and nothing a decision could be read from.
+  const listHref = useHref({ search: '' });
+  const [openedId, setOpenedId] = useState<string>();
+  const openRequest = (requestId: string) => {
+    setOpenedId(requestId);
+    window.open(
+      `${listHref}?requestId=${encodeURIComponent(requestId)}`,
+      '_blank',
+      'noopener'
+    );
+  };
   const [
     allowlistConfig,
     setAllowlistConfig,
@@ -421,16 +423,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
           </p>
         )}
         {selected ? (
-          <Review
-            request={selected}
-            busy={busy}
-            onBack={() => {
-              setSelectedId(null);
-              setError(undefined);
-              if (search) navigate({ search: '' }, { replace: true });
-            }}
-            onDecision={decide}
-          />
+          <Review request={selected} busy={busy} onDecision={decide} />
         ) : (
           <div
             className={cn(
@@ -568,11 +561,9 @@ const RequestBrowser = ({ search }: { search: string }) => {
             <button
               key={request.requestId}
               type="button"
-              onClick={() => {
-                setSelectedId(request.requestId);
-                setError(undefined);
-              }}
-              className="grid w-full cursor-pointer grid-cols-[minmax(0,2.2fr)_minmax(0,1.5fr)_minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-12 border-t border-solid border-term-line px-16 py-12 text-left transition-colors hover:bg-term-card-bg-small sm:grid-cols-1"
+              aria-pressed={request.requestId === openedId}
+              onClick={() => openRequest(request.requestId)}
+              className="grid w-full cursor-pointer grid-cols-[minmax(0,2.2fr)_minmax(0,1.5fr)_minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-12 border-t border-solid border-term-line px-16 py-12 text-left transition-colors hover:bg-term-card-bg-small aria-pressed:bg-term-card-bg-small sm:grid-cols-1"
             >
               <div className="flex min-w-0 items-center gap-12">
                 <KindIcon kind={request.signingKind} />

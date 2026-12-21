@@ -167,7 +167,7 @@ function expectNoDecision() {
   expect(labels).not.toContain('Reject');
 }
 
-test('filters grouped status counts, paginates and returns to the selected list page', async () => {
+test('filters grouped status counts, paginates and opens a request in a new tab', async () => {
   const statuses: RequestView['status'][] = [
     'signed',
     'cancelled',
@@ -207,14 +207,15 @@ test('filters grouped status counts, paginates and returns to the selected list 
   expect(container.textContent).toContain('2 / 2');
   expect(rowIds()).toEqual([7, 8]);
   expect(button('Next page').disabled).toBe(true);
+  const open = jest.spyOn(window, 'open').mockReturnValue(null);
   await click(rows()[0]);
-  expect(container.querySelector('h2')?.textContent).toBe('Request #7');
-  expect(container.querySelector('article')?.textContent).toContain(
-    'Sign message 7'
-  );
-  expectNoDecision();
-  await click(button('‹ Back to Signature Requests'));
+  // A request opens in a tab of its own, by its ID alone.
+  expect(open.mock.calls).toEqual([
+    [path + '?requestId=req-7', '_blank', 'noopener'],
+  ]);
+  open.mockRestore();
   expect(container.querySelector('article')).toBeNull();
+  expect(rows()[0].getAttribute('aria-pressed')).toBe('true');
   expect(rowIds()).toEqual([7, 8]);
   await click(button('Previous page'));
   expect(container.textContent).toContain('1 / 2');
@@ -302,9 +303,6 @@ test.each(['confirm', 'reject'] as const)(
         'Simulation complete. No signature was created.'
       );
     expectNoDecision();
-    await click(button('‹ Back to Signature Requests'));
-    expectLocation('');
-    expect(rows()).toHaveLength(1);
     expect(mockWallet.claimTerminalSigningHandoff.mock.calls).toEqual([
       ['tok-1'],
     ]);
