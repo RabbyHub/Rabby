@@ -217,6 +217,7 @@
         "tokenApproval": "代幣授權"
       },
       "settings": {
+        "1Minute": "1分鐘",
         "10Minutes": "10分鐘",
         "1Day": "1天",
         "1Hour": "1小時",
@@ -4795,7 +4796,7 @@
         "language": "語言",
         "currency": "顯示貨幣",
         "support": "聯絡支援",
-        "connectedSites": "已連接網站",
+        "connectedSites": "已連接的 Dapp",
         "networks": "支援的網絡",
         "preferences": "擴充功能偏好設定"
       },
@@ -4813,6 +4814,20 @@
         "pending": "處理中",
         "login": "登入 Gas Account",
         "locked": "請解鎖 Rabby 以使用 Gas Account"
+      },
+      "settings": {
+        "unlock": "請解鎖 Rabby 後管理此設定",
+        "rate": "參考匯率 · 1 USD ≈ {{rate}} {{code}}",
+        "dapp": "Dapp",
+        "connectedAddress": "連接地址",
+        "followCurrent": "跟隨目前地址",
+        "disableTitle": "關閉獨立地址設定？",
+        "disableWarning": "關閉後，所有 Dapp 的獨立地址設定都會被清除，所有 Dapp 將跟隨目前錢包地址。",
+        "details": "連線詳情",
+        "pin": "置頂 Dapp",
+        "unpin": "取消置頂",
+        "disconnect": "中斷連線",
+        "warning": "下次瀏覽時需重新連線，現有的鏈上授權仍然有效。"
       }
     }
   },

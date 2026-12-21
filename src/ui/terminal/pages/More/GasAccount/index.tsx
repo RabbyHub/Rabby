@@ -126,11 +126,11 @@ function Workspace({
   const { t } = useTranslation();
   const wallet = useWallet();
   const { login: loginGasAccount } = useGasAccountMethods();
-  const [withdrawSession, setWithdrawSession] = useState<string>();
-  const withdrawing = !!sig && sig === withdrawSession;
+  const [withdrawSession, setWithdrawSession] = useState<{ sig?: string }>();
+  const withdrawing = !!withdrawSession && withdrawSession.sig === sig;
   const { refresh } = useGasAccountRefresh();
   const { refreshHistory } = useGasAccountHistoryRefresh();
-  const { value, loading } = useGasAccountInfo({ enabled: !!sig });
+  const { value } = useGasAccountInfo({ enabled: !!sig });
   const preview = useGasBalance(accountId || account?.address);
   const info =
     accountId && value?.account.id?.toLowerCase() === accountId.toLowerCase()
@@ -176,7 +176,8 @@ function Workspace({
     refreshHistory();
   };
   const actions = { busy, setBusy, onSuccess, canContinue };
-  const withdrawable = info?.withdrawable_balance ?? 0;
+  const withdrawable = info?.withdrawable_balance;
+  const displayedBalance = withdrawing ? withdrawable : balance;
   return (
     <>
       <div className="mb-24 flex flex-wrap items-center gap-16">
@@ -204,9 +205,8 @@ function Workspace({
         {!withdrawing && (
           <button
             type="button"
-            className="text-term-caption-2 font-medium text-term-brand-default disabled:text-term-text-foot"
-            disabled={busy || !sig || withdrawable <= 0 || loading}
-            onClick={() => setWithdrawSession(sig)}
+            className="text-term-caption-2 font-medium text-term-brand-default hover:underline"
+            onClick={() => setWithdrawSession({ sig })}
           >
             {t('page.terminal.gas.withdraw')}
           </button>
@@ -237,24 +237,14 @@ function Workspace({
               )}
             </div>
             <div className="text-term-data-36 font-bold">
-              {withdrawing
-                ? formatGasAccountUsdValueV2(withdrawable)
-                : balance == null
+              {displayedBalance == null
                 ? '—'
-                : formatUsdValue(balance)}
+                : withdrawing
+                ? formatGasAccountUsdValueV2(displayedBalance)
+                : formatUsdValue(displayedBalance)}
             </div>
           </div>
-          {withdrawing ? (
-            sig &&
-            accountId && (
-              <Withdraw
-                address={accountId}
-                sig={sig}
-                balance={withdrawable}
-                {...actions}
-              />
-            )
-          ) : !sig && account ? (
+          {!sig && account ? (
             <button
               type="button"
               disabled={busy}
@@ -263,6 +253,19 @@ function Workspace({
             >
               {busy ? t('global.Loading') : t('page.terminal.gas.login')}
             </button>
+          ) : withdrawing ? (
+            sig && accountId ? (
+              <Withdraw
+                address={accountId}
+                sig={sig}
+                balance={withdrawable}
+                {...actions}
+              />
+            ) : (
+              <span className="text-term-text-body">
+                {t('page.gasAccount.switchAccount')}
+              </span>
+            )
           ) : (
             <Deposit gasAccountId={accountId} {...actions} />
           )}

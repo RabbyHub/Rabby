@@ -1,6 +1,5 @@
 import React from 'react';
-import { Tooltip } from 'antd';
-import { ReactComponent as RcIconInfo } from '@/ui/assets/info-cc.svg';
+import { InfoTooltip } from './InfoTooltip';
 import IconChevron from 'ui/assets/terminal/nav-chevron.svg';
 
 export function PickerField({
@@ -26,18 +25,7 @@ export function PickerField({
     <div>
       <div className="mb-8 flex items-center gap-4 text-term-caption-1 text-term-text-body">
         {label}
-        {hint && (
-          <Tooltip title={hint} trigger={['hover', 'focus']}>
-            <span
-              role="img"
-              aria-label={hint}
-              tabIndex={0}
-              className="inline-flex cursor-help rounded-full text-term-text-foot hover:text-term-text-body focus-visible:outline-2 focus-visible:outline-term-brand-default"
-            >
-              <RcIconInfo className="h-14 w-14" />
-            </span>
-          </Tooltip>
-        )}
+        {hint && <InfoTooltip hint={hint} />}
       </div>
       <button
         type="button"

@@ -1283,6 +1283,7 @@
         "1Day": "1 gün",
         "4Hours": "4 saat",
         "1Hour": "1 saat",
+        "1Minute": "1 dakika",
         "10Minutes": "10 dakika",
         "backendServiceUrl": "Backend Servis URL'si",
         "inputOpenapiHost": "Lütfen openapi host'unu girin",
@@ -4751,7 +4752,7 @@
         "language": "Dil",
         "currency": "Gösterim para birimi",
         "support": "Destekle iletişime geç",
-        "connectedSites": "Bağlı siteler",
+        "connectedSites": "Bağlı Dapp",
         "networks": "Desteklenen ağlar",
         "preferences": "Uzantı tercihleri"
       },
@@ -4769,6 +4770,20 @@
         "pending": "Beklemede",
         "login": "Gas Account ile giriş yap",
         "locked": "Gas Account kullanmak için Rabby kilidini açın"
+      },
+      "settings": {
+        "unlock": "Bu ayarı yönetmek için Rabby kilidini açın",
+        "rate": "Referans kur · 1 USD ≈ {{rate}} {{code}}",
+        "dapp": "Dapp",
+        "connectedAddress": "Bağlı adres",
+        "followCurrent": "Geçerli adresi takip et",
+        "disableTitle": "Bağımsız adresler kapatılsın mı?",
+        "disableWarning": "Her Dapp için kaydedilen adres ayarı silinecek. Tüm Dapp’ler geçerli cüzdan adresinizi takip edecek.",
+        "details": "Bağlantı ayrıntıları",
+        "pin": "Dapp’i sabitle",
+        "unpin": "Sabitlemeyi kaldır",
+        "disconnect": "Bağlantıyı kes",
+        "warning": "Dapp’in yeniden bağlanması gerekecek. Mevcut zincir üstü onaylar geçerli kalacak."
       }
     }
   },

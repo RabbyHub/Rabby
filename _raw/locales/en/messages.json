@@ -2756,6 +2756,7 @@
         "1Day": "1 day",
         "4Hours": "4 hours",
         "1Hour": "1 hour",
+        "1Minute": "1 minute",
         "10Minutes": "10 minutes",
         "backendServiceUrl": "Backend Service URL",
         "inputOpenapiHost": "Please input openapi host",
@@ -4763,7 +4764,7 @@
         "language": "Language",
         "currency": "Display currency",
         "support": "Contact support",
-        "connectedSites": "Connected websites",
+        "connectedSites": "Connected Dapps",
         "networks": "Supported networks",
         "preferences": "Extension preferences"
       },
@@ -4781,6 +4782,20 @@
         "pending": "Pending",
         "login": "Log in to Gas Account",
         "locked": "Unlock Rabby to use Gas Account"
+      },
+      "settings": {
+        "unlock": "Unlock Rabby to manage this setting",
+        "rate": "Reference rate · 1 USD ≈ {{rate}} {{code}}",
+        "dapp": "Dapp",
+        "connectedAddress": "Connected address",
+        "followCurrent": "Follow current address",
+        "disableTitle": "Turn off independent addresses?",
+        "disableWarning": "This will clear the saved address for every Dapp. All Dapps will follow your current wallet address.",
+        "details": "Connection details",
+        "pin": "Pin Dapp",
+        "unpin": "Unpin",
+        "disconnect": "Disconnect",
+        "warning": "The Dapp will need to reconnect. Existing onchain approvals will remain in effect."
       }
     }
   },

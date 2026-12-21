@@ -1283,6 +1283,7 @@
         "1Day": "1 Tag",
         "4Hours": "4 Stunden",
         "1Hour": "1 Stunde",
+        "1Minute": "1 Minute",
         "10Minutes": "10 Minuten",
         "backendServiceUrl": "Backend-Service-URL",
         "inputOpenapiHost": "Bitte geben Sie den OpenAPI-Host ein",
@@ -4748,7 +4749,7 @@
         "language": "Sprache",
         "currency": "Anzeigewährung",
         "support": "Support kontaktieren",
-        "connectedSites": "Verbundene Websites",
+        "connectedSites": "Verbundene dApps",
         "networks": "Unterstützte Netzwerke",
         "preferences": "Erweiterungseinstellungen"
       },
@@ -4766,6 +4767,20 @@
         "pending": "Ausstehend",
         "login": "Bei Gas Account anmelden",
         "locked": "Entsperre Rabby, um Gas Account zu verwenden"
+      },
+      "settings": {
+        "unlock": "Entsperre Rabby, um diese Einstellung zu verwalten",
+        "rate": "Referenzkurs · 1 USD ≈ {{rate}} {{code}}",
+        "dapp": "Dapp",
+        "connectedAddress": "Verbundene Adresse",
+        "followCurrent": "Aktueller Adresse folgen",
+        "disableTitle": "Separate Adressen deaktivieren?",
+        "disableWarning": "Die gespeicherte Adresszuordnung für jede dApp wird gelöscht. Alle dApps verwenden dann die jeweils aktuelle Wallet-Adresse.",
+        "details": "Verbindungsdetails",
+        "pin": "Dapp anheften",
+        "unpin": "Loslösen",
+        "disconnect": "Trennen",
+        "warning": "Die Dapp muss sich erneut verbinden. Bestehende Onchain-Genehmigungen bleiben gültig."
       }
     }
   },
