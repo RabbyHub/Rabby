@@ -62,9 +62,9 @@ const Review = ({
     ['policyVersion', request.policyVersion],
   ] as const;
   return (
-    <article className={cn(card, 'flex flex-col gap-20 p-24 wrap-anywhere')}>
+    <article className={cn(card, 'flex flex-col gap-20 p-16 wrap-anywhere')}>
       <header className="flex flex-wrap items-center justify-between gap-12">
-        <h2 className="text-term-title-20 font-semibold text-term-title-1">
+        <h2 className="text-term-title-20 font-bold text-term-title-1">
           {request.summary.title}
         </h2>
         <Badges request={request} />
@@ -100,17 +100,15 @@ const Review = ({
         </dd>
       </dl>
       <section className="border-t border-solid border-term-line pt-20">
-        <h3 className="mb-8 text-term-body-16 font-semibold text-term-title-1">
+        <h3 className="mb-8 text-term-body-16 font-bold text-term-title-1">
           {t(`${key}.policy.${request.policyDecision}`)}
         </h3>
         {request.policyReasons.map((reason) => (
           <p key={reason}>{t(`${key}.reason.${reason}`)}</p>
         ))}
       </section>
-      <section className="rounded-term-element bg-term-card-bg-small p-16">
-        <h3 className="mb-6 font-semibold text-term-title-1">
-          {t(`${key}.ai`)}
-        </h3>
+      <section className="rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-12">
+        <h3 className="mb-6 font-bold text-term-title-1">{t(`${key}.ai`)}</h3>
         <p>
           {request.aiReview.status === 'ready' && request.aiReview.summary
             ? request.aiReview.summary
@@ -131,10 +129,10 @@ const Review = ({
                 disabled={busy}
                 onClick={() => onDecision(decision)}
                 className={cn(
-                  'rounded-term-element py-12 font-semibold text-term-title-1 disabled:opacity-50',
+                  'rounded-term-element py-12 font-bold text-term-title-1',
                   decision === 'confirm'
-                    ? 'bg-term-brand-default hover:bg-term-brand-4'
-                    : 'bg-term-card-bg-small hover:bg-term-card-bg-medium'
+                    ? 'bg-term-brand-default hover:bg-term-brand-4 disabled:bg-term-brand-disable disabled:text-term-title-1'
+                    : 'bg-term-card-bg-small hover:bg-term-card-bg-medium disabled:opacity-50'
                 )}
               >
                 {t(`${key}.${decision}`)}
@@ -252,7 +250,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
   if (!requests) {
     return (
       <div
-        className={cn(card, 'p-40 text-center text-term-text-body')}
+        className={cn(card, 'px-16 py-40 text-center text-term-text-body')}
         role="status"
       >
         {t(`${key}.${error ?? 'loading'}`)}
@@ -274,7 +272,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
   }
 
   return (
-    <div className="grid grid-cols-[clamp(240px,30%,360px)_minmax(0,1fr)] items-start gap-20 text-term-body-14 text-term-text-body sm:grid-cols-1">
+    <div className="grid grid-cols-12 items-start gap-20 text-term-body-14 text-term-text-body sm:grid-cols-1">
       {process.env.BUILD_ENV === 'DEV' && (
         <TestHarness
           busy={busy}
@@ -297,15 +295,15 @@ const RequestBrowser = ({ search }: { search: string }) => {
           }}
         />
       )}
-      <aside className={cn(card, 'p-12')}>
-        <div className="mb-12 flex gap-4 rounded-term-element bg-term-card-bg-input p-4">
+      <aside className={cn(card, 'col-span-4 p-16 sm:col-span-1')}>
+        <div className="mb-12 flex gap-0 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small p-4">
           {(['pending', 'history'] as const).map((tab) => (
             <button
               type="button"
               key={tab}
               aria-pressed={isHistory === (tab === 'history')}
               disabled={busy}
-              className="flex-1 rounded-term-element py-8 font-medium aria-pressed:bg-term-card-bg-small aria-pressed:text-term-title-1"
+              className="flex-1 rounded-term-element px-10 py-4 text-term-body-14 font-medium text-term-text-foot aria-pressed:rounded-[5px] aria-pressed:bg-term-tab-active aria-pressed:font-bold aria-pressed:text-term-bg-1"
               onClick={() => {
                 const past = tab === 'history';
                 setShowHistory(past);
@@ -325,13 +323,13 @@ const RequestBrowser = ({ search }: { search: string }) => {
               key={request.requestId}
               aria-pressed={request.requestId === selectedId}
               disabled={busy}
-              className="flex flex-col gap-8 rounded-term-element border border-solid border-term-line-card-sm p-14 text-left wrap-anywhere hover:bg-term-card-bg-small aria-pressed:border-term-brand-default aria-pressed:bg-term-brand-1"
+              className="group flex flex-col gap-8 rounded-term-element border border-solid border-term-line-card-sm p-14 text-left wrap-anywhere hover:bg-term-card-bg-small aria-pressed:border-term-brand-default aria-pressed:bg-term-brand-1"
               onClick={() => {
                 setSelectedId(request.requestId);
                 setError(undefined);
               }}
             >
-              <span className="font-semibold text-term-title-1">
+              <span className="font-medium text-term-title-1 group-aria-pressed:font-bold">
                 {request.origin}
               </span>
               <span>
@@ -347,7 +345,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
           )}
         </div>
       </aside>
-      <div className="min-w-0">
+      <div className="col-span-8 min-w-0 sm:col-span-1">
         {error && (
           <p role="alert" className="mb-12 text-term-red-default">
             {t(`${key}.${error}`)}
@@ -356,7 +354,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
         {selected ? (
           <Review request={selected} busy={busy} onDecision={decide} />
         ) : (
-          <div className={cn(card, 'py-80 text-center')}>
+          <div className={cn(card, 'px-16 py-80 text-center')}>
             {t(
               `${key}.${
                 selectedId !== null

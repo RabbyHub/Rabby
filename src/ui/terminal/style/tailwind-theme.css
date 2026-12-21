@@ -29,6 +29,7 @@
   --color-term-card-bg-medium: var(--term-card-bg-medium);
   --color-term-card-bg-small: var(--term-card-bg-small);
   --color-term-card-bg-input: var(--term-card-bg-input);
+  --color-term-tab-active: var(--term-tab-active);
 
   --color-term-line-card-lg: var(--term-line-card-lg);
   --color-term-line-card-sm: var(--term-line-card-sm);

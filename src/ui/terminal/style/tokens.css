@@ -10,7 +10,7 @@
    is --term-card-bg-large). The Tailwind classes for them are defined in
    ./tailwind-theme.css. */
 :root {
-  /* -------------------- Colors (38) -------------------- */
+  /* -------------------- Colors (39) -------------------- */
 
   /* Brand: one RGB, levels by opacity */
   --term-brand-1: #4c65ff1f; /* 12%, tag / card background */
@@ -34,6 +34,7 @@
   --term-card-bg-medium: #e8ebf80a; /* level-2 / medium card */
   --term-card-bg-small: #e8ebf80d; /* level-3 / small card */
   --term-card-bg-input: #0000001a; /* input, dropdown and other input fields */
+  --term-tab-active: #b2b8d3; /* selected tab (Figma 152:40818) */
 
   /* Line */
   --term-line-card-lg: #8ba1fe0d; /* large card border */

@@ -97,10 +97,10 @@ export function TestHarness({
 
   return (
     <details
-      className="col-span-full min-w-0 rounded-term-card border border-solid border-term-line-card-sm bg-term-card-bg-medium p-16 text-term-text-body"
+      className="col-span-full min-w-0 rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large p-16 text-term-text-body"
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
-      <summary className="cursor-pointer font-semibold text-term-title-1">
+      <summary className="cursor-pointer font-bold text-term-title-1">
         {t(`${harness}.title`)}
       </summary>
       {open && (
@@ -111,7 +111,7 @@ export function TestHarness({
               <label className="flex flex-wrap items-center gap-8">
                 {t(`${harness}.fixture`)}
                 <select
-                  className="min-w-0 max-w-full rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input px-12 py-8 text-term-title-1 [color-scheme:dark]"
+                  className="h-[40px] min-w-0 max-w-full rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input px-8 py-6 text-term-body-14 font-normal text-term-title-1 [color-scheme:dark]"
                   disabled={busy}
                   value={fixture.id}
                   onChange={(event) => setSelected(event.target.value)}
@@ -126,7 +126,7 @@ export function TestHarness({
                     </option>
                   ))}
                 </select>
-                <span className="text-term-caption-1">
+                <span className="text-term-caption-1 text-term-text-foot">
                   {t(`${harness}.expected`)} ·{' '}
                   {t(`${key}.policy.${fixture.expectedDecision}`)} ·{' '}
                   {t(`${key}.risk.${fixture.expectedRiskLevel}`)}
@@ -137,7 +137,7 @@ export function TestHarness({
                   type="button"
                   className={cn(
                     button,
-                    'bg-term-brand-default hover:bg-term-brand-4'
+                    'bg-term-brand-default hover:bg-term-brand-4 disabled:bg-term-brand-disable disabled:text-term-title-1 disabled:opacity-100'
                   )}
                   disabled={busy}
                   onClick={() =>
@@ -168,7 +168,7 @@ export function TestHarness({
               {t(fixtures ? `${harness}.loadFailed` : `${key}.loading`)}
             </p>
           )}
-          <div className="flex flex-wrap gap-8 border-t border-solid border-term-line-card-sm pt-12">
+          <div className="flex flex-wrap gap-8 border-t border-solid border-term-line pt-12">
             {boundaries.map((kind) => (
               <button
                 key={kind}
