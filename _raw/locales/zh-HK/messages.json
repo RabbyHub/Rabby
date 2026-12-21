@@ -138,7 +138,8 @@
           "perpsPositions_one": "{{count}} 個持倉",
           "dragTip": "長按以重新排序",
           "convertDust": "小額資產歸集",
-          "staking": "質押"
+          "staking": "質押",
+          "terminal": "安全終端"
         },
         "comingSoon": "即將推出",
         "soon": "即將推出",
@@ -4655,6 +4656,164 @@
       "selectAll": "全選",
       "approvalsCount": "{{count}} 項授權",
       "approvalsCount_one": "{{count}} 項授權"
+    },
+    "terminal": {
+      "brand": "安全終端",
+      "addressSwitcher": {
+        "label": "切換地址",
+        "trigger": "切換地址，目前為 {{name}}",
+        "pin": "置頂 {{name}}",
+        "unpin": "取消置頂 {{name}}"
+      },
+      "network": {
+        "trigger": "切換網絡，目前為 {{name}}",
+        "title": "選擇網絡",
+        "order": "網絡排序",
+        "popularity": "按熱門程度",
+        "balance": "按資產餘額",
+        "close": "關閉網絡選擇器",
+        "search": "搜尋網絡名稱或鏈 ID",
+        "noResults": "沒有相符的網絡",
+        "pin": "置頂 {{name}}",
+        "unpin": "取消置頂 {{name}}"
+      },
+      "nav": {
+        "label": "錢包主導覽",
+        "assets": "資產",
+        "trade": "交易",
+        "perps": "永續合約",
+        "security": "安全",
+        "dapps": "網站",
+        "more": "更多",
+        "addAddress": "新增地址",
+        "deposit": "充值"
+      },
+      "mark": {
+        "title": "防偽標記",
+        "description": "假冒網站無法顯示此標記。如標記缺失或不符，請離開此頁面。",
+        "close": "關閉",
+        "phrase": "防偽短語",
+        "phrasePlaceholder": "選填，最多 {{count}} 個字元",
+        "shape": "標記形狀",
+        "tone": "標記顏色",
+        "save": "儲存標記",
+        "saveFailed": "無法儲存標記，請重試。",
+        "openFromToolbar": "請從瀏覽器工具列開啟 Rabby 核對此標記。",
+        "shapes": {
+          "pentagon": "五邊形",
+          "diamond": "菱形",
+          "circle": "圓形",
+          "triangle": "三角形",
+          "square": "正方形",
+          "star": "星形"
+        },
+        "tones": {
+          "purple": "紫色",
+          "blue": "藍色",
+          "green": "綠色",
+          "orange": "橙色",
+          "pink": "粉紅色",
+          "teal": "青色"
+        }
+      },
+      "assets": {
+        "balance": "總餘額",
+        "shortcuts": "快捷功能",
+        "tokens": "代幣與 DeFi",
+        "history": "交易紀錄"
+      },
+      "dapps": {
+        "directory": "網站目錄",
+        "search": "搜尋網站",
+        "collapse": "收起網站清單",
+        "expand": "展開網站清單",
+        "pinned": "已置頂",
+        "pin": "置頂 {{name}}",
+        "unpin": "取消置頂 {{name}}",
+        "noResults": "沒有相符的網站",
+        "categories": {
+          "swapsBridges": "兌換與跨鏈",
+          "stakingLending": "質押與借貸",
+          "liquidityPools": "流動性池",
+          "assetManagement": "資產管理",
+          "paymentsStreaming": "付款與串流支付",
+          "yieldMarkets": "收益市場",
+          "approvalsSecurity": "授權與安全",
+          "nftMarketplaces": "NFT 市場",
+          "identityCredentials": "身份與憑證"
+        },
+        "details": "網站詳情",
+        "guardMode": "安全模式",
+        "signatures": "簽署請求",
+        "signaturesPlaceholder": "此網站發出的簽署請求會在此顯示。",
+        "close": "關閉 {{name}}",
+        "frameTitle": "{{name}} 網站",
+        "siteSwitch": "{{name}} 的地址和網絡",
+        "overview": {
+          "description": "從清單選擇網站，在隔離框架中開啟。",
+          "domainTitle": "核對網域",
+          "domainBody": "第一個分頁顯示網站的網域。安全模式會顯示框架內頁面的來源。",
+          "restrictionsTitle": "禁止彈出視窗和重新導向",
+          "restrictionsBody": "框架無法開啟新視窗或將本分頁重新導向其他頁面。"
+        },
+        "facts": {
+          "origin": "嵌入頁面來源",
+          "isolation": "隔離方式",
+          "isolationValue": "隔離沙箱",
+          "newWindows": "開啟新視窗",
+          "redirects": "重新導向本分頁",
+          "blocked": "已封鎖",
+          "category": "類別",
+          "url": "網站網址",
+          "open": "開啟官方網站"
+        }
+      },
+      "trade": {
+        "label": "交易工具",
+        "swap": "兌換",
+        "bridge": "跨鏈",
+        "dust": "小額資產兌換",
+        "wrap": "包裝"
+      },
+      "security": {
+        "label": "安全工具",
+        "signatures": "簽署請求",
+        "transferSettings": "轉帳設定",
+        "approvals": "授權管理",
+        "delegations": "EIP-7702 委託",
+        "quantumMigration": "抗量子遷移"
+      },
+      "more": {
+        "label": "功能目錄",
+        "settings": "設定",
+        "addWallet": "新增錢包",
+        "addresses": "地址管理",
+        "multisig": "Safe 多簽",
+        "gasAccount": "Gas Account",
+        "autoLock": "自動鎖定時間",
+        "changePassword": "更改密碼",
+        "language": "語言",
+        "currency": "顯示貨幣",
+        "support": "聯絡支援",
+        "connectedSites": "已連接網站",
+        "networks": "支援的網絡",
+        "preferences": "擴充功能偏好設定"
+      },
+      "gas": {
+        "topUp": "充值",
+        "withdraw": "提取餘額",
+        "paying": "支付代幣",
+        "amount": "充值金額（美元）",
+        "records": "紀錄",
+        "select": "選擇支付代幣",
+        "unsupported": "不支援充值",
+        "available": "可提取餘額",
+        "receiveNetwork": "接收網絡",
+        "arrivalAfterFee": "扣除 {{fee}} 網絡費後，預計到帳 {{amount}}",
+        "pending": "處理中",
+        "login": "登入 Gas Account",
+        "locked": "請解鎖 Rabby 以使用 Gas Account"
+      }
     }
   },
   "component": {

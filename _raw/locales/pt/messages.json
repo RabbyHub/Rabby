@@ -1292,7 +1292,8 @@
           "perpsPositions_other": "{{count}} Posições",
           "dragTip": "Mantenha premido para reorganizar",
           "convertDust": "Converter tokens residuais",
-          "staking": "Staking"
+          "staking": "Staking",
+          "terminal": "Terminal seguro"
         },
         "queue": {
           "title": "Fila",
@@ -4605,6 +4606,164 @@
       "selectAll": "Selecionar Tudo",
       "approvalsCount": "{{count}} aprovações",
       "approvalsCount_one": "{{count}} aprovação"
+    },
+    "terminal": {
+      "brand": "Terminal seguro",
+      "addressSwitcher": {
+        "label": "Alterar endereço",
+        "trigger": "Alterar endereço, atual: {{name}}",
+        "pin": "Fixar {{name}}",
+        "unpin": "Desafixar {{name}}"
+      },
+      "network": {
+        "trigger": "Alterar rede, atual: {{name}}",
+        "title": "Selecionar rede",
+        "order": "Ordem das redes",
+        "popularity": "Por popularidade",
+        "balance": "Por saldo",
+        "close": "Fechar seleção de rede",
+        "search": "Pesquisar por nome da rede ou ID da cadeia",
+        "noResults": "Nenhuma rede encontrada",
+        "pin": "Fixar {{name}}",
+        "unpin": "Desafixar {{name}}"
+      },
+      "nav": {
+        "label": "Navegação da carteira",
+        "assets": "Ativos",
+        "trade": "Negociação",
+        "perps": "Perpétuos",
+        "security": "Segurança",
+        "dapps": "Sites",
+        "more": "Mais",
+        "addAddress": "Adicionar endereço",
+        "deposit": "Depositar"
+      },
+      "mark": {
+        "title": "Marca antiphishing",
+        "description": "Sites falsos não conseguem apresentar esta marca. Se ela não aparecer ou estiver diferente, saia da página.",
+        "close": "Fechar",
+        "phrase": "Frase da marca",
+        "phrasePlaceholder": "Opcional, até {{count}} caracteres",
+        "shape": "Forma da marca",
+        "tone": "Cor da marca",
+        "save": "Guardar marca",
+        "saveFailed": "Não foi possível guardar a marca. Tente novamente.",
+        "openFromToolbar": "Abra a Rabby na barra de ferramentas do navegador para verificar esta marca.",
+        "shapes": {
+          "pentagon": "Pentágono",
+          "diamond": "Losango",
+          "circle": "Círculo",
+          "triangle": "Triângulo",
+          "square": "Quadrado",
+          "star": "Estrela"
+        },
+        "tones": {
+          "purple": "Roxo",
+          "blue": "Azul",
+          "green": "Verde",
+          "orange": "Laranja",
+          "pink": "Rosa",
+          "teal": "Verde-azulado"
+        }
+      },
+      "assets": {
+        "balance": "Saldo total",
+        "shortcuts": "Atalhos",
+        "tokens": "Tokens e DeFi",
+        "history": "Histórico de transações"
+      },
+      "dapps": {
+        "directory": "Diretório de sites",
+        "search": "Pesquisar sites",
+        "collapse": "Recolher lista de sites",
+        "expand": "Expandir lista de sites",
+        "pinned": "Fixados",
+        "pin": "Fixar {{name}}",
+        "unpin": "Desafixar {{name}}",
+        "noResults": "Nenhum site encontrado",
+        "categories": {
+          "swapsBridges": "Trocas e pontes",
+          "stakingLending": "Staking e empréstimos",
+          "liquidityPools": "Pools de liquidez",
+          "assetManagement": "Gestão de ativos",
+          "paymentsStreaming": "Pagamentos e fluxos contínuos",
+          "yieldMarkets": "Mercados de rendimento",
+          "approvalsSecurity": "Aprovações e segurança",
+          "nftMarketplaces": "Mercados de NFT",
+          "identityCredentials": "Identidade e credenciais"
+        },
+        "details": "Detalhes do site",
+        "guardMode": "Modo protegido",
+        "signatures": "Pedidos de assinatura",
+        "signaturesPlaceholder": "Os pedidos de assinatura deste site aparecerão aqui.",
+        "close": "Fechar {{name}}",
+        "frameTitle": "Site de {{name}}",
+        "siteSwitch": "Endereço e rede de {{name}}",
+        "overview": {
+          "description": "Selecione um site da lista para abri-lo num quadro isolado.",
+          "domainTitle": "Verifique o domínio",
+          "domainBody": "O primeiro separador mostra o domínio do site. O modo protegido mostra a origem da página no quadro.",
+          "restrictionsTitle": "Sem pop-ups nem redirecionamentos",
+          "restrictionsBody": "O quadro não pode abrir novas janelas nem redirecionar este separador para outra página."
+        },
+        "facts": {
+          "origin": "Origem incorporada",
+          "isolation": "Isolamento",
+          "isolationValue": "Ambiente isolado",
+          "newWindows": "Abrir novas janelas",
+          "redirects": "Redirecionar este separador",
+          "blocked": "Bloqueado",
+          "category": "Categoria",
+          "url": "URL do site",
+          "open": "Abrir site oficial"
+        }
+      },
+      "trade": {
+        "label": "Ferramentas de negociação",
+        "swap": "Troca",
+        "bridge": "Ponte",
+        "dust": "Converter saldos pequenos",
+        "wrap": "Wrap"
+      },
+      "security": {
+        "label": "Ferramentas de segurança",
+        "signatures": "Pedidos de assinatura",
+        "transferSettings": "Definições de transferência",
+        "approvals": "Aprovações",
+        "delegations": "Delegações EIP-7702",
+        "quantumMigration": "Migração pós-quântica"
+      },
+      "more": {
+        "label": "Diretório de ferramentas",
+        "settings": "Definições",
+        "addWallet": "Adicionar carteira",
+        "addresses": "Gerir endereços",
+        "multisig": "Multisig Safe",
+        "gasAccount": "Gas Account",
+        "autoLock": "Tempo de bloqueio automático",
+        "changePassword": "Alterar palavra-passe",
+        "language": "Idioma",
+        "currency": "Moeda de apresentação",
+        "support": "Contactar o apoio",
+        "connectedSites": "Sites ligados",
+        "networks": "Redes compatíveis",
+        "preferences": "Preferências da extensão"
+      },
+      "gas": {
+        "topUp": "Carregar",
+        "withdraw": "Levantar saldo",
+        "paying": "Token de pagamento",
+        "amount": "Valor do carregamento em USD",
+        "records": "Histórico",
+        "select": "Selecionar token de pagamento",
+        "unsupported": "Carregamento não suportado",
+        "available": "Saldo disponível para levantamento",
+        "receiveNetwork": "Rede de receção",
+        "arrivalAfterFee": "Após a dedução da taxa de rede de {{fee}}, receberá cerca de {{amount}}",
+        "pending": "Pendente",
+        "login": "Iniciar sessão no Gas Account",
+        "locked": "Desbloqueie a Rabby para utilizar o Gas Account"
+      }
     }
   },
   "component": {

@@ -1292,7 +1292,8 @@
           "perpsPositions_one": "{{count}} vị thế",
           "dragTip": "Tính năng nhấn giữ để sắp xếp lại",
           "convertDust": "Chuyển đổi Dust",
-          "staking": "Staking"
+          "staking": "Staking",
+          "terminal": "Thiết bị đầu cuối an toàn"
         },
         "queue": {
           "title": "Hàng đợi",
@@ -4605,6 +4606,164 @@
       "selectAll": "Chọn tất cả",
       "approvalsCount": "{{count}} phê duyệt",
       "approvalsCount_one": "{{count}} phê duyệt"
+    },
+    "terminal": {
+      "brand": "Thiết bị đầu cuối an toàn",
+      "addressSwitcher": {
+        "label": "Đổi địa chỉ",
+        "trigger": "Đổi địa chỉ, hiện tại: {{name}}",
+        "pin": "Ghim {{name}}",
+        "unpin": "Bỏ ghim {{name}}"
+      },
+      "network": {
+        "trigger": "Đổi mạng, hiện tại: {{name}}",
+        "title": "Chọn mạng",
+        "order": "Thứ tự mạng",
+        "popularity": "Theo độ phổ biến",
+        "balance": "Theo số dư tài sản",
+        "close": "Đóng bộ chọn mạng",
+        "search": "Tìm theo tên mạng hoặc ID chuỗi",
+        "noResults": "Không có mạng phù hợp",
+        "pin": "Ghim {{name}}",
+        "unpin": "Bỏ ghim {{name}}"
+      },
+      "nav": {
+        "label": "Điều hướng ví",
+        "assets": "Tài sản",
+        "trade": "Giao dịch",
+        "perps": "Vĩnh cửu",
+        "security": "Bảo mật",
+        "dapps": "Trang web",
+        "more": "Thêm",
+        "addAddress": "Thêm địa chỉ",
+        "deposit": "Nạp tiền"
+      },
+      "mark": {
+        "title": "Dấu chống lừa đảo",
+        "description": "Trang giả mạo không thể hiển thị dấu này. Nếu thiếu dấu hoặc dấu khác đi, hãy rời khỏi trang.",
+        "close": "Đóng",
+        "phrase": "Cụm từ nhận diện",
+        "phrasePlaceholder": "Không bắt buộc, tối đa {{count}} ký tự",
+        "shape": "Hình dạng dấu",
+        "tone": "Màu của dấu",
+        "save": "Lưu dấu",
+        "saveFailed": "Không lưu được dấu. Vui lòng thử lại.",
+        "openFromToolbar": "Mở Rabby từ thanh công cụ của trình duyệt để kiểm tra dấu này.",
+        "shapes": {
+          "pentagon": "Ngũ giác",
+          "diamond": "Hình thoi",
+          "circle": "Hình tròn",
+          "triangle": "Tam giác",
+          "square": "Hình vuông",
+          "star": "Ngôi sao"
+        },
+        "tones": {
+          "purple": "Tím",
+          "blue": "Xanh dương",
+          "green": "Xanh lá",
+          "orange": "Cam",
+          "pink": "Hồng",
+          "teal": "Xanh mòng két"
+        }
+      },
+      "assets": {
+        "balance": "Tổng số dư",
+        "shortcuts": "Lối tắt",
+        "tokens": "Token và DeFi",
+        "history": "Lịch sử giao dịch"
+      },
+      "dapps": {
+        "directory": "Danh mục trang web",
+        "search": "Tìm trang web",
+        "collapse": "Thu gọn danh sách trang web",
+        "expand": "Mở rộng danh sách trang web",
+        "pinned": "Đã ghim",
+        "pin": "Ghim {{name}}",
+        "unpin": "Bỏ ghim {{name}}",
+        "noResults": "Không có trang web phù hợp",
+        "categories": {
+          "swapsBridges": "Hoán đổi và cầu nối",
+          "stakingLending": "Staking và cho vay",
+          "liquidityPools": "Nhóm thanh khoản",
+          "assetManagement": "Quản lý tài sản",
+          "paymentsStreaming": "Thanh toán và dòng tiền",
+          "yieldMarkets": "Thị trường lợi suất",
+          "approvalsSecurity": "Phê duyệt và bảo mật",
+          "nftMarketplaces": "Chợ NFT",
+          "identityCredentials": "Danh tính và thông tin xác thực"
+        },
+        "details": "Chi tiết trang web",
+        "guardMode": "Chế độ bảo vệ",
+        "signatures": "Yêu cầu ký",
+        "signaturesPlaceholder": "Yêu cầu ký từ trang web này sẽ xuất hiện ở đây.",
+        "close": "Đóng {{name}}",
+        "frameTitle": "Trang web {{name}}",
+        "siteSwitch": "Địa chỉ và mạng của {{name}}",
+        "overview": {
+          "description": "Chọn một trang web trong danh sách để mở trong khung cách ly.",
+          "domainTitle": "Kiểm tra tên miền",
+          "domainBody": "Thẻ đầu tiên hiển thị tên miền trang web. Chế độ bảo vệ cho biết nguồn của trang trong khung.",
+          "restrictionsTitle": "Không có cửa sổ bật lên hoặc chuyển hướng",
+          "restrictionsBody": "Khung không thể mở cửa sổ mới hoặc chuyển thẻ này sang trang khác."
+        },
+        "facts": {
+          "origin": "Nguồn trang nhúng",
+          "isolation": "Cách ly",
+          "isolationValue": "Môi trường cách ly",
+          "newWindows": "Mở cửa sổ mới",
+          "redirects": "Chuyển hướng thẻ này",
+          "blocked": "Đã chặn",
+          "category": "Danh mục",
+          "url": "URL trang web",
+          "open": "Mở trang chính thức"
+        }
+      },
+      "trade": {
+        "label": "Công cụ giao dịch",
+        "swap": "Hoán đổi",
+        "bridge": "Cầu nối",
+        "dust": "Đổi số dư nhỏ",
+        "wrap": "Bọc"
+      },
+      "security": {
+        "label": "Công cụ bảo mật",
+        "signatures": "Yêu cầu ký",
+        "transferSettings": "Cài đặt chuyển tiền",
+        "approvals": "Phê duyệt",
+        "delegations": "Ủy quyền EIP-7702",
+        "quantumMigration": "Chuyển đổi hậu lượng tử"
+      },
+      "more": {
+        "label": "Danh mục công cụ",
+        "settings": "Cài đặt",
+        "addWallet": "Thêm ví",
+        "addresses": "Quản lý địa chỉ",
+        "multisig": "Đa chữ ký Safe",
+        "gasAccount": "Gas Account",
+        "autoLock": "Thời gian tự khóa",
+        "changePassword": "Đổi mật khẩu",
+        "language": "Ngôn ngữ",
+        "currency": "Tiền tệ hiển thị",
+        "support": "Liên hệ hỗ trợ",
+        "connectedSites": "Trang web đã kết nối",
+        "networks": "Mạng được hỗ trợ",
+        "preferences": "Tùy chọn tiện ích"
+      },
+      "gas": {
+        "topUp": "Nạp",
+        "withdraw": "Rút số dư",
+        "paying": "Token thanh toán",
+        "amount": "Số tiền nạp bằng USD",
+        "records": "Lịch sử",
+        "select": "Chọn token thanh toán",
+        "unsupported": "Không hỗ trợ nạp",
+        "available": "Số dư có thể rút",
+        "receiveNetwork": "Mạng nhận",
+        "arrivalAfterFee": "Dự kiến nhận {{amount}} sau khi trừ {{fee}} phí mạng",
+        "pending": "Đang xử lý",
+        "login": "Đăng nhập Gas Account",
+        "locked": "Mở khóa Rabby để sử dụng Gas Account"
+      }
     }
   },
   "component": {

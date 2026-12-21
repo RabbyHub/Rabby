@@ -4640,7 +4640,7 @@
         "popularity": "By popularity",
         "balance": "By asset balance",
         "close": "Close network selector",
-        "search": "Search by network name, symbol, or chain ID",
+        "search": "Search by network name or chain ID",
         "noResults": "No matching networks",
         "pin": "Pin {{name}}",
         "unpin": "Unpin {{name}}"
@@ -4757,7 +4757,7 @@
         "addWallet": "Add wallet",
         "addresses": "Manage addresses",
         "multisig": "Safe Multisig",
-        "gasTopUp": "Gas top-up",
+        "gasAccount": "Gas Account",
         "autoLock": "Auto lock time",
         "changePassword": "Change password",
         "language": "Language",
@@ -4766,6 +4766,21 @@
         "connectedSites": "Connected websites",
         "networks": "Supported networks",
         "preferences": "Extension preferences"
+      },
+      "gas": {
+        "topUp": "Top up",
+        "withdraw": "Withdraw balance",
+        "paying": "Paying token",
+        "amount": "Top-up amount in USD",
+        "records": "Records",
+        "select": "Select token to pay",
+        "unsupported": "Top-up not supported",
+        "available": "Withdrawable balance",
+        "receiveNetwork": "Receive network",
+        "arrivalAfterFee": "You’ll receive about {{amount}} after a {{fee}} network fee",
+        "pending": "Pending",
+        "login": "Log in to Gas Account",
+        "locked": "Unlock Rabby to use Gas Account"
       }
     }
   },

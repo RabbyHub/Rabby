@@ -1,5 +1,23 @@
 export const INVALID_GAS_ACCOUNT_SIGN_TEXT = 'Invalid GasAccount sign text';
 
+// null means a first deposit, where the payer will open the Gas Account.
+// Losing an existing session must never turn a deposit into a first deposit.
+export function assertGasAccountDepositSession(
+  current: { accountId?: string; sig?: string },
+  expectedId: string | null
+) {
+  if (
+    expectedId === null
+      ? !current.accountId && !current.sig
+      : expectedId &&
+        current.sig &&
+        current.accountId?.toLowerCase() === expectedId.toLowerCase()
+  ) {
+    return;
+  }
+  throw new Error('GasAccount changed');
+}
+
 // Errors from the background arrive as plain { message } objects.
 export const isInvalidGasAccountSignTextError = (error: unknown) =>
   (error as { message?: unknown } | undefined)?.message ===

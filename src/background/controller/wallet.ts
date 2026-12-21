@@ -240,7 +240,10 @@ import {
 } from '@/db/schema/perpsHomeBalance';
 import { nftDbService } from '@/db/services/nftDbService';
 import { BALANCE_SYNC_SCENE, CACHE_VALID_DURATION } from '@/db/constants';
-import { assertGasAccountSignText } from '@/utils/gasAccount';
+import {
+  assertGasAccountDepositSession,
+  assertGasAccountSignText,
+} from '@/utils/gasAccount';
 import type { AntiPhishingMark } from '@/utils/antiPhishingMark';
 import {
   BalanceCacheData,
@@ -6099,9 +6102,17 @@ export class WalletController extends BaseController {
     account: Account,
     options?: {
       closeWindowBeforeSign?: boolean;
+      expectedGasAccountId?: string | null;
     }
   ) => {
     const currentSession = this.getGasAccountSig();
+    if (options?.expectedGasAccountId !== undefined) {
+      if (!this.isUnlocked()) throw new Error('Wallet locked');
+      assertGasAccountDepositSession(
+        currentSession,
+        options.expectedGasAccountId
+      );
+    }
 
     if (currentSession?.sig && currentSession?.accountId) {
       return {
@@ -6118,6 +6129,11 @@ export class WalletController extends BaseController {
       throw new Error('GasAccount login failed');
     }
 
+    if (options?.expectedGasAccountId === null) {
+      // A concurrent login must not be replaced while the payer is signing.
+      if (!this.isUnlocked()) throw new Error('Wallet locked');
+      assertGasAccountDepositSession(this.getGasAccountSig(), null);
+    }
     await this.handleGasAccountLoginSuccess(signature, account);
 
     const nextSession = this.getGasAccountSig();
@@ -6184,6 +6200,7 @@ export class WalletController extends BaseController {
 
   submitGasAccountDepositTxs = async ({
     account,
+    expectedGasAccountId,
     txs,
     amount,
     chainServerId,
@@ -6193,6 +6210,8 @@ export class WalletController extends BaseController {
     scene = 'recharge',
   }: {
     account: Account;
+    /** Omitted by legacy callers. null explicitly requests first-time login. */
+    expectedGasAccountId?: string | null;
     txs: Tx[];
     amount: number;
     chainServerId: string;
@@ -6203,6 +6222,7 @@ export class WalletController extends BaseController {
   }) => {
     const gasAccountSession = await this.ensureGasAccountSession(account, {
       closeWindowBeforeSign: false,
+      expectedGasAccountId,
     });
 
     if (depositType === 'direct') {
@@ -6214,6 +6234,18 @@ export class WalletController extends BaseController {
     const hashes: string[] = [];
 
     for (const tx of txs) {
+      if (expectedGasAccountId !== undefined) {
+        // A bridge can require an approval before the payment. Do not start
+        // the next transaction after a lock, logout or Gas Account switch.
+        const current = this.getGasAccountSig();
+        assertGasAccountDepositSession(
+          current,
+          expectedGasAccountId ?? account.address
+        );
+        if (!this.isUnlocked() || current.sig !== gasAccountSession.sig) {
+          throw new Error('GasAccount changed');
+        }
+      }
       const hash = await this.sendRequest<string>(
         {
           method: 'eth_sendTransaction',

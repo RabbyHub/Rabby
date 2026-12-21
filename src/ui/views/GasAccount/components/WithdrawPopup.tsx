@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useMemoizedFn } from 'ahooks';
 import { useTranslation } from 'react-i18next';
 import { Popup, Item, Empty } from '@/ui/component';
 import { Button, message, Skeleton, Tooltip } from 'antd';
@@ -309,7 +310,7 @@ const WithdrawContent = ({
   const { refresh } = useGasAccountRefresh();
   const accountsList = useRabbySelector((s) => s.accountToDisplay.accountsList);
 
-  const fetchData = async () => {
+  const fetchData = useMemoizedFn(async () => {
     setLoading(true);
     try {
       const res = await wallet.openapi.getWithdrawList({
@@ -335,13 +336,13 @@ const WithdrawContent = ({
     } finally {
       setLoading(false);
     }
-  };
+  });
 
   useEffect(() => {
     if (sig && accountId) {
       fetchData();
     }
-  }, [sig, accountId]);
+  }, [sig, accountId, fetchData]);
 
   const withdraw = async () => {
     if (
