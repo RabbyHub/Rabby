@@ -5,6 +5,7 @@ import {
   RcIconCloseCC,
   RcIconSearchCC,
 } from 'ui/assets/terminal';
+import { ValuePlaceholder } from '../ValuePlaceholder';
 import { TerminalDialog } from '../TerminalDialog';
 
 type SelectorDialogProps<T> = {
@@ -46,6 +47,20 @@ export function SelectorOption({
         </span>
       </button>
     </li>
+  );
+}
+
+export function SelectorLoading() {
+  return (
+    <div aria-busy="true" className="flex flex-col gap-4">
+      {Array.from({ length: 6 }, (_, index) => (
+        <div key={index} className="flex h-[52px] items-center gap-12 px-12">
+          <ValuePlaceholder className="h-28 w-28 rounded-full" />
+          <ValuePlaceholder className="w-[108px]" />
+          <ValuePlaceholder className="ml-auto mr-28" />
+        </div>
+      ))}
+    </div>
   );
 }
 

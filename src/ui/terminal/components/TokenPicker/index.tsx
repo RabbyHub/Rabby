@@ -8,6 +8,7 @@ import { getTokenSymbol } from '@/ui/utils/token';
 import { formatTokenAmount, formatUsdValue } from '@/ui/utils/number';
 import {
   SelectorDialog,
+  SelectorLoading,
   SelectorOption,
   SelectorStatus,
 } from '../SelectorDialog';
@@ -105,11 +106,11 @@ export function TokenPicker({
       onClose={onClose}
     >
       {(choose) =>
-        loading || onRetry || !rows.length ? (
+        loading ? (
+          <SelectorLoading />
+        ) : onRetry || !rows.length ? (
           <SelectorStatus>
-            {loading ? (
-              t('global.Loading')
-            ) : onRetry ? (
+            {onRetry ? (
               <button
                 type="button"
                 className="rounded-term-element bg-term-brand-1 px-16 py-8 text-term-brand-default hover:bg-term-brand-2"

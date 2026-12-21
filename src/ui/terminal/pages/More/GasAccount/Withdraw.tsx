@@ -18,7 +18,8 @@ import { findChainByServerID } from '@/utils/chain';
 import { PickerField } from '../../../components/PickerField';
 import { AccountLabel } from '../../../components/AccountLabel';
 import { AddressPicker } from '../../../components/AddressPicker';
-import { ValuePlaceholder } from './ValuePlaceholder';
+import { PickerPlaceholder } from './PickerPlaceholder';
+import { ValuePlaceholder } from '../../../components/ValuePlaceholder';
 import { submitWithdrawal, withdrawal } from './transactions';
 
 const usd = (value: number) => formatUsdValue(value, BigNumber.ROUND_DOWN);
@@ -232,30 +233,6 @@ export function Withdraw({
             : t('page.terminal.gas.withdraw') +
               (result ? ' ' + usd(result.amount) : '')}
         </button>
-      )}
-    </>
-  );
-}
-
-function PickerPlaceholder({ network = false }: { network?: boolean }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      <span className="flex items-center gap-10">
-        <span
-          aria-hidden="true"
-          className="h-28 w-28 rounded-full bg-term-card-bg-small motion-safe:animate-pulse"
-        />
-        <ValuePlaceholder />
-        <span className="sr-only">{t('global.Loading')}</span>
-      </span>
-      {network && (
-        <span className="ml-auto text-right">
-          <ValuePlaceholder />
-          <span className="block text-term-caption-1 text-term-text-body">
-            {t('page.gasAccount.withdrawPopup.withdrawalLimit')}
-          </span>
-        </span>
       )}
     </>
   );

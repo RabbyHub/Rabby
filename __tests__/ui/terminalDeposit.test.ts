@@ -2,6 +2,9 @@ import { act, createElement } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createQueryClient } from '@/ui/query';
+import GasAccount from '@/ui/terminal/pages/More/GasAccount';
+import { gasAccountActions } from '@/ui/state/gasAccount';
+import { useWalletStatusStore } from '@/ui/state/walletStatus';
 import { Deposit } from '@/ui/terminal/pages/More/GasAccount/Deposit';
 import { submitDeposit } from '@/ui/terminal/pages/More/GasAccount/transactions';
 import { useAccounts } from '@/ui/hooks/useAccounts';
@@ -9,6 +12,42 @@ import { wallet } from '@/ui/wallet';
 import { tokenDbService } from '@/db/services/tokenDbService';
 import { ensureGasAccountBridgeSupportTokenList } from '@/ui/views/GasAccount/utils/bridgeSupportTokens';
 import { fetchGasAccountBridgeQuote } from '@/ui/views/GasAccount/components/depositUtils';
+
+jest.mock('@/ui/hooks/useMiniApprovalDirectSign', () => ({}));
+jest.mock('@/ui/hooks/backgroundState/useAccount', () => ({
+  useCurrentAccount: () => main,
+}));
+jest.mock('@/ui/utils/withAccountChange', () => ({
+  useSyncCurrentAccount: jest.fn(),
+}));
+jest.mock('@/ui/utils/WalletContext', () => ({ useWallet: () => wallet }));
+jest.mock('@/ui/state/account', () => ({
+  accountActions: { getCurrentAccountAsync: jest.fn() },
+}));
+jest.mock('@/ui/state/gasAccount', () => ({
+  gasAccountActions: { discoverRuntimeState: jest.fn() },
+}));
+jest.mock('@/ui/terminal/pages/More/GasAccount/AccountSwitcher', () => ({
+  AccountSwitcher: () => 'Account menu',
+}));
+jest.mock('@/ui/terminal/pages/More/GasAccount/balance', () => ({
+  useGasBalance: () => ({}),
+}));
+jest.mock('@/ui/terminal/pages/More/GasAccount/Withdraw', () => ({}));
+jest.mock('@/ui/views/GasAccount/hooks', () => ({
+  useGasAccountSign: () => ({
+    account: main,
+    accountId: main.address,
+    sig: 'session',
+  }),
+  useGasAccountMethods: () => ({}),
+  useGasAccountRefresh: () => ({}),
+  useGasAccountHistoryRefresh: () => ({}),
+  useGasAccountInfo: () => ({
+    value: { account: { id: main.address, balance: 0 } },
+  }),
+  useGasAccountHistory: () => ({ loading: true }),
+}));
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -30,6 +69,7 @@ jest.mock('ui/assets/terminal', () => ({
   RcIconCheckCC: () => null,
 }));
 jest.mock('@/utils/chain', () => ({
+  waitForLocalMainnetList: jest.fn(),
   findChainByServerID: (id: string) => ({ name: id }),
 }));
 jest.mock('@/ui/utils/token', () => ({
@@ -422,4 +462,73 @@ test('empty support data offers retry instead of calling all assets unsupported'
       .click()
   );
   expect(rows().some((row) => !row.disabled)).toBe(true);
+});
+
+test('renders the Gas Account form before discovery and keeps it inactive until the session is known', async () => {
+  let finish!: () => void;
+  (gasAccountActions.discoverRuntimeState as jest.Mock).mockReturnValueOnce(
+    new Promise<void>((resolve) => {
+      finish = resolve;
+    })
+  );
+  useWalletStatusStore.setState({
+    isInitialized: false,
+    isBooted: true,
+    isUnlocked: true,
+  });
+  await act(async () =>
+    root.render(
+      createElement(QueryClientProvider, { client }, createElement(GasAccount))
+    )
+  );
+  expect(gasAccountActions.discoverRuntimeState).not.toHaveBeenCalled();
+  expect(container.querySelector('input')?.disabled).toBe(true);
+  await act(async () => useWalletStatusStore.setState({ isInitialized: true }));
+  expect(gasAccountActions.discoverRuntimeState).toHaveBeenCalledTimes(1);
+  expect(container.querySelector('h1')?.textContent).toBe(
+    'page.terminal.more.gasAccount'
+  );
+  expect(container.querySelector('h2')?.textContent).toBe(
+    'page.terminal.gas.records'
+  );
+  expect(container.textContent).toContain('page.gasAccount.gasBalance');
+  expect(container.textContent).toContain('page.terminal.gas.paying');
+  expect(container.textContent).not.toMatch(
+    /global.Loading|Account menu|USDC|noAvailableToken/
+  );
+  expect(button('$5').disabled).toBe(true);
+  expect(button('page.terminal.gas.topUp').disabled).toBe(true);
+  expect(tokenDbService.queryTokens).not.toHaveBeenCalled();
+  await act(async () => finish());
+  await act(async () => jest.advanceTimersByTime(1));
+  expect(current().textContent).toContain('USDC');
+  expect(button('$5').disabled).toBe(false);
+  expect(button('page.terminal.gas.withdraw').disabled).toBe(false);
+  act(() => useWalletStatusStore.setState({ isUnlocked: false }));
+  expect(container.textContent).toBe('page.terminal.gas.locked');
+});
+
+test('the token picker keeps search and rows in place while availability is pending', async () => {
+  let finish!: () => void;
+  (ensureGasAccountBridgeSupportTokenList as jest.Mock).mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = () =>
+        resolve({
+          wallet_tokens: [{ chain_id: asset.chain, token_id: asset.id }],
+          hyperliquid_tokens: [],
+        });
+    })
+  );
+  await render();
+  expect(current().textContent).toBe('');
+  act(() => current().click());
+  const search = container.querySelector('dialog input');
+  expect(search).not.toBeNull();
+  expect(container.querySelector('dialog [aria-busy="true"]')).not.toBeNull();
+  expect(container.textContent).not.toMatch(
+    /global.Loading|noAvailableToken|noTokens/
+  );
+  await act(async () => finish());
+  expect(container.querySelector('dialog input')).toBe(search);
+  expect(rows()[0].textContent).toContain('USDC');
 });

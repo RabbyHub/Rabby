@@ -5,12 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { useCurrency } from '@/ui/hooks/useCurrency';
 import { useCurrencyOptions } from '@/ui/hooks/useCurrencyOptions';
 import { useCurrencyStore } from '@/ui/state/currency';
+import { ValuePlaceholder } from '../../../components/ValuePlaceholder';
 import { RcIconSearchCC } from 'ui/assets/terminal';
 import {
   SettingsCard,
   SettingsGrid,
   SettingsOption,
-  SettingsStatus,
+  SettingsRetry,
 } from '../SettingsCard';
 
 function CurrencyLogo({ src, symbol }: { src: string; symbol: string }) {
@@ -79,8 +80,22 @@ export default function Currency() {
           className="h-full min-w-0 flex-1 bg-transparent text-term-title-1 outline-none placeholder:text-term-text-foot"
         />
       </label>
-      {!currencyList.length ? (
-        <SettingsStatus retry={loading ? undefined : () => run(true)} />
+      {!currencyList.length && loading ? (
+        <SettingsGrid>
+          {Array.from({ length: 12 }, (_, index) => (
+            <SettingsOption
+              key={index}
+              selected={false}
+              disabled
+              aria-hidden="true"
+            >
+              <ValuePlaceholder className="h-24 w-24 rounded-full" />
+              <ValuePlaceholder />
+            </SettingsOption>
+          ))}
+        </SettingsGrid>
+      ) : !currencyList.length ? (
+        <SettingsRetry retry={() => run(true)} />
       ) : !options.length ? (
         <p role="status" className="text-term-text-body">
           {t('page.dashboard.noData')}

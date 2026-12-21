@@ -54,9 +54,11 @@ jest.mock('@/ui/terminal/pages/More/GasAccount/AccountSwitcher', () => ({
 }));
 jest.mock('@/ui/terminal/pages/More/GasAccount/Records', () => ({
   Records: () => null,
+  PendingRecords: () => null,
 }));
 jest.mock('@/ui/terminal/pages/More/GasAccount/Deposit', () => ({
   Deposit: () => null,
+  DepositForm: () => null,
 }));
 jest.mock('@/ui/terminal/pages/More/GasAccount/balance', () => ({
   useGasBalance: () => ({}),

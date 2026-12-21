@@ -113,3 +113,12 @@ test('pending records use their list type and only link deposits with a known ex
   expect(view.textContent).toContain('+$10.0000');
   expect(view.textContent).toContain('-$3.0000');
 });
+
+test('history reserves rows without showing an empty or retry state during the initial request', () => {
+  (useGasAccountHistory as jest.Mock).mockReturnValue({ loading: true });
+  const html = renderToStaticMarkup(
+    createElement(Records, { onRetry: jest.fn() })
+  );
+  expect(html).toContain('aria-busy="true"');
+  expect(html).not.toMatch(/global.Loading|global.tryAgain|noHistory/);
+});

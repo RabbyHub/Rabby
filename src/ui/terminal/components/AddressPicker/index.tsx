@@ -5,6 +5,7 @@ import { isSameAccount } from '@/utils/account';
 import { AccountLabel } from '../AccountLabel';
 import {
   SelectorDialog,
+  SelectorLoading,
   SelectorOption,
   SelectorStatus,
 } from '../SelectorDialog';
@@ -94,13 +95,11 @@ export function AddressPicker({
               );
             })}
           </ul>
+        ) : loading && !options.length ? (
+          <SelectorLoading />
         ) : (
           <SelectorStatus>
-            {t(
-              loading
-                ? 'global.Loading'
-                : 'component.AccountSearchInput.noMatchAddress'
-            )}
+            {t('component.AccountSearchInput.noMatchAddress')}
           </SelectorStatus>
         )
       }

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import BigNumber from 'bignumber.js';
 import { useQuery } from '@tanstack/react-query';
 import { message } from 'antd';
@@ -32,7 +32,8 @@ import {
   TokenRow,
   tokenKey,
 } from '../../../components/TokenPicker';
-import { ValuePlaceholder } from './ValuePlaceholder';
+import { PickerPlaceholder } from './PickerPlaceholder';
+import { ValuePlaceholder } from '../../../components/ValuePlaceholder';
 import { submitDeposit, quoteKey } from './transactions';
 
 export function Deposit({
@@ -59,7 +60,7 @@ export function Deposit({
     isCheckingAvailability,
     refreshAvailableTokens,
   } = useGasAccountDepositAvailableTokens({ includeTokenSnapshot: true });
-  useEffect(() => {
+  useLayoutEffect(() => {
     void refreshAvailableTokens();
   }, [refreshAvailableTokens]);
 
@@ -274,98 +275,58 @@ export function Deposit({
     validation.isValid && !canRetry && !waitingForQuote && estimatedUsd != null;
   return (
     <>
-      <PickerField
-        label={t('page.terminal.gas.paying')}
-        canChoose
-        open={picker}
+      <DepositForm
         busy={busy}
-        onOpen={() => setPicker(true)}
-      >
-        {token ? (
-          <TokenRow token={token} usdValue={getTokenUsdValue(token)} />
-        ) : isCheckingAvailability ? (
-          t('global.Loading')
-        ) : unavailable ? (
-          t('global.failed')
-        ) : choice ? (
-          t('page.gasAccount.depositPopup.unavailablePaymentWallet')
-        ) : (
-          t('page.gasAccount.depositPopup.noAvailableToken')
-        )}
-      </PickerField>
-      <div>
-        <label className="block text-term-caption-1 text-term-text-body">
-          {t('page.terminal.gas.amount')}
-          <span className="mt-8 flex h-[44px] items-center gap-4 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input px-12 text-term-title-20 focus-within:border-term-brand-default">
-            $
-            <input
-              inputMode="decimal"
-              placeholder="0"
-              className="min-w-0 flex-1 bg-transparent font-medium text-term-title-1 outline-none placeholder:text-term-text-foot"
-              disabled={busy}
-              value={input}
-              onChange={(e) => {
-                if (AMOUNT_INPUT_NUMBER_RE.test(e.target.value))
-                  setInput(e.target.value);
-              }}
-            />
-          </span>
-        </label>
-        <div className="mt-8 flex flex-wrap gap-8">
-          {[1, 5, 10, 20, 50, 100].map((value) => (
-            <button
-              key={value}
-              type="button"
-              disabled={busy}
-              aria-pressed={amount === value}
-              onClick={() => setInput(String(value))}
-              className="h-28 rounded-term-element border border-solid border-term-line-card-sm px-12 text-term-caption-1 font-medium hover:bg-term-card-bg-small aria-pressed:bg-term-brand-2"
-            >
-              ${value}
-            </button>
-          ))}
-        </div>
-        <div className="mt-8 flex min-h-16 items-center gap-8 text-term-caption-1">
-          {error ? (
-            <p role="alert" className="text-term-red-default">
-              {error}
-            </p>
+        picker={picker}
+        onPick={() => setPicker(true)}
+        input={input}
+        setInput={setInput}
+        onSubmit={canSubmit ? submit : undefined}
+        payment={
+          token ? (
+            <TokenRow token={token} usdValue={getTokenUsdValue(token)} />
+          ) : isCheckingAvailability ? (
+            <PickerPlaceholder />
+          ) : unavailable ? (
+            t('global.failed')
+          ) : choice ? (
+            t('page.gasAccount.depositPopup.unavailablePaymentWallet')
           ) : (
-            <p
-              role="status"
-              aria-busy={waitingForQuote}
-              className="flex items-center text-term-text-foot tabular-nums"
-            >
-              {showEstimate &&
-                t('page.gasAccount.depositPopup.estReceiveLabel', {
-                  usd: formatUsdValue(estimatedUsd),
-                })}
-              {waitingForQuote && !canRetry && <ValuePlaceholder />}
-            </p>
-          )}
-          {canRetry && (
-            <button
-              type="button"
-              className="shrink-0 text-term-brand-default"
-              onClick={() => {
-                void refreshAvailableTokens(true);
-                if (token) void details.refetch();
-                if (bridge && rawAmount) void quote.refetch();
-              }}
-            >
-              {t('global.tryAgain')}
-            </button>
-          )}
-        </div>
-      </div>
-      <button
-        type="button"
-        className="min-h-[44px] w-full rounded-term-element bg-term-brand-default font-medium hover:opacity-90 disabled:bg-term-brand-disable disabled:text-term-text-foot"
-        disabled={!canSubmit}
-        onClick={submit}
+            t('page.gasAccount.depositPopup.noAvailableToken')
+          )
+        }
       >
-        {busy ? t('global.Loading') : t('page.terminal.gas.topUp')}
-      </button>
+        {error ? (
+          <p role="alert" className="text-term-red-default">
+            {error}
+          </p>
+        ) : (
+          <p
+            role="status"
+            aria-busy={waitingForQuote}
+            className="flex items-center text-term-text-foot tabular-nums"
+          >
+            {showEstimate &&
+              t('page.gasAccount.depositPopup.estReceiveLabel', {
+                usd: formatUsdValue(estimatedUsd),
+              })}
+            {waitingForQuote && !canRetry && <ValuePlaceholder />}
+          </p>
+        )}
+        {canRetry && (
+          <button
+            type="button"
+            className="shrink-0 text-term-brand-default"
+            onClick={() => {
+              void refreshAvailableTokens(true);
+              if (token) void details.refetch();
+              if (bridge && rawAmount) void quote.refetch();
+            }}
+          >
+            {t('global.tryAgain')}
+          </button>
+        )}
+      </DepositForm>
       {picker && (
         <TokenPicker
           title={t('page.terminal.gas.select')}
@@ -380,6 +341,85 @@ export function Deposit({
           onSelect={(item) => choose(tokenKey(item))}
         />
       )}
+    </>
+  );
+}
+
+export function DepositForm({
+  busy = false,
+  picker = false,
+  onPick,
+  input = '',
+  setInput,
+  onSubmit,
+  payment = <PickerPlaceholder />,
+  children,
+}: {
+  busy?: boolean;
+  picker?: boolean;
+  onPick?: () => void;
+  input?: string;
+  setInput?: (value: string) => void;
+  onSubmit?: () => void;
+  payment?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <PickerField
+        label={t('page.terminal.gas.paying')}
+        canChoose
+        open={picker}
+        busy={busy || !onPick}
+        onOpen={() => onPick?.()}
+      >
+        {payment}
+      </PickerField>
+      <div>
+        <label className="block text-term-caption-1 text-term-text-body">
+          {t('page.terminal.gas.amount')}
+          <span className="mt-8 flex h-[44px] items-center gap-4 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input px-12 text-term-title-20 focus-within:border-term-brand-default">
+            $
+            <input
+              inputMode="decimal"
+              placeholder="0"
+              className="min-w-0 flex-1 bg-transparent font-medium text-term-title-1 outline-none placeholder:text-term-text-foot"
+              disabled={busy || !setInput}
+              value={input}
+              onChange={(e) => {
+                if (AMOUNT_INPUT_NUMBER_RE.test(e.target.value))
+                  setInput?.(e.target.value);
+              }}
+            />
+          </span>
+        </label>
+        <div className="mt-8 flex flex-wrap gap-8">
+          {[1, 5, 10, 20, 50, 100].map((value) => (
+            <button
+              key={value}
+              type="button"
+              disabled={busy || !setInput}
+              aria-pressed={Number(input) === value}
+              onClick={() => setInput?.(String(value))}
+              className="h-28 rounded-term-element border border-solid border-term-line-card-sm px-12 text-term-caption-1 font-medium hover:bg-term-card-bg-small aria-pressed:bg-term-brand-2"
+            >
+              ${value}
+            </button>
+          ))}
+        </div>
+        <div className="mt-8 flex min-h-16 items-center gap-8 text-term-caption-1">
+          {children}
+        </div>
+      </div>
+      <button
+        type="button"
+        className="min-h-[44px] w-full rounded-term-element bg-term-brand-default font-medium hover:opacity-90 disabled:bg-term-brand-disable disabled:text-term-text-foot"
+        disabled={!onSubmit || busy}
+        onClick={onSubmit}
+      >
+        {busy ? t('global.Loading') : t('page.terminal.gas.topUp')}
+      </button>
     </>
   );
 }
