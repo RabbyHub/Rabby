@@ -138,6 +138,7 @@ const dryRun: TerminalSignerExecutor = { execute: async () => 'dryRun' };
 
 export class TerminalSigningService {
   private readonly entries = new Map<string, Entry>();
+  private readonly listeners = new Set<() => void>();
   private active?: Entry;
   private sessionEpoch = 0;
   // Before the first boundary this service runs in a synthetic session.
@@ -150,6 +151,25 @@ export class TerminalSigningService {
     allowlist?: TerminalAllowlistConfig
   ) {
     this.allowlist = cloneTerminalAllowlist(allowlist);
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  // Publish only complete transitions, never intermediate queue promotions.
+  private notify() {
+    for (const listener of Array.from(this.listeners)) {
+      try {
+        const result: unknown = listener();
+        if (result instanceof Promise) void result.catch(() => undefined);
+      } catch {
+        // Observers cannot interrupt signing or session invalidation.
+      }
+    }
   }
 
   submitFixture(fixtureId: string, overrides?: TerminalFixtureOverrides) {
@@ -260,6 +280,7 @@ export class TerminalSigningService {
     this.entries.clear();
     this.session = undefined;
     this.allowlist = cloneTerminalAllowlist();
+    this.notify();
   }
 
   submitRequest(input: TerminalSigningInput): TerminalSigningRequestView {
@@ -284,6 +305,7 @@ export class TerminalSigningService {
     };
     this.entries.set(entry.view.requestId, entry);
     this.enqueue(entry);
+    this.notify();
     return snapshot(entry);
   }
 
@@ -384,6 +406,7 @@ export class TerminalSigningService {
     if (!entry || !this.matches(entry, ref)) return false;
     if (decision === 'reject') {
       this.settle(entry, 'rejected');
+      this.notify();
       return true;
     }
     if (decision !== 'confirm') return false;
@@ -395,21 +418,25 @@ export class TerminalSigningService {
       activeApproval: undefined,
       updatedAt: Date.now(),
     };
+    this.notify();
+    if (!this.inSession(entry)) return false;
     let result: Awaited<ReturnType<TerminalSignerExecutor['execute']>>;
     try {
       result = await this.executor.execute(snapshot(entry));
     } catch {
-      if (this.inSession(entry))
-        this.settle(entry, 'uncertain', 'unknownResult');
-      return false;
+      result = 'uncertain';
     }
     if (!this.inSession(entry)) return false;
     if (result === 'signed') this.settle(entry, 'signed');
     else if (result === 'dryRun') this.settle(entry, 'unavailable', 'dryRun');
+    else if (result === 'rejected' && entry.view.signerKind === 'hardware')
+      this.settle(entry, 'rejected', 'deviceRejected');
     else {
       this.settle(entry, 'uncertain', 'unknownResult');
+      this.notify();
       return false;
     }
+    this.notify();
     return true;
   }
 
@@ -437,7 +464,9 @@ export class TerminalSigningService {
       activeApproval: undefined,
       updatedAt: now,
     };
-    return { ...entry.handoff };
+    const token = { ...entry.handoff };
+    this.notify();
+    return token;
   }
 
   claimHandoff(handoffId: string) {
@@ -453,6 +482,7 @@ export class TerminalSigningService {
     }
     entry.component = 'TerminalReview';
     this.activate(entry);
+    this.notify();
     return snapshot(entry);
   }
 
@@ -461,9 +491,11 @@ export class TerminalSigningService {
     if (!entry?.handoff || entry.view.requestId !== requestId) return false;
     if (!this.inSession(entry)) {
       this.settle(entry, 'expired', 'sessionChanged');
+      this.notify();
       return false;
     }
     this.activate(entry);
+    this.notify();
     return true;
   }
 
@@ -511,6 +543,7 @@ export class TerminalSigningService {
       entry,
       prepare({ ...entry.input, ...changes }, this.allowlist)
     );
+    this.notify();
     return snapshot(entry);
   }
 
@@ -531,12 +564,14 @@ export class TerminalSigningService {
     if (this.active && this.canRevise(this.active)) this.active = undefined;
     for (const { entry, prepared } of pending)
       this.replacePending(entry, prepared);
+    this.notify();
   }
 
   cancelRequest(requestId: string) {
     const entry = this.entries.get(requestId);
     if (!entry || !this.canRevise(entry)) return false;
     this.settle(entry, 'cancelled');
+    this.notify();
     return true;
   }
 
@@ -556,6 +591,7 @@ export class TerminalSigningService {
     // An incomplete boundary (e.g. no account while locked) must not
     // leave the previous unlocked session usable by new requests.
     this.session = sessionSchema.safeParse(nextSession).data ?? null;
+    this.notify();
   }
 
   listRequests() {

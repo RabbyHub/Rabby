@@ -4847,6 +4847,7 @@
             "verifyIntent": "Verify the origin, account, chain and requested action before you confirm.",
             "sessionChanged": "The wallet session changed. The previous approval is no longer valid.",
             "dryRun": "Simulation complete. No signature was created.",
+            "deviceRejected": "The request was rejected on the hardware wallet.",
             "unknownResult": "The signer did not return a reliable result. Check the outcome before trying again."
           }
         },

@@ -98,6 +98,9 @@ import { ALARMS_SYNC_DEFAULT_RPC, ALARMS_USER_ENABLE } from './utils/alarms';
 import { subscribeTxCompleted } from './subscriptions/rateGuidance';
 import extensionUpdateService from './service/extensionUpdate';
 import { createReadyGate, holdPortRequests } from './utils/readyGate';
+import { findChain } from '@/utils/chain';
+import { terminalSigningService } from './service/terminalSigning';
+import { attachTerminalSigningSessionBridge } from './service/terminalSigning/sessionBridge';
 
 // Register synchronously so update events can wake the MV3 service worker.
 void extensionUpdateService.init().catch((error) => {
@@ -114,6 +117,26 @@ dayjs.extend(utc);
 const { PortMessage } = Message;
 
 const backgroundReadyGate = createReadyGate();
+
+const terminalSessionDeps = {
+  service: terminalSigningService,
+  keyringService,
+  preferenceService,
+  eventBus,
+  getSiteContext(origin: string) {
+    // Rabby tracks networks per site. Never infer one from an unrelated tab.
+    const site = permissionService.getWithoutUpdate(origin);
+    if (!site?.isConnected || !site.chain) return;
+    const chainId = findChain({ enum: site.chain })?.id;
+    if (!chainId) return;
+    return {
+      chainId,
+      account: preferenceService.store.isEnabledDappAccount
+        ? site.account
+        : undefined,
+    };
+  },
+};
 
 Sentry.init(getSentryConfig());
 
@@ -171,6 +194,11 @@ async function restoreAppState() {
   rpcCache.start();
 
   backgroundReadyGate.open();
+  try {
+    attachTerminalSigningSessionBridge(terminalSessionDeps);
+  } catch {
+    console.error('[terminalSigning] failed to attach session bridge');
+  }
   eventBus.emit(BACKGROUND_READY_EVENT);
 
   syncChainService.roll();

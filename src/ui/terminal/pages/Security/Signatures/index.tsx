@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHistory, useLocation } from 'react-router-dom';
 import type { TerminalSigningRequestView as RequestView } from '@/background/service/terminalSigning';
+import eventBus from '@/eventBus';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
 import { TestHarness } from './TestHarness';
@@ -177,6 +178,15 @@ const RequestBrowser = ({ search }: { search: string }) => {
   >();
   const [busy, setBusy] = useState(false);
   const [refresh, setRefresh] = useState(0);
+
+  useEffect(() => {
+    // Never let a broadcast trigger or replay a single-use handoff claim.
+    if (busy || handoffId !== null) return;
+    const refreshList = () => setRefresh((n) => n + 1);
+    eventBus.addEventListener('terminalSigningUpdated', refreshList);
+    return () =>
+      eventBus.removeEventListener('terminalSigningUpdated', refreshList);
+  }, [busy, handoffId]);
 
   useEffect(() => {
     let current = true;

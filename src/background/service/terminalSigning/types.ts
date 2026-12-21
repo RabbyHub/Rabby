@@ -122,9 +122,15 @@ export interface TerminalSigningRequestView extends TerminalSigningIntent {
   readonly createdAt: number;
   readonly updatedAt: number;
   readonly settledAt?: number;
-  readonly outcomeReason?: 'sessionChanged' | 'dryRun' | 'unknownResult';
+  readonly outcomeReason?:
+    | 'sessionChanged'
+    | 'dryRun'
+    | 'deviceRejected'
+    | 'unknownResult';
 }
 
 export interface TerminalSignerExecutor {
-  execute(request: TerminalSigningRequestView): Promise<'signed' | 'dryRun'>;
+  execute(
+    request: TerminalSigningRequestView
+  ): Promise<'signed' | 'dryRun' | 'rejected' | 'uncertain'>;
 }
