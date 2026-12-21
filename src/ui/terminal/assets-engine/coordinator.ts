@@ -21,7 +21,10 @@ import { HistoryDeltaSource } from './ingestion/historyDeltaSource';
 import type { DeltaSourceResult } from './ingestion/historyDeltaSource';
 import { HistoryWatcher } from './ingestion/historyWatcher';
 import { extractAssetChanges } from './router/extractAssetChanges';
-import { AssetInvalidationQueue } from './router/invalidationQueue';
+import {
+  AssetInvalidationQueue,
+  DEFAULT_COALESCE_MS,
+} from './router/invalidationQueue';
 import {
   assetStorageAdapter,
   buildStorageContext,
@@ -95,7 +98,7 @@ export class AssetsConsistencyCoordinator {
     this.deltaSource = new HistoryDeltaSource(assetStorageAdapter);
 
     this.queue = new AssetInvalidationQueue<QueueContext>({
-      coalesceMs: options.coalesceMs ?? 300,
+      coalesceMs: options.coalesceMs ?? DEFAULT_COALESCE_MS,
       onBalance: async (contexts) => {
         const latest = contexts[contexts.length - 1];
         if (!latest || !this.isRunActive(latest.runId)) {

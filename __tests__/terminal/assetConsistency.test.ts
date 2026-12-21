@@ -352,7 +352,7 @@ describe('Layer 2: AssetInvalidationQueue (3-level dedup + per-domain independen
     jest.useRealTimers();
   });
 
-  test('coalesces burst within 300ms and replays pendingScope once after in-flight finishes', async () => {
+  test('flushes idle first tx immediately and coalesces follow-up bursts within 600ms cooldown', async () => {
     let releaseFirstToken!: () => void;
     const tokenCalls: string[][] = [];
     const onTokens = jest.fn(async (chains: string[]) => {
@@ -367,50 +367,61 @@ describe('Layer 2: AssetInvalidationQueue (3-level dedup + per-domain independen
     const onProtocols = jest.fn().mockResolvedValue(undefined);
 
     const queue = new AssetInvalidationQueue({
-      coalesceMs: 300,
+      coalesceMs: 600,
       onBalance,
       onTokens,
       onProtocols,
     });
 
-    // Two bursts within 300ms merge into one call.
+    // Idle first enqueue flushes immediately (0ms delay).
     queue.enqueue({
       shouldRefreshBalance: true,
       chains: ['base'],
       projectIds: [],
       context: 1,
     });
+    await Promise.resolve();
+    expect(onTokens).toHaveBeenCalledTimes(1);
+    expect(tokenCalls[0]).toEqual(['base']);
+    expect(onBalance).toHaveBeenCalledTimes(1);
+
+    // Follow-up bursts arriving while in-flight merge without firing concurrently.
     queue.enqueue({
       shouldRefreshBalance: true,
-      chains: ['base', 'eth'],
+      chains: ['eth'],
       projectIds: [],
       context: 2,
     });
-
-    jest.advanceTimersByTime(300);
-    await Promise.resolve();
-    expect(onTokens).toHaveBeenCalledTimes(1);
-    expect(tokenCalls[0]).toEqual(['base', 'eth']);
-    expect(onBalance).toHaveBeenCalledTimes(1);
-
-    // Enqueue while token request is still in-flight -> queued, NOT concurrent.
     queue.enqueue({
-      shouldRefreshBalance: false,
-      chains: ['arb'],
+      shouldRefreshBalance: true,
+      chains: ['arb', 'eth'],
       projectIds: [],
       context: 3,
     });
     expect(onTokens).toHaveBeenCalledTimes(1);
 
-    // Finish first in-flight -> pending ['arb'] replays after 300ms coalesce.
+    // Finish first in-flight -> merged ['eth', 'arb'] waits for 600ms cooldown.
     releaseFirstToken();
     await Promise.resolve();
     await Promise.resolve();
+
+    // Another burst arriving mid-cooldown merges into the same trailing batch.
+    jest.advanceTimersByTime(300);
+    queue.enqueue({
+      shouldRefreshBalance: false,
+      chains: ['op'],
+      projectIds: [],
+      context: 4,
+    });
+    expect(onTokens).toHaveBeenCalledTimes(1);
+
+    // At 600ms cooldown expiry, all merged chains replay in a single call.
     jest.advanceTimersByTime(300);
     await Promise.resolve();
 
     expect(onTokens).toHaveBeenCalledTimes(2);
-    expect(tokenCalls[1]).toEqual(['arb']);
+    expect(tokenCalls[1]).toEqual(['eth', 'arb', 'op']);
+    expect(onBalance).toHaveBeenCalledTimes(2);
   });
 
   test('slow Protocol queue does NOT block independent Token queue', async () => {
@@ -453,26 +464,38 @@ describe('Layer 2: AssetInvalidationQueue (3-level dedup + per-domain independen
     releaseProtocol();
   });
 
-  test('reset() synchronously cancels scheduled flushes', async () => {
+  test('reset() synchronously cancels scheduled trailing cooldown flushes', async () => {
     const onTokens = jest.fn().mockResolvedValue(undefined);
     const queue = new AssetInvalidationQueue({
-      coalesceMs: 300,
+      coalesceMs: 600,
       onBalance: jest.fn().mockResolvedValue(undefined),
       onTokens,
       onProtocols: jest.fn().mockResolvedValue(undefined),
     });
 
+    // Leading call flushes immediately and enters 600ms cooldown.
     queue.enqueue({
       shouldRefreshBalance: false,
       chains: ['base'],
       projectIds: [],
       context: 1,
     });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(onTokens).toHaveBeenCalledTimes(1);
+
+    // Enqueue during cooldown schedules a trailing flush, then reset() cancels it.
+    queue.enqueue({
+      shouldRefreshBalance: false,
+      chains: ['eth'],
+      projectIds: [],
+      context: 2,
+    });
     queue.reset();
-    jest.advanceTimersByTime(500);
+    jest.advanceTimersByTime(1000);
     await Promise.resolve();
 
-    expect(onTokens).not.toHaveBeenCalled();
+    expect(onTokens).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -853,6 +876,7 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
         total_usd_value: i,
         evmUsdValue: i,
         appChainUsdValue: 0,
+        appChainIds: [],
         chain_list: [],
       });
     }
