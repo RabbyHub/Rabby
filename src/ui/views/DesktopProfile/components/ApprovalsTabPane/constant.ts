@@ -14,4 +14,5 @@ export const ROW_HEIGHT = ROW_SIZES.ROW_INNER_HEIGHT + ROW_SIZES.ROW_GAP;
 export const RISKY_ROW_HEIGHT =
   ROW_SIZES.RISKY_ROW_INNER_HEIGHT + ROW_SIZES.ROW_GAP;
 
-export const SCROLLBAR_WIDTH = 4;
+/** On the desktop profile's tab, a table's body grows with its rows up to this. */
+export const DESKTOP_TABLE_BODY_MAX_HEIGHT = 556;
