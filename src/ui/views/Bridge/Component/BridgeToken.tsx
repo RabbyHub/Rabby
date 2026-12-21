@@ -25,9 +25,9 @@ import { useRabbySelector } from '@/ui/store';
 import { useAsync } from 'react-use';
 import { ReactComponent as RcIconWalletCC } from '@/ui/assets/swap/wallet-cc.svg';
 import {
-  calcGasReserveTokenRaw,
   getGasTokenBalance,
-  getMaxAmountReserveGasLimit,
+  getMaxAmountReserveGasLimits,
+  pickGasReserveTokenRaw,
 } from '@/utils/transaction';
 import { isTempoChain } from '@/utils/tempo';
 import { AutoSizeAmountInput } from '@/ui/component/AutoSizeAmountInput';
@@ -189,9 +189,9 @@ export const BridgeToken = ({
     }
   }, [fromTokenIsGasToken, handleSetGasPrice]);
 
-  const gasLimit = useMemo(
+  const gasLimits = useMemo(
     () =>
-      getMaxAmountReserveGasLimit({
+      getMaxAmountReserveGasLimits({
         chain,
         isTempoFeeToken: fromTokenIsTempoFeeToken,
       }),
@@ -218,19 +218,17 @@ export const BridgeToken = ({
       gasList &&
       gasTokenDecimals !== undefined
     ) {
-      const checkGasIsEnough = (price: number) => {
-        return new BigNumber(token?.raw_amount_hex_str || 0, 16).gte(
-          calcGasReserveTokenRaw(gasLimit, price, gasTokenDecimals)
-        );
-      };
       const normalPrice =
         gasList?.find((e) => e.level === 'normal')?.price || 0;
-      const isNormalEnough = checkGasIsEnough(normalPrice);
-      if (isNormalEnough) {
+      const reserve = pickGasReserveTokenRaw(
+        new BigNumber(token?.raw_amount_hex_str || 0, 16),
+        gasLimits,
+        normalPrice,
+        gasTokenDecimals
+      );
+      if (reserve) {
         const val = tokenAmountBn(token).minus(
-          calcGasReserveTokenRaw(gasLimit, normalPrice, gasTokenDecimals).div(
-            new BigNumber(10).pow(gasTokenDecimals)
-          )
+          reserve.div(new BigNumber(10).pow(gasTokenDecimals))
         );
         onInputChange?.(val.toString(10));
         handleSetGasPrice?.(normalPrice);
@@ -247,7 +245,7 @@ export const BridgeToken = ({
     isGasMarketReady,
     gasList,
     gasTokenDecimals,
-    gasLimit,
+    gasLimits,
     onInputChange,
     handleSetGasPrice,
   ]);

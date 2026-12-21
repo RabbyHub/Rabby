@@ -643,19 +643,22 @@ export const convert18RawToTokenRaw = (
 };
 
 /**
- * Gas limit to reserve for fees when the user clicks Max on the gas token.
+ * Gas limits to reserve for fees when the user clicks Max on the gas token,
+ * largest first. A Tempo fee token falls back to the default reserve when the
+ * balance cannot cover the Tempo one, so Max never reserves less than before.
  */
-export const getMaxAmountReserveGasLimit = ({
+export const getMaxAmountReserveGasLimits = ({
   chain,
   isTempoFeeToken,
 }: {
   chain?: CHAINS_ENUM;
   isTempoFeeToken?: boolean;
 }) => {
+  const defaultLimit = chain === CHAINS_ENUM.ETH ? 1_000_000 : 2_000_000;
   if (isTempoFeeToken) {
-    return TEMPO_MAX_AMOUNT_RESERVE_GAS_LIMIT;
+    return [TEMPO_MAX_AMOUNT_RESERVE_GAS_LIMIT, defaultLimit];
   }
-  return chain === CHAINS_ENUM.ETH ? 1_000_000 : 2_000_000;
+  return [defaultLimit];
 };
 
 /**
@@ -671,6 +674,22 @@ export const calcGasReserveTokenRaw = (
     new BigNumber(gasLimit).times(gasPrice),
     tokenDecimals
   ).integerValue(BigNumber.ROUND_CEIL);
+
+/**
+ * The first reserve in `gasLimits` that `balanceRaw` can cover, in raw token
+ * units, or undefined when none fits.
+ */
+export const pickGasReserveTokenRaw = (
+  balanceRaw: BigNumber,
+  gasLimits: number[],
+  gasPrice: number | string,
+  tokenDecimals: number
+) =>
+  gasLimits
+    .map((gasLimit) =>
+      calcGasReserveTokenRaw(gasLimit, gasPrice, tokenDecimals)
+    )
+    .find((reserve) => balanceRaw.gte(reserve));
 
 const convertRawToTokenAmount = (
   rawAmount: string | number | BigNumber,

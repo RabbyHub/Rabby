@@ -34,8 +34,8 @@ import { useAutoSlippageEffect } from './autoSlippageEffect';
 import { getChainDefaultToken } from '@/ui/utils/token';
 import {
   getGasTokenBalance,
-  calcGasReserveTokenRaw,
-  getMaxAmountReserveGasLimit,
+  getMaxAmountReserveGasLimits,
+  pickGasReserveTokenRaw,
 } from '@/utils/transaction';
 import { isTempoChain } from '@/utils/tempo';
 import { useGasAccountDepositFlowActive } from '@/ui/views/GasAccount/hooks/runtime';
@@ -537,9 +537,9 @@ export const useTokenPair = (userAddress: string) => {
     [chain]
   );
 
-  const gasLimit = useMemo(
+  const gasLimits = useMemo(
     () =>
-      getMaxAmountReserveGasLimit({
+      getMaxAmountReserveGasLimits({
         chain,
         isTempoFeeToken: payTokenIsTempoFeeToken,
       }),
@@ -571,14 +571,14 @@ export const useTokenPair = (userAddress: string) => {
       gasList &&
       gasTokenDecimals !== undefined
     ) {
-      const checkGasIsEnough = (price: number) => {
-        return new BigNumber(payToken?.raw_amount_hex_str || 0, 16).gte(
-          calcGasReserveTokenRaw(gasLimit, price, gasTokenDecimals)
-        );
-      };
       const normalPrice =
         gasList?.find((e) => e.level === 'normal')?.price || 0;
-      const isNormalEnough = checkGasIsEnough(normalPrice);
+      const isNormalEnough = !!pickGasReserveTokenRaw(
+        new BigNumber(payToken?.raw_amount_hex_str || 0, 16),
+        gasLimits,
+        normalPrice,
+        gasTokenDecimals
+      );
       if (isNormalEnough) {
         gasPriceRef.current = normalGasPrice;
       } else {
@@ -592,7 +592,7 @@ export const useTokenPair = (userAddress: string) => {
     payTokenIsGasToken,
     isGasMarketReady,
     gasList,
-    gasLimit,
+    gasLimits,
     gasTokenDecimals,
     normalGasPrice,
     payToken?.raw_amount_hex_str,
@@ -601,18 +601,19 @@ export const useTokenPair = (userAddress: string) => {
   const handleSlider100 = useCallback(() => {
     if (payTokenIsGasToken && payToken && gasPriceRef.current !== undefined) {
       const decimals = gasTokenDecimals || 18;
-      const val = tokenAmountBn(payToken).minus(
-        calcGasReserveTokenRaw(gasLimit, gasPriceRef.current, decimals).div(
-          new BigNumber(10).pow(decimals)
-        )
+      const reserve = pickGasReserveTokenRaw(
+        new BigNumber(payToken.raw_amount_hex_str || 0, 16),
+        gasLimits,
+        gasPriceRef.current,
+        decimals
       );
-      if (!val.lt(0)) {
-        setUseGasPrice(true);
-      } else {
-        setUseGasPrice(false);
-      }
+      setUseGasPrice(!!reserve);
       setPayAmount(
-        val.lt(0) ? tokenAmountBn(payToken).toString(10) : val.toString(10)
+        reserve
+          ? tokenAmountBn(payToken)
+              .minus(reserve.div(new BigNumber(10).pow(decimals)))
+              .toString(10)
+          : tokenAmountBn(payToken).toString(10)
       );
     } else {
       setUseGasPrice(false);
@@ -620,7 +621,7 @@ export const useTokenPair = (userAddress: string) => {
         setPayAmount(tokenAmountBn(payToken).toString(10));
       }
     }
-  }, [payToken, gasTokenDecimals, gasLimit, payTokenIsGasToken]);
+  }, [payToken, gasTokenDecimals, gasLimits, payTokenIsGasToken]);
 
   useEffect(() => {
     if (
@@ -1287,7 +1288,6 @@ export const useTokenPair = (userAddress: string) => {
     bestQuoteDex,
     gasLevel,
 
-    gasLimit,
     gasList,
     passGasPrice,
 
