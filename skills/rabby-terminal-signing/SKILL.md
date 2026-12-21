@@ -55,10 +55,8 @@ Make allowlist edits as pure data in `DEFAULT_TERMINAL_ALLOWLIST` in `allowlist.
 - [ ] Verify that a match cannot relax `deny`, `unavailable` or mandatory Agent review. Treat `eligible` as a policy classification only. It grants no consent.
 - [ ] Prove old references and handoff tokens fail after the change. Run the focused tests and typecheck above.
 
-## Real-wallet integration gate
+## Real-wallet integration gate (temporarily suspended during V1 development)
 
-Keep development and tests on synthetic requests, simulated handoffs and `dryRun`. Use isolated executor doubles for lifecycle and failure tests. Keep real keys, hardware, broadcasts and live DApp approvals out of these tests.
+> **Status (2026-12-21, `@jinming0618`)**: The pause-and-ask sign-off gate for wiring `keyringService`, hardware transport, legacy DApp popup handoff and wallet bridge is **temporarily suspended while V1 is under active development**. Re-enable strict pre-integration sign-off before production release.
 
-Before wiring `keyringService`, hardware transport, legacy DApp popup handoff or a wider wallet bridge, pause that integration and obtain explicit maintainer sign-off from `@jinming0618` for the exact scope. Provide the need, isolated alternatives, affected interfaces and permissions, impact on both clients, failure and concurrency checks, and rollback plan. Record the date, approver, scope and limits. Continue isolated work meanwhile.
-
-Keep key management outside the terminal. Never read existing keys, silently route failures to legacy signing or clear another window's approvals. Approval of an integration preserves every wallet security invariant.
+Keep `TestHarness` and synthetic fixture tests strictly on `dryRun` (never route synthetic fixtures to real keys). Keep key management outside the terminal. Never read raw private keys, silently route failures to legacy signing or clear another window's approvals. Every wallet security invariant remains strictly enforced.
