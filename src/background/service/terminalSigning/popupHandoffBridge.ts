@@ -11,6 +11,8 @@ import {
   transactionHistoryService,
 } from '../index';
 import { getTxAddressesToCheck, hasBlockedAddress } from '../blockedAddress';
+import { SUPPORTED_HARDWARE_KEYRINGS } from './hardwareExecutor';
+import { createHardwareKeyringExecutor } from './hardwareKeyring';
 import { parseTerminalTx } from './txExecutor';
 import type { TxNetwork } from './txExecutor';
 import type { Approval, ApprovalKind, ApprovalRef } from '../notification';
@@ -101,7 +103,7 @@ function signingInput(
   )
     return;
 
-  const hardware = Object.values(KEYRING_CLASS.HARDWARE).some(
+  const hardware = SUPPORTED_HARDWARE_KEYRINGS.some(
     (type) => type === account.type
   );
   if (
@@ -272,9 +274,11 @@ export function createPopupHandoffBridge(deps: Dependencies) {
     if (
       live &&
       token &&
-      source.signerKind === 'software' &&
-      (keyringType === KEYRING_CLASS.PRIVATE_KEY ||
-        keyringType === KEYRING_CLASS.MNEMONIC)
+      keyringType &&
+      (source.signerKind === 'hardware'
+        ? SUPPORTED_HARDWARE_KEYRINGS.includes(keyringType)
+        : keyringType === KEYRING_CLASS.PRIVATE_KEY ||
+          keyringType === KEYRING_CLASS.MNEMONIC)
     ) {
       const binding = {
         requestId,
@@ -293,7 +297,8 @@ export function createPopupHandoffBridge(deps: Dependencies) {
             ...tx,
             resolveNetwork,
           },
-          keyringService
+          keyringService,
+          createHardwareKeyringExecutor
         );
       } else if (
         signingKind === 'personal_sign' ||
@@ -305,7 +310,8 @@ export function createPopupHandoffBridge(deps: Dependencies) {
           signingKind === 'personal_sign'
             ? { ...binding, signingKind, payload }
             : { ...binding, signingKind, payload, typedDataJson },
-          keyringService
+          keyringService,
+          createHardwareKeyringExecutor
         );
       }
     }

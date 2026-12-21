@@ -1,3 +1,7 @@
+import type {
+  createHardwareKeyringExecutor,
+  HardwarePayload,
+} from './hardwareKeyring';
 import { createKeyringSoftwareExecutor } from './keyringExecutor';
 import type { KeyringSigningPayload } from './keyringExecutor';
 import { createKeyringTxExecutor } from './txExecutor';
@@ -20,14 +24,16 @@ interface ReceiptRef {
   method: string;
 }
 
-type BoundPayload =
+type SoftwarePayload =
   | MessagePayload
   | (KeyringTxPayload & {
       resolveNetwork(chainId: number): TxNetwork;
     });
 
 interface Pending {
-  payload: BoundPayload;
+  payload: SoftwarePayload | HardwarePayload;
+  signerKind: TerminalSigningRequestView['signerKind'];
+  hardware?: ReturnType<typeof createHardwareKeyringExecutor>;
   stepId: string;
   ref: ReceiptRef;
   keyrings: Keyrings;
@@ -46,14 +52,16 @@ const handoffs = new WeakMap<
 export function bindTerminalPayload(
   source: TerminalSigningRequestView,
   approval: { id: string; data: object },
-  payload: BoundPayload,
-  keyrings: Keyrings
+  payload: SoftwarePayload | HardwarePayload,
+  keyrings: Keyrings,
+  hardwareFactory?: typeof createHardwareKeyringExecutor
 ) {
   const { requestId, stepId, origin, accountRef } = source;
   const approvalId = approval.id;
   // Validated payload fields are all primitives.
   Object.freeze(payload.payload);
-  pending.set(requestId, {
+  const entry: Pending = {
+    signerKind: source.signerKind,
     payload: Object.freeze(payload),
     stepId,
     keyrings,
@@ -64,7 +72,19 @@ export function bindTerminalPayload(
       accountRef,
       method: payload.signingKind,
     },
-  });
+  };
+  if (source.signerKind === 'hardware') {
+    if (!hardwareFactory) return;
+    entry.hardware = hardwareFactory(
+      payload,
+      keyrings,
+      () => pending.get(requestId) === entry,
+      (result) => {
+        entry.result = result;
+      }
+    );
+  }
+  pending.set(requestId, entry);
   handoffs.set(approval.data, { requestId, approvalId });
 }
 
@@ -72,6 +92,15 @@ export function takeTerminalHandoff(data: object) {
   const ref = handoffs.get(data);
   handoffs.delete(data);
   return ref;
+}
+
+function isSoftwarePayload(
+  payload: Pending['payload']
+): payload is SoftwarePayload {
+  return (
+    payload.keyringType === 'Simple Key Pair' ||
+    payload.keyringType === 'HD Key Tree'
+  );
 }
 
 export function terminalPayloadExecutor(request: TerminalSigningRequestView) {
@@ -83,10 +112,12 @@ export function terminalPayloadExecutor(request: TerminalSigningRequestView) {
     entry.ref.origin !== request.origin ||
     entry.ref.accountRef !== request.accountRef ||
     request.scope !== 'external' ||
-    request.signerKind !== 'software' ||
+    request.signerKind !== entry.signerKind ||
     request.signingKind !== entry.ref.method
   )
     return;
+  if (entry.signerKind === 'hardware') return entry.hardware;
+  if (!isSoftwarePayload(entry.payload)) return;
   if (entry.payload.signingKind === 'eth_sendTransaction') {
     const { resolveNetwork, ...record } = entry.payload;
     return createKeyringTxExecutor({
@@ -124,8 +155,10 @@ export function settleTerminalPayload(requestId: string, signed: boolean) {
 }
 
 export function clearTerminalSigningVault() {
+  const entries = Array.from(pending.values());
   pending.clear();
   receipts.clear();
+  for (const entry of entries) entry.hardware?.cancelPending();
 }
 
 export function consumeTerminalSignedReceipt({

@@ -98,7 +98,13 @@ const rpcQuantity = z
   .transform(BigInt);
 const latestBlock = z.object({ baseFeePerGas: rpcQuantity });
 
-async function buildTransaction(input: KeyringTxPayload, network: TxNetwork) {
+export async function buildTransaction(
+  input: Pick<
+    KeyringTxPayload,
+    'payload' | 'from' | 'gas' | 'gasPrice' | 'maxPriorityFeePerGas' | 'type'
+  >,
+  network: TxNetwork
+) {
   const { from, gas, gasPrice, maxPriorityFeePerGas, type, payload } = input;
   const { chainId, to, value, data = '0x', maxFeePerGas } = payload;
   const legacy = type === 0 || gasPrice !== undefined;
@@ -163,6 +169,41 @@ async function buildTransaction(input: KeyringTxPayload, network: TxNetwork) {
   return tx;
 }
 
+export async function broadcastVerifiedTransaction(
+  result: TypedTransaction,
+  tx: TypedTransaction,
+  digest: string,
+  accountRef: string,
+  network: TxNetwork,
+  active: () => boolean
+) {
+  // Verify the exact bytes that will be sent, including fees, nonce and chain.
+  if (!active()) return;
+  const raw = result.serialize();
+  const signed = TransactionFactory.fromSerializedData(raw, {
+    common: tx.common,
+  });
+  if (
+    !signed.isSigned() ||
+    bytesToHex(signed.getHashedMessageToSign()) !== digest ||
+    signed.getSenderAddress().toString().toLowerCase() !== accountRef ||
+    !active()
+  )
+    return;
+  const expected = bytesToHex(signed.hash());
+  const hash = await network.requestETHRpc('eth_sendRawTransaction', [
+    bytesToHex(raw),
+  ]);
+  if (
+    typeof hash !== 'string' ||
+    !/^0x[0-9a-fA-F]{64}$/.test(hash) ||
+    hash.toLowerCase() !== expected ||
+    !active()
+  )
+    return;
+  return hash;
+}
+
 export function createKeyringTxExecutor({
   keyringService: service,
   resolvePayload,
@@ -216,29 +257,15 @@ export function createKeyringTxExecutor({
           tx,
           accountRef
         );
-        // Verify the exact bytes that will be sent, including fees, nonce and chain.
-        const raw = result.serialize();
-        const signed = TransactionFactory.fromSerializedData(raw, {
-          common: tx.common,
-        });
-        if (
-          !signed.isSigned() ||
-          bytesToHex(signed.getHashedMessageToSign()) !== digest ||
-          signed.getSenderAddress().toString().toLowerCase() !== accountRef ||
-          !active()
-        )
-          return 'uncertain';
-        const expected = bytesToHex(signed.hash());
-        const hash = await network.requestETHRpc('eth_sendRawTransaction', [
-          bytesToHex(raw),
-        ]);
-        if (
-          typeof hash !== 'string' ||
-          !/^0x[0-9a-fA-F]{64}$/.test(hash) ||
-          hash.toLowerCase() !== expected ||
-          !active()
-        )
-          return 'uncertain';
+        const hash = await broadcastVerifiedTransaction(
+          result,
+          tx,
+          digest,
+          accountRef,
+          network,
+          active
+        );
+        if (!hash || !active()) return 'uncertain';
         onVerifiedTxHash(hash);
         return 'signed';
       } catch {

@@ -607,7 +607,6 @@ export class TerminalSigningService {
 
   onSessionBoundary(nextSession: TerminalSigningSession) {
     ++this.sessionEpoch;
-    if (this === terminalSigningService) clearTerminalSigningVault();
     // Detach the queue first so expiring its head cannot promote an old request.
     this.active = undefined;
     for (const entry of this.entries.values()) {
@@ -622,6 +621,8 @@ export class TerminalSigningService {
     // An incomplete boundary (e.g. no account while locked) must not
     // leave the previous unlocked session usable by new requests.
     this.session = sessionSchema.safeParse(nextSession).data ?? null;
+    // Device cancellation may re-enter synchronously. Seal the old queue first.
+    if (this === terminalSigningService) clearTerminalSigningVault();
     this.notify();
   }
 
