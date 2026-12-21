@@ -186,7 +186,9 @@ const Review = ({
             </h2>
             <p className="text-term-caption-1 font-normal text-term-text-foot">
               {formatHost(request.origin)} · {t(`${key}.chain`)}{' '}
-              {request.chainId}
+              {request.chainId} · {t(`${key}.${request.signerKind}`)}{' '}
+              {formatShortAddress(request.accountRef)} ·{' '}
+              {formatRelativeTime(request.createdAt, t)}
             </p>
           </div>
         </div>
@@ -204,117 +206,147 @@ const Review = ({
         <article
           className={cn(
             card,
-            'col-span-8 flex flex-col gap-20 p-16 wrap-anywhere sm:col-span-1'
+            'col-span-4 flex flex-col overflow-hidden wrap-anywhere sm:col-span-1'
           )}
         >
-          <div className="flex flex-wrap items-center justify-between gap-12">
-            <StatusDot status={request.status} />
-            <Badges request={request} />
+          <div className="flex flex-col gap-16 p-16">
+            <div className="flex flex-wrap items-center justify-between gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-10">
+              <span className="truncate font-bold text-term-title-1">
+                {request.origin}
+              </span>
+              <Badges request={request} />
+            </div>
+
+            {request.signingKind === 'eth_signTypedData_v4' ? (
+              <TypedDataSummary description={request.summary.description} />
+            ) : request.signingKind === 'eth_sendTransaction' ? (
+              <TxSummary description={request.summary.description} />
+            ) : (
+              request.summary.description && (
+                <div className="rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-12">
+                  <p>{request.summary.description}</p>
+                </div>
+              )
+            )}
+
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-16 gap-y-8 text-term-caption-2">
+              {rows.map(
+                ([label, value]) =>
+                  value != null && (
+                    <React.Fragment key={label}>
+                      <dt className="whitespace-nowrap text-term-text-foot">
+                        {t(`${key}.${label}`)}
+                      </dt>
+                      <dd className="min-w-0 text-right font-medium text-term-title-1 break-all">
+                        {value}
+                      </dd>
+                    </React.Fragment>
+                  )
+              )}
+              <dt className="whitespace-nowrap text-term-text-foot">
+                {t(`${key}.allowlistMatch`)}
+              </dt>
+              <dd className="text-right">
+                <span
+                  className={cn(
+                    'inline-block rounded-term-element px-8 py-2 text-term-caption-1 font-medium',
+                    {
+                      matched: 'bg-term-green-bg-1 text-term-green-default',
+                      unmatched:
+                        'bg-term-orange-bg-1 text-term-orange-default',
+                      blocked: 'bg-term-red-bg-1 text-term-red-default',
+                      not_applicable:
+                        'bg-term-card-bg-small text-term-text-body',
+                    }[request.allowlistMatch]
+                  )}
+                >
+                  {t(`${key}.allowlist.${request.allowlistMatch}`)}
+                </span>
+              </dd>
+            </dl>
+
+            <section className="border-t border-solid border-term-line pt-12">
+              <h3 className="mb-6 text-term-body-14 font-bold text-term-title-1">
+                {t(`${key}.policy.${request.policyDecision}`)}
+              </h3>
+              {request.policyReasons.map((reason) => (
+                <p key={reason} className="text-term-caption-1">
+                  {t(`${key}.reason.${reason}`)}
+                </p>
+              ))}
+            </section>
           </div>
 
-          {request.signingKind === 'eth_signTypedData_v4' ? (
-            <TypedDataSummary description={request.summary.description} />
-          ) : request.signingKind === 'eth_sendTransaction' ? (
-            <TxSummary description={request.summary.description} />
-          ) : (
-            request.summary.description && <p>{request.summary.description}</p>
-          )}
-
-          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-20 gap-y-12">
-            {rows.map(
-              ([label, value]) =>
-                value != null && (
-                  <React.Fragment key={label}>
-                    <dt className="text-term-text-foot">
-                      {t(`${key}.${label}`)}
-                    </dt>
-                    <dd className="text-right font-medium text-term-title-1">
-                      {value}
-                    </dd>
-                  </React.Fragment>
-                )
-            )}
-            <dt className="text-term-text-foot">{t(`${key}.allowlistMatch`)}</dt>
-            <dd className="text-right">
-              <span
-                className={cn(
-                  'inline-block rounded-term-element px-8 py-4 text-term-caption-1 font-medium',
-                  {
-                    matched: 'bg-term-green-bg-1 text-term-green-default',
-                    unmatched: 'bg-term-orange-bg-1 text-term-orange-default',
-                    blocked: 'bg-term-red-bg-1 text-term-red-default',
-                    not_applicable: 'bg-term-card-bg-small text-term-text-body',
-                  }[request.allowlistMatch]
-                )}
-              >
-                {t(`${key}.allowlist.${request.allowlistMatch}`)}
+          <footer className="flex flex-col gap-12 border-t border-solid border-term-line bg-term-card-bg-large p-16">
+            <div className="flex items-center justify-between gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-8 text-term-caption-2">
+              <span className="font-bold text-term-title-1">
+                {t(`${key}.${request.signerKind}`)}
               </span>
-            </dd>
-          </dl>
-
-          <section className="border-t border-solid border-term-line pt-20">
-            <h3 className="mb-8 text-term-body-16 font-bold text-term-title-1">
-              {t(`${key}.policy.${request.policyDecision}`)}
-            </h3>
-            {request.policyReasons.map((reason) => (
-              <p key={reason}>{t(`${key}.reason.${reason}`)}</p>
-            ))}
-          </section>
-
-          {canDecide ? (
-            <>
-              <p className="text-term-caption-1 text-term-text-foot">
-                {t(
-                  `${key}.${
-                    request.executionMode === 'live'
-                      ? 'liveSigning'
-                      : request.signingKind === 'eth_sendTransaction'
-                      ? 'txBroadcastUnavailable'
-                      : 'simulation'
-                  }`
-                )}
-              </p>
-              <div
-                key={request.activeApproval?.approvalId}
-                className="grid grid-cols-2 gap-12"
+              <span
+                className="font-mono text-term-caption-1 text-term-text-foot"
+                title={request.accountRef}
               >
-                {(['reject', 'confirm'] as const).map((decision) => (
-                  <button
-                    key={decision}
-                    type="button"
-                    disabled={busy}
-                    onClick={() => onDecision(decision)}
-                    className={cn(
-                      'cursor-pointer rounded-term-element py-12 font-bold text-term-title-1 disabled:cursor-not-allowed',
-                      decision === 'confirm'
-                        ? 'bg-term-brand-default hover:bg-term-brand-4 disabled:bg-term-brand-disable disabled:text-term-title-1'
-                        : 'bg-term-card-bg-small hover:bg-term-card-bg-medium disabled:opacity-50'
-                    )}
-                  >
-                    {t(`${key}.${decision}`)}
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : (
-            <div
-              role="status"
-              className="rounded-term-element bg-term-blue-bg-1 p-16"
-            >
-              {request.settledAt !== undefined
-                ? t(`${key}.readOnly`)
-                : t(`${key}.waiting`)}
-              {request.outcomeReason && (
-                <p>{t(`${key}.reason.${request.outcomeReason}`)}</p>
-              )}
+                {formatShortAddress(request.accountRef)}
+              </span>
             </div>
-          )}
+
+            {canDecide ? (
+              <>
+                <p className="text-term-caption-1 text-term-text-foot">
+                  {t(
+                    `${key}.${
+                      request.executionMode === 'live'
+                        ? 'liveSigning'
+                        : request.signingKind === 'eth_sendTransaction'
+                        ? 'txBroadcastUnavailable'
+                        : 'simulation'
+                    }`
+                  )}
+                </p>
+                <div
+                  key={request.activeApproval?.approvalId}
+                  className="grid grid-cols-2 gap-12"
+                >
+                  {(['confirm', 'reject'] as const).map((decision) => (
+                    <button
+                      key={decision}
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onDecision(decision)}
+                      className={cn(
+                        'cursor-pointer rounded-term-element py-10 font-bold text-term-title-1 disabled:cursor-not-allowed',
+                        decision === 'confirm'
+                          ? 'bg-term-brand-default hover:bg-term-brand-4 disabled:bg-term-brand-disable disabled:text-term-title-1'
+                          : 'bg-term-card-bg-small hover:bg-term-card-bg-medium disabled:opacity-50'
+                      )}
+                    >
+                      {t(`${key}.${decision}`)}
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div
+                role="status"
+                className="rounded-term-element bg-term-blue-bg-1 p-12 text-term-caption-2"
+              >
+                {request.settledAt !== undefined
+                  ? t(`${key}.readOnly`)
+                  : t(`${key}.waiting`)}
+                {request.outcomeReason && (
+                  <p className="mt-4">
+                    {t(`${key}.reason.${request.outcomeReason}`)}
+                  </p>
+                )}
+              </div>
+            )}
+          </footer>
         </article>
 
         <aside
           className={cn(
             card,
-            'col-span-4 flex flex-col gap-12 p-16 sm:col-span-1'
+            'col-span-8 flex min-h-[520px] flex-col p-16 sm:col-span-1 sm:min-h-[240px]'
           )}
         >
           <header className="flex items-center gap-8 border-b border-solid border-term-line pb-12">
@@ -333,11 +365,11 @@ const Review = ({
               {t(`${key}.ai`)}
             </h3>
           </header>
-          <p className="text-term-body-14 text-term-text-body">
+          <div className="flex flex-1 items-center justify-center p-24 text-center text-term-caption-1 text-term-text-foot">
             {request.aiReview.status === 'ready' && request.aiReview.summary
               ? request.aiReview.summary
               : t(`${key}.aiPlaceholder`)}
-          </p>
+          </div>
         </aside>
       </div>
     </div>
