@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { TxHistoryItemRow } from '@/db/schema/history';
@@ -9,7 +9,7 @@ import { ReceiveDialog } from './components/Balance/ReceiveDialog';
 import { HistoryCard } from './components/History/HistoryCard';
 import { TxDetailDialog } from './components/History/TxDetailDialog';
 import { HoldingsCard } from './components/Holdings/HoldingsCard';
-import { ConsistencyLabDialog } from './components/Lab/ConsistencyLabDialog';
+import { SyncLabFloatingWidget } from './components/Lab/SyncLabFloatingWidget';
 import { useAssetsPageController } from './hooks/useAssetsPageController';
 
 /**
@@ -22,8 +22,22 @@ const AssetsPage = () => {
   const { t } = useTranslation();
   const ctrl = useAssetsPageController();
   const [receiveOpen, setReceiveOpen] = useState(false);
-  const [labOpen, setLabOpen] = useState(false);
   const [selectedTx, setSelectedTx] = useState<TxHistoryItemRow | null>(null);
+
+  const { setIsFilterScam, manualCheckHistory, manualFullRefresh } = ctrl;
+  const handleOpenReceive = useCallback(() => setReceiveOpen(true), []);
+  const handleCloseReceive = useCallback(() => setReceiveOpen(false), []);
+  const handleCloseTxDetail = useCallback(() => setSelectedTx(null), []);
+  const handleToggleFilterScam = useCallback(
+    () => setIsFilterScam((prev) => !prev),
+    [setIsFilterScam]
+  );
+  const handleCheckNow = useCallback(() => {
+    void manualCheckHistory();
+  }, [manualCheckHistory]);
+  const handleFullRefresh = useCallback(() => {
+    void manualFullRefresh();
+  }, [manualFullRefresh]);
 
   // Strict session gate: never render cached assets or keep modals open while locked/unbooted.
   if (!ctrl.unlocked) {
@@ -60,7 +74,6 @@ const AssetsPage = () => {
   }
 
   const address = ctrl.account?.address || '';
-  const deltaEventCount = ctrl.events.filter((e) => e.mode === 'delta').length;
 
   return (
     <div className="grid min-h-0 flex-[1_1_0px] grid-cols-[minmax(0,2fr)_minmax(0,1fr)] grid-rows-[191px_minmax(360px,1fr)] gap-20 font-term">
@@ -68,19 +81,12 @@ const AssetsPage = () => {
         balance={ctrl.balance}
         isLoading={ctrl.isBalanceLoading || ctrl.isBootstrapping}
         chartData={ctrl.chartData}
-        recentHistory={ctrl.allChainHistory}
         hiddenBalance={ctrl.hiddenBalance}
         onToggleHidden={ctrl.toggleHiddenBalance}
-        onOpenReceive={() => setReceiveOpen(true)}
+        onOpenReceive={handleOpenReceive}
       />
 
-      <ActivityCard
-        pendingCount={ctrl.pendingCount}
-        syncEventCount={deltaEventCount}
-        isSyncing={ctrl.isSyncingHistory || ctrl.isBootstrapping}
-        pollingEnabled={ctrl.pollingEnabled}
-        onOpenLab={() => setLabOpen(true)}
-      />
+      <ActivityCard pendingCount={ctrl.pendingCount} />
 
       <HoldingsCard
         address={address}
@@ -112,7 +118,7 @@ const AssetsPage = () => {
         <ReceiveDialog
           address={address}
           accountName={ctrl.account?.alianName}
-          onClose={() => setReceiveOpen(false)}
+          onClose={handleCloseReceive}
         />
       ) : null}
 
@@ -120,28 +126,21 @@ const AssetsPage = () => {
         <TxDetailDialog
           tx={selectedTx}
           triggeredInfo={ctrl.txTriggersById[selectedTx._id]}
-          onClose={() => setSelectedTx(null)}
+          onClose={handleCloseTxDetail}
         />
       ) : null}
 
-      {labOpen && address ? (
-        <ConsistencyLabDialog
-          address={address}
-          capabilities={ctrl.capabilities}
-          balance={ctrl.balance}
-          localEvmAssetsSum={ctrl.localEvmAssetsSum}
-          pollingEnabled={ctrl.pollingEnabled}
-          isSyncing={ctrl.isSyncingHistory || ctrl.isBootstrapping}
-          lastCheckedAt={ctrl.lastCheckedAt}
-          events={ctrl.events}
-          isFilterScam={ctrl.isFilterScam}
-          onToggleFilterScam={() => ctrl.setIsFilterScam((prev) => !prev)}
-          onCheckNow={() => void ctrl.manualCheckHistory()}
-          onFullRefresh={() => void ctrl.manualFullRefresh()}
-          onTogglePolling={ctrl.togglePolling}
-          onClose={() => setLabOpen(false)}
-        />
-      ) : null}
+      <SyncLabFloatingWidget
+        address={address}
+        capabilities={ctrl.capabilities}
+        balance={ctrl.balance}
+        localEvmAssetsSum={ctrl.localEvmAssetsSum}
+        isFilterScam={ctrl.isFilterScam}
+        onToggleFilterScam={handleToggleFilterScam}
+        onCheckNow={handleCheckNow}
+        onFullRefresh={handleFullRefresh}
+        onTogglePolling={ctrl.togglePolling}
+      />
     </div>
   );
 };

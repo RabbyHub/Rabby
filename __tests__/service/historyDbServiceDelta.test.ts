@@ -268,4 +268,76 @@ describe('historyDbService.syncWithDelta exact _id diff invariants', () => {
       `${ADDRESS}-base-0xcommitted_p1`,
     ]);
   });
+
+  test('initial sync skips bulkGet completely to avoid redundant IndexedDB reads', async () => {
+    const openapi = createOpenapi();
+    mockSyncDbService.getSyncState.mockResolvedValue(undefined);
+    mockSyncDbService.getUpdatedAt.mockResolvedValue(0);
+    openapi.getAllTxHistory.mockResolvedValueOnce({
+      history_list: makeApiRes([
+        { id: '0xseed1', chain: 'base', time_at: NOW_SEC - 10 },
+        { id: '0xseed2', chain: 'eth', time_at: NOW_SEC - 20 },
+      ]).history_list,
+      token_uuid_dict: makeApiRes([]).token_dict,
+      project_dict: {},
+      cate_dict: {},
+    });
+
+    const delta = await historyDbService.syncWithDelta({
+      openapi,
+      address: ADDRESS,
+    });
+
+    expect(delta.isInitialSync).toBe(true);
+    expect(delta.requiresFullRefresh).toBe(false);
+    expect(delta.newRows).toEqual([]);
+    expect(mockHistoryTable.bulkGet).not.toHaveBeenCalled();
+    expect(broadcastedMessages).toHaveLength(0);
+  });
+
+  test('incremental sync exceeding MAX_INCREMENTAL_HISTORY_DELTA short-circuits bulkGet on subsequent pages and emits full refresh', async () => {
+    const openapi = createOpenapi();
+    mockSyncDbService.getSyncState.mockResolvedValue({
+      address: ADDRESS,
+      type: 'history',
+      updatedAt: Date.now() - 5_000,
+      isSyncing: false,
+    });
+    // Existing watermark older than all 3 pages of 20 items (60 new txs total).
+    storedRows.set(`${ADDRESS}-base-0xwatermark`, {
+      _id: `${ADDRESS}-base-0xwatermark`,
+      owner_addr: ADDRESS,
+      id: '0xwatermark',
+      chain: 'base',
+      time_at: NOW_SEC - 1000,
+    });
+
+    const makePage = (offset: number, count: number) =>
+      makeApiRes(
+        Array.from({ length: count }, (_, idx) => ({
+          id: `0xtx_${offset + idx}`,
+          chain: 'base',
+          time_at: NOW_SEC - 10 - (offset + idx),
+        }))
+      );
+
+    openapi.listTxHistory
+      .mockResolvedValueOnce(makePage(0, 20))
+      .mockResolvedValueOnce(makePage(20, 20))
+      .mockResolvedValueOnce(makePage(40, 10));
+
+    const delta = await historyDbService.syncWithDelta({
+      openapi,
+      address: ADDRESS,
+    });
+
+    expect(delta.isInitialSync).toBe(false);
+    expect(delta.requiresFullRefresh).toBe(true);
+    expect(delta.newRows).toEqual([]);
+    // Page 1 (20) + Page 2 (overflows >30) called bulkGet; Page 3 skipped bulkGet.
+    expect(mockHistoryTable.bulkGet).toHaveBeenCalledTimes(2);
+    expect(broadcastedMessages).toHaveLength(1);
+    expect(broadcastedMessages[0].mode).toBe('full');
+    expect(broadcastedMessages[0].ids).toEqual([]);
+  });
 });

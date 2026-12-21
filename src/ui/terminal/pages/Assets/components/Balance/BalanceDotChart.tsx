@@ -1,5 +1,4 @@
 import React, { useId, useMemo, useState } from 'react';
-import type { TxHistoryItemRow } from '@/db/schema/history';
 import { formatUsdValue } from '@/ui/utils/number';
 import type { CurveChartData } from '@/ui/views/Dashboard/components/BalanceView/useCurve';
 
@@ -9,7 +8,6 @@ type DotSample = {
   value: number;
   timestamp: number;
   direction: 'up' | 'down' | 'flat';
-  txSummary?: string;
 };
 
 const SVG_WIDTH = 793;
@@ -29,28 +27,11 @@ const formatShortTime = (timestampSec: number) => {
   });
 };
 
-const summarizeTx = (tx: TxHistoryItemRow): string => {
-  const label = tx.cate_item?.name || tx.cate_id || 'Activity';
-  const recv = tx.receives?.[0];
-  if (recv && Number(recv.amount) > 0) {
-    const sym = recv.token?.optimized_symbol || recv.token?.symbol || '';
-    return `${label} +${Number(recv.amount).toPrecision(3)} ${sym}`.trim();
-  }
-  const send = tx.sends?.[0];
-  if (send && Number(send.amount) > 0) {
-    const sym = send.token?.optimized_symbol || send.token?.symbol || '';
-    return `${label} -${Number(send.amount).toPrecision(3)} ${sym}`.trim();
-  }
-  return label;
-};
-
 export const BalanceDotChart = ({
   chartData,
-  recentHistory,
   hiddenBalance,
 }: {
   chartData: CurveChartData;
-  recentHistory: TxHistoryItemRow[];
   hiddenBalance: boolean;
 }) => {
   const patternId = useId();
@@ -75,13 +56,7 @@ export const BalanceDotChart = ({
     const usableW = SVG_WIDTH - PAD_X * 2;
     const usableH = SVG_HEIGHT - PAD_Y * 2;
 
-    const firstTs = sampled[0].timestamp;
-    const lastTs = sampled[sampled.length - 1].timestamp;
-    const recentInWindow = recentHistory.filter(
-      (tx) => tx.time_at >= firstTs && tx.time_at <= lastTs + 600
-    );
-
-    const points: DotSample[] = sampled.map((pt, idx) => {
+    return sampled.map((pt, idx) => {
       const prev = idx > 0 ? sampled[idx - 1].value : pt.value;
       const diff = pt.value - prev;
       const direction: DotSample['direction'] =
@@ -96,25 +71,7 @@ export const BalanceDotChart = ({
         direction,
       };
     });
-
-    // Attach up to 5 recent 24h tx diamond markers onto nearest curve bucket.
-    for (const tx of recentInWindow.slice(0, 5)) {
-      let bestIdx = -1;
-      let bestDelta = Infinity;
-      for (let i = 0; i < points.length; i += 1) {
-        const delta = Math.abs(points[i].timestamp - tx.time_at);
-        if (delta < bestDelta) {
-          bestDelta = delta;
-          bestIdx = i;
-        }
-      }
-      if (bestIdx >= 0 && !points[bestIdx].txSummary) {
-        points[bestIdx].txSummary = summarizeTx(tx);
-      }
-    }
-
-    return points;
-  }, [chartData.list, recentHistory]);
+  }, [chartData.list]);
 
   const hoveredSample =
     hoveredIndex !== null && samples[hoveredIndex]
@@ -182,27 +139,16 @@ export const BalanceDotChart = ({
                 : '#759eaf';
             const isActive = hoveredIndex === idx;
             return (
-              <g key={`${pt.timestamp}-${idx}`}>
-                <rect
-                  x={pt.x - 1.8}
-                  y={pt.y - 1.8}
-                  width={isActive ? 5 : 3.6}
-                  height={isActive ? 5 : 3.6}
-                  rx="0.8"
-                  fill={fill}
-                  opacity={isActive ? 1 : 0.92}
-                />
-                {pt.txSummary ? (
-                  <path
-                    d={`M ${pt.x} ${pt.y - 5.5} L ${pt.x + 4.5} ${pt.y} L ${
-                      pt.x
-                    } ${pt.y + 5.5} L ${pt.x - 4.5} ${pt.y} Z`}
-                    fill="#18181c"
-                    stroke="#eef2fb"
-                    strokeWidth="1.4"
-                  />
-                ) : null}
-              </g>
+              <rect
+                key={`${pt.timestamp}-${idx}`}
+                x={pt.x - 1.8}
+                y={pt.y - 1.8}
+                width={isActive ? 5 : 3.6}
+                height={isActive ? 5 : 3.6}
+                rx="0.8"
+                fill={fill}
+                opacity={isActive ? 1 : 0.92}
+              />
             );
           })}
 
@@ -238,11 +184,6 @@ export const BalanceDotChart = ({
               ? formatUsdValue(hoveredSample.value)
               : '$0.00'}
           </span>
-          {hoveredSample.txSummary ? (
-            <span className="ml-8 text-term-blue-default">
-              {hoveredSample.txSummary}
-            </span>
-          ) : null}
         </div>
       ) : null}
     </div>

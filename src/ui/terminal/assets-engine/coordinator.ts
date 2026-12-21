@@ -212,7 +212,7 @@ export class AssetsConsistencyCoordinator {
     await this.bootstrap(nextCtx, runId);
   }
 
-  stop(options?: { clearStore?: boolean }) {
+  stop(options?: { clearStore?: boolean; clearDeltaSource?: boolean }) {
     this.activeRunId += 1;
     this.activeCtx = null;
     this.bootstrapping = false;
@@ -221,8 +221,10 @@ export class AssetsConsistencyCoordinator {
     this.checkInFlight = null;
     this.queue.reset();
     this.watcher.stop();
-    if (options?.clearStore) {
+    if (options?.clearStore || options?.clearDeltaSource) {
       this.deltaSource.clearSession();
+    }
+    if (options?.clearStore) {
       useConsistencyStore.getState().clearSession();
     }
   }

@@ -80,6 +80,10 @@ import {
   buildStorageContext,
   resolveStorageCapabilities,
 } from '@/ui/terminal/assets-engine/state/assetStorageAdapter';
+import {
+  DEFAULT_POLL_INTERVAL_MS,
+  HistoryWatcher,
+} from '@/ui/terminal/assets-engine/ingestion/historyWatcher';
 import { useConsistencyStore } from '@/ui/terminal/assets-engine/state/consistencyStore';
 
 const OWNER = '0xAbCd000000000000000000000000000000000001';
@@ -769,5 +773,99 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
     expect(useConsistencyStore.getState().events).toHaveLength(0);
 
     jest.useRealTimers();
+  });
+
+  test('HistoryWatcher uses 20s default poll, prevents orphan timer chains across restart, and cleans up on stop()', async () => {
+    jest.useFakeTimers();
+    expect(DEFAULT_POLL_INTERVAL_MS).toBe(20_000);
+
+    let releaseFirstPoll!: () => void;
+    const onPollCheck = jest
+      .fn<Promise<boolean>, []>()
+      .mockImplementationOnce(
+        () =>
+          new Promise<boolean>((resolve) => {
+            releaseFirstPoll = () => resolve(false);
+          })
+      )
+      .mockResolvedValue(false);
+    const unsubCrossTab = jest.fn();
+
+    const watcher = new HistoryWatcher({
+      getActiveAddress: () => OWNER_LOWER,
+      isUnlocked: () => true,
+      isPollingEnabled: () => true,
+      hasZeroHistory: () => false,
+      onPollCheck,
+      onFocusCheck: jest.fn().mockResolvedValue(false),
+      onTxCompletedCheck: jest.fn().mockResolvedValue(false),
+      onCrossTabMessage: jest.fn(),
+      subscribeCrossTab: () => unsubCrossTab,
+    });
+
+    watcher.start();
+    // At 15s, no poll yet (interval is 20s).
+    jest.advanceTimersByTime(15_000);
+    expect(onPollCheck).toHaveBeenCalledTimes(0);
+
+    // At 20s, first poll starts and stays in-flight.
+    jest.advanceTimersByTime(5_000);
+    expect(onPollCheck).toHaveBeenCalledTimes(1);
+
+    // Simulate account switch (stop + start) while first poll is still in-flight.
+    watcher.stop();
+    expect(unsubCrossTab).toHaveBeenCalledTimes(1);
+    watcher.start();
+
+    // Resolve stale first poll; pollGeneration guard must prevent scheduling a duplicate chain.
+    releaseFirstPoll();
+    for (let i = 0; i < 5; i += 1) {
+      await Promise.resolve();
+    }
+
+    // Advance one full 20s interval: must fire ONLY ONCE (not twice from duplicate chains).
+    jest.advanceTimersByTime(20_000);
+    for (let i = 0; i < 5; i += 1) {
+      await Promise.resolve();
+    }
+    expect(onPollCheck).toHaveBeenCalledTimes(2);
+
+    // Stop permanently and verify no further timers fire over 60s.
+    watcher.stop();
+    expect(unsubCrossTab).toHaveBeenCalledTimes(2);
+    jest.advanceTimersByTime(60_000);
+    for (let i = 0; i < 5; i += 1) {
+      await Promise.resolve();
+    }
+    expect(onPollCheck).toHaveBeenCalledTimes(2);
+
+    jest.useRealTimers();
+  });
+
+  test('consistencyStore bounds cached memorySessions and curvesBySession with LRU eviction', () => {
+    const store = useConsistencyStore.getState();
+    store.clearSession();
+
+    for (let i = 1; i <= 7; i += 1) {
+      const key = `0x000000000000000000000000000000000000000${i}:HD` as const;
+      store.setSessionCurve(key, []);
+      store.putMemoryBalance(key, {
+        total_usd_value: i,
+        evmUsdValue: i,
+        appChainUsdValue: 0,
+        chain_list: [],
+      });
+    }
+
+    const next = useConsistencyStore.getState();
+    expect(Object.keys(next.curvesBySession)).toHaveLength(5);
+    expect(Object.keys(next.memorySessions)).toHaveLength(5);
+    expect(
+      next.memorySessions['0x0000000000000000000000000000000000000001:HD']
+    ).toBeUndefined();
+    expect(
+      next.memorySessions['0x0000000000000000000000000000000000000007:HD']
+        ?.balance?.total_usd_value
+    ).toBe(7);
   });
 });

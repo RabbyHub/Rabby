@@ -3,7 +3,7 @@ import eventBus from '@/eventBus';
 
 const FOCUS_DEBOUNCE_MS = 3_000;
 const TX_COMPLETED_BURST_DELAYS_MS = [2_500, 6_000, 12_000];
-export const DEFAULT_POLL_INTERVAL_MS = 15_000;
+export const DEFAULT_POLL_INTERVAL_MS = 20_000;
 export const ZERO_TX_POLL_INTERVAL_MS = 45_000;
 
 export type HistoryWatcherCallbacks = {
@@ -27,12 +27,13 @@ const isDocumentVisible = () =>
  * 1) `EVENTS.TX_COMPLETED` (filtered to active address) -> 2.5s/6s/12s burst
  *    stopping immediately once a new tx is observed.
  * 2) `window focus` / `visibilitychange` (visible) -> 3s debounced check.
- * 3) Visible-only polling -> 15s (backs off to 45s for 0-tx addresses).
+ * 3) Visible-only polling -> 20s (backs off to 45s for 0-tx addresses).
  * 4) Cross-tab BroadcastChannel wakeups.
  */
 export class HistoryWatcher {
   private started = false;
   private pollTimer: ReturnType<typeof setTimeout> | null = null;
+  private pollGeneration = 0;
   private focusTimer: ReturnType<typeof setTimeout> | null = null;
   private burstTimers: Array<ReturnType<typeof setTimeout>> = [];
   private burstGeneration = 0;
@@ -88,6 +89,7 @@ export class HistoryWatcher {
     if (!this.started) {
       return;
     }
+    this.pollGeneration += 1;
     if (this.pollTimer) {
       clearTimeout(this.pollTimer);
       this.pollTimer = null;
@@ -104,6 +106,7 @@ export class HistoryWatcher {
   }
 
   private clearTimers() {
+    this.pollGeneration += 1;
     if (this.pollTimer) {
       clearTimeout(this.pollTimer);
       this.pollTimer = null;
@@ -119,13 +122,18 @@ export class HistoryWatcher {
     if (!this.started || !this.callbacks.isPollingEnabled()) {
       return;
     }
+    if (this.pollTimer) {
+      clearTimeout(this.pollTimer);
+      this.pollTimer = null;
+    }
+    const gen = ++this.pollGeneration;
     const delayMs = this.callbacks.hasZeroHistory()
       ? ZERO_TX_POLL_INTERVAL_MS
       : DEFAULT_POLL_INTERVAL_MS;
 
     this.pollTimer = setTimeout(async () => {
       this.pollTimer = null;
-      if (!this.started) {
+      if (!this.started || gen !== this.pollGeneration) {
         return;
       }
       if (
@@ -138,6 +146,9 @@ export class HistoryWatcher {
         } catch {
           // Coordinator records error trace; keep polling loop alive.
         }
+      }
+      if (!this.started || gen !== this.pollGeneration) {
+        return;
       }
       this.scheduleNextPoll();
     }, delayMs);

@@ -15,6 +15,31 @@ import type {
 
 const MAX_EVENT_RECORDS = 30;
 const MAX_MEMORY_HISTORY_ROWS = 200;
+const MAX_CACHED_SESSIONS = 5;
+const MAX_TX_TRIGGER_ENTRIES = 120;
+
+const upsertBoundedRecord = <T>(
+  record: Record<string, T>,
+  key: string,
+  value: T,
+  maxEntries: number
+): Record<string, T> => {
+  const next: Record<string, T> = {};
+  for (const [k, v] of Object.entries(record)) {
+    if (k !== key) {
+      next[k] = v;
+    }
+  }
+  next[key] = value;
+  const keys = Object.keys(next);
+  if (keys.length > maxEntries) {
+    const overflow = keys.length - maxEntries;
+    for (let i = 0; i < overflow; i += 1) {
+      delete next[keys[i]];
+    }
+  }
+  return next;
+};
 
 export const EMPTY_TOKENS: TokenItem[] = [];
 export const EMPTY_PROTOCOLS: ComplexProtocol[] = [];
@@ -151,14 +176,23 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
         if (state.activeSessionKey !== event.sessionKey) {
           return state;
         }
-        const nextTriggers = { ...state.txTriggersById };
+        let nextTriggers = state.txTriggersById;
         if (event.mode === 'delta' && event.sourceTxs.length) {
+          nextTriggers = { ...state.txTriggersById };
           for (const tx of event.sourceTxs) {
+            delete nextTriggers[tx._id];
             nextTriggers[tx._id] = {
               chains: [tx.chain],
               projectIds: tx.project_id ? [tx.project_id] : [],
               balance: true,
             };
+          }
+          const triggerKeys = Object.keys(nextTriggers);
+          if (triggerKeys.length > MAX_TX_TRIGGER_ENTRIES) {
+            const overflow = triggerKeys.length - MAX_TX_TRIGGER_ENTRIES;
+            for (let i = 0; i < overflow; i += 1) {
+              delete nextTriggers[triggerKeys[i]];
+            }
           }
         }
         return {
@@ -193,10 +227,12 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
 
     setSessionCurve: (sessionKey, data, updatedAt = Date.now()) =>
       set((state) => ({
-        curvesBySession: {
-          ...state.curvesBySession,
-          [sessionKey]: { data, updatedAt },
-        },
+        curvesBySession: upsertBoundedRecord(
+          state.curvesBySession,
+          sessionKey,
+          { data, updatedAt },
+          MAX_CACHED_SESSIONS
+        ),
       })),
 
     putMemoryBalance: (sessionKey, balance, updatedAt = Date.now()) =>
@@ -204,14 +240,16 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
         const current =
           state.memorySessions[sessionKey] || createEmptyMemorySession();
         return {
-          memorySessions: {
-            ...state.memorySessions,
-            [sessionKey]: {
+          memorySessions: upsertBoundedRecord(
+            state.memorySessions,
+            sessionKey,
+            {
               ...current,
               balance,
               balanceUpdatedAt: updatedAt,
             },
-          },
+            MAX_CACHED_SESSIONS
+          ),
         };
       }),
 
@@ -220,14 +258,16 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
         const current =
           state.memorySessions[sessionKey] || createEmptyMemorySession();
         return {
-          memorySessions: {
-            ...state.memorySessions,
-            [sessionKey]: {
+          memorySessions: upsertBoundedRecord(
+            state.memorySessions,
+            sessionKey,
+            {
               ...current,
               tokens,
               tokensUpdatedAt: updatedAt,
             },
-          },
+            MAX_CACHED_SESSIONS
+          ),
         };
       }),
 
@@ -241,13 +281,15 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
         const others = current.tokens.filter((item) => item.chain !== chain);
         const chainTokens = tokens.filter((item) => item.chain === chain);
         return {
-          memorySessions: {
-            ...state.memorySessions,
-            [sessionKey]: {
+          memorySessions: upsertBoundedRecord(
+            state.memorySessions,
+            sessionKey,
+            {
               ...current,
               tokens: [...others, ...chainTokens],
             },
-          },
+            MAX_CACHED_SESSIONS
+          ),
         };
       }),
 
@@ -256,14 +298,16 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
         const current =
           state.memorySessions[sessionKey] || createEmptyMemorySession();
         return {
-          memorySessions: {
-            ...state.memorySessions,
-            [sessionKey]: {
+          memorySessions: upsertBoundedRecord(
+            state.memorySessions,
+            sessionKey,
+            {
               ...current,
               protocols,
               protocolsUpdatedAt: updatedAt,
             },
-          },
+            MAX_CACHED_SESSIONS
+          ),
         };
       }),
 
@@ -285,13 +329,15 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
         );
         nextProtocols.push(protocol);
         return {
-          memorySessions: {
-            ...state.memorySessions,
-            [sessionKey]: {
+          memorySessions: upsertBoundedRecord(
+            state.memorySessions,
+            sessionKey,
+            {
               ...current,
               protocols: nextProtocols,
             },
-          },
+            MAX_CACHED_SESSIONS
+          ),
         };
       }),
 
@@ -307,13 +353,15 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
           (item) => item.id.toLowerCase() !== targetId
         );
         return {
-          memorySessions: {
-            ...state.memorySessions,
-            [sessionKey]: {
+          memorySessions: upsertBoundedRecord(
+            state.memorySessions,
+            sessionKey,
+            {
               ...current,
               protocols: nextProtocols,
             },
-          },
+            MAX_CACHED_SESSIONS
+          ),
         };
       }),
 
@@ -345,13 +393,15 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
         const latest =
           prev.memorySessions[sessionKey] || createEmptyMemorySession();
         return {
-          memorySessions: {
-            ...prev.memorySessions,
-            [sessionKey]: {
+          memorySessions: upsertBoundedRecord(
+            prev.memorySessions,
+            sessionKey,
+            {
               ...latest,
               history: merged,
             },
-          },
+            MAX_CACHED_SESSIONS
+          ),
         };
       });
 
@@ -363,13 +413,15 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
         const current =
           state.memorySessions[sessionKey] || createEmptyMemorySession();
         return {
-          memorySessions: {
-            ...state.memorySessions,
-            [sessionKey]: {
+          memorySessions: upsertBoundedRecord(
+            state.memorySessions,
+            sessionKey,
+            {
               ...current,
               historyUpdatedAt: updatedAt,
             },
-          },
+            MAX_CACHED_SESSIONS
+          ),
         };
       }),
 
