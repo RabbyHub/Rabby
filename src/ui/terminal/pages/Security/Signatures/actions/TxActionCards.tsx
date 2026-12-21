@@ -996,6 +996,13 @@ function renderTxActionBody(
             value={<AddressChip address={req.id} />}
           />
         )}
+        <ProtocolSubCard
+          protocol={req.protocol}
+          interacted={req.hasInteraction}
+          bornAt={req.bornAt}
+          rank={req.rank}
+          isDanger={Boolean(req.isDanger)}
+        />
         {data.common.desc && (
           <ActionRow
             label="Description"
@@ -1015,13 +1022,6 @@ function renderTxActionBody(
         <ReceiverRow
           receiver={data.common.receiver}
           sender={data.common.from}
-        />
-        <ProtocolSubCard
-          protocol={req.protocol}
-          interacted={req.hasInteraction}
-          bornAt={req.bornAt}
-          rank={req.rank}
-          isDanger={Boolean(req.isDanger)}
         />
       </>
     );

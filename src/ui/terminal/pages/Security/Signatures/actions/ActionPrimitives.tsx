@@ -320,11 +320,36 @@ export const BalanceChangePanel: React.FC<{
   }
   if (rows.length === 0) return null;
 
+  const pricedTokens = [
+    ...(balanceChange.receive_token_list || []),
+    ...(balanceChange.send_token_list || []),
+  ].filter((t) => t.price != null);
+  const netUsd =
+    (balanceChange.receive_token_list || []).reduce(
+      (sum, t) => sum + (t.price != null ? t.amount * t.price : 0),
+      0
+    ) -
+    (balanceChange.send_token_list || []).reduce(
+      (sum, t) => sum + (t.price != null ? t.amount * t.price : 0),
+      0
+    );
+  const netUsdText =
+    pricedTokens.length > 0
+      ? `${netUsd < 0 ? '- ' : '+ '}${formatUsdValue(Math.abs(netUsd))}`
+      : undefined;
+
   return (
     <section className="flex flex-col gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-12">
-      <h3 className="text-term-caption-1 font-medium text-term-text-foot">
-        Simulation Results
-      </h3>
+      <div className="flex items-center justify-between gap-8">
+        <h3 className="text-term-caption-1 font-medium text-term-text-foot">
+          Simulation Results
+        </h3>
+        {netUsdText && (
+          <span className="text-term-caption-1 font-medium text-term-title-1">
+            {netUsdText}
+          </span>
+        )}
+      </div>
       <div className="flex flex-col gap-8">
         {rows.map((row) => (
           <div

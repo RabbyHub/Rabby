@@ -293,7 +293,7 @@ export function useParsedSigningAction(
               const requireData = await fetchActionRequiredData({
                 type: 'transaction',
                 actionData: parsed,
-                contractCall: item,
+                contractCall: parseTxRes?.contract_call,
                 chainId: chain.serverId,
                 sender: request.accountRef,
                 walletProvider,
