@@ -46,9 +46,9 @@ export const FirstNoticeDialog = ({
         </Button>
       }
     >
-      <ReactMarkdown className="first-notice-notes">
-        {updateContent}
-      </ReactMarkdown>
+      <div className="first-notice-notes">
+        <ReactMarkdown>{updateContent}</ReactMarkdown>
+      </div>
     </Modal>
   );
 };

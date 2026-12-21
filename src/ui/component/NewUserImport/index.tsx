@@ -55,7 +55,7 @@ export const Card = ({
             'header',
             headerClassName,
             step && 'mt-18',
-            title && 'mt-[14px]',
+            !!title && 'mt-[14px]',
             !step && !title && onBack && 'mt-18'
           )}
         >

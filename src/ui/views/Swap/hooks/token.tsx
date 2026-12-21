@@ -414,7 +414,7 @@ export const useTokenPair = (userAddress: string) => {
     QuoteProvider | undefined
   >();
 
-  const expiredTimer = useRef<NodeJS.Timeout>();
+  const expiredTimer = useRef<NodeJS.Timeout>(undefined);
   const quoteFetchingRef = useRef(false);
   const [quoteRefreshCountdown, setQuoteRefreshCountdown] = useState<{
     startedAt: number;
@@ -513,7 +513,7 @@ export const useTokenPair = (userAddress: string) => {
   );
 
   const [gasLevel, setGasLevel] = useState<GasLevelType>('normal');
-  const gasPriceRef = useRef<number>();
+  const gasPriceRef = useRef<number>(undefined);
 
   const chainServerId = findChainByEnum(chain)?.serverId;
   const { gasList, ready: isGasMarketReady } = useChainGasMarket({

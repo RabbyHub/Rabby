@@ -228,9 +228,9 @@ export const useBridge = () => {
   >();
   // Last quote handed to setOriSelectedBridgeQuote, readable outside render.
   // Only set alongside setOriSelectedBridgeQuote.
-  const latestSelectedBridgeQuoteRef = useRef<SelectedBridgeQuote>();
+  const latestSelectedBridgeQuoteRef = useRef<SelectedBridgeQuote>(undefined);
 
-  const expiredTimer = useRef<NodeJS.Timeout>();
+  const expiredTimer = useRef<NodeJS.Timeout>(undefined);
   const quoteFetchingRef = useRef(false);
   const [quoteRefreshCountdown, setQuoteRefreshCountdown] = useState<{
     startedAt: number;

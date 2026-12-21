@@ -10,7 +10,9 @@ export type WrappedComponentProps<T = {}> = {
 } & T;
 
 // eslint-disable-next-line @typescript-eslint/ban-types
-type FunctionalComponent<P = {}> = ((p: P) => JSX.Element | null) | React.FC<P>;
+type FunctionalComponent<P = {}> =
+  | ((p: P) => React.JSX.Element | null)
+  | React.FC<P>;
 
 export const wrapModalPromise = <T extends WrappedComponentProps>(
   Component: FunctionalComponent<T>

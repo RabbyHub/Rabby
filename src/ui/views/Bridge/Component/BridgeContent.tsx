@@ -368,7 +368,9 @@ export const BridgeContent = () => {
   } = useRequest(buildTxs, {
     manual: true,
   });
-  const runBuildBridgeTxsRef = useRef<ReturnType<typeof runBuildBridgeTxs>>();
+  const runBuildBridgeTxsRef = useRef<ReturnType<typeof runBuildBridgeTxs>>(
+    undefined
+  );
   const runBuildBridgeTxsKeyRef = useRef('');
 
   const currentAccount = useCurrentAccount();

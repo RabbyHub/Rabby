@@ -11,7 +11,7 @@ const VISIBILITY_HEIGHT = 400;
 export const BackTopButton = ({
   scrollContainerRef,
 }: {
-  scrollContainerRef: React.RefObject<HTMLElement>;
+  scrollContainerRef: React.RefObject<HTMLElement | null>;
 }) => {
   const subscribe = useCallback(
     (onScroll: () => void) => {

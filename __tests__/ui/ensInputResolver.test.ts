@@ -287,6 +287,8 @@ describe('useEnsInputResolver', () => {
     unmount();
     await settle(0, RESULT_A);
     expect(current).toEqual(PENDING);
+    // React 19's async act leaves its own microtasks in the fake queue.
+    jest.runAllTicks();
     expect(jest.getTimerCount()).toBe(0);
   });
 });

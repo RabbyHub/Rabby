@@ -77,7 +77,7 @@ export const AccountList: React.FC<Props> = ({
   } = React.useContext(HDManagerStateContext);
   const [loadNum, setLoadNum] = React.useState(0);
   const [hoverEnabled, setHoverEnabled] = React.useState(false);
-  const firstPointerRef = useRef<{ x: number; y: number }>();
+  const firstPointerRef = useRef<{ x: number; y: number }>(undefined);
 
   useEffect(() => {
     currentAccountsRef.current = currentAccounts;

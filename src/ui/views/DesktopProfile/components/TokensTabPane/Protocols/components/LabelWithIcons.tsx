@@ -4,8 +4,8 @@ import { cn } from '@/ui/utils/cn';
 import styles from './LabelWithIcons.module.css';
 
 type Props = {
-  label: string | JSX.Element | undefined;
-  icon: JSX.Element;
+  label: string | React.JSX.Element | undefined;
+  icon: React.JSX.Element;
   maxWidth?: number;
   style?: React.CSSProperties;
   textHidden?: boolean;
