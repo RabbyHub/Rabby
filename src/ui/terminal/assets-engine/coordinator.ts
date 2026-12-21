@@ -88,7 +88,6 @@ export class AssetsConsistencyCoordinator {
   private activeRunId = 0;
   private activeCtx: AssetStorageContext | null = null;
   private bootstrapping = false;
-  private hasZeroHistoryFlag = false;
   private bufferedCrossTabMessages: unknown[] = [];
   private checkInFlight: Promise<boolean> | null = null;
 
@@ -168,11 +167,13 @@ export class AssetsConsistencyCoordinator {
       getActiveAddress: () => this.activeCtx?.address ?? null,
       isUnlocked: () => this.isUnlocked(),
       isPollingEnabled: () => useConsistencyStore.getState().pollingEnabled,
-      hasZeroHistory: () => this.hasZeroHistoryFlag,
       onPollCheck: () => this.checkAndPropagate('poll'),
       onFocusCheck: () => this.checkAndPropagate('focus'),
       onTxCompletedCheck: () => this.checkAndPropagate('tx_completed'),
       onTxCompletedSignal: (delaysMs) => this.recordTxCompletedSignal(delaysMs),
+      onPollIntervalChange: (baseIntervalMs) => {
+        useConsistencyStore.getState().setCurrentPollIntervalMs(baseIntervalMs);
+      },
       onCrossTabMessage: (message) => {
         void this.handleCrossTabMessage(message);
       },
@@ -220,7 +221,6 @@ export class AssetsConsistencyCoordinator {
     this.activeRunId += 1;
     this.activeCtx = null;
     this.bootstrapping = false;
-    this.hasZeroHistoryFlag = false;
     this.bufferedCrossTabMessages = [];
     this.checkInFlight = null;
     this.queue.reset();
@@ -239,6 +239,7 @@ export class AssetsConsistencyCoordinator {
   }
 
   async manualCheckHistory(): Promise<boolean> {
+    this.watcher.notifyActivity();
     return this.checkAndPropagate('manual');
   }
 
@@ -248,6 +249,7 @@ export class AssetsConsistencyCoordinator {
     if (!ctx || !this.isRunActive(runId)) {
       return;
     }
+    this.watcher.notifyActivity();
     await this.runFullRefresh(ctx, runId, 'manual');
   }
 
@@ -368,7 +370,10 @@ export class AssetsConsistencyCoordinator {
               openapi: this.wallet.openapi,
               isBootstrap: true,
             });
-            await this.refreshZeroHistoryFlag(ctx);
+            const latestTxTimeSec = await this.getLatestHistoryTimeSec(ctx);
+            if (this.isRunActive(runId)) {
+              this.watcher.seedFromLastTxTime(latestTxTimeSec);
+            }
             return {
               status: 'success',
               durationMs: Date.now() - historyStart,
@@ -419,7 +424,6 @@ export class AssetsConsistencyCoordinator {
       if (this.isRunActive(runId)) {
         this.bootstrapping = false;
         useConsistencyStore.getState().setBootstrapping(false);
-        this.watcher.reschedulePoll();
         // Replay any cross-tab delta messages buffered during bootstrap.
         const buffered = this.bufferedCrossTabMessages.splice(0);
         for (const message of buffered) {
@@ -468,7 +472,6 @@ export class AssetsConsistencyCoordinator {
               openapi: this.wallet.openapi,
               isBootstrap: true,
             });
-            await this.refreshZeroHistoryFlag(ctx);
             return {
               status: 'success',
               durationMs: Date.now() - historyStart,
@@ -552,7 +555,6 @@ export class AssetsConsistencyCoordinator {
         if (!this.isRunActive(runId)) {
           return false;
         }
-        await this.refreshZeroHistoryFlag(ctx);
         store.setLastCheckedAt(delta.syncedAt);
 
         const historyTrace: ExecutorStepTrace = {
@@ -706,6 +708,9 @@ export class AssetsConsistencyCoordinator {
     const { ctx, runId, trigger, delta, historyTrace, startedAt } = params;
 
     if (delta.requiresFullRefresh) {
+      if (trigger !== 'poll') {
+        this.watcher.notifyActivity();
+      }
       await this.runFullRefresh(ctx, runId, trigger);
       return true;
     }
@@ -735,6 +740,10 @@ export class AssetsConsistencyCoordinator {
         },
       });
       return false;
+    }
+
+    if (trigger !== 'poll') {
+      this.watcher.notifyActivity();
     }
 
     return this.enqueueRows({
@@ -883,14 +892,15 @@ export class AssetsConsistencyCoordinator {
     useConsistencyStore.getState().recordEvent(record);
   }
 
-  private async refreshZeroHistoryFlag(ctx: AssetStorageContext) {
+  private async getLatestHistoryTimeSec(
+    ctx: AssetStorageContext
+  ): Promise<number | null> {
     if (ctx.capabilities.historyInDb) {
       const latest = await historyDbService.getLatestItemTime(ctx.address);
-      this.hasZeroHistoryFlag = latest === undefined;
-    } else {
-      const mem = assetStorageAdapter.getHistory(ctx.sessionKey);
-      this.hasZeroHistoryFlag = mem.length === 0;
+      return latest ?? null;
     }
+    const mem = assetStorageAdapter.getHistory(ctx.sessionKey);
+    return mem[0]?.time_at ?? null;
   }
 }
 

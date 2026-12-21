@@ -81,9 +81,11 @@ import {
   resolveStorageCapabilities,
 } from '@/ui/terminal/assets-engine/state/assetStorageAdapter';
 import {
-  DEFAULT_POLL_INTERVAL_MS,
-  HistoryWatcher,
-} from '@/ui/terminal/assets-engine/ingestion/historyWatcher';
+  AdaptivePollScheduler,
+  MAX_POLL_INTERVAL_MS,
+  MIN_POLL_INTERVAL_MS,
+} from '@/ui/terminal/assets-engine/ingestion/adaptivePollScheduler';
+import { HistoryWatcher } from '@/ui/terminal/assets-engine/ingestion/historyWatcher';
 import { useConsistencyStore } from '@/ui/terminal/assets-engine/state/consistencyStore';
 
 const OWNER = '0xAbCd000000000000000000000000000000000001';
@@ -798,9 +800,52 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
     jest.useRealTimers();
   });
 
-  test('HistoryWatcher uses 20s default poll, prevents orphan timer chains across restart, and cleans up on stop()', async () => {
+  test('AdaptivePollScheduler seeds by address recency, backs off 15s->180s on idle, applies jitter, and resets on activity', () => {
+    // random = 0.5 -> 0 jitter offset for deterministic step assertions.
+    const scheduler = new AdaptivePollScheduler({ random: () => 0.5 });
+    expect(scheduler.minIntervalMs).toBe(15_000);
+    expect(scheduler.maxIntervalMs).toBe(180_000);
+    expect(MIN_POLL_INTERVAL_MS).toBe(15_000);
+    expect(MAX_POLL_INTERVAL_MS).toBe(180_000);
+
+    const nowMs = 1_700_000_000_000;
+    const nowSec = Math.floor(nowMs / 1000);
+
+    // Hot address (tx 5m ago) -> 15s start
+    expect(scheduler.seedFromLastTxTime(nowSec - 300, nowMs)).toBe(15_000);
+    // Idle exponential backoff: 15s -> 22.5s -> 33.75s -> ... -> capped at 180s
+    expect(scheduler.recordNoNewTx()).toBe(22_500);
+    expect(scheduler.recordNoNewTx()).toBe(33_750);
+    for (let i = 0; i < 10; i += 1) {
+      scheduler.recordNoNewTx();
+    }
+    expect(scheduler.getCurrentBaseIntervalMs()).toBe(180_000);
+
+    // Any activity snaps immediately back to 15s
+    expect(scheduler.recordActivity()).toBe(15_000);
+    expect(scheduler.getSnapshot().consecutiveIdleCount).toBe(0);
+
+    // Warm address (tx 2 days ago) -> 45s start
+    expect(scheduler.seedFromLastTxTime(nowSec - 2 * 86_400, nowMs)).toBe(
+      45_000
+    );
+    // Cold address (tx 30 days ago) -> 90s start
+    expect(scheduler.seedFromLastTxTime(nowSec - 30 * 86_400, nowMs)).toBe(
+      90_000
+    );
+    // 0-tx address -> 90s start
+    expect(scheduler.seedFromLastTxTime(null, nowMs)).toBe(90_000);
+
+    // Jitter stays strictly within [min, max]
+    const lowJitter = new AdaptivePollScheduler({ random: () => 0 });
+    expect(lowJitter.getNextDelayMs()).toBe(15_000);
+    const highJitter = new AdaptivePollScheduler({ random: () => 0.9999 });
+    expect(highJitter.getNextDelayMs()).toBeLessThanOrEqual(16_500);
+    expect(highJitter.getNextDelayMs()).toBeGreaterThanOrEqual(15_000);
+  });
+
+  test('HistoryWatcher uses 15s-180s adaptive backoff, prevents orphan timer chains across restart, and cleans up on stop()', async () => {
     jest.useFakeTimers();
-    expect(DEFAULT_POLL_INTERVAL_MS).toBe(20_000);
 
     let releaseFirstPoll!: () => void;
     const onPollCheck = jest
@@ -811,27 +856,32 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
             releaseFirstPoll = () => resolve(false);
           })
       )
-      .mockResolvedValue(false);
+      .mockResolvedValueOnce(false) // idle -> backs off to 22.5s
+      .mockResolvedValueOnce(true); // activity -> resets back to 15s
     const unsubCrossTab = jest.fn();
+    const intervals: number[] = [];
 
-    const watcher = new HistoryWatcher({
-      getActiveAddress: () => OWNER_LOWER,
-      isUnlocked: () => true,
-      isPollingEnabled: () => true,
-      hasZeroHistory: () => false,
-      onPollCheck,
-      onFocusCheck: jest.fn().mockResolvedValue(false),
-      onTxCompletedCheck: jest.fn().mockResolvedValue(false),
-      onCrossTabMessage: jest.fn(),
-      subscribeCrossTab: () => unsubCrossTab,
-    });
+    const watcher = new HistoryWatcher(
+      {
+        getActiveAddress: () => OWNER_LOWER,
+        isUnlocked: () => true,
+        isPollingEnabled: () => true,
+        onPollCheck,
+        onFocusCheck: jest.fn().mockResolvedValue(false),
+        onTxCompletedCheck: jest.fn().mockResolvedValue(false),
+        onPollIntervalChange: (ms) => intervals.push(ms),
+        onCrossTabMessage: jest.fn(),
+        subscribeCrossTab: () => unsubCrossTab,
+      },
+      new AdaptivePollScheduler({ jitterRatio: 0 })
+    );
 
     watcher.start();
-    // At 15s, no poll yet (interval is 20s).
-    jest.advanceTimersByTime(15_000);
+    // At 10s, no poll yet (starts at 15s).
+    jest.advanceTimersByTime(10_000);
     expect(onPollCheck).toHaveBeenCalledTimes(0);
 
-    // At 20s, first poll starts and stays in-flight.
+    // At 15s, first poll starts and stays in-flight.
     jest.advanceTimersByTime(5_000);
     expect(onPollCheck).toHaveBeenCalledTimes(1);
 
@@ -846,12 +896,26 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
       await Promise.resolve();
     }
 
-    // Advance one full 20s interval: must fire ONLY ONCE (not twice from duplicate chains).
-    jest.advanceTimersByTime(20_000);
+    // Advance one full 15s interval: must fire ONLY ONCE (not twice from duplicate chains).
+    jest.advanceTimersByTime(15_000);
     for (let i = 0; i < 5; i += 1) {
       await Promise.resolve();
     }
     expect(onPollCheck).toHaveBeenCalledTimes(2);
+    // Second poll returned false -> backed off to 22_500ms.
+    expect(watcher.getCurrentPollIntervalMs()).toBe(22_500);
+
+    // At +15s, should NOT fire yet because interval is now 22.5s.
+    jest.advanceTimersByTime(15_000);
+    expect(onPollCheck).toHaveBeenCalledTimes(2);
+
+    // At +7.5s (total 22.5s), third poll fires and returns true -> resets back to 15s.
+    jest.advanceTimersByTime(7_500);
+    for (let i = 0; i < 5; i += 1) {
+      await Promise.resolve();
+    }
+    expect(onPollCheck).toHaveBeenCalledTimes(3);
+    expect(watcher.getCurrentPollIntervalMs()).toBe(15_000);
 
     // Stop permanently and verify no further timers fire over 60s.
     watcher.stop();
@@ -860,7 +924,8 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
     for (let i = 0; i < 5; i += 1) {
       await Promise.resolve();
     }
-    expect(onPollCheck).toHaveBeenCalledTimes(2);
+    expect(onPollCheck).toHaveBeenCalledTimes(3);
+    expect(intervals[intervals.length - 1]).toBe(15_000);
 
     jest.useRealTimers();
   });

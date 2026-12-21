@@ -1,20 +1,25 @@
 import { EVENTS } from '@/constant/events';
 import eventBus from '@/eventBus';
+import {
+  AdaptivePollScheduler,
+  MAX_POLL_INTERVAL_MS,
+  MIN_POLL_INTERVAL_MS,
+} from './adaptivePollScheduler';
+
+export { MAX_POLL_INTERVAL_MS, MIN_POLL_INTERVAL_MS };
 
 const FOCUS_DEBOUNCE_MS = 3_000;
 const TX_COMPLETED_BURST_DELAYS_MS = [2_500, 6_000, 12_000];
-export const DEFAULT_POLL_INTERVAL_MS = 20_000;
-export const ZERO_TX_POLL_INTERVAL_MS = 45_000;
 
 export type HistoryWatcherCallbacks = {
   getActiveAddress: () => string | null;
   isUnlocked: () => boolean;
   isPollingEnabled: () => boolean;
-  hasZeroHistory: () => boolean;
   onPollCheck: () => Promise<boolean>;
   onFocusCheck: () => Promise<boolean>;
   onTxCompletedCheck: () => Promise<boolean>;
   onTxCompletedSignal?: (delaysMs: number[]) => void;
+  onPollIntervalChange?: (baseIntervalMs: number) => void;
   onCrossTabMessage: (message: unknown) => void;
   subscribeCrossTab: (handler: (message: unknown) => void) => () => void;
 };
@@ -26,9 +31,11 @@ const isDocumentVisible = () =>
  * Layer 1 Watcher:
  * Coordinates the 3 live triggers + cross-tab channel without touching assets:
  * 1) `EVENTS.TX_COMPLETED` (filtered to active address) -> 2.5s/6s/12s burst
- *    stopping immediately once a new tx is observed.
- * 2) `window focus` / `visibilitychange` (visible) -> 3s debounced check.
- * 3) Visible-only polling -> 20s (backs off to 45s for 0-tx addresses).
+ *    stopping immediately once a new tx is observed, and resets adaptive poll to 15s.
+ * 2) `window focus` / `visibilitychange` (visible) -> resets adaptive poll to 15s
+ *    and triggers a 3s debounced check.
+ * 3) Visible-only adaptive polling -> delegated to `AdaptivePollScheduler`
+ *    (15s–180s exponential backoff with address-recency seeding and +/-10% jitter).
  * 4) Cross-tab BroadcastChannel wakeups.
  */
 export class HistoryWatcher {
@@ -39,8 +46,14 @@ export class HistoryWatcher {
   private burstTimers: Array<ReturnType<typeof setTimeout>> = [];
   private burstGeneration = 0;
   private unsubCrossTab: (() => void) | null = null;
+  private readonly scheduler: AdaptivePollScheduler;
 
-  constructor(private readonly callbacks: HistoryWatcherCallbacks) {}
+  constructor(
+    private readonly callbacks: HistoryWatcherCallbacks,
+    scheduler?: AdaptivePollScheduler
+  ) {
+    this.scheduler = scheduler ?? new AdaptivePollScheduler();
+  }
 
   start() {
     if (this.started) {
@@ -62,6 +75,7 @@ export class HistoryWatcher {
       this.callbacks.onCrossTabMessage(message);
     });
 
+    this.emitPollInterval();
     this.scheduleNextPoll();
   }
 
@@ -84,6 +98,28 @@ export class HistoryWatcher {
     this.unsubCrossTab = null;
 
     this.clearTimers();
+    this.scheduler.reset();
+    this.emitPollInterval();
+  }
+
+  seedFromLastTxTime(lastTxTimeSec?: number | null) {
+    this.scheduler.seedFromLastTxTime(lastTxTimeSec);
+    this.emitPollInterval();
+    if (this.started) {
+      this.reschedulePoll();
+    }
+  }
+
+  notifyActivity() {
+    this.scheduler.recordActivity();
+    this.emitPollInterval();
+    if (this.started) {
+      this.reschedulePoll();
+    }
+  }
+
+  getCurrentPollIntervalMs(): number {
+    return this.scheduler.getCurrentBaseIntervalMs();
   }
 
   reschedulePoll() {
@@ -104,6 +140,12 @@ export class HistoryWatcher {
       clearTimeout(timer);
     }
     this.burstTimers = [];
+  }
+
+  private emitPollInterval() {
+    this.callbacks.onPollIntervalChange?.(
+      this.scheduler.getCurrentBaseIntervalMs()
+    );
   }
 
   private clearTimers() {
@@ -128,9 +170,7 @@ export class HistoryWatcher {
       this.pollTimer = null;
     }
     const gen = ++this.pollGeneration;
-    const delayMs = this.callbacks.hasZeroHistory()
-      ? ZERO_TX_POLL_INTERVAL_MS
-      : DEFAULT_POLL_INTERVAL_MS;
+    const delayMs = this.scheduler.getNextDelayMs();
 
     this.pollTimer = setTimeout(async () => {
       this.pollTimer = null;
@@ -142,11 +182,21 @@ export class HistoryWatcher {
         this.callbacks.isPollingEnabled() &&
         isDocumentVisible()
       ) {
+        let foundNew = false;
         try {
-          await this.callbacks.onPollCheck();
+          foundNew = await this.callbacks.onPollCheck();
         } catch {
-          // Coordinator records error trace; keep polling loop alive.
+          // Coordinator records error trace; treat transient failure as idle backoff.
         }
+        if (!this.started || gen !== this.pollGeneration) {
+          return;
+        }
+        if (foundNew) {
+          this.scheduler.recordActivity();
+        } else {
+          this.scheduler.recordNoNewTx();
+        }
+        this.emitPollInterval();
       }
       if (!this.started || gen !== this.pollGeneration) {
         return;
@@ -159,6 +209,8 @@ export class HistoryWatcher {
     if (!this.started || !this.callbacks.isUnlocked() || !isDocumentVisible()) {
       return;
     }
+    // User just returned to this tab: snap back to fast polling immediately.
+    this.notifyActivity();
     if (this.focusTimer) {
       clearTimeout(this.focusTimer);
     }
@@ -189,6 +241,7 @@ export class HistoryWatcher {
       return;
     }
 
+    this.notifyActivity();
     this.cancelBurst();
     const burstGen = this.burstGeneration;
     this.callbacks.onTxCompletedSignal?.(TX_COMPLETED_BURST_DELAYS_MS);
@@ -205,6 +258,7 @@ export class HistoryWatcher {
         try {
           const foundNew = await this.callbacks.onTxCompletedCheck();
           if (foundNew && burstGen === this.burstGeneration) {
+            this.notifyActivity();
             this.cancelBurst();
           }
         } catch {

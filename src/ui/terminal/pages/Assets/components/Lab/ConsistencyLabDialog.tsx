@@ -1,5 +1,4 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { RcIconCloseCC } from 'ui/assets/terminal';
 import type { BalanceCacheData } from '@/db/schema/balance';
 import { cn } from '@/ui/utils/cn';
@@ -47,6 +46,7 @@ export const ConsistencyLabDialog = ({
   balance,
   localEvmAssetsSum,
   pollingEnabled,
+  currentPollIntervalMs,
   isSyncing,
   lastCheckedAt,
   events,
@@ -62,6 +62,7 @@ export const ConsistencyLabDialog = ({
   balance: BalanceCacheData | null;
   localEvmAssetsSum: number;
   pollingEnabled: boolean;
+  currentPollIntervalMs: number;
   isSyncing: boolean;
   lastCheckedAt: number;
   events: ConsistencyEventRecord[];
@@ -72,7 +73,6 @@ export const ConsistencyLabDialog = ({
   onTogglePolling: () => void;
   onClose: () => void;
 }) => {
-  const { t } = useTranslation();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [logFilter, setLogFilter] = useState<'all' | 'changes'>('all');
 
@@ -105,7 +105,7 @@ export const ConsistencyLabDialog = ({
   return (
     <dialog
       ref={dialogRef}
-      aria-label={t('page.terminal.assets.syncLab')}
+      aria-label="Sync Lab"
       onClose={onClose}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
@@ -119,7 +119,7 @@ export const ConsistencyLabDialog = ({
         <div className="flex shrink-0 items-center justify-between gap-12 border-b border-solid border-term-line px-20 py-14">
           <div className="min-w-0">
             <h3 className="m-0 text-term-subtitle-17 font-bold text-term-title-1">
-              {t('page.terminal.assets.syncLab')}
+              Sync Lab
             </h3>
             <div className="mt-2 truncate font-mono text-term-tag-label text-term-text-foot">
               {address} · history:{capabilities.historyInDb ? 'DB' : 'Mem'} ·
@@ -130,7 +130,7 @@ export const ConsistencyLabDialog = ({
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            aria-label={t('page.terminal.assets.close')}
+            aria-label="Close"
             className="grid h-32 w-32 shrink-0 place-items-center rounded-term-element text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
           >
             <RcIconCloseCC className="h-18 w-18" />
@@ -146,7 +146,7 @@ export const ConsistencyLabDialog = ({
               onClick={onCheckNow}
               className="h-[32px] rounded-term-element border-0 bg-term-brand-default px-12 text-term-caption-2 font-bold text-white hover:opacity-90 disabled:opacity-50"
             >
-              {t('page.terminal.assets.checkNow')}
+              Check new tx
             </button>
             <button
               type="button"
@@ -154,30 +154,29 @@ export const ConsistencyLabDialog = ({
               onClick={onFullRefresh}
               className="h-[32px] rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-12 text-term-caption-2 font-medium text-term-title-1 hover:border-term-brand-disable disabled:opacity-50"
             >
-              {t('page.terminal.assets.fullRefresh')}
+              Full refresh
             </button>
             <button
               type="button"
               onClick={onTogglePolling}
+              title="Adaptive backoff 15s – 180s"
               className={cn(
-                'h-[32px] rounded-term-element border border-solid px-12 text-term-caption-2 font-medium',
+                'h-[32px] rounded-term-element border border-solid px-12 text-term-caption-2 font-medium tabular-nums',
                 pollingEnabled
                   ? 'border-term-green-disable bg-term-green-bg-1 text-term-green-default'
                   : 'border-term-line-card-sm bg-term-card-bg-small text-term-text-foot'
               )}
             >
               {pollingEnabled
-                ? t('page.terminal.assets.autoPollOn')
-                : t('page.terminal.assets.autoPollOff')}
+                ? `Auto poll: ON (${Math.round(currentPollIntervalMs / 1000)}s)`
+                : 'Auto poll: OFF'}
             </button>
             <button
               type="button"
               onClick={onToggleFilterScam}
               className="h-[32px] rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-10 text-term-caption-1 text-term-text-body hover:text-term-title-1"
             >
-              {isFilterScam
-                ? t('page.terminal.assets.hideScam')
-                : t('page.terminal.assets.showAll')}
+              {isFilterScam ? 'Hide scam' : 'Show all'}
             </button>
             {lastCheckedAt > 0 ? (
               <span className="ml-auto text-term-tag-label text-term-text-foot tabular-nums">
@@ -189,7 +188,7 @@ export const ConsistencyLabDialog = ({
           <div className="grid grid-cols-4 gap-8 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small p-10 tabular-nums">
             <div>
               <div className="text-term-tag-label text-term-text-foot">
-                {t('page.terminal.assets.diagnosticApiBalance')}
+                API EVM balance
               </div>
               <div className="mt-2 text-term-body-14 font-bold text-term-title-1">
                 {formatUsdValue(apiEvmBalance)}
@@ -197,7 +196,7 @@ export const ConsistencyLabDialog = ({
             </div>
             <div>
               <div className="text-term-tag-label text-term-text-foot">
-                {t('page.terminal.assets.diagnosticLocalSum')}
+                Local Tokens + DeFi
               </div>
               <div className="mt-2 text-term-body-14 font-bold text-term-title-1">
                 {formatUsdValue(localEvmAssetsSum)}
@@ -205,7 +204,7 @@ export const ConsistencyLabDialog = ({
             </div>
             <div>
               <div className="text-term-tag-label text-term-text-foot">
-                {t('page.terminal.assets.diagnosticDelta')}
+                Diff
               </div>
               <div
                 className={cn(
@@ -221,7 +220,7 @@ export const ConsistencyLabDialog = ({
             </div>
             <div>
               <div className="text-term-tag-label text-term-text-foot">
-                {t('page.terminal.assets.diagnosticAppChain')}
+                AppChain
               </div>
               <div className="mt-2 text-term-body-14 font-bold text-term-text-body">
                 {formatUsdValue(appChainBalance)}

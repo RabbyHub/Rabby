@@ -7,6 +7,7 @@ import type { BalanceCacheData } from '@/db/schema/balance';
 import type { TxHistoryItemRow } from '@/db/schema/history';
 import type { CurvePointCollection } from '@/background/service/preference';
 import { compareHistoryNewestFirst } from '@/db/services/historyDbService';
+import { MIN_POLL_INTERVAL_MS } from '../ingestion/adaptivePollScheduler';
 import type {
   AccountSessionKey,
   ConsistencyEventRecord,
@@ -64,6 +65,7 @@ const createEmptyMemorySession = (): MemorySessionData => ({
 export type ConsistencyStoreState = {
   activeSessionKey: AccountSessionKey | null;
   pollingEnabled: boolean;
+  currentPollIntervalMs: number;
   isBootstrapping: boolean;
   isSyncingHistory: boolean;
   lastCheckedAt: number;
@@ -82,6 +84,7 @@ export type ConsistencyStoreState = {
 
   setActiveSession: (sessionKey: AccountSessionKey | null) => void;
   setPollingEnabled: (enabled: boolean) => void;
+  setCurrentPollIntervalMs: (intervalMs: number) => void;
   setBootstrapping: (loading: boolean) => void;
   setSyncingHistory: (syncing: boolean) => void;
   setLastCheckedAt: (timestamp: number) => void;
@@ -139,6 +142,7 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
   (set, get) => ({
     activeSessionKey: null,
     pollingEnabled: true,
+    currentPollIntervalMs: MIN_POLL_INTERVAL_MS,
     isBootstrapping: false,
     isSyncingHistory: false,
     lastCheckedAt: 0,
@@ -156,6 +160,7 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
         }
         return {
           activeSessionKey: sessionKey,
+          currentPollIntervalMs: MIN_POLL_INTERVAL_MS,
           isBootstrapping: false,
           isSyncingHistory: false,
           lastCheckedAt: 0,
@@ -167,6 +172,12 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
       }),
 
     setPollingEnabled: (enabled) => set({ pollingEnabled: enabled }),
+    setCurrentPollIntervalMs: (intervalMs) =>
+      set((state) =>
+        state.currentPollIntervalMs === intervalMs
+          ? state
+          : { currentPollIntervalMs: intervalMs }
+      ),
     setBootstrapping: (loading) => set({ isBootstrapping: loading }),
     setSyncingHistory: (syncing) => set({ isSyncingHistory: syncing }),
     setLastCheckedAt: (timestamp) => set({ lastCheckedAt: timestamp }),
@@ -428,6 +439,7 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
     clearSession: () =>
       set({
         activeSessionKey: null,
+        currentPollIntervalMs: MIN_POLL_INTERVAL_MS,
         isBootstrapping: false,
         isSyncingHistory: false,
         lastCheckedAt: 0,

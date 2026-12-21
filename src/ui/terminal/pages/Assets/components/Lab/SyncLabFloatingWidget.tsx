@@ -1,5 +1,4 @@
 import React, { memo, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 import type { BalanceCacheData } from '@/db/schema/balance';
 import { cn } from '@/ui/utils/cn';
@@ -46,11 +45,11 @@ export const SyncLabFloatingWidget = memo(
     onFullRefresh: () => void;
     onTogglePolling: () => void;
   }) => {
-    const { t } = useTranslation();
     const [open, setOpen] = useState(false);
 
     const {
       pollingEnabled,
+      currentPollIntervalMs,
       isBootstrapping,
       isSyncingHistory,
       lastCheckedAt,
@@ -58,6 +57,7 @@ export const SyncLabFloatingWidget = memo(
     } = useConsistencyStore(
       useShallow((state) => ({
         pollingEnabled: state.pollingEnabled,
+        currentPollIntervalMs: state.currentPollIntervalMs,
         isBootstrapping: state.isBootstrapping,
         isSyncingHistory: state.isSyncingHistory,
         lastCheckedAt: state.lastCheckedAt,
@@ -80,8 +80,8 @@ export const SyncLabFloatingWidget = memo(
         <button
           type="button"
           onClick={() => setOpen(true)}
-          title={t('page.terminal.assets.syncLab')}
-          aria-label={t('page.terminal.assets.syncLab')}
+          title="Sync Lab"
+          aria-label="Sync Lab"
           aria-haspopup="dialog"
           className="fixed right-[100px] bottom-[100px] z-30 grid h-[34px] w-[34px] cursor-pointer place-items-center rounded-full border border-solid border-term-line-card-sm bg-term-card-bg-large font-term text-term-text-body shadow-lg transition-all hover:scale-105 hover:border-term-brand-disable hover:bg-term-card-bg-medium hover:text-term-title-1"
         >
@@ -110,6 +110,7 @@ export const SyncLabFloatingWidget = memo(
             balance={balance}
             localEvmAssetsSum={localEvmAssetsSum}
             pollingEnabled={pollingEnabled}
+            currentPollIntervalMs={currentPollIntervalMs}
             isSyncing={isSyncing}
             lastCheckedAt={lastCheckedAt}
             events={events}
