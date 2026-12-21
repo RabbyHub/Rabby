@@ -135,11 +135,7 @@ export function parseTypedDataDescription(
   };
 }
 
-export const TypedDataSummary = ({
-  description,
-}: {
-  description?: string;
-}) => {
+export const TypedDataSummary = ({ description }: { description?: string }) => {
   const { t } = useTranslation();
   if (!description) return null;
 

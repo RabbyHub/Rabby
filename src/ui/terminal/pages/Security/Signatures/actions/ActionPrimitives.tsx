@@ -256,9 +256,7 @@ export const ProtocolSubCard: React.FC<{
           }
         />
       )}
-      {rank != null && (
-        <ActionRow label="Popularity rank" value={`#${rank}`} />
-      )}
+      {rank != null && <ActionRow label="Popularity rank" value={`#${rank}`} />}
       {bornAt != null && bornAt > 0 && (
         <ActionRow
           label="Deployed"

@@ -299,9 +299,10 @@ const RequestBrowser = ({ search }: { search: string }) => {
   const [busy, setBusy] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const [allowlistOpen, setAllowlistOpen] = useState(false);
-  const [allowlistConfig, setAllowlistConfig] = useState<
-    TerminalAllowlistConfig
-  >();
+  const [
+    allowlistConfig,
+    setAllowlistConfig,
+  ] = useState<TerminalAllowlistConfig>();
 
   const openAllowlist = async () => {
     try {
@@ -397,7 +398,8 @@ const RequestBrowser = ({ search }: { search: string }) => {
             className="ml-12 cursor-pointer text-term-blue-default"
             onClick={() => {
               setError(undefined);
-              if (handoffId !== null) navigate({ search: '' }, { replace: true });
+              if (handoffId !== null)
+                navigate({ search: '' }, { replace: true });
               else setRefresh((n) => n + 1);
             }}
           >
@@ -490,7 +492,10 @@ const RequestBrowser = ({ search }: { search: string }) => {
 
   return (
     <section
-      className={cn(card, 'flex flex-col text-term-body-14 text-term-text-body')}
+      className={cn(
+        card,
+        'flex flex-col text-term-body-14 text-term-text-body'
+      )}
     >
       <header className="flex flex-wrap items-center justify-between gap-12 px-16 py-12">
         <div

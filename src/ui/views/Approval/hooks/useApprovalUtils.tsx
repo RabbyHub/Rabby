@@ -43,9 +43,7 @@ export const ApprovalUtilsProvider = ({
       const opened = await onOpenTerminal().catch(() => false);
       if (!opened) {
         setTransferringTerminal(false);
-        message.error(
-          t('page.terminal.security.signaturesPage.handoffFailed')
-        );
+        message.error(t('page.terminal.security.signaturesPage.handoffFailed'));
       }
     };
   }, [onOpenTerminal, t]);

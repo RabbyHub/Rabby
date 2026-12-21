@@ -118,7 +118,7 @@ export function useParsedSigningAction(
 
           const multi = response.action?.type === 'multi_actions';
           const actionItems: TypeDataActionItem[] = multi
-            ? ((response.action?.data as unknown as TypeDataActionItem[]) ?? [])
+            ? ((response.action?.data as unknown) as TypeDataActionItem[]) ?? []
             : response.action
             ? [response.action as TypeDataActionItem]
             : [];
@@ -251,7 +251,7 @@ export function useParsedSigningAction(
 
           const rawActions =
             parseTxRes?.action?.type === 'multi_actions'
-              ? ((parseTxRes.action.data as any[]) ?? [])
+              ? (parseTxRes.action.data as any[]) ?? []
               : parseTxRes?.action
               ? [parseTxRes.action]
               : [];

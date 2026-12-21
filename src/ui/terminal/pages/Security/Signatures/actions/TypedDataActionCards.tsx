@@ -83,7 +83,9 @@ function formatTokenBalance(token?: TokenItem | null): string | undefined {
   return formatTokenAmount(token.amount);
 }
 
-function extractRawMeta(rawJson: string): {
+function extractRawMeta(
+  rawJson: string
+): {
   primaryType?: string;
   verifyingContract?: string;
 } {
@@ -349,10 +351,7 @@ const TypedDataActionBody: React.FC<{
             const matchedToken = balanceMap.get(token.id);
             const balanceText = formatTokenBalance(matchedToken);
             return (
-              <div
-                key={`${token.id}-${idx}`}
-                className="flex flex-col gap-6"
-              >
+              <div key={`${token.id}-${idx}`} className="flex flex-col gap-6">
                 <ActionRow
                   label={idx === 0 ? 'Approve tokens' : ''}
                   value={
@@ -468,10 +467,7 @@ const TypedDataActionBody: React.FC<{
           />
         )}
         {req.id && (
-          <ActionRow
-            label="List on"
-            value={<AddressChip address={req.id} />}
-          />
+          <ActionRow label="List on" value={<AddressChip address={req.id} />} />
         )}
         <ProtocolSubCard
           protocol={req.protocol}
@@ -544,10 +540,7 @@ const TypedDataActionBody: React.FC<{
     return (
       <>
         <ChainRow chainId={effectiveChainId} />
-        <ActionRow
-          label="List NFT"
-          value={<NftChip nft={sell.pay_nft} />}
-        />
+        <ActionRow label="List NFT" value={<NftChip nft={sell.pay_nft} />} />
         <ActionRow
           label="Receive token"
           value={
@@ -699,8 +692,7 @@ const TypedDataActionBody: React.FC<{
 
   if (data.contractCall) {
     const req = (requireData || {}) as Partial<ContractRequireData>;
-    const contractAddr =
-      req.id || data.contractId || rawMeta.verifyingContract;
+    const contractAddr = req.id || data.contractId || rawMeta.verifyingContract;
 
     return (
       <>
@@ -717,10 +709,7 @@ const TypedDataActionBody: React.FC<{
           bornAt={req.bornAt}
           rank={req.rank}
         />
-        <ActionRow
-          label="Operation"
-          value={rawMeta.primaryType || '-'}
-        />
+        <ActionRow label="Operation" value={rawMeta.primaryType || '-'} />
       </>
     );
   }

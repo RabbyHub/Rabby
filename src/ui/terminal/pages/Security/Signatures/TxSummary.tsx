@@ -4,8 +4,7 @@ import { cn } from '@/ui/utils/cn';
 
 const key = 'page.terminal.security.signaturesPage.txData';
 
-const TX_DESCRIPTION_RE =
-  /^((?:0x[0-9a-fA-F]+|\d+)) wei to (0x[0-9a-fA-F]{40})(?: · nonce (\d+))?(?: · max fee per gas ((?:0x[0-9a-fA-F]+|\d+)) wei)?(?: · data (0x[0-9a-fA-F]*))?$/;
+const TX_DESCRIPTION_RE = /^((?:0x[0-9a-fA-F]+|\d+)) wei to (0x[0-9a-fA-F]{40})(?: · nonce (\d+))?(?: · max fee per gas ((?:0x[0-9a-fA-F]+|\d+)) wei)?(?: · data (0x[0-9a-fA-F]*))?$/;
 
 const MAX_UINT256_WORD = 'f'.repeat(64);
 const ADDRESS_WORD_RE = /^0{24}(?!0{16})[0-9a-fA-F]{40}$/;
@@ -49,10 +48,7 @@ function formatUnits(rawQuantity: string, decimals: number): string {
   }
 }
 
-function parseCalldataWord(
-  rawWord: string,
-  index: number
-): ParsedCalldataWord {
+function parseCalldataWord(rawWord: string, index: number): ParsedCalldataWord {
   const lower = rawWord.toLowerCase();
   if (lower === MAX_UINT256_WORD) {
     return {

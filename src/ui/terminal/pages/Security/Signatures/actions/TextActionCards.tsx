@@ -25,7 +25,9 @@ export interface TextActionCardsProps {
   chainId: number;
 }
 
-function decodeHexMessage(message: string): {
+function decodeHexMessage(
+  message: string
+): {
   decoded: string | null;
   isHex: boolean;
 } {
@@ -191,10 +193,9 @@ const SignMessageCard: React.FC<{ message: string }> = ({ message }) => {
   const [copied, setCopied] = useState(false);
   const [showRawHex, setShowRawHex] = useState(false);
 
-  const { decoded, isHex } = useMemo(
-    () => decodeHexMessage(message),
-    [message]
-  );
+  const { decoded, isHex } = useMemo(() => decodeHexMessage(message), [
+    message,
+  ]);
   const hasDecodedPreview = isHex && decoded !== null;
   const displayText = hasDecodedPreview ? decoded : message;
 

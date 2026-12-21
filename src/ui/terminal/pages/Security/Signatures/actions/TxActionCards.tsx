@@ -203,8 +203,13 @@ function renderTxActionBody(
   // 1. Swap / Bridge / Wrap / Liquidity / Order actions
   if (data.swap) {
     const req = (requireData || {}) as Partial<SwapRequireData>;
-    const { payToken, receiveToken, minReceive, slippageTolerance, receiver } =
-      data.swap;
+    const {
+      payToken,
+      receiveToken,
+      minReceive,
+      slippageTolerance,
+      receiver,
+    } = data.swap;
     const minReceiveAmount =
       minReceive?.amount ?? receiveToken?.min_amount ?? receiveToken?.amount;
     return (
@@ -751,9 +756,7 @@ function renderTxActionBody(
         <ChainRow chainId={chainId} />
         <ActionRow
           label="Revoke token"
-          value={
-            <TokenChip logo={token.logo_url} symbol={getSymbol(token)} />
-          }
+          value={<TokenChip logo={token.logo_url} symbol={getSymbol(token)} />}
         />
         <ActionRow
           label="Revoke from"
@@ -778,9 +781,7 @@ function renderTxActionBody(
         <ChainRow chainId={chainId} />
         <ActionRow
           label="Revoke token"
-          value={
-            <TokenChip logo={token.logo_url} symbol={getSymbol(token)} />
-          }
+          value={<TokenChip logo={token.logo_url} symbol={getSymbol(token)} />}
         />
         <ActionRow
           label="Revoke from"
@@ -798,7 +799,8 @@ function renderTxActionBody(
   }
 
   if (data.permit2BatchRevokeToken) {
-    const reqMap = (requireData || {}) as Partial<BatchRevokePermit2RequireData>;
+    const reqMap = (requireData ||
+      {}) as Partial<BatchRevokePermit2RequireData>;
     const grouped: Record<string, RevokeTokenApproveAction['token'][]> = {};
     for (const item of data.permit2BatchRevokeToken.revoke_list || []) {
       if (!grouped[item.spender]) {
@@ -1010,7 +1012,10 @@ function renderTxActionBody(
             value={`${nativePay} ${req.nativeTokenSymbol || ''}`.trim()}
           />
         )}
-        <ReceiverRow receiver={data.common.receiver} sender={data.common.from} />
+        <ReceiverRow
+          receiver={data.common.receiver}
+          sender={data.common.from}
+        />
         <ProtocolSubCard
           protocol={req.protocol}
           interacted={req.hasInteraction}
@@ -1092,8 +1097,7 @@ export const TxActionCards: React.FC<TxActionCardsProps> = ({
         </ActionCard>
       ) : (
         actions.map((item, idx) => {
-          const title =
-            getActionTypeText(item.data) || 'Contract Interaction';
+          const title = getActionTypeText(item.data) || 'Contract Interaction';
           return (
             <ActionCard
               key={`${title}-${idx}`}
