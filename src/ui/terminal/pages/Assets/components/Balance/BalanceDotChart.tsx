@@ -15,6 +15,8 @@ const SVG_HEIGHT = 96;
 const PAD_X = 6;
 const PAD_Y = 12;
 const TARGET_SAMPLES = 96;
+const MIN_Y_SPAN_RATIO = 0.1;
+const Y_RANGE_PADDING_MULTIPLIER = 1.16;
 
 const formatShortTime = (timestampSec: number) => {
   const date = new Date(timestampSec * 1000);
@@ -50,9 +52,18 @@ export const BalanceDotChart = ({
     );
 
     const values = sampled.map((p) => p.value);
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    const span = max - min;
+    const rawMin = Math.min(...values);
+    const rawMax = Math.max(...values);
+    const rawSpan = rawMax - rawMin;
+    const mid = (rawMin + rawMax) / 2;
+    // Enforce a minimum 10% relative Y-axis span so tiny fluctuations (e.g. +1%)
+    // don't stretch across the full chart height, while larger swings scale cleanly.
+    const minSpanFloor = Math.abs(mid) * MIN_Y_SPAN_RATIO;
+    const effectiveSpan = Math.max(
+      rawSpan * Y_RANGE_PADDING_MULTIPLIER,
+      minSpanFloor
+    );
+    const domainMin = mid - effectiveSpan / 2;
     const usableW = SVG_WIDTH - PAD_X * 2;
     const usableH = SVG_HEIGHT - PAD_Y * 2;
 
@@ -62,7 +73,9 @@ export const BalanceDotChart = ({
       const direction: DotSample['direction'] =
         Math.abs(diff) < 1e-6 ? 'flat' : diff > 0 ? 'up' : 'down';
       const ratioX = sampled.length > 1 ? idx / (sampled.length - 1) : 0.5;
-      const ratioY = span > 1e-6 ? (pt.value - min) / span : 0.5;
+      const rawRatioY =
+        effectiveSpan > 1e-6 ? (pt.value - domainMin) / effectiveSpan : 0.5;
+      const ratioY = Math.max(0, Math.min(1, rawRatioY));
       return {
         x: PAD_X + ratioX * usableW,
         y: PAD_Y + (1 - ratioY) * usableH,
