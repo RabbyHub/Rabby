@@ -138,7 +138,8 @@
           "perpsPositions_other": "{{count}} 个持仓",
           "dragTip": "长按以重新排序",
           "convertDust": "小额资产归集",
-          "staking": "质押"
+          "staking": "质押",
+          "terminal": "安全终端"
         },
         "comingSoon": "即将推出",
         "soon": "即将推出",
@@ -4655,6 +4656,164 @@
       "selectAll": "全选",
       "approvalsCount": "{{count}} 项授权",
       "approvalsCount_one": "{{count}} 项授权"
+    },
+    "terminal": {
+      "brand": "安全终端",
+      "addressSwitcher": {
+        "label": "切换地址",
+        "trigger": "切换地址，当前为 {{name}}",
+        "pin": "置顶 {{name}}",
+        "unpin": "取消置顶 {{name}}"
+      },
+      "network": {
+        "trigger": "切换网络，当前为 {{name}}",
+        "title": "选择网络",
+        "order": "网络排序",
+        "popularity": "按热度",
+        "balance": "按资产余额",
+        "close": "关闭网络选择器",
+        "search": "搜索网络名称或链 ID",
+        "noResults": "没有匹配的网络",
+        "pin": "置顶 {{name}}",
+        "unpin": "取消置顶 {{name}}"
+      },
+      "nav": {
+        "label": "钱包主导航",
+        "assets": "资产",
+        "trade": "交易",
+        "perps": "永续合约",
+        "security": "安全",
+        "dapps": "网站",
+        "more": "更多",
+        "addAddress": "添加地址",
+        "deposit": "充值"
+      },
+      "mark": {
+        "title": "防伪标识",
+        "description": "仿冒网站无法显示此标识。如果标识缺失或不一致，请离开此页面。",
+        "close": "关闭",
+        "phrase": "防伪短语",
+        "phrasePlaceholder": "选填，最多 {{count}} 个字符",
+        "shape": "标识形状",
+        "tone": "标识颜色",
+        "save": "保存标识",
+        "saveFailed": "保存失败，请重试。",
+        "openFromToolbar": "请从浏览器工具栏打开 Rabby 核对此标识。",
+        "shapes": {
+          "pentagon": "五边形",
+          "diamond": "菱形",
+          "circle": "圆形",
+          "triangle": "三角形",
+          "square": "正方形",
+          "star": "星形"
+        },
+        "tones": {
+          "purple": "紫色",
+          "blue": "蓝色",
+          "green": "绿色",
+          "orange": "橙色",
+          "pink": "粉色",
+          "teal": "青色"
+        }
+      },
+      "assets": {
+        "balance": "总余额",
+        "shortcuts": "快捷入口",
+        "tokens": "代币与 DeFi",
+        "history": "交易历史"
+      },
+      "dapps": {
+        "directory": "网站目录",
+        "search": "搜索网站",
+        "collapse": "收起网站列表",
+        "expand": "展开网站列表",
+        "pinned": "已置顶",
+        "pin": "置顶 {{name}}",
+        "unpin": "取消置顶 {{name}}",
+        "noResults": "没有匹配的网站",
+        "categories": {
+          "swapsBridges": "兑换与跨链",
+          "stakingLending": "质押与借贷",
+          "liquidityPools": "流动性池",
+          "assetManagement": "资产管理",
+          "paymentsStreaming": "支付与流支付",
+          "yieldMarkets": "收益市场",
+          "approvalsSecurity": "授权与安全",
+          "nftMarketplaces": "NFT 市场",
+          "identityCredentials": "身份与凭证"
+        },
+        "details": "网站详情",
+        "guardMode": "安全模式",
+        "signatures": "签名请求",
+        "signaturesPlaceholder": "此网站发起的签名请求会显示在这里。",
+        "close": "关闭 {{name}}",
+        "frameTitle": "{{name}} 网站",
+        "siteSwitch": "{{name}} 的地址和网络",
+        "overview": {
+          "description": "从列表中选择网站，在隔离框架中打开。",
+          "domainTitle": "核对域名",
+          "domainBody": "第一个标签页显示网站域名。安全模式会显示框架内页面的来源。",
+          "restrictionsTitle": "禁止弹窗和重定向",
+          "restrictionsBody": "框架无法打开新窗口，也无法将当前标签页跳转到其他页面。"
+        },
+        "facts": {
+          "origin": "嵌入页面来源",
+          "isolation": "隔离方式",
+          "isolationValue": "隔离沙箱",
+          "newWindows": "打开新窗口",
+          "redirects": "重定向当前标签页",
+          "blocked": "已阻止",
+          "category": "分类",
+          "url": "网站网址",
+          "open": "打开官网"
+        }
+      },
+      "trade": {
+        "label": "交易工具",
+        "swap": "兑换",
+        "bridge": "跨链",
+        "dust": "小额资产兑换",
+        "wrap": "包装"
+      },
+      "security": {
+        "label": "安全工具",
+        "signatures": "签名请求",
+        "transferSettings": "转账设置",
+        "approvals": "授权管理",
+        "delegations": "EIP-7702 委托",
+        "quantumMigration": "抗量子迁移"
+      },
+      "more": {
+        "label": "功能目录",
+        "settings": "设置",
+        "addWallet": "添加钱包",
+        "addresses": "地址管理",
+        "multisig": "Safe 多签",
+        "gasAccount": "Gas Account",
+        "autoLock": "自动锁定时间",
+        "changePassword": "修改密码",
+        "language": "语言",
+        "currency": "显示货币",
+        "support": "联系支持",
+        "connectedSites": "已连接的网站",
+        "networks": "支持的网络",
+        "preferences": "插件偏好"
+      },
+      "gas": {
+        "topUp": "充值",
+        "withdraw": "提取余额",
+        "paying": "支付代币",
+        "amount": "充值金额（美元）",
+        "records": "记录",
+        "select": "选择支付代币",
+        "unsupported": "不支持充值",
+        "available": "可提取余额",
+        "receiveNetwork": "接收网络",
+        "arrivalAfterFee": "扣除 {{fee}} 网络费后，预计到账 {{amount}}",
+        "pending": "处理中",
+        "login": "登录 Gas Account",
+        "locked": "请解锁 Rabby 后使用 Gas Account"
+      }
     }
   },
   "component": {

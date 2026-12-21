@@ -1,3 +1,6 @@
+import { GasAccountRefreshIdProvider } from '@/ui/views/GasAccount/hooks/context';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from '@/ui/query';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HashRouter, Redirect, Route, Switch } from 'react-router-dom';
@@ -10,6 +13,7 @@ import { SectionTabs } from './layout/SectionTabs';
 import { TerminalLayout } from './layout/TerminalLayout';
 import {
   DEFAULT_PATH,
+  GAS_ACCOUNT_PATH,
   MORE_PATH,
   MORE_PAGES,
   PRIMARY_NAV,
@@ -52,39 +56,44 @@ const walletController = (wallet as unknown) as WalletController;
 
 export const App = () => (
   <TerminalAntdProvider>
-    <WalletProvider wallet={walletController}>
-      <HashRouter>
-        <TerminalLayout>
-          <Switch>
-            {PRIMARY_NAV.map((section) => (
-              <Route key={section.path} path={section.path}>
-                {section.tabs ? (
-                  <PageContainer className="pt-12 pb-24">
-                    <SectionTabs
-                      labelKey={section.tabs.labelKey}
-                      pages={section.tabs.pages}
-                    />
-                    <PageSwitch pages={section.tabs.pages} />
-                  </PageContainer>
-                ) : (
-                  // A single page fills the window's height, so its rows
-                  // can size to it.
-                  <PageContainer className="flex min-h-full flex-col py-20">
-                    <RoutePage page={section} />
-                  </PageContainer>
-                )}
+    <QueryClientProvider client={queryClient}>
+      <WalletProvider wallet={walletController}>
+        <HashRouter>
+          <TerminalLayout>
+            <Switch>
+              {PRIMARY_NAV.map((section) => (
+                <Route key={section.path} path={section.path}>
+                  {section.tabs ? (
+                    <PageContainer className="pt-12 pb-24">
+                      <SectionTabs
+                        labelKey={section.tabs.labelKey}
+                        pages={section.tabs.pages}
+                      />
+                      <PageSwitch pages={section.tabs.pages} />
+                    </PageContainer>
+                  ) : (
+                    // A single page fills the window's height, so its rows
+                    // can size to it.
+                    <PageContainer className="flex min-h-full flex-col py-20">
+                      <RoutePage page={section} />
+                    </PageContainer>
+                  )}
+                </Route>
+              ))}
+              <Redirect exact from="/more/gas-top-up" to={GAS_ACCOUNT_PATH} />
+              <Route path={MORE_PATH}>
+                <PageContainer className="grid grid-cols-[clamp(214px,22%,286px)_minmax(0,1fr)] items-start gap-[18px] py-24 max-[760px]:grid-cols-1">
+                  <GasAccountRefreshIdProvider>
+                    <MoreSidebar />
+                    <PageSwitch pages={MORE_PAGES} />
+                  </GasAccountRefreshIdProvider>
+                </PageContainer>
               </Route>
-            ))}
-            <Route path={MORE_PATH}>
-              <PageContainer className="grid grid-cols-[clamp(214px,22%,286px)_minmax(0,1fr)] items-start gap-[18px] py-24">
-                <MoreSidebar />
-                <PageSwitch pages={MORE_PAGES} />
-              </PageContainer>
-            </Route>
-            <Redirect to={DEFAULT_PATH} />
-          </Switch>
-        </TerminalLayout>
-      </HashRouter>
-    </WalletProvider>
+              <Redirect to={DEFAULT_PATH} />
+            </Switch>
+          </TerminalLayout>
+        </HashRouter>
+      </WalletProvider>
+    </QueryClientProvider>
   </TerminalAntdProvider>
 );

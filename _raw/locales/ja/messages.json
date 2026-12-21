@@ -1166,7 +1166,8 @@
           "perpsPositions_one": "{{count}} ポジション",
           "dragTip": "長押しで並び替え",
           "convertDust": "ダストを変換",
-          "staking": "ステーキング"
+          "staking": "ステーキング",
+          "terminal": "セキュアターミナル"
         },
         "comingSoon": "近日公開",
         "soon": "まもなく",
@@ -4608,6 +4609,164 @@
       "selectAll": "すべて選択",
       "approvalsCount": "{{count}} 件の承認",
       "approvalsCount_one": "{{count}} 件の承認"
+    },
+    "terminal": {
+      "brand": "セキュアターミナル",
+      "addressSwitcher": {
+        "label": "アドレスを切り替え",
+        "trigger": "アドレスを切り替え、現在は {{name}}",
+        "pin": "{{name}} を固定",
+        "unpin": "{{name}} の固定を解除"
+      },
+      "network": {
+        "trigger": "ネットワークを切り替え、現在は {{name}}",
+        "title": "ネットワークを選択",
+        "order": "ネットワークの並び順",
+        "popularity": "人気順",
+        "balance": "資産残高順",
+        "close": "ネットワーク選択を閉じる",
+        "search": "ネットワーク名またはチェーン ID で検索",
+        "noResults": "一致するネットワークはありません",
+        "pin": "{{name}} を固定",
+        "unpin": "{{name}} の固定を解除"
+      },
+      "nav": {
+        "label": "ウォレットメニュー",
+        "assets": "資産",
+        "trade": "取引",
+        "perps": "無期限先物",
+        "security": "セキュリティ",
+        "dapps": "サイト",
+        "more": "その他",
+        "addAddress": "アドレスを追加",
+        "deposit": "入金"
+      },
+      "mark": {
+        "title": "フィッシング防止マーク",
+        "description": "偽サイトはこのマークを表示できません。マークがない場合や異なる場合はページを離れてください。",
+        "close": "閉じる",
+        "phrase": "マークのフレーズ",
+        "phrasePlaceholder": "任意、最大 {{count}} 文字",
+        "shape": "マークの形",
+        "tone": "マークの色",
+        "save": "マークを保存",
+        "saveFailed": "保存できませんでした。もう一度お試しください。",
+        "openFromToolbar": "ブラウザのツールバーから Rabby を開いてマークを確認してください。",
+        "shapes": {
+          "pentagon": "五角形",
+          "diamond": "ひし形",
+          "circle": "円",
+          "triangle": "三角形",
+          "square": "正方形",
+          "star": "星"
+        },
+        "tones": {
+          "purple": "紫",
+          "blue": "青",
+          "green": "緑",
+          "orange": "オレンジ",
+          "pink": "ピンク",
+          "teal": "青緑"
+        }
+      },
+      "assets": {
+        "balance": "総残高",
+        "shortcuts": "ショートカット",
+        "tokens": "トークンと DeFi",
+        "history": "取引履歴"
+      },
+      "dapps": {
+        "directory": "サイト一覧",
+        "search": "サイトを検索",
+        "collapse": "サイト一覧を折りたたむ",
+        "expand": "サイト一覧を展開",
+        "pinned": "固定済み",
+        "pin": "{{name}} を固定",
+        "unpin": "{{name}} の固定を解除",
+        "noResults": "一致するサイトはありません",
+        "categories": {
+          "swapsBridges": "スワップとブリッジ",
+          "stakingLending": "ステーキングとレンディング",
+          "liquidityPools": "流動性プール",
+          "assetManagement": "資産管理",
+          "paymentsStreaming": "決済とストリーミング送金",
+          "yieldMarkets": "利回り市場",
+          "approvalsSecurity": "承認とセキュリティ",
+          "nftMarketplaces": "NFT マーケット",
+          "identityCredentials": "本人確認と証明書"
+        },
+        "details": "サイトの詳細",
+        "guardMode": "保護モード",
+        "signatures": "署名リクエスト",
+        "signaturesPlaceholder": "このサイトからの署名リクエストがここに表示されます。",
+        "close": "{{name}} を閉じる",
+        "frameTitle": "{{name}} のサイト",
+        "siteSwitch": "{{name}} のアドレスとネットワーク",
+        "overview": {
+          "description": "一覧からサイトを選択して隔離フレームで開きます。",
+          "domainTitle": "ドメインを確認",
+          "domainBody": "最初のタブにはサイトのドメインが表示されます。保護モードではフレーム内のページのオリジンも表示されます。",
+          "restrictionsTitle": "ポップアップとリダイレクトを禁止",
+          "restrictionsBody": "フレームは新しいウィンドウを開いたり、このタブを別のページに移動したりできません。"
+        },
+        "facts": {
+          "origin": "埋め込み元",
+          "isolation": "隔離",
+          "isolationValue": "隔離されたサンドボックス",
+          "newWindows": "新しいウィンドウを開く",
+          "redirects": "このタブをリダイレクト",
+          "blocked": "ブロック済み",
+          "category": "カテゴリ",
+          "url": "サイト URL",
+          "open": "公式サイトを開く"
+        }
+      },
+      "trade": {
+        "label": "取引ツール",
+        "swap": "スワップ",
+        "bridge": "ブリッジ",
+        "dust": "少額資産の変換",
+        "wrap": "ラップ"
+      },
+      "security": {
+        "label": "セキュリティツール",
+        "signatures": "署名リクエスト",
+        "transferSettings": "送金設定",
+        "approvals": "承認",
+        "delegations": "EIP-7702 委任",
+        "quantumMigration": "耐量子暗号への移行"
+      },
+      "more": {
+        "label": "ツール一覧",
+        "settings": "設定",
+        "addWallet": "ウォレットを追加",
+        "addresses": "アドレス管理",
+        "multisig": "Safe マルチシグ",
+        "gasAccount": "Gas Account",
+        "autoLock": "自動ロック時間",
+        "changePassword": "パスワードを変更",
+        "language": "言語",
+        "currency": "表示通貨",
+        "support": "サポートに連絡",
+        "connectedSites": "接続済みサイト",
+        "networks": "対応ネットワーク",
+        "preferences": "拡張機能の設定"
+      },
+      "gas": {
+        "topUp": "チャージ",
+        "withdraw": "残高を引き出す",
+        "paying": "支払いトークン",
+        "amount": "チャージ額（USD）",
+        "records": "履歴",
+        "select": "支払いトークンを選択",
+        "unsupported": "チャージ非対応",
+        "available": "出金可能残高",
+        "receiveNetwork": "受取ネットワーク",
+        "arrivalAfterFee": "ネットワーク手数料 {{fee}} を差し引いた受取見込額は {{amount}} です",
+        "pending": "処理中",
+        "login": "Gas Account にログイン",
+        "locked": "Gas Account を使うには Rabby のロックを解除してください"
+      }
     }
   },
   "component": {

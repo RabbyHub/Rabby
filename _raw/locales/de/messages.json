@@ -1166,7 +1166,8 @@
           "perpsPositions_other": "{{count}} Positionen",
           "dragTip": "Funktion lange gedrückt halten, um sie neu anzuordnen",
           "convertDust": "Kleinstbeträge umwandeln",
-          "staking": "Staking"
+          "staking": "Staking",
+          "terminal": "Sicheres Terminal"
         },
         "comingSoon": "Demnächst",
         "soon": "Bald",
@@ -4608,6 +4609,164 @@
       "selectAll": "Alle auswählen",
       "approvalsCount": "{{count}} Freigaben",
       "approvalsCount_one": "{{count}} Freigabe"
+    },
+    "terminal": {
+      "brand": "Sicheres Terminal",
+      "addressSwitcher": {
+        "label": "Adresse wechseln",
+        "trigger": "Adresse wechseln, aktuell: {{name}}",
+        "pin": "{{name}} anheften",
+        "unpin": "{{name}} lösen"
+      },
+      "network": {
+        "trigger": "Netzwerk wechseln, aktuell: {{name}}",
+        "title": "Netzwerk wählen",
+        "order": "Netzwerksortierung",
+        "popularity": "Nach Beliebtheit",
+        "balance": "Nach Guthaben",
+        "close": "Netzwerkauswahl schließen",
+        "search": "Nach Netzwerkname oder Chain-ID suchen",
+        "noResults": "Keine passenden Netzwerke",
+        "pin": "{{name}} anheften",
+        "unpin": "{{name}} lösen"
+      },
+      "nav": {
+        "label": "Wallet-Navigation",
+        "assets": "Vermögen",
+        "trade": "Handel",
+        "perps": "Perps",
+        "security": "Sicherheit",
+        "dapps": "Websites",
+        "more": "Mehr",
+        "addAddress": "Adresse hinzufügen",
+        "deposit": "Einzahlen"
+      },
+      "mark": {
+        "title": "Phishing-Schutzzeichen",
+        "description": "Gefälschte Websites können dieses Zeichen nicht anzeigen. Verlasse die Seite, wenn es fehlt oder anders aussieht.",
+        "close": "Schließen",
+        "phrase": "Erkennungsphrase",
+        "phrasePlaceholder": "Optional, bis zu {{count}} Zeichen",
+        "shape": "Form des Zeichens",
+        "tone": "Farbe des Zeichens",
+        "save": "Zeichen speichern",
+        "saveFailed": "Speichern fehlgeschlagen. Versuche es erneut.",
+        "openFromToolbar": "Öffne Rabby über die Browser-Symbolleiste, um das Zeichen zu prüfen.",
+        "shapes": {
+          "pentagon": "Fünfeck",
+          "diamond": "Raute",
+          "circle": "Kreis",
+          "triangle": "Dreieck",
+          "square": "Quadrat",
+          "star": "Stern"
+        },
+        "tones": {
+          "purple": "Lila",
+          "blue": "Blau",
+          "green": "Grün",
+          "orange": "Orange",
+          "pink": "Rosa",
+          "teal": "Petrol"
+        }
+      },
+      "assets": {
+        "balance": "Gesamtguthaben",
+        "shortcuts": "Schnellzugriff",
+        "tokens": "Token und DeFi",
+        "history": "Transaktionsverlauf"
+      },
+      "dapps": {
+        "directory": "Website-Verzeichnis",
+        "search": "Websites suchen",
+        "collapse": "Website-Liste einklappen",
+        "expand": "Website-Liste ausklappen",
+        "pinned": "Angeheftet",
+        "pin": "{{name}} anheften",
+        "unpin": "{{name}} lösen",
+        "noResults": "Keine passenden Websites",
+        "categories": {
+          "swapsBridges": "Swaps und Bridges",
+          "stakingLending": "Staking und Kredite",
+          "liquidityPools": "Liquiditätspools",
+          "assetManagement": "Vermögensverwaltung",
+          "paymentsStreaming": "Zahlungen und Zahlungsströme",
+          "yieldMarkets": "Renditemärkte",
+          "approvalsSecurity": "Freigaben und Sicherheit",
+          "nftMarketplaces": "NFT-Marktplätze",
+          "identityCredentials": "Identität und Nachweise"
+        },
+        "details": "Website-Details",
+        "guardMode": "Schutzmodus",
+        "signatures": "Signaturanfragen",
+        "signaturesPlaceholder": "Signaturanfragen dieser Website erscheinen hier.",
+        "close": "{{name}} schließen",
+        "frameTitle": "Website von {{name}}",
+        "siteSwitch": "Adresse und Netzwerk von {{name}}",
+        "overview": {
+          "description": "Wähle eine Website aus der Liste, um sie in einem isolierten Frame zu öffnen.",
+          "domainTitle": "Domain prüfen",
+          "domainBody": "Der erste Tab zeigt die Domain der Website. Im Schutzmodus siehst du den Ursprung der Seite im Frame.",
+          "restrictionsTitle": "Keine Pop-ups oder Weiterleitungen",
+          "restrictionsBody": "Der Frame kann weder neue Fenster öffnen noch diesen Tab auf eine andere Seite umleiten."
+        },
+        "facts": {
+          "origin": "Eingebetteter Ursprung",
+          "isolation": "Isolierung",
+          "isolationValue": "Isolierte Sandbox",
+          "newWindows": "Neue Fenster öffnen",
+          "redirects": "Diesen Tab umleiten",
+          "blocked": "Blockiert",
+          "category": "Kategorie",
+          "url": "Website-URL",
+          "open": "Offizielle Website öffnen"
+        }
+      },
+      "trade": {
+        "label": "Handelswerkzeuge",
+        "swap": "Swap",
+        "bridge": "Bridge",
+        "dust": "Kleinstbeträge umwandeln",
+        "wrap": "Wrap"
+      },
+      "security": {
+        "label": "Sicherheitswerkzeuge",
+        "signatures": "Signaturanfragen",
+        "transferSettings": "Überweisungseinstellungen",
+        "approvals": "Freigaben",
+        "delegations": "EIP-7702-Delegierungen",
+        "quantumMigration": "Post-Quanten-Migration"
+      },
+      "more": {
+        "label": "Werkzeugverzeichnis",
+        "settings": "Einstellungen",
+        "addWallet": "Wallet hinzufügen",
+        "addresses": "Adressen verwalten",
+        "multisig": "Safe Multisig",
+        "gasAccount": "Gas Account",
+        "autoLock": "Automatische Sperrzeit",
+        "changePassword": "Passwort ändern",
+        "language": "Sprache",
+        "currency": "Anzeigewährung",
+        "support": "Support kontaktieren",
+        "connectedSites": "Verbundene Websites",
+        "networks": "Unterstützte Netzwerke",
+        "preferences": "Erweiterungseinstellungen"
+      },
+      "gas": {
+        "topUp": "Aufladen",
+        "withdraw": "Guthaben auszahlen",
+        "paying": "Zahlungstoken",
+        "amount": "Aufladebetrag in USD",
+        "records": "Verlauf",
+        "select": "Zahlungstoken wählen",
+        "unsupported": "Aufladen nicht unterstützt",
+        "available": "Auszahlbares Guthaben",
+        "receiveNetwork": "Empfangsnetzwerk",
+        "arrivalAfterFee": "Nach Abzug von {{fee}} Netzwerkgebühr erhältst du ca. {{amount}}",
+        "pending": "Ausstehend",
+        "login": "Bei Gas Account anmelden",
+        "locked": "Entsperre Rabby, um Gas Account zu verwenden"
+      }
     }
   },
   "component": {

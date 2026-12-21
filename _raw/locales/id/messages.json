@@ -1292,7 +1292,8 @@
           "perpsPositions_one": "{{count}} Posisi",
           "dragTip": "Fitur tekan lama untuk mengurutkan ulang",
           "convertDust": "Konversi Dust",
-          "staking": "Staking"
+          "staking": "Staking",
+          "terminal": "Terminal Aman"
         },
         "queue": {
           "title": "Antrian",
@@ -4605,6 +4606,164 @@
       "selectAll": "Pilih Semua",
       "approvalsCount": "{{count}} persetujuan",
       "approvalsCount_one": "{{count}} persetujuan"
+    },
+    "terminal": {
+      "brand": "Terminal Aman",
+      "addressSwitcher": {
+        "label": "Ganti alamat",
+        "trigger": "Ganti alamat, saat ini: {{name}}",
+        "pin": "Sematkan {{name}}",
+        "unpin": "Lepas sematan {{name}}"
+      },
+      "network": {
+        "trigger": "Ganti jaringan, saat ini: {{name}}",
+        "title": "Pilih jaringan",
+        "order": "Urutan jaringan",
+        "popularity": "Berdasarkan popularitas",
+        "balance": "Berdasarkan saldo aset",
+        "close": "Tutup pemilih jaringan",
+        "search": "Cari nama jaringan atau ID chain",
+        "noResults": "Tidak ada jaringan yang cocok",
+        "pin": "Sematkan {{name}}",
+        "unpin": "Lepas sematan {{name}}"
+      },
+      "nav": {
+        "label": "Navigasi dompet",
+        "assets": "Aset",
+        "trade": "Trading",
+        "perps": "Perpetual",
+        "security": "Keamanan",
+        "dapps": "Situs",
+        "more": "Lainnya",
+        "addAddress": "Tambah alamat",
+        "deposit": "Setor"
+      },
+      "mark": {
+        "title": "Tanda antipengelabuan",
+        "description": "Situs palsu tidak dapat menampilkan tanda ini. Jika tanda hilang atau berbeda, tinggalkan halaman ini.",
+        "close": "Tutup",
+        "phrase": "Frasa tanda",
+        "phrasePlaceholder": "Opsional, hingga {{count}} karakter",
+        "shape": "Bentuk tanda",
+        "tone": "Warna tanda",
+        "save": "Simpan tanda",
+        "saveFailed": "Gagal menyimpan tanda. Coba lagi.",
+        "openFromToolbar": "Buka Rabby dari bilah alat browser untuk memeriksa tanda ini.",
+        "shapes": {
+          "pentagon": "Segi lima",
+          "diamond": "Belah ketupat",
+          "circle": "Lingkaran",
+          "triangle": "Segitiga",
+          "square": "Persegi",
+          "star": "Bintang"
+        },
+        "tones": {
+          "purple": "Ungu",
+          "blue": "Biru",
+          "green": "Hijau",
+          "orange": "Oranye",
+          "pink": "Merah muda",
+          "teal": "Hijau kebiruan"
+        }
+      },
+      "assets": {
+        "balance": "Total saldo",
+        "shortcuts": "Pintasan",
+        "tokens": "Token dan DeFi",
+        "history": "Riwayat transaksi"
+      },
+      "dapps": {
+        "directory": "Direktori situs",
+        "search": "Cari situs",
+        "collapse": "Ciutkan daftar situs",
+        "expand": "Perluas daftar situs",
+        "pinned": "Disematkan",
+        "pin": "Sematkan {{name}}",
+        "unpin": "Lepas sematan {{name}}",
+        "noResults": "Tidak ada situs yang cocok",
+        "categories": {
+          "swapsBridges": "Swap dan bridge",
+          "stakingLending": "Staking dan pinjaman",
+          "liquidityPools": "Pool likuiditas",
+          "assetManagement": "Manajemen aset",
+          "paymentsStreaming": "Pembayaran dan aliran dana",
+          "yieldMarkets": "Pasar imbal hasil",
+          "approvalsSecurity": "Persetujuan dan keamanan",
+          "nftMarketplaces": "Pasar NFT",
+          "identityCredentials": "Identitas dan kredensial"
+        },
+        "details": "Detail situs",
+        "guardMode": "Mode perlindungan",
+        "signatures": "Permintaan tanda tangan",
+        "signaturesPlaceholder": "Permintaan tanda tangan dari situs ini akan muncul di sini.",
+        "close": "Tutup {{name}}",
+        "frameTitle": "Situs {{name}}",
+        "siteSwitch": "Alamat dan jaringan {{name}}",
+        "overview": {
+          "description": "Pilih situs dari daftar untuk membukanya di bingkai terisolasi.",
+          "domainTitle": "Periksa domain",
+          "domainBody": "Tab pertama menampilkan domain situs. Mode perlindungan menunjukkan asal halaman dalam bingkai.",
+          "restrictionsTitle": "Tanpa pop-up atau pengalihan",
+          "restrictionsBody": "Bingkai tidak dapat membuka jendela baru atau mengalihkan tab ini ke halaman lain."
+        },
+        "facts": {
+          "origin": "Asal halaman tersemat",
+          "isolation": "Isolasi",
+          "isolationValue": "Sandbox terisolasi",
+          "newWindows": "Membuka jendela baru",
+          "redirects": "Mengalihkan tab ini",
+          "blocked": "Diblokir",
+          "category": "Kategori",
+          "url": "URL situs",
+          "open": "Buka situs resmi"
+        }
+      },
+      "trade": {
+        "label": "Alat trading",
+        "swap": "Swap",
+        "bridge": "Bridge",
+        "dust": "Konversi saldo kecil",
+        "wrap": "Wrap"
+      },
+      "security": {
+        "label": "Alat keamanan",
+        "signatures": "Permintaan tanda tangan",
+        "transferSettings": "Pengaturan transfer",
+        "approvals": "Persetujuan",
+        "delegations": "Delegasi EIP-7702",
+        "quantumMigration": "Migrasi pascakuantum"
+      },
+      "more": {
+        "label": "Direktori alat",
+        "settings": "Pengaturan",
+        "addWallet": "Tambah dompet",
+        "addresses": "Kelola alamat",
+        "multisig": "Multisig Safe",
+        "gasAccount": "Gas Account",
+        "autoLock": "Waktu kunci otomatis",
+        "changePassword": "Ubah kata sandi",
+        "language": "Bahasa",
+        "currency": "Mata uang tampilan",
+        "support": "Hubungi dukungan",
+        "connectedSites": "Situs terhubung",
+        "networks": "Jaringan yang didukung",
+        "preferences": "Preferensi ekstensi"
+      },
+      "gas": {
+        "topUp": "Isi ulang",
+        "withdraw": "Tarik saldo",
+        "paying": "Token pembayaran",
+        "amount": "Jumlah isi ulang dalam USD",
+        "records": "Riwayat",
+        "select": "Pilih token pembayaran",
+        "unsupported": "Isi ulang tidak didukung",
+        "available": "Saldo yang dapat ditarik",
+        "receiveNetwork": "Jaringan penerima",
+        "arrivalAfterFee": "Perkiraan penerimaan setelah dipotong biaya jaringan {{fee}} adalah {{amount}}",
+        "pending": "Tertunda",
+        "login": "Masuk Gas Account",
+        "locked": "Buka kunci Rabby untuk menggunakan Gas Account"
+      }
     }
   },
   "component": {

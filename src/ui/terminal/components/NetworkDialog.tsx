@@ -1,10 +1,4 @@
-import React, {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRequest } from 'ahooks';
 import type { Chain } from '@/types/chain';
@@ -15,10 +9,11 @@ import { wallet } from '@/ui/wallet';
 import { getChainList, waitForLocalMainnetList } from '@/utils/chain';
 import {
   RcIconCheckCC,
-  RcIconCloseCC,
   RcIconPinCC,
   RcIconPinFillCC,
 } from 'ui/assets/terminal';
+
+import { SelectorDialog, SelectorStatus } from './SelectorDialog';
 
 type SortMode = 'popularity' | 'balance';
 const SORT_MODES: SortMode[] = ['popularity', 'balance'];
@@ -55,8 +50,6 @@ export const NetworkDialog = ({
   onClose: () => void;
 }) => {
   const { t } = useTranslation();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<SortMode>('popularity');
   const [search, setSearch] = useState('');
   const pinned = usePreferenceStore((state) => state.pinnedChain);
@@ -72,13 +65,6 @@ export const NetworkDialog = ({
     return () => {
       live = false;
     };
-  }, []);
-
-  // Before paint, so the window never shows unopened. The search is focused
-  // as in the prototype, so typing filters at once.
-  useLayoutEffect(() => {
-    dialogRef.current?.showModal();
-    searchRef.current?.focus();
   }, []);
 
   const { data: balances } = useRequest(
@@ -119,12 +105,6 @@ export const NetworkDialog = ({
     );
   }, [chains, search, mode, pinned, balances]);
 
-  // While the dialog is modal, the rest of the page cannot take focus.
-  const choose = (chain: Chain) => {
-    dialogRef.current?.close();
-    onSelect(chain);
-  };
-
   const togglePin = (chain: Chain) => {
     const { addPinnedChain, removePinnedChain } = usePreferenceStore.getState();
     const toggle = pinned.includes(chain.enum)
@@ -136,94 +116,66 @@ export const NetworkDialog = ({
   };
 
   return (
-    // Escape and the close button end in the dialog's close event. A click
-    // on the backdrop reaches the dialog itself: its content fills it.
-    <dialog
-      ref={dialogRef}
-      aria-label={t('page.terminal.network.title')}
+    <SelectorDialog<Chain>
+      title={t('page.terminal.network.title')}
+      closeLabel={t('page.terminal.network.close')}
+      placeholder={t('page.terminal.network.search')}
+      search={search}
+      onSearch={setSearch}
+      onSelect={onSelect}
       onClose={onClose}
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) dialogRef.current?.close();
-      }}
-      className="m-auto h-[540px] max-h-[calc(100vh-32px)] w-[410px] max-w-[calc(100vw-32px)] overflow-hidden rounded-[16px] border border-solid border-term-line-card-sm bg-term-bg-1 p-0 font-term text-term-title-1 backdrop:bg-term-mask"
+      header={
+        <div
+          role="group"
+          aria-label={t('page.terminal.network.order')}
+          className="flex min-w-0 gap-18 self-stretch"
+        >
+          {SORT_MODES.map((item) => (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={mode === item}
+              onClick={() => setMode(item)}
+              className="border-0 border-b-2 border-solid border-transparent bg-transparent px-1 pt-14 pb-12 text-term-body-14 font-medium text-term-text-foot hover:text-term-title-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-term-brand-default aria-pressed:border-term-brand-default aria-pressed:text-term-title-1"
+            >
+              {t(`page.terminal.network.${item}`)}
+            </button>
+          ))}
+        </div>
+      }
     >
-      {/* The spec's card colors are translucent: the dialog's opaque base
-          keeps the page underneath from showing through. */}
-      <div className="flex h-full flex-col bg-term-card-bg-medium">
-        <div className="flex shrink-0 items-center justify-between gap-12 border-b border-solid border-term-line pr-12 pl-18">
-          <div
-            role="group"
-            aria-label={t('page.terminal.network.order')}
-            className="flex gap-18 self-stretch"
-          >
-            {SORT_MODES.map((item) => (
-              <button
-                key={item}
-                type="button"
-                aria-pressed={mode === item}
-                onClick={() => setMode(item)}
-                className="border-0 border-b-2 border-solid border-transparent bg-transparent px-1 pt-14 pb-12 text-term-body-14 font-medium whitespace-nowrap text-term-text-foot hover:text-term-title-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-term-brand-default aria-pressed:border-term-brand-default aria-pressed:text-term-title-1"
-              >
-                {t(`page.terminal.network.${item}`)}
-              </button>
+      {(choose) =>
+        list.length ? (
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {list.map((chain) => (
+              <NetworkRow
+                key={chain.enum}
+                chain={chain}
+                selected={chain.enum === value}
+                detail={
+                  mode === 'balance'
+                    ? balances
+                      ? formatUsdValue(balances.get(chain.serverId) ?? 0)
+                      : ''
+                    : chain.nativeTokenSymbol
+                }
+                pinned={
+                  mode === 'popularity'
+                    ? pinned.includes(chain.enum)
+                    : undefined
+                }
+                onSelect={choose}
+                onTogglePin={togglePin}
+              />
             ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => dialogRef.current?.close()}
-            aria-label={t('page.terminal.network.close')}
-            title={t('page.terminal.network.close')}
-            className="grid h-32 w-32 shrink-0 place-items-center rounded-term-element text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
-          >
-            <RcIconCloseCC className="h-18 w-18" />
-          </button>
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-8 py-6">
-          {list.length ? (
-            <ul className="m-0 flex list-none flex-col gap-2 p-0">
-              {list.map((chain) => (
-                <NetworkRow
-                  key={chain.enum}
-                  chain={chain}
-                  selected={chain.enum === value}
-                  detail={
-                    mode === 'balance'
-                      ? balances
-                        ? formatUsdValue(balances.get(chain.serverId) ?? 0)
-                        : ''
-                      : chain.nativeTokenSymbol
-                  }
-                  pinned={
-                    mode === 'popularity'
-                      ? pinned.includes(chain.enum)
-                      : undefined
-                  }
-                  onSelect={choose}
-                  onTogglePin={togglePin}
-                />
-              ))}
-            </ul>
-          ) : (
-            <p className="m-12 text-term-body-14 text-term-text-foot">
-              {t('page.terminal.network.noResults')}
-            </p>
-          )}
-        </div>
-
-        <div className="shrink-0 border-t border-solid border-term-line px-14 py-10">
-          <input
-            ref={searchRef}
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={t('page.terminal.network.search')}
-            aria-label={t('page.terminal.network.search')}
-            className="block h-[42px] w-full rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input px-12 text-term-body-14 text-term-title-1 outline-none placeholder:text-term-text-info focus:border-term-brand-default"
-          />
-        </div>
-      </div>
-    </dialog>
+          </ul>
+        ) : (
+          <SelectorStatus>
+            {t('page.terminal.network.noResults')}
+          </SelectorStatus>
+        )
+      }
+    </SelectorDialog>
   );
 };
 
@@ -261,6 +213,7 @@ const NetworkRow = ({
     >
       <button
         type="button"
+        data-option
         aria-current={selected}
         onClick={() => onSelect(chain)}
         className="flex h-[44px] min-w-0 flex-1 items-center gap-10 rounded-term-element bg-transparent px-10 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-term-brand-default"
