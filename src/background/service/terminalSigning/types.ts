@@ -127,6 +127,7 @@ export interface TerminalSigningRequestView extends TerminalSigningIntent {
     | 'dryRun'
     | 'deviceRejected'
     | 'unknownResult';
+  readonly executionMode?: 'dryRun' | 'live';
 }
 
 export interface TerminalSignerExecutor {

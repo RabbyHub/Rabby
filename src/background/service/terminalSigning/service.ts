@@ -317,7 +317,7 @@ export class TerminalSigningService {
     this.entries.set(entry.view.requestId, entry);
     this.enqueue(entry);
     this.notify();
-    return snapshot(entry);
+    return this.viewOf(entry);
   }
 
   private inSession({ epoch, view }: Entry) {
@@ -504,7 +504,7 @@ export class TerminalSigningService {
     entry.component = 'TerminalReview';
     this.activate(entry);
     this.notify();
-    return snapshot(entry);
+    return this.viewOf(entry);
   }
 
   failHandoff(requestId: string) {
@@ -565,7 +565,7 @@ export class TerminalSigningService {
       prepare({ ...entry.input, ...changes }, this.allowlist)
     );
     this.notify();
-    return snapshot(entry);
+    return this.viewOf(entry);
   }
 
   updateAllowlist(next: TerminalAllowlistConfig) {
@@ -616,15 +616,22 @@ export class TerminalSigningService {
     this.notify();
   }
 
+  private viewOf(entry: Entry): TerminalSigningRequestView {
+    return {
+      ...snapshot(entry),
+      executionMode: this.executorFor(entry) === dryRun ? 'dryRun' : 'live',
+    };
+  }
+
   listRequests() {
     this.checkTimeout();
-    return Array.from(this.entries.values(), snapshot);
+    return Array.from(this.entries.values(), (entry) => this.viewOf(entry));
   }
 
   getRequest(requestId: string) {
     this.checkTimeout();
     const entry = this.entries.get(requestId);
-    return entry && snapshot(entry);
+    return entry && this.viewOf(entry);
   }
 }
 

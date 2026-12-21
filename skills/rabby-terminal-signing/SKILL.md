@@ -17,7 +17,23 @@ Rabby PR #4450 provides the `terminal.html` architecture. Keep signing authority
 - **Bridge** — Keep `WalletController` in `src/background/controller/wallet.ts` limited to listing, reading, deciding, claiming a handoff and cancelling terminal requests (plus `DEV`-only `dryRun` harness helpers that fail closed in `PRO` builds, even with `DEBUG` enabled). Keep policy and executor access inside the service.
 - **Review** — `src/ui/terminal/pages/Security/Signatures/index.tsx` renders `/security/signatures` through `useWallet()`. A `requestId` selects a view. A successful claim replaces the single-use `handoffId` in the URL with that request ID. Neither URL parameter conveys consent.
 
-Leave legacy `notificationService`, its queue and existing approval flows untouched until the specific integration is approved. Keep terminal state and cleanup local. Reuse only verified pure utilities after checking their transitive dependencies.
+Keep legacy `notificationService`, its queue and existing approval flows untouched outside the explicitly scoped popup handoff bridge (`popupHandoffBridge.ts`, `FooterBar.tsx`, `useApprovalUtils.tsx`, `Approval/index.tsx`) and `rpcFlow.ts` receipt short-circuit. Keep terminal state and cleanup local. Reuse only verified pure utilities after checking their transitive dependencies.
+
+## Current V1 status & module map
+
+Update this section whenever a batch lands so parallel agents immediately know what is live vs. fail-closed.
+
+- **Live (end-to-end verified on Mainnet DApp)**:
+  - Coordinator, 9-kind registry, allowlist, deterministic policy engine, 15 fixtures (`types.ts`, `registry.ts`, `allowlist.ts`, `policy.ts`, `fixtures.ts`, `service.ts`).
+  - Session boundary bridge (`sessionBridge.ts`, mounted in `src/background/index.ts`) expiring pending work and sealing in-flight executions on lock/unlock/account/chain changes.
+  - DApp popup handoff (`popupHandoffBridge.ts`, `wallet.handoffApprovalToTerminal`, "Open in Secure Terminal" banner above `FooterBar.tsx`) for `personal_sign`, `eth_signTypedData_v4`, and `eth_sendTransaction`.
+  - Real software-wallet execution for `personal_sign` and `eth_signTypedData_v4` (`keyringExecutor.ts`, `signedReceiptVault.ts`, `rpcFlow.ts` short-circuit preventing double-signing). `entry.fixture` provenance keeps `TestHarness` strictly on `dryRun`.
+  - Signatures review UI (`src/ui/terminal/pages/Security/Signatures/{index,TypedDataSummary,TxSummary,TestHarness}.tsx`) aligned to `Rabby-web2026` (`skills/rabby-terminal-ui/SKILL.md`), with structured EIP-712 / Permit and `eth_sendTransaction` calldata presentation and `executionMode` (`live` vs `dryRun`) notices.
+- **Not yet implemented (intentionally fail-closed)**:
+  - `eth_sendTransaction` real tx build, gas/nonce estimation, signing and broadcast (handoff, structured preview and reject work; confirm settles as `unavailable` / `dryRun`).
+  - Hardware wallet executors (Ledger / Trezor / OneKey / QR).
+  - Protocol-level tx simulation (`openapi.preExecTx` / `parseTx`) and editable allowlist management UI.
+  - Production re-enabling of the pre-integration sign-off gate below.
 
 ## Hard system invariants (non-negotiable)
 
@@ -39,7 +55,7 @@ Complete all five steps. Module paths below are relative to `src/background/serv
 4. **Add regressions.** In `__tests__/service/terminalSigning.test.ts`, check the rendered summary, policy outcomes, invalid payloads, stale references and zero executor calls on refusal. Run both commands from the repository root. Never run full Jest or proactively run `yarn build:dev`.
 
    ```sh
-   npx jest --runInBand __tests__/service/terminalSigning.test.ts
+   npx jest --runInBand __tests__/service/terminalSigning.test.ts __tests__/service/terminalSigningBridge.test.ts __tests__/service/terminalSigningHandoffBridge.test.ts __tests__/service/terminalSigningKeyringExecutor.test.ts __tests__/service/terminalSigningEndToEnd.test.ts __tests__/service/terminalSigningTypedDataSummary.test.ts __tests__/service/terminalSigningTxSummary.test.ts
    yarn typecheck
    ```
 

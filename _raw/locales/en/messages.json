@@ -4821,6 +4821,8 @@
           "ai": "AI Security Review",
           "aiPlaceholder": "AI review is not available yet. No AI analysis has been performed.",
           "simulation": "Simulation only. Confirming will not create a signature.",
+          "liveSigning": "Confirming will sign this request with your wallet and return the signature to the requesting app.",
+          "txBroadcastUnavailable": "Transaction signing and broadcast are not enabled in Secure Terminal yet. Confirming will run as a dry run without broadcasting.",
           "confirm": "Confirm",
           "reject": "Reject",
           "readOnly": "This request is closed and read-only.",

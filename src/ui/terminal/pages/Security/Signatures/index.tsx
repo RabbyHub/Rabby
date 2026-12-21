@@ -126,7 +126,17 @@ const Review = ({
       </section>
       {canDecide ? (
         <>
-          <p>{t(`${key}.simulation`)}</p>
+          <p>
+            {t(
+              `${key}.${
+                request.executionMode === 'live'
+                  ? 'liveSigning'
+                  : request.signingKind === 'eth_sendTransaction'
+                  ? 'txBroadcastUnavailable'
+                  : 'simulation'
+              }`
+            )}
+          </p>
           <div
             key={request.activeApproval?.approvalId}
             className="grid grid-cols-2 gap-12"
