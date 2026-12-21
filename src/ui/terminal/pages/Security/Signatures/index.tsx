@@ -244,7 +244,6 @@ const RequestBrowser = ({ search }: { search: string }) => {
     } catch {
       setError('decisionFailed');
     } finally {
-      setRequests(undefined);
       setBusy(false);
       setRefresh((n) => n + 1);
     }

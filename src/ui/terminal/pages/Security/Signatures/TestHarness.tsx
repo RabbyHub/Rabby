@@ -111,13 +111,17 @@ export function TestHarness({
               <label className="flex flex-wrap items-center gap-8">
                 {t(`${harness}.fixture`)}
                 <select
-                  className="min-w-0 max-w-full rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input px-12 py-8 text-term-title-1"
+                  className="min-w-0 max-w-full rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input px-12 py-8 text-term-title-1 [color-scheme:dark]"
                   disabled={busy}
                   value={fixture.id}
                   onChange={(event) => setSelected(event.target.value)}
                 >
                   {fixtures?.map((item) => (
-                    <option key={item.id} value={item.id}>
+                    <option
+                      key={item.id}
+                      value={item.id}
+                      className="bg-term-card-bg-medium text-term-title-1"
+                    >
                       {item.category} · {item.label}
                     </option>
                   ))}
