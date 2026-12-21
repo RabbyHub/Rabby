@@ -12,7 +12,6 @@ import type { ColumnGroupType, ColumnType } from 'antd/es/table';
 
 import clsx from 'clsx';
 import ResizeObserver from '@rc-component/resize-observer';
-import type { RenderedCell } from '@rc-component/table';
 import { Virtuoso } from 'react-virtuoso';
 import { ROW_HEIGHT, SCROLLBAR_WIDTH } from '../constant';
 
@@ -20,6 +19,13 @@ import { ReactComponent as RcIconNoMatchCC } from '../icons/no-match-cc.svg';
 import { SorterResult } from 'antd/es/table/interface';
 import { useTranslation } from 'react-i18next';
 // import { useMutationObserver, useSize } from 'ahooks';
+
+// The non-node value a column's render may return: rc-table's RenderedCell,
+// which antd does not export.
+type RenderedCell<T extends object> = Exclude<
+  ReturnType<NonNullable<ColumnType<T>['render']>>,
+  React.ReactNode
+>;
 
 const DEFAULT_SCROLL = { y: 300, x: '100vw' };
 // Module-level so ConfigProvider's context keeps its identity across renders.
