@@ -7,6 +7,8 @@ import {
   buildPreExecTxRequest,
   buildSignTx,
   calcGasLimit,
+  calcGasReserveTokenRaw,
+  getMaxAmountReserveGasLimit,
   normalizeTxParams,
   checkGasAndNonce,
   explainGas,
@@ -907,4 +909,41 @@ describe('HyperEVM sender gas limit', () => {
       expect(Number(result.gasLimit)).toBe(expected);
     }
   );
+});
+
+describe('Max amount gas reserve', () => {
+  test('reserves more gas for a Tempo fee token than the default', () => {
+    expect(getMaxAmountReserveGasLimit({ chain: 'ETH' })).toBe(1_000_000);
+    expect(getMaxAmountReserveGasLimit({ chain: 'BSC' })).toBe(2_000_000);
+    expect(
+      getMaxAmountReserveGasLimit({ chain: 'TEMPO', isTempoFeeToken: true })
+    ).toBe(5_000_000);
+    // a 0x76 approve + bridge batch is signed with up to ~3.5M gas
+    expect(
+      getMaxAmountReserveGasLimit({ chain: 'TEMPO', isTempoFeeToken: true })
+    ).toBeGreaterThan(3_500_000);
+  });
+
+  test('covers the fee frozen for the failed Tempo bridge tx', () => {
+    // 0x78b8e06f…: price 2.872e-8 pathUSD/gas, signed gasLimit 2,792,372,
+    // 0.080197 pathUSD frozen before execution (pathUSD has 6 decimals).
+    const price = 28_720_000_000; // 2.872e-8 * 1e18
+    const reserve = calcGasReserveTokenRaw(
+      getMaxAmountReserveGasLimit({ chain: 'TEMPO', isTempoFeeToken: true }),
+      price,
+      6
+    );
+    expect(reserve.toString(10)).toBe('143600');
+    expect(reserve.gte(80_197)).toBe(true);
+  });
+
+  test('rounds the reserve up to the smallest token unit', () => {
+    // 2,000,001 * 2.872e-8 = 0.05744002872 pathUSD -> 57441 raw
+    expect(
+      calcGasReserveTokenRaw(2_000_001, 28_720_000_000, 6).toString(10)
+    ).toBe('57441');
+    expect(calcGasReserveTokenRaw(21_000, 1e9, 18).toString(10)).toBe(
+      '21000000000000'
+    );
+  });
 });

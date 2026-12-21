@@ -25,8 +25,9 @@ import { useRabbySelector } from '@/ui/store';
 import { useAsync } from 'react-use';
 import { ReactComponent as RcIconWalletCC } from '@/ui/assets/swap/wallet-cc.svg';
 import {
-  convert18RawToTokenRaw,
+  calcGasReserveTokenRaw,
   getGasTokenBalance,
+  getMaxAmountReserveGasLimit,
 } from '@/utils/transaction';
 import { isTempoChain } from '@/utils/tempo';
 import { AutoSizeAmountInput } from '@/ui/component/AutoSizeAmountInput';
@@ -189,8 +190,12 @@ export const BridgeToken = ({
   }, [fromTokenIsGasToken, handleSetGasPrice]);
 
   const gasLimit = useMemo(
-    () => (chain === CHAINS_ENUM.ETH ? 1000000 : 2000000),
-    [chain]
+    () =>
+      getMaxAmountReserveGasLimit({
+        chain,
+        isTempoFeeToken: fromTokenIsTempoFeeToken,
+      }),
+    [chain, fromTokenIsTempoFeeToken]
   );
 
   const chainServerId = chainObj?.serverId;
@@ -215,10 +220,7 @@ export const BridgeToken = ({
     ) {
       const checkGasIsEnough = (price: number) => {
         return new BigNumber(token?.raw_amount_hex_str || 0, 16).gte(
-          convert18RawToTokenRaw(
-            new BigNumber(gasLimit).times(price),
-            gasTokenDecimals
-          )
+          calcGasReserveTokenRaw(gasLimit, price, gasTokenDecimals)
         );
       };
       const normalPrice =
@@ -226,10 +228,9 @@ export const BridgeToken = ({
       const isNormalEnough = checkGasIsEnough(normalPrice);
       if (isNormalEnough) {
         const val = tokenAmountBn(token).minus(
-          convert18RawToTokenRaw(
-            new BigNumber(gasLimit).times(normalPrice),
-            gasTokenDecimals
-          ).div(new BigNumber(10).pow(gasTokenDecimals))
+          calcGasReserveTokenRaw(gasLimit, normalPrice, gasTokenDecimals).div(
+            new BigNumber(10).pow(gasTokenDecimals)
+          )
         );
         onInputChange?.(val.toString(10));
         handleSetGasPrice?.(normalPrice);

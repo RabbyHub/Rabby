@@ -34,7 +34,8 @@ import { useAutoSlippageEffect } from './autoSlippageEffect';
 import { getChainDefaultToken } from '@/ui/utils/token';
 import {
   getGasTokenBalance,
-  convert18RawToTokenRaw,
+  calcGasReserveTokenRaw,
+  getMaxAmountReserveGasLimit,
 } from '@/utils/transaction';
 import { isTempoChain } from '@/utils/tempo';
 import { useGasAccountDepositFlowActive } from '@/ui/views/GasAccount/hooks/runtime';
@@ -537,8 +538,12 @@ export const useTokenPair = (userAddress: string) => {
   );
 
   const gasLimit = useMemo(
-    () => (chain === CHAINS_ENUM.ETH ? 1000000 : 2000000),
-    [chain]
+    () =>
+      getMaxAmountReserveGasLimit({
+        chain,
+        isTempoFeeToken: payTokenIsTempoFeeToken,
+      }),
+    [chain, payTokenIsTempoFeeToken]
   );
 
   const gasTokenDecimals = useMemo(() => {
@@ -568,10 +573,7 @@ export const useTokenPair = (userAddress: string) => {
     ) {
       const checkGasIsEnough = (price: number) => {
         return new BigNumber(payToken?.raw_amount_hex_str || 0, 16).gte(
-          convert18RawToTokenRaw(
-            new BigNumber(gasLimit).times(price),
-            gasTokenDecimals
-          )
+          calcGasReserveTokenRaw(gasLimit, price, gasTokenDecimals)
         );
       };
       const normalPrice =
@@ -600,10 +602,9 @@ export const useTokenPair = (userAddress: string) => {
     if (payTokenIsGasToken && payToken && gasPriceRef.current !== undefined) {
       const decimals = gasTokenDecimals || 18;
       const val = tokenAmountBn(payToken).minus(
-        convert18RawToTokenRaw(
-          new BigNumber(gasLimit).times(gasPriceRef.current),
-          decimals
-        ).div(new BigNumber(10).pow(decimals))
+        calcGasReserveTokenRaw(gasLimit, gasPriceRef.current, decimals).div(
+          new BigNumber(10).pow(decimals)
+        )
       );
       if (!val.lt(0)) {
         setUseGasPrice(true);
