@@ -24,6 +24,8 @@ import { GasAccountCheckResult } from '@/background/service/openapi';
 import { shouldShowGasLessNotEnough } from './gasAccountDecision';
 import { isApprovalProcessDisabled } from './securityGate';
 import { cn } from '@/ui/utils/cn';
+import { ReactComponent as RcIconArrowRight } from '@/ui/assets/arrow-right-cc.svg';
+import { ReactComponent as RcIconLogo } from '@/ui/assets/dashboard/rabby.svg';
 import { useApprovalUtils } from '../../hooks/useApprovalUtils';
 import styles from './FooterBar.module.css';
 
@@ -222,15 +224,21 @@ export const FooterBar: React.FC<Props> = ({
         <div className={clsx(styles.shadow, hasShadow && styles.shadowShow)} />
       )}
       {!gnosisAccount && onOpenTerminal && (
-        <div className="relative z-10 px-16 pb-10 pt-6">
+        <div className="relative z-10 px-20 pb-8 pt-4">
           <button
             type="button"
             disabled={transferringTerminal}
             onClick={() => void onOpenTerminal()}
-            className="flex w-full cursor-pointer items-center justify-center gap-6 rounded-[8px] border border-solid border-r-blue-default bg-r-blue-light-1 px-12 py-10 text-14 font-medium text-r-blue-default transition-colors hover:bg-r-blue-light-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full cursor-pointer items-center gap-6 rounded-[6px] bg-r-blue-light-1 px-10 py-8 text-left text-12 leading-[16px] font-medium text-r-blue-default transition-colors hover:bg-r-blue-light-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <span>{t('page.terminal.openInTerminal')}</span>
-            <span aria-hidden="true">↗</span>
+            <RcIconLogo viewBox="0 0 20 20" className="h-16 w-16 shrink-0" />
+            <span className="flex-1 truncate">
+              {t('page.terminal.openInTerminal')}
+            </span>
+            <RcIconArrowRight
+              viewBox="0 0 20 20"
+              className="h-14 w-14 shrink-0 text-r-blue-default"
+            />
           </button>
         </div>
       )}
