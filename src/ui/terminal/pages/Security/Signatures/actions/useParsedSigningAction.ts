@@ -16,6 +16,10 @@ import { ALIAS_ADDRESS } from '@/constant';
 import type { TerminalSigningRequestView } from '@/background/service/terminalSigning';
 import { findChain, findChainByID, getEthChain } from '@/utils/chain';
 import { useWallet } from '@/ui/utils/WalletContext';
+import {
+  getNormalizeTypeDataVersion,
+  normalizeTypeData,
+} from '@/ui/views/Approval/components/TypedDataActions/utils';
 
 export type ParsedSigningState =
   | {
@@ -98,9 +102,13 @@ export function useParsedSigningAction(
             setState({ status: 'fallback' });
             return;
           }
+          const { typedData: normalizedTypedData } = normalizeTypeData(
+            typedDataObj as any,
+            getNormalizeTypeDataVersion(request.operation)
+          );
           const prettyRaw = JSON.stringify(typedDataObj, null, 2);
           const response: ParseCommonResponse = await apiProvider.parseCommon({
-            typed_data: typedDataObj,
+            typed_data: normalizedTypedData,
             user_addr: request.accountRef,
             origin: request.origin,
           });
@@ -123,10 +131,11 @@ export function useParsedSigningAction(
               const parsed = parseAction({
                 type: 'typed_data',
                 data: item,
-                typedData: typedDataObj,
+                typedData: normalizedTypedData,
                 sender: request.accountRef,
                 balanceChange: response.pre_exec_result?.balance_change,
                 preExecVersion: response.pre_exec_result?.pre_exec_version,
+                gasUsed: response.pre_exec_result?.gas?.gas_used,
               });
               const resolvedChainServerId =
                 (parsed.chainId
@@ -196,14 +205,14 @@ export function useParsedSigningAction(
         }
 
         if (display.kind === 'eth_sendTransaction') {
-          const tx = {
+          const baseTx = {
             chainId: request.chainId,
             from: display.tx.from,
             to: display.tx.to || '',
             value: display.tx.value || '0x0',
             data: display.tx.data || '0x',
             nonce: display.tx.nonce || '0x0',
-            gas: display.tx.gas || '0x0',
+            gas: display.tx.gas || '',
             ...(display.tx.gasPrice ? { gasPrice: display.tx.gasPrice } : {}),
             ...(display.tx.maxFeePerGas
               ? { maxFeePerGas: display.tx.maxFeePerGas }
@@ -212,29 +221,35 @@ export function useParsedSigningAction(
               ? { maxPriorityFeePerGas: display.tx.maxPriorityFeePerGas }
               : {}),
           };
-          const prettyRaw = JSON.stringify(tx, null, 2);
-          const preExec = await apiProvider.preExecTx({
-            tx,
-            origin: request.origin,
-            address: request.accountRef,
-            updateNonce: false,
-            pending_tx_list: [],
-          });
-          if (!active || !preExec) return;
-
-          const parseTxRes = await apiProvider
-            .parseTx({
-              chainId: chain.serverId,
-              tx,
-              origin: request.origin,
-              addr: request.accountRef,
-            })
-            .catch(() => null);
+          const prettyRaw = JSON.stringify(baseTx, null, 2);
+          const [preExec, parseTxRes] = await Promise.all([
+            apiProvider
+              .preExecTx({
+                tx: baseTx,
+                origin: request.origin,
+                address: request.accountRef,
+                updateNonce: !display.tx.nonce,
+                pending_tx_list: [],
+              })
+              .catch(() => null),
+            apiProvider
+              .parseTx({
+                chainId: chain.serverId,
+                tx: { ...baseTx, gas: '0x0' },
+                origin: request.origin,
+                addr: request.accountRef,
+              })
+              .catch(() => null),
+          ]);
           if (!active) return;
+          if (!preExec && !parseTxRes) {
+            setState({ status: 'fallback' });
+            return;
+          }
 
           const rawActions =
-            parseTxRes?.actions && parseTxRes.actions.length > 0
-              ? parseTxRes.actions
+            parseTxRes?.action?.type === 'multi_actions'
+              ? ((parseTxRes.action.data as any[]) ?? [])
               : parseTxRes?.action
               ? [parseTxRes.action]
               : [];
@@ -244,10 +259,10 @@ export function useParsedSigningAction(
               const parsed = parseAction({
                 type: 'transaction',
                 data: item,
-                balanceChange: preExec.balance_change,
-                tx,
-                preExecVersion: preExec.pre_exec_version,
-                gasUsed: preExec.gas?.gas_used ?? 0,
+                balanceChange: preExec?.balance_change,
+                tx: { ...baseTx, gas: baseTx.gas || '0x0' },
+                preExecVersion: preExec?.pre_exec_version ?? 'v0',
+                gasUsed: preExec?.gas?.gas_used ?? 0,
                 sender: request.accountRef,
               });
               const requireData = await fetchActionRequiredData({
@@ -257,7 +272,7 @@ export function useParsedSigningAction(
                 chainId: chain.serverId,
                 sender: request.accountRef,
                 walletProvider,
-                tx,
+                tx: { ...baseTx, gas: baseTx.gas || '0x0' },
                 apiProvider,
               }).catch(() => ({} as ActionRequireData));
               return { data: parsed, requireData };
@@ -268,7 +283,7 @@ export function useParsedSigningAction(
           setState({
             status: 'transaction',
             actions: parsedList,
-            balanceChange: preExec.balance_change ?? null,
+            balanceChange: preExec?.balance_change ?? null,
             rawJson: prettyRaw,
             chainId: request.chainId,
           });

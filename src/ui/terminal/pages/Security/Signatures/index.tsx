@@ -120,30 +120,6 @@ const StatusDot = ({ status }: { status: RequestView['status'] }) => {
   );
 };
 
-const Badges = ({ request }: { request: RequestView }) => {
-  const { t } = useTranslation();
-  const { riskLevel, status } = request;
-  return (
-    <div className="flex flex-wrap gap-6 text-term-caption-1 font-medium">
-      <span className="rounded-term-element bg-term-card-bg-small px-8 py-4 text-term-text-body">
-        {t(`${key}.status.${status}`)}
-      </span>
-      <span
-        className={cn(
-          'rounded-term-element px-8 py-4',
-          riskLevel === 'high' || riskLevel === 'critical'
-            ? 'bg-term-red-bg-1 text-term-red-default'
-            : riskLevel === 'medium'
-            ? 'bg-term-orange-bg-1 text-term-orange-default'
-            : 'bg-term-green-bg-1 text-term-green-default'
-        )}
-      >
-        {t(`${key}.risk.${riskLevel}`)}
-      </span>
-    </div>
-  );
-};
-
 const Review = ({
   request,
   busy,
@@ -159,20 +135,6 @@ const Review = ({
   const canDecide =
     request.status === 'awaitingApproval' &&
     request.activeApproval?.approvalComponent === 'TerminalReview';
-  const rows = [
-    ['origin', request.origin],
-    ['operation', request.operation],
-    ['signingKind', request.signingKind],
-    [
-      'action',
-      request.action !== request.signingKind ? request.action : undefined,
-    ],
-    ['account', request.accountRef],
-    ['chain', request.chainId],
-    ['signer', t(`${key}.${request.signerKind}`)],
-    ['revision', request.revision],
-    ['policyVersion', request.policyVersion],
-  ] as const;
 
   return (
     <div className="flex flex-col gap-20 text-term-body-14 text-term-text-body">
@@ -208,62 +170,14 @@ const Review = ({
             'col-span-4 flex flex-col overflow-hidden wrap-anywhere sm:col-span-1'
           )}
         >
-          <div className="flex flex-col gap-16 p-16">
-            <div className="flex flex-wrap items-center justify-between gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-10">
-              <span className="truncate font-bold text-term-title-1">
+          <div className="flex flex-col gap-12 p-16">
+            <div className="flex items-center justify-center rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-12">
+              <span className="truncate text-term-body-16 font-bold text-term-title-1">
                 {request.origin}
               </span>
-              <Badges request={request} />
             </div>
 
             <ParsedActionPanel request={request} />
-
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-16 gap-y-8 text-term-caption-2">
-              {rows.map(
-                ([label, value]) =>
-                  value != null && (
-                    <React.Fragment key={label}>
-                      <dt className="whitespace-nowrap text-term-text-foot">
-                        {t(`${key}.${label}`)}
-                      </dt>
-                      <dd className="min-w-0 text-right font-medium text-term-title-1 break-all">
-                        {value}
-                      </dd>
-                    </React.Fragment>
-                  )
-              )}
-              <dt className="whitespace-nowrap text-term-text-foot">
-                {t(`${key}.allowlistMatch`)}
-              </dt>
-              <dd className="text-right">
-                <span
-                  className={cn(
-                    'inline-block rounded-term-element px-8 py-2 text-term-caption-1 font-medium',
-                    {
-                      matched: 'bg-term-green-bg-1 text-term-green-default',
-                      unmatched:
-                        'bg-term-orange-bg-1 text-term-orange-default',
-                      blocked: 'bg-term-red-bg-1 text-term-red-default',
-                      not_applicable:
-                        'bg-term-card-bg-small text-term-text-body',
-                    }[request.allowlistMatch]
-                  )}
-                >
-                  {t(`${key}.allowlist.${request.allowlistMatch}`)}
-                </span>
-              </dd>
-            </dl>
-
-            <section className="border-t border-solid border-term-line pt-12">
-              <h3 className="mb-6 text-term-body-14 font-bold text-term-title-1">
-                {t(`${key}.policy.${request.policyDecision}`)}
-              </h3>
-              {request.policyReasons.map((reason) => (
-                <p key={reason} className="text-term-caption-1">
-                  {t(`${key}.reason.${reason}`)}
-                </p>
-              ))}
-            </section>
           </div>
 
           <footer className="flex flex-col gap-12 border-t border-solid border-term-line bg-term-card-bg-large p-16">
