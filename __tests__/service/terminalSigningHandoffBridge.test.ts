@@ -1,0 +1,345 @@
+import { EventEmitter } from 'events';
+
+const mockWindows = new EventEmitter();
+const mockOpen = jest.fn();
+jest.mock('webextension-polyfill', () => ({
+  __esModule: true,
+  default: {
+    action: { setBadgeText: jest.fn(), setBadgeBackgroundColor: jest.fn() },
+    windows: { update: jest.fn() },
+  },
+}));
+jest.mock('background/webapi', () => ({
+  winMgr: { event: mockWindows, openNotification: mockOpen, remove: jest.fn() },
+}));
+jest.mock('consts', () => ({
+  KEYRING_CLASS: {
+    HARDWARE: { LEDGER: 'Ledger' },
+    PRIVATE_KEY: 'Simple Key Pair',
+    MNEMONIC: 'HD Key Tree',
+  },
+}));
+jest.mock('@/utils/env', () => ({ isManifestV3: true }));
+jest.mock('@/utils/chain', () => ({ findChain: () => ({ id: 1 }) }));
+jest.mock('@/background/service/transactionHistory', () => ({
+  addSigningTx: () => 'tx-id',
+  removeSigningTx: jest.fn(),
+  removeAllSigningTx: jest.fn(),
+}));
+jest.mock('@/background/service/index', () => ({
+  notificationService: jest.requireActual('@/background/service/notification')
+    .default,
+  preferenceService: { getCurrentAccount: jest.fn(), store: {} },
+  permissionService: {
+    isInternalOrigin: () => false,
+    getWithoutUpdate: () => ({ isConnected: true, chain: 'ETH' }),
+  },
+  keyringService: { isUnlocked: () => true },
+}));
+
+import eventBus from '@/eventBus';
+import { preferenceService } from '@/background/service';
+import notificationService from '@/background/service/notification';
+import type { ApprovalKind } from '@/background/service/notification';
+import {
+  createPopupHandoffBridge,
+  popupHandoffBridge,
+} from '@/background/service/terminalSigning/popupHandoffBridge';
+import { attachTerminalSigningSessionBridge } from '@/background/service/terminalSigning/sessionBridge';
+import {
+  TerminalSigningService,
+  terminalSigningService,
+  createSoftwareSignerExecutor,
+  cloneTerminalAllowlist,
+} from '@/background/service/terminalSigning';
+
+const origin = 'https://example.org';
+const account = {
+  address: '0x' + 'AB'.repeat(20),
+  type: 'Simple Key Pair',
+  brandName: 'Private Key',
+};
+const address = account.address.toLowerCase();
+const message = { method: 'personal_sign', data: ['Read this', address] };
+
+async function setup(
+  service = new TerminalSigningService(),
+  component: ApprovalKind = 'SignText',
+  params: { method: string; data: unknown[] } = message
+) {
+  const response = notificationService
+    .requestApproval({
+      origin,
+      account,
+      approvalComponent: component,
+      params: { ...params, session: { origin } },
+    })
+    .catch((error) => error);
+  await Promise.resolve();
+  await Promise.resolve();
+  const id = notificationService.getApproval()!.id;
+  const approval = { id, component };
+  const ref = { approvalId: id, approvalComponent: component };
+  const resolve = jest.spyOn(notificationService, 'resolveApprovalFor');
+  const reject = jest.spyOn(notificationService, 'rejectApprovalFor');
+  const bridge = createPopupHandoffBridge({
+    service,
+    notificationService,
+    getCurrentAccount: () => account,
+    getSiteChainId: () => 1,
+  });
+  const start = () => bridge.handoffCurrentApproval(ref)!;
+  const claim = () => service.claimHandoff(start().handoffId)!.activeApproval!;
+  const expectRejected = () => {
+    expect(resolve).not.toHaveBeenCalled();
+    expect(reject).toHaveBeenCalledTimes(1);
+    expect(reject).toHaveBeenCalledWith(expect.objectContaining({ approval }));
+  };
+  return {
+    bridge,
+    ref,
+    approval,
+    service,
+    start,
+    claim,
+    resolve,
+    reject,
+    expectRejected,
+    response,
+  };
+}
+
+beforeEach(() => {
+  mockOpen.mockReset().mockResolvedValueOnce(42).mockResolvedValue(43);
+});
+afterEach(async () => {
+  jest.restoreAllMocks();
+  jest.useRealTimers();
+  await notificationService.clear();
+  notificationService.unLock();
+  notificationService.dappManager.clear();
+});
+
+it('requires both identities and ignores stale and missing approvals', async () => {
+  const { bridge, ref, service, resolve, reject } = await setup();
+  expect(
+    bridge.handoffCurrentApproval({ ...ref, approvalId: 'wrong' })
+  ).toBeUndefined();
+  expect(
+    bridge.handoffCurrentApproval({ ...ref, approvalComponent: 'SignTx' })
+  ).toBeUndefined();
+  await notificationService.clear();
+  expect(bridge.handoffCurrentApproval(ref)).toBeUndefined();
+  expect(service.listRequests()).toEqual([]);
+  expect(resolve).not.toHaveBeenCalled();
+  expect(reject).not.toHaveBeenCalled();
+});
+
+it('does not transfer Connect even with an exact match', async () => {
+  const { start, service, ref } = await setup(undefined, 'Connect');
+  expect(start()).toBeUndefined();
+  expect(service.listRequests()).toEqual([]);
+  expect(notificationService.getApproval()?.id).toBe(ref.approvalId);
+});
+
+it('binds the singleton to the connected site and expires it on permission changes', async () => {
+  const { ref, expectRejected } = await setup(terminalSigningService);
+  jest.mocked(preferenceService.getCurrentAccount).mockReturnValue(account);
+  const getSiteContext = jest.fn(() => ({ chainId: 1 }));
+  const dispose = attachTerminalSigningSessionBridge({
+    service: terminalSigningService,
+    eventBus,
+    keyringService: Object.assign(new EventEmitter(), {
+      isUnlocked: () => true,
+    }),
+    preferenceService,
+    getSiteContext,
+  });
+  try {
+    const result = popupHandoffBridge.handoffCurrentApproval(ref)!;
+    expect(getSiteContext).toHaveBeenCalledWith(origin);
+    getSiteContext.mockReturnValue({ chainId: 10 });
+    eventBus.emit('broadcastToUI', {
+      method: 'storeChanged',
+      params: { bgStoreName: 'permission' },
+    });
+    expect(
+      terminalSigningService.claimHandoff(result.handoffId)
+    ).toBeUndefined();
+    expectRejected();
+  } finally {
+    dispose();
+    terminalSigningService.resetForTesting();
+  }
+});
+
+it('refuses a mismatched sender or chain before submission', async () => {
+  const { start, service, ref } = await setup(undefined, 'SignTx', {
+    method: 'eth_sendTransaction',
+    data: [{ from: address, chainId: 10, to: address }],
+  });
+  expect(start()).toBeUndefined();
+  const tx = notificationService.getApproval()!.data.params!.data[0];
+  tx.chainId = 1;
+  tx.from = '0x' + '12'.repeat(20);
+  expect(start()).toBeUndefined();
+  expect(service.listRequests()).toEqual([]);
+  expect(notificationService.getApproval()?.id).toBe(ref.approvalId);
+});
+
+it('binds the URL and the terminal rejection to the original popup', async () => {
+  const { start, service, expectRejected, response } = await setup();
+  const { requestId, handoffId, route } = start();
+  expect(route).toBe(
+    '/security/signatures?handoffId=' + encodeURIComponent(handoffId)
+  );
+  expect(service.getRequest(requestId)).toMatchObject({
+    status: 'transferring',
+    accountRef: address,
+    origin,
+    chainId: 1,
+    scope: 'external',
+    operation: 'personal_sign',
+    summary: { description: '"Read this"' },
+  });
+  expect(start()).toBeUndefined();
+  const ref = service.claimHandoff(handoffId)!.activeApproval!;
+  expect(ref.approvalComponent).toBe('TerminalReview');
+  expect(service.claimHandoff(handoffId)).toBeUndefined();
+  expect(await service.decideApproval(ref, 'reject')).toBe(true);
+  expect(await response).toMatchObject({ code: 4001 });
+  service.resetForTesting();
+  expectRejected();
+});
+
+it('rejects dryRun even after an accepted confirm', async () => {
+  const { service, claim, expectRejected } = await setup();
+  const ref = claim();
+  expect(await service.decideApproval(ref, 'confirm')).toBe(true);
+  expect(service.getRequest(ref.requestId)).toMatchObject({
+    status: 'unavailable',
+    outcomeReason: 'dryRun',
+  });
+  expectRejected();
+});
+
+it('resolves only a signed result once with the exact approval', async () => {
+  const sign = jest.fn(async () => ({ signature: 'test-receipt' }));
+  const { service, claim, resolve, reject, approval, response } = await setup(
+    new TerminalSigningService(createSoftwareSignerExecutor(sign))
+  );
+  const ref = claim();
+  expect(await service.decideApproval(ref, 'confirm')).toBe(true);
+  const data = { requestId: ref.requestId, status: 'signed' };
+  expect(await response).toEqual(data);
+  expect(await service.decideApproval(ref, 'confirm')).toBe(false);
+  service.resetForTesting();
+  expect(sign).toHaveBeenCalledTimes(1);
+  expect(resolve).toHaveBeenCalledTimes(1);
+  expect(resolve).toHaveBeenCalledWith({ approval, data });
+  expect(reject).not.toHaveBeenCalled();
+});
+
+it.each(['transferring', 'awaitingApproval', 'signing'])(
+  'rejects on lock during %s and ignores late results',
+  async (phase) => {
+    const { start, service, expectRejected } = await setup(
+      new TerminalSigningService({ execute: async () => 'signed' })
+    );
+    const { requestId, handoffId } = start();
+    const ref =
+      phase === 'transferring'
+        ? undefined
+        : service.claimHandoff(handoffId)!.activeApproval;
+    const pending =
+      phase === 'signing' && service.decideApproval(ref!, 'confirm');
+    service.onSessionBoundary({
+      locked: true,
+      accountRef: address,
+      chainId: 1,
+    });
+    await pending;
+    expect(service.getRequest(requestId)?.status).toBe(
+      phase === 'signing' ? 'sealed' : 'expired'
+    );
+    expect(service.claimHandoff(handoffId)).toBeUndefined();
+    expectRejected();
+  }
+);
+
+it('removes the legacy authority before the popup closes and preserves the next queued approval', async () => {
+  const { start, service, approval, response } = await setup();
+  const next = notificationService.requestApproval({
+    origin,
+    account,
+    approvalComponent: 'SignText',
+    params: { ...message, session: { origin } },
+  });
+  const second = notificationService.approvals[1];
+  const { requestId } = start();
+  mockWindows.emit('windowRemoved', 42, true);
+  expect(
+    notificationService.resolveApprovalFor({ approval, data: 'stale' }).accepted
+  ).toBe(false);
+  expect(
+    (await notificationService.rejectApprovalFor({ approval })).accepted
+  ).toBe(false);
+  expect(service.cancelRequest(requestId)).toBe(true);
+  expect(await response).toMatchObject({ code: 4001 });
+  expect(notificationService.getApproval()).toBe(second);
+  expect(notificationService.notifiWindowId).toBe(43);
+  notificationService.resolveApprovalFor({
+    approval: { id: second.id, component: 'SignText' },
+    data: 'second',
+  });
+  expect(await next).toBe('second');
+});
+
+it.each(['timeout', 'policy change'])(
+  'revokes an unclaimed token on %s',
+  async (reason) => {
+    jest.useFakeTimers();
+    const { start, service, expectRejected } = await setup();
+    const { handoffId, requestId } = start();
+    if (reason === 'timeout') jest.advanceTimersByTime(30000);
+    else service.updateAllowlist(cloneTerminalAllowlist());
+    expect(service.claimHandoff(handoffId)).toBeUndefined();
+    expect(service.getRequest(requestId)?.status).toBe('cancelled');
+    expectRejected();
+  }
+);
+
+it('rejects an immediately blocked transaction without issuing a token', async () => {
+  const { start, service, expectRejected } = await setup(undefined, 'SignTx', {
+    method: 'eth_sendTransaction',
+    data: [{ from: address, chainId: '0x1', to: '0x' + 'dd'.repeat(20) }],
+  });
+  expect(start()).toBeUndefined();
+  expect(service.listRequests()[0].status).toBe('blocked');
+  expectRejected();
+});
+
+it('keeps an agent grant high risk and fails closed on an uncertain result', async () => {
+  const { claim, service, expectRejected } = await setup(
+    new TerminalSigningService({ execute: async () => 'uncertain' }),
+    'SignTypedData',
+    {
+      method: 'eth_signTypedData_v4',
+      data: [
+        address,
+        JSON.stringify({
+          domain: { name: 'Trading', chainId: 1 },
+          primaryType: 'ApproveAgent',
+          message: { agent: address },
+        }),
+      ],
+    }
+  );
+  const ref = claim();
+  expect(service.getRequest(ref.requestId)).toMatchObject({
+    riskLevel: 'high',
+    policyDecision: 'review',
+  });
+  await service.decideApproval(ref, 'confirm');
+  expectRejected();
+});

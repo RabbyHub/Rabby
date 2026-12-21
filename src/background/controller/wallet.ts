@@ -40,6 +40,7 @@ import {
 import type { GasAccountServiceStore } from 'background/service/gasAccount';
 import extensionUpdateService from 'background/service/extensionUpdate';
 import { terminalSigningService } from 'background/service/terminalSigning';
+import { popupHandoffBridge } from 'background/service/terminalSigning/popupHandoffBridge';
 import type { TerminalApprovalRef } from 'background/service/terminalSigning';
 import {
   clearWalletConnectTransportError,
@@ -592,6 +593,7 @@ export class WalletController extends BaseController {
   };
 
   getApproval = notificationService.getApproval;
+  handoffApprovalToTerminal = popupHandoffBridge.handoffCurrentApproval;
   closeNotificationWindow = notificationService.closeNotificationWindow;
   resolveApprovalFor = notificationService.resolveApprovalFor;
   rejectApprovalFor = notificationService.rejectApprovalFor;

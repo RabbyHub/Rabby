@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import { Approval } from 'background/service/notification';
-import { useWallet, useApproval } from 'ui/utils';
+import { openTerminalInTab, useWallet, useApproval } from 'ui/utils';
 import { IExtractFromPromise } from '@/ui/utils/type';
 import { ApprovalUtilsProvider } from './hooks/useApprovalUtils';
 import { useSecurityEngineStore } from '@/ui/state/securityEngine';
@@ -77,11 +77,43 @@ const Approval: React.FC<{
   const { data } = approval;
   const { approvalComponent, params, origin, account } = data;
   const CurrentApprovalComponent = ApprovalComponent[approvalComponent];
+  const canHandoff =
+    approval.id &&
+    origin &&
+    !params?.session?.isFromRabby &&
+    (approvalComponent === 'SignText' ||
+      approvalComponent === 'SignTypedData' ||
+      approvalComponent === 'SignTx');
+
+  const openTerminal = async () => {
+    const result = await wallet.handoffApprovalToTerminal({
+      approvalId: approval.id,
+      approvalComponent,
+    });
+    if (!result) {
+      // An immediately blocked request may have advanced the popup queue.
+      await init();
+      return false;
+    }
+    try {
+      await openTerminalInTab(result.route);
+      return true;
+    } catch {
+      try {
+        await wallet.cancelTerminalSigningRequest(result.requestId);
+      } finally {
+        window.close();
+      }
+      return false;
+    }
+  };
 
   return (
     <div className={clsx('approval', className)}>
       {approval && (
-        <ApprovalUtilsProvider>
+        <ApprovalUtilsProvider
+          onOpenTerminal={canHandoff ? openTerminal : undefined}
+        >
           <CurrentApprovalComponent
             key={approval.id}
             approvalId={approval.id}

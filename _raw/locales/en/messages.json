@@ -4627,6 +4627,7 @@
     },
     "terminal": {
       "brand": "Secure Terminal",
+      "openInTerminal": "Open in Secure Terminal",
       "addressSwitcher": {
         "label": "Switch address",
         "trigger": "Switch address, current: {{name}}",
