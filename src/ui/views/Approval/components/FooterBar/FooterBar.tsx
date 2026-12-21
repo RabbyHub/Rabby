@@ -24,6 +24,7 @@ import { GasAccountCheckResult } from '@/background/service/openapi';
 import { shouldShowGasLessNotEnough } from './gasAccountDecision';
 import { isApprovalProcessDisabled } from './securityGate';
 import { cn } from '@/ui/utils/cn';
+import { useApprovalUtils } from '../../hooks/useApprovalUtils';
 import styles from './FooterBar.module.css';
 
 interface Props extends Omit<ActionGroupProps, 'account'> {
@@ -124,6 +125,7 @@ export const FooterBar: React.FC<Props> = ({
   const account = gnosisAccount || currentAccount;
   const wallet = useWallet();
   const { t } = useTranslation();
+  const { onOpenTerminal, transferringTerminal } = useApprovalUtils() || {};
 
   const { rules, processedRules, openRuleDrawer } = useSecurityEngineStore(
     useShallow((s) => ({
@@ -218,6 +220,19 @@ export const FooterBar: React.FC<Props> = ({
     <div className="relative">
       {!isDarkTheme && (
         <div className={clsx(styles.shadow, hasShadow && styles.shadowShow)} />
+      )}
+      {!gnosisAccount && onOpenTerminal && (
+        <div className="relative z-10 px-16 pb-10 pt-6">
+          <button
+            type="button"
+            disabled={transferringTerminal}
+            onClick={() => void onOpenTerminal()}
+            className="flex w-full cursor-pointer items-center justify-center gap-6 rounded-[8px] border border-solid border-r-blue-default bg-r-blue-light-1 px-12 py-10 text-14 font-medium text-r-blue-default transition-colors hover:bg-r-blue-light-2 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <span>{t('page.terminal.openInTerminal')}</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        </div>
       )}
       <section
         className={cn(styles.wrapper, {

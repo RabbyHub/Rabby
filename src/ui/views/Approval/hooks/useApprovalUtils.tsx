@@ -13,9 +13,14 @@ const useApprovalUtilsState = () => {
   return { alias };
 };
 
-const ApprovalUtilsContext = createContext<
-  ReturnType<typeof useApprovalUtilsState>
->({} as any);
+type ApprovalUtilsContextValue = ReturnType<typeof useApprovalUtilsState> & {
+  onOpenTerminal?: () => Promise<void>;
+  transferringTerminal?: boolean;
+};
+
+const ApprovalUtilsContext = createContext<ApprovalUtilsContextValue>(
+  {} as ApprovalUtilsContextValue
+);
 
 export const useApprovalUtils = () => {
   return useContext(ApprovalUtilsContext);
@@ -27,31 +32,35 @@ export const ApprovalUtilsProvider = ({
 }: React.PropsWithChildren<{
   onOpenTerminal?: () => Promise<boolean>;
 }>) => {
-  const value = useApprovalUtilsState();
+  const baseValue = useApprovalUtilsState();
   const { t } = useTranslation();
-  const [transferring, setTransferring] = React.useState(false);
+  const [transferringTerminal, setTransferringTerminal] = React.useState(false);
+
+  const handleOpenTerminal = React.useMemo(() => {
+    if (!onOpenTerminal) return undefined;
+    return async () => {
+      setTransferringTerminal(true);
+      const opened = await onOpenTerminal().catch(() => false);
+      if (!opened) {
+        setTransferringTerminal(false);
+        message.error(
+          t('page.terminal.security.signaturesPage.handoffFailed')
+        );
+      }
+    };
+  }, [onOpenTerminal, t]);
+
+  const value = React.useMemo(
+    () => ({
+      ...baseValue,
+      onOpenTerminal: handleOpenTerminal,
+      transferringTerminal,
+    }),
+    [baseValue, handleOpenTerminal, transferringTerminal]
+  );
 
   return (
     <ApprovalUtilsContext.Provider value={value}>
-      {onOpenTerminal && (
-        <button
-          type="button"
-          className="shrink-0 bg-r-neutral-bg-2 py-8 text-13 font-medium text-r-blue-default hover:bg-r-neutral-card-2 disabled:opacity-50"
-          disabled={transferring}
-          onClick={async () => {
-            setTransferring(true);
-            const opened = await onOpenTerminal().catch(() => false);
-            if (!opened) {
-              setTransferring(false);
-              message.error(
-                t('page.terminal.security.signaturesPage.handoffFailed')
-              );
-            }
-          }}
-        >
-          {t('page.terminal.openInTerminal')}
-        </button>
-      )}
       {children}
     </ApprovalUtilsContext.Provider>
   );
