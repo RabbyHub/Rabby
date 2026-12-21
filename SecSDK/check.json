@@ -348,8 +348,8 @@
     "^@rc-component/overflow$",
     "^@rc-component/select$",
     "^jszip$",
-    "^react-dom > scheduler$",
-    "^react-idle-timer$"
+    "^react-idle-timer$",
+    "^scheduler$"
   ],
   "MessageEvent": ["^@metamask/post-message-stream$"],
   "MozBlobBuilder": ["^@onekeyfe/hd-web-sdk$", "^jszip$"],
@@ -457,14 +457,12 @@
     "^fflate$",
     "^gridplus-sdk > @scure/base$",
     "^micro-ftch$",
-    "^micromark$",
     "^multiformats$",
     "^nofilter$",
+    "^ox$",
     "^react-router$",
     "^uint8arrays > multiformats$",
     "^uint8arrays$",
-    "^vfile$",
-    "^viem > ox$",
     "^viem$"
   ],
   "TextEncoder": [
@@ -535,11 +533,12 @@
     "^gridplus-sdk > @scure/base$",
     "^gridplus-sdk > ethers > @noble/hashes$",
     "^multiformats$",
+    "^ox > @noble/curves$",
+    "^ox$",
     "^react-router$",
     "^uint8arrays > multiformats$",
     "^uint8arrays$",
     "^viem > @noble/curves$",
-    "^viem > ox$",
     "^viem$",
     "^web3-utils > @ethereumjs/rlp$"
   ],
@@ -569,7 +568,6 @@
     "^micro-ftch$",
     "^react-idle-timer$",
     "^react-router$",
-    "^vfile$",
     "^viem$",
     "^zod$"
   ],
@@ -604,7 +602,6 @@
   "WebSocket": [
     "^@bitboxswiss/bitbox-api$",
     "^@coinbase/wallet-sdk$",
-    "^@ethersproject/providers$",
     "^@rabby-wallet/hyperliquid-sdk$",
     "^@rabby-wallet/wc-socket-transport$",
     "^@trezor/websocket-client$",
@@ -851,7 +848,6 @@
     "^p-timeout$",
     "^process$",
     "^react-countup$",
-    "^react-dom > scheduler$",
     "^react-dom$",
     "^react-idle-timer$",
     "^react-router$",
@@ -860,6 +856,7 @@
     "^recharts$",
     "^retry$",
     "^rxjs$",
+    "^scheduler$",
     "^throttle-debounce$",
     "^viem$",
     "^xstate$"
@@ -973,7 +970,6 @@
     "^lottie-web$",
     "^react$",
     "^react-countup$",
-    "^react-dom > scheduler$",
     "^react-dom$",
     "^react-i18next$",
     "^react-idle-timer$",
@@ -984,6 +980,7 @@
     "^recharts$",
     "^redux$",
     "^retry$",
+    "^scheduler$",
     "^semver$",
     "^uint8arrays > multiformats$",
     "^unstorage$",
@@ -1059,14 +1056,14 @@
     "^gridplus-sdk > ethers$",
     "^gridplus-sdk > uuid$",
     "^nanoid$",
+    "^ox$",
     "^pbkdf2$",
     "^randombytes$",
     "^randomfill$",
     "^reflect-metadata$",
     "^tweetnacl$",
     "^uint8arrays > multiformats$",
-    "^uuid$",
-    "^viem > ox$"
+    "^uuid$"
   ],
   "dcodeIO": [
     "^@onekeyfe/hd-web-sdk$",
@@ -1175,7 +1172,6 @@
     "^compute-scroll-into-view$",
     "^countup\\.js$",
     "^debug$",
-    "^decode-named-character-reference$",
     "^detect-browser$",
     "^fancy-canvas$",
     "^is-callable$",
@@ -1183,6 +1179,7 @@
     "^lightweight-charts$",
     "^lottie-react$",
     "^lottie-web$",
+    "^ox$",
     "^react-countup$",
     "^react-dom$",
     "^react-idle-timer$",
@@ -1194,8 +1191,7 @@
     "^resize-observer-polyfill$",
     "^scroll-into-view-if-needed$",
     "^style-loader$",
-    "^use-sync-external-store$",
-    "^viem > ox$"
+    "^use-sync-external-store$"
   ],
   "downloadLogsBlobInBrowser": ["^@walletconnect/core$"],
   "enqueueNativeMicroTask": ["^dexie$"],
@@ -1363,8 +1359,8 @@
     "^dexie$",
     "^lightweight-charts$",
     "^lottie-web$",
-    "^react-router$",
-    "^viem > ox$"
+    "^ox$",
+    "^react-router$"
   ],
   "matchMedia": [
     "^@zumer/snapdom$",
@@ -1429,12 +1425,12 @@
     "^is-mobile$",
     "^lightweight-charts$",
     "^lottie-web$",
+    "^ox$",
     "^react-dom$",
     "^react-redux$",
     "^react-router$",
     "^react-virtuoso$",
     "^ua-parser-js$",
-    "^viem > ox$",
     "^zod$"
   ],
   "nodeName": ["^react-dom$"],
@@ -1465,10 +1461,10 @@
     "^@sentry/utils$",
     "^@zumer/snapdom$",
     "^lightweight-charts$",
-    "^react-dom > scheduler$",
     "^react-dom$",
     "^react-idle-timer$",
-    "^recharts$"
+    "^recharts$",
+    "^scheduler$"
   ],
   "postMessage": ["^@metamask/post-message-stream$", "^fflate$"],
   "process": [
@@ -1564,7 +1560,6 @@
     "^randombytes$",
     "^randomfill$",
     "^react$",
-    "^react-dom > scheduler$",
     "^react-dom$",
     "^react-redux > use-sync-external-store$",
     "^react-redux$",
@@ -1575,6 +1570,7 @@
     "^recharts > use-sync-external-store$",
     "^redux$",
     "^reflect-metadata$",
+    "^scheduler$",
     "^semver$",
     "^stream-http$",
     "^through2 > readable-stream$",
@@ -1659,7 +1655,7 @@
     "^dexie$",
     "^hash-base > readable-stream$",
     "^jszip$",
-    "^react-dom > scheduler$",
+    "^scheduler$",
     "^scrypt-js$",
     "^through2 > readable-stream$"
   ],
@@ -1774,7 +1770,6 @@
     "^process$",
     "^protobufjs$",
     "^react-countup$",
-    "^react-dom > scheduler$",
     "^react-dom$",
     "^react-i18next$",
     "^react-idle-timer$",
@@ -1785,6 +1780,7 @@
     "^resize-observer-polyfill$",
     "^retry$",
     "^rxjs$",
+    "^scheduler$",
     "^scrypt-js$",
     "^throttle-debounce$",
     "^viem$",
@@ -1793,10 +1789,7 @@
     "^xstate$"
   ],
   "snapdom": ["^@zumer/snapdom$"],
-  "structuredClone": [
-    "^mdast-util-to-hast > @ungap/structured-clone$",
-    "^viem$"
-  ],
+  "structuredClone": ["^viem$"],
   "top": [
     "^@coinbase/wallet-sdk$",
     "^@rabby-wallet/page-provider$",
