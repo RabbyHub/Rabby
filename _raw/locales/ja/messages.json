@@ -1283,6 +1283,7 @@
         "1Day": "1日",
         "4Hours": "4時間",
         "1Hour": "1時間",
+        "1Minute": "1分",
         "10Minutes": "10分",
         "backendServiceUrl": "バックエンドサービスのURL",
         "inputOpenapiHost": "オープンAPIホストを入力してください",
@@ -4748,7 +4749,7 @@
         "language": "言語",
         "currency": "表示通貨",
         "support": "サポートに連絡",
-        "connectedSites": "接続済みサイト",
+        "connectedSites": "接続されたDapp",
         "networks": "対応ネットワーク",
         "preferences": "拡張機能の設定"
       },
@@ -4766,6 +4767,20 @@
         "pending": "処理中",
         "login": "Gas Account にログイン",
         "locked": "Gas Account を使うには Rabby のロックを解除してください"
+      },
+      "settings": {
+        "unlock": "この設定を管理するには Rabby のロックを解除してください",
+        "rate": "参考レート · 1 USD ≈ {{rate}} {{code}}",
+        "dapp": "Dapp",
+        "connectedAddress": "接続アドレス",
+        "followCurrent": "現在のアドレスに連動",
+        "disableTitle": "個別のアドレス設定をオフにしますか？",
+        "disableWarning": "各DAppのアドレス設定がすべて消去され、すべてのDAppが現在のウォレットアドレスに連動します。",
+        "details": "接続の詳細",
+        "pin": "Dapp を固定",
+        "unpin": "固定を解除",
+        "disconnect": "接続を解除",
+        "warning": "次回アクセス時には再接続が必要です。既存のオンチェーン承認は引き続き有効です。"
       }
     }
   },

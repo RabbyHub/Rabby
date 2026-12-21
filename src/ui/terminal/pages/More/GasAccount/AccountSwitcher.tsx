@@ -4,7 +4,7 @@ import type { Account } from '@/background/service/preference';
 import { gasAccountActions } from '@/ui/state/gasAccount';
 import { formatUsdValue } from '@/ui/utils/number';
 import { useGasAccountList } from '@/ui/views/GasAccount/hooks/useGasAccountList';
-import { AddressMenu } from '../../../components/AddressMenu';
+import { AddressMenu } from '../../../components/AddressPicker/AddressMenu';
 
 function refreshDiscovery() {
   // Reuse the same cache as the extension when reopening the list.

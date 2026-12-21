@@ -34,7 +34,7 @@ export function Withdraw({
 }: {
   address: string;
   sig: string;
-  balance: number;
+  balance?: number;
   busy: boolean;
   setBusy: (busy: boolean) => void;
   onSuccess: () => void;
@@ -92,10 +92,12 @@ export function Withdraw({
     ? networks.find(({ item }) => item.chain_id === network)
     : defaultNetwork;
   const chain = selected?.item;
-  const result = chain && withdrawal(balance, chain);
+  const result =
+    chain && balance != null ? withdrawal(balance, chain) : undefined;
 
   const submit = async () => {
-    if (busy || !result?.valid || !chain || !destination) return;
+    if (busy || balance == null || !result?.valid || !chain || !destination)
+      return;
     setBusy(true);
     try {
       await submitWithdrawal({
@@ -153,11 +155,11 @@ export function Withdraw({
             account: item.account,
             detail: usd(item.total_withdraw_limit),
           }))}
-          value={destination?.account.address}
+          value={destination?.account}
           onClose={() => setPicker(undefined)}
           onSelect={(next) => {
-            if (next === destination?.account.address) return;
-            setRecipient(next);
+            if (next.address === destination?.account.address) return;
+            setRecipient(next.address);
             setNetwork('');
           }}
         />
@@ -194,9 +196,9 @@ export function Withdraw({
             )}
           </p>
         )}
-        {(pending || result?.valid) && (
+        {(pending || balance == null || result?.valid) && (
           <p
-            aria-busy={pending}
+            aria-busy={pending || balance == null}
             className="flex min-h-16 items-center text-term-caption-1 text-term-text-foot tabular-nums"
           >
             {result && chain ? (
@@ -218,7 +220,7 @@ export function Withdraw({
           onClose={() => setPicker(undefined)}
         />
       )}
-      {(pending || (result && chain && destination)) && (
+      {(pending || (chain && destination)) && (
         <button
           type="button"
           disabled={!result?.valid || busy}
