@@ -21,19 +21,17 @@ Keep legacy `notificationService`, its queue and existing approval flows untouch
 
 ## Current V1 status & module map
 
-Update this section whenever a batch lands so parallel agents immediately know what is live vs. fail-closed.
+Update this section whenever a batch lands so parallel agents immediately know what is live vs. adapter-ready.
 
-- **Live (end-to-end verified on Mainnet DApp)**:
+- **Live (end-to-end wired)**:
   - Coordinator, 9-kind registry, allowlist, deterministic policy engine, 15 fixtures (`types.ts`, `registry.ts`, `allowlist.ts`, `policy.ts`, `fixtures.ts`, `service.ts`).
+  - Persistent allowlist store & management UI (`allowlistStore.ts`, `AllowlistDrawer.tsx`, `wallet.getTerminalSigningAllowlist` / `updateTerminalSigningAllowlist`, loaded on background startup in `src/background/index.ts`, incrementing `policyVersion` and re-evaluating pending requests on every change).
   - Session boundary bridge (`sessionBridge.ts`, mounted in `src/background/index.ts`) expiring pending work and sealing in-flight executions on lock/unlock/account/chain changes.
-  - DApp popup handoff (`popupHandoffBridge.ts`, `wallet.handoffApprovalToTerminal`, "Open in Secure Terminal" banner above `FooterBar.tsx`) for `personal_sign`, `eth_signTypedData_v4`, and `eth_sendTransaction`.
-  - Real software-wallet execution for `personal_sign` and `eth_signTypedData_v4` (`keyringExecutor.ts`, `signedReceiptVault.ts`, `rpcFlow.ts` short-circuit preventing double-signing). `entry.fixture` provenance keeps `TestHarness` strictly on `dryRun`.
-  - Signatures review UI (`src/ui/terminal/pages/Security/Signatures/{index,TypedDataSummary,TxSummary}.tsx`) aligned to `Rabby-web2026` (`skills/rabby-terminal-ui/SKILL.md`) and the Signature Requests prototype (table list + `8+4` detail/AI review split, no UI test harness), with structured EIP-712 / Permit and `eth_sendTransaction` calldata presentation and `executionMode` (`live` vs `dryRun`) notices.
-- **Not yet implemented (intentionally fail-closed)**:
-  - `eth_sendTransaction` real tx build, gas/nonce estimation, signing and broadcast (handoff, structured preview and reject work; confirm settles as `unavailable` / `dryRun`).
-  - Hardware wallet executors (Ledger / Trezor / OneKey / QR).
-  - Protocol-level tx simulation (`openapi.preExecTx` / `parseTx`) and editable allowlist management UI.
-  - Production re-enabling of the pre-integration sign-off gate below.
+  - DApp popup handoff (`popupHandoffBridge.ts`, `displayPayloadStore.ts`, `wallet.handoffApprovalToTerminal`, "Open in Secure Terminal" banner above `FooterBar.tsx`) for `personal_sign`, `eth_signTypedData_v4`, and `eth_sendTransaction`.
+  - Real software-wallet execution for `personal_sign`, `eth_signTypedData_v4`, and `eth_sendTransaction` (`keyringExecutor.ts`, `txExecutor.ts`, `signedReceiptVault.ts`, `rpcFlow.ts` single-use receipt short-circuit preventing double-signing / double-broadcast). `entry.fixture` provenance keeps synthetic fixtures strictly on `dryRun`.
+  - Signatures review UI (`src/ui/terminal/pages/Security/Signatures/{index,AllowlistDrawer,TypedDataSummary,TxSummary}.tsx` + `actions/{ActionPrimitives,useParsedSigningAction,ParsedActionPanel,TypedDataActionCards,TxActionCards,TextActionCards}.tsx`) aligned to `Rabby-web2026` (`skills/rabby-terminal-ui/SKILL.md`) and the Signature Requests prototype (table list + `4+8` compact popup-aligned left signing card + right Security Review placeholder).
+- **Adapter implemented (requires explicit sign-off + device QA before live wiring)**:
+  - Hardware wallet executor adapter (`hardwareExecutor.ts`, supporting Ledger, Trezor, OneKey, GridPlus, BitBox02, ImKey, Keystone with AbortSignal session cancellation and cryptographic verification) is tested and ready for live transport wiring once signed off.
 
 ## Hard system invariants (non-negotiable)
 
@@ -55,7 +53,7 @@ Complete all five steps. Module paths below are relative to `src/background/serv
 4. **Add regressions.** In `__tests__/service/terminalSigning.test.ts`, check the rendered summary, policy outcomes, invalid payloads, stale references and zero executor calls on refusal. Run both commands from the repository root. Never run full Jest or proactively run `yarn build:dev`.
 
    ```sh
-   npx jest --runInBand __tests__/service/terminalSigning.test.ts __tests__/service/terminalSigningBridge.test.ts __tests__/service/terminalSigningHandoffBridge.test.ts __tests__/service/terminalSigningKeyringExecutor.test.ts __tests__/service/terminalSigningEndToEnd.test.ts __tests__/service/terminalSigningTypedDataSummary.test.ts __tests__/service/terminalSigningTxSummary.test.ts
+   npx jest --runInBand __tests__/service/terminalSigning.test.ts __tests__/service/terminalSigningBridge.test.ts __tests__/service/terminalSigningHandoffBridge.test.ts __tests__/service/terminalSigningKeyringExecutor.test.ts __tests__/service/terminalSigningTxExecutor.test.ts __tests__/service/terminalSigningHardwareExecutor.test.ts __tests__/service/terminalSigningAllowlistStore.test.ts __tests__/service/terminalSigningEndToEnd.test.ts __tests__/service/terminalSigningTypedDataSummary.test.ts __tests__/service/terminalSigningTxSummary.test.ts
    yarn typecheck
    ```
 
@@ -71,8 +69,8 @@ Make allowlist edits as pure data in `DEFAULT_TERMINAL_ALLOWLIST` in `allowlist.
 - [ ] Verify that a match cannot relax `deny`, `unavailable` or mandatory Agent review. Treat `eligible` as a policy classification only. It grants no consent.
 - [ ] Prove old references and handoff tokens fail after the change. Run the focused tests and typecheck above.
 
-## Real-wallet integration gate (temporarily suspended during V1 development)
+## Real-wallet integration gate (active)
 
-> **Status (2026-12-21, `@jinming0618`)**: The pause-and-ask sign-off gate for wiring `keyringService`, hardware transport, legacy DApp popup handoff and wallet bridge is **temporarily suspended while V1 is under active development**. Re-enable strict pre-integration sign-off before production release.
+> **Status (2026-12-21, re-enabled after V1 core completion)**: Pause and obtain explicit user sign-off (`@jinming0618`) before wiring any new real signing transport (such as live hardware device transports), modifying `rpcFlow.ts` / `signedReceiptVault.ts` receipt consumption, or expanding legacy approval handoff paths.
 
-Keep `TestHarness` and synthetic fixture tests strictly on `dryRun` (never route synthetic fixtures to real keys). Keep key management outside the terminal. Never read raw private keys, silently route failures to legacy signing or clear another window's approvals. Every wallet security invariant remains strictly enforced.
+Keep synthetic fixtures and tests strictly on `dryRun` (never route synthetic fixtures to real keys or RPC broadcast). Keep key management outside the terminal. Never read raw private keys, silently route failures to legacy signing or clear another window's approvals. Every wallet security invariant remains strictly enforced.

@@ -40,6 +40,11 @@ import {
 import type { GasAccountServiceStore } from 'background/service/gasAccount';
 import extensionUpdateService from 'background/service/extensionUpdate';
 import { terminalSigningService } from 'background/service/terminalSigning';
+import type { TerminalAllowlistConfig } from 'background/service/terminalSigning/allowlist';
+import {
+  saveTerminalAllowlist,
+  validateTerminalAllowlistConfig,
+} from 'background/service/terminalSigning/allowlistStore';
 import { getTerminalDisplayPayload } from 'background/service/terminalSigning/displayPayloadStore';
 import { popupHandoffBridge } from 'background/service/terminalSigning/popupHandoffBridge';
 import type { TerminalApprovalRef } from 'background/service/terminalSigning';
@@ -6735,6 +6740,13 @@ export class WalletController extends BaseController {
     terminalSigningService.claimHandoff(handoffId);
   cancelTerminalSigningRequest = (requestId: string) =>
     terminalSigningService.cancelRequest(requestId);
+  getTerminalSigningAllowlist = () => terminalSigningService.getAllowlist();
+  updateTerminalSigningAllowlist = async (next: TerminalAllowlistConfig) => {
+    const validated = validateTerminalAllowlistConfig(next);
+    await saveTerminalAllowlist(validated);
+    terminalSigningService.updateAllowlist(validated);
+    return terminalSigningService.getAllowlist();
+  };
 
   // Each simulation entry point rejects non-DEV builds and non-dry-run executors.
   listTerminalSigningFixtures =

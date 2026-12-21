@@ -100,6 +100,7 @@ import extensionUpdateService from './service/extensionUpdate';
 import { createReadyGate, holdPortRequests } from './utils/readyGate';
 import { findChain } from '@/utils/chain';
 import { terminalSigningService } from './service/terminalSigning';
+import { loadTerminalAllowlist } from './service/terminalSigning/allowlistStore';
 import { attachTerminalSigningSessionBridge } from './service/terminalSigning/sessionBridge';
 
 // Register synchronously so update events can wake the MV3 service worker.
@@ -196,6 +197,16 @@ async function restoreAppState() {
   backgroundReadyGate.open();
   try {
     attachTerminalSigningSessionBridge(terminalSessionDeps);
+    void loadTerminalAllowlist()
+      .then((config) => {
+        if (
+          config.policyVersion >
+          terminalSigningService.getAllowlist().policyVersion
+        ) {
+          terminalSigningService.updateAllowlist(config);
+        }
+      })
+      .catch(() => undefined);
   } catch {
     console.error('[terminalSigning] failed to attach session bridge');
   }

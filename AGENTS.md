@@ -24,7 +24,7 @@ Before changing `src/background/service/terminalSigning/`, `src/ui/terminal/page
 - Lock, unlock, account or chain changes expire pending work and seal in-flight executions. Revoke handoffs on session, revision or policy changes.
 - Fail closed on invalid input, untrusted callers or ambiguous results. Version every policy change. AI may only read redacted snapshots.
 - Require high-risk review for `approve_agent`. Agent self-signing is unavailable in V1, with no fallback.
-- Keep `TestHarness` and synthetic fixtures on `dryRun` (never route synthetic tests to real signers). Pre-integration sign-off gate is temporarily suspended during active V1 development (`@jinming0618`, 2026-12-21); all security invariants above remain mandatory.
+- Keep synthetic fixtures and tests on `dryRun` (never route synthetic tests to real signers). Before wiring any new real signing transport, hardware transport, or legacy approval path, pause and obtain explicit user sign-off; all security invariants above remain mandatory.
 
 ## Terminal UI Design System
 

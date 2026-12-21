@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import {
   fetchActionRequiredData,
   parseAction,
-  type ActionRequireData,
-  type ParsedTextActionData,
-  type ParsedTransactionActionData,
-  type ParsedTypedDataActionData,
+} from '@rabby-wallet/rabby-action';
+import type {
+  ActionRequireData,
+  ParsedTextActionData,
+  ParsedTransactionActionData,
+  ParsedTypedDataActionData,
 } from '@rabby-wallet/rabby-action';
 import type {
   BalanceChange,

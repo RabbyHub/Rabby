@@ -573,6 +573,10 @@ export class TerminalSigningService {
     return this.viewOf(entry);
   }
 
+  getAllowlist() {
+    return cloneTerminalAllowlist(this.allowlist);
+  }
+
   updateAllowlist(next: TerminalAllowlistConfig) {
     const allowlist = cloneTerminalAllowlist(next);
     allowlist.policyVersion = z
