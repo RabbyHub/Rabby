@@ -1,0 +1,178 @@
+import React, { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import IconChevron from 'ui/assets/terminal/nav-chevron.svg';
+import type { Chain } from '@/types/chain';
+import { cn } from '@/ui/utils/cn';
+import type { DisplayedProject } from '@/ui/utils/portfolio/project';
+import type { AbstractPortfolioToken } from '@/ui/utils/portfolio/types';
+import { findChainByServerID } from '@/utils/chain';
+import { NetworkDialog } from '../../../../components/NetworkDialog';
+import { ProtocolsList } from './ProtocolsList';
+import { TokensList } from './TokensList';
+
+type HoldingTab = 'tokens' | 'defi';
+
+export const HoldingsCard = ({
+  address,
+  tokens,
+  allDisplayTokens,
+  isTokensLoading,
+  protocols,
+  isProtocolsLoading,
+  selectedChain,
+  selectedChainEnum,
+  chainBalancesMap,
+  hiddenBalance,
+  recentUpdatedChains,
+  recentUpdatedProtocolIds,
+  onSelectChainEnum,
+  onRefreshProtocol,
+}: {
+  address: string;
+  tokens: AbstractPortfolioToken[];
+  allDisplayTokens: AbstractPortfolioToken[];
+  isTokensLoading: boolean;
+  protocols: DisplayedProject[];
+  isProtocolsLoading: boolean;
+  selectedChain?: Chain;
+  selectedChainEnum?: string;
+  chainBalancesMap: Map<string, number>;
+  hiddenBalance: boolean;
+  recentUpdatedChains: Record<string, number>;
+  recentUpdatedProtocolIds: Record<string, number>;
+  onSelectChainEnum: (chainEnum: string | undefined) => void;
+  onRefreshProtocol: (protocolId: string) => Promise<void>;
+}) => {
+  const { t } = useTranslation();
+  const [tab, setTab] = useState<HoldingTab>('tokens');
+  const [networkOpen, setNetworkOpen] = useState(false);
+
+  // Up to 3 top chains for the stacked logos inside the "All v" button.
+  const topChainLogos = useMemo(() => {
+    const chainTotals = new Map<string, number>();
+    for (const token of allDisplayTokens) {
+      chainTotals.set(
+        token.chain,
+        (chainTotals.get(token.chain) || 0) + (token._usdValue || 0)
+      );
+    }
+    const sortedIds = Array.from(chainTotals.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([id]) => id);
+    const fallbackIds = ['eth', 'arb', 'base'];
+    const ids = sortedIds.length ? sortedIds : fallbackIds;
+    return ids
+      .map((id) => findChainByServerID(id))
+      .filter((c): c is Chain => Boolean(c?.logo))
+      .slice(0, 3);
+  }, [allDisplayTokens]);
+
+  return (
+    <section className="flex min-h-0 min-w-0 flex-col rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large p-16">
+      {/* Toolbar: Tokens / DeFi toggle + Chain filter button */}
+      <div className="mb-12 flex shrink-0 items-center justify-between gap-12">
+        <div
+          role="tablist"
+          className="inline-flex items-center gap-4 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-input p-[3px]"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'tokens'}
+            onClick={() => setTab('tokens')}
+            className={cn(
+              'h-[30px] rounded-[6px] border-0 px-12 text-term-body-14 font-medium transition-colors',
+              tab === 'tokens'
+                ? 'bg-term-card-bg-small font-bold text-term-title-1'
+                : 'bg-transparent text-term-text-foot hover:text-term-text-body'
+            )}
+          >
+            {t('page.terminal.assets.tokensTab')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'defi'}
+            onClick={() => setTab('defi')}
+            className={cn(
+              'h-[30px] rounded-[6px] border-0 px-12 text-term-body-14 font-medium transition-colors',
+              tab === 'defi'
+                ? 'bg-term-card-bg-small font-bold text-term-title-1'
+                : 'bg-transparent text-term-text-foot hover:text-term-text-body'
+            )}
+          >
+            {t('page.terminal.assets.defiTab')}
+          </button>
+        </div>
+
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setNetworkOpen(true)}
+          className="inline-flex h-[32px] items-center gap-8 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-10 text-term-caption-2 font-medium text-term-title-1 hover:border-term-brand-disable"
+        >
+          {selectedChain ? (
+            <img
+              src={selectedChain.logo}
+              alt={selectedChain.name}
+              className="h-18 w-18 rounded-[5px] object-contain"
+            />
+          ) : (
+            <span className="flex items-center -space-x-[6px]">
+              {topChainLogos.map((chain) => (
+                <img
+                  key={chain.serverId}
+                  src={chain.logo}
+                  alt={chain.name}
+                  className="h-18 w-18 rounded-full border border-solid border-term-bg-1 bg-term-bg-1 object-contain"
+                />
+              ))}
+            </span>
+          )}
+          <span className="max-w-[110px] truncate">
+            {selectedChain?.name || t('page.terminal.assets.allChains')}
+          </span>
+          <img
+            src={IconChevron}
+            alt=""
+            className="h-12 w-12 opacity-70"
+            aria-hidden="true"
+          />
+        </button>
+      </div>
+
+      {/* Scrollable list container */}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2">
+        {tab === 'tokens' ? (
+          <TokensList
+            tokens={tokens}
+            isLoading={isTokensLoading}
+            hiddenBalance={hiddenBalance}
+            recentUpdatedChains={recentUpdatedChains}
+          />
+        ) : (
+          <ProtocolsList
+            protocols={protocols}
+            isLoading={isProtocolsLoading}
+            hiddenBalance={hiddenBalance}
+            recentUpdatedProtocolIds={recentUpdatedProtocolIds}
+            onRefreshProtocol={onRefreshProtocol}
+          />
+        )}
+      </div>
+
+      {networkOpen ? (
+        <NetworkDialog
+          value={selectedChainEnum}
+          address={address}
+          allowAll
+          defaultSortMode="balance"
+          balancesMap={chainBalancesMap}
+          onSelect={(chain) => onSelectChainEnum(chain.enum)}
+          onSelectAll={() => onSelectChainEnum(undefined)}
+          onClose={() => setNetworkOpen(false)}
+        />
+      ) : null}
+    </section>
+  );
+};

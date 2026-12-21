@@ -72,6 +72,7 @@ export type MorePageGroup = {
 
 export const DEFAULT_PATH = '/assets';
 export const MORE_PATH = '/more';
+export const GAS_ACCOUNT_PATH = '/more/gas-account';
 
 const TRADE_TABS: TerminalPage[] = [
   {
@@ -180,8 +181,9 @@ export const MORE_GROUPS: MorePageGroup[] = [
         Icon: RcIconSafe,
       },
       {
-        path: '/more/gas-top-up',
-        labelKey: 'page.terminal.more.gasTopUp',
+        path: GAS_ACCOUNT_PATH,
+        labelKey: 'page.terminal.more.gasAccount',
+        component: lazy(() => import('./pages/More/GasAccount')),
         Icon: RcIconGasTopUpCC,
         tone: 'orange',
       },
@@ -206,6 +208,7 @@ export const MORE_GROUPS: MorePageGroup[] = [
       {
         path: '/more/language',
         labelKey: 'page.terminal.more.language',
+        component: lazy(() => import('./pages/More/Language')),
         Icon: RcIconLanguageCC,
         tone: 'green',
       },

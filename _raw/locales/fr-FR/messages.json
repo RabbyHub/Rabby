@@ -910,7 +910,8 @@
           "perpsPositions_other": "{{count}} positions",
           "dragTip": "Appuyez longuement sur une fonction pour la réorganiser",
           "convertDust": "Convertir les petits soldes",
-          "staking": "Staking"
+          "staking": "Staking",
+          "terminal": "Terminal sécurisé"
         },
         "pendingCount": "1 en attente",
         "pendingCountPlural": "{{countStr}} en attente",
@@ -4956,6 +4957,164 @@
       "selectAll": "Tout sélectionner",
       "approvalsCount": "{{count}} autorisations",
       "approvalsCount_one": "{{count}} autorisation"
+    },
+    "terminal": {
+      "brand": "Terminal sécurisé",
+      "addressSwitcher": {
+        "label": "Changer d’adresse",
+        "trigger": "Changer d’adresse, adresse actuelle : {{name}}",
+        "pin": "Épingler {{name}}",
+        "unpin": "Désépingler {{name}}"
+      },
+      "network": {
+        "trigger": "Changer de réseau, réseau actuel : {{name}}",
+        "title": "Choisir un réseau",
+        "order": "Tri des réseaux",
+        "popularity": "Par popularité",
+        "balance": "Par solde",
+        "close": "Fermer la sélection du réseau",
+        "search": "Rechercher par nom de réseau ou ID de chaîne",
+        "noResults": "Aucun réseau correspondant",
+        "pin": "Épingler {{name}}",
+        "unpin": "Désépingler {{name}}"
+      },
+      "nav": {
+        "label": "Navigation du portefeuille",
+        "assets": "Actifs",
+        "trade": "Trading",
+        "perps": "Perpétuels",
+        "security": "Sécurité",
+        "dapps": "Sites web",
+        "more": "Plus",
+        "addAddress": "Ajouter une adresse",
+        "deposit": "Déposer"
+      },
+      "mark": {
+        "title": "Marque anti-hameçonnage",
+        "description": "Les faux sites ne peuvent pas afficher cette marque. Si elle est absente ou différente, quittez la page.",
+        "close": "Fermer",
+        "phrase": "Phrase de la marque",
+        "phrasePlaceholder": "Facultatif, {{count}} caractères maximum",
+        "shape": "Forme de la marque",
+        "tone": "Couleur de la marque",
+        "save": "Enregistrer la marque",
+        "saveFailed": "Échec de l’enregistrement. Réessayez.",
+        "openFromToolbar": "Ouvrez Rabby depuis la barre d’outils du navigateur pour vérifier cette marque.",
+        "shapes": {
+          "pentagon": "Pentagone",
+          "diamond": "Losange",
+          "circle": "Cercle",
+          "triangle": "Triangle",
+          "square": "Carré",
+          "star": "Étoile"
+        },
+        "tones": {
+          "purple": "Violet",
+          "blue": "Bleu",
+          "green": "Vert",
+          "orange": "Orange",
+          "pink": "Rose",
+          "teal": "Bleu canard"
+        }
+      },
+      "assets": {
+        "balance": "Solde total",
+        "shortcuts": "Raccourcis",
+        "tokens": "Jetons et DeFi",
+        "history": "Historique des transactions"
+      },
+      "dapps": {
+        "directory": "Répertoire des sites",
+        "search": "Rechercher des sites",
+        "collapse": "Réduire la liste des sites",
+        "expand": "Développer la liste des sites",
+        "pinned": "Épinglés",
+        "pin": "Épingler {{name}}",
+        "unpin": "Désépingler {{name}}",
+        "noResults": "Aucun site correspondant",
+        "categories": {
+          "swapsBridges": "Échanges et ponts",
+          "stakingLending": "Staking et prêts",
+          "liquidityPools": "Pools de liquidité",
+          "assetManagement": "Gestion d’actifs",
+          "paymentsStreaming": "Paiements et flux continus",
+          "yieldMarkets": "Marchés de rendement",
+          "approvalsSecurity": "Autorisations et sécurité",
+          "nftMarketplaces": "Marchés NFT",
+          "identityCredentials": "Identité et justificatifs"
+        },
+        "details": "Détails du site",
+        "guardMode": "Mode protégé",
+        "signatures": "Demandes de signature",
+        "signaturesPlaceholder": "Les demandes de signature de ce site apparaîtront ici.",
+        "close": "Fermer {{name}}",
+        "frameTitle": "Site de {{name}}",
+        "siteSwitch": "Adresse et réseau de {{name}}",
+        "overview": {
+          "description": "Sélectionnez un site pour l’ouvrir dans un cadre isolé.",
+          "domainTitle": "Vérifiez le domaine",
+          "domainBody": "Le premier onglet affiche le domaine du site. Le mode protégé indique l’origine de la page dans le cadre.",
+          "restrictionsTitle": "Aucune fenêtre pop-up ni redirection",
+          "restrictionsBody": "Le cadre ne peut pas ouvrir de fenêtre ni rediriger cet onglet vers une autre page."
+        },
+        "facts": {
+          "origin": "Origine intégrée",
+          "isolation": "Isolation",
+          "isolationValue": "Bac à sable isolé",
+          "newWindows": "Ouverture de fenêtres",
+          "redirects": "Redirection de cet onglet",
+          "blocked": "Bloqué",
+          "category": "Catégorie",
+          "url": "URL du site",
+          "open": "Ouvrir le site officiel"
+        }
+      },
+      "trade": {
+        "label": "Outils de trading",
+        "swap": "Échange",
+        "bridge": "Pont",
+        "dust": "Conversion des petits soldes",
+        "wrap": "Encapsuler"
+      },
+      "security": {
+        "label": "Outils de sécurité",
+        "signatures": "Demandes de signature",
+        "transferSettings": "Paramètres de transfert",
+        "approvals": "Autorisations",
+        "delegations": "Délégations EIP-7702",
+        "quantumMigration": "Migration post-quantique"
+      },
+      "more": {
+        "label": "Répertoire des outils",
+        "settings": "Paramètres",
+        "addWallet": "Ajouter un portefeuille",
+        "addresses": "Gérer les adresses",
+        "multisig": "Multisignature Safe",
+        "gasAccount": "Gas Account",
+        "autoLock": "Délai de verrouillage automatique",
+        "changePassword": "Changer le mot de passe",
+        "language": "Langue",
+        "currency": "Devise d’affichage",
+        "support": "Contacter l’assistance",
+        "connectedSites": "Sites connectés",
+        "networks": "Réseaux pris en charge",
+        "preferences": "Préférences de l’extension"
+      },
+      "gas": {
+        "topUp": "Recharger",
+        "withdraw": "Retirer le solde",
+        "paying": "Jeton de paiement",
+        "amount": "Montant de la recharge en USD",
+        "records": "Historique",
+        "select": "Choisir le jeton de paiement",
+        "unsupported": "Recharge indisponible",
+        "available": "Solde disponible au retrait",
+        "receiveNetwork": "Réseau de réception",
+        "arrivalAfterFee": "Vous recevrez environ {{amount}} après déduction de {{fee}} de frais réseau",
+        "pending": "En attente",
+        "login": "Se connecter à Gas Account",
+        "locked": "Déverrouillez Rabby pour utiliser Gas Account"
+      }
     }
   }
 }

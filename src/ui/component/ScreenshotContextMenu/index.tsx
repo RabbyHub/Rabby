@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Input, Modal, message } from 'antd';
-import { snapdom } from '@zumer/snapdom';
 import type { SnapdomOptions, SnapdomPlugin } from '@zumer/snapdom';
 import { useRequest } from 'ahooks';
 import browser from 'webextension-polyfill';
@@ -70,6 +69,7 @@ const getSnapdomOptions = (viewport: {
 });
 
 const captureBySnapdom = async () => {
+  const { snapdom } = await import('@zumer/snapdom');
   const viewport = getViewportSize();
   const captureTarget = document.documentElement;
   const snapdomOptions = getSnapdomOptions(viewport);

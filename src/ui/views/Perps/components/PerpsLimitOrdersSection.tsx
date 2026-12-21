@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { Button, Modal } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useMemoizedFn } from 'ahooks';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { MarketData } from '@/ui/state/perps';
 import { useThemeMode } from '@/ui/hooks/usePreference';
 import { PerpsBlueBorderedButton } from './BlueBorderedButton';
@@ -25,7 +25,7 @@ export const PerpsLimitOrdersSection: React.FC<{
     handleActionApproveStatus,
   } = usePerpsPosition();
   const [activeRow, setActiveRow] = useState<LimitOrderRow | null>(null);
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const handleCancelAll = useMemoizedFn(() => {
     const modal = Modal.info({
@@ -112,7 +112,7 @@ export const PerpsLimitOrdersSection: React.FC<{
             onCoinClick={
               disableCoinNavigation
                 ? undefined
-                : () => history.push(`/perps/single-coin/${row.order.coin}`)
+                : () => navigate(`/perps/single-coin/${row.order.coin}`)
             }
           />
         ))}

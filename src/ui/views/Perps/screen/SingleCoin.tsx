@@ -5,8 +5,12 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { useParams, useHistory } from 'react-router-dom';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
+import {
+  useParams,
+  useNavigate,
+  useLocation,
+  useSearchParams,
+} from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { formatUsdValue, useWallet } from '@/ui/utils';
 import { Button, message } from 'antd';
@@ -64,8 +68,9 @@ export const formatPercent = (value: number, decimals = 8) => {
 };
 
 export const PerpsSingleCoin = () => {
-  const { coin: _coin } = useParams<{ coin: string }>();
-  const history = useHistory();
+  const { coin: _coin } = useParams() as { coin: string };
+  const navigate = useNavigate();
+  const location = useLocation();
   const { t } = useTranslation();
   const { isDarkTheme } = useThemeMode();
   const dispatch = useRabbyDispatch();
@@ -99,7 +104,8 @@ export const PerpsSingleCoin = () => {
   const [isPreparingSign, setIsPreparingSign] = useState(false);
 
   const [searchPopupVisible, setSearchPopupVisible] = useState(false);
-  const { direction } = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const direction = searchParams.get('direction');
   const [positionDirection, setPositionDirection] = React.useState<
     'Long' | 'Short'
   >(() => (direction === 'Short' ? 'Short' : 'Long'));
@@ -374,17 +380,31 @@ export const PerpsSingleCoin = () => {
   const isLocalWallet =
     currentPerpsAccount?.type === KEYRING_TYPE.HdKeyring ||
     currentPerpsAccount?.type === KEYRING_TYPE.SimpleKeyring;
-  const hasAutoTriggeredApprove = React.useRef(false);
+  const autoApprovedAddressRef = React.useRef<string | null>(null);
   useEffect(() => {
-    if (hasAutoTriggeredApprove.current) return;
-    if (!currentPerpsAccount || !accountNeedApprove || !isLocalWallet) return;
-    hasAutoTriggeredApprove.current = true;
+    const address = currentPerpsAccount?.address?.toLowerCase();
+    if (
+      !address ||
+      autoApprovedAddressRef.current === address ||
+      !accountNeedApprove ||
+      !isLocalWallet ||
+      needDepositFirst
+    ) {
+      return;
+    }
+    autoApprovedAddressRef.current = address;
     handleActionApproveStatus().catch(() => {});
-  }, [isLocalWallet, accountNeedApprove, handleActionApproveStatus]);
+  }, [
+    currentPerpsAccount?.address,
+    isLocalWallet,
+    accountNeedApprove,
+    needDepositFirst,
+    handleActionApproveStatus,
+  ]);
 
   const showOpenPosition = useMemo(() => {
-    return history.location.search.includes('openPosition=true');
-  }, [history.location.search]);
+    return location.search.includes('openPosition=true');
+  }, [location.search]);
 
   const canOpenPosition =
     hasPermission &&
@@ -552,7 +572,7 @@ export const PerpsSingleCoin = () => {
         <div className="flex items-center gap-4 min-w-0">
           <div
             className="hit-slop-8 relative flex items-center cursor-pointer"
-            onClick={() => history.goBack()}
+            onClick={() => navigate(-1)}
           >
             <ThemeIcon src={RcIconBackNew} className="w-20 h-20" />
           </div>
@@ -872,7 +892,7 @@ export const PerpsSingleCoin = () => {
         onConfirm={() => {
           setOpenPositionVisible(false);
           markHomeScrollResetOnNextRestore();
-          history.goBack();
+          navigate(-1);
         }}
       />
 

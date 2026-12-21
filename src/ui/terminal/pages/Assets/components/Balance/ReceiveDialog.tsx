@@ -1,0 +1,90 @@
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { QRCodeSVG } from 'qrcode.react';
+import { RcIconCheckCC, RcIconCloseCC } from 'ui/assets/terminal';
+
+export const ReceiveDialog = ({
+  address,
+  accountName,
+  onClose,
+}: {
+  address: string;
+  accountName?: string;
+  onClose: () => void;
+}) => {
+  const { t } = useTranslation();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [copied, setCopied] = useState(false);
+
+  useLayoutEffect(() => {
+    dialogRef.current?.showModal();
+  }, []);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(address);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard may be unavailable in restricted contexts.
+    }
+  };
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-label={t('page.terminal.assets.receive')}
+      onClose={onClose}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) {
+          dialogRef.current?.close();
+        }
+      }}
+      className="m-auto w-[380px] max-w-[calc(100vw-32px)] overflow-hidden rounded-[16px] border border-solid border-term-line-card-sm bg-term-bg-1 p-0 font-term text-term-title-1 backdrop:bg-term-mask"
+    >
+      <div className="flex flex-col gap-16 bg-term-card-bg-medium p-20">
+        <div className="flex items-center justify-between gap-12">
+          <div className="min-w-0">
+            <h3 className="m-0 text-term-subtitle-17 font-bold text-term-title-1">
+              {t('page.terminal.assets.receive')}
+            </h3>
+            {accountName ? (
+              <p className="m-0 mt-2 truncate text-term-caption-1 text-term-text-foot">
+                {accountName}
+              </p>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            onClick={() => dialogRef.current?.close()}
+            aria-label={t('page.terminal.assets.close')}
+            className="grid h-32 w-32 shrink-0 place-items-center rounded-term-element text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
+          >
+            <RcIconCloseCC className="h-18 w-18" />
+          </button>
+        </div>
+
+        <div className="mx-auto rounded-[12px] bg-white p-14">
+          <QRCodeSVG value={address} size={172} />
+        </div>
+
+        <div className="rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input px-12 py-10 font-mono text-term-caption-1 break-all text-term-text-body">
+          {address}
+        </div>
+
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="flex h-[40px] w-full items-center justify-center gap-6 rounded-term-element border-0 bg-term-brand-default text-term-body-14 font-bold text-white hover:opacity-90"
+        >
+          {copied ? <RcIconCheckCC className="h-16 w-16" /> : null}
+          <span>
+            {copied
+              ? t('page.terminal.assets.copied')
+              : t('page.terminal.assets.copyAddress')}
+          </span>
+        </button>
+      </div>
+    </dialog>
+  );
+};

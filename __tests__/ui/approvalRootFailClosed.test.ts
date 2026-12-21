@@ -20,7 +20,7 @@ describe('Approval root fails closed instead of crashing on an undispatchable ap
     id: string;
     data: { approvalComponent: string; account?: any };
   } | null;
-  let mockHistoryReplace: jest.Mock;
+  let mockNavigate: jest.Mock;
   let mockRejectApprovalFor: jest.Mock;
   let Approval: any;
 
@@ -34,7 +34,7 @@ describe('Approval root fails closed instead of crashing on an undispatchable ap
     (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
     container = document.createElement('div');
     root = createRoot(container);
-    mockHistoryReplace = jest.fn();
+    mockNavigate = jest.fn();
     mockRejectApprovalFor = jest.fn(async () => ({ accepted: true }));
     const wallet = {
       getCurrentAccount: jest.fn(async () => ({ address: '0xaccount' })),
@@ -42,8 +42,8 @@ describe('Approval root fails closed instead of crashing on an undispatchable ap
     };
     const modules: Record<string, any> = {
       react: React,
-      'react-router-dom': {
-        useHistory: () => ({ replace: mockHistoryReplace }),
+      'react-router': {
+        useNavigate: () => mockNavigate,
       },
       'ui/utils': {
         useApproval: () => [async () => current],
@@ -112,7 +112,7 @@ describe('Approval root fails closed instead of crashing on an undispatchable ap
     expect(mockRejectApprovalFor).toHaveBeenCalledWith({
       approval: { id: 'unlock-1', component: 'Unlock' },
     });
-    expect(mockHistoryReplace).toHaveBeenCalledWith('/');
+    expect(mockNavigate).toHaveBeenCalledWith('/', { replace: true });
     expect(container.textContent).toBe('');
   });
 
@@ -127,7 +127,7 @@ describe('Approval root fails closed instead of crashing on an undispatchable ap
     await flush();
 
     expect(mockRejectApprovalFor).not.toHaveBeenCalled();
-    expect(mockHistoryReplace).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
     expect(container.textContent).toContain('SignTx:signtx-1');
   });
 });

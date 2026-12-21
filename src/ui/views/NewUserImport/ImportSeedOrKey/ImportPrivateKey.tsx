@@ -3,7 +3,7 @@ import { Button, Form, Input, message } from 'antd';
 import clsx from 'clsx';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useHistory } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router';
 import { useNewUserGuideStore } from '../hooks/useNewUserGuideStore';
 import { clearClipboard } from '@/ui/utils/clipboard';
 import IconSuccess from 'ui/assets/success.svg';
@@ -30,7 +30,7 @@ export const ImportPrivateKey = () => {
   const { setStore, clearStore } = useNewUserGuideStore();
   const [value, setValue] = useState('');
 
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   const address = React.useMemo(() => getPrivateKeyAddress(value), [value]);
 
@@ -51,7 +51,7 @@ export const ImportPrivateKey = () => {
     setStore({
       privateKey: privateKey,
     });
-    history.push('/new-user/import/private-key/set-password');
+    navigate('/new-user/import/private-key/set-password');
   });
 
   const { runAsync: privateKeyValidator, error, loading } = useRequest(

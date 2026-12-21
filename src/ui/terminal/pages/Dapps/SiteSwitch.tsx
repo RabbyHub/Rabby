@@ -76,10 +76,7 @@ const SiteSwitchControls = ({ dapp, icon }: { dapp: Dapp; icon: string }) => {
         <NetworkDialog
           value={chainEnum}
           address={account.address}
-          onSelect={(picked) => {
-            closeNetwork();
-            selectChain(picked);
-          }}
+          onSelect={selectChain}
           onClose={closeNetwork}
         />
       ) : null}

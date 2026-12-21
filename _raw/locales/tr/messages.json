@@ -1166,7 +1166,8 @@
           "perpsPositions_other": "{{count}} Pozisyonlar",
           "dragTip": "Uzun basma özelliği ile sıralama",
           "convertDust": "Tozu Dönüştür",
-          "staking": "Staking"
+          "staking": "Staking",
+          "terminal": "Güvenli Terminal"
         },
         "comingSoon": "Çok Yakında",
         "soon": "Yakında",
@@ -4611,6 +4612,164 @@
       "selectAll": "Tümünü Seç",
       "approvalsCount": "{{count}} onay",
       "approvalsCount_one": "{{count}} onay"
+    },
+    "terminal": {
+      "brand": "Güvenli Terminal",
+      "addressSwitcher": {
+        "label": "Adresi değiştir",
+        "trigger": "Adresi değiştir, geçerli adres: {{name}}",
+        "pin": "{{name}} sabitle",
+        "unpin": "{{name}} sabitlemesini kaldır"
+      },
+      "network": {
+        "trigger": "Ağı değiştir, geçerli ağ: {{name}}",
+        "title": "Ağ seç",
+        "order": "Ağ sıralaması",
+        "popularity": "Popülerliğe göre",
+        "balance": "Varlık bakiyesine göre",
+        "close": "Ağ seçimini kapat",
+        "search": "Ağ adı veya zincir kimliği ara",
+        "noResults": "Eşleşen ağ yok",
+        "pin": "{{name}} sabitle",
+        "unpin": "{{name}} sabitlemesini kaldır"
+      },
+      "nav": {
+        "label": "Cüzdan menüsü",
+        "assets": "Varlıklar",
+        "trade": "Alım satım",
+        "perps": "Süresiz",
+        "security": "Güvenlik",
+        "dapps": "Siteler",
+        "more": "Diğer",
+        "addAddress": "Adres ekle",
+        "deposit": "Yatır"
+      },
+      "mark": {
+        "title": "Kimlik avı önleme işareti",
+        "description": "Sahte siteler bu işareti gösteremez. İşaret yoksa veya farklıysa sayfadan ayrılın.",
+        "close": "Kapat",
+        "phrase": "İşaret metni",
+        "phrasePlaceholder": "İsteğe bağlı, en fazla {{count}} karakter",
+        "shape": "İşaret şekli",
+        "tone": "İşaret rengi",
+        "save": "İşareti kaydet",
+        "saveFailed": "İşaret kaydedilemedi. Tekrar deneyin.",
+        "openFromToolbar": "İşareti kontrol etmek için tarayıcı araç çubuğundan Rabby’yi açın.",
+        "shapes": {
+          "pentagon": "Beşgen",
+          "diamond": "Eşkenar dörtgen",
+          "circle": "Daire",
+          "triangle": "Üçgen",
+          "square": "Kare",
+          "star": "Yıldız"
+        },
+        "tones": {
+          "purple": "Mor",
+          "blue": "Mavi",
+          "green": "Yeşil",
+          "orange": "Turuncu",
+          "pink": "Pembe",
+          "teal": "Turkuaz"
+        }
+      },
+      "assets": {
+        "balance": "Toplam bakiye",
+        "shortcuts": "Kısayollar",
+        "tokens": "Tokenlar ve DeFi",
+        "history": "İşlem geçmişi"
+      },
+      "dapps": {
+        "directory": "Site dizini",
+        "search": "Site ara",
+        "collapse": "Site listesini daralt",
+        "expand": "Site listesini genişlet",
+        "pinned": "Sabitlenenler",
+        "pin": "{{name}} sabitle",
+        "unpin": "{{name}} sabitlemesini kaldır",
+        "noResults": "Eşleşen site yok",
+        "categories": {
+          "swapsBridges": "Takas ve köprüler",
+          "stakingLending": "Staking ve borç verme",
+          "liquidityPools": "Likidite havuzları",
+          "assetManagement": "Varlık yönetimi",
+          "paymentsStreaming": "Ödemeler ve para akışları",
+          "yieldMarkets": "Getiri piyasaları",
+          "approvalsSecurity": "Onaylar ve güvenlik",
+          "nftMarketplaces": "NFT pazarları",
+          "identityCredentials": "Kimlik ve belgeler"
+        },
+        "details": "Site ayrıntıları",
+        "guardMode": "Koruma modu",
+        "signatures": "İmza istekleri",
+        "signaturesPlaceholder": "Bu siteden gelen imza istekleri burada listelenir.",
+        "close": "{{name}} sitesini kapat",
+        "frameTitle": "{{name}} sitesi",
+        "siteSwitch": "{{name}} adresi ve ağı",
+        "overview": {
+          "description": "Yalıtılmış bir çerçevede açmak için listeden bir site seçin.",
+          "domainTitle": "Alan adını kontrol edin",
+          "domainBody": "İlk sekme sitenin alan adını gösterir. Koruma modu çerçevedeki sayfanın kaynağını gösterir.",
+          "restrictionsTitle": "Açılır pencere ve yönlendirme yok",
+          "restrictionsBody": "Çerçeve yeni pencere açamaz veya bu sekmeyi başka bir sayfaya yönlendiremez."
+        },
+        "facts": {
+          "origin": "Gömülü kaynak",
+          "isolation": "Yalıtım",
+          "isolationValue": "Yalıtılmış ortam",
+          "newWindows": "Yeni pencere açma",
+          "redirects": "Bu sekmeyi yönlendirme",
+          "blocked": "Engellendi",
+          "category": "Kategori",
+          "url": "Site URL’si",
+          "open": "Resmî siteyi aç"
+        }
+      },
+      "trade": {
+        "label": "Alım satım araçları",
+        "swap": "Takas",
+        "bridge": "Köprü",
+        "dust": "Küçük bakiyeleri dönüştür",
+        "wrap": "Sarmala"
+      },
+      "security": {
+        "label": "Güvenlik araçları",
+        "signatures": "İmza istekleri",
+        "transferSettings": "Transfer ayarları",
+        "approvals": "Onaylar",
+        "delegations": "EIP-7702 yetkilendirmeleri",
+        "quantumMigration": "Kuantum sonrası geçiş"
+      },
+      "more": {
+        "label": "Araç dizini",
+        "settings": "Ayarlar",
+        "addWallet": "Cüzdan ekle",
+        "addresses": "Adresleri yönet",
+        "multisig": "Safe çoklu imza",
+        "gasAccount": "Gas Account",
+        "autoLock": "Otomatik kilit süresi",
+        "changePassword": "Şifreyi değiştir",
+        "language": "Dil",
+        "currency": "Gösterim para birimi",
+        "support": "Destekle iletişime geç",
+        "connectedSites": "Bağlı siteler",
+        "networks": "Desteklenen ağlar",
+        "preferences": "Uzantı tercihleri"
+      },
+      "gas": {
+        "topUp": "Yükle",
+        "withdraw": "Bakiye çek",
+        "paying": "Ödeme tokenı",
+        "amount": "Yüklenecek tutar (USD)",
+        "records": "Kayıtlar",
+        "select": "Ödeme tokenı seç",
+        "unsupported": "Yükleme desteklenmiyor",
+        "available": "Çekilebilir bakiye",
+        "receiveNetwork": "Alıcı ağ",
+        "arrivalAfterFee": "{{fee}} ağ ücreti düşüldükten sonra tahmini tutar {{amount}}",
+        "pending": "Beklemede",
+        "login": "Gas Account ile giriş yap",
+        "locked": "Gas Account kullanmak için Rabby kilidini açın"
+      }
     }
   },
   "component": {

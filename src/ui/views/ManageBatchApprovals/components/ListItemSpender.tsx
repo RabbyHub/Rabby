@@ -22,7 +22,6 @@ export const ListItemSpender: React.FC<{
         logo={data.protocol?.logo_url}
         size={20}
         chainSize={10}
-        chainIconPosition="br"
       />
       <CellText>{protocolName}</CellText>
     </Cell>

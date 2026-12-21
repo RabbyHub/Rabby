@@ -34,7 +34,7 @@ import NetSwitchTabs, {
   useSwitchNetTab,
 } from 'ui/component/PillsSwitch/NetSwitchTabs';
 import { useSearchTestnetToken } from '@/ui/hooks/useSearchTestnetToken';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ExchangeLogos } from './CexLogos';
 import { LpTokenSwitch } from '@/ui/views/DesktopProfile/components/TokensTabPane/components/LpTokenSwitch';
 import { isLpToken, isUnknownToken } from '@/ui/utils/portfolio/lpToken';
@@ -128,7 +128,7 @@ const TokenSelector = ({
   const tokenListRef = React.useRef<HTMLUListElement>(null);
   const [query, setQuery] = useState('');
   const [isInputActive, setIsInputActive] = useState(false);
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const { currentAccount } = useRabbySelector(
     useShallow((s) => ({
@@ -506,7 +506,7 @@ const TokenSelector = ({
                 type="primary"
                 onClick={() => {
                   onCancel?.();
-                  history.push('/custom-testnet');
+                  navigate('/custom-testnet');
                 }}
                 className="w-[200px] h-[44px]"
               >

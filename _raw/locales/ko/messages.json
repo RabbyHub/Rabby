@@ -1292,7 +1292,8 @@
           "perpsPositions_other": "{{count}} 포지션",
           "dragTip": "길게 눌러서 재배치하기",
           "convertDust": "더스트 변환",
-          "staking": "스테이킹"
+          "staking": "스테이킹",
+          "terminal": "보안 터미널"
         },
         "queue": {
           "count": "{{count}} 에서",
@@ -4605,6 +4606,164 @@
       "selectAll": "모두 선택",
       "approvalsCount": "승인 {{count}}개",
       "approvalsCount_one": "승인 {{count}}개"
+    },
+    "terminal": {
+      "brand": "보안 터미널",
+      "addressSwitcher": {
+        "label": "주소 전환",
+        "trigger": "주소 전환, 현재 주소: {{name}}",
+        "pin": "{{name}} 고정",
+        "unpin": "{{name}} 고정 해제"
+      },
+      "network": {
+        "trigger": "네트워크 전환, 현재 네트워크: {{name}}",
+        "title": "네트워크 선택",
+        "order": "네트워크 정렬",
+        "popularity": "인기순",
+        "balance": "자산 잔액순",
+        "close": "네트워크 선택 닫기",
+        "search": "네트워크 이름 또는 체인 ID 검색",
+        "noResults": "일치하는 네트워크 없음",
+        "pin": "{{name}} 고정",
+        "unpin": "{{name}} 고정 해제"
+      },
+      "nav": {
+        "label": "지갑 메뉴",
+        "assets": "자산",
+        "trade": "거래",
+        "perps": "무기한 선물",
+        "security": "보안",
+        "dapps": "웹사이트",
+        "more": "더보기",
+        "addAddress": "주소 추가",
+        "deposit": "입금"
+      },
+      "mark": {
+        "title": "피싱 방지 표시",
+        "description": "가짜 사이트는 이 표시를 보여줄 수 없습니다. 표시가 없거나 다르면 페이지를 떠나세요.",
+        "close": "닫기",
+        "phrase": "표시 문구",
+        "phrasePlaceholder": "선택 사항, 최대 {{count}}자",
+        "shape": "표시 모양",
+        "tone": "표시 색상",
+        "save": "표시 저장",
+        "saveFailed": "저장할 수 없습니다. 다시 시도하세요.",
+        "openFromToolbar": "브라우저 도구 모음에서 Rabby를 열어 표시를 확인하세요.",
+        "shapes": {
+          "pentagon": "오각형",
+          "diamond": "마름모",
+          "circle": "원",
+          "triangle": "삼각형",
+          "square": "정사각형",
+          "star": "별"
+        },
+        "tones": {
+          "purple": "보라색",
+          "blue": "파란색",
+          "green": "초록색",
+          "orange": "주황색",
+          "pink": "분홍색",
+          "teal": "청록색"
+        }
+      },
+      "assets": {
+        "balance": "총 잔액",
+        "shortcuts": "바로가기",
+        "tokens": "토큰 및 DeFi",
+        "history": "거래 내역"
+      },
+      "dapps": {
+        "directory": "웹사이트 목록",
+        "search": "웹사이트 검색",
+        "collapse": "웹사이트 목록 접기",
+        "expand": "웹사이트 목록 펼치기",
+        "pinned": "고정됨",
+        "pin": "{{name}} 고정",
+        "unpin": "{{name}} 고정 해제",
+        "noResults": "일치하는 사이트 없음",
+        "categories": {
+          "swapsBridges": "스왑 및 브리지",
+          "stakingLending": "스테이킹 및 대출",
+          "liquidityPools": "유동성 풀",
+          "assetManagement": "자산 관리",
+          "paymentsStreaming": "결제 및 스트리밍",
+          "yieldMarkets": "수익률 시장",
+          "approvalsSecurity": "승인 및 보안",
+          "nftMarketplaces": "NFT 마켓",
+          "identityCredentials": "신원 및 자격 증명"
+        },
+        "details": "웹사이트 상세 정보",
+        "guardMode": "보호 모드",
+        "signatures": "서명 요청",
+        "signaturesPlaceholder": "이 사이트의 서명 요청이 여기에 표시됩니다.",
+        "close": "{{name}} 닫기",
+        "frameTitle": "{{name}} 웹사이트",
+        "siteSwitch": "{{name}} 주소 및 네트워크",
+        "overview": {
+          "description": "목록에서 사이트를 선택해 격리된 프레임에서 여세요.",
+          "domainTitle": "도메인 확인",
+          "domainBody": "첫 번째 탭에는 사이트 도메인이 표시됩니다. 보호 모드에서는 프레임 안의 페이지 출처를 확인할 수 있습니다.",
+          "restrictionsTitle": "팝업 및 리디렉션 금지",
+          "restrictionsBody": "프레임은 새 창을 열거나 이 탭을 다른 페이지로 이동할 수 없습니다."
+        },
+        "facts": {
+          "origin": "삽입된 페이지 출처",
+          "isolation": "격리",
+          "isolationValue": "격리된 샌드박스",
+          "newWindows": "새 창 열기",
+          "redirects": "이 탭 리디렉션",
+          "blocked": "차단됨",
+          "category": "카테고리",
+          "url": "웹사이트 URL",
+          "open": "공식 사이트 열기"
+        }
+      },
+      "trade": {
+        "label": "거래 도구",
+        "swap": "스왑",
+        "bridge": "브리지",
+        "dust": "소액 자산 변환",
+        "wrap": "래핑"
+      },
+      "security": {
+        "label": "보안 도구",
+        "signatures": "서명 요청",
+        "transferSettings": "송금 설정",
+        "approvals": "승인",
+        "delegations": "EIP-7702 위임",
+        "quantumMigration": "양자 내성 전환"
+      },
+      "more": {
+        "label": "도구 목록",
+        "settings": "설정",
+        "addWallet": "지갑 추가",
+        "addresses": "주소 관리",
+        "multisig": "Safe 다중 서명",
+        "gasAccount": "Gas Account",
+        "autoLock": "자동 잠금 시간",
+        "changePassword": "비밀번호 변경",
+        "language": "언어",
+        "currency": "표시 통화",
+        "support": "고객 지원 문의",
+        "connectedSites": "연결된 사이트",
+        "networks": "지원 네트워크",
+        "preferences": "확장 프로그램 설정"
+      },
+      "gas": {
+        "topUp": "충전",
+        "withdraw": "잔액 출금",
+        "paying": "결제 토큰",
+        "amount": "충전 금액(USD)",
+        "records": "내역",
+        "select": "결제 토큰 선택",
+        "unsupported": "충전 미지원",
+        "available": "출금 가능 잔액",
+        "receiveNetwork": "수신 네트워크",
+        "arrivalAfterFee": "네트워크 수수료 {{fee}} 차감 후 예상 수령액은 {{amount}}입니다",
+        "pending": "처리 중",
+        "login": "Gas Account에 로그인",
+        "locked": "Gas Account를 사용하려면 Rabby 잠금을 해제하세요"
+      }
     }
   },
   "component": {

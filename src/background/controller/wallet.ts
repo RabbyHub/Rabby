@@ -154,7 +154,6 @@ import {
 } from '@/utils/chain';
 import { cached } from '../utils/cache';
 import { createSafeService } from '../utils/safe';
-import { OpenApiService } from '@rabby-wallet/rabby-api';
 import { autoLockService } from '../service/autoLock';
 import { t } from 'i18next';
 import { broadcastChainChanged, getWeb3Provider, web3AbiCoder } from './utils';
@@ -174,6 +173,7 @@ import { BALANCE_LOADING_CONFS } from '@/constant/timeout';
 import { IExtractFromPromise } from '@/ui/utils/type';
 import { Wallet, thirdparty } from '@ethereumjs/wallet';
 import { BridgeRecord } from '../service/bridge';
+import type { SwapQuoteInfo } from '../service/swap';
 import { TokenSpenderPair } from '@/types/permit2';
 import {
   summarizeRevoke,
@@ -243,7 +243,10 @@ import {
 } from '@/db/schema/perpsHomeBalance';
 import { nftDbService } from '@/db/services/nftDbService';
 import { BALANCE_SYNC_SCENE, CACHE_VALID_DURATION } from '@/db/constants';
-import { assertGasAccountSignText } from '@/utils/gasAccount';
+import {
+  assertGasAccountDepositSession,
+  assertGasAccountSignText,
+} from '@/utils/gasAccount';
 import type { AntiPhishingMark } from '@/utils/antiPhishingMark';
 import {
   BalanceCacheData,
@@ -815,10 +818,7 @@ export class WalletController extends BaseController {
       shouldTwoStepApprove: boolean;
       swapPreferMEVGuarded: boolean;
 
-      postSwapParams?: Omit<
-        Parameters<OpenApiService['postSwap']>[0],
-        'tx_id' | 'tx'
-      >;
+      postSwapParams?: SwapQuoteInfo;
       addHistoryData: Omit<SwapTxHistoryItem, 'hash'>;
     },
     $ctx?: any
@@ -1100,10 +1100,7 @@ export class WalletController extends BaseController {
       shouldTwoStepApprove: boolean;
       swapPreferMEVGuarded: boolean;
 
-      postSwapParams?: Omit<
-        Parameters<OpenApiService['postSwap']>[0],
-        'tx_id' | 'tx'
-      >;
+      postSwapParams?: SwapQuoteInfo;
       addHistoryData: Omit<SwapTxHistoryItem, 'hash'>;
     },
     $ctx?: any
@@ -5532,9 +5529,12 @@ export class WalletController extends BaseController {
           })?.id;
           if (!chainId) throw new Error(t('background.error.invalidChainId'));
 
+          // The authorization nonce is bound to this tx's nonce, so it
+          // queues behind every local tx of the account.
           const _nonce = await this.getRecommendNonce({
             from: account.address,
             chainId,
+            scope: 'all',
           });
 
           const nonce = fromHex(_nonce as `0x${string}`, 'number') + 1;
@@ -5599,9 +5599,12 @@ export class WalletController extends BaseController {
           })?.id;
           if (!chainId) throw new Error(t('background.error.invalidChainId'));
 
+          // The authorization nonce is bound to this tx's nonce, so it
+          // queues behind every local tx of the account.
           const _nonce = await this.getRecommendNonce({
             from: account.address,
             chainId,
+            scope: 'all',
           });
 
           const nonce = fromHex(_nonce as `0x${string}`, 'number') + 1;
@@ -6103,9 +6106,17 @@ export class WalletController extends BaseController {
     account: Account,
     options?: {
       closeWindowBeforeSign?: boolean;
+      expectedGasAccountId?: string | null;
     }
   ) => {
     const currentSession = this.getGasAccountSig();
+    if (options?.expectedGasAccountId !== undefined) {
+      if (!this.isUnlocked()) throw new Error('Wallet locked');
+      assertGasAccountDepositSession(
+        currentSession,
+        options.expectedGasAccountId
+      );
+    }
 
     if (currentSession?.sig && currentSession?.accountId) {
       return {
@@ -6122,6 +6133,11 @@ export class WalletController extends BaseController {
       throw new Error('GasAccount login failed');
     }
 
+    if (options?.expectedGasAccountId === null) {
+      // A concurrent login must not be replaced while the payer is signing.
+      if (!this.isUnlocked()) throw new Error('Wallet locked');
+      assertGasAccountDepositSession(this.getGasAccountSig(), null);
+    }
     await this.handleGasAccountLoginSuccess(signature, account);
 
     const nextSession = this.getGasAccountSig();
@@ -6188,6 +6204,7 @@ export class WalletController extends BaseController {
 
   submitGasAccountDepositTxs = async ({
     account,
+    expectedGasAccountId,
     txs,
     amount,
     chainServerId,
@@ -6197,6 +6214,8 @@ export class WalletController extends BaseController {
     scene = 'recharge',
   }: {
     account: Account;
+    /** Omitted by legacy callers. null explicitly requests first-time login. */
+    expectedGasAccountId?: string | null;
     txs: Tx[];
     amount: number;
     chainServerId: string;
@@ -6207,6 +6226,7 @@ export class WalletController extends BaseController {
   }) => {
     const gasAccountSession = await this.ensureGasAccountSession(account, {
       closeWindowBeforeSign: false,
+      expectedGasAccountId,
     });
 
     if (depositType === 'direct') {
@@ -6218,6 +6238,18 @@ export class WalletController extends BaseController {
     const hashes: string[] = [];
 
     for (const tx of txs) {
+      if (expectedGasAccountId !== undefined) {
+        // A bridge can require an approval before the payment. Do not start
+        // the next transaction after a lock, logout or Gas Account switch.
+        const current = this.getGasAccountSig();
+        assertGasAccountDepositSession(
+          current,
+          expectedGasAccountId ?? account.address
+        );
+        if (!this.isUnlocked() || current.sig !== gasAccountSession.sig) {
+          throw new Error('GasAccount changed');
+        }
+      }
       const hash = await this.sendRequest<string>(
         {
           method: 'eth_sendTransaction',

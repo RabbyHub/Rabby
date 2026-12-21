@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Redirect, useHistory, useRouteMatch } from 'react-router-dom';
+import { Navigate, useMatch, useNavigate } from 'react-router';
 import { cn } from '@/ui/utils/cn';
 import { findDapp } from './catalog';
 import {
@@ -23,20 +23,21 @@ import { DappViewer } from './DappViewer';
  * content's height, which would let the list stretch the page.
  */
 const DappsPage = () => {
-  const history = useHistory();
-  const match = useRouteMatch<{ siteId: string }>(`${DAPPS_PATH}/:siteId`);
+  const navigate = useNavigate();
+  // `end: false` also matches the paths under a site's, as the route does.
+  const match = useMatch({ path: `${DAPPS_PATH}/:siteId`, end: false });
   const siteId = match?.params.siteId;
   const dapp = findDapp(siteId);
   const [listOpen, setListOpen] = useState(true);
   const logos = useDappLogos();
 
   if (siteId && !dapp) {
-    return <Redirect to={DAPPS_PATH} />;
+    return <Navigate to={DAPPS_PATH} replace />;
   }
 
   const closeSite = () => {
     const closedId = dapp?.id;
-    history.push(DAPPS_PATH);
+    navigate(DAPPS_PATH);
     // Focus goes back to where the site was opened from: its row, or the
     // button that opens a collapsed list.
     requestAnimationFrame(() => {

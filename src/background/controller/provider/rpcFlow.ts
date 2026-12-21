@@ -424,6 +424,7 @@ const flowContext = flow
                   gasLimit: normalizedSignTx.gasLimit,
                 }),
                 origin,
+                ga: approvalCtx?.ga,
                 address: preparationAddress,
                 chainId: Number(signTx.chainId),
                 support1559:

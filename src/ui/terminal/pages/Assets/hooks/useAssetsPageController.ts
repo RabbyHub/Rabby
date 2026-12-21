@@ -1,0 +1,387 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMemoizedFn, useRequest } from 'ahooks';
+import { useShallow } from 'zustand/react/shallow';
+import { EVENTS, KEYRING_TYPE } from '@/constant';
+import eventBus from '@/eventBus';
+import type { Chain } from '@/types/chain';
+import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
+import { usePreferenceStore } from '@/ui/state/preference';
+import { useWalletStatusStore } from '@/ui/state/walletStatus';
+import { useWhitelistStore } from '@/ui/state/whitelist';
+import { useRabbyDispatch } from '@/ui/store';
+import { useWallet } from '@/ui/utils';
+import { useSyncCurrentAccount } from '@/ui/utils/withAccountChange';
+import { formChartData } from '@/ui/views/Dashboard/components/BalanceView/useCurve';
+import { filterMyAccounts } from '@/utils/account';
+import { findChainByEnum } from '@/utils/chain';
+import {
+  buildAccountSessionKey,
+  createAssetsCoordinator,
+  resolveStorageCapabilities,
+  useAssetBalance,
+  useAssetCurve,
+  useAssetHistory,
+  useAssetProtocols,
+  useAssetTokens,
+  useConsistencyStore,
+} from '../../../assets-engine';
+import type { AssetsConsistencyCoordinator } from '../../../assets-engine';
+
+const EMPTY_STRING_ARRAY: string[] = [];
+
+export const useAssetsPageController = () => {
+  const wallet = useWallet();
+  const dispatch = useRabbyDispatch();
+
+  // Full session gate matching AddressSwitcher & SiteSwitch (lock + password reset).
+  const unlocked = useWalletStatusStore(
+    (state) => state.isInitialized && state.isBooted && state.isUnlocked
+  );
+  const unlockedRef = useRef(unlocked);
+  unlockedRef.current = unlocked;
+
+  // Keep currentAccount synced across Popup / Desktop / Terminal while unlocked.
+  useSyncCurrentAccount();
+  const currentAccount = useCurrentAccount();
+
+  const [accountReadyAfterUnlock, setAccountReadyAfterUnlock] = useState(false);
+  const [selectedChainEnum, setSelectedChainEnum] = useState<
+    string | undefined
+  >(undefined);
+  const [isFilterScam, setIsFilterScam] = useState(true);
+  const [pendingCount, setPendingCount] = useState(0);
+
+  const hiddenBalance = usePreferenceStore((state) => state.hiddenBalance);
+  const toggleHiddenBalance = useMemoizedFn(() => {
+    const {
+      hiddenBalance: current,
+      setHiddenBalance,
+    } = usePreferenceStore.getState();
+    void setHiddenBalance(!current).catch((error) => {
+      console.error('[terminal/assets] failed to toggle hiddenBalance', error);
+    });
+  });
+
+  const selectedChain = useMemo<Chain | undefined>(
+    () =>
+      selectedChainEnum
+        ? findChainByEnum(selectedChainEnum) ?? undefined
+        : undefined,
+    [selectedChainEnum]
+  );
+  const selectedChainServerId = selectedChain?.serverId;
+
+  // On unlock, fetch the fresh current account before letting the coordinator
+  // bootstrap, so a pre-lock cached account can never bootstrap if switched in Popup.
+  useEffect(() => {
+    let active = true;
+    if (!unlocked) {
+      setAccountReadyAfterUnlock(false);
+      setPendingCount(0);
+      return;
+    }
+    setAccountReadyAfterUnlock(false);
+    dispatch.account
+      .getCurrentAccountAsync()
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) {
+          setAccountReadyAfterUnlock(true);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [unlocked, dispatch.account]);
+
+  const effectiveAccount =
+    unlocked && accountReadyAfterUnlock ? currentAccount : null;
+  const activeAddress = effectiveAccount?.address?.toLowerCase() || '';
+  const activeAccountType = effectiveAccount?.type || '';
+  const sessionKey =
+    activeAddress && activeAccountType
+      ? buildAccountSessionKey(activeAddress, activeAccountType)
+      : null;
+
+  const coordinatorRef = useRef<AssetsConsistencyCoordinator | null>(null);
+  if (!coordinatorRef.current) {
+    coordinatorRef.current = createAssetsCoordinator({
+      wallet,
+      isUnlocked: () => unlockedRef.current,
+    });
+  }
+
+  // Lifecycle management: stop + clear immediately on lock/reset; start on valid session.
+  useEffect(() => {
+    const coordinator = coordinatorRef.current!;
+    if (!unlocked) {
+      coordinator.stop({ clearStore: true });
+      return;
+    }
+    if (!effectiveAccount) {
+      coordinator.stop({ clearStore: false });
+      return;
+    }
+    void coordinator.start(effectiveAccount);
+  }, [unlocked, effectiveAccount, activeAddress, activeAccountType]);
+
+  // Cleanup on unmount.
+  useEffect(() => {
+    const coordinator = coordinatorRef.current;
+    return () => {
+      coordinator?.stop({ clearStore: false });
+    };
+  }, []);
+
+  // Trusted signers for HistoryCard scam filtering (mirrors src/db/hooks/history.ts).
+  const whitelist = useWhitelistStore(
+    (state) => state.whitelists ?? EMPTY_STRING_ARRAY
+  );
+  const { data: myAddresses } = useRequest(
+    async () => {
+      const accounts = await wallet.getAllVisibleAccountsArray();
+      return accounts
+        .filter((item) => filterMyAccounts(item).isMyImported)
+        .map((item) => item.address);
+    },
+    { ready: unlocked && isFilterScam, refreshDeps: [unlocked, isFilterScam] }
+  );
+
+  const trustedSigners = useMemo(() => {
+    const set = new Set<string>();
+    for (const addr of whitelist) {
+      set.add(addr.toLowerCase());
+    }
+    for (const addr of myAddresses || EMPTY_STRING_ARRAY) {
+      set.add(addr.toLowerCase());
+    }
+    return set;
+  }, [whitelist, myAddresses]);
+
+  // Live pending transaction count (current address; skipped for Gnosis).
+  const refreshPendingCount = useMemoizedFn(async () => {
+    if (
+      !unlockedRef.current ||
+      !activeAddress ||
+      activeAccountType === KEYRING_TYPE.GnosisKeyring
+    ) {
+      setPendingCount(0);
+      return;
+    }
+    try {
+      const count = await wallet.getPendingCount(activeAddress);
+      if (unlockedRef.current) {
+        setPendingCount(Number(count) || 0);
+      }
+    } catch {
+      setPendingCount(0);
+    }
+  });
+
+  useEffect(() => {
+    void refreshPendingCount();
+  }, [unlocked, activeAddress, activeAccountType, refreshPendingCount]);
+
+  useEffect(() => {
+    if (!unlocked || !activeAddress) {
+      return;
+    }
+    const handleReloadTx = (payload?: { addressList?: string[] }) => {
+      if (
+        payload?.addressList?.length &&
+        !payload.addressList.some(
+          (addr) => addr.toLowerCase() === activeAddress
+        )
+      ) {
+        return;
+      }
+      void refreshPendingCount();
+    };
+    const handleSubmitting = () => {
+      void refreshPendingCount();
+    };
+
+    eventBus.addEventListener(EVENTS.RELOAD_TX, handleReloadTx);
+    eventBus.addEventListener(EVENTS.TX_SUBMITTING, handleSubmitting);
+    return () => {
+      eventBus.removeEventListener(EVENTS.RELOAD_TX, handleReloadTx);
+      eventBus.removeEventListener(EVENTS.TX_SUBMITTING, handleSubmitting);
+    };
+  }, [unlocked, activeAddress, refreshPendingCount]);
+
+  // Layer 4 unified reactive queries.
+  const queriesEnabled = Boolean(unlocked && effectiveAccount);
+  const { balance, isLoading: isBalanceLoading } = useAssetBalance({
+    account: effectiveAccount,
+    enabled: queriesEnabled,
+  });
+  const { curveData } = useAssetCurve({
+    account: effectiveAccount,
+    enabled: queriesEnabled,
+  });
+  const {
+    tokens,
+    allDisplayTokens,
+    totalTokenUsdValue,
+    isLoading: isTokensLoading,
+  } = useAssetTokens({
+    account: effectiveAccount,
+    enabled: queriesEnabled,
+    chainServerId: selectedChainServerId,
+  });
+  const {
+    protocols,
+    allProtocols,
+    totalProtocolNetWorth,
+    isLoading: isProtocolsLoading,
+  } = useAssetProtocols({
+    account: effectiveAccount,
+    enabled: queriesEnabled,
+    chainServerId: selectedChainServerId,
+  });
+  const { history, isLoading: isHistoryLoading } = useAssetHistory({
+    account: effectiveAccount,
+    enabled: queriesEnabled,
+    chainServerId: selectedChainServerId,
+    isFilterScam,
+    trustedSigners,
+    limit: 120,
+  });
+  // Unfiltered-by-chain recent history for 24h BalanceDotChart markers.
+  const { history: allChainHistory } = useAssetHistory({
+    account: effectiveAccount,
+    enabled: queriesEnabled,
+    isFilterScam: true,
+    trustedSigners,
+    limit: 60,
+  });
+
+  const storeSnapshot = useConsistencyStore(
+    useShallow((state) => ({
+      pollingEnabled: state.pollingEnabled,
+      isBootstrapping: state.isBootstrapping,
+      isSyncingHistory: state.isSyncingHistory,
+      lastCheckedAt: state.lastCheckedAt,
+      events: state.events,
+      recentUpdatedChains: state.recentUpdatedChains,
+      recentUpdatedProtocolIds: state.recentUpdatedProtocolIds,
+      txTriggersById: state.txTriggersById,
+    }))
+  );
+
+  // Build 24h chart data with live evmUsdValue tail-patched (passing all args).
+  const evmUsdValue = balance?.evmUsdValue ?? null;
+  const chartData = useMemo(() => {
+    const nowMs = Date.now();
+    const formatted = formChartData(curveData, evmUsdValue, nowMs);
+    // If curve's last server point is >10m old, `formChartData` skips tail patch;
+    // append a local live point so the rightmost dot tracks the latest balance.
+    if (
+      typeof evmUsdValue === 'number' &&
+      Number.isFinite(evmUsdValue) &&
+      formatted.list.length > 0
+    ) {
+      const lastPoint = formatted.list[formatted.list.length - 1];
+      const nowSec = Math.floor(nowMs / 1000);
+      if (nowSec - lastPoint.timestamp > 600) {
+        const start = formatted.startUsdValue;
+        const delta = evmUsdValue - start;
+        const pct =
+          start !== 0
+            ? `${Math.abs((delta * 100) / start).toFixed(2)}%`
+            : `${evmUsdValue === 0 ? '0' : '100.00'}%`;
+        return {
+          ...formatted,
+          list: [
+            ...formatted.list,
+            {
+              value: evmUsdValue,
+              netWorth: formatted.netWorth,
+              change: formatted.change,
+              isLoss: delta < 0,
+              changePercent: pct,
+              timestamp: nowSec,
+            },
+          ],
+          isLoss: delta < 0,
+          changePercent: pct,
+        };
+      }
+    }
+    return formatted;
+  }, [curveData, evmUsdValue]);
+
+  const chainBalancesMap = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const item of balance?.chain_list || []) {
+      map.set(item.id, Number(item.usd_value) || 0);
+    }
+    return map;
+  }, [balance]);
+
+  const capabilities = useMemo(
+    () => resolveStorageCapabilities(effectiveAccount),
+    [effectiveAccount]
+  );
+
+  const localEvmAssetsSum = totalTokenUsdValue + totalProtocolNetWorth;
+
+  const manualCheckHistory = useCallback(() => {
+    return (
+      coordinatorRef.current?.manualCheckHistory() ?? Promise.resolve(false)
+    );
+  }, []);
+
+  const manualFullRefresh = useCallback(() => {
+    return coordinatorRef.current?.manualFullRefresh() ?? Promise.resolve();
+  }, []);
+
+  const refreshSingleProtocol = useCallback((protocolId: string) => {
+    return (
+      coordinatorRef.current?.refreshSingleProtocol(protocolId) ??
+      Promise.resolve()
+    );
+  }, []);
+
+  const togglePolling = useCallback(() => {
+    const current = useConsistencyStore.getState().pollingEnabled;
+    coordinatorRef.current?.setPollingEnabled(!current);
+  }, []);
+
+  return {
+    unlocked,
+    accountReadyAfterUnlock,
+    account: effectiveAccount,
+    sessionKey,
+    capabilities,
+    hiddenBalance,
+    toggleHiddenBalance,
+    selectedChain,
+    selectedChainEnum,
+    setSelectedChainEnum,
+    isFilterScam,
+    setIsFilterScam,
+    pendingCount,
+    balance,
+    isBalanceLoading,
+    chartData,
+    chainBalancesMap,
+    tokens,
+    allDisplayTokens,
+    totalTokenUsdValue,
+    isTokensLoading,
+    protocols,
+    allProtocols,
+    totalProtocolNetWorth,
+    isProtocolsLoading,
+    localEvmAssetsSum,
+    history,
+    allChainHistory,
+    isHistoryLoading,
+    ...storeSnapshot,
+    manualCheckHistory,
+    manualFullRefresh,
+    refreshSingleProtocol,
+    togglePolling,
+  };
+};

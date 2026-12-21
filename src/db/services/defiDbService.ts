@@ -56,6 +56,49 @@ class DefiDbService {
     });
   }
 
+  async upsertProtocol(address: string, protocol: ComplexProtocol) {
+    if (
+      !address ||
+      !protocol?.id ||
+      !protocol?.chain ||
+      !Array.isArray(protocol.portfolio_item_list) ||
+      !protocol.portfolio_item_list.length
+    ) {
+      return;
+    }
+
+    const normalizedAddress = this.normalizeAddress(address);
+    const normalizedProtocolId = protocol.id.toLowerCase();
+    const [row] = this.fillRows(address, [protocol]);
+
+    await db.transaction('rw', db.defi, async () => {
+      await db.defi
+        .where('owner_addr')
+        .equals(normalizedAddress)
+        .filter((item) => item.id.toLowerCase() === normalizedProtocolId)
+        .delete();
+
+      await db.defi.put(row);
+    });
+  }
+
+  async removeProtocol(address: string, protocolId: string) {
+    if (!address || !protocolId) {
+      return;
+    }
+
+    const normalizedAddress = this.normalizeAddress(address);
+    const normalizedProtocolId = protocolId.toLowerCase();
+
+    await db.transaction('rw', db.defi, async () => {
+      await db.defi
+        .where('owner_addr')
+        .equals(normalizedAddress)
+        .filter((item) => item.id.toLowerCase() === normalizedProtocolId)
+        .delete();
+    });
+  }
+
   deleteForAddress(address: string) {
     return db.defi.where('owner_addr').equalsIgnoreCase(address).delete();
   }

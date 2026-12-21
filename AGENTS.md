@@ -4,6 +4,8 @@ This repository keeps shared agent skills in `skills/*/SKILL.md`.
 
 For Codex-style agents, start with `.codex/SKILL.md`. It explains how to discover and load repo-local skills without duplicating skill bodies under `.codex/`.
 
+If a build reports a Warden policy error, even mid-task, or before changing `SecSDK/check.json` or `SecSDK/policy-over.json`, read `skills/rabby-warden-policy/SKILL.md`.
+
 ## Wallet Security Invariants
 
 These invariants hold for every change. Reviewers must check them even when a PR does not touch security code directly, and any audit task must load `skills/rabby-security-review/SKILL.md`.

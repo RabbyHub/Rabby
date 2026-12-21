@@ -2,56 +2,56 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMemoizedFn } from 'ahooks';
 import type { Account } from '@/background/service/preference';
-import { KEYRING_TYPE } from '@/constant';
 import { RcIconCopyCC } from '@/ui/assets/desktop/common';
 import { CopyChecked } from '@/ui/component/CopyChecked';
 import { useAccounts } from '@/ui/hooks/useAccounts';
-import { useBrandIcon } from '@/ui/hooks/useBrandIcon';
-import type { IDisplayedAccountWithBalance } from '@/ui/state/accountToDisplay';
 import { useRabbyDispatch } from '@/ui/store';
 import { isSameAddress, splitNumberByStep } from '@/ui/utils';
 import { ellipsis } from '@/ui/utils/address';
 import { cn } from '@/ui/utils/cn';
 import { isSameAccount } from '@/utils/account';
 import { RcIconPinCC, RcIconPinFillCC } from 'ui/assets/terminal';
-import IconPrivateKey from 'ui/assets/terminal/address-type-private-key.svg';
-import IconSafe from 'ui/assets/terminal/address-type-safe.svg';
-import IconSeedPhrase from 'ui/assets/terminal/address-type-seed-phrase.svg';
-import IconWatch from 'ui/assets/terminal/address-type-watch.svg';
+import { AccountIcon } from './AccountLabel';
 import IconChevron from 'ui/assets/terminal/nav-chevron.svg';
 
-/**
- * The design's address-type icons. Other addresses (hardware and connected
- * wallets) keep their brand logo, which tells which device or app holds them.
- */
-const ADDRESS_TYPE_ICONS: Partial<Record<string, string>> = {
-  [KEYRING_TYPE.HdKeyring]: IconSeedPhrase,
-  [KEYRING_TYPE.SimpleKeyring]: IconPrivateKey,
-  [KEYRING_TYPE.GnosisKeyring]: IconSafe,
-  [KEYRING_TYPE.WatchAddressKeyring]: IconWatch,
-};
+type AddressMenuProps = {
+  onSelect: (account: Account) => void;
+  disabled?: boolean;
+} & (
+  | { account: Account; menu?: undefined }
+  | {
+      account?: Account;
+      /** A separately managed list, with its own balances and no wallet pins. */
+      menu: {
+        label: string;
+        balanceLabel: string;
+        triggerFallback: string;
+        rows: { account: Account; balance: string }[];
+        onOpen: () => void;
+      };
+    }
+);
 
 /**
  * A button that shows an address and opens the list of the wallet's
  * addresses to pick another. The caller decides what picking one does: the
- * header switches the wallet's address, the Websites page a site's.
+ * header switches the wallet's address, Websites a site's, Gas Account a session.
  */
 export const AddressMenu = ({
   account,
   onSelect,
-}: {
-  /** The address shown as chosen. Only its address, type and brand count. */
-  account: Account;
-  /** Called with the picked address, also when it is the chosen one. */
-  onSelect: (account: Account) => void;
-}) => {
+  menu,
+  disabled,
+}: AddressMenuProps) => {
   const { t } = useTranslation();
   const {
     allSortedAccountList,
     highlightedAddresses,
     fetchAllAccounts,
   } = useAccounts();
-  const [open, setOpen] = useState(false);
+  const [expanded, setOpen] = useState(false);
+  const canSwitch = !menu || !!menu.rows.length;
+  const open = expanded && canSwitch && !disabled;
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -72,11 +72,14 @@ export const AddressMenu = ({
   // trigger, so the list opens without a focus ring.
   useEffect(() => {
     if (!open || !openedByKeyboardRef.current) return;
-    listRef.current
-      ?.querySelector<HTMLButtonElement>(
-        '[data-account-option][aria-pressed="true"]'
-      )
-      ?.focus();
+    const list = listRef.current;
+    const selected = list?.querySelector<HTMLButtonElement>(
+      '[data-account-option][aria-pressed="true"]'
+    );
+    (
+      selected ??
+      list?.querySelector<HTMLButtonElement>('[data-account-option]')
+    )?.focus();
   }, [open]);
 
   useEffect(() => {
@@ -110,67 +113,96 @@ export const AddressMenu = ({
 
   // A site's address is stored without its name; the list has it.
   const shown =
-    allSortedAccountList.find((item) => isSameAccount(item, account)) ??
-    account;
-  const name = shown.alianName || ellipsis(shown.address);
+    account &&
+    (allSortedAccountList.find((item) => isSameAccount(item, account)) ??
+      account);
+  const name = menu
+    ? shown?.alianName || shown?.brandName || menu.triggerFallback
+    : shown && (shown.alianName || ellipsis(shown.address));
+  const label = menu?.label ?? t('page.terminal.addressSwitcher.label');
 
   return (
     <div ref={rootRef} className="relative flex min-w-0">
       <button
         ref={triggerRef}
+        disabled={disabled || !canSwitch}
         type="button"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={t('page.terminal.addressSwitcher.trigger', { name })}
+        aria-label={
+          menu
+            ? name === label
+              ? label
+              : [label, name].join(', ')
+            : t('page.terminal.addressSwitcher.trigger', { name })
+        }
         onClick={(event) => {
           // Enter and Space click with no pointer, which leaves detail at 0.
           openedByKeyboardRef.current = event.detail === 0;
-          setOpen((value) => !value);
+          if (!open) menu?.onOpen();
+          setOpen(!open);
         }}
         className="group flex max-w-full min-w-0 items-center gap-4 rounded-term-element border border-solid border-term-card-bg-small bg-term-card-bg-small p-8 hover:border-term-line-card-sm aria-expanded:border-term-line-card-sm"
       >
-        <AccountIcon account={shown} className="h-16 w-16" />
+        {shown && <AccountIcon account={shown} className="h-16 w-16" />}
         <span className="min-w-0 truncate text-term-body-14 font-bold text-term-text-body">
           {name}
         </span>
-        <span className="shrink-0 text-term-body-14 font-medium text-term-text-foot max-[1280px]:hidden">
-          {ellipsis(shown.address)}
-        </span>
+        {shown && !menu && (
+          <span className="shrink-0 text-term-body-14 font-medium text-term-text-foot max-[1280px]:hidden">
+            {ellipsis(shown.address)}
+          </span>
+        )}
         {/* The file is a right-pointing chevron; the design turns it down. */}
-        <img
-          src={IconChevron}
-          alt=""
-          className="h-[14px] w-[14px] shrink-0 rotate-90 transition-transform group-aria-expanded:-rotate-90"
-        />
+        {canSwitch && (
+          <img
+            src={IconChevron}
+            alt=""
+            className="h-[14px] w-[14px] shrink-0 rotate-90 transition-transform group-aria-expanded:-rotate-90"
+          />
+        )}
       </button>
 
       {open ? (
         <div
           id={menuId}
           role="group"
-          aria-label={t('page.terminal.addressSwitcher.label')}
+          aria-label={label}
           className="absolute top-[calc(100%+8px)] right-0 z-[80] w-[368px] max-w-[calc(100vw-16px)] overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-1"
         >
           {/* The spec's card colors are translucent: the panel's opaque
               base keeps the page underneath from showing through. */}
           <div className="flex flex-col gap-2 bg-term-card-bg-medium p-8">
-            <div className="px-12 py-4 text-term-caption-1 font-medium text-term-text-sec">
-              {t('page.terminal.addressSwitcher.label')}
+            <div className="flex justify-between gap-8 px-12 py-4 text-term-caption-1 font-medium text-term-text-sec">
+              {label}
+              {menu && <span>{menu.balanceLabel}</span>}
             </div>
             <ul
               ref={listRef}
               className="flex max-h-[55vh] flex-col gap-4 overflow-y-auto"
             >
-              {allSortedAccountList.map((item) => (
+              {(
+                menu?.rows ??
+                allSortedAccountList.map((item) => ({
+                  account: item,
+                  balance:
+                    '$' + splitNumberByStep(item.balance?.toFixed(2) ?? '0'),
+                }))
+              ).map(({ account: item, balance }) => (
                 <AccountRow
                   key={`${item.type}-${item.brandName}-${item.address}`}
                   account={item}
-                  selected={isSameAccount(item, account)}
-                  pinned={highlightedAddresses.some(
-                    (highlighted) =>
-                      isSameAddress(highlighted.address, item.address) &&
-                      highlighted.brandName === item.brandName
-                  )}
+                  balance={balance}
+                  selected={!!account && isSameAccount(item, account)}
+                  pinned={
+                    menu
+                      ? undefined
+                      : highlightedAddresses.some(
+                          (highlighted) =>
+                            isSameAddress(highlighted.address, item.address) &&
+                            highlighted.brandName === item.brandName
+                        )
+                  }
                   onSelect={pick}
                 />
               ))}
@@ -182,34 +214,17 @@ export const AddressMenu = ({
   );
 };
 
-const AccountIcon = ({
-  account,
-  className,
-}: {
-  account: Account;
-  className?: string;
-}) => {
-  // The terminal is always dark, whatever the theme setting.
-  const brandIcon = useBrandIcon({ ...account, darkTheme: true });
-  const icon = ADDRESS_TYPE_ICONS[account.type] ?? brandIcon;
-  return (
-    <img
-      src={icon}
-      alt=""
-      className={cn('shrink-0 rounded-full object-contain', className)}
-    />
-  );
-};
-
 const AccountRow = ({
   account,
+  balance,
   selected,
   pinned,
   onSelect,
 }: {
-  account: IDisplayedAccountWithBalance;
+  account: Account;
+  balance: string;
   selected: boolean;
-  pinned: boolean;
+  pinned?: boolean;
   onSelect: (account: Account) => void;
 }) => {
   const { t } = useTranslation();
@@ -251,30 +266,32 @@ const AccountRow = ({
           >
             {name}
           </button>
-          <button
-            type="button"
-            aria-pressed={pinned}
-            aria-label={pinLabel}
-            title={pinLabel}
-            onClick={() =>
-              dispatch.addressManagement.toggleHighlightedAddressAsync({
-                address: account.address,
-                brandName: account.brandName,
-              })
-            }
-            className={cn(
-              'relative z-10 grid h-20 w-20 shrink-0 place-items-center rounded-[4px] hover:bg-term-card-bg-small',
-              pinned
-                ? 'text-term-brand-default'
-                : 'text-term-text-foot opacity-0 group-focus-within:opacity-100 group-hover:opacity-100'
-            )}
-          >
-            {pinned ? (
-              <RcIconPinFillCC className="h-16 w-16" />
-            ) : (
-              <RcIconPinCC className="h-16 w-16" />
-            )}
-          </button>
+          {pinned !== undefined && (
+            <button
+              type="button"
+              aria-pressed={pinned}
+              aria-label={pinLabel}
+              title={pinLabel}
+              onClick={() =>
+                dispatch.addressManagement.toggleHighlightedAddressAsync({
+                  address: account.address,
+                  brandName: account.brandName,
+                })
+              }
+              className={cn(
+                'relative z-10 grid h-20 w-20 shrink-0 place-items-center rounded-[4px] hover:bg-term-card-bg-small',
+                pinned
+                  ? 'text-term-brand-default'
+                  : 'text-term-text-foot opacity-0 group-focus-within:opacity-100 group-hover:opacity-100'
+              )}
+            >
+              {pinned ? (
+                <RcIconPinFillCC className="h-16 w-16" />
+              ) : (
+                <RcIconPinCC className="h-16 w-16" />
+              )}
+            </button>
+          )}
         </div>
         <div className="flex min-w-0 items-center gap-4 text-term-caption-1 font-medium text-term-text-foot">
           <span className="shrink-0">{ellipsis(account.address)}</span>
@@ -288,7 +305,7 @@ const AccountRow = ({
         </div>
       </div>
       <span className="shrink-0 text-term-body-14 font-medium text-term-text-body tabular-nums">
-        ${splitNumberByStep(account.balance?.toFixed(2) ?? '0')}
+        {balance}
       </span>
     </li>
   );

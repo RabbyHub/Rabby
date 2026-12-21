@@ -11,7 +11,7 @@ import { ReactComponent as RcIconCCFreeGasBg } from '@/ui/assets/free-gas/bg.svg
 import { useThemeMode } from '@/ui/hooks/usePreference';
 import { GasAccountCheckResult } from '@/background/service/openapi';
 import { Button } from 'antd';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useWallet } from '@/ui/utils';
 import { UI_TYPE } from '@/constant/ui';
 import {
@@ -118,7 +118,7 @@ function useOpenGasAccountDeposit({
   disableGasAccountDeposit,
   preserveApprovalContext,
 }: GasAccountDepositNavigationOptions) {
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
 
   const gotoGasAccount = React.useCallback(async () => {
@@ -129,19 +129,19 @@ function useOpenGasAccountDeposit({
         preserveApprovalContext ? { clearApprovals: false } : undefined
       );
       if (!opened) {
-        history.push('/gas-account');
+        navigate('/gas-account');
       }
     };
 
     if (UI_TYPE.isPop) {
-      history.push('/gas-account');
+      navigate('/gas-account');
     } else {
       void openGasAccountPopup();
       if (UI_TYPE.isNotification) {
         window.close();
       }
     }
-  }, [history, onRedirectToDeposit, preserveApprovalContext, wallet]);
+  }, [navigate, onRedirectToDeposit, preserveApprovalContext, wallet]);
 
   return React.useCallback(() => {
     if (disableGasAccountDeposit) {

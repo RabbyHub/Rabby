@@ -17,6 +17,7 @@ import {
   shouldUpdateNonce,
   validateGasPriceRange,
 } from '@/utils/transaction';
+import { resolveSignTxPendingScope } from '@/utils/preExecScope';
 import { BasicSafeInfo } from '@rabby-wallet/gnosis-sdk';
 import * as Sentry from '@sentry/browser';
 import { Drawer, message, Modal } from 'antd';
@@ -660,6 +661,14 @@ const SignTx = ({
   // EIP-7702 requests that must not be signed never reach this component:
   // SignTxWrap renders EIP7702Warning for them instead (see shouldBlockEIP7702Tx).
   const enable7702 = (is7702 && isSpeedUp) || params?.$ctx?.eip7702Revoke;
+  // The local txs the nonce and the pre-exec pending list follow; must match
+  // the scope the background preparation resolves in startSignTxPreparation.
+  const pendingTxScope = resolveSignTxPendingScope({
+    origin,
+    ga: params?.$ctx?.ga,
+    isSpeedUp,
+    isCancel,
+  });
 
   const [pushInfo, setPushInfo] = useState<{
     type: TxPushType;
@@ -1242,6 +1251,7 @@ const SignTx = ({
                 | number
                 | bigint
                 | undefined,
+              scope: pendingTxScope,
             });
           }
         }
@@ -1315,6 +1325,7 @@ const SignTx = ({
             wallet,
             address,
             chainId: tx.chainId,
+            scope: pendingTxScope,
           })),
         delegateCall,
       });
@@ -1329,9 +1340,8 @@ const SignTx = ({
     if (explainEpochRef.current !== detailEpoch) {
       return;
     }
-    // The prepared path's request was built in the background from the same
-    // tx (SignTx adopted the prepared one), nonce and pending list, so
-    // rebuilding it here retries the same pre-exec.
+    // Recover the original request for the prepared path. Retries use the
+    // current edits and pending history when building the next request.
     const preExecRetryRequest = res.pre_exec.success
       ? undefined
       : preExecRequest ?? (await buildPreExecRequest());
@@ -1507,15 +1517,15 @@ const SignTx = ({
         ...tx,
         gas: manuallyChangeGasLimit ? gasLimit : request.tx.gas,
       };
-      const pendingTxList =
-        nonce === request.tx.nonce
-          ? request.pending_tx_list
-          : await getPendingTxs({
-              recommendNonce: nonce,
-              wallet,
-              address: request.address,
-              chainId,
-            });
+      // Earlier transactions can confirm without changing the selected nonce.
+      // Use it only as the upper bound for the latest local pending history.
+      const pendingTxList = await getPendingTxs({
+        recommendNonce: nonce,
+        wallet,
+        address: request.address,
+        chainId,
+        scope: pendingTxScope,
+      });
       if (!isCurrent()) return false;
       const nextRequest = buildPreExecTxRequest({
         tx: retryTx,
@@ -2394,6 +2404,7 @@ const SignTx = ({
           | number
           | bigint
           | undefined,
+        scope: pendingTxScope,
       });
     }
     const is1559 =

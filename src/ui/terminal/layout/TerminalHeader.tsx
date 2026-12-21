@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, matchPath, NavLink, useLocation } from 'react-router-dom';
+import { Link, matchPath, NavLink, useLocation } from 'react-router';
 import IconAdd from 'ui/assets/terminal/nav-add.svg';
 import IconLogo from 'ui/assets/terminal/nav-logo.svg';
 import IconMoreActive from 'ui/assets/terminal/nav-more-active.svg';
@@ -17,8 +17,9 @@ export const TerminalHeader = () => {
   const { pathname } = useLocation();
   // More pages belong to no section, so they show no tools.
   const tools =
-    PRIMARY_NAV.find((section) => matchPath(pathname, section.path))
-      ?.headerTools ?? [];
+    PRIMARY_NAV.find((section) =>
+      matchPath({ path: section.path, end: false }, pathname)
+    )?.headerTools ?? [];
 
   return (
     <header className="shrink-0 font-term">

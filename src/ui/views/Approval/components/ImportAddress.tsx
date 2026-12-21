@@ -1,5 +1,5 @@
 import React from 'react';
-import { useHistory } from 'react-router';
+import { useNavigate } from 'react-router';
 
 interface ConnectProps {
   params: {
@@ -22,12 +22,12 @@ export const ImportAddress = ({
   params,
   approvalId,
 }: ConnectProps & { approvalId?: string }) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const addressParams = params.data[0];
 
   React.useEffect(() => {
-    history.replace({
-      pathname: '/add-address',
+    navigate('/add-address', {
+      replace: true,
       // addressParams first so an attacker-supplied field of the same name can't shadow our own approvalId.
       state: { ...addressParams, approvalId },
     });

@@ -25,6 +25,7 @@ import {
 import { DEX_ENUM, DEX_SPENDER_WHITELIST } from '@rabby-wallet/rabby-swap';
 import { useRbiSource } from '@/ui/utils/ga-event';
 import { DEX_WITH_WRAP } from '@/constant';
+import { SWAP_BRIDGE_TAG } from '@/constant/swapBridgeTag';
 import ChainSelectorInForm, {
   ChainSelectorRef,
 } from '@/ui/component/ChainSelector/InForm';
@@ -36,7 +37,7 @@ import { useTranslation } from 'react-i18next';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
 import { useMemoizedFn, useRequest, useDebounceEffect } from 'ahooks';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
-import { useHistory } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { LowCreditModal } from './LowCreditModal';
 import { SwapTokenItem } from './Token';
 import { BridgeSwitchBtn } from '../../Bridge/Component/BridgeSwitchButton';
@@ -294,6 +295,7 @@ export const Main = () => {
                 },
                 dex_id: activeProvider?.name || 'WrapToken',
                 fee_rate: Number(feeRate),
+                tag: SWAP_BRIDGE_TAG.Swap,
               },
               addHistoryData: {
                 address: userAddress,
@@ -382,6 +384,7 @@ export const Main = () => {
               },
               dex_id: activeProvider?.name || 'WrapToken',
               fee_rate: Number(feeRate),
+              tag: SWAP_BRIDGE_TAG.Swap,
             },
             addHistoryData: {
               address: userAddress,
@@ -609,7 +612,7 @@ export const Main = () => {
   //   !showLoss;
 
   const [swapDappOpen, setSwapDappOpen] = useState(false);
-  const history = useHistory();
+  const location = useLocation();
 
   const [miniSignLoading, setMiniSignLoading] = useState(false);
   const topUpFormValuesRef = useRef(
@@ -685,7 +688,7 @@ export const Main = () => {
   const persistSwapPageState = useCallback(async () => {
     await wallet.setPageStateCache({
       path: '/swap',
-      search: history.location.search,
+      search: location.search,
       params: {},
       states: {
         chain,
@@ -701,7 +704,7 @@ export const Main = () => {
     });
   }, [
     wallet,
-    history.location.search,
+    location.search,
     chain,
     payToken,
     receiveToken,
@@ -770,6 +773,12 @@ export const Main = () => {
     prefetch({
       txs: currentTxs || [],
       getContainer,
+      // openDirect reuses this pre-exec, which only replays the pending txs
+      // of the feature its `ga` names; openDirect passes the full `ga`.
+      ga: {
+        category: 'Swap',
+        source: 'swap',
+      },
       // checkGasFeeTooHigh: true,
       // enableSecurityEngine: true,
     }).catch(() => {

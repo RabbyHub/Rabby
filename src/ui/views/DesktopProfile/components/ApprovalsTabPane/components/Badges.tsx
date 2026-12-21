@@ -2,12 +2,9 @@
 /* eslint-enable react-hooks/exhaustive-deps */
 import React, { useMemo } from 'react';
 
-import {
-  ContractApprovalItem,
-  SpenderInNFTApproval,
-  SpenderInTokenApproval,
-} from '@/utils/approval';
+import { ContractApprovalItem, SpenderInTokenApproval } from '@/utils/approval';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
+import { getContractNFTType } from '@/ui/utils/approvals/contractListItem';
 
 import { ReactComponent as RcIconBadgeCollection } from '../icons/modal-badge-collection.svg';
 import { ReactComponent as RcIconBadgeNFT } from '../icons/modal-badge-nft.svg';
@@ -22,22 +19,10 @@ export function NFTItemBadge({
   className?: string;
   contractListItem: ContractApprovalItem['list'][number];
 }) {
-  const { isNFTToken, isNFTCollection } = useMemo(() => {
-    const result = {
-      isNFTToken: false,
-      isNFTCollection: false,
-    };
-
-    if ('spender' in contractListItem) {
-      const maybeNFTSpender = contractListItem.spender as SpenderInNFTApproval;
-
-      result.isNFTCollection = !!maybeNFTSpender.$assetParent?.nftContract;
-      result.isNFTToken =
-        !result.isNFTCollection && !!maybeNFTSpender.$assetParent?.nftToken;
-    }
-
-    return result;
-  }, [contractListItem]);
+  const { isNFTToken, isNFTCollection } = useMemo(
+    () => getContractNFTType(contractListItem),
+    [contractListItem]
+  );
 
   if (isNFTCollection) {
     return (
