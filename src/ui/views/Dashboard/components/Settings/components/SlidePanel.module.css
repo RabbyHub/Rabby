@@ -1,0 +1,6 @@
+/* Paragraphs in a settings panel sit flush. A legacy rule at the specificity
+   it always had, so a paragraph's own `mb-*` class still wins; as a Tailwind
+   utility it would override those too. */
+:global(.popup-settings) .panel p {
+  margin-bottom: 0;
+}

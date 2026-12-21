@@ -1,17 +1,27 @@
 import { DEX_ENUM } from '@rabby-wallet/rabby-swap';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { createPersistStore, patchPersistStore } from 'background/utils';
-import { GasCache, ChainGas } from './preference';
+import { GasCache } from './preference';
 import { CEX, DEX } from '@/constant';
 import { OpenApiService } from '@rabby-wallet/rabby-api';
 import { openapiService } from 'background/service';
 import { TokenItem } from './openapi';
 import * as Sentry from '@sentry/browser';
 import { getTxMatchData } from '@/utils/tempo';
-import { findChain, findChainByEnum } from '@/utils/chain';
+import { findChainByEnum } from '@/utils/chain';
 import { z } from 'zod';
+import type { SwapBridgeTag } from '@/constant/swapBridgeTag';
 
 type ViewKey = keyof typeof CEX | keyof typeof DEX;
+
+/**
+ * The swap_trade body known before the tx is sent. `tag` is the scenario
+ * that started the swap; it is required so every caller declares one.
+ */
+export type SwapQuoteInfo = Omit<
+  Parameters<OpenApiService['postSwap']>[0],
+  'tx' | 'tx_id'
+> & { tag: SwapBridgeTag };
 
 const isTokenOnChain = (token: TokenItem | undefined, chain: CHAINS_ENUM) => {
   const chainInfo = findChainByEnum(chain);
@@ -28,8 +38,8 @@ const isTokenItem = (value: unknown): value is TokenItem =>
   typeof value.chain === 'string';
 
 const tokenItemSchema = z.custom<TokenItem>(isTokenItem);
-// Rabby's supported chain list is updated independently of @debank/common,
-// so valid runtime enums can be newer than its static CHAINS_ENUM values.
+// Chains the server added after this build are valid too, so this does not
+// check against the names listed in CHAINS_ENUM.
 const chainSchema = z.string() as z.ZodType<CHAINS_ENUM>;
 const dexSchema = z.custom<DEX_ENUM>((value) =>
   Object.values(DEX_ENUM).includes(value as DEX_ENUM)
@@ -115,16 +125,9 @@ class SwapService {
     this.store.selectedToToken = token;
   };
 
-  txQuotes: Record<
-    string,
-    Omit<Parameters<OpenApiService['postSwap']>[0], 'tx' | 'tx_id'>
-  > = {};
+  txQuotes: Record<string, SwapQuoteInfo> = {};
 
-  addTx = (
-    chain: CHAINS_ENUM,
-    data: string,
-    quoteInfo: Omit<Parameters<OpenApiService['postSwap']>[0], 'tx' | 'tx_id'>
-  ) => {
+  addTx = (chain: CHAINS_ENUM, data: string, quoteInfo: SwapQuoteInfo) => {
     this.txQuotes[`${chain}-${getTxMatchData({ data })}`] = quoteInfo;
   };
 
@@ -152,6 +155,7 @@ class SwapService {
             quote: quoteInfo.quote,
             dex_id: quoteInfo.dex_id,
             fee_rate: quoteInfo.fee_rate,
+            tag: quoteInfo.tag,
           },
         });
       });

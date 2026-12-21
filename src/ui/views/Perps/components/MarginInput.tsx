@@ -1,9 +1,7 @@
 import React from 'react';
 import BigNumber from 'bignumber.js';
-import { formatNumber, formatUsdValue } from '@/ui/utils';
 import { PerpsSlider } from '../components/PerpsSlider';
 import { useTranslation } from 'react-i18next';
-import { PERPS_MARGIN_SIGNIFICANT_DIGITS } from '../constants';
 import clsx from 'clsx';
 import { RcIconInfoCC } from '@/ui/assets/desktop/common';
 
@@ -60,7 +58,11 @@ export const MarginInput: React.FC<MarginInputProps> = ({
       !isSliderChangingRef.current
     ) {
       const newMargin = (availableAmount * sliderPercentageRef.current) / 100;
-      onMarginChange(Number(new BigNumber(newMargin).toFixed(6)).toString());
+      onMarginChange(
+        new BigNumber(newMargin)
+          .decimalPlaces(2, BigNumber.ROUND_DOWN)
+          .toFixed()
+      );
     }
     prevAvailableAmountRef.current = availableAmount;
   }, [availableAmount, onMarginChange]);

@@ -9,14 +9,9 @@ import { DbkBridgeHistoryItem } from '@rabby-wallet/rabby-api/dist/types';
 import { useMemoizedFn, useRequest } from 'ahooks';
 import { message } from 'antd';
 import BigNumber from 'bignumber.js';
-import {
-  getContract,
-  parseAbi,
-  parseEther,
-  WriteContractParameters,
-} from 'viem';
+import { getContract, parseAbi, parseEther } from 'viem';
 import { getWithdrawals } from 'viem/op-stack';
-import { DbkBridgeStatus, dbk } from '../../../utils';
+import { DbkBridgeStatus } from '../../../utils';
 import { useCreateViemClient } from './useCreateViemClient';
 import { writeContract } from 'viem/actions';
 

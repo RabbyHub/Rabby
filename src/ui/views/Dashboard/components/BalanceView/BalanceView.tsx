@@ -8,14 +8,13 @@ import {
 } from '@/ui/assets/dashboard';
 import { ReactComponent as UpdateSVG } from '@/ui/assets/dashboard/update.svg';
 import { ReactComponent as WarningSVG } from '@/ui/assets/dashboard/warning-1.svg';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { useCurrency } from '@/ui/hooks/useCurrency';
 import useCurrentBalance from '@/ui/hooks/useCurrentBalance';
 import { useRabbySelector } from '@/ui/store';
 import { IExtractFromPromise } from '@/ui/utils/type';
 import { findChain } from '@/utils/chain';
-import { Chain } from '@debank/common';
-import { Skeleton } from 'antd';
+import { Chain } from '@/types/chain';
+import { Skeleton, Tooltip } from 'antd';
 import clsx from 'clsx';
 import { KEYRING_TYPE } from 'consts';
 import React, {
@@ -26,7 +25,7 @@ import React, {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useDebounce } from 'react-use';
+import { useDebounceEffect } from 'ahooks';
 import { useCommonPopupView, useWallet } from 'ui/utils';
 import { useQueryProjects } from 'ui/utils/portfolio';
 import { BalanceLabel } from './BalanceLabel';
@@ -38,6 +37,7 @@ import {
   useRefreshHomeBalanceView,
 } from './useHomeBalanceView';
 import { ZeroAssets } from './ZeroAssets';
+import { trackHomeEntryClick } from '../../trackHomeEntryClick';
 
 export const BalanceViewJumpButton = ({
   className,
@@ -305,18 +305,19 @@ export const BalanceView = ({
   };
 
   const handleClickRefresh = () => {
+    trackHomeEntryClick('balance_refresh');
     refreshPositions();
     onRefresh({ isManual: true });
   };
 
-  useDebounce(
+  useDebounceEffect(
     () => {
       if (isHover) {
         setIsDebounceHover(true);
       }
     },
-    300,
-    [isHover]
+    [isHover],
+    { wait: 300 }
   );
 
   const currentHover = isDebounceHover;
@@ -329,9 +330,6 @@ export const BalanceView = ({
     currentHover && curvePoint ? curvePoint.isLoss : curveChartData?.isLoss;
   const currentChangeValue = currentHover ? curvePoint?.change : null;
   const { hiddenBalance } = useRabbySelector((state) => state.preference);
-
-  const shouldShowRefreshButton =
-    isManualRefreshing || balanceLoading || curveLoading;
 
   const couldShowLoadingDueToBalanceNil =
     currentBalance === null || (balanceFromCache && currentBalance === 0);
@@ -363,6 +361,7 @@ export const BalanceView = ({
     if (shouldShowBalanceLoading) {
       return;
     }
+    trackHomeEntryClick('portfolio_expand');
     activePopup('AssetList');
     // wallet.openInDesktop('/desktop/profile');
     // window.close();
@@ -371,6 +370,7 @@ export const BalanceView = ({
   const onClickOpenInDesktop = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
+    trackHomeEntryClick('balance_web_entry');
     wallet.openInDesktop('/desktop/profile');
     window.close();
   };
@@ -410,13 +410,21 @@ export const BalanceView = ({
             {shouldShowBalanceLoading ? (
               <Skeleton.Input
                 active
-                className="w-[200px] h-[36px] rounded block"
+                classNames={{
+                  root: 'w-[200px] h-[36px] rounded block',
+                  content: 'w-[200px] h-[36px] rounded block',
+                }}
               />
             ) : (
               <BalanceLabel
                 // isCache={balanceFromCache}
                 balanceUsd={currentBalance || 0}
                 currency={currency}
+                onHiddenBalanceChange={(hidden) => {
+                  trackHomeEntryClick('balance_visibility', {
+                    balance_visibility_after: hidden ? 'hidden' : 'visible',
+                  });
+                }}
               />
             )}
           </div>
@@ -444,8 +452,10 @@ export const BalanceView = ({
               ) : null}
             </div>
             {missingList?.length ? (
-              <TooltipWithMagnetArrow
-                overlayClassName="rectangle font-normal whitespace-pre-wrap"
+              <Tooltip
+                classNames={{
+                  root: 'font-normal whitespace-pre-wrap',
+                }}
                 title={t('page.dashboard.home.missingDataTooltip', {
                   text:
                     missingList.join(t('page.dashboard.home.chain')) +
@@ -455,12 +465,12 @@ export const BalanceView = ({
                 <div onClick={(evt) => evt.stopPropagation()}>
                   <WarningSVG />
                 </div>
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             ) : null}
             <div
               className={clsx({
-                'block animate-spin': shouldShowRefreshButton,
-                hidden: !shouldShowRefreshButton,
+                'block animate-spin': isManualRefreshing,
+                hidden: !isManualRefreshing,
                 'group-hover:block': !hiddenBalance,
               })}
             >
@@ -533,7 +543,11 @@ export const BalanceView = ({
               <div className="flex">
                 <Skeleton.Input
                   active
-                  className="mx-auto mt-[4px] w-[344px] h-[66px] rounded block"
+                  classNames={{
+                    root: 'mx-auto mt-[4px] w-[344px] h-[66px] rounded block',
+                    content:
+                      'mx-auto mt-[4px] w-[344px] h-[66px] rounded block',
+                  }}
                 />
               </div>
             )}

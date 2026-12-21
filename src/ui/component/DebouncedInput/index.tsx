@@ -16,14 +16,11 @@ const DebouncedInput = React.forwardRef(
       onChange?: (value: string) => any;
       debounce?: number;
     },
-    ref
+    ref: React.ForwardedRef<InputRef>
   ) => {
     const inputRef = React.useRef<InputRef>(null);
-    React.useImperativeHandle(ref, () => ({
-      focus: () => {
-        inputRef.current?.focus();
-      },
-    }));
+    // Tooltip and Popover anchor their popup to the InputRef's nativeElement.
+    React.useImperativeHandle(ref, () => inputRef.current as InputRef);
 
     const [value, _setValue] = React.useState<string>(props.value || '');
 

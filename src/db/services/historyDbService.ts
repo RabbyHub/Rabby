@@ -3,7 +3,7 @@ import type { TxAllHistoryResult, TxHistoryResult } from '@/services/openapi';
 import { db } from '..';
 import { last } from 'lodash';
 import Dexie from 'dexie';
-import { transformToHistory } from '@/utils/history';
+import { isHiddenByScamFilter, transformToHistory } from '@/utils/history';
 import { syncDbService } from './syncDbService';
 import type { TxHistoryItemRow } from '../schema/history';
 import {
@@ -168,20 +168,36 @@ class HistoryDbService {
   async queryRecent({
     address,
     isFilterScam,
+    trustedSigners,
     serverChainId,
+    tokenId,
     limit,
   }: {
     address: string;
     isFilterScam?: boolean;
+    // Lowercase addresses whose small txs the scam filter keeps.
+    trustedSigners?: ReadonlySet<string>;
     serverChainId?: string;
+    tokenId?: string;
     limit?: number;
   }) {
     const owner = address.toLowerCase();
+    const token = tokenId?.toLowerCase();
+    const matchesToken = (transfer: { token_id: string }) =>
+      transfer.token_id.toLowerCase() === token;
     const isShown = (item: TxHistoryItemRow) => {
-      if (isFilterScam && (item.is_scam || item.is_small_tx)) {
+      if (serverChainId && item.chain !== serverChainId) {
         return false;
       }
-      return !serverChainId || item.chain === serverChainId;
+      if (isFilterScam && isHiddenByScamFilter(item, trustedSigners)) {
+        return false;
+      }
+      return (
+        token === undefined ||
+        item.sends.some(matchesToken) ||
+        item.receives.some(matchesToken) ||
+        item.token_approve?.token_id.toLowerCase() === token
+      );
     };
     const collection = db.history
       .where('[owner_addr+time_at]')

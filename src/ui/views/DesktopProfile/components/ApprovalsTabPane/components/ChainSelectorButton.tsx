@@ -1,4 +1,4 @@
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import clsx from 'clsx';
 import React from 'react';
 import { ReactComponent as RcIconClose } from '@/ui/assets/dapp-search/cc-close.svg';

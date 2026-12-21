@@ -1,0 +1,19 @@
+.inputWrapper {
+  border-radius: 12px;
+  overflow: hidden;
+  & .textarea {
+    font-size: 15px;
+  }
+  & :global(.rabby-input-clear) {
+    top: unset !important;
+    bottom: 8px !important;
+    & svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+
+.hasError .textarea {
+  border-color: var(--r-red-default) !important;
+}

@@ -1,5 +1,4 @@
 import { RcIconArrowDownCC, RcIconInfoCC } from '@/ui/assets/desktop/common';
-import { SignProcessButton } from '@/ui/component/SignProcessButton';
 import { StepInput } from '@/ui/component/StepInput';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { useNFTListSigner } from '@/ui/hooks/useNFTListingSigner';
@@ -13,11 +12,7 @@ import {
 import { waitForTxCompleted } from '@/ui/utils/transaction';
 import NFTAvatar from '@/ui/views/Dashboard/components/NFT/NFTAvatar';
 import { findChain } from '@/utils/chain';
-import {
-  buildCreateListingTypedData,
-  calcBestOfferPrice,
-  generateRandomSalt,
-} from '@/utils/nft';
+import { calcBestOfferPrice } from '@/utils/nft';
 import {
   calcMinReceiveAmount,
   getNFTTradingCurrency,
@@ -44,102 +39,15 @@ import {
 } from 'antd';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
-import { last, sum } from 'lodash';
+import { last, sum, uniqBy } from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
-import styled from 'styled-components';
 import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.svg';
 import { useNFTTradingConfig } from '../hooks/useNFTTradingConfig';
 import { useListenTxReload } from '../../../hooks/useListenTxReload';
 import { useTranslation } from 'react-i18next';
 import { useNFTListingOrders } from '../hooks/useNFTListingOrders';
-
-const Container = styled.div`
-  table {
-    th,
-    td {
-      padding: 12px 6px;
-
-      &:first-child {
-        padding-left: 0;
-      }
-
-      &:not(:first-child) {
-        text-align: right;
-      }
-
-      &:last-child {
-        padding-right: 0;
-      }
-    }
-  }
-
-  .custom-input {
-    border-radius: 8px;
-    border: 1px solid var(--r-blue-default, #4c65ff);
-    height: 40px;
-    width: 148px;
-    background-color: transparent;
-
-    &.ant-input-affix-wrapper-disabled {
-      border-color: var(--r-neutral-line);
-    }
-
-    .ant-input {
-      color: var(--r-neutral-title1, #192945);
-      font-size: 13px;
-      line-height: 16px;
-      font-weight: 500;
-      background-color: transparent;
-    }
-
-    input::-webkit-outer-spin-button,
-    input::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
-    .ant-input-suffix {
-      color: var(--r-neutral-foot, #6a7587);
-      font-size: 13px;
-      line-height: 16px;
-      font-weight: 500;
-    }
-  }
-
-  .custom-select.custom-select {
-    &.ant-select-disabled {
-      .ant-select-selector {
-        background: transparent;
-      }
-    }
-    .ant-select-selector {
-      border-radius: 8px;
-      border: 1px solid var(--r-neutral-line, #e0e5ec);
-      width: 160px;
-      height: 44px;
-      background-color: transparent;
-
-      .ant-select-selection-item {
-        line-height: 44px;
-        color: var(--r-neutral-title1, #192945);
-        font-size: 15px;
-        font-weight: 500;
-      }
-    }
-
-    .ant-select-arrow {
-      width: 16px;
-      height: 16px;
-      top: 50%;
-    }
-    &.ant-select-focused {
-      .ant-select-selector {
-        border: 1px solid var(--r-blue-default, #4c65ff);
-        background: var(--r-blue-light1, #edf0ff);
-      }
-    }
-  }
-`;
+import styles from './CreateListingModal.module.css';
+import { NFT_TRADE_GA } from '@/utils/preExecScope';
 
 const options = [
   {
@@ -380,7 +288,7 @@ export const Content: React.FC<Props> = (props) => {
     if (currentOrder) {
       setFormValues(currentOrder);
     }
-  }, [currentOrder]);
+  }, [currentOrder, setFormValues]);
 
   const bestOfferPrice = useMemo(() => {
     return calcBestOfferPrice(nftDetail);
@@ -441,7 +349,9 @@ export const Content: React.FC<Props> = (props) => {
       isEdit &&
       currentOrder &&
       (currentOrder.amount !== formValues.amount ||
-        currentOrder.listingPrice < (formValues.listingPrice || 0) ||
+        new BigNumber(currentOrder.listingPrice).lt(
+          formValues.listingPrice || 0
+        ) ||
         currentOrder.creatorFeeEnable !== formValues.creatorFeeEnable)
     );
   });
@@ -460,26 +370,42 @@ export const Content: React.FC<Props> = (props) => {
       return;
     }
 
+    if (isEdit && !currentOrder) {
+      throw new Error('Existing NFT listing is unavailable');
+    }
     const needCancelFirst = checkNeedCancelFirst();
-
-    const listingOrders = needCancelFirst
-      ? (await refetchListingOrders().catch(() => null))?.orders
-      : [];
-
-    const tx = (await runCheckIsApproved())
-      ? needCancelFirst && listingOrders?.length
-        ? await wallet.buildCancelNFTListTx({
-            address: currentAccount?.address,
-            chainId: chain?.id,
-            orders: listingOrders.map((item) => item.protocol_data?.parameters),
-          })
-        : null
-      : await wallet.buildSetApprovedForAllTx({
-          from: currentAccount?.address,
+    const txs: Partial<Tx>[] = [];
+    if (needCancelFirst) {
+      const latest = await refetchListingOrders();
+      if (!Array.isArray(latest?.orders)) {
+        throw new Error('Failed to refresh NFT listings');
+      }
+      // An order removed from the orderbook can still be valid on-chain.
+      const orders = uniqBy(
+        [...(listingOrders || []), ...latest.orders],
+        'order_hash'
+      );
+      if (!orders.length) {
+        throw new Error('Existing NFT listing is unavailable');
+      }
+      txs.push(
+        await wallet.buildCancelNFTListTx({
+          address: currentAccount.address,
+          chainId: chain.id,
+          orders: orders.map((item) => item.protocol_data.parameters),
+        })
+      );
+    }
+    if (!(await runCheckIsApproved())) {
+      txs.push(
+        await wallet.buildSetApprovedForAllTx({
+          from: currentAccount.address,
           chainId: chain.id,
           operator: OPENSEA_CONDUIT_ADDRESS,
           contractAddress: nftDetail.contract_id,
-        });
+        })
+      );
+    }
 
     const endTime = ((Date.now() + formValues.duration) / 1000).toFixed();
 
@@ -563,10 +489,10 @@ export const Content: React.FC<Props> = (props) => {
     // console.log(JSON.parse(typedData), typedData1);
 
     const result: Parameters<typeof run>[0] = [];
-    if (tx) {
+    if (txs.length) {
       result.push({
         kind: 'tx',
-        txs: [tx as Tx],
+        txs: txs as Tx[],
       });
     }
     result.push({
@@ -594,13 +520,6 @@ export const Content: React.FC<Props> = (props) => {
       const signature = last(params.hashes);
       if (!nftDetail || !signature || !nftDetail?.chain) {
         throw new Error('Error');
-      }
-      if (params.hashes.length > 1) {
-        await waitForTxCompleted({
-          hash: params.hashes[params.hashes.length - 2],
-          chainServerId: nftDetail.chain,
-          wallet,
-        });
       }
       await wallet.openapi.createListingNFT({
         order: params.txsInfo.order,
@@ -641,8 +560,14 @@ export const Content: React.FC<Props> = (props) => {
               const hash = await wallet.sendRequest<string>({
                 method: 'eth_sendTransaction',
                 params: [tx],
+                $ctx: { ga: NFT_TRADE_GA },
               });
               result.push(hash);
+              await waitForTxCompleted({
+                hash,
+                chainServerId: nftDetail.chain,
+                wallet,
+              });
             }
           }
           if (step.kind === 'typed') {
@@ -710,8 +635,12 @@ export const Content: React.FC<Props> = (props) => {
       manual: true,
       onError(e) {
         console.error(e);
+        message.error(
+          e instanceof NFTOrderVerifyError
+            ? e.message
+            : t('page.desktopProfile.nft.message.listingFailedDesc')
+        );
         if (e instanceof NFTOrderVerifyError) {
-          message.error(e.message);
           reportNFTOrderVerifyError(e, { flow: 'listing', chainId: chain?.id });
         }
         // onFailed?.();
@@ -823,7 +752,7 @@ export const Content: React.FC<Props> = (props) => {
   // );
 
   return (
-    <Container>
+    <div className={styles.container}>
       <h1 className="text-r-neutral-title1 text-[20px] leading-[24px] font-medium text-center py-[16px] m-0">
         {isEdit
           ? t('page.desktopProfile.nft.listingModal.editListing')
@@ -1135,7 +1064,6 @@ export const Content: React.FC<Props> = (props) => {
                 title={t(
                   'page.desktopProfile.nft.listingModal.platformFeeTips'
                 )}
-                overlayClassName="rectangle"
               >
                 <RcIconInfoCC />
               </Tooltip>
@@ -1180,7 +1108,6 @@ export const Content: React.FC<Props> = (props) => {
                         )
                       : t('page.desktopProfile.nft.listingModal.creatorFeeTips')
                   }
-                  overlayClassName="rectangle"
                 >
                   <RcIconInfoCC className="ml-[2px] mr-[4px]" />
                 </Tooltip>
@@ -1273,7 +1200,7 @@ export const Content: React.FC<Props> = (props) => {
               }}
               className="custom-select"
               options={options}
-              suffixIcon={<RcIconArrowDownCC className="text-r-neutral-foot" />}
+              suffix={<RcIconArrowDownCC className="text-r-neutral-foot" />}
               disabled={isSubmitting}
             ></Select>
 
@@ -1322,7 +1249,7 @@ export const Content: React.FC<Props> = (props) => {
           </div>
         </footer>
       </div>
-    </Container>
+    </div>
   );
 };
 export const CreateListingModal: React.FC<Props> = (props) => {
@@ -1332,19 +1259,21 @@ export const CreateListingModal: React.FC<Props> = (props) => {
       width={880}
       centered
       footer={null}
-      bodyStyle={{
-        maxHeight: 'unset',
-        padding: 0,
-      }}
-      maskStyle={{
-        background: 'rgba(0, 0, 0, 0.30)',
-        backdropFilter: 'blur(8px)',
+      styles={{
+        body: {
+          maxHeight: 'unset',
+          padding: 0,
+        },
+        mask: {
+          background: 'rgba(0, 0, 0, 0.30)',
+          backdropFilter: 'blur(8px)',
+        },
       }}
       className="modal-support-darkmode"
       closeIcon={
         <RcIconCloseCC className="w-[20px] h-[20px] text-r-neutral-foot" />
       }
-      destroyOnClose
+      destroyOnHidden
     >
       <Content {...props} />
     </Modal>

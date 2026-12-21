@@ -1,11 +1,11 @@
 import { Modal, ModalProps } from 'antd';
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Swap from '../../../Swap';
 import { Bridge } from '../../../Bridge';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { ModalCloseIcon } from '../TokenDetailModal';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { PopupContainer } from '@/ui/hooks/usePopupContainer';
 
 export const SwapTokenModal: React.FC<
@@ -13,7 +13,8 @@ export const SwapTokenModal: React.FC<
 > = (props) => {
   const { t } = useTranslation();
   const { action, ...modalProps } = props;
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const tabs = [
     { key: 'swap' as const, label: t('page.swap.title') },
@@ -21,9 +22,9 @@ export const SwapTokenModal: React.FC<
   ];
 
   const handleTabChange = (key: 'swap' | 'bridge') => {
-    const searchParams = new URLSearchParams(history.location.search);
+    const searchParams = new URLSearchParams(location.search);
     searchParams.set('action', key);
-    history.replace(`/desktop/profile?${searchParams.toString()}`);
+    navigate(`/desktop/profile?${searchParams.toString()}`, { replace: true });
   };
 
   return (
@@ -32,18 +33,20 @@ export const SwapTokenModal: React.FC<
       className="desktop-swap-token-modal modal-support-darkmode"
       width={400}
       title={null}
-      bodyStyle={{ background: 'transparent', maxHeight: 'unset', padding: 0 }}
-      maskClosable={true}
+      styles={{
+        body: { background: 'transparent', maxHeight: 'unset', padding: 0 },
+        mask: {
+          zIndex: 1000,
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
+      }}
+      mask={{ closable: true }}
       centered
       footer={null}
       zIndex={1000}
       closeIcon={ModalCloseIcon}
-      destroyOnClose
-      maskStyle={{
-        zIndex: 1000,
-        backdropFilter: 'blur(8px)',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
-      }}
+      destroyOnHidden
     >
       <PopupContainer>
         <div className="js-rabby-desktop-swap-container bg-r-neutral-bg-2 rounded-[20px]">

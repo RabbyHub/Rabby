@@ -1,4 +1,4 @@
-import { EVENTS, KEYRING_CLASS, KEYRING_TYPE_TEXT } from '@/constant';
+import { EVENTS } from '@/constant';
 import eventBus from '@/eventBus';
 import { isSameAddress, useWallet } from '@/ui/utils';
 import React from 'react';
@@ -46,7 +46,7 @@ export const useSessionChainId = (
         .getWalletConnectSessionAccount(account.address, account.brandName)
         .then((result) => result && setChainId(result.chainId));
     }
-  }, [account]);
+  }, [account, wallet]);
 
   return chainId;
 };

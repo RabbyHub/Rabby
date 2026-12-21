@@ -1,9 +1,7 @@
 import { Tabs } from 'antd';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import styled from 'styled-components';
 
-import { openIndexPage } from '@/background/webapi/tab';
 import { RcIconJumpBoldCC } from '@/ui/assets/dashboard';
 import {
   useCurrentAccount,
@@ -28,71 +26,35 @@ import {
   useApprovalsPage,
   useApprovalsPageOnTop,
 } from './hooks/useManageApprovalsPage';
-import { openInTab, useWallet } from '@/ui/utils';
-
-const Container = styled.div`
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-
-  .ant-tabs {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-
-    .ant-tabs-nav {
-      margin-bottom: 0;
-      &::before {
-        border-bottom: 0.5px solid var(--r-neutral-line, #e0e5ec);
-      }
-
-      .ant-tabs-nav-list {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: space-around;
-      }
-    }
-
-    .ant-tabs-content-holder {
-      flex: 1;
-      min-height: 0;
-      overflow: auto;
-    }
-
-    .ant-tabs-tabpane {
-      padding-top: 16px;
-      padding-left: 20px;
-      padding-right: 20px;
-    }
-
-    .ant-tabs-tab {
-      color: var(--r-neutral-body, #3e495e);
-      font-size: 13px;
-      font-weight: 500;
-      line-height: 16px;
-      margin: 0;
-    }
-  }
-`;
+import { openInTab } from '@/ui/utils';
+import { cn } from '@/ui/utils/cn';
+import styles from './index.module.css';
 
 const ManageApprovalsContent: React.FC = () => {
   const { t } = useTranslation();
   const { filterType, setFilterType } = useApprovalsPage();
   const { totalCount: eip7702TotalCount } = useEIP7702Approvals();
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const eip7702Label = `EIP-7702${
+    eip7702TotalCount ? ` (${eip7702TotalCount})` : ''
+  }`;
+  const [scrollParent, setScrollParent] = React.useState<HTMLElement | null>(
+    null
+  );
 
-  const scrollTabsToTop = React.useCallback(() => {
-    const tabsContentHolder = containerRef.current?.querySelector<HTMLElement>(
-      '.ant-tabs-content-holder'
+  React.useLayoutEffect(() => {
+    setScrollParent(
+      containerRef.current?.querySelector<HTMLElement>(
+        '.ant-tabs-body-holder'
+      ) ?? null
     );
-    if (tabsContentHolder) {
-      tabsContentHolder.scrollTop = 0;
-    }
   }, []);
 
   return (
-    <Container ref={containerRef} className="bg-r-neutral-bg-2">
+    <div
+      ref={containerRef}
+      className={cn(styles.container, 'bg-r-neutral-bg-2')}
+    >
       <PageHeader
         className="mx-[20px] mb-[3px]"
         isShowAccount
@@ -115,41 +77,62 @@ const ManageApprovalsContent: React.FC = () => {
       <Tabs
         activeKey={filterType}
         onChange={(activeKey) => {
-          scrollTabsToTop();
+          if (scrollParent) {
+            scrollParent.scrollTop = 0;
+          }
           setFilterType(
             activeKey as typeof FILTER_TYPES[keyof typeof FILTER_TYPES]
           );
         }}
         centered
-        className="flex-1 min-h-0 overflow-auto"
-      >
-        <Tabs.TabPane
-          tab={t('page.manageApprovals.tabs.contracts')}
-          key={FILTER_TYPES.contract}
-        >
-          <ListByContracts />
-        </Tabs.TabPane>
-
-        <Tabs.TabPane
-          tab={t('page.manageApprovals.tabs.assets')}
-          key={FILTER_TYPES.assets}
-        >
-          <ListByAssets />
-        </Tabs.TabPane>
-
-        <Tabs.TabPane
-          tab={`EIP-7702${eip7702TotalCount ? ` (${eip7702TotalCount})` : ''}`}
-          key={FILTER_TYPES.EIP7702}
-        >
-          <EIP7702RevokeList />
-        </Tabs.TabPane>
-      </Tabs>
+        // The tab list is full width, so antd never sees it resize when a
+        // label grows; remounting the bar re-measures the underline.
+        renderTabBar={(props, DefaultTabBar) => (
+          <DefaultTabBar key={eip7702Label} {...props} />
+        )}
+        className="flex-1 min-h-0 overflow-auto flex flex-col h-full"
+        classNames={{
+          root: styles.tabs,
+          header: cn(styles.tabsHeader, 'mb-0'),
+          content: 'pt-16 px-20',
+          item: 'text-r-neutral-body text-13 font-medium leading-[16px] m-0',
+        }}
+        items={[
+          {
+            key: FILTER_TYPES.contract,
+            label: t('page.manageApprovals.tabs.contracts'),
+            children: (
+              <ListByContracts
+                scrollParent={
+                  filterType === FILTER_TYPES.contract ? scrollParent : null
+                }
+              />
+            ),
+          },
+          {
+            key: FILTER_TYPES.assets,
+            label: t('page.manageApprovals.tabs.assets'),
+            children: (
+              <ListByAssets
+                scrollParent={
+                  filterType === FILTER_TYPES.assets ? scrollParent : null
+                }
+              />
+            ),
+          },
+          {
+            key: FILTER_TYPES.EIP7702,
+            label: eip7702Label,
+            children: <EIP7702RevokeList />,
+          },
+        ]}
+      />
 
       <ApprovalsBottomBar />
 
       <ApprovalContractPopup />
       <ApprovalAssetPopup />
-    </Container>
+    </div>
   );
 };
 
@@ -157,10 +140,9 @@ const ManageApprovalsPage: React.FC = () => {
   const { currentAccount } = useSceneAccountInfo();
   const approvalsPageCtx = useApprovalsPageOnTop({
     account: currentAccount,
-    isTestnet: false,
     batchRevokePath: '/revoke-approvals/batch-revoke',
   });
-  const { loadApprovals, filterType, searchKw } = approvalsPageCtx;
+  const { loadApprovals, filterType } = approvalsPageCtx;
 
   React.useEffect(() => {
     loadApprovals();
@@ -172,7 +154,6 @@ const ManageApprovalsPage: React.FC = () => {
         account={currentAccount}
         isActive={filterType === FILTER_TYPES.EIP7702}
         prefetch
-        searchKeyword={searchKw}
       >
         <ManageApprovalsContent />
       </EIP7702ApprovalsProvider>

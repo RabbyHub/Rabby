@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Account } from 'background/service/preference';
-import { CHAINS, WALLETCONNECT_STATUS_MAP, EVENTS, CHAINS_ENUM } from 'consts';
+import { WALLETCONNECT_STATUS_MAP, EVENTS, CHAINS_ENUM } from 'consts';
 import {
   bindApproval,
   useApproval,
@@ -9,13 +9,18 @@ import {
   useWallet,
 } from 'ui/utils';
 import eventBus from '@/eventBus';
+import { useScopedEventBusListener } from '@/ui/hooks/useEventBusListener';
 import Process from './Process';
 import Scan from './Scan';
 import { message } from 'antd';
 import { useSessionStatus } from '@/ui/component/WalletConnect/useSessionStatus';
 import { adjustV } from '@/ui/utils/gnosis';
 import { findChain } from '@/utils/chain';
-import { emitSignComponentAmounted } from '@/utils/signEvent';
+import {
+  emitSignComponentAmounted,
+  isSignFinishedFor,
+} from '@/utils/signEvent';
+import type { SigningOperation } from '@/utils/signEvent';
 
 interface ApprovalParams {
   address: string;
@@ -35,6 +40,8 @@ interface ApprovalParams {
     chainId: number;
   };
   stay?: boolean;
+  safeTxHash?: string;
+  signingOperation?: SigningOperation;
 }
 
 const WatchAddressWaiting = ({
@@ -57,6 +64,8 @@ const WatchAddressWaiting = ({
   }>(null);
   const [qrcodeContent, setQrcodeContent] = useState('');
   const [result, setResult] = useState('');
+  // Removed on unmount; see useScopedEventBusListener.
+  const addScopedListener = useScopedEventBusListener();
   const [getApproval, resolveApproval, rejectApproval] = useApproval(
     bindApproval(approvalId, 'WatchAddressWaiting')
   );
@@ -84,7 +93,7 @@ const WatchAddressWaiting = ({
         status === null ? WALLETCONNECT_STATUS_MAP.PENDING : status
       );
     }
-    eventBus.addEventListener(EVENTS.WALLETCONNECT.INITED, ({ uri }) => {
+    addScopedListener(EVENTS.WALLETCONNECT.INITED, ({ uri }) => {
       setQrcodeContent(uri);
     });
     if (
@@ -99,7 +108,7 @@ const WatchAddressWaiting = ({
   };
 
   const handleCancel = () => {
-    rejectApproval('user cancel');
+    rejectApproval('user cancel', { userCancelled: true });
   };
 
   const handleRetry = async (retry?: boolean) => {
@@ -121,7 +130,8 @@ const WatchAddressWaiting = ({
 
     setCurrentAccount(account);
 
-    eventBus.addEventListener(EVENTS.SIGN_FINISHED, async (data) => {
+    addScopedListener(EVENTS.SIGN_FINISHED, async (data) => {
+      if (!isSignFinishedFor(data, params.signingOperation)) return;
       if (data.success) {
         let sig = data.data;
         setResult(sig);
@@ -135,12 +145,22 @@ const WatchAddressWaiting = ({
                 signerAddress: params.account!.address!,
               });
             } else {
-              const sigs = await wallet.getGnosisTransactionSignatures();
+              const sigs = await wallet.getGnosisTransactionSignatures(
+                params.safeTxHash
+              );
               if (sigs.length > 0) {
-                await wallet.gnosisAddConfirmation(account.address, sig);
+                await wallet.gnosisAddConfirmation(
+                  account.address,
+                  sig,
+                  params.safeTxHash
+                );
               } else {
-                await wallet.gnosisAddSignature(account.address, sig);
-                await wallet.postGnosisTransaction();
+                await wallet.gnosisAddSignature(
+                  account.address,
+                  sig,
+                  params.safeTxHash
+                );
+                await wallet.postGnosisTransaction(params.safeTxHash);
               }
             }
           }
@@ -157,7 +177,7 @@ const WatchAddressWaiting = ({
       }
     });
 
-    eventBus.addEventListener(
+    addScopedListener(
       EVENTS.WALLETCONNECT.STATUS_CHANGED,
       async ({ status, payload }) => {
         setVisible(true);

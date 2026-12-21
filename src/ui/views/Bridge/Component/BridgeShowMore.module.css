@@ -1,0 +1,78 @@
+.preferMEVGuardSwitch {
+  min-width: 20px;
+  height: 12px;
+
+  &[aria-checked='true'] {
+    background-color: var(--r-blue-default, #7084ff);
+    & .preferMEVGuardSwitchHandle {
+      left: calc(100% - 10px - 1px);
+      top: 1px;
+    }
+  }
+  & .preferMEVGuardSwitchHandle {
+    height: 10px;
+    width: 10px;
+    top: 1px;
+    left: 1px;
+  }
+  /* antd 6 pads the track for the theme's 12px handle; antd 4 left 5px and 18px. */
+  & :global(.ant-switch-inner) {
+    padding-inline: 18px 5px;
+  }
+  &[aria-checked='true'] :global(.ant-switch-inner) {
+    padding-inline: 5px 18px;
+  }
+}
+
+.infoCardWrapper {
+  max-height: 124px;
+
+  &:has(:global(.security-level-tip)):not(:has(:global(.price-impact-warning))) {
+    max-height: 150px;
+  }
+}
+
+.gasTipsWrapper {
+  position: relative;
+
+  & :global(.security-level-tip) {
+    margin-top: 10px;
+    border-radius: 4px;
+    padding: 6px 10px 6px 8px;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 15px;
+    display: flex;
+    position: relative;
+    & :global(.icon-level) {
+      width: 14px;
+      height: 14px;
+      margin-right: 6px;
+    }
+  }
+
+  &:global(.info-card-style) {
+    & :global(.security-level-tip) {
+      min-height: 32px;
+      margin-top: 6px;
+      padding: 4px 8px;
+      gap: 10px;
+      border-width: 0.5px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: normal;
+
+      & :global(.rabby-button-root) {
+        min-width: 72px;
+        height: 24px;
+        padding: 5px 12px;
+        border-radius: 4px;
+        box-shadow: none;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: normal;
+      }
+    }
+  }
+}

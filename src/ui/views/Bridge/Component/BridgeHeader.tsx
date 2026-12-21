@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useRabbyDispatch } from '@/ui/store';
 import { RabbyFeePopup } from '../../Swap/Component/RabbyFeePopup';
 import { getUiType } from '@/ui/utils';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { RcIconJumpBoldCC } from '@/ui/assets/dashboard';
 const isTab = getUiType().isTab;
 const isDesktop = getUiType().isDesktop;
@@ -41,21 +41,21 @@ export const Header = ({
 
   const openHistory = useCallback(() => {
     setHistoryVisible(true);
-  }, []);
+  }, [setHistoryVisible]);
 
   const gotoDashboard = () => {
-    history.push('/dashboard');
+    navigate('/dashboard');
   };
 
   const closeFeePopup = useCallback(() => {
     setFeePopupVisible(false);
-  }, []);
+  }, [setFeePopupVisible]);
 
   useEffect(() => {
     dispath.bridge.fetchAggregatorsList();
     dispath.bridge.fetchSupportedChains();
-  }, []);
-  const history = useHistory();
+  }, [dispath.bridge]);
+  const navigate = useNavigate();
 
   return (
     <>
@@ -98,7 +98,7 @@ export const Header = ({
         visible={historyVisible}
         onClose={useCallback(() => {
           setHistoryVisible(false);
-        }, [])}
+        }, [setHistoryVisible])}
         getContainer={getContainer}
       />
       <RabbyFeePopup

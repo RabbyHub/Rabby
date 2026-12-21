@@ -1,5 +1,5 @@
 import { useSwapStore } from '@/ui/state/swap';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 const useSlippageStore = () => {
   const autoSlippage = useSwapStore((store) => !!store.autoSlippage);

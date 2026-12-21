@@ -1,18 +1,16 @@
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
 import { useSecurityEngineStore } from '@/ui/state/securityEngine';
-import { findChain } from '@/utils/chain';
-import { useLedgerDeviceConnected } from '@/ui/utils/ledger';
+import { findChain, getEthChain } from '@/utils/chain';
 import { ParseTextResponse } from '@rabby-wallet/rabby-api/dist/types';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import {
   Level,
   defaultRules,
 } from '@rabby-wallet/rabby-security-engine/dist/rules';
-import { useSize, useDebounceFn, useRequest } from 'ahooks';
-import { Button, Drawer, message, Modal, Skeleton } from 'antd';
+import { useSize, useDebounceFn, useScroll } from 'ahooks';
+import { Button, Drawer, Modal, Skeleton } from 'antd';
 import { Account } from 'background/service/preference';
 import {
-  CHAINS,
   INTERNAL_REQUEST_ORIGIN,
   KEYRING_CLASS,
   KEYRING_TYPE,
@@ -20,8 +18,7 @@ import {
 } from 'consts';
 import React, { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAsync, useScroll, useThrottleFn } from 'react-use';
-import IconGnosis from 'ui/assets/walletlogo/safe.svg';
+import { useAsync } from 'react-use';
 import {
   getTimeSpan,
   hex2Text,
@@ -46,8 +43,8 @@ import {
   ParsedTextActionData,
 } from '@rabby-wallet/rabby-action';
 import GnosisDrawer from './TxComponents/GnosisDrawer';
-import { BasicSafeInfo } from '@rabby-wallet/gnosis-sdk';
 import { generateTypedData } from '@safe-global/protocol-kit';
+import { createSigningOperation } from '@/utils/signEvent';
 import { useGetCurrentSafeInfo } from '../hooks/useGetCurrentSafeInfo';
 import { useGetMessageHash } from '../hooks/useGetCurrentMessageHash';
 import { useCheckCurrentSafeMessage } from '../hooks/useCheckCurrentSafeMessage';
@@ -252,7 +249,7 @@ const SignText = ({
       actionData: parsedActionData || ({} as any),
       origin: session.origin,
       isTestnet: false,
-      chainId: findChain({ id: chainId })?.serverId || CHAINS.ETH.serverId,
+      chainId: findChain({ id: chainId })?.serverId || getEthChain().serverId,
       requireData: null,
       provider: {
         getTimeSpan,
@@ -326,7 +323,7 @@ const SignText = ({
         // a stored Safe signature must not bypass the protection
         if (res?.isFinished && !extraFeeBlockedRef.current) {
           const modal = Modal.info({
-            maskClosable: false,
+            mask: { closable: false },
             closable: false,
             width: 320,
             centered: true,
@@ -381,7 +378,7 @@ const SignText = ({
       type: 'text',
       actionData: parsed,
       origin: params.session.origin,
-      chainId: findChain({ id: chainId })?.serverId || CHAINS.ETH.serverId,
+      chainId: findChain({ id: chainId })?.serverId || getEthChain().serverId,
       isTestnet: false,
       requireData: null,
       provider: {
@@ -417,13 +414,13 @@ const SignText = ({
   }, [loading, signText, textActionData, params, from]);
 
   useEffect(() => {
-    if (scrollRef.current && scrollInfo && scrollRefSize) {
+    if (scrollRef.current && scrollRefSize) {
       const avaliableHeight =
         scrollRef.current.scrollHeight - scrollRefSize.height;
       if (avaliableHeight <= 0) {
         setFooterShowShadow(false);
       } else {
-        setFooterShowShadow(avaliableHeight - 20 > scrollInfo.y);
+        setFooterShowShadow(avaliableHeight - 20 > (scrollInfo?.top ?? 0));
       }
     }
   }, [scrollInfo, scrollRefSize]);
@@ -507,6 +504,13 @@ const SignText = ({
       chainId: BigInt(chainId!),
       data: signText,
     });
+    const signingOperation = createSigningOperation({
+      id: approvalId!,
+      origin: session.origin,
+      account,
+      method: 'eth_signTypedData_v4',
+      params: [account.address, JSON.stringify(typedData)],
+    });
     if (WaitingSignMessageComponent[account.type]) {
       wallet.signTypedDataWithUI(
         account.type,
@@ -517,6 +521,7 @@ const SignText = ({
           version: 'V4',
           sourceApprovalId: approvalId,
           approvalComponent: WaitingSignMessageComponent[account.type],
+          signingOperation,
         }
       );
 
@@ -527,6 +532,7 @@ const SignText = ({
         data: [account.address, JSON.stringify(typedData)],
         isGnosis: true,
         sourceApprovalId: approvalId,
+        signingOperation,
         account: account,
         $account: account,
         safeMessage: {
@@ -537,9 +543,7 @@ const SignText = ({
         },
         extra: {
           popupProps: {
-            maskStyle: {
-              backgroundColor: 'transparent',
-            },
+            styles: { mask: { backgroundColor: 'transparent' } },
           },
         },
       });
@@ -578,11 +582,11 @@ const SignText = ({
       {isGnosisAccount && safeInfo && (
         <Drawer
           placement="bottom"
-          height="400px"
-          className="gnosis-drawer is-support-darkmode"
-          visible={drawerVisible}
+          size="400px"
+          rootClassName="gnosis-drawer is-support-darkmode"
+          open={drawerVisible}
           onClose={() => setDrawerVisible(false)}
-          maskClosable
+          mask={{ closable: true }}
         >
           <GnosisDrawer
             safeInfo={safeInfo}
@@ -600,14 +604,16 @@ const SignText = ({
       {isGnosisAccount && safeInfo && currentGnosisAdmin && (
         <Drawer
           placement="bottom"
-          height="fit-content"
-          className="gnosis-footer-bar is-support-darkmode"
-          visible={gnosisFooterBarVisible}
+          size="fit-content"
+          rootClassName="gnosis-footer-bar is-support-darkmode"
+          open={gnosisFooterBarVisible}
           onClose={() => setGnosisFooterBarVisible(false)}
-          maskClosable
+          mask={{ closable: true }}
           closable={false}
-          bodyStyle={{
-            padding: 0,
+          styles={{
+            body: {
+              padding: 0,
+            },
           }}
         >
           <FooterBar

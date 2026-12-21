@@ -1,9 +1,12 @@
 import browser from 'webextension-polyfill';
 
+import 'antd/dist/reset.css';
+import 'antd/dist/antd.css';
 import './style/tailwind.css';
 import './style/cssvars.css';
 import './style/cssvars-custom.css';
-import './style/index.less';
+import './style/antd-overwrite.css';
+import './style/index.css';
 import './app';
 import { getUiType } from './utils/uiType';
 

@@ -3,110 +3,78 @@ import { Button, Modal } from 'antd';
 import { useMemoizedFn } from 'ahooks';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
-import { createGlobalStyle } from 'styled-components';
+import { Location, useNavigate, useLocation } from 'react-router';
 
 import { PageHeader } from '@/ui/component';
-import { useSceneAccountInfo } from '@/ui/hooks/backgroundState/useAccount';
-import {
-  ApprovalSpenderItemToBeRevoked,
-  AssetApprovalSpender,
-} from '../ManageApprovals/hooks/useManageApprovalsPage';
-import { findIndexRevokeList } from '../ManageApprovals/utils';
+import type { AssetApprovalSpender } from '@/utils/approval';
+import type { ApprovalSpenderItemToBeRevoked } from '@/utils/approve';
 import { PerpsBlueBorderedButton } from '../Perps/components/BlueBorderedButton';
 import { ListHeader } from './components/ListHeader';
 import { ListItem } from './components/ListItem';
 import {
-  getBatchRevokeAccountMode,
+  FailedCode,
+  filterRowsToRevoke,
   useBatchRevokeTask,
 } from './hooks/useBatchRevokeTask';
 import { RevokeActionButton } from './components/RevokeActionButton';
 import { openInTab } from '@/ui/utils';
 import { RcIconJumpBoldCC } from '@/ui/assets/dashboard';
+import { useDocumentClass } from '@/ui/hooks/useDocumentClass';
+import styles from './index.module.css';
 
-const GlobalStyle = createGlobalStyle`
-.global-stop-revoke-modal {
-  .ant-modal-content {
-    border-radius: 12px !important;
-    border: none !important;
-    background-color: var(--r-neutral-bg-2, #f5f6fa) !important;
-  }
-
-  .ant-modal-confirm-btns {
-    display: none !important;
-  }
-
-  .ant-modal-confirm-content {
-    padding: 0 !important;
-    background-color: var(--r-neutral-bg-2, #f5f6fa) !important;
-  }
-}
-`;
-
-export type BatchRevokePageState = {
+type BatchRevokePageState = {
   revokeList: ApprovalSpenderItemToBeRevoked[];
   dataSource: AssetApprovalSpender[];
 };
 
 export const ManageBatchRevokeApprovals: React.FC = () => {
   const { t } = useTranslation();
-  const history = useHistory();
-  const location = useLocation<BatchRevokePageState | undefined>();
-  const { currentAccount } = useSceneAccountInfo();
-  const allowNavigationRef = React.useRef(false);
+  const navigate = useNavigate();
+  const location = useLocation() as Location<BatchRevokePageState | undefined>;
   const batchRevokeState = location.state;
-  const revokeList = batchRevokeState?.revokeList ?? [];
-  const dataSource = batchRevokeState?.dataSource ?? [];
-  const accountMode = React.useMemo(
-    () => getBatchRevokeAccountMode(currentAccount?.type),
-    [currentAccount?.type]
-  );
+  const revokeList = React.useMemo(() => batchRevokeState?.revokeList ?? [], [
+    batchRevokeState?.revokeList,
+  ]);
+  const dataSource = React.useMemo(() => batchRevokeState?.dataSource ?? [], [
+    batchRevokeState?.dataSource,
+  ]);
   const filteredDataSource = React.useMemo(
-    () =>
-      dataSource.filter((record) => {
-        return (
-          findIndexRevokeList(revokeList, {
-            item: record.$assetContract!,
-            spenderHost: record.$assetToken!,
-            assetApprovalSpender: record,
-          }) > -1
-        );
-      }),
+    () => filterRowsToRevoke(dataSource, revokeList),
     [dataSource, revokeList]
   );
-  const task = useBatchRevokeTask();
+  const task = useBatchRevokeTask({
+    defaultPriority: -1,
+    unknownErrorCode: FailedCode.SubmitTxFailed,
+    pauseOnBackdrop: true,
+  });
+
+  useDocumentClass(styles.globalActive, !!batchRevokeState);
 
   React.useEffect(() => {
     if (!batchRevokeState) {
-      history.replace('/revoke-approvals');
+      navigate('/revoke-approvals', { replace: true });
     }
-  }, [batchRevokeState, history]);
+  }, [batchRevokeState, navigate]);
 
+  const { status, init } = task;
   React.useEffect(() => {
-    if (batchRevokeState && task.status === 'idle') {
-      task.init(filteredDataSource, revokeList);
+    if (batchRevokeState && status === 'idle') {
+      init(filteredDataSource, revokeList);
     }
-  }, [
-    batchRevokeState,
-    filteredDataSource,
-    revokeList,
-    task.init,
-    task.status,
-  ]);
+  }, [batchRevokeState, filteredDataSource, revokeList, init, status]);
 
   const isPaused = task.status === 'paused';
-  const processText = ` (${task.revokedApprovals}/${task.totalApprovals})`;
 
   const handleClose = React.useCallback(
     (needUpdate: boolean) => {
       if (needUpdate) {
-        history.replace('/revoke-approvals');
+        navigate('/revoke-approvals', { replace: true });
         return;
       }
 
-      history.goBack();
+      navigate(-1);
     },
-    [history]
+    [navigate]
   );
 
   const handleCloseAttempt = useMemoizedFn(() => {
@@ -165,7 +133,6 @@ export const ManageBatchRevokeApprovals: React.FC = () => {
 
   return (
     <>
-      <GlobalStyle />
       <div className="h-full bg-r-neutral-bg-2 px-[20px] flex flex-col">
         <PageHeader
           onBack={handleCloseAttempt}
@@ -213,7 +180,7 @@ export const ManageBatchRevokeApprovals: React.FC = () => {
           <RevokeActionButton
             task={task}
             onDone={() => {
-              history.replace('/revoke-approvals');
+              navigate('/revoke-approvals', { replace: true });
             }}
           />
         </footer>

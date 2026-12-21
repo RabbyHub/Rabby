@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Input, Modal, message } from 'antd';
-import { snapdom } from '@zumer/snapdom';
 import type { SnapdomOptions, SnapdomPlugin } from '@zumer/snapdom';
 import { useRequest } from 'ahooks';
 import browser from 'webextension-polyfill';
@@ -56,6 +55,11 @@ const getSnapdomOptions = (viewport: {
 }): SnapdomOptions => ({
   backgroundColor: getComputedStyle(document.body).backgroundColor,
   dpr: window.devicePixelRatio,
+  embedFonts: true,
+  excludeFonts: {
+    domains: ['fonts.gstatic.com'],
+    families: ['Noto Sans JP'],
+  },
   fast: true,
   height: viewport.height,
   width: viewport.width,
@@ -65,6 +69,7 @@ const getSnapdomOptions = (viewport: {
 });
 
 const captureBySnapdom = async () => {
+  const { snapdom } = await import('@zumer/snapdom');
   const viewport = getViewportSize();
   const captureTarget = document.documentElement;
   const snapdomOptions = getSnapdomOptions(viewport);
@@ -325,13 +330,13 @@ export const ScreenshotContextMenu = () => {
         centered
         className="rabby-screenshot-modal modal-support-darkmode"
         footer={false}
-        visible={modalVisible}
+        open={modalVisible}
         width={360}
         zIndex={SCREENSHOT_MODAL_Z_INDEX}
         onCancel={handleCancel}
         closable={false}
-        bodyStyle={{ padding: 0 }}
-        destroyOnClose
+        styles={{ body: { padding: 0 } }}
+        destroyOnHidden
       >
         <div className="flex flex-col h-[500px]">
           <header className="px-[20px]">
@@ -409,7 +414,7 @@ export const ScreenshotContextMenu = () => {
               type="button"
               className={clsx(
                 'w-1/2 h-[48px] border-[1px] border-r-blue-default text-r-blue-default',
-                'hover:bg-[#8697FF1A] active:bg-[#0000001A]',
+                'hover:bg-r-blue-light-1 active:bg-r-neutral-black/10',
                 'rounded-[8px]',
                 'before:content-none',
                 'z-10',

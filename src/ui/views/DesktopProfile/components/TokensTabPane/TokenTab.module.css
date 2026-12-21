@@ -1,0 +1,4 @@
+.styledInput .field {
+  background: transparent;
+  color: var(--rb-neutral-title-1, #192945);
+}

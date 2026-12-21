@@ -12,7 +12,14 @@ export const AddCustomTokenModal: React.FC<
       {...props}
       width={400}
       title={null}
-      bodyStyle={{ background: 'transparent', maxHeight: 'unset', padding: 0 }}
+      styles={{
+        body: { background: 'transparent', maxHeight: 'unset', padding: 0 },
+        mask: {
+          zIndex: 1000,
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
+      }}
       footer={null}
       zIndex={1000}
       className="modal-support-darkmode"
@@ -24,16 +31,11 @@ export const AddCustomTokenModal: React.FC<
           />
         </div>
       }
-      destroyOnClose
+      destroyOnHidden
       centered
-      maskStyle={{
-        zIndex: 1000,
-        backdropFilter: 'blur(8px)',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
-      }}
     >
       <PopupContainer>
-        <div className="h-[600px] overflow-auto">
+        <div className="h-[600px] overflow-auto bg-r-neutral-bg-2">
           <div className="text-r-neutral-title1 text-center text-[20px] leading-[24px] font-medium pt-[20px] pb-[16px]">
             Add Custom Network Token
           </div>

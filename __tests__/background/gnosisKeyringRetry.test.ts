@@ -7,6 +7,12 @@ import GnosisKeyring, {
   submitWithSignature,
 } from '@/background/service/keyring/eth-gnosis-keyring';
 
+// Safe instances are supplied by these tests; no SDK transports are needed.
+jest.mock('@rabby-wallet/gnosis-sdk', () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
+
 const OWNER_A = '0x57f2000000000000000000000000000000007758';
 const OWNER_B = '0xd553500000000000000000000000000000a533c0';
 const SIG_A = `0x${'ab'.repeat(64)}1b`;
@@ -164,6 +170,37 @@ describe('GnosisKeyring Safe message retry', () => {
       OWNER_B.toLowerCase(),
     ]);
   });
+});
+
+describe('GnosisKeyring Safe service error messages', () => {
+  it.each([
+    // Safe Queue Service
+    [{ detail: 'Nonce too low' }, 'Nonce too low'],
+    [
+      {
+        detail: [
+          { loc: ['body', 'signatures'], msg: 'Too short', type: 'too_short' },
+          { loc: ['body', 'nonce'], msg: 'Not an integer', type: 'int_type' },
+        ],
+      },
+      'Too short; Not an integer',
+    ],
+    // Safe Transaction Service
+    [{ nonce: ['Nonce too low'] }, 'Nonce too low'],
+    [{}, 'Post transaction to Gnosis Server failed'],
+    [{ detail: [{}] }, 'Post transaction to Gnosis Server failed'],
+  ])(
+    'shows the reason from %j when creating the transaction fails',
+    async (data, message) => {
+      const { keyring, safe } = createTransactionKeyring();
+      safe.postTransaction.mockRejectedValueOnce({
+        response: { status: 422, data },
+      });
+
+      await keyring.addSignature(OWNER_A, SIG_A);
+      await expect(keyring.postTransaction()).rejects.toThrow(message);
+    }
+  );
 });
 
 describe('GnosisKeyring Safe transaction retry', () => {

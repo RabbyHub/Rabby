@@ -4,7 +4,6 @@ import { Button } from 'antd';
 import clsx from 'clsx';
 import { Popup } from '@/ui/component';
 import { PopupProps } from '@/ui/component/Popup';
-import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.svg';
 
 interface EnableUnifiedAccountContentProps {
   onClose: () => void;
@@ -80,10 +79,10 @@ export const EnableUnifiedAccountPopup = (
   return (
     <Popup
       placement="bottom"
-      height={350}
+      size={350}
       isSupportDarkMode
-      bodyStyle={{ padding: 0 }}
-      destroyOnClose
+      styles={{ body: { padding: 0 } }}
+      destroyOnHidden
       push={false}
       closable
       {...rest}

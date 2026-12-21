@@ -5,7 +5,6 @@ const webpack = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const TSConfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
 const ESLintWebpackPlugin = require('eslint-webpack-plugin');
-const tsImportPluginFactory = require('ts-import-plugin');
 const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 // const AssetReplacePlugin = require('./plugins/AssetReplacePlugin');
 const CopyPlugin = require('copy-webpack-plugin');
@@ -13,9 +12,6 @@ const {
   resolveManifestFilename,
   resolveManifestVersion,
 } = require('./manifest-utils');
-
-const createStyledComponentsTransformer = require('typescript-plugin-styled-components')
-  .default;
 
 const isEnvDevelopment = process.env.NODE_ENV !== 'production';
 
@@ -27,15 +23,6 @@ const BUILD_GIT_HASH = child_process
   .trim()
   .slice(0, 8);
 
-const {
-  transformer: tsStyledComponentTransformer,
-  webpackPlugin: tsStyledComponentPlugin,
-} = createStyledComponentsTransformer({
-  ssr: true, // always enable it to make all styled generated component has id.
-  displayName: isEnvDevelopment,
-  minify: false, // it's still an experimental feature
-  componentIdPrefix: 'rabby-',
-});
 // 'chrome-mv2', 'chrome-mv3', 'firefox-mv2', 'firefox-mv3'
 const MANIFEST_TYPE = process.env.MANIFEST_TYPE || 'chrome-mv2';
 const IS_MANIFEST_MV3 = MANIFEST_TYPE.includes('-mv3');
@@ -92,7 +79,6 @@ const config = {
               paths.rootResolve('webpack.config.js'),
               paths.rootResolve('tsconfig.json'),
               paths.rootResolve('postcss.config.js'),
-              paths.rootResolve('tailwind.config.js'),
             ],
           },
         },
@@ -114,102 +100,9 @@ const config = {
             },
           },
           {
-            test: /[\\/]ui[\\/]index.tsx/,
-            use: [
-              {
-                loader: 'ts-loader',
-                options: {
-                  transpileOnly: true,
-                  getCustomTransformers: () => ({
-                    before: [
-                      tsImportPluginFactory({
-                        libraryName: 'antd',
-                        libraryDirectory: 'lib',
-                        style: true,
-                      }),
-                    ],
-                  }),
-                  compilerOptions: {
-                    module: 'es2015',
-                  },
-                },
-              },
-              {
-                loader: paths.rootResolve(
-                  'node_modules/antd-dayjs-webpack-plugin/src/init-loader'
-                ),
-                options: {
-                  plugins: [
-                    'isSameOrBefore',
-                    'isSameOrAfter',
-                    'advancedFormat',
-                    'customParseFormat',
-                    'weekday',
-                    'weekYear',
-                    'weekOfYear',
-                    'isMoment',
-                    'localeData',
-                    'localizedFormat',
-                  ],
-                },
-              },
-            ],
-          },
-          {
             loader: 'ts-loader',
             options: {
               transpileOnly: true,
-              getCustomTransformers: () => ({
-                before: [
-                  // @see https://github.com/Igorbek/typescript-plugin-styled-components#ts-loader
-                  tsStyledComponentTransformer,
-                ],
-              }),
-            },
-          },
-        ],
-      },
-      {
-        test: /\.less$/,
-        use: [
-          'style-loader',
-          {
-            loader: 'css-loader',
-            options: {
-              importLoaders: 1,
-              ...(disableStyleSourceMap ? { sourceMap: false } : {}),
-            },
-          },
-          {
-            loader: 'postcss-loader',
-            options: {
-              ...(disableStyleSourceMap ? { sourceMap: false } : {}),
-              postcssOptions: {
-                plugins: [
-                  require('postcss-nested'),
-                  require('postcss-custom-properties'),
-                  require('autoprefixer'),
-                ],
-              },
-            },
-          },
-          {
-            loader: 'less-loader',
-            options: {
-              ...(disableStyleSourceMap ? { sourceMap: false } : {}),
-              lessOptions: {
-                javascriptEnabled: true,
-              },
-            },
-          },
-          {
-            loader: 'style-resources-loader',
-            options: {
-              patterns: [
-                path.resolve(__dirname, '../src/ui/style/var.less'),
-                path.resolve(__dirname, '../src/ui/style/mixin.less'),
-              ],
-              injector: 'append',
             },
           },
         ],
@@ -238,7 +131,11 @@ const config = {
       {
         test: /\.svg$/,
         use: [
-          '@svgr/webpack',
+          {
+            // antd 6 anchors popups to the trigger child's ref, not findDOMNode.
+            loader: '@svgr/webpack',
+            options: { ref: true },
+          },
           {
             loader: 'url-loader',
             options: {
@@ -274,7 +171,10 @@ const config = {
           new ForkTsCheckerWebpackPlugin({
             async: isEnvDevelopment,
             typescript: {
-              memoryLimit: 2048,
+              // a full check of the project peaks around 3GB; at 2048 the
+              // checker ran out of memory before reporting anything, then
+              // started over after every rebuild
+              memoryLimit: 4096,
             },
           }),
         ]
@@ -328,6 +228,9 @@ const config = {
       'process.env.ETHERSCAN_KEY': JSON.stringify(process.env.ETHERSCAN_KEY),
       'process.env.RABBY_SENTRY_DSN': JSON.stringify(
         process.env.RABBY_SENTRY_DSN
+      ),
+      'process.env.RABBY_MIXPANEL_TOKEN': JSON.stringify(
+        process.env.RABBY_MIXPANEL_TOKEN
       ),
       // lets code drop the other manifest's modules at build time
       'process.env.IS_MANIFEST_MV3': JSON.stringify(IS_MANIFEST_MV3),
@@ -384,13 +287,11 @@ const config = {
           : []),
       ],
     }),
-    tsStyledComponentPlugin,
   ],
   resolve: {
     alias: {
       dexie$: paths.rootResolve(`node_modules/dexie/${DEXIE_IMPORT_WRAPPER}`),
       moment: require.resolve('dayjs'),
-      '@debank/common': require.resolve('@debank/common/dist/index-rabby'),
     },
     plugins: [new TSConfigPathsPlugin()],
     fallback: {

@@ -44,7 +44,7 @@ export const OrderConfirmationsPanel: React.FC = () => {
                 size="small"
                 checked={checked}
                 onChange={(next) => handleChange(type, next)}
-                className="desktop-perps-settings-switch"
+                className="desktop-perps-settings-switch min-w-28 w-28 shrink-0"
               />
             </span>
           </div>

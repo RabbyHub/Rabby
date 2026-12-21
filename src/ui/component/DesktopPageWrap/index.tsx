@@ -1,57 +1,25 @@
-import styled from 'styled-components';
+import React from 'react';
+import { ConfigProvider } from 'antd';
+import { cn } from '@/ui/utils/cn';
+import { mergeSlotClassNames, SLOT_CLASS_NAMES } from '@/ui/style/antdTheme';
+import styles from './index.module.css';
 
-export const DesktopPageWrap = styled.div`
-  height: 100%;
-  width: 100%;
-  overflow: auto;
-  background: var(--rb-neutral-bg-1, #fff);
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 16px;
+// The wrapper's CSS styles every antd Tabs inside it, so each one gets these
+// slots on top of the global ones. Module-level so ConfigProvider's context
+// keeps its identity.
+const TABS_CONFIG = {
+  classNames: mergeSlotClassNames(SLOT_CLASS_NAMES.tabs, {
+    header: styles.tabsHeader,
+    item: styles.tabsItem,
+    indicator: styles.tabsIndicator,
+  }),
+};
 
-  .layout-container {
-    /* max-width: 1440px; */
-    /* min-width: 1120px; */
-    /* margin-left: auto; */
-    /* margin-right: auto; */
-    background-color: var(--rb-neutral-bg-1, #ffffff);
-  }
-
-  /* antd */
-  .ant-tabs-tab {
-    color: var(--r-neutral-foot, #6a7587);
-    font-size: 18px;
-    font-weight: 400;
-
-    padding-top: 16px;
-    padding-bottom: 13px;
-
-    &:hover {
-      color: var(--r-blue-default, #4c65ff);
-    }
-  }
-  .ant-tabs > .ant-tabs-nav .ant-tabs-nav-wrap {
-    padding-left: 20px;
-  }
-  .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
-    color: var(--r-blue-default, #4c65ff);
-    font-weight: 700;
-    font-size: 18px;
-    text-shadow: none;
-  }
-  .ant-tabs-top > .ant-tabs-nav .ant-tabs-ink-bar {
-    height: 4px;
-    border-radius: 4px 4px 0 0;
-    background-color: var(--r-blue-default, #4c65ff);
-  }
-  .ant-tabs-top > .ant-tabs-nav {
-    margin-bottom: 0;
-    position: sticky;
-    z-index: 10;
-    background: var(--rb-neutral-bg-1, #fff);
-  }
-  .ant-tabs-top > .ant-tabs-nav::before {
-    border-bottom: 1px solid var(--rb-neutral-bg-4, #ebedf0);
-  }
-`;
+export const DesktopPageWrap = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement>
+>(({ className, children, ...rest }, ref) => (
+  <div ref={ref} className={cn(styles.desktopPageWrap, className)} {...rest}>
+    <ConfigProvider tabs={TABS_CONFIG}>{children}</ConfigProvider>
+  </div>
+));

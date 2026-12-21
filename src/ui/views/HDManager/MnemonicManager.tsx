@@ -2,21 +2,18 @@ import React from 'react';
 import { MainContainer } from './MainContainer';
 import { ReactComponent as RcSettingSVG } from 'ui/assets/setting-outline-cc.svg';
 import {
+  ADVANCED_MODAL_CLASS_NAMES,
   AdvancedSettings,
   SettingData,
   DEFAULT_SETTING_DATA,
 } from './AdvancedSettings';
 import { HDPathType } from './HDPathTypeButton';
-import { Account } from './AccountList';
 import { HDManagerStateContext } from './utils';
 import { useTranslation } from 'react-i18next';
 import { KEYRING_CLASS } from '@/constant';
 import { useWallet } from '@/ui/utils';
 import { Modal } from '@/ui/component';
-
-export type InitAccounts = {
-  [key in HDPathType]: Account[];
-};
+import { useMount } from 'ahooks';
 
 const MNEMONIC_TYPE = KEYRING_CLASS.MNEMONIC;
 
@@ -61,19 +58,22 @@ export const MnemonicManager: React.FC = () => {
       type: HDPathType.BIP44,
     });
     setLoading(false);
-  }, []);
+  }, [createTask, getCurrentAccounts, setting]);
   const { t } = useTranslation();
 
-  React.useEffect(() => {
+  useMount(() => {
     changeHDPathTask(HDPathType.BIP44);
     fetchCurrentAccounts();
-  }, []);
+  });
 
-  const changeHDPathTask = React.useCallback(async (type: HDPathType) => {
-    await createTask(() =>
-      wallet.requestKeyring(MNEMONIC_TYPE, 'setHDPathType', keyringId, type)
-    );
-  }, []);
+  const changeHDPathTask = React.useCallback(
+    async (type: HDPathType) => {
+      await createTask(() =>
+        wallet.requestKeyring(MNEMONIC_TYPE, 'setHDPathType', keyringId, type)
+      );
+    },
+    [createTask, keyringId, wallet]
+  );
 
   return (
     <>
@@ -89,10 +89,11 @@ export const MnemonicManager: React.FC = () => {
       <MainContainer setting={setting} loading={loading} HDName="Seed Phrase" />
 
       <Modal
-        destroyOnClose
+        destroyOnHidden
         className="AdvancedModal modal-support-darkmode"
+        classNames={ADVANCED_MODAL_CLASS_NAMES}
         title={t('page.newAddress.hd.customAddressHdPath')}
-        visible={visibleAdvanced}
+        open={visibleAdvanced}
         centered
         width={840}
         footer={[]}

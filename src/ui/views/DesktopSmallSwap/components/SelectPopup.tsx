@@ -36,11 +36,11 @@ export const SelectPopup = ({
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       onClose={onCancel}
-      height={'fit-content'}
+      size={'fit-content'}
       // bodyStyle={{ height: '100%', padding: '14px 20px 0 20px' }}
-      destroyOnClose
+      destroyOnHidden
       isSupportDarkMode
       getContainer={getContainer}
     >

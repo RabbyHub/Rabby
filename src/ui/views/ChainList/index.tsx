@@ -1,10 +1,11 @@
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { getChainList, getMainnetChainList } from '@/utils/chain';
-import { Chain } from '@debank/common';
+import { Tooltip } from 'antd';
+import { getChainList } from '@/utils/chain';
+import { Chain } from '@/types/chain';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from 'ui/component';
-import './style.less';
+import './style.css';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const List = ({ list }: { list: Chain[] }) => {
   return (
@@ -14,14 +15,15 @@ const List = ({ list }: { list: Chain[] }) => {
           return (
             <div className="chain-list-item" key={item.id}>
               <img src={item.logo} alt="" />
-              <TooltipWithMagnetArrow
+              <Tooltip
+                getPopupContainer={getParentPopupContainer}
                 title={item.name}
-                className="rectangle w-[max-content]"
+                classNames={{ root: 'w-[max-content]' }}
               >
                 <span className="overflow-hidden text-ellipsis">
                   {item.name}
                 </span>
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             </div>
           );
         })}
@@ -38,7 +40,13 @@ const ChainList = () => {
 
   return (
     <div className="page-chain-list">
-      <PageHeader className="transparent-wrap" canBack={false} closeable fixed>
+      <PageHeader
+        className="transparent-wrap"
+        contentClassName="mb-0"
+        canBack={false}
+        closeable
+        fixed
+      >
         {t('page.chainList.title', { count: list.length })}
       </PageHeader>
 

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRequest } from 'ahooks';
 import type { UserFeedbackItem } from '@rabby-wallet/rabby-api/dist/types';
-import { __DEV__ } from '@/utils/env';
 import { useWallet } from '@/ui/utils';
 import { onBackgroundStoreChanged } from '@/ui/utils/broadcastToUI';
 import type { LocalUserFeedbackItem } from '@/background/service/feedback';

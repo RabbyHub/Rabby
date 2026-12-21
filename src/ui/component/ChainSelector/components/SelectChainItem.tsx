@@ -1,21 +1,15 @@
 /* eslint "react-hooks/exhaustive-deps": ["error"] */
 /* eslint-enable react-hooks/exhaustive-deps */
 import React, { useMemo, forwardRef, HTMLAttributes } from 'react';
-import { CHAINS_ENUM, Chain } from '@debank/common';
+import { CHAINS_ENUM, Chain } from '@/types/chain';
 import { Tooltip } from 'antd';
 import clsx from 'clsx';
 import { useRabbySelector } from '@/ui/store';
 import ChainIcon from '../../ChainIcon';
 import IconCheck from 'ui/assets/check-2.svg';
-import IconPinned, {
-  ReactComponent as RcIconPinned,
-} from 'ui/assets/icon-pinned.svg';
-import IconPinnedFill, {
-  ReactComponent as RcIconPinnedFill,
-} from 'ui/assets/icon-pinned-fill.svg';
-import IconChainBalance, {
-  ReactComponent as RcIconChainBalance,
-} from 'ui/assets/chain-select/chain-balance.svg';
+import { ReactComponent as RcIconPinned } from 'ui/assets/icon-pinned.svg';
+import { ReactComponent as RcIconPinnedFill } from 'ui/assets/icon-pinned-fill.svg';
+import { ReactComponent as RcIconChainBalance } from 'ui/assets/chain-select/chain-balance.svg';
 import { ReactComponent as RcIconWarningCC } from '@/ui/assets/riskWarning-cc.svg';
 
 import { formatUsdValue } from '@/ui/utils';
@@ -61,12 +55,13 @@ export const SelectChainItem = forwardRef(
     ref: React.ForwardedRef<HTMLDivElement>
   ) => {
     const customRPC = useCustomRPCStore((state) => state.customRPC);
-    const cachedChainBalances = useRabbySelector((state) => ({
-      cachedChainBalances: {
-        mainnet: state.account.matteredChainBalances,
-        testnet: state.account.testnetMatteredChainBalances,
-      },
-    })).cachedChainBalances;
+    // One item per chain is rendered, so select only this chain's stored entry:
+    // the item re-renders when its own balance changes, not on every store update.
+    const chainBalanceItem = useRabbySelector(
+      (state) =>
+        state.account.matteredChainBalances?.[data.serverId] ||
+        state.account.testnetMatteredChainBalances?.[data.serverId]
+    );
 
     const finalDisabledTips = useMemo(() => {
       if (typeof disabledTips === 'function') {
@@ -75,13 +70,6 @@ export const SelectChainItem = forwardRef(
 
       return disabledTips;
     }, [disabledTips, data]);
-
-    const chainBalanceItem = useMemo(() => {
-      return (
-        cachedChainBalances.mainnet?.[data.serverId] ||
-        cachedChainBalances.testnet?.[data.serverId]
-      );
-    }, [cachedChainBalances, data.serverId]);
 
     const { disable: disableFromToAddress, shortReason } = useMemo(() => {
       return (
@@ -97,10 +85,9 @@ export const SelectChainItem = forwardRef(
       <Tooltip
         trigger={['click', 'hover']}
         mouseEnterDelay={3}
-        overlayClassName={clsx('rectangle')}
         placement="top"
         title={finalDisabledTips}
-        visible={disabled ? undefined : false}
+        open={disabled ? undefined : false}
         align={{ targetOffset: [0, -30] }}
       >
         <div
@@ -142,6 +129,7 @@ export const SelectChainItem = forwardRef(
                           : ''
                       }
                       showCustomRPCToolTip
+                      showChainNameTooltip={false}
                     />
                   ) : (
                     <img

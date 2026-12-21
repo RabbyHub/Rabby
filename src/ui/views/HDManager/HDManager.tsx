@@ -1,4 +1,4 @@
-import './index.less';
+import './index.css';
 import { useWallet } from '@/ui/utils';
 import React from 'react';
 import {
@@ -33,7 +33,7 @@ import { ReactComponent as imtokenOfflineSVG } from '@/ui/assets/walletlogo/imTo
 import { BitBox02Manager } from './BitBox02Manager';
 import { useTranslation } from 'react-i18next';
 import { ImKeyManager } from './ImKeyManager';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router';
 import { useMemoizedFn, useRequest } from 'ahooks';
 import { useImportMnemonicsStore } from '@/ui/state/importMnemonics';
 import { useNewUserGuideStore } from '../NewUserImport/hooks/useNewUserGuideStore';
@@ -79,6 +79,7 @@ export const HDManager: React.FC<StateProviderProps> = ({
   onDone,
 }) => {
   const { search } = useLocation();
+  const [searchParams] = useSearchParams();
 
   const [
     isNewUserImport,
@@ -86,23 +87,29 @@ export const HDManager: React.FC<StateProviderProps> = ({
     isLazyImport,
     shouldOpenImportSuccessPage,
   ] = React.useMemo(() => {
-    const query = new URLSearchParams(search);
     return [
-      query.get('isNewUserImport'),
-      query.get('noRedirect'),
-      !!query.get('isLazyImport'),
+      searchParams.get('isNewUserImport'),
+      searchParams.get('noRedirect'),
+      !!searchParams.get('isLazyImport'),
       isHardwareImportSelectAddress(search),
     ];
-  }, [search]);
-  const history = useHistory();
+  }, [searchParams, search]);
+  const navigate = useNavigate();
 
   const wallet = useWallet();
   const [initialed, setInitialed] = React.useState(false);
   const idRef = React.useRef<number | null>(null);
   const { t } = useTranslation();
   const closeConnect = React.useCallback(() => {
-    wallet.requestKeyring(keyring, 'cleanUp', idRef.current, true);
-  }, []);
+    const id = idRef.current;
+    if (keyring === KEYRING_CLASS.HARDWARE.ONEKEY) {
+      if (id === null) return;
+      idRef.current = null;
+    }
+    void wallet
+      .requestKeyring(keyring, 'cleanUp', id, true)
+      .catch(console.error);
+  }, [wallet, keyring]);
 
   const LOGO_NAME_MAP = {
     [HARDWARE_KEYRING_TYPES.Ledger.type]: t(
@@ -132,6 +139,9 @@ export const HDManager: React.FC<StateProviderProps> = ({
   };
 
   React.useEffect(() => {
+    let closed = false;
+    const releaseOnExit =
+      !isNewUserImport || keyring === KEYRING_CLASS.HARDWARE.ONEKEY;
     if (
       keyring === KEYRING_CLASS.MNEMONIC ||
       keyring === KEYRING_CLASS.HARDWARE.KEYSTONE
@@ -146,10 +156,12 @@ export const HDManager: React.FC<StateProviderProps> = ({
           needUnlock: keyring === KEYRING_CLASS.HARDWARE.GRIDPLUS,
         })
         .then((id) => {
+          if (closed) return;
           idRef.current = id;
           setInitialed(true);
         })
         .catch((e) => {
+          if (closed) return;
           console.error(e);
           setInitialed(false);
           message.error({
@@ -158,14 +170,14 @@ export const HDManager: React.FC<StateProviderProps> = ({
           });
         });
     }
-    if (!isNewUserImport) {
-      window.addEventListener('beforeunload', () => {
-        closeConnect();
-      });
+    if (releaseOnExit) {
+      window.addEventListener('beforeunload', closeConnect);
     }
 
     return () => {
-      if (!isNewUserImport) {
+      closed = true;
+      if (releaseOnExit) {
+        window.removeEventListener('beforeunload', closeConnect);
         closeConnect();
       }
     };
@@ -186,7 +198,7 @@ export const HDManager: React.FC<StateProviderProps> = ({
       if (!finalBrand && hardwareKeyring) {
         finalBrand = hardwareKeyring.brandName;
       }
-      history.push(
+      navigate(
         `/new-user/success?hd=${keyring}&keyringId=${keyringId}&brand=${finalBrand}`
       );
       return;
@@ -254,15 +266,16 @@ const DoneButton = ({ onClick }: { onClick?(): void }) => {
   } = React.useContext(HDManagerStateContext);
 
   const { store } = useNewUserGuideStore();
-  const query = React.useMemo(() => new URLSearchParams(search), [search]);
+  const [searchParams] = useSearchParams();
 
   const wallet = useWallet();
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const shouldOpenImportSuccessPage = React.useMemo(
     () =>
-      isHardwareImportSelectAddress(search) && !query.get('isNewUserImport'),
-    [search]
+      isHardwareImportSelectAddress(search) &&
+      !searchParams.get('isNewUserImport'),
+    [search, searchParams]
   );
   const getImportedAccounts = React.useCallback(
     (accounts: Account[]) => {
@@ -287,23 +300,27 @@ const DoneButton = ({ onClick }: { onClick?(): void }) => {
         return false;
       }
 
-      history.push({
-        pathname: IMPORT_ADDRESS_SUCCESS_PATH,
-        search: `?${IMPORT_ADDRESS_SUCCESS_RETURN_TO_QUERY_KEY}=${encodeURIComponent(
-          search
-        )}`,
-        state: {
-          addresses: nextImportedAccounts.map((item) => ({
-            address: item.address,
-            alias: item.aliasName || '',
-          })),
-          returnToSelectAddressSearch: search,
+      navigate(
+        {
+          pathname: IMPORT_ADDRESS_SUCCESS_PATH,
+          search: `?${IMPORT_ADDRESS_SUCCESS_RETURN_TO_QUERY_KEY}=${encodeURIComponent(
+            search
+          )}`,
         },
-      });
+        {
+          state: {
+            addresses: nextImportedAccounts.map((item) => ({
+              address: item.address,
+              alias: item.aliasName || '',
+            })),
+            returnToSelectAddressSearch: search,
+          },
+        }
+      );
 
       return true;
     },
-    [getImportedAccounts, history, search, shouldOpenImportSuccessPage]
+    [getImportedAccounts, navigate, search, shouldOpenImportSuccessPage]
   );
   const handleDone = React.useCallback(async () => {
     if (openImportSuccessPage(currentAccounts)) {
@@ -319,7 +336,7 @@ const DoneButton = ({ onClick }: { onClick?(): void }) => {
         if (store.password) {
           await wallet.boot(store.password);
         } else {
-          history.push('/new-user/guide');
+          navigate('/new-user/guide');
         }
       }
       await createTask(async () => {

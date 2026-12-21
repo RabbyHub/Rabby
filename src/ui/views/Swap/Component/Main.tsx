@@ -8,9 +8,9 @@ import React, {
 } from 'react';
 import { useRabbySelector } from '@/ui/store';
 import { useSwapStore } from '@/ui/state/swap';
-import { CHAINS, CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { useDetectLoss, useTokenPair } from '../hooks/token';
-import { Alert, Button, InputRef, Modal } from 'antd';
+import { Alert, Button, InputRef, Modal, Tooltip } from 'antd';
 import BigNumber from 'bignumber.js';
 import { getUiType, isSameAddress, useWallet } from '@/ui/utils';
 import clsx from 'clsx';
@@ -24,8 +24,8 @@ import {
 } from '../hooks';
 import { DEX_ENUM, DEX_SPENDER_WHITELIST } from '@rabby-wallet/rabby-swap';
 import { useRbiSource } from '@/ui/utils/ga-event';
-import { useCss, useDebounce } from 'react-use';
 import { DEX_WITH_WRAP } from '@/constant';
+import { SWAP_BRIDGE_TAG } from '@/constant/swapBridgeTag';
 import ChainSelectorInForm, {
   ChainSelectorRef,
 } from '@/ui/component/ChainSelector/InForm';
@@ -35,9 +35,9 @@ import i18n from '@/i18n';
 import { useTranslation } from 'react-i18next';
 // New simplified signing hook (no MiniApproval/MiniSignTx)
 import { useMiniSigner } from '@/ui/hooks/useSigner';
-import { useMemoizedFn, useRequest } from 'ahooks';
+import { useMemoizedFn, useRequest, useDebounceEffect } from 'ahooks';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
-import { useHistory } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { LowCreditModal } from './LowCreditModal';
 import { SwapTokenItem } from './Token';
 import { BridgeSwitchBtn } from '../../Bridge/Component/BridgeSwitchButton';
@@ -46,7 +46,6 @@ import { ReactComponent as RcIconWarningCC } from '@/ui/assets/warning-cc.svg';
 import { ReactComponent as RcIconArrowRightCC } from '@/ui/assets/dashboard/arrow-right-cc.svg';
 import { Header } from './Header';
 import { obj2query } from '@/ui/utils/url';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { useExternalSwapBridgeDapps } from '@/ui/component/ExternalSwapBridgeDappPopup/hooks';
 import {
   ExternalSwapBridgeDappTips,
@@ -72,6 +71,7 @@ import {
   isMEVProtectionSupported,
   useSwapMainRenderState,
 } from '../hooks/render';
+import twoStepApproveStyles from './twoStepApproveModal.module.css';
 
 const isTab = getUiType().isTab;
 const isDesktop = getUiType().isDesktop;
@@ -295,6 +295,7 @@ export const Main = () => {
                 },
                 dex_id: activeProvider?.name || 'WrapToken',
                 fee_rate: Number(feeRate),
+                tag: SWAP_BRIDGE_TAG.Swap,
               },
               addHistoryData: {
                 address: userAddress,
@@ -383,6 +384,7 @@ export const Main = () => {
               },
               dex_id: activeProvider?.name || 'WrapToken',
               fee_rate: Number(feeRate),
+              tag: SWAP_BRIDGE_TAG.Swap,
             },
             addHistoryData: {
               address: userAddress,
@@ -478,7 +480,7 @@ export const Main = () => {
       clearTimeout(buildSwapTxsTimerRef.current);
       buildSwapTxsTimerRef.current = null;
     }
-  }, [quoteRequestId]);
+  }, [quoteRequestId, mutateTxs]);
 
   const runBuildSwapTxsForKey = useMemoizedFn((buildKey: string) => {
     const buildPromise = runBuildSwapTxs(buildKey);
@@ -577,28 +579,28 @@ export const Main = () => {
     activeProvider?.shouldApproveToken,
     quoteLoading,
     isSupportedChain,
-    externalDapps,
     shouldTwoStepSwap,
     isApprove,
     approveTxPending,
+    t,
   ]);
 
-  useDebounce(
+  useDebounceEffect(
     () => {
       if (btnText && activeProvider && !quoteLoading) {
         setLatestQuoteBtnText(btnText);
       }
     },
-    300,
-    [btnText, activeProvider, quoteLoading]
+    [btnText, activeProvider, quoteLoading],
+    { wait: 300 }
   );
 
-  useDebounce(
+  useDebounceEffect(
     () => {
       setLatestQuoteBtnText(btnText);
     },
-    300,
-    [chain, payToken?.id, receiveToken?.id]
+    [chain, payToken?.id, receiveToken?.id],
+    { wait: 300 }
   );
 
   // const noRiskSign =
@@ -610,7 +612,7 @@ export const Main = () => {
   //   !showLoss;
 
   const [swapDappOpen, setSwapDappOpen] = useState(false);
-  const history = useHistory();
+  const location = useLocation();
 
   const [miniSignLoading, setMiniSignLoading] = useState(false);
   const topUpFormValuesRef = useRef(
@@ -686,7 +688,7 @@ export const Main = () => {
   const persistSwapPageState = useCallback(async () => {
     await wallet.setPageStateCache({
       path: '/swap',
-      search: history.location.search,
+      search: location.search,
       params: {},
       states: {
         chain,
@@ -702,7 +704,7 @@ export const Main = () => {
     });
   }, [
     wallet,
-    history.location.search,
+    location.search,
     chain,
     payToken,
     receiveToken,
@@ -771,6 +773,12 @@ export const Main = () => {
     prefetch({
       txs: currentTxs || [],
       getContainer,
+      // openDirect reuses this pre-exec, which only replays the pending txs
+      // of the feature its `ga` names; openDirect passes the full `ga`.
+      ga: {
+        category: 'Swap',
+        source: 'swap',
+      },
       // checkGasFeeTooHigh: true,
       // enableSecurityEngine: true,
     }).catch(() => {
@@ -1037,6 +1045,8 @@ export const Main = () => {
     quoteRequestId,
     awaitingTopUpResume,
     depositFlowActive,
+    mutateTxs,
+    runBuildSwapTxsForKey,
   ]);
 
   useEffect(() => {
@@ -1096,28 +1106,6 @@ export const Main = () => {
     }
   }, [lowCreditVisible, receiveToken?.id, receiveToken?.low_credit_score]);
 
-  const twoStepApproveCn = useCss({
-    '& .ant-modal-content': {
-      background: '#fff',
-    },
-    '& .ant-modal-body': {
-      padding: '12px 8px 32px 16px',
-    },
-    '& .ant-modal-confirm-content': {
-      padding: '4px 0 0 0',
-    },
-    '& .ant-modal-confirm-btns': {
-      justifyContent: 'center',
-      '.ant-btn-primary': {
-        width: '260px',
-        height: '40px',
-      },
-      'button:first-child': {
-        display: 'none',
-      },
-    },
-  });
-
   const [sourceName, sourceLogo] = useMemo(() => {
     if (activeProvider?.name) {
       if (isWrapToken) {
@@ -1127,7 +1115,7 @@ export const Main = () => {
       return [currentDex.name, currentDex.logo];
     }
     return ['', ''];
-  }, [isWrapToken, activeProvider?.name]);
+  }, [isWrapToken, activeProvider?.name, receiveToken?.logo_url, t]);
 
   const setRabbyFeeVisible = useSetRabbyFee();
 
@@ -1169,13 +1157,7 @@ export const Main = () => {
       return inputAmount;
     }
     return '0';
-  }, [
-    activeProvider,
-    inputAmount,
-    quoteLoading,
-    receiveToken?.id,
-    payToken?.id,
-  ]);
+  }, [activeProvider, inputAmount, receiveToken?.id, payToken?.id]);
 
   return (
     <>
@@ -1287,9 +1269,7 @@ export const Main = () => {
                 }
                 setReceiveToken(token);
               }}
-              chainId={
-                findChainByEnum(chain)!.serverId || CHAINS[chain].serverId
-              }
+              chainId={findChainByEnum(chain)!.serverId}
               type={'to'}
               excludeTokens={payToken?.id ? [payToken?.id] : undefined}
               currentQuote={activeProvider}
@@ -1330,7 +1310,7 @@ export const Main = () => {
               />
             }
             banner
-            message={
+            title={
               <span
                 className={clsx(
                   'text-13 leading-[16px]',
@@ -1436,14 +1416,14 @@ export const Main = () => {
                 swapQuotesLoading={quoteLoading}
               />
             )}
-            <TooltipWithMagnetArrow
-              overlayClassName="rectangle w-[max-content]"
+            <Tooltip
+              classNames={{ root: 'w-[max-content]' }}
               title={
                 !isSupportedChain && externalDapps.length < 1
                   ? t('component.externalSwapBrideDappPopup.noDapps')
                   : t('page.swap.insufficient-balance')
               }
-              visible={showSubmitTooltip ? undefined : false}
+              open={showSubmitTooltip ? undefined : false}
             >
               {showDirectSignButton ? (
                 <DirectSignToConfirmBtn
@@ -1487,7 +1467,7 @@ export const Main = () => {
                             width: 360,
                             closable: true,
                             centered: true,
-                            className: twoStepApproveCn,
+                            className: twoStepApproveStyles.modal,
                             title: null,
                             content: (
                               <>
@@ -1520,7 +1500,7 @@ export const Main = () => {
                   )}
                 </RiskTipsWrapper>
               )}
-            </TooltipWithMagnetArrow>
+            </Tooltip>
           </div>
         </div>
 

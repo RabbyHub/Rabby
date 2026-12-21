@@ -30,7 +30,10 @@ export enum OneKeyAction {
   searchDevices = 'onekey-search-devices',
   getPassphraseState = 'onekey-get-passphrase-state',
   evmGetPublicKey = 'onekey-evm-get-public-key',
-  getFeatures = 'onekey-get-device-features',
+  getDeviceState = 'onekey-get-device-state',
+  setDeviceConnectProtocol = 'onekey-set-device-connect-protocol',
+  openWalletSession = 'onekey-open-wallet-session',
+  cancel = 'onekey-cancel',
 }
 
 export enum TrezorAction {
@@ -59,10 +62,6 @@ export enum BitBox02Action {
   ethSignMessage = 'bitbox02-sign-message',
   ethSignTypedMessage = 'bitbox02-sign-typed-message',
   ethXpub = 'bitbox02-xpub',
-}
-
-export enum LatticeAction {
-  getCreds = 'lattice-get-creds',
 }
 /**
  * Defines domain origins that we expect to interface with in our offscreen

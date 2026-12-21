@@ -1,29 +1,24 @@
 import React from 'react';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { StrayPageWithButton } from 'ui/component';
 import { hasConnectedLedgerDevice } from '@/ui/utils';
 import { HARDWARE_KEYRING_TYPES } from 'consts';
-import './style.less';
-import { query2obj } from '@/ui/utils/url';
-import { LedgerBanner } from './LedgerBanner';
 import { withHardwareImportSelectAddressSource } from '@/ui/views/SelectAddress/route';
 import { isLedgerWebHIDSupported } from '@/ui/utils/ledger-dmk';
 
 const LedgerConnect = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const { t } = useTranslation();
-  const { search } = useLocation();
-
-  const qs = query2obj(search);
-  const isReconnect = !!qs.reconnect;
+  const [searchParams] = useSearchParams();
+  const isReconnect = !!searchParams.get('reconnect');
 
   const onSubmit = async () => {
     const supportWebHID = isLedgerWebHIDSupported();
     const hasConnectedLedger = await hasConnectedLedgerDevice();
 
     if (isReconnect) {
-      history.push({
+      navigate({
         pathname: '/request-permission',
         search: '?type=ledger&reconnect=1',
       });
@@ -31,35 +26,40 @@ const LedgerConnect = () => {
     }
 
     if (!supportWebHID) {
-      history.push({
-        pathname: '/import/select-address',
-        state: {
-          keyring: HARDWARE_KEYRING_TYPES.Ledger.type,
-          isWebHID: false,
-          ledgerLive: true,
-        },
-        search: withHardwareImportSelectAddressSource(
-          `?hd=${HARDWARE_KEYRING_TYPES.Ledger.type}`
-        ),
-      });
-    } else {
-      if (hasConnectedLedger) {
-        history.push({
+      navigate(
+        {
           pathname: '/import/select-address',
-          state: {
-            keyring: HARDWARE_KEYRING_TYPES.Ledger.type,
-            isWebHID: true,
-            ledgerLive: false,
-          },
           search: withHardwareImportSelectAddressSource(
             `?hd=${HARDWARE_KEYRING_TYPES.Ledger.type}`
           ),
-        });
+        },
+        {
+          state: {
+            keyring: HARDWARE_KEYRING_TYPES.Ledger.type,
+            isWebHID: false,
+            ledgerLive: true,
+          },
+        }
+      );
+    } else {
+      if (hasConnectedLedger) {
+        navigate(
+          {
+            pathname: '/import/select-address',
+            search: withHardwareImportSelectAddressSource(
+              `?hd=${HARDWARE_KEYRING_TYPES.Ledger.type}`
+            ),
+          },
+          {
+            state: {
+              keyring: HARDWARE_KEYRING_TYPES.Ledger.type,
+              isWebHID: true,
+              ledgerLive: false,
+            },
+          }
+        );
       } else {
-        history.push({
-          pathname: '/request-permission',
-          search: '?type=ledger',
-        });
+        navigate({ pathname: '/request-permission', search: '?type=ledger' });
       }
     }
   };
@@ -77,15 +77,20 @@ const LedgerConnect = () => {
       hasBack={false}
       footerFixed={false}
     >
-      <div className="connect-ledger">
+      <div className="w-[306px]">
         <ul className="list-decimal w-[180px] pl-[20px] m-auto text-r-neutral-title1 text-14 leading-[20px] mb-[50px]">
-          <li>{t('page.dashboard.hd.ledger.doc1')}</li>
-          <li>{t('page.dashboard.hd.ledger.doc2')}</li>
-          <li>{t('page.dashboard.hd.ledger.doc3')}</li>
+          <li className="text-r-neutral-body">
+            {t('page.dashboard.hd.ledger.doc1')}
+          </li>
+          <li className="text-r-neutral-body">
+            {t('page.dashboard.hd.ledger.doc2')}
+          </li>
+          <li className="text-r-neutral-body">
+            {t('page.dashboard.hd.ledger.doc3')}
+          </li>
         </ul>
-        <img src="/images/ledger-plug.png" className="ledger-plug" />
+        <img src="/images/ledger-plug.png" className="ledger-plug mb-[50px]" />
       </div>
-      <LedgerBanner className="ledger-banner" />
     </StrayPageWithButton>
   );
 };

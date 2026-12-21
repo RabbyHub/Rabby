@@ -1,13 +1,15 @@
 import React from 'react';
 import { useMemoizedFn } from 'ahooks';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 
 import type { Account } from '@/background/service/preference';
 import { useWallet } from '@/ui/utils';
 import { AssetApprovalSpender } from '@/utils/approval';
 import { ApprovalSpenderItemToBeRevoked } from '@/utils/approve';
-import { findIndexRevokeList } from '../../ManageApprovals/utils';
-import { getBatchRevokeAccountMode } from './useBatchRevokeTask';
+import {
+  filterRowsToRevoke,
+  getBatchRevokeAccountMode,
+} from './useBatchRevokeTask';
 import { useRevokeOne } from './useRevokeOne';
 import { message } from 'antd';
 
@@ -20,7 +22,7 @@ export const useBatchRevoke = ({
   batchRevokePath: string;
   loadApprovals: () => Promise<any>;
 }) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   const handleRevokeOne = useRevokeOne({
     account: currentAccount!,
@@ -41,22 +43,11 @@ export const useBatchRevoke = ({
         return false;
       }
 
-      const filteredDataSource = dataSource.filter((record) => {
-        return (
-          findIndexRevokeList(revokeList, {
-            item: record.$assetContract!,
-            spenderHost: record.$assetToken!,
-            assetApprovalSpender: record,
-          }) > -1
-        );
-      });
-
       if (revokeList.length > 1 && canUseDirectBatchRevoke) {
-        history.push({
-          pathname: batchRevokePath,
+        navigate(batchRevokePath, {
           state: {
             revokeList,
-            dataSource: filteredDataSource,
+            dataSource: filterRowsToRevoke(dataSource, revokeList),
           },
         });
         return true;
@@ -69,7 +60,6 @@ export const useBatchRevoke = ({
           await loadApprovals();
         } catch (e) {
           console.error('Revoke failed', e);
-          // message.error('Revoke failed');
         }
         return false;
       }

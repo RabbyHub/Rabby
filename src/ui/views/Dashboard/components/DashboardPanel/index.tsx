@@ -3,6 +3,7 @@ import RateModal from '@/ui/component/RateModal/RateModal';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { usePerpsHomePnl } from '@/ui/views/Perps/hooks/usePerpsHomePnl';
+import { PerpsHomeBalance } from './PerpsHomeBalance';
 import { appIsDev } from '@/utils/env';
 import {
   closestCenter,
@@ -16,22 +17,15 @@ import {
 import { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
 import { SortableContext, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Badge, Skeleton, Tooltip } from 'antd';
+import { Badge, Tooltip } from 'antd';
 import clsx from 'clsx';
-import React, {
-  createContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { cn } from '@/ui/utils/cn';
+import React, { createContext, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useAsync } from 'react-use';
-import { createGlobalStyle } from 'styled-components';
 import IconAlertRed from 'ui/assets/alert-red.svg';
 import { ReactComponent as RcIconEco } from 'ui/assets/dashboard/icon-eco.svg';
-import { ReactComponent as RcIconGift } from 'ui/assets/gift-14.svg';
 import { RcIconJumpCC } from '@/ui/assets/dashboard';
 
 import {
@@ -56,18 +50,12 @@ import { useThemeMode } from '@/ui/hooks/usePreference';
 import { usePerpsDefaultAccount } from '@/ui/views/Perps/hooks/usePerpsDefaultAccount';
 import { useMemoizedFn, useMount, useScroll } from 'ahooks';
 import { isEqual } from 'lodash';
-import {
-  formatUsdValue,
-  openInTab,
-  openInternalPageInTab,
-  splitNumberByStep,
-  useWallet,
-} from 'ui/utils';
-import { ClaimRabbyFreeGasBadgeModal } from '../ClaimRabbyBadgeModal/freeGasBadgeModal';
+import { openInTab, openInternalPageInTab, useWallet } from 'ui/utils';
 import { EcologyPopup } from '../EcologyPopup';
 import { RabbyPointsPopup } from '../RabbyPointsPopup';
 import { RecentConnectionsPopup } from '../RecentConnections';
-import BigNumber from 'bignumber.js';
+import { trackHomeEntryClick } from '../../trackHomeEntryClick';
+import styles from './index.module.css';
 
 export const DragOverlayContext = createContext(false);
 
@@ -76,129 +64,6 @@ const SCROLLBAR_THUMB_HEIGHT = 50;
 const SCROLLBAR_THUMB_MAX_OFFSET =
   SCROLLBAR_TRACK_HEIGHT - SCROLLBAR_THUMB_HEIGHT;
 const SCROLLBAR_HIT_AREA_WIDTH = 13;
-
-const GlobalStyle = createGlobalStyle`
-  .rabby-dashboard-panel-container {
-    .dashboard-panel-grid {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1px;
-
-      scroll-snap-align: end;
-    }
-
-    .panel-item {
-      height: 88px;
-      width: 100%;
-
-      background: var(--r-neutral-card1, #fff);
-
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-
-      &:hover {
-        background: var(--r-blue-light1, #edf0ff);
-      }
-
-      &:has(.panel-item-jump-button:hover) {
-        background: var(--r-neutral-card1, #fff);
-      }
-
-      &-jump-button {
-        position: absolute;
-        top: 4px;
-        right: 4px;
-        z-index: 1;
-
-        display: none;
-        align-items: center;
-        justify-content: center;
-        padding: 5px;
-
-        color: var(--r-neutral-title1, #192945);
-        background: var(--r-neutral-card3, #f7fafc);
-        border: 0;
-        border-radius: 4px;
-        cursor: pointer;
-
-        &:hover {
-          color: var(--r-blue-default, #4c65ff);
-          background: var(--r-blue-light1, #edf0ff);
-        }
-      }
-
-      &:hover > .panel-item-jump-button {
-        display: flex;
-      }
-
-      &-icon {
-        width: 24px;
-        height: 24px;
-        justify-self: center;
-        margin-bottom: 6px;
-        color: var(--r-neutral-title1, #192945);
-
-        &.icon-spin {
-          animation: icn-spin 1.5s linear infinite;
-        }
-
-        &.icon-rabby-mobile {
-          width: 24px;
-          height: 24px;
-          margin-bottom: 4px;
-        }
-
-        &.icon-points {
-          width: 24px;
-          height: 24px;
-          margin-bottom: 4px;
-        }
-      }
-
-      &-label {
-        font-weight: 500;
-        font-size: 13px;
-        line-height: 16px;
-        color: var(--r-neutral-title-1, rgba(25, 41, 69, 1));
-        text-align: center;
-      }
-
-      @keyframes icn-spin {
-        100% {
-          transform: rotate(360deg);
-        }
-      }
-
-      .icon-alert {
-        position: absolute;
-        right: 33px;
-        top: 7px;
-      }
-    }
-
-    .ant-badge {
-      .ant-badge-count {
-        background-color: var(--r-blue-default, #7084ff);
-        padding: 2px 6px;
-        font-size: 13px;
-        line-height: 1;
-        height: 18px;
-        border-radius: 90px;
-        box-shadow: none;
-      }
-      &.alert .ant-badge-count {
-        background-color: #ec5151;
-      }
-      &.round .ant-badge-count {
-        padding: 2px 4.5px !important;
-      }
-    }
-  }
-`;
 
 type IPanelItem = {
   icon: ThemeIconType;
@@ -252,9 +117,9 @@ const SortablePanelItem: React.FC<{
     >
       {item.disabled ? (
         <Tooltip
-          {...(item.commingSoonBadge && { visible: false })}
+          {...(item.commingSoonBadge && { open: false })}
           title={item.disableReason || t('page.dashboard.home.comingSoon')}
-          overlayClassName="rectangle direction-tooltip"
+          classNames={{ root: 'direction-tooltip' }}
           autoAdjustOverflow={false}
         >
           <div key={index} className="disable-direction">
@@ -335,7 +200,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
   onSettingClick,
 }) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   usePerpsDefaultAccount({
     isPro: false,
   });
@@ -346,8 +211,6 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
     wallet.openInDesktop(path);
     window.close();
   });
-
-  const [badgeModalVisible, setBadgeModalVisible] = useState(false);
 
   const [isShowEcology, setIsShowEcologyModal] = useState(false);
 
@@ -361,8 +224,6 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
   );
 
   const dispatch = useRabbyDispatch();
-
-  const [approvalRiskAlert, setApprovalRiskAlert] = useState(0);
 
   const { value: approvalState } = useAsync(async () => {
     if (
@@ -379,19 +240,15 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
   //   return account?.type === KEYRING_TYPE.GnosisKeyring;
   // }, [account]);
 
-  useEffect(() => {
-    if (approvalState) {
-      setApprovalRiskAlert(
-        approvalState.reduce(
-          (pre, now) =>
-            pre + now.nft_approval_danger_cnt + now.token_approval_danger_cnt,
-          0
-        )
-      );
-    } else {
-      setApprovalRiskAlert(0);
-    }
-  }, [approvalState]);
+  const approvalRiskAlert = useMemo(
+    () =>
+      approvalState?.reduce(
+        (pre, now) =>
+          pre + now.nft_approval_danger_cnt + now.token_approval_danger_cnt,
+        0
+      ) ?? 0,
+    [approvalState]
+  );
 
   type IPanelItem = {
     icon: ThemeIconType;
@@ -416,76 +273,21 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
 
   const hiddenBalance = useRabbySelector((s) => s.preference.hiddenBalance);
 
-  const {
-    availableBalance,
-    perpsPositionInfo,
-    isFetching: perpsFetching,
-    positionPnl,
-  } = usePerpsHomePnl();
-
-  const perpsSubContentNode = useMemo<React.ReactNode>(() => {
-    if (hiddenBalance) {
-      return (
-        <div
-          className={clsx(
-            'absolute bottom-[6px] text-[11px] leading-[13px] font-medium text-r-neutral-foot'
-          )}
-        >
-          *****
-        </div>
-      );
-    }
-    if (perpsFetching) {
-      return (
-        <div className="absolute bottom-[6px] text-[11px] font-medium">
-          <Skeleton.Button
-            active={true}
-            className="h-[10px] block rounded-[2px]"
-            style={{ width: 42 }}
-          />
-        </div>
-      );
-    }
-    if (perpsPositionInfo?.assetPositions?.length) {
-      return (
-        <div
-          className={clsx(
-            'absolute bottom-[6px] text-[11px] leading-[13px] font-medium',
-            positionPnl && positionPnl > 0
-              ? 'text-r-green-default'
-              : 'text-r-red-default'
-          )}
-        >
-          {positionPnl && positionPnl >= 0 ? '+' : '-'}$
-          {splitNumberByStep(Math.abs(positionPnl || 0).toFixed(2))}
-        </div>
-      );
-    }
-    return (
-      <div
-        className={clsx(
-          'absolute bottom-[6px] text-[11px] leading-[13px] font-medium text-r-neutral-foot'
-        )}
-      >
-        {formatUsdValue(availableBalance || 0, BigNumber.ROUND_DOWN)}
-      </div>
-    );
-  }, [
-    hiddenBalance,
-    perpsFetching,
-    availableBalance,
-    perpsPositionInfo,
-    positionPnl,
-  ]);
+  const perpsHome = usePerpsHomePnl();
+  const perpsSubContentNode = (
+    <PerpsHomeBalance {...perpsHome} hidden={hiddenBalance} />
+  );
 
   const panelItems = {
     swap: {
       icon: RcIconSwapCC,
       content: t('page.dashboard.home.panel.swap'),
       onClick: () => {
-        history.push('/dex-swap?rbisource=dashboard');
+        trackHomeEntryClick('swap');
+        navigate('/dex-swap?rbisource=dashboard');
       },
       onOpenInDesktop: () => {
+        trackHomeEntryClick('swap_web_entry');
         openPanelInDesktop('/desktop/profile?action=swap&rbisource=dashboard');
       },
     } as IPanelItem,
@@ -493,9 +295,11 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconSendCC,
       content: t('page.dashboard.home.panel.send'),
       onClick: () => {
-        history.push('/send-token?rbisource=dashboard');
+        trackHomeEntryClick('send');
+        navigate('/send-token?rbisource=dashboard');
       },
       onOpenInDesktop: () => {
+        trackHomeEntryClick('send_web_entry');
         openPanelInDesktop('/desktop/profile?action=send&rbisource=dashboard');
       },
     } as IPanelItem,
@@ -503,9 +307,11 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconBridgeCC,
       content: t('page.dashboard.home.panel.bridge'),
       onClick: () => {
-        history.push('/bridge');
+        trackHomeEntryClick('bridge');
+        navigate('/bridge');
       },
       onOpenInDesktop: () => {
+        trackHomeEntryClick('bridge_web_entry');
         openPanelInDesktop(
           '/desktop/profile?action=bridge&rbisource=dashboard'
         );
@@ -515,7 +321,8 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconReceiveCC,
       content: t('page.dashboard.home.panel.receive'),
       onClick: () => {
-        history.push('/receive?rbisource=dashboard');
+        trackHomeEntryClick('receive');
+        navigate('/receive?rbisource=dashboard');
       },
     } as IPanelItem,
     // queue: {
@@ -530,9 +337,11 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconTransactionsCC,
       content: t('page.dashboard.home.panel.transactions'),
       onClick: () => {
-        history.push('/history');
+        trackHomeEntryClick('transactions');
+        navigate('/history');
       },
       onOpenInDesktop: () => {
+        trackHomeEntryClick('transactions_web_entry');
         openPanelInDesktop('/desktop/profile/transactions');
       },
     } as IPanelItem,
@@ -540,7 +349,8 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconApprovalsCC,
       content: t('page.dashboard.home.panel.approvals'),
       onClick: async (evt) => {
-        history.push('/revoke-approvals');
+        trackHomeEntryClick('approvals');
+        navigate('/revoke-approvals');
         // openInternalPageInTab('approval-manage');
         // await wallet.openInDesktop('/desktop/profile/approvals');
         // window.close();
@@ -549,6 +359,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       badgeAlert: approvalRiskAlert > 0,
       isFullscreen: true,
       onOpenInDesktop: () => {
+        trackHomeEntryClick('approvals_web_entry');
         openPanelInDesktop('/desktop/manage-approvals');
       },
     } as IPanelItem,
@@ -569,6 +380,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconPointsCC,
       content: t('page.dashboard.home.panel.rabbyPoints'),
       onClick: () => {
+        trackHomeEntryClick('rabby_points');
         setIsShowRabbyPoints(true);
       },
     } as IPanelItem,
@@ -576,6 +388,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconMobileSyncCC,
       content: t('page.dashboard.home.panel.mobile'),
       onClick: () => {
+        trackHomeEntryClick('mobile_sync');
         openInternalPageInTab('sync');
       },
       isFullscreen: true,
@@ -586,11 +399,13 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       subContent: perpsSubContentNode,
       content: t('page.dashboard.home.panel.perps'),
       onClick: async () => {
+        trackHomeEntryClick('perps');
         // await wallet.openInDesktop('/desktop/perps');
-        history.push('/perps');
+        navigate('/perps');
         // window.close();
       },
       onOpenInDesktop: () => {
+        trackHomeEntryClick('perps_web_entry');
         openPanelInDesktop('/desktop/perps');
       },
       // isFullscreen: true,
@@ -607,6 +422,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconDappsCC,
       content: t('page.dashboard.home.panel.dapps'),
       onClick: () => {
+        trackHomeEntryClick('dapps');
         setIsShowDappsPopup(true);
       },
     } as IPanelItem,
@@ -614,13 +430,14 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconManageCC,
       content: t('page.dashboard.home.panel.manageAddress'),
       onClick: () => {
-        history.push('/settings/address');
+        navigate('/settings/address');
       },
     } as IPanelItem,
     convertDust: {
       icon: RcIconConvertDustCC,
       content: t('page.dashboard.home.panel.convertDust'),
       onClick: async () => {
+        trackHomeEntryClick('convert_dust');
         openInTab('desktop.html#/desktop/small-swap', true);
         // await wallet.openInDesktop('/desktop/small-swap');
         // window.close();
@@ -631,7 +448,8 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconStakingCC,
       content: t('page.dashboard.home.panel.staking'),
       onClick: () => {
-        history.push('/staking');
+        trackHomeEntryClick('staking');
+        navigate('/staking');
       },
     } as IPanelItem,
   };
@@ -668,7 +486,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
 
   const pickedPanelKeys = useMemo(() => {
     return getPanelKeys();
-  }, [dashboardPanelOrder]);
+  }, [dashboardPanelOrder, getPanelKeys]);
 
   const placeholderCount = useMemo(() => {
     return (3 - (pickedPanelKeys.length % 3)) % 3;
@@ -727,12 +545,11 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
     setActiveId(null);
   });
 
-  const activeItem = useMemo(() => {
-    if (!activeId) return null;
-    return panelItems[activeId as keyof typeof panelItems] as
-      | IPanelItem
-      | undefined;
-  }, [activeId, panelItems]);
+  const activeItem = activeId
+    ? (panelItems[activeId as keyof typeof panelItems] as
+        | IPanelItem
+        | undefined)
+    : null;
 
   const ref = useRef<HTMLDivElement | null>(null);
   const scrollbarTrackRef = useRef<HTMLDivElement | null>(null);
@@ -849,11 +666,11 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
   return (
     <div
       className={clsx(
+        styles.container,
         'relative px-[16px] pt-[14px] pb-[12px]',
         'rabby-dashboard-panel-container'
       )}
     >
-      <GlobalStyle />
       <div
         className="overflow-auto rounded-[8px] bg-r-neutral-card-2"
         style={{
@@ -995,7 +812,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       <div className="absolute right-[3px] top-[50%] translate-y-[-50%] h-[92px] w-[13px]">
         <div
           ref={scrollbarTrackRef}
-          className={clsx(
+          className={cn(
             'absolute right-0 top-[6px] h-[80px] cursor-pointer select-none',
             isScrollbarDragging && 'cursor-grabbing'
           )}
@@ -1028,12 +845,6 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
         </div>
       </div>
 
-      <ClaimRabbyFreeGasBadgeModal
-        visible={badgeModalVisible}
-        onCancel={() => {
-          setBadgeModalVisible(false);
-        }}
-      />
       <EcologyPopup
         visible={isShowEcology}
         onClose={() => setIsShowEcologyModal(false)}

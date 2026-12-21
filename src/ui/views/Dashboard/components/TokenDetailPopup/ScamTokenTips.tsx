@@ -1,5 +1,4 @@
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
-import { Switch } from 'antd';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import IconAlertInfo from '@/ui/assets/tokenDetail/IconWarning.svg';

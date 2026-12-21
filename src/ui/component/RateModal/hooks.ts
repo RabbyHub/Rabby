@@ -13,7 +13,7 @@ import {
   useWallet,
 } from '@/ui/utils';
 import { getDefaultRateGuideLastExposure } from '@/utils/rateGuidance';
-import { __DEV__, appIsDev } from '@/utils/env';
+import { appIsDev } from '@/utils/env';
 import { ensurePrefix } from '@/utils/string';
 import { KEYRING_CLASS } from '@/constant';
 import { pick } from 'lodash';
@@ -25,6 +25,7 @@ import {
   selectRateGuideLastExposureTimestamp,
   selectUserViewedRate,
 } from '@/ui/state/preference';
+import { useShallow } from 'zustand/react/shallow';
 
 const TX_COUNT_LIMIT = appIsDev ? 1 : 3; // Minimum number of transactions before showing the rate guide
 const STAR_COUNT = 5;
@@ -60,11 +61,13 @@ export function useMakeMockDataForRateGuideExposure() {
 }
 
 export function useExposureRateGuide() {
-  const { txCount, shouldForceDisableOnLaunch } = useRabbySelector((s) => ({
-    txCount: s.preference.rateGuideLastExposure?.txCount || 0,
-    shouldForceDisableOnLaunch: !!s.preference.rateGuideLastExposure
-      ?.__UI_FORCE_DISABLE_ON_NEXT_LAUNCH_WINDOW__,
-  }));
+  const { txCount, shouldForceDisableOnLaunch } = useRabbySelector(
+    useShallow((s) => ({
+      txCount: s.preference.rateGuideLastExposure?.txCount || 0,
+      shouldForceDisableOnLaunch: !!s.preference.rateGuideLastExposure
+        ?.__UI_FORCE_DISABLE_ON_NEXT_LAUNCH_WINDOW__,
+    }))
+  );
   const userViewedRate = useRabbySelector((state) =>
     selectUserViewedRate(state.preference)
   );
@@ -82,7 +85,7 @@ export function useExposureRateGuide() {
     return (
       !shouldForceDisableOnLaunch && txCount >= TX_COUNT_LIMIT && userViewedRate
     );
-  }, [shouldForceDisableOnLaunch, txCount, lastExposureTimestamp]);
+  }, [shouldForceDisableOnLaunch, txCount, userViewedRate]);
 
   const disableExposureRateGuide = useCallback(() => {
     rDispatch.preference.setRateGuideLastExposure({
@@ -288,7 +291,7 @@ export function useRateModal() {
 
   const openAppRateUrl = useCallback(() => {
     openTrustedExternalWebsiteInTab('chromeStoreReviewsUrl');
-  }, [rateModalState.userStar]);
+  }, []);
 
   return {
     rateModalShown: rateModalState.visible,

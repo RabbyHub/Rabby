@@ -1,18 +1,27 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { useHistory, useLocation } from 'react-router-dom';
+import React, { useCallback, useState } from 'react';
+import {
+  Location,
+  NavigateFunction,
+  useNavigate,
+  useLocation,
+} from 'react-router';
 import { Trans, useTranslation } from 'react-i18next';
 import { Input, Form, Spin, Button } from 'antd';
 import { openInTab, useWallet, useWalletRequest } from 'ui/utils';
 import UnlockLogo from 'ui/assets/unlock-logo.svg';
 import IconCheck from 'ui/assets/check.svg';
 import clsx from 'clsx';
-import { useCss, useToggle } from 'react-use';
+import { useToggle } from 'ahooks';
+import styles from './CreatePassword.module.css';
+import { useMount } from 'ahooks';
 
 const MINIMUM_PASSWORD_LENGTH = 8;
 
 const CreatePassword = () => {
-  const history = useHistory();
-  const location = useLocation<{ handle: (h: typeof history) => void }>();
+  const navigate = useNavigate();
+  const location = useLocation() as Location<{
+    handle: (h: NavigateFunction) => void;
+  }>;
   const wallet = useWallet();
   const { t } = useTranslation();
   const [form] = Form.useForm();
@@ -28,7 +37,7 @@ const CreatePassword = () => {
   const [run, loading] = useWalletRequest(bootWithPrivacyAgreement, {
     onSuccess() {
       const { handle } = location.state;
-      handle?.(history);
+      handle?.(navigate);
     },
     onError(err) {
       form.setFields([
@@ -42,18 +51,18 @@ const CreatePassword = () => {
 
   const init = async () => {
     if ((await wallet.isBooted()) && !(await wallet.isUnlocked())) {
-      history.replace('/unlock');
+      navigate('/unlock', { replace: true });
       return;
     }
 
     const currentAccount = await wallet.getCurrentAccount();
     if ((await wallet.isBooted()) && !currentAccount) {
-      history.replace('/no-address');
+      navigate('/no-address', { replace: true });
       return;
     }
   };
 
-  const [agreeTerm, toggleAgreeTerm] = useToggle(true);
+  const [agreeTerm, { toggle: toggleAgreeTerm }] = useToggle(true);
 
   const isInvalidForm = useCallback(
     () =>
@@ -76,24 +85,12 @@ const CreatePassword = () => {
     openInTab('https://rabby.io/docs/privacy');
   };
 
-  const spinClass = useCss({
-    '&.ant-spin-nested-loading ,& .ant-spin-container': {
-      height: '100%',
-    },
-    '& .ant-form-item-control > div:last-child.ant-form-item-control-input': {
-      margin: '0 0 26px 0',
-    },
-    '& .ant-form-item-control > div:last-child.ant-form-item-explain.ant-form-item-explain-error': {
-      margin: '8px 0 4px 0',
-    },
+  useMount(() => {
+    init();
   });
 
-  useEffect(() => {
-    init();
-  }, []);
-
   return (
-    <Spin spinning={loading} wrapperClassName={spinClass} size="large">
+    <Spin spinning={loading} classNames={{ root: styles.spin }} size="large">
       <div className="rabby-container h-full bg-r-neutral-card2">
         <Form
           className="h-full"

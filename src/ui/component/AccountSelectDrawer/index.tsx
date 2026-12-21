@@ -8,8 +8,8 @@ import { Account } from 'background/service/preference';
 import { pickKeyringThemeIcon } from '@/utils/account';
 import { useWallet, isSameAddress, formatTokenAmount } from 'ui/utils';
 import { useThemeMode } from '@/ui/hooks/usePreference';
-import { KEYRING_TYPE, WALLET_BRAND_CONTENT, CHAINS } from 'consts';
-import './style.less';
+import { KEYRING_TYPE, WALLET_BRAND_CONTENT } from 'consts';
+import './style.css';
 import { CommonSignal } from '../ConnectStatus/CommonSignal';
 import { useWalletConnectIcon } from '../WalletConnect/useWalletConnectIcon';
 import { findChain } from '@/utils/chain';
@@ -34,6 +34,9 @@ interface AccountItemProps {
   checked: boolean;
   onSelect(account: Account): void;
   networkId: string;
+  className?: string;
+  /** Classes for the address under the alias. */
+  addressClassName?: string;
 }
 
 export const AccountItem = ({
@@ -41,6 +44,8 @@ export const AccountItem = ({
   onSelect,
   checked,
   networkId,
+  className,
+  addressClassName,
 }: AccountItemProps) => {
   const [alianName, setAlianName] = useState('');
   const [nativeTokenBalance, setNativeTokenBalance] = useState<null | string>(
@@ -127,7 +132,8 @@ export const AccountItem = ({
 
   return (
     <FieldCheckbox
-      className="item"
+      // The list spaces its rows, so drop Field's gap between stacked Fields.
+      className={clsx('item mt-0', className)}
       showCheckbox={!!account.type}
       onChange={(checked) => checked && onSelect(account)}
       checked={checked}
@@ -144,7 +150,11 @@ export const AccountItem = ({
       <div className="flex items-center w-full item-container">
         <div>
           <p className="alian-name">{alianName}</p>
-          <AddressViewer address={account.address} showArrow={false} />
+          <AddressViewer
+            address={account.address}
+            showArrow={false}
+            className={clsx('normal', addressClassName)}
+          />
         </div>
         <div className="ml-auto flex-1 text-right min-w-0 text-12 text-r-neutral-body native-token-balance truncate">
           {nativeTokenBalance !== null &&
@@ -206,11 +216,11 @@ const AccountSelectDrawer = ({
 
   return (
     <Drawer
-      height={440}
-      className="account-select custom-popup is-support-darkmode"
-      visible={visible}
+      size={440}
+      rootClassName="account-select custom-popup is-support-darkmode"
+      open={visible}
       placement="bottom"
-      maskClosable
+      mask={{ closable: true }}
       onClose={onCancel}
       getContainer={getContainer}
     >
@@ -222,6 +232,7 @@ const AccountSelectDrawer = ({
             key={`${account.type}-${account.address}`}
             onSelect={handleSelectAccount}
             networkId={networkId}
+            addressClassName="text-12 text-r-neutral-body"
             checked={
               checkedAccount
                 ? isSameAddress(account.address, checkedAccount.address) &&
@@ -244,11 +255,11 @@ const AccountSelectDrawer = ({
       <div className="footer">
         <Button
           onClick={onCancel}
-          type="ghost"
+          ghost
           className={clsx(
             'text-r-blue-default',
-            'border-blue-light',
-            'hover:bg-[#8697FF1A] active:bg-[#0000001A]',
+            'border-r-blue-default',
+            'hover:bg-r-blue-light-1 active:bg-r-neutral-black/10',
             'disabled:bg-transparent disabled:opacity-40 disabled:hover:bg-transparent',
             'before:content-none'
           )}

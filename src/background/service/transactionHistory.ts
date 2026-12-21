@@ -17,11 +17,15 @@ import { nanoid } from 'nanoid';
 import { findChain, findChainByID } from '@/utils/chain';
 import { makeTransactionId } from '@/utils/transaction';
 import { getGasDepositTxKey } from '@/utils/history';
-import { sortBy, groupBy } from 'lodash';
+import { getNextNonceOfScope } from '@/utils/preExecScope';
+import type { PendingTxScope } from '@/utils/preExecScope';
+import { sortBy } from 'lodash';
 import {
   checkIsPendingTxGroup,
   checkIsSubmittedTxGroup,
   findMaxGasTx,
+  replaceGroupOwner,
+  restoreGroupOwner,
 } from '@/utils/tx';
 import eventBus from '@/eventBus';
 import { customTestnetService } from './customTestnet';
@@ -48,6 +52,10 @@ export interface TransactionHistoryItem {
   isGasDeposit?: boolean;
   explain?: TransactionGroup['explain'];
   action?: TransactionGroup['action'];
+  /** A new tx that reused the nonce of a pending one, not a speed-up / cancel. */
+  isReplacement?: boolean;
+  /** Only on txs that have owned a replaced group; see `replaceGroupOwner`. */
+  $ctx?: any;
 }
 
 export interface TransactionSigningItem {
@@ -200,6 +208,7 @@ class TxHistory {
   store!: TxHistoryStore;
 
   private _signingTxList: TransactionSigningItem[] = [];
+  private userCancelledSigningTxs = new WeakSet<TransactionSigningItem>();
   private _availableTxs: TxHistory['store']['transactions'] = {};
   private _txHistoryLimit = 100;
 
@@ -218,6 +227,15 @@ class TxHistory {
 
   getSigningTx(id: string) {
     return this._signingTxList.find((item) => item.id === id);
+  }
+
+  markSigningTxUserCancelled(id: string) {
+    const signingTx = this.getSigningTx(id);
+    if (signingTx) this.userCancelledSigningTxs.add(signingTx);
+  }
+
+  wasSigningTxUserCancelled(signingTx: TransactionSigningItem) {
+    return this.userCancelledSigningTxs.has(signingTx);
   }
 
   removeSigningTx(id: string) {
@@ -681,6 +699,9 @@ class TxHistory {
     }
     if (this.store.transactions[from][key]) {
       const group = this.store.transactions[from][key];
+      // Only new txs get here; this one never went out, so the group keeps
+      // standing for the pending tx.
+      tx.isReplacement = true;
       group.txs.push(tx);
       this._setStoreTransaction({
         ...this.store.transactions,
@@ -717,6 +738,7 @@ class TxHistory {
     origin,
     $ctx,
     isDropFailed = true,
+    isReplacement = false,
   }: {
     tx: TransactionHistoryItem;
     explain: TransactionGroup['explain'];
@@ -724,6 +746,8 @@ class TxHistory {
     origin: string;
     $ctx?: any;
     isDropFailed?: boolean;
+    /** A new tx rather than a speed-up / cancel of the tx with this nonce. */
+    isReplacement?: boolean;
   }) {
     const nonce = Number(tx.rawTx.nonce);
     const chainId = tx.rawTx.chainId;
@@ -784,6 +808,16 @@ class TxHistory {
       if (isDropFailed && isFailed) {
         addNewTxGroup();
       } else {
+        // A new tx that reused a pending nonce (another feature or a dapp
+        // since the nonce is scoped per feature) replaces that tx on chain,
+        // so the group now stands for it, not for the tx it replaced.
+        if (isReplacement) {
+          replaceGroupOwner(group, tx, {
+            $ctx,
+            explain,
+            action: actionData,
+          });
+        }
         group.txs.push(tx);
         if (group.isSubmitFailed) {
           group.isSubmitFailed = false;
@@ -1052,6 +1086,101 @@ class TxHistory {
       });
   };
 
+  /**
+   * Marks the group containing `completedTx` as completed with the given
+   * receipt result. Shared by `reloadTx` and `completeTxByReceipt`.
+   */
+  applyTxReceipt({
+    address,
+    chainId,
+    nonce,
+    txs,
+    completedTx,
+    success,
+    gasUsed,
+  }: {
+    address: string;
+    chainId: number;
+    nonce: number;
+    txs: TransactionHistoryItem[];
+    completedTx: TransactionHistoryItem;
+    success: boolean;
+    gasUsed?: number;
+  }) {
+    this.updateSingleTx({
+      ...completedTx,
+      gasUsed,
+    });
+    // TOFIX
+    this.completeTx({
+      address,
+      chainId,
+      nonce,
+      hash: completedTx.hash,
+      success,
+      reqId: completedTx.reqId,
+    });
+    this.completeRecentTxHistory(
+      txs,
+      chainId,
+      success ? 'success' : 'failed',
+      completedTx
+    );
+    eventBus.emit(EVENTS.broadcastToUI, {
+      method: EVENTS.RELOAD_TX,
+      params: {
+        addressList: [address],
+      },
+    });
+
+    return gasUsed;
+  }
+
+  /**
+   * Completes the local history entry of `hash` with a receipt the caller
+   * already has, without waiting for the next transactionWatcher poll.
+   * Callers that send the next transaction as soon as the previous one has a
+   * receipt use it so the next pre-exec doesn't replay the mined tx as pending.
+   * Returns the stored gasUsed, or undefined when no local tx has this hash.
+   */
+  completeTxByReceipt({
+    address,
+    chainId,
+    hash,
+    success,
+    gasUsed,
+  }: {
+    address: string;
+    chainId: number;
+    hash: string;
+    success: boolean;
+    gasUsed?: number;
+  }) {
+    if (!address || !hash) return;
+    const from = address.toLowerCase();
+    const normalizedHash = hash.toLowerCase();
+    const groups = Object.values(this.store.transactions[from] || {});
+    for (const group of groups) {
+      if (!group || group.chainId !== chainId) continue;
+      const completedTx = group.txs.find(
+        (tx) => tx.hash?.toLowerCase() === normalizedHash
+      );
+      if (!completedTx) continue;
+      if (!group.isPending) {
+        return completedTx.gasUsed;
+      }
+      return this.applyTxReceipt({
+        address,
+        chainId,
+        nonce: group.nonce,
+        txs: group.txs,
+        completedTx,
+        success,
+        gasUsed,
+      });
+    }
+  }
+
   async reloadTx(
     {
       address,
@@ -1075,6 +1204,14 @@ class TxHistory {
     }
     if (!target) return;
     const { txs } = target;
+
+    // Already completed (e.g. by completeTxByReceipt): don't query RPC again.
+    if (!target.isPending) {
+      const completedTx = txs.find((tx) => tx.isCompleted);
+      if (completedTx) {
+        return completedTx.gasUsed;
+      }
+    }
 
     const broadcastedTxs = txs.filter(
       (tx) => tx && tx.hash && !tx.isSubmitFailed && !tx.isWithdrawed
@@ -1107,33 +1244,15 @@ class TxHistory {
         return;
       }
       const completedTx = txs.find((tx) => tx.hash === completed.hash)!;
-      this.updateSingleTx({
-        ...completedTx,
-        gasUsed: completed.gas_used,
-      });
-      // TOFIX
-      this.completeTx({
+      return this.applyTxReceipt({
         address,
         chainId,
         nonce,
-        hash: completedTx.hash,
-        success: completed.status === 1,
-        reqId: completedTx.reqId,
-      });
-      this.completeRecentTxHistory(
         txs,
-        chainId,
-        completed.status === 1 ? 'success' : 'failed',
-        completedTx
-      );
-      eventBus.emit(EVENTS.broadcastToUI, {
-        method: EVENTS.RELOAD_TX,
-        params: {
-          addressList: [address],
-        },
+        completedTx,
+        success: completed.status === 1,
+        gasUsed: completed.gas_used,
       });
-
-      return completed.gas_used;
     } catch (e) {
       if (duration !== false && +duration < 1000 * 15) {
         const timeout = Number(duration) + 1000;
@@ -1291,6 +1410,7 @@ class TxHistory {
         target.txs[index].gasUsed = gasUsed;
       }
     }
+    restoreGroupOwner(target);
     this._setStoreTransaction({
       ...this.store.transactions,
       [normalizedAddress]: {
@@ -1375,7 +1495,7 @@ class TxHistory {
       const t = copyHistory[k];
       if (t.chainId === chainId && t.nonce < nonce && t.isPending) {
         delete copyHistory[k];
-        this.removeFeatPendingByLocal(copyHistory[k].txs[0], address, chainId);
+        this.removeFeatPendingByLocal(t.txs[0], address, chainId);
       }
     }
     // for (const k in copyExplain) {
@@ -1526,10 +1646,25 @@ class TxHistory {
     return null;
   }
 
-  getNonceByChain(address: string, chainId: number) {
+  /**
+   * The next nonce after the local txs of `scope` on the chain, or null when
+   * there are none (see `PendingTxScope`). Only `'all'` also accounts for txs
+   * still on a signing page, which carry no feature.
+   */
+  getNonceByChain(
+    address: string,
+    chainId: number,
+    scope: PendingTxScope = 'all'
+  ) {
+    if (!scope) {
+      return null;
+    }
     const list = Object.values(
       this.store.transactions[address.toLowerCase()] || {}
     );
+    if (scope !== 'all') {
+      return getNextNonceOfScope(list, chainId, scope);
+    }
     const maxNonceTx = maxBy(
       list.filter((item) => {
         const maxGasTx = findMaxGasTx(item.txs);

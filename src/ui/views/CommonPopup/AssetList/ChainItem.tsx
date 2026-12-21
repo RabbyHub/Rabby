@@ -1,4 +1,3 @@
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { DisplayChainWithWhiteLogo } from '@/ui/hooks/useCurrentBalance';
 import { splitNumberByStep } from '@/ui/utils';
 import clsx from 'clsx';
@@ -6,7 +5,7 @@ import React from 'react';
 import { ReactComponent as RcIconInfoCC } from '@/ui/assets/info-cc.svg';
 import { useTranslation } from 'react-i18next';
 import { Tooltip } from 'antd';
-import { createGlobalStyle } from 'styled-components';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 export interface ChainItemType extends DisplayChainWithWhiteLogo {
   percent: number;
@@ -18,14 +17,6 @@ export interface Props {
   onClick?(): void;
   inactive?: boolean;
 }
-
-const StyledTooltipGlobalStyle = createGlobalStyle`
-  .app-chain-tooltip {
-    .ant-tooltip-arrow {
-      display: block !important;
-    }
-  }
-`;
 
 export const ChainItem: React.FC<Props> = ({
   item: { logo_url, name, usd_value, percent, isAppChain },
@@ -45,7 +36,7 @@ export const ChainItem: React.FC<Props> = ({
         className
       )}
     >
-      <TooltipWithMagnetArrow className="rectangle" title={name}>
+      <Tooltip getPopupContainer={getParentPopupContainer} title={name}>
         <img
           className={clsx('w-16 h-16', {
             'opacity-30': inactive,
@@ -55,7 +46,7 @@ export const ChainItem: React.FC<Props> = ({
           src={logo_url}
           alt={name}
         />
-      </TooltipWithMagnetArrow>
+      </Tooltip>
       <span
         className={clsx(
           'text-13 leading-16 font-medium text-r-neutral-title-1 hover:text-r-blue-default',
@@ -68,7 +59,7 @@ export const ChainItem: React.FC<Props> = ({
       </span>
       {isAppChain ? (
         <Tooltip
-          overlayClassName="app-chain-tooltip"
+          classNames={{ root: 'app-chain-tooltip' }}
           title={t('component.ChainItem.appChain', { chain: name })}
         >
           <div
@@ -92,7 +83,6 @@ export const ChainItem: React.FC<Props> = ({
           {percent?.toFixed(0)}%
         </span>
       )}
-      <StyledTooltipGlobalStyle />
     </div>
   );
 };

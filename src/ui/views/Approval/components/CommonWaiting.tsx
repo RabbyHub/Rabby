@@ -8,7 +8,6 @@ import {
   useWallet,
 } from 'ui/utils';
 import {
-  CHAINS,
   EVENTS,
   HARDWARE_KEYRING_TYPES,
   WALLETCONNECT_STATUS_MAP,
@@ -20,11 +19,15 @@ import {
   Props as ApprovalPopupContainerProps,
 } from './Popup/ApprovalPopupContainer';
 import { Account } from 'background/service/preference';
-import eventBus from '@/eventBus';
+import { useScopedEventBusListener } from '@/ui/hooks/useEventBusListener';
 import { adjustV } from '@/ui/utils/gnosis';
 import { message } from 'antd';
 import { findChain } from '@/utils/chain';
-import { emitSignComponentAmounted } from '@/utils/signEvent';
+import {
+  emitSignComponentAmounted,
+  isSignFinishedFor,
+} from '@/utils/signEvent';
+import type { SigningOperation } from '@/utils/signEvent';
 import { useGetTxFailedResultInWaiting } from '@/ui/hooks/useMiniApprovalDirectSign';
 
 interface ApprovalParams {
@@ -45,6 +48,8 @@ interface ApprovalParams {
     chainId: number;
   };
   stay?: boolean;
+  safeTxHash?: string;
+  signingOperation?: SigningOperation;
 }
 
 export const CommonWaiting = ({
@@ -64,6 +69,8 @@ export const CommonWaiting = ({
     closePopup,
     setPopupProps,
   } = useCommonPopupView();
+  // Removed on unmount; see useScopedEventBusListener.
+  const addScopedListener = useScopedEventBusListener();
   const [getApproval, resolveApproval, rejectApproval] = useApproval(
     bindApproval(approvalId, 'CommonWaiting')
   );
@@ -104,11 +111,11 @@ export const CommonWaiting = ({
     await wallet.resendSign(autoRetryUpdate);
 
     message.success(t('page.signFooterBar.ledger.resent'));
-    emitSignComponentAmounted();
+    emitSignComponentAmounted(approvalId);
   };
 
   const handleCancel = () => {
-    rejectApproval('user cancel');
+    rejectApproval('user cancel', { userCancelled: true });
   };
 
   const brandContent = React.useMemo(() => {
@@ -126,9 +133,10 @@ export const CommonWaiting = ({
     }
   }, [brandName]);
 
-  const init = async () => {
+  const init = async (signal: AbortSignal) => {
     const account = params.isGnosis ? params.account! : $account;
     const approval = await getApproval();
+    if (!approval || signal.aborted) return;
 
     const isSignText = params.isGnosis
       ? true
@@ -137,6 +145,7 @@ export const CommonWaiting = ({
       const signingTxId = approval.data.params.signingTxId;
       if (signingTxId) {
         const signingTx = await wallet.getSigningTx(signingTxId);
+        if (signal.aborted) return;
 
         if (!signingTx?.explain && chain && !chain?.isTestnet) {
           setErrorMessage(t('page.signFooterBar.qrcode.failedToGetExplain'));
@@ -145,23 +154,26 @@ export const CommonWaiting = ({
       }
     }
 
-    eventBus.addEventListener(EVENTS.COMMON_HARDWARE.REJECTED, async (data) => {
+    addScopedListener(EVENTS.COMMON_HARDWARE.REJECTED, async (data) => {
+      if (type === HARDWARE_KEYRING_TYPES.Onekey.type) return;
       setErrorMessage(data);
       setConnectStatus(WALLETCONNECT_STATUS_MAP.FAILED);
     });
 
-    eventBus.addEventListener(
-      EVENTS.ONEKEY.REQUEST_PERMISSION_WEBUSB,
-      async () => {
-        openInternalPageInTab('request-permission?type=onekey&from=approval');
-      }
-    );
+    addScopedListener(EVENTS.ONEKEY.REQUEST_PERMISSION_WEBUSB, async () => {
+      openInternalPageInTab('request-permission?type=onekey&from=approval');
+    });
 
-    eventBus.addEventListener(EVENTS.TX_SUBMITTING, async () => {
+    addScopedListener(EVENTS.TX_SUBMITTING, async () => {
       setConnectStatus(WALLETCONNECT_STATUS_MAP.SUBMITTING);
     });
-    eventBus.addEventListener(EVENTS.SIGN_FINISHED, async (data) => {
-      console.log('finished', data);
+    addScopedListener(EVENTS.SIGN_FINISHED, async (data) => {
+      if (!isSignFinishedFor(data, params.signingOperation)) return;
+      if (
+        (type === HARDWARE_KEYRING_TYPES.Onekey.type || data.approvalId) &&
+        data.approvalId !== approval.id
+      )
+        return;
       if (data.success) {
         let sig = data.data;
         setResult(sig);
@@ -176,12 +188,22 @@ export const CommonWaiting = ({
                 signerAddress: params.account!.address!,
               });
             } else {
-              const sigs = await wallet.getGnosisTransactionSignatures();
+              const sigs = await wallet.getGnosisTransactionSignatures(
+                params.safeTxHash
+              );
               if (sigs.length > 0) {
-                await wallet.gnosisAddConfirmation(account.address, data.data);
+                await wallet.gnosisAddConfirmation(
+                  account.address,
+                  data.data,
+                  params.safeTxHash
+                );
               } else {
-                await wallet.gnosisAddSignature(account.address, data.data);
-                await wallet.postGnosisTransaction();
+                await wallet.gnosisAddSignature(
+                  account.address,
+                  data.data,
+                  params.safeTxHash
+                );
+                await wallet.postGnosisTransaction(params.safeTxHash);
               }
             }
           }
@@ -201,26 +223,26 @@ export const CommonWaiting = ({
       }
     });
 
-    emitSignComponentAmounted();
+    emitSignComponentAmounted(approval.id);
   };
 
   React.useEffect(() => {
-    (async () => {
-      const account = params.isGnosis ? params.account! : $account;
-      setTitle(
-        <div className="flex justify-center items-center">
-          <img src={brandContent?.icon} className="w-20 mr-8" />
-          <span>
-            {t('page.signFooterBar.qrcode.signWith', {
-              brand: account.brandName,
-            })}
-          </span>
-        </div>
-      );
-      setHeight('fit-content');
-      init();
-    })();
-  }, []);
+    const lifetime = new AbortController();
+    const account = params.isGnosis ? params.account! : $account;
+    setTitle(
+      <div className="flex justify-center items-center">
+        <img src={brandContent?.icon} className="w-20 mr-8" />
+        <span>
+          {t('page.signFooterBar.qrcode.signWith', {
+            brand: account.brandName,
+          })}
+        </span>
+      </div>
+    );
+    setHeight('fit-content');
+    void init(lifetime.signal).catch(console.error);
+    return () => lifetime.abort();
+  }, [approvalId]);
 
   React.useEffect(() => {
     setPopupProps(params?.extra?.popupProps);
@@ -283,6 +305,7 @@ export const CommonWaiting = ({
     description: description,
   });
 
+  const failedRetryType = txFailedResult?.[1];
   React.useEffect(() => {
     if (
       [
@@ -291,12 +314,12 @@ export const CommonWaiting = ({
       ].includes(connectStatus)
     ) {
       setContent(
-        txFailedResult?.[1]
+        failedRetryType
           ? t('page.signFooterBar.qrcode.txFailedRetry')
           : t('page.signFooterBar.qrcode.txFailed')
       );
     }
-  }, [txFailedResult?.[1], connectStatus]);
+  }, [failedRetryType, connectStatus]);
 
   if (!brandContent) {
     throw new Error(t('page.signFooterBar.common.notSupport', [brandName]));

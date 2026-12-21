@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { message } from 'antd';
-import { useHistory, useLocation } from 'react-router-dom';
+import { Location, useNavigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { getCurrentTab, useWallet, useWalletRequest } from 'ui/utils';
 import IconBack from 'ui/assets/icon-back.svg';
@@ -13,7 +13,7 @@ import {
   WALLET_BRAND_CATEGORY,
   KEYRING_CLASS,
 } from 'consts';
-import './style.less';
+import './style.css';
 import clsx from 'clsx';
 import IconWalletConnect from 'ui/assets/walletlogo/walletconnect.svg';
 import { useSessionStatus } from '@/ui/component/WalletConnect/useSessionStatus';
@@ -23,8 +23,6 @@ import { ConnectedSite } from '@/background/service/permission';
 import { findChainByEnum } from '@/utils/chain';
 import { useRepeatImportConfirm } from '@/ui/utils/useRepeatImportConfirm';
 import { UI_TYPE } from '@/constant/ui';
-import { action } from 'webextension-polyfill';
-import qs from 'qs';
 import { WALLETCONNECT_CLOCK_SKEW } from '@/utils/walletconnect-error';
 
 const WalletConnectName = WALLET_BRAND_CONTENT['WALLETCONNECT']?.name;
@@ -36,8 +34,11 @@ const WalletConnectTemplate: React.FC<{
   state?: Record<string, any>;
 }> = ({ isInModal, onBack, onNavigate, state }) => {
   const { t } = useTranslation();
-  const history = useHistory();
-  const location = useLocation<{ brand: any; approvalId?: string }>();
+  const navigate = useNavigate();
+  const location = useLocation() as Location<{
+    brand: any;
+    approvalId?: string;
+  }>;
   // See ImportGnosisAddress/index.tsx for why this is read/forwarded.
   const approvalId = state?.approvalId || location.state?.approvalId;
   const wallet = useWallet();
@@ -63,7 +64,7 @@ const WalletConnectTemplate: React.FC<{
     const domain = getOriginFromUrl(tab.url);
     const current = await wallet.getCurrentSite(tab.id, domain);
     siteRef.current = current;
-  }, []);
+  }, [wallet]);
 
   const [run, loading] = useWalletRequest(wallet.importWalletConnect, {
     onSuccess(accounts) {
@@ -78,8 +79,8 @@ const WalletConnectTemplate: React.FC<{
           approvalId,
         });
       } else {
-        history.replace({
-          pathname: '/popup/import/success',
+        navigate('/popup/import/success', {
+          replace: true,
           state: {
             accounts,
             brand: brand.brand,
@@ -172,15 +173,15 @@ const WalletConnectTemplate: React.FC<{
       onBack();
       return;
     }
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
       sessionStorage.setItem(
         'SELECTED_WALLET_TYPE',
         WALLET_BRAND_CONTENT?.[brand.brand]?.category ||
           WALLET_BRAND_CATEGORY.MOBILE
       );
     } else {
-      history.replace('/');
+      navigate('/', { replace: true });
     }
   };
 

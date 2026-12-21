@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Account } from '@/background/service/preference';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { useCommonPopupView, useWallet } from '@/ui/utils';
 import { ReactComponent as ArrowDownSVG } from '@/ui/assets/approval/arrow-down-blue.svg';
 
@@ -48,7 +48,7 @@ export const ActionsContainer: React.FC<
     wallet
       .checkNeedDisplayCancelAllApproval()
       .then(setDisplayCancelAllApproval);
-  }, []);
+  }, [wallet]);
 
   const displayPopup =
     displayBlockedRequestApproval || displayCancelAllApproval;
@@ -66,10 +66,10 @@ export const ActionsContainer: React.FC<
     <div className="flex gap-[12px] relative justify-end">
       {children}
       <Button
-        type="ghost"
+        ghost
         className={clsx(
-          'w-[102px] h-[48px] border-blue-light text-blue-light',
-          'hover:bg-[#8697FF1A] active:bg-[#0000001A]',
+          'w-[102px] h-[48px] border-r-blue-default text-r-blue-default',
+          'hover:bg-r-blue-light-1 active:bg-r-neutral-black/10',
           'rounded-[8px]',
           'before:content-none',
           'z-10',

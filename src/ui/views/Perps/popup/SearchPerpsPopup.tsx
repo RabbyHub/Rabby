@@ -12,26 +12,11 @@ import { HorizontalScrollContainer } from '../../DesktopPerps/components/ChartAr
 import { usePerpsGroupedMarketData } from '../hooks/usePerpsGroupedMarketData';
 import { PerpsCategoryId } from '../constants/perpsCategories';
 import { useRabbySelector } from '@/ui/store';
-import styled from 'styled-components';
 import { SvgIconCross } from 'ui/assets';
-
-const SearchInput = styled(Input)`
-  background-color: var(--r-neutral-card1, #fff) !important;
-  &.ant-input-affix-wrapper-focused {
-    border-color: var(--r-blue-default, #7084ff) !important;
-  }
-  height: 46px !important;
-  border-radius: 6px !important;
-  input::placeholder {
-    color: var(--r-neutral-foot, #6a7587) !important;
-  }
-  &:hover {
-    border-color: var(--r-blue-default, #7084ff) !important;
-  }
-`;
+import styles from './SearchPerpsPopup.module.css';
 
 const closeIcon = (
-  <SvgIconCross className="w-14 fill-current text-gray-content" />
+  <SvgIconCross className="w-14 fill-current text-r-neutral-foot" />
 );
 
 interface SearchPerpsPopupProps {
@@ -190,15 +175,15 @@ export const SearchPerpsPopup: React.FC<SearchPerpsPopupProps> = ({
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       closable
       onCancel={onCancel}
       isSupportDarkMode
       closeIcon={closeIcon}
-      bodyStyle={{ padding: 0 }}
-      destroyOnClose
+      styles={{ body: { padding: 0 } }}
+      destroyOnHidden
       title={null}
-      height={540}
+      size={540}
     >
       <div className="flex flex-col h-full bg-r-neutral-bg2 rounded-t-[16px]">
         <div className="text-20 font-medium text-r-neutral-title-1 text-center mt-12 mb-8">
@@ -207,7 +192,7 @@ export const SearchPerpsPopup: React.FC<SearchPerpsPopupProps> = ({
             : t('page.perps.searchPerpsPopup.searchPerps')}
         </div>
         <div className="px-20 mb-12">
-          <SearchInput
+          <Input
             ref={searchInputRef}
             prefix={
               <SearchSVG className="w-[16px] h-[16px] text-r-neutral-foot" />
@@ -217,7 +202,10 @@ export const SearchPerpsPopup: React.FC<SearchPerpsPopupProps> = ({
                 ? t('page.perps.searchPerpsPopup.searchPosition')
                 : t('page.perps.searchPerpsPopup.searchPlaceholder')
             }
-            className={clsx('text-14 text-r-neutral-title-1 transform-none')}
+            className={clsx(
+              styles.searchInput,
+              'text-14 text-r-neutral-title-1 transform-none'
+            )}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             allowClear

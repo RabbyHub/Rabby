@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Input } from 'antd';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 
 import { Popup } from '@/ui/component';
 import { findChainByServerID } from '@/utils/chain';
@@ -149,7 +149,7 @@ export const StakingPoolCard = ({
   protocol: StakingProtocol;
 }) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const feeTag = pool.tags?.find((tag) => /\d+(\.\d+)?%/.test(tag.name));
   const builtInTagNames = new Set([
     'yield',
@@ -167,7 +167,7 @@ export const StakingPoolCard = ({
       type="button"
       className="staking-pool-card group"
       onClick={() =>
-        history.push(`/staking/detail?pool_id=${encodeURIComponent(pool.id)}`)
+        navigate(`/staking/detail?pool_id=${encodeURIComponent(pool.id)}`)
       }
     >
       <div className="flex min-w-0 items-center gap-[8px]">
@@ -311,16 +311,25 @@ export const ProtocolSelectorPopup = ({
 
   return (
     <Popup
-      visible={visible}
-      height={540}
+      open={visible}
+      size={540}
       isNew
       isSupportDarkMode
       className="staking-selector-popup"
+      classNames={{
+        section: 'staking-selector-popup-section',
+        body: 'staking-selector-popup-drawer-body',
+      }}
       onCancel={handleClose}
     >
       <div className="staking-selector-popup-body">
         <Input
           className="staking-selector-search h-[44px]"
+          classNames={{
+            root: 'staking-selector-search-root',
+            input: 'staking-selector-search-input',
+            prefix: 'text-r-neutral-foot',
+          }}
           prefix={
             <span className="flex text-r-neutral-foot">
               <SearchIcon />
@@ -414,16 +423,25 @@ export const ChainSelectorPopup = ({
 
   return (
     <Popup
-      visible={visible}
-      height={540}
+      open={visible}
+      size={540}
       isNew
       isSupportDarkMode
       className="staking-selector-popup"
+      classNames={{
+        section: 'staking-selector-popup-section',
+        body: 'staking-selector-popup-drawer-body',
+      }}
       onCancel={handleClose}
     >
       <div className="staking-selector-popup-body">
         <Input
           className="staking-selector-search h-[44px]"
+          classNames={{
+            root: 'staking-selector-search-root',
+            input: 'staking-selector-search-input',
+            prefix: 'text-r-neutral-foot',
+          }}
           prefix={
             <span className="flex text-r-neutral-foot">
               <SearchIcon />

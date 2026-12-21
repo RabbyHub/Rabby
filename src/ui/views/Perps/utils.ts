@@ -1,4 +1,3 @@
-import BigNumber from 'bignumber.js';
 import { Account } from 'background/service/preference';
 import { MarketData, perpsActions, usePerpsStore } from '@/ui/state/perps';
 import { Meta, MarginTable } from '@rabby-wallet/hyperliquid-sdk';
@@ -8,9 +7,8 @@ import {
   PERPS_POSITION_RISK_LEVEL,
   PERPS_BUILD_FEE_RECEIVE_ADDRESS,
   PerpsQuoteAsset,
-  COLLATERAL_TOKEN_TO_QUOTE,
 } from './constants';
-import { useWallet, WalletController } from '@/ui/utils';
+import { useWallet } from '@/ui/utils';
 import { KEYRING_CLASS } from '@/constant';
 import { getPerpsSDK } from './sdkManager';
 import { formatTpOrSlPrice, validatePriceInput } from './pricePrecision';
@@ -35,6 +33,26 @@ export const checkSelfSignBuilderFee = async () => {
     // best-effort; keep current flags
     console.error('Failed to check self-sign builder fee:', e);
   }
+};
+
+// Hyperliquid rejects approveAgent / approveBuilderFee with
+// "Must deposit before performing actions" for accounts that have never
+// deposited (userRole === 'missing'). Skip RPCs when perp or spot balance > 0.
+export const checkNeedDepositBeforeApprove = async (
+  address: string,
+  accountValue?: string | number,
+  spotAccountValue?: string | number
+): Promise<boolean> => {
+  if ((Number(accountValue) || 0) > 0 || (Number(spotAccountValue) || 0) > 0) {
+    return false;
+  }
+  const sdk = getPerpsSDK();
+  const info = await sdk.info.getClearingHouseState(address);
+  if ((Number(info?.marginSummary.accountValue) || 0) > 0) {
+    return false;
+  }
+  const { role } = await sdk.info.getUserRole(address);
+  return role === 'missing';
 };
 
 /**

@@ -12,7 +12,7 @@ import BigNumber from 'bignumber.js';
 import { useTranslation } from 'react-i18next';
 import { useMemoizedFn, useRequest } from 'ahooks';
 import { useRabbySelector } from '@/ui/store';
-import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
+import { splitNumberByStep } from '@/ui/utils';
 import { MarketData } from '@/ui/state/perps';
 import { calculatePnL } from '../../TradingPanel/utils';
 import { validatePriceInput, formatTpOrSlPrice } from '@/ui/views/Perps/utils';
@@ -445,6 +445,7 @@ export const InlineLimitClose: React.FC<InlineLimitCloseProps> = ({
     positionSize,
     notionalValue,
     estPnl,
+    quoteAsset,
   ]);
 
   const limitOrdersTooltip = useMemo(() => {
@@ -477,7 +478,13 @@ export const InlineLimitClose: React.FC<InlineLimitCloseProps> = ({
         })}
       </div>
     );
-  }, [closeLimitCount, record.closeLimitOrders, sizeDisplayUnit, coinUnit]);
+  }, [
+    closeLimitCount,
+    record.closeLimitOrders,
+    sizeDisplayUnit,
+    coinUnit,
+    handleCancelOrder,
+  ]);
 
   return (
     <div
@@ -502,9 +509,9 @@ export const InlineLimitClose: React.FC<InlineLimitCloseProps> = ({
         {/* Limit link — click to submit */}
         <Tooltip
           title={limitOrdersTooltip}
-          align={{ offset: [0, -4] }}
+          align={{ offset: [0, 4] }}
           placement="bottomRight"
-          // overlayClassName="rectangle"
+          classNames={{ arrow: 'hidden' }}
         >
           <span
             className={clsx(
@@ -527,9 +534,8 @@ export const InlineLimitClose: React.FC<InlineLimitCloseProps> = ({
 
       {/* Price input */}
       <ScrollAwareTooltip
-        visible={showPriceTooltip && isPriceValid && !!priceTooltipContent}
+        open={showPriceTooltip && isPriceValid && !!priceTooltipContent}
         placement="top"
-        overlayClassName="rectangle"
         title={priceTooltipContent}
       >
         <ThousandsNativeInput
@@ -559,20 +565,18 @@ export const InlineLimitClose: React.FC<InlineLimitCloseProps> = ({
 
       {/* Size input — top: info tooltip, bottom: percentage buttons */}
       <ScrollAwareTooltip
-        visible={
+        open={
           showSizeTooltip &&
           !!sizeTooltipContent &&
           !isSizeOverMax &&
           !(showValidation && sizeNum <= 0)
         }
         placement="top"
-        overlayClassName="rectangle"
         title={sizeTooltipContent}
       >
         <ScrollAwareTooltip
-          visible={sizeFocused}
+          open={sizeFocused}
           placement="bottom"
-          overlayClassName="rectangle"
           title={
             <div className="flex items-center gap-[6px]">
               {CLOSE_PERCENTAGES.map((pct) => (

@@ -1,5 +1,4 @@
 import React from 'react';
-import { WarningFilled } from '@ant-design/icons';
 import { ReactComponent as RcIconWaringCC } from '@/ui/assets/warning-cc.svg';
 import clsx from 'clsx';
 
@@ -17,7 +16,7 @@ export const RiskBanner: React.FC<RiskBannerProps> = ({ text, className }) => {
     <div
       className={clsx(
         'flex items-start gap-[4px] p-[8px]',
-        'rounded-[8px] bg-[#FFD9D5]',
+        'rounded-[8px] bg-r-red-light',
         'text-r-red-default',
         className
       )}

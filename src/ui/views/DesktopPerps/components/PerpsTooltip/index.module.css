@@ -1,0 +1,17 @@
+/* PLACEMENTS already leave room for the arrow (antd-overwrite.css). */
+.tooltip {
+  --tooltip-arrow-zone: 0px;
+}
+
+/* Edge placements: center the arrow 14px in from the bubble's edge, over the
+   trigger's center (see PLACEMENTS in ./index.tsx). */
+.tooltip:global(.ant-tooltip-placement-topLeft) > :global(.rabby-tooltip-arrow),
+.tooltip:global(.ant-tooltip-placement-bottomLeft)
+  > :global(.rabby-tooltip-arrow) {
+  left: calc(14px - var(--ant-size-popup-arrow) / 2);
+}
+
+.tooltip:global(.ant-tooltip-placement-topRight) > .arrow,
+.tooltip:global(.ant-tooltip-placement-bottomRight) > .arrow {
+  right: calc(14px - var(--ant-size-popup-arrow) / 2);
+}

@@ -3,6 +3,7 @@ import React from 'react';
 import cx from 'clsx';
 import { Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 import { ReactComponent as RCLpTokenIconCC } from '@/ui/assets/lpToken-cc.svg';
 
@@ -28,19 +29,19 @@ export const LpTokenTag = ({
   className,
   size = 16,
   protocolName,
+  inModal,
 }: {
   iconClassName?: string;
   className?: string;
   size?: number;
   protocolName: string;
+  /** In a scrolling list: mount the tooltip next to the icon. */
   inModal?: boolean;
 }) => {
   return (
     <Tooltip
-      overlayClassName="rectangle"
-      className={className}
-      style={{ width: size, height: size }}
-      overlay={<Overlay protocolName={protocolName} />}
+      getPopupContainer={inModal ? getParentPopupContainer : undefined}
+      title={<Overlay protocolName={protocolName} />}
       mouseEnterDelay={0}
     >
       <RCLpTokenIconCC
@@ -48,7 +49,8 @@ export const LpTokenTag = ({
         height={size}
         className={cx(
           'text-rb-neutral-secondary cursor-pointer',
-          iconClassName
+          iconClassName,
+          className
         )}
         style={{ width: size, height: size }}
       />

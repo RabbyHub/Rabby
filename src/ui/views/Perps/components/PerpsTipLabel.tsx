@@ -1,7 +1,5 @@
 import React from 'react';
-import TooltipV6, {
-  TooltipV6Placement,
-} from '@/ui/component/Tooltip/TooltipV6';
+import { Tooltip, TooltipProps } from 'antd';
 import { DashedUnderlineText } from '../../DesktopPerps/components/DashedUnderlineText';
 
 /**
@@ -15,9 +13,9 @@ export const PerpsTipLabel = ({
 }: {
   tip: React.ReactNode;
   children: React.ReactNode;
-  placement?: TooltipV6Placement;
+  placement?: TooltipProps['placement'];
 }) => (
-  <TooltipV6 overlayClassName="rectangle" placement={placement} title={tip}>
+  <Tooltip placement={placement} title={tip}>
     <DashedUnderlineText needCursor={false}>{children}</DashedUnderlineText>
-  </TooltipV6>
+  </Tooltip>
 );

@@ -1,12 +1,10 @@
 import React from 'react';
-import { TxDisplayItem, TxHistoryItem } from '@/background/service/openapi';
 import NFTAvatar from '@/ui/views/Dashboard/components/NFT/NFTAvatar';
 import IconUnknown from 'ui/assets/token-default.svg';
 import { numberWithCommasIsLtOne } from 'ui/utils';
 import { getTokenSymbol } from 'ui/utils/token';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
-import { TokenLabel } from '@/ui/component/TxHistory/TokenLabel';
 import { DesktopTokenLabel } from './DesktopTokenLabel';
 import { TxHistoryItemRow } from '@/db/schema/history';
 

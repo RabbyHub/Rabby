@@ -1,23 +1,18 @@
 import React, { useMemo } from 'react';
-import { Input, Button, Slider, Switch, Tooltip, message } from 'antd';
+import { Button, Tooltip, message } from 'antd';
 import Popup, { PopupProps } from '@/ui/component/Popup';
 import { useTranslation } from 'react-i18next';
-import { formatNumber, formatUsdValue, splitNumberByStep } from '@/ui/utils';
+import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
 import clsx from 'clsx';
-import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import BigNumber from 'bignumber.js';
 import { ReactComponent as RcIconInfo } from 'ui/assets/info-cc.svg';
 import { ReactComponent as RcIconModeSwitch } from 'ui/assets/perps/IconModeSwitch.svg';
-import { ReactComponent as RcIconPerpsLeveragePlus } from 'ui/assets/perps/ImgLeveragePlus.svg';
-import { ReactComponent as RcIconPerpsLeverageMinus } from 'ui/assets/perps/ImgLeverageMinus.svg';
 import { useMemoizedFn } from 'ahooks';
 import {
-  formatPercent,
   formatTpOrSlPrice,
   PerpsProjectedPosition,
   resolveProjectedLiquidationPrice,
 } from '../utils';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { PERPS_MAX_NTL_VALUE, PerpsOpenOrderType } from '../constants';
 import { EditTpSlTag } from '../components/EditTpSlTag';
 import { EditLimitPriceTag } from '../components/EditLimitPriceTag';
@@ -28,11 +23,10 @@ import { MarketData } from '@/ui/state/perps';
 import { WsActiveAssetCtx } from '@rabby-wallet/hyperliquid-sdk';
 import { MarginInput } from '../components/MarginInput';
 import { LeverageInput } from '../components/LeverageInput';
-import { format } from 'path';
 import { formatPerpsCoin } from '../../DesktopPerps/utils';
 import { PerpsDisplayCoinName } from '../components/PerpsDisplayCoinName';
 import { MarginModePopup } from './MarginModePopup';
-import './OpenPositionPopup.less';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface OpenPositionPopupProps extends Omit<PopupProps, 'onCancel'> {
   direction: 'Long' | 'Short';
@@ -84,7 +78,7 @@ interface OpenPositionPopupProps extends Omit<PopupProps, 'onCancel'> {
 }
 
 export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
-  visible,
+  open: visible,
   direction: _direction,
   coin,
   markPrice,
@@ -378,12 +372,14 @@ export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
 
   const renderEditMode = useMemoizedFn(() => (
     <>
-      <div className="flex-1 px-20">
-        <div className="text-20 font-medium text-r-neutral-title-1 text-center pt-12 pb-4">
-          {t('page.perpsDetail.PerpsOpenPositionPopup.openCoinPosition', {
-            coin: formatPerpsCoin(coin),
-          })}
-        </div>
+      {/* Title stays outside the scroll area so it lines up with the drawer's close button. */}
+      <div className="flex-shrink-0 px-20 text-20 font-medium text-r-neutral-title-1 text-center pt-12 pb-4">
+        {t('page.perpsDetail.PerpsOpenPositionPopup.openCoinPosition', {
+          coin: formatPerpsCoin(coin),
+        })}
+      </div>
+      {/* Bottom padding clears the fixed footer. */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-20 pb-[80px]">
         <div className="flex mt-12 mb-12 bg-r-neutral-card1 rounded-[8px] p-4 h-[42px]">
           <div
             className={clsx(
@@ -499,8 +495,10 @@ export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
           <div className="relative flex w-full py-8 justify-between items-center">
             <div
               className={clsx(
-                'perps-ordertype-flash-overlay',
-                orderTypeFlashing && 'is-flashing'
+                'pointer-events-none absolute inset-0 opacity-0',
+                'bg-[linear-gradient(90deg,rgba(76,101,255,0)_0%,rgba(76,101,255,0.12)_100%)]',
+                orderTypeFlashing &&
+                  'animate-[perpsOrderTypeFlash_1.4s_ease-in-out]'
               )}
               onAnimationEnd={() => setOrderTypeFlashing(false)}
             />
@@ -538,13 +536,14 @@ export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
           <div className="flex w-full py-8 justify-between items-center">
             <div className="text-14 text-r-neutral-foot flex items-center gap-4 relative">
               {t('page.perps.size')}
-              <TooltipWithMagnetArrow
-                overlayClassName="rectangle w-[max-content]"
+              <Tooltip
+                getPopupContainer={getParentPopupContainer}
+                classNames={{ root: 'w-[max-content]' }}
                 placement="top"
                 title={t('page.perps.sizeTips')}
               >
                 <RcIconInfo className="text-rabby-neutral-foot w-14 h-14" />
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             </div>
             <div className="text-14 text-r-neutral-title-1 font-medium">
               {formatUsdValue(
@@ -654,13 +653,13 @@ export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
 
   const renderReviewMode = useMemoizedFn(() => (
     <>
-      <div className="text-20 font-medium text-r-neutral-title-1 text-center pt-16 pb-12">
+      <div className="flex-shrink-0 text-20 font-medium text-r-neutral-title-1 text-center pt-16 pb-12">
         {orderType === 'limit'
           ? t('page.perpsDetail.PerpsOpenPositionPopup.checkLimitOrder')
           : t('page.perpsDetail.PerpsOpenPositionPopup.checkMarketOrder')}
       </div>
 
-      <div className="flex-1 px-20">
+      <div className="flex-1 min-h-0 overflow-y-auto px-20 pb-[80px]">
         {/* Order Details Section */}
         <div className="bg-r-neutral-card1 rounded-[8px] py-12 px-16 mb-12">
           <div className="space-y-16">
@@ -693,13 +692,14 @@ export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
             <div className="flex justify-between items-center">
               <div className="text-13 text-r-neutral-body flex items-center gap-4 relative">
                 {t('page.perps.size')}
-                <TooltipWithMagnetArrow
-                  overlayClassName="rectangle w-[max-content]"
+                <Tooltip
+                  getPopupContainer={getParentPopupContainer}
+                  classNames={{ root: 'w-[max-content]' }}
                   placement="top"
                   title={t('page.perps.sizeTips')}
                 >
                   <RcIconInfo className="text-rabby-neutral-foot w-14 h-14" />
-                </TooltipWithMagnetArrow>
+                </Tooltip>
               </div>
               <div className="text-13 text-r-neutral-title-1 font-medium">
                 {formatUsdValue(Number(tradeAmount))} = {tradeSize}{' '}
@@ -775,7 +775,6 @@ export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
               <div className="text-13 text-r-neutral-body flex items-center gap-4">
                 {t('page.perps.estimatedLiquidationPrice')}
                 <Tooltip
-                  overlayClassName={clsx('rectangle')}
                   placement="top"
                   title={t('page.perps.liquidationPriceTips')}
                   align={{ targetOffset: [0, 0] }}
@@ -838,17 +837,17 @@ export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
     <>
       <Popup
         placement="bottom"
-        height={544}
+        size={544}
         isSupportDarkMode
-        bodyStyle={{ padding: 0 }}
-        destroyOnClose
+        styles={{ body: { padding: 0 } }}
+        destroyOnHidden
         push={false}
         closable
-        visible={visible}
+        open={visible}
         onCancel={onCancel}
         onClose={isReviewMode ? handleBackToEdit : onCancel}
       >
-        <div className="flex flex-col h-full bg-r-neutral-bg2 rounded-t-[16px] overflow-auto pb-[80px]">
+        <div className="flex flex-col h-full bg-r-neutral-bg2 rounded-t-[16px]">
           {isReviewMode ? renderReviewMode() : renderEditMode()}
         </div>
       </Popup>

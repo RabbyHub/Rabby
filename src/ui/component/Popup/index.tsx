@@ -2,7 +2,8 @@ import { Drawer, DrawerProps } from 'antd';
 import clsx from 'clsx';
 import React, { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import './index.less';
+import { AntdProvider } from '@/ui/style/AntdProvider';
+import './index.css';
 import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.svg';
 
 const closeIcon = (
@@ -17,11 +18,17 @@ export interface PopupProps extends DrawerProps {
   isLoading?: boolean;
 }
 
+// antd 4 put a Drawer's className and style on its root; antd 6 puts them on
+// the panel and takes rootClassName and rootStyle for the root. The drawer CSS
+// and callers here expect the root.
 const Popup = ({
   children,
   closable = false,
   placement = 'bottom',
   className,
+  rootClassName,
+  style,
+  rootStyle,
   onClose,
   onCancel,
   isSupportDarkMode,
@@ -32,15 +39,17 @@ const Popup = ({
     onClose={onClose || onCancel}
     closable={closable}
     placement={placement}
-    className={clsx(
+    rootClassName={clsx(
       'custom-popup',
       isSupportDarkMode && 'is-support-darkmode',
       className,
+      rootClassName,
       {
         'is-new': isNew,
       }
     )}
-    destroyOnClose
+    rootStyle={style || rootStyle ? { ...style, ...rootStyle } : undefined}
+    destroyOnHidden
     closeIcon={closeIcon}
     {...rest}
   >
@@ -60,13 +69,7 @@ const open = (
     root.unmount();
   }
 
-  function render({
-    visible = true,
-    content,
-    onClose,
-    onCancel,
-    ...props
-  }: any) {
+  function render({ open = true, content, onClose, onCancel, ...props }: any) {
     setTimeout(() => {
       const handleCancel = () => {
         close && close();
@@ -74,16 +77,20 @@ const open = (
         onCancel && onCancel();
       };
       root.render(
-        <Popup visible={false} onClose={handleCancel} {...props}>
-          {content}
-        </Popup>
+        <AntdProvider>
+          <Popup open={false} onClose={handleCancel} {...props}>
+            {content}
+          </Popup>
+        </AntdProvider>
       );
-      if (visible) {
+      if (open) {
         setTimeout(() => {
           root.render(
-            <Popup visible={visible} onClose={handleCancel} {...props}>
-              {content}
-            </Popup>
+            <AntdProvider>
+              <Popup open={open} onClose={handleCancel} {...props}>
+                {content}
+              </Popup>
+            </AntdProvider>
           );
         });
       }
@@ -92,8 +99,8 @@ const open = (
 
   function close() {
     render({
-      visible: false,
-      afterVisibleChange: (v) => {
+      open: false,
+      afterOpenChange: (v) => {
         if (!v) {
           destroy();
         }

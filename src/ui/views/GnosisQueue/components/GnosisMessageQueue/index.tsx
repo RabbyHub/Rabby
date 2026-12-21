@@ -6,12 +6,11 @@ import { SafeMessage } from '@rabby-wallet/gnosis-sdk';
 import clsx from 'clsx';
 import { CHAINS_ENUM } from 'consts';
 import { sortBy } from 'lodash';
-import moment from 'moment';
+import dayjs from 'dayjs';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWallet } from 'ui/utils';
 import { GnosisMessageQueueList } from './GnosisMessageQueueList';
-import { UI_TYPE } from '@/constant/ui';
 
 const getTabs = (
   networks: string[],
@@ -39,7 +38,7 @@ const getTabs = (
     res,
     (item) => -(item?.count || 0),
     (item) => {
-      return -moment(item?.messages?.[0]?.created || 0).valueOf();
+      return -dayjs(item?.messages?.[0]?.created || 0).valueOf();
     }
   );
 };
@@ -77,9 +76,10 @@ export const GnosisMessageQueue = () => {
     return tabs.find((item) => item?.chain?.enum === activeKey);
   }, [tabs, activeKey]);
 
+  const firstTabKey = tabs[0]?.key;
   useEffect(() => {
-    setActiveKey(tabs[0]?.key || null);
-  }, [tabs[0]?.key]);
+    setActiveKey(firstTabKey || null);
+  }, [firstTabKey]);
 
   return (
     <div className="flex flex-col h-full">

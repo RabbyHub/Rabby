@@ -6,8 +6,7 @@ import { isSameAddress, useWallet } from '@/ui/utils';
 import IconUnknown from '@/ui/assets/token-default.svg';
 import { useRabbySelector } from '@/ui/store';
 import type { BridgeTxHistoryItem } from '@/background/service/transactionHistory';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { Image } from 'antd';
+import { Image, Tooltip } from 'antd';
 import { BridgeHistory } from '@rabby-wallet/rabby-api/dist/types';
 import { DrawerProps } from 'antd';
 import { Popup } from '@/ui/component';
@@ -20,6 +19,7 @@ import {
   isBridgePendingExpired,
   resolveBridgePendingFromHistoryList,
 } from '../utils/pendingStatus';
+import { useShallow } from 'zustand/react/shallow';
 
 type PendingTxData = BridgeTxHistoryItem;
 
@@ -36,10 +36,7 @@ const TokenWithChain = ({ token, chain }: { token: string; chain: string }) => {
         width={20}
         height={20}
       />
-      <TooltipWithMagnetArrow
-        title={chainItem?.name}
-        className="rectangle w-max"
-      >
+      <Tooltip title={chainItem?.name} classNames={{ root: 'w-max' }}>
         <img
           className="absolute left-[10px] top-[-2px] h-12 w-12 rounded-full object-cover"
           src={chainItem?.logo || IconUnknown}
@@ -47,7 +44,7 @@ const TokenWithChain = ({ token, chain }: { token: string; chain: string }) => {
           width={12}
           height={12}
         />
-      </TooltipWithMagnetArrow>
+      </Tooltip>
     </div>
   );
 };
@@ -66,14 +63,17 @@ export const BridgePendingTxItem = ({
   const wallet = useWallet();
   const [detailVisible, setDetailVisible] = useState(false);
   const [data, setData] = useState<PendingTxData | null>(null);
-  const { userAddress } = useRabbySelector((state) => ({
-    userAddress: state.account.currentAccount?.address || '',
-  }));
+  const { userAddress } = useRabbySelector(
+    useShallow((state) => ({
+      userAddress: state.account.currentAccount?.address || '',
+    }))
+  );
 
+  const hasData = !!data;
   useEffect(() => {
-    onDisplayChange?.(!!data && !hidden);
+    onDisplayChange?.(hasData && !hidden);
     return () => onDisplayChange?.(false);
-  }, [!!data, hidden, onDisplayChange]);
+  }, [hasData, hidden, onDisplayChange]);
 
   const pending =
     !!data?.address &&
@@ -156,7 +156,7 @@ export const BridgePendingTxItem = ({
         applyHistoryList(historyData, res.history_list);
       }
     }
-  }, [userAddress]);
+  }, [userAddress, applyHistoryList, wallet]);
 
   useEffect(() => {
     fetchHistory();
@@ -207,7 +207,7 @@ export const BridgePendingTxItem = ({
     return () => {
       eventBus.removeEventListener(EVENTS.BRIDGE_HISTORY_UPDATED, listener);
     };
-  }, []);
+  }, [handleBridgeHistoryUpdate]);
 
   // 预估不超过 5 秒时，源链完成后的前 5 秒不展示 Still Bridging，避免短文案一闪而过。
   // 轮询从 3 秒改成 2.5 秒，这样这 5 秒内除了进入页面时的首次请求，还能再查两次，尽量在文案出现前拿到结果。
@@ -268,23 +268,25 @@ export const BridgePendingTxItem = ({
       </BridgeProgressCard>
       <Popup
         placement="bottom"
-        visible={detailVisible}
+        open={detailVisible}
         onClose={() => setDetailVisible(false)}
         closable={true}
-        contentWrapperStyle={{
-          height: '440px',
+        styles={{
+          wrapper: {
+            height: '440px',
+          },
+          body: {
+            padding: 0,
+            height: '440px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            background: 'var(--r-neutral-bg2, #F2F4F7)',
+            borderTopLeftRadius: '16px',
+            borderTopRightRadius: '16px',
+          },
         }}
-        destroyOnClose
-        bodyStyle={{
-          padding: 0,
-          height: '440px',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          background: 'var(--r-neutral-bg2, #F2F4F7)',
-          borderTopLeftRadius: '16px',
-          borderTopRightRadius: '16px',
-        }}
+        destroyOnHidden
         isSupportDarkMode
         isNew
         getContainer={getContainer}

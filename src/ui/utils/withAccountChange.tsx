@@ -1,5 +1,4 @@
-import React, { ReactNode, useEffect, useState } from 'react';
-import { createContext, useContext } from 'react';
+import React, { useEffect } from 'react';
 import { useRabbyDispatch } from '../store';
 import {
   BROADCAST_TO_UI_EVENTS,
@@ -7,7 +6,6 @@ import {
   runBroadcastDispose,
 } from '@/utils/broadcastToUI';
 import { onBroadcastToUI } from './broadcastToUI';
-import { isSameAddress } from '.';
 import { useCurrentAccount } from '../hooks/backgroundState/useAccount';
 
 export function useSyncCurrentAccount() {

@@ -1,4 +1,5 @@
 import React, { ReactNode, createContext, useContext, useState } from 'react';
+import { useMemoizedFn } from 'ahooks';
 import { Object } from 'ts-toolbelt';
 import { WalletController as WalletControllerClass } from 'background/controller/wallet';
 import { IExtractFromPromise } from './type';
@@ -49,23 +50,25 @@ const useCommonPopupViewState = () => {
   const [apps, setApps] = useState<AppChain[]>();
   const [popupProps, setPopupProps] = useState<PopupProps | undefined>();
 
-  const activePopup = (name: CommonPopupComponentName) => {
+  // Stable, like the useState setters next to them, so consumers can list
+  // them as hook dependencies without re-running on every popup change.
+  const activePopup = useMemoizedFn((name: CommonPopupComponentName) => {
     setComponentName(name);
     setVisible(true);
-  };
+  });
 
-  const closePopup = () => {
+  const closePopup = useMemoizedFn(() => {
     setVisible(false);
     setComponentName(undefined);
-  };
+  });
 
-  const activeApprovalPopup = () => {
+  const activeApprovalPopup = useMemoizedFn(() => {
     if (componentName === 'Approval' && visible === false) {
       setVisible(true);
       return true;
     }
     return false;
-  };
+  });
 
   return {
     visible,
@@ -91,10 +94,14 @@ const useCommonPopupViewState = () => {
   };
 };
 
-const WalletContext = createContext<{
-  wallet: WalletController;
-  commonPopupView: ReturnType<typeof useCommonPopupViewState>;
-} | null>(null);
+// `wallet` never changes, so it gets its own context: components that only call
+// useWallet() (including the route roots) must not re-render whenever the
+// common popup's visible/title/height state changes.
+const WalletContext = createContext<WalletController | null>(null);
+
+const CommonPopupViewContext = createContext<ReturnType<
+  typeof useCommonPopupViewState
+> | null>(null);
 
 const WalletProvider = ({
   children,
@@ -106,26 +113,20 @@ const WalletProvider = ({
   const commonPopupView = useCommonPopupViewState();
 
   return (
-    <WalletContext.Provider value={{ wallet, commonPopupView }}>
-      {children}
+    <WalletContext.Provider value={wallet}>
+      <CommonPopupViewContext.Provider value={commonPopupView}>
+        {children}
+      </CommonPopupViewContext.Provider>
     </WalletContext.Provider>
   );
 };
 
-const useWallet = () => {
-  const { wallet } = (useContext(WalletContext) as unknown) as {
-    wallet: WalletControllerType;
-  };
+const useWallet = () =>
+  (useContext(WalletContext) as unknown) as WalletControllerType;
 
-  return wallet;
-};
-
-const useCommonPopupView = () => {
-  const { commonPopupView } = (useContext(WalletContext) as unknown) as {
-    commonPopupView: ReturnType<typeof useCommonPopupViewState>;
-  };
-
-  return commonPopupView;
-};
+const useCommonPopupView = () =>
+  (useContext(CommonPopupViewContext) as unknown) as ReturnType<
+    typeof useCommonPopupViewState
+  >;
 
 export { WalletProvider, useWallet, useCommonPopupView };

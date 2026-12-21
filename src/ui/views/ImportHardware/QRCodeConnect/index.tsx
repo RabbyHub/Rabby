@@ -1,12 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Form } from 'antd';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { URDecoder } from '@ngraveio/bc-ur';
 import QRCodeReader from 'ui/component/QRCodeReader';
 import { useWallet } from 'ui/utils';
-import { openInternalPageInTab } from 'ui/utils/webapi';
-import './style.less';
 import * as Sentry from '@sentry/browser';
 import { HARDWARE_KEYRING_TYPES, WALLET_BRAND_CONTENT } from 'consts';
 import QRCodeCheckerDetail from 'ui/views/QRCodeCheckerDetail';
@@ -18,22 +16,16 @@ type Valueof<T> = T[keyof T];
 
 const KEYSTONE_TYPE = HARDWARE_KEYRING_TYPES.Keystone.type;
 
-export const QRCodeConnect = () => {
+// Rendered only with a brand; see QRCodeConnect below.
+const QRCodeConnectContent = ({ brand }: { brand: string }) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   const [form] = Form.useForm();
   const decoder = useRef(new URDecoder());
   const [errorMessage, setErrorMessage] = useState('');
   const [scan, setScan] = useState(false);
-  const { search } = useLocation();
-  const brand = new URLSearchParams(search).get('brand');
   const stashKeyringIdRef = useRef<number | null>(null);
-
-  if (!brand) {
-    history.goBack();
-    return null;
-  }
 
   const brandInfo: Valueof<typeof WALLET_BRAND_CONTENT> =
     WALLET_BRAND_CONTENT[brand] || WALLET_BRAND_CONTENT.Keystone;
@@ -91,22 +83,26 @@ export const QRCodeConnect = () => {
       search += `&keyringId=${keyringId}`;
     }
 
-    history.push({
-      pathname: '/import/select-address',
-      state: {
-        keyring: KEYSTONE_TYPE,
-        keyringId,
-        brand,
+    navigate(
+      {
+        pathname: '/import/select-address',
+        search: withHardwareImportSelectAddressSource(search),
       },
-      search: withHardwareImportSelectAddressSource(search),
-    });
+      {
+        state: {
+          keyring: KEYSTONE_TYPE,
+          keyringId,
+          brand,
+        },
+      }
+    );
   };
 
   const handleClickBack = () => {
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
     } else {
-      history.replace('/');
+      navigate('/', { replace: true });
     }
   };
 
@@ -118,6 +114,7 @@ export const QRCodeConnect = () => {
         .then((res) => {
           if (res) {
             goToSelectAddress(stashKeyringId);
+            return;
           }
           setScan(true);
         });
@@ -191,4 +188,23 @@ export const QRCodeConnect = () => {
       </main>
     </div>
   );
+};
+
+// The missing-brand check lives here so it does not sit in front of
+// QRCodeConnectContent's hooks (rules of hooks).
+export const QRCodeConnect = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const brand = searchParams.get('brand');
+
+  useEffect(() => {
+    if (!brand) {
+      navigate(-1);
+    }
+  }, [brand, navigate]);
+
+  if (!brand) {
+    return null;
+  }
+  return <QRCodeConnectContent brand={brand} />;
 };

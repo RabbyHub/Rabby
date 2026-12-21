@@ -1,15 +1,8 @@
 /* eslint "react-hooks/exhaustive-deps": ["error"] */
 /* eslint-enable react-hooks/exhaustive-deps */
-import React, {
-  useState,
-  useRef,
-  useMemo,
-  useEffect,
-  useLayoutEffect,
-} from 'react';
+import React, { useState, useRef, useMemo, useLayoutEffect } from 'react';
 import { useAsyncFn } from 'react-use';
 
-import { VariableSizeGrid } from 'react-window';
 import PQueue from 'p-queue';
 
 import { useRabbySelector } from '@/ui/store';
@@ -22,43 +15,43 @@ import {
   ContractApprovalItem,
   NftApprovalItem,
   TokenApprovalItem,
-  getContractRiskEvaluation,
-  makeComputedRiskAboutValues,
-  markContractTokenSpender,
-  markParentForAssetItemSpender,
 } from '@/utils/approval';
+import {
+  ApprovalsData,
+  fetchApprovalsOnChains,
+} from '@/ui/utils/approvals/fetchApprovals';
 
 import { groupBy, sortBy, flatten, debounce } from 'lodash';
-import IconUnknownNFT from 'ui/assets/unknown-nft.svg';
-import IconUnknownToken from 'ui/assets/token-default.svg';
 import useSyncStaleValue from '@/ui/hooks/useDebounceValue';
-import { getTokenSymbol } from '@/ui/utils/token';
 import { HandleClickTableRow } from './components/Table';
 import {
   dedupeSelectedRows,
   encodeRevokeItemIndex,
-  findIndexRevokeList,
   isSelectedAllAssetApprovals,
   isSelectedAllContract,
-  toRevokeItem,
 } from './utils';
+import {
+  findIndexRevokeList,
+  toRevokeItem,
+} from '@/ui/utils/approvals/approvalItem';
 import { summarizeRevoke } from '@/utils/approve';
-import { Chain, CHAINS_ENUM } from '@debank/common';
+import { Chain, CHAINS_ENUM } from '@/types/chain';
 import { findChainByServerID } from '@/utils/chain';
 
 /**
- * @see `@sticky-top-height-*`, `@sticky-footer-height` in ./style.less
+ * The table gets the window height minus the page chrome above it (200px) and
+ * the sticky revoke footer below it (148px).
  */
-function getYValue(isShowTestnet = false) {
-  return window.innerHeight - (isShowTestnet ? 250 : 200) - 148;
+function getYValue() {
+  return window.innerHeight - 200 - 148;
 }
 
-export function useTableScrollableHeight({ isShowTestnet = false }) {
-  const [yValue, setYValue] = useState(getYValue(isShowTestnet));
+export function useTableScrollableHeight() {
+  const [yValue, setYValue] = useState(getYValue);
 
   useLayoutEffect(() => {
     const listener = debounce(() => {
-      setYValue(getYValue(isShowTestnet));
+      setYValue(getYValue());
     }, 500);
 
     window.addEventListener('resize', listener);
@@ -66,7 +59,7 @@ export function useTableScrollableHeight({ isShowTestnet = false }) {
     return () => {
       window.removeEventListener('resize', listener);
     };
-  }, [isShowTestnet]);
+  }, []);
 
   return {
     yValue,
@@ -95,24 +88,7 @@ function sortTokenOrNFTApprovalsSpenderList(
   });
 }
 
-const resetTableRenderer = (
-  ref: React.MutableRefObject<VariableSizeGrid | null>
-) => {
-  if (ref.current) {
-    ref.current.scrollToItem({ columnIndex: 0 });
-    // ref.current.resetAfterRowIndex(0, true);
-    ref.current.resetAfterIndices({
-      columnIndex: 0,
-      rowIndex: 0,
-      shouldForceUpdate: true,
-    });
-  }
-};
-
-export function useApprovalsPage(options?: {
-  isTestnet?: boolean;
-  chain?: CHAINS_ENUM;
-}) {
+export function useApprovalsPage(options?: { chain?: CHAINS_ENUM }) {
   const wallet = useWallet();
 
   const account = useRabbySelector((state) => state.account.currentAccount);
@@ -123,8 +99,6 @@ export function useApprovalsPage(options?: {
 
   const [skContracts, setSKContracts] = useState('');
   const [skAssets, setSKAssets] = useState('');
-  const vGridRefContracts = useRef<VariableSizeGrid>(null);
-  const vGridRefAsset = useRef<VariableSizeGrid>(null);
 
   const setSearchKw = useMemo(
     () => (filterType === 'contract' ? setSKContracts : setSKAssets),
@@ -137,23 +111,10 @@ export function useApprovalsPage(options?: {
 
   const debouncedSearchKw = useSyncStaleValue(searchKw, 250);
 
-  useLayoutEffect(() => {
-    const vGridRef =
-      filterType === 'contract' ? vGridRefContracts : vGridRefAsset;
-    if (vGridRef.current) {
-      vGridRef.current?.scrollToItem({ columnIndex: 0 });
-      vGridRef.current?.resetAfterRowIndex(0, true);
-    }
-  }, [debouncedSearchKw, filterType]);
-
   const queueRef = useRef(new PQueue({ concurrency: 40 }));
 
   const [isLoadingOnAsyncFn, setIsLoadingOnAsyncFn] = useState(false);
-  const [approvalsData, setApprovalsData] = useState<{
-    contractMap: Record<string, ContractApprovalItem>;
-    tokenMap: Record<string, TokenApprovalItem>;
-    nftMap: Record<string, NftApprovalItem>;
-  }>({
+  const [approvalsData, setApprovalsData] = useState<ApprovalsData>({
     contractMap: {},
     tokenMap: {},
     nftMap: {},
@@ -168,229 +129,15 @@ export function useApprovalsPage(options?: {
 
     const userAddress = account!.address;
     const usedChainList = await openapiClient.usedChainList(userAddress);
-    const nextApprovalsData = {
-      contractMap: {},
-      tokenMap: {},
-      nftMap: {},
-    } as typeof approvalsData;
-
     await queueRef.current.clear();
 
-    const nftAuthorizedQueryList = usedChainList.map((e) => async () => {
-      try {
-        const data = await openapiClient.userNFTAuthorizedList(
-          userAddress,
-          e.id
-        );
-        if (data.total) {
-          data.contracts.forEach((contract) => {
-            const chainName = contract.chain;
-            const contractId = contract.spender.id;
-            const spender = contract.spender;
-
-            if (!nextApprovalsData.contractMap[`${chainName}:${contractId}`]) {
-              const $riskAboutValues = makeComputedRiskAboutValues(
-                'nft-contract',
-                spender
-              );
-              nextApprovalsData.contractMap[`${chainName}:${contractId}`] = {
-                list: [],
-                chain: e.id,
-                type: 'contract',
-                contractFor: 'nft-contract',
-                $riskAboutValues,
-                $contractRiskEvaluation: getContractRiskEvaluation(
-                  spender.risk_level,
-                  $riskAboutValues
-                ),
-                risk_level: spender.risk_level,
-                risk_alert: spender.risk_alert,
-                id: spender.id,
-                name: spender?.protocol?.name || 'Unknown',
-                logo_url: spender.protocol?.logo_url,
-              };
-            }
-            nextApprovalsData.contractMap[
-              `${chainName}:${contractId}`
-            ].list.push(contract);
-
-            if (
-              !nextApprovalsData.nftMap[`${chainName}:${contract.contract_id}`]
-            ) {
-              nextApprovalsData.nftMap[
-                `${chainName}:${contract.contract_id}`
-              ] = {
-                nftContract: contract,
-                list: [],
-                type: 'nft',
-                $riskAboutValues: makeComputedRiskAboutValues(
-                  'nft-contract',
-                  spender
-                ),
-                risk_level: 'safe',
-                id: contract.contract_id,
-                name: contract.contract_name,
-                logo_url:
-                  (contract as any)?.collection?.logo_url || IconUnknownNFT,
-                amount: contract.amount,
-                chain: e.id,
-              };
-            }
-            nextApprovalsData.nftMap[
-              `${chainName}:${contract.contract_id}`
-            ].list.push(
-              markParentForAssetItemSpender(
-                spender,
-                nextApprovalsData.nftMap[
-                  `${chainName}:${contract.contract_id}`
-                ],
-                nextApprovalsData.contractMap[`${chainName}:${contractId}`],
-                contract
-              )
-            );
-          });
-
-          data.tokens.forEach((token) => {
-            const chainName = token.chain;
-            const contractId = token.spender.id;
-            const spender = token.spender;
-
-            if (
-              !nextApprovalsData.contractMap[`${token.chain}:${contractId}`]
-            ) {
-              const $riskAboutValues = makeComputedRiskAboutValues(
-                'nft',
-                spender
-              );
-              nextApprovalsData.contractMap[`${token.chain}:${contractId}`] = {
-                list: [],
-                chain: e.id,
-                risk_level: spender.risk_level,
-                risk_alert: spender.risk_alert,
-                id: spender.id,
-                name: spender?.protocol?.name || 'Unknown',
-                logo_url: spender.protocol?.logo_url || IconUnknownNFT,
-                type: 'contract',
-                contractFor: 'nft',
-                $riskAboutValues,
-                $contractRiskEvaluation: getContractRiskEvaluation(
-                  spender.risk_level,
-                  $riskAboutValues
-                ),
-              };
-            }
-            nextApprovalsData.contractMap[
-              `${chainName}:${contractId}`
-            ].list.push(token);
-
-            const nftTokenKey = `${chainName}:${token.contract_id}:${token.inner_id}`;
-            if (!nextApprovalsData.nftMap[nftTokenKey]) {
-              nextApprovalsData.nftMap[nftTokenKey] = {
-                nftToken: token,
-                list: [],
-                chain: e.id,
-                risk_level: 'safe',
-                id: token.contract_id,
-                name: token.contract_name,
-                logo_url: token?.content || (token as any).collection?.logo_url,
-                type: 'nft',
-                $riskAboutValues: makeComputedRiskAboutValues('nft', spender),
-                amount: token.amount,
-              };
-            }
-            nextApprovalsData.nftMap[nftTokenKey].list.push(
-              markParentForAssetItemSpender(
-                spender,
-                nextApprovalsData.nftMap[nftTokenKey],
-                nextApprovalsData.contractMap[`${chainName}:${contractId}`],
-                token
-              )
-            );
-          });
-        }
-      } catch (error) {
-        console.error('fetch userNFTAuthorizedList error', error);
-      }
+    const nextApprovalsData = await fetchApprovalsOnChains({
+      openapi: openapiClient,
+      address: userAddress,
+      chains: usedChainList,
+      queue: queueRef.current,
+      displayFallbacks: true,
     });
-
-    const tokenAuthorizedQueryList = usedChainList.map((e) => async () => {
-      try {
-        const data = await openapiClient.tokenAuthorizedList(
-          userAddress,
-          e.id,
-          { restfulPrefix: 'v2' }
-        );
-        if (data.length) {
-          data.forEach((token) => {
-            token.spenders.forEach((spender) => {
-              const shapedToken = markContractTokenSpender(token, spender);
-              const chainName = shapedToken.chain;
-              const contractId = spender.id;
-              if (
-                !nextApprovalsData.contractMap[`${chainName}:${contractId}`]
-              ) {
-                const $riskAboutValues = makeComputedRiskAboutValues(
-                  'token',
-                  spender
-                );
-                nextApprovalsData.contractMap[`${chainName}:${contractId}`] = {
-                  list: [],
-                  chain: token.chain,
-                  risk_level: spender.risk_level,
-                  risk_alert: spender.risk_alert,
-                  id: spender.id,
-                  name: spender?.protocol?.name || 'Unknown',
-                  logo_url: spender.protocol?.logo_url,
-                  type: 'contract',
-                  contractFor: 'token',
-                  $riskAboutValues,
-                  $contractRiskEvaluation: getContractRiskEvaluation(
-                    spender.risk_level,
-                    $riskAboutValues
-                  ),
-                };
-              }
-              nextApprovalsData.contractMap[
-                `${chainName}:${contractId}`
-              ].list.push(shapedToken);
-
-              const tokenId = shapedToken.id;
-
-              if (!nextApprovalsData.tokenMap[`${chainName}:${tokenId}`]) {
-                nextApprovalsData.tokenMap[`${chainName}:${tokenId}`] = {
-                  list: [],
-                  chain: e.id,
-                  risk_level: 'safe',
-                  id: shapedToken.id,
-                  name: getTokenSymbol(shapedToken),
-                  logo_url: token.logo_url || IconUnknownToken,
-                  type: 'token',
-                  $riskAboutValues: makeComputedRiskAboutValues(
-                    'token',
-                    spender
-                  ),
-                  balance: shapedToken.balance,
-                };
-              }
-              nextApprovalsData.tokenMap[`${chainName}:${tokenId}`].list.push(
-                markParentForAssetItemSpender(
-                  spender,
-                  nextApprovalsData.tokenMap[`${chainName}:${tokenId}`],
-                  nextApprovalsData.contractMap[`${chainName}:${contractId}`],
-                  shapedToken
-                )
-              );
-            });
-          });
-        }
-      } catch (error) {
-        console.error('fetch tokenAuthorizedList error:', error);
-      }
-    });
-    await queueRef.current.addAll([
-      ...nftAuthorizedQueryList,
-      ...tokenAuthorizedQueryList,
-    ]);
 
     sortTokenOrNFTApprovalsSpenderList(nextApprovalsData.tokenMap);
     sortTokenOrNFTApprovalsSpenderList(nextApprovalsData.nftMap);
@@ -404,7 +151,7 @@ export function useApprovalsPage(options?: {
       nextApprovalsData.tokenMap,
       nextApprovalsData.nftMap,
     ];
-  }, [account?.address, options?.isTestnet]);
+  }, [account?.address]);
 
   const isLoading = isLoadingOnAsyncFn && loadingMaybeWrong;
 
@@ -460,12 +207,6 @@ export function useApprovalsPage(options?: {
     return [];
   }, [approvalsData.contractMap, options?.chain]);
 
-  useEffect(() => {
-    setTimeout(() => {
-      resetTableRenderer(vGridRefContracts);
-    }, 200);
-  }, [sortedContractList]);
-
   const sortedAssetsList = useMemo(() => {
     const assetsList = [
       ...flatten(
@@ -489,12 +230,6 @@ export function useApprovalsPage(options?: {
     return assetsList;
     // return [...dangerList, ...warnList, ...flatten(sortedList.reverse())];
   }, [approvalsData.tokenMap, approvalsData.nftMap, options?.chain]);
-
-  useEffect(() => {
-    setTimeout(() => {
-      resetTableRenderer(vGridRefAsset);
-    }, 200);
-  }, [sortedAssetsList]);
 
   const { displaySortedContractList, displaySortedAssetsList } = useMemo(() => {
     if (!debouncedSearchKw || debouncedSearchKw.trim() === '') {
@@ -527,14 +262,10 @@ export function useApprovalsPage(options?: {
     isLoading,
     loadApprovals,
     searchKw,
-    debouncedSearchKw,
     setSearchKw,
 
     filterType,
     setFilterType,
-
-    vGridRefContracts,
-    vGridRefAsset,
 
     account,
     contractEmptyStatus: useMemo(() => {

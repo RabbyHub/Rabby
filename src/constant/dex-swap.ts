@@ -4,7 +4,7 @@ import {
   DEX_SPENDER_WHITELIST as RS_DEX_SPENDER_WHITELIST,
 } from '@rabby-wallet/rabby-swap';
 import { ensureChainHashValid, findChainByEnum } from '@/utils/chain';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import type { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 
 export const DEX_SUPPORT_CHAINS = Object.entries(RS_DEX_SUPPORT_CHAINS).reduce(
@@ -338,10 +338,8 @@ function aggregateAddresses(addresses: StableCoinMapT) {
     Record<CHAINS_ENUM, string>
   ][]) {
     for (const [chain, address] of Object.entries(chains)) {
-      if (!result[chain]) {
-        result[chain] = {};
-      }
-      result[chain][token] = address;
+      const byToken = result[chain] || (result[chain] = {});
+      byToken[token] = address;
     }
   }
 

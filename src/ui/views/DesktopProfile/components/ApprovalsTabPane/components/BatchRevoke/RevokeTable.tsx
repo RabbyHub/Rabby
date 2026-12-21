@@ -5,8 +5,9 @@ import { SpenderRow } from '../SpenderRow';
 import {
   AssetApprovalSpenderWithStatus,
   BatchRevokeTaskType,
+  FailedCode,
   useBatchRevokeTask,
-} from './useBatchRevokeTask';
+} from '@/ui/views/ManageBatchApprovals/hooks/useBatchRevokeTask';
 import { StatusRow } from './StatusRow';
 import { GasRow } from './GasRow';
 import { HashRow } from './HashRow';
@@ -38,12 +39,16 @@ export const RevokeTable: React.FC<RevokeTableProps> = ({
   onTaskStatus,
   accountType,
 }) => {
-  const task = useBatchRevokeTask();
-  const { totalApprovals, revokedApprovals } = task;
+  const task = useBatchRevokeTask({
+    defaultPriority: 0,
+    unknownErrorCode: FailedCode.DefaultFailed,
+    pauseOnBackdrop: false,
+  });
+  const { totalApprovals, revokedApprovals, init, status, pause } = task;
 
   React.useEffect(() => {
-    task.init(dataSource, revokeList);
-  }, [dataSource, revokeList]);
+    init(dataSource, revokeList);
+  }, [dataSource, revokeList, init]);
 
   const scrollHeight = React.useMemo(() => {
     const height = task.list.length * ROW_HEIGHT;
@@ -51,10 +56,10 @@ export const RevokeTable: React.FC<RevokeTableProps> = ({
   }, [task.list]);
 
   const handleWindowBlur = React.useCallback(() => {
-    if (task.status === 'active') {
-      task.pause();
+    if (status === 'active') {
+      pause();
     }
-  }, [task.status, task.pause]);
+  }, [status, pause]);
 
   React.useEffect(() => {
     window.addEventListener('blur', handleWindowBlur);
@@ -94,7 +99,6 @@ export const RevokeTable: React.FC<RevokeTableProps> = ({
 
       <VirtualTable<AssetApprovalSpenderWithStatus>
         dataSource={task.list}
-        markHoverRow={false}
         scroll={{ y: scrollHeight }}
         overlayClassName="batch-revoke-table mt-[20px]"
         getRowHeight={() => ROW_HEIGHT}
@@ -129,6 +133,7 @@ export const RevokeTable: React.FC<RevokeTableProps> = ({
             render: (_, spender) => (
               <SpenderRow
                 spender={spender}
+                addressClass="text-r-neutral-title1 mr-2 font-medium"
                 hasCopyIcon={false}
                 hasExternalIcon={false}
                 hasPermit2Badge={false}

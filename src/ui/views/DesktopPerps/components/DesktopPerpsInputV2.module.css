@@ -1,0 +1,67 @@
+.input {
+  & input::-webkit-inner-spin-button,
+  & input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* With prefix/suffix (affix wrapper) */
+  &.affix {
+    border-radius: 6px;
+    border: none;
+    background: var(--rb-neutral-bg-5, #fff);
+    height: 44px;
+    padding: 0 12px 0 12px;
+    transition: border-color 0.2s;
+
+    &:hover,
+    &:global(.ant-input-affix-wrapper-focused),
+    &:global(.slider-active) {
+      border-color: var(--rb-brand-default, #7084ff);
+    }
+
+    & .field {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      font-size: 14px;
+      color: var(--rb-neutral-body, #111827);
+
+      &::placeholder {
+        color: var(--rb-neutral-foot, #6b7280);
+        opacity: 1;
+      }
+    }
+  }
+
+  &:global(.ant-input-affix-wrapper) {
+    &:global(.text-right) :global(.rabby-input-input) {
+      text-align: right;
+    }
+  }
+
+  /* Without prefix/suffix (plain input) */
+  &:global(.rabby-input-input) {
+    border-radius: 6px;
+    border: none;
+    background: var(--rb-neutral-bg-5, #fff);
+    height: 44px;
+    font-size: 14px;
+    color: var(--rb-neutral-body, #111827);
+    padding: 0 12px 0 12px;
+    transition: border-color 0.2s;
+
+    &:hover,
+    &:focus,
+    &:global(.slider-active) {
+      border-color: var(--rb-brand-default, #7084ff);
+      box-shadow: none;
+    }
+
+    &::placeholder {
+      color: var(--rb-neutral-foot, #6b7280);
+      opacity: 1;
+    }
+  }
+}

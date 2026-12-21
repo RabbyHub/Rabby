@@ -6,7 +6,7 @@ import {
 import { CUSTOM_RPC_ENABLED } from '@/constant';
 import { customTestnetTokenToTokenItem } from '@/ui/utils/token';
 import { findChain, isSameTesnetToken, updateChainStore } from '@/utils/chain';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { intToHex } from '@ethereumjs/util';
 import { GasLevel, ParseTxResponse, Tx } from 'background/service/openapi';
 import {
@@ -171,13 +171,18 @@ class CustomTestnetService {
       }
     });
     this.store.customTestnet = coped;
-    const rpcStorage: RPCServiceStore = await storage.get('rpc');
+    // RPCService.init runs after this in restoreAppState, so the raw store may
+    // be missing or predate `customRPC`. Throwing here would fail the whole
+    // bootstrap, and RPCService.init would never get to recreate the store.
+    const rpcStorage: Partial<RPCServiceStore> | undefined = await storage.get(
+      'rpc'
+    );
+    const customRPC = rpcStorage?.customRPC ?? {};
     Object.values(this.store.customTestnet).forEach((chain) => {
+      const rpc = CUSTOM_RPC_ENABLED ? customRPC[chain.enum] : undefined;
       const config =
-        CUSTOM_RPC_ENABLED &&
-        rpcStorage.customRPC[chain.enum] &&
-        rpcStorage.customRPC[chain.enum]?.enable
-          ? { ...chain, rpcUrl: rpcStorage.customRPC[chain.enum].url }
+        rpc?.enable && typeof rpc.url === 'string'
+          ? { ...chain, rpcUrl: rpc.url }
           : chain;
       const client = createClientByChain(config);
       this.chains[chain.id] = client;
@@ -194,15 +199,19 @@ class CustomTestnetService {
       }
     });
   };
-  add = async (chain: TestnetChainBase) => {
-    return this._update(chain, true);
+  add = async (chain: TestnetChainBase, beforeCommit?: () => void) => {
+    return this._update(chain, true, beforeCommit);
   };
 
   update = async (chain: TestnetChainBase) => {
     return this._update(chain);
   };
 
-  _update = async (chain: TestnetChainBase, isAdd?: boolean) => {
+  _update = async (
+    chain: TestnetChainBase,
+    isAdd?: boolean,
+    beforeCommit?: () => void
+  ) => {
     chain.id = +chain.id;
     const local = findChain({
       id: +chain.id,
@@ -255,6 +264,7 @@ class CustomTestnetService {
         },
       };
     }
+    beforeCommit?.();
     const testnetChain = createTestnetChain(chain);
     this.store.customTestnet = {
       ...this.store.customTestnet,

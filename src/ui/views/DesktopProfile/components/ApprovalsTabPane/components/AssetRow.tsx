@@ -1,5 +1,5 @@
 import React from 'react';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { findChainByServerID } from '@/utils/chain';
 import IconUnknown from 'ui/assets/icon-unknown-1.svg';
 import { IconWithChain } from '@/ui/component/TokenWithChain';
@@ -34,8 +34,12 @@ export const AssetRow: React.FC<{
         noRound={false}
       />
       <Tooltip
-        overlayClassName="J-table__tooltip disable-ant-overwrite"
-        overlay={fullName}
+        classNames={{
+          root: 'J-table__tooltip disable-ant-overwrite',
+          container: 'J-tooltip-container',
+          arrow: 'J-tooltip-arrow',
+        }}
+        title={fullName}
       >
         <span className="ml-[8px] asset-name">{fullName}</span>
       </Tooltip>

@@ -4,9 +4,8 @@ import { AbstractPortfolioToken } from '@/ui/utils/portfolio/types';
 import IconUnknown from '@/ui/assets/token-default.svg';
 import { Image, Tooltip } from 'antd';
 import { findChain } from '@/utils/chain';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { DesktopTokenLabel } from '../TransactionsTabPane/DesktopTokenLabel';
-import styled from 'styled-components';
 import { CustomTestnetToken } from '@/background/service/customTestnet';
 import { useTranslation } from 'react-i18next';
 import { isNil } from 'lodash';
@@ -14,6 +13,7 @@ import clsx from 'clsx';
 import { isLpToken, isUnknownToken } from '@/ui/utils/portfolio/lpToken';
 import { LpTokenTag } from './components/LpTokenTag';
 import { UnknownTag } from '@/ui/component';
+import styles from './TokenItem.module.css';
 
 const PADDING = 8;
 
@@ -70,20 +70,22 @@ export const TokenItemAsset: React.FC<Props> = ({
   const chain = findChain({
     serverId: item.chain,
   });
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
   const gotoSwap = useCallback(() => {
-    history.replace(
-      history.location.pathname +
-        `?action=swap&chain=${item.chain}&payTokenId=${item._tokenId}`
+    navigate(
+      location.pathname +
+        `?action=swap&chain=${item.chain}&payTokenId=${item._tokenId}`,
+      { replace: true }
     );
-  }, [history, item._tokenId, item.chain]);
+  }, [navigate, location.pathname, item._tokenId, item.chain]);
 
   const gotoSend = useCallback(() => {
-    history.replace(
-      history.location.pathname +
-        `?action=send&token=${item.chain}:${item._tokenId}`
+    navigate(
+      location.pathname + `?action=send&token=${item.chain}:${item._tokenId}`,
+      { replace: true }
     );
-  }, [history, item._tokenId, item.chain]);
+  }, [navigate, location.pathname, item._tokenId, item.chain]);
 
   return (
     <TCell
@@ -102,9 +104,10 @@ export const TokenItemAsset: React.FC<Props> = ({
         />
         <Tooltip
           title={chain?.name}
-          overlayClassName="rectangle"
-          overlayStyle={{
-            padding: 0,
+          styles={{
+            root: {
+              padding: 0,
+            },
           }}
           mouseEnterDelay={0}
         >
@@ -126,9 +129,7 @@ export const TokenItemAsset: React.FC<Props> = ({
               hover:text-r-blue-default hover:underline 
             `}
           />
-          {isUnknownToken(item) && (
-            <UnknownTag className="ml-12 !bg-r-neutral-line shrink-0" />
-          )}
+          {isUnknownToken(item) && <UnknownTag className="ml-12 shrink-0" />}
           {isLpToken(item) && (
             <LpTokenTag
               iconClassName="ml-4 inline-flex shrink-0"
@@ -160,13 +161,14 @@ export const TestnetTokenItemAsset: React.FC<TestnetTokenItemProps> = ({
   const chain = findChain({
     id: item.chainId,
   });
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
   const gotoSend = useCallback(() => {
-    history.replace(
-      history.location.pathname +
-        `?action=send&token=${chain?.serverId}:${item.id}`
+    navigate(
+      location.pathname + `?action=send&token=${chain?.serverId}:${item.id}`,
+      { replace: true }
     );
-  }, [chain?.serverId, history, item.id]);
+  }, [chain?.serverId, navigate, location.pathname, item.id]);
   return (
     <TCell className="py-8 flex gap-10 flex-1 items-center overflow-hidden">
       <div className="relative h-[24px]">
@@ -179,9 +181,10 @@ export const TestnetTokenItemAsset: React.FC<TestnetTokenItemProps> = ({
         />
         <Tooltip
           title={chain?.name}
-          overlayClassName="rectangle"
-          overlayStyle={{
-            padding: 0,
+          styles={{
+            root: {
+              padding: 0,
+            },
           }}
           mouseEnterDelay={0}
         >
@@ -262,8 +265,8 @@ const TokenItemPrice: React.FC<Props> = ({ item }) => {
       {isNil(item.price_24h_change) ? null : (
         <div
           className={clsx('font-normal text-12', {
-            'text-green': item.price_24h_change > 0,
-            'text-red-forbidden': item.price_24h_change < 0,
+            'text-r-green-default': item.price_24h_change > 0,
+            'text-r-red-default': item.price_24h_change < 0,
           })}
         >
           {item.price_24h_change > 0 ? '+' : ''}
@@ -287,32 +290,13 @@ const TokenItemUSDValue: React.FC<Props> = ({ item }) => {
   );
 };
 
-const TokenRowWrapper = styled(TRow)`
-  border-bottom: 1px solid var(--rb-neutral-bg-4, #ebedf0);
-  height: 60px;
-  padding-left: 8px !important;
-  padding-right: 8px !important;
-  .swap-action-btn {
-    display: none !important;
-  }
-  &:hover {
-    background-color: var(--rb-neutral-bg-2, #f2f4f7);
-    .swap-action-btn {
-      display: block !important;
-    }
-  }
-  &:last-child {
-    border-bottom-color: transparent;
-  }
-`;
-
 export const TokenItem: React.FC<Props> = ({ item, style, onClick }) => {
   return (
-    <TokenRowWrapper onClick={onClick} style={style}>
+    <TRow className={styles.tokenRowWrapper} onClick={onClick} style={style}>
       <TokenItemAsset item={item} />
       <TokenItemPrice item={item} />
       <TokenItemAmount item={item} />
       <TokenItemUSDValue item={item} />
-    </TokenRowWrapper>
+    </TRow>
   );
 };

@@ -1,12 +1,13 @@
 import { Modal } from 'antd';
 import { useTranslation } from 'react-i18next';
 import React, { useEffect } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { isSameAddress, useWallet } from '@/ui/utils';
 import { AccountItem } from '@/ui/component/AccountSelector/AccountItem';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
-import './confirmPopup.less';
+import './confirmPopup.css';
 import { UI_TYPE } from '@/constant/ui';
+import { useShallow } from 'zustand/react/shallow';
 
 type NullFunction = () => void;
 let cleanup: NullFunction | undefined;
@@ -15,18 +16,21 @@ export const useRepeatImportConfirm = () => {
   const wallet = useWallet();
   const { t } = useTranslation();
   const [modal, contextHolder] = Modal.useModal();
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const { accountsList } = useRabbySelector((s) => ({
-    ...s.accountToDisplay,
-  }));
+  const { accountsList } = useRabbySelector(
+    useShallow((s) => ({
+      ...s.accountToDisplay,
+    }))
+  );
   const dispatch = useRabbyDispatch();
 
   useEffect(() => {
     dispatch.addressManagement.getHilightedAddressesAsync().then(() => {
       dispatch.accountToDisplay.getAllAccountsToDisplay();
     });
-  }, []);
+  }, [dispatch.accountToDisplay, dispatch.addressManagement]);
   const show = async ({ address, type }: { address: string; type: string }) => {
     const account = accountsList.find(
       (item) => isSameAddress(item.address, address) && item.type === type
@@ -58,9 +62,9 @@ export const useRepeatImportConfirm = () => {
         onOk: () => {
           wallet.changeAccount(account).then(() => {
             if (UI_TYPE.isDesktop) {
-              history.replace(history.location.pathname);
+              navigate(location.pathname, { replace: true });
             } else {
-              history.push('/dashboard');
+              navigate('/dashboard');
             }
           });
         },
@@ -68,7 +72,7 @@ export const useRepeatImportConfirm = () => {
         cancelText: t('global.Cancel'),
         width: 360,
         centered: true,
-        autoFocusButton: null,
+        focusable: { autoFocusButton: null },
         className: 'confirm-modal',
       }).destroy;
     }

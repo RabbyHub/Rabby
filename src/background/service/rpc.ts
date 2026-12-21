@@ -1,4 +1,4 @@
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { createPersistStore, patchPersistStore } from 'background/utils';
 import { findChainByEnum } from '@/utils/chain';
 import { http } from '../utils/http';
@@ -44,6 +44,7 @@ export const BE_SUPPORTED_METHODS: string[] = [
   'eth_getStorageAt',
   'eth_getTransactionCount',
   'eth_chainId',
+  'eth_getTransactionReceipt',
 ];
 
 async function submitTxWithFallbackRpcs<T>(

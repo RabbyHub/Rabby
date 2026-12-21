@@ -20,7 +20,9 @@ import {
 } from 'consts';
 import IconEditPen from 'ui/assets/editpen.svg';
 import IconCorrect from 'ui/assets/dashboard/contacts/correct.png';
-import { useDebounce } from 'react-use';
+import { useDebounceEffect } from 'ahooks';
+// Global styles: also used by AddressManagement's .address-wrap-with-padding rows.
+import './style.css';
 
 export interface AddressItemProps {
   account: {
@@ -58,7 +60,8 @@ export interface AddressItemProps {
   showEditIcon?: boolean;
 }
 
-const AddressItem = memo(
+// Rendered only when `account` is set; see AddressItem below.
+const AddressItemContent = memo(
   forwardRef(
     (
       {
@@ -82,9 +85,6 @@ const AddressItem = memo(
       }: AddressItemProps,
       ref
     ) => {
-      if (!account) {
-        return null;
-      }
       const { t } = useTranslation();
       const wallet = useWallet();
       const [alianName, setAlianName] = useState<string>(
@@ -139,14 +139,14 @@ const AddressItem = memo(
         alianNameConfirm,
       }));
 
-      useDebounce(
+      useDebounceEffect(
         () => {
           if (!showEditIcon) {
             alianNameConfirm();
           }
         },
-        200,
-        [alianName, showEditIcon]
+        [alianName, showEditIcon],
+        { wait: 200 }
       );
 
       const updateAlianName = async (alianName) => {
@@ -192,9 +192,9 @@ const AddressItem = memo(
           >
             {showImportIcon && (
               <Tooltip
-                overlayClassName="rectangle addressType__tooltip"
+                classNames={{ root: 'addressType__tooltip' }}
                 placement="topRight"
-                align={{ offset: [12, 5] }}
+                align={{ offset: [12, -3] }}
                 title={formatAddressTooltip(
                   account.type,
                   BRAND_ALIAN_TYPE_TEXT[account.brandName] || account.brandName
@@ -284,6 +284,14 @@ const AddressItem = memo(
         </li>
       );
     }
+  )
+);
+
+// The missing-account check lives here, not inside AddressItemContent, so it
+// does not sit in front of that component's hooks (rules of hooks).
+const AddressItem = memo(
+  forwardRef<any, AddressItemProps>((props, ref) =>
+    props.account ? <AddressItemContent {...props} ref={ref} /> : null
   )
 );
 

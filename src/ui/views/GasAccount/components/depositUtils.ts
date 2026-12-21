@@ -2,7 +2,8 @@ import { CHAINS_ENUM } from '@/constant';
 import { L2_DEPOSIT_ADDRESS_MAP } from '@/constant/gas-account';
 import { isSameAddress } from '@/ui/utils';
 import type { WalletControllerType } from '@/ui/utils/WalletContext';
-import { findChain, findChainByServerID } from '@/utils/chain';
+import { findChain } from '@/utils/chain';
+import { validateDepositQuote } from '@/utils/deposit-bridge';
 import BigNumber from 'bignumber.js';
 import { addHexPrefix, toChecksumAddress } from '@ethereumjs/util';
 import { Account } from '@/background/service/preference';
@@ -14,8 +15,6 @@ import {
 } from '@rabby-wallet/rabby-api/dist/types';
 
 const abiCoder = (abiCoderInst as unknown) as AbiCoder;
-
-export const MIN_GAS_ACCOUNT_DEPOSIT_USD = 1;
 export const MAX_GAS_ACCOUNT_DEPOSIT_USD = 500;
 
 export const getGasAccountDirectDepositAddress = (chainServerId?: string) => {
@@ -25,10 +24,6 @@ export const getGasAccountDirectDepositAddress = (chainServerId?: string) => {
   }
 
   return L2_DEPOSIT_ADDRESS_MAP[chain.enum as CHAINS_ENUM] || null;
-};
-
-export const getGasAccountDepositMode = (chainServerId?: string) => {
-  return getGasAccountDirectDepositAddress(chainServerId) ? 'direct' : 'bridge';
 };
 
 export const buildTopUpGasAccount = async ({
@@ -79,7 +74,7 @@ export const buildTopUpGasAccount = async ({
   } as Tx;
 };
 
-const getGasAccountBridgeRawAmount = ({
+export const getGasAccountBridgeRawAmount = ({
   token,
   usdValue,
 }: {
@@ -102,21 +97,29 @@ export const fetchGasAccountBridgeQuote = async ({
   token,
   account,
   usdValue,
+  fromTokenRawAmount,
 }: {
   wallet: Pick<WalletControllerType, 'openapi'>;
   token: Pick<TokenItem, 'chain' | 'id' | 'decimals' | 'price'>;
   account: Account;
   usdValue: number;
+  fromTokenRawAmount?: string;
 }) => {
-  return wallet.openapi.getGasAccountBridgeQuote({
+  const rawAmount =
+    fromTokenRawAmount ??
+    getGasAccountBridgeRawAmount({
+      token,
+      usdValue,
+    });
+  const request = {
     user_addr: account.address,
     from_chain_id: token.chain,
     from_token_id: token.id,
-    from_token_raw_amount: getGasAccountBridgeRawAmount({
-      token,
-      usdValue,
-    }),
-  });
+    from_token_raw_amount: rawAmount,
+  };
+  const quote = await wallet.openapi.getGasAccountBridgeQuote(request);
+  validateDepositQuote(quote, request, 'gas_account_deposit');
+  return quote;
 };
 
 export const buildGasAccountBridgeTxs = async ({
@@ -125,13 +128,31 @@ export const buildGasAccountBridgeTxs = async ({
   account,
   quote,
   usdValue,
+  fromTokenRawAmount,
 }: {
   wallet: Pick<WalletControllerType, 'approveToken' | 'requestETHRpc'>;
   token: Pick<TokenItem, 'chain' | 'id' | 'decimals' | 'price'>;
   account: Account;
   quote: GasAccountBridgeQuote;
   usdValue: number;
+  fromTokenRawAmount?: string;
 }) => {
+  const rawAmount =
+    fromTokenRawAmount ??
+    getGasAccountBridgeRawAmount({
+      token,
+      usdValue,
+    });
+  validateDepositQuote(
+    quote,
+    {
+      user_addr: account.address,
+      from_chain_id: token.chain,
+      from_token_id: token.id,
+      from_token_raw_amount: rawAmount,
+    },
+    'gas_account_deposit'
+  );
   const txs: Tx[] = [];
   const fromChain = findChain({ serverId: token.chain });
   const isNative =
@@ -139,10 +160,6 @@ export const buildGasAccountBridgeTxs = async ({
     isSameAddress(token.id, fromChain.nativeTokenAddress);
 
   if (!isNative && quote.approve_contract_id) {
-    const rawAmount = getGasAccountBridgeRawAmount({
-      token,
-      usdValue,
-    });
     const allowanceHex = await wallet.requestETHRpc<string>(
       {
         method: 'eth_call',
@@ -212,33 +229,6 @@ export const buildGasAccountBridgeTxs = async ({
   } as Tx);
 
   return txs;
-};
-
-export const fetchGasAccountTopUpUsedNonce = async ({
-  wallet,
-  txHash,
-  chainServerId,
-  account,
-}: {
-  wallet: Pick<WalletControllerType, 'requestETHRpc'>;
-  txHash: string;
-  chainServerId: string;
-  account: Account;
-}) => {
-  if (!txHash) {
-    return undefined;
-  }
-
-  const tx = await wallet.requestETHRpc<{ nonce?: string } | null>(
-    {
-      method: 'eth_getTransactionByHash',
-      params: [txHash],
-    },
-    chainServerId,
-    account
-  );
-
-  return tx?.nonce;
 };
 
 export type GasAccountDepositStatusParams = Parameters<

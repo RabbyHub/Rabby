@@ -3,8 +3,6 @@ import { useRemovedTokensStore } from '@/ui/state/removedTokens';
 import { getRemovedTokenKey } from '@/utils/removedTokens';
 
 export { useRemovedTokensStore as useRemovedTokens } from '@/ui/state/removedTokens';
-export type { RemovedTokensState } from '@/ui/state/removedTokens';
-export type { RemovedToken } from '@/background/service/removedTokens';
 
 /** Filters portfolio browsing only; search keeps removed tokens visible. */
 export const usePortfolioDisplayTokens = <

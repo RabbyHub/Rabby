@@ -3,26 +3,7 @@ import React, { memo } from 'react';
 import iPlaceholder from 'ui/assets/token-default.svg';
 
 import './index.css';
-import { Chain, CHAINS_LIST } from '@debank/common';
-
-export type LocalChain = Pick<
-  Chain,
-  'name' | 'id' | 'serverId' | 'scanLink' | 'hex' | 'nativeTokenSymbol' | 'logo'
-> & {
-  sortIdx?: number;
-  is_support_history?: boolean;
-};
-
-export const CHAINS_DICT = CHAINS_LIST.reduce(
-  (m, n, i) => ({
-    ...m,
-    [n.serverId]: {
-      ...n,
-      sortIdx: i,
-    } as LocalChain,
-  }),
-  {} as Record<string, LocalChain>
-);
+import { findChain } from '@/utils/chain';
 
 function wrapUrlInImgOrDefault(
   url?: string,
@@ -91,7 +72,7 @@ export const TokensIcons = memo(
         {chain && chain !== 'eth' && (
           <img
             style={{ right: 2 }}
-            src={CHAINS_DICT[chain]?.logo}
+            src={findChain({ serverId: chain })?.logo}
             alt=""
             className="chain"
           />

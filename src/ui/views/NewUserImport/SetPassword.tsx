@@ -1,27 +1,25 @@
 import { KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
 import { useImportMnemonicsStore } from '@/ui/state/importMnemonics';
 import { useWallet } from '@/ui/utils';
-import { obj2query, query2obj } from '@/ui/utils/url';
+import { obj2query } from '@/ui/utils/url';
 import { useMemoizedFn, useMount } from 'ahooks';
 import { message } from 'antd';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
 import { PasswordCard } from './PasswordCard';
-import qs from 'qs';
 
 export const NewUserSetPassword = () => {
   const { t } = useTranslation();
   const { store, setStore } = useNewUserGuideStore();
-  const { type } = useParams<{ type: string }>();
+  const { type } = useParams() as { type: string };
 
-  const { search } = useLocation();
-  const { isCreated = false, brand } = React.useMemo(() => query2obj(search), [
-    search,
-  ]);
+  const [searchParams] = useSearchParams();
+  const isCreated = searchParams.get('isCreated') ?? false;
+  const brand = searchParams.get('brand');
 
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
 
   const handlePrivateKey = useMemoizedFn(async (password: string) => {
@@ -31,7 +29,7 @@ export const NewUserSetPassword = () => {
       }
       await wallet.boot(password);
       await wallet.importPrivateKey(store.privateKey);
-      history.push('/new-user/success');
+      navigate('/new-user/success');
     } catch (e) {
       console.error(e);
       message.error(e.message);
@@ -83,7 +81,7 @@ export const NewUserSetPassword = () => {
           password,
         });
 
-        history.push({
+        navigate({
           pathname: '/new-user/success',
           search: `?hd=${KEYRING_CLASS.MNEMONIC}&keyringId=${String(
             stashKeyringId || ''
@@ -117,7 +115,7 @@ export const NewUserSetPassword = () => {
           .getState()
           .confirmAllImportingAccountsAsync();
 
-        history.push({
+        navigate({
           pathname: '/new-user/success',
           search: `?hd=${KEYRING_CLASS.MNEMONIC}&keyringId=${stashKeyringId}&isCreated=${isCreated}`,
         });
@@ -138,11 +136,9 @@ export const NewUserSetPassword = () => {
         store.gnosis.address,
         store.gnosis.chainList.map((item) => item.network)
       );
-      history.push({
+      navigate({
         pathname: '/new-user/success',
-        search: qs.stringify({
-          brand: KEYRING_TYPE.GnosisKeyring,
-        }),
+        search: obj2query({ brand: KEYRING_TYPE.GnosisKeyring }),
       });
     } catch (e) {
       console.error(e);
@@ -177,19 +173,17 @@ export const NewUserSetPassword = () => {
       setStore({
         password,
       });
-      history.push({
+      navigate({
         pathname: `/new-user/import/hardware/${type}`,
-        search: qs.stringify({
-          brand,
-        }),
+        search: brand ? obj2query({ brand }) : '',
       });
     }
     return;
   });
 
   const handleBack = useMemoizedFn(() => {
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
     } else {
       window.close();
     }
@@ -220,16 +214,16 @@ export const NewUserSetPassword = () => {
 
   useMount(async () => {
     if (type === 'private-key' && !store.privateKey) {
-      history.replace('/new-user/guide');
+      navigate('/new-user/guide', { replace: true });
       return;
     }
     if (type === 'seed-phrase' && !store.seedPhrase) {
-      history.replace('/new-user/guide');
+      navigate('/new-user/guide', { replace: true });
       return;
     }
 
     if (type === 'gnosis-address' && !store.gnosis?.address) {
-      history.replace('/new-user/guide');
+      navigate('/new-user/guide', { replace: true });
       return;
     }
   });

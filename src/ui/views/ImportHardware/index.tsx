@@ -1,40 +1,45 @@
-import { useHistory } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
 import { KEYRING_CLASS } from 'consts';
 import { withHardwareImportSelectAddressSource } from '../SelectAddress/route';
 
 import './index.css';
 
 const ImportHardware = () => {
-  const history = useHistory();
-  const query = new URLSearchParams(history.location.search);
-  const connectType = query.get('connectType');
-  const brand = query.get('brand');
-  const navSelectAddress = async (hardware) => {
-    if (hardware === 'LEDGER') {
-      history.push('/import/hardware/ledger-connect');
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const connectType = searchParams.get('connectType');
+  const brand = searchParams.get('brand') ?? undefined;
+
+  // react-router ignores navigate() during the first render, so redirect in an
+  // effect; otherwise this page stays blank.
+  useEffect(() => {
+    if (!connectType) {
+      return;
+    }
+    if (connectType === 'LEDGER') {
+      navigate('/import/hardware/ledger-connect');
       return;
     }
 
-    try {
-      let search = `?hd=${KEYRING_CLASS.HARDWARE[hardware]}`;
-      if (brand) {
-        search += `&brand=${brand}`;
-      }
-      history.push({
+    let search = `?hd=${KEYRING_CLASS.HARDWARE[connectType]}`;
+    if (brand) {
+      search += `&brand=${brand}`;
+    }
+    navigate(
+      {
         pathname: '/import/select-address',
+        search: withHardwareImportSelectAddressSource(search),
+      },
+      {
         state: {
-          keyring: KEYRING_CLASS.HARDWARE[hardware],
+          keyring: KEYRING_CLASS.HARDWARE[connectType],
           brand,
         },
-        search: withHardwareImportSelectAddressSource(search),
-      });
-    } catch (err) {
-      console.log('connect error', err);
-    }
-  };
-  if (connectType) {
-    navSelectAddress(connectType);
-  }
+      }
+    );
+  }, [connectType, brand, navigate]);
+
   return null;
 };
 

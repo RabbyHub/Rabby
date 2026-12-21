@@ -4,7 +4,6 @@ import React, {
   useCallback,
   useRef,
   useEffect,
-  CSSProperties,
   memo,
 } from 'react';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
@@ -21,38 +20,12 @@ import { formatPercent } from '@/ui/views/Perps/utils';
 import { formatUsdValueKMB } from '@/ui/views/Dashboard/components/TokenDetailPopup/utils';
 import BigNumber from 'bignumber.js';
 import { useTranslation } from 'react-i18next';
-import styled from 'styled-components';
-import { FixedSizeList } from 'react-window';
-import { formatPerpsCoin } from '../../../utils';
+import { Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 import { PerpsDisplayCoinName } from '@/ui/views/Perps/components/PerpsDisplayCoinName';
 import { SortIcon } from '../../UserInfoHistory/CommonTable';
+import styles from './CoinDropdown.module.css';
 
 const CATEGORY_ALL_ID = 'all';
-
-const SearchInput = styled(Input)`
-  background-color: var(--r-neutral-card1, #fff) !important;
-  &.ant-input-affix-wrapper-focused {
-    border-color: var(--r-blue-default, #7084ff) !important;
-  }
-  .ant-input {
-    background-color: transparent !important;
-    color: var(--rb-neutral-title-1, #192945) !important;
-    font-size: 12px;
-  }
-  .ant-input-prefix {
-    margin-right: 6px;
-  }
-  height: 38px !important;
-  padding: 0 12px !important;
-  border-radius: 6px !important;
-  input::placeholder {
-    color: var(--r-neutral-foot, #6a7587) !important;
-  }
-  &:hover {
-    border-color: var(--r-blue-default, #7084ff) !important;
-  }
-  border-color: var(--r-neutral-line, #d3d8e0) !important;
-`;
 
 interface CoinDropdownProps {
   coin: string;
@@ -70,18 +43,19 @@ type SortField =
   | 'openInterest';
 type SortOrder = 'asc' | 'desc';
 
+interface MarketRowData {
+  items: MarketData[];
+  favoritedCoins: string[];
+  lastFavoritedIndex: number;
+  onSelectCoin: (coin: string) => void;
+  onToggleFavorite: (coinName: string, e: React.MouseEvent) => void;
+  setDropdownVisible: (visible: boolean) => void;
+  setSearchText: (text: string) => void;
+}
+
 interface MarketRowProps {
   index: number;
-  style: CSSProperties;
-  data: {
-    items: MarketData[];
-    favoritedCoins: string[];
-    lastFavoritedIndex: number;
-    onSelectCoin: (coin: string) => void;
-    onToggleFavorite: (coinName: string, e: React.MouseEvent) => void;
-    setDropdownVisible: (visible: boolean) => void;
-    setSearchText: (text: string) => void;
-  };
+  data: MarketRowData;
 }
 
 const calculateChangeValue = (item: MarketData) => {
@@ -100,7 +74,7 @@ const calculateChange = (item: MarketData) => {
 };
 
 const MarketRowComponent = memo(
-  ({ index, style, data }: MarketRowProps) => {
+  ({ index, data }: MarketRowProps) => {
     const {
       items,
       favoritedCoins,
@@ -120,8 +94,8 @@ const MarketRowComponent = memo(
 
     return (
       <div
-        style={style}
         className={clsx(
+          'h-[38px]',
           isLastFavorited && 'border-b border-solid border-rb-neutral-line'
         )}
       >
@@ -243,6 +217,12 @@ const MarketRowComponent = memo(
   }
 );
 
+const renderMarketRow = (
+  index: number,
+  _item: MarketData,
+  context: MarketRowData
+) => <MarketRowComponent index={index} data={context} />;
+
 export const CoinDropdown: React.FC<CoinDropdownProps> = ({
   coin,
   onSelectCoin,
@@ -258,7 +238,7 @@ export const CoinDropdown: React.FC<CoinDropdownProps> = ({
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<InputRef | null>(null);
-  const listRef = useRef<FixedSizeList>(null);
+  const listRef = useRef<VirtuosoHandle>(null);
   const {
     marketData,
     favoritedCoins,
@@ -274,7 +254,7 @@ export const CoinDropdown: React.FC<CoinDropdownProps> = ({
       setSearchText('');
       // Reset virtual list scroll position
       setTimeout(() => {
-        listRef.current?.scrollTo(0);
+        listRef.current?.scrollTo({ top: 0 });
         searchInputRef.current?.focus();
       }, 0);
     }
@@ -429,7 +409,7 @@ export const CoinDropdown: React.FC<CoinDropdownProps> = ({
   }, [sortedAndFilteredData, favoritedCoins]);
 
   // Memoized item data to prevent unnecessary re-renders
-  const itemData = useMemo(
+  const itemData = useMemo<MarketRowData>(
     () => ({
       items: sortedAndFilteredData,
       favoritedCoins,
@@ -481,7 +461,8 @@ export const CoinDropdown: React.FC<CoinDropdownProps> = ({
   const dropdownMenu = useMemo(
     () => (
       <div className="bg-rb-neutral-bg-1 rounded-[12px] shadow-lg border border-solid border-rb-neutral-line w-[854px] overflow-hidden flex flex-col p-[12px]">
-        <SearchInput
+        <Input
+          className={styles.searchInput}
           prefix={
             <RcIconSearch
               viewBox="0 0 20 20"
@@ -555,24 +536,20 @@ export const CoinDropdown: React.FC<CoinDropdownProps> = ({
         </div>
 
         <div ref={scrollContainerRef} className="flex-1">
-          <FixedSizeList
+          <Virtuoso
             ref={listRef}
-            width="100%"
-            height={350}
-            itemCount={sortedAndFilteredData.length}
-            itemData={itemData}
-            itemSize={ROW_HEIGHT}
+            style={{ height: 350, width: '100%' }}
             className="trades-container-no-scrollbar"
-          >
-            {MarketRowComponent}
-          </FixedSizeList>
+            data={sortedAndFilteredData}
+            context={itemData}
+            fixedItemHeight={ROW_HEIGHT}
+            itemContent={renderMarketRow}
+          />
         </div>
       </div>
     ),
     [
       sortedAndFilteredData,
-      sortField,
-      sortOrder,
       searchText,
       itemData,
       renderHeaderCell,
@@ -595,11 +572,11 @@ export const CoinDropdown: React.FC<CoinDropdownProps> = ({
         )}
       </div>
       <Dropdown
-        overlay={dropdownMenu}
+        popupRender={() => dropdownMenu}
         // trigger={['click']}
         transitionName=""
-        visible={dropdownVisible}
-        onVisibleChange={setDropdownVisible}
+        open={dropdownVisible}
+        onOpenChange={setDropdownVisible}
         placement="bottomLeft"
       >
         <div className="flex items-center gap-[6px] cursor-pointer transition-colors rounded-[6px]">

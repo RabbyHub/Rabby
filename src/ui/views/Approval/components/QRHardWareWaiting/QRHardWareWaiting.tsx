@@ -2,7 +2,6 @@ import React, { useCallback, useMemo, useState } from 'react';
 import Player from './Player';
 import Reader from './Reader';
 import {
-  CHAINS,
   CHAINS_ENUM,
   EVENTS,
   HARDWARE_KEYRING_TYPES,
@@ -16,11 +15,11 @@ import {
   useCommonPopupView,
   useWallet,
 } from 'ui/utils';
-import { useHistory } from 'react-router-dom';
+
 import { useTranslation } from 'react-i18next';
 import { ApprovalPopupContainer } from '../Popup/ApprovalPopupContainer';
 import { adjustV } from '@/ui/utils/gnosis';
-import { findChain, findChainByEnum } from '@/utils/chain';
+import { findChain } from '@/utils/chain';
 import {
   UnderlineButton as SwitchButton,
   SIGNATURE_METHOD,
@@ -28,7 +27,10 @@ import {
   KeystoneWiredWaiting,
 } from './KeystoneWaiting';
 import clsx from 'clsx';
-import { emitSignComponentAmounted } from '@/utils/signEvent';
+import {
+  emitSignComponentAmounted,
+  isSignFinishedFor,
+} from '@/utils/signEvent';
 
 const KEYSTONE_TYPE = HARDWARE_KEYRING_TYPES.Keystone.type;
 enum QRHARDWARE_STATUS {
@@ -65,7 +67,6 @@ const QRHardWareWaiting = ({ params, account: $account, approvalId }) => {
   const [errorMessage, setErrorMessage] = useState('');
   const [isSignText, setIsSignText] = useState(false);
   const { t } = useTranslation();
-  const history = useHistory();
   const wallet = useWallet();
   const [walletBrandContent, setWalletBrandContent] = useState(
     WALLET_BRAND_CONTENT[WALLET_BRAND_TYPES.KEYSTONE]
@@ -135,6 +136,7 @@ const QRHardWareWaiting = ({ params, account: $account, approvalId }) => {
       }
     );
     eventBus.addEventListener(EVENTS.SIGN_FINISHED, async (data) => {
+      if (!isSignFinishedFor(data, params.signingOperation)) return;
       if (data.success) {
         let sig = data.data;
         try {
@@ -147,12 +149,22 @@ const QRHardWareWaiting = ({ params, account: $account, approvalId }) => {
                 signerAddress: params.account!.address!,
               });
             } else {
-              const sigs = await wallet.getGnosisTransactionSignatures();
+              const sigs = await wallet.getGnosisTransactionSignatures(
+                params.safeTxHash
+              );
               if (sigs.length > 0) {
-                await wallet.gnosisAddConfirmation(account.address, sig);
+                await wallet.gnosisAddConfirmation(
+                  account.address,
+                  sig,
+                  params.safeTxHash
+                );
               } else {
-                await wallet.gnosisAddSignature(account.address, sig);
-                await wallet.postGnosisTransaction();
+                await wallet.gnosisAddSignature(
+                  account.address,
+                  sig,
+                  params.safeTxHash
+                );
+                await wallet.postGnosisTransaction(params.safeTxHash);
               }
             }
           }
@@ -199,7 +211,9 @@ const QRHardWareWaiting = ({ params, account: $account, approvalId }) => {
   }, [signFinishedData, isClickDone]);
 
   const handleCancel = () => {
-    rejectApproval('User rejected the request.');
+    rejectApproval('User rejected the request.', {
+      userCancelled: true,
+    });
   };
   const handleRequestSignature = async () => {
     const approval = await getApproval();
@@ -262,7 +276,7 @@ const QRHardWareWaiting = ({ params, account: $account, approvalId }) => {
       setContent('');
       return;
     }
-  }, [status, errorMessage]);
+  }, [status, errorMessage, t]);
 
   const [hiddenSwitchButton, setHiddenSwitchButton] = useState(false);
   const shouldShowSignatureSwitchButton = useMemo(() => {

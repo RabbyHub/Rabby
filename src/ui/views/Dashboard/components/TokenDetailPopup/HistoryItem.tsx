@@ -1,17 +1,14 @@
-import styled from 'styled-components';
-import { TxDisplayItem, TxHistoryItem } from '@/background/service/openapi';
 import { TokenChange, TxInterAddressExplain } from '@/ui/component';
 import clsx from 'clsx';
 import React from 'react';
 import { sinceTime, openInTab, getUITypeName, getUiType } from 'ui/utils';
 import { ellipsis } from 'ui/utils/address';
-import { CHAINS } from 'consts';
 import { useTranslation } from 'react-i18next';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 import { findChain } from '@/utils/chain';
 import { getTxScanLink } from '@/utils';
-import { DesktopTokenChange } from '@/ui/views/DesktopProfile/components/TransactionsTabPane/DesktopTokenChange';
 import { TxHistoryItemRow } from '@/db/schema/history';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const isDesktop = getUiType().isDesktop;
 type HistoryItemProps = {
@@ -20,14 +17,6 @@ type HistoryItemProps = {
   onClose?: () => void;
   isInDesktopActionModal?: boolean;
 };
-
-const EtherscanLink = styled.div`
-  cursor: pointer;
-  text-decoration: underline;
-  color: var(--r-neutral-foot, #6a7587);
-  font-size: 12px;
-  line-height: 14px;
-`;
 
 export const HistoryItem = ({
   data,
@@ -52,12 +41,13 @@ export const HistoryItem = ({
     <div className={clsx('token-txs-history-card')}>
       <div className="token-txs-history-card-header">
         {isScam && (
-          <TooltipWithMagnetArrow
+          <Tooltip
+            getPopupContainer={getParentPopupContainer}
             title={t('page.transactions.txHistory.scamToolTip')}
-            className="rectangle w-[max-content]"
+            classNames={{ root: 'w-[max-content]' }}
           >
             <div className="tag-scam opacity-50">{t('global.scamTx')}</div>
-          </TooltipWithMagnetArrow>
+          </Tooltip>
         )}
         <div
           className={clsx(
@@ -71,9 +61,12 @@ export const HistoryItem = ({
               {t('page.dashboard.tokenDetail.txFailed')}
             </span>
           )}
-          <EtherscanLink onClick={handleClickTxHash}>
+          <div
+            className="cursor-pointer underline text-r-neutral-foot text-12"
+            onClick={handleClickTxHash}
+          >
             {ellipsis(data.id)}
-          </EtherscanLink>
+          </div>
         </div>
       </div>
       <div

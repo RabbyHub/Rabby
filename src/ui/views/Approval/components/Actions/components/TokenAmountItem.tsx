@@ -3,11 +3,13 @@ import React from 'react';
 import LogoWithText from './LogoWithText';
 import { ReactComponent as IconEditPen } from 'ui/assets/edit-pen-cc.svg';
 import * as Values from './Values';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 import { isNil } from 'lodash';
 import { useTranslation } from 'react-i18next';
 import BigNumber from 'bignumber.js';
 import { ReactComponent as WarningSVG } from '@/ui/assets/warning-1.svg';
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface Props {
   amount: number | string;
@@ -27,9 +29,10 @@ export const TokenAmountItem: React.FC<Props> = ({
   const { t } = useTranslation();
 
   return (
-    <TooltipWithMagnetArrow
-      inApproval
-      overlayClassName="rectangle w-[max-content]"
+    <Tooltip
+      getPopupContainer={getParentPopupContainer}
+      align={APPROVAL_TOOLTIP_ALIGN}
+      classNames={{ root: 'w-[max-content]' }}
       title={
         hideTooltip ? (
           false
@@ -68,13 +71,13 @@ export const TokenAmountItem: React.FC<Props> = ({
               <div
                 className={clsx(
                   'flex flex-1 overflow-hidden',
-                  isExceed && 'text-red-light'
+                  isExceed && 'text-r-red-default'
                 )}
               >
                 <Values.TokenAmount hasTitle={hideTooltip} value={amount} />
               </div>
               {onEdit ? (
-                <span className="text-blue-light text-14 font-medium ml-4 hover:underline">
+                <span className="text-r-blue-default text-14 font-medium ml-4 hover:underline">
                   <IconEditPen className="text-r-blue-default" />
                 </span>
               ) : null}
@@ -86,6 +89,6 @@ export const TokenAmountItem: React.FC<Props> = ({
           }}
         />
       </div>
-    </TooltipWithMagnetArrow>
+    </Tooltip>
   );
 };

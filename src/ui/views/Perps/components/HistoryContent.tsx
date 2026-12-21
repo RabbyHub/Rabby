@@ -1,7 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { useRabbySelector } from '@/ui/store';
 import { HistoryAccountItem, HistoryItem } from './HistoryItem';
-import { Empty } from '@/ui/component';
 import { WsFill } from '@rabby-wallet/hyperliquid-sdk';
 import { useTranslation } from 'react-i18next';
 import { HistoryDetailPopup } from '../popup/HistoryDetailPopup';
@@ -10,7 +9,7 @@ import { ReactComponent as RcIconNoSrc } from '@/ui/assets/perps/IconNoSrc.svg';
 import { ReactComponent as RcIconArrowRight } from '@/ui/assets/dashboard/settings/icon-right-arrow-cc.svg';
 import { AccountHistoryItem, MarketData } from '@/ui/state/perps';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useMemoizedFn } from 'ahooks';
 
 export const HistoryContent: React.FC<{
@@ -19,7 +18,7 @@ export const HistoryContent: React.FC<{
   coin?: string;
 }> = ({ marketData, historyData, coin }) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const [selectedFill, setSelectedFill] = useState<
     (WsFill & { logoUrl: string }) | null
   >(null);
@@ -67,7 +66,7 @@ export const HistoryContent: React.FC<{
           <div
             className="text-13 text-r-neutral-foot flex items-center cursor-pointer"
             onClick={() => {
-              history.push(`/perps/history/${coin}`);
+              navigate(`/perps/history/${coin}`);
             }}
           >
             {t('page.perps.seeMore')}
@@ -131,7 +130,7 @@ export const HistoryContent: React.FC<{
       )}
 
       <HistoryDetailPopup
-        visible={detailVisible}
+        open={detailVisible}
         orderTpOrSl={
           selectedFill?.oid && fillsOrderTpOrSl[selectedFill.oid]
             ? fillsOrderTpOrSl[selectedFill.oid]
@@ -142,7 +141,7 @@ export const HistoryContent: React.FC<{
       />
 
       <HistoryTransferDetailPopup
-        visible={transferDetailVisible}
+        open={transferDetailVisible}
         item={transferItem}
         onCancel={handleCloseTransferDetail}
       />

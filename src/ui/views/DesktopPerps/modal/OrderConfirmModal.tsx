@@ -137,25 +137,31 @@ export const OrderConfirmModal: React.FC<OrderConfirmModalProps> = ({
 
   return (
     <Modal
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
       width={400}
       centered
-      destroyOnClose
+      destroyOnHidden
       closable
       footer={null}
       zIndex={zIndex}
-      bodyStyle={{ padding: 0, maxHeight: 'unset' }}
-      maskStyle={{
-        zIndex,
-        backdropFilter: 'blur(8px)',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+      styles={{
+        body: { padding: 0, maxHeight: 'unset' },
+        mask: {
+          zIndex,
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
       }}
       className={clsx(
         'modal-support-darkmode',
         'desktop-perps-modal-surface',
         'desktop-perps-confirm-modal'
       )}
+      classNames={{
+        container: 'desktop-perps-modal-surface-container',
+        close: 'desktop-perps-modal-surface-close',
+      }}
       closeIcon={
         <RcIconCloseCC className="w-[20px] h-[20px] text-rb-neutral-body" />
       }

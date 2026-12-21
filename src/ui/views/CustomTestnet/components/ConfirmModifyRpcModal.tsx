@@ -1,4 +1,3 @@
-import { TestnetChain } from '@/background/service/customTestnet';
 import { findChain } from '@/utils/chain';
 import { Button, Modal } from 'antd';
 import React, { useMemo } from 'react';
@@ -30,11 +29,13 @@ export const ConfirmModifyRpcModal = ({
   }, [chainId]);
   return (
     <Modal
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
-      bodyStyle={{
-        padding: 0,
-        background: 'var(--r-neutral-bg1, #FFF)',
+      styles={{
+        body: {
+          padding: 0,
+          background: 'var(--r-neutral-bg1, #FFF)',
+        },
       }}
       zIndex={zIndex || 1002}
       style={{

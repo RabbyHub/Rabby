@@ -12,7 +12,6 @@ import { onBroadcastToUI } from '@/ui/utils/broadcastToUI';
 import { isSameAddress } from '@/ui/utils';
 import { useMemoizedFn } from 'ahooks';
 import { Account } from '@/background/service/preference';
-import { AccountScene } from '@/constant/scene-account';
 import { useContactAlias } from '@/ui/state/contactBook';
 
 const useAccountWithAlias = (account: Account | null | undefined) => {

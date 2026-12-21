@@ -17,49 +17,13 @@ import { isSameAccount } from '@/utils/account';
 import { flatten } from 'lodash';
 import { useTranslation } from 'react-i18next';
 import { Virtuoso } from 'react-virtuoso';
-import styled from 'styled-components';
 import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.svg';
 import { ReactComponent as RcIconPinnedFill } from 'ui/assets/icon-pinned-fill.svg';
 import { ReactComponent as RcIconPinned } from 'ui/assets/icon-pinned.svg';
 import ThemeIcon from '../ThemeMode/ThemeIcon';
 import { AccountItem } from './AccountItem';
 import { isSameAddress } from '@/ui/utils';
-
-const Warper = styled.div`
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-
-  .header.header {
-    padding-bottom: 16px;
-    background: var(--r-neutral-bg2, #f2f4f7);
-    flex-shrink: 0;
-    .ant-input-affix-wrapper {
-      border: 1px solid var(--r-neutral-line, rgba(255, 255, 255, 0.1));
-      background: var(--r-neutral-card-1, rgba(255, 255, 255, 0.06));
-      border-radius: 6px;
-      height: 44px;
-      border-width: 1px;
-
-      input::placeholder {
-        color: var(--r-neutral-foot, #6a7587);
-      }
-    }
-
-    .ant-input-affix-wrapper:focus,
-    .ant-input-affix-wrapper-focused {
-      border-color: var(--r-blue-default);
-    }
-  }
-
-  .virtuoso-list {
-    height: 100%;
-    flex: 1;
-    &::-webkit-scrollbar {
-      display: none !important;
-    }
-  }
-`;
+import styles from './AccountSelectorModal.module.css';
 
 interface ChainSelectorModalProps {
   visible: boolean;
@@ -205,26 +169,31 @@ export const AccountSelectorModal = ({
     <>
       <Drawer
         title={title}
-        width="400px"
-        height={height}
+        size={height}
         closable={showClosableIcon && !!title}
         placement={'bottom'}
-        visible={visible}
+        open={visible}
         onClose={handleCancel}
-        className={clsx('custom-popup is-support-darkmode is-new', className)}
+        rootClassName={clsx(
+          'custom-popup is-support-darkmode is-new',
+          className
+        )}
         zIndex={zIndex}
-        destroyOnClose
+        destroyOnHidden
         closeIcon={
           <RcIconCloseCC className="w-[20px] h-[20px] text-r-neutral-foot" />
         }
         getContainer={getContainer}
-        bodyStyle={{
-          paddingBottom: 0,
+        styles={{
+          body: {
+            paddingBottom: 0,
+          },
         }}
       >
-        <Warper>
+        <div className={styles.wrapper}>
           <header className="header">
             <Input
+              classNames={{ root: styles.search }}
               prefix={<img src={IconSearch} />}
               placeholder={t(
                 'component.AccountSelectorModal.searchPlaceholder'
@@ -259,7 +228,10 @@ export const AccountSelectorModal = ({
               const isLast = !next;
 
               return (
-                <>
+                // The group gap is padding on the row, not a margin on the
+                // card: a margin would collapse out of the row box Virtuoso
+                // measures.
+                <div className={isGroupLast ? 'pb-16' : undefined}>
                   <div
                     style={{
                       borderBottom:
@@ -275,7 +247,6 @@ export const AccountSelectorModal = ({
                         ? {
                             borderBottomLeftRadius: 12,
                             borderBottomRightRadius: 12,
-                            marginBottom: 16,
                             borderBottom: 'none',
                           }
                         : {}),
@@ -324,12 +295,12 @@ export const AccountSelectorModal = ({
                     />
                   </div>
                   {isLast ? <div className="h-[8px]"></div> : null}
-                </>
+                </div>
               );
             }}
             increaseViewportBy={100}
           ></Virtuoso>
-        </Warper>
+        </div>
       </Drawer>
     </>
   );

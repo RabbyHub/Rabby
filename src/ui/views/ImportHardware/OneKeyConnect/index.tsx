@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Form, Modal } from 'antd';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { URDecoder } from '@ngraveio/bc-ur';
 import QRCodeReader from 'ui/component/QRCodeReader';
 import { useWallet } from 'ui/utils';
-import './style.less';
+import './style.css';
 import * as Sentry from '@sentry/browser';
 import {
   HARDWARE_KEYRING_TYPES,
@@ -17,11 +17,9 @@ import QRCodeCheckerDetail from 'ui/views/QRCodeCheckerDetail';
 import clsx from 'clsx';
 import Progress from '@/ui/component/Progress';
 import PillsSwitch from '@/ui/component/PillsSwitch';
-import { query2obj } from '@/ui/utils/url';
 import { findEthAccountByMultiAccounts } from './utils';
 import { StrayPageWithButton } from 'ui/component';
 import { ImageCarousel } from './ImageCarousel';
-import { OneKeyBanner } from './OnekeyBanner';
 import { withHardwareImportSelectAddressSource } from '@/ui/views/SelectAddress/route';
 
 const KEYSTONE_TYPE = HARDWARE_KEYRING_TYPES.Keystone.type;
@@ -34,7 +32,7 @@ enum ConnectType {
 
 const OneKeyConnect = () => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   const [form] = Form.useForm();
   const decoder = useRef(new URDecoder());
@@ -42,9 +40,8 @@ const OneKeyConnect = () => {
   const [connectType, setConnectType] = useState<ConnectType>(ConnectType.USB);
   const [scan, setScan] = useState(false);
   const stashKeyringIdRef = useRef<number | null>(null);
-  const { search } = useLocation();
-  const qs = query2obj(search);
-  const isReconnect = !!qs.reconnect;
+  const [searchParams] = useSearchParams();
+  const isReconnect = !!searchParams.get('reconnect');
   const brandInfo = WALLET_BRAND_CONTENT.ONEKEY;
 
   const [progress, setProgress] = useState(0);
@@ -64,7 +61,7 @@ const OneKeyConnect = () => {
         content: t('page.newAddress.unableToImport.description', [brand]),
         okText: t('global.ok'),
         centered: true,
-        maskClosable: true,
+        mask: { closable: true },
         className: 'text-center modal-support-darkmode',
       });
       return false;
@@ -146,22 +143,26 @@ const OneKeyConnect = () => {
       search += `&keyringId=${keyringId}`;
     }
 
-    history.push({
-      pathname: '/import/select-address',
-      state: {
-        keyring: KEYSTONE_TYPE,
-        keyringId,
-        brand: BRAND_TYPES,
+    navigate(
+      {
+        pathname: '/import/select-address',
+        search: withHardwareImportSelectAddressSource(search),
       },
-      search: withHardwareImportSelectAddressSource(search),
-    });
+      {
+        state: {
+          keyring: KEYSTONE_TYPE,
+          keyringId,
+          brand: BRAND_TYPES,
+        },
+      }
+    );
   };
 
   const handleClickBack = () => {
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
     } else {
-      history.replace('/');
+      navigate('/', { replace: true });
     }
   };
 
@@ -186,6 +187,7 @@ const OneKeyConnect = () => {
             );
             if (qrcodeAccounts.length > 0 && allowed) {
               goToSelectAddress(stashKeyringId);
+              return;
             }
           }
           setScan(true);
@@ -197,7 +199,7 @@ const OneKeyConnect = () => {
   }, [connectType]);
 
   const onConnectViaUSB = () => {
-    history.push({
+    navigate({
       pathname: '/request-permission',
       search: isReconnect ? '?type=onekey&reconnect=1' : '?type=onekey',
     });
@@ -309,8 +311,6 @@ const OneKeyConnect = () => {
             />
           </div>
         )}
-
-        <OneKeyBanner className="onekey-banner" />
       </main>
     </StrayPageWithButton>
   );

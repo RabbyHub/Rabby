@@ -1,18 +1,18 @@
 import { IExtractFromPromise } from '@/ui/utils/type';
 import React, { useEffect, useState } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useApproval, useWallet } from 'ui/utils';
 // import { ApprovalUtilsProvider } from './hooks/useApprovalUtils';
 
 import clsx from 'clsx';
 import Connect from '.';
 import { ApprovalUtilsProvider } from '../../hooks/useApprovalUtils';
-import '../../style.less';
+import '../../style.css';
 
 export const ConnectApproval: React.FC<{
   className?: string;
 }> = ({ className }) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   // const [account, setAccount] = useState('');
   const wallet = useWallet();
   const [getApproval] = useApproval(null);
@@ -25,7 +25,7 @@ export const ConnectApproval: React.FC<{
   const init = async () => {
     const approval = await getApproval();
     if (!approval) {
-      history.replace('/');
+      navigate('/', { replace: true });
       return null;
     }
     setApproval(approval);

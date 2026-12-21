@@ -1,6 +1,4 @@
-import dayjs from 'dayjs';
-import { groupBy } from 'lodash';
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useGnosisSafeInfo } from '@/ui/hooks/useGnosisSafeInfo';
@@ -22,13 +20,6 @@ interface TransactionConfirmationsProps {
   threshold: number;
   owners: string[];
 }
-
-export type ConfirmationProps = {
-  owner: string;
-  type: string;
-  hash: string;
-  signature: string | null;
-};
 
 // todo validate
 const verifyConfirmation = ({
@@ -161,8 +152,8 @@ export const GnosisMessageQueueList = (props: {
         <div className="tx-history__empty">
           {isLoading || loading || isSafeInfoLoading ? (
             <>
-              <LoadingOutlined className="text-24 text-gray-content" />
-              <p className="text-14 text-gray-content mt-12">
+              <LoadingOutlined className="text-24 text-r-neutral-foot" />
+              <p className="text-14 text-r-neutral-foot mt-12">
                 {t('page.safeMessageQueue.loading')}
               </p>
             </>
@@ -179,7 +170,7 @@ export const GnosisMessageQueueList = (props: {
           ) : (
             <>
               <img className="no-data" src="./images/nodata-tx.png" />
-              <p className="text-14 text-gray-content mt-8">
+              <p className="text-14 text-r-neutral-foot mt-8">
                 {t('page.safeMessageQueue.noData')}
               </p>
             </>

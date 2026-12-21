@@ -1,12 +1,12 @@
 import { setPopupIcon } from './../../utils/index';
-import { CHAINS_ENUM, CHAINS } from 'consts';
+import { CHAINS_ENUM } from 'consts';
 import {
   permissionService,
   keyringService,
   preferenceService,
 } from 'background/service';
 import providerController from './controller';
-import { findChainByEnum } from '@/utils/chain';
+import { findChainByEnum, getEthChain } from '@/utils/chain';
 import { appIsDev, isManifestV3 } from '@/utils/env';
 import browser from 'webextension-polyfill';
 import wallet from '../wallet';
@@ -61,7 +61,7 @@ const getProviderState = async (req) => {
       console.warn(
         `[internalMethod::getProviderState] chain ${chainEnum} not found`
       );
-      chainItem = CHAINS.ETH;
+      chainItem = getEthChain();
     }
   }
 

@@ -57,7 +57,7 @@ export const GasAccountCurrentAddress = ({
               className={clsx(
                 'w-[14px] h-[14px] ml-4 text-14  cursor-pointer relative top-1'
               )}
-              checkedClassName={clsx('text-[#00C087]')}
+              checkedClassName={clsx('text-r-green-default')}
             />
           </div>
         </div>
@@ -80,7 +80,7 @@ export const GasAccountCurrentAddress = ({
         className={clsx(
           'w-[14px] h-[14px] ml-4 text-14  cursor-pointer relative top-1'
         )}
-        checkedClassName={clsx('text-[#00C087]')}
+        checkedClassName={clsx('text-r-green-default')}
       />
     </div>
   );
@@ -128,13 +128,15 @@ export const GasAccountLoginPopup = (props: PopupProps) => {
   return (
     <Popup
       placement="bottom"
-      height={440}
+      size={440}
       isSupportDarkMode
       isNew
-      bodyStyle={{
-        padding: 0,
+      styles={{
+        body: {
+          padding: 0,
+        },
       }}
-      destroyOnClose
+      destroyOnHidden
       closable
       {...props}
     >

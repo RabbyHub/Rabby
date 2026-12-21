@@ -19,9 +19,13 @@ import eventBus from '@/eventBus';
 import { resemblesETHAddress } from '@/utils';
 import { ProviderRequest } from './type';
 import * as Sentry from '@sentry/browser';
-import { addHexPrefix, intToHex, stripHexPrefix } from '@ethereumjs/util';
+import { intToHex, isHexString } from '@ethereumjs/util';
+import { normalizeSignText } from '@/utils/signText';
 import { findChain } from '@/utils/chain';
-import { waitSignComponentAmounted } from '@/utils/signEvent';
+import {
+  createSigningOperation,
+  waitSignComponentAmounted,
+} from '@/utils/signEvent';
 import { gnosisController } from './gnosisController';
 import { bgRetryTxMethods } from '@/background/utils/errorTxRetry';
 import { hexToNumber } from 'viem';
@@ -38,6 +42,7 @@ import {
 } from '@/background/service/signTxPreparation';
 import { v4 as uuidv4 } from 'uuid';
 import { isSigningCarrierReported, takeSigningCarrier } from '@/utils/sentry';
+import { isUserCancelledSigningError } from '@/background/utils/signingCancellation';
 
 const isSignApproval = (type: string) => {
   const SIGN_APPROVALS = ['SignText', 'SignTypedData', 'SignTx'];
@@ -51,6 +56,37 @@ const getScreenAvailHeight = async () => {
   return 1000;
 };
 
+const normalizeDappSignTx = (params: unknown): Tx => {
+  const tx = Array.isArray(params) ? params[0] : undefined;
+  if (typeof tx?.from !== 'string') {
+    throw ethErrors.rpc.invalidParams('Invalid transaction parameters');
+  }
+
+  const { value } = tx;
+  if (value != null && typeof value !== 'string' && typeof value !== 'number') {
+    throw ethErrors.rpc.invalidParams('Invalid transaction value');
+  }
+
+  let normalizedTx: Tx;
+  try {
+    normalizedTx = normalizeTxParams(tx, true);
+  } catch {
+    throw ethErrors.rpc.invalidParams('Invalid transaction parameters');
+  }
+
+  if ('value' in tx) {
+    const normalizedValue = normalizedTx.value;
+    if (typeof normalizedValue !== 'string' || !isHexString(normalizedValue)) {
+      throw ethErrors.rpc.invalidParams('Invalid transaction value');
+    }
+    // Legacy transactions can use an empty hex value to represent zero.
+    normalizedTx.value =
+      normalizedValue === '0x' ? '0x0' : normalizedValue.toLowerCase();
+  }
+
+  return normalizedTx;
+};
+
 const flow = new PromiseFlow<{
   request: ProviderRequest & {
     session: Exclude<ProviderRequest, void>;
@@ -58,13 +94,13 @@ const flow = new PromiseFlow<{
   mapMethod: string;
   controllerMethod: (...args: any[]) => any;
   approvalRes: any;
+  normalizedDappTx?: Tx;
 }>();
 const flowContext = flow
   .use(async (ctx, next) => {
     // check method
-    const {
-      data: { method },
-    } = ctx.request;
+    const { data, session } = ctx.request;
+    const { method } = data;
     ctx.mapMethod = underline2Camelcase(method);
     if (Reflect.getMetadata('PRIVATE', providerController, ctx.mapMethod)) {
       // Reject when dapp try to call private controller function
@@ -86,6 +122,24 @@ const flowContext = flow
       });
     }
     ctx.controllerMethod = controllerMethod;
+
+    if (
+      ctx.mapMethod === 'ethSendTransaction' &&
+      session &&
+      !session.isFromRabby &&
+      session.origin !== INTERNAL_REQUEST_ORIGIN
+    ) {
+      const normalizedTx = normalizeDappSignTx(data.params);
+      ctx.normalizedDappTx = normalizedTx;
+      const [tx, ...otherParams] = data.params;
+      if ('value' in tx) {
+        // Use the same amount for preparation, approval, and signing.
+        ctx.request.data = {
+          ...data,
+          params: [{ ...tx, value: normalizedTx.value }, ...otherParams],
+        };
+      }
+    }
 
     return next();
   })
@@ -237,12 +291,7 @@ const flowContext = flow
         from = second;
         message = first;
       }
-      const hexReg = /^[0-9A-Fa-f]+$/gu;
-      const stripped = stripHexPrefix(message);
-      if (stripped.match(hexReg)) {
-        message = addHexPrefix(stripped);
-      }
-      ctx.request.data.params[0] = message;
+      ctx.request.data.params[0] = normalizeSignText(message);
       ctx.request.data.params[1] = from;
     }
     if (approvalType && (!condition || !condition(ctx.request))) {
@@ -263,22 +312,20 @@ const flowContext = flow
       // `params` is not always a tx array - wallet_watchAsset passes an object,
       // so params[0] must only be read on the SignTx path.
       const signTx = approvalType === 'SignTx' ? params[0] : undefined;
-      // SignTx renders and signs the dapp-normalized tx, so the preparation
-      // has to read its intent flags from that same copy - reading them off
-      // the raw dapp params lets a dapp set isSpeedUp/isSend and steer the
-      // prepared nonce and gas level. Normalizing can throw on malformed
-      // numeric input; that must only skip the preparation, never reject the
-      // approval the user would otherwise see.
-      let normalizedSignTx: (Tx & Record<string, any>) | undefined;
-      try {
-        normalizedSignTx = signTx
-          ? (normalizeTxParams(
-              { ...signTx },
-              !isFromRabby && origin !== INTERNAL_REQUEST_ORIGIN
-            ) as Tx & Record<string, any>)
-          : undefined;
-      } catch (e) {
-        Sentry.captureException(e);
+      let normalizedSignTx: (Tx & Record<string, any>) | undefined =
+        ctx.normalizedDappTx;
+      if (normalizedSignTx) {
+        // The connected chain may have been filled in after dApp validation.
+        normalizedSignTx = { ...normalizedSignTx, chainId: signTx.chainId };
+      } else if (signTx) {
+        try {
+          normalizedSignTx = normalizeTxParams(
+            signTx,
+            !isFromRabby && origin !== INTERNAL_REQUEST_ORIGIN
+          );
+        } catch (e) {
+          Sentry.captureException(e);
+        }
       }
       const hasEip7702Authorization = Boolean(
         (Array.isArray(signTx?.authorizationList) &&
@@ -368,6 +415,7 @@ const flowContext = flow
                   gasLimit: normalizedSignTx.gasLimit,
                 }),
                 origin,
+                ga: approvalCtx?.ga,
                 address: preparationAddress,
                 chainId: Number(signTx.chainId),
                 support1559:
@@ -389,6 +437,26 @@ const flowContext = flow
         );
 
         ctx.approvalRes = await approvalPromise;
+        const account = ctx.request.account;
+        if (
+          isSignApproval(approvalType) &&
+          account?.type === KEYRING_CLASS.HARDWARE.ONEKEY
+        ) {
+          const approved = ctx.approvalRes;
+          const address = account.address.toLowerCase();
+          if (
+            approved?.uiRequestComponent !== 'CommonWaiting' ||
+            approved.type !== account.type ||
+            approved.address?.toLowerCase() !== address ||
+            approved.$account?.type !== account.type ||
+            approved.$account?.address?.toLowerCase() !== address ||
+            approved.isGnosis
+          ) {
+            throw ethErrors.provider.userRejectedRequest(
+              'OneKey signing approval does not match the requested account.'
+            );
+          }
+        }
       } finally {
         if (signTxPreparationId) {
           cancelSignTxPreparation(signTxPreparationId);
@@ -409,29 +477,59 @@ const flowContext = flow
     // process request
     const [approvalType] =
       Reflect.getMetadata('APPROVAL', providerController, mapMethod) || [];
-    const { uiRequestComponent, ...rest } = approvalRes || {};
     const {
       session: { origin },
     } = request;
+    const signingOperation = isSignApproval(approvalType)
+      ? approvalRes?.signingOperation ||
+        createSigningOperation({
+          id: uuidv4(),
+          origin,
+          account: request.account!,
+          method: request.data.method,
+          params: request.data.params,
+        })
+      : undefined;
+    // Completed Safe message approvals are signature strings. Keep signing
+    // metadata separate so the controller receives the original result.
+    const { uiRequestComponent, ...rest } = approvalRes || {};
+
+    const oneKeyWaiting =
+      uiRequestComponent === 'CommonWaiting' &&
+      rest.type === KEYRING_CLASS.HARDWARE.ONEKEY;
+    const waiting = oneKeyWaiting ? new AbortController() : undefined;
+    // Capture the instance while the account is present. A later approval
+    // may be using a different keyring by the time the user dismisses this one.
+    const waitingKeyring = oneKeyWaiting
+      ? await keyringService.getKeyringForAccount(rest.address, rest.type)
+      : undefined;
+    if (oneKeyWaiting && !keyringService.keyrings.includes(waitingKeyring)) {
+      throw ethErrors.provider.userRejectedRequest(
+        'OneKey account is no longer available.'
+      );
+    }
+    let waitingId: string | undefined;
+    let activeAttempts = 0;
 
     const createRequestDeferFn = (
       originApprovalRes: typeof approvalRes
     ) => async (isRetry = false) =>
       new Promise((resolve, reject) => {
-        let waitSignComponentPromise = Promise.resolve();
-
-        if (isSignApproval(approvalType) && uiRequestComponent) {
-          waitSignComponentPromise = waitSignComponentAmounted();
-        }
-
-        // if (approvalRes?.isGnosis && !approvalRes.safeMessage) {
-        //   return resolve(undefined);
-        // }
         if (originApprovalRes?.isGnosis) {
           return resolve(undefined);
         }
+        const waitSignComponentPromise =
+          isSignApproval(approvalType) && uiRequestComponent
+            ? waitSignComponentAmounted(
+                waiting?.signal,
+                waiting ? (id) => !!id && id === waitingId : undefined
+              )
+            : Promise.resolve();
 
-        return waitSignComponentPromise.then(() => {
+        const task = waitSignComponentPromise.then(() => {
+          if (waiting?.signal.aborted) {
+            throw ethErrors.provider.userRejectedRequest();
+          }
           let _approvalRes = originApprovalRes;
 
           if (
@@ -489,6 +587,7 @@ const flowContext = flow
             }
           }
 
+          activeAttempts++;
           return Promise.resolve(
             ctx.controllerMethod.call(providerController, {
               ...request,
@@ -496,12 +595,16 @@ const flowContext = flow
             })
           )
             .then((result) => {
+              if (waiting?.signal.aborted)
+                throw ethErrors.provider.userRejectedRequest();
               if (isSignApproval(approvalType)) {
                 eventBus.emit(EVENTS.broadcastToUI, {
                   method: EVENTS.SIGN_FINISHED,
                   params: {
                     success: true,
                     data: result,
+                    signingOperation,
+                    ...(waitingId && { approvalId: waitingId }),
                   },
                 });
               }
@@ -509,15 +612,21 @@ const flowContext = flow
             })
             .then(resolve)
             .catch((e: any) => {
+              if (waiting?.signal.aborted) {
+                reject(e);
+                return;
+              }
               console.error(e);
               const payload = {
                 method: EVENTS.SIGN_FINISHED,
                 params: {
                   success: false,
                   errorMsg: e?.message || JSON.stringify(e),
+                  signingOperation,
+                  ...(waitingId && { approvalId: waitingId }),
                 },
               };
-              if (e.method) {
+              if (e.method && !waitingId) {
                 payload.method = e.method;
                 payload.params = e.message;
               }
@@ -528,8 +637,8 @@ const flowContext = flow
                   Sentry.captureException(signingCarrier);
                 }
               } else if (
-                !isSignApproval(approvalType) ||
-                (e && typeof e === 'object')
+                !isUserCancelledSigningError(e) &&
+                (!isSignApproval(approvalType) || (e && typeof e === 'object'))
               ) {
                 Sentry.captureException(e);
               }
@@ -537,30 +646,53 @@ const flowContext = flow
                 eventBus.emit(EVENTS.broadcastToUI, payload);
               }
               reject(e);
+            })
+            .finally(() => {
+              activeAttempts--;
             });
         });
+        void task.catch(reject);
       });
 
     const requestDeferFn = createRequestDeferFn(approvalRes);
 
-    if (!approvalRes?.isGnosis) {
+    // resendSign() re-runs this from a waiting component, so only a request
+    // that hands off to one may become the retry target. Every request ends
+    // up here, including a dapp polling eth_chainId or eth_accounts while the
+    // user is still signing: letting those replace it makes "Retry" re-run
+    // the poll instead of the signature. Safe owner signing registers its own.
+    if (uiRequestComponent && !approvalRes?.isGnosis) {
       notificationService.setCurrentRequestDeferFn(requestDeferFn);
     }
     const requestDefer = requestDeferFn();
+    if (waiting) {
+      // The approval owns the result. Cancelling it also rejects the device task.
+      void requestDefer.catch(() => undefined);
+    }
     async function requestApprovalLoop({
       uiRequestComponent,
       $account,
       ...rest
     }) {
       ctx.request.requestedApproval = true;
-      const res = await notificationService.requestApproval({
-        approvalComponent: uiRequestComponent,
-        params: rest,
-        account: $account,
-        origin,
-        approvalType,
-        isUnshift: true,
-      });
+      const res = await notificationService.requestApproval(
+        {
+          approvalComponent: uiRequestComponent,
+          params: rest,
+          account: $account,
+          origin,
+          approvalType,
+          isUnshift: true,
+        },
+        undefined,
+        waiting
+          ? {
+              onCurrent: ({ id, component }) => {
+                if (component === 'CommonWaiting') waitingId = id;
+              },
+            }
+          : undefined
+      );
       if (res?.uiRequestComponent) {
         return await requestApprovalLoop(res);
       } else {
@@ -570,7 +702,31 @@ const flowContext = flow
 
     if (uiRequestComponent) {
       ctx.request.requestedApproval = true;
-      const result = await requestApprovalLoop({ uiRequestComponent, ...rest });
+      let result;
+      try {
+        result = await requestApprovalLoop({
+          uiRequestComponent,
+          ...rest,
+          signingOperation,
+        });
+      } catch (error) {
+        if (waitingKeyring && keyringService.isUnlocked()) {
+          if (activeAttempts) {
+            void Promise.resolve(waitingKeyring.cancel()).catch(console.error);
+          } else if (rest.isGnosis) {
+            // Safe owner signatures are initiated by signTypedDataWithUI.
+            void Promise.resolve(waitingKeyring.cancelPendingWork()).catch(
+              console.error
+            );
+          }
+        }
+        throw error;
+      } finally {
+        waiting?.abort();
+        // The retry target re-runs an approved request, so it must not
+        // outlive the waiting component it was registered for.
+        notificationService.clearCurrentRequestDeferFn();
+      }
       if (rest?.safeMessage) {
         const safeMessage: {
           safeAddress: string;

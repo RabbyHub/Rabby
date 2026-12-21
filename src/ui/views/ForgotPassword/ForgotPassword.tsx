@@ -5,13 +5,12 @@ import { CommonEntry } from './CommonEntry';
 import { ResetConfirm } from './ResetConfirm';
 import { PasswordCard } from '../NewUserImport/PasswordCard';
 import { ResetTip } from './ResetTip';
-import { useHistory } from 'react-router-dom';
+
 import { ResetSuccess } from './ResetSuccess';
 import { message } from 'antd';
 import { cleanupBiometricCredential } from '@/ui/utils/biometric';
 
 export const ForgotPassword = () => {
-  const history = useHistory();
   const wallet = useWallet();
   // seed phrase, private key, etc.
   const [hasEncryptedKeyringData, setHasEncryptedKeyringData] = React.useState(
@@ -52,14 +51,14 @@ export const ForgotPassword = () => {
       await wallet.resetBooted();
     }
     handleSetStep('reset-tip');
-  }, [hasUnencryptedKeyringData, handleSetStep]);
+  }, [hasUnencryptedKeyringData, handleSetStep, wallet]);
   const onRestTipNext = React.useCallback(() => {
     if (hasUnencryptedKeyringData) {
       handleSetStep('reset-password');
     } else {
       wallet.tryOpenOrActiveUserGuide();
     }
-  }, [handleSetStep, hasUnencryptedKeyringData]);
+  }, [handleSetStep, hasUnencryptedKeyringData, wallet]);
   const onPasswordSubmit = React.useCallback(
     async (password: string) => {
       try {
@@ -83,7 +82,7 @@ export const ForgotPassword = () => {
         message.error(e.message);
       }
     },
-    [handleSetStep]
+    [handleSetStep, wallet]
   );
   const onResultSuccessNext = React.useCallback(() => {
     window.close();
@@ -102,13 +101,13 @@ export const ForgotPassword = () => {
     return () => {
       Browser.runtime.onMessage.removeListener(handleWindowClose);
     };
-  }, []);
+  }, [wallet]);
 
   React.useEffect(() => {
     wallet.hasEncryptedKeyringData().then(setHasEncryptedKeyringData);
     wallet.hasUnencryptedKeyringData().then(setHasUnencryptedKeyringData);
     wallet.getUnencryptedKeyringTypes().then(setKeyringTypes);
-  }, []);
+  }, [wallet]);
 
   return (
     <>

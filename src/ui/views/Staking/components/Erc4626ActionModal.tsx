@@ -40,7 +40,7 @@ import {
   getStakingMainTxHash,
   readStakingContract,
 } from '../utils/tx';
-import './actionModal.less';
+import './actionModal.css';
 
 type Erc4626Action = 'deposit' | 'withdraw';
 
@@ -411,7 +411,7 @@ export const Erc4626ActionModal = ({
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       title={
         <ActionPopupTitle
           title={actionLabel}
@@ -421,7 +421,7 @@ export const Erc4626ActionModal = ({
         />
       }
       onCancel={resetAndCancel}
-      height={action === 'withdraw' ? 408 : 258}
+      size={action === 'withdraw' ? 408 : 258}
       closable={false}
       isNew
       isSupportDarkMode

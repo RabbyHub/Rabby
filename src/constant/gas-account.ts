@@ -1,4 +1,4 @@
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 
 export const L2_DEPOSIT_ADDRESS_MAP: Record<string, string> = {
   [CHAINS_ENUM.ETH]: '0x205e94337bc61657b4b698046c3c2c5c1d2fb8f1',
@@ -19,3 +19,6 @@ export const GAS_ACCOUNT_WITHDRAWED_ADDRESSES = [
 
 export const GAS_ACCOUNT_RECEIVED_ADDRESS =
   '0x91604f590d66ace8975eed6bd16cf55647d1c499';
+
+export const GAS_ACCOUNT_BRIDGE_COLLECTION_ADDRESS =
+  '0xbdee5970d0da1e8fbdd083371d734b0645078c0f';

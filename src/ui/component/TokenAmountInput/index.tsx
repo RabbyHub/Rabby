@@ -1,12 +1,12 @@
 /* eslint "react-hooks/exhaustive-deps": ["error"] */
 /* eslint-enable react-hooks/exhaustive-deps */
-import { useSearchTestnetToken } from '@/ui/hooks/useSearchTestnetToken';
-import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
+import { useRabbySelector } from '@/ui/store';
 import { useTokens } from '@/ui/utils/portfolio/token';
 import { findChain, findChainByEnum, findChainByServerID } from '@/utils/chain';
 import { DrawerProps, Input, InputRef, Modal, Skeleton } from 'antd';
 import { TokenItem } from 'background/service/openapi';
 import clsx from 'clsx';
+import { cn } from '@/ui/utils/cn';
 import uniqBy from 'lodash/uniqBy';
 import React, {
   useCallback,
@@ -22,23 +22,24 @@ import { formatUsdValue, useWallet } from 'ui/utils';
 import { abstractTokenToTokenItem, getTokenSymbol } from 'ui/utils/token';
 import TokenSelector, { TokenSelectorProps } from '../TokenSelector';
 import TokenWithChain from '../TokenWithChain';
-import './style.less';
+import './style.css';
 import { normalizeInputNumber } from '@/constant/regexp';
 import { SendMaxButton } from '@/ui/views/SendToken/components/MaxButton';
 import { useTranslation } from 'react-i18next';
 import { ReactComponent as RcIconWalletCC } from '@/ui/assets/swap/wallet-cc.svg';
 import { ReactComponent as RcArrowDown } from './icons/arrow-down.svg';
 import { ReactComponent as RcIconAmountModeSwitch } from '@/ui/assets/send-token/amount-mode-switch.svg';
-import styled from 'styled-components';
+import styles from './index.module.css';
 import { RiskWarningTitle } from '../RiskWarningTitle';
 import BigNumber from 'bignumber.js';
 import { ChainSelectorInSend } from '@/ui/views/SendToken/components/ChainSelectorInSend';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { concatAndSort } from '@/ui/utils/portfolio/tokenUtils';
 import {
   AutoSizeAmountInput,
   AmountInputOverflowPosition,
 } from '../AutoSizeAmountInput';
+import { useShallow } from 'zustand/react/shallow';
 
 interface TokenAmountInputProps {
   token: TokenItem | null;
@@ -80,36 +81,6 @@ const DEFAULT_EXCLUDE_TOKENS: TokenItem['id'][] = [];
 const AMOUNT_MAX_FONT_SIZE = 28;
 const AMOUNT_MIN_FONT_SIZE = 18;
 const AMOUNT_FONT_SIZE_STEP = 2;
-
-const StyledInput = styled(Input)<{
-  $fontSize: number;
-  $hasDisplayText?: boolean;
-}>`
-  color: var(--r-neutral-title1, #192945);
-  font-size: ${({ $fontSize }) => $fontSize}px !important;
-  font-style: normal;
-  font-weight: 700;
-  line-height: 36px;
-  background: transparent !important;
-  min-width: 0;
-  flex: 1;
-  padding-left: 0;
-  padding-right: 0;
-  &::placeholder {
-    color: ${({ $hasDisplayText }) =>
-      $hasDisplayText ? 'transparent' : 'var(--r-neutral-foot, #6a7587)'};
-    font-size: ${({ $fontSize }) => $fontSize}px !important;
-    font-style: normal;
-    font-weight: 700;
-    line-height: 36px;
-  }
-
-  &::-webkit-inner-spin-button,
-  &::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-`;
 
 function getDefaultSelectorChainId(
   chainServerId: Chain['serverId'] | undefined,
@@ -155,9 +126,11 @@ const TokenAmountInput = ({
   const [updateNonce, setUpdateNonce] = useState(0);
   const [tokenSelectorVisible, setTokenSelectorVisible] = useState(false);
   const selectorOpened = useRef(false);
-  const { currentAccount } = useRabbySelector((s) => ({
-    currentAccount: s.account.currentAccount,
-  }));
+  const { currentAccount } = useRabbySelector(
+    useShallow((s) => ({
+      currentAccount: s.account.currentAccount,
+    }))
+  );
   const wallet = useWallet();
   const [keyword, setKeyword] = useState('');
   const [lpTokenMode, setLpTokenMode] = useState(false);
@@ -265,7 +238,7 @@ const TokenAmountInput = ({
           okText: t('global.proceedButton'),
           cancelText: t('global.cancelButton'),
           cancelButtonProps: {
-            type: 'ghost',
+            ghost: true,
             className: 'text-r-blue-default border-r-blue-default',
           },
           onOk() {
@@ -460,15 +433,23 @@ const TokenAmountInput = ({
                     {displayValueText}
                   </span>
                 )}
-                <StyledInput
+                <Input
                   ref={tokenInputRef}
                   placeholder={displayValueText ? '' : '0'}
-                  $fontSize={amountFontSize}
-                  $hasDisplayText={!!displayValueText}
-                  className={clsx(
+                  style={
+                    {
+                      '--amount-font-size': `${amountFontSize}px`,
+                    } as React.CSSProperties
+                  }
+                  className={cn(
+                    styles.amountInput,
+                    displayValueText
+                      ? styles.placeholderTransparent
+                      : styles.placeholderFoot,
                     'h-[36px]',
                     insufficientError && 'text-rabby-red-default'
                   )}
+                  classNames={{ input: 'token-amount-input__input' }}
                   autoFocus
                   value={actualInputValue}
                   size="large"
@@ -488,7 +469,14 @@ const TokenAmountInput = ({
                 className="bg-r-neutral-line w-[24px] h-[24px] rounded-full"
                 size={24}
               />
-              <Skeleton.Input className="bg-r-neutral-line w-[58px] h-[20px] rounded-[2px] ml-[6px] mr-[6px]" />
+              <Skeleton.Input
+                classNames={{
+                  root:
+                    'bg-r-neutral-line w-[58px] h-[20px] rounded-[2px] ml-[6px] mr-[6px]',
+                  content:
+                    'bg-r-neutral-line w-[58px] h-[20px] rounded-[2px] ml-[6px] mr-[6px]',
+                }}
+              />
             </>
           ) : (
             <>

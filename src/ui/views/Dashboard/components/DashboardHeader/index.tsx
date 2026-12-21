@@ -9,8 +9,7 @@ import {
 } from 'consts';
 import React, { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
-import { useInterval } from 'react-use';
+import { useNavigate } from 'react-router';
 import { ReactComponent as RcIconCopy } from 'ui/assets/icon-copy-1.svg';
 import WatchLogo from 'ui/assets/waitcup.svg';
 
@@ -32,8 +31,7 @@ import {
   useGasAccountInfoV2,
   useGasAccountLogin,
 } from '@/ui/views/GasAccount/hooks';
-import { useMemoizedFn } from 'ahooks';
-import styled from 'styled-components';
+import { useMemoizedFn, useInterval } from 'ahooks';
 import { ReactComponent as IconArrowRight } from 'ui/assets/dashboard/arrow-right.svg';
 import { BalanceView, BalanceViewJumpButton } from '../BalanceView/BalanceView';
 import { useHomeBalanceViewOuterPrefetch } from '../BalanceView/useHomeBalanceView';
@@ -49,25 +47,14 @@ import {
   useLatestRepliedFeedbacks,
   useViewingFeedback,
 } from '@/ui/component/ScreenshotContextMenu/hooks';
-
-const Container = styled.div`
-  width: 100%;
-  height: 196px;
-  background: linear-gradient(0deg, #2539b7 0%, #2539b7 100%), #2539b7;
-  position: relative;
-  overflow: hidden;
-  padding: 12px 16px;
-
-  &:has(.balance-view-jump-button-external:hover) .balance-view-card {
-    background: rgba(255, 255, 255, 0.05);
-  }
-`;
+import { trackHomeEntryClick } from '../../trackHomeEntryClick';
+import styles from './index.module.css';
 
 export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
   onSettingClick,
 }) => {
   const showUpdateBadge = useExtensionUpdateBadge();
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
 
   const currentAccount = useCurrentAccount();
@@ -103,7 +90,8 @@ export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
   );
 
   const handleSwitchAddress = useMemoizedFn(() => {
-    history.push('/switch-address');
+    trackHomeEntryClick('wallet_selector');
+    navigate('/switch-address');
   });
 
   const brandIcon = useWalletConnectIcon(currentAccount);
@@ -114,12 +102,13 @@ export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
   const onClickOpenInDesktop = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
+    trackHomeEntryClick('balance_web_entry');
     wallet.openInDesktop('/desktop/profile');
     window.close();
   };
 
   return (
-    <Container>
+    <div className={styles.container}>
       {currentAccount && (
         <div className={clsx('flex mb-[8px] items-center gap-[24px] relative')}>
           <div className="min-w-0 flex items-center gap-[4px]">
@@ -168,6 +157,7 @@ export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
               viewBox="0 0 16 16"
               className="w-[16px] h-[16px] cursor-pointer opacity-60 hover:opacity-80"
               onClick={() => {
+                trackHomeEntryClick('header_address_copy');
                 copyAddress(currentAccount.address);
               }}
             />
@@ -182,7 +172,10 @@ export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
                 'p-[6px] rounded-[5px] cursor-pointer text-r-neutral-title-2 shrink-0',
                 'bg-[rgba(255,255,255,0.05)] hover:bg-[rgba(255,255,255,0.1)]'
               )}
-              onClick={onSettingClick}
+              onClick={() => {
+                trackHomeEntryClick('header_settings');
+                onSettingClick?.();
+              }}
             >
               <div className="relative">
                 <RcIconSettingCC />
@@ -225,8 +218,11 @@ export const DashboardHeader: React.FC<{ onSettingClick?(): void }> = ({
         )
       )}
       {dashboardBalanceCacheInited && <OfflineChainNotify />}
-      <SeedPhraseBackupAlert className="absolute left-0 right-0 bottom-0" />
-    </Container>
+      <SeedPhraseBackupAlert
+        className="absolute left-0 right-0 bottom-0"
+        onBackupClick={() => trackHomeEntryClick('wallet_backup_banner')}
+      />
+    </div>
   );
 };
 
@@ -283,11 +279,11 @@ const FeedbackResponsePopup = ({
     <Popup
       open={visible}
       title={t('component.feedbackPopup.title')}
-      height={'fit-content'}
+      size={'fit-content'}
       closable={false}
       onCancel={finishViewFeedback}
       onClose={finishViewFeedback}
-      bodyStyle={{ padding: '20px 24px 24px 24px' }}
+      styles={{ body: { padding: '20px 24px 24px 24px' } }}
     >
       <div className="flex max-h-[460px] flex-col">
         <div className="relative flex-1 min-h-0 pl-[8px] overflow-auto">
@@ -349,7 +345,7 @@ const FeedbackResponsePopup = ({
 };
 
 const GasAccountEntry = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const pendingHardwareAccount = useRabbySelector(
     (state) => state.gasAccount.pendingHardwareAccount
   );
@@ -389,9 +385,10 @@ const GasAccountEntry = () => {
     (evt: React.MouseEvent<HTMLDivElement>) => {
       evt.preventDefault();
       evt.stopPropagation();
-      history.push('/gas-account');
+      trackHomeEntryClick('header_gas_account');
+      navigate('/gas-account');
     },
-    [history]
+    [navigate]
   );
   const { t } = useTranslation();
 
@@ -399,9 +396,8 @@ const GasAccountEntry = () => {
     <Tooltip
       title={t('page.gasAccount.title')}
       placement="bottom"
-      overlayClassName="rectangle"
       align={{
-        offset: [0, -6],
+        offset: [0, 2],
       }}
     >
       <div

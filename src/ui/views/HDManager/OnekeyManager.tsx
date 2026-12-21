@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  ADVANCED_MODAL_CLASS_NAMES,
   AdvancedSettings,
   DEFAULT_SETTING_DATA,
   SettingData,
@@ -10,18 +11,18 @@ import { HDManagerStateContext, sleep } from './utils';
 import { ReactComponent as RcSettingSVG } from 'ui/assets/setting-outline-cc.svg';
 import { ReactComponent as RcHardwareSVG } from 'ui/assets/import/hardware-cc.svg';
 import { useAsyncRetry } from 'react-use';
-import useModal from 'antd/lib/modal/useModal';
+import useModal from 'antd/es/modal/useModal';
 import * as Sentry from '@sentry/browser';
 import { useTranslation } from 'react-i18next';
 import { Modal as CustomModal } from '@/ui/component';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useWallet } from '@/ui/utils';
 import { HARDWARE_KEYRING_TYPES } from '@/constant';
 
 const ONEKEY_TYPE = HARDWARE_KEYRING_TYPES.Onekey.type;
 
 export const OneKeyManager: React.FC = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
 
   const [loading, setLoading] = React.useState(true);
@@ -46,24 +47,27 @@ export const OneKeyManager: React.FC = () => {
 
   const fetchCurrentAccounts = React.useCallback(async () => {
     setLoading(true);
-    await getCurrentAccounts();
-    setSetting({
-      ...setting,
-      type: HDPathType.BIP44,
-    });
-    setLoading(false);
-  }, []);
+    try {
+      await getCurrentAccounts();
+      setSetting((previous) => ({ ...previous, type: HDPathType.BIP44 }));
+    } finally {
+      setLoading(false);
+    }
+  }, [getCurrentAccounts]);
   const fetchCurrentAccountsRetry = useAsyncRetry(fetchCurrentAccounts);
 
-  const onConfirmAdvanced = React.useCallback(async (data: SettingData) => {
-    setVisibleAdvanced(false);
-    await fetchCurrentAccounts();
-    setSetting({
-      ...data,
-      type: HDPathType.BIP44,
-    });
-    setSelectedAccounts([]);
-  }, []);
+  const onConfirmAdvanced = React.useCallback(
+    async (data: SettingData) => {
+      setVisibleAdvanced(false);
+      await fetchCurrentAccounts();
+      setSetting({
+        ...data,
+        type: HDPathType.BIP44,
+      });
+      setSelectedAccounts([]);
+    },
+    [fetchCurrentAccounts, setSelectedAccounts]
+  );
 
   const [modal, contextHolder] = useModal();
   const { t } = useTranslation();
@@ -87,9 +91,7 @@ export const OneKeyManager: React.FC = () => {
       Sentry.captureException(fetchCurrentAccountsRetry.error);
 
       modal.error({
-        content: t('page.newAddress.hd.trezor.message.disconnected', [
-          'OneKey',
-        ]),
+        content: errMessage,
         okText: t('global.refresh'),
         centered: true,
         onOk() {
@@ -100,13 +102,13 @@ export const OneKeyManager: React.FC = () => {
   }, [fetchCurrentAccountsRetry.loading, fetchCurrentAccountsRetry.error]);
 
   const cleanUpDeviceState = React.useCallback(async () => {
-    await wallet.requestKeyring(ONEKEY_TYPE, 'cleanUp', keyringId);
+    await wallet.requestKeyring(ONEKEY_TYPE, 'cleanUp', keyringId, true);
   }, [wallet, keyringId]);
 
   const openSwitchHD = React.useCallback(async () => {
     await cleanUpDeviceState();
-    history.push('/import/hardware/onekey');
-  }, []);
+    navigate('/import/hardware/onekey');
+  }, [cleanUpDeviceState, navigate]);
 
   return (
     <>
@@ -134,10 +136,11 @@ export const OneKeyManager: React.FC = () => {
       />
 
       <CustomModal
-        destroyOnClose
+        destroyOnHidden
         className="AdvancedModal modal-support-darkmode"
+        classNames={ADVANCED_MODAL_CLASS_NAMES}
         title={t('page.newAddress.hd.customAddressHdPath')}
-        visible={visibleAdvanced}
+        open={visibleAdvanced}
         centered
         width={840}
         footer={[]}

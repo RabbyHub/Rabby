@@ -2,16 +2,8 @@ import { Modal } from 'antd';
 import clsx from 'clsx';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { createGlobalStyle } from 'styled-components';
-
-const GlobalStyle = createGlobalStyle`
-  .small-swap-stop-task-modal {
-    .ant-modal-content {
-      border-radius: 16px;
-      border: none;
-    }
-  }
-`;
+import { useDocumentClass } from '@/ui/hooks/useDocumentClass';
+import styles from './StopTaskModal.module.css';
 
 export const StopTaskModal: React.FC<{
   visible: boolean;
@@ -19,25 +11,27 @@ export const StopTaskModal: React.FC<{
   onStop?: () => void;
 }> = ({ visible, onContinue, onStop }) => {
   const { t } = useTranslation();
+  useDocumentClass(styles.globalActive);
   return (
     <Modal
-      visible={visible}
+      open={visible}
       footer={null}
       width={480}
       centered
-      bodyStyle={{
-        padding: 0,
-      }}
-      maskStyle={{
-        zIndex: 1000,
-        backdropFilter: 'blur(8px)',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+      styles={{
+        body: {
+          padding: 0,
+        },
+        mask: {
+          zIndex: 1000,
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
       }}
       closable={false}
-      destroyOnClose
+      destroyOnHidden
       className="modal-support-darkmode small-swap-stop-task-modal"
     >
-      <GlobalStyle />
       <div className="flex flex-col h-full p-[24px]">
         <header className="mb-[16px]">
           <h3 className="text-[20px] leading-[24px] font-medium text-r-neutral-title-1 text-center m-0">

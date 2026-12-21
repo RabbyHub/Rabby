@@ -1,13 +1,6 @@
 /* eslint "react-hooks/exhaustive-deps": ["error"] */
 /* eslint-enable react-hooks/exhaustive-deps */
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import PQueue from 'p-queue';
 import { isValidAddress } from '@ethereumjs/util';
@@ -22,16 +15,7 @@ import { useDebouncedValue } from './useDebounceValue';
 import { useExchangeStore } from '../state/exchange';
 
 const queue = new PQueue({ intervalCap: 5, concurrency: 5, interval: 1000 });
-
-const waitQueueFinished = (q: PQueue) => {
-  return new Promise((resolve) => {
-    q.on('empty', () => {
-      if (q.pending <= 0) {
-        resolve(null);
-      }
-    });
-  });
-};
+const ADDRESS_CHECK_TIMEOUT = 3000;
 
 export const enum RiskType {
   NEVER_SEND = 1,
@@ -58,16 +42,100 @@ export function sortRisksDesc(a: { type: RiskType }, b: { type: RiskType }) {
 }
 
 export type RiskItem = { type: RiskType; value: string };
-type ForBiddenCheckParams = {
+type ForbiddenCheckParams = {
   user_addr: string;
   id?: string;
   chain_id?: string;
   to_addr: string;
 };
+
+function useTokenDepositWarning(input?: ForbiddenCheckParams) {
+  const wallet = useWallet();
+  const { chain_id, id, user_addr, to_addr } = input || {};
+  const params = useMemo(
+    () =>
+      chain_id && id && user_addr && to_addr
+        ? { chain_id, id, user_addr, to_addr }
+        : null,
+    [chain_id, id, user_addr, to_addr]
+  );
+  const debounced = useDebouncedValue(params, 300);
+  const [result, setResult] = useState<{
+    params: NonNullable<typeof params>;
+    message: string;
+  }>();
+
+  useEffect(() => {
+    if (!debounced) return;
+    let cancelled = false;
+    wallet.openapi
+      .checkTokenDepositForbidden(debounced)
+      .then((res) => {
+        if (!cancelled) {
+          setResult({ params: debounced, message: res?.msg || '' });
+        }
+      })
+      .catch((error) => {
+        console.error('checkTokenDepositForbidden error', error);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [wallet, debounced]);
+
+  // A previous deposit warning would mask the current scam alert during debounce.
+  return result?.params === params ? result.message : '';
+}
+
+function useSpoofingCheck(from: string | undefined, to: string) {
+  const wallet = useWallet();
+  const pair = useMemo(() => {
+    if (
+      !from ||
+      !isValidAddress(from) ||
+      !isValidAddress(to) ||
+      isSameAddress(from, to)
+    ) {
+      return null;
+    }
+    return { from, to };
+  }, [from, to]);
+  const [result, setResult] = useState<{
+    pair: NonNullable<typeof pair>;
+    isSpoofing?: boolean;
+  }>();
+
+  useEffect(() => {
+    if (!pair) return;
+    let finished = false;
+    const finish = (isSpoofing?: boolean) => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      setResult({ pair, isSpoofing });
+    };
+    const timer = setTimeout(() => finish(), ADDRESS_CHECK_TIMEOUT);
+    wallet.openapi.checkSpoofing(pair).then(
+      (res) => finish(res?.is_spoofing),
+      () => finish()
+    );
+    return () => {
+      finished = true;
+      clearTimeout(timer);
+    };
+  }, [wallet, pair]);
+
+  // A new sender or recipient must be pending even before the effect runs.
+  if (!pair) return 'skipped';
+  if (result?.pair !== pair) return 'pending';
+  if (typeof result.isSpoofing !== 'boolean') return 'failed';
+  return result.isSpoofing ? 'spoofing' : 'clear';
+}
+
 export const useAddressRisks = (options: {
   toAddress: string;
   fromAddress?: string;
-  forbiddenCheck?: ForBiddenCheckParams;
+  forbiddenCheck?: ForbiddenCheckParams;
   onLoadFinished?: (/* ctx: { risks: Array<RiskItem> } */) => void;
   editCex?: IExchange | null;
   scene?: 'send-poly' | 'send-nft' | 'send-token';
@@ -75,7 +143,7 @@ export const useAddressRisks = (options: {
   const {
     toAddress,
     fromAddress,
-    forbiddenCheck: input_forbiddenCheck,
+    forbiddenCheck,
     editCex,
     onLoadFinished,
     scene = 'send-poly',
@@ -93,11 +161,15 @@ export const useAddressRisks = (options: {
   const [addressDesc, setAddressDesc] = useState<
     AddrDescResponse['desc'] | undefined
   >();
-  const [forbiddenTip, setForbiddenTip] = useState<string>('');
+  const forbiddenTip = useTokenDepositWarning(forbiddenCheck);
   const [loadingAddrDesc, setLoadingAddrDesc] = useState(true);
   const [hasNoSent, setHasNoSent] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [loadingHasTransfer, setLoadingHasTransfer] = useState(true);
+  const spoofing = useSpoofingCheck(
+    scene === 'send-token' ? fromAddress : undefined,
+    toAddress
+  );
 
   const risks = useMemo(() => {
     const isContract = Object.keys(addressDesc?.contract || {}).length > 0;
@@ -125,7 +197,7 @@ export const useAddressRisks = (options: {
                   ),
           }
         : null,
-      addressDesc?.is_danger || addressDesc?.is_scam
+      addressDesc?.is_danger || addressDesc?.is_scam || spoofing === 'spoofing'
         ? {
             type: RiskType.SCAM_ADDRESS,
             value:
@@ -157,7 +229,7 @@ export const useAddressRisks = (options: {
           }
         : null,
     ].filter((i) => !!i) as { type: RiskType; value: string }[];
-  }, [forbiddenTip, scene, addressDesc, hasNoSent, t]);
+  }, [forbiddenTip, scene, addressDesc, spoofing, hasNoSent, t]);
 
   const myTop10AccountList = useMemo(
     () =>
@@ -176,11 +248,12 @@ export const useAddressRisks = (options: {
     [accountsList]
   );
 
-  const caredAddresses = useMemo(() => {
-    if (fromAddress) return [fromAddress];
-
-    return myTop10AccountList.map((acc) => acc.address);
-  }, [fromAddress, myTop10AccountList]);
+  const caredAddressesKey =
+    fromAddress ||
+    myTop10AccountList
+      .map((acc) => acc.address)
+      .sort()
+      .join(',');
 
   useEffect(() => {
     if (!isValidAddress(toAddress)) {
@@ -200,6 +273,9 @@ export const useAddressRisks = (options: {
   }, [toAddress]);
 
   useEffect(() => {
+    // Drop responses for an address the user has already moved away from, so
+    // they cannot overwrite the description shown for the current one.
+    let cancelled = false;
     (async () => {
       if (!isValidAddress(toAddress)) {
         return;
@@ -208,6 +284,7 @@ export const useAddressRisks = (options: {
       try {
         const addrDescRes = await wallet.openapi.addrDesc(toAddress);
         const cexId = await wallet.getCexId(toAddress);
+        if (cancelled) return;
         if (addrDescRes) {
           if (cexId) {
             const localCexInfo = exchanges.find(
@@ -235,161 +312,65 @@ export const useAddressRisks = (options: {
       } catch (error) {
         /* empty */
       } finally {
-        setLoadingAddrDesc(false);
+        if (!cancelled) {
+          setLoadingAddrDesc(false);
+        }
       }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [toAddress, dispatch, editCex, exchanges, wallet]);
 
-  const memoForbiddenCheck = useMemo(() => {
-    return {
-      chain_id: input_forbiddenCheck?.chain_id,
-      id: input_forbiddenCheck?.id,
-      user_addr: input_forbiddenCheck?.user_addr,
-      to_addr: input_forbiddenCheck?.to_addr,
+  useEffect(() => {
+    if (!caredAddressesKey || !isValidAddress(toAddress)) return;
+
+    setLoadingHasTransfer(true);
+    setHasError(false);
+    let finished = false;
+    const finish = (hasSent: boolean, failed = false) => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      setHasNoSent(!hasSent);
+      setHasError(failed);
+      onLoadFinished?.();
+      setLoadingHasTransfer(false);
     };
-  }, [
-    input_forbiddenCheck?.chain_id,
-    input_forbiddenCheck?.id,
-    input_forbiddenCheck?.user_addr,
-    input_forbiddenCheck?.to_addr,
-  ]);
-  const forbiddenCheck = useDebouncedValue(memoForbiddenCheck, 300);
+    const timer = setTimeout(() => finish(false, true), ADDRESS_CHECK_TIMEOUT);
 
-  const reqForbiddenTip = useCallback(async () => {
-    const allValuesSet =
-      forbiddenCheck?.chain_id &&
-      forbiddenCheck?.to_addr &&
-      forbiddenCheck?.user_addr &&
-      forbiddenCheck?.id;
-    if (allValuesSet) {
-      await wallet.openapi
-        .checkTokenDepositForbidden({
-          chain_id: forbiddenCheck?.chain_id || 'eth',
-          to_addr: forbiddenCheck?.to_addr || '',
-          user_addr: forbiddenCheck?.user_addr || '',
-          id: forbiddenCheck?.id || '',
+    // The queue is shared. Only settle this lookup's tasks, never clear the
+    // pending checks for a new recipient or another mounted form.
+    const checks = caredAddressesKey
+      .split(',')
+      .filter((addr) => !isSameAddress(addr, toAddress))
+      .map((addr) =>
+        queue.add(async () => {
+          if (finished) return;
+          const res = await wallet.openapi.hasTransferAllChain(addr, toAddress);
+          if (res?.has_transfer) finish(true);
         })
-        .then((res) => {
-          setForbiddenTip(res?.msg || '');
-        })
-        .catch((error) => {
-          console.error('checkTokenDepositForbidden error', error);
-          setForbiddenTip('');
-        });
-    } else {
-      setForbiddenTip('');
-    }
-  }, [
-    wallet,
-    forbiddenCheck?.chain_id,
-    forbiddenCheck?.to_addr,
-    forbiddenCheck?.user_addr,
-    forbiddenCheck?.id,
-  ]);
+      );
+    Promise.all(checks).then(
+      () => finish(false),
+      () => finish(false, true)
+    );
+    return () => {
+      finished = true;
+      clearTimeout(timer);
+    };
+  }, [toAddress, caredAddressesKey, onLoadFinished, wallet]);
 
-  useEffect(() => {
-    reqForbiddenTip();
-  }, [reqForbiddenTip]);
-
-  const riskGetRef = useRef({
-    requestKey: '',
-    controller: null as AbortController | null,
-  });
-  useEffect(() => {
-    if (!caredAddresses.length || !isValidAddress(toAddress)) {
-      riskGetRef.current.requestKey = '';
-      if (riskGetRef.current.controller) {
-        riskGetRef.current.controller.abort();
-        riskGetRef.current.controller = null;
-      }
-      queue.clear();
-      return;
-    }
-
-    const caredAddressesKey = caredAddresses
-      .slice()
-      .sort()
-      .map((addr) => addr.toLowerCase())
-      .join(',');
-    const requestKey = `${toAddress.toLowerCase()}|${caredAddressesKey}`;
-
-    if (riskGetRef.current.requestKey === requestKey) {
-      return;
-    }
-
-    riskGetRef.current.requestKey = requestKey;
-    const prevController = riskGetRef.current.controller;
-    if (prevController) prevController.abort();
-
-    riskGetRef.current.controller = new AbortController();
-    const currentController = riskGetRef.current.controller;
-    (async () => {
-      setLoadingHasTransfer(true);
-      setHasError(false);
-      let hasSent = false;
-      let hasError = false;
-      try {
-        const hasAborted = (resolveFunc: any) => {
-          if (currentController.signal.aborted) {
-            resolveFunc();
-            queue.clear();
-            return true;
-          }
-        };
-        const timeoutPromise = new Promise((_, reject) => {
-          setTimeout(() => reject(new Error('timeout')), 3000);
-        });
-        const checkTransferPromise = new Promise<void>((resolve) => {
-          caredAddresses.forEach((addr) => {
-            if (hasAborted(resolve)) return;
-            if (isSameAddress(addr, toAddress)) return;
-            queue.add(async () => {
-              try {
-                if (hasAborted(resolve)) return;
-                if (hasSent || hasError) return;
-                const res = await wallet.openapi.hasTransferAllChain(
-                  addr,
-                  toAddress
-                );
-                if (res?.has_transfer) {
-                  hasSent = true;
-                  queue.clear();
-                  resolve();
-                }
-              } catch (error) {
-                console.error('has_transfer fetch error', error);
-                hasError = true;
-                queue.clear();
-                resolve();
-              }
-            });
-          });
-          waitQueueFinished(queue).then(() => resolve());
-        });
-
-        await Promise.race([checkTransferPromise, timeoutPromise]);
-        setHasNoSent(!hasSent);
-        setHasError(hasError);
-      } catch (error) {
-        console.error('check transfer timeout or error', error);
-        setHasError(true);
-        setHasNoSent(true);
-        queue.clear();
-      } finally {
-        onLoadFinished?.();
-        setLoadingHasTransfer(false);
-      }
-    })();
-  }, [toAddress, caredAddresses, onLoadFinished, wallet]);
-
+  const loading =
+    loadingHasTransfer || loadingAddrDesc || spoofing === 'pending';
   return {
     risks,
     addressDesc,
     hasNoSent,
-    loading: loadingHasTransfer || loadingAddrDesc,
+    loading,
+    spoofingCheckFailed: spoofing === 'failed',
     loadingAddrDesc,
     loadingHasTransfer,
-    hasNotRisk:
-      !risks.length && !loadingHasTransfer && !loadingAddrDesc && !hasError,
+    hasNotRisk: !risks.length && !loading && !hasError && spoofing !== 'failed',
   };
 };

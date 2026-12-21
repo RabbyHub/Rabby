@@ -7,35 +7,17 @@ import { findChainByServerID } from '@/utils/chain';
 type AssetAvatarProps = {
   logo?: string | null;
   size?: number;
-  chain?: string | false;
-  chainIconPosition?: 'tr' | 'br' | 'tl' | 'bl';
+  chain?: string;
   chainSize?: number;
-  style?: React.CSSProperties;
   logoStyle?: React.CSSProperties;
-  innerChainStyle?: React.CSSProperties;
-  className?: string;
-};
-
-const chainPositionStyleMap: Record<
-  NonNullable<AssetAvatarProps['chainIconPosition']>,
-  React.CSSProperties
-> = {
-  tl: { left: -2, top: -2 },
-  bl: { left: -2, bottom: -2 },
-  tr: { right: -2, top: -2 },
-  br: { right: -2, bottom: -2 },
 };
 
 export const AssetAvatar: React.FC<AssetAvatarProps> = ({
   chain,
-  chainIconPosition = 'br',
   logo,
   chainSize = 12,
   size = 28,
-  style,
   logoStyle,
-  innerChainStyle,
-  className,
 }) => {
   const [hasLogoError, setHasLogoError] = React.useState(false);
   const [hasChainLogoError, setHasChainLogoError] = React.useState(false);
@@ -46,13 +28,11 @@ export const AssetAvatar: React.FC<AssetAvatarProps> = ({
 
   return (
     <div
-      className={className}
       style={{
         position: 'relative',
         width: size,
         height: size,
         flexShrink: 0,
-        ...style,
       }}
     >
       <div
@@ -83,7 +63,7 @@ export const AssetAvatar: React.FC<AssetAvatarProps> = ({
       </div>
 
       {chainSrc ? (
-        <Tooltip title={chainInfo?.name} overlayClassName="rectangle">
+        <Tooltip title={chainInfo?.name}>
           <img
             src={chainSrc}
             alt=""
@@ -93,8 +73,8 @@ export const AssetAvatar: React.FC<AssetAvatarProps> = ({
               height: chainSize,
               borderRadius: chainSize / 2,
               backgroundColor: 'var(--r-neutral-bg-2, #ffffff)',
-              ...chainPositionStyleMap[chainIconPosition],
-              ...innerChainStyle,
+              right: -2,
+              bottom: -2,
             }}
             onError={() => {
               setHasChainLogoError(true);

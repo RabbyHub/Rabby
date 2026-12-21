@@ -4,14 +4,16 @@ import React, {
   useState,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
 } from 'react';
 import clsx from 'clsx';
 import BigNumber from 'bignumber.js';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
-import { useAsyncFn, usePrevious } from 'react-use';
+import { useNavigate, useLocation } from 'react-router';
+import { useAsyncFn } from 'react-use';
+import { usePreviousRender } from '@/ui/hooks/usePreviousRender';
 import { Form, message, Modal } from 'antd';
 import abiCoderInst, { AbiCoder } from 'web3-eth-abi';
 import { useMemoizedFn } from 'ahooks';
@@ -29,15 +31,8 @@ import {
   MINIMUM_GAS_LIMIT,
   CAN_ESTIMATE_L1_FEE_CHAINS,
   CAN_NOT_SPECIFY_INTRINSIC_GAS_CHAINS,
-  KEYRING_TYPE,
 } from 'consts';
-import { connectStore, useRabbySelector } from 'ui/store';
-import {
-  getUiType,
-  isSameAddress,
-  openInternalPageInTab,
-  useWallet,
-} from 'ui/utils';
+import { getUiType, isSameAddress, useWallet } from 'ui/utils';
 import { obj2query, query2obj } from 'ui/utils/url';
 import {
   coerceFloat,
@@ -47,19 +42,17 @@ import {
 } from 'ui/utils/number';
 import TokenAmountInput from 'ui/component/TokenAmountInput';
 import {
-  Cex,
   GasLevel,
   TokenItem,
   TokenItemWithEntity,
   Tx,
 } from 'background/service/openapi';
 import { PageHeader } from 'ui/component';
-// import { ReactComponent as RcIconSwitchCC } from '@/ui/assets/send-token/switch-cc.svg';
 
-import './style.less';
+import sendPageStyles from '@/ui/component/SendLike/sendPage.module.css';
 import { filterRbiSource, useRbiSource } from '@/ui/utils/ga-event';
 import { findChain, findChainByEnum, findChainByID } from '@/utils/chain';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import {
   checkIfTokenBalanceEnough,
   customTestnetTokenToTokenItem,
@@ -76,41 +69,28 @@ import { withAccountChange } from '@/ui/utils/withAccountChange';
 import { useRequest } from 'ahooks';
 import { FullscreenContainer } from '@/ui/component/FullscreenContainer';
 import { useAddressInfo } from '@/ui/hooks/useAddressInfo';
-import { ellipsisAddress } from '@/ui/utils/address';
 import { useInitCheck } from './useInitCheck';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
 import {
   DirectSubmitProvider,
   supportedDirectSign,
-  supportedHardwareDirectSign,
 } from '@/ui/hooks/useMiniApprovalDirectSign';
-import { DirectSignToConfirmBtn } from '@/ui/component/ToConfirmButton';
 import { ShowMoreOnSend } from './components/SendShowMore';
 import { PendingTxItem } from '../Swap/Component/PendingTxItem';
 import { SendTxHistoryItem } from '@/background/service/transactionHistory';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
-import ChainSelectorInForm from '@/ui/component/ChainSelector/InForm';
-import styled from 'styled-components';
 import { TDisableCheckChainFn } from '@/ui/component/ChainSelector/components/SelectChainItem';
-import { AddressInfoFrom } from '@/ui/component/SendLike/AddressInfoFrom';
 import { AddressInfoTo } from '@/ui/component/SendLike/AddressInfoTo';
 import BottomArea from './components/BottomArea';
-import {
-  RiskType,
-  sortRisksDesc,
-  useAddressRisks,
-} from '@/ui/hooks/useAddressRisk';
+import { useSendTokenRisks } from './useSendTokenRisks';
 import {
   isGasAccountDepositFlowActive,
   useGasAccountDepositFlowActive,
 } from '@/ui/views/GasAccount/hooks/runtime';
 // import { SendSlider } from '@/ui/component/SendLike/Slider';
-import { appIsDebugPkg } from '@/utils/env';
-import { add, debounce } from 'lodash';
 import useSyncStaleValue from '@/ui/hooks/useDebounceValue';
 import { useToAddressPositiveTips } from '@/ui/component/SendLike/hooks/useRecentSend';
-import { ChainSelectorInSend } from './components/ChainSelectorInSend';
 import { getCexIds } from '@/ui/utils/portfolio/tokenUtils';
 import { resolveTempoDefaultTokenId } from '@/utils/tempo';
 import {
@@ -322,22 +302,17 @@ function normalizeSearchString(search = '') {
   return search.startsWith('?') ? search : `?${search}`;
 }
 
-const ChainSelectWrapper = styled.div`
-  border: 1px solid transparent;
-  border-bottom: 0.5px solid var(--r-neutral-line, rgba(255, 255, 255, 0.1));
-  &:hover {
-    border: 1px solid var(--r-blue-default, #7084ff);
-    background-color: var(--r-blue-light-1, #eef1ff);
-    border-radius: 8px;
-  }
-`;
-
 const SendToken = () => {
   const { useForm } = Form;
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
   const rbisource = useRbiSource();
-  const { search } = useLocation();
+  const { search } = location;
+  const currentSearchRef = useRef(location.search);
+  useLayoutEffect(() => {
+    currentSearchRef.current = location.search;
+  }, [location.search]);
   const wallet = useWallet();
 
   // UI States
@@ -368,7 +343,7 @@ const SendToken = () => {
   }, [search]);
   const currentAccount = useCurrentAccount();
   const currentAccountAddress = currentAccount?.address;
-  const [chain, setChain] = useState(CHAINS_ENUM.ETH);
+  const [chain, setChain] = useState<CHAINS_ENUM>(CHAINS_ENUM.ETH);
   const chainItem = useMemo(() => findChain({ enum: chain }), [chain]);
   const [currentToken, setCurrentToken] = useState<TokenItem | null>(
     DEFAULT_TOKEN
@@ -442,7 +417,7 @@ const SendToken = () => {
           wallet.setPageStateCache({
             path: '/send-token',
             search: normalizeSearchString(
-              options?.search ?? history.location.search
+              options?.search ?? currentSearchRef.current
             ),
             params: {},
             states: {
@@ -457,7 +432,7 @@ const SendToken = () => {
       persistPageStateCacheQueueRef.current = nextTask.catch(() => undefined);
       return nextTask;
     },
-    [wallet, history, form, currentToken]
+    [wallet, form, currentToken]
   );
 
   const [
@@ -570,7 +545,7 @@ const SendToken = () => {
       ...values,
       to: toAddress,
     });
-  }, [toAddress, history, search, form]);
+  }, [toAddress, search, form]);
 
   const {
     targetAccount,
@@ -713,94 +688,26 @@ const SendToken = () => {
     [addressDesc, t]
   );
 
-  const [agreeRequiredChecks, setAgreeRequiredChecks] = useState({
-    forToAddress: false,
-    forToken: false,
-  });
-  const { loading: loadingRisks, risks } = useAddressRisks({
-    toAddress: toAddress || '',
-    fromAddress: currentAccount?.address,
-    forbiddenCheck: useMemo(() => {
-      return {
-        user_addr: currentAccount?.address || '',
-        to_addr: toAddress || '',
-        chain_id: chainItem?.serverId,
-        id: currentToken?.id || '',
-      };
-    }, [
-      currentAccount?.address,
-      toAddress,
-      chainItem?.serverId,
-      currentToken?.id,
-    ]),
-    onLoadFinished: useCallback(() => {
-      setAgreeRequiredChecks((prev) => ({ ...prev, forToAddress: false }));
-    }, []),
-    scene: 'send-token',
-  });
-
   const toAddressPositiveTips = useToAddressPositiveTips({
     toAddress,
     isMyImported,
   });
-
+  const tokenCheck = currentToken && disableItemCheck(currentToken);
   const {
     mostImportantRisks,
-    hasRiskForToAddress,
-    hasRiskForToken,
-  } = React.useMemo(() => {
-    const ret = {
-      risksForToAddress: [] as { value: string }[],
-      risksForToken: [] as { value: string }[],
-      mostImportantRisks: [] as { value: string }[],
-    };
-    if (risks.length) {
-      const sorted = (!toAddressPositiveTips.hasPositiveTips
-        ? [...risks]
-        : [...risks].filter((item) => item.type !== RiskType.NEVER_SEND)
-      ).sort(sortRisksDesc);
-
-      ret.risksForToAddress = sorted
-        .slice(0, 1)
-        .map((item) => ({ value: item.value }));
-    }
-
-    if (!ret.risksForToAddress.length) {
-      const disableCheck = currentToken ? disableItemCheck(currentToken) : null;
-
-      if (disableCheck?.disable) {
-        ret.risksForToken.push({ value: disableCheck.shortReason });
-      }
-    }
-
-    if (appIsDebugPkg) {
-      if (ret.risksForToAddress.length && ret.risksForToken.length) {
-        throw new Error(
-          'Address risk and Token risk should not appear at the same time'
-        );
-      }
-    }
-
-    ret.mostImportantRisks = [
-      ...ret.risksForToAddress,
-      ...ret.risksForToken,
-    ].slice(0, 1);
-
-    return {
-      mostImportantRisks: ret.mostImportantRisks,
-      hasRiskForToAddress: !!ret.risksForToAddress.length,
-      hasRiskForToken: !!ret.risksForToken.length,
-    };
-  }, [
-    toAddressPositiveTips.hasPositiveTips,
-    currentToken,
-    risks,
-    disableItemCheck,
-  ]);
-
-  const agreeRequiredChecked =
-    (hasRiskForToAddress && agreeRequiredChecks.forToAddress) ||
-    (hasRiskForToken && agreeRequiredChecks.forToken);
+    checked: agreeRequiredChecked,
+    setChecked: setRiskChecked,
+    canSubmit: risksConfirmed,
+    spoofingCheckFailed,
+  } = useSendTokenRisks({
+    fromAddress: currentAccountAddress,
+    accountType: currentAccount?.type,
+    toAddress,
+    chainId: chainItem?.serverId,
+    tokenId: currentToken?.id,
+    hasPositiveTips: toAddressPositiveTips.hasPositiveTips,
+    tokenRisk: tokenCheck?.disable ? tokenCheck.shortReason : undefined,
+  });
 
   const currentTokenChainId = useMemo(
     () =>
@@ -826,11 +733,7 @@ const SendToken = () => {
     new BigNumber(form.getFieldValue('amount')).gte(0) &&
     !isLoading;
 
-  const canSubmit =
-    canSubmitBasic &&
-    !loadingRisks &&
-    (!hasRiskForToAddress || agreeRequiredChecked) &&
-    (!hasRiskForToken || agreeRequiredChecked);
+  const canSubmit = canSubmitBasic && risksConfirmed;
 
   const isNativeToken =
     !!chainItem && currentToken?.id === chainItem.nativeTokenAddress;
@@ -1050,11 +953,19 @@ const SendToken = () => {
     }
     return (
       canSubmitBasic &&
+      // Full signing runs its own spoofing check if the form check failed.
+      !spoofingCheckFailed &&
       supportedDirectSign(currentAccount?.type || '') &&
       !chainItem?.isTestnet &&
       !sendToOtherChainContract
     );
-  }, [canSubmitBasic, chainItem, currentAccount?.type, addressDesc]);
+  }, [
+    canSubmitBasic,
+    chainItem,
+    currentAccount?.type,
+    addressDesc,
+    spoofingCheckFailed,
+  ]);
 
   const { runAsync: handleSubmit, loading: isSubmitLoading } = useRequest(
     async ({
@@ -1068,6 +979,8 @@ const SendToken = () => {
         message.error(t('page.signTx.errorRetry.InvalidTx'));
         return;
       }
+      if (!canSubmit) return;
+      setRiskChecked(false);
       const params = getParams({
         to: toAddress,
         amount,
@@ -1243,7 +1156,7 @@ const SendToken = () => {
       clearGnosisReplaceContext?: boolean;
     }) => {
       const { token, amount } = input;
-      const searchParams = new URLSearchParams(history.location.search);
+      const searchParams = new URLSearchParams(currentSearchRef.current);
       if (input.clearGnosisReplaceContext) {
         searchParams.delete(GNOSIS_REPLACE_QUERY_KEY);
       }
@@ -1271,7 +1184,7 @@ const SendToken = () => {
 
       return normalizeSearchString(searchParams.toString());
     },
-    [history]
+    []
   );
 
   const replaceHistorySearch = useCallback(
@@ -1283,20 +1196,18 @@ const SendToken = () => {
       clearGnosisReplaceContext?: boolean;
     }) => {
       const search = buildHistorySearch(input);
-      history.replace({
-        pathname: history.location.pathname,
-        search,
-      });
+      currentSearchRef.current = search;
+      navigate({ pathname: location.pathname, search }, { replace: true });
       return search;
     },
-    [buildHistorySearch, history]
+    [buildHistorySearch, navigate, location.pathname]
   );
 
   const clearGnosisReplaceContext = useCallback(
     async (expectedContext?: GnosisSendReplaceContext) => {
       if (expectedContext) {
         const currentContextResult = parseGnosisSendReplaceContext(
-          history.location.search
+          currentSearchRef.current
         );
         if (
           currentContextResult.status !== 'valid' ||
@@ -1326,7 +1237,7 @@ const SendToken = () => {
 
       return true;
     },
-    [history, persistPageStateCache, replaceHistorySearch, wallet]
+    [persistPageStateCache, replaceHistorySearch, wallet]
   );
 
   const paramFormAmount = useMemo(
@@ -2043,7 +1954,7 @@ const SendToken = () => {
     });
   }, [cancelClickedMax, form, handleFormValuesChange, resetAmountInputState]);
 
-  const previousAccountAddress = usePrevious(currentAccount?.address);
+  const previousAccountAddress = usePreviousRender(currentAccount?.address);
   useEffect(() => {
     if (
       previousAccountAddress &&
@@ -2193,13 +2104,9 @@ const SendToken = () => {
       }
       setIsLoading(false);
 
-      if (result && disableItemCheck(result).disable) {
-        setAgreeRequiredChecks((prev) => ({ ...prev, forToken: false }));
-      }
-
       return result;
     },
-    [wallet, estimateGasOnChain, disableItemCheck, form, t]
+    [wallet, estimateGasOnChain, form, t]
   );
 
   const handleAmountChange = useCallback(() => {
@@ -2655,12 +2562,12 @@ const SendToken = () => {
   ]);
 
   const handleClickBack = () => {
-    const from = (history.location.state as any)?.from;
+    const from = (location.state as any)?.from;
 
     if (from) {
-      history.replace(from);
+      navigate(from, { replace: true });
     } else {
-      history.replace('/dashboard');
+      navigate('/dashboard', { replace: true });
     }
   };
 
@@ -2777,7 +2684,7 @@ const SendToken = () => {
   const initByCache = async () => {
     try {
       const account = (await wallet.syncGetCurrentAccount())!;
-      const qs = query2obj(history.location.search);
+      const qs = query2obj(currentSearchRef.current);
       if (gnosisReplaceContextResult.status === 'invalid') {
         message.error(t('page.signTx.errorRetry.InvalidTx'));
         return;
@@ -2801,10 +2708,10 @@ const SendToken = () => {
         shouldClearAmountForAccountChangeRef.current = false;
       }
       const isMatchedSendTokenCache =
-        cache?.path === history.location.pathname &&
+        cache?.path === location.pathname &&
         (!cache.search ||
           normalizeSearchString(cache.search) ===
-            normalizeSearchString(history.location.search));
+            normalizeSearchString(currentSearchRef.current));
       const sendTokenCache = isMatchedSendTokenCache ? cache : null;
       const rawCachedFormValues = sendTokenCache?.states?.values as
         | FormSendToken
@@ -2978,7 +2885,7 @@ const SendToken = () => {
   const init = async () => {
     const account = await wallet.syncGetCurrentAccount();
     if (!account) {
-      history.replace('/');
+      navigate('/', { replace: true });
       return;
     }
 
@@ -3113,7 +3020,7 @@ const SendToken = () => {
     <FullscreenContainer className={isDesktop ? 'h-[600px]' : 'h-[700px]'}>
       <div
         className={clsx(
-          'send-token',
+          sendPageStyles.sendToken,
           isTab || isDesktop
             ? 'w-full h-full overflow-auto min-h-0 rounded-[16px] shadow-[0px_40px_80px_0px_rgba(43,57,143,0.40)'
             : ''
@@ -3124,7 +3031,7 @@ const SendToken = () => {
           forceShowBack={!(isTab || isDesktop)}
           isShowAccount
           canBack={!(isTab || isDesktop)}
-          className="mb-[10px]"
+          className="mb-[10px] pt-20 font-black text-rb-neutral-title-1"
           onBeforeSwitchAccountChange={async (nextAccount) => {
             const isSameAccount =
               currentAccount?.address &&
@@ -3154,9 +3061,7 @@ const SendToken = () => {
                 onClick={() => {
                   // openInternalPageInTab(`send-token${history.location.search}`);
                   wallet.openInDesktop(
-                    `/desktop/profile?action=send&${history.location.search.slice(
-                      1
-                    )}`
+                    `/desktop/profile?action=send&${location.search.slice(1)}`
                   );
                   window.close();
                 }}
@@ -3199,8 +3104,8 @@ const SendToken = () => {
                     }
                   : {};
                 if (isDesktop) {
-                  history.push(
-                    `${history.location.pathname}?${obj2query({
+                  navigate(
+                    `${location.pathname}?${obj2query({
                       action: 'send',
                       sendPageType: 'selectToAddress',
                       type: 'send-token',
@@ -3217,7 +3122,7 @@ const SendToken = () => {
                     })}`
                   );
                 } else {
-                  history.push(
+                  navigate(
                     `/select-to-address?${obj2query({
                       type: 'send-token',
                       rbisource:
@@ -3386,13 +3291,7 @@ const SendToken = () => {
           <BottomArea
             mostImportantRisks={mostImportantRisks}
             agreeRequiredChecked={agreeRequiredChecked}
-            onCheck={(newVal) => {
-              setAgreeRequiredChecks((prev) => ({
-                ...prev,
-                ...(hasRiskForToAddress && { forToAddress: newVal }),
-                ...(hasRiskForToken && { forToken: newVal }),
-              }));
-            }}
+            onCheck={setRiskChecked}
             currentAccount={currentAccount}
             isSubmitLoading={isSubmitLoading}
             canSubmit={canSubmit}
@@ -3404,11 +3303,6 @@ const SendToken = () => {
                 to: form.getFieldValue('to'),
                 amount: form.getFieldValue('amount'),
               });
-              setAgreeRequiredChecks((prev) => ({
-                ...prev,
-                forToAddress: false,
-                forToken: false,
-              }));
             }}
           />
         </Form>
@@ -3420,7 +3314,7 @@ const SendToken = () => {
             handleGasLevelChanged(gasLevel);
           }}
           gasList={gasList}
-          visible={reserveGasOpen}
+          open={reserveGasOpen}
           isLoading={loadingGasList}
           rawHexBalance={currentToken?.raw_amount_hex_str || '0'}
           onClose={() => handleReserveGasClose()}
@@ -3439,6 +3333,4 @@ const SendTokenWrapper = () => {
   );
 };
 
-export default isTab
-  ? connectStore()(withAccountChange(SendTokenWrapper))
-  : connectStore()(SendTokenWrapper);
+export default isTab ? withAccountChange(SendTokenWrapper) : SendTokenWrapper;

@@ -5,6 +5,10 @@ import { resolve } from 'path';
 import { runInNewContext } from 'vm';
 import { JsxEmit, ModuleKind, transpileModule } from 'typescript';
 import { isApprovalProcessDisabled } from '@/ui/views/Approval/components/FooterBar/securityGate';
+import { cn } from '@/ui/utils/cn';
+import * as tooltipAlign from '@/ui/views/Approval/components/tooltipAlign';
+
+const styleModuleMock = require('../styleModuleMock');
 
 const signLabel = 'page.signFooterBar.signAndSubmitButton';
 const confirmLabel = 'global.confirmButton';
@@ -20,17 +24,16 @@ function loadSubmitActions(): React.ComponentType<any> {
     antd: {
       Button: ({ children, disabled, onClick }: any) =>
         React.createElement('button', { disabled, onClick }, children),
+      Tooltip: childrenOnly,
     },
-    'styled-components': {
-      __esModule: true,
-      default: (Component: React.ComponentType) => () => Component,
-    },
+    './SubmitActions.module.css': styleModuleMock,
+    '@/ui/utils/cn': { cn },
+    '@/ui/views/Approval/components/tooltipAlign': tooltipAlign,
     clsx: { __esModule: true, default: () => '' },
     '@ant-design/icons': { LoadingOutlined: () => null },
     'ui/assets/close-16-cc.svg': { ReactComponent: () => null },
     './ActionsContainer': { ActionsContainer: childrenOnly },
     './GasLessComponents': { GasLessAnimatedWrapper: childrenOnly },
-    '@/ui/component/Tooltip/TooltipV6': { TooltipV6: childrenOnly },
   };
   const compiled = transpileModule(
     readFileSync(

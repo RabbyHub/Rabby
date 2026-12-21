@@ -1,20 +1,18 @@
-import { CHAINS, CHAINS_ENUM, KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
+import { CHAINS_ENUM, KEYRING_CLASS } from '@/constant';
 import React from 'react';
 import { ChainList } from './ChainList';
 import { AddressInput } from './AddressInput';
 import { Button, message } from 'antd';
 import clsx from 'clsx';
 import { Header } from './Header';
-import { getUiType, bindApproval, useApproval, useWallet } from '@/ui/utils';
+import { bindApproval, useApproval, useWallet } from '@/ui/utils';
 import { isAddress } from 'viem';
 import { SelectAddressPopup } from './SelectAddressPopup';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { findChainByID } from '@/utils/chain';
+import { findChainByID, findChainByEnum } from '@/utils/chain';
 import { useRepeatImportConfirm } from '@/ui/utils/useRepeatImportConfirm';
 import { safeJSONParse } from '@/utils';
-import { UI_TYPE } from '@/constant/ui';
-import qs from 'qs';
 import { useCreateAddressActions } from '../AddAddress/useCreateAddress';
 
 type Type = 'select-chain' | 'add-address' | 'select-address';
@@ -24,11 +22,11 @@ export const ImportCoboArgus: React.FC<{
   onBack?(): void;
   onNavigate?(type: string, state?: Record<string, any>): void;
 }> = ({ isInModal, onBack, onNavigate }) => {
-  const { state } = useLocation<{
+  const state = useLocation().state as {
     address: string;
     chainId: number | string;
     approvalId?: string;
-  }>();
+  };
   const { t } = useTranslation();
   const [selectedChain, setSelectedChain] = React.useState<
     CHAINS_ENUM | string
@@ -39,7 +37,6 @@ export const ImportCoboArgus: React.FC<{
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const [safeAddress, setSafeAddress] = React.useState<string>('');
   const wallet = useWallet();
-  const history = useHistory();
   const [hasImportError, setHasImportError] = React.useState<boolean>(false);
   const { show, contextHolder } = useRepeatImportConfirm();
   // A manual pick also carries state.approvalId; only hide back when a prefill actually drove us here.
@@ -60,7 +57,7 @@ export const ImportCoboArgus: React.FC<{
       try {
         setIsLoading(true);
         const accountAddress = await wallet.coboSafeGetAccountAddress({
-          chainServerId: CHAINS[selectedChain!].serverId,
+          chainServerId: findChainByEnum(selectedChain)!.serverId,
           coboSafeAddress: inputAddress,
         });
         setSafeAddress(accountAddress);
@@ -71,7 +68,7 @@ export const ImportCoboArgus: React.FC<{
         setIsLoading(false);
       }
     }
-  }, [selectedChain, step, inputAddress]);
+  }, [selectedChain, step, inputAddress, t, wallet]);
 
   // bindApproval no-ops when state.approvalId is absent, rather than falling back to whatever's current.
   const [, resolveApproval, rejectApproval] = useApproval(
@@ -82,7 +79,7 @@ export const ImportCoboArgus: React.FC<{
     try {
       const accounts = await wallet.coboSafeImport({
         address: safeAddress,
-        networkId: CHAINS[selectedChain!].serverId,
+        networkId: findChainByEnum(selectedChain)!.serverId,
         safeModuleAddress: inputAddress,
       });
       // Also completes the bound ImportAddress approval, if any (no-op when unbound).
@@ -109,7 +106,16 @@ export const ImportCoboArgus: React.FC<{
         message.error(e.message);
       }
     }
-  }, [selectedChain, safeAddress, inputAddress, resolveApproval]);
+  }, [
+    selectedChain,
+    safeAddress,
+    inputAddress,
+    resolveApproval,
+    openSuccessPage,
+    show,
+    t,
+    wallet,
+  ]);
 
   const handleClose = React.useCallback(() => {
     rejectApproval();

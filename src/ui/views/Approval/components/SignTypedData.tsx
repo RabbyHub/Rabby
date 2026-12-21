@@ -3,15 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { useAsyncRetry } from 'react-use';
 import { Result } from '@rabby-wallet/rabby-security-engine';
 import { Button, Drawer, Modal, Skeleton } from 'antd';
-import { useScroll } from 'react-use';
-import { useSize, useDebounceFn } from 'ahooks';
+import { useSize, useDebounceFn, useScroll } from 'ahooks';
 import { cloneDeep } from 'lodash';
 import { useQuery } from '@tanstack/react-query';
 import { createQueryKey } from '@/ui/query/queryKey';
 import { underline2Camelcase } from '@/background/utils';
 import {
   ALIAS_ADDRESS,
-  CHAINS,
   INTERNAL_REQUEST_ORIGIN,
   KEYRING_CLASS,
   KEYRING_TYPE,
@@ -36,10 +34,7 @@ import {
   SecurityEngineScopeProvider,
   useSecurityEngineStore,
 } from '@/ui/state/securityEngine';
-import {
-  filterPrimaryType,
-  parseSignTypedDataMessage,
-} from './SignTypedDataExplain/parseSignTypedDataMessage';
+import { parseSignTypedDataMessage } from './SignTypedDataExplain/parseSignTypedDataMessage';
 import { useSecurityEngine } from 'ui/utils/securityEngine';
 import RuleDrawer from './SecurityEngine/RuleDrawer';
 import { getActionSecurityGate } from './SecurityEngine/actionSecurity';
@@ -49,14 +44,12 @@ import {
   getNormalizeTypeDataVersion,
   isDeepJSON,
   normalizeTypeData,
-  NormalizeTypeDataFailure,
-  reportNormalizeTypeDataFailures,
 } from './TypedDataActions/utils';
 import {
   Level,
   defaultRules,
 } from '@rabby-wallet/rabby-security-engine/dist/rules';
-import { isTestnetChainId, findChain } from '@/utils/chain';
+import { isTestnetChainId, findChain, getEthChain } from '@/utils/chain';
 import { TokenDetailPopup } from '@/ui/views/Dashboard/components/TokenDetailPopup';
 import { useSignStore } from '@/ui/state/sign';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
@@ -73,6 +66,7 @@ import { useGetMessageHash } from '../hooks/useGetCurrentMessageHash';
 import { useCheckCurrentSafeMessage } from '../hooks/useCheckCurrentSafeMessage';
 import GnosisDrawer from './TxComponents/GnosisDrawer';
 import { generateTypedData } from '@safe-global/protocol-kit';
+import { createSigningOperation } from '@/utils/signEvent';
 import IconGnosis from 'ui/assets/walletlogo/safe.svg';
 import { getCexInfo } from '@/ui/state/exchange';
 import {
@@ -80,7 +74,10 @@ import {
   TypeDataActionItem,
 } from '@rabby-wallet/rabby-api/dist/types';
 import { requestLedgerHIDPermission } from '@/ui/utils/ledger-dmk';
-import { tokenizeSignTypedDataMessage } from './signMessageHighlighter';
+import {
+  tokenizeSignTypedDataMessage,
+  tokenizeSignTypedDataV1Message,
+} from './signMessageHighlighter';
 import { useSignMessageAddressData } from './useSignMessageAddressData';
 
 interface SignTypedDataProps {
@@ -225,15 +222,18 @@ const SignTypedData = ({
   const { data, session, method, isGnosis } = params;
   const [parsedMessage, setParsedMessage] = useState('');
   const [_message, setMessage] = useState('');
+  const [messageParseError, setMessageParseError] = useState(false);
 
   const isSignTypedDataV1 = useMemo(
-    () => /^eth_signTypedData(_v1)?$/.test(method),
+    () =>
+      ['ethSignTypedData', 'ethSignTypedDataV1'].includes(
+        underline2Camelcase(method)
+      ),
     [method]
   );
-  const [signTypedData, rawMessage, normalizeFailures]: [
+  const [signTypedData, rawMessage]: [
     Record<string, any> | null,
-    Record<string, any> | null,
-    NormalizeTypeDataFailure[]
+    Record<string, any> | null
   ] = useMemo(() => {
     if (!isSignTypedDataV1) {
       try {
@@ -246,23 +246,18 @@ const SignTypedData = ({
         }
 
         const displayData = cloneDeep(v2);
-        const { typedData, failures } = normalizeTypeData(
+        const { typedData } = normalizeTypeData(
           v2,
           getNormalizeTypeDataVersion(method)
         );
-        return [typedData, displayData, failures];
+        return [typedData, displayData];
       } catch (error) {
         console.error('parse signTypedData error: ', error);
-        return [null, null, []];
+        return [null, null];
       }
     }
-    return [null, null, []];
+    return [null, null];
   }, [data, isSignTypedDataV1, method]);
-  useEffect(() => {
-    reportNormalizeTypeDataFailures(normalizeFailures, {
-      rawTypedData: data[1],
-    });
-  }, [data, normalizeFailures]);
   const extraFeeProtectionOn = useRabbySelector((state) =>
     isExtraFeeProtectionOn(state.preference.isExtraFeeProtectionEnabled)
   );
@@ -328,11 +323,12 @@ const SignTypedData = ({
       // signTypeDataV1 [Message, from]
       let message;
       let displayMessage;
-      if (/^eth_signTypedData(_v1)?$/.test(method)) {
-        message = data[0].reduce((m, n) => {
-          m[n.name] = n.value;
-          return m;
-        }, {});
+      if (isSignTypedDataV1) {
+        const fields = data[0];
+        if (!Array.isArray(fields) || fields.some((field) => field == null)) {
+          throw new Error('Invalid V1 typed-data fields');
+        }
+        message = fields;
         displayMessage = message;
       } else {
         // [from, Message]
@@ -347,39 +343,20 @@ const SignTypedData = ({
 
       setMessage(message);
       setParsedMessage(JSON.stringify(displayMessage, null, 4));
+      setMessageParseError(false);
     } catch (err) {
       setMessage('');
       setParsedMessage('');
+      setMessageParseError(true);
       console.log('parse message error', err);
     }
-  }, [data, method, signTypedData]);
+  }, [data, isSignTypedDataV1, signTypedData]);
 
   const messageTokens = useMemo(() => {
     if (!parsedMessage) return undefined;
     if (isSignTypedDataV1) {
-      const fields = (Array.isArray(data[0]) ? data[0] : []) as Array<{
-        name: string;
-        type: string;
-        value: unknown;
-      }>;
-      const message = fields.reduce<Record<string, unknown>>(
-        (result, field) => {
-          result[field.name] = field.value;
-          return result;
-        },
-        {}
-      );
-      return tokenizeSignTypedDataMessage(
-        {
-          primaryType: 'RabbySignTypedDataV1',
-          types: {
-            RabbySignTypedDataV1: fields.map(({ name, type }) => ({
-              name,
-              type,
-            })),
-          },
-          message,
-        },
+      return tokenizeSignTypedDataV1Message(
+        Array.isArray(data[0]) ? data[0] : [],
         parsedMessage
       );
     }
@@ -410,7 +387,7 @@ const SignTypedData = ({
   }, [currentChainId, isSignTypedDataV1, normalizedSignTypedData]);
   const addressData = useSignMessageAddressData({
     tokens: messageTokens || [],
-    chain: chain || CHAINS.ETH,
+    chain: chain || getEthChain(),
     accountAddress: currentAccount.address,
   });
 
@@ -462,6 +439,8 @@ const SignTypedData = ({
     securityEvaluation.userData === userData &&
     securityEvaluation.revision === securityRevision &&
     securityEvaluation.message === parsedMessage;
+  const parseFailed =
+    messageParseError || (!isSignTypedDataV1 && !signTypedData);
   const evaluationReady =
     // Resolving the site chain changes requestKey. Wait before showing content
     // so fast testnet/V1 parsing cannot render once with an incomplete context.
@@ -470,6 +449,8 @@ const SignTypedData = ({
     !loading &&
     !error &&
     !preparationError &&
+    !parseFailed &&
+    !!parsedMessage &&
     evaluationIsCurrent &&
     securityEvaluation?.status === 'ready';
   const evaluationResults = evaluationReady ? securityEvaluation!.results : [];
@@ -487,6 +468,7 @@ const SignTypedData = ({
     'typedData'
   );
   const securityCheckFailed =
+    parseFailed ||
     currentChainIdError ||
     !!error ||
     preparationError ||
@@ -603,7 +585,7 @@ const SignTypedData = ({
       return;
     const evaluation = securityEvaluation;
     const modal = Modal.info({
-      maskClosable: false,
+      mask: { closable: false },
       closable: false,
       width: 320,
       centered: true,
@@ -700,9 +682,11 @@ const SignTypedData = ({
 
   const getRequireData = async (data: ParsedTypedDataActionData) => {
     if (params.session.origin !== INTERNAL_REQUEST_ORIGIN) {
-      const site = await wallet.getConnectedSite(params.session.origin);
-      if (site) {
-        data.chainId = findChain({ enum: site.chain })?.id.toString();
+      // Bind policy to the signed domain, or this approval's captured chain
+      // for domainless payloads. A later site-chain change is not this request.
+      const chainId = payloadChainId || currentChainId;
+      if (chainId) {
+        data.chainId = chainId.toString();
       }
     }
     if (!currentAccount) throw new Error('No current account found');
@@ -718,7 +702,7 @@ const SignTypedData = ({
       type: 'typed_data',
       actionData: data,
       sender: currentAccount.address,
-      chainId: chainServerId || CHAINS.ETH.serverId,
+      chainId: chainServerId || getEthChain().serverId,
       walletProvider: {
         ethRpc: wallet.requestETHRpc,
         hasPrivateKeyInWallet: wallet.hasPrivateKeyInWallet,
@@ -754,7 +738,7 @@ const SignTypedData = ({
       type: 'typed_data',
       actionData: data,
       requireData,
-      chainId: chainServerId || CHAINS.ETH.serverId,
+      chainId: chainServerId || getEthChain().serverId,
       isTestnet: isTestnetChainId(data.chainId),
       provider: {
         getTimeSpan,
@@ -863,6 +847,13 @@ const SignTypedData = ({
       data: signTypedData as any,
     });
 
+    const signingOperation = createSigningOperation({
+      id: approvalId!,
+      origin: session.origin,
+      account,
+      method: 'eth_signTypedData_v4',
+      params: [account.address, JSON.stringify(typedData)],
+    });
     if (WaitingSignMessageComponent[account.type]) {
       const approval = await wallet.getApproval();
       if (
@@ -882,6 +873,7 @@ const SignTypedData = ({
           version: 'V4',
           sourceApprovalId: approvalId,
           approvalComponent: WaitingSignMessageComponent[account.type],
+          signingOperation,
         }
       );
 
@@ -892,6 +884,7 @@ const SignTypedData = ({
         data: [account.address, JSON.stringify(typedData)],
         isGnosis: true,
         sourceApprovalId: approvalId,
+        signingOperation,
         account: account,
         $account: account,
         safeMessage: {
@@ -902,9 +895,7 @@ const SignTypedData = ({
         },
         extra: {
           popupProps: {
-            maskStyle: {
-              backgroundColor: 'transparent',
-            },
+            styles: { mask: { backgroundColor: 'transparent' } },
           },
         },
       });
@@ -1018,13 +1009,13 @@ const SignTypedData = ({
   ]);
 
   useEffect(() => {
-    if (scrollRef.current && scrollInfo && scrollRefSize) {
+    if (scrollRef.current && scrollRefSize) {
       const avaliableHeight =
         scrollRef.current.scrollHeight - scrollRefSize.height;
       if (avaliableHeight <= 0) {
         setFooterShowShadow(false);
       } else {
-        setFooterShowShadow(avaliableHeight - 20 > scrollInfo.y);
+        setFooterShowShadow(avaliableHeight - 20 > (scrollInfo?.top ?? 0));
       }
     }
   }, [scrollInfo, scrollRefSize]);
@@ -1120,11 +1111,11 @@ const SignTypedData = ({
         {isGnosisAccount && safeInfo && (
           <Drawer
             placement="bottom"
-            height="400px"
-            className="gnosis-drawer is-support-darkmode"
-            visible={drawerVisible}
+            size="400px"
+            rootClassName="gnosis-drawer is-support-darkmode"
+            open={drawerVisible}
             onClose={() => setDrawerVisible(false)}
-            maskClosable
+            mask={{ closable: true }}
           >
             <GnosisDrawer
               safeInfo={safeInfo}
@@ -1142,14 +1133,16 @@ const SignTypedData = ({
         {isGnosisAccount && safeInfo && currentGnosisAdmin && (
           <Drawer
             placement="bottom"
-            height="fit-content"
-            className="gnosis-footer-bar is-support-darkmode"
-            visible={gnosisFooterBarVisible}
+            size="fit-content"
+            rootClassName="gnosis-footer-bar is-support-darkmode"
+            open={gnosisFooterBarVisible}
             onClose={() => setGnosisFooterBarVisible(false)}
-            maskClosable
+            mask={{ closable: true }}
             closable={false}
-            bodyStyle={{
-              padding: 0,
+            styles={{
+              body: {
+                padding: 0,
+              },
             }}
           >
             <FooterBar

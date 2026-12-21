@@ -1,16 +1,9 @@
 import { useState, useRef, useMemo, useCallback, useEffect } from 'react';
 
 import { findChainByEnum, varyAndSortChainItems } from '@/utils/chain';
-import { CHAINS_ENUM, Chain } from '@debank/common';
+import { CHAINS_ENUM, Chain } from '@/types/chain';
 import { useRabbyDispatch, useRabbySelector } from '../store';
-
-export type ChainSelectorPurpose =
-  | 'dashboard'
-  | 'sendToken'
-  | 'connect'
-  | 'swap'
-  | 'customRPC'
-  | 'addAsset';
+import { useShallow } from 'zustand/react/shallow';
 
 type FetchDataStage = false | 'fetching' | 'fetched' | 'inited';
 /**
@@ -23,14 +16,18 @@ export function useAsyncInitializeChainList({
   supportChains?: Chain['enum'][];
   onChainInitializedAsync?: (firstEnum: CHAINS_ENUM) => void;
 }) {
-  const { pinned, matteredChainBalances } = useRabbySelector((state) => {
-    return {
-      pinned: (state.preference.pinnedChain?.filter((item) =>
-        findChainByEnum(item)
-      ) || []) as CHAINS_ENUM[],
-      matteredChainBalances: state.account.matteredChainBalances,
-    };
-  });
+  // `filter` returns a new array on every call; `useShallow` compares it by item.
+  const pinned = useRabbySelector(
+    useShallow(
+      (state) =>
+        (state.preference.pinnedChain?.filter((item) =>
+          findChainByEnum(item)
+        ) || []) as CHAINS_ENUM[]
+    )
+  );
+  const matteredChainBalances = useRabbySelector(
+    (state) => state.account.matteredChainBalances
+  );
 
   const { matteredList, unmatteredList } = useMemo(() => {
     return varyAndSortChainItems({
@@ -61,7 +58,7 @@ export function useAsyncInitializeChainList({
     await dispatch.preference.getPreference('pinnedChain');
     await dispatch.account.getMatteredChainBalance({});
     updateInitStage('fetched');
-  }, [updateInitStage]);
+  }, [updateInitStage, dispatch.account, dispatch.preference]);
 
   useEffect(() => {
     fetchDataOnce();
@@ -76,7 +73,7 @@ export function useAsyncInitializeChainList({
         updateInitStage('inited');
       }
     },
-    []
+    [updateInitStage]
   );
 
   useEffect(() => {

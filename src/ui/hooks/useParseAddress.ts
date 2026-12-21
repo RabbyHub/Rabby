@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useAsync } from 'react-use';
 import { useWallet } from '../utils';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { isValidAddress } from '@ethereumjs/util';
 import { AddressType } from '../utils/address';
 import { INTERNAL_REQUEST_ORIGIN } from '@/constant';
@@ -68,9 +68,11 @@ export function useParseContractAddress(
     }
 
     try {
+      // only simulates the call to describe the address; never sent
       const nonce = await wallet.getRecommendNonce({
         from: userAddress,
         chainId: chain.id,
+        scope: null,
       });
 
       const res = await wallet.openapi.preExecTx({

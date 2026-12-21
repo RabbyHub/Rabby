@@ -1,6 +1,6 @@
 import useSyncStaleValue from '@/ui/hooks/useDebounceValue';
 import { isSameAddress } from '@/ui/utils';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import type { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { useState } from 'react';
 import type { QuoteProvider } from './quote';
@@ -8,7 +8,7 @@ import type { QuoteProvider } from './quote';
 type SwapProgressStatus = 'pending' | 'success' | 'failed' | null;
 
 export const isMEVProtectionSupported = (chain: CHAINS_ENUM) =>
-  [CHAINS_ENUM.ETH, CHAINS_ENUM.BSC].includes(chain);
+  ([CHAINS_ENUM.ETH, CHAINS_ENUM.BSC] as CHAINS_ENUM[]).includes(chain);
 
 interface UseSwapMainRenderStateParams {
   form: {

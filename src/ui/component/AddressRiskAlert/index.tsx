@@ -12,7 +12,7 @@ import {
 import React, { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-import styled, { createGlobalStyle } from 'styled-components';
+import styles from './index.module.css';
 
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { isSameAddress, useAlias, useWallet } from '@/ui/utils';
@@ -36,7 +36,8 @@ import { Popup } from 'ui/component';
 import { ReactComponent as RcWhitelistGuardBordered } from '@/ui/assets/component/whitelist-guard-bordered.svg';
 import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.svg';
 import { ReactComponent as IconEditPen } from 'ui/assets/edit-pen-cc.svg';
-import { useForm } from 'antd/lib/form/Form';
+import { useForm } from 'antd/es/form/Form';
+import { useShallow } from 'zustand/react/shallow';
 
 interface AddressRiskAlertProps {
   visible: boolean;
@@ -54,43 +55,6 @@ interface AddressRiskAlertProps {
   type?: string;
   forWhitelist?: boolean;
 }
-
-const StyledTooltipGlobalStyle = createGlobalStyle`
-  .alias-tooltip {
-    .ant-tooltip-arrow {
-      display: block !important;
-    }
-  }
-`;
-
-const AddressText = styled.span`
-  font-weight: 500;
-  color: var(--r-neutral-title1);
-`;
-
-const AuthFormItemWrapper = styled.div<{ $hasError?: boolean }>`
-  .ant-form-item {
-    margin-bottom: 20px !important;
-  }
-  .ant-form-item-has-error {
-    .ant-input {
-      border-color: #f24822 !important;
-    }
-  }
-  .ant-input.ant-input-lg.popup-input {
-    border: 1px solid var(--r-neutral-line, #d3d8e0) !important;
-    background: var(--r-neutral-card1, #ffffff) !important;
-    &::placeholder {
-      color: var(--r-neutral-foot, #6a7587) !important;
-    }
-    &:focus,
-    &:hover {
-      border-color: var(--r-blue-default, #7084ff) !important;
-    }
-    ${({ $hasError }) =>
-      $hasError && 'border-color: var(--r-red-default) !important;'}
-  }
-`;
 
 export const AddressTypeCard = ({
   type,
@@ -155,7 +119,7 @@ export const AddressTypeCard = ({
     const { destroy } = Popup.info({
       title: t('page.addressDetail.edit-memo-title'),
       isSupportDarkMode: true,
-      height: 215,
+      size: 215,
       isNew: true,
       getContainer,
       content: (
@@ -202,13 +166,13 @@ export const AddressTypeCard = ({
             <div className="text-center flex gap-x-16">
               <Button
                 size="large"
-                type="ghost"
+                ghost
                 onClick={() => destroy()}
                 className={clsx(
                   'w-[200px]',
-                  'text-blue-light',
-                  'border-blue-light',
-                  'hover:bg-[#8697FF1A] active:bg-[#0000001A]',
+                  'text-r-blue-default',
+                  'border-r-blue-default',
+                  'hover:bg-r-blue-light-1 active:bg-r-neutral-black/10',
                   'before:content-none'
                 )}
               >
@@ -231,7 +195,6 @@ export const AddressTypeCard = ({
 
   return (
     <div className="flex gap-[8px] items-center justify-center">
-      <StyledTooltipGlobalStyle />
       <div
         className={clsx(
           'rounded-[8px] px-[12px] h-[32px] flex items-center gap-[6px]',
@@ -244,12 +207,17 @@ export const AddressTypeCard = ({
               className="bg-r-neutral-line w-[20px] h-[20px] rounded-full"
               size={20}
             />
-            <Skeleton.Input className="bg-r-neutral-line w-[94px] h-[16px] rounded-[2px]" />
+            <Skeleton.Input
+              classNames={{
+                root: 'bg-r-neutral-line w-[94px] h-[16px] rounded-[2px]',
+                content: 'bg-r-neutral-line w-[94px] h-[16px] rounded-[2px]',
+              }}
+            />
           </>
         ) : (
           <>
             <Tooltip
-              overlayClassName="alias-tooltip"
+              classNames={{ root: 'alias-tooltip' }}
               title={inWhitelist ? t('page.whitelist.tips.tooltip') : ''}
             >
               <div className="relative w-[20px] h-[20px]">
@@ -279,7 +247,7 @@ export const AddressTypeCard = ({
               </div>
             </Tooltip>
 
-            <Tooltip overlayClassName="alias-tooltip" title={aliasName}>
+            <Tooltip classNames={{ root: 'alias-tooltip' }} title={aliasName}>
               <div
                 className={clsx(
                   'font-medium text-[13px] text-r-neutral-title1 truncate ',
@@ -349,9 +317,11 @@ export const AddressRiskAlert = ({
   const { t } = useTranslation();
   const dispatch = useRabbyDispatch();
   const wallet = useWallet();
-  const { accountsList } = useRabbySelector((s) => ({
-    accountsList: s.accountToDisplay.accountsList,
-  }));
+  const { accountsList } = useRabbySelector(
+    useShallow((s) => ({
+      accountsList: s.accountToDisplay.accountsList,
+    }))
+  );
 
   const [form] = Form.useForm();
   const [hasInputPassword, setHasInputPassword] = useState(false);
@@ -441,32 +411,33 @@ export const AddressRiskAlert = ({
       setHasInputPassword(false);
       setInWhiteList(false);
     }
-  }, [visible]);
+  }, [visible, form]);
 
   useEffect(() => {
     dispatch.accountToDisplay.getAllAccountsToDisplay();
-  }, []);
+  }, [dispatch.accountToDisplay]);
 
   const addressDescCex = forWhitelist ? undefined : riskInfos.addressDesc?.cex;
 
   return (
     <Drawer
       title={title || t('page.sendPoly.riskAlert.title')}
-      width="400px"
-      height={height}
+      size={height}
       closable={showClosableIcon}
       placement={'bottom'}
-      visible={visible}
+      open={visible}
       onClose={onCancel}
-      className={clsx('custom-popup is-support-darkmode is-new', className)}
+      rootClassName={clsx('custom-popup is-support-darkmode is-new', className)}
       zIndex={zIndex}
-      destroyOnClose
+      destroyOnHidden
       closeIcon={
         <RcIconCloseCC className="w-[20px] h-[20px] text-r-neutral-foot" />
       }
       getContainer={getContainer}
-      bodyStyle={{
-        paddingBottom: 0,
+      styles={{
+        body: {
+          paddingBottom: 0,
+        },
       }}
     >
       <div className="flex flex-col h-full">
@@ -480,17 +451,30 @@ export const AddressRiskAlert = ({
           )}
         >
           {riskInfos.loadingAddrDesc ? (
-            <Skeleton.Input className="w-full h-[44px] rounded-[8px]" active />
+            <Skeleton.Input
+              classNames={{
+                root: 'w-full h-[44px] rounded-[8px]',
+                content: 'w-full h-[44px] rounded-[8px]',
+              }}
+              active
+            />
           ) : (
             <div className="text-[16px] w-full text-center break-all">
-              <AddressText>{addressSplit[0]}</AddressText>
+              <span className="font-medium text-r-neutral-title1">
+                {addressSplit[0]}
+              </span>
               <span className="text-r-neutral-foot">{addressSplit[1]}</span>
-              <AddressText>{addressSplit[2]}</AddressText>
+              <span className="font-medium text-r-neutral-title1">
+                {addressSplit[2]}
+              </span>
             </div>
           )}
           {riskInfos.loadingAddrDesc ? (
             <Skeleton.Input
-              className="w-[100px] h-[32px] rounded-[8px] mt-[3px]"
+              classNames={{
+                root: 'w-[100px] h-[32px] rounded-[8px] mt-[3px]',
+                content: 'w-[100px] h-[32px] rounded-[8px] mt-[3px]',
+              }}
               active
             />
           ) : (
@@ -556,7 +540,13 @@ export const AddressRiskAlert = ({
                 size={16}
                 className="w-[16px] h-[16px] rounded-full"
               />
-              <Skeleton.Input className="w-[158px] rounded-[4px]" active />
+              <Skeleton.Input
+                classNames={{
+                  root: 'w-[158px] rounded-[4px]',
+                  content: 'w-[158px] rounded-[4px]',
+                }}
+                active
+              />
             </div>
           </div>
         ) : (
@@ -575,7 +565,12 @@ export const AddressRiskAlert = ({
           <div className="btn-wrapper w-[100%] flex justify-center">
             <Form className="w-full" onFinish={handleSubmit} form={form}>
               {shouldPassword && (
-                <AuthFormItemWrapper $hasError={passwordError}>
+                <div
+                  className={clsx(
+                    styles.authFormItem,
+                    passwordError && styles.hasError
+                  )}
+                >
                   <Form.Item
                     name="password"
                     rules={[
@@ -602,7 +597,7 @@ export const AddressRiskAlert = ({
                       spellCheck={false}
                     />
                   </Form.Item>
-                </AuthFormItemWrapper>
+                </div>
               )}
 
               <Button

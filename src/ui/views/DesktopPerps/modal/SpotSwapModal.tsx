@@ -1,9 +1,8 @@
 import React from 'react';
-import { Modal, Button } from 'antd';
+import { Modal, Button, Tooltip } from 'antd';
 import { ThousandsInput } from '../components/ThousandsInput';
 import { useTranslation } from 'react-i18next';
 import BigNumber from 'bignumber.js';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { ReactComponent as RcIconInfo } from 'ui/assets/info-cc.svg';
 import clsx from 'clsx';
 import { SvgIconCross } from '@/ui/assets';
@@ -65,9 +64,9 @@ const CoinSelectPopup: React.FC<{
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
-      height={sheetHeight}
+      size={sheetHeight}
       isSupportDarkMode
       closable
       closeIcon={
@@ -79,7 +78,7 @@ const CoinSelectPopup: React.FC<{
       // The Drawer content itself is the surface: paint it the new bg and drop
       // antd's default body padding. Wrapping the children in another bg/padding
       // div would double both (old --r-neutral-bg-1 rim + 24px + 16px padding).
-      bodyStyle={{ padding: 0 }}
+      styles={{ body: { padding: 0 } }}
       // drawerStyle={{ background: 'var(--rb-neutral-bg-0)' }}
     >
       <div className="flex flex-col h-full pt-16 px-16 bg-rb-neutral-bg-2 rounded-t-[16px]">
@@ -245,7 +244,7 @@ export const SpotSwapModal: React.FC<SpotSwapModalProps> = ({
 
   return (
     <Modal
-      visible={visible}
+      open={visible}
       onCancel={submitting ? undefined : onClose}
       footer={null}
       centered
@@ -253,21 +252,27 @@ export const SpotSwapModal: React.FC<SpotSwapModalProps> = ({
       // Remount the whole content (picker included) fresh on every open, so
       // nothing — frozen Drawer motion, half-played leave — can survive a
       // close and bleed into the next open.
-      destroyOnClose
+      destroyOnHidden
       zIndex={zIndex}
       closable={!submitting}
       closeIcon={
         <SvgIconCross className="w-14 fill-current text-r-neutral-title-1" />
       }
-      bodyStyle={{ padding: 0, height: '540px', maxHeight: '540px' }}
-      maskStyle={{
-        zIndex: zIndex ?? 1000,
-        backdropFilter: 'blur(8px)',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+      styles={{
+        body: { padding: 0, height: '540px', maxHeight: '540px' },
+        mask: {
+          zIndex: zIndex ?? 1000,
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
       }}
-      maskClosable={!submitting}
+      mask={{ closable: !submitting }}
       keyboard={!submitting}
       className="modal-support-darkmode desktop-perps-modal-surface desktop-perps-spot-swap-modal"
+      classNames={{
+        container: 'desktop-perps-modal-surface-container',
+        close: 'desktop-perps-modal-surface-close',
+      }}
     >
       <PopupContainer>
         <div className="bg-rb-neutral-bg-0 h-[540px] flex flex-col relative overflow-hidden">
@@ -318,7 +323,7 @@ export const SpotSwapModal: React.FC<SpotSwapModalProps> = ({
 
               <div className="bg-rb-neutral-bg-2 rounded-[6px] px-[18px] py-[24px] flex items-center justify-between gap-8">
                 <ThousandsInput
-                  bordered={false}
+                  variant="borderless"
                   size="large"
                   value={amount}
                   onChange={(e) => {
@@ -366,13 +371,13 @@ export const SpotSwapModal: React.FC<SpotSwapModalProps> = ({
                 <>
                   <span className="text-13 text-rb-neutral-foot gap-4 flex items-center">
                     {t('page.perps.PerpsSpotSwap.estReceive')}
-                    <TooltipWithMagnetArrow
-                      overlayClassName="rectangle w-[max-content]"
+                    <Tooltip
+                      classNames={{ root: 'w-[max-content]' }}
                       placement="top"
                       title={t('page.perps.PerpsSpotSwap.estReceiveTooltip')}
                     >
                       <RcIconInfo className="text-rb-neutral-foot relative" />
-                    </TooltipWithMagnetArrow>
+                    </Tooltip>
                   </span>
                   <span className="text-13 text-rb-neutral-body">
                     {receiveAmountStr} {toCoin}

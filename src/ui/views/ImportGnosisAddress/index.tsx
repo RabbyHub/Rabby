@@ -1,21 +1,19 @@
 import { LoadingOutlined } from '@ant-design/icons';
 import { useRequest } from 'ahooks';
 import { Button, Form, Input } from 'antd';
-import { useForm } from 'antd/lib/form/Form';
+import { useForm } from 'antd/es/form/Form';
 import { KEYRING_CLASS, KEYRING_TYPE, WALLET_BRAND_CATEGORY } from 'consts';
 import { isValidAddress } from '@ethereumjs/util';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import IconBack from 'ui/assets/icon-back.svg';
 import IconGnosis from 'ui/assets/walletlogo/safe.svg';
 import { useWallet } from 'ui/utils';
 import { useRepeatImportConfirm } from '@/ui/utils/useRepeatImportConfirm';
-import './style.less';
+import './style.css';
 import { safeJSONParse } from '@/utils';
-import clsx from 'clsx';
 import { UI_TYPE } from '@/constant/ui';
-import qs from 'qs';
 import { twMerge } from 'tailwind-merge';
 
 const ImportGnosisAddress: React.FC<{
@@ -24,7 +22,7 @@ const ImportGnosisAddress: React.FC<{
   onBack?(): void;
 }> = ({ isInModal, onNavigate, onBack }) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   // Set when entered from a pending ImportAddress approval; forwarded to the success screen so it can complete it.
   const { approvalId } = (useLocation().state as { approvalId?: string }) || {};
@@ -78,8 +76,8 @@ const ImportGnosisAddress: React.FC<{
           approvalId,
         });
       } else {
-        history.replace({
-          pathname: '/popup/import/success',
+        navigate('/popup/import/success', {
+          replace: true,
           state: {
             accounts,
             title: successTitle,
@@ -126,7 +124,7 @@ const ImportGnosisAddress: React.FC<{
                   onBack();
                   return;
                 }
-                history.goBack();
+                navigate(-1);
                 sessionStorage.setItem(
                   'SELECTED_WALLET_TYPE',
                   WALLET_BRAND_CATEGORY.INSTITUTIONAL

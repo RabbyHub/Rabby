@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useMemoizedFn } from 'ahooks';
 
 import { useAsync } from 'react-use';
 
@@ -30,6 +31,7 @@ import {
   parseTokenItem,
   sortTokenItems,
 } from './tokenUtils';
+import { useShallow } from 'zustand/react/shallow';
 
 let lastResetTokenListAddr = '';
 
@@ -62,10 +64,12 @@ export const useTokens = (
   const wallet = useWallet();
   const dispatch = useRabbyDispatch();
 
-  const { mainnetTokens, testnetTokens } = useRabbySelector((store) => ({
-    mainnetTokens: store.account.tokens,
-    testnetTokens: store.account.testnetTokens,
-  }));
+  const { mainnetTokens, testnetTokens } = useRabbySelector(
+    useShallow((store) => ({
+      mainnetTokens: store.account.tokens,
+      testnetTokens: store.account.testnetTokens,
+    }))
+  );
 
   const [hasValue, setHasValue] = useSafeState(false);
   const [isLoading, setLoading] = useSafeState(true);
@@ -346,6 +350,7 @@ export const useTokens = (
     visible,
     mainnetTokens.list,
     chainServerId,
+    disableRecommended,
   ]);
 
   const {
@@ -383,9 +388,9 @@ export const useTokens = (
     lpTokensOnly,
   ]);
 
-  const forceRefresh = useCallback(() => {
+  const forceRefresh = useMemoizedFn(() => {
     loadProcess({ forceRefresh: true });
-  }, [loadProcess]);
+  });
 
   return {
     isLoading: isLoading || loadingRecommendedTokens,

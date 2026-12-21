@@ -1,97 +1,25 @@
 import React from 'react';
-import { EVENTS, KEYRING_TYPE } from '@/constant';
+import { EVENTS } from '@/constant';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { useWallet } from '@/ui/utils';
-import { findChainByEnum } from '@/utils/chain';
 import { getEIP7702RevokeSupportedChains } from '@/constant/eip7702';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
+import {
+  checkEIP7702Delegation,
+  EIP7702Delegated,
+  isEIP7702SupportedAccountType,
+  toEIP7702DelegatedRows,
+} from '@/ui/utils/approvals/eip7702';
 
-import PQueue from 'p-queue';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useAsyncRetry } from 'react-use';
-import { VariableSizeGrid } from 'react-window';
 import { Modal } from 'antd';
 import { useTranslation } from 'react-i18next';
 import eventBus from '@/eventBus';
 
-const supportedAccountType = [
-  KEYRING_TYPE.SimpleKeyring,
-  KEYRING_TYPE.HdKeyring,
-];
-
-export type EIP7702Delegated = {
-  chain: CHAINS_ENUM;
-  delegatedAddress: string;
-  address: string;
-  alias: string;
-  list: EIP7702Delegated[];
-};
-
-async function checkEIP7702Delegation(
-  address: string,
-  chains: CHAINS_ENUM[],
-  requestETHRpc: ReturnType<typeof useWallet>['requestETHRpc'],
-  concurrency: number = 10
-): Promise<({ delegatedAddress: string; chain: CHAINS_ENUM } | undefined)[]> {
-  if (!/^0x[a-fA-F0-9]{40}$/.test(address)) {
-    throw new Error('Invalid Ethereum address');
-  }
-
-  const queue = new PQueue({ concurrency });
-
-  const tasks = chains
-    .filter((chain) => {
-      const chainInfo = findChainByEnum(chain);
-      return !!chainInfo;
-    })
-    .map((chain) => async () => {
-      const chainInfo = findChainByEnum(chain)!;
-
-      try {
-        const code = await requestETHRpc<string>(
-          {
-            method: 'eth_getCode',
-            params: [address, 'latest'],
-          },
-          chainInfo!.serverId
-        );
-
-        if (!code || code === '0x') {
-          console.log(
-            `[${chainInfo.name}] No delegate code found for address ${address}. Likely a plain EOA.`
-          );
-          return;
-        }
-
-        if (code.startsWith('0xef0100')) {
-          const delegatedAddress = '0x' + code.slice(8);
-          console.log(
-            `[${chainInfo.name}] EIP-7702 delegation detected! Delegate address: ${delegatedAddress}`
-          );
-
-          return {
-            delegatedAddress,
-            chain: chainInfo.enum,
-          };
-        }
-        return;
-      } catch (error) {
-        console.error(
-          `[${chainInfo.name}] Error querying address:`,
-          (error as Error).message
-        );
-        return;
-      }
-    });
-
-  return await queue.addAll(tasks);
-}
-
 export const useEIP7702ApprovalsQuery = ({
-  isActive,
   chain,
 }: {
-  isActive: boolean;
   chain?: CHAINS_ENUM;
 }) => {
   const { t } = useTranslation();
@@ -103,8 +31,6 @@ export const useEIP7702ApprovalsQuery = ({
   const wallet = useWallet();
 
   const [selectedRows, setSelectedRows] = useState<EIP7702Delegated[]>([]);
-
-  const vGridRefEIP7702 = useRef<VariableSizeGrid>(null);
 
   const { value, loading, error, retry } = useAsyncRetry(async () => {
     if (!accountAddress || !wallet.requestETHRpc) {
@@ -119,8 +45,8 @@ export const useEIP7702ApprovalsQuery = ({
 
   const delegationAddresses = useMemo(
     () =>
-      (error ? [] : value || [])
-        ?.filter(
+      toEIP7702DelegatedRows(
+        (error ? [] : value || []).filter(
           (item) =>
             !!item &&
             (chain ? item.chain === chain : true) &&
@@ -129,17 +55,10 @@ export const useEIP7702ApprovalsQuery = ({
                   ?.toLowerCase()
                   .includes(searchEIP7702Kw?.trim().toLowerCase())
               : true)
-        )
-        .map(
-          (e, _, arr) =>
-            (({
-              ...e!,
-              address: currentAccount!.address,
-              alias: currentAccount!.alianName,
-              list: arr,
-            } as any) as EIP7702Delegated)
         ),
-    [value, currentAccount, chain, searchEIP7702Kw]
+        currentAccount!
+      ),
+    [value, currentAccount, chain, searchEIP7702Kw, error]
   );
 
   const clearState = () => {
@@ -151,7 +70,7 @@ export const useEIP7702ApprovalsQuery = ({
       throw new Error('Wallet not connected or account address not available');
     }
 
-    if (!supportedAccountType.includes(currentAccount?.type as any)) {
+    if (!isEIP7702SupportedAccountType(currentAccount?.type)) {
       Modal.info({
         centered: true,
         title: (
@@ -192,15 +111,12 @@ export const useEIP7702ApprovalsQuery = ({
   };
 
   return {
-    accountAddress,
     isLoading: loading,
-    error,
     data: delegationAddresses,
     searchEIP7702Kw,
     setSearchEIP7702Kw,
     selectedRows,
     setSelectedRows,
-    vGridRefEIP7702,
     handleEIP7702Revoke,
   };
 };

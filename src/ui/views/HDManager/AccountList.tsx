@@ -1,29 +1,40 @@
 import { message, Table } from 'antd';
 import React, { useEffect, useRef } from 'react';
 import { ReactComponent as RcCopySVG } from 'ui/assets/icon-copy-cc.svg';
-import ClipboardJS from 'clipboard';
 import { AddToRabby } from './AddToRabby';
 import { MAX_ACCOUNT_COUNT } from './AdvancedSettings';
 import { AccountListSkeleton } from './AccountListSkeleton';
 import { UsedChain } from '@rabby-wallet/rabby-api/dist/types';
 import { isSameAddress, splitNumberByStep, useWallet } from '@/ui/utils';
 import dayjs from 'dayjs';
-import { ReactComponent as RcArrowSVG } from 'ui/assets/ledger/arrow.svg';
 import clsx from 'clsx';
-import { fetchAccountsInfo, HDManagerStateContext } from './utils';
+import { HDManagerStateContext } from './utils';
 import { AliasName } from './AliasName';
 import { ChainList } from './ChainList';
 import { HARDWARE_KEYRING_TYPES, KEYRING_CLASS } from '@/constant';
 import { useImportMnemonicsStore } from '@/ui/state/importMnemonics';
+import type { Account as ImportMnemonicsAccount } from '@/background/service/preference';
 import { useTranslation } from 'react-i18next';
 import { detectClientOS } from '@/ui/utils/os';
 import { useQueryAccountsInfo } from './hooks/useQueryAccontsInfo';
 import { InViewport } from './InViewport';
 import { useMemoizedFn } from 'ahooks';
 import { generateAliasName } from '@/utils/account';
-import { uniqBy, values } from 'lodash';
+import { copyTextToClipboard } from '@/ui/utils/clipboard';
+import { uniqBy } from 'lodash';
 import { ReactComponent as IconInfoCC } from '@/ui/assets/address/info-cc.svg';
 const isWin32 = detectClientOS() === 'win32';
+
+// The slots `.AccountList` in index.css styles. `.ant-table`, the scroll
+// header and body, and the scrollbar cell have no slot and keep antd's class.
+const TABLE_CLASS_NAMES = {
+  header: { wrapper: 'account-list-thead', cell: 'account-list-cell' },
+  body: {
+    wrapper: 'account-list-tbody',
+    row: 'account-list-row',
+    cell: 'account-list-cell',
+  },
+};
 
 export interface Account {
   address: string;
@@ -74,20 +85,18 @@ export const AccountList: React.FC<Props> = ({
 
   const { t } = useTranslation();
 
-  const copy = React.useCallback((value: string) => {
-    const clipboard = new ClipboardJS('.copy-icon', {
-      text: function () {
-        return value;
-      },
-    });
-    clipboard.on('success', () => {
+  const copy = React.useCallback(
+    async (value: string) => {
+      if (!(await copyTextToClipboard(value))) {
+        return;
+      }
       message.success({
         content: t('global.copied'),
         key: 'ledger-success',
       });
-      clipboard.destroy();
-    });
-  }, []);
+    },
+    [t]
+  );
 
   React.useEffect(() => {
     setList(data ?? []);
@@ -105,6 +114,16 @@ export const AccountList: React.FC<Props> = ({
       if (checked) {
         await createTask(async () => {
           if (keyring === KEYRING_CLASS.MNEMONIC) {
+            // The row was derived from this keyring, so it is authoritative;
+            // re-seed the store's cache in case it was reset since loading.
+            useImportMnemonicsStore.getState().memorizeQuriedAccounts({
+              accounts: [
+                {
+                  address: account.address,
+                  index: account.index,
+                } as ImportMnemonicsAccount,
+              ],
+            });
             await useImportMnemonicsStore
               .getState()
               .setSelectedAccounts([account.address]);
@@ -143,7 +162,15 @@ export const AccountList: React.FC<Props> = ({
 
       return;
     },
-    [keyring, keyringId, wallet]
+    [
+      keyring,
+      keyringId,
+      wallet,
+      brand,
+      createTask,
+      getCurrentAccounts,
+      removeCurrentAccount,
+    ]
   );
 
   const handleSelectAccount = useMemoizedFn(
@@ -280,6 +307,7 @@ export const AccountList: React.FC<Props> = ({
           isWin32 && 'is-win32',
           hoverEnabled && 'hover-enabled'
         )}
+        classNames={TABLE_CLASS_NAMES}
         onRow={() => ({
           // ignore synthetic moves from rows remounting under a still cursor
           onMouseMove: hoverEnabled
@@ -296,7 +324,7 @@ export const AccountList: React.FC<Props> = ({
         loading={
           !preventLoading && loading
             ? {
-                tip:
+                description:
                   t('page.newAddress.hd.waiting') +
                   (loadNum ? ` - ${loadNum}%` : ''),
               }
@@ -406,14 +434,16 @@ export const AccountList: React.FC<Props> = ({
             key="usedChains"
             width={140}
             render={(value, record) => {
-              const account = accountsMap[record.address] || record;
+              const account =
+                accountsMap[record.address?.toLowerCase()] || record;
               return (
                 <InViewport
                   callback={() => {
                     createQueryAccountJob(record);
                   }}
                 >
-                  {!record.address || pendingMap[record.address] ? (
+                  {!record.address ||
+                  pendingMap[record.address?.toLowerCase()] ? (
                     <AccountListSkeleton width={100} />
                   ) : account.chains?.length ? (
                     <ChainList account={account} />
@@ -430,9 +460,11 @@ export const AccountList: React.FC<Props> = ({
             key="firstTxTime"
             width={160}
             render={(_, record) => {
-              const account = accountsMap[record.address] || record;
+              const account =
+                accountsMap[record.address?.toLowerCase()] || record;
               const value = account.firstTxTime;
-              return !record.address || pendingMap[record.address] ? (
+              return !record.address ||
+                pendingMap[record.address?.toLowerCase()] ? (
                 <AccountListSkeleton width={100} />
               ) : value && !isNaN(value) ? (
                 dayjs.unix(value).format('YYYY-MM-DD')
@@ -448,10 +480,13 @@ export const AccountList: React.FC<Props> = ({
             width={200}
             ellipsis
             render={(balance, record) => {
-              const account = accountsMap[record.address] || record;
-              return !record.address || pendingMap[record.address] ? (
+              const account =
+                accountsMap[record.address?.toLowerCase()] || record;
+              return !record.address ||
+                pendingMap[record.address?.toLowerCase()] ? (
                 <AccountListSkeleton width={100} />
-              ) : account.chains?.length && account.balance ? (
+              ) : typeof account.balance === 'number' &&
+                Number.isFinite(account.balance) ? (
                 `$${splitNumberByStep(account.balance.toFixed(2))}`
               ) : (
                 '-'

@@ -1,13 +1,16 @@
 import React, { useMemo } from 'react';
-import { CHAINS } from 'consts';
+import { Tooltip } from 'antd';
 import { getTokenSymbol } from 'ui/utils/token';
 import { TokenItem } from 'background/service/openapi';
 import IconUnknown from 'ui/assets/token-default.svg';
-import './style.less';
 import clsx from 'clsx';
-import { TooltipWithMagnetArrow } from '../Tooltip/TooltipWithMagnetArrow';
-import { TooltipV6 } from '../Tooltip/TooltipV6';
+import { cn } from '@/ui/utils/cn';
 import { findChain } from '@/utils/chain';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
+
+// The class names stay as hooks for page styles that target them.
+const CHAIN_SYMBOL =
+  'chain-symbol rounded-[100%] w-14 h-14 absolute -right-2 -bottom-2';
 
 const TokenWithChain = ({
   token,
@@ -46,11 +49,18 @@ const TokenWithChain = ({
   );
   return (
     <div
-      className={clsx('token-with-chain', noRound && 'no-round', className)}
+      className={cn(
+        'token-with-chain relative',
+        noRound && 'no-round',
+        className
+      )}
       style={{ width, height }}
     >
       <img
-        className={clsx('token-symbol', noRound && 'no-round')}
+        className={clsx(
+          'token-symbol',
+          noRound ? 'no-round rounded-[4px]' : 'rounded-[100%]'
+        )}
         src={token.logo_url || IconUnknown}
         alt={getTokenSymbol(token)}
         style={{ width, height, minWidth: width }}
@@ -58,20 +68,23 @@ const TokenWithChain = ({
       {!hideChainIcon &&
         (!hideConer || chain?.id) &&
         (isShowChainTooltip ? (
-          <TooltipV6
+          <Tooltip
+            getPopupContainer={getParentPopupContainer}
             title={chain?.name}
-            overlayClassName={clsx('rectangle w-[max-content]', chainClassName)}
+            classNames={{
+              root: clsx('w-[max-content]', chainClassName),
+            }}
             placement="top"
           >
             <img
-              className={clsx('chain-symbol', chainClassName)}
+              className={cn(CHAIN_SYMBOL, chainClassName)}
               style={chainStyle}
               src={chain?.logo || IconUnknown}
             />
-          </TooltipV6>
+          </Tooltip>
         ) : (
           <img
-            className={clsx('chain-symbol', chainClassName)}
+            className={cn(CHAIN_SYMBOL, chainClassName)}
             style={chainStyle}
             src={chain?.logo || IconUnknown}
           />
@@ -118,11 +131,14 @@ export const IconWithChain = ({
   );
   return (
     <div
-      className={clsx('token-with-chain', noRound && 'no-round')}
+      className={clsx('token-with-chain relative', noRound && 'no-round')}
       style={{ width, height }}
     >
       <img
-        className={clsx('token-symbol', noRound && 'no-round')}
+        className={clsx(
+          'token-symbol',
+          noRound ? 'no-round rounded-[4px]' : 'rounded-[100%]'
+        )}
         src={iconUrl || IconUnknown}
         alt={''}
         style={{ width, height, minWidth: width }}
@@ -130,19 +146,20 @@ export const IconWithChain = ({
       {!hideChainIcon &&
         (!hideConer || chain?.id) &&
         (isShowChainTooltip ? (
-          <TooltipWithMagnetArrow
+          <Tooltip
+            getPopupContainer={getParentPopupContainer}
             title={chain?.name}
-            className="rectangle w-[max-content]"
+            classNames={{ root: 'w-[max-content]' }}
           >
             <img
-              className={clsx('chain-symbol', chainClassName)}
+              className={cn(CHAIN_SYMBOL, chainClassName)}
               src={chain?.logo || IconUnknown}
               style={chainStyle}
             />
-          </TooltipWithMagnetArrow>
+          </Tooltip>
         ) : (
           <img
-            className={clsx('chain-symbol', chainClassName)}
+            className={cn(CHAIN_SYMBOL, chainClassName)}
             src={chain?.logo || IconUnknown}
             style={chainStyle}
           />

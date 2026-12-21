@@ -1,16 +1,15 @@
-import React, { useEffect, useState } from 'react';
-import { useHistory } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Button } from 'antd';
+import { Button, message } from 'antd';
 import { TransportWebUSB } from '@keystonehq/hw-transport-webusb';
 import { StrayPage } from 'ui/component';
-import { query2obj } from 'ui/utils/url';
 import { useWallet } from 'ui/utils';
 import { HARDWARE_KEYRING_TYPES, WALLET_BRAND_TYPES } from 'consts';
 import IconSuccess from 'ui/assets/success-large.svg';
 import { LedgerHDPathType as HDPathType } from '@/ui/utils/ledger';
 const KEYSTONE_TYPE = HARDWARE_KEYRING_TYPES.Keystone.type;
-import './style.less';
+import './style.css';
 import { useKeystoneUSBErrorCatcher } from '@/ui/utils/keystone';
 import { getImKeyFirstImKeyDevice } from '@/ui/utils/imKey';
 import { getOneKeyFirstOneKeyDevice } from '@/ui/utils/onekey';
@@ -19,16 +18,18 @@ import { requestLedgerHIDPermission } from '@/ui/utils/ledger-dmk';
 
 const RequestPermission = () => {
   const [showSuccess, setShowSuccess] = useState(false);
-  const qs = query2obj(window.location.href);
-  const type = qs.type;
-  const from = qs.from;
+  // Every link to this page passes `type`.
+  const [searchParams] = useSearchParams();
+  const type = searchParams.get('type') ?? '';
+  const from = searchParams.get('from');
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   const needConfirm = ['ledger', 'keystone', 'imkey', 'onekey'].includes(type);
   const [loading, setLoading] = useState(false);
+  const oneKeyRequest = useRef<AbortController | null>(null);
   const keystoneErrorCatcher = useKeystoneUSBErrorCatcher();
-  const isReconnect = !!qs.reconnect;
+  const isReconnect = !!searchParams.get('reconnect');
 
   const PERMISSIONS = {
     camera: {
@@ -84,17 +85,21 @@ const RequestPermission = () => {
         if (parent) {
           window.postMessage({ success: true }, '*');
         } else {
-          history.push({
-            pathname: '/import/select-address',
-            state: {
-              keyring: HARDWARE_KEYRING_TYPES.Ledger.type,
-              isWebHID: true,
-              ledgerLive: false,
+          navigate(
+            {
+              pathname: '/import/select-address',
+              search: withHardwareImportSelectAddressSource(
+                `?hd=${HARDWARE_KEYRING_TYPES.Ledger.type}`
+              ),
             },
-            search: withHardwareImportSelectAddressSource(
-              `?hd=${HARDWARE_KEYRING_TYPES.Ledger.type}`
-            ),
-          });
+            {
+              state: {
+                keyring: HARDWARE_KEYRING_TYPES.Ledger.type,
+                isWebHID: true,
+                ledgerLive: false,
+              },
+            }
+          );
         }
       } catch (e) {
         if (parent) {
@@ -116,15 +121,19 @@ const RequestPermission = () => {
           setShowSuccess(true);
           return;
         }
-        history.push({
-          pathname: '/import/select-address',
-          state: {
-            keyring: HARDWARE_KEYRING_TYPES.ImKey.type,
+        navigate(
+          {
+            pathname: '/import/select-address',
+            search: withHardwareImportSelectAddressSource(
+              `?hd=${HARDWARE_KEYRING_TYPES.ImKey.type}`
+            ),
           },
-          search: withHardwareImportSelectAddressSource(
-            `?hd=${HARDWARE_KEYRING_TYPES.ImKey.type}`
-          ),
-        });
+          {
+            state: {
+              keyring: HARDWARE_KEYRING_TYPES.ImKey.type,
+            },
+          }
+        );
       } catch (e) {
         console.error(e);
       }
@@ -163,15 +172,19 @@ const RequestPermission = () => {
           search += `&keyringId=${stashKeyringId}`;
         }
 
-        history.push({
-          pathname: '/import/select-address',
-          state: {
-            keyring: KEYSTONE_TYPE,
-            keyringId: stashKeyringId,
-            brand: WALLET_BRAND_TYPES.KEYSTONE,
+        navigate(
+          {
+            pathname: '/import/select-address',
+            search: withHardwareImportSelectAddressSource(search),
           },
-          search: withHardwareImportSelectAddressSource(search),
-        });
+          {
+            state: {
+              keyring: KEYSTONE_TYPE,
+              keyringId: stashKeyringId,
+              brand: WALLET_BRAND_TYPES.KEYSTONE,
+            },
+          }
+        );
       } catch (error) {
         keystoneErrorCatcher(error);
       } finally {
@@ -179,9 +192,15 @@ const RequestPermission = () => {
       }
     }
     if (type === 'onekey') {
+      if (oneKeyRequest.current) return;
+      const request = new AbortController();
+      oneKeyRequest.current = request;
+      setLoading(true);
       try {
         await getOneKeyFirstOneKeyDevice();
+        if (request.signal.aborted) return;
         await wallet.authorizeOneKeyHIDPermission();
+        if (request.signal.aborted) return;
         if (isReconnect) {
           wallet.activeFirstApproval();
           window.close();
@@ -192,17 +211,28 @@ const RequestPermission = () => {
           setShowSuccess(true);
           return;
         }
-        history.push({
-          pathname: '/import/select-address',
-          state: {
-            keyring: HARDWARE_KEYRING_TYPES.Onekey.type,
+        navigate(
+          {
+            pathname: '/import/select-address',
+            search: withHardwareImportSelectAddressSource(
+              `?connectType=ONEKEY&hd=${HARDWARE_KEYRING_TYPES.Onekey.type}`
+            ),
           },
-          search: withHardwareImportSelectAddressSource(
-            `?connectType=ONEKEY&&hd=${HARDWARE_KEYRING_TYPES.Onekey.type}&`
-          ),
-        });
+          {
+            state: {
+              keyring: HARDWARE_KEYRING_TYPES.Onekey.type,
+            },
+          }
+        );
       } catch (e) {
-        console.error(e);
+        if (!request.signal.aborted && e?.name !== 'NotFoundError') {
+          message.error(
+            e?.message || t('page.newAddress.hd.tooltip.connectError')
+          );
+        }
+      } finally {
+        if (!request.signal.aborted) setLoading(false);
+        if (oneKeyRequest.current === request) oneKeyRequest.current = null;
       }
     }
   };
@@ -211,12 +241,13 @@ const RequestPermission = () => {
     if (window.opener) {
       window.postMessage({ success: false }, '*');
     } else {
-      history.goBack();
+      navigate(-1);
     }
   };
 
   useEffect(() => {
     !needConfirm && init();
+    return () => oneKeyRequest.current?.abort();
   }, []);
 
   return (

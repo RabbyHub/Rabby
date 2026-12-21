@@ -1,7 +1,7 @@
 import { KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
 import { PageHeader } from '@/ui/component';
 import { useRabbyDispatch } from '@/ui/store';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { IDisplayedAccountWithBalance } from '@/ui/state/accountToDisplay';
 import { ReactComponent as IconPlus } from '@/ui/assets/address/plus.svg';
 import { ReactComponent as RcIconShowSeedPhrase } from '@/ui/assets/address/show-seed-phrase.svg';
@@ -10,7 +10,7 @@ import { ReactComponent as RcIconPlusButton } from '@/ui/assets/import/plus.svg'
 
 import { openInternalPageInTab, useWallet } from '@/ui/utils';
 
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import AuthenticationModalPromise from '@/ui/component/AuthenticationModal';
 import { AddressDeleteModal } from './AddressDeleteModal';
 import { Button, message, Spin } from 'antd';
@@ -21,16 +21,8 @@ import { SeedPhraseDeleteModal } from './SeedPhraseDelete';
 import { AccountList } from './List';
 import { LedgerHDPathTypeLabel } from '@/ui/utils/ledger';
 import { useTranslation } from 'react-i18next';
-import { query2obj } from '@/ui/utils/url';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
 import { ReactComponent as RcIconEmpty } from '@/ui/assets/empty-cc.svg';
-import styled from 'styled-components';
-
-const SpinWrapper = styled.div`
-  .ant-spin-container {
-    height: 100%;
-  }
-`;
 
 const buildRemoveAddressPayload = (
   item: IDisplayedAccountWithBalance,
@@ -45,22 +37,19 @@ const buildRemoveAddressPayload = (
 
 const ManageAddress = () => {
   const { t } = useTranslation();
-  const history = useHistory();
-  const { search } = useLocation();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [{ back = false }] = useState<{
     back?: boolean;
-  }>(query2obj(search));
+  }>(() => Object.fromEntries(searchParams));
 
   const wallet = useWallet();
 
   const dispatch = useRabbyDispatch();
 
-  const location = useLocation();
-
-  const [currentIndex, setCurrentIndex] = useState(() => {
-    const searchParams = new URLSearchParams(location.search);
-    return Number(searchParams.get('index') || 0);
-  });
+  const [currentIndex, setCurrentIndex] = useState(() =>
+    Number(searchParams.get('index') || 0)
+  );
 
   const { accountGroup, highlightedAddresses } = useWalletTypeData();
 
@@ -106,20 +95,19 @@ const ManageAddress = () => {
         wallet,
       });
     },
-    [wallet]
+    [wallet, t]
   );
 
   const updateInfoAndSetCurrentIndex = useCallback(
     async (cond = true) => {
       await dispatch.accountToDisplay.getAllAccountsToDisplay();
-      setCurrentIndex((pre) => {
-        if (cond && TypedWalletObj && typedWalletIdList.length - 1 <= pre) {
-          setCurrentIndex(pre - 1);
-        }
-        return pre;
-      });
+      setCurrentIndex((pre) =>
+        cond && TypedWalletObj && typedWalletIdList.length - 1 <= pre
+          ? pre - 1
+          : pre
+      );
     },
-    [typedWalletIdList, dispatch?.accountToDisplay?.getAllAccountsToDisplay]
+    [typedWalletIdList, TypedWalletObj, dispatch.accountToDisplay]
   );
 
   const handleOpenDeleteModal = useCallback(
@@ -157,11 +145,7 @@ const ManageAddress = () => {
 
       setOpen(true);
     },
-    [
-      AuthenticationDeleteModalPromise,
-      wallet?.removeAddresses,
-      updateInfoAndSetCurrentIndex,
-    ]
+    [AuthenticationDeleteModalPromise, updateInfoAndSetCurrentIndex, t, wallet]
   );
 
   const handleConfirmDeleteAddress = async () => {
@@ -256,18 +240,23 @@ const ManageAddress = () => {
     );
   };
 
+  useEffect(() => {
+    if (currentIndex < 0) {
+      navigate('/no-address', { replace: true });
+    }
+  }, [currentIndex, navigate]);
+
   if (currentIndex < 0) {
-    history.replace('/no-address');
     return null;
   }
 
   return (
-    <div className="page-address-management px-0 pb-0 bg-r-neutral-bg-2 overflow-hidden">
-      <SpinWrapper className="h-full">
+    <div className="h-[100vh] bg-r-neutral-bg-2 overflow-hidden">
+      <div className="h-full">
         <Spin
           spinning={batchDeleting}
           className="h-full"
-          wrapperClassName="h-full"
+          classNames={{ container: 'h-full' }}
         >
           <div className="h-full flex flex-col">
             <div className="px-20">
@@ -291,6 +280,7 @@ const ManageAddress = () => {
                     }
                     return (
                       <GroupItem
+                        key={id}
                         item={list?.[0]}
                         active={i === currentIndex}
                         count={list?.length || 0}
@@ -330,7 +320,7 @@ const ManageAddress = () => {
                         />
                       )}
                       <RcIconDelete
-                        className="cursor-pointer text-r-neutral-body hover:text-red-forbidden"
+                        className="cursor-pointer text-r-neutral-body hover:text-r-red-default"
                         onClick={() => {
                           if (
                             TypedWalletObj?.[activeIndex]?.type ===
@@ -391,7 +381,7 @@ const ManageAddress = () => {
                       {t('page.manageAddress.add-address')}
                     </Button>
                     <Button
-                      type="ghost"
+                      ghost
                       className="w-[186px] h-[44px] rounder-[4px] mt-12 text-r-red-default text-15 font-medium  border-rabby-red-default"
                       onClick={handleDeleteEmptySeedPhrase}
                     >
@@ -422,7 +412,7 @@ const ManageAddress = () => {
             />
           </div>
         </Spin>
-      </SpinWrapper>
+      </div>
     </div>
   );
 };

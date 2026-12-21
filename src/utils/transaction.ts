@@ -20,7 +20,7 @@ import {
 import { findChain } from './chain';
 import { getEIP7702MiniGasLimit } from '@/background/utils/7702';
 import type { WalletControllerType } from '@/ui/utils';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import i18n from '@/i18n';
 import { Account } from 'background/service/preference';
 import type { ChainGas } from 'background/service/preference';
@@ -35,9 +35,16 @@ import {
 import {
   buildTempoTransaction,
   getTempoFeeTokenInfo,
+  getTempoTokenBalanceInfo,
   isTempoChain,
+  isTempoRawBalanceEnoughForGas,
+  shouldUseTempoProtocolFeeTokenFallback,
   shouldUseTempoTransaction,
 } from './tempo';
+import { TEMPO_OUSD_TOKEN, TEMPO_PATH_USD_TOKEN } from '@/constant/tempo';
+import { findMaxGasTx } from './tx';
+import { isTxGroupInScope } from './preExecScope';
+import type { PendingTxScope } from './preExecScope';
 
 export interface ApprovalRes extends Tx {
   type?: string;
@@ -651,6 +658,12 @@ export type GasTokenInfo = {
 export type GasTokenBalanceInfo = {
   rawBalance: string;
   token: GasTokenInfo;
+  /**
+   * Tempo only: whether `token` is the user's stored FeeManager preference.
+   * false means the protocol fallback (pathUSD, then OUSD) applies to
+   * transactions without `feeToken`.
+   */
+  isTempoUserFeeTokenPreference?: boolean;
 };
 
 export async function calcGasLimit({
@@ -823,6 +836,7 @@ export const getGasTokenBalance = async ({
         decimals: feeToken.decimals,
         logoUrl: feeToken.logoUrl,
       },
+      isTempoUserFeeTokenPreference: feeToken.isUserPreference,
     };
   }
 
@@ -844,39 +858,142 @@ export const getGasTokenBalance = async ({
   };
 };
 
+/**
+ * Tempo T13 protocol fallback. `getGasTokenBalance` reports pathUSD when the
+ * user stored no fee token, but a transaction without `feeToken` pays in OUSD
+ * when pathUSD cannot cover its max fee. Once the max gas cost is known, this
+ * returns the token the chain will actually charge, so the gas check matches
+ * the chain. Returns `gasTokenBalance` unchanged in every other case.
+ */
+export const resolveTempoProtocolFallbackGasToken = async ({
+  wallet,
+  address,
+  chainId,
+  gasTokenBalance,
+  txFeeToken,
+  maxGasCostRawAmount,
+}: {
+  wallet: WalletControllerType;
+  address: string;
+  chainId: number;
+  gasTokenBalance: GasTokenBalanceInfo;
+  txFeeToken?: unknown;
+  /** Max gas cost in `gasTokenBalance.token.decimals`. */
+  maxGasCostRawAmount?: BigNumber | string | number;
+}): Promise<GasTokenBalanceInfo> => {
+  const chain = findChain({ id: chainId });
+  if (
+    !chain ||
+    !shouldUseTempoProtocolFeeTokenFallback({
+      chainServerId: chain.serverId,
+      txFeeToken: typeof txFeeToken === 'string' ? txFeeToken : undefined,
+      // Unknown means we cannot tell a stored preference apart: keep as is.
+      hasUserFeeTokenPreference:
+        gasTokenBalance.isTempoUserFeeTokenPreference ?? true,
+    }) ||
+    gasTokenBalance.token.tokenId.toLowerCase() !==
+      TEMPO_PATH_USD_TOKEN.toLowerCase()
+  ) {
+    return gasTokenBalance;
+  }
+
+  const maxGasCostRawAmountDecimals = gasTokenBalance.token.decimals;
+  if (
+    isTempoRawBalanceEnoughForGas({
+      rawBalance: gasTokenBalance.rawBalance,
+      decimals: gasTokenBalance.token.decimals,
+      maxGasCostRawAmount,
+      maxGasCostRawAmountDecimals,
+    })
+  ) {
+    return gasTokenBalance;
+  }
+
+  try {
+    const ousd = await getTempoTokenBalanceInfo({
+      wallet,
+      userAddress: address,
+      chainServerId: chain.serverId,
+      tokenId: TEMPO_OUSD_TOKEN,
+    });
+    const ousdRawBalance = rawAmountToBn(ousd.rawBalanceHex || 0).toFixed(0);
+    if (
+      !isTempoRawBalanceEnoughForGas({
+        rawBalance: ousdRawBalance,
+        decimals: ousd.decimals,
+        maxGasCostRawAmount,
+        maxGasCostRawAmountDecimals,
+      })
+    ) {
+      return gasTokenBalance;
+    }
+    return {
+      rawBalance: ousdRawBalance,
+      token: {
+        tokenId: ousd.tokenId,
+        symbol: ousd.symbol,
+        decimals: ousd.decimals,
+        logoUrl: ousd.logoUrl,
+      },
+      isTempoUserFeeTokenPreference: false,
+    };
+  } catch {
+    return gasTokenBalance;
+  }
+};
+
+/**
+ * Local pending txs a pre-exec replays before the tx being signed, filtered
+ * by `scope` (see `PendingTxScope`).
+ */
 export const getPendingTxs = async ({
   recommendNonce,
   wallet,
   address,
   chainId,
+  scope,
 }: {
   recommendNonce: string;
   wallet: WalletControllerType;
   address: string;
   chainId: number;
-}) => {
+  scope: PendingTxScope;
+}): Promise<Tx[]> => {
+  if (!scope) {
+    return [];
+  }
+
   const { pendings } = await wallet.getTransactionHistory(address);
 
   return buildPendingTxList(
     pendings.filter((item) => item.chainId === chainId),
-    recommendNonce
+    recommendNonce,
+    scope
   );
 };
 
+/**
+ * Each nonce contributes only the tx expected to land (the max-gas one), not
+ * every speed-up / cancel attempt sharing that nonce.
+ */
 export const buildPendingTxList = (
   pendings: Awaited<
     ReturnType<WalletControllerType['getTransactionHistory']>
   >['pendings'],
-  recommendNonce: string
-) =>
+  recommendNonce: string,
+  scope: PendingTxScope
+): Tx[] =>
   pendings
-    .filter((item) => new BigNumber(item.nonce).lt(recommendNonce))
+    .filter(
+      (item) =>
+        new BigNumber(item.nonce).lt(recommendNonce) &&
+        isTxGroupInScope(item, scope)
+    )
     .sort((a, b) =>
       new BigNumber(a.nonce).minus(new BigNumber(b.nonce)).toNumber()
     )
-    .reduce((result, item) => {
-      return result.concat(item.txs.map((tx) => tx.rawTx));
-    }, [] as Tx[])
+    .map((item) => findMaxGasTx(item.txs)?.rawTx)
+    .filter((item): item is Tx => !!item)
     .map((item) => ({
       from: item.from,
       to: item.to,

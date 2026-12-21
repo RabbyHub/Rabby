@@ -7,7 +7,7 @@ import React, {
 } from 'react';
 import { Button, Empty, message } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import type { Hex } from 'viem';
 
 import {
@@ -61,7 +61,7 @@ import {
   getStakingMainTxHash,
 } from './utils/tx';
 import { shouldShowStakingPortfolio } from './utils/portfolioVisibility';
-import './style.less';
+import './style.css';
 
 type Erc4626Action = 'deposit' | 'withdraw';
 type LpAction = 'deposit' | 'withdraw' | 'claim';
@@ -480,8 +480,8 @@ const StakingDetail = () => {
     >
       <PageHeader
         fixed
-        contentClassName="staking-page-header switch-account thin-header"
-        wrapperClassName="staking-page-header-wrap"
+        contentClassName="switch-account thin-header h-[60px] mb-0"
+        wrapperClassName="bg-r-neutral-bg1"
         forceShowBack
       >
         {t('page.staking.title')}

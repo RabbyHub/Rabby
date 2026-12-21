@@ -1,13 +1,14 @@
 import React from 'react';
 import IconBg from '@/ui/assets/dashboard/zero-bg.svg';
 import clsx from 'clsx';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useCurrency } from '@/ui/hooks/useCurrency';
 import { formatCurrencyParts } from '@/ui/utils';
+import { trackHomeEntryClick } from '../../trackHomeEntryClick';
 
 export const ZeroAssets = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const { currency } = useCurrency();
   const formattedBalance = formatCurrencyParts(0, { currency });
@@ -35,7 +36,8 @@ export const ZeroAssets = () => {
           'hover:bg-light-r-blue-light-2 active:bg-light-r-blue-disable active:text-rb-brand-default-icon'
         )}
         onClick={() => {
-          history.push('/receive?isZero=1');
+          trackHomeEntryClick('deposit_assets_card');
+          navigate('/receive?isZero=1');
         }}
       >
         {t('page.dashboard.ZeroAssets.addAssets')}

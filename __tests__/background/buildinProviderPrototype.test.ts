@@ -26,9 +26,6 @@ jest.mock('@/background/controller/wallet', () => ({
   default: mockWallet,
 }));
 jest.mock('consts', () => ({
-  CHAINS: {
-    ETH: { id: 1, hex: '0x1', serverId: 'eth' },
-  },
   CHAINS_ENUM: { ETH: 'ETH' },
   INTERNAL_REQUEST_SESSION: { origin: 'chrome-extension://rabby' },
 }));
@@ -38,6 +35,7 @@ jest.mock('background/utils', () => ({
 }));
 jest.mock('@/utils/chain', () => ({
   findChain: jest.fn(() => ({ id: 1, hex: '0x1', serverId: 'eth' })),
+  getEthChain: jest.fn(() => ({ id: 1, hex: '0x1', serverId: 'eth' })),
 }));
 
 import { EthereumProvider } from '@/background/utils/buildinProvider';

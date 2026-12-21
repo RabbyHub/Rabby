@@ -2,7 +2,7 @@ import eventBus from '@/eventBus';
 import { useCustomRPCStore } from '@/ui/state/customRPC';
 import { wallet } from '@/ui/wallet';
 import { BROADCAST_TO_UI_EVENTS } from '@/utils/broadcastToUI';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 
 jest.mock('webextension-polyfill', () => ({
   storage: {

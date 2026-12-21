@@ -7,7 +7,7 @@ import { Chain } from '@/types/chain';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { TokenCharts } from '@/ui/component/TokenChart';
 import { getAddressScanLink } from '@/utils';
-import { findChain } from '@/utils/chain';
+import { findChain, getEthChain } from '@/utils/chain';
 import { transformToHistory } from '@/utils/history';
 import {
   TokenEntityDetail,
@@ -15,20 +15,18 @@ import {
   TxHistoryItem,
   TxHistoryResult,
 } from '@rabby-wallet/rabby-api/dist/types';
-import { Button, Image } from 'antd';
+import { Button, Image, Tooltip } from 'antd';
 import { Account, Token } from 'background/service/preference';
 import clsx from 'clsx';
-import { CHAINS, CHAINS_ENUM } from 'consts';
+import { CHAINS_ENUM } from 'consts';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import styled from 'styled-components';
 import { ReactComponent as RcIconExternal } from 'ui/assets/icon-share-currentcolor.svg';
 import IconWarning from 'ui/assets/icon-subtract.svg';
 import IconUnknown from 'ui/assets/icon-unknown-1.svg';
 import IconNoFind from 'ui/assets/tokenDetail/IconNoFind.svg';
 import { Copy, Spin } from 'ui/component';
 import ChainSelectorModal from 'ui/component/ChainSelector/Modal';
-import { TooltipWithMagnetArrow } from 'ui/component/Tooltip/TooltipWithMagnetArrow';
 import {
   ellipsisOverflowedText,
   isSameAddress,
@@ -42,6 +40,9 @@ import { ellipsis } from 'ui/utils/address';
 import { getTokenSymbol } from 'ui/utils/token';
 import { HistoryItem } from 'ui/views/Dashboard/components/TokenDetailPopup/HistoryItem';
 import TokenChainAndContract from '../../Dashboard/components/TokenDetailPopup/TokenInfo';
+import styles from './AddAsset.module.css';
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface AddAssetProps {
   params: {
@@ -63,130 +64,6 @@ interface AddAssetProps {
   account: Account;
   approvalId?: string;
 }
-
-const AddAssetWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  background-color: var(--r-neutral-bg2, #f2f4f7);
-  height: 100vh;
-  overflow: hidden;
-  .header {
-    padding: 20px;
-    text-align: center;
-    background-color: var(--r-blue-default, #7084ff);
-    color: var(--r-neutral-title2, #fff);
-    font-size: 20px;
-    font-weight: 500;
-    margin-bottom: 32px;
-  }
-  .token {
-    padding: 0 20px 20px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    overflow-y: auto;
-    background-color: var(--r-neutral-bg2, #f2f4f7);
-    .token-info {
-      display: flex;
-      align-items: center;
-      margin-bottom: 20px;
-      .icon-token {
-        width: 24px;
-        height: 24px;
-        border-radius: 100%;
-        margin-right: 8px;
-      }
-      .token-symbol {
-        font-size: 20px;
-        font-weight: 500;
-        margin-right: 8px;
-      }
-      .token-address {
-        padding: 5px 8px;
-        background-color: var(--r-neutral-card2);
-        color: var(--r-neutral-foot);
-        font-size: 12px;
-        gap: 6px;
-        display: flex;
-        border-radius: 4px;
-        align-items: center;
-        .icon-chain,
-        .icon-open-external {
-          width: 14px;
-        }
-      }
-    }
-    .token-balance {
-      color: #707280;
-      font-size: 14px;
-      margin-bottom: 20px;
-      line-height: 1;
-      div {
-        .amount {
-          font-size: 24px;
-          font-weight: 700;
-          color: var(--r-neutral-title1);
-          margin-right: 4px;
-        }
-        &:nth-child(1) {
-          margin-bottom: 6px;
-        }
-        &:nth-child(2) {
-          display: flex;
-          align-items: flex-end;
-        }
-      }
-    }
-    .token-history {
-      flex: 1;
-      .empty {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        .no-data {
-          width: 100px;
-          height: 100px;
-          margin: 50px auto 0;
-        }
-      }
-    }
-  }
-  .footer {
-    background-color: var(--r-neutral-card1);
-    border-top: 0.5px solid var(--r-neutral-line);
-    .ant-btn-primary[disabled] {
-      width: 100%;
-      height: 100%;
-    }
-  }
-`;
-
-const NoTokenWrapper = styled.div`
-  width: 100%;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  .content {
-    padding-top: 65px;
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 24px;
-    text-align: center;
-    color: var(--r-neutral-body, #d3d8e0);
-    .icon-warning {
-      margin: 0 auto 40px;
-    }
-  }
-  .footer {
-    display: flex;
-    justify-content: center;
-    background-color: var(--r-neutral-bg-1, #fff);
-    border-top: 0.5px solid var(--r-neutral-line, rgba(255, 255, 255, 0.1));
-  }
-`;
 
 interface TokenHistoryItem extends TxHistoryItem {
   projectDict: TxHistoryResult['project_dict'];
@@ -234,7 +111,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
     } finally {
       setEntityLoading(false);
     }
-  }, [token]);
+  }, [token, wallet.openapi]);
 
   React.useEffect(() => {
     if (token?.id && token?.chain) {
@@ -279,7 +156,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
       disable: false,
       reason: '',
     };
-  }, [customTokens, token, customTestnetToken, isCustomTestnetTokenAdded]);
+  }, [customTokens, token, customTestnetToken, isCustomTestnetTokenAdded, t]);
 
   const supportChains = useMemo(() => {
     const chains: CHAINS_ENUM[] = [];
@@ -358,7 +235,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
             const target = findChain({
               serverId: token.chain,
             });
-            setCurrentChain(target || CHAINS[CHAINS_ENUM.ETH]);
+            setCurrentChain(target || getEthChain());
           }
         }
         setCustomTokens(customTokens);
@@ -424,7 +301,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
 
   if (!token && !customTestnetToken && !isLoading && !chainSelectorVisible) {
     return (
-      <NoTokenWrapper>
+      <div className={styles.noTokenWrapper}>
         <div className="content flex-1">
           <img src={IconWarning} className="icon icon-warning" />
           <p>{t('page.addToken.tokenNotFound')}</p>
@@ -439,13 +316,13 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
             OK
           </Button>
         </div>
-      </NoTokenWrapper>
+      </div>
     );
   }
 
   return (
     <Spin spinning={isLoading}>
-      <AddAssetWrapper>
+      <div className={styles.addAssetWrapper}>
         <div className="header">{t('page.addToken.title')}</div>
         <div className="token flex flex-col gap-12">
           {token ? (
@@ -459,15 +336,16 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
                       fallback={IconUnknown}
                       preview={false}
                     />
-                    <TooltipWithMagnetArrow
+                    <Tooltip
+                      getPopupContainer={getParentPopupContainer}
                       title={currentChain?.name}
-                      className="rectangle w-[max-content]"
+                      classNames={{ root: 'w-[max-content]' }}
                     >
                       <img
                         className="w-14 h-14 absolute right-[-2px] bottom-[-2px] rounded-full"
                         src={currentChain?.logo || IconUnknown}
                       />
-                    </TooltipWithMagnetArrow>
+                    </Tooltip>
                   </div>
 
                   <div
@@ -495,8 +373,8 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
                         fallback={IconUnknown}
                         preview={false}
                       />
-                      <TooltipWithMagnetArrow
-                        className="rectangle w-[max-content]"
+                      <Tooltip
+                        classNames={{ root: 'w-[max-content]' }}
                         title={(token.amount || 0).toString()}
                         placement="bottom"
                       >
@@ -504,14 +382,14 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
                           {splitNumberByStep((token.amount || 0)?.toFixed(8))}{' '}
                           {ellipsisOverflowedText(getTokenSymbol(token), 8)}
                         </div>
-                      </TooltipWithMagnetArrow>
+                      </Tooltip>
                     </div>
                     {token.amount ? (
-                      <TooltipWithMagnetArrow
+                      <Tooltip
                         title={`≈ $${(
                           token.amount * token.price || 0
                         ).toString()}`}
-                        className="rectangle w-[max-content]"
+                        classNames={{ root: 'w-[max-content]' }}
                         placement="bottom"
                       >
                         <div className="balance-value-usd truncate text-r-neutral-body text-15 font-normal">
@@ -520,7 +398,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
                             (token.amount * token.price || 0)?.toFixed(2)
                           )}
                         </div>
-                      </TooltipWithMagnetArrow>
+                      </Tooltip>
                     ) : (
                       <div></div>
                     )}
@@ -562,15 +440,16 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
                       fallback={IconUnknown}
                       preview={false}
                     />
-                    <TooltipWithMagnetArrow
+                    <Tooltip
+                      getPopupContainer={getParentPopupContainer}
                       title={currentChain?.name}
-                      className="rectangle w-[max-content]"
+                      classNames={{ root: 'w-[max-content]' }}
                     >
                       <img
                         className="w-14 h-14 absolute right-[-2px] bottom-[-2px] rounded-full"
                         src={currentChain?.logo || IconUnknown}
                       />
-                    </TooltipWithMagnetArrow>
+                    </Tooltip>
                   </div>
 
                   <div
@@ -710,15 +589,15 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
             className={'action-buttons w-[100%] flex justify-center gap-[16px]'}
           >
             <Button
-              type="ghost"
-              className="w-[172px] h-[44px] border-blue-light text-blue-light hover:bg-[#8697FF1A] active:bg-[#0000001A] rounded-[8px]"
+              ghost
+              className="w-[172px] h-[44px] border-r-blue-default text-r-blue-default hover:bg-r-blue-light-1 active:bg-r-neutral-black/10 rounded-[8px]"
               onClick={() => rejectApproval('User rejected the request.')}
             >
               {t('global.cancelButton')}
             </Button>
-            <TooltipWithMagnetArrow
-              inApproval
-              overlayClassName="rectangle w-[max-content]"
+            <Tooltip
+              align={APPROVAL_TOOLTIP_ALIGN}
+              classNames={{ root: 'w-[max-content]' }}
               title={addButtonStatus.reason}
             >
               <Button
@@ -730,7 +609,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
               >
                 {t('global.addButton')}
               </Button>
-            </TooltipWithMagnetArrow>
+            </Tooltip>
           </div>
           <ChainSelectorModal
             title={t('page.addToken.tokenOnMultiChains')}
@@ -742,7 +621,7 @@ const AddAsset = ({ params, account, approvalId }: AddAssetProps) => {
             showRPCStatus
           />
         </div>
-      </AddAssetWrapper>
+      </div>
     </Spin>
   );
 };

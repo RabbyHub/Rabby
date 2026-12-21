@@ -35,7 +35,7 @@ export const UseSeedPhrase = () => {
         );
       }
     },
-    [invokeEnterPassphrase, wallet?.getMnemonicKeyRingIdFromPublicKey]
+    [invokeEnterPassphrase, wallet]
   );
 
   const seedPhraseList = useMemo(() => {
@@ -70,9 +70,4 @@ export const UseSeedPhrase = () => {
     seedPhraseList,
     handleAddSeedPhraseAddress,
   };
-};
-
-export const useHadSeedPhrase = () => {
-  const { value, loading } = useGetHdKeys();
-  return !loading && !!value && value?.length > 0;
 };

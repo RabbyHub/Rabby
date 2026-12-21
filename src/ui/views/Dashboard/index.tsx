@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 
 import { AuthenticationModal } from 'ui/component';
-import { connectStore, useRabbyDispatch, useRabbySelector } from 'ui/store';
+import { useRabbyDispatch, useRabbySelector } from 'ui/store';
 import { useWallet } from 'ui/utils';
-import './style.less';
+import './style.css';
 
 import PendingApproval from './components/PendingApproval';
 
@@ -35,7 +35,7 @@ import { useExtensionVersionInfo } from '@/ui/hooks/useExtensionVersionInfo';
 import { refreshBridgeHistoryTop10 } from '@/ui/views/Bridge/utils/historyCache';
 
 const Dashboard = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   const dispatch = useRabbyDispatch();
   const currentAccount = useCurrentAccount();
@@ -77,14 +77,14 @@ const Dashboard = () => {
   const getCurrentAccount = async () => {
     const account = await dispatch.account.getCurrentAccountAsync();
     if (!account) {
-      history.replace('/no-address');
+      navigate('/no-address', { replace: true });
       return;
     }
   };
 
-  useEffect(() => {
+  useMount(() => {
     getCurrentAccount();
-  }, []);
+  });
 
   useEffect(() => {
     if (currentAccount) {
@@ -93,7 +93,7 @@ const Dashboard = () => {
         currentAccount,
       });
     }
-  }, [currentAccount]);
+  }, [currentAccount, dispatch.gift]);
 
   useEffect(() => {
     (async () => {
@@ -104,7 +104,12 @@ const Dashboard = () => {
       const hasAnyAccountClaimedGift = await wallet.getHasAnyAccountClaimedGift();
       dispatch.gift.setField({ hasClaimedGift: hasAnyAccountClaimedGift });
     })();
-  }, []);
+  }, [
+    dispatch.accountToDisplay,
+    dispatch.addressManagement,
+    dispatch.gift,
+    wallet,
+  ]);
 
   // Discovery costs one gas account balance lookup per address. The dashboard
   // only consumes the two fields discovery derives for a logged-out wallet —
@@ -130,9 +135,10 @@ const Dashboard = () => {
   });
 
   const { t } = useTranslation();
-  const [currentConnectedSiteChain, setCurrentConnectedSiteChain] = useState(
-    CHAINS_ENUM.ETH
-  );
+  const [
+    currentConnectedSiteChain,
+    setCurrentConnectedSiteChain,
+  ] = useState<CHAINS_ENUM>(CHAINS_ENUM.ETH);
 
   const [settingVisible, setSettingVisible] = useState(false);
   const [updateClock, setUpdateClock] = useState(Date.now);
@@ -204,8 +210,7 @@ const Dashboard = () => {
             data = await wallet.getMnemonics(password, address);
           },
           onFinished() {
-            history.push({
-              pathname: '/settings/address-backup/mneonics',
+            navigate('/settings/address-backup/mneonics', {
               state: {
                 data: data,
                 goBack: true,
@@ -235,7 +240,10 @@ const Dashboard = () => {
             <CurrentConnection onChainChange={setCurrentConnectedSiteChain} />
           </div>
         </div>
-        <StablecoinSwapPopup />
+        {/* The settings sheet and the pending-approval overlay cover it. */}
+        <StablecoinSwapPopup
+          paused={settingVisible || pendingApprovalCount > 0}
+        />
         <ExtensionUpdateBanner
           key={`${pendingVersion}:${updateLevel}:${dismissedUntil}`}
           visible={showUpdateBanner && !settingVisible}
@@ -276,4 +284,4 @@ const Dashboard = () => {
   );
 };
 
-export default connectStore()(Dashboard);
+export default Dashboard;

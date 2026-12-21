@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Form, Input, InputRef } from 'antd';
-import styled from 'styled-components';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
@@ -26,25 +25,7 @@ import { Divide } from '../Divide';
 import IconUnknown from 'ui/assets/token-default.svg';
 import { TokenAmountItem } from './components/TokenAmountItem';
 import { Chain } from '@/types/chain';
-
-const Wrapper = styled.div`
-  .header {
-    margin-top: 15px;
-  }
-  .icon-edit-alias {
-    width: 13px;
-    height: 13px;
-    cursor: pointer;
-  }
-  .icon-scam-token {
-    margin-left: 4px;
-    width: 13px;
-  }
-  .icon-fake-token {
-    margin-left: 4px;
-    width: 13px;
-  }
-`;
+import styles from './TokenApprove.module.css';
 
 interface ApproveAmountModalProps {
   amount: number | string;
@@ -108,14 +89,23 @@ const ApproveAmountModal = ({
         <Input
           value={customAmount}
           onChange={(e) => handleChange(e.target.value)}
-          bordered={false}
+          variant="borderless"
           className={clsx(
-            'popup-input h-[52px] flex items-center px-[12px]',
+            'popup-input h-[52px] flex items-center gap-[8px] px-[12px]',
             'bg-r-neutral-card-1',
             'border border-rabby-neutral-line focus-within:border-rabby-blue-default',
             'transition-all duration-300'
           )}
-          addonAfter={
+          classNames={{
+            input:
+              'text-[15px] leading-[18px] text-r-neutral-title-1 bg-transparent',
+            prefix: 'm-0',
+            suffix: 'm-0',
+          }}
+          prefix={
+            <img src={token.logo_url || IconUnknown} className="w-20 h-20" />
+          }
+          suffix={
             <span
               className="est-approve-price truncate"
               title={formatUsdValue(new BigNumber(tokenPrice).toFixed(2))}
@@ -127,9 +117,6 @@ const ApproveAmountModal = ({
                 true
               )}
             </span>
-          }
-          addonBefore={
-            <img src={token.logo_url || IconUnknown} className="w-20 h-20" />
           }
           ref={inputRef}
         />
@@ -153,13 +140,13 @@ const ApproveAmountModal = ({
       <div className="text-center flex gap-x-16 pt-18">
         <Button
           size="large"
-          type="ghost"
+          ghost
           onClick={onCancel}
           className={clsx(
             'w-[200px]',
-            'text-blue-light',
-            'border-blue-light',
-            'hover:bg-[#8697FF1A] active:bg-[#0000001A]',
+            'text-r-blue-default',
+            'border-r-blue-default',
+            'hover:bg-r-blue-light-1 active:bg-r-neutral-black/10',
             'before:content-none'
           )}
         >
@@ -241,7 +228,7 @@ const TokenApprove = ({
   const [isHoverEdit, editHoverProps] = useHover();
 
   return (
-    <Wrapper>
+    <div className={styles.wrapper}>
       <Table>
         <Col>
           <Row isTitle className="flex-none items-center">
@@ -373,16 +360,18 @@ const TokenApprove = ({
         )}
       </Table>
       <Popup
-        visible={editApproveModalVisible}
+        open={editApproveModalVisible}
         className="edit-approve-amount-modal"
-        height={262}
+        size={262}
         title={t('page.signTx.tokenApprove.amountPopupTitle')}
         onCancel={() => setEditApproveModalVisible(false)}
-        destroyOnClose
+        destroyOnHidden
         isSupportDarkMode
         isNew
-        bodyStyle={{
-          padding: '0 20px',
+        styles={{
+          body: {
+            padding: '0 20px',
+          },
         }}
       >
         <ApproveAmountModal
@@ -394,7 +383,7 @@ const TokenApprove = ({
           onCancel={() => setEditApproveModalVisible(false)}
         />
       </Popup>
-    </Wrapper>
+    </div>
   );
 };
 

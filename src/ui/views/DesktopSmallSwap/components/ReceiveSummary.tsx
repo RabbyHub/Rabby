@@ -2,15 +2,13 @@ import { Account } from '@/background/service/preference';
 import { KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
 import { RcIconWaringCC } from '@/ui/assets/desktop/common';
 import IconUnknown from '@/ui/assets/token-default.svg';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { formatAmount, formatUsdValue } from '@/ui/utils';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { usePrevious } from 'ahooks';
 import { Button, Image, Tooltip } from 'antd';
 import clsx from 'clsx';
-import Lottie from 'lottie-react';
-import React, { useMemo } from 'react';
+import React, { Suspense, useMemo } from 'react';
 import CountUp from 'react-countup';
 import { useTranslation } from 'react-i18next';
 import { getTokenSymbol } from '../../DesktopProfile/components/TokensTabPane/Protocols/utils';
@@ -21,7 +19,9 @@ import { SelectPopup } from './SelectPopup';
 import { SwapAnimation } from './SwapAnimation';
 import { ReactComponent as RcIconFailed } from '@/ui/assets/small-swap/failed.svg';
 import { SwapActionButton } from './SwapActionButton';
-import { SwapActionLedgerButton } from './SwapActionLedgerButton';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
+
+const SuccessAnimation = React.lazy(() => import('./SuccessAnimation'));
 
 type ReceiveSummaryProps = {
   totalValue?: number;
@@ -99,11 +99,11 @@ export const ReceiveSummary: React.FC<ReceiveSummaryProps> = ({
           <>
             <div className="flex-1 pt-[12px]">
               {isSuccess ? (
-                <Lottie
-                  animationData={require('@/ui/assets/animation/animation-create-success.min.json')}
-                  loop={false}
-                  style={{ width: 130, height: 130, margin: '0 auto' }}
-                />
+                <Suspense
+                  fallback={<div className="w-[130px] h-[130px] mx-auto" />}
+                >
+                  <SuccessAnimation />
+                </Suspense>
               ) : (
                 <RcIconFailed className="mx-auto mt-[24px] mb-[32px]" />
               )}
@@ -125,16 +125,17 @@ export const ReceiveSummary: React.FC<ReceiveSummaryProps> = ({
                     fallback={IconUnknown}
                     preview={false}
                   />
-                  <TooltipWithMagnetArrow
+                  <Tooltip
+                    getPopupContainer={getParentPopupContainer}
                     title={chain?.name}
-                    className="rectangle w-[max-content]"
+                    classNames={{ root: 'w-[max-content]' }}
                   >
                     <img
                       className="w-[10px] h-[10px] absolute right-[-1px] bottom-[-1px] rounded-full"
                       src={chain?.logo || IconUnknown}
                       alt={chain?.name}
                     />
-                  </TooltipWithMagnetArrow>
+                  </Tooltip>
                 </div>
                 {formatUsdValue(task?.finalReceive?.usd)}{' '}
                 <span className="font-normal">
@@ -186,16 +187,17 @@ export const ReceiveSummary: React.FC<ReceiveSummaryProps> = ({
                   preview={false}
                 />
                 {chain?.logo ? (
-                  <TooltipWithMagnetArrow
+                  <Tooltip
+                    getPopupContainer={getParentPopupContainer}
                     title={chain?.name}
-                    className="rectangle w-[max-content]"
+                    classNames={{ root: 'w-[max-content]' }}
                   >
                     <img
                       className="w-[18px] h-[18px] absolute right-[-1px] bottom-[-1px] rounded-full"
                       src={chain?.logo || IconUnknown}
                       alt={chain?.name}
                     />
-                  </TooltipWithMagnetArrow>
+                  </Tooltip>
                 ) : null}
               </div>
               {task?.status === 'idle' ? (

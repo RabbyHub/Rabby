@@ -2,14 +2,14 @@
 /* eslint-enable react-hooks/exhaustive-deps */
 import React, { useCallback, useEffect } from 'react';
 
-import { Button, Form, Input, InputRef } from 'antd';
+import { Button, Input, InputRef } from 'antd';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import Popup from '../Popup';
 
-import './style.less';
+import './style.css';
 import { getContainerByScreen, useWallet } from '@/ui/utils';
 import { UI_TYPE } from '@/constant/ui';
 
@@ -90,11 +90,11 @@ export const PwdForNonWhitelistedTxModal = ({
 
   return (
     <Popup
-      visible={propVisible}
+      open={propVisible}
       onClose={handleCancel}
-      height={height}
+      size={height}
       // bodyStyle={{ height: '100%', padding: '14px 20px 0 20px' }}
-      destroyOnClose
+      destroyOnHidden
       forceRender={UI_TYPE.isDesktop}
       className={clsx(
         'pwd-for-non-whitelisted-tx-popup-wrapper',
@@ -112,8 +112,8 @@ export const PwdForNonWhitelistedTxModal = ({
           }
         )}
       >
-        <div className="page-header leading-[19px] mb-[20px]">
-          <span className="header-content text-[20px]">
+        <div className="flex items-center relative text-r-neutral-title-1 font-medium text-[20px] leading-[19px] mb-[20px]">
+          <span className="w-full text-center leading-none text-[20px]">
             {isEnabledPwdForNonWhitelistedTx
               ? t('page.dashboard.settings.PwdForNonWhitelistedTx.titleDisable')
               : t('page.dashboard.settings.PwdForNonWhitelistedTx.titleEnable')}
@@ -247,11 +247,11 @@ export const VerifyPwdForNonWhitelisted = ({
 
   return (
     <Popup
-      visible={propVisible}
+      open={propVisible}
       onClose={handleCancel}
-      height={230}
+      size={230}
       // bodyStyle={{ height: '100%', padding: '14px 20px 0 20px' }}
-      destroyOnClose
+      destroyOnHidden
       forceRender={UI_TYPE.isDesktop}
       className={clsx(
         'verify-whitelisted-item-popup-wrapper',
@@ -269,8 +269,8 @@ export const VerifyPwdForNonWhitelisted = ({
           }
         )}
       >
-        <div className="page-header leading-[19px] mb-[20px]">
-          <span className="header-content text-[20px]">
+        <div className="flex items-center relative text-r-neutral-title-1 font-medium text-[20px] leading-[19px] mb-[20px]">
+          <span className="w-full text-center leading-none text-[20px]">
             {t('page.whitelist.verifyPwd.title')}
           </span>
         </div>

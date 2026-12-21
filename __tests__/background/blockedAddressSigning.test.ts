@@ -7,9 +7,15 @@ import {
 } from '@/utils/transaction';
 import { buildTempoTransaction, TempoTxCall } from '@/utils/tempo';
 import providerController from '@/background/controller/provider/controller';
-import { keyringService } from 'background/service';
+import {
+  keyringService,
+  openapiService as transactionOpenapi,
+  RPCService,
+  transactionHistoryService,
+} from 'background/service';
 import openapiService from '@/background/service/openapi';
 import { clearBlockedAddressCache } from '@/background/service/blockedAddress';
+import { isUserCancelledSigningError } from '@/background/utils/signingCancellation';
 
 const from = '0x7e5f4552091a69125d5dfcb7b8c2659029395bdf';
 const to = '0x20c0000000000000000000000000000000000000';
@@ -17,9 +23,12 @@ const other = '0x1111111111111111111111111111111111111111';
 const data = `0xa9059cbb${'dead'.padStart(64, '0')}${'2710'.padStart(64, '0')}`;
 const keyring = new SimpleKeyring(['1'.padStart(64, '0')]);
 const stopAfterSigning = new Error('stop before broadcast');
+let mockSigningTx: { rawTx: object } | undefined;
 
 jest.mock('background/service', () => ({
   keyringService: {
+    keyrings: [],
+    isUnlocked: jest.fn(() => true),
     getKeyringForAccount: jest.fn(async () => keyring),
     signTransaction: jest.fn(async () => {
       throw stopAfterSigning;
@@ -27,17 +36,29 @@ jest.mock('background/service', () => ({
   },
   i18n: { t: (key: string) => key },
   transactionHistoryService: {
-    getSigningTx: () => ({ rawTx: {} }),
+    getSigningTx: () => mockSigningTx,
+    wasSigningTxUserCancelled: jest.fn(() => false),
+    updateSigningTx: jest.fn(),
+    addSubmitFailedTransaction: jest.fn(),
   },
-  RPCService: { probeBestRPC: jest.fn() },
+  RPCService: {
+    probeBestRPC: jest.fn(),
+    hasCustomRPC: jest.fn(() => false),
+    getDefaultRPC: jest.fn(() => ({ txPushToRPC: true })),
+    getDefaultRPCByChainServerId: jest.fn(() => ({})),
+    defaultRPCSubmitTxWithFallback: jest.fn(),
+  },
+  openapiService: { submitTxV2: jest.fn() },
 }));
 jest.mock('@/background/service/openapi', () => ({
   __esModule: true,
   default: { isBlockedAddress: jest.fn() },
 }));
 jest.mock('consts', () => ({
+  KEYRING_CLASS: { HARDWARE: { ONEKEY: 'Onekey Hardware' } },
   KEYRING_TYPE: { SimpleKeyring: 'Simple Key Pair', HdKeyring: 'HD Key Tree' },
   KEYRING_CATEGORY_MAP: {},
+  GASPRICE_RANGE: {},
   EVENTS: { COMMON_HARDWARE: { REJECTED: 'REJECTED' } },
 }));
 jest.mock('@/utils/chain', () => {
@@ -58,7 +79,9 @@ jest.mock('@/background/utils/rpcCache', () => ({}));
 jest.mock('@/background/utils/buildinProvider', () => ({}));
 jest.mock('@/background/utils/tx', () => ({}));
 jest.mock('@/background/utils/gasAccountLogin', () => ({}));
-jest.mock('@/background/controller/walletUtils/fix', () => ({}));
+jest.mock('@/background/controller/walletUtils/fix', () => ({
+  fixKeyringAccountOnSigned: jest.fn(),
+}));
 
 const isBlockedAddress = openapiService.isBlockedAddress as jest.Mock;
 
@@ -85,6 +108,7 @@ const submit = (overrides: Record<string, any> = {}) => {
       { feePayer: false }
     ),
     isGasAccount: false,
+    signingTxId: 'signing-tx',
   };
   return providerController.ethSendTransaction({
     data: { params: [txParams] },
@@ -100,6 +124,12 @@ describe('ethSendTransaction blocked address check', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     clearBlockedAddressCache();
+    mockSigningTx = { rawTx: {} };
+    keyringService.keyrings = [keyring];
+    jest.mocked(keyringService.isUnlocked).mockReturnValue(true);
+    jest
+      .mocked(transactionHistoryService.wasSigningTxUserCancelled)
+      .mockReturnValue(false);
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
   });
 
@@ -149,4 +179,96 @@ describe('ethSendTransaction blocked address check', () => {
     });
     expect(keyringService.signTransaction).toHaveBeenCalled();
   });
+
+  test.each([
+    'cancel',
+    'replace',
+    'lock',
+    'reunlock',
+    'failed lookup after cancel',
+  ])(
+    'does not sign after %s while the recipient lookup is pending',
+    async (action) => {
+      let finish!: (value: { is_blocked: boolean }) => void;
+      let fail!: (reason: Error) => void;
+      const pendingCheck = new Promise<{ is_blocked: boolean }>(
+        (resolve, reject) => {
+          finish = resolve;
+          fail = reject;
+        }
+      );
+      isBlockedAddress.mockImplementation((address: string) =>
+        address.endsWith('dead')
+          ? pendingCheck
+          : Promise.resolve({ is_blocked: false })
+      );
+      const pending = submit();
+      for (let i = 0; i < 20; i++) await Promise.resolve();
+      expect(isBlockedAddress).toHaveBeenCalledWith(
+        `0x${'dead'.padStart(40, '0')}`
+      );
+      expect(keyringService.signTransaction).not.toHaveBeenCalled();
+
+      if (action === 'replace') mockSigningTx = { rawTx: {} };
+      else if (action === 'lock')
+        jest.mocked(keyringService.isUnlocked).mockReturnValue(false);
+      else if (action === 'reunlock') keyringService.keyrings = [{}];
+      else mockSigningTx = undefined;
+      if (action === 'failed lookup after cancel') fail(new Error('offline'));
+      else finish({ is_blocked: false });
+
+      await expect(pending).rejects.toMatchObject({
+        message: 'The transaction signing request is no longer active.',
+      });
+      expect(keyringService.signTransaction).not.toHaveBeenCalled();
+    }
+  );
+
+  test.each([
+    ['signing', true],
+    ['signing', false],
+    ['frontend RPC push', true],
+    ['frontend RPC push', false],
+  ] as const)(
+    'stops when the record is removed during %s (confirmed cancel: %s)',
+    async (stage, userCancelled) => {
+      isBlockedAddress.mockResolvedValue({ is_blocked: false });
+      const signingTx = mockSigningTx;
+      jest
+        .mocked(transactionHistoryService.wasSigningTxUserCancelled)
+        .mockReturnValueOnce(userCancelled);
+      jest
+        .mocked(keyringService.signTransaction)
+        .mockImplementationOnce(async () => {
+          if (stage === 'signing') mockSigningTx = undefined;
+          return {
+            r: '01',
+            s: '01',
+            v: '1b',
+            serializedTransaction: '0x76ff',
+          } as any;
+        });
+      jest
+        .mocked(RPCService.defaultRPCSubmitTxWithFallback)
+        .mockImplementation(async () => {
+          mockSigningTx = undefined;
+          throw new Error('RPC unavailable');
+        });
+      jest.spyOn(console, 'log').mockImplementation(() => undefined);
+
+      const error = await submit().catch((e) => e);
+      expect(RPCService.defaultRPCSubmitTxWithFallback).toHaveBeenCalledTimes(
+        stage === 'signing' ? 0 : 1
+      );
+      expect(error.message).toContain(
+        'The transaction signing request is no longer active.'
+      );
+      expect(
+        transactionHistoryService.wasSigningTxUserCancelled
+      ).toHaveBeenCalledWith(signingTx);
+      expect(isUserCancelledSigningError(error)).toBe(userCancelled);
+      expect(transactionOpenapi.submitTxV2).not.toHaveBeenCalled();
+      if (stage === 'signing') expect(error.method).toBe('REJECTED');
+    }
+  );
 });

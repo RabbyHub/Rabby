@@ -1,12 +1,12 @@
 import React from 'react';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { findChainByServerID } from '@/utils/chain';
 import IconUnknown from 'ui/assets/icon-unknown-1.svg';
 import { IconWithChain } from '@/ui/component/TokenWithChain';
 import { AssetApprovalSpender, SpenderInTokenApproval } from '@/utils/approval';
 import ApprovalsNameAndAddr from './NameAndAddr';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
-import { openScanLinkFromChainItem } from '../utils';
+import { openScanLinkFromChainItem } from '@/ui/utils/approvals/scanLink';
 import { ReactComponent as RcIconExternal } from '../icons/icon-share-cc.svg';
 import clsx from 'clsx';
 import { Permit2Badge } from './Badges';
@@ -18,12 +18,16 @@ export const SpenderRow: React.FC<{
   hasCopyIcon?: boolean;
   hasExternalIcon?: boolean;
   iconSize?: number;
+  nameClass?: string;
+  addressClass?: string;
 }> = ({
   spender,
   hasPermit2Badge = true,
   hasCopyIcon = true,
   hasExternalIcon = true,
   iconSize = 18,
+  nameClass,
+  addressClass,
 }) => {
   const asset = spender.$assetParent;
   if (!asset) return null;
@@ -48,15 +52,20 @@ export const SpenderRow: React.FC<{
       />
       <ApprovalsNameAndAddr
         className="ml-[6px]"
-        addressClass=""
+        nameClass={nameClass}
+        addressClass={addressClass}
         address={spender.id || ''}
         chainEnum={chainItem?.enum}
         copyIconClass="text-r-neutral-body"
         addressSuffix={
           <>
             <Tooltip
-              overlayClassName="J-table__tooltip disable-ant-overwrite"
-              overlay={protocolName}
+              classNames={{
+                root: 'J-table__tooltip disable-ant-overwrite',
+                container: 'J-tooltip-container',
+                arrow: 'J-tooltip-arrow',
+              }}
+              title={protocolName}
             >
               <span className="contract-name ml-[4px]">({protocolName})</span>
             </Tooltip>

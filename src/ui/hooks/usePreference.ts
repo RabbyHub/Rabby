@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { useRabbyDispatch, useRabbySelector } from '../store';
 import { DARK_MODE_TYPE } from '@/constant';
 import { getUiType } from '../utils';
@@ -65,12 +65,7 @@ function isFinalDarkMode(themeMode: DARK_MODE_TYPE, isDarkOnSystem: boolean) {
     return (
       userSelectedDark &&
       [
-        '#/mnemonics/create',
-        '#/import/mnemonics',
-
         '#/import/select-address',
-
-        '#/pending-detail',
 
         '#/import/hardware/ledger-connect',
         '#/import/hardware/trezor-connect',
@@ -79,7 +74,6 @@ function isFinalDarkMode(themeMode: DARK_MODE_TYPE, isDarkOnSystem: boolean) {
         '#/import/hardware/qrcode',
 
         '#/dapp-search',
-        '#/approval-manage',
 
         '#/send-token',
         '#/dex-swap',

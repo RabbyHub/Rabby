@@ -1,11 +1,6 @@
-import { Button } from 'antd';
-import {
-  ParseTextResponse,
-  ParseTypedDataResponse,
-} from 'background/service/openapi';
 import { Account } from 'background/service/preference';
 import clsx from 'clsx';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SafeMessage } from '@rabby-wallet/gnosis-sdk';
@@ -14,19 +9,13 @@ import IconTagYou from 'ui/assets/tag-you.svg';
 import IconUnCheck from 'ui/assets/uncheck.svg';
 import { NameAndAddress } from 'ui/component';
 import { isSameAddress, useWallet } from 'ui/utils';
+import { useMount } from 'ahooks';
 
 interface MessageConfirmationsProps {
   confirmations: SafeMessage['confirmations'];
   threshold: number;
   owners: string[];
 }
-
-export type ConfirmationProps = {
-  owner: string;
-  type: string;
-  hash: string;
-  signature: string | null;
-};
 
 export const GnosisMessageQueueConfirmations = ({
   confirmations,
@@ -40,9 +29,9 @@ export const GnosisMessageQueueConfirmations = ({
     const accounts = await wallet.getAllVisibleAccountsArray();
     setVisibleAccounts(accounts);
   };
-  useEffect(() => {
+  useMount(() => {
     init();
-  }, []);
+  });
 
   return (
     <div className="tx-confirm">
@@ -80,7 +69,7 @@ export const GnosisMessageQueueConfirmations = ({
               address={owner}
               className="text-13"
               nameClass="max-129 text-13"
-              addressClass="text-13"
+              addressClass="text-13 leading-[16px]"
               noNameClass="no-name"
             />
             {visibleAccounts.find((account) =>

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import './style.less';
 import { InfoCircleOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
 import IconMaskIcon from '@/ui/assets/create-mnemonics/mask-lock.svg';
@@ -9,8 +8,16 @@ import IconSuccess from 'ui/assets/success.svg';
 import { message } from 'antd';
 import { copyTextToClipboard } from '@/ui/utils/clipboard';
 import clsx from 'clsx';
+import { cn } from '@/ui/utils/cn';
+import {
+  backupAlert,
+  backupFooter,
+  backupHeader,
+  backupMask,
+  backupPage,
+} from './classes';
 import WordsMatrix from '@/ui/component/WordsMatrix';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import IconBack from 'ui/assets/back.svg';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { Slip39TextareaContainer } from './Slip39TextAreaContainer';
@@ -36,14 +43,14 @@ const AddressBackupMnemonics: React.FC<{
 }> = ({ isInModal, onClose }) => {
   const { t } = useTranslation();
 
-  const history = useHistory();
-  const { state } = useLocation<{
+  const navigate = useNavigate();
+  const state = useLocation().state as {
     address?: string;
     publicKey?: string;
     data?: string;
     goBack?: boolean;
     redirectTo?: string;
-  }>();
+  } | null;
 
   const [data, setData] = useState(state?.data || placeholderMnemonics);
   const [masked, setMasked] = useState(true);
@@ -54,19 +61,22 @@ const AddressBackupMnemonics: React.FC<{
   useHideScreenshotContextMenu();
 
   const onCopyMnemonics = React.useCallback(() => {
-    copyTextToClipboard(data).then(() => {
+    copyTextToClipboard(data).then((copied) => {
+      if (!copied) {
+        return;
+      }
       message.success({
         icon: <img src={IconSuccess} className="icon icon-success" />,
         content: t('global.copied'),
         duration: 0.5,
       });
     });
-  }, [data]);
+  }, [data, t]);
 
   const handleShowQrCode = () => {
     Popup.open({
       title: t('page.backupSeedPhrase.qrCodePopupTitle'),
-      height: 476,
+      size: 476,
       closable: true,
       getContainer,
       content: (
@@ -112,7 +122,7 @@ const AddressBackupMnemonics: React.FC<{
     }
   );
   useMount(() => {
-    if (!state.data && currentAccount) {
+    if (!state?.data && currentAccount) {
       AuthenticationModal({
         confirmText: t('global.confirm'),
         cancelText: t('global.Cancel'),
@@ -134,16 +144,16 @@ const AddressBackupMnemonics: React.FC<{
             onClose?.();
           } else {
             if (state?.goBack) {
-              history.goBack();
+              navigate(-1);
               return;
             }
 
             if (state?.redirectTo) {
-              history.replace(state.redirectTo);
+              navigate(state.redirectTo, { replace: true });
               return;
             }
 
-            history.goBack();
+            navigate(-1);
           }
         },
         getContainer,
@@ -158,12 +168,13 @@ const AddressBackupMnemonics: React.FC<{
 
   return (
     <div
-      className={clsx(
+      className={cn(
         'page-address-backup',
+        backupPage,
         isInModal ? 'min-h-0 h-[600px]' : ''
       )}
     >
-      <header className="relative">
+      <header className={cn(backupHeader, 'relative')}>
         {!!state?.goBack && (
           <img
             src={IconBack}
@@ -171,12 +182,12 @@ const AddressBackupMnemonics: React.FC<{
               'absolute icon icon-back filter invert cursor-pointer',
               'top-[50%] left-[16px] translate-y-[-50%]'
             )}
-            onClick={() => history.goBack()}
+            onClick={() => navigate(-1)}
           />
         )}
         {t('page.backupSeedPhrase.title')}
       </header>
-      <div className="alert mb-20">
+      <div className={cn(backupAlert, 'mb-20')}>
         <InfoCircleOutlined className="rotate-180" />
         {t('page.backupSeedPhrase.alert')}
       </div>
@@ -184,7 +195,7 @@ const AddressBackupMnemonics: React.FC<{
         <div className="relative">
           <div
             onClick={() => setMasked(false)}
-            className={clsx('mask', !masked && 'hidden')}
+            className={cn(backupMask, !masked && 'hidden')}
           >
             <img src={IconMaskIcon} className="w-[44px] h-[44px]" />
             <p className="mt-[16px] mb-0 text-white">
@@ -195,7 +206,7 @@ const AddressBackupMnemonics: React.FC<{
             <div
               onClick={handleShowQrCode}
               className={clsx(
-                'copy text-r-neutral-foot',
+                'copy flex items-center justify-center gap-[6px] cursor-pointer font-normal text-13 leading-[15px] text-r-neutral-foot',
                 masked ? 'invisible' : 'visible'
               )}
             >
@@ -208,7 +219,7 @@ const AddressBackupMnemonics: React.FC<{
             <div
               onClick={onCopyMnemonics}
               className={clsx(
-                'copy text-r-neutral-foot',
+                'copy flex items-center justify-center gap-[6px] cursor-pointer font-normal text-13 leading-[15px] text-r-neutral-foot',
                 masked ? 'invisible' : 'visible'
               )}
             >
@@ -237,8 +248,9 @@ const AddressBackupMnemonics: React.FC<{
         </div>
       </div>
       <div
-        className={clsx(
-          'footer py-[18px] z-20  bg-rabby-neutral-bg-2',
+        className={cn(
+          backupFooter,
+          'py-[18px] z-20  bg-rabby-neutral-bg-2',
           'border-t-[0.5px] border-rabby-neutral-line'
         )}
       >
@@ -261,11 +273,11 @@ const AddressBackupMnemonics: React.FC<{
             }
 
             if (state?.redirectTo) {
-              history.replace(state.redirectTo);
+              navigate(state.redirectTo, { replace: true });
               return;
             }
 
-            history.goBack();
+            navigate(-1);
           }}
         >
           {t('page.backupSeedPhrase.doneButton')}

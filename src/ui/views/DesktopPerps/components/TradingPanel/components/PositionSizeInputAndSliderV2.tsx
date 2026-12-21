@@ -13,7 +13,6 @@ import {
 import { DesktopPerpsInputV2 } from '../../DesktopPerpsInputV2';
 import { formatPerpsCoin } from '../../../utils';
 import { useTranslation } from 'react-i18next';
-import { PerpsDropdown } from './PerpsDropdown';
 import { ReactComponent as RcIconSwitchCC } from '@/ui/assets/swap/switch-cc.svg';
 import { useRabbySelector } from '@/ui/store';
 import { splitNumberByStep } from '@/ui/utils';
@@ -319,6 +318,7 @@ export const PositionSizeInputAndSliderV2: React.FC<PositionSizeInputAndSliderV2
     baseAsset,
     price,
     szDecimals,
+    calcDirectionAmount,
   ]);
 
   const unitLabel = useMemo(
@@ -336,13 +336,7 @@ export const PositionSizeInputAndSliderV2: React.FC<PositionSizeInputAndSliderV2
     // Input is in USDC → tooltip shows base equivalent
     const coin = formatPerpsCoin(baseAsset);
     return `≈ ${splitNumberByStep(positionSize.amount)} ${coin}`;
-  }, [
-    positionSize.amount,
-    positionSize.notionalValue,
-    sizeDisplayUnit,
-    baseAsset,
-    price,
-  ]);
+  }, [positionSize.amount, sizeDisplayUnit, baseAsset, price]);
 
   const showTooltip = isFocused && !!tooltipContent;
 
@@ -383,29 +377,26 @@ export const PositionSizeInputAndSliderV2: React.FC<PositionSizeInputAndSliderV2
         </span>
       </div>
 
-      <Tooltip
-        visible={showTooltip}
-        placement="topLeft"
-        overlayClassName="rectangle"
-        title={tooltipContent}
-      >
+      <Tooltip open={showTooltip} placement="topLeft" title={tooltipContent}>
         {/* Input: accepts "1.5" (numeric) or "50%" (percent) */}
-        <DesktopPerpsInputV2
-          className={isSliderMode && percentage > 0 ? 'slider-active' : ''}
-          value={inputText}
-          onChange={handleInputChange}
-          onFocus={handleFocus}
-          onBlur={() => setIsFocused(false)}
-          suffix={
-            <div
-              className="text-15 text-rb-neutral-title-1 px-[8px] h-[28px] flex items-center gap-[6px] cursor-pointer whitespace-nowrap bg-rb-neutral-line rounded-[6px]"
-              onClick={handleChangeUnit}
-            >
-              {unitLabel}
-              <RcIconSwitchCC className="text-r-neutral-foot w-[12px] h-[12px]" />
-            </div>
-          }
-        />
+        <div className="flex">
+          <DesktopPerpsInputV2
+            className={isSliderMode && percentage > 0 ? 'slider-active' : ''}
+            value={inputText}
+            onChange={handleInputChange}
+            onFocus={handleFocus}
+            onBlur={() => setIsFocused(false)}
+            suffix={
+              <div
+                className="text-15 text-rb-neutral-title-1 px-[8px] h-[28px] flex items-center gap-[6px] cursor-pointer whitespace-nowrap bg-rb-neutral-line rounded-[6px]"
+                onClick={handleChangeUnit}
+              >
+                {unitLabel}
+                <RcIconSwitchCC className="text-r-neutral-foot w-[12px] h-[12px]" />
+              </div>
+            }
+          />
+        </div>
       </Tooltip>
 
       {/* Slider — always shows percentage, syncs when input is "XX%" */}
@@ -418,7 +409,7 @@ export const PositionSizeInputAndSliderV2: React.FC<PositionSizeInputAndSliderV2
           step={1}
           marks={SLIDER_MARKS}
           showTooltip
-          tipFormatter={(v) => `${v}%`}
+          tooltip={{ formatter: (v) => `${v}%` }}
         />
       </div>
 

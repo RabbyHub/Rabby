@@ -2,41 +2,24 @@ import {
   ensureChainHashValid,
   ensureChainListValid,
   getChainList,
-  getMainnetChainList,
 } from '@/utils/chain';
-import { CHAINS, CHAINS_ENUM, Chain } from '@debank/common';
+import { CHAINS_ENUM, Chain } from '@/types/chain';
 import { Level } from '@rabby-wallet/rabby-security-engine/dist/rules';
 import { DEX_ENUM, DEX_SUPPORT_CHAINS } from '@rabby-wallet/rabby-swap';
-import IconClosed, {
-  ReactComponent as RcIconClosed,
-} from 'ui/assets/sign/security-engine/closed.svg';
-import IconDanger, {
-  ReactComponent as RcIconDanger,
-} from 'ui/assets/sign/security-engine/danger.svg';
-import IconError, {
-  ReactComponent as RcIconError,
-} from 'ui/assets/sign/security-engine/error.svg';
-import IconForbidden, {
-  ReactComponent as RcIconForbidden,
-} from 'ui/assets/sign/security-engine/forbidden.svg';
-import IconProceed, {
-  ReactComponent as RcIconProceed,
-} from 'ui/assets/sign/security-engine/processed.svg';
-import IconSafe, {
-  ReactComponent as RcIconSafe,
-} from 'ui/assets/sign/security-engine/safe.svg';
-import IconWarning, {
-  ReactComponent as RcIconWarning,
-} from 'ui/assets/sign/security-engine/warning.svg';
+import IconClosed from 'ui/assets/sign/security-engine/closed.svg';
+import IconDanger from 'ui/assets/sign/security-engine/danger.svg';
+import IconError from 'ui/assets/sign/security-engine/error.svg';
+import IconForbidden from 'ui/assets/sign/security-engine/forbidden.svg';
+import IconProceed from 'ui/assets/sign/security-engine/processed.svg';
+import IconSafe from 'ui/assets/sign/security-engine/safe.svg';
+import IconWarning from 'ui/assets/sign/security-engine/warning.svg';
 import LogoCoboArgus, {
   ReactComponent as RcLogoCoboArgus,
 } from 'ui/assets/walletlogo/CoboArgus.svg';
 import IconMnemonicWhiteRaw, {
   ReactComponent as RcIconMnemonicWhite,
 } from 'ui/assets/walletlogo/IconMnemonic-white.svg';
-import IconMnemonicDesktopWhite, {
-  ReactComponent as RcIconMnemonicDesktopWhite,
-} from 'ui/assets/walletlogo/IconMnemonic-desktop-white.svg';
+import IconMnemonicDesktopWhite from 'ui/assets/walletlogo/IconMnemonic-desktop-white.svg';
 import IconWatchWhite, {
   ReactComponent as RcIconWatchWhite,
 } from 'ui/assets/walletlogo/IconWatch-white.svg';
@@ -50,7 +33,6 @@ import LogoAirGap, {
 import {
   default as IconAmber,
   default as LogoAmber,
-  ReactComponent as RcIconAmber,
   ReactComponent as RcLogoAmber,
 } from 'ui/assets/walletlogo/amber.svg';
 import {
@@ -65,7 +47,6 @@ import LogoBitkeep, {
 import {
   default as IconCobo,
   default as LogoCobo,
-  ReactComponent as RcIconCobo,
   ReactComponent as RcLogoCobo,
 } from 'ui/assets/walletlogo/cobo.svg';
 import IconCoinbase, {
@@ -77,13 +58,11 @@ import LogoCoolWallet, {
 import {
   default as LogoDefiant,
   default as LogoDefiantWhite,
-  ReactComponent as RcLogoDefiant,
   ReactComponent as RcLogoDefiantWhite,
 } from 'ui/assets/walletlogo/defiant.svg';
 import {
   default as IconFireblocks,
   default as IconFireblocksWithBorder,
-  ReactComponent as RcIconFireblocks,
   ReactComponent as RcIconFireblocksWithBorder,
 } from 'ui/assets/walletlogo/fireblocks.svg';
 import IconGridPlus, {
@@ -98,13 +77,11 @@ import IconImKey, {
 import {
   default as IconImtoken,
   default as LogoImtoken,
-  ReactComponent as RcIconImtoken,
   ReactComponent as RcLogoImtoken,
 } from 'ui/assets/walletlogo/imtoken.svg';
 import {
   default as IconJade,
   default as LogoJade,
-  ReactComponent as RcIconJade,
   ReactComponent as RcLogoJade,
 } from 'ui/assets/walletlogo/jade.svg';
 import LogoKeystone, {
@@ -122,7 +99,6 @@ import LogoLedgerDisable, {
 import {
   default as IconMath,
   default as LogoMath,
-  ReactComponent as RcIconMath,
   ReactComponent as RcLogoMath,
 } from 'ui/assets/walletlogo/math.svg';
 import IconMetaMask, {
@@ -131,9 +107,7 @@ import IconMetaMask, {
 import IconMnemonicInkRaw, {
   ReactComponent as RcIconMnemonicInk,
 } from 'ui/assets/walletlogo/mnemonic-ink.svg';
-import IconMnemonicDesktopInk, {
-  ReactComponent as RcIconMnemonicDesktopInk,
-} from 'ui/assets/walletlogo/mnemonic-desktop-ink.svg';
+import IconMnemonicDesktopInk from 'ui/assets/walletlogo/mnemonic-desktop-ink.svg';
 import LogoMPCVault, {
   ReactComponent as RcLogoMPCVault,
 } from 'ui/assets/walletlogo/mpcvault.svg';
@@ -144,25 +118,17 @@ import {
   default as IconOneKey18,
   default as IconOnekey,
   default as LogoOnekey,
-  ReactComponent as RcIconOneKey18,
-  ReactComponent as RcIconOnekey,
   ReactComponent as RcLogoOnekey,
 } from 'ui/assets/walletlogo/onekey.svg';
 import IconPrivateKeyWhiteRaw, {
   ReactComponent as RcIconPrivateKeyWhite,
 } from 'ui/assets/walletlogo/private-key-white.svg';
-import IconPrivateKeyDesktopWhite, {
-  ReactComponent as RcIconPrivateKeyDesktopWhite,
-} from 'ui/assets/walletlogo/private-key-desktop-white.svg';
+import IconPrivateKeyDesktopWhite from 'ui/assets/walletlogo/private-key-desktop-white.svg';
 import IconPrivateKeyInkRaw, {
   ReactComponent as RcIconPrivateKeyInk,
 } from 'ui/assets/walletlogo/privatekey-ink.svg';
-import IconPrivateKeyDesktopInk, {
-  ReactComponent as RcIconPrivateKeyDesktopInk,
-} from 'ui/assets/walletlogo/privatekey-desktop-ink.svg';
-import LogoPrivateKey, {
-  ReactComponent as RcLogoPrivateKey,
-} from 'ui/assets/walletlogo/privatekeylogo.svg';
+import IconPrivateKeyDesktopInk from 'ui/assets/walletlogo/privatekey-desktop-ink.svg';
+import LogoPrivateKey from 'ui/assets/walletlogo/privatekeylogo.svg';
 import LogoRainbow, {
   ReactComponent as RcLogoRainbow,
 } from 'ui/assets/walletlogo/rainbow.svg';
@@ -172,7 +138,6 @@ import IconGnosis, {
 import {
   default as IconTokenpocket,
   default as LogoTp,
-  ReactComponent as RcIconTokenpocket,
   ReactComponent as RcLogoTp,
 } from 'ui/assets/walletlogo/tp.svg';
 import {
@@ -180,15 +145,12 @@ import {
   default as IconTrezor24,
   default as IconTrezor24Border,
   default as LogoTrezor,
-  ReactComponent as RcIconTrezor,
   ReactComponent as RcIconTrezor24,
-  ReactComponent as RcIconTrezor24Border,
   ReactComponent as RcLogoTrezor,
 } from 'ui/assets/walletlogo/trezor.svg';
 import {
   default as IconTrust,
   default as LogoTrust,
-  ReactComponent as RcIconTrust,
   ReactComponent as RcLogoTrust,
 } from 'ui/assets/walletlogo/trust.svg';
 import IconUtila, {
@@ -197,12 +159,8 @@ import IconUtila, {
 import {
   default as LogoWalletConnect,
   default as LogoWalletConnectWhite,
-  ReactComponent as RcLogoWalletConnect,
   ReactComponent as RcLogoWalletConnectWhite,
 } from 'ui/assets/walletlogo/walletconnect.svg';
-import IconWatchPurple, {
-  ReactComponent as RcIconWatchPurple,
-} from 'ui/assets/walletlogo/watch-purple.svg';
 
 import IconWhiteListWhite from 'ui/assets/walletlogo/whitelist-white.svg';
 
@@ -223,16 +181,13 @@ import LogoUniswap from 'ui/assets/swap/uniswap.png';
 import LogoPancakeSwap from 'ui/assets/swap/pancakeswap.png';
 
 import RabbyChainLogo from '@/ui/assets/rabby-chain-logo.png';
-import LogoBinance from 'ui/assets/swap/binance.png';
-import LogoCoinbase from 'ui/assets/swap/coinbase.png';
 import LogoKyberSwap from 'ui/assets/swap/kyberswap.png';
-import LogoOkx from 'ui/assets/swap/okx.png';
 import LogoOpenOcean from 'ui/assets/swap/openocean.png';
 import LogoTokenDefault from 'ui/assets/token-default.svg';
 
 export { default as LANGS } from '../../_raw/locales/index.json';
 
-export { CHAINS, CHAINS_ENUM };
+export { CHAINS_ENUM };
 
 const isDesktop =
   typeof window !== 'undefined' && window.location.pathname === '/desktop.html';
@@ -528,79 +483,7 @@ export const INTERNAL_REQUEST_SESSION = {
 
 export const INITIAL_OPENAPI_URL = 'https://api.rabby.io';
 
-export const EVENTS = {
-  BRIDGE_HISTORY_UPDATED: 'BRIDGE_HISTORY_UPDATED',
-  broadcastToUI: 'broadcastToUI',
-  broadcastToBackground: 'broadcastToBackground',
-  TX_COMPLETED: 'TX_COMPLETED',
-  SIGN_FINISHED: 'SIGN_FINISHED',
-  TX_SUBMITTING: 'TX_SUBMITTING',
-  WALLETCONNECT: {
-    STATUS_CHANGED: 'WALLETCONNECT_STATUS_CHANGED',
-    SESSION_STATUS_CHANGED: 'SESSION_STATUS_CHANGED',
-    SESSION_ACCOUNT_CHANGED: 'SESSION_ACCOUNT_CHANGED',
-    SESSION_NETWORK_DELAY: 'SESSION_NETWORK_DELAY',
-    INIT: 'WALLETCONNECT_INIT',
-    INITED: 'WALLETCONNECT_INITED',
-    TRANSPORT_ERROR: 'TRANSPORT_ERROR',
-    SCAN_ACCOUNT: 'SCAN_ACCOUNT',
-  },
-  GNOSIS: {
-    TX_BUILT: 'TransactionBuilt',
-    TX_CONFIRMED: 'TransactionConfirmed',
-  },
-  QRHARDWARE: {
-    ACQUIRE_MEMSTORE_SUCCEED: 'ACQUIRE_MEMSTORE_SUCCEED',
-  },
-  LEDGER: {
-    REJECTED: 'LEDGER_REJECTED',
-    REJECT_APPROVAL: 'LEDGER_REJECT_APPROVAL',
-  },
-  COMMON_HARDWARE: {
-    REJECTED: 'COMMON_HARDWARE_REJECTED',
-  },
-  ONEKEY: {
-    REQUEST_PERMISSION_WEBUSB: 'ONEKEY_REQUEST_PERMISSION_WEBUI',
-  },
-  LOCK_WALLET: 'LOCK_WALLET',
-  UNLOCK_WALLET: 'UNLOCK_WALLET',
-  // Boot/lock state changed out of band. Unlike LOCK_WALLET this carries no
-  // navigation intent, so the page that triggered the change keeps its route.
-  WALLET_STATUS_CHANGED: 'WALLET_STATUS_CHANGED',
-  RELOAD_TX: 'RELOAD_TX',
-  SIGN_BEGIN: 'SIGN_BEGIN',
-  SIGN_WAITING_AMOUNTED: 'SIGN_WAITING_AMOUNTED',
-  DIRECT_SIGN: 'DIRECT_SIGN',
-  // FORCE_EXPIRE_ADDRESS_BALANCE: 'FORCE_EXPIRE_ADDRESS_BALANCE',
-  GAS_ACCOUNT: {
-    LOG_IN: 'LOG_IN',
-    LOG_OUT: 'LOG_OUT',
-    CLOSE_WINDOW: 'CLOSE_WINDOW',
-    DISCOVERY_UPDATED: 'DISCOVERY_UPDATED',
-  },
-  PERPS: {
-    LOG_OUT: 'PERPS_LOG_OUT',
-    HANDLE_CLICK_PRICE: 'PERPS_HANDLE_CLICK_PRICE',
-    SWITCH_LIMIT_FILL_PRICE: 'SWITCH_LIMIT_FILL_PRICE',
-    USER_INFO_HISTORY_TAB_CHANGED: 'PERPS_USER_INFO_HISTORY_TAB_CHANGED',
-    WIDGET_ACCOUNT_CHANGED: 'PERPS_WIDGET_ACCOUNT_CHANGED',
-    WIDGET_ENABLED_CHANGED: 'PERPS_WIDGET_ENABLED_CHANGED',
-    WIDGET_BLOCKED_HOSTS_CHANGED: 'PERPS_WIDGET_BLOCKED_HOSTS_CHANGED',
-  },
-  INNER_HISTORY_ITEM_PENDING: 'INNER_HISTORY_ITEM_PENDING',
-  INNER_HISTORY_ITEM_COMPLETE: 'INNER_HISTORY_ITEM_COMPLETE',
-  PERSIST_KEYRING: 'PERSIST_KEYRING',
-
-  RELOAD_ACCOUNT_LIST: 'RELOAD_ACCOUNT_LIST',
-
-  DESKTOP: {
-    FOCUSED: 'DESKTOP_FOCUSED',
-    SWITCH_PERPS_ACCOUNT: 'DESKTOP_SWITCH_PERPS_ACCOUNT',
-  },
-
-  RELOAD_APPROVAL: 'RELOAD_APPROVAL',
-  APPROVAL_CREATED: 'APPROVAL_CREATED',
-};
+export { EVENTS } from './events';
 
 export const EVENTS_IN_BG = {
   ON_TX_COMPLETED: 'ON_TX_COMPLETED',
@@ -1663,7 +1546,7 @@ export const CEX = {
 
 export const SWAP_SUPPORT_CHAINS = Array.from(
   new Set(Object.values(DEX_SUPPORT_CHAINS).flat())
-);
+) as CHAINS_ENUM[];
 
 export enum SIGN_PERMISSION_TYPES {
   MAINNET_AND_TESTNET = 'MAINNET_AND_TESTNET',

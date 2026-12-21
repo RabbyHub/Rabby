@@ -1,11 +1,10 @@
 import React from 'react';
-import { AssetApprovalSpenderWithStatus } from './useBatchRevokeTask';
-import ApprovalsNameAndAddr from '../NameAndAddr';
+import { AssetApprovalSpenderWithStatus } from '@/ui/views/ManageBatchApprovals/hooks/useBatchRevokeTask';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { ReactComponent as RcIconExternal } from '../../icons/icon-share-cc.svg';
 import clsx from 'clsx';
 import { findChainByServerID } from '@/utils/chain';
-import { Chain } from '@debank/common';
+import { Chain } from '@/types/chain';
 import { openInTab } from '@/ui/utils';
 import { getTxScanLink } from '@/utils';
 import { ellipsis } from '@/ui/utils/address';

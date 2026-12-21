@@ -1,8 +1,9 @@
-import { CHAINS_ENUM, CHAINS } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { Input } from 'antd';
 import clsx from 'clsx';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { findChainByEnum } from '@/utils/chain';
 
 export interface Props {
   onChange: (value: string) => void;
@@ -17,7 +18,7 @@ export const AddressInput: React.FC<Props> = ({
   chainEnum,
   error,
 }) => {
-  const chain = CHAINS[chainEnum];
+  const chain = findChainByEnum(chainEnum);
   const { t } = useTranslation();
 
   return (
@@ -30,17 +31,17 @@ export const AddressInput: React.FC<Props> = ({
           {
             'border-rabby-neutral-line': !error,
           },
-          'focus-within: border border-[#7084ff]',
+          'border focus-within:border-r-blue-default',
           {
-            'border-red': error,
+            'border-r-red-default': error,
           }
         )}
       >
-        <img className="w-20 h-20 mr-8" src={chain.logo} alt={chain.name} />
+        <img className="w-20 h-20 mr-8" src={chain?.logo} alt={chain?.name} />
 
         <Input.TextArea
           spellCheck={false}
-          bordered={false}
+          variant="borderless"
           autoFocus
           onChange={(v) => onChange(v.target.value)}
           value={value}
@@ -52,7 +53,7 @@ export const AddressInput: React.FC<Props> = ({
           }}
         />
       </div>
-      <div className="mt-12 text-13 text-red">{error}</div>
+      <div className="mt-12 text-13 text-r-red-default">{error}</div>
     </div>
   );
 };

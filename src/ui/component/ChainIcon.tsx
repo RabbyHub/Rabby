@@ -1,95 +1,19 @@
 import { Tooltip, TooltipProps } from 'antd';
-import { CHAINS_ENUM, CHAINS } from '@debank/common';
-import clsx from 'clsx';
+import { CHAINS_ENUM } from '@/types/chain';
 import React, { useEffect, useState, useRef } from 'react';
-import styled from 'styled-components';
 import { useWallet } from '@/ui/utils';
-import { findChain, findChainByEnum } from '@/utils/chain';
-import { TooltipWithMagnetArrow } from './Tooltip/TooltipWithMagnetArrow';
-import { t } from 'i18next';
-
-const ChainIconWrapper = styled.div`
-  position: relative;
-`;
-
-const ChainIconEle = styled.img`
-  border-radius: 100%;
-  width: 32px;
-  height: 32px;
-  overflow: hidden;
-  &.small {
-    width: 20px;
-    height: 20px;
-  }
-`;
-
-const AvaliableIcon = styled.div`
-  position: absolute;
-  right: -2px;
-  top: -2px;
-  width: 10px;
-  height: 10px;
-  border: 1px solid #ffffff;
-  background: #27c193;
-  border-radius: 100%;
-  overflow: hidden;
-  &.small {
-    width: 8px;
-    height: 8px;
-  }
-`;
-
-const UnavaliableIcon = styled.div`
-  position: absolute;
-  right: -2px;
-  top: -2px;
-  width: 10px;
-  height: 10px;
-  border: 1px solid #ffffff;
-  background: #ec5151;
-  border-radius: 100%;
-  overflow: hidden;
-  &.small {
-    width: 8px;
-    height: 8px;
-  }
-`;
-
-const TooltipContent = styled.div`
-  display: flex;
-  align-items: center;
-  max-width: 280px;
-  span {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    flex: 1;
-  }
-  .alert-icon {
-    width: 6px;
-    height: 6px;
-    border-radius: 100%;
-    margin-right: 5px;
-  }
-  &.avaliable {
-    color: #27c193;
-    .alert-icon {
-      background-color: #27c193;
-    }
-  }
-  &.unavaliable {
-    color: #ec5151;
-    .alert-icon {
-      background-color: #ec5151;
-    }
-  }
-`;
+import { findChain } from '@/utils/chain';
+import { cn } from '@/ui/utils/cn';
+import styles from './ChainIcon.module.css';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface Props {
   chain: CHAINS_ENUM;
   customRPC?: string | undefined;
   size?: 'normal' | 'small';
   showCustomRPCToolTip?: boolean;
+  /** Off where the chain's name is already shown next to the icon. */
+  showChainNameTooltip?: boolean;
   nonce?: number;
   innerClassName?: string;
   tooltipTriggerElement?: 'chain' | 'dot';
@@ -104,12 +28,17 @@ const CustomRPCTooltipContent = ({
   avaliable: boolean;
 }) => {
   return (
-    <TooltipContent className={clsx({ avaliable, unavaliable: !avaliable })}>
+    <div
+      className={cn(styles.tooltipContent, {
+        avaliable,
+        unavaliable: !avaliable,
+      })}
+    >
       <div className="alert-icon" />
       <span>
         RPC {avaliable ? 'avaliable' : 'unavailable'}: {rpc}
       </span>
-    </TooltipContent>
+    </div>
   );
 };
 
@@ -118,6 +47,7 @@ const ChainIcon = ({
   customRPC: _customRPC,
   size = 'normal',
   showCustomRPCToolTip = false,
+  showChainNameTooltip = true,
   nonce,
   innerClassName,
   tooltipTriggerElement = 'dot',
@@ -169,7 +99,6 @@ const ChainIcon = ({
     return (
       <Tooltip
         placement="top"
-        overlayClassName={clsx('rectangle')}
         {...tooltipProps}
         title={
           customRPC && showCustomRPCToolTip ? (
@@ -180,19 +109,31 @@ const ChainIcon = ({
           ) : null
         }
       >
-        <ChainIconWrapper className="chain-icon-comp">
-          <ChainIconEle
-            className={clsx(size, innerClassName)}
+        <div className="chain-icon-comp relative">
+          <img
+            className={cn(styles.chainIcon, size, innerClassName)}
             src={chainItem?.logo || ''}
           />
           {customRPC &&
             customRPCVlidated &&
             (customRPCAvaliable ? (
-              <AvaliableIcon className={clsx(size)} />
+              <div
+                className={cn(
+                  size,
+                  'absolute right-[-2px] top-[-2px] border border-white bg-r-green-default rounded-full overflow-hidden',
+                  size === 'small' ? 'w-[8px] h-[8px]' : 'w-[10px] h-[10px]'
+                )}
+              />
             ) : (
-              <UnavaliableIcon className={clsx(size)} />
+              <div
+                className={cn(
+                  size,
+                  'absolute right-[-2px] top-[-2px] border border-white bg-r-red-default rounded-full overflow-hidden',
+                  size === 'small' ? 'w-[8px] h-[8px]' : 'w-[10px] h-[10px]'
+                )}
+              />
             ))}
-        </ChainIconWrapper>
+        </div>
       </Tooltip>
     );
   } else {
@@ -200,23 +141,22 @@ const ChainIcon = ({
       <div className="chain-icon-comp relative">
         <Tooltip
           placement="top"
-          overlayClassName={clsx('rectangle')}
-          title={chainItem?.name}
+          title={showChainNameTooltip ? chainItem?.name : null}
           align={{
-            offset: [0, 2],
+            offset: [0, -6],
           }}
           {...tooltipProps}
         >
-          <ChainIconWrapper>
-            <ChainIconEle
-              className={clsx(size, innerClassName)}
+          <div className="relative">
+            <img
+              className={cn(styles.chainIcon, size, innerClassName)}
               src={chainItem?.logo || ''}
             />
-          </ChainIconWrapper>
+          </div>
         </Tooltip>
-        <TooltipWithMagnetArrow
+        <Tooltip
+          getPopupContainer={getParentPopupContainer}
           placement="top"
-          overlayClassName={clsx('rectangle')}
           {...tooltipProps}
           title={
             customRPC && showCustomRPCToolTip ? (
@@ -230,11 +170,23 @@ const ChainIcon = ({
           {customRPC &&
             customRPCVlidated &&
             (customRPCAvaliable ? (
-              <AvaliableIcon className={clsx(size)} />
+              <div
+                className={cn(
+                  size,
+                  'absolute right-[-2px] top-[-2px] border border-white bg-r-green-default rounded-full overflow-hidden',
+                  size === 'small' ? 'w-[8px] h-[8px]' : 'w-[10px] h-[10px]'
+                )}
+              />
             ) : (
-              <UnavaliableIcon className={clsx(size)} />
+              <div
+                className={cn(
+                  size,
+                  'absolute right-[-2px] top-[-2px] border border-white bg-r-red-default rounded-full overflow-hidden',
+                  size === 'small' ? 'w-[8px] h-[8px]' : 'w-[10px] h-[10px]'
+                )}
+              />
             ))}
-        </TooltipWithMagnetArrow>
+        </Tooltip>
       </div>
     );
   }

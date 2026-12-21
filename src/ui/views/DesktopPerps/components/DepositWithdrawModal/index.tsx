@@ -2,20 +2,16 @@ import React, { useLayoutEffect, useMemo, useState } from 'react';
 import { Button, Modal, Skeleton, Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
-import { ModalCloseIcon } from '@/ui/views/DesktopProfile/components/TokenDetailModal';
 import { SvgIconCross } from 'ui/assets';
 import { TokenWithChain } from '@/ui/component';
 import { ReactComponent as RcIconArrowRight } from '@/ui/assets/dashboard/settings/icon-right-arrow-cc.svg';
 import { ReactComponent as RcIconHistory } from '@/ui/assets/swap/history-cc.svg';
 import { RcIconArrowDownCC } from '@/ui/assets/desktop/common';
-import { SvgPendingSpin } from '@/ui/assets';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { formatUsdValue } from '@/ui/utils/number';
 import BigNumber from 'bignumber.js';
-import {
-  ARB_USDC_TOKEN_ID,
-  ARB_USDC_TOKEN_ITEM,
-} from '@/ui/views/Perps/constants';
+import { capitalize } from 'lodash';
+import { ARB_USDC_TOKEN_ITEM } from '@/ui/views/Perps/constants';
 import { getTokenSymbol } from '@/ui/utils/token';
 import { TokenSelectPopup } from './TokenSelectPopup';
 import { ChainSelectPopup } from './ChainSelectPopup';
@@ -24,7 +20,6 @@ import { findChainByServerID } from '@/utils/chain';
 import { PopupContainer } from '@/ui/hooks/usePopupContainer';
 import { useRabbySelector } from '@/ui/store';
 import { HistoryPopup } from './HistoryPopup';
-import { ReactComponent as RcIconPending } from '@/ui/assets/perps/IconPending.svg';
 import { DepositPending } from './DepositPending';
 import { DashedUnderlineText } from '../DashedUnderlineText';
 import { ThousandsNativeInput } from '../ThousandsNativeInput';
@@ -168,7 +163,7 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
     }
 
     return bridgeQuote?.duration ? Math.ceil(bridgeQuote.duration / 60) : 2;
-  }, [bridgeQuote]);
+  }, [bridgeQuote, isDirectDeposit]);
 
   const quoteError = useMemo(() => {
     // Show only after a real failure, never during the debounce wait.
@@ -183,7 +178,7 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
 
   return (
     <Modal
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
       footer={null}
       width={400}
@@ -191,13 +186,15 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
       // Remount the whole content (popups included) fresh on every open, so
       // nothing — frozen Drawer motion, stale scroll, half-played leave —
       // can survive a close and bleed into the next open.
-      destroyOnClose
+      destroyOnHidden
       zIndex={zIndex}
-      bodyStyle={{ padding: 0, height: '540px', maxHeight: '540px' }}
-      maskStyle={{
-        zIndex: zIndex ?? 1000,
-        backdropFilter: 'blur(8px)',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+      styles={{
+        body: { padding: 0, height: '540px', maxHeight: '540px' },
+        mask: {
+          zIndex: zIndex ?? 1000,
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
       }}
       // closeIcon={
       //   historyVisible ? null : (
@@ -206,6 +203,10 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
       // }
       closable={false}
       className="modal-support-darkmode desktop-perps-modal-surface desktop-perps-deposit-withdraw-modal"
+      classNames={{
+        container: 'desktop-perps-modal-surface-container',
+        close: 'desktop-perps-modal-surface-close',
+      }}
     >
       <PopupContainer>
         <div className="bg-rb-neutral-bg-0 h-[540px] flex flex-col relative overflow-hidden desktop-perps-deposit-withdraw-content">
@@ -293,7 +294,6 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
                     </span>
                     {isHypeWithdraw && Number(hypeTransferFee) > 0 && (
                       <Tooltip
-                        overlayClassName={clsx('rectangle')}
                         placement="top"
                         title={t(
                           'page.perps.depositAmountPopup.hypeActivationFeeTip',
@@ -471,7 +471,6 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
                 <>
                   <div className="flex items-center justify-between text-13">
                     <Tooltip
-                      overlayClassName={clsx('rectangle')}
                       placement="top"
                       title={t(
                         isHypeWithdraw
@@ -520,16 +519,16 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
               {type === 'deposit' && isValidAmount && (
                 <>
                   <div className="flex items-center justify-between text-13">
-                    {isDirectDeposit ? (
+                    {isDirectDeposit || !bridgeQuote?.bridge_id ? (
                       <span className="text-r-neutral-foot">
                         {t('page.perps.depositAmountPopup.estReceiveLabel')}
                       </span>
                     ) : (
                       <Tooltip
-                        overlayClassName={clsx('rectangle')}
                         placement="top"
                         title={t(
-                          'page.perps.depositAmountPopup.estReceiveTooltipNoTime'
+                          'page.perps.depositAmountPopup.estReceiveTooltipNoTimeV2',
+                          { name: capitalize(bridgeQuote.bridge_id) }
                         )}
                       >
                         <DashedUnderlineText className="text-r-neutral-foot">
@@ -540,7 +539,10 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
                     {quoteLoading ? (
                       <Skeleton.Button
                         active
-                        className="h-[16px] rounded-[3px]"
+                        classNames={{
+                          root: 'h-[16px] rounded-[3px]',
+                          content: 'h-[16px] rounded-[3px]',
+                        }}
                         style={{ width: 60 }}
                       />
                     ) : (
@@ -556,7 +558,10 @@ export const DepositWithdrawModal: React.FC<DepositWithdrawModalProps> = ({
                     {quoteLoading ? (
                       <Skeleton.Button
                         active
-                        className="h-[16px] rounded-[3px]"
+                        classNames={{
+                          root: 'h-[16px] rounded-[3px]',
+                          content: 'h-[16px] rounded-[3px]',
+                        }}
                         style={{ width: 60 }}
                       />
                     ) : (

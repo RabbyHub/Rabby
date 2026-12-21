@@ -7,7 +7,7 @@ import React, {
 } from 'react';
 import { useRabbySelector } from '@/ui/store';
 import { useBridge } from '../hooks/token';
-import { Alert, Button, message, Modal } from 'antd';
+import { Alert, Button, message, Modal, Tooltip } from 'antd';
 import { getUiType, useWallet } from '@/ui/utils';
 import clsx from 'clsx';
 import { QuoteList } from './BridgeQuotes';
@@ -18,21 +18,19 @@ import {
   useSetSettingVisible,
 } from '../hooks';
 import { useRbiSource } from '@/ui/utils/ga-event';
-import { useCss } from 'react-use';
 import { findChainByEnum } from '@/utils/chain';
 import { useTranslation } from 'react-i18next';
 
 import { useMemoizedFn, useRequest } from 'ahooks';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { CHAINS_ENUM, DBK_CHAIN_ID } from '@/constant';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { BridgeToken } from './BridgeToken';
 import { BridgeShowMore } from './BridgeShowMore';
 import { BridgeSwitchBtn } from './BridgeSwitchButton';
 import { ReactComponent as RcIconWarningCC } from '@/ui/assets/warning-cc.svg';
 import { Header } from './BridgeHeader';
 import { obj2query } from '@/ui/utils/url';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { useExternalSwapBridgeDapps } from '@/ui/component/ExternalSwapBridgeDappPopup/hooks';
 import {
   ExternalSwapBridgeDappTips,
@@ -60,6 +58,8 @@ import {
   buildBridgeTokenSideParams,
   requestBridgeQuoteTx,
 } from '../utils/submit';
+import twoStepApproveStyles from '@/ui/views/Swap/Component/twoStepApproveModal.module.css';
+import { useShallow } from 'zustand/react/shallow';
 
 const isTab = getUiType().isTab;
 const isDesktop = getUiType().isDesktop;
@@ -78,9 +78,11 @@ export const BridgeContent = () => {
     amountMode?: FormAmountMode;
   }
 
-  const { userAddress } = useRabbySelector((state) => ({
-    userAddress: state.account.currentAccount?.address || '',
-  }));
+  const { userAddress } = useRabbySelector(
+    useShallow((state) => ({
+      userAddress: state.account.currentAccount?.address || '',
+    }))
+  );
 
   const {
     fromChain,
@@ -169,19 +171,16 @@ export const BridgeContent = () => {
       return t('page.bridge.approve-and-bridge');
     }
     return t('page.bridge.title');
-  }, [
-    selectedBridgeQuote?.shouldApproveToken,
-    showExternalDappTips,
-    externalDapps,
-  ]);
+  }, [selectedBridgeQuote?.shouldApproveToken, showExternalDappTips, t]);
 
   const wallet = useWallet();
   const rbiSource = useRbiSource();
 
   const [fetchingBridgeQuote, setFetchingBridgeQuote] = useState(false);
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const gotoBridge = useCallback(async () => {
+  const gotoBridge = useMemoizedFn(async () => {
     if (
       !inSufficient &&
       fromToken &&
@@ -237,25 +236,7 @@ export const BridgeContent = () => {
         setFetchingBridgeQuote(false);
       }
     }
-  }, [
-    inSufficient,
-    fromToken,
-    toToken,
-    selectedBridgeQuote?.tx,
-    selectedBridgeQuote?.shouldApproveToken,
-    selectedBridgeQuote?.shouldTwoStepApprove,
-    selectedBridgeQuote?.aggregator.id,
-    selectedBridgeQuote?.bridge_id,
-    selectedBridgeQuote?.to_token_amount,
-    selectedBridgeQuote?.duration,
-    wallet,
-    amount,
-    feeRate,
-    rbiSource,
-    slippageState,
-    slippage,
-    maxNativeTokenGasPrice,
-  ]);
+  });
 
   const selectedBridgeQuoteBuildKey = useMemo(() => {
     if (!selectedBridgeQuote || !fromToken || !toToken) {
@@ -443,7 +424,7 @@ export const BridgeContent = () => {
       clearTimeout(buildBridgeTxsTimerRef.current);
       buildBridgeTxsTimerRef.current = null;
     }
-  }, [quoteRequestId]);
+  }, [quoteRequestId, mutateTxs]);
 
   const runBuildBridgeTxsForKey = useMemoizedFn((buildKey: string) => {
     const buildPromise = runBuildBridgeTxs(buildKey);
@@ -534,7 +515,7 @@ export const BridgeContent = () => {
   const persistBridgePageState = useCallback(async () => {
     await wallet.setPageStateCache({
       path: '/bridge',
-      search: history.location.search,
+      search: location.search,
       params: {},
       states: {
         fromChain,
@@ -549,7 +530,7 @@ export const BridgeContent = () => {
     });
   }, [
     wallet,
-    history.location.search,
+    location.search,
     fromChain,
     fromToken,
     toChain,
@@ -719,28 +700,6 @@ export const BridgeContent = () => {
     setSlippage,
   ]);
 
-  const twoStepApproveCn = useCss({
-    '& .ant-modal-content': {
-      background: '#fff',
-    },
-    '& .ant-modal-body': {
-      padding: '12px 8px 32px 16px',
-    },
-    '& .ant-modal-confirm-content': {
-      padding: '4px 0 0 0',
-    },
-    '& .ant-modal-confirm-btns': {
-      justifyContent: 'center',
-      '.ant-btn-primary': {
-        width: '260px',
-        height: '40px',
-      },
-      'button:first-child': {
-        display: 'none',
-      },
-    },
-  });
-
   useEffect(() => {
     const clearBuildTimer = () => {
       if (buildBridgeTxsTimerRef.current) {
@@ -851,6 +810,8 @@ export const BridgeContent = () => {
     quoteRequestId,
     awaitingTopUpResume,
     depositFlowActive,
+    mutateTxs,
+    runBuildBridgeTxsForKey,
   ]);
 
   useEffect(() => {
@@ -1056,7 +1017,7 @@ export const BridgeContent = () => {
               />
             }
             banner
-            message={
+            title={
               <span
                 className={clsx(
                   'text-13 font-medium',
@@ -1130,7 +1091,7 @@ export const BridgeContent = () => {
               <DbkButton
                 className="h-[48px] w-full text-[16px] font-medium bg-r-orange-DBK border-transparent rounded-[6px]"
                 onClick={() => {
-                  history.push(
+                  navigate(
                     `/ecology/${DBK_CHAIN_ID}/bridge?activeTab=withdraw`
                   );
                 }}
@@ -1138,14 +1099,14 @@ export const BridgeContent = () => {
                 {t('page.bridge.bridgeDbkBtn')}
               </DbkButton>
             ) : (
-              <TooltipWithMagnetArrow
-                overlayClassName="rectangle w-[max-content]"
+              <Tooltip
+                classNames={{ root: 'w-[max-content]' }}
                 title={
                   !isSupportedChain && externalDapps.length < 1
                     ? t('component.externalSwapBrideDappPopup.noDapps')
                     : t('page.swap.insufficient-balance')
                 }
-                visible={
+                open={
                   !isSupportedChain && externalDapps.length < 1
                     ? undefined
                     : inSufficient && selectedBridgeQuote
@@ -1200,7 +1161,7 @@ export const BridgeContent = () => {
                               width: 360,
                               closable: true,
                               centered: true,
-                              className: twoStepApproveCn,
+                              className: twoStepApproveStyles.modal,
                               title: null,
                               content: (
                                 <>
@@ -1234,7 +1195,7 @@ export const BridgeContent = () => {
                     )}
                   </RiskTipsWrapper>
                 )}
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             )}
           </div>
         </div>

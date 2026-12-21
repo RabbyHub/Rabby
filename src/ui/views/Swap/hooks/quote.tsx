@@ -1,6 +1,6 @@
 import { DEX, ETH_USDT_CONTRACT, SWAP_FEE_ADDRESS } from '@/constant';
 import { formatUsdValue, isSameAddress, useWallet } from '@/ui/utils';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { GasLevel, TokenItem, Tx } from '@rabby-wallet/rabby-api/dist/types';
 import {
   DEX_ENUM,
@@ -11,7 +11,6 @@ import { QuoteResult, getQuote } from '@rabby-wallet/rabby-swap/dist/quote';
 import BigNumber from 'bignumber.js';
 import React, { useRef } from 'react';
 import pRetry from 'p-retry';
-import { useRabbySelector } from '@/ui/store';
 import { useSwapStore } from '@/ui/state/swap';
 import { findChainByEnum } from '@/utils/chain';
 import { ChainGas } from '@/background/service/preference';
@@ -21,6 +20,7 @@ import {
   isSwapWrapToken,
 } from '../utils';
 import { verifyAndReportSwapSdk } from './swapReport';
+import { PRE_EXEC_SCOPE } from '@/utils/preExecScope';
 
 export interface validSlippageParams {
   chain: CHAINS_ENUM;
@@ -64,9 +64,11 @@ export const useQuoteMethods = () => {
         limit: `${limit}`,
       });
       return {
-        list: data?.history_list,
+        list: data?.history_list ?? [],
         last: data,
         totalCount: data?.total_cnt,
+        // 按请求行数翻页，不用已展示条数。
+        nextStart: start + limit,
       };
     },
     [walletOpenapi]
@@ -157,7 +159,7 @@ export const useQuoteMethods = () => {
       }
       return [tokenApproved, false];
     },
-    [walletController.getERC20Allowance]
+    [walletController]
   );
 
   const getQuoteGasUsed = React.useCallback(
@@ -203,7 +205,12 @@ export const useQuoteMethods = () => {
       if (recommendNonceTaskCache.current) {
         return recommendNonceTaskCache.current;
       }
-      const task = walletController.getRecommendNonce({ from, chainId });
+      const task = walletController.getRecommendNonce({
+        from,
+        chainId,
+        // the nonce the swap itself will get
+        scope: PRE_EXEC_SCOPE.Swap,
+      });
       recommendNonceTaskCache.current = task;
       return task;
     },
@@ -368,13 +375,7 @@ export const useQuoteMethods = () => {
         gasUsd,
       };
     },
-    [
-      walletOpenapi,
-      getTokenApproveStatus,
-      getGasMarketOnce,
-      getQuoteGasUsed,
-      walletController,
-    ]
+    [getTokenApproveStatus, getGasMarketOnce, getQuoteGasUsed, walletController]
   );
 
   const getDexQuote = React.useCallback(
@@ -579,12 +580,12 @@ export const useQuoteMethods = () => {
     },
     [
       walletOpenapi,
-      pRetry,
       getPreEstimateGasUsed,
       getRecommendNonceOnce,
       getGasMarketOnce,
       getTokenApproveStatus,
       getQuoteGasUsed,
+      walletController,
     ]
   );
 
@@ -669,7 +670,6 @@ export const useQuoteMethods = () => {
       walletController,
       getGasMarketOnce,
       supportedDEXList,
-      pRetry,
       walletOpenapi,
     ]
   );

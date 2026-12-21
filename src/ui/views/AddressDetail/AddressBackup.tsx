@@ -1,10 +1,10 @@
 import React from 'react';
 import AuthenticationModalPromise from 'ui/component/AuthenticationModal';
 import { useWallet } from 'ui/utils';
-import './style.less';
+import './style.css';
 import { ReactComponent as IconArrowRight } from 'ui/assets/arrow-right-gray.svg';
-import { useForm } from 'antd/lib/form/Form';
-import { useHistory } from 'react-router-dom';
+import { useForm } from 'antd/es/form/Form';
+import { useNavigate, useLocation } from 'react-router';
 import { KEYRING_TYPE } from '@/constant';
 import { useTranslation } from 'react-i18next';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
@@ -23,19 +23,22 @@ type Props = {
 export const AddressBackup = ({ address, type }: Props) => {
   const { t } = useTranslation();
   const wallet = useWallet();
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
   const { getContainer } = usePopupContainer();
 
   const [form] = useForm();
+
+  const invokeEnterPassphrase = useEnterPassphraseModal('address');
+
+  // Resolves to true without a wallet call for non-mnemonic types.
+  const { hasBackup } = useCheckSeedPhraseBackup({ address, type });
 
   if (
     ![KEYRING_TYPE.HdKeyring, KEYRING_TYPE.SimpleKeyring].includes(type as any)
   ) {
     return null;
   }
-  const invokeEnterPassphrase = useEnterPassphraseModal('address');
-
-  const { hasBackup } = useCheckSeedPhraseBackup({ address, type });
 
   const handleBackup = async (path: 'mneonics' | 'private-key') => {
     form.resetFields();
@@ -64,19 +67,22 @@ export const AddressBackup = ({ address, type }: Props) => {
       },
       onFinished() {
         if (UI_TYPE.isDesktop) {
-          history.push({
-            pathname: `${history.location.pathname}`,
-            search: `?${obj2query({
-              action: 'address-backup',
-              backupType: path,
-            })}`,
-            state: {
-              data: data,
+          navigate(
+            {
+              pathname: `${location.pathname}`,
+              search: `?${obj2query({
+                action: 'address-backup',
+                backupType: path,
+              })}`,
             },
-          });
+            {
+              state: {
+                data: data,
+              },
+            }
+          );
         } else {
-          history.push({
-            pathname: `/settings/address-backup/${path}`,
+          navigate(`/settings/address-backup/${path}`, {
             state: {
               data: data,
               goBack: true,

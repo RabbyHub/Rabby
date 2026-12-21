@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import BigNumber from 'bignumber.js';
 import { Button } from 'antd';
 import { useTranslation } from 'react-i18next';
-import Popup from '@/ui/component/Popup';
+import Popup, { PopupProps } from '@/ui/component/Popup';
 import { splitNumberByStep } from '@/ui/utils';
 import { MarketData } from '@/ui/state/perps';
 import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.svg';
@@ -31,21 +31,23 @@ export const LimitOrderDetailPopup: React.FC<{
   const { t } = useTranslation();
   const [loading, setLoading] = React.useState(false);
 
-  const popupProps = {
+  const popupProps: PopupProps = {
     closable: true,
-    placement: 'bottom' as const,
-    visible,
+    placement: 'bottom',
+    open: visible,
     onCancel: onClose,
-    height: 'fit-content' as const,
-    bodyStyle: {
-      padding: 0,
-      background: 'var(--r-neutral-bg2, #F2F4F7)',
-      borderRadius: '16px 16px 0 0',
+    size: 'fit-content',
+    styles: {
+      body: {
+        padding: 0,
+        background: 'var(--r-neutral-bg2, #F2F4F7)',
+        borderRadius: '16px 16px 0 0',
+      },
     },
     closeIcon: (
       <RcIconCloseCC className="w-[20px] h-[20px] text-r-neutral-body mt-[-2px]" />
     ),
-    destroyOnClose: true,
+    destroyOnHidden: true,
     isSupportDarkMode: true,
   };
 

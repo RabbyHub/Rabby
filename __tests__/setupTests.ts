@@ -57,6 +57,10 @@ chrome.runtime.getManifest.returns({
   manifest_version: 3,
   version: '0.0.0-test',
 });
+// Build-time twin of the MV3 manifest above: webpack's DefinePlugin replaces
+// process.env.IS_MANIFEST_MV3 with a literal, and jest has no such step.
+// Any non-empty string is truthy, so to test MV2 delete it, never set 'false'.
+process.env.IS_MANIFEST_MV3 = 'true';
 if (!chrome.storage.session) {
   Object.defineProperty(chrome.storage, 'session', {
     configurable: true,
@@ -98,3 +102,17 @@ export const resetMockExtensionStorage = () => {
 
 // https://stackoverflow.com/questions/68468203/why-am-i-getting-textencoder-is-not-defined-in-jest
 Object.assign(global, { TextDecoder, TextEncoder });
+
+// jsdom has no MessageChannel; antd 6's Form (`@rc-component/form`) posts a
+// message on one to batch `Form.useWatch` updates into a macrotask.
+if (typeof (global as any).MessageChannel === 'undefined') {
+  (global as any).MessageChannel = class {
+    port1: { onmessage: ((event: { data: unknown }) => void) | null } = {
+      onmessage: null,
+    };
+    port2 = {
+      postMessage: (data: unknown) =>
+        setTimeout(() => this.port1.onmessage?.({ data })),
+    };
+  };
+}

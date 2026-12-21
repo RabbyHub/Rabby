@@ -119,12 +119,16 @@ export const SelectGasAccountList = ({
           fixedItemHeight={56 + 12}
           itemContent={React.useCallback(
             (_, row: GasAccountListRow) => {
+              // The row is exactly fixedItemHeight (68) tall: the 12px gap is
+              // bottom padding, which stays inside the box Virtuoso positions.
               return (
-                <AccountItem
-                  onChange={onChange}
-                  account={row.account}
-                  gasBalance={row.gasBalance}
-                />
+                <div className="pb-12">
+                  <AccountItem
+                    onChange={onChange}
+                    account={row.account}
+                    gasBalance={row.gasBalance}
+                  />
+                </div>
               );
             },
             [onChange]
@@ -171,8 +175,8 @@ function AccountItem(props: {
       }}
       px={16}
       py={0}
-      bgColor="var(--r-neutral-card1, #F2F4F7);"
-      className="h-[56px] rounded-[6px] mb-12"
+      bgColor="var(--r-neutral-card1, #F2F4F7)"
+      className="h-[56px] rounded-[6px]"
       left={<img src={addressTypeIcon} className={'w-[24px] h-[24px]'} />}
       right={
         <div className="ml-auto">
@@ -196,7 +200,7 @@ function AccountItem(props: {
               'w-[14px] h-[14px] ml-4 text-14 textgre cursor-pointer'
             )}
             // copyClassName={clsx()}
-            checkedClassName={clsx('text-[#00C087]')}
+            checkedClassName={clsx('text-r-green-default')}
           />
         </div>
       </div>

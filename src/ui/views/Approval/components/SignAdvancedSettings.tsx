@@ -1,31 +1,17 @@
 import { Card } from './Card';
 import { Button, Form, Input, InputRef, Tooltip } from 'antd';
-import { ValidateStatus } from 'antd/lib/form/FormItem';
+import { ValidateStatus } from 'antd/es/form/FormItem';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
 import { MINIMUM_GAS_LIMIT } from 'consts';
 import React, { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Popup } from 'ui/component';
-import styled from 'styled-components';
-
-const ManuallySetGasLimitAlert = styled.li`
-  font-weight: 400;
-  font-size: 13px;
-  line-height: 15px;
-  color: var(--r-neutral-body);
-`;
-
-const Div = styled.div`
-  .ant-input.popup-input {
-    &:hover {
-      border-color: var(--r-blue-default, #7084ff) !important;
-    }
-  }
-`;
+import styles from './SignAdvancedSettings.module.css';
 
 export interface GasSelectorResponse {
   gasLimit: number;
+  gasLimitEdited?: boolean;
   nonce: number;
 }
 
@@ -55,10 +41,10 @@ export const SignAdvancedSettings = ({
   const gasLimitInputRef = React.useRef<InputRef>(null);
   const [visible, setVisible] = React.useState(false);
   const { t } = useTranslation();
-  const [afterGasLimit, setGasLimit] = useState<string | number>(
-    Number(gasLimit)
-  );
-  const [customNonce, setCustomNonce] = useState(Number(nonce));
+  const [gasLimitDraft, setGasLimitDraft] = useState<string>();
+  const [nonceDraft, setNonceDraft] = useState<number>();
+  const afterGasLimit = gasLimitDraft ?? Number(gasLimit);
+  const customNonce = nonceDraft ?? Number(nonce);
   const [isFirstTimeLoad, setIsFirstTimeLoad] = useState(true);
   const [validateStatus, setValidateStatus] = useState<
     Record<string, { status: ValidateStatus; message: string | null }>
@@ -76,7 +62,7 @@ export const SignAdvancedSettings = ({
   const handleSetRecommendTimes = () => {
     if (disabled) return;
     const value = new BigNumber(recommendGasLimit).times(1.5).toFixed(0);
-    setGasLimit(value);
+    setGasLimitDraft(value);
   };
 
   const formValidator = () => {
@@ -118,38 +104,37 @@ export const SignAdvancedSettings = ({
   const handleConfirmGas = () => {
     onChange({
       gasLimit: Number(afterGasLimit),
+      ...(gasLimitDraft !== undefined && { gasLimitEdited: true }),
       nonce: Number(customNonce),
     });
   };
 
   const handleGasLimitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (/^\d*$/.test(e.target.value)) {
-      setGasLimit(e.target.value);
+      setGasLimitDraft(e.target.value);
     }
   };
 
   const handleCustomNonceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (/^\d*$/.test(e.target.value)) {
-      setCustomNonce(Number(e.target.value));
+      setNonceDraft(Number(e.target.value));
     }
+  };
+
+  const closeSettings = () => {
+    setVisible(false);
+    setGasLimitDraft(undefined);
+    setNonceDraft(undefined);
   };
 
   const handleModalConfirmGas = () => {
     handleConfirmGas();
-    setVisible(false);
+    closeSettings();
   };
 
   useEffect(() => {
-    setGasLimit(Number(gasLimit));
-  }, [gasLimit]);
-
-  useEffect(() => {
     formValidator();
-  }, [afterGasLimit, customNonce]);
-
-  useEffect(() => {
-    setCustomNonce(Number(nonce));
-  }, [nonce]);
+  }, [afterGasLimit, customNonce, recommendNonce, disableNonce]);
 
   useEffect(() => {
     if (isReady && isFirstTimeLoad) {
@@ -174,25 +159,25 @@ export const SignAdvancedSettings = ({
       >
         {manuallyChangeGasLimit && (
           <ul className="p-16 ml-16 mb-0 list-disc">
-            <ManuallySetGasLimitAlert>
+            <li className="font-normal text-13 leading-[15px] text-r-neutral-body">
               {t('page.signTx.manuallySetGasLimitAlert')} {Number(gasLimit)}
-            </ManuallySetGasLimitAlert>
+            </li>
           </ul>
         )}
       </Card>
       <Popup
         isNew
-        height={392}
-        visible={visible}
+        size={392}
+        open={visible}
         placement="bottom"
-        maskClosable
+        mask={{ closable: true }}
         closable
         isSupportDarkMode
-        onClose={() => setVisible(false)}
+        onClose={closeSettings}
         className="gas-modal"
         title={t('page.signTx.advancedSettings')}
       >
-        <Div>
+        <div className={styles.div}>
           <Form onFinish={handleConfirmGas}>
             <div className="gas-limit">
               <p
@@ -204,30 +189,31 @@ export const SignAdvancedSettings = ({
               </p>
               <div className="expanded gas-limit-panel-wrapper widget-has-ant-input">
                 <Tooltip
-                  overlayClassName="rectangle"
                   title={
                     disabled
                       ? t('page.signTx.gasNotRequireForSafeTransaction')
                       : null
                   }
                 >
-                  <Form.Item
-                    className={clsx('gas-limit-panel mb-0', {
-                      disabled: disabled,
-                    })}
-                    validateStatus={validateStatus.gasLimit.status}
-                  >
-                    <Input
-                      ref={gasLimitInputRef}
-                      className="popup-input"
-                      value={afterGasLimit}
-                      onChange={handleGasLimitChange}
-                      disabled={disabled}
-                    />
-                  </Form.Item>
+                  <div>
+                    <Form.Item
+                      className={clsx('gas-limit-panel mb-0', {
+                        disabled: disabled,
+                      })}
+                      validateStatus={validateStatus.gasLimit.status}
+                    >
+                      <Input
+                        ref={gasLimitInputRef}
+                        className="popup-input"
+                        value={afterGasLimit}
+                        onChange={handleGasLimitChange}
+                        disabled={disabled}
+                      />
+                    </Form.Item>
+                  </div>
                 </Tooltip>
                 {validateStatus.gasLimit.message ? (
-                  <p className="tip text-red-light not-italic">
+                  <p className="tip text-r-red-default not-italic">
                     {validateStatus.gasLimit.message}
                   </p>
                 ) : (
@@ -267,7 +253,7 @@ export const SignAdvancedSettings = ({
                     />
                   </Form.Item>
                   {validateStatus.nonce.message ? (
-                    <p className="tip text-red-light not-italic">
+                    <p className="tip text-r-red-default not-italic">
                       {validateStatus.nonce.message}
                     </p>
                   ) : (
@@ -279,7 +265,7 @@ export const SignAdvancedSettings = ({
               </div>
             </div>
           </Form>
-        </Div>
+        </div>
         <div className="flex justify-center mt-32 popup-footer">
           <Button
             type="primary"

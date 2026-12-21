@@ -14,19 +14,31 @@ const dappOrigin = 'https://dapp.example';
 const internalOrigin = 'chrome-extension://rabby';
 const stopAtApproval = new Error('stop at approval');
 const stopAtSigning = new Error('stop at signing');
+const mockKeyring = {};
+const mockSigningTx = { rawTx: {} };
 
 const mockNotificationService = {
-  requestApproval: jest.fn(async (..._args: any[]) => {
-    throw stopAtApproval;
-  }),
+  requestApproval: jest.fn(
+    async (..._args: any[]): Promise<any> => {
+      throw stopAtApproval;
+    }
+  ),
   unLock: jest.fn(),
   getApproval: jest.fn(() => null),
+  setCurrentRequestDeferFn: jest.fn(),
 };
 const mockKeyringService = {
+  keyrings: [mockKeyring],
   hasVault: jest.fn(() => true),
   memStore: { getState: () => ({ isUnlocked: true }) },
   isUnlocked: jest.fn(() => true),
-  getKeyringForAccount: jest.fn(async () => ({})),
+  getKeyringForAccount: jest.fn(async () => mockKeyring),
+  signPersonalMessage: jest.fn(async () => {
+    throw new Error('Safe messages must return the approved signature');
+  }),
+  signTypedMessage: jest.fn(async () => {
+    throw new Error('Safe messages must return the approved signature');
+  }),
   signTransaction: jest.fn(async () => {
     throw stopAtSigning;
   }),
@@ -60,7 +72,7 @@ jest.mock('background/service', () => ({
   notificationService: mockNotificationService,
   sessionService: { deleteSessionsByTabId: jest.fn() },
   transactionHistoryService: {
-    getSigningTx: jest.fn(() => ({ rawTx: {} })),
+    getSigningTx: jest.fn(() => mockSigningTx),
   },
   RPCService: { probeBestRPC: jest.fn() },
   i18n: { t: (key: string) => key },
@@ -94,11 +106,13 @@ jest.mock('@/constant', () => ({
     GnosisKeyring: 'Gnosis',
     CoboArgusKeyring: 'Cobo',
   },
-  KEYRING_CLASS: { GnosisKeyring: 'Gnosis' },
+  KEYRING_CLASS: {
+    GnosisKeyring: 'Gnosis',
+    HARDWARE: { ONEKEY: 'Onekey Hardware' },
+  },
   SUPPORT_1559_KEYRING_TYPE: [],
   SAFE_RPC_METHODS: [],
   CHAINS_ENUM: { ETH: 'ETH', BASE: 'BASE' },
-  CHAINS: { ETH: { id: 1, enum: 'ETH', serverId: 'eth' } },
   EVENTS: {
     COMMON_HARDWARE: { REJECTED: 'REJECTED' },
     broadcastToUI: 'broadcastToUI',
@@ -137,7 +151,9 @@ jest.mock('@/utils/chain', () => {
   };
 });
 jest.mock('@/i18n', () => ({ t: (key: string) => key }));
-jest.mock('@/utils', () => ({}));
+jest.mock('@/utils', () => ({
+  resemblesETHAddress: (value: string) => /^0x[0-9a-f]{40}$/i.test(value),
+}));
 jest.mock('@/utils/sentry', () => ({
   takeSigningCarrier: () => undefined,
   getSigningContext: () => undefined,
@@ -155,6 +171,8 @@ jest.mock('@sentry/browser', () => ({ captureException: jest.fn() }));
 
 import provider from '@/background/controller/provider';
 import providerController from '@/background/controller/provider/controller';
+import rpcFlow from '@/background/controller/provider/rpcFlow';
+import { startSignTxPreparation } from '@/background/service/signTxPreparation';
 
 const createRequest = ({
   from,
@@ -162,12 +180,14 @@ const createRequest = ({
   flag,
   origin = dappOrigin,
   isFromRabby,
+  txOverrides,
 }: {
   from: string;
   chainId: number;
   flag?: 'isSpeedUp' | 'isCancel';
   origin?: string;
   isFromRabby?: boolean;
+  txOverrides?: Record<string, unknown>;
 }) => ({
   data: {
     method: 'eth_sendTransaction',
@@ -180,6 +200,7 @@ const createRequest = ({
         gasPrice: '0x1',
         chainId,
         ...(flag ? { [flag]: true } : {}),
+        ...txOverrides,
       },
     ],
   },
@@ -267,11 +288,97 @@ describe('dApp transaction account and chain binding', () => {
       ).rejects.toBe(stopAtApproval);
 
       expect(mockNotificationService.requestApproval).toHaveBeenCalledTimes(1);
-      const approval =
-        mockNotificationService.requestApproval.mock.calls[0]![0];
+      const approval = mockNotificationService.requestApproval.mock
+        .calls[0]![0];
       expect(approval.account).toBe(accountA);
       expect(approval.params.data[0]).not.toHaveProperty('isSpeedUp');
       expect(approval.params.data[0]).not.toHaveProperty('isCancel');
+    }
+  );
+
+  test.each([
+    ['0x00Ab', '0x00ab'],
+    ['Ab', '0xab'],
+    ['10', '0x10'],
+    [1e18, '0xde0b6b3a7640000'],
+    ['0x', '0x0'],
+    ['', '0x0'],
+    [null, '0x0'],
+  ])(
+    'uses the same value for approval and preparation for %p',
+    async (value, expected) => {
+      mockNotificationService.requestApproval.mockImplementationOnce(
+        async (_data, _winProps, options) => {
+          options.onCurrent({ id: 'sign-tx', component: 'SignTx' });
+          throw stopAtApproval;
+        }
+      );
+      await expect(
+        provider(
+          createRequest({
+            from: accountA.address,
+            chainId: 8453,
+            txOverrides: { value, nonce: '0x0', gasPrice: '0xAB' },
+          })
+        )
+      ).rejects.toBe(stopAtApproval);
+
+      const approval = mockNotificationService.requestApproval.mock.calls[0][0];
+      expect(approval.params.data[0]).toMatchObject({
+        value: expected,
+        gasPrice: '0xAB',
+      });
+      expect(startSignTxPreparation).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tx: expect.objectContaining({ value: expected }),
+        })
+      );
+    }
+  );
+
+  test('keeps an omitted value and uses the connected chain for preparation', async () => {
+    const request = createRequest({
+      from: accountA.address,
+      chainId: 8453,
+      txOverrides: { nonce: '0x0' },
+    });
+    const [{ value: _value, chainId: _chainId, ...tx }] = request.data.params;
+    mockNotificationService.requestApproval.mockImplementationOnce(
+      async (_data, _winProps, options) => {
+        options.onCurrent({ id: 'sign-tx', component: 'SignTx' });
+        throw stopAtApproval;
+      }
+    );
+    await expect(
+      provider({ ...request, data: { ...request.data, params: [tx] } })
+    ).rejects.toBe(stopAtApproval);
+
+    const approval = mockNotificationService.requestApproval.mock.calls[0][0];
+    expect(approval.params.data[0]).toHaveProperty('chainId', 8453);
+    expect(approval.params.data[0]).not.toHaveProperty('value');
+    expect(startSignTxPreparation).toHaveBeenCalledWith(
+      expect.objectContaining({ chainId: 8453 })
+    );
+  });
+
+  test.each([
+    { value: 'not-a-quantity' },
+    { value: -1 },
+    { value: true },
+    { gasPrice: NaN },
+  ])(
+    'rejects invalid external transaction fields before requesting approval: %p',
+    async (txOverrides) => {
+      await expect(
+        provider(
+          createRequest({ from: accountA.address, chainId: 8453, txOverrides })
+        )
+      ).rejects.toMatchObject({ code: -32602 });
+
+      expect(mockPermissionService.hasPermission).not.toHaveBeenCalled();
+      expect(mockNotificationService.requestApproval).not.toHaveBeenCalled();
+      expect(mockNotificationService.unLock).not.toHaveBeenCalled();
+      expect(startSignTxPreparation).not.toHaveBeenCalled();
     }
   );
 
@@ -291,6 +398,7 @@ describe('dApp transaction account and chain binding', () => {
             flag,
             origin,
             isFromRabby,
+            txOverrides: { value: '0x00Ab' },
           })
         )
       ).rejects.toBe(stopAtApproval);
@@ -299,7 +407,7 @@ describe('dApp transaction account and chain binding', () => {
         expect.objectContaining({
           account: accountB,
           params: expect.objectContaining({
-            data: [expect.objectContaining({ [flag]: true })],
+            data: [expect.objectContaining({ [flag]: true, value: '0x00Ab' })],
           }),
         }),
         expect.anything(),
@@ -346,4 +454,54 @@ describe('approved transaction binding before signing', () => {
     });
     expect(mockKeyringService.signTransaction).not.toHaveBeenCalled();
   });
+});
+
+describe('completed Safe message approvals', () => {
+  const account = { ...accountA, type: 'Gnosis' };
+  const signature = `0x${'ab'.repeat(65)}`;
+  const typedData = JSON.stringify({
+    types: {
+      EIP712Domain: [{ name: 'chainId', type: 'uint256' }],
+      Message: [{ name: 'contents', type: 'string' }],
+    },
+    primaryType: 'Message',
+    domain: { chainId: 8453 },
+    message: { contents: 'hello' },
+  });
+
+  beforeEach(() => jest.clearAllMocks());
+
+  test.each([
+    'personal_sign',
+    'eth_signTypedData',
+    'eth_signTypedData_v1',
+    'eth_signTypedData_v3',
+    'eth_signTypedData_v4',
+  ])(
+    'returns the approved signature for %s without signing again',
+    async (method) => {
+      const params =
+        method === 'personal_sign'
+          ? ['0x68656c6c6f', account.address]
+          : method === 'eth_signTypedData' || method === 'eth_signTypedData_v1'
+          ? [
+              [{ name: 'message', type: 'string', value: 'hello' }],
+              account.address,
+            ]
+          : [account.address, typedData];
+      mockNotificationService.requestApproval.mockResolvedValueOnce(signature);
+
+      await expect(
+        rpcFlow({
+          data: { method, params },
+          session: { origin: dappOrigin, name: 'dApp', icon: '' },
+          account,
+        })
+      ).resolves.toBe(signature);
+
+      expect(mockKeyringService.getKeyringForAccount).not.toHaveBeenCalled();
+      expect(mockKeyringService.signPersonalMessage).not.toHaveBeenCalled();
+      expect(mockKeyringService.signTypedMessage).not.toHaveBeenCalled();
+    }
+  );
 });

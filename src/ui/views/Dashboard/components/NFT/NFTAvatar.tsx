@@ -2,13 +2,12 @@ import { NFTItem } from '@/background/service/openapi';
 import { Image } from 'antd';
 import clsx from 'clsx';
 import React, { ReactNode } from 'react';
-// import IconImgLoading from 'ui/assets/img-loading.svg';
 import IconImgFail from 'ui/assets/img-fail-1.svg';
 import IconNFTDefault from 'ui/assets/nft-default.svg';
 import IconUnknown from 'ui/assets/token-default.svg';
 import IconZoom from 'ui/assets/zoom.svg';
 import { getChain } from '@/utils';
-import './style.less';
+import './style.css';
 
 type AvatarProps = {
   content?: string;

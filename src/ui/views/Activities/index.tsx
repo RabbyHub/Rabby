@@ -1,9 +1,9 @@
-import React, { ReactNode } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tabs } from 'antd';
 import { PageHeader } from 'ui/component';
 
-import './style.less';
+import './style.css';
 import TransactionHistory from '../TransactionHistory';
 import SignedTextHistory from '../SignedTextHistory';
 import PillsSwitch from '@/ui/component/PillsSwitch';
@@ -102,32 +102,31 @@ const Activities: React.FC<{
 
       <Tabs
         centered
-        className="activities_tabs"
+        className="activities_tabs overflow-visible"
         activeKey={selectedTab}
         animated={{ inkBar: false, tabPane: false }}
         renderTabBar={() => <></>}
-      >
-        <Tabs.TabPane
-          tab={
-            <span className="text-13 tab-title">
-              {t('page.activities.signedTx.label')}
-            </span>
-          }
-          key="signed_tx"
-        >
-          <TransactionHistory />
-        </Tabs.TabPane>
-        <Tabs.TabPane
-          tab={
-            <span className="text-13 tab-title">
-              {t('page.activities.signedText.label')}
-            </span>
-          }
-          key="signed_text"
-        >
-          <SignedTextHistory />
-        </Tabs.TabPane>
-      </Tabs>
+        items={[
+          {
+            key: 'signed_tx',
+            label: (
+              <span className="text-13 tab-title">
+                {t('page.activities.signedTx.label')}
+              </span>
+            ),
+            children: <TransactionHistory />,
+          },
+          {
+            key: 'signed_text',
+            label: (
+              <span className="text-13 tab-title">
+                {t('page.activities.signedText.label')}
+              </span>
+            ),
+            children: <SignedTextHistory />,
+          },
+        ]}
+      />
     </div>
   );
 };

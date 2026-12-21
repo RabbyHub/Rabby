@@ -2,26 +2,9 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ensureSuffix } from '@/utils/string';
-import type { AssetApprovalItem } from '../../hooks/useManageApprovalsPage';
+import type { AssetApprovalItem } from '@/utils/approval';
 import { AssetAvatar } from '../AssetAvatar';
 import { coerceFloat, formatAmount } from '@/ui/utils';
-import NFTAvatar from '@/ui/views/Dashboard/components/NFT/NFTAvatar';
-
-function formatBalance(value?: string | number | null) {
-  if (value === null || value === undefined || value === '') {
-    return '';
-  }
-
-  const numericValue = Number(value);
-
-  if (Number.isFinite(numericValue)) {
-    return new Intl.NumberFormat('en-US', {
-      maximumFractionDigits: 2,
-    }).format(numericValue);
-  }
-
-  return String(value);
-}
 
 type ApprovalCardAssetProps = {
   assetItem: AssetApprovalItem;

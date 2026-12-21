@@ -1,0 +1,3 @@
+.div :global(.rabby-input-input.popup-input:hover) {
+  border-color: var(--r-blue-default, #7084ff) !important;
+}

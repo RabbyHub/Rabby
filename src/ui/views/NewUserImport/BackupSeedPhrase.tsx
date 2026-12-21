@@ -1,6 +1,6 @@
 import React from 'react';
 import clsx from 'clsx';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Card } from '@/ui/component/NewUserImport';
 import { Button, message } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -8,39 +8,37 @@ import WordsMatrix from '@/ui/component/WordsMatrix';
 import { copyTextToClipboard } from '@/ui/utils/clipboard';
 import IconSuccess from '@/ui/assets/success.svg';
 import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
-import { useThemeMode } from '@/ui/hooks/usePreference';
 import { ReactComponent as RcIconCopy } from '@/ui/assets/component/icon-copy-cc.svg';
 import { useMemoizedFn } from 'ahooks';
 import { useWallet } from '@/ui/utils';
-import { query2obj } from '@/ui/utils/url';
 import { useHideScreenshotContextMenu } from '@/ui/hooks/useScreenshotContextMenuVisible';
 import { PinGuideTips } from './PinGuideTips';
 
 export const BackupSeedPhrase = () => {
   const { t } = useTranslation();
 
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
 
   const { store, setStore } = useNewUserGuideStore();
 
   const mnemonics = React.useMemo(() => store.seedPhrase, [store.seedPhrase]);
-  const location = useLocation();
-
-  const { address } = React.useMemo(() => query2obj(location.search), [
-    location.search,
-  ]);
+  const [searchParams] = useSearchParams();
+  const address = searchParams.get('address');
 
   const onCopyMnemonics = React.useCallback(() => {
     mnemonics &&
-      copyTextToClipboard(mnemonics).then(() => {
+      copyTextToClipboard(mnemonics).then((copied) => {
+        if (!copied) {
+          return;
+        }
         message.success({
           icon: <img src={IconSuccess} className="icon icon-success" />,
           content: t('global.copied'),
           duration: 0.5,
         });
       });
-  }, [mnemonics]);
+  }, [mnemonics, t]);
 
   const handleBackup = useMemoizedFn(async () => {
     if (!address) {
@@ -52,8 +50,8 @@ export const BackupSeedPhrase = () => {
     //   passphrase: '',
     //   seedPhrase: '',
     // });
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
     } else {
       window.close();
     }
@@ -67,8 +65,8 @@ export const BackupSeedPhrase = () => {
         title={t('page.newAddress.seedPhrase.backup')}
         className="flex flex-col"
         onBack={() => {
-          if (history.length > 1) {
-            history.goBack();
+          if (window.history.length > 1) {
+            navigate(-1);
           } else {
             window.close();
           }

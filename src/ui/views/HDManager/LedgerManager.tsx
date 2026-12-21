@@ -2,9 +2,9 @@ import React from 'react';
 import { MainContainer } from './MainContainer';
 import { useWallet } from '@/ui/utils';
 import { HARDWARE_KEYRING_TYPES } from '@/constant';
-import { Modal } from 'antd';
 import { ReactComponent as RcSettingSVG } from 'ui/assets/setting-outline.svg';
 import {
+  ADVANCED_MODAL_CLASS_NAMES,
   AdvancedSettings,
   SettingData,
   DEFAULT_SETTING_DATA,
@@ -14,6 +14,7 @@ import { Account } from './AccountList';
 import { fetchAccountsInfo, HDManagerStateContext } from './utils';
 import { useTranslation } from 'react-i18next';
 import { Modal as CustomModal } from '@/ui/component';
+import { useMount } from 'ahooks';
 
 export type InitAccounts = {
   [key in HDPathType]: Account[];
@@ -84,16 +85,19 @@ export const LedgerManager: React.FC = () => {
     }
 
     setLoading(false);
-  }, []);
+  }, [createTask, keyringId, wallet]);
 
-  const changeHDPathTask = React.useCallback(async (type: HDPathType) => {
-    await createTask(() =>
-      wallet.requestKeyring(LEDGER_TYPE, 'setHDPathType', keyringId, type)
-    );
-  }, []);
+  const changeHDPathTask = React.useCallback(
+    async (type: HDPathType) => {
+      await createTask(() =>
+        wallet.requestKeyring(LEDGER_TYPE, 'setHDPathType', keyringId, type)
+      );
+    },
+    [createTask, keyringId, wallet]
+  );
   const refreshCurrentAccounts = React.useCallback(
     () => createTask(() => getCurrentAccounts({ resetInitialAccounts: true })),
-    []
+    [createTask, getCurrentAccounts]
   );
 
   const detectInitialHDPathType = React.useCallback(
@@ -124,12 +128,12 @@ export const LedgerManager: React.FC = () => {
 
       return initialHDPathType;
     },
-    []
+    [changeHDPathTask, refreshCurrentAccounts]
   );
 
-  React.useEffect(() => {
+  useMount(() => {
     fetchInitAccountsTask();
-  }, []);
+  });
   const { t } = useTranslation();
 
   return (
@@ -146,10 +150,11 @@ export const LedgerManager: React.FC = () => {
       <MainContainer setting={setting} loading={loading} HDName="Ledger" />
 
       <CustomModal
-        destroyOnClose
+        destroyOnHidden
         className="AdvancedModal modal-support-darkmode"
+        classNames={ADVANCED_MODAL_CLASS_NAMES}
         title={t('page.newAddress.hd.customAddressHdPath')}
-        visible={visibleAdvanced}
+        open={visibleAdvanced}
         centered
         width={840}
         footer={[]}

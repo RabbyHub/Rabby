@@ -1,10 +1,10 @@
-import { formatAmount, formatUsdValue, isSameAddress } from '@/ui/utils';
-import { CHAINS_ENUM } from '@debank/common';
+import { formatAmount, formatUsdValue } from '@/ui/utils';
+import { CHAINS_ENUM } from '@/types/chain';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { QuoteResult } from '@rabby-wallet/rabby-swap/dist/quote';
 import clsx from 'clsx';
+import { cn } from '@/ui/utils/cn';
 import React, { useMemo, useCallback, useEffect } from 'react';
-import styled from 'styled-components';
 import { QuoteLogo } from './QuoteLogo';
 import BigNumber from 'bignumber.js';
 import ImgLock from '@/ui/assets/swap/lock.svg';
@@ -18,138 +18,13 @@ import {
 } from '../hooks/quote';
 import { useSetQuoteVisible } from '../hooks';
 import { getTokenSymbol } from '@/ui/utils/token';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { useTranslation } from 'react-i18next';
 import { TokenWithChain } from '@/ui/component';
 import { Tooltip } from 'antd';
+import styles from './QuoteItem.module.css';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const GAS_USE_AMOUNT_LIMIT = 2_000_000;
-
-const ItemWrapper = styled.div`
-  --quote--border-width: 1px;
-  position: relative;
-  height: 60px;
-  font-size: 13px;
-  padding: 0 16px;
-  display: flex;
-  align-items: center;
-  background: var(--r-neutral-card-1, #fff);
-
-  border-radius: 6px;
-  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.08);
-  border-radius: 6px;
-  border: var(--quote--border-width) solid transparent;
-  cursor: pointer;
-
-  &:hover:not(.disabled, .inSufficient, .active) {
-    &::after {
-      position: absolute;
-      content: '';
-      inset: calc(0px - var(--quote--border-width));
-      border: var(--quote--border-width) solid var(--r-blue-default, #7084ff);
-      background: transparent;
-      border-radius: 6px;
-      z-index: 2;
-      pointer-events: none;
-    }
-  }
-
-  &.active:not(.disabled, .inSufficient) {
-    background: var(--r-blue-light-1, #eef1ff);
-    &::after {
-      position: absolute;
-      content: '';
-      inset: calc(0px - var(--quote--border-width));
-      border: var(--quote--border-width) solid var(--r-blue-default, #7084ff);
-      background: transparent;
-      border-radius: 6px;
-      z-index: 2;
-      pointer-events: none;
-    }
-  }
-
-  &.disabled {
-    border-color: transparent;
-    box-shadow: none;
-    background-color: transparent;
-    cursor: not-allowed;
-  }
-
-  &:not(.cex).inSufficient,
-  &:not(.cex).disabled {
-    border: var(--quote--border-width) solid var(--r-neutral-line, #d3d8e0);
-    box-shadow: none;
-  }
-
-  &.dex {
-    justify-content: space-between;
-    height: 88px;
-    align-items: flex-start;
-    padding-top: 20px;
-    padding-bottom: 16px;
-
-    &.error {
-      height: auto;
-      padding: 14px 16px;
-    }
-  }
-
-  &.combined {
-    height: 76px;
-    border-radius: 8px;
-    border: none;
-    box-shadow: none;
-
-    &::after {
-      border-radius: 8px !important;
-    }
-
-    &:hover:not(.disabled, .inSufficient, .active)::after {
-      inset: calc(0px - var(--quote--border-width)) 0;
-    }
-
-    .percent {
-      font-size: 12px;
-    }
-
-    .quote-tag .percent {
-      color: inherit !important;
-      font-size: 12px;
-      font-weight: 500;
-    }
-
-    .receiveNum {
-      max-width: 110px;
-      font-size: 13px;
-    }
-  }
-
-  &.combined.active {
-    height: 78px;
-    border: var(--quote--border-width) solid transparent;
-  }
-
-  .receiveNum {
-    font-size: 16px;
-    max-width: 130px;
-    display: inline-block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-weight: 500;
-    color: var(--r-neutral-title-1, #192945);
-  }
-
-  .percent {
-    font-weight: 500;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--r-blue-default, #7084ff);
-    &.red {
-      color: var(--r-red-default, #e34935);
-    }
-  }
-`;
 
 export interface QuoteItemProps {
   onlyShowErrorQuote?: boolean;
@@ -326,15 +201,16 @@ export const DexQuoteItem = (
     quote?.toTokenAmount,
     quote?.toTokenDecimals,
     inSufficient,
-    receiveToken.decimals,
-    receiveToken.price,
-    receiveToken.symbol,
     preExecResult,
     isSdkDataPass,
     bestQuoteAmount,
     bestQuoteGasUsd,
     isBestQuote,
     sortIncludeGasFee,
+    dexId,
+    payAmount,
+    receiveToken,
+    t,
   ]);
 
   const gasFeeTooHigh = useMemo(() => {
@@ -384,6 +260,7 @@ export const DexQuoteItem = (
     gasFeeTooHigh,
     receiveToken,
     onSelect,
+    openSwapQuote,
   ]);
 
   const isWrapToken = useMemo(
@@ -409,18 +286,19 @@ export const DexQuoteItem = (
     return false;
   }, [onlyShow, gasFeeTooHigh, inSufficient, disabled]);
 
+  const { onlyShowErrorQuote, onErrQuote } = props;
   useEffect(() => {
-    if (isErrorQuote && props.onlyShowErrorQuote) {
-      props?.onErrQuote?.((e) => {
+    if (isErrorQuote && onlyShowErrorQuote) {
+      onErrQuote?.((e) => {
         return e.includes(dexId) ? e : [...e, dexId];
       });
     }
-    if (!props.onlyShowErrorQuote && !isErrorQuote) {
-      props?.onErrQuote?.((e) =>
+    if (!onlyShowErrorQuote && !isErrorQuote) {
+      onErrQuote?.((e) =>
         e.includes(dexId) ? e.filter((e) => e !== dexId) : e
       );
     }
-  }, [props.onlyShowErrorQuote, isErrorQuote, dexId, props?.onErrQuote]);
+  }, [onlyShowErrorQuote, isErrorQuote, dexId, onErrQuote]);
 
   if (!isErrorQuote && props.onlyShowErrorQuote) {
     return null;
@@ -432,20 +310,21 @@ export const DexQuoteItem = (
 
   return (
     <Tooltip
-      overlayClassName="rectangle w-[max-content]"
+      classNames={{ root: 'w-[max-content]' }}
       placement="top"
       title={
         gasFeeTooHigh
           ? t('page.swap.Gas-fee-too-high')
           : t('page.swap.insufficient-balance')
       }
-      visible={tooltipVisible}
-      align={{ offset: [0, 30] }}
-      arrowPointAtCenter
+      open={tooltipVisible}
+      align={{ offset: [0, 22] }}
+      arrow={{ pointAtCenter: true }}
     >
-      <ItemWrapper
+      <div
         onClick={onlyShow ? undefined : handleClick}
         className={clsx(
+          styles.itemWrapper,
           'dex',
           active && 'active',
           props.combined && 'combined',
@@ -486,16 +365,17 @@ export const DexQuoteItem = (
                 {quoteProviderInfo.name}
               </span>
               {!!preExecResult?.shouldApproveToken && (
-                <TooltipWithMagnetArrow
-                  arrowPointAtCenter
-                  overlayClassName="rectangle w-[max-content]"
+                <Tooltip
+                  getPopupContainer={getParentPopupContainer}
+                  arrow={{ pointAtCenter: true }}
+                  classNames={{ root: 'w-[max-content]' }}
                   title={t('page.swap.need-to-approve-token-before-swap')}
                 >
                   <img
                     src={ImgLock}
                     className={clsx(props.combined ? 'h-14 w-14' : 'h-16 w-16')}
                   />
-                </TooltipWithMagnetArrow>
+                </Tooltip>
               )}
             </div>
             {/* receive token */}
@@ -529,7 +409,7 @@ export const DexQuoteItem = (
             <div className="flex items-center justify-between">
               <div className={clsx('flex items-center')}>
                 <div
-                  className={clsx(
+                  className={cn(
                     'inline-flex items-center gap-4 px-4',
                     gasFeeTooHigh && 'bg-r-red-light',
                     inSufficient && 'hidden'
@@ -585,14 +465,11 @@ export const DexQuoteItem = (
 
         {!disabled && !onlyShow && (
           <span
-            style={{
-              lineHeight: 'normal',
-            }}
             className={clsx(
               'absolute',
               props.combined
                 ? 'quote-tag left-0 top-0 flex h-16 w-60 items-center justify-center px-8 py-1 text-12 font-medium leading-normal'
-                : 'left-[-1px] top-[-1px] px-6 py-[1px]',
+                : 'left-[-1px] top-[-1px] px-6 py-[1px] leading-[normal]',
               props.combined && !props.isBestQuote
                 ? 'rounded-tl-[8px] rounded-br-[8px]'
                 : 'rounded-tl-[4px] rounded-br-[4px]',
@@ -604,7 +481,7 @@ export const DexQuoteItem = (
             {bestQuotePercent}
           </span>
         )}
-      </ItemWrapper>
+      </div>
     </Tooltip>
   );
 };
@@ -612,12 +489,13 @@ export const DexQuoteItem = (
 function CheckedIcon({ size = 16 }: { size?: number }) {
   const { t } = useTranslation();
   return (
-    <TooltipWithMagnetArrow
-      arrowPointAtCenter
-      overlayClassName={clsx('rectangle', 'w-[max-content]')}
+    <Tooltip
+      getPopupContainer={getParentPopupContainer}
+      arrow={{ pointAtCenter: true }}
+      classNames={{ root: 'w-[max-content]' }}
       title={t('page.swap.by-transaction-simulation-the-quote-is-valid')}
     >
       <img src={ImgVerified} style={{ width: size, height: size }} />
-    </TooltipWithMagnetArrow>
+    </Tooltip>
   );
 }

@@ -2,18 +2,12 @@ import { Button } from 'antd';
 import clsx from 'clsx';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { BatchRevokeTaskType } from './useBatchRevokeTask';
-import { useLedgerStatus } from '@/ui/component/ConnectStatus/useLedgerStatus';
+import { BatchRevokeTaskType } from '@/ui/views/ManageBatchApprovals/hooks/useBatchRevokeTask';
+import { useLedgerRevokeRecovery } from '@/ui/views/ManageBatchApprovals/hooks/useLedgerRevokeRecovery';
 import { CommonAccount } from '@/ui/views/Approval/components/FooterBar/CommonAccount';
-import { EVENTS, WALLET_BRAND_CONTENT } from '@/constant';
+import { WALLET_BRAND_CONTENT } from '@/constant';
 import { ReactComponent as LedgerPressSVG } from '@/ui/assets/ledger/press.svg';
 import { Dots } from '@/ui/views/Approval/components/Popup/Dots';
-import eventBus from '@/eventBus';
-import {
-  isLedgerConnectionRecoverableError,
-  isLedgerDisconnectedError,
-  isLedgerLockError,
-} from '@/ui/utils/ledger';
 import { Ledger } from '@/ui/views/CommonPopup/Ledger';
 import { Modal } from '@/ui/component';
 
@@ -25,8 +19,8 @@ const buttonBaseClass = clsx(
 
 const buttonGhostClass = clsx(
   buttonBaseClass,
-  'border-blue-light text-blue-light',
-  'hover:bg-[#8697FF1A] active:bg-[#0000001A]'
+  'border-r-blue-default text-r-blue-default',
+  'hover:bg-r-blue-light-1 active:bg-r-neutral-black/10'
 );
 
 const ledgerButtonClass = clsx(
@@ -44,48 +38,18 @@ export const RevokeActionLedgerButton: React.FC<{
   onDone: () => void;
 }> = ({ task, onDone }) => {
   const { t } = useTranslation();
-  const { status } = useLedgerStatus();
   const { totalApprovals, currentApprovalIndex } = task;
   const [
     visibleLedgerConnectModal,
     setVisibleLedgerConnectModal,
-  ] = React.useState(false);
-
-  React.useEffect(() => {
-    const listener = (msg) => {
-      const message = String(msg || '');
-      if (
-        isLedgerLockError(message) ||
-        isLedgerConnectionRecoverableError(message)
-      ) {
-        setVisibleLedgerConnectModal(true);
-        task.pause();
-
-        if (!isLedgerDisconnectedError(message)) {
-          task.addRevokeTask(task.currentApprovalRef.current!, 1);
-        }
-      }
-    };
-
-    eventBus.addEventListener(EVENTS.COMMON_HARDWARE.REJECTED, listener);
-
-    return () => {
-      eventBus.removeEventListener(EVENTS.COMMON_HARDWARE.REJECTED, listener);
-    };
-  }, [task.addRevokeTask]);
-
-  React.useEffect(() => {
-    if (task.status === 'active' && status === 'DISCONNECTED') {
-      eventBus.emit(EVENTS.COMMON_HARDWARE.REJECTED, 'DISCONNECTED');
-    }
-  }, [task.status, status]);
+  ] = useLedgerRevokeRecovery(task);
 
   return (
     <>
       <Modal
         className="confirm-revoke-modal ledger-modal"
         width={400}
-        visible={visibleLedgerConnectModal}
+        open={visibleLedgerConnectModal}
         onCancel={() => setVisibleLedgerConnectModal(false)}
         title={t('page.dashboard.hd.ledgerIsDisconnected')}
       >
@@ -93,11 +57,7 @@ export const RevokeActionLedgerButton: React.FC<{
       </Modal>
       <div className="flex justify-center flex-col items-center mt-40">
         {task.status === 'idle' && (
-          <Button
-            type="ghost"
-            className={buttonGhostClass}
-            onClick={task.start}
-          >
+          <Button ghost className={buttonGhostClass} onClick={task.start}>
             <CommonAccount
               icon={LegerIcon}
               className="items-center justify-center"

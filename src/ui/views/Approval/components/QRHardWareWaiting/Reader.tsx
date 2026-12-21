@@ -4,8 +4,8 @@ import * as uuid from 'uuid';
 import { useTranslation } from 'react-i18next';
 import QRCodeReader from 'ui/component/QRCodeReader';
 import { URDecoder } from '@ngraveio/bc-ur';
-import { openInternalPageInTab, useWallet } from 'ui/utils';
-import { useHistory } from 'react-router-dom';
+import { useWallet } from 'ui/utils';
+
 import { Form } from 'antd';
 import Progress from '@/ui/component/Progress';
 
@@ -13,7 +13,6 @@ const Reader = ({ requestId, setErrorMessage, brandName, onScan }) => {
   const { t } = useTranslation();
   const decoder = useRef(new URDecoder());
   const wallet = useWallet();
-  const history = useHistory();
   const [form] = Form.useForm();
   const [progress, setProgress] = useState(0);
 
@@ -44,7 +43,7 @@ const Reader = ({ requestId, setErrorMessage, brandName, onScan }) => {
 
   return (
     <div>
-      <div className="p-[10px] border border-gray-divider rounded-[8px] m-auto w-[222px] h-[222px]">
+      <div className="p-[10px] border border-r-neutral-line rounded-[8px] m-auto w-[222px] h-[222px]">
         <QRCodeReader width={200} height={200} onSuccess={handleSuccess} />
       </div>
       {progress > 0 ? (

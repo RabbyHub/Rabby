@@ -454,7 +454,8 @@
         "unlockAlert": "Lütfen Ledger'ınızı takın ve kilidini açın, üzerinde Ethereum'u açın",
         "updateFirmwareAlert": "Lütfen Ledger'ınızdaki firmware ve Ethereum Uygulamasını güncelleyin",
         "txRejectedByLedger": "İşlem Ledger'ınızda reddedildi",
-        "blindSigTutorial": "Ledger'dan Kör İmza Eğitimi",
+        "blindSigningDisabled": "Ledger'ınızda Blind signing'i açın (Ethereum uygulaması > Ayarlar) ve tekrar deneyin.",
+        "blindSigningDisabledOrClearSigning": "Ledger'ınızda Blind signing'i (Ethereum uygulaması > Ayarlar) veya Rabby ayarlarında Ledger Clear Signing'i açın ve tekrar deneyin.",
         "resubmited": "Yeniden gönderildi",
         "submitting": "İmzalandı. İşlem oluşturuluyor"
       },
@@ -484,8 +485,6 @@
         "loginFirst": "Lütfen önce GasAccount'a giriş yapın",
         "chainNotSupported": "Bu zincir GasAccount tarafından desteklenmiyor",
         "customRPC": "Özel RPC kullanıldığında desteklenmez",
-        "loginTips": "GasAccount girişini tamamlamak için bu işlem iptal edilecektir. Giriş yaptıktan sonra işlemi yeniden oluşturmanız gerekecek.",
-        "depositTips": "GasAccount para yatırma işlemini tamamlamak için, bu işlem iptal edilecektir. Para yatırma işleminden sonra yeniden yapmanız gerekecek.",
         "signWithHardwareWalletToUse": "{{brand}} ile imzalamalısınız"
       },
       "keystone": {
@@ -1078,7 +1077,6 @@
       "process-with-two-step-approve": "İki adımlı onayla devam et",
       "loss-tips": "{{usd}} kaybediyorsunuz. Küçük bir pazarda daha küçük bir miktar deneyin.",
       "no-fees-for-wrap": "Wrap için Rabby ücreti yok",
-      "fetch-best-quote": "En iyi teklifi getiriliyor",
       "two-step-approve": "2 işlemi imzalayarak izni değiştirin",
       "hidden-no-quote-rates_one": "{{count}} oranı kullanılamıyor",
       "hidden-no-quote-rates_other": "{{count}} oranları kullanılamıyor",
@@ -1264,25 +1262,6 @@
           "send": "Gönder"
         }
       },
-      "rabbyBadge": {
-        "imageLabel": "rabby rozeti",
-        "title": "Şu adres için Rabby Rozetini al",
-        "enterClaimCode": "Talep kodunu girin",
-        "swapTip": "Önce Rabby Cüzdanı ile tanınmış bir dex'te takas yapmanız gerekiyor.",
-        "goToSwap": "Takasa Git",
-        "claim": "Talep Et",
-        "viewYourClaimCode": "Talep kodunuzu görüntüleyin",
-        "noCode": "Bu adres için talep kodunu aktive etmediniz",
-        "learnMoreOnDebank": "DeBank'ta daha fazla bilgi edinin",
-        "rabbyValuedUserNo": "Rabby değerli kullanıcı No.{{num}}",
-        "claimSuccess": "Talep Başarılı",
-        "viewOnDebank": "DeBank'ta Görüntüle",
-        "learnMore": "Daha Fazla Bilgi Edinin",
-        "freeGasTitle": "Free Gas Badge al",
-        "freeGasNoCode": "Lütfen aşağıdaki düğmeye tıklayarak DeBank'i ziyaret edin ve ilk önce mevcut adresinizi kullanarak talep kodunu alın.",
-        "rabbyFreeGasUserNo": "Rabby Free Gas Kullanıcısı No.{{num}}",
-        "freeGasTip": "Free Gas kullanarak bir işlem imzalayın. Gas'ınız yetersiz olduğunda 'Free Gas' düğmesi otomatik olarak görünür."
-      },
       "contacts": {
         "noDataLabel": "veri yok",
         "noData": "Veri yok",
@@ -1346,7 +1325,6 @@
           "connectedDapp": "Bağlı Dapp'ler",
           "gasTopUp": "Gas yükleme",
           "searchDapps": "Dapp'leri Ara",
-          "rabbyPoints": "Rabby Puanları",
           "ecosystem": "Ekosistem"
         },
         "settings": {
@@ -1413,6 +1391,8 @@
         "biometricUnlockDisabled": "Biyometrik kilidi devre dışı bırakıldı",
         "biometricUnlockEnabled": "Biyometrik kilit açma etkinleştirildi.",
         "biometricUnlockDisableFailed": "Biyometrik kilidi devre dışı bırakmayı başaramadı",
+        "biometricUnlockDisableTitle": "Biyometrik Kilidi Devre Dışı Bırak",
+        "biometricUnlockDisableDesc": "Biyometrik kilidi devre dışı bırakmak için parolanızı onaylayın.",
         "biometricUnlockUnsupported": "Bu cihaz biyometrik kilit açma desteği sunmamaktadır.",
         "biometricUnlockSetupDesc": "Parolanızı biyometrik kilidi etkinleştirmek için onaylayın.",
         "clearPendingCheckbox": "Yerel nonce verilerimi ve imza kayıtlarını da sıfırla",
@@ -1426,8 +1406,6 @@
       "tokenDetail": {
         "blockedTip": "Engellenen token, token listesinde gösterilmeyecek",
         "blocked": "Engellendi",
-        "selectedCustom": "Bu token Rabby tarafından listelenmemiş. Özel olarak token listesine eklediniz.",
-        "notSelectedCustom": "Bu token Rabby tarafından listelenmemiş. Aktif ederseniz token listesine eklenecek.",
         "customized": "Özelleştirilmiş",
         "scamTx": "Sahte işlem",
         "txFailed": "Başarısız",
@@ -1637,17 +1615,6 @@
         "desc": "Web3'ü kullanmak için cüzdanınıza para yatırın",
         "addAssets": "Varlık ekle"
       }
-    },
-    "nft": {
-      "floorPrice": "Taban Fiyat:",
-      "title": "NFT",
-      "all": "Hepsi",
-      "starred": "Yıldızlı ({{count}})",
-      "empty": {
-        "title": "Yıldızlı NFT Yok",
-        "description": "\"Hepsi\" kısmından NFT seçebilir ve \"Yıldızlı\"'ya ekleyebilirsiniz"
-      },
-      "noNft": "NFT Yok"
     },
     "newAddress": {
       "title": "Adres Ekle",
@@ -1985,10 +1952,7 @@
       "onekey": {
         "onekeyPermission1": "Bir USB cihazına bağlan",
         "allowRabbyPermissionsTitle": "Rabby izinlerini ver:",
-        "onekeyPermissionTip": "Aşağıdaki açılır pencerede OneKey erişimine izin vermek için \"İzin Ver\" düğmesine tıklayın. OneKey açılır pencerede görünmüyorsa cihazın bilgisayara düzgün bağlandığını kontrol edin.",
-        "whyOneKey": "Neden OneKey?",
-        "buyOneKey": "OneKey Satın Al",
-        "haveOneKey": "Henüz OneKey yok mu?"
+        "onekeyPermissionTip": "Aşağıdaki açılır pencerede OneKey erişimine izin vermek için \"İzin Ver\" düğmesine tıklayın. OneKey açılır pencerede görünmüyorsa cihazın bilgisayara düzgün bağlandığını kontrol edin."
       },
       "firefoxLedgerDisableTips": "Ledger, Firefox ile uyumlu değil",
       "addFromCurrentSeedPhrase": "Mevcut kurtarma ifadesinden ekle",
@@ -2037,7 +2001,11 @@
       "btnForgotPassword": "Şifrenizi mi unuttunuz?",
       "title": "Rabby Wallet",
       "description": "Ethereum ve EVM için tercih ettiğiniz cüzdan",
-      "biometricFailed": "Biyometrik kilit açma başarısız oldu"
+      "biometricFailed": "Biyometrik kilit açma başarısız oldu",
+      "biometricSunsetTip": "Biyometrik kilit açma, 1 Ocak 2027'den itibaren artık kullanılamayacak. Lütfen şimdi şifreyle kilit açmaya geçin. Bu işlem biyometrik kilit açmayı kapatır.",
+      "biometricSunsetTitle": "Şifreyle kilit açmaya geçin",
+      "biometricSunsetUsePassword": "Şifre kullan",
+      "biometricSunsetUseBiometric": "Biyometrik kullan"
     },
     "addToken": {
       "noTokenFound": "Token bulunamadı",
@@ -2523,61 +2491,6 @@
       "searchButton": "Ara",
       "searchPlaceholder": "Dapp adını ara"
     },
-    "rabbyPoints": {
-      "claimItem": {
-        "claimed": "Talep edildi",
-        "disabledTip": "Şu anda talep edilecek puan yok",
-        "go": "Gitmesini",
-        "claim": "Talep Et",
-        "earnTip": "Günde bir kez sınır. Lütfen puanları 00:00 UTC+0'dan sonra kazanın."
-      },
-      "claimModal": {
-        "rabbyValuedUserBadge": "Rabby Değerli Kullanıcı Rozeti",
-        "invalid-code": "geçersiz kod",
-        "claim": "Talep",
-        "rabbyDesktopGenesisNft": "Rabby Desktop Genesis NFT",
-        "cantUseOwnCode": "Kendi referral kodunuzu kullanamazsınız.",
-        "title": "Başlangıç Puanlarını Talep Edin",
-        "addressBalance": "Cüzdan bakiyesi",
-        "walletBalance": "Cüzdan Bakiyesi",
-        "MetaMaskSwap": "MetaMask Swap",
-        "activeStats": "Aktif Durum",
-        "season2": "Sezon 2",
-        "rabbyUser": "Rabby Aktif Kullanıcı",
-        "placeholder": "Ekstra puanlar için Tavsiye Kodunu girin (isteğe bağlı)",
-        "snapshotTime": "Anlık görüntü zamanı: {{time}}",
-        "referral-code": "Referans Kodu"
-      },
-      "referralCode": {
-        "verifyAddressModal": {
-          "cancel": "İptal",
-          "please-sign-this-text-message-to-verify-that-you-are-the-owner-of-this-address": "Lütfen bu adresin sahibi olduğunuzu doğrulamak için bu metin mesajını imzalayın",
-          "sign": "İmzala",
-          "verify-address": "Adres Doğrula"
-        },
-        "referral-code-already-exists": "Referans kodu zaten mevcut",
-        "referral-code-cannot-exceed-15-characters": "Referans kodu 15 karakteri geçemez",
-        "referral-code-cannot-be-empty": "Referans kodu boş olamaz",
-        "refer-a-new-user-to-get-50-points": "Yeni bir kullanıcı yönlendirerek 50 puan kazanın",
-        "set-my-code": "Kodumu ayarla",
-        "max-15-characters-use-numbers-and-letters-only": "Maksimum 15 karakter, sadece rakam ve harf kullanın.",
-        "set-my-referral-code": "Referans kodumu ayarla",
-        "referral-code-available": "Referans kodu mevcut",
-        "my-referral-code": "Referans kodum",
-        "confirm": "Onayla",
-        "once-set-this-referral-code-is-permanent-and-cannot-change": "Bir kez ayarlandığında, bu referans kodu kalıcıdır ve değiştirilemez."
-      },
-      "earn-points": "Puan Kazanın",
-      "referral-code-copied": "Referans kodu kopyalandı",
-      "top-100": "İlk 100",
-      "title": "Rabby Puanları",
-      "share-on": "Paylaş",
-      "out-of-x-current-total-points": "Toplam Dağıtılan Puanlardan {{total}}",
-      "secondRoundEnded": "🎉 Rabby Points ikinci turu sona erdi",
-      "firstRoundEnded": "🎉 İlk Rabby Puanı turu sona erdi",
-      "initialPointsClaimEnded": "İlk Puanlar talep süresi sona erdi",
-      "code-set-successfully": "Referans kodu başarıyla ayarlandı"
-    },
     "customTestnet": {
       "CustomTestnetForm": {
         "nativeTokenSymbolRequired": "Lütfen para birimi simgesini girin",
@@ -2620,37 +2533,6 @@
       "transactionSpeed": "İşlem Hızı"
     },
     "ecology": {
-      "sonic": {
-        "home": {
-          "earnBtn": "Çok yakında",
-          "socialsTitle": "Katılın",
-          "migrateTitle": "Taşınmak",
-          "migrateDesc": "→",
-          "arcadeBtn": "Hemen oyna",
-          "earnTitle": "Kazanın",
-          "migrateBtn": "Yakında geliyor",
-          "airdrop": "Airdrop",
-          "earnDesc": "$S'nizi stake edin",
-          "airdropBtn": "Puan kazanın",
-          "airdropDesc": "Opera ve Sonic'teki kullanıcılara ~200 milyon S.",
-          "arcadeDesc": "Ücretsiz oyunlar oynayarak S airdrop'u için puan kazanın."
-        },
-        "points": {
-          "today": "Bugün",
-          "referralCodeCopied": "Tavsiye kodu kopyalandı",
-          "sonicArcadeBtn": "Oynamaya başla",
-          "shareOn": "Paylaş",
-          "sonicArcade": "Sonic Arcade",
-          "sonicPoints": "Sonic Points",
-          "referralCode": "Referans kodu",
-          "getReferralCode": "Tavsiye kodunu alın",
-          "errorTitle": "Puanlar yüklenemiyor",
-          "retry": "Tekrar Dene",
-          "errorDesc": "Puanlarınız yüklenirken bir hata oluştu. Lütfen tekrar deneyin.",
-          "pointsDashboardBtn": "Puan kazanmaya başlayın",
-          "pointsDashboard": "Puanlar Kontrol Paneli"
-        }
-      },
       "dbk": {
         "home": {
           "mintNFTDesc": "DBK Chain'in tanığı olun",
@@ -2943,7 +2825,6 @@
         "title": "Cüzdanınız hazır!"
       },
       "importSeedPhrase": {
-        "title": "Kurtarma ifadesini içe aktar",
         "createWallet": "Cüzdan oluşturun",
         "noWallet": "Henüz bir kurtarma ifadeniz veya özel anahtarınız yok mu?"
       },
@@ -3109,8 +2990,6 @@
       "tokenItem": {
         "FDV": "FDV",
         "gasToken": "Gaz Token",
-        "scamWarningTips": "Bu düşük kaliteli bir token ve bir dolandırıcılık olabilir.",
-        "verifyDangerTips": "Bu bir dolandırıcılık tokenıdır.",
         "listBy": "{{name}} tarafından listelendi",
         "Issuedby": "Tarafından verildi"
       },
@@ -3245,10 +3124,6 @@
       "sendToImportedAddress": "İçe aktarılan Adrese Gönder"
     },
     "desktopProfile": {
-      "CurveModal": {
-        "netWorth": "Net değer",
-        "appChainTips": "Hyperliquid ve Polymarket hesapları dahil edilmedi"
-      },
       "UpdateButton": {
         "updating": "Veri güncelleniyor",
         "updatedAgo": "Veri <1/> <2>{{timeText}}</2> <3/> önce güncellendi"
@@ -3572,6 +3447,8 @@
         "feeTip": "$1 Ücret",
         "minimumWithdrawSize": "Minimum para çekme tutarı 2$'dır.",
         "estReceiveTooltipNoTime": "Zincirler arası yatırma LiFi üzerinden işlenir ve bir miktar fiyat kayması oluşabilir.",
+        "estReceiveTooltipV2": "Zincirler arası yatırma {{name}} üzerinden işlenir ve bir miktar fiyat kayması oluşabilir. Tahmini varış süresi {{number}} saniyedir.",
+        "estReceiveTooltipNoTimeV2": "Zincirler arası yatırma {{name}} üzerinden işlenir ve bir miktar fiyat kayması oluşabilir.",
         "receiveToken": "Token Al",
         "feeTipTooltip": "Hyperliquid tarafından tahsil edilen para çekme ücreti: $1",
         "estReceiveLabel": "Tahmini Alınacak",
@@ -3681,7 +3558,6 @@
       "deleteAgentModal": "Ajan sayısının en fazlasına ulaştınız. Mevcut bir ajanı silip yeni bir ajan mı oluşturacaksınız?",
       "position": "Pozisyon",
       "availableBalance": "Mevcut: {{balance}}",
-      "learnAboutPerps": "Perps hakkında bilgi edinin",
       "providerFeeTips": "Hyperliquid ücreti: {{fee}}",
       "fundingPayments": "Finansman Ödemeleri",
       "stopLossTipsShort": "Zarar durdurma fiyatı mevcut fiyattan yüksek olmalıdır.",
@@ -3715,7 +3591,6 @@
       "funding": "Finansman oranı",
       "marginCross": "Çapraz Marjin",
       "closeLong": "Uzun pozisyonunu kapat",
-      "logInTips": "Perps ile işlem yapmaya başlamak için adresinizle giriş yapın ve fon yatırın.",
       "takeProfitTipsLong": "Kâr hedefi fiyatı mevcut fiyattan daha yüksek olmalıdır.",
       "review": "İncele",
       "pnl": "Kâr/Zarar",
@@ -3733,7 +3608,6 @@
       "maximumOrderSize": "Maksimum emir miktarı {{amount}}'dır.",
       "cross": "Çapraz marjin",
       "isolated": "İzole Marj",
-      "logInPerpsAccount": "Perps hesabıma giriş yap",
       "openPositionTips": "Süresiz vadeli sözleşmelerin ticareti önemli riskler içerir; bu riskler arasında yüksek kaldıraç ve piyasa oynaklığı nedeniyle yatırımınızın ve teminatınızın ani ve tamamen kaybolma potansiyeli de bulunmaktadır ve tüm kullanıcılar için uygun olmayabilir. Fiyatlar, fonlama oranları ve likidite tarafından etkilenebilir ve bildirim olmadan otomatik likidasyonlara tabi olabilirsiniz. Piyasa verileri Hyperliquid tarafından sağlanmaktadır.",
       "liquidationPriceTips": "Likidasyon fiyatı, marjınız bakım marjı seviyesinin altına düştüğünde borsa tarafından pozisyonunuzun otomatik olarak kapatıldığı ve daha fazla zararın önüne geçilmesi için kullanılan fiyattır.",
       "balanceAvailable": "Bakiyeniz: {{balance}}",
@@ -4139,13 +4013,11 @@
         "marginCross": "Çapraz",
         "sellShort": "Sat / Kısa Pozisyon Aç",
         "endPrice": "Bitiş Fiyatı",
-        "liquidationPriceTooltip": "Pozisyon riski düşük olduğundan şu anda likidasyon fiyatı bulunmuyor. Pozisyonu artırmak veya marjı azaltmak riskinizi artıracaktır.",
         "tpMustBeHigherThanCurrentPrice": "Kar al fiyatı mevcut fiyattan daha yüksek olmalıdır.",
         "invalidTpPrice": "Geçersiz kar al emri fiyatı",
         "tpSl": "Kâr Al / Zarar Durdur",
         "tpSellMustBeHigherThanMidPrice": "Satış emri fiyatı orta fiyattan daha yüksek olmalıdır.",
         "aloTooLargeBuy": "Alo emir fiyatı en iyi satış teklifi fiyatından daha düşük olmalıdır.",
-        "marginRequired": "Gereken Marjin",
         "end": "Son",
         "marginIsolated": "İzole",
         "limitPrice": "Limit Fiyatı",
@@ -4158,12 +4030,9 @@
         "invalidSlPrice": "Geçersiz zarar durdurma fiyatı",
         "sizePerSuborder": "Alt Emir Başına Hacim",
         "slMustBeLowerThanCurrentPrice": "Zarar durdurma fiyatı mevcut fiyattan daha düşük olmalıdır.",
-        "takeProfitExpectedPnL": "Kâr Al: Beklenen PnL",
         "tpBuyMustBeLowerThanMidPrice": "Alım emri fiyatı orta fiyattan daha düşük olmalıdır.",
         "aloTooLargeSell": "Emir fiyatı en iyi alış fiyatından yüksek olmalıdır.",
         "slMustBeHigherThanCurrentPrice": "Zarar durdurma fiyatı mevcut fiyattan yüksek olmalıdır.",
-        "stopLossExpectedPnL": "Stop loss için beklenen PnL",
-        "liquidationPrice": "Likidasyon Fiyatı",
         "runtimeTips": "(5 dk - 24 saat)",
         "buyLong": "Satın Al / Uzun Pozisyon",
         "enableTrading": "Süresiz Vadeli İşlemleri Etkinleştir",
@@ -5067,7 +4936,12 @@
         "notAllowInBootloaderMode": "Normal modda kullanın",
         "deviceCheckPassphraseStateError": "Hesap, mevcut cihaz kilit açma adresi ile eşleşmiyor. Cihaz ve hesap adresinin tutarlı olduğunu doğrulayın ve tekrar deneyin",
         "actionCancel": "İşlem iptal edildi",
-        "deviceNeedsWebHIDPermission": "Cihaz bulunamadı veya WebHID izni gerekiyor"
+        "deviceNeedsWebHIDPermission": "Cihaz bulunamadı veya WebUSB izni gerekiyor",
+        "deviceNotOpenedPassphrase": "Parola koruması kapalı. Gizli cüzdanı açmak için korumayı etkinleştirin.",
+        "pinInvalid": "PIN yanlış. OneKey üzerinde tekrar deneyin.",
+        "deviceBusy": "OneKey meşgul. Geçerli işlemi bitirip tekrar deneyin.",
+        "deviceInterrupted": "OneKey bağlantısı kesildi. Cihazı yeniden bağlayın.",
+        "webUSBUnavailable": "Bu tarayıcı WebUSB'yi desteklemiyor."
       }
     },
     "feedback": {

@@ -69,7 +69,9 @@ export function AddressInfoFrom({
               />
               {!!account && (
                 <Tooltip
-                  overlayClassName="address-tooltip address-tooltip-light rounded-tooltip"
+                  classNames={{
+                    root: 'address-tooltip address-tooltip-light',
+                  }}
                   title={<MarkedHeadTailAddress address={account.address} />}
                 >
                   <div className="flex items-center ml-[12px]">

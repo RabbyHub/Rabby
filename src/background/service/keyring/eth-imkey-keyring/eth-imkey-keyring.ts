@@ -3,7 +3,6 @@ import {
   FeeMarketEIP1559Transaction,
   FeeMarketEIP1559TxData,
   LegacyTransaction,
-  Transaction,
   TypedTransaction,
 } from '@ethereumjs/tx';
 import { addHexPrefix, bytesToHex, toChecksumAddress } from '@ethereumjs/util';

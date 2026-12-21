@@ -26,12 +26,8 @@ const wallet = {
   clearPageStateCache: jest.fn(),
   setPageStateCache: jest.fn(),
 };
-const history = {
-  location: { pathname: '/import/watch-address' },
-  length: 1,
-  goBack: jest.fn(),
-  replace: jest.fn(),
-};
+const navigate = jest.fn();
+const location = { pathname: '/import/watch-address' };
 const scanListeners = new Set<(data: { address: string }) => void>();
 let formInstance: FormInstance;
 
@@ -77,7 +73,10 @@ function loadImportWatchAddress() {
       },
       Spin: () => React.createElement('span', { role: 'status' }),
     },
-    'react-router-dom': { useHistory: () => history },
+    'react-router': {
+      useNavigate: () => navigate,
+      useLocation: () => location,
+    },
     'react-i18next': { useTranslation: () => ({ t: (key: string) => key }) },
     'ui/component/QRCodeReader': Empty,
     '@ethereumjs/util': { isValidAddress },
@@ -95,7 +94,14 @@ function loadImportWatchAddress() {
       EVENTS: { WALLETCONNECT: { SCAN_ACCOUNT: 'scan-account' } },
       KEYRING_CLASS: { WATCH: 'Watch Address' },
     },
-    'react-use': { useMedia: () => false },
+    '@/constant/ui': {
+      UI_TYPE: {
+        isTab: false,
+        isPop: true,
+        isNotification: false,
+        isDesktop: false,
+      },
+    },
     clsx: () => '',
     'ui/utils/useRepeatImportConfirm': {
       useRepeatImportConfirm: () => ({ show: jest.fn(), contextHolder: null }),
@@ -182,9 +188,16 @@ describe('watch address ENS input', () => {
       input.value = value;
       Simulate.change(input);
     });
+    await flushFormWatch();
+  }
+
+  // antd 6's Form.useWatch reports a field change one macrotask later.
+  async function flushFormWatch() {
+    await act(async () => jest.advanceTimersByTime(0));
   }
 
   async function startLookup() {
+    await flushFormWatch();
     await act(async () => jest.advanceTimersByTime(300));
   }
 
@@ -248,6 +261,7 @@ describe('watch address ENS input', () => {
           listener({ address: scannedAddress })
         );
       });
+      await flushFormWatch();
       await act(async () =>
         pending.resolve({ addr: ADDRESS_A, name: 'alice.eth' })
       );
@@ -280,6 +294,7 @@ describe('watch address ENS input', () => {
     );
     expect(confirmButton().disabled).toBe(true);
     act(() => container.querySelector<HTMLElement>('.ens-search')!.click());
+    await flushFormWatch();
 
     expect(formInstance.getFieldValue('address')).toBe(ADDRESS_A);
     expect(container.querySelector('.ens-search')).toBeNull();

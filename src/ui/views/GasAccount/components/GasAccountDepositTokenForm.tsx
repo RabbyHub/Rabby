@@ -16,7 +16,8 @@ import React, {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAsync, useDebounce } from 'react-use';
+import { useAsync } from 'react-use';
+import { useDebounceEffect } from 'ahooks';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import {
   GasAccountAvailableToken,
@@ -47,6 +48,7 @@ import {
   buildGasAccountBridgeTxs,
   buildTopUpGasAccount,
   fetchGasAccountBridgeQuote,
+  getGasAccountBridgeRawAmount,
   getGasAccountDirectDepositAddress,
   pollDepositStatus,
 } from './depositUtils';
@@ -57,9 +59,7 @@ import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.sv
 import { ReactComponent as RcIconInfo } from 'ui/assets/info-cc.svg';
 import { findChainByServerID } from '@/utils/chain';
 import { CHAINS_ENUM } from '@/types/chain';
-import { DirectSignToConfirmBtn } from '@/ui/component/ToConfirmButton';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
-import { KEYRING_CLASS } from '@/constant';
 import { findAccountByPriority } from '@/utils/account';
 
 interface GasAccountDepositTokenFormProps {
@@ -129,12 +129,12 @@ export const GasAccountDepositTokenForm: React.FC<GasAccountDepositTokenFormProp
   if (!allSortedAccountList.length) {
     return (
       <Popup
-        visible={visible}
+        open={visible}
         onCancel={onClose}
-        height={GAS_ACCOUNT_DEPOSIT_POPUP_HEIGHT}
+        size={GAS_ACCOUNT_DEPOSIT_POPUP_HEIGHT}
         isSupportDarkMode
-        bodyStyle={{ padding: 0, height: '100%' }}
-        destroyOnClose
+        styles={{ body: { padding: 0, height: '100%' } }}
+        destroyOnHidden
         closable={false}
         push={false}
         getContainer={getContainer}
@@ -260,6 +260,7 @@ const GasAccountDepositTokenFormInner: React.FC<
     null
   );
   const [quoteAmountValue, setQuoteAmountValue] = useState<number | null>(null);
+  const [quoteRawAmount, setQuoteRawAmount] = useState<string | null>(null);
   const [bridgeQuoteError, setBridgeQuoteError] = useState('');
   const [loading, setLoading] = useState(false);
   const quoteReqIdRef = useRef(0);
@@ -268,6 +269,7 @@ const GasAccountDepositTokenFormInner: React.FC<
   const resetBridgeQuoteState = useCallback(() => {
     setBridgeQuote(null);
     setQuoteAmountValue(null);
+    setQuoteRawAmount(null);
     setBridgeQuoteError('');
     setQuoteLoading(false);
   }, []);
@@ -587,16 +589,21 @@ const GasAccountDepositTokenFormInner: React.FC<
     }
   }, [resetBridgeQuoteState, shouldResetBridgeQuote]);
 
-  useDebounce(
+  useDebounceEffect(
     () => {
       if (!canFetchBridgeQuote) {
         return;
       }
 
       const requestId = ++quoteReqIdRef.current;
+      const rawAmount = getGasAccountBridgeRawAmount({
+        token: selectedToken,
+        usdValue: amountValue,
+      });
       setQuoteLoading(true);
       setBridgeQuote(null);
       setQuoteAmountValue(null);
+      setQuoteRawAmount(null);
       setBridgeQuoteError('');
 
       fetchGasAccountBridgeQuote({
@@ -604,6 +611,7 @@ const GasAccountDepositTokenFormInner: React.FC<
         token: selectedToken,
         account: selectedOwnerAccount,
         usdValue: amountValue,
+        fromTokenRawAmount: rawAmount,
       })
         .then((quote) => {
           if (quoteReqIdRef.current !== requestId) {
@@ -612,6 +620,7 @@ const GasAccountDepositTokenFormInner: React.FC<
 
           setBridgeQuote(quote);
           setQuoteAmountValue(amountValue);
+          setQuoteRawAmount(rawAmount);
         })
         .catch((error) => {
           if (quoteReqIdRef.current !== requestId) {
@@ -620,6 +629,7 @@ const GasAccountDepositTokenFormInner: React.FC<
           console.error('fetchGasAccountBridgeQuote error', error);
           setBridgeQuote(null);
           setQuoteAmountValue(null);
+          setQuoteRawAmount(null);
           setBridgeQuoteError(validationMessages.fetchQuoteFailed);
         })
         .finally(() => {
@@ -628,7 +638,6 @@ const GasAccountDepositTokenFormInner: React.FC<
           }
         });
     },
-    300,
     [
       amountValue,
       canFetchBridgeQuote,
@@ -636,7 +645,8 @@ const GasAccountDepositTokenFormInner: React.FC<
       selectedOwnerAddress,
       validationMessages.fetchQuoteFailed,
       wallet,
-    ]
+    ],
+    { wait: 300 }
   );
 
   const handleInputChange = useCallback(
@@ -881,7 +891,7 @@ const GasAccountDepositTokenFormInner: React.FC<
         throw error;
       }
     },
-    [closeSign, openDirect, openUI, resetGasStore]
+    [closeSign, openDirect, openUI, resetGasStore, getContainer]
   );
 
   const afterBridgeTopUpGasAccount = useCallback(
@@ -994,12 +1004,14 @@ const GasAccountDepositTokenFormInner: React.FC<
       account,
       quote,
       usdValue,
+      fromTokenRawAmount,
       tokenAmount,
     }: {
       token: GasAccountAvailableToken;
       account: Account;
       quote: GasAccountBridgeQuote;
       usdValue: number;
+      fromTokenRawAmount?: string;
       tokenAmount: number;
     }) => {
       const bridgeTxs = await buildGasAccountBridgeTxs({
@@ -1008,6 +1020,7 @@ const GasAccountDepositTokenFormInner: React.FC<
         account,
         quote,
         usdValue,
+        fromTokenRawAmount,
       });
 
       const markBridgeGasAccountTx = (
@@ -1173,6 +1186,7 @@ const GasAccountDepositTokenFormInner: React.FC<
               account: selectedOwnerAccount,
               quote: bridgeQuote,
               usdValue: amountValue,
+              fromTokenRawAmount: quoteRawAmount || undefined,
               tokenAmount: bridgeFromTokenAmount,
             })
           : null;
@@ -1220,12 +1234,14 @@ const GasAccountDepositTokenFormInner: React.FC<
     finishDepositSuccess,
     onWaitDepositResult,
     quoteAmountValue,
+    quoteRawAmount,
     selectedOwnerAccount,
     selectedToken,
     submitBridgeDeposit,
     submitDirectDeposit,
     t,
     waitForDepositResult,
+    closeSign,
   ]);
 
   const amountTokenText = selectedToken
@@ -1247,12 +1263,12 @@ const GasAccountDepositTokenFormInner: React.FC<
 
   return (
     <Popup
-      visible={visible}
+      open={visible}
       onCancel={onClose}
-      height={GAS_ACCOUNT_DEPOSIT_POPUP_HEIGHT}
+      size={GAS_ACCOUNT_DEPOSIT_POPUP_HEIGHT}
       isSupportDarkMode
-      bodyStyle={{ padding: 0, height: '100%' }}
-      destroyOnClose
+      styles={{ body: { padding: 0, height: '100%' } }}
+      destroyOnHidden
       closable={false}
       push={false}
       getContainer={getContainer}
@@ -1403,7 +1419,10 @@ const GasAccountDepositTokenFormInner: React.FC<
                     {quoteLoading ? (
                       <Skeleton.Button
                         active
-                        className="h-[18px] rounded-[4px]"
+                        classNames={{
+                          root: 'h-[18px] rounded-[4px]',
+                          content: 'h-[18px] rounded-[4px]',
+                        }}
                         style={{ width: 160 }}
                       />
                     ) : (
@@ -1412,7 +1431,6 @@ const GasAccountDepositTokenFormInner: React.FC<
                     {selectedToken.gasAccountDepositType === 'bridge' &&
                     !quoteLoading ? (
                       <Tooltip
-                        overlayClassName={clsx('rectangle')}
                         placement="top"
                         title={
                           <div className="max-w-[300px]">

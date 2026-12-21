@@ -60,20 +60,22 @@ export const PerpsInvitePopup: React.FC<{
     <Popup
       closable
       placement="bottom"
-      visible={visible}
+      open={visible}
       onCancel={async () => {
         setVisible(false);
       }}
-      height={'fit-content'}
-      bodyStyle={{
-        padding: 0,
-        background: 'var(--r-neutral-bg2, #F2F4F7)',
-        borderRadius: '16px 16px 0 0',
+      size={'fit-content'}
+      styles={{
+        body: {
+          padding: 0,
+          background: 'var(--r-neutral-bg2, #F2F4F7)',
+          borderRadius: '16px 16px 0 0',
+        },
       }}
       closeIcon={
         <RcIconCloseCC className="w-[20px] h-[20px] text-r-neutral-foot mt-[-2px]" />
       }
-      destroyOnClose
+      destroyOnHidden
       isSupportDarkMode
     >
       <div className="flex flex-col h-full px-[20px] pb-[24px]">

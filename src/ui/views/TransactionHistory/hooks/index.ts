@@ -9,31 +9,10 @@ import {
 } from '@/ui/utils/token';
 import { findChain, findChainByID } from '@/utils/chain';
 import { getPendingGroupCategory } from '@/utils/tx';
-import { CHAINS } from '@debank/common';
-import { TokenItem, TxRequest } from '@rabby-wallet/rabby-api/dist/types';
+import { TxRequest } from '@rabby-wallet/rabby-api/dist/types';
 import { useRequest } from 'ahooks';
 import { flatten, keyBy } from 'lodash';
 import { useTranslation } from 'react-i18next';
-
-export const useTxRequests = (
-  reqIds: string | string[],
-  options?: {
-    onSuccess?: (data: Record<string, TxRequest>) => void;
-  }
-) => {
-  const wallet = useWallet();
-  const onSuccess = options?.onSuccess;
-  return useRequest(
-    async () => {
-      const res = await wallet.openapi.getTxRequests(reqIds);
-      return keyBy(res, 'id');
-    },
-    {
-      refreshDeps: [Array.isArray(reqIds) ? reqIds.join(',') : reqIds],
-      onSuccess,
-    }
-  );
-};
 
 export const useLoadTxRequests = (
   pendings: TransactionGroup[],

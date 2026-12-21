@@ -2,7 +2,7 @@ import React from 'react';
 import clsx from 'clsx';
 import { useWallet } from '@/ui/utils';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { Location, useNavigate, useLocation } from 'react-router';
 import { Button, message } from 'antd';
 import { useMemoizedFn } from 'ahooks';
 import browser from 'webextension-polyfill';
@@ -28,8 +28,8 @@ export const CreateAddressSuccess: React.FC<{
   onNavigate?: AddAddressNavigateHandler;
   state?: Record<string, any>;
 }> = ({ isInModal, onNavigate, state: outerState }) => {
-  const history = useHistory();
-  const location = useLocation<CreateAddressSuccessState>();
+  const navigate = useNavigate();
+  const location = useLocation() as Location<CreateAddressSuccessState>;
   const wallet = useWallet();
   const { t } = useTranslation();
   const {
@@ -39,9 +39,10 @@ export const CreateAddressSuccess: React.FC<{
     onNavigate,
   });
 
-  const state = (outerState ||
-    location.state ||
-    {}) as CreateAddressSuccessState;
+  const state = React.useMemo(
+    () => (outerState || location.state || {}) as CreateAddressSuccessState,
+    [outerState, location.state]
+  );
   const title = state.title || t('page.newAddress.newSeedPhraseCreated');
   const description = state.description || '';
   const addresses = React.useMemo(() => normalizeSuccessAddresses(state), [
@@ -63,7 +64,7 @@ export const CreateAddressSuccess: React.FC<{
       if (onNavigate) {
         onNavigate('done');
       } else {
-        history.push('/dashboard');
+        navigate('/dashboard');
       }
     } catch (error) {
       message.error(
@@ -96,7 +97,7 @@ export const CreateAddressSuccess: React.FC<{
       if (onNavigate) {
         onNavigate('done');
       } else {
-        history.push('/dashboard');
+        navigate('/dashboard');
       }
     } catch (error) {
       message.error(
@@ -216,13 +217,13 @@ export const CreateAddressSuccess: React.FC<{
           secondaryAction.kind === 'backup' ? (
             <Button
               size="large"
-              type="ghost"
+              ghost
               className={clsx(
                 'mt-12',
                 'w-full h-[44px] rounded-[8px] text-[13px] leading-[16px] font-medium',
-                'text-blue-light',
-                'border-blue-light',
-                'hover:bg-[#8697FF1A] active:bg-[#0000001A]',
+                'text-r-blue-default',
+                'border-r-blue-default',
+                'hover:bg-r-blue-light-1 active:bg-r-neutral-black/10',
                 'before:content-none'
               )}
               onClick={handleBackupSeedPhrase}

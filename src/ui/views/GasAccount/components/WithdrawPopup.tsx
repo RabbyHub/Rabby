@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Popup, Item, Empty } from '@/ui/component';
 import { Button, message, Skeleton, Tooltip } from 'antd';
-import TooltipV6 from '@/ui/component/Tooltip/TooltipV6';
 import { PopupProps } from '@/ui/component/Popup';
 import { noop } from 'lodash';
 import clsx from 'clsx';
@@ -14,7 +13,6 @@ import { formatUsdValue, useAlias, useWallet } from '@/ui/utils';
 import { useRabbySelector } from '@/ui/store';
 import { GasAccountCloseIcon } from './PopupCloseIcon';
 import { findChainByServerID } from '@/utils/chain';
-import styled from 'styled-components';
 import { IDisplayedAccountWithBalance } from '@/ui/state/accountToDisplay';
 import { useBrandIcon } from '@/ui/hooks/useBrandIcon';
 import {
@@ -31,12 +29,6 @@ enum SelectorStatus {
   Address,
   Chain,
 }
-
-const WrapperDiv = styled.div`
-  .ant-btn-primary {
-    height: 48px;
-  }
-`;
 
 const AddressRightAreaInItem = ({
   account,
@@ -114,7 +106,7 @@ const Selector = ({
             className={clsx(
               'rounded-[6px] w-full h-[56px] px-16',
               'justify-between',
-              !disabled && 'hover:border-blue-light',
+              !disabled && 'hover:border-r-blue-default',
               disabled && 'opacity-50 cursor-not-allowed'
             )}
             bgColor="var(--r-neutral-card2, #F2F4F7)"
@@ -166,7 +158,7 @@ const Selector = ({
             className={clsx(
               'rounded-[6px] w-full h-[56px] px-16 mb-12',
               'justify-between',
-              !disabled && 'hover:border-blue-light',
+              !disabled && 'hover:border-r-blue-default',
               disabled && 'opacity-50 cursor-not-allowed'
             )}
             bgColor="var(--r-neutral-card2, #F2F4F7)"
@@ -195,26 +187,28 @@ const Selector = ({
   return (
     <Popup
       placement="right"
-      width={'100%'}
-      visible={
+      size={'100%'}
+      open={
         status === SelectorStatus.Chain || status === SelectorStatus.Address
       }
       onClose={onClose}
-      bodyStyle={{
-        padding: 0,
-        height: '100%',
-      }}
-      contentWrapperStyle={{
-        boxShadow: '0px -12px 20px rgba(82, 86, 115, 0.1)',
-        borderRadius: '16px 16px 0px 0',
-        height: 440,
-        top: 'auto',
-        bottom: 0,
-        overflow: 'hidden',
+      styles={{
+        body: {
+          padding: 0,
+          height: '100%',
+        },
+        wrapper: {
+          boxShadow: '0px -12px 20px rgba(82, 86, 115, 0.1)',
+          borderRadius: '16px 16px 0px 0',
+          height: 440,
+          top: 'auto',
+          bottom: 0,
+          overflow: 'hidden',
+        },
       }}
       closeIcon={<GasAccountCloseIcon />}
       closable
-      destroyOnClose
+      destroyOnHidden
       push={false}
     >
       <div className="flex flex-col h-full pt-20">
@@ -235,8 +229,7 @@ const Selector = ({
               </div>
               <div className="flex items-center flex-row gap-4">
                 {t('page.gasAccount.withdrawPopup.withdrawalLimit')}
-                <TooltipV6
-                  overlayClassName="rectangle"
+                <Tooltip
                   placement="top"
                   title={
                     isSelectChain
@@ -247,7 +240,7 @@ const Selector = ({
                   }
                 >
                   <RcIconInfo className="text-rabby-neutral-foot w-14 h-14" />
-                </TooltipV6>
+                </Tooltip>
               </div>
             </div>
           </div>
@@ -475,8 +468,7 @@ const WithdrawContent = ({
         })}
         {gasAccountInfo?.non_withdrawable_balance &&
         gasAccountInfo.non_withdrawable_balance > 0 ? (
-          <TooltipV6
-            overlayClassName="rectangle"
+          <Tooltip
             placement="top"
             title={
               <span>
@@ -493,7 +485,7 @@ const WithdrawContent = ({
             }
           >
             <RcIconHelp className="text-rabby-neutral-foot w-14 h-14" />
-          </TooltipV6>
+          </Tooltip>
         ) : null}
       </div>
 
@@ -523,7 +515,10 @@ const WithdrawContent = ({
                   />
                   <div className="flex flex-col overflow-hidden gap-[6px]">
                     <Skeleton.Input
-                      className="rounded w-[89px] h-[16px]"
+                      classNames={{
+                        root: 'rounded w-[89px] h-[16px]',
+                        content: 'rounded w-[89px] h-[16px]',
+                      }}
                       active
                     />
                   </div>
@@ -567,7 +562,10 @@ const WithdrawContent = ({
                   />
                   <div className="flex flex-col overflow-hidden gap-[6px]">
                     <Skeleton.Input
-                      className="rounded w-[89px] h-[16px]"
+                      classNames={{
+                        root: 'rounded w-[89px] h-[16px]',
+                        content: 'rounded w-[89px] h-[16px]',
+                      }}
                       active
                     />
                   </div>
@@ -598,7 +596,7 @@ const WithdrawContent = ({
         />
       </div>
 
-      <WrapperDiv
+      <div
         className={clsx(
           'flex items-center justify-center gap-10',
           'w-full mt-24 px-20 py-14 border-t-[0.5px] border-solid border-rabby-neutral-line flex-col'
@@ -612,7 +610,6 @@ const WithdrawContent = ({
           </div>
         )}
         <Tooltip
-          overlayClassName={clsx('rectangle')}
           placement="top"
           title={withdrawBtnDisabledTips ? withdrawBtnDisabledTips : undefined}
           align={{ targetOffset: [0, 0] }}
@@ -636,7 +633,7 @@ const WithdrawContent = ({
             {` ${BalanceSuffix}`}
           </Button>
         </Tooltip>
-      </WrapperDiv>
+      </div>
       {
         <Selector
           accountsList={accountsList}
@@ -670,13 +667,15 @@ export const WithdrawPopup = (
     <>
       <Popup
         placement="bottom"
-        height={'min-content'}
+        size={'min-content'}
         isSupportDarkMode
-        bodyStyle={{
-          padding: 0,
+        styles={{
+          body: {
+            padding: 0,
+          },
         }}
         closable
-        destroyOnClose
+        destroyOnHidden
         push={false}
         closeIcon={<GasAccountCloseIcon />}
         {...popupProps}

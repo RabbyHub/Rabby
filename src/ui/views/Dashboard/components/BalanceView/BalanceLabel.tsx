@@ -8,8 +8,13 @@ interface Props {
   // isCache: boolean;
   balanceUsd: number;
   currency: CurrencyItem;
+  onHiddenBalanceChange?: (hidden: boolean) => void;
 }
-export const BalanceLabel: React.FC<Props> = ({ balanceUsd, currency }) => {
+export const BalanceLabel: React.FC<Props> = ({
+  balanceUsd,
+  currency,
+  onHiddenBalanceChange,
+}) => {
   const formattedBalance = formatCurrencyParts(balanceUsd || 0, { currency });
   const { hiddenBalance } = useRabbySelector((state) => state.preference);
   const dispatch = useRabbyDispatch();
@@ -17,6 +22,7 @@ export const BalanceLabel: React.FC<Props> = ({ balanceUsd, currency }) => {
   const handleClick = (e: React.MouseEvent<HTMLElement>) => {
     e.preventDefault();
     e.stopPropagation();
+    onHiddenBalanceChange?.(!hiddenBalance);
     dispatch.preference.setHiddenBalance(!hiddenBalance);
   };
 

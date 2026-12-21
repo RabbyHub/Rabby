@@ -1,5 +1,4 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { CheckboxV2 } from '@/ui/views/DesktopSmallSwap/components/Checkbox';
 import type { AssetApprovalItem, AssetApprovalSpender } from '@/utils/approval';
@@ -7,24 +6,7 @@ import { getSpenderApprovalAmount } from '@/utils/approval';
 import { useMemoizedFn } from 'ahooks';
 import clsx from 'clsx';
 import { AssetAvatar } from '../AssetAvatar';
-
-const lineColor = 'var(--r-neutral-line, #e5e9ef)';
-
-const Badge: React.FC<{ label: string; className?: string }> = ({
-  label,
-  className,
-}) => {
-  return (
-    <div
-      className={className}
-      style={{
-        border: `1px solid ${lineColor}`,
-      }}
-    >
-      {label}
-    </div>
-  );
-};
+import { ViaPermit2Badge } from '../ApprovalDetailPopup';
 
 const ApprovalAmountInfo: React.FC<{
   amountValue: string | number;
@@ -40,22 +22,15 @@ type InModalApprovalAssetRowProps = {
   approval: AssetApprovalItem;
   spender: AssetApprovalSpender;
   isSelected: boolean;
-  onToggleSelection?: (ctx: {
-    spender: AssetApprovalSpender;
-    approval: AssetApprovalItem;
-  }) => void;
-  onOpenLink?: () => void;
+  onToggleSelection: () => void;
 };
 
-export const InModalApprovalAssetRow: React.FC<InModalApprovalAssetRowProps> = ({
+const InModalApprovalAssetRow: React.FC<InModalApprovalAssetRowProps> = ({
   approval,
   spender,
   isSelected,
   onToggleSelection,
-  onOpenLink,
 }) => {
-  const { t } = useTranslation();
-
   const { spenderInfo, spenderValues } = React.useMemo(() => {
     const isNFT = spender.$assetContract?.contractFor !== 'token';
 
@@ -66,10 +41,10 @@ export const InModalApprovalAssetRow: React.FC<InModalApprovalAssetRowProps> = (
       },
       spenderValues: getSpenderApprovalAmount(spender),
     };
-  }, [spender, t]);
+  }, [spender]);
 
   const handleToggleSelection = useMemoizedFn(() => {
-    onToggleSelection?.({ spender, approval });
+    onToggleSelection();
   });
 
   return (
@@ -103,10 +78,7 @@ export const InModalApprovalAssetRow: React.FC<InModalApprovalAssetRowProps> = (
             </div>
             {spender.$assetContract?.type === 'contract' &&
             spender.permit2_id ? (
-              <Badge
-                label="Via Permit2"
-                className="mt-[6px] inline-flex rounded-[4px] px-[8px] py-[2px] text-[12px] leading-[14px] text-r-neutral-foot"
-              />
+              <ViaPermit2Badge className="mt-[6px] inline-flex rounded-[4px] px-[8px] py-[2px] text-[12px] leading-[14px] text-r-neutral-foot" />
             ) : null}
           </div>
         </div>

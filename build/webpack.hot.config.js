@@ -1,13 +1,13 @@
 const webpack = require('webpack');
 const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin');
 const paths = require('./paths');
+const devPort = require('./dev-port');
 const child_process = require('child_process');
 const path = require('path');
 
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const TSConfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
 const ESLintWebpackPlugin = require('eslint-webpack-plugin');
-const tsImportPluginFactory = require('ts-import-plugin');
 const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 // const AssetReplacePlugin = require('./plugins/AssetReplacePlugin');
 const CopyPlugin = require('copy-webpack-plugin');
@@ -16,9 +16,6 @@ const {
   resolveManifestVersion,
 } = require('./manifest-utils');
 const ReactRefreshTypeScript = require('react-refresh-typescript');
-
-const createStyledComponentsTransformer = require('typescript-plugin-styled-components')
-  .default;
 
 const isEnvDevelopment = process.env.NODE_ENV !== 'production';
 // hot builds are dev builds: type-check in ForkTsChecker, never in ts-loader
@@ -32,15 +29,6 @@ const BUILD_GIT_HASH = child_process
   .trim()
   .slice(0, 8);
 
-const {
-  transformer: tsStyledComponentTransformer,
-  webpackPlugin: tsStyledComponentPlugin,
-} = createStyledComponentsTransformer({
-  ssr: true, // always enable it to make all styled generated component has id.
-  displayName: isEnvDevelopment,
-  minify: false, // it's still an experimental feature
-  componentIdPrefix: 'rabby-',
-});
 // 'chrome-mv2', 'chrome-mv3', 'firefox-mv2', 'firefox-mv3'
 const MANIFEST_TYPE = process.env.MANIFEST_TYPE || 'chrome-mv2';
 const IS_MANIFEST_MV3 = MANIFEST_TYPE.includes('-mv3');
@@ -91,7 +79,6 @@ const commonConfig = {
   resolve: {
     alias: {
       moment: require.resolve('dayjs'),
-      '@debank/common': require.resolve('@debank/common/dist/index-rabby'),
     },
     plugins: [new TSConfigPathsPlugin()],
     fallback: {
@@ -158,7 +145,9 @@ const commonPlugins = [
         new ForkTsCheckerWebpackPlugin({
           async: isEnvDevelopment,
           typescript: {
-            memoryLimit: 2048,
+            // 完整检查一次峰值约 3GB；2048 时检查进程还没报出结果就内存溢出，
+            // 之后每次重新编译都从头再查一遍
+            memoryLimit: 4096,
           },
         }),
       ]
@@ -175,6 +164,9 @@ const commonPlugins = [
     'process.env.ETHERSCAN_KEY': JSON.stringify(process.env.ETHERSCAN_KEY),
     'process.env.RABBY_SENTRY_DSN': JSON.stringify(
       process.env.RABBY_SENTRY_DSN
+    ),
+    'process.env.RABBY_MIXPANEL_TOKEN': JSON.stringify(
+      process.env.RABBY_MIXPANEL_TOKEN
     ),
     // lets code drop the other manifest's modules at build time
     'process.env.IS_MANIFEST_MV3': JSON.stringify(IS_MANIFEST_MV3),
@@ -225,7 +217,6 @@ const commonPlugins = [
         : []),
     ],
   }),
-  tsStyledComponentPlugin,
 ];
 
 // UI 入口配置 - 启用 HMR 和 codeInspectorPlugin
@@ -235,7 +226,7 @@ const uiConfig = {
   entry: isHot
     ? {
         ui: [
-          'webpack-hot-middleware/client?path=http://localhost:3173/__webpack_hmr&timeout=20000&reload=true',
+          `webpack-hot-middleware/client?path=http://localhost:${devPort}/__webpack_hmr&timeout=20000&reload=true`,
           paths.rootResolve('src/ui/index.tsx'),
         ],
       }
@@ -249,100 +240,12 @@ const uiConfig = {
         exclude: /node_modules/,
         oneOf: [
           {
-            test: /[\\/]ui[\\/]index.tsx/,
-            use: [
-              {
-                loader: 'ts-loader',
-                options: {
-                  transpileOnly: true,
-                  getCustomTransformers: () => ({
-                    before: [
-                      tsImportPluginFactory({
-                        libraryName: 'antd',
-                        libraryDirectory: 'lib',
-                        style: true,
-                      }),
-                      isHot && ReactRefreshTypeScript(),
-                    ].filter(Boolean),
-                  }),
-                  compilerOptions: {
-                    module: 'es2015',
-                  },
-                },
-              },
-              {
-                loader: paths.rootResolve(
-                  'node_modules/antd-dayjs-webpack-plugin/src/init-loader'
-                ),
-                options: {
-                  plugins: [
-                    'isSameOrBefore',
-                    'isSameOrAfter',
-                    'advancedFormat',
-                    'customParseFormat',
-                    'weekday',
-                    'weekYear',
-                    'weekOfYear',
-                    'isMoment',
-                    'localeData',
-                    'localizedFormat',
-                  ],
-                },
-              },
-            ],
-          },
-          {
             loader: 'ts-loader',
             options: {
               ...(useForkTsChecker ? { transpileOnly: true } : {}),
               getCustomTransformers: () => ({
-                before: [
-                  tsStyledComponentTransformer,
-                  isHot && ReactRefreshTypeScript(),
-                ].filter(Boolean),
+                before: [isHot && ReactRefreshTypeScript()].filter(Boolean),
               }),
-            },
-          },
-        ],
-      },
-      {
-        test: /\.less$/,
-        use: [
-          'style-loader',
-          {
-            loader: 'css-loader',
-            options: {
-              importLoaders: 1,
-            },
-          },
-          {
-            loader: 'postcss-loader',
-            options: {
-              postcssOptions: {
-                plugins: [
-                  require('postcss-nested'),
-                  require('postcss-custom-properties'),
-                  require('autoprefixer'),
-                ],
-              },
-            },
-          },
-          {
-            loader: 'less-loader',
-            options: {
-              lessOptions: {
-                javascriptEnabled: true,
-              },
-            },
-          },
-          {
-            loader: 'style-resources-loader',
-            options: {
-              patterns: [
-                path.resolve(__dirname, '../src/ui/style/var.less'),
-                path.resolve(__dirname, '../src/ui/style/mixin.less'),
-              ],
-              injector: 'append',
             },
           },
         ],
@@ -367,7 +270,11 @@ const uiConfig = {
       {
         test: /\.svg$/,
         use: [
-          '@svgr/webpack',
+          {
+            // antd 6 anchors popups to the trigger child's ref, not findDOMNode.
+            loader: '@svgr/webpack',
+            options: { ref: true },
+          },
           {
             loader: 'url-loader',
             options: {
@@ -467,42 +374,6 @@ const otherConfig = {
             loader: 'ts-loader',
             options: {
               ...(useForkTsChecker ? { transpileOnly: true } : {}),
-              getCustomTransformers: () => ({
-                before: [tsStyledComponentTransformer].filter(Boolean),
-              }),
-            },
-          },
-        ],
-      },
-      {
-        test: /\.less$/,
-        use: [
-          'style-loader',
-          {
-            loader: 'css-loader',
-            options: {
-              importLoaders: 1,
-            },
-          },
-          {
-            loader: 'postcss-loader',
-          },
-          {
-            loader: 'less-loader',
-            options: {
-              lessOptions: {
-                javascriptEnabled: true,
-              },
-            },
-          },
-          {
-            loader: 'style-resources-loader',
-            options: {
-              patterns: [
-                path.resolve(__dirname, '../src/ui/style/var.less'),
-                path.resolve(__dirname, '../src/ui/style/mixin.less'),
-              ],
-              injector: 'append',
             },
           },
         ],
@@ -527,7 +398,11 @@ const otherConfig = {
       {
         test: /\.svg$/,
         use: [
-          '@svgr/webpack',
+          {
+            // antd 6 anchors popups to the trigger child's ref, not findDOMNode.
+            loader: '@svgr/webpack',
+            options: { ref: true },
+          },
           {
             loader: 'url-loader',
             options: {
@@ -575,14 +450,25 @@ const otherConfig = {
 module.exports = Promise.all([
   import('code-inspector-plugin'),
   import('@code-inspector/core'),
-]).then(async ([{ codeInspectorPlugin }, { startServer }]) => {
-  const plugin = codeInspectorPlugin({ bundler: 'webpack' });
-  await startServer(plugin.options, {
+]).then(async ([{ codeInspectorPlugin }, inspector]) => {
+  // cache: true stops the plugin from stamping the ui cache with a new version
+  // at every start, which discarded the whole persistent cache each time
+  const plugin = codeInspectorPlugin({ bundler: 'webpack', cache: true });
+  const record = {
     port: 0,
     entry: '',
     output: plugin.options.output,
     envDir: process.cwd(),
-  });
+  };
+  await inspector.startServer(plugin.options, record);
+  // Two things shape the ui modules without webpack seeing them: the inspector
+  // port compiled into the entry, and whether ts-loader adds React Refresh.
+  // Keyed on both, the cache is reused only while they are unchanged.
+  const { port } = inspector.getProjectRecord(record);
+  uiConfig.cache = {
+    ...uiConfig.cache,
+    version: `inspector-${port}-${isHot ? 'hot' : 'plain'}`,
+  };
   uiConfig.plugins.push(plugin);
   return [uiConfig, otherConfig];
 });

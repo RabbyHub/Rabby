@@ -11,20 +11,16 @@ import {
 import QRCode from 'qrcode.react';
 import IconCopy from 'ui/assets/component/icon-copy.svg';
 import IconPen from 'ui/assets/editpen.svg';
-import './style.less';
+import './style.css';
 import { copyAddress } from '@/ui/utils/clipboard';
-import { useForm } from 'antd/lib/form/Form';
+import { useForm } from 'antd/es/form/Form';
 import {
   HARDWARE_KEYRING_TYPES,
   KEYRING_CLASS,
   KEYRING_ICONS,
   WALLET_BRAND_CONTENT,
 } from '@/constant';
-import { connectStore } from '@/ui/store';
 import { SessionStatusBar } from '@/ui/component/WalletConnect/SessionStatusBar';
-import { LedgerStatusBar } from '@/ui/component/ConnectStatus/LedgerStatusBar';
-import { GridPlusStatusBar } from '@/ui/component/ConnectStatus/GridPlusStatusBar';
-import { KeystoneStatusBar } from '@/ui/component/ConnectStatus/KeystoneStatusBar';
 import { SeedPhraseBar } from './SeedPhraseBar';
 import { GnonisSafeInfo } from './GnosisSafeInfo';
 import { CoboArgusInfo } from './CoboArugsInfo';
@@ -67,7 +63,7 @@ const AddressInfo1 = ({ address, type, brandName, source }: Props) => {
     const { destroy } = Popup.info({
       title: t('page.addressDetail.edit-memo-title'),
       isSupportDarkMode: true,
-      height: 215,
+      size: 215,
       isNew: true,
       getContainer,
       content: (
@@ -114,13 +110,13 @@ const AddressInfo1 = ({ address, type, brandName, source }: Props) => {
             <div className="text-center flex gap-x-16">
               <Button
                 size="large"
-                type="ghost"
+                ghost
                 onClick={() => destroy()}
                 className={clsx(
                   'w-[200px]',
-                  'text-blue-light',
-                  'border-blue-light',
-                  'hover:bg-[#8697FF1A] active:bg-[#0000001A]',
+                  'text-r-blue-default',
+                  'border-r-blue-default',
+                  'hover:bg-r-blue-light-1 active:bg-r-neutral-black/10',
                   'before:content-none'
                 )}
               >
@@ -200,19 +196,19 @@ const AddressInfo1 = ({ address, type, brandName, source }: Props) => {
           </div>
           <div className="rabby-list-item-extra">
             <Popover
-              placement="bottomLeft"
+              placement="bottomRight"
               // trigger="click"
-              overlayClassName="page-address-detail-qrcode-popover"
+              classNames={{ root: 'page-address-detail-qrcode-popover' }}
+              // Ends at the card's edge, 16px right of the code. antd 4 added
+              // 15px of arrow padding to a 6px gap below it.
               align={{
-                offset: [-16, 6],
+                offset: [16, 21],
               }}
               content={<QRCode value={address} size={140}></QRCode>}
             >
-              <QRCode
-                value={address}
-                size={28}
-                className="cursor-pointer"
-              ></QRCode>
+              <div className="cursor-pointer">
+                <QRCode value={address} size={28} />
+              </div>
             </Popover>
           </div>
         </div>
@@ -288,4 +284,4 @@ const AddressInfo1 = ({ address, type, brandName, source }: Props) => {
   );
 };
 
-export const AddressInfo = connectStore()(AddressInfo1);
+export const AddressInfo = AddressInfo1;

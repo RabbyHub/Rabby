@@ -1,7 +1,6 @@
 import { Account } from '@/background/service/preference';
 import { EVENTS } from '@/constant';
 import eventBus from '@/eventBus';
-import { useAccount } from '@/ui/store-hooks';
 import { findChainByID } from '@/utils/chain';
 import { useMemoizedFn } from 'ahooks';
 import { TransactionGroup } from 'background/service/transactionHistory';
@@ -13,7 +12,7 @@ import { isSameAddress, useWallet } from 'ui/utils';
 import { SkipNonceAlert } from './components/SkipNonceAlert';
 import { TransactionItem } from './components/TransactionItem';
 import { useLoadTxRequests } from './hooks';
-import './style.less';
+import './style.css';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 
 const TransactionHistory = () => {

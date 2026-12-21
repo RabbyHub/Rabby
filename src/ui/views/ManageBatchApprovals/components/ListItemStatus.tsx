@@ -4,7 +4,6 @@ import React from 'react';
 import { ReactComponent as LoadingSVG } from '@/ui/assets/approval/loading.svg';
 import { ReactComponent as SuccessSVG } from '@/ui/assets/approval/success.svg';
 import { ReactComponent as RcIconWarningCC } from '@/ui/assets/warning-cc.svg';
-import { ReactComponent as RcIconLoadingCC } from '@/ui/assets/loading-cc.svg';
 import { formatGasCostUsd } from '@/ui/utils';
 import { Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +12,6 @@ import {
   FailedCode,
   FailReason,
 } from '../hooks/useBatchRevokeTask';
-import { CellText } from './Cell';
 
 export const ListItemStatus: React.FC<{
   data: AssetApprovalSpenderWithStatus;
@@ -33,10 +31,6 @@ export const ListItemStatus: React.FC<{
     return failedCode === FailedCode.GasTooHigh && gasCostUsd;
   }, [failedCode, gasCostUsd]);
 
-  if (!data) {
-    return null;
-  }
-
   return (
     <>
       <div className="flex items-center justify-end">
@@ -52,9 +46,8 @@ export const ListItemStatus: React.FC<{
         )}
         {data.$status?.status === 'fail' && (
           <Tooltip
-            overlayClassName="rectangle"
             align={{
-              offset: [16, 0],
+              offset: [16, -8],
             }}
             title={
               <div>
@@ -87,12 +80,6 @@ export const ListItemStatus: React.FC<{
 
         {!data.$status?.status && (
           <>
-            {/* {isPaused ? (
-              <RcIconLoadingCC
-                viewBox="0 0 24 24"
-                className="w-[16px] h-[16px] text-r-orange-default mr-[4px]"
-              />
-            ) : null} */}
             <div className="block truncate text-[13px] leading-[16px] font-medium text-r-neutral-foot">
               {isPaused ? t('page.approvals.revokeModal.paused') : '-'}
             </div>

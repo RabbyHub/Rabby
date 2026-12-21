@@ -1,0 +1,7 @@
+.import-coinbase {
+  background: var(--r-neutral-bg-2, #f2f4f7);
+  position: relative;
+  height: 100%;
+  overflow: auto;
+  padding-bottom: 36px;
+}

@@ -1,15 +1,8 @@
-import React, {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Card } from '@/ui/component/NewUserImport';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
-import { query2obj } from '@/ui/utils/url';
-import { Button, Input, InputRef } from 'antd';
+import { useNavigate, useSearchParams } from 'react-router';
+import { Button, InputRef } from 'antd';
 import clsx from 'clsx';
 import { ReactComponent as RcIconChecked } from '@/ui/assets/new-user-import/check.svg';
 import { ReactComponent as RcIconExternalCC } from '@/ui/assets/new-user-import/external-cc.svg';
@@ -17,10 +10,15 @@ import { ReactComponent as RcIconExternalCC } from '@/ui/assets/new-user-import/
 import { isSameAddress, useAlias, useWallet } from '@/ui/utils';
 import { ellipsisAddress } from '@/ui/utils/address';
 import { Account } from '@/background/service/preference';
-import { useAsync, useClickAway } from 'react-use';
+import { useAsync } from 'react-use';
 import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
 import { BRAND_ALIAN_TYPE_TEXT, KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
-import { useDocumentVisibility, useMemoizedFn, useRequest } from 'ahooks';
+import {
+  useDocumentVisibility,
+  useMemoizedFn,
+  useRequest,
+  useClickAway,
+} from 'ahooks';
 import { GnosisChainList } from './GnosisChainList';
 import {
   AccountItemAddress,
@@ -30,21 +28,9 @@ import {
 } from './AccountItem';
 import { findChain } from '@/utils/chain';
 import { Chain } from '@/types/chain';
-import styled from 'styled-components';
 import browser from 'webextension-polyfill';
 import { PinGuideTips } from './PinGuideTips';
-
-const ScrollBarDiv = styled.div`
-  overflow-y: scroll;
-  &::-webkit-scrollbar {
-    background-color: transparent;
-    width: 4px;
-  }
-  &::-webkit-scrollbar-thumb {
-    border-radius: 90px;
-    background: var(--r-neutral-foot, #6a7587);
-  }
-`;
+import styles from './Success.module.css';
 
 const AccountItem = ({
   account,
@@ -65,11 +51,15 @@ const AccountItem = ({
     updateAlias(localName.trim() ? localName : defaultName);
   }, [defaultName, localName, updateAlias]);
 
-  useClickAway(updateRef, () => {
-    if (init.current) {
-      update();
-    }
-  });
+  useClickAway(
+    () => {
+      if (init.current) {
+        update();
+      }
+    },
+    updateRef,
+    ['mousedown', 'touchstart']
+  );
 
   useEffect(() => {
     if (name && !localName && !init.current) {
@@ -114,17 +104,17 @@ const AccountItem = ({
 };
 
 export const ImportOrCreatedSuccess = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
 
   const { store } = useNewUserGuideStore();
 
   const { t } = useTranslation();
-  const { search } = useLocation();
-  const { isCreated: created, hd, keyringId, brand } = React.useMemo(
-    () => query2obj(search),
-    [search]
-  );
+  const [searchParams] = useSearchParams();
+  const created = searchParams.get('isCreated');
+  const hd = searchParams.get('hd') ?? undefined;
+  const keyringId = searchParams.get('keyringId') ?? undefined;
+  const brand = searchParams.get('brand');
 
   const isCreated = React.useMemo(() => created === 'true', [created]);
 
@@ -212,16 +202,21 @@ export const ImportOrCreatedSuccess = () => {
   };
 
   const handleBackup = useMemoizedFn(() => {
-    history.push(
-      `/new-user/backup-seed-phrase?address=${accounts?.[0]?.address}`
-    );
+    navigate(`/new-user/backup-seed-phrase?address=${accounts?.[0]?.address}`);
   });
 
   const closeConnect = React.useCallback(() => {
     if (store.clearKeyringId) {
-      wallet.requestKeyring(hd, 'cleanUp', store.clearKeyringId, true);
+      // Given a keyringId, requestKeyring finds the keyring by id and never
+      // reads the type, so this still cleans up when `hd` is missing.
+      wallet.requestKeyring(
+        hd as string,
+        'cleanUp',
+        store.clearKeyringId,
+        true
+      );
     }
-  }, []);
+  }, [hd, store.clearKeyringId, wallet]);
 
   useEffect(() => {
     window.addEventListener('beforeunload', () => {
@@ -278,7 +273,12 @@ export const ImportOrCreatedSuccess = () => {
           {t('page.newUserImport.successful.desc')}
         </div>
 
-        <ScrollBarDiv className="flex flex-col gap-20 pt-24 overflow-y-scroll max-h-[324px] mb-20">
+        <div
+          className={clsx(
+            styles.scrollBarDiv,
+            'flex flex-col gap-20 pt-24 overflow-y-scroll max-h-[324px] mb-20'
+          )}
+        >
           {accounts?.map((account, index) => {
             if (!account?.address) {
               return null;
@@ -292,7 +292,7 @@ export const ImportOrCreatedSuccess = () => {
             );
           })}
           <GnosisChainList chainList={chainList} className="mt-[-4px]" />
-        </ScrollBarDiv>
+        </div>
 
         <Button
           onClick={getStarted}
@@ -310,14 +310,14 @@ export const ImportOrCreatedSuccess = () => {
           isCreated && isSeedPhrase && store.seedPhrase ? (
             <Button
               size="large"
-              type="ghost"
+              ghost
               onClick={handleBackup}
               className={clsx(
                 'mt-12',
                 'h-[52px] shadow-none rounded-[8px]',
-                'text-blue-light',
-                'border-blue-light',
-                'hover:bg-[#8697FF1A] active:bg-[#0000001A]',
+                'text-r-blue-default',
+                'border-r-blue-default',
+                'hover:bg-r-blue-light-1 active:bg-r-neutral-black/10',
                 'before:content-none'
               )}
             >

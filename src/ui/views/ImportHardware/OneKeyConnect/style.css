@@ -1,0 +1,37 @@
+.connect-onekey {
+  margin: 0 auto;
+  width: 432px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  ul {
+    margin-bottom: 50px;
+    padding-left: 5px;
+    li {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--r-neutral-body);
+    }
+  }
+  .onekey-plug {
+    margin-bottom: 32px;
+  }
+}
+
+.onekey-page {
+  @media (min-width: 600px) {
+    width: 880px;
+    height: 700px !important;
+  }
+
+  .stray-footer-nav {
+    width: 320px;
+    margin: auto;
+  }
+
+  .stray-footer-nav {
+    .rabby-button-root {
+      height: 48px;
+    }
+  }
+}

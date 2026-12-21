@@ -2,7 +2,7 @@ import { Button } from 'antd';
 import clsx from 'clsx';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { BatchRevokeTaskType } from './useBatchRevokeTask';
+import { BatchRevokeTaskType } from '@/ui/views/ManageBatchApprovals/hooks/useBatchRevokeTask';
 
 const buttonBaseClass = clsx(
   'rounded-[6px] h-[48px] w-[252px]',
@@ -42,11 +42,11 @@ export const RevokeActionButton: React.FC<{
 
       {task.status === 'active' && (
         <Button
-          type="ghost"
+          ghost
           className={clsx(
             buttonBaseClass,
-            'border-blue-light text-blue-light',
-            'hover:bg-[#8697FF1A] active:bg-[#0000001A]'
+            'border-r-blue-default text-r-blue-default',
+            'hover:bg-r-blue-light-1 active:bg-r-neutral-black/10'
           )}
           onClick={task.pause}
         >

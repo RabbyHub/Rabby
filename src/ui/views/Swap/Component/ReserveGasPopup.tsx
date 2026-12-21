@@ -1,6 +1,6 @@
 import { Checkbox, Popup } from '@/ui/component';
 import { formatTokenAmount } from '@/ui/utils';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { GasLevel } from '@rabby-wallet/rabby-api/dist/types';
 import { Button, Skeleton } from 'antd';
 import BigNumber from 'bignumber.js';
@@ -51,7 +51,7 @@ const ReserveGasContent = React.forwardRef<
 
   const sortedList = React.useMemo(
     () =>
-      gasList?.sort((a, b) => {
+      gasList?.slice().sort((a, b) => {
         const v1 = SORT_SCORE[a.level];
         const v2 = SORT_SCORE[b.level];
         return v1 - v2;
@@ -236,7 +236,7 @@ export const ReserveGasPopup = (props: ReserveGasContentProps & PopupProps) => {
   return (
     <Popup
       title={t('component.ReserveGasPopup.title')}
-      height={454}
+      size={454}
       isSupportDarkMode
       isNew
       {...otherPopupProps}
@@ -289,10 +289,10 @@ export const SendReserveGasPopup = (
   return (
     <Popup
       title={t('component.ReserveGasPopup.title')}
-      height={454}
+      size={454}
       isSupportDarkMode
       isNew
-      maskClosable
+      mask={{ closable: true }}
       {...otherPopupProps}
       onClose={handleClose}
     >
@@ -304,28 +304,40 @@ export const SendReserveGasPopup = (
               style={{
                 height: 66,
               }}
-              className="h-[66px] rounded-[8px]"
+              classNames={{
+                root: 'h-[66px] rounded-[8px]',
+                content: 'h-[66px] rounded-[8px]',
+              }}
             />
             <Skeleton.Input
               active
               style={{
                 height: 66,
               }}
-              className="h-[66px] rounded-[8px]"
+              classNames={{
+                root: 'h-[66px] rounded-[8px]',
+                content: 'h-[66px] rounded-[8px]',
+              }}
             />
             <Skeleton.Input
               active
               style={{
                 height: 66,
               }}
-              className="h-[66px] rounded-[8px]"
+              classNames={{
+                root: 'h-[66px] rounded-[8px]',
+                content: 'h-[66px] rounded-[8px]',
+              }}
             />
             <Skeleton.Input
               active
               style={{
                 height: 66,
               }}
-              className="h-[66px] rounded-[8px]"
+              classNames={{
+                root: 'h-[66px] rounded-[8px]',
+                content: 'h-[66px] rounded-[8px]',
+              }}
             />
             <div
               className={clsx(

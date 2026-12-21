@@ -1,18 +1,11 @@
 /* eslint "react-hooks/exhaustive-deps": ["error"] */
 /* eslint-enable react-hooks/exhaustive-deps */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  Input,
-  Drawer,
-  Skeleton,
-  Tooltip,
-  DrawerProps,
-  Modal,
-  Button,
-} from 'antd';
+import { Input, Drawer, Skeleton, Tooltip, DrawerProps, Button } from 'antd';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-import { useAsync, useDebounce } from 'react-use';
+import { useAsync } from 'react-use';
+import { useDebounceEffect } from 'ahooks';
 import TokenWithChain from '../TokenWithChain';
 import { TokenItem, TokenItemWithEntity } from 'background/service/openapi';
 import {
@@ -21,9 +14,9 @@ import {
   formatUsdValue,
 } from 'ui/utils/number';
 import { getTokenSymbol } from 'ui/utils/token';
-import './style.less';
+import './style.css';
 import BigNumber from 'bignumber.js';
-import { CHAINS_ENUM, Chain } from '@debank/common';
+import { CHAINS_ENUM, Chain } from '@/types/chain';
 import { findChain, findChainByServerID } from '@/utils/chain';
 
 import MatchImage from 'ui/assets/match.svg';
@@ -41,16 +34,17 @@ import NetSwitchTabs, {
   useSwitchNetTab,
 } from 'ui/component/PillsSwitch/NetSwitchTabs';
 import { useSearchTestnetToken } from '@/ui/hooks/useSearchTestnetToken';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ExchangeLogos } from './CexLogos';
 import { LpTokenSwitch } from '@/ui/views/DesktopProfile/components/TokensTabPane/components/LpTokenSwitch';
 import { isLpToken, isUnknownToken } from '@/ui/utils/portfolio/lpToken';
 import { LpTokenTag } from '@/ui/views/DesktopProfile/components/TokensTabPane/components/LpTokenTag';
 import { ChainFilterV2Line } from './ChainFilterV2Line';
-import { isNil, isNumber } from 'lodash';
+import { isNumber } from 'lodash';
 import { ExternalTokenRow } from './ExternalToken';
 import { getCexIds } from '@/ui/utils/portfolio/tokenUtils';
 import { UnknownTag } from '@/ui/component';
+import { useShallow } from 'zustand/react/shallow';
 
 const isTab = getUiType().isTab;
 
@@ -82,7 +76,7 @@ export interface TokenSelectorProps {
   chainId?: string;
   disabledTips?: React.ReactNode;
   supportChains?: CHAINS_ENUM[] | undefined;
-  drawerHeight?: number | string;
+  drawerHeight?: number;
   excludeTokens?: TokenItem['id'][];
   getContainer?: DrawerProps['getContainer'];
   showCustomTestnetAssetList?: boolean;
@@ -121,7 +115,7 @@ const TokenSelector = ({
   chainId: chainServerId,
   disabledTips,
   supportChains,
-  drawerHeight = '540px',
+  drawerHeight = 540,
   excludeTokens = defaultExcludeTokens,
   getContainer,
   disableItemCheck,
@@ -134,11 +128,13 @@ const TokenSelector = ({
   const tokenListRef = React.useRef<HTMLUListElement>(null);
   const [query, setQuery] = useState('');
   const [isInputActive, setIsInputActive] = useState(false);
-  const history = useHistory();
+  const navigate = useNavigate();
 
-  const { currentAccount } = useRabbySelector((s) => ({
-    currentAccount: s.account.currentAccount,
-  }));
+  const { currentAccount } = useRabbySelector(
+    useShallow((s) => ({
+      currentAccount: s.account.currentAccount,
+    }))
+  );
 
   const { chainItem, isTestnet } = useMemo(() => {
     const chain = !chainServerId
@@ -153,7 +149,7 @@ const TokenSelector = ({
   const [tokenDetailOpen, setTokenDetailOpen] = useState(false);
   const [tokenDetail, setTokenDetail] = useState<TokenItemWithEntity>();
 
-  useDebounce(
+  useDebounceEffect(
     () => {
       onSearch({
         chainServerId: /* type === 'send' ? '' :  */ chainServerId || '',
@@ -161,8 +157,8 @@ const TokenSelector = ({
         keyword: query,
       });
     },
-    150,
-    [chainItem, query]
+    [chainItem, query],
+    { wait: 150 }
   );
 
   const handleQueryChange = (value: string) => {
@@ -470,10 +466,14 @@ const TokenSelector = ({
       value={handleInTokenDetails}
     >
       <Drawer
-        className="token-selector custom-popup is-support-darkmode is-new"
-        height={drawerHeight}
+        rootClassName="token-selector custom-popup is-support-darkmode is-new"
+        classNames={{
+          wrapper: 'token-selector-wrapper',
+          body: 'token-selector-body',
+        }}
+        size={drawerHeight}
         placement="bottom"
-        visible={visible}
+        open={visible}
         onClose={onCancel}
         closeIcon={
           <RcIconCloseCC className="w-[20px] h-[20px] text-r-neutral-foot" />
@@ -506,7 +506,7 @@ const TokenSelector = ({
                 type="primary"
                 onClick={() => {
                   onCancel?.();
-                  history.push('/custom-testnet');
+                  navigate('/custom-testnet');
                 }}
                 className="w-[200px] h-[44px]"
               >
@@ -524,6 +524,10 @@ const TokenSelector = ({
         >
           <Input
             className={clsx({ active: isInputActive })}
+            classNames={{
+              root: 'token-selector-search',
+              input: 'token-selector-search-input',
+            }}
             size="large"
             prefix={<img src={IconSearch} />}
             // Search by Name / Address
@@ -601,16 +605,25 @@ const DefaultLoading = ({ type }: { type: TokenSelectorProps['type'] }) => (
     <div className="gap-x-12 flex">
       <Skeleton.Input
         active
-        className="rounded-full w-[24px] h-[24px] bg-r-neutral-bg-1"
+        classNames={{
+          root: 'rounded-full w-[24px] h-[24px] bg-r-neutral-bg-1',
+          content: 'rounded-full w-[24px] h-[24px] bg-r-neutral-bg-1',
+        }}
       />
       <div className="gap-y-2 flex flex-col">
         <Skeleton.Input
           active
-          className="bg-r-neutral-bg-1 rounded-[2px] w-[72px] h-[15px]"
+          classNames={{
+            root: 'bg-r-neutral-bg-1 rounded-[2px] w-[72px] h-[15px]',
+            content: 'bg-r-neutral-bg-1 rounded-[2px] w-[72px] h-[15px]',
+          }}
         />
         <Skeleton.Input
           active
-          className="bg-r-neutral-bg-1 rounded-[2px] w-[44px] h-[10px]"
+          classNames={{
+            root: 'bg-r-neutral-bg-1 rounded-[2px] w-[44px] h-[10px]',
+            content: 'bg-r-neutral-bg-1 rounded-[2px] w-[44px] h-[10px]',
+          }}
         />
       </div>
     </div>
@@ -618,7 +631,10 @@ const DefaultLoading = ({ type }: { type: TokenSelectorProps['type'] }) => (
     <div>
       <Skeleton.Input
         active
-        className="bg-r-neutral-bg-1 rounded-[2px] w-[72px] h-[20px]"
+        classNames={{
+          root: 'bg-r-neutral-bg-1 rounded-[2px] w-[72px] h-[20px]',
+          content: 'bg-r-neutral-bg-1 rounded-[2px] w-[72px] h-[20px]',
+        }}
       />
     </div>
   </div>
@@ -726,10 +742,9 @@ function CommonTokenItem(props: {
       <Tooltip
         trigger={['click', 'hover']}
         mouseEnterDelay={3}
-        overlayClassName={clsx('rectangle')}
         placement="top"
         title={tips}
-        visible={disabled ? undefined : false}
+        open={disabled ? undefined : false}
         align={{ targetOffset: [0, -30] }}
       >
         <ExternalTokenRow
@@ -745,10 +760,9 @@ function CommonTokenItem(props: {
     <Tooltip
       trigger={['click', 'hover']}
       mouseEnterDelay={3}
-      overlayClassName={clsx('rectangle')}
       placement="top"
       title={tips}
-      visible={disabled ? undefined : false}
+      open={disabled ? undefined : false}
       align={{ targetOffset: [0, -30] }}
     >
       <li
@@ -865,8 +879,8 @@ function CommonTokenItem(props: {
                   {isNumber(value?.price_24h_change) && (
                     <div
                       className={clsx('font-normal text-13 leading-[14px]', {
-                        'text-green': value?.price_24h_change > 0,
-                        'text-red-forbidden': value?.price_24h_change < 0,
+                        'text-r-green-default': value?.price_24h_change > 0,
+                        'text-r-red-default': value?.price_24h_change < 0,
                       })}
                     >
                       ({value?.price_24h_change > 0 ? '+' : ''}

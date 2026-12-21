@@ -1,0 +1,16 @@
+.lpTokenSwitchWrapper {
+  width: fit-content;
+}
+
+.lpTokenSwitchWrapper .checked {
+  background-color: var(--r-green-default) !important;
+}
+
+.lpTokenSwitchWrapper .switch:focus {
+  box-shadow: none !important;
+}
+
+.lpTokenSwitchWrapper :global(.rabby-switch-root:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}

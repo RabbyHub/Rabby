@@ -1,4 +1,4 @@
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import clsx from 'clsx';
 import React from 'react';
 import { ReactComponent as RcIconClose } from '@/ui/assets/dapp-search/cc-close.svg';
@@ -121,9 +121,11 @@ export const DesktopChainSelector: React.FC<Props> = ({
         onCancel={() => {
           setIsShowChainSelector(false);
         }}
-        maskStyle={{
-          background: 'rgba(0,0,0,0.3)',
-          backdropFilter: 'blur(8px)',
+        styles={{
+          mask: {
+            background: 'rgba(0,0,0,0.3)',
+            backdropFilter: 'blur(8px)',
+          },
         }}
         centered
       />

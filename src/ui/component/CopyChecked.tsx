@@ -1,11 +1,5 @@
 import clsx from 'clsx';
-import React, {
-  useRef,
-  useState,
-  useEffect,
-  ReactNode,
-  ReactComponentElement,
-} from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { copyAddress } from '../utils/clipboard';
 import { ReactComponent as RcIconCopyCheck } from 'ui/assets/copy-checked.svg';
 import { ReactComponent as RcIconCopy } from 'ui/assets/component/icon-copy-cc.svg';
@@ -50,7 +44,7 @@ export const CopyChecked = ({
     return (
       <RcIconCopyCheck
         viewBox="0 0 14 14"
-        className={clsx(className, checkedClassName ?? 'text-[#00C087]')}
+        className={clsx(className, checkedClassName ?? 'text-r-green-default')}
       />
     );
   }

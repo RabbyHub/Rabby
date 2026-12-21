@@ -1,7 +1,6 @@
 /* eslint-disable */
 import OldLatticeKeyring from '@rabby-wallet/eth-lattice-keyring';
 import { LedgerHDPathType } from '../helper';
-import { EVENTS } from '@/constant';
 import { isSameAddress } from '@/background/utils';
 
 const keyringType = 'GridPlus Hardware';

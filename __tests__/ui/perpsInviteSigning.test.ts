@@ -9,6 +9,8 @@ import * as approvalHooks from '@/ui/utils/hooks';
 import { useEventBusListener } from '@/ui/hooks/useEventBusListener';
 import eventBus from '@/eventBus';
 
+const styleModuleMock = require('../styleModuleMock');
+
 const mockWallet = {
   getApproval: jest.fn(),
   getCurrentAccount: jest.fn(),
@@ -17,10 +19,10 @@ const mockWallet = {
   resolveApprovalFor: jest.fn(),
   rejectApprovalFor: jest.fn(),
 };
-const mockHistory = { replace: jest.fn(), push: jest.fn() };
+const mockNavigate = jest.fn();
 const mockDeviceConnect = jest.fn();
 let mockSetPopup: (visible: boolean) => void;
-jest.mock('react-router-dom', () => ({ useHistory: () => mockHistory }));
+jest.mock('react-router', () => ({ useNavigate: () => mockNavigate }));
 jest.mock('@/ui/utils/WalletContext', () => ({ useWallet: () => mockWallet }));
 jest.mock('@/constant', () => ({ KEYRING_CLASS: {}, KEYRING_TYPE: {} }));
 jest.mock('@/ui/utils/ledger', () => ({}));
@@ -158,10 +160,7 @@ describe('invitation-owned hardware signature', () => {
         KEYRING_TYPE: {},
       },
       'react-i18next': { useTranslation: () => ({ t: (key: string) => key }) },
-      'styled-components': {
-        div: () => ({ children }: any) =>
-          React.createElement('div', null, children),
-      },
+      './PerpsInviteContent.module.css': styleModuleMock,
       'ui/utils': { ...approvalHooks, useWallet: () => mockWallet },
       'ui/component': { FallbackSiteLogo: empty },
       '@/eventBus': eventBus,
@@ -276,7 +275,7 @@ describe('invitation-owned hardware signature', () => {
         nonce: 1,
         signature: 'signature-result',
       });
-      expect(mockHistory.replace).not.toHaveBeenCalled();
+      expect(mockNavigate).not.toHaveBeenCalledWith('/', { replace: true });
       await act(async () => {
         if (ok) submission.resolve(true);
         else submission.reject(new Error('Activation failed'));

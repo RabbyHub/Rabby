@@ -15,29 +15,23 @@ import { formatTokenAmount } from '@/ui/utils/number';
 import { getTokenSymbol } from '@/ui/utils/token';
 import { useWallet } from '@/ui/utils';
 import IconUnknown from '@/ui/assets/token-default.svg';
-import { useHistory } from 'react-router-dom';
-import { transactionHistoryService } from '@/background/service';
+import { useNavigate, useLocation } from 'react-router';
 import { useRabbySelector } from '@/ui/store';
-import {
-  SvgPendingSpin,
-  SvgIcPending,
-  SvgIcSuccess,
-  SvgIcWarning,
-} from 'ui/assets';
+import { SvgIcPending, SvgIcSuccess, SvgIcWarning } from 'ui/assets';
 
 import type {
   SwapTxHistoryItem,
   SendTxHistoryItem,
-  BridgeTxHistoryItem,
   SendNftTxHistoryItem,
   ApproveTokenTxHistoryItem,
 } from '@/background/service/transactionHistory';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { DrawerProps, Image } from 'antd';
+import { DrawerProps, Image, Tooltip } from 'antd';
 import { BridgeHistory, TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { getUiType } from '@/ui/utils';
 import NFTAvatar from '../../Dashboard/components/NFT/NFTAvatar';
 import { PendingTxStatusPopup } from './PendingTxStatusPopup';
+import { useShallow } from 'zustand/react/shallow';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const isDesktop = getUiType().isDesktop;
 type PendingTxData =
@@ -50,12 +44,7 @@ const StatusIcon = ({ status }: { status: string }) => {
   if (status === 'pending' || status === 'fromSuccess') {
     return (
       <div className="w-16 h-16 rounded-full flex items-center justify-center">
-        <SvgIcPending
-          className="w-16 h-16 animate-spin text-r-orange-default"
-          style={{
-            animation: 'spin 1.5s linear infinite',
-          }}
-        />
+        <SvgIcPending className="w-16 h-16 animate-spin text-r-orange-default" />
       </div>
     );
   }
@@ -85,16 +74,17 @@ const TokenWithChain = ({ token, chain }: { token: string; chain: string }) => {
         fallback={IconUnknown}
         preview={false}
       />
-      <TooltipWithMagnetArrow
+      <Tooltip
+        getPopupContainer={getParentPopupContainer}
         title={chainItem?.name}
-        className="rectangle w-[max-content]"
+        classNames={{ root: 'w-[max-content]' }}
       >
         <img
           className="w-12 h-12 absolute right-[-4px] bottom-[-4px] rounded-full"
           src={chainItem?.logo || IconUnknown}
           alt={chainItem?.name}
         />
-      </TooltipWithMagnetArrow>
+      </Tooltip>
     </div>
   );
 };
@@ -123,12 +113,15 @@ export const PendingTxItem = forwardRef<
   ) => {
     const { t } = useTranslation();
     const wallet = useWallet();
-    const history = useHistory();
+    const navigate = useNavigate();
+    const location = useLocation();
     const [data, setData] = useState<PendingTxData | null>(null);
     const [visible, setVisible] = useState(false);
-    const { userAddress } = useRabbySelector((state) => ({
-      userAddress: state.account.currentAccount?.address || '',
-    }));
+    const { userAddress } = useRabbySelector(
+      useShallow((state) => ({
+        userAddress: state.account.currentAccount?.address || '',
+      }))
+    );
     const preFulfilledRef = useRef<boolean>(true);
 
     useEffect(() => {
@@ -143,7 +136,7 @@ export const PendingTxItem = forwardRef<
         type
       );
       setData(historyData as PendingTxData);
-    }, [type, userAddress]);
+    }, [type, userAddress, wallet]);
 
     useEffect(() => {
       fetchHistory();
@@ -203,15 +196,15 @@ export const PendingTxItem = forwardRef<
       } else {
         setData(null);
         if (isDesktop) {
-          history.push(
+          navigate(
             `${
-              history.location.pathname.startsWith('/desktop/profile')
-                ? history.location.pathname
+              location.pathname.startsWith('/desktop/profile')
+                ? location.pathname
                 : '/desktop/profile'
             }?action=activities`
           );
         } else {
-          history.push('/activities');
+          navigate('/activities');
         }
       }
     });
@@ -276,7 +269,7 @@ export const PendingTxItem = forwardRef<
         <div
           className={clsx(
             'flex items-center justify-between cursor-pointer rounded-[8px] px-[16px] py-[14px]',
-            'hover:bg-blue-light/10 hover:border-rabby-blue-default border border-transparent',
+            'hover:bg-r-blue-light-1 hover:border-rabby-blue-default border border-transparent',
             'bg-r-neutral-card-1'
           )}
           onClick={handlePress}
@@ -294,16 +287,17 @@ export const PendingTxItem = forwardRef<
                         }
                         className="w-[20px] h-[20px]"
                       />
-                      <TooltipWithMagnetArrow
+                      <Tooltip
+                        getPopupContainer={getParentPopupContainer}
                         title={sendChainItem?.name}
-                        className="rectangle w-[max-content]"
+                        classNames={{ root: 'w-[max-content]' }}
                       >
                         <img
                           className="w-12 h-12 absolute right-[-4px] bottom-[-4px] rounded-full"
                           src={sendChainItem?.logo || IconUnknown}
                           alt={sendChainItem?.name}
                         />
-                      </TooltipWithMagnetArrow>
+                      </Tooltip>
                     </div>
                   ) : (
                     <TokenWithChain

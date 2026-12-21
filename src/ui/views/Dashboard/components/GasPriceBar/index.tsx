@@ -3,9 +3,9 @@ import { gasMarketQueryOptions } from '@/ui/query/resources/gasMarket';
 import { tokenQueryOptions } from '@/ui/query/resources/token';
 import { tokenPriceQueryOptions } from '@/ui/query/resources/tokenPrice';
 import { useRabbySelector } from '@/ui/store';
-import { splitNumberByStep, useWallet } from '@/ui/utils';
+import { splitNumberByStep } from '@/ui/utils';
 import { findChainByEnum } from '@/utils/chain';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from 'antd';
 import clsx from 'clsx';
@@ -18,7 +18,6 @@ interface Props {
 }
 
 export const GasPriceBar: React.FC<Props> = ({ currentConnectedSiteChain }) => {
-  const wallet = useWallet();
   const account = useRabbySelector((state) => state.account.currentAccount);
 
   const chainItem = useMemo(
@@ -32,11 +31,11 @@ export const GasPriceBar: React.FC<Props> = ({ currentConnectedSiteChain }) => {
     chainItem.nativeTokenAddress || 'eth';
 
   const { data: gasPrice = 0, isLoading: gasPriceLoading } = useQuery(
-    gasMarketQueryOptions(wallet, chainItem.serverId || '')
+    gasMarketQueryOptions(chainItem.serverId || '')
   );
 
   const { data: tokenInfo, isLoading: tokenLoading } = useQuery(
-    tokenQueryOptions(wallet, {
+    tokenQueryOptions({
       address: account?.address,
       chainServerId: chainItem.serverId || '',
       tokenId: chainItem.nativeTokenAddress || '',
@@ -45,7 +44,7 @@ export const GasPriceBar: React.FC<Props> = ({ currentConnectedSiteChain }) => {
   const tokenLogo = tokenInfo?.logo_url || chainItem.nativeTokenLogo;
 
   const { data: tokenPrice, isLoading: currentPriceLoading } = useQuery(
-    tokenPriceQueryOptions(wallet, currentConnectedSiteChainNativeToken)
+    tokenPriceQueryOptions(currentConnectedSiteChainNativeToken)
   );
 
   const { currentPrice = null, percentage = null } = tokenPrice || {};
@@ -72,7 +71,13 @@ export const GasPriceBar: React.FC<Props> = ({ currentConnectedSiteChain }) => {
           />
         )}
         {currentPriceLoading ? (
-          <Skeleton.Button className="h-[14px] bg-transparent" active={true} />
+          <Skeleton.Button
+            classNames={{
+              root: 'h-[14px] bg-transparent',
+              content: 'h-[14px] bg-transparent',
+            }}
+            active={true}
+          />
         ) : (
           <div className="flex items-center gap-[3px]">
             <div className="text-r-neutral-title1 text-[13px] leading-[16px] font-medium">
@@ -106,7 +111,13 @@ export const GasPriceBar: React.FC<Props> = ({ currentConnectedSiteChain }) => {
           className="w-[16px] h-[16px] relative -top-1"
         />
         {gasPriceLoading ? (
-          <Skeleton.Button className="h-[14px] bg-transparent" active={true} />
+          <Skeleton.Button
+            classNames={{
+              root: 'h-[14px] bg-transparent',
+              content: 'h-[14px] bg-transparent',
+            }}
+            active={true}
+          />
         ) : (
           <>
             <div className="text-r-neutral-title1 text-[13px] leading-[16px] font-medium">

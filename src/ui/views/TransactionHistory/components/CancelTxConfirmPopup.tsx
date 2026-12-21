@@ -1,20 +1,16 @@
-import { TransactionHistoryItem } from '@/background/service/transactionHistory';
-import { CANCEL_TX_TYPE } from '@/constant';
-import { PageHeader, Popup } from '@/ui/component';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Popup } from '@/ui/component';
 import { usePopupContainer } from '@/ui/hooks/usePopupContainer';
-import { Button, DrawerProps } from 'antd';
+import { Button } from 'antd';
 import clsx from 'clsx';
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
-import styled from 'styled-components';
 import { ReactComponent as RcIconWarning } from 'ui/assets/warning-cc.svg';
 
 interface Props {
   visible?: boolean;
   onClose?: () => void;
   onConfirm?: () => void;
-  maskStyle?: DrawerProps['maskStyle'];
+  maskStyle?: React.CSSProperties;
 }
 export const CancelTxConfirmPopup = ({
   visible,
@@ -28,12 +24,12 @@ export const CancelTxConfirmPopup = ({
   return (
     <Popup
       title={t('page.activities.signedTx.CancelTxConfirmPopup.title')}
-      visible={visible}
+      open={visible}
       onClose={onClose}
       closable
-      height={308}
+      size={308}
       isSupportDarkMode
-      maskStyle={maskStyle}
+      styles={{ mask: maskStyle }}
       getContainer={getContainer}
     >
       <div className="pt-[-4px]">
@@ -58,14 +54,14 @@ export const CancelTxConfirmPopup = ({
         )}
       >
         <Button
-          type="ghost"
+          ghost
           size="large"
           onClick={onClose}
           className={clsx(
             'w-[172px]',
-            'text-blue-light',
-            'border-blue-light',
-            'hover:bg-[#8697FF1A] active:bg-[#0000001A]',
+            'text-r-blue-default',
+            'border-r-blue-default',
+            'hover:bg-r-blue-light-1 active:bg-r-neutral-black/10',
             'before:content-none'
           )}
         >

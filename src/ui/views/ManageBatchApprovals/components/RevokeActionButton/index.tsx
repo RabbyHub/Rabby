@@ -1,4 +1,3 @@
-import { Button } from 'antd';
 import { BatchRevokeTaskType } from '../../hooks/useBatchRevokeTask';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { KEYRING_CLASS } from '@/constant';

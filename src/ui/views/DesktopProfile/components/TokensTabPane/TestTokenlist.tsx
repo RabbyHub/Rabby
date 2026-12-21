@@ -4,14 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useRabbySelector } from '@/ui/store';
 import { useWallet } from '@/ui/utils';
 import { useRequest } from 'ahooks';
-import {
-  TokenListSkeleton,
-  TokenListViewSkeleton,
-} from '@/ui/views/CommonPopup/AssetList/TokenListViewSkeleton';
-import { AddCustomTestnetTokenPopup } from '@/ui/views/CommonPopup/AssetList/CustomTestnetAssetList/AddCustomTestnetTokenPopup';
+import { TokenListSkeleton } from '@/ui/views/CommonPopup/AssetList/TokenListViewSkeleton';
 import { ReactComponent as RcIconAdd } from '@/ui/assets/dashboard/portfolio/cc-add.svg';
-import { EditCustomTestnetModal } from '@/ui/views/CustomTestnet/components/EditTestnetModal';
-import { useThemeMode } from '@/ui/hooks/usePreference';
 import { isSameTesnetToken } from '@/utils/chain';
 import {
   Table,
@@ -26,12 +20,12 @@ import {
   TokenItemAddress,
   TokenItemAmount,
 } from '@/ui/views/CommonPopup/AssetList/CustomTestnetAssetList/CustomTestnetTokenItem';
-import styled from 'styled-components';
 import { TestnetTokenItemAsset } from './TokenItem';
-import { useHistory } from 'react-router-dom';
+
 import { AddCustomTokenModal } from '../AddCustomTokenModal';
-import { AddressDetailModal } from '../AddressDetailModal';
 import { AddCustomNetworkModal } from '../AddCustomNetworkModal';
+import styles from './TestTokenlist.module.css';
+import { useShallow } from 'zustand/react/shallow';
 
 interface Props {
   className?: string;
@@ -55,37 +49,18 @@ interface TableProps {
   EmptyComponent?: React.ReactNode;
 }
 
-const TokenRowWrapper = styled(TRow)`
-  border-bottom: 1px solid var(--rb-neutral-bg-4, #f2f4f7);
-  height: 60px;
-  padding-left: 12px;
-  padding-right: 16px;
-  .swap-action-btn {
-    display: none !important;
-  }
-  &:hover {
-    background-color: var(--rb-neutral-bg-2, #f2f4f7);
-    .swap-action-btn {
-      display: block !important;
-    }
-  }
-  &:last-child {
-    border-bottom-color: transparent;
-  }
-`;
-
 const CustomTestnetTokenItem: React.FC<TokenItemProps> = ({
   item,
   style,
   onClick,
 }) => {
   return (
-    <TokenRowWrapper onClick={onClick} style={style}>
+    <TRow className={styles.tokenRowWrapper} onClick={onClick} style={style}>
       <TestnetTokenItemAsset item={item} />
       <TokenChain item={item} />
       <TokenItemAddress item={item} />
       <TokenItemAmount item={item} className="flex-1 text-14 font-normal" />
-    </TokenRowWrapper>
+    </TRow>
   );
 };
 
@@ -133,10 +108,11 @@ export const CustomTestnetAssetList: React.FC<Props> = ({
   selectChainId,
 }) => {
   const { t } = useTranslation();
-  const { currentAccount } = useRabbySelector((s) => ({
-    currentAccount: s.account.currentAccount,
-  }));
-  const history = useHistory();
+  const { currentAccount } = useRabbySelector(
+    useShallow((s) => ({
+      currentAccount: s.account.currentAccount,
+    }))
+  );
   const [isFetched, setIsFetched] = React.useState<boolean>(false);
   const [isShowAddNetworkModal, setIsShowAddNetworkModal] = useState(false);
   const [isShowAddTokenModal, setIsShowAddTokenModal] = useState(false);
@@ -248,17 +224,17 @@ export const CustomTestnetAssetList: React.FC<Props> = ({
         </div>
       </div>
       <AddCustomNetworkModal
-        visible={isShowAddNetworkModal}
+        open={isShowAddNetworkModal}
         onCancel={() => {
           setIsShowAddNetworkModal(false);
         }}
         onChange={() => {
           refreshAsync();
         }}
-        destroyOnClose
+        destroyOnHidden
       />
       <AddCustomTokenModal
-        visible={isShowAddTokenModal}
+        open={isShowAddTokenModal}
         onCancel={() => {
           setIsShowAddTokenModal(false);
         }}
@@ -266,7 +242,7 @@ export const CustomTestnetAssetList: React.FC<Props> = ({
           setIsShowAddTokenModal(false);
           refreshAsync();
         }}
-        destroyOnClose
+        destroyOnHidden
       />
     </div>
   );

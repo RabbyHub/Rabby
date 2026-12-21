@@ -8,24 +8,14 @@ import { useMemoizedFn, useMount, useRequest, useSetState } from 'ahooks';
 import { Button, message } from 'antd';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import styled from 'styled-components';
 import IconSuccess from 'ui/assets/success.svg';
 import { PageHeader } from 'ui/component';
 import { CustomTestnetItem } from './components/CustomTestnetItem';
 import { EditCustomTestnetModal } from './components/EditTestnetModal';
-import './style.less';
 import { Emtpy } from './components/Empty';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { sortBy } from 'lodash';
-import { FullscreenContainer } from '@/ui/component/FullscreenContainer';
 import clsx from 'clsx';
-
-const Footer = styled.div`
-  border-top: 0.5px solid var(--r-neutral-line, rgba(255, 255, 255, 0.1));
-  padding: 18px 20px;
-  display: flex;
-  justify-content: center;
-`;
 
 export const CustomTestnet = ({
   inModal,
@@ -36,7 +26,8 @@ export const CustomTestnet = ({
 }) => {
   const { t } = useTranslation();
   const wallet = useWallet();
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const [state, setState] = useSetState<{
     isShowModal: boolean;
@@ -46,7 +37,7 @@ export const CustomTestnet = ({
     isShowModal: false,
     current: null,
     isEdit: false,
-    ...(history.location?.state as any),
+    ...(location?.state as any),
   });
 
   const handleAddClick = () => {
@@ -127,7 +118,7 @@ export const CustomTestnet = ({
 
   useMount(async () => {
     const cache = await wallet.getPageStateCache();
-    if (cache?.path === history.location.pathname) {
+    if (cache?.path === location.pathname) {
       setState({
         ...(cache.states as any),
       });
@@ -137,8 +128,9 @@ export const CustomTestnet = ({
   return (
     <div
       className={clsx(
-        'custom-testnet h-full overflow-auto',
-        inModal ? 'h-[600px]' : ''
+        'relative flex flex-col bg-r-neutral-bg-2 overflow-auto',
+        // h-full and h-[600px] together leave the winner to CSS order
+        inModal ? 'h-[600px]' : 'h-full'
       )}
     >
       <PageHeader
@@ -146,10 +138,10 @@ export const CustomTestnet = ({
         canBack={false}
         closeable={!inModal}
         onClose={() => {
-          if (history.length > 1) {
-            history.goBack();
+          if (window.history.length > 1) {
+            navigate(-1);
           } else {
-            history.replace('/');
+            navigate('/', { replace: true });
           }
         }}
       >
@@ -174,7 +166,7 @@ export const CustomTestnet = ({
           ))}
         </div>
       )}
-      <Footer>
+      <div className="border-t-[0.5px] border-t-r-neutral-line py-18 px-20 flex justify-center">
         <Button
           size="large"
           type="primary"
@@ -184,7 +176,7 @@ export const CustomTestnet = ({
         >
           {t('page.customTestnet.add')}
         </Button>
-      </Footer>
+      </div>
       <EditCustomTestnetModal
         visible={state.isShowModal}
         data={state.current}

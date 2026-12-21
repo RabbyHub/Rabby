@@ -1,49 +1,38 @@
-import React, { useCallback } from 'react';
+import { useSearchParams } from 'react-router';
+import React from 'react';
 import { ReactComponent as RcIconHelp } from 'ui/assets/tokenDetail/IconHelp.svg';
 import { ReactComponent as IconCopy } from 'ui/assets/tokenDetail/IconCopy.svg';
 import IconBridged from 'ui/assets/tokenDetail/IconBridged.svg';
 import IconNative from 'ui/assets/tokenDetail/IconNative.svg';
 import IconNoFind from 'ui/assets/tokenDetail/IconNoFind.svg';
 // import { ellipsisAddress } from '@/utils/address';
-import { findChain, findChainByServerID } from '@/utils/chain';
+import { findChain } from '@/utils/chain';
 import { useMemoizedFn } from 'ahooks';
 import { ReactComponent as IconArrowRight } from 'ui/assets/tokenDetail/IconBack.svg';
 import { Popup } from '@/ui/component';
-import { PopupProps } from '@/ui/component/Popup';
 import IconUnknown from 'ui/assets/token-default.svg';
 import { ReactComponent as RcIconExternal } from 'ui/assets/tokenDetail/IconJump.svg';
 import { useTranslation } from 'react-i18next';
 // import { formatUsdValueKMB } from '@/screens/Home/utils/price';
-import { Copy, TokenWithChain } from 'ui/component';
+import { TokenWithChain } from 'ui/component';
 import { getUITypeName, openInTab } from '@/ui/utils';
 import { getAddressScanLink, getChain } from '@/utils';
-import ChainIcon from '../NFT/ChainIcon';
-import { ellipsis, ellipsisAddress } from '@/ui/utils/address';
+import { ellipsis } from '@/ui/utils/address';
 import { formatUsdValueKMB } from './utils';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import {
   TokenEntityDetail,
   TokenItem,
 } from '@rabby-wallet/rabby-api/dist/types';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { getTokenSymbol } from '@/ui/utils/token';
 import { getUiType } from '@/ui/utils';
 import { TokenDetailPopup } from '.';
-import styled from 'styled-components';
 import { Skeleton, Tooltip } from 'antd';
-import clsx from 'clsx';
 import { copyAddress } from '@/ui/utils/clipboard';
 import { usePopupContainer } from '@/ui/hooks/usePopupContainer';
-import { useLocation } from 'react-router-dom';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const isDesktop = getUiType().isDesktop;
-const Divide = styled.div`
-  height: 1px;
-  height: 0.5px;
-  background-color: var(--r-neutral-card2, #f2f4f7);
-  display: flex;
-  flex: 1;
-`;
 const BridgeOrNative = ({
   token,
   tokenEntity,
@@ -66,7 +55,7 @@ const BridgeOrNative = ({
             {isVerified && (
               <>
                 <div className="flex flex-row gap-2 justify-center items-center px-16 gap-6 w-full flex flex-row">
-                  <Divide className="bg-r-neutral-line" />
+                  <div className="flex flex-1 h-[0.5px] bg-r-neutral-line" />
                   {isBridgeDomain ? (
                     <div className="text-r-neutral-foot text-12 flex flex-row">
                       <img src={IconBridged} className="w-14 mr-4" />
@@ -78,7 +67,7 @@ const BridgeOrNative = ({
                       {t('page.dashboard.tokenDetail.OriginIssue')}
                     </div>
                   )}
-                  <Divide className="bg-r-neutral-line" />
+                  <div className="flex flex-1 h-[0.5px] bg-r-neutral-line" />
                 </div>
               </>
             )}
@@ -97,7 +86,7 @@ const BridgeOrNative = ({
               flex flex-row items-center gap-6 cursor-pointer 
               border border-transparent 
               bg-r-neutral-card-2
-              hover:bg-blue-light/10 hover:border-rabby-blue-default
+              hover:bg-r-blue-light-1 hover:border-rabby-blue-default
               rounded-[6px] px-12 py-6"
               >
                 <span className="text-r-neutral-title-1 text-13 font-medium truncate max-w-[170px]  text-ellipsis whitespace-nowrap">
@@ -121,7 +110,7 @@ const BridgeOrNative = ({
               flex flex-row items-center gap-6 cursor-pointer 
               border border-transparent 
               bg-r-neutral-card-2
-              hover:bg-blue-light/10 hover:border-rabby-blue-default
+              hover:bg-r-blue-light-1 hover:border-rabby-blue-default
               rounded-[6px] px-12 py-6"
                   onClick={() => {
                     setVisible(true);
@@ -248,15 +237,16 @@ const ChainAndName = ({
             {'FDV'}
           </span>
           <div className="relative">
-            <TooltipWithMagnetArrow
-              className="rectangle w-[max-content]"
+            <Tooltip
+              getPopupContainer={getParentPopupContainer}
+              classNames={{ root: 'w-[max-content]' }}
               title={t('page.dashboard.tokenDetail.fdvTips')}
             >
               <ThemeIcon
                 src={RcIconHelp}
                 className="w-14 text-r-neutral-foot"
               ></ThemeIcon>
-            </TooltipWithMagnetArrow>
+            </Tooltip>
           </div>
         </div>
         <span className="text-r-neutral-title-1 text-13 font-medium">
@@ -290,13 +280,12 @@ const ListSiteAndCex = ({
     | undefined;
 }) => {
   const { getContainer: fromModalContainer } = usePopupContainer();
-  const location = useLocation();
-  const action = new URLSearchParams(location.search).get('action');
+  const [searchParams] = useSearchParams();
+  const action = searchParams.get('action');
   const isInDesktopActionModal =
     isDesktop &&
     (action === 'send' || action === 'swap' || action === 'bridge');
-  const isInSendModal =
-    new URLSearchParams(location.search).get('action') === 'send';
+  const isInSendModal = action === 'send';
   const getContainer = isInDesktopActionModal
     ? isInSendModal
       ? '.js-rabby-popup-container'
@@ -315,8 +304,8 @@ const ListSiteAndCex = ({
           <div className="flex flex-row items-center gap-6">
             {newArr.map((item, index) => (
               <div key={index} className="relative">
-                <TooltipWithMagnetArrow
-                  className="rectangle"
+                <Tooltip
+                  getPopupContainer={getParentPopupContainer}
                   title={
                     <div className="flex flex-row items-center gap-4">
                       <div className="text-r-neutral-title-2 text-13">
@@ -340,7 +329,7 @@ const ListSiteAndCex = ({
                       className="w-20 h-20 rounded-full"
                     ></img>
                   </div>
-                </TooltipWithMagnetArrow>
+                </Tooltip>
               </div>
             ))}
             {siteArr.length > 5 && (
@@ -373,7 +362,7 @@ const ListSiteAndCex = ({
         className="flex flex-row bg-r-neutral-card-1 rounded-[8px] 
       px-16 py-14 items-center justify-between 
       border border-transparent
-      hover:bg-blue-light/10 hover:border-rabby-blue-default
+      hover:bg-r-blue-light-1 hover:border-rabby-blue-default
       cursor-pointer"
         onClick={() => {
           setDetailVisible(true);
@@ -390,15 +379,19 @@ const ListSiteAndCex = ({
         </div>
       </div>
       <Popup
-        visible={detailVisible}
-        maskClosable
+        open={detailVisible}
+        mask={{ closable: true }}
         closable={true}
         onClose={() => setDetailVisible(false)}
         placement="bottom"
         getContainer={getContainer}
-        height={popupHeight}
+        size={popupHeight}
         push={false}
         className="token-detail-popup"
+        classNames={{
+          body: 'token-detail-popup-body',
+          section: 'token-detail-popup-section',
+        }}
         title={
           <div className="text-r-neutral-title-1 text-20 font-medium">
             {/* <ThemeIcon
@@ -409,7 +402,7 @@ const ListSiteAndCex = ({
             {title}
           </div>
         }
-        destroyOnClose
+        destroyOnHidden
       >
         <div className="flex flex-1 flex-col py-12 px-20 gap-12 overflow-y-auto">
           {siteArr?.map((item, index) => (
@@ -419,7 +412,7 @@ const ListSiteAndCex = ({
               rounded-[6px]
               border border-transparent 
               bg-r-neutral-card-1
-              hover:bg-blue-light/10 hover:border-rabby-blue-default
+              hover:bg-r-blue-light-1 hover:border-rabby-blue-default
               cursor-pointer"
               onClick={() => {
                 openInTab(item.url || item.site_url);

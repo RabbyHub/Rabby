@@ -1,33 +1,27 @@
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
-import { PopupContainer } from '@/ui/hooks/usePopupContainer';
 import NFTAvatar from '@/ui/views/Dashboard/components/NFT/NFTAvatar';
 import {
   NFTDetail,
   NFTListingOrder,
   Tx,
 } from '@rabby-wallet/rabby-api/dist/types';
-import { Button, message, Modal, ModalProps } from 'antd';
+import { Button, Modal, ModalProps } from 'antd';
 import clsx from 'clsx';
 import React, { useMemo } from 'react';
 import { useNFTTradingConfig } from '../hooks/useNFTTradingConfig';
-import {
-  formatTokenAmount,
-  formatUsdValue,
-  isSameAddress,
-  useWallet,
-} from '@/ui/utils';
+import { formatTokenAmount, formatUsdValue, useWallet } from '@/ui/utils';
 import { useTokenInfo } from '@/ui/hooks/useTokenInfo';
 import BigNumber from 'bignumber.js';
 import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.svg';
-import { useMemoizedFn, useRequest } from 'ahooks';
+import { useRequest } from 'ahooks';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
-import { supportedDirectSign } from '@/ui/hooks/useMiniApprovalDirectSign';
 import { findChain } from '@/utils/chain';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
 import { IconOpenSea } from '@/ui/assets';
 import { last } from 'lodash';
 import { waitForTxCompleted } from '@/ui/utils/transaction';
 import { useTranslation } from 'react-i18next';
+import { NFT_TRADE_GA } from '@/utils/preExecScope';
 
 type Props = ModalProps & {
   nftDetail?: NFTDetail;
@@ -102,6 +96,7 @@ const Content: React.FC<Props> = (props) => {
           const hash = await wallet.sendRequest<string>({
             method: 'eth_sendTransaction',
             params: [tx],
+            $ctx: { ga: NFT_TRADE_GA },
           });
           res.push(hash);
         }
@@ -131,7 +126,7 @@ const Content: React.FC<Props> = (props) => {
           showSimulateChange: true,
           disableSignBtn: false,
           onRedirectToDeposit: () => {},
-          ga: {},
+          ga: NFT_TRADE_GA,
         } as const;
         try {
           return await openUI(signerConfig);
@@ -290,19 +285,21 @@ export const CancelListingModal: React.FC<Props> = (props) => {
       width={440}
       centered
       footer={null}
-      bodyStyle={{
-        maxHeight: 'unset',
-        padding: 0,
-      }}
-      maskStyle={{
-        background: 'rgba(0, 0, 0, 0.30)',
-        backdropFilter: 'blur(8px)',
+      styles={{
+        body: {
+          maxHeight: 'unset',
+          padding: 0,
+        },
+        mask: {
+          background: 'rgba(0, 0, 0, 0.30)',
+          backdropFilter: 'blur(8px)',
+        },
       }}
       className="modal-support-darkmode"
       closeIcon={
         <RcIconCloseCC className="w-[20px] h-[20px] text-r-neutral-foot" />
       }
-      destroyOnClose
+      destroyOnHidden
     >
       <Content {...props} />
     </Modal>

@@ -3,58 +3,8 @@ import { Form, FormInstance, Input, InputRef } from 'antd';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMount } from 'ahooks';
-import styled from 'styled-components';
 import { UI_TYPE } from '@/constant/ui';
-
-const Warper = styled.div`
-  .ant-form-item {
-    margin-bottom: 16px;
-  }
-  .ant-form-item-label > label {
-    color: var(--r-neutral-body, #3e495e);
-    font-size: 13px;
-    line-height: 16px;
-  }
-
-  .ant-input {
-    height: 52px;
-    width: 100%;
-    margin-left: auto;
-    margin-right: auto;
-    background: transparent !important;
-    border: 1px solid var(--r-neutral-line, #d3d8e0);
-    border-radius: 6px;
-
-    color: var(--r-neutral-title1, #192945);
-    font-size: 15px;
-    font-weight: 500;
-
-    &:focus,
-    &:hover {
-      border-color: var(--r-blue-default, #7084ff);
-    }
-  }
-  .ant-input[disabled] {
-    background: var(--r-neutral-card2, #f2f4f7);
-    border-color: transparent;
-    /* color: var(--r-neutral-foot, #6a7587); */
-    &:hover {
-      border-color: transparent;
-    }
-  }
-  .ant-form-item-has-error .ant-input,
-  .ant-form-item-has-error .ant-input:hover {
-    border: 1px solid var(--r-red-default, #e34935);
-    background-color: transparent;
-  }
-
-  .ant-form-item-explain.ant-form-item-explain-error {
-    color: var(--r-red-default, #e34935);
-    font-size: 13px;
-    line-height: 16px;
-    min-height: 16px;
-  }
-`;
+import styles from './CustomTestnetForm.module.css';
 
 export const CustomTestnetForm = ({
   form,
@@ -82,14 +32,16 @@ export const CustomTestnetForm = ({
   });
 
   return (
-    <Warper>
+    <div className={styles.warper}>
       <Form
         layout="vertical"
         form={form}
         requiredMark={false}
         onFieldsChange={onFieldsChange}
+        classNames={{ label: 'text-r-neutral-body text-[13px] leading-[16px]' }}
       >
         <Form.Item
+          className="mb-16"
           label={t('page.customTestnet.CustomTestnetForm.id')}
           name="id"
           rules={[
@@ -102,11 +54,13 @@ export const CustomTestnetForm = ({
         >
           <Input
             ref={inputRef}
+            classNames={{ input: styles.input }}
             autoComplete="off"
             disabled={disabled || idDisabled || isEdit}
           />
         </Form.Item>
         <Form.Item
+          className="mb-16"
           label={t('page.customTestnet.CustomTestnetForm.name')}
           name="name"
           rules={[
@@ -116,9 +70,14 @@ export const CustomTestnetForm = ({
             },
           ]}
         >
-          <Input autoComplete="off" disabled={disabled} />
+          <Input
+            classNames={{ input: styles.input }}
+            autoComplete="off"
+            disabled={disabled}
+          />
         </Form.Item>
         <Form.Item
+          className="mb-16"
           label={t('page.customTestnet.CustomTestnetForm.rpcUrl')}
           name="rpcUrl"
           rules={[
@@ -129,9 +88,15 @@ export const CustomTestnetForm = ({
             },
           ]}
         >
-          <Input autoComplete="off" type="url" disabled={disabled} />
+          <Input
+            classNames={{ input: styles.input }}
+            autoComplete="off"
+            type="url"
+            disabled={disabled}
+          />
         </Form.Item>
         <Form.Item
+          className="mb-16"
           label={t('page.customTestnet.CustomTestnetForm.nativeTokenSymbol')}
           name="nativeTokenSymbol"
           rules={[
@@ -143,15 +108,24 @@ export const CustomTestnetForm = ({
             },
           ]}
         >
-          <Input autoComplete="off" disabled={disabled} />
+          <Input
+            classNames={{ input: styles.input }}
+            autoComplete="off"
+            disabled={disabled}
+          />
         </Form.Item>
         <Form.Item
+          className="mb-16"
           label={t('page.customTestnet.CustomTestnetForm.blockExplorerUrl')}
           name="scanLink"
         >
-          <Input autoComplete="off" disabled={disabled} />
+          <Input
+            classNames={{ input: styles.input }}
+            autoComplete="off"
+            disabled={disabled}
+          />
         </Form.Item>
       </Form>
-    </Warper>
+    </div>
   );
 };

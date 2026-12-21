@@ -1,12 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Form, Modal } from 'antd';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { URDecoder } from '@ngraveio/bc-ur';
 import QRCodeReader from 'ui/component/QRCodeReader';
 import { useWallet } from 'ui/utils';
-import { openInternalPageInTab } from 'ui/utils/webapi';
-import './style.less';
 import * as Sentry from '@sentry/browser';
 import {
   HARDWARE_KEYRING_TYPES,
@@ -19,7 +17,6 @@ import clsx from 'clsx';
 import Progress from '@/ui/component/Progress';
 import PillsSwitch from '@/ui/component/PillsSwitch';
 import { Button } from 'antd';
-import { query2obj } from '@/ui/utils/url';
 import { withHardwareImportSelectAddressSource } from '@/ui/views/SelectAddress/route';
 
 const KEYSTONE_TYPE = HARDWARE_KEYRING_TYPES.Keystone.type;
@@ -31,7 +28,7 @@ enum ConnectType {
 
 export const KeystoneConnect = () => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   const [form] = Form.useForm();
   const decoder = useRef(new URDecoder());
@@ -39,9 +36,8 @@ export const KeystoneConnect = () => {
   const [connectType, setConnectType] = useState<ConnectType>(ConnectType.USB);
   const [scan, setScan] = useState(false);
   const stashKeyringIdRef = useRef<number | null>(null);
-  const { search } = useLocation();
-  const qs = query2obj(search);
-  const isReconnect = !!qs.reconnect;
+  const [searchParams] = useSearchParams();
+  const isReconnect = !!searchParams.get('reconnect');
   const brandInfo = WALLET_BRAND_CONTENT.Keystone;
 
   const [progress, setProgress] = useState(0);
@@ -61,7 +57,7 @@ export const KeystoneConnect = () => {
         content: t('page.newAddress.unableToImport.description', [brand]),
         okText: t('global.ok'),
         centered: true,
-        maskClosable: true,
+        mask: { closable: true },
         className: 'text-center modal-support-darkmode',
       });
       return false;
@@ -127,22 +123,26 @@ export const KeystoneConnect = () => {
       search += `&keyringId=${keyringId}`;
     }
 
-    history.push({
-      pathname: '/import/select-address',
-      state: {
-        keyring: KEYSTONE_TYPE,
-        keyringId,
-        brand: WALLET_BRAND_TYPES.KEYSTONE,
+    navigate(
+      {
+        pathname: '/import/select-address',
+        search: withHardwareImportSelectAddressSource(search),
       },
-      search: withHardwareImportSelectAddressSource(search),
-    });
+      {
+        state: {
+          keyring: KEYSTONE_TYPE,
+          keyringId,
+          brand: WALLET_BRAND_TYPES.KEYSTONE,
+        },
+      }
+    );
   };
 
   const handleClickBack = () => {
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
     } else {
-      history.replace('/');
+      navigate('/', { replace: true });
     }
   };
 
@@ -169,6 +169,7 @@ export const KeystoneConnect = () => {
               );
               if (qrcodeAccounts.length > 0 && allowed) {
                 goToSelectAddress(stashKeyringId);
+                return;
               }
             }
             setScan(true);
@@ -180,7 +181,7 @@ export const KeystoneConnect = () => {
   }, [connectType]);
 
   const onConnectViaUSB = () => {
-    history.push({
+    navigate({
       pathname: '/request-permission',
       search: isReconnect ? '?type=keystone&reconnect=1' : '?type=keystone',
     });
@@ -272,16 +273,25 @@ export const KeystoneConnect = () => {
             )}
           </div>
         ) : (
-          <div className="connect-keystone mt-[6px]">
+          <div className="mx-auto mb-0 mt-[6px] w-[432px] flex flex-col items-center">
             <p className="text-r-neutral-title1 text-14 leading-[20px] mb-[20px]">
               {t('page.dashboard.hd.keystone.title')}
             </p>
             <ul className="list-decimal w-[240px] pl-[20px] m-auto text-r-neutral-title1 text-14 leading-[20px] mb-[35px]">
-              <li>{t('page.dashboard.hd.keystone.doc1')}</li>
-              <li>{t('page.dashboard.hd.keystone.doc2')}</li>
-              <li>{t('page.dashboard.hd.keystone.doc3')}</li>
+              <li className="text-r-neutral-body">
+                {t('page.dashboard.hd.keystone.doc1')}
+              </li>
+              <li className="text-r-neutral-body">
+                {t('page.dashboard.hd.keystone.doc2')}
+              </li>
+              <li className="text-r-neutral-body">
+                {t('page.dashboard.hd.keystone.doc3')}
+              </li>
             </ul>
-            <img src="/images/keystone-plug.svg" className="keystone-plug" />
+            <img
+              src="/images/keystone-plug.svg"
+              className="keystone-plug mb-[32px]"
+            />
             <Button
               type="primary"
               size="large"

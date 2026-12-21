@@ -32,7 +32,6 @@ import {
 import { usePerpsAccount } from '../hooks/usePerpsAccount';
 import { useHypeWithdrawGasReserve } from '../hooks/useHypeWithdrawGasReserve';
 import { getPerpsSDK } from '../sdkManager';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 
 const MIN_WITHDRAW = 2;
 
@@ -47,7 +46,7 @@ export type PerpsWithdrawPopupProps = PopupProps & {
 };
 
 export const PerpsWithdrawPopup: React.FC<PerpsWithdrawPopupProps> = ({
-  visible,
+  open: visible,
   currentPerpsAccount,
   handleWithdraw,
   onClose,
@@ -110,11 +109,21 @@ export const PerpsWithdrawPopup: React.FC<PerpsWithdrawPopupProps> = ({
           ? sym
           : 'USDC'
       ];
+    // Ignore a fee that returns after the token or account changed: it belongs
+    // to the previous bridge.
+    let cancelled = false;
     const sdk = getPerpsSDK();
     sdk.info
       .getPreTransferCheck(bridge, currentPerpsAccount.address)
-      .then((res) => setHypeTransferFee(res?.fee || '0'))
-      .catch(() => setHypeTransferFee('0'));
+      .then((res) => {
+        if (!cancelled) setHypeTransferFee(res?.fee || '0');
+      })
+      .catch(() => {
+        if (!cancelled) setHypeTransferFee('0');
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [visible, currentPerpsAccount?.address, selectedToken]);
 
   // Re-render only when HYPE price changes, not on every marketDataMap update.
@@ -264,13 +273,13 @@ export const PerpsWithdrawPopup: React.FC<PerpsWithdrawPopupProps> = ({
   return (
     <Popup
       placement="bottom"
-      height={440}
+      size={440}
       isSupportDarkMode
-      bodyStyle={{ padding: 0 }}
-      destroyOnClose
+      styles={{ body: { padding: 0 } }}
+      destroyOnHidden
       push={false}
       closable
-      visible={visible}
+      open={visible}
       onCancel={onClose}
       {...rest}
     >
@@ -324,7 +333,6 @@ export const PerpsWithdrawPopup: React.FC<PerpsWithdrawPopupProps> = ({
               })}
               {isHypeWithdraw && Number(hypeTransferFee) > 0 && (
                 <Tooltip
-                  overlayClassName="rectangle"
                   placement="topLeft"
                   title={t(
                     'page.perps.depositAmountPopup.hypeActivationFeeTip',
@@ -433,8 +441,7 @@ export const PerpsWithdrawPopup: React.FC<PerpsWithdrawPopupProps> = ({
                   balance: formatUsdValue(estReceive, BigNumber.ROUND_DOWN),
                 })}
               </span>
-              <TooltipWithMagnetArrow
-                overlayClassName="rectangle"
+              <Tooltip
                 placement="top"
                 title={t(
                   isHypeWithdraw
@@ -448,7 +455,7 @@ export const PerpsWithdrawPopup: React.FC<PerpsWithdrawPopupProps> = ({
                   height={12}
                   className="text-rabby-neutral-foot ml-4 relative"
                 />
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             </div>
           ) : (
             <div className="h-[18px] mt-8" />
@@ -468,7 +475,6 @@ export const PerpsWithdrawPopup: React.FC<PerpsWithdrawPopupProps> = ({
                 : `${t('page.perps.fee')} : $1.00`}
             </div>
             <Tooltip
-              overlayClassName="rectangle"
               placement="top"
               title={t(
                 isHypeWithdraw
@@ -502,11 +508,11 @@ export const PerpsWithdrawPopup: React.FC<PerpsWithdrawPopupProps> = ({
       {/* Token select (internal, dynamic height) */}
       <Popup
         placement="bottom"
-        visible={tokenVisible}
+        open={tokenVisible}
         onCancel={() => setTokenVisible(false)}
         getContainer={false}
-        bodyStyle={{ padding: 0 }}
-        height={340}
+        styles={{ body: { padding: 0 } }}
+        size={340}
         closable
       >
         <div className="flex flex-col px-20 pt-16 pb-20 bg-r-neutral-bg2 h-full rounded-t-[16px]">
@@ -563,11 +569,11 @@ export const PerpsWithdrawPopup: React.FC<PerpsWithdrawPopupProps> = ({
       {/* Chain select */}
       <Popup
         placement="bottom"
-        visible={chainSelectVisible}
+        open={chainSelectVisible}
         onCancel={() => setChainSelectVisible(false)}
         getContainer={false}
-        bodyStyle={{ padding: 0 }}
-        height={280}
+        styles={{ body: { padding: 0 } }}
+        size={280}
         closable
       >
         <div className="flex flex-1 flex-col px-20 pt-16 bg-r-neutral-bg2 rounded-t-[16px] h-full">

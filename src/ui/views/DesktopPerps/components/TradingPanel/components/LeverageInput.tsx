@@ -1,6 +1,4 @@
 import React from 'react';
-import BigNumber from 'bignumber.js';
-import { formatUsdValue } from '@/ui/utils';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { RcIconInfoCC } from '@/ui/assets/desktop/common';

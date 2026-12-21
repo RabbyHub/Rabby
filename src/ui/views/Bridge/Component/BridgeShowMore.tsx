@@ -27,10 +27,9 @@ import {
 import imgBestQuoteSharpBg from '@/ui/assets/swap/best-quote-sharp-bg.svg';
 import { RabbyFeeTag } from '../../Swap/Component/RabbyFeeTag';
 import type { RabbyFeeTier } from '../../Swap/hooks/fee';
-import styled from 'styled-components';
 import { findChainByServerID } from '@/utils/chain';
 import BigNumber from 'bignumber.js';
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { intToHex, useWallet } from '@/ui/utils';
 import _, { noop } from 'lodash';
 import {
@@ -71,25 +70,8 @@ import {
   loadTempoFeeTokenOptionsState,
   TxWithTempoExtras,
 } from '@/utils/tempo';
-
-const PreferMEVGuardSwitch = styled(Switch)`
-  min-width: 20px;
-  height: 12px;
-
-  &.ant-switch-checked {
-    background-color: var(--r-blue-default, #7084ff);
-    .ant-switch-handle {
-      left: calc(100% - 10px - 1px);
-      top: 1px;
-    }
-  }
-  .ant-switch-handle {
-    height: 10px;
-    width: 10px;
-    top: 1px;
-    left: 1px;
-  }
-`;
+import styles from './BridgeShowMore.module.css';
+import { useShallow } from 'zustand/react/shallow';
 
 export const BridgeShowMore = ({
   openQuotesList,
@@ -222,7 +204,7 @@ export const BridgeShowMore = ({
         {quoteLoading ? (
           <Skeleton.Input
             active
-            className="rounded"
+            classNames={{ root: 'rounded', content: 'rounded' }}
             style={{
               width: 52,
               height: 12,
@@ -316,10 +298,9 @@ export const BridgeShowMore = ({
                 -{data.diff}%
                 <Tooltip
                   align={{
-                    offset: [10, 0],
+                    offset: [10, -8],
                   }}
                   placement={'topRight'}
-                  overlayClassName="rectangle"
                   title={
                     <div className="flex flex-col gap-4 py-[5px] text-13">
                       <div>
@@ -349,7 +330,7 @@ export const BridgeShowMore = ({
         )}
       </>
     );
-  }, [data, quoteLoading, toToken, fromToken]);
+  }, [data, quoteLoading, toToken, fromToken, amount, t, toAmount]);
 
   const rabbyFeeContentRender = () => (
     <ListItem name={t('page.swap.rabbyFee.title')} className="mt-12 h-18">
@@ -358,7 +339,12 @@ export const BridgeShowMore = ({
   );
 
   return (
-    <InfoCardWrapper className="no-scrollbar overflow-y-auto rounded-t-[8px] bg-r-neutral-card-1 px-16 py-12">
+    <div
+      className={clsx(
+        styles.infoCardWrapper,
+        'no-scrollbar overflow-y-auto rounded-t-[8px] bg-r-neutral-card-1 px-16 py-12'
+      )}
+    >
       <div className="space-y-12">
         {lostValueContentRender()}
 
@@ -418,7 +404,6 @@ export const BridgeShowMore = ({
             name={
               <Tooltip
                 placement={'topLeft'}
-                overlayClassName="rectangle"
                 title={t('page.swap.preferMEVTip')}
               >
                 <span>{t('page.swap.preferMEV')}</span>
@@ -428,13 +413,14 @@ export const BridgeShowMore = ({
           >
             <Tooltip
               placement={'topRight'}
-              arrowPointAtCenter
+              arrow={{ pointAtCenter: true }}
               // Arrow center: 13px right inset + half its 22px container.
-              align={{ offset: [24, -4] }}
-              overlayClassName="rectangle"
+              align={{ offset: [24, -12] }}
               title={t('page.swap.preferMEVTip')}
             >
-              <PreferMEVGuardSwitch
+              <Switch
+                className={styles.preferMEVGuardSwitch}
+                classNames={{ indicator: styles.preferMEVGuardSwitchHandle }}
                 checked={originPreferMEVGuarded}
                 onChange={switchPreferMEV}
               />
@@ -442,62 +428,9 @@ export const BridgeShowMore = ({
           </ListItem>
         ) : null}
       </div>
-    </InfoCardWrapper>
+    </div>
   );
 };
-
-const InfoCardWrapper = styled.div`
-  max-height: 124px;
-
-  &:has(.security-level-tip):not(:has(.price-impact-warning)) {
-    max-height: 150px;
-  }
-`;
-
-const GasTipsWrapper = styled.div`
-  position: relative;
-
-  .security-level-tip {
-    margin-top: 10px;
-    border-radius: 4px;
-    padding: 6px 10px 6px 8px;
-    font-weight: 500;
-    font-size: 13px;
-    line-height: 15px;
-    display: flex;
-    position: relative;
-    .icon-level {
-      width: 14px;
-      height: 14px;
-      margin-right: 6px;
-    }
-  }
-
-  &.info-card-style {
-    .security-level-tip {
-      min-height: 32px !important;
-      margin-top: 6px !important;
-      padding: 4px 8px;
-      gap: 10px;
-      border-width: 0.5px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 400;
-      line-height: normal;
-
-      .ant-btn {
-        min-width: 72px;
-        height: 24px;
-        padding: 5px 12px;
-        border-radius: 4px;
-        box-shadow: none;
-        font-size: 12px;
-        font-weight: 500;
-        line-height: normal;
-      }
-    }
-  }
-`;
 
 const StableSignMainnetGasSelectorHeader = ({
   headerProps,
@@ -560,9 +493,11 @@ export const DirectSignGasInfo = ({
 }) => {
   const wallet = useWallet();
   const [swapGasQuoteVisible, setSwapGasQuoteVisible] = useState(false);
-  const { cachedTokenList } = useRabbySelector((s) => ({
-    cachedTokenList: s.account.tokens.list,
-  }));
+  const { cachedTokenList } = useRabbySelector(
+    useShallow((s) => ({
+      cachedTokenList: s.account.tokens.list,
+    }))
+  );
   const cachedTokenItems = useMemo(
     () => (cachedTokenList || []).map(abstractTokenToTokenItem),
     [cachedTokenList]
@@ -1105,7 +1040,12 @@ export const DirectSignGasInfo = ({
     return null;
   }
   const gasTipsComponent = () => (
-    <GasTipsWrapper className={clsx(useInfoCardStyle && 'info-card-style')}>
+    <div
+      className={clsx(
+        styles.gasTipsWrapper,
+        useInfoCardStyle && 'info-card-style'
+      )}
+    >
       {showGasLessToSign ? (
         <GasLessActivityToSign
           directSubmit
@@ -1182,7 +1122,7 @@ export const DirectSignGasInfo = ({
           preserveApprovalContext
         />
       ) : null}
-    </GasTipsWrapper>
+    </div>
   );
 
   const gasSelectorHeaderProps: React.ComponentProps<
@@ -1282,7 +1222,7 @@ export const DirectSignGasInfo = ({
           {fallbackSourceSelector ?? sourceSelector}
           <Skeleton.Input
             active
-            className="rounded"
+            classNames={{ root: 'rounded', content: 'rounded' }}
             style={{
               width: 52,
               height: 12,

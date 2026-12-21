@@ -32,6 +32,7 @@ jest.mock('@/db/services/syncDbService', () => ({
 }));
 
 jest.mock('@/utils/history', () => ({
+  ...jest.requireActual('@/utils/history'),
   transformToHistory: jest.fn(),
 }));
 
@@ -726,6 +727,56 @@ describe('historyDbService 90-day retention', () => {
     expect(predicate({ chain: 'bsc' })).toBe(false);
     expect(predicate({ chain: 'eth', is_scam: true })).toBe(false);
     expect(predicate({ chain: 'eth', is_small_tx: true })).toBe(false);
+  });
+
+  test('filters token transfers and approvals on the selected chain before paging', async () => {
+    await historyDbService.queryRecent({
+      address: OWNER,
+      serverChainId: 'eth',
+      tokenId: '0xAbC',
+      isFilterScam: true,
+      limit: 10,
+    });
+    const matches = mockHistoryCollection.and.mock.calls[0][0];
+    const token = { token_id: '0xabc' };
+    const row = { chain: 'eth', sends: [], receives: [token] };
+
+    expect(matches(row)).toBe(true);
+    expect(matches({ ...row, sends: [token], receives: [] })).toBe(true);
+    expect(matches({ ...row, receives: [], token_approve: token })).toBe(true);
+    expect(matches({ ...row, chain: 'bsc' })).toBe(false);
+    expect(matches({ ...row, receives: [{ token_id: 'eth' }] })).toBe(false);
+    expect(matches({ ...row, is_scam: true })).toBe(false);
+    expect(matches({ ...row, is_small_tx: true })).toBe(false);
+    expect(mockHistoryCollection.and.mock.invocationCallOrder[0]).toBeLessThan(
+      mockHistoryCollection.limit.mock.invocationCallOrder[0]
+    );
+  });
+
+  test('keeps small txs signed by a trusted address', async () => {
+    const contact = '0x00000000000000000000000000000000000000cd';
+    await historyDbService.queryRecent({
+      address: OWNER,
+      isFilterScam: true,
+      trustedSigners: new Set([contact]),
+    });
+    const predicate = mockHistoryCollection.and.mock.calls[0][0];
+    const smallTx = {
+      chain: 'eth',
+      is_small_tx: true,
+      tx: { from_addr: contact },
+      receives: [
+        {
+          amount: 0.01,
+          token_id: 'usdt',
+          token: { id: 'usdt', is_core: true, price: 1 },
+        },
+      ],
+    };
+
+    expect(predicate(smallTx)).toBe(true);
+    expect(predicate({ ...smallTx, is_scam: true })).toBe(false);
+    expect(predicate({ ...smallTx, receives: [] })).toBe(false);
   });
 
   test('deletes rows older than 90 days', async () => {

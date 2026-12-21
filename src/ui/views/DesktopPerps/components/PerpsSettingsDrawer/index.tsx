@@ -1,5 +1,6 @@
 import React from 'react';
 import { Drawer } from 'antd';
+import styles from './index.module.css';
 import { useMemoizedFn } from 'ahooks';
 import { useTranslation } from 'react-i18next';
 import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.svg';
@@ -43,22 +44,25 @@ export const PerpsSettingsDrawer: React.FC<PerpsSettingsDrawerProps> = ({
 
   return (
     <Drawer
-      visible={visible}
+      open={visible}
       onClose={onClose}
       placement="right"
-      width={400}
+      size={400}
       // The header below carries the close button, so antd's own header and
       // close affordance are both switched off.
       closable={false}
-      destroyOnClose
+      destroyOnHidden
       push={false}
-      bodyStyle={{ padding: 0, height: '100%' }}
-      drawerStyle={{ background: 'var(--rb-neutral-bg-0)' }}
-      maskStyle={{
-        backdropFilter: 'blur(8px)',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+      styles={{
+        body: { padding: 0, height: '100%' },
+        section: { background: 'var(--rb-neutral-bg-0)' },
+        mask: {
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
       }}
-      className="desktop-perps-settings-drawer"
+      rootClassName={styles.drawer}
+      classNames={{ root: styles.root, section: styles.section }}
     >
       <div className="flex h-full flex-col bg-rb-neutral-bg-0">
         <div className="flex h-[56px] shrink-0 items-center gap-[7px] px-[20px]">

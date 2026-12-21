@@ -1,6 +1,7 @@
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
-import { Chain } from '@debank/common';
+import { Tooltip } from 'antd';
+import { DecodeTooltip } from '@/ui/views/Approval/components/DecodeTooltip';
+import { Chain } from '@/types/chain';
 import {
   ActionRequireData,
   ParsedTransactionActionData,
@@ -9,9 +10,7 @@ import clsx from 'clsx';
 import { isEmpty } from 'lodash';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import styled from 'styled-components';
 import { ReactComponent as RcIconArrowRight } from 'ui/assets/approval/edit-arrow-right.svg';
-import { ReactComponent as IconQuestionMark } from 'ui/assets/sign/question-mark.svg';
 import IconSpeedUp from 'ui/assets/sign/tx/speedup.svg';
 import LogoWithText from '../../Actions/components/LogoWithText';
 import { Col, Row } from '../../Actions/components/Table';
@@ -27,30 +26,8 @@ import Loading from '../../TxComponents/Loading';
 import ViewRawModal from '../../TxComponents/ViewRawModal';
 import { TestnetUnknownAction } from './UnknownAction';
 import { Account } from '@/background/service/preference';
-
-export const SignTitle = styled.div`
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 15px;
-  .left {
-    display: flex;
-    font-size: 18px;
-    line-height: 21px;
-    color: var(--r-neutral-title-1, #f7fafc);
-    flex: 1;
-    .icon-speedup {
-      width: 10px;
-      margin-right: 6px;
-      cursor: pointer;
-    }
-  }
-  .right {
-    font-size: 14px;
-    line-height: 16px;
-    color: #999999;
-    cursor: pointer;
-  }
-`;
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 export const TestnetActions = ({
   data,
@@ -110,25 +87,22 @@ export const TestnetActions = ({
           >
             <div className="left">
               {isSpeedUp && (
-                <TooltipWithMagnetArrow
-                  inApproval
+                <Tooltip
+                  getPopupContainer={getParentPopupContainer}
+                  align={APPROVAL_TOOLTIP_ALIGN}
                   placement="bottom"
-                  overlayClassName="rectangle w-[max-content]"
+                  classNames={{ root: 'w-[max-content]' }}
                   title={t('page.signTx.speedUpTooltip')}
-                  viewportOffset={[0, -16, 0, 16]}
                 >
                   <img
                     src={IconSpeedUp}
                     className="icon icon-speedup mr-2 w-16 h-16"
                   />
-                </TooltipWithMagnetArrow>
+                </Tooltip>
               )}
               <span>{actionName}</span>
               {isUnknown && (
-                <TooltipWithMagnetArrow
-                  inApproval
-                  placement="bottom"
-                  overlayClassName="rectangle w-[max-content] decode-tooltip"
+                <DecodeTooltip
                   title={
                     <NoActionAlert
                       account={account}
@@ -138,9 +112,7 @@ export const TestnetActions = ({
                       }}
                     />
                   }
-                >
-                  <IconQuestionMark className="w-14 text-r-neutral-foot ml-2 mt-2" />
-                </TooltipWithMagnetArrow>
+                />
               )}
             </div>
             <div className="right">

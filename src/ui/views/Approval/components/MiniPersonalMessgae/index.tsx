@@ -1,10 +1,10 @@
+import { useCancelOneKeyOnClose } from '@/ui/hooks/useCancelOneKeyOnClose';
 import {
   KEYRING_TYPE,
   INTERNAL_REQUEST_SESSION,
   KEYRING_CLASS,
 } from '@/constant';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
-import { CHAINS } from '@debank/common';
 import { useMemoizedFn } from 'ahooks';
 import { DrawerProps } from 'antd';
 import { noop } from 'lodash';
@@ -24,6 +24,7 @@ import {
   useBatchSignPersonalMessageTask,
 } from './useBatchPersonalMessageTask';
 import { Account } from '@/background/service/preference';
+import { getEthChain } from '@/utils/chain';
 
 export const MiniSignPersonalMessage = ({
   txs,
@@ -47,6 +48,15 @@ export const MiniSignPersonalMessage = ({
   const currentAccount = account || _currentAccount;
 
   const task = useBatchSignPersonalMessageTask({});
+
+  const cancelSigning = useCancelOneKeyOnClose(
+    currentAccount,
+    task.status === 'active'
+  );
+  const handleCancel = () => {
+    cancelSigning();
+    onReject?.();
+  };
 
   const invokeEnterPassphrase = useEnterPassphraseModal('address');
 
@@ -93,7 +103,7 @@ export const MiniSignPersonalMessage = ({
 
   const content = useMemo(() => {
     return t('page.signFooterBar.qrcode.txFailed');
-  }, [task?.error]);
+  }, [t]);
 
   const desc = useMemo(() => {
     let msg = task.error;
@@ -116,14 +126,14 @@ export const MiniSignPersonalMessage = ({
       msg = getLedgerError(msg);
     }
     return msg;
-  }, [task.error, currentAccount?.type]);
+  }, [task.error, currentAccount?.type, t]);
 
   return (
     <>
       <Popup
-        height={'fit-content'}
-        visible={!!task.error}
-        bodyStyle={{ padding: 0 }}
+        size={'fit-content'}
+        open={!!task.error}
+        styles={{ body: { padding: 0 } }}
         getContainer={getContainer}
         push={false}
       >
@@ -137,7 +147,7 @@ export const MiniSignPersonalMessage = ({
           status={'FAILED'}
           content={content}
           description={desc}
-          onCancel={onReject}
+          onCancel={onReject && handleCancel}
           onRetry={async () => {
             const hash = await task.retry();
             onResolve?.(hash);
@@ -152,8 +162,8 @@ export const MiniSignPersonalMessage = ({
         origin={INTERNAL_REQUEST_SESSION.origin}
         originLogo={INTERNAL_REQUEST_SESSION.icon}
         // TODO: REMOVE chain
-        chain={CHAINS.ETH}
-        onCancel={() => onReject?.()}
+        chain={getEthChain()}
+        onCancel={handleCancel}
         onSubmit={handleAllow}
         isTestnet={false}
         onIgnoreAllRules={noop}

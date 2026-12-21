@@ -1,15 +1,18 @@
 import React from 'react';
 import { Button, Form, Input, message } from 'antd';
 import clsx from 'clsx';
-import styled from 'styled-components';
 import { useMemoizedFn } from 'ahooks';
-import { useHistory, useLocation } from 'react-router-dom';
+import {
+  Location,
+  useNavigate,
+  useLocation,
+  useSearchParams,
+} from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { KEYRING_CLASS } from 'consts';
 import * as bip39 from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english';
 import { clearClipboard } from '@/ui/utils/clipboard';
-import { connectStore } from '@/ui/store';
 import { useImportMnemonicsStore } from '@/ui/state/importMnemonics';
 import { PageHeader } from '@/ui/component';
 import PillsSwitch from '@/ui/component/PillsSwitch';
@@ -24,6 +27,7 @@ import { RcBulkImportArrowCC } from '@/ui/assets/add-address';
 import { privateKeyToAddress } from 'viem/accounts';
 import { ellipsisAddress } from '@/ui/utils/address';
 import { useHideScreenshotContextMenu } from '@/ui/hooks/useScreenshotContextMenuVisible';
+import styles from './ImportKeyOrSeed.module.css';
 
 type ImportTab = 'privateKey' | 'seedPhrase';
 
@@ -36,16 +40,6 @@ type ImportFormValues = {
   seedPhrase: string;
   passphrase: string;
 };
-
-const FormItemWrapper = styled.div`
-  .mnemonics-with-error,
-  .ant-form-item-has-error {
-    .ant-form-item-control-input
-      + .ant-form-item-explain.ant-form-item-explain-error {
-      display: none;
-    }
-  }
-`;
 
 const getTabTitleKey = (tab: ImportTab) =>
   tab === 'privateKey'
@@ -69,8 +63,8 @@ const ImportKeyOrSeed: React.FC<{
   onNavigate?(type: string, state?: Record<string, any>): void;
   state?: RouteState;
 }> = ({ isInModal, onBack, onNavigate, state: outerState }) => {
-  const history = useHistory();
-  const location = useLocation<RouteState>();
+  const navigate = useNavigate();
+  const location = useLocation() as Location<RouteState>;
   const wallet = useWallet();
   const { t } = useTranslation();
   const { openSuccessPage } = useCreateAddressActions({
@@ -79,16 +73,14 @@ const ImportKeyOrSeed: React.FC<{
   const [form] = Form.useForm<ImportFormValues>();
   const { show, contextHolder } = useRepeatImportConfirm();
 
-  const query = React.useMemo(() => new URLSearchParams(location.search), [
-    location.search,
-  ]);
+  const [searchParams] = useSearchParams();
   const currentTab = React.useMemo<ImportTab>(() => {
     const nextTab =
       outerState?.tab ||
       location.state?.tab ||
-      (query.get('tab') as ImportTab | null);
+      (searchParams.get('tab') as ImportTab | null);
     return nextTab === 'seedPhrase' ? 'seedPhrase' : 'privateKey';
-  }, [location.state, outerState, query]);
+  }, [location.state, outerState, searchParams]);
 
   const [selectedTab, setSelectedTab] = React.useState<ImportTab>(currentTab);
   const [submitting, setSubmitting] = React.useState(false);
@@ -153,11 +145,11 @@ const ImportKeyOrSeed: React.FC<{
       onBack();
       return;
     }
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
       return;
     }
-    history.replace('/');
+    navigate('/', { replace: true });
   });
 
   const openSuccess = useMemoizedFn(
@@ -346,7 +338,7 @@ const ImportKeyOrSeed: React.FC<{
     const originTab =
       outerState?.tab ||
       location.state?.tab ||
-      (query.get('tab') as ImportTab | null);
+      (searchParams.get('tab') as ImportTab | null);
     return originTab === 'privateKey'
       ? [
           {
@@ -368,7 +360,7 @@ const ImportKeyOrSeed: React.FC<{
             label: t('page.newAddress.privateKeyTab'),
           },
         ];
-  }, [t, location.state?.tab, outerState?.tab, query]);
+  }, [t, location.state?.tab, outerState?.tab, searchParams]);
 
   const isPrivateKeyTab = selectedTab === 'privateKey';
   const currentValue = isPrivateKeyTab
@@ -460,18 +452,22 @@ const ImportKeyOrSeed: React.FC<{
                       className="h-[128px] resize-none rounded-[8px] border-r-blue-default bg-r-neutral-card-1 px-[15px] py-[18px] text-[15px] leading-[20px] text-r-neutral-title-1 placeholder:text-r-neutral-foot"
                       placeholder={getTabPlaceholder(selectedTab, t)}
                       onPaste={() => {
-                        clearClipboard();
-                        message.success({
-                          icon: (
-                            <img
-                              src={IconSuccess}
-                              className="icon icon-success"
-                            />
-                          ),
-                          content: t(
-                            'page.newAddress.seedPhrase.pastedAndClear'
-                          ),
-                          duration: 2,
+                        clearClipboard().then((cleared) => {
+                          if (!cleared) {
+                            return;
+                          }
+                          message.success({
+                            icon: (
+                              <img
+                                src={IconSuccess}
+                                className="icon icon-success"
+                              />
+                            ),
+                            content: t(
+                              'page.newAddress.seedPhrase.pastedAndClear'
+                            ),
+                            duration: 2,
+                          });
                         });
                       }}
                     />
@@ -484,7 +480,7 @@ const ImportKeyOrSeed: React.FC<{
                   ) : null}
                 </>
               ) : (
-                <FormItemWrapper className="relative">
+                <div className={clsx(styles.formItemWrapper, 'relative')}>
                   <Form.Item
                     name="seedPhrase"
                     className={clsx(
@@ -514,14 +510,14 @@ const ImportKeyOrSeed: React.FC<{
                         type="password"
                         className={clsx(
                           isSlip39 ? 'h-[56px] text-15' : 'h-[44px]',
-                          'border-rabby-neutral-line bg-rabby-neutral-card-1 focus:border-blue text-r-neutral-title-1'
+                          'border-rabby-neutral-line bg-rabby-neutral-card-1 focus:border-r-blue-default text-r-neutral-title-1'
                         )}
                         spellCheck={false}
                         placeholder={t('page.newAddress.seedPhrase.passphrase')}
                       />
                     </Form.Item>
                   ) : null}
-                </FormItemWrapper>
+                </div>
               )}
 
               {isPrivateKeyTab && !pkOnPrivateKey ? (
@@ -562,4 +558,4 @@ const ImportKeyOrSeed: React.FC<{
   );
 };
 
-export default connectStore()(ImportKeyOrSeed);
+export default ImportKeyOrSeed;

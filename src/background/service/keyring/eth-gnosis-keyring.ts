@@ -24,6 +24,7 @@ import {
 import { SafeClientTxStatus } from '@safe-global/sdk-starter-kit/dist/src/constants';
 import { TypedTransaction } from '@ethereumjs/tx';
 import BigNumber from 'bignumber.js';
+import { normalizeSafeOperation } from '@/utils/gnosis';
 
 export const keyringType = 'Gnosis';
 export const TransactionBuiltEvent = 'TransactionBuilt';
@@ -183,7 +184,7 @@ type SignatureHolder = {
 /**
  * Adds `signature` to `holder` for the duration of `submit` and removes it
  * again if `submit` fails, so in-memory signatures only ever mirror what the
- * Safe Transaction Service accepted.
+ * Safe service accepted.
  *
  * Callers choose between "create" and "append a signature" by whether any
  * signature is already present. A signature left behind by a failed create
@@ -208,6 +209,28 @@ export const submitWithSignature = async <T>(
     }
     throw e;
   }
+};
+
+/**
+ * The message of a Safe service error response. The Safe Queue Service
+ * answers {"detail": "..."}, or {"detail": [{"loc", "msg", "type"}]} for
+ * malformed fields; the Safe Transaction Service answered {"field": ["..."]}.
+ */
+export const getSafeServiceErrorMessage = (
+  data: unknown
+): string | undefined => {
+  if (!data || typeof data !== 'object') return undefined;
+  const { detail } = data as { detail?: unknown };
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) {
+    const messages = detail
+      .map((item) => item?.msg)
+      .filter((msg): msg is string => typeof msg === 'string');
+    return messages.length ? messages.join('; ') : undefined;
+  }
+  const [first] = Object.values(data);
+  if (Array.isArray(first) && typeof first[0] === 'string') return first[0];
+  return undefined;
 };
 
 class GnosisKeyring extends EventEmitter {
@@ -292,7 +315,19 @@ class GnosisKeyring extends EventEmitter {
     this.accountToAdd = account;
   };
 
-  generateTypedData = () => {
+  assertExpectedTransactionHash = (expectedHash?: string) => {
+    if (
+      expectedHash &&
+      this.currentTransactionHash?.toLowerCase() !== expectedHash.toLowerCase()
+    ) {
+      throw new Error(
+        'Safe transaction changed; review it again before signing'
+      );
+    }
+  };
+
+  generateTypedData = (expectedHash?: string) => {
+    this.assertExpectedTransactionHash(expectedHash);
     if (!this.safeInstance || !this.currentTransaction) return;
     const safe = this.safeInstance;
     const { version } = safe;
@@ -410,20 +445,37 @@ class GnosisKeyring extends EventEmitter {
     });
   }
 
-  async addConfirmation(address: string, signature: string) {
+  async addConfirmation(
+    address: string,
+    signature: string,
+    expectedHash?: string
+  ) {
+    this.assertExpectedTransactionHash(expectedHash);
     if (!this.currentTransaction || !this.safeInstance) {
       throw new Error('No transaction in Gnosis keyring');
     }
     const safe = this.safeInstance;
-    const hash = await this.getTransactionHash();
-    if (!hash) throw new Error('No transaction hash in Gnosis keyring');
+    const transaction = this.currentTransaction;
+    const hash =
+      this.currentTransactionHash ||
+      (await safe.getTransactionHash(transaction));
+    if (expectedHash && hash.toLowerCase() !== expectedHash.toLowerCase()) {
+      throw new Error(
+        'Safe transaction changed; review it again before signing'
+      );
+    }
     const sig = new EthSafeSignature(address, signature);
-    await submitWithSignature(this.currentTransaction, sig, () =>
+    await submitWithSignature(transaction, sig, () =>
       safe.request.confirmTransaction(hash, { signature: sig.data })
     );
   }
 
-  async addPureSignature(address: string, signature: string) {
+  async addPureSignature(
+    address: string,
+    signature: string,
+    expectedHash?: string
+  ) {
+    this.assertExpectedTransactionHash(expectedHash);
     if (!this.currentTransaction || !this.safeInstance) {
       throw new Error('No transaction in Gnosis keyring');
     }
@@ -431,7 +483,12 @@ class GnosisKeyring extends EventEmitter {
     this.currentTransaction.addSignature(sig);
   }
 
-  async addSignature(address: string, signature: string) {
+  async addSignature(
+    address: string,
+    signature: string,
+    expectedHash?: string
+  ) {
+    this.assertExpectedTransactionHash(expectedHash);
     if (!this.currentTransaction || !this.safeInstance) {
       throw new Error('No transaction in Gnosis keyring');
     }
@@ -476,11 +533,20 @@ class GnosisKeyring extends EventEmitter {
     return result.hash;
   }
 
-  async postTransaction() {
+  async postTransaction(expectedHash?: string) {
+    this.assertExpectedTransactionHash(expectedHash);
     const safe = this.safeInstance;
     const safeTransaction = this.currentTransaction;
     if (!safe || !safeTransaction) return;
     const transactionHash = await safe.getTransactionHash(safeTransaction);
+    if (
+      expectedHash &&
+      transactionHash.toLowerCase() !== expectedHash.toLowerCase()
+    ) {
+      throw new Error(
+        'Safe transaction changed; review it again before signing'
+      );
+    }
     try {
       await safe.postTransaction(safeTransaction, transactionHash);
     } catch (e) {
@@ -491,10 +557,7 @@ class GnosisKeyring extends EventEmitter {
       safeTransaction.signatures.clear();
       let errMsg = 'Post transaction to Gnosis Server failed';
       if (e?.response?.data) {
-        const keys = Object.keys(e.response.data);
-        if (Array.isArray(e.response.data[keys[0]])) {
-          errMsg = e.response.data[keys[0]][0];
-        }
+        errMsg = getSafeServiceErrorMessage(e.response.data) ?? errMsg;
       } else {
         errMsg = e.message;
       }
@@ -508,7 +571,7 @@ class GnosisKeyring extends EventEmitter {
     provider,
     version: string,
     networkId: string
-  ) {
+  ): Promise<string> {
     if (
       !this.accounts.find(
         (account) => account.toLowerCase() === address.toLowerCase()
@@ -526,17 +589,16 @@ class GnosisKeyring extends EventEmitter {
       safeTxGas: transaction.safeTxGas,
       nonce: transaction.nonce ? Number(transaction.nonce) : undefined,
       baseGas: transaction.baseGas,
-      operation: transaction.operation,
+      operation: normalizeSafeOperation(transaction.operation),
     };
 
     const safe = new Safe(checksumAddress, version, provider, networkId);
-    this.safeInstance = safe;
     const safeTransaction = await safe.buildTransaction(tx);
+    const transactionHash = await safe.getTransactionHash(safeTransaction);
+    this.safeInstance = safe;
     this.currentTransaction = safeTransaction;
-    this.currentTransactionHash = await safe.getTransactionHash(
-      safeTransaction
-    );
-    return safeTransaction;
+    this.currentTransactionHash = transactionHash;
+    return transactionHash;
   }
 
   async validateTransaction(

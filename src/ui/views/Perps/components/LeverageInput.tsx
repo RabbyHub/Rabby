@@ -1,9 +1,6 @@
 import React from 'react';
-import BigNumber from 'bignumber.js';
-import { formatUsdValue } from '@/ui/utils';
 import { PerpsSlider } from '../components/PerpsSlider';
 import { useTranslation } from 'react-i18next';
-import { PERPS_MARGIN_SIGNIFICANT_DIGITS } from '../constants';
 import clsx from 'clsx';
 import { RcIconInfoCC } from '@/ui/assets/desktop/common';
 import { useMemoizedFn } from 'ahooks';

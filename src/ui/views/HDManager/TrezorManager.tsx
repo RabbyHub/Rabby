@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  ADVANCED_MODAL_CLASS_NAMES,
   AdvancedSettings,
   DEFAULT_SETTING_DATA,
   SettingData,
@@ -9,7 +10,7 @@ import { MainContainer } from './MainContainer';
 import { HDManagerStateContext, sleep } from './utils';
 import { ReactComponent as RcSettingSVG } from 'ui/assets/setting-outline-cc.svg';
 import { useAsyncRetry } from 'react-use';
-import useModal from 'antd/lib/modal/useModal';
+import useModal from 'antd/es/modal/useModal';
 import * as Sentry from '@sentry/browser';
 import { useTranslation } from 'react-i18next';
 import { Modal as CustomModal } from '@/ui/component';
@@ -60,7 +61,7 @@ export const TrezorManager: React.FC<Props> = ({ HDName = 'Trezor' }) => {
       type,
     });
     setLoading(false);
-  }, []);
+  }, [getCurrentAccounts, keyringId, setting, wallet]);
   const fetchCurrentAccountsRetry = useAsyncRetry(fetchCurrentAccounts);
 
   const onConfirmAdvanced = React.useCallback(async (data: SettingData) => {
@@ -74,11 +75,14 @@ export const TrezorManager: React.FC<Props> = ({ HDName = 'Trezor' }) => {
     setSetting(data);
   }, []);
 
-  const changeHDPathTask = React.useCallback(async (type: HDPathType) => {
-    await createTask(() =>
-      wallet.requestKeyring(TREZOR_TYPE, 'setHDPathType', keyringId, type)
-    );
-  }, []);
+  const changeHDPathTask = React.useCallback(
+    async (type: HDPathType) => {
+      await createTask(() =>
+        wallet.requestKeyring(TREZOR_TYPE, 'setHDPathType', keyringId, type)
+      );
+    },
+    [createTask, keyringId, wallet]
+  );
 
   const [modal, contextHolder] = useModal();
   const { t } = useTranslation();
@@ -132,10 +136,11 @@ export const TrezorManager: React.FC<Props> = ({ HDName = 'Trezor' }) => {
       />
 
       <CustomModal
-        destroyOnClose
+        destroyOnHidden
         className="AdvancedModal modal-support-darkmode"
+        classNames={ADVANCED_MODAL_CLASS_NAMES}
         title={t('page.newAddress.hd.customAddressHdPath')}
-        visible={visibleAdvanced}
+        open={visibleAdvanced}
         centered
         width={840}
         footer={[]}

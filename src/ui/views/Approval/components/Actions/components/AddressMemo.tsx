@@ -1,23 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Form, Input, InputRef } from 'antd';
-import { useForm } from 'antd/lib/form/Form';
+import { useForm } from 'antd/es/form/Form';
 import { Popup } from 'ui/component';
-import styled from 'styled-components';
 
 import IconEdit from 'ui/assets/editpen.svg';
 import { useApprovalUtils } from '../../../hooks/useApprovalUtils';
 import clsx from 'clsx';
 import { Divide } from '../../Divide';
-
-const DIV = styled.div`
-  margin-top: 16px;
-  .popup-input {
-    &:hover {
-      border-color: var(--r-blue-default, #7084ff) !important;
-    }
-  }
-`;
+import styles from './AddressMemo.module.css';
 
 const AddressMemo = ({ address }: { address: string }) => {
   const { alias } = useApprovalUtils();
@@ -43,13 +34,15 @@ const AddressMemo = ({ address }: { address: string }) => {
     const { destroy } = Popup.info({
       title: t('component.Contact.EditModal.title'),
       isSupportDarkMode: true,
-      height: 224,
+      size: 224,
       isNew: true,
-      bodyStyle: {
-        padding: '0 20px',
+      styles: {
+        body: {
+          padding: '0 20px',
+        },
       },
       content: (
-        <DIV>
+        <div className={styles.form}>
           <Form
             form={form}
             onFinish={async () => {
@@ -88,13 +81,13 @@ const AddressMemo = ({ address }: { address: string }) => {
             <div className="text-center flex gap-x-16 mt-20">
               <Button
                 size="large"
-                type="ghost"
+                ghost
                 onClick={() => destroy()}
                 className={clsx(
                   'w-[200px]',
-                  'text-blue-light',
-                  'border-blue-light',
-                  'hover:bg-[#8697FF1A] active:bg-[#0000001A]',
+                  'text-r-blue-default',
+                  'border-r-blue-default',
+                  'hover:bg-r-blue-light-1 active:bg-r-neutral-black/10',
                   'before:content-none'
                 )}
               >
@@ -110,7 +103,7 @@ const AddressMemo = ({ address }: { address: string }) => {
               </Button>
             </div>
           </Form>
-        </DIV>
+        </div>
       ),
     });
   };

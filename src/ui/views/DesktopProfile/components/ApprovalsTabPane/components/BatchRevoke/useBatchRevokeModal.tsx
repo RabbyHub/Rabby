@@ -1,8 +1,10 @@
 import { Modal } from '@/ui/component';
 import React from 'react';
 import { RevokeTable, RevokeTableProps } from './RevokeTable';
-import { findIndexRevokeList } from '../../utils';
-import { BatchRevokeTaskType } from './useBatchRevokeTask';
+import {
+  BatchRevokeTaskType,
+  filterRowsToRevoke,
+} from '@/ui/views/ManageBatchApprovals/hooks/useBatchRevokeTask';
 
 export const useBatchRevokeModal = ({
   revokeList,
@@ -19,20 +21,6 @@ export const useBatchRevokeModal = ({
   const show = React.useCallback(() => {
     setVisible(true);
   }, []);
-
-  const filteredDataSource = React.useMemo(
-    () =>
-      dataSource.filter((record) => {
-        return (
-          findIndexRevokeList(revokeList, {
-            item: record.$assetContract!,
-            spenderHost: record.$assetToken!,
-            assetApprovalSpender: record,
-          }) > -1
-        );
-      }),
-    [revokeList, dataSource]
-  );
 
   const handleTaskStatus = React.useCallback(
     (status: BatchRevokeTaskType['status']) => {
@@ -59,28 +47,27 @@ export const useBatchRevokeModal = ({
   const node = React.useMemo(() => {
     return (
       <Modal
-        visible={visible}
+        open={visible}
         className="confirm-revoke-modal"
         closable={false}
-        maskClosable={true}
+        mask={{ closable: true }}
         centered={true}
         width={964}
-        okCancel={false}
-        destroyOnClose
+        destroyOnHidden
         onCancel={handleCancel}
-        maskStyle={
-          isDesktop
+        styles={{
+          mask: isDesktop
             ? {
                 background: 'rgba(0, 0, 0, 0.30)',
                 backdropFilter: 'blur(8px)',
               }
-            : undefined
-        }
+            : undefined,
+        }}
       >
         <RevokeTable
           {...props}
           onTaskStatus={handleTaskStatus}
-          dataSource={filteredDataSource}
+          dataSource={filterRowsToRevoke(dataSource, revokeList)}
           revokeList={revokeList}
           onDone={() => {
             props.onDone();

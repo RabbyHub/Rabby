@@ -1,28 +1,34 @@
 import React, {
   useMemo,
-  useEffect,
   useCallback,
   useRef,
   useState,
   useLayoutEffect,
 } from 'react';
 import { ConfigProvider, Empty, Table } from 'antd';
+import { mergeSlotClassNames, SLOT_CLASS_NAMES } from '@/ui/style/antdTheme';
 import type { TableProps } from 'antd';
-import type { ColumnGroupType, ColumnType } from 'antd/lib/table';
+import type { ColumnGroupType, ColumnType } from 'antd/es/table';
 
-import classNames from 'classnames';
 import clsx from 'clsx';
-import ResizeObserver from 'rc-resize-observer';
-import type { RenderedCell } from 'rc-table/lib/interface';
-import { VariableSizeGrid as VGrid, areEqual } from 'react-window';
+import ResizeObserver from '@rc-component/resize-observer';
+import type { RenderedCell } from '@rc-component/table';
+import { Virtuoso } from 'react-virtuoso';
 import { ROW_HEIGHT, SCROLLBAR_WIDTH } from '../constant';
 
 import { ReactComponent as RcIconNoMatchCC } from '../icons/no-match-cc.svg';
-import { SorterResult } from 'antd/lib/table/interface';
+import { SorterResult } from 'antd/es/table/interface';
 import { useTranslation } from 'react-i18next';
 // import { useMutationObserver, useSize } from 'ahooks';
 
 const DEFAULT_SCROLL = { y: 300, x: '100vw' };
+// Module-level so ConfigProvider's context keeps its identity across renders.
+const SPIN_CONFIG = {
+  classNames: mergeSlotClassNames(SLOT_CLASS_NAMES.spin, {
+    root: 'am-virtual-table-spin',
+    container: 'am-virtual-table-spin-container',
+  }),
+};
 
 function TableBodyEmpty({
   isLoading,
@@ -36,6 +42,11 @@ function TableBodyEmpty({
   return (
     <Empty
       className="am-virtual-table-empty"
+      classNames={{
+        root: 'am-virtual-table-empty-root',
+        image: 'am-virtual-table-empty-image',
+        description: 'am-virtual-table-empty-description',
+      }}
       image={
         <RcIconNoMatchCC className="w-[52px] h-[52px] text-r-neutral-body" />
       }
@@ -53,30 +64,32 @@ function TableHeadCell({
   return (
     <th
       {...props}
-      className={classNames('am-virtual-table-head-cell', props.className)}
+      className={clsx('am-virtual-table-head-cell', props.className)}
     >
       {children}
     </th>
   );
 }
 
-type IVGridItemDataType<RecordType> = {
+type GetRowHeight<RecordType> = (
+  row: RecordType,
+  idx: number,
+  rows: readonly RecordType[]
+) => number | void;
+
+type IVirtualTableContext<RecordType> = {
   columns: (ColumnGroupType<RecordType> | ColumnType<RecordType>)[];
+  columnWidths: number[];
   rowList: readonly RecordType[];
+  getRowHeight?: GetRowHeight<RecordType>;
   sortingKey?: SorterResult<RecordType>['columnKey'];
-  hoveredRowIndex?: number | null;
   onClickRow?: HandleClickTableRow<RecordType>;
-  onMouseEnterCell?: (
-    ctx: IVGridContextualPayload<RecordType> & {
-      event: React.MouseEvent<HTMLDivElement>;
-    }
-  ) => void;
   getCellClassName?: (
-    ctx: IVGridContextualPayload<RecordType>
+    ctx: IVirtualTableCellPayload<RecordType>
   ) => string | undefined;
 };
 
-export type IVGridContextualPayload<RecordType> = {
+export type IVirtualTableCellPayload<RecordType> = {
   columnIndex: number;
   rowIndex: number;
   record: RecordType;
@@ -94,28 +107,23 @@ const isRenderedCell = <T extends object>(
   );
 };
 
-const TableCellProto = <RecordType extends object = any>({
+function TableCell<RecordType extends object = any>({
   columnIndex,
   rowIndex,
-  style,
-  data,
-}: {
-  columnIndex: number;
-  rowIndex: number;
-  style: React.CSSProperties;
-  data: IVGridItemDataType<RecordType>;
-}) => {
+  record,
+  context,
+}: IVirtualTableCellPayload<RecordType> & {
+  context: IVirtualTableContext<RecordType>;
+}) {
   const {
     rowList,
     columns,
+    columnWidths,
     getCellClassName,
     onClickRow,
-    hoveredRowIndex,
-    onMouseEnterCell,
     sortingKey,
-  } = data;
+  } = context;
 
-  const record = rowList[rowIndex];
   const columnConfig = columns[columnIndex];
 
   const colConfig = columnConfig as ColumnType<RecordType>;
@@ -145,10 +153,8 @@ const TableCellProto = <RecordType extends object = any>({
 
   return (
     <div
-      // pointless, see itemKey property of VGrid
-      key={`r-${rowIndex}-c-${columnIndex}-${columnConfig.key}`}
-      className={classNames(
-        'am-virtual-table-cell',
+      className={clsx(
+        'am-virtual-table-cell relative shrink-0 w-(--am-cell-width)',
         columnConfig.className,
         cellClassName,
         `column-cell-J_key-${columnConfig.key}`,
@@ -157,10 +163,14 @@ const TableCellProto = <RecordType extends object = any>({
           'is-last-row': rowIndex === rowList.length - 1,
           'is-first-cell': columnIndex === 0,
           'is-last-cell': columnIndex === columns.length - 1,
-          'is-hovered-row-cell': hoveredRowIndex === rowIndex,
           'is-sorting-cell': columnConfig.key === sortingKey,
         }
       )}
+      style={
+        {
+          '--am-cell-width': `${columnWidths[columnIndex]}px`,
+        } as React.CSSProperties
+      }
       onClick={(event) =>
         onClickRow?.({
           event,
@@ -170,30 +180,42 @@ const TableCellProto = <RecordType extends object = any>({
           columnKey: columnConfig.key,
         })
       }
-      style={style}
-      onMouseEnter={
-        !onMouseEnterCell
-          ? undefined
-          : (event) => {
-              return onMouseEnterCell?.({
-                event,
-                rowIndex,
-                columnIndex,
-                record,
-              });
-            }
-      }
     >
-      <div className={classNames('am-virtual-table-cell-inner')}>
-        {cellNode}
-      </div>
+      <div className={clsx('am-virtual-table-cell-inner')}>{cellNode}</div>
     </div>
   );
-};
-const TableCellRenderer = React.memo(
-  TableCellProto,
-  areEqual
-) as typeof TableCellProto;
+}
+
+// Each row is exactly getRowHeight tall and its cells stretch to fill it.
+// Taller cell content spills into the cells' vertical padding instead of
+// growing the row. Virtuoso measures the rows itself.
+const renderTableRow = <RecordType extends object>(
+  rowIndex: number,
+  record: RecordType,
+  context: IVirtualTableContext<RecordType>
+) => (
+  <div
+    className="flex h-(--am-row-height)"
+    style={
+      {
+        '--am-row-height': `${
+          context.getRowHeight?.(record, rowIndex, context.rowList) ??
+          ROW_HEIGHT
+        }px`,
+      } as React.CSSProperties
+    }
+  >
+    {context.columns.map((column, columnIndex) => (
+      <TableCell<RecordType>
+        key={String(column.key ?? columnIndex)}
+        columnIndex={columnIndex}
+        rowIndex={rowIndex}
+        record={record}
+        context={context}
+      />
+    ))}
+  </div>
+);
 
 export type HandleClickTableRow<T> = (ctx: {
   event: React.MouseEvent;
@@ -204,12 +226,9 @@ export type HandleClickTableRow<T> = (ctx: {
 }) => any;
 
 export function VirtualTable<RecordType extends object>({
-  markHoverRow,
-  vGridRef,
   onClickRow,
   getRowHeight,
-  getTotalHeight,
-  getCellKey,
+  getRowKey,
   getCellClassName,
   showScrollbar = true,
   emptyText = 'No Data',
@@ -218,17 +237,11 @@ export function VirtualTable<RecordType extends object>({
   isDesktop,
   ...props
 }: TableProps<RecordType> & {
-  markHoverRow?: boolean;
-  vGridRef?: React.RefObject<VGrid>;
   onClickRow?: HandleClickTableRow<RecordType>;
-  getTotalHeight?: (rows: readonly RecordType[]) => number;
-  getRowHeight?: (
-    row: RecordType,
-    idx: number,
-    rows: readonly RecordType[]
-  ) => number | void;
-  getCellKey?: (params: IVGridContextualPayload<RecordType>) => string | number;
-  getCellClassName?: IVGridItemDataType<RecordType>['getCellClassName'];
+  /** Height of a row, ROW_HEIGHT by default */
+  getRowHeight?: GetRowHeight<RecordType>;
+  getRowKey?: (record: RecordType, rowIndex: number) => React.Key;
+  getCellClassName?: IVirtualTableContext<RecordType>['getCellClassName'];
   showScrollbar?: boolean;
   emptyText?: string;
   sortedInfo?: SorterResult<RecordType>;
@@ -262,46 +275,21 @@ export function VirtualTable<RecordType extends object>({
     });
   }, [columns, tableWidth, widthColumnCount, isDesktop]);
 
-  const localGridRef = useRef<VGrid>(null);
-
-  const gridRef = vGridRef || localGridRef;
-  const [connectObject] = useState<any>(() => {
-    const obj = {};
-    Object.defineProperty(obj, 'scrollLeft', {
-      get: () => {
-        if (gridRef.current) {
-          // @ts-expect-error state is expected as {}, but it is not
-          return gridRef.current?.state?.scrollLeft;
-        }
-        return null;
-      },
-      set: (scrollLeft: number) => {
-        if (gridRef.current) {
-          gridRef.current.scrollTo({ scrollLeft });
-        }
-      },
-    });
-
-    return obj;
-  });
-
-  const resetVirtualGrid = useCallback(() => {
-    gridRef.current?.resetAfterIndices({
-      columnIndex: 0,
-      rowIndex: 0,
-      shouldForceUpdate: true,
-    });
-  }, []);
-
-  useEffect(() => {
-    resetVirtualGrid();
-  }, [tableWidth]);
-
-  const [hoveredRowIndex, setHoveredRowIndex] = useState<number | null>(null);
-  const onLeaveTableBodyWrapper = useCallback(() => {
-    if (!markHoverRow) return;
-    setHoveredRowIndex(null);
-  }, [markHoverRow]);
+  const scrollerRef = useRef<HTMLElement | null>(null);
+  // rc-table keeps the header's scrollLeft in sync through this object. It is
+  // not the scroller element itself: given an element, rc-table would measure
+  // its scrollbar and narrow the header's last column. rc-table reads
+  // scrollLeft on mount, before the scroller exists, and needs a number.
+  const [connectObject] = useState(() => ({
+    get scrollLeft() {
+      return scrollerRef.current?.scrollLeft ?? 0;
+    },
+    set scrollLeft(scrollLeft: number) {
+      if (scrollerRef.current) {
+        scrollerRef.current.scrollLeft = scrollLeft;
+      }
+    },
+  }));
 
   const isLoading = useMemo(() => {
     return typeof props.loading === 'object'
@@ -310,27 +298,36 @@ export function VirtualTable<RecordType extends object>({
   }, [props.loading]);
 
   const totalHeight = useMemo(() => {
-    return (
-      getTotalHeight?.(props.dataSource || []) ||
-      (props.dataSource?.length ?? 0) * ROW_HEIGHT
+    const rows = props.dataSource || [];
+    return rows.reduce(
+      (sum, row, index) =>
+        sum + (getRowHeight?.(row, index, rows) ?? ROW_HEIGHT),
+      0
     );
-  }, [getTotalHeight, props.dataSource]);
+  }, [getRowHeight, props.dataSource]);
 
   const { t } = useTranslation();
 
-  const tableHeight = useMemo(() => {
-    return isDesktop ? Math.min(totalHeight, 556) : (scroll!.y as number);
-    // return isDesktop
-    //   ? Math.min(totalHeight, window.innerHeight > 900 ? 556 : 280)
-    //   : (scroll!.y as number);
-  }, [isDesktop, scroll]);
+  const tableHeight = isDesktop
+    ? Math.min(totalHeight, 556)
+    : (scroll!.y as number);
+
+  // When the rows overflow, the last column gives up the scrollbar's width so
+  // the body still fits under the header.
+  const columnWidths = mergedColumns.map((column, index) => {
+    const width = column.width as number;
+    return showScrollbar &&
+      totalHeight > (scroll!.y as number) &&
+      index === mergedColumns.length - 1
+      ? width - SCROLLBAR_WIDTH - 1
+      : width;
+  });
 
   const renderVirtualList = (
     rowList: readonly RecordType[],
-    { scrollbarSize, ref, onScroll }: any
+    { ref, onScroll }: any
   ) => {
     ref.current = connectObject;
-    // const totalHeight = rowList.length * ROW_HEIGHT;
 
     if (!rowList.length) {
       return (
@@ -345,80 +342,33 @@ export function VirtualTable<RecordType extends object>({
     }
 
     return (
-      <VGrid<IVGridItemDataType<RecordType>>
-        ref={gridRef}
-        className={clsx(
-          'am-virtual-grid',
-          isDesktop,
-          markHoverRow && 'am-virtual-grid__supported-hover-row'
-        )}
-        itemKey={(params) => {
-          const keyStr = getCellKey?.({
-            rowIndex: params.rowIndex,
-            columnIndex: params.columnIndex,
-            record: params.data.rowList[params.rowIndex],
-          });
-          if (keyStr) return keyStr;
-
-          const idValue = (params.data as any)?.$id || (params.data as any)?.id;
-          return `${params.rowIndex}-${params.columnIndex}-${idValue}`;
+      <Virtuoso<RecordType, IVirtualTableContext<RecordType>>
+        scrollerRef={(element) => {
+          scrollerRef.current = element as HTMLElement | null;
         }}
-        columnCount={mergedColumns.length}
-        columnWidth={(index: number) => {
-          const { width } = mergedColumns[index];
-
-          if (!showScrollbar) return width as number;
-
-          return totalHeight > (scroll!.y! as number) &&
-            index === mergedColumns.length - 1
-            ? (width as number) - SCROLLBAR_WIDTH - 1
-            : (width as number);
-        }}
-        rowCount={rowList.length}
-        rowHeight={(rowIndex: number) => {
-          return (
-            getRowHeight?.(rowList[rowIndex], rowIndex, rowList) ?? ROW_HEIGHT
-          );
-        }}
-        itemData={{
+        className="am-virtual-grid"
+        style={{ height: tableHeight, width: tableWidth }}
+        data={rowList}
+        context={{
           columns: mergedColumns,
+          columnWidths,
           rowList,
+          getRowHeight,
           sortingKey: sortedInfo?.columnKey,
           onClickRow,
-          hoveredRowIndex: !markHoverRow ? -1 : hoveredRowIndex,
-          onMouseEnterCell: !markHoverRow
-            ? undefined
-            : (ctx) => {
-                setHoveredRowIndex(ctx.rowIndex);
-              },
           getCellClassName,
         }}
-        height={tableHeight}
-        width={tableWidth}
-        onScroll={({ scrollLeft }: { scrollLeft: number }) => {
-          onScroll({ scrollLeft });
+        computeItemKey={(rowIndex, record) =>
+          getRowKey?.(record, rowIndex) ?? rowIndex
+        }
+        defaultItemHeight={ROW_HEIGHT}
+        itemContent={renderTableRow}
+        onScroll={(event) => {
+          onScroll({ scrollLeft: event.currentTarget.scrollLeft });
         }}
-      >
-        {TableCellRenderer}
-      </VGrid>
+      />
     );
   };
-
-  const renderTableBody = useCallback(
-    (...args: Parameters<typeof renderVirtualList>) => {
-      if (!markHoverRow) return renderVirtualList(...args);
-
-      return (
-        <div
-          className="am-table-vgrid-wrapper"
-          onMouseLeave={onLeaveTableBodyWrapper}
-        >
-          {renderVirtualList(...args)}
-        </div>
-      );
-    },
-    [markHoverRow, onLeaveTableBodyWrapper, renderVirtualList]
-  );
 
   const renderEmpty = useCallback(
     () => <TableBodyEmpty isLoading={isLoading} />,
@@ -440,19 +390,16 @@ export function VirtualTable<RecordType extends object>({
   }, [isDesktop]);
 
   return (
-    <ConfigProvider renderEmpty={renderEmpty}>
+    <ConfigProvider renderEmpty={renderEmpty} spin={SPIN_CONFIG}>
       <ResizeObserver
         onResize={({ width }) => {
-          setTableWidth((e) => {
-            if (isDesktop) {
-              if (e && !onResize.current) {
-                return e;
-              }
-              onResize.current = false;
-              return width;
-            }
-            return width;
-          });
+          if (!isDesktop) {
+            setTableWidth(width);
+            return;
+          }
+          const forceResize = onResize.current;
+          onResize.current = false;
+          setTableWidth((e) => (e && !forceResize ? e : width));
         }}
       >
         <Table<RecordType>
@@ -467,6 +414,10 @@ export function VirtualTable<RecordType extends object>({
                   props.className
                 )
           }
+          classNames={{
+            section: 'am-virtual-table-section',
+            header: { wrapper: 'am-virtual-table-thead' },
+          }}
           columns={mergedColumns}
           pagination={false}
           showHeader={!!props?.dataSource?.length}
@@ -474,7 +425,7 @@ export function VirtualTable<RecordType extends object>({
             header: {
               cell: TableHeadCell,
             },
-            body: !markHoverRow ? renderVirtualList : renderTableBody,
+            body: renderVirtualList,
           }}
         />
       </ResizeObserver>

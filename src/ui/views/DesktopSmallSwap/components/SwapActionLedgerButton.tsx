@@ -4,10 +4,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 // import { BatchRevokeTaskType } from './useBatchRevokeTask';
 import { useLedgerStatus } from '@/ui/component/ConnectStatus/useLedgerStatus';
-import { CommonAccount } from '@/ui/views/Approval/components/FooterBar/CommonAccount';
 import { EVENTS, WALLET_BRAND_CONTENT } from '@/constant';
-import { ReactComponent as LedgerPressSVG } from '@/ui/assets/ledger/press.svg';
-import { Dots } from '@/ui/views/Approval/components/Popup/Dots';
 import eventBus from '@/eventBus';
 import {
   isLedgerConnectionRecoverableError,
@@ -27,8 +24,8 @@ const buttonBaseClass = clsx(
 
 const buttonGhostClass = clsx(
   buttonBaseClass,
-  'border-blue-light text-blue-light',
-  'hover:bg-[#8697FF1A] active:bg-[#0000001A]'
+  'border-r-blue-default text-r-blue-default',
+  'hover:bg-r-blue-light-1 active:bg-r-neutral-black/10'
 );
 
 const ledgerButtonClass = clsx(
@@ -47,6 +44,7 @@ export const SwapActionLedgerButton: React.FC<{
   const { t } = useTranslation();
   const { status } = useLedgerStatus();
   const currentApprovalIndex = task.currentTaskIndex;
+  const { pause, addTask, currentApprovalRef } = task;
   const totalApprovals = task?.list?.length || 1;
   const [
     visibleLedgerConnectModal,
@@ -61,10 +59,10 @@ export const SwapActionLedgerButton: React.FC<{
         isLedgerConnectionRecoverableError(message)
       ) {
         setVisibleLedgerConnectModal(true);
-        task.pause();
+        pause();
 
         if (!isLedgerDisconnectedError(message)) {
-          task.addTask(task.currentApprovalRef.current!, 1);
+          addTask(currentApprovalRef.current!, 1);
         }
       }
     };
@@ -74,7 +72,7 @@ export const SwapActionLedgerButton: React.FC<{
     return () => {
       eventBus.removeEventListener(EVENTS.COMMON_HARDWARE.REJECTED, listener);
     };
-  }, [task.addTask]);
+  }, [addTask, pause, currentApprovalRef]);
 
   React.useEffect(() => {
     if (task.status === 'active' && status === 'DISCONNECTED') {
@@ -87,7 +85,7 @@ export const SwapActionLedgerButton: React.FC<{
       <Modal
         className="confirm-revoke-modal ledger-modal"
         width={400}
-        visible={visibleLedgerConnectModal}
+        open={visibleLedgerConnectModal}
         onCancel={() => setVisibleLedgerConnectModal(false)}
         title={t('page.dashboard.hd.ledgerIsDisconnected')}
         zIndex={10000}

@@ -1,3 +1,4 @@
+import { isOneKeyDisconnectError } from '@/ui/utils/onekey';
 import BigNumber from 'bignumber.js';
 import { intToHex } from '@/ui/utils/number';
 import { findChain, isTestnet } from '@/utils/chain';
@@ -11,6 +12,7 @@ import {
   explainGas,
   getGasTokenBalance,
   getPendingTxs,
+  resolveTempoProtocolFallbackGasToken,
 } from '@/utils/transaction';
 
 import {
@@ -30,7 +32,6 @@ import { getTimeSpan } from '@/ui/utils/time';
 import {
   ALIAS_ADDRESS,
   CAN_ESTIMATE_L1_FEE_CHAINS,
-  CHAINS_ENUM,
   INTERNAL_REQUEST_ORIGIN,
   SUPPORT_1559_KEYRING_TYPE,
 } from 'consts';
@@ -50,7 +51,6 @@ import type { WalletControllerType } from '@/ui/utils';
 import type {
   PreparedContext,
   CalcItem,
-  RetryInfo,
   SendOptions,
   GasSelectionOptions,
   SecurityResult,
@@ -70,6 +70,7 @@ import {
   toTempoCallsTx,
   TxWithTempoExtras,
 } from '@/utils/tempo';
+import { resolveInternalPendingScope } from '@/utils/preExecScope';
 
 const pickTempoTxFields = (tx: TxWithTempoExtras<Tx>) => ({
   type: tx.type,
@@ -539,6 +540,12 @@ export class SignatureSteps {
     } = params;
     const chainId = txs[0].chainId;
     const chain = findChain({ id: chainId })!;
+    // The local txs the batch's nonce and pre-exec pending list follow.
+    const pendingTxScope = resolveInternalPendingScope({
+      ga: config?.ga,
+      isSpeedUp: (txs[0] as any)?.isSpeedUp,
+      isCancel: (txs[0] as any)?.isCancel,
+    });
     const customGasPrice = computeCustomGasPrice({
       txs,
       flags: gasSelection?.flags,
@@ -580,17 +587,23 @@ export class SignatureSteps {
       wallet.getRecommendNonce({
         from: account.address,
         chainId: chain.id,
+        scope: pendingTxScope,
       }),
     ]);
 
-    const nativeTokenBalance = gasTokenBalanceInfo.rawBalance;
-    const gasToken = gasTokenBalanceInfo.token;
+    // Reassigned after gas estimation when the Tempo protocol fallback (OUSD)
+    // is the token the chain will actually charge.
+    let nativeTokenBalance = gasTokenBalanceInfo.rawBalance;
+    let gasToken = gasTokenBalanceInfo.token;
     const gasTokenDecimals = gasToken.decimals || 18;
     const checkTxValueInBalance = !isTempoChain(chain.serverId);
-    const tempoPreferredFeeTokenId = isTempoChain(chain.serverId)
+    const txFeeToken = isTempoChain(chain.serverId)
       ? (((txs[0] as unknown) as TxWithTempoExtras<Tx>)?.feeToken as
           | string
-          | undefined) || gasToken.tokenId
+          | undefined)
+      : undefined;
+    let tempoPreferredFeeTokenId = isTempoChain(chain.serverId)
+      ? txFeeToken || gasToken.tokenId
       : undefined;
 
     const noCustomRPC = !hasCustomChainRPC;
@@ -630,11 +643,14 @@ export class SignatureSteps {
       }) as Tx;
     });
 
+    // Pending txs before the batch's first nonce simulate ahead of it; with a
+    // preset nonce that is the caller's nonce, not the recommended one.
     const pending_tx_list_promise = getPendingTxs({
-      recommendNonce: baseRecommendNonce,
+      recommendNonce: tempTxs[0]?.nonce || baseRecommendNonce,
       wallet,
       address: account.address,
       chainId: txs[0].chainId,
+      scope: pendingTxScope,
     });
 
     const preExecProcess = async (index: number) => {
@@ -736,6 +752,28 @@ export class SignatureSteps {
 
     if (config?.onPreExecChange && txsCalc.length) {
       config?.onPreExecChange(txsCalc[txsCalc.length - 1].preExecResult);
+    }
+
+    if (isTempoChain(chain.serverId) && txsCalc.length) {
+      // One token has to cover the whole batch for the check below, so pick
+      // the fallback token against the summed max gas cost.
+      const chargedGasToken = await resolveTempoProtocolFallbackGasToken({
+        wallet,
+        address: account.address,
+        chainId: chain.id,
+        gasTokenBalance: gasTokenBalanceInfo,
+        txFeeToken,
+        maxGasCostRawAmount: txsCalc.reduce(
+          (sum, item) =>
+            sum.plus(new BigNumber(item.gasCost.maxGasCostRawAmount || 0)),
+          new BigNumber(0)
+        ),
+      });
+      if (chargedGasToken !== gasTokenBalanceInfo) {
+        nativeTokenBalance = chargedGasToken.rawBalance;
+        gasToken = chargedGasToken.token;
+        tempoPreferredFeeTokenId = txFeeToken || gasToken.tokenId;
+      }
     }
 
     const gaslessTask = computeGasless({
@@ -1047,6 +1085,9 @@ export class SignatureSteps {
 
     try {
       const txHashes: { txHash: string }[] = [];
+      // The first tx sent again in this retry takes the retry nonce and the
+      // ones after it follow in order, so no two share a nonce.
+      let firstRetryIndex: number | null = null;
       for (; i < txsCalc.length; i++) {
         if (shouldPause?.(i, txHashes.length)) {
           return {
@@ -1061,12 +1102,19 @@ export class SignatureSteps {
         let tx = txsCalc[i].tx;
         if (isRetry) {
           tx = retryTxs[i];
+          if (firstRetryIndex === null) {
+            firstRetryIndex = i;
+          }
 
           const retryType = await getRetryTxType();
           switch (retryType) {
             case 'nonce': {
               const recommendNonce = await getRetryTxRecommendNonce();
-              tx.nonce = recommendNonce;
+              tx.nonce = intToHex(
+                new BigNumber(recommendNonce)
+                  .plus(i - firstRetryIndex)
+                  .toNumber()
+              );
               break;
             }
 
@@ -1123,7 +1171,7 @@ export class SignatureSteps {
         !(
           isLedgerLockError(msg) ||
           isLedgerConnectionRecoverableError(msg) ||
-          msg === 'No OneKey Device found'
+          isOneKeyDisconnectError(e)
         )
       ) {
         try {
@@ -1131,6 +1179,11 @@ export class SignatureSteps {
             from: tx.from,
             chainId: tx.chainId,
             nonce: tx.nonce,
+            scope: resolveInternalPendingScope({
+              ga: options?.ga,
+              isSpeedUp: (tx as any)?.isSpeedUp,
+              isCancel: (tx as any)?.isCancel,
+            }),
           });
         } catch (error) {
           console.error(

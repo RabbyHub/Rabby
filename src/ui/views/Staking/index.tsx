@@ -7,7 +7,7 @@ import React, {
 } from 'react';
 import { Button, Input, Switch, message } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 
 import { PageHeader } from '@/ui/component';
 import { useDebouncedValue } from '@/ui/hooks/useDebounceValue';
@@ -29,7 +29,7 @@ import {
 import { useStakingFilters } from './hooks/useStakingFilters';
 import { useStakingPools } from './hooks/useStakingPools';
 import type { StakingFilterItem, StakingProtocol } from './types';
-import './style.less';
+import './style.css';
 
 const PAGE_LIMIT = 50;
 type StakingRouteState = {
@@ -85,13 +85,14 @@ const setNullableQueryParam = (
 
 const Staking = () => {
   const { t } = useTranslation();
-  const history = useHistory<StakingRouteState | undefined>();
+  const navigate = useNavigate();
+  const location = useLocation();
   const account = useRabbySelector((state) => state.account.currentAccount);
   const initialQueryStateRef = useRef<StakingQueryState>();
   if (!initialQueryStateRef.current) {
     initialQueryStateRef.current = getStakingQueryState(
-      history.location.search,
-      history.location.state
+      location.search,
+      location.state
     );
   }
   const initialQueryState = initialQueryStateRef.current!;
@@ -152,7 +153,7 @@ const Staking = () => {
     [filters?.chains]
   );
 
-  const pools = poolList?.pools || [];
+  const pools = useMemo(() => poolList?.pools || [], [poolList?.pools]);
   const protocolHoldingMap = useMemo(
     () =>
       pools.reduce<Record<string, boolean>>((result, pool) => {
@@ -179,7 +180,7 @@ const Staking = () => {
   }, [filtersError, poolsError, t]);
 
   useEffect(() => {
-    const params = new URLSearchParams(history.location.search);
+    const params = new URLSearchParams(location.search);
 
     setNullableQueryParam(params, STAKING_QUERY_KEYS.search, search);
     setNullableQueryParam(params, STAKING_QUERY_KEYS.chainId, chainId);
@@ -193,26 +194,37 @@ const Staking = () => {
 
     const nextSearchString = params.toString();
     const nextSearch = nextSearchString ? `?${nextSearchString}` : '';
-    const currentState = (history.location.state || {}) as StakingRouteState;
+    const currentState = (location.state || {}) as StakingRouteState;
     const currentHoldingState = !!currentState.stakingMyHoldingOnly;
 
     if (
-      history.location.search === nextSearch &&
+      location.search === nextSearch &&
       currentHoldingState === myHoldingOnly
     ) {
       return;
     }
 
-    history.replace({
-      pathname: history.location.pathname,
-      search: nextSearch,
-      hash: history.location.hash,
-      state: {
-        ...currentState,
-        stakingMyHoldingOnly: myHoldingOnly,
-      },
-    });
-  }, [chainId, history, myHoldingOnly, protocolId, search]);
+    navigate(
+      { pathname: location.pathname, search: nextSearch, hash: location.hash },
+      {
+        replace: true,
+        state: {
+          ...currentState,
+          stakingMyHoldingOnly: myHoldingOnly,
+        },
+      }
+    );
+  }, [
+    chainId,
+    navigate,
+    myHoldingOnly,
+    protocolId,
+    search,
+    location.hash,
+    location.pathname,
+    location.search,
+    location.state,
+  ]);
 
   const handleMyHoldingOnlyChange = useCallback((checked: boolean) => {
     setMyHoldingOnly(checked);
@@ -222,8 +234,8 @@ const Staking = () => {
     <div className="staking-list-page min-h-screen bg-r-neutral-bg2 text-r-neutral-title1">
       <PageHeader
         fixed
-        contentClassName="staking-page-header"
-        wrapperClassName="staking-page-header-wrap"
+        contentClassName="h-[60px] mb-0"
+        wrapperClassName="bg-r-neutral-bg2"
         forceShowBack
         isShowAccount
       >
@@ -242,6 +254,12 @@ const Staking = () => {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           allowClear
+          classNames={{
+            root: 'staking-search-root',
+            input: 'staking-search-input',
+            prefix: 'text-r-neutral-foot',
+            clear: 'text-r-neutral-foot',
+          }}
         />
 
         <div className="mt-[12px] flex h-[32px] items-center justify-between">
@@ -286,6 +304,7 @@ const Staking = () => {
             <Switch
               size="small"
               className="staking-holding-switch"
+              classNames={{ indicator: 'staking-holding-switch-handle' }}
               checked={myHoldingOnly}
               disabled={!account?.address}
               onChange={handleMyHoldingOnlyChange}

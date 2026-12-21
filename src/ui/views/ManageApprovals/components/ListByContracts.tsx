@@ -1,23 +1,56 @@
 import React from 'react';
-import { Spin } from 'antd';
+import { useTranslation } from 'react-i18next';
 
+import type { ContractApprovalItem } from '@/utils/approval';
 import {
   parseApprovalSpenderSelection,
   useApprovalsPage,
 } from '../hooks/useManageApprovalsPage';
 import { ApprovalCard } from './ApprovalCard';
+import { ApprovalCardList } from './ApprovalCardList';
 import { EmptyState } from './EmptyState';
 import { SkeletonLoading } from './SkeletonLoading';
-import { useTranslation } from 'react-i18next';
 
-export const ListByContracts: React.FC = () => {
+const ContractCard = React.memo(
+  ({
+    contract,
+    selected,
+    partial,
+    onToggle,
+    onOpenDetail,
+  }: {
+    contract: ContractApprovalItem;
+    selected: boolean;
+    partial: boolean;
+    onToggle: (contract: ContractApprovalItem) => void;
+    onOpenDetail: (contract: ContractApprovalItem) => void;
+  }) => (
+    <ApprovalCard
+      selected={selected}
+      partial={partial}
+      title={contract.name}
+      logoUrl={contract.logo_url}
+      chainServerId={contract.chain}
+      count={contract.list.length}
+      riskyText={
+        ['danger', 'warning'].includes(contract.risk_level)
+          ? contract.risk_alert
+          : undefined
+      }
+      selectedBackground={selected || partial}
+      onToggle={() => onToggle(contract)}
+      onOpenDetail={() => onOpenDetail(contract)}
+    />
+  )
+);
+
+export const ListByContracts: React.FC<{
+  scrollParent: HTMLElement | null;
+}> = ({ scrollParent }) => {
   const {
     isLoading,
     displaySortedContractList,
     contractRevokeMap,
-    contractEmptyStatus,
-    searchKw,
-    setSearchKw,
     toggleContractSelection,
     openContractDetail,
   } = useApprovalsPage();
@@ -31,45 +64,32 @@ export const ListByContracts: React.FC = () => {
   if (!displaySortedContractList.length) {
     return (
       <EmptyState
-        text={
-          contractEmptyStatus === 'none'
-            ? t('page.manageApprovals.ListByContracts.noApprovals')
-            : t('page.manageApprovals.ListByContracts.notMatched')
-        }
-        onReset={searchKw ? () => setSearchKw('') : undefined}
+        text={t('page.manageApprovals.ListByContracts.noApprovals')}
       />
     );
   }
 
   return (
-    <div className="flex flex-col gap-[8px] pb-[16px]">
-      {displaySortedContractList.map((contract) => {
-        const selection = parseApprovalSpenderSelection(contract, 'contract', {
-          curAllSelectedMap: contractRevokeMap,
-        });
-
+    <ApprovalCardList
+      scrollParent={scrollParent}
+      items={displaySortedContractList}
+      itemKey={(contract) => `${contract.chain}-${contract.id}`}
+      renderItem={(contract) => {
+        const selection = parseApprovalSpenderSelection(
+          contract,
+          'contract',
+          contractRevokeMap
+        );
         return (
-          <ApprovalCard
-            key={`${contract.chain}-${contract.id}`}
+          <ContractCard
+            contract={contract}
             selected={selection.isSelectedAll}
             partial={selection.isSelectedPartial}
-            title={contract.name}
-            logoUrl={contract.logo_url}
-            chainServerId={contract.chain}
-            count={contract.list.length}
-            riskyText={
-              ['danger', 'warning'].includes(contract.risk_level)
-                ? contract.risk_alert
-                : undefined
-            }
-            selectedBackground={
-              selection.isSelectedAll || selection.isSelectedPartial
-            }
-            onToggle={() => toggleContractSelection(contract)}
-            onOpenDetail={() => openContractDetail(contract)}
+            onToggle={toggleContractSelection}
+            onOpenDetail={openContractDetail}
           />
         );
-      })}
-    </div>
+      }}
+    />
   );
 };

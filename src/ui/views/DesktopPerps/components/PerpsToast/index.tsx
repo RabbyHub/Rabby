@@ -5,7 +5,7 @@ import { ReactComponent as IconSuccess } from '@/ui/assets/perps/toast-success.s
 import { ReactComponent as IconError } from '@/ui/assets/perps/toast-error.svg';
 import { ReactComponent as IconInfo } from '@/ui/assets/perps/toast-info.svg';
 import { ReactComponent as IconClose } from '@/ui/assets/perps/toast-close.svg';
-import './style.less';
+import './style.css';
 
 export type PerpsToastType = 'success' | 'error' | 'info';
 

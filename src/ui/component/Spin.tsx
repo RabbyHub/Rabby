@@ -7,6 +7,8 @@ interface SpinProps {
   children?: ReactNode;
   spinning?: boolean;
   className?: string;
+  /** Class for the element that wraps the children. */
+  containerClassName?: string;
   iconClassName?: string;
   size?: AntdSpinProps['size'];
 }
@@ -15,6 +17,7 @@ export default ({
   children,
   spinning = true,
   className,
+  containerClassName,
   size = 'default',
   iconClassName,
 }: SpinProps) => {
@@ -35,7 +38,7 @@ export default ({
         />
       }
       spinning={spinning}
-      wrapperClassName={className}
+      classNames={{ root: className, container: containerClassName }}
       size={size}
     >
       {children}

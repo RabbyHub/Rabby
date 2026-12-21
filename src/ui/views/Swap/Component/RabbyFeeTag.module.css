@@ -1,0 +1,55 @@
+.globalActive :global(.rabby-fee-discount-popover) {
+  & .popoverContainer {
+    border-radius: 8px;
+    backdrop-filter: blur(8.718px);
+  }
+  & .popoverContainer {
+    width: 240px;
+    border: 0.5px solid var(--r-neutral-line);
+    border-radius: 8px;
+    background: rgba(var(--r-neutral-bg-1-rgb), 0.9);
+    box-shadow: 0 13px 15px rgba(0, 0, 0, 0.05), 0 4px 6.5px rgba(0, 0, 0, 0.05);
+  }
+  /* Arrow centered 23px in from the bubble's right edge. */
+  &:global(.ant-popover-placement-topRight) .popoverArrow {
+    right: calc(23px - var(--ant-size-popup-arrow) / 2);
+    bottom: 1px;
+  }
+  & .popoverArrow {
+    --ant-tooltip-arrow-background-color: rgba(var(--r-neutral-bg-1-rgb), 0.9);
+
+    &::after {
+      border-right: 0.5px solid var(--r-neutral-line);
+      border-bottom: 0.5px solid var(--r-neutral-line);
+    }
+  }
+}
+
+.feeTag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 1px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--r-green-default);
+  color: var(--r-neutral-title-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+  cursor: pointer;
+
+  &:global(.half) {
+    background: transparent;
+    color: var(--r-green-default);
+    box-shadow: inset 0 0 0 1px var(--r-green-default);
+  }
+
+  & img,
+  & svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+}

@@ -1,7 +1,6 @@
 import { CustomTestnetToken } from '@/background/service/customTestnet';
 import IconUnknown from '@/ui/assets/token-default.svg';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { useRabbySelector } from '@/ui/store';
 import IconNoFind from 'ui/assets/tokenDetail/IconNoFind.svg';
 import { findChain } from '@/utils/chain';
@@ -10,25 +9,20 @@ import clsx from 'clsx';
 import { Image } from 'antd';
 import React, { useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ReactComponent as RcIconExternal } from 'ui/assets/icon-share-currentcolor.svg';
 import { Copy } from 'ui/component';
 import {
-  ellipsisOverflowedText,
   getUITypeName,
   openInTab,
   splitNumberByStep,
   useCommonPopupView,
   useWallet,
 } from 'ui/utils';
-import { CustomizedButton } from './CustomizedButton';
-import './style.less';
+import './style.css';
 import { getAddressScanLink } from '@/utils';
 import { BlockedTopTips } from '@/ui/views/Dashboard/components/TokenDetailPopup/BlockedTopTips';
-import { TokenCharts } from '@/ui/component/TokenChart';
 import { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
-import TokenChainAndContract from '@/ui/views/Dashboard/components/TokenDetailPopup/TokenInfo';
-import { CustomizedSwitch } from '@/ui/views/Dashboard/components/TokenDetailPopup/CustomizedButton';
 
 const PAGE_COUNT = 10;
 const ellipsis = (text: string) => {
@@ -74,22 +68,24 @@ export const CustomTestnetTokenDetail = ({
   const isNativeToken = !/^0x.{40}$/.test(token.id);
   const { setVisible } = useCommonPopupView();
 
-  const history = useHistory();
+  const navigate = useNavigate();
   const goToSend = useCallback(() => {
     setVisible(false);
     onClose?.();
-    history.push(
+    navigate(
       `/send-token?rbisource=tokendetail&token=${chain?.serverId}:${token?.id}`
     );
-  }, [history, token]);
+  }, [navigate, token, chain?.serverId, onClose, setVisible]);
 
   const goToReceive = useCallback(() => {
     setVisible(false);
     onClose?.();
-    history.push(
-      `/receive?rbisource=tokendetail&chain=${chain?.enum}&token=${token?.symbol}`
+    navigate(
+      `/receive?rbisource=tokendetail&chain=${
+        chain?.enum
+      }&token=${encodeURIComponent(token?.symbol ?? '')}`
     );
-  }, [history, token]);
+  }, [navigate, token, chain?.enum, onClose, setVisible]);
 
   const customizeHasNotAdd = useMemo(() => !isNativeToken && !isAdded, [
     isNativeToken,
@@ -108,15 +104,15 @@ export const CustomTestnetTokenDetail = ({
                 fallback={IconUnknown}
                 preview={false}
               />
-              <TooltipWithMagnetArrow
+              <Tooltip
                 title={chain?.name}
-                className="rectangle w-[max-content]"
+                classNames={{ root: 'w-[max-content]' }}
               >
                 <img
                   className="w-14 h-14 absolute right-[-2px] bottom-[-2px] rounded-full"
                   src={chain?.logo || IconUnknown}
                 />
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             </div>
 
             <div className="token-symbol ml-8" title={token.symbol}>
@@ -236,7 +232,7 @@ export const CustomTestnetTokenDetail = ({
         <div className="token-txs-history flex flex-col">
           <div className="token-txs-history__empty bg-r-neutral-card-1 rounded-[8px] pt-[30px] pb-[30px]">
             <img className="no-data" src="./images/nodata-tx.png" />
-            <p className="text-14 text-gray-content mt-12">
+            <p className="text-14 text-r-neutral-foot mt-12">
               {t('page.dashboard.tokenDetail.noTransactions')}
             </p>
           </div>
@@ -261,7 +257,7 @@ export const CustomTestnetTokenDetail = ({
       ) : (
         <div className="flex flex-row justify-between J_buttons_area relative height-[70px] px-20 py-14 ">
           <Tooltip
-            overlayClassName="rectangle token_swap__tooltip"
+            classNames={{ root: 'token_swap__tooltip' }}
             placement="topLeft"
             title={t('page.dashboard.tokenDetail.notSupported')}
           >
@@ -273,7 +269,6 @@ export const CustomTestnetTokenDetail = ({
               style={{
                 width: 114,
                 height: 40,
-                lineHeight: '16px',
               }}
             >
               {t('page.dashboard.tokenDetail.swap')}

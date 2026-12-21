@@ -1,5 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
-import styled from 'styled-components';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chain } from 'background/service/openapi';
 import { Result } from '@rabby-wallet/rabby-security-engine';
@@ -11,46 +10,13 @@ import ViewMore from '../Actions/components/ViewMore';
 import { ProtocolListItem } from '../Actions/components/ProtocolListItem';
 import { SecurityListItem } from '../Actions/components/SecurityListItem';
 import IconQuestionMark from 'ui/assets/sign/tx/question-mark.svg';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
+import { Tooltip } from 'antd';
 import { isSameAddress } from '@/ui/utils';
 import { SubCol, SubRow, SubTable } from '../Actions/components/SubTable';
 import { ContractRequireData } from '@rabby-wallet/rabby-action';
-
-const Wrapper = styled.div`
-  .contract-call-header {
-    border-bottom: 1px solid #ededed;
-    padding-bottom: 15px;
-    .alert {
-      display: flex;
-      margin-bottom: 9px;
-      align-items: center;
-      font-weight: 500;
-      font-size: 12px;
-      line-height: 14px;
-      color: #333333;
-      .icon-alert {
-        margin-right: 6px;
-        width: 15px;
-      }
-    }
-  }
-  .header {
-    margin-top: 15px;
-  }
-  .icon-edit-alias {
-    width: 13px;
-    height: 13px;
-    cursor: pointer;
-  }
-  .icon-scam-token {
-    margin-left: 4px;
-    width: 13px;
-  }
-  .icon-fake-token {
-    margin-left: 4px;
-    width: 13px;
-  }
-`;
+import styles from './ContractCall.module.css';
+import { APPROVAL_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const ContractCall = ({
   requireData,
@@ -82,7 +48,7 @@ const ContractCall = ({
         item.chainId === chain.serverId &&
         isSameAddress(item.address, requireData.id)
     );
-  }, [contractWhitelist, requireData]);
+  }, [contractWhitelist, requireData, chain.serverId]);
 
   const engineResultMap = useMemo(() => {
     const map: Record<string, Result> = {};
@@ -93,7 +59,7 @@ const ContractCall = ({
   }, [engineResults]);
 
   return (
-    <Wrapper>
+    <div className={styles.wrapper}>
       <Table>
         <Col>
           <Row isTitle itemsCenter>
@@ -161,9 +127,10 @@ const ContractCall = ({
               <span className="break-all" title={operation || '-'}>
                 {operation || '-'}
               </span>
-              <TooltipWithMagnetArrow
-                inApproval
-                overlayClassName="rectangle w-[max-content]"
+              <Tooltip
+                getPopupContainer={getParentPopupContainer}
+                align={APPROVAL_TOOLTIP_ALIGN}
+                classNames={{ root: 'w-[max-content]' }}
                 title={
                   operation
                     ? t('page.signTypedData.contractCall.operationDecoded')
@@ -171,12 +138,12 @@ const ContractCall = ({
                 }
               >
                 <img src={IconQuestionMark} className="w-12 ml-6" />
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             </div>
           </Row>
         </Col>
       </Table>
-    </Wrapper>
+    </div>
   );
 };
 

@@ -6,56 +6,18 @@ import { TokenWithChain } from '@/ui/component';
 import { ReactComponent as RcIconGasCC } from '@/ui/assets/swap/gas-cc.svg';
 import { ReactComponent as RCIconDurationCC } from '@/ui/assets/bridge/durationCC.svg';
 import clsx from 'clsx';
-import { TooltipWithMagnetArrow } from '@/ui/component/Tooltip/TooltipWithMagnetArrow';
 import { TokenItem } from '@/background/service/openapi';
 import { formatTokenAmount, formatUsdValue } from '@/ui/utils';
 import BigNumber from 'bignumber.js';
 import { SelectedBridgeQuote, useSetQuoteVisible } from '../hooks';
 import { Tooltip } from 'antd';
-import styled from 'styled-components';
 import { bridgeQuoteEstimatedValueBn } from '../utils/bridgeQuote';
 import {
   formatBridgeDuration,
   getBridgeDurationColor,
 } from '../utils/duration';
-
-const ItemWrapper = styled.div`
-  --quote-border-width: 1px;
-  position: relative;
-
-  &.bridge-quote-compact {
-    border: none;
-    border-radius: 8px;
-    background: var(--r-neutral-card-1, #fff);
-    box-shadow: none;
-
-    &::after {
-      border-radius: 8px;
-    }
-
-    &:hover:not(.active)::after,
-    &.active::after {
-      position: absolute;
-      z-index: 2;
-      content: '';
-      border: var(--quote-border-width) solid var(--r-blue-default, #7084ff);
-      pointer-events: none;
-    }
-
-    &:hover:not(.active)::after {
-      inset: calc(0px - var(--quote-border-width)) 0;
-    }
-
-    &.active {
-      border: var(--quote-border-width) solid transparent;
-      background: var(--r-blue-light-1, #eef1ff);
-
-      &::after {
-        inset: calc(0px - var(--quote-border-width));
-      }
-    }
-  }
-`;
+import styles from './BridgeQuoteItem.module.css';
+import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 interface QuoteItemProps extends SelectedBridgeQuote {
   payAmount: string;
@@ -132,15 +94,16 @@ export const BridgeQuoteItem = (props: QuoteItemProps) => {
   };
   return (
     <Tooltip
-      overlayClassName="rectangle w-[max-content]"
+      classNames={{ root: 'w-[max-content]' }}
       placement="top"
       title={'Insufficient balance'}
-      visible={props.inSufficient && !props.onlyShow ? undefined : false}
-      align={{ offset: [0, 30] }}
-      arrowPointAtCenter
+      open={props.inSufficient && !props.onlyShow ? undefined : false}
+      align={{ offset: [0, 22] }}
+      arrow={{ pointAtCenter: true }}
     >
-      <ItemWrapper
+      <div
         className={clsx(
+          styles.itemWrapper,
           props.onlyShow
             ? 'flex h-auto flex-col gap-12 bg-transparent'
             : props.inSufficient
@@ -174,13 +137,13 @@ export const BridgeQuoteItem = (props: QuoteItemProps) => {
             >
               {props.aggregator.name}
             </span>
-            <TooltipWithMagnetArrow
+            <Tooltip
               title={t('page.bridge.via-bridge', {
                 bridge: props.bridge.name,
               })}
-              className="rectangle w-max"
-              arrowPointAtCenter
-              visible={props.onlyShow ? undefined : false}
+              classNames={{ root: 'w-max' }}
+              arrow={{ pointAtCenter: true }}
+              open={props.onlyShow ? undefined : false}
             >
               <span
                 className={clsx(
@@ -193,20 +156,21 @@ export const BridgeQuoteItem = (props: QuoteItemProps) => {
                   bridge: props.bridge.name,
                 })}
               </span>
-            </TooltipWithMagnetArrow>
+            </Tooltip>
             {/* {props.shouldApproveToken &&  */}
             {props.shouldApproveToken && (
-              <TooltipWithMagnetArrow
-                overlayClassName="rectangle w-[max-content]"
+              <Tooltip
+                getPopupContainer={getParentPopupContainer}
+                classNames={{ root: 'w-[max-content]' }}
                 title={t('page.bridge.need-to-approve-token-before-bridge')}
-                arrowPointAtCenter
+                arrow={{ pointAtCenter: true }}
                 placement="top"
               >
                 <img
                   src={ImgLock}
                   className={props.onlyShow ? 'h-16 w-16' : 'h-14 w-14'}
                 />
-              </TooltipWithMagnetArrow>
+              </Tooltip>
             )}
           </div>
 
@@ -297,7 +261,7 @@ export const BridgeQuoteItem = (props: QuoteItemProps) => {
             {props.isBestQuote ? t('page.bridge.best') : diffPercent}
           </div>
         )}
-      </ItemWrapper>
+      </div>
     </Tooltip>
   );
 };

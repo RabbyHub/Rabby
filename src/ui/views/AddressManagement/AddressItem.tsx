@@ -26,10 +26,11 @@ import { useRabbyDispatch } from '@/ui/store';
 import IconCheck from 'ui/assets/check.svg';
 
 import { CopyChecked } from '@/ui/component/CopyChecked';
-import SkeletonInput from 'antd/lib/skeleton/Input';
+import SkeletonInput from 'antd/es/skeleton/Input';
 import { CommonSignal } from '@/ui/component/ConnectStatus/CommonSignal';
 import { useBrandIcon } from '@/ui/hooks/useBrandIcon';
 import { useHandleDeleteHdKeyringAndSimpleKeyringAccount } from '@/ui/hooks/useDeleteHdOrPrivateKeyringAddress';
+import styles from './AddressItem.module.css';
 
 export interface AddressItemProps {
   balance: number;
@@ -99,7 +100,7 @@ const AddressItem = memo(
     const canFastDeleteAccount = useMemo(
       // not privacy secret
       () => (onDelete ? true : isCurrentAccount ? false : true),
-      [type, onDelete]
+      [onDelete, isCurrentAccount]
     );
     const deleteAccount = async (e: React.MouseEvent<any>) => {
       e.stopPropagation();
@@ -158,7 +159,13 @@ const AddressItem = memo(
     });
 
     return (
-      <div className={clsx(className, 'rabby-address-item-container relative')}>
+      <div
+        className={clsx(
+          className,
+          styles.container,
+          'rabby-address-item-container relative'
+        )}
+      >
         {canFastDeleteAccount && (
           <div className="absolute icon-delete-container w-[20px] left-[-20px] h-full top-0 justify-center items-center">
             <RcIconDeleteAddress
@@ -170,13 +177,14 @@ const AddressItem = memo(
         )}
         <div
           className={clsx({
-            'bg-blue-light rounded-[8px] overflow-hidden': isCurrentAccount,
+            'bg-r-blue-default rounded-[8px] overflow-hidden': isCurrentAccount,
           })}
         >
           <div
             className={clsx(
+              styles.item,
               'rabby-address-item relative',
-              isCurrentAccount ? 'is-current bg-blue-light pr-0' : 'group',
+              isCurrentAccount ? 'is-current bg-r-blue-default pr-0' : 'group',
               !isCurrentAccount && (enableSwitch ? 'is-switch' : 'is-detail')
             )}
             onClick={enableSwitch ? onSwitchCurrentAccount : onClick}
@@ -191,14 +199,14 @@ const AddressItem = memo(
             )} */}
             <div
               className={clsx(
+                styles.left,
                 'rabby-address-item-left',
                 isCurrentAccount && 'w-[calc(100%-34px)] pr-0'
               )}
             >
               <Tooltip
-                overlayClassName="rectangle"
                 placement="topRight"
-                align={{ offset: [12, 5] }}
+                align={{ offset: [12, -3] }}
                 title={formatAddressTooltip(
                   type,
                   BRAND_ALIAN_TYPE_TEXT[brandName] || brandName
@@ -222,14 +230,14 @@ const AddressItem = memo(
                 </div>
               </Tooltip>
 
-              <div className={clsx('rabby-address-item-content ml-[12px]')}>
+              <div className={clsx(styles.content, 'ml-[12px]')}>
                 {
-                  <div className="rabby-address-item-title" ref={titleRef}>
+                  <div className={styles.title} ref={titleRef}>
                     {
                       <>
                         <div
                           className={clsx(
-                            'rabby-address-item-alias',
+                            styles.alias,
                             isCurrentAccount && 'text-white'
                           )}
                           title={alias}
@@ -263,7 +271,7 @@ const AddressItem = memo(
                     checkedClassName={clsx(
                       isCurrentAccount
                         ? 'text-r-neutral-title-2'
-                        : 'text-[#00C087]'
+                        : 'text-r-green-default'
                     )}
                   />
                   {!isCurrentAccount && (
@@ -291,7 +299,7 @@ const AddressItem = memo(
 
               {enableSwitch && !isCurrentAccount && (
                 <div className="rabby-address-item-extra flex justify-center items-center pr-[12px]">
-                  <div className="opacity-0 group-hover:opacity-100 w-[20px] h-[20px] rounded-full bg-blue-light flex items-center justify-center">
+                  <div className="opacity-0 group-hover:opacity-100 w-[20px] h-[20px] rounded-full bg-r-blue-default flex items-center justify-center">
                     <img src={IconCheck} className="w-[54%] icon icon-check" />
                   </div>
                 </div>
@@ -318,7 +326,8 @@ const AddressItem = memo(
             </div>
             <div
               className={clsx(
-                'rabby-address-item-arrow absolute h-full top-0 right-0 bottom-0 items-center justify-center',
+                styles.arrow,
+                'absolute h-full top-0 right-0 bottom-0 items-center justify-center',
                 isCurrentAccount ? 'w-[20px] mr-12' : 'w-[44px]'
               )}
               onClick={
@@ -334,7 +343,7 @@ const AddressItem = memo(
                 className={clsx(
                   isCurrentAccount
                     ? 'flex text-white'
-                    : 'text-blue-light hidden group-hover:flex'
+                    : 'text-r-blue-default hidden group-hover:flex'
                 )}
               >
                 <RcIconArrowRight />

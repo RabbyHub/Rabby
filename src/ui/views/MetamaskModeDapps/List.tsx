@@ -6,7 +6,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Empty, FallbackSiteLogo, PageHeader } from 'ui/component';
 import { useWallet } from 'ui/utils';
-import './style.less';
+import './style.css';
 
 const DappCard = (props: {
   data: ConnectedSite;

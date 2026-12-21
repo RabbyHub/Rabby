@@ -13,32 +13,47 @@ export const PerpsLoading = ({ active = true }: PerpsLoadingProps) => {
         <div className="flex flex-col gap-8">
           <Skeleton.Button
             active={active}
-            className="h-[32px] block rounded-[4px]"
+            classNames={{
+              root: 'h-[32px] block rounded-[4px]',
+              content: 'h-[32px] block rounded-[4px]',
+            }}
             style={{ width: 100 }}
           />
           <Skeleton.Button
             active={active}
-            className="h-[18px] block rounded-[4px]"
+            classNames={{
+              root: 'h-[18px] block rounded-[4px]',
+              content: 'h-[18px] block rounded-[4px]',
+            }}
             style={{ width: 100 }}
           />
         </div>
         <Skeleton.Button
           active={active}
-          className="h-[40px] block rounded-[8px]"
+          classNames={{
+            root: 'h-[40px] block rounded-[8px]',
+            content: 'h-[40px] block rounded-[8px]',
+          }}
           style={{ width: 120 }}
         />
       </div>
 
       <Skeleton.Button
         active={active}
-        className="h-[32px] w-full mt-12 block rounded-[8px]"
+        classNames={{
+          root: 'h-[32px] w-full mt-12 block rounded-[8px]',
+          content: 'h-[32px] w-full mt-12 block rounded-[8px]',
+        }}
       />
 
       {/* 持仓列表骨架 */}
       <div className="mt-20">
         <Skeleton.Button
           active={active}
-          className="h-[18px] mb-8 block rounded-[8px]"
+          classNames={{
+            root: 'h-[18px] mb-8 block rounded-[8px]',
+            content: 'h-[18px] mb-8 block rounded-[8px]',
+          }}
           style={{ width: 80 }}
         />
         <div className="flex flex-col gap-8">
@@ -52,12 +67,18 @@ export const PerpsLoading = ({ active = true }: PerpsLoadingProps) => {
                 <div className="flex flex-col gap-4">
                   <Skeleton.Button
                     active={active}
-                    className="h-[16px] block rounded-[8px]"
+                    classNames={{
+                      root: 'h-[16px] block rounded-[8px]',
+                      content: 'h-[16px] block rounded-[8px]',
+                    }}
                     style={{ width: 60 }}
                   />
                   <Skeleton.Button
                     active={active}
-                    className="h-[14px] block rounded-[8px]"
+                    classNames={{
+                      root: 'h-[14px] block rounded-[8px]',
+                      content: 'h-[14px] block rounded-[8px]',
+                    }}
                     style={{ width: 80 }}
                   />
                 </div>
@@ -65,12 +86,18 @@ export const PerpsLoading = ({ active = true }: PerpsLoadingProps) => {
               <div className="flex flex-col gap-4 items-end">
                 <Skeleton.Button
                   active={active}
-                  className="h-[16px] block rounded-[8px]"
+                  classNames={{
+                    root: 'h-[16px] block rounded-[8px]',
+                    content: 'h-[16px] block rounded-[8px]',
+                  }}
                   style={{ width: 80 }}
                 />
                 <Skeleton.Button
                   active={active}
-                  className="h-[14px] block rounded-[8px]"
+                  classNames={{
+                    root: 'h-[14px] block rounded-[8px]',
+                    content: 'h-[14px] block rounded-[8px]',
+                  }}
                   style={{ width: 60 }}
                 />
               </div>
@@ -84,12 +111,18 @@ export const PerpsLoading = ({ active = true }: PerpsLoadingProps) => {
         <div className="flex justify-between mb-8">
           <Skeleton.Button
             active={active}
-            className="h-[18px] block rounded-[8px]"
+            classNames={{
+              root: 'h-[18px] block rounded-[8px]',
+              content: 'h-[18px] block rounded-[8px]',
+            }}
             style={{ width: 60 }}
           />
           <Skeleton.Button
             active={active}
-            className="h-[18px] block rounded-[8px]"
+            classNames={{
+              root: 'h-[18px] block rounded-[8px]',
+              content: 'h-[18px] block rounded-[8px]',
+            }}
             style={{ width: 60 }}
           />
         </div>
@@ -102,12 +135,18 @@ export const PerpsLoading = ({ active = true }: PerpsLoadingProps) => {
                   <div className="flex flex-col gap-4">
                     <Skeleton.Button
                       active={active}
-                      className="h-[16px] block rounded-[8px]"
+                      classNames={{
+                        root: 'h-[16px] block rounded-[8px]',
+                        content: 'h-[16px] block rounded-[8px]',
+                      }}
                       style={{ width: 80 }}
                     />
                     <Skeleton.Button
                       active={active}
-                      className="h-[14px] block rounded-[8px]"
+                      classNames={{
+                        root: 'h-[14px] block rounded-[8px]',
+                        content: 'h-[14px] block rounded-[8px]',
+                      }}
                       style={{ width: 60 }}
                     />
                   </div>
@@ -115,12 +154,18 @@ export const PerpsLoading = ({ active = true }: PerpsLoadingProps) => {
                 <div className="flex flex-col gap-4 items-end">
                   <Skeleton.Button
                     active={active}
-                    className="h-[16px] block rounded-[8px]"
+                    classNames={{
+                      root: 'h-[16px] block rounded-[8px]',
+                      content: 'h-[16px] block rounded-[8px]',
+                    }}
                     style={{ width: 80 }}
                   />
                   <Skeleton.Button
                     active={active}
-                    className="h-[14px] block rounded-[8px]"
+                    classNames={{
+                      root: 'h-[14px] block rounded-[8px]',
+                      content: 'h-[14px] block rounded-[8px]',
+                    }}
                     style={{ width: 60 }}
                   />
                 </div>

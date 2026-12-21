@@ -11,7 +11,7 @@ import { Account } from 'background/service/preference';
 import clsx from 'clsx';
 import dayjs from 'dayjs';
 import { groupBy } from 'lodash';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { useGnosisSafeInfo } from '@/ui/hooks/useGnosisSafeInfo';
@@ -20,10 +20,10 @@ import { getTokenSymbol } from '@/ui/utils/token';
 import { findChain, findChainByID } from '@/utils/chain';
 import { LoadingOutlined } from '@ant-design/icons';
 import { SafeTransactionDataPartial } from '@safe-global/types-kit';
-import { useMemoizedFn, useRequest } from 'ahooks';
+import { useRequest, useMount } from 'ahooks';
 import { CHAINS_ENUM, INTERNAL_REQUEST_ORIGIN, KEYRING_CLASS } from 'consts';
 import { intToHex, toChecksumAddress } from '@ethereumjs/util';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { Virtuoso } from 'react-virtuoso';
 import IconUser from 'ui/assets/address-management.svg';
 import IconChecked from 'ui/assets/checked.svg';
@@ -55,13 +55,6 @@ interface TransactionConfirmationsProps {
   threshold: number;
   owners: string[];
 }
-
-export type ConfirmationProps = {
-  owner: string;
-  type: string;
-  hash: string;
-  signature: string | null;
-};
 
 const validateConfirmation = (
   txHash: string,
@@ -112,9 +105,9 @@ const TransactionConfirmations = ({
     const accounts = await wallet.getAllVisibleAccountsArray();
     setVisibleAccounts(accounts);
   };
-  useEffect(() => {
+  useMount(() => {
     init();
-  }, []);
+  });
   return (
     <div className="tx-confirm">
       <div className="tx-confirm__head">
@@ -151,7 +144,7 @@ const TransactionConfirmations = ({
               address={owner}
               className="text-13"
               nameClass="max-129 text-13"
-              addressClass="text-13"
+              addressClass="text-13 leading-[16px]"
               noNameClass="no-name"
             />
             {visibleAccounts.find((account) =>
@@ -365,6 +358,7 @@ const GnosisTransactionItem = ({
       gasPrice: Number(data.gasPrice),
       baseGas: data.baseGas,
       operation: data.operation,
+      safeTxHash: data.safeTxHash,
     };
     const tmpBuildAccount: Account = {
       address: safeInfo.owners[0],
@@ -393,13 +387,14 @@ const GnosisTransactionItem = ({
           isViewGnosisSafe: true,
         },
       ],
+      $ctx: { safeTxHash: data.safeTxHash },
     });
     if (UI_TYPE.isPop) {
       window.close();
     }
   };
 
-  const history = useHistory();
+  const navigate = useNavigate();
   const handleReplace = async (type: string) => {
     if (type === 'send') {
       const search = new URLSearchParams();
@@ -413,15 +408,17 @@ const GnosisTransactionItem = ({
       );
       if (UI_TYPE.isDesktop) {
         search.set('action', 'send');
-        history.replace(`/desktop/profile?${search.toString()}`);
+        navigate(`/desktop/profile?${search.toString()}`, { replace: true });
       } else {
-        history.replace({
-          pathname: '/send-token',
-          search: `?${search.toString()}`,
-          state: {
-            from: '/gnosis-queue',
-          },
-        });
+        navigate(
+          { pathname: '/send-token', search: `?${search.toString()}` },
+          {
+            replace: true,
+            state: {
+              from: '/gnosis-queue',
+            },
+          }
+        );
       }
     } else if (type === 'reject') {
       const params = {
@@ -445,9 +442,9 @@ const GnosisTransactionItem = ({
     }
   };
 
-  useEffect(() => {
+  useMount(() => {
     init();
-  }, []);
+  });
 
   const { getContainer } = usePopupContainer();
 
@@ -485,7 +482,6 @@ const GnosisTransactionItem = ({
         />
         <div className="queue-item__footer">
           <Tooltip
-            overlayClassName="rectangle"
             title={
               +data.nonce !== +safeInfo.nonce ? (
                 <Trans
@@ -561,7 +557,8 @@ export const GnosisTransactionQueueList = (props: {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadFaild, setIsLoadFaild] = useState(false);
   const [account] = useAccount();
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const { data: safeInfo, loading: isSafeInfoLoading } = useGnosisSafeInfo({
     address: account?.address,
@@ -686,10 +683,11 @@ export const GnosisTransactionQueueList = (props: {
       await wallet.execGnosisTransaction(account);
       setIsSubmitting(false);
       if (UI_TYPE.isDesktop) {
-        history.replace(
-          history.location.pathname.startsWith('/desktop/profile')
-            ? history.location.pathname
-            : '/desktop/profile'
+        navigate(
+          location.pathname.startsWith('/desktop/profile')
+            ? location.pathname
+            : '/desktop/profile',
+          { replace: true }
         );
       } else {
         window.close();
@@ -765,8 +763,8 @@ export const GnosisTransactionQueueList = (props: {
         <div className="tx-history__empty">
           {isLoading || loading || isSafeInfoLoading ? (
             <>
-              <LoadingOutlined className="text-24 text-gray-content" />
-              <p className="text-14 text-gray-content mt-12">
+              <LoadingOutlined className="text-24 text-r-neutral-foot" />
+              <p className="text-14 text-r-neutral-foot mt-12">
                 {t('page.safeQueue.loading')}
               </p>
             </>
@@ -783,7 +781,7 @@ export const GnosisTransactionQueueList = (props: {
           ) : (
             <>
               <img className="no-data" src="./images/nodata-tx.png" />
-              <p className="text-14 text-gray-content mt-8">
+              <p className="text-14 text-r-neutral-foot mt-8">
                 {t('page.safeQueue.noData')}
               </p>
             </>

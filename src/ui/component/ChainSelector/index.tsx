@@ -7,7 +7,7 @@ import { ReactComponent as ArrowDownSVG } from '@/ui/assets/dashboard/arrow-down
 import ChainSelectorModal from './Modal';
 import ChainIcon from '../ChainIcon';
 
-import './style.less';
+import './style.css';
 import clsx from 'clsx';
 import { findChainByEnum } from '@/utils/chain';
 import { Account } from '@/background/service/preference';

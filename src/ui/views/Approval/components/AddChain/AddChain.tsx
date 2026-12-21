@@ -2,7 +2,7 @@ import { TestnetChainBase } from '@/background/service/customTestnet';
 import { CustomTestnetForm } from '@/ui/views/CustomTestnet/components/CustomTestnetForm';
 import { useRequest } from 'ahooks';
 import { Button } from 'antd';
-import { useForm } from 'antd/lib/form/Form';
+import { useForm } from 'antd/es/form/Form';
 import clsx from 'clsx';
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -31,7 +31,7 @@ const AddChain = ({
   );
   const { t } = useTranslation();
 
-  const { data, session } = params;
+  const { data } = params;
   const [addChainParams] = data;
 
   const [form] = useForm<TestnetChainBase>();
@@ -49,23 +49,18 @@ const AddChain = ({
     async () => {
       const values = form.getFieldsValue();
 
-      const res = await wallet.addCustomTestnet(values);
+      const res = await wallet.addCustomTestnetFromApproval(values, {
+        id: approvalId!,
+        component: 'AddChain',
+      });
       if ('error' in res) {
         form.setFields([
           {
-            name: res.error.key,
+            name: res.error.key as keyof TestnetChainBase,
             errors: [res.error.message],
           },
         ]);
         throw new Error(res.error.message);
-      }
-
-      const site = await wallet.getConnectedSite(session.origin)!;
-      if (site) {
-        await wallet.updateConnectSite(site?.origin, {
-          ...site,
-          chain: res.enum,
-        });
       }
     },
     {
@@ -80,7 +75,12 @@ const AddChain = ({
       // The form shows the error; the approval stays pending.
       return;
     }
-    await runAddChain();
+    try {
+      await runAddChain();
+    } catch (error) {
+      if (error?.code === 4001) return;
+      throw error;
+    }
     resolveApproval();
   };
 

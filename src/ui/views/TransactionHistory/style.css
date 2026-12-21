@@ -1,0 +1,47 @@
+.tx-history {
+  display: flex;
+  flex-direction: column;
+
+  &__completed {
+    .subtitle {
+      margin-bottom: 12px;
+    }
+  }
+  &__bottom {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    justify-content: center;
+  }
+}
+
+.header-view-all-transaction,
+.bottom-view-all-transaction {
+  display: flex;
+  font-size: 12px;
+  color: var(--r-neutral-foot, #babec5);
+  align-items: center;
+  white-space: nowrap;
+  position: absolute;
+  right: 0;
+  line-height: 20px;
+  bottom: 0;
+  font-weight: normal;
+  &:hover {
+    color: var(--r-neutral-foot, #babec5);
+  }
+  .icon-external {
+    width: 12px;
+    height: 12px;
+    margin-left: 4px;
+    path {
+      fill: var(--r-neutral-foot, #babec5);
+    }
+  }
+}
+
+.bottom-view-all-transaction {
+  justify-content: center;
+  position: static;
+  margin-top: 36px;
+}

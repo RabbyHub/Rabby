@@ -27,7 +27,6 @@ import {
   swapService,
   transactionBroadcastWatchService,
   bridgeService,
-  gasAccountService,
   i18n,
 } from 'background/service';
 import { Session } from 'background/service/session';
@@ -35,10 +34,10 @@ import { Tx, TxPushType } from 'background/service/openapi';
 import RpcCache from 'background/utils/rpcCache';
 import Wallet from '../wallet';
 import {
-  CHAINS,
   CHAINS_ENUM,
   SAFE_RPC_METHODS,
   KEYRING_TYPE,
+  KEYRING_CLASS,
   EVENTS,
   INTERNAL_REQUEST_SESSION,
   INTERNAL_REQUEST_ORIGIN,
@@ -55,7 +54,7 @@ import {
 import BigNumber from 'bignumber.js';
 import { AddEthereumChainParams } from '@/ui/views/Approval/components/AddChain/type';
 import { formatTxMetaForRpcResult } from 'background/utils/tx';
-import { findChain, findChainByEnum, isTestnet } from '@/utils/chain';
+import { findChain, findChainByEnum, getEthChain } from '@/utils/chain';
 import eventBus from '@/eventBus';
 import {
   CustomTestnetTokenBase,
@@ -65,7 +64,7 @@ import {
 import { isString } from 'lodash';
 import { broadcastChainChanged } from '../utils';
 import { getOriginFromUrl } from '@/utils';
-import { hexToNumber, isAddress, numberToHex, stringToHex, toHex } from 'viem';
+import { hexToNumber, isAddress, stringToHex, toHex } from 'viem';
 import { Transaction as ViemTempoTransaction } from 'viem/tempo';
 import { ProviderRequest } from './type';
 import { assertProviderRequest } from '@/background/utils/assertProviderRequest';
@@ -74,16 +73,11 @@ import {
   findShadowedBuiltinType,
   isTypeGraphTooLarge,
   parseTypedDataJson,
-  reportInvalidTypedDataValue,
 } from '@/background/utils/typedDataTypes';
 import { add0x } from '@/ui/utils/address';
-import {
-  EIP7702RevokeMiniGasLimit,
-  removeLeadingZeroes,
-} from '@/background/utils/7702';
+import { removeLeadingZeroes } from '@/background/utils/7702';
 import {
   getTxMatchData,
-  isTempoChain,
   shouldUseTempoTransaction,
   TempoTxCall,
   TxWithTempoExtras,
@@ -94,6 +88,10 @@ import {
   hasBlockedAddress,
 } from '@/background/service/blockedAddress';
 import { handleGasAccountLoginSuccess } from '@/background/utils/gasAccountLogin';
+import {
+  isUserCancelledSigningError,
+  markUserCancelledSigningError,
+} from '@/background/utils/signingCancellation';
 import {
   attachSigningContext,
   bindSigningCarrier,
@@ -407,11 +405,7 @@ const signTypedDataVlidation = ({
   if (isTypeGraphTooLarge(jsonData?.primaryType, jsonData?.types)) {
     throw ethErrors.rpc.invalidParams('invalid typed data');
   }
-  const invalidValue = findInvalidTypedDataValue(jsonData);
-  reportInvalidTypedDataValue(invalidValue, {
-    rawTypedData: data,
-  });
-  if (invalidValue) {
+  if (findInvalidTypedDataValue(jsonData)) {
     throw ethErrors.rpc.invalidParams('invalid typed data');
   }
   if (!permissionService.isInternalOrigin(session!.origin)) {
@@ -461,15 +455,27 @@ class ProviderController extends BaseController {
       origin = INTERNAL_REQUEST_ORIGIN;
     }
 
-    let chainServerId = CHAINS[CHAINS_ENUM.ETH].serverId;
+    let chainServerId = getEthChain().serverId;
     if (site) {
       chainServerId =
         findChain({
           enum: site.chain,
-        })?.serverId || CHAINS[CHAINS_ENUM.ETH].serverId;
+        })?.serverId || getEthChain().serverId;
     }
     if (forceChainServerId) {
       chainServerId = forceChainServerId;
+    }
+
+    // The chain can be missing (custom network removed, chain list not yet
+    // restored). Fail closed before the cache or any RPC is touched.
+    const chain = findChain({
+      serverId: chainServerId,
+    });
+    if (!chain) {
+      throw ethErrors.provider.custom({
+        code: 4902,
+        message: `Unrecognized chain "${chainServerId}".`,
+      });
     }
 
     const currentAddress = account?.address?.toLowerCase() || '0x';
@@ -479,9 +485,6 @@ class ProviderController extends BaseController {
       chainId: chainServerId,
     });
     if (cache) return cache;
-    const chain = findChain({
-      serverId: chainServerId,
-    })!;
     if (!chain.isTestnet && method === 'eth_sendRawTransaction') {
       void RPCService.probeBestRPC(chainServerId);
     }
@@ -531,10 +534,7 @@ class ProviderController extends BaseController {
         return promise;
       }
     } else {
-      const chainData = findChain({
-        serverId: chainServerId,
-      })!;
-      const client = customTestnetService.getClient(chainData.id);
+      const client = customTestnetService.getClient(chain.id);
       return client.request({ method, params });
     }
   };
@@ -686,7 +686,28 @@ class ProviderController extends BaseController {
         'approved transaction does not match request'
       );
     }
+    const signingTxId = approvalRes.signingTxId;
+    const approvingTx = transactionHistoryService.getSigningTx(signingTxId!);
+    if (!approvingTx?.rawTx) {
+      throw new Error(`approvingTx not found: ${signingTxId}`);
+    }
     const keyring = await this._checkAddress(txParams.from, options);
+    const assertSigningActive = () => {
+      if (
+        transactionHistoryService.getSigningTx(signingTxId!) !== approvingTx ||
+        !keyringService.isUnlocked() ||
+        !keyringService.keyrings.includes(keyring)
+      ) {
+        const error = ethErrors.provider.userRejectedRequest(
+          'The transaction signing request is no longer active.'
+        );
+        if (transactionHistoryService.wasSigningTxUserCancelled(approvingTx)) {
+          markUserCancelledSigningError(error);
+        }
+        throw error;
+      }
+    };
+    assertSigningActive();
     // Started now, awaited right before signing, so it overlaps the tx build.
     const isBlockedPromise = hasBlockedAddress([
       txParams.from,
@@ -701,7 +722,6 @@ class ProviderController extends BaseController {
     const isSpeedUp = !!txParams.isSpeedUp;
     const isCancel = !!txParams.isCancel;
     const extra = approvalRes.extra;
-    const signingTxId = approvalRes.signingTxId;
     const isCoboSafe = !!txParams.isCoboSafe;
     const pushType = approvalRes.pushType || 'default';
     const lowGasDeadline = approvalRes.lowGasDeadline;
@@ -805,6 +825,7 @@ class ProviderController extends BaseController {
         const authorizationList = [] as AuthorizationListItem[];
 
         for (const authorization of eip7702RevokeAuthorization) {
+          assertSigningActive();
           const signature: string = await keyringService.signEip7702Authorization(
             keyring,
             {
@@ -873,15 +894,6 @@ class ProviderController extends BaseController {
     const chain = (findChain({ id: approvalRes.chainId })?.enum ??
       permissionService.getConnectedSite(origin)?.chain) as CHAINS_ENUM;
 
-    const approvingTx = transactionHistoryService.getSigningTx(signingTxId!);
-
-    // if (!approvingTx?.rawTx || !approvingTx?.explain) {
-    //   throw new Error(`approvingTx not found: ${signingTxId}`);
-    // }
-    if (!approvingTx?.rawTx) {
-      throw new Error(`approvingTx not found: ${signingTxId}`);
-    }
-
     const { explain: cacheExplain, rawTx, action } = approvingTx;
 
     const chainItem = findChainByEnum(chain);
@@ -906,6 +918,7 @@ class ProviderController extends BaseController {
           i18n.t('page.sendToken.blockedTransactionContent')
         );
       }
+      assertSigningActive();
       if (isTempoTx) {
         const typedApprovalRes = approvalRes as any;
         const shouldBackendSponsorTempo = isGasAccount || isGasLess;
@@ -970,10 +983,12 @@ class ProviderController extends BaseController {
           opts
         );
       }
+      assertSigningActive();
       await fixKeyringAccountOnSigned({
         keyring,
         address: txParams.from,
       });
+      assertSigningActive();
     } catch (e) {
       console.error(e);
       const signingCarrier = takeSigningCarrier(e);
@@ -985,12 +1000,16 @@ class ProviderController extends BaseController {
       const errObj: any = {
         message: e && typeof e === 'object' ? e.message : e,
       };
+      if (isUserCancelledSigningError(e)) markUserCancelledSigningError(errObj);
       if (signingContext && !carrier) {
         attachSigningContext(errObj, signingContext);
       }
       if (carrier) {
         bindSigningCarrier(errObj, carrier);
         errObj.reportedFromBackground = true;
+      }
+      if (keyring.type === KEYRING_CLASS.HARDWARE.ONEKEY && e?.code != null) {
+        errObj.code = e.code;
       }
       errObj.method = EVENTS.COMMON_HARDWARE.REJECTED;
 
@@ -1068,6 +1087,7 @@ class ProviderController extends BaseController {
           origin,
           $ctx: options?.data?.$ctx,
           isDropFailed: true,
+          isReplacement: !isSpeedUp && !isCancel,
         });
         transactionHistoryService.removeSigningTx(signingTxId!);
         if (hash) {
@@ -1093,7 +1113,7 @@ class ProviderController extends BaseController {
           preferenceService.resetCurrentCoboSafeAddress();
         }
       };
-      const onTransactionSubmitFailed = (e: any) => {
+      const onTransactionSubmitFailed = (e: any, userCancelled = false) => {
         if (!isSpeedUp && !isCancel) {
           transactionHistoryService.addSubmitFailedTransaction({
             tx: {
@@ -1110,7 +1130,9 @@ class ProviderController extends BaseController {
           });
         }
         const errMsg = e.details || e.message || JSON.stringify(e);
-        throw new Error(errMsg);
+        const error = new Error(errMsg);
+        if (userCancelled) markUserCancelledSigningError(error);
+        throw error;
       };
 
       if (typeof signedTx === 'string') {
@@ -1278,6 +1300,7 @@ class ProviderController extends BaseController {
               }
 
               if (fePushedError) {
+                assertSigningActive();
                 adoptBE7702Params();
                 try {
                   const res = await openapiService.submitTxV2(params);
@@ -1344,7 +1367,7 @@ class ProviderController extends BaseController {
             : errMsg;
         }
         console.log('submit tx failed', e);
-        onTransactionSubmitFailed(errMsg);
+        onTransactionSubmitFailed(errMsg, isUserCancelledSigningError(e));
         rechargeGasAccountOnTx();
       }
     } catch (e) {

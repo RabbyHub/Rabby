@@ -1,4 +1,4 @@
-import { CHAINS_ENUM } from '@debank/common';
+import { CHAINS_ENUM } from '@/types/chain';
 import { createPersistStore, patchPersistStore } from 'background/utils';
 import { Tx } from '@rabby-wallet/rabby-api/dist/types';
 import { z } from 'zod';
@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { openapiService } from 'background/service';
 import { TokenItem } from './openapi';
 import { getTxMatchData } from '@/utils/tempo';
+import type { SwapBridgeTag } from '@/constant/swapBridgeTag';
 
 export type BridgeRecord = {
   aggregator_id: string;
@@ -21,6 +22,8 @@ export type BridgeRecord = {
   fee_rate: number;
   duration: number;
   slippage: number;
+  /** The scenario that started the bridge, reported as `tag`. */
+  tag: SwapBridgeTag;
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
