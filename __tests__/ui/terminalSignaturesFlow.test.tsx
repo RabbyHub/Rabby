@@ -1,0 +1,426 @@
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import {
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation,
+  useNavigationType,
+} from 'react-router';
+import type {
+  TerminalApprovalRef,
+  TerminalSigningRequestView as RequestView,
+  TerminalAllowlistConfig,
+} from '@/background/service/terminalSigning';
+import eventBus from '@/eventBus';
+import SignaturesPage from '@/ui/terminal/pages/Security/Signatures';
+
+jest.mock('@/ui/utils/WalletContext', () => ({ useWallet: () => mockWallet }));
+jest.unmock(
+  '@/ui/terminal/pages/Security/Signatures/actions/useParsedSigningAction'
+);
+jest.mock('ui/assets/terminal', () => ({ RcIconCloseCC: () => null }));
+jest.mock('react-i18next', () => {
+  const messages = jest.requireActual('../../_raw/locales/en/messages.json');
+  const t = (key: string) =>
+    key.split('.').reduce((obj, part) => obj[part], messages);
+  return { useTranslation: () => ({ t }) };
+});
+jest.mock('@/constant', () => ({ ALIAS_ADDRESS: {} }));
+jest.mock('@rabby-wallet/rabby-action', () => ({}));
+jest.mock('@/utils/chain', () => ({}));
+jest.mock('@/ui/utils/token', () => ({}));
+jest.mock('@/ui/utils', () => ({}));
+jest.mock('@/i18n', () => ({}));
+
+const mockWallet = {
+  getTerminalSigningRequests: jest.fn(),
+  getTerminalSigningDisplayPayload: jest.fn(),
+  claimTerminalSigningHandoff: jest.fn(),
+  decideTerminalSigningRequest: jest.fn(),
+  getTerminalSigningAllowlist: jest.fn(),
+  updateTerminalSigningAllowlist: jest.fn(),
+};
+const path = '/security/signatures';
+const container = document.createElement('div');
+let root: ReturnType<typeof createRoot>;
+const previous = (globalThis as any).IS_REACT_ACT_ENVIRONMENT;
+
+beforeAll(() => {
+  (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+  // jsdom lacks the native modal and animation APIs used by TerminalDialog.
+  Object.assign(HTMLDialogElement.prototype, {
+    showModal(this: HTMLDialogElement) {
+      this.open = true;
+    },
+    close(this: HTMLDialogElement) {
+      this.open = false;
+    },
+    getAnimations: () => [],
+  });
+  document.body.appendChild(container);
+});
+afterAll(() => {
+  container.remove();
+  (globalThis as any).IS_REACT_ACT_ENVIRONMENT = previous;
+});
+beforeEach(() => {
+  jest.resetAllMocks();
+  mockWallet.getTerminalSigningRequests.mockResolvedValue([]);
+  mockWallet.getTerminalSigningDisplayPayload.mockResolvedValue(null);
+  root = createRoot(container);
+});
+afterEach(() => act(() => root.unmount()));
+
+function request(
+  id: number,
+  status: RequestView['status'] = 'awaitingApproval'
+): RequestView {
+  const now = Date.now() - id * 1000;
+  const ref: TerminalApprovalRef = {
+    requestId: 'req-' + id,
+    stepId: 'step-' + id,
+    approvalId: 'approval-' + id,
+    approvalComponent: 'TerminalReview',
+    revision: 3,
+    ownerGeneration: 5,
+  };
+  return {
+    requestId: ref.requestId,
+    stepId: ref.stepId,
+    revision: ref.revision,
+    activeApproval: status === 'awaitingApproval' ? ref : undefined,
+    origin: 'https://sign.example.org',
+    scope: 'external',
+    operation: 'personal_sign',
+    signingKind: 'personal_sign',
+    executionMode: 'dryRun',
+    signerKind: 'software',
+    accountRef: '0x' + '1'.repeat(40),
+    chainId: 1,
+    status,
+    summary: { title: 'Request #' + id, description: 'Sign message ' + id },
+    policyVersion: 1,
+    allowlistMatch: 'unmatched',
+    riskLevel: 'medium',
+    policyDecision: 'review',
+    policyReasons: ['verifyIntent'],
+    aiReview: { status: 'placeholder', redacted: true },
+    createdAt: now,
+    updatedAt: now,
+    settledAt: [
+      'queued',
+      'awaitingApproval',
+      'transferring',
+      'signing',
+    ].includes(status)
+      ? undefined
+      : now,
+  };
+}
+
+function LocationProbe() {
+  const { pathname, search } = useLocation();
+  return <div data-navigation={useNavigationType()}>{pathname + search}</div>;
+}
+async function openPage(search = '') {
+  await act(async () => {
+    root.render(
+      <MemoryRouter initialEntries={[path + search]}>
+        <LocationProbe />
+        <Routes>
+          <Route path={path} element={<SignaturesPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+  });
+}
+function expectLocation(search: string) {
+  const probe = container.querySelector('[data-navigation]')!;
+  expect(probe.textContent).toBe(path + search);
+  expect(probe.getAttribute('data-navigation')).toBe('REPLACE');
+}
+function button(label: string) {
+  const match = Array.from(container.querySelectorAll('button')).find(
+    (el) => el.getAttribute('aria-label') === label || el.textContent === label
+  );
+  if (!match) throw new Error('Missing button ' + label);
+  return match;
+}
+async function click(element: HTMLElement) {
+  await act(async () => element.click());
+}
+function rows() {
+  return Array.from(container.querySelectorAll('button')).filter((el) =>
+    el.textContent?.includes('Request #')
+  );
+}
+function expectNoDecision() {
+  const labels = Array.from(
+    container.querySelectorAll('button'),
+    (el) => el.textContent
+  );
+  expect(labels).not.toContain('Confirm');
+  expect(labels).not.toContain('Reject');
+}
+
+test('filters grouped status counts, paginates and returns to the selected list page', async () => {
+  const statuses: RequestView['status'][] = [
+    'signed',
+    'cancelled',
+    'signed',
+    'expired',
+    'rejected',
+    'signed',
+    'blocked',
+    'unavailable',
+    'queued',
+    'awaitingApproval',
+    'signing',
+    'transferring',
+  ];
+  mockWallet.getTerminalSigningRequests.mockResolvedValue(
+    statuses.map((status, i) => request(i + 1, status))
+  );
+  await openPage();
+  const tabs = () =>
+    Array.from(container.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  expect(
+    tabs().map((tab) => Array.from(tab.children, (el) => el.textContent))
+  ).toEqual([
+    ['All', '12'],
+    ['Awaiting signature', '4'],
+    ['Signed', '3'],
+    ['Cancelled', '5'],
+  ]);
+  expect(tabs()[0].getAttribute('aria-selected')).toBe('true');
+  const rowIds = () =>
+    rows()
+      .map((el) => el.textContent?.match(/Request #(\d+)/)?.[1])
+      .map(Number);
+  expect(rowIds()).toEqual([9, 10, 11, 12, 1, 2, 3, 4, 5, 6]);
+  expect(button('Previous page').disabled).toBe(true);
+  await click(button('Next page'));
+  expect(container.textContent).toContain('2 / 2');
+  expect(rowIds()).toEqual([7, 8]);
+  expect(button('Next page').disabled).toBe(true);
+  await click(rows()[0]);
+  expect(container.querySelector('h2')?.textContent).toBe('Request #7');
+  expect(container.querySelector('article')?.textContent).toContain(
+    'Sign message 7'
+  );
+  expectNoDecision();
+  await click(button('‹ Back to Signature Requests'));
+  expect(container.querySelector('article')).toBeNull();
+  expect(rowIds()).toEqual([7, 8]);
+  await click(button('Previous page'));
+  expect(container.textContent).toContain('1 / 2');
+  await click(tabs()[1]);
+  expect(rowIds()).toEqual([9, 10, 11, 12]);
+  await click(tabs()[2]);
+  expect(rowIds()).toEqual([1, 3, 6]);
+  await click(tabs()[3]);
+  expect(rowIds()).toEqual([2, 4, 5, 7, 8]);
+  expect(tabs()[3].getAttribute('aria-selected')).toBe('true');
+  await click(tabs()[0]);
+  expect(rows()).toHaveLength(10);
+});
+
+test.each(['confirm', 'reject'] as const)(
+  'claims once, replaces the token and binds %s to the refreshed approval',
+  async (decision) => {
+    const claimed = request(1);
+    mockWallet.claimTerminalSigningHandoff.mockImplementationOnce(async () => {
+      // The coordinator broadcasts the ownership change during a claim.
+      eventBus.emit('terminalSigningUpdated');
+      return claimed;
+    });
+    mockWallet.getTerminalSigningRequests.mockResolvedValue([claimed]);
+    await openPage('?handoffId=tok-1');
+    expectLocation('?requestId=req-1');
+    const article = container.querySelector('article')!;
+    const aside = container.querySelector('aside')!;
+    expect(article.parentElement).toBe(aside.parentElement);
+    expect(article.parentElement?.classList.contains('grid-cols-12')).toBe(
+      true
+    );
+    expect(article.classList.contains('col-span-4')).toBe(true);
+    expect(aside.classList.contains('col-span-8')).toBe(true);
+    expect(aside.textContent).toContain('AI Security Review');
+    expect(article.textContent).toContain(
+      'Simulation only. Confirming will not create a signature.'
+    );
+    expect(article.textContent).not.toContain(
+      'Confirming will sign this request'
+    );
+    expect(article.textContent).toContain('Sign message 1');
+
+    const refreshed = {
+      ...claimed,
+      revision: 4,
+      activeApproval: {
+        ...claimed.activeApproval!,
+        approvalId: 'fresh',
+        revision: 4,
+        ownerGeneration: 6,
+      },
+    };
+    mockWallet.getTerminalSigningRequests.mockResolvedValue([refreshed]);
+    await act(async () => eventBus.emit('terminalSigningUpdated'));
+    expect(mockWallet.decideTerminalSigningRequest).not.toHaveBeenCalled();
+
+    const closed: RequestView = {
+      ...refreshed,
+      activeApproval: undefined,
+      settledAt: Date.now(),
+      status: decision === 'confirm' ? 'unavailable' : 'rejected',
+      outcomeReason: decision === 'confirm' ? 'dryRun' : undefined,
+    };
+    mockWallet.decideTerminalSigningRequest.mockImplementation(async () => {
+      mockWallet.getTerminalSigningRequests.mockResolvedValue([closed]);
+      return true;
+    });
+    await click(button(decision === 'confirm' ? 'Confirm' : 'Reject'));
+    expect(mockWallet.decideTerminalSigningRequest.mock.calls).toStrictEqual([
+      [
+        {
+          requestId: 'req-1',
+          stepId: 'step-1',
+          approvalId: 'fresh',
+          approvalComponent: 'TerminalReview',
+          revision: 4,
+          ownerGeneration: 6,
+        },
+        decision,
+      ],
+    ]);
+    expect(container.querySelector('[role="status"]')?.textContent).toContain(
+      'This request is closed and read-only.'
+    );
+    if (decision === 'confirm')
+      expect(article.textContent).toContain(
+        'Simulation complete. No signature was created.'
+      );
+    expectNoDecision();
+    await click(button('‹ Back to Signature Requests'));
+    expectLocation('');
+    expect(rows()).toHaveLength(1);
+    expect(mockWallet.claimTerminalSigningHandoff.mock.calls).toEqual([
+      ['tok-1'],
+    ]);
+  }
+);
+
+test('shows the live notice for a display-only wallet response and withdraws controls when ownership changes', async () => {
+  const live: RequestView = { ...request(2), executionMode: 'live' };
+  mockWallet.getTerminalSigningRequests.mockResolvedValue([live]);
+  await openPage('?requestId=req-2');
+  expect(container.textContent).toContain(
+    'Confirming will sign this request with your wallet'
+  );
+  expect(container.textContent).not.toContain('Simulation only');
+  expect(button('Confirm').disabled).toBe(false);
+  mockWallet.getTerminalSigningRequests.mockResolvedValue([
+    {
+      ...live,
+      activeApproval: {
+        ...live.activeApproval!,
+        approvalComponent: 'DappPopup',
+      },
+    },
+  ]);
+  await act(async () => eventBus.emit('terminalSigningUpdated'));
+  expectNoDecision();
+  expect(container.textContent).toContain(
+    'This request cannot be approved in this tab right now.'
+  );
+  expect(mockWallet.decideTerminalSigningRequest).not.toHaveBeenCalled();
+});
+
+test('an expired handoff returns to the list without replaying the token', async () => {
+  mockWallet.claimTerminalSigningHandoff.mockResolvedValue(undefined);
+  await openPage('?handoffId=expired');
+  expect(container.textContent).toContain(
+    'This handoff is invalid or has expired.'
+  );
+  expectNoDecision();
+  await click(button('View requests'));
+  expectLocation('');
+  expect(mockWallet.claimTerminalSigningHandoff.mock.calls).toEqual([
+    ['expired'],
+  ]);
+  expect(container.querySelector('[role="tablist"]')).not.toBeNull();
+});
+
+test('saves a contract rule and a blocked spender as successive policy versions', async () => {
+  const initial: TerminalAllowlistConfig = {
+    policyVersion: 7,
+    internalModules: [],
+    trustedDappOrigins: [],
+    contractsByChain: {},
+    blockedAddresses: [],
+  };
+  const contract = '0x' + 'a'.repeat(40);
+  const spender = '0x' + 'b'.repeat(40);
+  mockWallet.getTerminalSigningAllowlist.mockResolvedValue(initial);
+  mockWallet.updateTerminalSigningAllowlist.mockImplementation(
+    async (next: TerminalAllowlistConfig) => next
+  );
+  await openPage();
+  await click(button('Allowlist'));
+  const dialog = container.querySelector<HTMLDialogElement>(
+    'dialog[aria-label="Signing allowlist"]'
+  )!;
+  expect(dialog.open).toBe(true);
+  const version = () => dialog.querySelector('[aria-live]')?.textContent;
+  expect(version()).toBe('Policy version 7');
+  await click(dialog.querySelector('summary')!);
+  const field = (name: string) =>
+    dialog.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+  field('chain').value = '1';
+  field('label').value = 'Test router';
+  field('address').value = contract;
+  await click(button('Add rule'));
+  expect(dialog.querySelector('[role="alert"]')?.textContent).toContain(
+    'Select at least one signing kind'
+  );
+  expect(mockWallet.updateTerminalSigningAllowlist).not.toHaveBeenCalled();
+  await click(
+    dialog.querySelector<HTMLInputElement>('input[value="erc20_approve"]')!
+  );
+  await click(button('Add rule'));
+  const withRule = {
+    ...initial,
+    policyVersion: 8,
+    contractsByChain: {
+      1: {
+        [contract]: {
+          label: 'Test router',
+          allowedKinds: ['erc20_approve'],
+          allowFastSign: false,
+        },
+      },
+    },
+  };
+  expect(mockWallet.updateTerminalSigningAllowlist).toHaveBeenNthCalledWith(
+    1,
+    withRule
+  );
+  expect(version()).toBe('Policy version 8');
+  expect(dialog.textContent).toContain('Test router · Chain 1');
+  expect(dialog.textContent).toContain('erc20_approve · Fast sign off');
+  field('spender').value = spender;
+  await click(button('Block spender'));
+  expect(mockWallet.updateTerminalSigningAllowlist).toHaveBeenCalledTimes(2);
+  expect(mockWallet.updateTerminalSigningAllowlist).toHaveBeenNthCalledWith(2, {
+    ...withRule,
+    policyVersion: 9,
+    blockedAddresses: [spender],
+  });
+  expect(version()).toBe('Policy version 9');
+  expect(dialog.textContent).toContain('Blocked spenders (1)');
+  expect(dialog.textContent).toContain(spender);
+  expect(dialog.textContent).toContain(contract);
+  await click(dialog.querySelector<HTMLButtonElement>('header button')!);
+  expect(container.querySelector('dialog')).toBeNull();
+});
