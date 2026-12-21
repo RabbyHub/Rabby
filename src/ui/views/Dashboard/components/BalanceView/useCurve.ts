@@ -9,6 +9,7 @@ import {
 } from '@/ui/utils';
 import { CurvePointCollection } from '@/background/service/preference';
 import { useRequest } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 type CurveList = Array<{ timestamp: number; usd_value: number }>;
 
@@ -142,7 +143,7 @@ export const useCurve = (
 
   const refresh = useCallback(async () => {
     if (!address) return;
-    await fetch(address, true);
+    await fetch(address, true).catch(ignoreCancelledError);
   }, [address, fetch]);
 
   const isCurveCollectionExpired = useCallback(async () => {
@@ -161,7 +162,7 @@ export const useCurve = (
     if (!address) return;
 
     setData([]);
-    fetch(address, false);
+    fetch(address, false).catch(ignoreCancelledError);
   }, [address, nonce, fetch]);
 
   const select = useMemo(() => {

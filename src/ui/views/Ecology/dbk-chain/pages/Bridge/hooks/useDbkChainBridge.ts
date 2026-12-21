@@ -7,6 +7,7 @@ import { getTokenSymbol } from '@/ui/utils/token';
 import { findChain } from '@/utils/chain';
 import { DbkBridgeHistoryItem } from '@rabby-wallet/rabby-api/dist/types';
 import { useMemoizedFn, useRequest } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 import { message } from 'antd';
 import BigNumber from 'bignumber.js';
 import { getContract, parseEther } from 'viem';
@@ -191,9 +192,9 @@ export const useDbkChainBridge = ({
 
   const handleSubmit = useMemoizedFn(() => {
     if (action === 'deposit') {
-      handleDeposit();
+      handleDeposit().catch(ignoreCancelledError);
     } else {
-      handleWithdraw();
+      handleWithdraw().catch(ignoreCancelledError);
     }
   });
 

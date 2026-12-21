@@ -44,6 +44,7 @@ import {
   IMPORT_ADDRESS_SUCCESS_RETURN_TO_QUERY_KEY,
 } from '../AddAddress/useCreateAddress';
 import browser from 'webextension-polyfill';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 const LOGO_MAP = {
   [HARDWARE_KEYRING_TYPES.Ledger.type]: LedgerSVG,
@@ -385,7 +386,9 @@ const DoneButton = ({ onClick }: { onClick?(): void }) => {
         <Button
           type="primary"
           className="w-[280px] h-[60px] text-20"
-          onClick={handleLazyAdd}
+          onClick={() => {
+            handleLazyAdd().catch(ignoreCancelledError);
+          }}
           loading={loading}
           disabled={!selectedAccounts.length}
         >

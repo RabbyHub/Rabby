@@ -89,6 +89,7 @@ import { useEIP7702ApprovalsQuery } from './useEIP7702Approvals';
 import { EIP7702Delegated } from '@/ui/utils/approvals/eip7702';
 import { noop } from 'lodash';
 import ChainIcon from '@/ui/component/ChainIcon';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 const DEFAULT_SORT_ORDER = 'descend';
 function getNextSort(currentSort?: 'ascend' | 'descend' | null) {
@@ -1331,7 +1332,7 @@ export const ApprovalsTabPane = ({
   ]);
 
   useEffect(() => {
-    loadApprovals();
+    loadApprovals().catch(ignoreCancelledError);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -1390,12 +1391,12 @@ export const ApprovalsTabPane = ({
     revokeList: revokeSummary.currentRevokeList,
     dataSource: displaySortedAssetsList,
     onDone: () => {
-      loadApprovals();
+      loadApprovals().catch(ignoreCancelledError);
       clearRevoke();
     },
     onClose: (needUpdate) => {
       if (needUpdate) {
-        loadApprovals();
+        loadApprovals().catch(ignoreCancelledError);
         clearRevoke();
       }
     },
