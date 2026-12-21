@@ -46,6 +46,10 @@ import {
   validateTerminalAllowlistConfig,
 } from 'background/service/terminalSigning/allowlistStore';
 import { getTerminalDisplayPayload } from 'background/service/terminalSigning/displayPayloadStore';
+import {
+  findPopupSignedEntry,
+  mergeTerminalAndPopupRequests,
+} from 'background/service/terminalSigning/popupHistoryAdapter';
 import { popupHandoffBridge } from 'background/service/terminalSigning/popupHandoffBridge';
 import type { TerminalApprovalRef } from 'background/service/terminalSigning';
 import {
@@ -6727,11 +6731,24 @@ export class WalletController extends BaseController {
   setAntiPhishingMark = (mark: AntiPhishingMark) =>
     preferenceService.setAntiPhishingMark(mark);
 
-  getTerminalSigningRequests = () => terminalSigningService.listRequests();
+  #getPopupHistorySources = () => ({
+    terminalRequests: terminalSigningService.listRequests(),
+    getTerminalDisplayPayload,
+    signTextHistory: signTextHistoryService.store?.history,
+    transactions: transactionHistoryService.store?.transactions,
+    resolveChainId: (chainEnum?: string) =>
+      chainEnum ? findChainByEnum(chainEnum)?.id : undefined,
+  });
+
+  getTerminalSigningRequests = () =>
+    mergeTerminalAndPopupRequests(this.#getPopupHistorySources());
   getTerminalSigningRequest = (requestId: string) =>
-    terminalSigningService.getRequest(requestId);
+    terminalSigningService.getRequest(requestId) ??
+    findPopupSignedEntry(requestId, this.#getPopupHistorySources())?.view;
   getTerminalSigningDisplayPayload = (requestId: string) =>
-    getTerminalDisplayPayload(requestId);
+    getTerminalDisplayPayload(requestId) ??
+    findPopupSignedEntry(requestId, this.#getPopupHistorySources())
+      ?.displayPayload;
   decideTerminalSigningRequest = (
     ref: TerminalApprovalRef,
     decision: 'confirm' | 'reject'
