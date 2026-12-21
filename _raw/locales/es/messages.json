@@ -4774,7 +4774,26 @@
         "secretRefused": "Esto parece una frase semilla o una clave privada, así que no se envió. No la compartas con nadie, ni siquiera con el equipo.",
         "carry": "Se envía con tu mensaje: la página actual, «{{page}}»",
         "placeholder": "Describe el problema",
-        "send": "Enviar"
+        "send": "Enviar",
+        "askPending": "Solicita adjuntar",
+        "askAllowed": "Adjuntado",
+        "askDeclined": "No adjuntado",
+        "allow": "Permitir",
+        "decline": "No adjuntar"
+      },
+      "review": {
+        "label": "Conversación sobre esta solicitud",
+        "reviewing": "Revisando esta solicitud…",
+        "thinking": "Pensando…",
+        "openFailed": "No se pudo cargar la revisión.",
+        "failed": "No llegó ninguna respuesta.",
+        "stale": "La solicitud cambió antes de recibir la respuesta.",
+        "retry": "Reintentar",
+        "statusChanged": "La solicitud ahora está: {{status}}",
+        "suggestions": "Preguntas sugeridas",
+        "placeholder": "Pregunta sobre esta solicitud",
+        "send": "Enviar",
+        "disclaimer": "La IA solo explica esta solicitud y puede equivocarse. No puede confirmar, rechazar ni cambiar nada. Revisa tú mismo los detalles de la izquierda."
       },
       "gas": {
         "topUp": "Recargar",

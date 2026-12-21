@@ -5122,7 +5122,26 @@
         "secretRefused": "Ce texte ressemble à une phrase de récupération ou à une clé privée ; il n’a donc pas été envoyé. Ne le partagez avec personne, pas même avec l’équipe.",
         "carry": "Envoyé avec votre message : la page actuelle, « {{page}} »",
         "placeholder": "Décrivez le problème",
-        "send": "Envoyer"
+        "send": "Envoyer",
+        "askPending": "Demande à joindre",
+        "askAllowed": "Joint",
+        "askDeclined": "Non joint",
+        "allow": "Autoriser",
+        "decline": "Ne pas joindre"
+      },
+      "review": {
+        "label": "Conversation sur cette demande",
+        "reviewing": "Analyse de cette demande…",
+        "thinking": "Réflexion…",
+        "openFailed": "L'analyse n'a pas pu être chargée.",
+        "failed": "Aucune réponse n'est arrivée.",
+        "stale": "La demande a changé avant la réponse.",
+        "retry": "Réessayer",
+        "statusChanged": "La demande est maintenant : {{status}}",
+        "suggestions": "Questions suggérées",
+        "placeholder": "Posez une question sur cette demande",
+        "send": "Envoyer",
+        "disclaimer": "L'IA ne fait qu'expliquer cette demande et peut se tromper. Elle ne peut rien confirmer, rejeter ni modifier. Vérifiez vous-même les détails à gauche."
       },
       "gas": {
         "topUp": "Recharger",

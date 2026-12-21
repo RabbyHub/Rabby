@@ -4821,7 +4821,26 @@
         "secretRefused": "这段内容看起来像助记词或私钥，未发送。不要把它发给任何人，包括团队。",
         "carry": "将附带：当前页面「{{page}}」",
         "placeholder": "描述你遇到的问题",
-        "send": "发送"
+        "send": "发送",
+        "askPending": "请求附带",
+        "askAllowed": "已附带",
+        "askDeclined": "未附带",
+        "allow": "允许附带",
+        "decline": "不附带"
+      },
+      "review": {
+        "label": "关于这笔请求的对话",
+        "reviewing": "正在审查这笔请求…",
+        "thinking": "正在思考…",
+        "openFailed": "审查内容加载失败。",
+        "failed": "没有收到回答。",
+        "stale": "请求在回答前已发生变化。",
+        "retry": "重试",
+        "statusChanged": "请求当前状态：{{status}}",
+        "suggestions": "建议提问",
+        "placeholder": "就这笔请求提问",
+        "send": "发送",
+        "disclaimer": "AI 只解释这笔请求，可能出错。它不能确认、拒绝或更改任何内容，请自行核对左侧的详情。"
       },
       "gas": {
         "topUp": "充值",

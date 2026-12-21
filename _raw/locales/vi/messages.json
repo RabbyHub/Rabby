@@ -4771,7 +4771,26 @@
         "secretRefused": "Nội dung này trông giống cụm từ khôi phục hoặc khóa riêng nên chưa được gửi. Đừng chia sẻ với bất kỳ ai, kể cả đội ngũ.",
         "carry": "Gửi kèm tin nhắn của bạn: trang hiện tại, “{{page}}”",
         "placeholder": "Mô tả vấn đề",
-        "send": "Gửi"
+        "send": "Gửi",
+        "askPending": "Yêu cầu đính kèm",
+        "askAllowed": "Đã đính kèm",
+        "askDeclined": "Chưa đính kèm",
+        "allow": "Cho phép",
+        "decline": "Không đính kèm"
+      },
+      "review": {
+        "label": "Cuộc trò chuyện về yêu cầu này",
+        "reviewing": "Đang xem xét yêu cầu này…",
+        "thinking": "Đang suy nghĩ…",
+        "openFailed": "Không thể tải nội dung đánh giá.",
+        "failed": "Không nhận được câu trả lời.",
+        "stale": "Yêu cầu đã thay đổi trước khi có câu trả lời.",
+        "retry": "Thử lại",
+        "statusChanged": "Trạng thái hiện tại của yêu cầu: {{status}}",
+        "suggestions": "Câu hỏi gợi ý",
+        "placeholder": "Hỏi về yêu cầu này",
+        "send": "Gửi",
+        "disclaimer": "AI chỉ giải thích yêu cầu này và có thể sai. AI không thể xác nhận, từ chối hay thay đổi bất cứ điều gì. Hãy tự kiểm tra chi tiết ở bên trái."
       },
       "gas": {
         "topUp": "Nạp",

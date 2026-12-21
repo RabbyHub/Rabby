@@ -4777,7 +4777,26 @@
         "secretRefused": "Bu bir kurtarma ifadesine veya özel anahtara benziyor, bu yüzden gönderilmedi. Ekip dahil hiç kimseyle paylaşmayın.",
         "carry": "Mesajınızla birlikte gönderilir: geçerli sayfa, “{{page}}”",
         "placeholder": "Sorunu açıklayın",
-        "send": "Gönder"
+        "send": "Gönder",
+        "askPending": "Eklenmesini istiyor",
+        "askAllowed": "Eklendi",
+        "askDeclined": "Eklenmedi",
+        "allow": "İzin ver",
+        "decline": "Ekleme"
+      },
+      "review": {
+        "label": "Bu istek hakkında konuşma",
+        "reviewing": "Bu istek inceleniyor…",
+        "thinking": "Düşünüyor…",
+        "openFailed": "İnceleme yüklenemedi.",
+        "failed": "Yanıt gelmedi.",
+        "stale": "İstek, yanıt gelmeden önce değişti.",
+        "retry": "Tekrar dene",
+        "statusChanged": "İsteğin şu anki durumu: {{status}}",
+        "suggestions": "Önerilen sorular",
+        "placeholder": "Bu istek hakkında sorun",
+        "send": "Gönder",
+        "disclaimer": "Yapay zekâ yalnızca bu isteği açıklar ve yanılabilir. Hiçbir şeyi onaylayamaz, reddedemez veya değiştiremez. Soldaki ayrıntıları kendiniz kontrol edin."
       },
       "gas": {
         "topUp": "Yükle",

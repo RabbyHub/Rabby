@@ -4974,7 +4974,26 @@
         "secretRefused": "This looks like a seed phrase or private key, so it was not sent. Never share it with anyone, including the team.",
         "carry": "Sent with your message: the current page, “{{page}}”",
         "placeholder": "Describe the problem",
-        "send": "Send"
+        "send": "Send",
+        "askPending": "Asks to attach",
+        "askAllowed": "Attached",
+        "askDeclined": "Not attached",
+        "allow": "Allow",
+        "decline": "Don't attach"
+      },
+      "review": {
+        "label": "Conversation about this request",
+        "reviewing": "Reviewing this request…",
+        "thinking": "Thinking…",
+        "openFailed": "The review couldn't be loaded.",
+        "failed": "No answer came back.",
+        "stale": "The request changed before this was answered.",
+        "retry": "Try again",
+        "statusChanged": "The request is now: {{status}}",
+        "suggestions": "Suggested questions",
+        "placeholder": "Ask about this request",
+        "send": "Send",
+        "disclaimer": "AI only explains this request and can be wrong. It can't confirm, reject or change anything. Check the details on the left yourself."
       },
       "gas": {
         "topUp": "Top up",

@@ -4771,7 +4771,26 @@
         "secretRefused": "Ini tampak seperti frasa pemulihan atau kunci pribadi, jadi tidak dikirim. Jangan bagikan kepada siapa pun, termasuk tim.",
         "carry": "Dikirim bersama pesan Anda: halaman saat ini, “{{page}}”",
         "placeholder": "Jelaskan masalahnya",
-        "send": "Kirim"
+        "send": "Kirim",
+        "askPending": "Meminta lampiran",
+        "askAllowed": "Dilampirkan",
+        "askDeclined": "Tidak dilampirkan",
+        "allow": "Izinkan",
+        "decline": "Jangan lampirkan"
+      },
+      "review": {
+        "label": "Percakapan tentang permintaan ini",
+        "reviewing": "Meninjau permintaan ini…",
+        "thinking": "Berpikir…",
+        "openFailed": "Tinjauan tidak dapat dimuat.",
+        "failed": "Tidak ada jawaban yang diterima.",
+        "stale": "Permintaan berubah sebelum pertanyaan ini dijawab.",
+        "retry": "Coba lagi",
+        "statusChanged": "Status permintaan sekarang: {{status}}",
+        "suggestions": "Pertanyaan yang disarankan",
+        "placeholder": "Tanyakan tentang permintaan ini",
+        "send": "Kirim",
+        "disclaimer": "AI hanya menjelaskan permintaan ini dan bisa keliru. AI tidak dapat mengonfirmasi, menolak, atau mengubah apa pun. Periksa sendiri detail di sebelah kiri."
       },
       "gas": {
         "topUp": "Isi ulang",

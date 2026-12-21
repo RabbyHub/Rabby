@@ -4771,7 +4771,26 @@
         "secretRefused": "시드 구문이나 개인 키로 보여 전송하지 않았습니다. 팀을 포함해 누구에게도 공유하지 마세요.",
         "carry": "메시지와 함께 전송: 현재 페이지 “{{page}}”",
         "placeholder": "문제를 설명해 주세요",
-        "send": "보내기"
+        "send": "보내기",
+        "askPending": "첨부 요청",
+        "askAllowed": "첨부됨",
+        "askDeclined": "첨부되지 않음",
+        "allow": "첨부 허용",
+        "decline": "첨부하지 않기"
+      },
+      "review": {
+        "label": "이 요청에 대한 대화",
+        "reviewing": "이 요청을 검토하는 중…",
+        "thinking": "생각하는 중…",
+        "openFailed": "검토 내용을 불러오지 못했습니다.",
+        "failed": "답변을 받지 못했습니다.",
+        "stale": "답변 전에 요청이 변경되었습니다.",
+        "retry": "다시 시도",
+        "statusChanged": "요청의 현재 상태: {{status}}",
+        "suggestions": "추천 질문",
+        "placeholder": "이 요청에 대해 질문하기",
+        "send": "보내기",
+        "disclaimer": "AI는 이 요청을 설명할 뿐이며 틀릴 수 있습니다. 확인, 거부, 변경은 할 수 없습니다. 왼쪽의 세부 정보를 직접 확인하세요."
       },
       "gas": {
         "topUp": "충전",

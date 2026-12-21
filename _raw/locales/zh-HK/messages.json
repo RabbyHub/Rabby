@@ -4821,7 +4821,26 @@
         "secretRefused": "這段內容看起來像助記詞或私鑰，未傳送。請勿把它傳給任何人，包括團隊。",
         "carry": "將附帶：目前頁面「{{page}}」",
         "placeholder": "描述你遇到的問題",
-        "send": "傳送"
+        "send": "傳送",
+        "askPending": "請求附帶",
+        "askAllowed": "已附帶",
+        "askDeclined": "未附帶",
+        "allow": "允許附帶",
+        "decline": "不附帶"
+      },
+      "review": {
+        "label": "關於這筆請求的對話",
+        "reviewing": "正在審查這筆請求…",
+        "thinking": "正在思考…",
+        "openFailed": "審查內容載入失敗。",
+        "failed": "沒有收到回答。",
+        "stale": "請求在回答前已發生變化。",
+        "retry": "重試",
+        "statusChanged": "請求目前狀態：{{status}}",
+        "suggestions": "建議提問",
+        "placeholder": "就這筆請求提問",
+        "send": "傳送",
+        "disclaimer": "AI 只解釋這筆請求，可能出錯。它不能確認、拒絕或更改任何內容，請自行核對左側的詳情。"
       },
       "gas": {
         "topUp": "充值",
