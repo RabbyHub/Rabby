@@ -1,7 +1,5 @@
 import { useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
 import { useMemoizedFn, useRequest } from 'ahooks';
-import { message } from 'antd';
 import type { ConnectedSite } from '@/background/service/permission';
 import type { Account } from '@/background/service/preference';
 import { CHAINS_ENUM } from '@/types/chain';
@@ -12,6 +10,7 @@ import { useRabbyDispatch } from '@/ui/store';
 import { useSyncCurrentAccount } from '@/ui/utils/withAccountChange';
 import { wallet } from '@/ui/wallet';
 import { isSameAccount } from '@/utils/account';
+import { useSetDappNetwork } from '../../hooks/useSetDappNetwork';
 
 /**
  * How often the site's record is read again while the page is visible. The
@@ -42,7 +41,7 @@ export const useDappSite = ({
   name: string;
   icon: string;
 }) => {
-  const { t } = useTranslation();
+  const setDappNetwork = useSetDappNetwork();
   const dispatch = useRabbyDispatch();
   const currentAccount = useCurrentAccount();
   const dappAccount = usePreferenceStore(
@@ -118,14 +117,7 @@ export const useDappSite = ({
     mutate(next);
     try {
       await endPendingRequests();
-      // Tells a connected site of the change (chainChanged).
-      await wallet.setSite(next);
-      if (
-        (await wallet.getCustomRpcByChain(picked.enum)) &&
-        !(await wallet.pingCustomRPC(picked.enum))
-      ) {
-        message.error(t('page.dashboard.recentConnection.rpcUnavailable'));
-      }
+      await setDappNetwork(next);
     } catch (error) {
       console.error('[terminal] failed to switch the site network', error);
     }

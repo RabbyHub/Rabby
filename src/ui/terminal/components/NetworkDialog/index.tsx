@@ -13,7 +13,7 @@ import {
   RcIconPinFillCC,
 } from 'ui/assets/terminal';
 
-import { SelectorDialog, SelectorStatus } from './SelectorDialog';
+import { SelectorDialog, SelectorStatus } from '../SelectorDialog';
 
 type SortMode = 'popularity' | 'balance';
 const SORT_MODES: SortMode[] = ['popularity', 'balance'];

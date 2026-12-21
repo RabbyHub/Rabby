@@ -195,6 +195,7 @@ export const MORE_GROUPS: MorePageGroup[] = [
       {
         path: '/more/auto-lock',
         labelKey: 'page.terminal.more.autoLock',
+        component: lazy(() => import('./pages/More/AutoLock')),
         Icon: RcIconAutoLockCC,
         tone: 'orange',
       },
@@ -214,6 +215,7 @@ export const MORE_GROUPS: MorePageGroup[] = [
       {
         path: '/more/currency',
         labelKey: 'page.terminal.more.currency',
+        component: lazy(() => import('./pages/More/Currency')),
         Icon: RcIconCurrencyCC,
         tone: 'green',
       },
@@ -226,6 +228,7 @@ export const MORE_GROUPS: MorePageGroup[] = [
       {
         path: '/more/connected-sites',
         labelKey: 'page.terminal.more.connectedSites',
+        component: lazy(() => import('./pages/More/ConnectedSites')),
         Icon: RcIconConnectedSitesCC,
         tone: 'brand',
       },

@@ -59,7 +59,7 @@ import {
   SettingValueWithArrow,
   TitleWithInfoTooltip,
 } from './components/SettingRowParts';
-import { useAutoLockOptions } from './components/OptionPanels';
+import { useAutoLockOptions } from '@/ui/hooks/useAutoLockOptions';
 import { useBiometricUnlock } from './hooks/useBiometricUnlock';
 import type { SettingGroup, SettingsPanelKey } from './types';
 

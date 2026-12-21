@@ -2,6 +2,7 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createQueryClient } from '@/ui/query';
+import GasAccount from '@/ui/terminal/pages/More/GasAccount';
 import { Withdraw } from '@/ui/terminal/pages/More/GasAccount/Withdraw';
 import { submitWithdrawal } from '@/ui/terminal/pages/More/GasAccount/transactions';
 
@@ -12,6 +13,54 @@ jest.mock('react-i18next', () => ({
   }),
 }));
 jest.mock('@/ui/assets/info-cc.svg', () => ({ ReactComponent: () => null }));
+jest.mock('@/ui/assets/icon-back-cc.svg', () => ({
+  ReactComponent: () => null,
+}));
+jest.mock('@/ui/hooks/useAccounts', () => {
+  const fetchAllAccounts = jest.fn();
+  return {
+    useAccounts: () => ({ fetchAllAccounts, allSortedAccountList: [] }),
+  };
+});
+jest.mock('@/ui/hooks/backgroundState/useAccount', () => ({
+  useCurrentAccount: () => null,
+}));
+jest.mock('@/ui/utils/withAccountChange', () => ({
+  useSyncCurrentAccount: jest.fn(),
+}));
+jest.mock('@/ui/state/account', () => ({
+  accountActions: { getCurrentAccountAsync: jest.fn() },
+}));
+jest.mock('@/ui/state/gasAccount', () => ({
+  gasAccountActions: { discoverRuntimeState: jest.fn() },
+}));
+jest.mock('@/ui/state/walletStatus', () => ({
+  useWalletStatusStore: () => true,
+}));
+jest.mock('@/ui/hooks/useMiniApprovalDirectSign', () => ({}));
+jest.mock('@/ui/views/GasAccount/hooks', () => ({
+  useGasAccountSign: () => ({ sig: 'session', accountId: '0xaaa' }),
+  useGasAccountInfo: () => mockGasInfo(),
+  useGasAccountMethods: () => ({}),
+  useGasAccountRefresh: () => ({}),
+  useGasAccountHistoryRefresh: () => ({}),
+}));
+jest.mock('@/ui/views/GasAccount/hooks/context', () => ({
+  GasAccountHistoryRefreshIdProvider: ({ children }: React.PropsWithChildren) =>
+    children,
+}));
+jest.mock('@/ui/terminal/pages/More/GasAccount/AccountSwitcher', () => ({
+  AccountSwitcher: () => null,
+}));
+jest.mock('@/ui/terminal/pages/More/GasAccount/Records', () => ({
+  Records: () => null,
+}));
+jest.mock('@/ui/terminal/pages/More/GasAccount/Deposit', () => ({
+  Deposit: () => null,
+}));
+jest.mock('@/ui/terminal/pages/More/GasAccount/balance', () => ({
+  useGasBalance: () => ({}),
+}));
 jest.mock('@/constant', () => ({ KEYRING_TYPE: {} }));
 jest.mock('@/ui/hooks/useBrandIcon', () => ({
   useBrandIcon: ({ type }: { type: string }) => type,
@@ -21,7 +70,12 @@ jest.mock('ui/assets/terminal', () => ({
   RcIconSearchCC: () => null,
   RcIconCheckCC: () => null,
 }));
+jest.mock('@/utils/account', () => ({
+  isSameAccount: (a: { address: string }, b: { address: string }) =>
+    a.address.toLowerCase() === b.address.toLowerCase(),
+}));
 jest.mock('@/utils/chain', () => ({
+  waitForLocalMainnetList: jest.fn(),
   findChainByServerID: (name: string) => ({
     id: name === 'Polygon' ? 137 : 8453,
     name,
@@ -41,24 +95,29 @@ jest.mock('@/ui/utils/WalletContext', () => ({
     openapi: { getWithdrawList: mockList },
   }),
 }));
+jest.mock('@/ui/views/GasAccount/components/depositUtils', () => ({}));
+jest.mock(
+  '@/ui/views/GasAccount/components/GasAccountDepositTokenForm.utils',
+  () => ({})
+);
+jest.mock('@/utils/gasAccount', () => ({}));
 jest.mock('@/ui/terminal/pages/More/GasAccount/transactions', () => ({
-  withdrawal: (
-    _: number,
-    chain: { withdraw_limit: number; withdraw_fee: number }
-  ) => ({
-    valid: true,
-    amount: chain.withdraw_limit,
-    net: { toNumber: () => chain.withdraw_limit - chain.withdraw_fee },
-  }),
+  ...jest.requireActual('@/ui/terminal/pages/More/GasAccount/transactions'),
   submitWithdrawal: jest.fn(),
 }));
 
+const mockGasInfo = jest.fn();
 const mockList = jest.fn();
 const destination = (address: string, chain: string, limit: number) => ({
   recharge_addr: address,
   total_withdraw_limit: limit,
   recharge_chain_list: [
-    { chain_id: chain, withdraw_limit: limit, withdraw_fee: 0 },
+    {
+      chain_id: chain,
+      withdraw_limit: limit,
+      withdraw_fee: 0,
+      l1_balance: 100,
+    },
   ],
 });
 const container = document.createElement('div');
@@ -127,15 +186,66 @@ async function render(list: Destinations | Promise<Destinations>) {
   await act(async () => jest.advanceTimersByTime(1));
 }
 
+test.each([0, undefined])(
+  'withdrawal opens with balance %s but cannot submit',
+  async (balance) => {
+    mockGasInfo.mockReturnValue({
+      value:
+        balance == null
+          ? undefined
+          : {
+              account: { id: '0xaaa', balance, withdrawable_balance: balance },
+            },
+    });
+    mockList.mockResolvedValue([destination('0xaaa', 'Base', 5)]);
+    await act(async () =>
+      root.render(
+        createElement(
+          QueryClientProvider,
+          { client: createQueryClient() },
+          createElement(GasAccount)
+        )
+      )
+    );
+    const entry = withdrawButton()!;
+    expect(entry.disabled).toBe(false);
+    await act(async () => entry.click());
+    await act(async () => jest.advanceTimersByTime(1));
+    expect(container.querySelector('h1')?.textContent).toBe(
+      'page.terminal.gas.withdraw'
+    );
+    expect(container.textContent).toContain(balance == null ? '—' : '$0.00');
+    expect(container.textContent).toContain('Base');
+    expect(withdrawButton()!.disabled).toBe(true);
+    act(() => withdrawButton()!.click());
+    expect(submitWithdrawal).not.toHaveBeenCalled();
+  }
+);
+
 test('only eligible local recipients appear and selecting one updates the network, summary and submitted address', async () => {
   await render([
     destination('0xBbB', 'Ethereum', 3),
     {
       ...destination('0xAAA', 'Base', 8),
       recharge_chain_list: [
-        { chain_id: 'OP', withdraw_limit: 5, withdraw_fee: 0.5 },
-        { chain_id: 'Base', withdraw_limit: 8, withdraw_fee: 0 },
-        { chain_id: 'Polygon', withdraw_limit: 0, withdraw_fee: 0 },
+        {
+          chain_id: 'OP',
+          withdraw_limit: 5,
+          withdraw_fee: 0.5,
+          l1_balance: 100,
+        },
+        {
+          chain_id: 'Base',
+          withdraw_limit: 8,
+          withdraw_fee: 0,
+          l1_balance: 100,
+        },
+        {
+          chain_id: 'Polygon',
+          withdraw_limit: 0,
+          withdraw_fee: 0,
+          l1_balance: 100,
+        },
       ],
     },
     destination('0xccc', 'Base', 0),
@@ -216,6 +326,7 @@ test.each([' BASE ', '8453', 'eth'])(
       chain_id: 'Base',
       withdraw_limit: 4,
       withdraw_fee: 0.2,
+      l1_balance: 100,
     });
     await render([main]);
     const network = container.querySelector<HTMLButtonElement>(

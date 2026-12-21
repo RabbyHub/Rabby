@@ -5,7 +5,7 @@ import {
   RcIconCloseCC,
   RcIconSearchCC,
 } from 'ui/assets/terminal';
-import { TerminalDialog } from './TerminalDialog';
+import { TerminalDialog } from '../TerminalDialog';
 
 type SelectorDialogProps<T> = {
   title: string;

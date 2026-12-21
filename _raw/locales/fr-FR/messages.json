@@ -999,6 +999,7 @@
         "tokenApproval": "Autorisation de token"
       },
       "settings": {
+        "1Minute": "1 minute",
         "10Minutes": "10 minutes",
         "1Day": "1 jour",
         "1Hour": "1 heure",
@@ -5096,7 +5097,7 @@
         "language": "Langue",
         "currency": "Devise d’affichage",
         "support": "Contacter l’assistance",
-        "connectedSites": "Sites connectés",
+        "connectedSites": "dApps connectées",
         "networks": "Réseaux pris en charge",
         "preferences": "Préférences de l’extension"
       },
@@ -5114,6 +5115,20 @@
         "pending": "En attente",
         "login": "Se connecter à Gas Account",
         "locked": "Déverrouillez Rabby pour utiliser Gas Account"
+      },
+      "settings": {
+        "unlock": "Déverrouillez Rabby pour gérer ce paramètre",
+        "rate": "Taux indicatif · 1 USD ≈ {{rate}} {{code}}",
+        "dapp": "Dapp",
+        "connectedAddress": "Adresse connectée",
+        "followCurrent": "Suivre l’adresse actuelle",
+        "disableTitle": "Désactiver les adresses indépendantes ?",
+        "disableWarning": "L’adresse attribuée à chaque dApp sera effacée. Toutes les dApps utiliseront l’adresse actuelle de votre portefeuille.",
+        "details": "Détails de la connexion",
+        "pin": "Épingler la Dapp",
+        "unpin": "Désépingler",
+        "disconnect": "Déconnecter",
+        "warning": "La Dapp devra se reconnecter. Les autorisations existantes sur la blockchain resteront valides."
       }
     }
   }

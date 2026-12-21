@@ -1,7 +1,7 @@
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AccountSwitcher } from '@/ui/terminal/pages/More/GasAccount/AccountSwitcher';
-import { AddressMenu } from '@/ui/terminal/components/AddressMenu';
+import { AddressMenu } from '@/ui/terminal/components/AddressPicker/AddressMenu';
 import { gasAccountActions } from '@/ui/state/gasAccount';
 import { useGasAccountSign } from '@/ui/views/GasAccount/hooks';
 

@@ -6,7 +6,7 @@ import { useWalletStatusStore } from '@/ui/state/walletStatus';
 import { useRabbyDispatch } from '@/ui/store';
 import { useSyncCurrentAccount } from '@/ui/utils/withAccountChange';
 import { isSameAccount } from '@/utils/account';
-import { AddressMenu } from '../components/AddressMenu';
+import { AddressMenu } from '../components/AddressPicker/AddressMenu';
 
 /**
  * The header's address switcher. It is shown only while the wallet is set up
