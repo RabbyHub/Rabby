@@ -58,15 +58,31 @@ export type ParsedSigningState =
       status: 'fallback';
     };
 
+const MAX_CACHE = 50;
+const parsedCache = new Map<string, ParsedSigningState>();
+
+function cacheResult(requestId: string, state: ParsedSigningState) {
+  if (parsedCache.size >= MAX_CACHE) {
+    const oldest = parsedCache.keys().next().value;
+    if (oldest !== undefined) parsedCache.delete(oldest);
+  }
+  parsedCache.set(requestId, state);
+}
+
 export function useParsedSigningAction(
   request: TerminalSigningRequestView
 ): ParsedSigningState {
   const wallet = useWallet();
-  const [state, setState] = useState<ParsedSigningState>({
-    status: 'loading',
-  });
+  const [state, setState] = useState<ParsedSigningState>(
+    () => parsedCache.get(request.requestId) ?? { status: 'loading' }
+  );
 
   useEffect(() => {
+    const cached = parsedCache.get(request.requestId);
+    if (cached) {
+      setState(cached);
+      return;
+    }
     let active = true;
     setState({ status: 'loading' });
 
@@ -156,13 +172,15 @@ export function useParsedSigningAction(
           );
           if (!active) return;
 
-          setState({
+          const nextState: ParsedSigningState = {
             status: 'typed_data',
             actions: parsedList,
             balanceChange: response.pre_exec_result?.balance_change ?? null,
             rawJson: prettyRaw,
             chainId: request.chainId,
-          });
+          };
+          cacheResult(request.requestId, nextState);
+          setState(nextState);
           return;
         }
 
@@ -196,13 +214,15 @@ export function useParsedSigningAction(
           }
           if (!active) return;
 
-          setState({
+          const nextState: ParsedSigningState = {
             status: 'text',
             data: parsed,
             requireData,
             message: display.message,
             chainId: request.chainId,
-          });
+          };
+          cacheResult(request.requestId, nextState);
+          setState(nextState);
           return;
         }
 
@@ -224,16 +244,19 @@ export function useParsedSigningAction(
               : {}),
           };
           const prettyRaw = JSON.stringify(baseTx, null, 2);
+          const isSettled = request.settledAt !== undefined;
           const [preExec, parseTxRes] = await Promise.all([
-            apiProvider
-              .preExecTx({
-                tx: baseTx,
-                origin: request.origin,
-                address: request.accountRef,
-                updateNonce: !display.tx.nonce,
-                pending_tx_list: [],
-              })
-              .catch(() => null),
+            isSettled
+              ? Promise.resolve(null)
+              : apiProvider
+                  .preExecTx({
+                    tx: baseTx,
+                    origin: request.origin,
+                    address: request.accountRef,
+                    updateNonce: !display.tx.nonce,
+                    pending_tx_list: [],
+                  })
+                  .catch(() => null),
             apiProvider
               .parseTx({
                 chainId: chain.serverId,
@@ -282,13 +305,15 @@ export function useParsedSigningAction(
           );
           if (!active) return;
 
-          setState({
+          const nextState: ParsedSigningState = {
             status: 'transaction',
             actions: parsedList,
             balanceChange: preExec?.balance_change ?? null,
             rawJson: prettyRaw,
             chainId: request.chainId,
-          });
+          };
+          cacheResult(request.requestId, nextState);
+          setState(nextState);
         }
       } catch {
         if (active) setState({ status: 'fallback' });
@@ -306,6 +331,7 @@ export function useParsedSigningAction(
     request.chainId,
     request.origin,
     request.signingKind,
+    request.settledAt,
   ]);
 
   return state;

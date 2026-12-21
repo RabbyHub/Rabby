@@ -26,7 +26,7 @@ function setup(legacy = false) {
     to,
     value: 123,
     data: '0x1234',
-    gasLimit: 55000,
+    gasLimit: 82500,
     nonce: 5,
     ...(legacy
       ? { type: 0, gasPrice: 12 }
@@ -150,7 +150,16 @@ it.each([true, false])(
     expect(broadcasts()).toEqual([
       ['eth_sendRawTransaction', [bytesToHex(signed.serialize())]],
     ]);
-    expect(onVerifiedTxHash).toHaveBeenCalledWith(hash);
+    expect(onVerifiedTxHash).toHaveBeenCalledWith(
+      hash,
+      expect.objectContaining({
+        from: request.accountRef,
+        to,
+        gas: '0x14244',
+        nonce: '0x5',
+        chainId: 1,
+      })
+    );
   }
 );
 

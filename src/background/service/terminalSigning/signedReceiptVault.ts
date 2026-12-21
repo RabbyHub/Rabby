@@ -5,7 +5,7 @@ import type {
 import { createKeyringSoftwareExecutor } from './keyringExecutor';
 import type { KeyringSigningPayload } from './keyringExecutor';
 import { createKeyringTxExecutor } from './txExecutor';
-import type { KeyringTxPayload, TxNetwork } from './txExecutor';
+import type { KeyringTxPayload, SubmittedRawTx, TxNetwork } from './txExecutor';
 import type { TerminalSigningRequestView } from './types';
 
 type Keyrings = Parameters<
@@ -38,10 +38,12 @@ interface Pending {
   ref: ReceiptRef;
   keyrings: Keyrings;
   result?: string;
+  submittedRawTx?: SubmittedRawTx;
 }
 
 const pending = new Map<string, Pending>();
 const receipts = new Map<string, ReceiptRef & { result: string }>();
+const submittedTxs = new Map<string, { hash: string; rawTx: SubmittedRawTx }>();
 // NotificationService retains the exact data object even for queued requests.
 // Never trust an approval ID supplied by a window as proof of RPC ownership.
 const handoffs = new WeakMap<
@@ -124,8 +126,9 @@ export function terminalPayloadExecutor(request: TerminalSigningRequestView) {
       keyringService: entry.keyrings,
       resolveNetwork,
       resolvePayload: (id) => (pending.get(id) === entry ? record : undefined),
-      onVerifiedTxHash: (hash) => {
+      onVerifiedTxHash: (hash, rawTx) => {
         entry.result = hash;
+        entry.submittedRawTx = rawTx;
       },
     });
   }
@@ -148,16 +151,32 @@ export function settleTerminalPayload(requestId: string, signed: boolean) {
     return false;
   }
   receipts.set(requestId, { ...entry.ref, result: entry.result });
+  if (entry.submittedRawTx) {
+    submittedTxs.set(requestId, {
+      hash: entry.result,
+      rawTx: entry.submittedRawTx,
+    });
+  }
   // rpcFlow resumes in the promise microtasks of this turn. Drop orphans if
   // the original RPC disappeared before its notification was resolved.
-  setTimeout(() => receipts.delete(requestId), 0);
+  setTimeout(() => {
+    receipts.delete(requestId);
+    submittedTxs.delete(requestId);
+  }, 0);
   return true;
+}
+
+export function takeSubmittedTxRecord(requestId: string) {
+  const record = submittedTxs.get(requestId);
+  submittedTxs.delete(requestId);
+  return record;
 }
 
 export function clearTerminalSigningVault() {
   const entries = Array.from(pending.values());
   pending.clear();
   receipts.clear();
+  submittedTxs.clear();
   for (const entry of entries) entry.hardware?.cancelPending();
 }
 

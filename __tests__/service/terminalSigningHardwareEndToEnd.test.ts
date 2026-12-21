@@ -14,7 +14,16 @@ import {
   typedAddress,
 } from './terminalSigningE2EHarness';
 import { SUPPORTED_HARDWARE_KEYRINGS } from '@/background/service/terminalSigning/hardwareExecutor';
+import { setTerminalHardwareExecutionEnabledForTesting } from '@/background/service/terminalSigning/popupHandoffBridge';
 import { consumeTerminalSignedReceipt } from '@/background/service/terminalSigning/signedReceiptVault';
+
+beforeAll(() => {
+  setTerminalHardwareExecutionEnabledForTesting(true);
+});
+
+afterAll(() => {
+  setTerminalHardwareExecutionEnabledForTesting(false);
+});
 
 const typedRequest = {
   method: 'eth_signTypedData_v4',

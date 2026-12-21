@@ -82,6 +82,19 @@ export interface TxNetwork {
   isBlocked(tx: { from: string; to: string; data?: string }): Promise<boolean>;
 }
 
+export interface SubmittedRawTx {
+  from: string;
+  to: string;
+  value: string;
+  data: string;
+  nonce: string;
+  gas: string;
+  chainId: number;
+  gasPrice?: string;
+  maxFeePerGas?: string;
+  maxPriorityFeePerGas?: string;
+}
+
 interface Dependencies {
   keyringService: Pick<
     typeof keyringService,
@@ -89,7 +102,7 @@ interface Dependencies {
   >;
   resolvePayload(requestId: string): KeyringTxPayload | undefined;
   resolveNetwork(chainId: number): TxNetwork;
-  onVerifiedTxHash(hash: string): void;
+  onVerifiedTxHash(hash: string, rawTx?: SubmittedRawTx): void;
 }
 
 const rpcQuantity = z
@@ -146,7 +159,9 @@ export async function buildTransaction(
   };
   const [nonce, gasLimit, fee, blocked] = await Promise.all([
     payload.nonce ?? read('eth_getTransactionCount', [from, 'pending']),
-    gas === undefined ? read('eth_estimateGas', [call]) : BigInt(gas),
+    gas === undefined
+      ? ((await read('eth_estimateGas', [call])) * 3n) / 2n
+      : BigInt(gas),
     fees(),
     network.isBlocked(call),
   ]);
@@ -266,7 +281,28 @@ export function createKeyringTxExecutor({
           active
         );
         if (!hash || !active()) return 'uncertain';
-        onVerifiedTxHash(hash);
+        const rawTx: SubmittedRawTx = {
+          from: accountRef,
+          to: input.payload.to,
+          value: '0x' + BigInt(input.payload.value).toString(16),
+          data: input.payload.data ?? '0x',
+          nonce: '0x' + tx.nonce.toString(16),
+          gas: '0x' + tx.gasLimit.toString(16),
+          chainId,
+          ...('gasPrice' in tx && tx.gasPrice != null
+            ? { gasPrice: '0x' + tx.gasPrice.toString(16) }
+            : {}),
+          ...('maxFeePerGas' in tx && tx.maxFeePerGas != null
+            ? { maxFeePerGas: '0x' + tx.maxFeePerGas.toString(16) }
+            : {}),
+          ...('maxPriorityFeePerGas' in tx && tx.maxPriorityFeePerGas != null
+            ? {
+                maxPriorityFeePerGas:
+                  '0x' + tx.maxPriorityFeePerGas.toString(16),
+              }
+            : {}),
+        };
+        onVerifiedTxHash(hash, rawTx);
         return 'signed';
       } catch {
         return signing ? 'uncertain' : 'rejected';

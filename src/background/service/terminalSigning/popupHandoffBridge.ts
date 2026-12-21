@@ -23,6 +23,7 @@ import { saveTerminalDisplayPayload } from './displayPayloadStore';
 import {
   bindTerminalPayload,
   settleTerminalPayload,
+  takeSubmittedTxRecord,
 } from './signedReceiptVault';
 import type { TerminalSigningInput, TerminalSigningRequestView } from './types';
 
@@ -50,6 +51,8 @@ interface Dependencies {
   getCurrentAccount(origin: string): Account | null | undefined;
   getSiteChainId(origin: string): number | undefined;
   selectSite?(origin: string): void;
+  /** Gate live hardware execution until dedicated USB/QR waiting UI is built. */
+  isHardwareExecutionEnabled?(): boolean;
 }
 
 interface PopupRef {
@@ -275,7 +278,8 @@ export function createPopupHandoffBridge(deps: Dependencies) {
       token &&
       keyringType &&
       (source.signerKind === 'hardware'
-        ? SUPPORTED_HARDWARE_KEYRINGS.includes(keyringType)
+        ? deps.isHardwareExecutionEnabled?.() === true &&
+          SUPPORTED_HARDWARE_KEYRINGS.includes(keyringType)
         : keyringType === KEYRING_CLASS.PRIVATE_KEY ||
           keyringType === KEYRING_CLASS.MNEMONIC)
     ) {
@@ -356,8 +360,34 @@ export function createPopupHandoffBridge(deps: Dependencies) {
         });
         if (live && !result.accepted) settleTerminalPayload(requestId, false);
         // The RPC receipt skips ethSendTransaction's normal signing cleanup.
-        if (verified && result.accepted && tx && current.signingTxId)
-          transactionHistoryService.removeSigningTx(current.signingTxId);
+        if (verified && result.accepted && tx) {
+          const submitted = takeSubmittedTxRecord(requestId);
+          if (
+            submitted &&
+            typeof transactionHistoryService.addTx === 'function'
+          ) {
+            try {
+              transactionHistoryService.addTx({
+                tx: {
+                  rawTx: submitted.rawTx as any,
+                  createdAt: Date.now(),
+                  isCompleted: false,
+                  hash: submitted.hash,
+                  failed: false,
+                },
+                explain: {} as any,
+                actionData: {} as any,
+                origin: source.origin,
+                isDropFailed: true,
+                isReplacement: true,
+              });
+            } catch {
+              // History recording must not roll back an already broadcast tx.
+            }
+          }
+          if (current.signingTxId)
+            transactionHistoryService.removeSigningTx(current.signingTxId);
+        }
       } else {
         void notifications.rejectApprovalFor({
           approval,
@@ -382,9 +412,20 @@ export function createPopupHandoffBridge(deps: Dependencies) {
   return { handoffCurrentApproval };
 }
 
+// Gate live hardware execution in production until dedicated USB/QR waiting UI
+// is implemented. Hardware adapter E2E tests opt in explicitly.
+let hardwareExecutionEnabled = false;
+
+export function setTerminalHardwareExecutionEnabledForTesting(
+  enabled: boolean
+) {
+  hardwareExecutionEnabled = enabled;
+}
+
 export const popupHandoffBridge = createPopupHandoffBridge({
   service: terminalSigningService,
   notificationService,
+  isHardwareExecutionEnabled: () => hardwareExecutionEnabled,
   getCurrentAccount(origin) {
     if (!keyringService.isUnlocked()) return;
     const current = preferenceService.getCurrentAccount();
