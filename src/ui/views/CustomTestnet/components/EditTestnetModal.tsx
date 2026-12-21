@@ -15,7 +15,7 @@ import { useWallet } from 'ui/utils';
 import { AddFromChainList } from './AddFromChainList';
 import { CustomTestnetForm } from './CustomTestnetForm';
 import { ConfirmModifyRpcModal } from './ConfirmModifyRpcModal';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { usePopupContainer } from '@/ui/hooks/usePopupContainer';
 
 export const EditCustomTestnetModal = ({
@@ -101,7 +101,7 @@ export const EditCustomTestnetModal = ({
       form.resetFields();
     }
   }, [visible, form]);
-  const history = useHistory();
+  const navigate = useNavigate();
 
   return (
     <Popup
@@ -197,8 +197,8 @@ export const EditCustomTestnetModal = ({
         onConfirm={() => {
           setIsShowModifyRpcModal(false);
           wallet.clearPageStateCache();
-          history.replace({
-            pathname: '/custom-rpc',
+          navigate('/custom-rpc', {
+            replace: true,
             state: {
               chainId: formValues.id,
               rpcUrl: formValues.rpcUrl,

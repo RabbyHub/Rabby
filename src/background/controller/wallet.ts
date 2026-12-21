@@ -151,7 +151,6 @@ import {
 } from '@/utils/chain';
 import { cached } from '../utils/cache';
 import { createSafeService } from '../utils/safe';
-import { OpenApiService } from '@rabby-wallet/rabby-api';
 import { autoLockService } from '../service/autoLock';
 import { t } from 'i18next';
 import { broadcastChainChanged, getWeb3Provider, web3AbiCoder } from './utils';
@@ -171,6 +170,7 @@ import { BALANCE_LOADING_CONFS } from '@/constant/timeout';
 import { IExtractFromPromise } from '@/ui/utils/type';
 import { Wallet, thirdparty } from '@ethereumjs/wallet';
 import { BridgeRecord } from '../service/bridge';
+import type { SwapQuoteInfo } from '../service/swap';
 import { TokenSpenderPair } from '@/types/permit2';
 import {
   summarizeRevoke,
@@ -814,10 +814,7 @@ export class WalletController extends BaseController {
       shouldTwoStepApprove: boolean;
       swapPreferMEVGuarded: boolean;
 
-      postSwapParams?: Omit<
-        Parameters<OpenApiService['postSwap']>[0],
-        'tx_id' | 'tx'
-      >;
+      postSwapParams?: SwapQuoteInfo;
       addHistoryData: Omit<SwapTxHistoryItem, 'hash'>;
     },
     $ctx?: any
@@ -1099,10 +1096,7 @@ export class WalletController extends BaseController {
       shouldTwoStepApprove: boolean;
       swapPreferMEVGuarded: boolean;
 
-      postSwapParams?: Omit<
-        Parameters<OpenApiService['postSwap']>[0],
-        'tx_id' | 'tx'
-      >;
+      postSwapParams?: SwapQuoteInfo;
       addHistoryData: Omit<SwapTxHistoryItem, 'hash'>;
     },
     $ctx?: any
@@ -5531,9 +5525,12 @@ export class WalletController extends BaseController {
           })?.id;
           if (!chainId) throw new Error(t('background.error.invalidChainId'));
 
+          // The authorization nonce is bound to this tx's nonce, so it
+          // queues behind every local tx of the account.
           const _nonce = await this.getRecommendNonce({
             from: account.address,
             chainId,
+            scope: 'all',
           });
 
           const nonce = fromHex(_nonce as `0x${string}`, 'number') + 1;
@@ -5598,9 +5595,12 @@ export class WalletController extends BaseController {
           })?.id;
           if (!chainId) throw new Error(t('background.error.invalidChainId'));
 
+          // The authorization nonce is bound to this tx's nonce, so it
+          // queues behind every local tx of the account.
           const _nonce = await this.getRecommendNonce({
             from: account.address,
             chainId,
+            scope: 'all',
           });
 
           const nonce = fromHex(_nonce as `0x${string}`, 'number') + 1;

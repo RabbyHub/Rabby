@@ -2,7 +2,7 @@ import { Button } from 'antd';
 import clsx from 'clsx';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { BatchRevokeTaskType } from './useBatchRevokeTask';
+import { BatchRevokeTaskType } from '@/ui/views/ManageBatchApprovals/hooks/useBatchRevokeTask';
 
 const buttonBaseClass = clsx(
   'rounded-[6px] h-[48px] w-[252px]',

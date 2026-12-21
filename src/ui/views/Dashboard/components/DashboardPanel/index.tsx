@@ -22,7 +22,7 @@ import clsx from 'clsx';
 import { cn } from '@/ui/utils/cn';
 import React, { createContext, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useAsync } from 'react-use';
 import IconAlertRed from 'ui/assets/alert-red.svg';
 import { ReactComponent as RcIconEco } from 'ui/assets/dashboard/icon-eco.svg';
@@ -206,7 +206,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
   onSettingClick,
 }) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   usePerpsDefaultAccount({
     isPro: false,
   });
@@ -290,7 +290,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       content: t('page.dashboard.home.panel.swap'),
       onClick: () => {
         trackHomeEntryClick('swap');
-        history.push('/dex-swap?rbisource=dashboard');
+        navigate('/dex-swap?rbisource=dashboard');
       },
       onOpenInDesktop: () => {
         trackHomeEntryClick('swap_web_entry');
@@ -302,7 +302,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       content: t('page.dashboard.home.panel.send'),
       onClick: () => {
         trackHomeEntryClick('send');
-        history.push('/send-token?rbisource=dashboard');
+        navigate('/send-token?rbisource=dashboard');
       },
       onOpenInDesktop: () => {
         trackHomeEntryClick('send_web_entry');
@@ -314,7 +314,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       content: t('page.dashboard.home.panel.bridge'),
       onClick: () => {
         trackHomeEntryClick('bridge');
-        history.push('/bridge');
+        navigate('/bridge');
       },
       onOpenInDesktop: () => {
         trackHomeEntryClick('bridge_web_entry');
@@ -328,7 +328,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       content: t('page.dashboard.home.panel.receive'),
       onClick: () => {
         trackHomeEntryClick('receive');
-        history.push('/receive?rbisource=dashboard');
+        navigate('/receive?rbisource=dashboard');
       },
     } as IPanelItem,
     // queue: {
@@ -344,7 +344,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       content: t('page.dashboard.home.panel.transactions'),
       onClick: () => {
         trackHomeEntryClick('transactions');
-        history.push('/history');
+        navigate('/history');
       },
       onOpenInDesktop: () => {
         trackHomeEntryClick('transactions_web_entry');
@@ -356,7 +356,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       content: t('page.dashboard.home.panel.approvals'),
       onClick: async (evt) => {
         trackHomeEntryClick('approvals');
-        history.push('/revoke-approvals');
+        navigate('/revoke-approvals');
         // openInternalPageInTab('approval-manage');
         // await wallet.openInDesktop('/desktop/profile/approvals');
         // window.close();
@@ -407,7 +407,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       onClick: async () => {
         trackHomeEntryClick('perps');
         // await wallet.openInDesktop('/desktop/perps');
-        history.push('/perps');
+        navigate('/perps');
         // window.close();
       },
       onOpenInDesktop: () => {
@@ -436,7 +436,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       icon: RcIconManageCC,
       content: t('page.dashboard.home.panel.manageAddress'),
       onClick: () => {
-        history.push('/settings/address');
+        navigate('/settings/address');
       },
     } as IPanelItem,
     convertDust: {
@@ -455,7 +455,7 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
       content: t('page.dashboard.home.panel.staking'),
       onClick: () => {
         trackHomeEntryClick('staking');
-        history.push('/staking');
+        navigate('/staking');
       },
     } as IPanelItem,
     terminal: {

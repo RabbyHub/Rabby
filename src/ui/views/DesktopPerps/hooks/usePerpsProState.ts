@@ -4,6 +4,7 @@ import { useCallback, useMemo } from 'react';
 import { sleep, useWallet } from '@/ui/utils';
 import { typedDataSignatureStore } from '@/ui/component/MiniSignV2';
 import { capturePerpsError } from '../../Perps/sentry';
+import { checkNeedDepositBeforeApprove } from '../../Perps/utils';
 import {
   PERPS_AGENT_NAME,
   PERPS_BUILD_FEE_RECEIVE_ADDRESS,
@@ -498,6 +499,22 @@ export const usePerpsProState = () => {
       approveFlowVersion += 1;
       const approveVersion = approveFlowVersion;
 
+      let isNeedDepositBeforeApprove = false;
+      try {
+        isNeedDepositBeforeApprove = await checkNeedDepositBeforeApprove(
+          targetAccountAddress,
+          perpsState.clearinghouseState?.marginSummary?.accountValue,
+          perpsState.isSpotStateReady
+            ? perpsState.spotState?.accountValue
+            : undefined
+        );
+      } catch (e) {
+        console.error('Failed to check deposit before approve:', e);
+      }
+      if (approveVersion !== approveFlowVersion || isNeedDepositBeforeApprove) {
+        return;
+      }
+
       // self-sign master is its own signer — never approveAgent.
       if (needsApproveAgent) {
         // Sync SDK with the latest stored agent before preparing signing
@@ -628,14 +645,9 @@ export const usePerpsProState = () => {
       account.type === KEYRING_CLASS.PRIVATE_KEY ||
       account.type === KEYRING_CLASS.MNEMONIC
     ) {
-      let isNeedDepositBeforeApprove = true;
-      const info = await sdk.info.getClearingHouseState(account.address);
-      if ((Number(info?.marginSummary.accountValue) || 0) > 0) {
-        isNeedDepositBeforeApprove = false;
-      } else {
-        const { role } = await sdk.info.getUserRole();
-        isNeedDepositBeforeApprove = role === 'missing';
-      }
+      const isNeedDepositBeforeApprove = await checkNeedDepositBeforeApprove(
+        account.address
+      );
 
       if (isNeedDepositBeforeApprove) {
         handleSetLaterApproveStatus(signActions);

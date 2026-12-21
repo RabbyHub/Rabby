@@ -5,7 +5,7 @@ import { useEIP7702Approvals } from '../hooks/useEIP7702Approvals';
 import { EIP7702Panel } from './EIP7702Panel';
 
 export const EIP7702RevokeList: React.FC = () => {
-  const { searchKw, openAddressOnScan } = useApprovalsPage();
+  const { openAddressOnScan } = useApprovalsPage();
   const {
     isLoading,
     data,
@@ -19,7 +19,6 @@ export const EIP7702RevokeList: React.FC = () => {
       rows={data}
       selectedRows={selectedRows}
       setSelectedRows={setSelectedRows}
-      searchKw={searchKw}
       onOpenAddress={openAddressOnScan}
     />
   );

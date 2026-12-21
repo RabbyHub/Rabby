@@ -65,6 +65,15 @@ return (
 | `onClose`  | `() => void`             | 关闭后由页面卸载弹窗                       |
 | `onSelect` | `(chain: Chain) => void` | 返回完整网络对象，类型来自 `@/types/chain` |
 
+### 资产页的全部网络筛选
+
+[资产持仓列表](../../pages/Assets/components/Holdings/HoldingsCard.tsx) 通过以下可选参数复用同一个弹窗。
+
+- `allowAll` 默认为 `false`。启用后，列表顶部会提供「全部网络」，此时 `value={undefined}` 表示选中全部。
+- `onSelectAll` 处理「全部网络」的选择。弹窗关闭后只触发这个回调，页面可调用 `onSelectChainEnum(undefined)` 清除筛选。选择单条链仍走 `onSelect`。
+- `defaultSortMode` 指定打开时的排序方式。默认值为 `'popularity'`，资产页传 `'balance'`。
+- `balancesMap` 的类型为 `Map<string, number>`，键是 `chain.serverId`，值是该链资产的美元价值。传入后弹窗直接使用这份数据，跳过内部余额查询。
+
 ### 搜索、排序和关闭
 
 - 列表展示主网。搜索忽略首尾空格和大小写，按网络名称包含匹配、十进制链 ID 前缀匹配。原生代币符号也参与匹配，输入框只提示网络名称和链 ID。

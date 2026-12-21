@@ -21,6 +21,7 @@ import { IconOpenSea } from '@/ui/assets';
 import { last } from 'lodash';
 import { waitForTxCompleted } from '@/ui/utils/transaction';
 import { useTranslation } from 'react-i18next';
+import { NFT_TRADE_GA } from '@/utils/preExecScope';
 
 type Props = ModalProps & {
   nftDetail?: NFTDetail;
@@ -95,6 +96,7 @@ const Content: React.FC<Props> = (props) => {
           const hash = await wallet.sendRequest<string>({
             method: 'eth_sendTransaction',
             params: [tx],
+            $ctx: { ga: NFT_TRADE_GA },
           });
           res.push(hash);
         }
@@ -124,7 +126,7 @@ const Content: React.FC<Props> = (props) => {
           showSimulateChange: true,
           disableSignBtn: false,
           onRedirectToDeposit: () => {},
-          ga: {},
+          ga: NFT_TRADE_GA,
         } as const;
         try {
           return await openUI(signerConfig);

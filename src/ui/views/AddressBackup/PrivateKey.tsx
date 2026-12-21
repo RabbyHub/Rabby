@@ -5,7 +5,7 @@ import { useWallet } from 'ui/utils';
 import { InfoCircleOutlined } from '@ant-design/icons';
 import QRCode from 'qrcode.react';
 import { Button } from 'antd';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import IconCopy from 'ui/assets/component/icon-copy.svg';
 import IconMaskIcon from '@/ui/assets/create-mnemonics/mask-lock.svg';
 import { ReactComponent as IconRcMask } from '@/ui/assets/create-mnemonics/mask-lock.svg';
@@ -25,10 +25,10 @@ const AddressBackupPrivateKey: React.FC<{
 }> = ({ isInModal, onClose }) => {
   const wallet = useWallet();
   const { t } = useTranslation();
-  const history = useHistory();
-  const { state } = useLocation<{
-    data: string;
-  }>();
+  const navigate = useNavigate();
+  const state = useLocation().state as {
+    data?: string;
+  } | null;
 
   const data = state?.data;
   const [masked, setMasked] = useState(true);
@@ -40,10 +40,10 @@ const AddressBackupPrivateKey: React.FC<{
       if (isInModal) {
         onClose?.();
       } else {
-        history.goBack();
+        navigate(-1);
       }
     }
-  }, [data, history, isInModal]);
+  }, [data, navigate, isInModal]);
 
   if (!data) {
     return null;
@@ -107,7 +107,7 @@ const AddressBackupPrivateKey: React.FC<{
           type="primary"
           size="large"
           className="w-full"
-          onClick={() => history.goBack()}
+          onClick={() => navigate(-1)}
         >
           {t('global.Done')}
         </Button>

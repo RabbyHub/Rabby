@@ -13,7 +13,7 @@ import clsx from 'clsx';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import React, { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+
 import { TokenImg } from '../../Perps/components/TokenImg';
 import { usePerpsClearHouseState } from '../../Perps/hooks/usePerpsClearingHouseState';
 import { getPerpsSDK } from '../../Perps/sdkManager';
@@ -44,7 +44,6 @@ export const HomePerpsPositionList: React.FC<{
   const dispatch = useRabbyDispatch();
 
   const { closePopup } = useCommonPopupView();
-  const history = useHistory();
 
   const hasPositions = useMemo(() => {
     return (data?.assetPositions?.length || 0) > 0;

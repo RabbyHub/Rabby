@@ -1,8 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Card } from '@/ui/component/NewUserImport';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Button, InputRef } from 'antd';
 import clsx from 'clsx';
 import { ReactComponent as RcIconChecked } from '@/ui/assets/new-user-import/check.svg';
@@ -105,13 +104,17 @@ const AccountItem = ({
 };
 
 export const ImportOrCreatedSuccess = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
 
   const { store } = useNewUserGuideStore();
 
   const { t } = useTranslation();
-  const { isCreated: created, hd, keyringId, brand } = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const created = searchParams.get('isCreated');
+  const hd = searchParams.get('hd') ?? undefined;
+  const keyringId = searchParams.get('keyringId') ?? undefined;
+  const brand = searchParams.get('brand');
 
   const isCreated = React.useMemo(() => created === 'true', [created]);
 
@@ -199,9 +202,7 @@ export const ImportOrCreatedSuccess = () => {
   };
 
   const handleBackup = useMemoizedFn(() => {
-    history.push(
-      `/new-user/backup-seed-phrase?address=${accounts?.[0]?.address}`
-    );
+    navigate(`/new-user/backup-seed-phrase?address=${accounts?.[0]?.address}`);
   });
 
   const closeConnect = React.useCallback(() => {

@@ -44,6 +44,7 @@ import {
   TxWithTempoExtras,
   toTempoCallsTx,
 } from '@/utils/tempo';
+import { resolveInternalPendingScope } from '@/utils/preExecScope';
 
 // fail code
 export enum FailedCode {
@@ -167,6 +168,12 @@ export const sendTransaction = async ({
   const support1559 = chain.eip['1559'];
   const account = _account || (await wallet.getCurrentAccount())!;
   const { address, ...currentAccount } = account;
+  // The local txs the nonce and the pre-exec pending list follow.
+  const pendingTxScope = resolveInternalPendingScope({
+    ga,
+    isSpeedUp: (tx as any)?.isSpeedUp,
+    isCancel: (tx as any)?.isCancel,
+  });
   const recommendNonce =
     tx.nonce ||
     (await wallet.getRecommendNonce({
@@ -177,6 +184,7 @@ export const sendTransaction = async ({
         | number
         | bigint
         | undefined,
+      scope: pendingTxScope,
     }));
 
   // get gas
@@ -221,6 +229,7 @@ export const sendTransaction = async ({
         wallet,
         address,
         chainId: tx.chainId,
+        scope: pendingTxScope,
       }),
     }));
 

@@ -1,0 +1,895 @@
+const mockHistoryDb = {
+  syncWithDelta: jest.fn(),
+  queryRecent: jest.fn(),
+  getRowsByIds: jest.fn(),
+  getLatestItemTime: jest.fn(),
+};
+const mockTokenDb = {
+  queryTokens: jest.fn(),
+  replaceAddressTokens: jest.fn(),
+  replaceChainTokens: jest.fn(),
+};
+const mockDefiDb = {
+  queryProtocols: jest.fn(),
+  replaceAddressProtocols: jest.fn(),
+  upsertProtocol: jest.fn(),
+  removeProtocol: jest.fn(),
+};
+const mockBalanceDb = {
+  queryBalance: jest.fn(),
+  putBalance: jest.fn(),
+};
+const mockSyncDb = {
+  getUpdatedAt: jest.fn(),
+  setUpdatedAt: jest.fn(),
+  getSyncState: jest.fn(),
+};
+
+jest.mock('@/db/services/historyDbService', () => ({
+  HISTORY_DELTA_CHANNEL_NAME: 'rabby-history-delta',
+  HISTORY_DELTA_SENDER_ID: 'sender-self',
+  MAX_INCREMENTAL_HISTORY_DELTA: 30,
+  compareHistoryNewestFirst: (
+    a: { time_at: number; idx?: number },
+    b: { time_at: number; idx?: number }
+  ) => b.time_at - a.time_at || (b.idx ?? 0) - (a.idx ?? 0),
+  getHasNewTxStartTime: (latestTime: number) => Math.floor(latestTime),
+  getHistoryRetentionStart: () => Math.floor(Date.now() / 1000) - 90 * 86400,
+  historyDbService: mockHistoryDb,
+}));
+
+jest.mock('@/db/services/tokenDbService', () => ({
+  tokenDbService: mockTokenDb,
+}));
+
+jest.mock('@/db/services/defiDbService', () => ({
+  defiDbService: mockDefiDb,
+}));
+
+jest.mock('@/db/services/balanceDbService', () => ({
+  balanceDbService: mockBalanceDb,
+}));
+
+jest.mock('@/db/services/syncDbService', () => ({
+  syncDbService: mockSyncDb,
+}));
+
+jest.mock('@/utils/chain', () => ({
+  ...jest.requireActual('@/utils/chain'),
+  findChain: ({ serverId }: { serverId?: string }) =>
+    serverId && ['eth', 'base', 'arb'].includes(serverId)
+      ? { serverId, id: 1, enum: serverId.toUpperCase(), isTestnet: false }
+      : undefined,
+  findChainByEnum: (e?: string) => (e ? { enum: e } : undefined),
+}));
+
+import { KEYRING_TYPE } from '@/constant';
+import { EVENTS } from '@/constant/events';
+import eventBus from '@/eventBus';
+import type { TxHistoryItemRow } from '@/db/schema/history';
+import { AssetsConsistencyCoordinator } from '@/ui/terminal/assets-engine/coordinator';
+import type { AssetsCoordinatorWallet } from '@/ui/terminal/assets-engine/coordinator';
+import { runBalanceExecutor } from '@/ui/terminal/assets-engine/executors/balanceExecutor';
+import { runProtocolIdsExecutor } from '@/ui/terminal/assets-engine/executors/protocolExecutor';
+import { runTokenChainsExecutor } from '@/ui/terminal/assets-engine/executors/tokenExecutor';
+import { HistoryDeltaSource } from '@/ui/terminal/assets-engine/ingestion/historyDeltaSource';
+import { extractAssetChanges } from '@/ui/terminal/assets-engine/router/extractAssetChanges';
+import { AssetInvalidationQueue } from '@/ui/terminal/assets-engine/router/invalidationQueue';
+import {
+  assetStorageAdapter,
+  buildStorageContext,
+  resolveStorageCapabilities,
+} from '@/ui/terminal/assets-engine/state/assetStorageAdapter';
+import {
+  DEFAULT_POLL_INTERVAL_MS,
+  HistoryWatcher,
+} from '@/ui/terminal/assets-engine/ingestion/historyWatcher';
+import { useConsistencyStore } from '@/ui/terminal/assets-engine/state/consistencyStore';
+
+const OWNER = '0xAbCd000000000000000000000000000000000001';
+const OWNER_LOWER = OWNER.toLowerCase();
+const OTHER = '0x9999000000000000000000000000000000000009';
+
+const makeTxRow = (
+  overrides: Partial<TxHistoryItemRow> & { id: string; chain?: string }
+): TxHistoryItemRow => {
+  const chain = overrides.chain || 'base';
+  return ({
+    _id: `${OWNER_LOWER}-${chain}-${overrides.id}`,
+    _updated_at: Date.now(),
+    owner_addr: OWNER_LOWER,
+    id: overrides.id,
+    chain,
+    time_at: overrides.time_at ?? Math.floor(Date.now() / 1000),
+    cate_id: overrides.cate_id ?? 'receive',
+    project_id: overrides.project_id ?? null,
+    is_scam: overrides.is_scam ?? false,
+    is_small_tx: overrides.is_small_tx ?? false,
+    other_addr: overrides.other_addr ?? OTHER,
+    sends: overrides.sends ?? [],
+    receives: overrides.receives ?? [
+      {
+        amount: 10,
+        token_id: 'usdc',
+        price: 1,
+        token: {
+          id: 'usdc',
+          chain,
+          symbol: 'USDC',
+          is_verified: true,
+          is_core: true,
+          is_suspicious: false,
+        } as any,
+      } as any,
+    ],
+    tx:
+      overrides.tx === undefined
+        ? ({
+            from_addr: OTHER,
+            to_addr: OWNER_LOWER,
+            status: 1,
+            name: 'transfer',
+          } as any)
+        : overrides.tx,
+    token_approve: null,
+    cex_id: '',
+  } as unknown) as TxHistoryItemRow;
+};
+
+const createMockWallet = (): AssetsCoordinatorWallet & {
+  forceExpireInMemoryAddressBalance: jest.Mock;
+  getInMemoryAddressBalance: jest.Mock;
+  getAddressCacheBalance: jest.Mock;
+  getInMemoryNetCurve: jest.Mock;
+  hasAddress: jest.Mock;
+  openapi: any;
+} =>
+  ({
+    forceExpireInMemoryAddressBalance: jest.fn().mockResolvedValue(undefined),
+    getInMemoryAddressBalance: jest.fn().mockResolvedValue({
+      total_usd_value: 1000,
+      evmUsdValue: 1000,
+      appChainIds: [],
+      appChainUsdValue: 0,
+      chain_list: [],
+    }),
+    getAddressCacheBalance: jest.fn().mockResolvedValue(null),
+    getInMemoryNetCurve: jest.fn().mockResolvedValue([]),
+    hasAddress: jest.fn().mockResolvedValue(true),
+    openapi: {
+      getTotalBalance: jest.fn().mockResolvedValue({
+        total_usd_value: 500,
+        chain_list: [],
+      }),
+      getAppChainList: jest.fn().mockResolvedValue({
+        apps: [],
+        error_apps: [],
+      }),
+      getNetCurve: jest.fn().mockResolvedValue([]),
+      usedChainList: jest.fn().mockResolvedValue([{ id: 'base' }]),
+      listToken: jest.fn().mockResolvedValue([]),
+      getComplexProtocolList: jest.fn().mockResolvedValue([]),
+      getProtocol: jest.fn().mockResolvedValue({
+        id: 'aave3',
+        chain: 'eth',
+        portfolio_item_list: [],
+      }),
+      hasNewTxFrom: jest.fn().mockResolvedValue({ has_new_tx: false }),
+      listTxHistory: jest.fn().mockResolvedValue({
+        history_list: [],
+        token_dict: {},
+        project_dict: {},
+        cate_dict: {},
+      }),
+      getAllTxHistory: jest.fn().mockResolvedValue({
+        history_list: [],
+        token_uuid_dict: {},
+        project_dict: {},
+        cate_dict: {},
+      }),
+      getTxCount: jest.fn().mockResolvedValue({ tx_count: 0, has_more: false }),
+    },
+  } as any);
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  useConsistencyStore.getState().clearSession();
+  mockBalanceDb.queryBalance.mockResolvedValue(null);
+  mockTokenDb.queryTokens.mockResolvedValue([]);
+  mockDefiDb.queryProtocols.mockResolvedValue([]);
+  mockSyncDb.getUpdatedAt.mockResolvedValue(0);
+  mockHistoryDb.queryRecent.mockResolvedValue([]);
+  mockHistoryDb.getLatestItemTime.mockResolvedValue(undefined);
+  mockHistoryDb.syncWithDelta.mockResolvedValue({
+    address: OWNER_LOWER,
+    isInitialSync: true,
+    requiresFullRefresh: false,
+    newRows: [],
+    syncedAt: Date.now(),
+  });
+});
+
+describe('Layer 2: extractAssetChanges', () => {
+  test('keeps self-sent txs (even $0 approve) and non-scam external receives including <$0.1 & unpriced tokens', () => {
+    const selfApprove = makeTxRow({
+      id: '0x1',
+      chain: 'eth',
+      cate_id: 'approve',
+      receives: [],
+      sends: [],
+      tx: {
+        from_addr: OWNER,
+        to_addr: OTHER,
+        status: 1,
+        name: 'approve',
+      } as any,
+    });
+    const smallReceive = makeTxRow({
+      id: '0x2',
+      chain: 'base',
+      is_small_tx: true,
+      receives: [
+        {
+          amount: 0.05,
+          token_id: 'usdc',
+          price: 1,
+          token: { id: 'usdc', chain: 'base', is_verified: true } as any,
+        } as any,
+      ],
+    });
+    const unpricedNewToken = makeTxRow({
+      id: '0x3',
+      chain: 'arb',
+      is_small_tx: true,
+      receives: [
+        {
+          amount: 500,
+          token_id: '0xnew',
+          price: 0,
+          token: {
+            id: '0xnew',
+            chain: 'arb',
+            is_verified: null,
+            is_suspicious: false,
+          } as any,
+        } as any,
+      ],
+    });
+
+    const scope = extractAssetChanges(
+      [selfApprove, smallReceive, unpricedNewToken],
+      OWNER
+    );
+
+    expect(scope.chains).toEqual(['eth', 'base', 'arb']);
+    expect(scope.shouldRefreshBalance).toBe(true);
+    expect(scope.ignoredCount).toBe(0);
+  });
+
+  test('filters external scam, failed, zero-amount, and suspicious token drops; handles tx=null safely', () => {
+    const scamTx = makeTxRow({ id: '0xs1', is_scam: true });
+    const extFailed = makeTxRow({
+      id: '0xs2',
+      tx: { from_addr: OTHER, to_addr: OWNER_LOWER, status: 0 } as any,
+    });
+    const zeroAmount = makeTxRow({
+      id: '0xs3',
+      receives: [
+        {
+          amount: 0,
+          token_id: 'usdc',
+          token: { is_verified: true } as any,
+        } as any,
+      ],
+    });
+    const suspiciousDrop = makeTxRow({
+      id: '0xs4',
+      receives: [
+        {
+          amount: 999999,
+          token_id: '0xspam',
+          token: { is_verified: false, is_suspicious: true } as any,
+        } as any,
+      ],
+    });
+    const nullTxReceive = makeTxRow({
+      id: '0xok',
+      chain: 'eth',
+      tx: null,
+      project_id: 'lido',
+    });
+
+    const scope = extractAssetChanges(
+      [scamTx, extFailed, zeroAmount, suspiciousDrop, nullTxReceive],
+      OWNER
+    );
+
+    expect(scope.ignoredCount).toBe(4);
+    expect(scope.chains).toEqual(['eth']);
+    expect(scope.projectIds).toEqual(['lido']);
+    expect(scope.shouldRefreshBalance).toBe(true);
+  });
+
+  test('owner-sent reverted tx still refreshes chain & balance (gas burned) but skips project_id', () => {
+    const revertedSelf = makeTxRow({
+      id: '0xrev',
+      chain: 'base',
+      project_id: 'aave3',
+      receives: [],
+      tx: {
+        from_addr: OWNER,
+        to_addr: OTHER,
+        status: 0,
+        name: 'supply',
+      } as any,
+    });
+
+    const scope = extractAssetChanges([revertedSelf], OWNER);
+    expect(scope.chains).toEqual(['base']);
+    expect(scope.projectIds).toEqual([]);
+    expect(scope.shouldRefreshBalance).toBe(true);
+  });
+
+  test('deduplicates multiple same-chain & same-protocol transactions into single targets', () => {
+    const scope = extractAssetChanges(
+      [
+        makeTxRow({ id: '0x1', chain: 'base', project_id: 'aave3' }),
+        makeTxRow({ id: '0x2', chain: 'base', project_id: 'aave3' }),
+        makeTxRow({ id: '0x3', chain: 'base', project_id: 'uniswap3' }),
+      ],
+      OWNER
+    );
+    expect(scope.chains).toEqual(['base']);
+    expect(scope.projectIds).toEqual(['aave3', 'uniswap3']);
+  });
+});
+
+describe('Layer 2: AssetInvalidationQueue (3-level dedup + per-domain independence)', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  test('flushes idle first tx immediately and coalesces follow-up bursts within 600ms cooldown', async () => {
+    let releaseFirstToken!: () => void;
+    const tokenCalls: string[][] = [];
+    const onTokens = jest.fn(async (chains: string[]) => {
+      tokenCalls.push(chains);
+      if (tokenCalls.length === 1) {
+        await new Promise<void>((r) => {
+          releaseFirstToken = r;
+        });
+      }
+    });
+    const onBalance = jest.fn().mockResolvedValue(undefined);
+    const onProtocols = jest.fn().mockResolvedValue(undefined);
+
+    const queue = new AssetInvalidationQueue({
+      coalesceMs: 600,
+      onBalance,
+      onTokens,
+      onProtocols,
+    });
+
+    // Idle first enqueue flushes immediately (0ms delay).
+    queue.enqueue({
+      shouldRefreshBalance: true,
+      chains: ['base'],
+      projectIds: [],
+      context: 1,
+    });
+    await Promise.resolve();
+    expect(onTokens).toHaveBeenCalledTimes(1);
+    expect(tokenCalls[0]).toEqual(['base']);
+    expect(onBalance).toHaveBeenCalledTimes(1);
+
+    // Follow-up bursts arriving while in-flight merge without firing concurrently.
+    queue.enqueue({
+      shouldRefreshBalance: true,
+      chains: ['eth'],
+      projectIds: [],
+      context: 2,
+    });
+    queue.enqueue({
+      shouldRefreshBalance: true,
+      chains: ['arb', 'eth'],
+      projectIds: [],
+      context: 3,
+    });
+    expect(onTokens).toHaveBeenCalledTimes(1);
+
+    // Finish first in-flight -> merged ['eth', 'arb'] waits for 600ms cooldown.
+    releaseFirstToken();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    // Another burst arriving mid-cooldown merges into the same trailing batch.
+    jest.advanceTimersByTime(300);
+    queue.enqueue({
+      shouldRefreshBalance: false,
+      chains: ['op'],
+      projectIds: [],
+      context: 4,
+    });
+    expect(onTokens).toHaveBeenCalledTimes(1);
+
+    // At 600ms cooldown expiry, all merged chains replay in a single call.
+    jest.advanceTimersByTime(300);
+    await Promise.resolve();
+
+    expect(onTokens).toHaveBeenCalledTimes(2);
+    expect(tokenCalls[1]).toEqual(['eth', 'arb', 'op']);
+    expect(onBalance).toHaveBeenCalledTimes(2);
+  });
+
+  test('slow Protocol queue does NOT block independent Token queue', async () => {
+    let releaseProtocol!: () => void;
+    const onProtocols = jest.fn(
+      () =>
+        new Promise<void>((r) => {
+          releaseProtocol = r;
+        })
+    );
+    const onTokens = jest.fn().mockResolvedValue(undefined);
+    const onBalance = jest.fn().mockResolvedValue(undefined);
+
+    const queue = new AssetInvalidationQueue({
+      coalesceMs: 0,
+      onBalance,
+      onTokens,
+      onProtocols,
+    });
+
+    queue.enqueue({
+      shouldRefreshBalance: false,
+      chains: [],
+      projectIds: ['aave3'],
+      context: 1,
+    });
+    await Promise.resolve();
+    expect(onProtocols).toHaveBeenCalledTimes(1);
+
+    // Token refresh still executes immediately while Protocol is stuck in-flight.
+    queue.enqueue({
+      shouldRefreshBalance: false,
+      chains: ['base'],
+      projectIds: [],
+      context: 2,
+    });
+    await Promise.resolve();
+    expect(onTokens).toHaveBeenCalledTimes(1);
+
+    releaseProtocol();
+  });
+
+  test('reset() synchronously cancels scheduled trailing cooldown flushes', async () => {
+    const onTokens = jest.fn().mockResolvedValue(undefined);
+    const queue = new AssetInvalidationQueue({
+      coalesceMs: 600,
+      onBalance: jest.fn().mockResolvedValue(undefined),
+      onTokens,
+      onProtocols: jest.fn().mockResolvedValue(undefined),
+    });
+
+    // Leading call flushes immediately and enters 600ms cooldown.
+    queue.enqueue({
+      shouldRefreshBalance: false,
+      chains: ['base'],
+      projectIds: [],
+      context: 1,
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(onTokens).toHaveBeenCalledTimes(1);
+
+    // Enqueue during cooldown schedules a trailing flush, then reset() cancels it.
+    queue.enqueue({
+      shouldRefreshBalance: false,
+      chains: ['eth'],
+      projectIds: [],
+      context: 2,
+    });
+    queue.reset();
+    jest.advanceTimersByTime(1000);
+    await Promise.resolve();
+
+    expect(onTokens).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Layer 4: Per-domain storage capabilities & cross-tab idempotency', () => {
+  test('Gnosis Safe puts history/balance in DB and token/defi in Memory; Watch puts all in Memory', () => {
+    const hd = resolveStorageCapabilities({
+      address: OWNER,
+      type: KEYRING_TYPE.HdKeyring,
+      brandName: 'HD',
+    });
+    const gnosis = resolveStorageCapabilities({
+      address: OWNER,
+      type: KEYRING_TYPE.GnosisKeyring,
+      brandName: 'Safe',
+    });
+    const watch = resolveStorageCapabilities({
+      address: OWNER,
+      type: KEYRING_TYPE.WatchAddressKeyring,
+      brandName: 'Watch',
+    });
+
+    expect(hd).toEqual({
+      historyInDb: true,
+      balanceInDb: true,
+      tokenInDb: true,
+      defiInDb: true,
+    });
+    expect(gnosis).toEqual({
+      historyInDb: true,
+      balanceInDb: true,
+      tokenInDb: false,
+      defiInDb: false,
+    });
+    expect(watch).toEqual({
+      historyInDb: false,
+      balanceInDb: false,
+      tokenInDb: false,
+      defiInDb: false,
+    });
+  });
+
+  test('HistoryDeltaSource ignores self BroadcastChannel echo, other addresses, and deduplicates consumed _ids', async () => {
+    const source = new HistoryDeltaSource(assetStorageAdapter);
+    const sessionKey = `${OWNER_LOWER}:${KEYRING_TYPE.HdKeyring}` as const;
+    const tx = makeTxRow({ id: '0xcross', chain: 'base' });
+    mockHistoryDb.getRowsByIds.mockResolvedValue([tx]);
+
+    // Self echo ignored.
+    const selfRes = await source.resolveCrossTabMessage({
+      sessionKey,
+      activeAddress: OWNER,
+      message: {
+        senderId: 'sender-self',
+        address: OWNER_LOWER,
+        mode: 'delta',
+        ids: [tx._id],
+        syncedAt: Date.now(),
+      },
+    });
+    expect(selfRes).toBeNull();
+
+    // Other address ignored.
+    const otherRes = await source.resolveCrossTabMessage({
+      sessionKey,
+      activeAddress: OWNER,
+      message: {
+        senderId: 'popup-other',
+        address: OTHER,
+        mode: 'delta',
+        ids: [tx._id],
+        syncedAt: Date.now(),
+      },
+    });
+    expect(otherRes).toBeNull();
+
+    // Valid cross-tab message delivered once; second identical delivery deduplicated.
+    const first = await source.resolveCrossTabMessage({
+      sessionKey,
+      activeAddress: OWNER,
+      message: {
+        senderId: 'popup-other',
+        address: OWNER_LOWER,
+        mode: 'delta',
+        ids: [tx._id],
+        syncedAt: Date.now(),
+      },
+    });
+    expect(first?.unconsumedRows).toHaveLength(1);
+
+    const duplicate = await source.resolveCrossTabMessage({
+      sessionKey,
+      activeAddress: OWNER,
+      message: {
+        senderId: 'popup-other',
+        address: OWNER_LOWER,
+        mode: 'delta',
+        ids: [tx._id],
+        syncedAt: Date.now(),
+      },
+    });
+    expect(duplicate).toBeNull();
+  });
+});
+
+describe('Layer 3 Executors safety invariants', () => {
+  test('balanceExecutor lowercases address for forceExpire, avoids duplicate db.balance write, and keeps Watch zero-DB', async () => {
+    const wallet = createMockWallet();
+    const hdCtx = buildStorageContext({
+      address: OWNER,
+      type: KEYRING_TYPE.HdKeyring,
+      brandName: 'HD',
+    });
+
+    await runBalanceExecutor(wallet, hdCtx, {
+      force: true,
+      shouldCommit: () => true,
+    });
+    expect(wallet.forceExpireInMemoryAddressBalance).toHaveBeenCalledWith(
+      OWNER_LOWER
+    );
+    expect(wallet.getInMemoryAddressBalance).toHaveBeenCalledWith(
+      OWNER_LOWER,
+      true
+    );
+    expect(mockBalanceDb.putBalance).not.toHaveBeenCalled();
+
+    // Watch address calls openapi directly into memory, never getInMemoryAddressBalance.
+    const watchCtx = buildStorageContext({
+      address: OWNER,
+      type: KEYRING_TYPE.WatchAddressKeyring,
+      brandName: 'Watch',
+    });
+    await runBalanceExecutor(wallet, watchCtx, {
+      force: true,
+      shouldCommit: () => true,
+    });
+    expect(wallet.openapi.getTotalBalance).toHaveBeenCalledWith(
+      OWNER_LOWER,
+      false
+    );
+    expect(
+      useConsistencyStore.getState().memorySessions[watchCtx.sessionKey]
+        ?.balance?.total_usd_value
+    ).toBe(500);
+  });
+
+  test('protocolExecutor removes ONLY on HTTP 200 empty list, skips 404, never deletes on 500, never bumps DEFI_SYNC_SCENE', async () => {
+    const wallet = createMockWallet();
+    const hdCtx = buildStorageContext({
+      address: OWNER,
+      type: KEYRING_TYPE.HdKeyring,
+      brandName: 'HD',
+    });
+
+    wallet.openapi.getProtocol.mockImplementation(
+      async ({ id }: { id: string }) => {
+        if (id === 'aave3') {
+          return {
+            id: 'aave3',
+            chain: 'eth',
+            portfolio_item_list: [{ stats: { net_usd_value: 200 } }],
+          };
+        }
+        if (id === 'exited_pool') {
+          return { id: 'exited_pool', chain: 'base', portfolio_item_list: [] };
+        }
+        if (id === '1inch') {
+          const err = new Error('404 not found') as Error & { status?: number };
+          err.status = 404;
+          throw err;
+        }
+        const err = new Error('503 service unavailable') as Error & {
+          status?: number;
+        };
+        err.status = 503;
+        throw err;
+      }
+    );
+
+    const { trace } = await runProtocolIdsExecutor(
+      wallet,
+      hdCtx,
+      ['aave3', 'exited_pool', '1inch', 'flaky_defi'],
+      { shouldCommit: () => true }
+    );
+
+    expect(mockDefiDb.upsertProtocol).toHaveBeenCalledTimes(1);
+    expect(mockDefiDb.removeProtocol).toHaveBeenCalledTimes(1);
+    expect(mockDefiDb.removeProtocol).toHaveBeenCalledWith(
+      OWNER_LOWER,
+      'exited_pool'
+    );
+    expect(mockSyncDb.setUpdatedAt).not.toHaveBeenCalled();
+    expect(trace.status).toBe('success');
+  });
+
+  test('tokenExecutor incremental refresh updates only affected chain and never bumps TOKEN_SYNC_SCENE', async () => {
+    const wallet = createMockWallet();
+    const hdCtx = buildStorageContext({
+      address: OWNER,
+      type: KEYRING_TYPE.HdKeyring,
+      brandName: 'HD',
+    });
+    wallet.openapi.listToken.mockResolvedValue([
+      { id: 'eth', chain: 'base', is_verified: true, is_core: true },
+      { id: 'scam', chain: 'base', is_verified: false, is_core: false },
+    ]);
+
+    const { updatedChains } = await runTokenChainsExecutor(
+      wallet,
+      hdCtx,
+      ['base', 'unknown_offline_chain'],
+      { shouldCommit: () => true }
+    );
+
+    expect(updatedChains).toEqual(['base']);
+    expect(wallet.openapi.listToken).toHaveBeenCalledTimes(1);
+    expect(wallet.openapi.listToken).toHaveBeenCalledWith(
+      OWNER_LOWER,
+      'base',
+      true
+    );
+    expect(mockTokenDb.replaceChainTokens).toHaveBeenCalledWith(
+      OWNER_LOWER,
+      'base',
+      [expect.objectContaining({ id: 'eth' })]
+    );
+    expect(mockSyncDb.setUpdatedAt).not.toHaveBeenCalled();
+  });
+});
+
+describe('AssetsConsistencyCoordinator end-to-end orchestration & session boundaries', () => {
+  test('EVENTS.TX_COMPLETED burst stops immediately once new tx arrives and triggers targeted updates', async () => {
+    jest.useFakeTimers();
+    const wallet = createMockWallet();
+    let unlocked = true;
+
+    const coordinator = new AssetsConsistencyCoordinator({
+      wallet,
+      isUnlocked: () => unlocked,
+      coalesceMs: 0,
+    });
+
+    const account = {
+      address: OWNER,
+      type: KEYRING_TYPE.HdKeyring,
+      brandName: 'HD',
+    };
+
+    await coordinator.start(account);
+    jest.clearAllMocks();
+
+    const newTx = makeTxRow({
+      id: '0xnew1',
+      chain: 'base',
+      project_id: 'aave3',
+    });
+    mockHistoryDb.syncWithDelta.mockResolvedValueOnce({
+      address: OWNER_LOWER,
+      isInitialSync: false,
+      requiresFullRefresh: false,
+      newRows: [newTx],
+      syncedAt: Date.now(),
+    });
+
+    eventBus.emit(EVENTS.TX_COMPLETED, { address: OWNER });
+    // First burst at 2.5s finds the tx and cancels 6s & 12s retries.
+    jest.advanceTimersByTime(2_600);
+    for (let i = 0; i < 10; i += 1) {
+      await Promise.resolve();
+    }
+
+    expect(mockHistoryDb.syncWithDelta).toHaveBeenCalledTimes(1);
+    expect(wallet.openapi.listToken).toHaveBeenCalledWith(
+      OWNER_LOWER,
+      'base',
+      true
+    );
+    expect(wallet.openapi.getProtocol).toHaveBeenCalledWith({
+      addr: OWNER_LOWER,
+      id: 'aave3',
+    });
+    expect(wallet.forceExpireInMemoryAddressBalance).toHaveBeenCalledWith(
+      OWNER_LOWER
+    );
+
+    // Advance past 6s and 12s: burst was cancelled so no extra tx_completed probes run.
+    jest.advanceTimersByTime(10_000);
+    for (let i = 0; i < 10; i += 1) {
+      await Promise.resolve();
+    }
+    expect(mockHistoryDb.syncWithDelta).toHaveBeenCalledTimes(1);
+
+    // Lock clears store synchronously.
+    unlocked = false;
+    coordinator.stop({ clearStore: true });
+    expect(useConsistencyStore.getState().activeSessionKey).toBeNull();
+    expect(useConsistencyStore.getState().events).toHaveLength(0);
+
+    jest.useRealTimers();
+  });
+
+  test('HistoryWatcher uses 20s default poll, prevents orphan timer chains across restart, and cleans up on stop()', async () => {
+    jest.useFakeTimers();
+    expect(DEFAULT_POLL_INTERVAL_MS).toBe(20_000);
+
+    let releaseFirstPoll!: () => void;
+    const onPollCheck = jest
+      .fn<Promise<boolean>, []>()
+      .mockImplementationOnce(
+        () =>
+          new Promise<boolean>((resolve) => {
+            releaseFirstPoll = () => resolve(false);
+          })
+      )
+      .mockResolvedValue(false);
+    const unsubCrossTab = jest.fn();
+
+    const watcher = new HistoryWatcher({
+      getActiveAddress: () => OWNER_LOWER,
+      isUnlocked: () => true,
+      isPollingEnabled: () => true,
+      hasZeroHistory: () => false,
+      onPollCheck,
+      onFocusCheck: jest.fn().mockResolvedValue(false),
+      onTxCompletedCheck: jest.fn().mockResolvedValue(false),
+      onCrossTabMessage: jest.fn(),
+      subscribeCrossTab: () => unsubCrossTab,
+    });
+
+    watcher.start();
+    // At 15s, no poll yet (interval is 20s).
+    jest.advanceTimersByTime(15_000);
+    expect(onPollCheck).toHaveBeenCalledTimes(0);
+
+    // At 20s, first poll starts and stays in-flight.
+    jest.advanceTimersByTime(5_000);
+    expect(onPollCheck).toHaveBeenCalledTimes(1);
+
+    // Simulate account switch (stop + start) while first poll is still in-flight.
+    watcher.stop();
+    expect(unsubCrossTab).toHaveBeenCalledTimes(1);
+    watcher.start();
+
+    // Resolve stale first poll; pollGeneration guard must prevent scheduling a duplicate chain.
+    releaseFirstPoll();
+    for (let i = 0; i < 5; i += 1) {
+      await Promise.resolve();
+    }
+
+    // Advance one full 20s interval: must fire ONLY ONCE (not twice from duplicate chains).
+    jest.advanceTimersByTime(20_000);
+    for (let i = 0; i < 5; i += 1) {
+      await Promise.resolve();
+    }
+    expect(onPollCheck).toHaveBeenCalledTimes(2);
+
+    // Stop permanently and verify no further timers fire over 60s.
+    watcher.stop();
+    expect(unsubCrossTab).toHaveBeenCalledTimes(2);
+    jest.advanceTimersByTime(60_000);
+    for (let i = 0; i < 5; i += 1) {
+      await Promise.resolve();
+    }
+    expect(onPollCheck).toHaveBeenCalledTimes(2);
+
+    jest.useRealTimers();
+  });
+
+  test('consistencyStore bounds cached memorySessions and curvesBySession with LRU eviction', () => {
+    const store = useConsistencyStore.getState();
+    store.clearSession();
+
+    for (let i = 1; i <= 7; i += 1) {
+      const key = `0x000000000000000000000000000000000000000${i}:HD` as const;
+      store.setSessionCurve(key, []);
+      store.putMemoryBalance(key, {
+        total_usd_value: i,
+        evmUsdValue: i,
+        appChainUsdValue: 0,
+        appChainIds: [],
+        chain_list: [],
+      });
+    }
+
+    const next = useConsistencyStore.getState();
+    expect(Object.keys(next.curvesBySession)).toHaveLength(5);
+    expect(Object.keys(next.memorySessions)).toHaveLength(5);
+    expect(
+      next.memorySessions['0x0000000000000000000000000000000000000001:HD']
+    ).toBeUndefined();
+    expect(
+      next.memorySessions['0x0000000000000000000000000000000000000007:HD']
+        ?.balance?.total_usd_value
+    ).toBe(7);
+  });
+});

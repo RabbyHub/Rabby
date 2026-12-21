@@ -7,7 +7,7 @@ import React, {
   useState,
 } from 'react';
 import { PageHeader } from '@/ui/component';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useWallet } from '@/ui/utils';
 import { ReactComponent as RcIconBoldJump } from '@/ui/assets/perps/IconBoldJump.svg';
@@ -59,7 +59,7 @@ import {
 } from './homeScrollState';
 
 export const Perps: React.FC = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const wallet = useWallet();
   const dispatch = useRabbyDispatch();
@@ -203,11 +203,11 @@ export const Perps: React.FC = () => {
   }, [miniSignTx]);
 
   const goBack = () => {
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
       return;
     }
-    history.push('/dashboard');
+    navigate('/dashboard');
   };
 
   const favoritedCoins = useRabbySelector((s) => s.perps.favoritedCoins);
@@ -437,7 +437,7 @@ export const Perps: React.FC = () => {
                       setClosePositionVisible(true);
                     }}
                     handleNavigate={() => {
-                      history.push(`/perps/single-coin/${asset.position.coin}`);
+                      navigate(`/perps/single-coin/${asset.position.coin}`);
                     }}
                     onShowRiskPopup={(coin) => {
                       setRiskPopupCoin(coin);
@@ -477,7 +477,7 @@ export const Perps: React.FC = () => {
                       rank={cat.cfg.showRankOnHome ? i + 1 : undefined}
                       onClick={() => {
                         saveScroll();
-                        history.push(`/perps/single-coin/${item.name}`);
+                        navigate(`/perps/single-coin/${item.name}`);
                       }}
                     />
                   ))}
@@ -611,7 +611,7 @@ export const Perps: React.FC = () => {
             openFromSource === 'openPosition'
               ? `?openPosition=true&direction=${openPositionDirection}`
               : '';
-          history.push(`/perps/single-coin/${coin}${query}`);
+          navigate(`/perps/single-coin/${coin}${query}`);
         }}
         openFromSource={openFromSource}
         favoritedCoins={favoritedCoins}

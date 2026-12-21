@@ -116,6 +116,7 @@ describe('bridge submit helpers', () => {
     expect(result.shouldApprove).toBe(true);
     expect(result.info.slippage).toBe(0.01);
     expect(result.info.aggregator_id).toBe('lifi');
+    expect(result.info.tag).toBe('bridge');
     expect(result.addHistoryData).toMatchObject({
       address: '0xuser',
       fromChainId: 1,

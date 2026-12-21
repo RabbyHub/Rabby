@@ -1,9 +1,9 @@
+import { useSearchParams } from 'react-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, Input, InputRef, message } from 'antd';
 import { useTranslation } from 'react-i18next';
 import browser from 'webextension-polyfill';
 import clsx from 'clsx';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
 
 import { ReactComponent as BackgroundSVG } from '@/ui/assets/unlock/background.svg';
 import { ReactComponent as BiometricsSVG } from '@/ui/assets/unlock/biometrics.svg';
@@ -25,8 +25,8 @@ export const BiometricUnlockSetup = () => {
   const [inputError, setInputError] = useState('');
   const inputRef = useRef<InputRef>(null);
   const disableSubmit = !password || loading;
-  const { from } = useSearchParams();
-  const isFromSettings = from === 'settings';
+  const [searchParams] = useSearchParams();
+  const isFromSettings = searchParams.get('from') === 'settings';
 
   const closeCurrentWindowOnly = async () => {
     try {

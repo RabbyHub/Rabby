@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router';
 import { useSwapStore } from '@/ui/state/swap';
 import { getUiType, isSameAddress, useWallet } from '@/ui/utils';
 import { CHAINS_ENUM } from '@/types/chain';
@@ -21,7 +22,6 @@ import {
   useQuoteMethods,
 } from './quote';
 import { useRefreshId, useSetQuoteVisible, useSetRefreshId } from './context';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { useChainGasMarket } from '@/ui/hooks/useChainGasMarket';
 import { useAsyncInitializeChainList } from '@/ui/hooks/useChain';
 import { EVENTS, SWAP_SUPPORT_CHAINS } from '@/constant';
@@ -325,14 +325,14 @@ export const useTokenPair = (userAddress: string) => {
     [setPayToken, setReceiveToken, handleChain, setActiveProvider]
   );
 
-  const query = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [searchObj] = useState<{
     payTokenId?: string;
     chain?: string;
     inputAmount?: string;
     receiveTokenId?: string;
     isMax?: boolean;
-  }>(query);
+  }>(() => Object.fromEntries(searchParams));
   const [chainInitialized, setChainInitialized] = useState(
     !!initialSelectedChain ||
       !!searchObj?.chain ||

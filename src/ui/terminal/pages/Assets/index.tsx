@@ -1,32 +1,148 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import type { TxHistoryItemRow } from '@/db/schema/history';
+import { MORE_PATH } from '../../routes';
+import { ActivityCard } from './components/Activity/ActivityCard';
+import { BalanceCard } from './components/Balance/BalanceCard';
+import { ReceiveDialog } from './components/Balance/ReceiveDialog';
+import { HistoryCard } from './components/History/HistoryCard';
+import { TxDetailDialog } from './components/History/TxDetailDialog';
+import { HoldingsCard } from './components/Holdings/HoldingsCard';
+import { SyncLabFloatingWidget } from './components/Lab/SyncLabFloatingWidget';
+import { useAssetsPageController } from './hooks/useAssetsPageController';
 
 /**
- * The Assets page: four modules on the design's 2:1 grid (864px and 432px in
- * the 1316px column). The top row is 191px high. The bottom row takes the
- * rest of the window, at least 360px (the token list's header and five
- * rows); below that the page scrolls. Each module is a placeholder for now.
+ * The Assets page (`/terminal.html#/assets`):
+ * 2:1 grid matching the Rabby Web 2026 design (Balance + Activity on top row,
+ * Holdings [Tokens/DeFi] + Transaction History on bottom row), backed by the
+ * 4-layer transaction-history event-driven asset consistency engine.
  */
 const AssetsPage = () => {
   const { t } = useTranslation();
+  const ctrl = useAssetsPageController();
+  const [receiveOpen, setReceiveOpen] = useState(false);
+  const [selectedTx, setSelectedTx] = useState<TxHistoryItemRow | null>(null);
+
+  const { setIsFilterScam, manualCheckHistory, manualFullRefresh } = ctrl;
+  const handleOpenReceive = useCallback(() => setReceiveOpen(true), []);
+  const handleCloseReceive = useCallback(() => setReceiveOpen(false), []);
+  const handleCloseTxDetail = useCallback(() => setSelectedTx(null), []);
+  const handleToggleFilterScam = useCallback(
+    () => setIsFilterScam((prev) => !prev),
+    [setIsFilterScam]
+  );
+  const handleCheckNow = useCallback(() => {
+    void manualCheckHistory();
+  }, [manualCheckHistory]);
+  const handleFullRefresh = useCallback(() => {
+    void manualFullRefresh();
+  }, [manualFullRefresh]);
+
+  // Strict session gate: never render cached assets or keep modals open while locked/unbooted.
+  if (!ctrl.unlocked) {
+    return (
+      <div className="grid flex-1 place-items-center font-term">
+        <div className="max-w-[380px] rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large p-24 text-center">
+          <h2 className="m-0 text-term-subtitle-18 font-bold text-term-title-1">
+            {t('page.terminal.assets.lockedTitle')}
+          </h2>
+          <p className="m-0 mt-8 text-term-body-14 text-term-text-foot">
+            {t('page.terminal.assets.lockedDesc')}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (ctrl.accountReadyAfterUnlock && !ctrl.account) {
+    return (
+      <div className="grid flex-1 place-items-center font-term">
+        <div className="max-w-[380px] rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large p-24 text-center">
+          <h2 className="m-0 text-term-subtitle-18 font-bold text-term-title-1">
+            {t('page.terminal.assets.noAccountTitle')}
+          </h2>
+          <Link
+            to={`${MORE_PATH}/add-wallet`}
+            className="mt-16 inline-flex h-[38px] items-center justify-center rounded-term-element bg-term-brand-default px-18 text-term-body-14 font-bold text-white hover:opacity-90"
+          >
+            {t('page.terminal.assets.addWalletCta')}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const address = ctrl.account?.address || '';
 
   return (
-    <div className="grid flex-1 grid-cols-[minmax(0,2fr)_minmax(0,1fr)] grid-rows-[191px_minmax(360px,1fr)] gap-20">
-      <ModulePlaceholder title={t('page.terminal.assets.balance')} />
-      <ModulePlaceholder title={t('page.terminal.assets.shortcuts')} />
-      <ModulePlaceholder title={t('page.terminal.assets.tokens')} />
-      <ModulePlaceholder title={t('page.terminal.assets.history')} />
+    <div className="grid min-h-0 flex-[1_1_0px] grid-cols-[minmax(0,2fr)_minmax(0,1fr)] grid-rows-[191px_minmax(360px,1fr)] gap-20 font-term">
+      <BalanceCard
+        balance={ctrl.balance}
+        isLoading={ctrl.isBalanceLoading || ctrl.isBootstrapping}
+        chartData={ctrl.chartData}
+        hiddenBalance={ctrl.hiddenBalance}
+        onToggleHidden={ctrl.toggleHiddenBalance}
+        onOpenReceive={handleOpenReceive}
+      />
+
+      <ActivityCard pendingCount={ctrl.pendingCount} />
+
+      <HoldingsCard
+        address={address}
+        tokens={ctrl.tokens}
+        allDisplayTokens={ctrl.allDisplayTokens}
+        isTokensLoading={ctrl.isTokensLoading || ctrl.isBootstrapping}
+        protocols={ctrl.protocols}
+        isProtocolsLoading={ctrl.isProtocolsLoading || ctrl.isBootstrapping}
+        selectedChain={ctrl.selectedChain}
+        selectedChainEnum={ctrl.selectedChainEnum}
+        chainBalancesMap={ctrl.chainBalancesMap}
+        hiddenBalance={ctrl.hiddenBalance}
+        recentUpdatedChains={ctrl.recentUpdatedChains}
+        recentUpdatedProtocolIds={ctrl.recentUpdatedProtocolIds}
+        onSelectChainEnum={ctrl.setSelectedChainEnum}
+        onRefreshProtocol={ctrl.refreshSingleProtocol}
+      />
+
+      <HistoryCard
+        history={ctrl.history}
+        isLoading={ctrl.isHistoryLoading || ctrl.isBootstrapping}
+        hiddenBalance={ctrl.hiddenBalance}
+        selectedChainKey={ctrl.selectedChainEnum}
+        txTriggersById={ctrl.txTriggersById}
+        onSelectTx={setSelectedTx}
+      />
+
+      {receiveOpen && address ? (
+        <ReceiveDialog
+          address={address}
+          accountName={ctrl.account?.alianName}
+          onClose={handleCloseReceive}
+        />
+      ) : null}
+
+      {selectedTx ? (
+        <TxDetailDialog
+          tx={selectedTx}
+          triggeredInfo={ctrl.txTriggersById[selectedTx._id]}
+          onClose={handleCloseTxDetail}
+        />
+      ) : null}
+
+      <SyncLabFloatingWidget
+        address={address}
+        capabilities={ctrl.capabilities}
+        balance={ctrl.balance}
+        localEvmAssetsSum={ctrl.localEvmAssetsSum}
+        isFilterScam={ctrl.isFilterScam}
+        onToggleFilterScam={handleToggleFilterScam}
+        onCheckNow={handleCheckNow}
+        onFullRefresh={handleFullRefresh}
+        onTogglePolling={ctrl.togglePolling}
+      />
     </div>
   );
 };
-
-/** A module's card, with only its title until the module is built. */
-const ModulePlaceholder = ({ title }: { title: string }) => (
-  <section className="rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large p-16">
-    <h2 className="m-0 flex h-[36px] items-center px-12 text-term-body-14 font-bold text-term-title-1">
-      {title}
-    </h2>
-  </section>
-);
 
 export default AssetsPage;

@@ -50,6 +50,30 @@ class TokenDbService {
     });
   }
 
+  async replaceChainTokens(
+    address: string,
+    chain: string,
+    tokens: TokenItem[]
+  ) {
+    if (!address || !chain) {
+      return;
+    }
+    const normalizedAddress = this.normalizeAddress(address);
+    const chainTokens = tokens.filter((token) => token.chain === chain);
+    const rows = this.fillRows(address, chainTokens);
+
+    await db.transaction('rw', db.token, async () => {
+      await db.token
+        .where('[owner_addr+chain]')
+        .equals([normalizedAddress, chain])
+        .delete();
+
+      if (rows.length) {
+        await db.token.bulkPut(rows);
+      }
+    });
+  }
+
   deleteForAddress(address: string) {
     return db.token.where('owner_addr').equalsIgnoreCase(address).delete();
   }
