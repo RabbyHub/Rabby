@@ -4877,6 +4877,27 @@
           "reject": "Reject",
           "readOnly": "This request is closed and read-only.",
           "waiting": "This request cannot be approved in this tab right now.",
+          "backToList": "Back to Signature Requests",
+          "prevPage": "Previous page",
+          "nextPage": "Next page",
+          "filter": {
+            "all": "All",
+            "awaiting": "Awaiting signature",
+            "signed": "Signed",
+            "cancelled": "Cancelled"
+          },
+          "columns": {
+            "request": "Signing request",
+            "address": "Signing address",
+            "status": "Status",
+            "time": "Request time"
+          },
+          "time": {
+            "justNow": "Just now",
+            "minutesAgo": "{{count}} min ago",
+            "hoursAgo": "{{count}} hr ago",
+            "daysAgo": "{{count}}d ago"
+          },
           "status": {
             "queued": "Queued",
             "awaitingApproval": "Awaiting approval",

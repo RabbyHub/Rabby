@@ -28,7 +28,7 @@ Update this section whenever a batch lands so parallel agents immediately know w
   - Session boundary bridge (`sessionBridge.ts`, mounted in `src/background/index.ts`) expiring pending work and sealing in-flight executions on lock/unlock/account/chain changes.
   - DApp popup handoff (`popupHandoffBridge.ts`, `wallet.handoffApprovalToTerminal`, "Open in Secure Terminal" banner above `FooterBar.tsx`) for `personal_sign`, `eth_signTypedData_v4`, and `eth_sendTransaction`.
   - Real software-wallet execution for `personal_sign` and `eth_signTypedData_v4` (`keyringExecutor.ts`, `signedReceiptVault.ts`, `rpcFlow.ts` short-circuit preventing double-signing). `entry.fixture` provenance keeps `TestHarness` strictly on `dryRun`.
-  - Signatures review UI (`src/ui/terminal/pages/Security/Signatures/{index,TypedDataSummary,TxSummary,TestHarness}.tsx`) aligned to `Rabby-web2026` (`skills/rabby-terminal-ui/SKILL.md`), with structured EIP-712 / Permit and `eth_sendTransaction` calldata presentation and `executionMode` (`live` vs `dryRun`) notices.
+  - Signatures review UI (`src/ui/terminal/pages/Security/Signatures/{index,TypedDataSummary,TxSummary}.tsx`) aligned to `Rabby-web2026` (`skills/rabby-terminal-ui/SKILL.md`) and the Signature Requests prototype (table list + `8+4` detail/AI review split, no UI test harness), with structured EIP-712 / Permit and `eth_sendTransaction` calldata presentation and `executionMode` (`live` vs `dryRun`) notices.
 - **Not yet implemented (intentionally fail-closed)**:
   - `eth_sendTransaction` real tx build, gas/nonce estimation, signing and broadcast (handoff, structured preview and reject work; confirm settles as `unavailable` / `dryRun`).
   - Hardware wallet executors (Ledger / Trezor / OneKey / QR).
