@@ -5371,9 +5371,6 @@ export class WalletController extends BaseController {
       preferenceService.getIsFirstOpen()
     );
   };
-  getIsNewUser = () => {
-    return preferenceService.getIsNewUser();
-  };
   updateIsFirstOpen = () => {
     return preferenceService.updateIsFirstOpen();
   };
