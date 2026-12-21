@@ -1,5 +1,6 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   MemoryRouter,
   Route,
@@ -126,12 +127,14 @@ function LocationProbe() {
 async function openPage(search = '') {
   await act(async () => {
     root.render(
-      <MemoryRouter initialEntries={[path + search]}>
-        <LocationProbe />
-        <Routes>
-          <Route path={path} element={<SignaturesPage />} />
-        </Routes>
-      </MemoryRouter>
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={[path + search]}>
+          <LocationProbe />
+          <Routes>
+            <Route path={path} element={<SignaturesPage />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
     );
   });
 }

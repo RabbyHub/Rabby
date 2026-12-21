@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router';
 import type { TerminalSigningRequestView as RequestView } from '@/background/service/terminalSigning';
 import type { TerminalAllowlistConfig } from '@/background/service/terminalSigning/allowlist';
 import eventBus from '@/eventBus';
+import { ReviewChat } from '@/ui/terminal/review/ReviewChat';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
 import { AllowlistDrawer } from './AllowlistDrawer';
@@ -270,11 +271,7 @@ const Review = ({
               {t(`${key}.ai`)}
             </h3>
           </header>
-          <div className="flex flex-1 items-center justify-center p-24 text-center text-term-caption-1 text-term-text-foot">
-            {request.aiReview.status === 'ready' && request.aiReview.summary
-              ? request.aiReview.summary
-              : t(`${key}.aiPlaceholder`)}
-          </div>
+          <ReviewChat request={request} />
         </aside>
       </div>
     </div>

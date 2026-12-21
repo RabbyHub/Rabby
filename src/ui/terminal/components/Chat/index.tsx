@@ -65,12 +65,15 @@ export const ChatLog = ({
 export const ChatBubble = ({
   text,
   mine,
+  wide,
   note,
   children,
 }: {
   text: string;
   /** Sent by the user: drawn on the right. */
   mine?: boolean;
+  /** In a conversation wider than a side panel: sized by its width. */
+  wide?: boolean;
   /** A line under the bubble, such as a sending state. */
   note?: React.ReactNode;
   /** Shown in the bubble under the text. */
@@ -78,7 +81,8 @@ export const ChatBubble = ({
 }) => (
   <div
     className={cn(
-      'flex max-w-[300px] flex-col gap-4',
+      'flex flex-col gap-4',
+      wide ? 'max-w-[80%]' : 'max-w-[300px]',
       mine ? 'items-end self-end' : 'items-start self-start'
     )}
   >
