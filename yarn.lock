@@ -6055,7 +6055,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/cli@npm:^2.58.5":
+"@sentry/cli@npm:2.58.6, @sentry/cli@npm:^2.58.5":
   version: 2.58.6
   resolution: "@sentry/cli@npm:2.58.6"
   dependencies:
@@ -7411,7 +7411,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@testing-library/react@npm:^14.2.1":
+"@testing-library/react@npm:14.3.1, @testing-library/react@npm:^14.2.1":
   version: 14.3.1
   resolution: "@testing-library/react@npm:14.3.1"
   dependencies:
@@ -8456,22 +8456,6 @@ __metadata:
   dependencies:
     "@types/node": "npm:*"
   checksum: 10c0/aac78c1f5b66266338581e313cf0c1f449012628d6514bf57a4e3139e82ebabba276a8e9d6ebc249a0cdc72471e536b0c6ce9f6982e5d21c5c69c46fc93629dd
-  languageName: node
-  linkType: hard
-
-"@types/sinon@npm:10.0.13":
-  version: 10.0.13
-  resolution: "@types/sinon@npm:10.0.13"
-  dependencies:
-    "@types/sinonjs__fake-timers": "npm:*"
-  checksum: 10c0/5f9f27d362f6ec1964802a23a85ac2ed4479271a95848fbb63aa1babe7dc9a60414d345faff3311e921dd3e5e17b835cf121b3a55f45a7470ecd70ba081a2a96
-  languageName: node
-  linkType: hard
-
-"@types/sinonjs__fake-timers@npm:*":
-  version: 15.0.1
-  resolution: "@types/sinonjs__fake-timers@npm:15.0.1"
-  checksum: 10c0/be8daa4e19746f4c249ce4926b83676bb2e5500a8c33b61d81cd303495b56697c28c910f7c57c0ecfd1d7c8ead87449570586d9568b0b5c6fd94c45f116197f4
   languageName: node
   linkType: hard
 
@@ -19357,6 +19341,8 @@ __metadata:
   dependencies:
     "@ant-design/icons": "npm:6.3.4"
     "@bitboxswiss/bitbox-api": "npm:0.1.1"
+    "@code-inspector/core": "npm:1.4.3"
+    "@code-inspector/webpack": "npm:1.4.3"
     "@coinbase/wallet-sdk": "npm:3.8.0-beta.3"
     "@dnd-kit/core": "npm:5.0.1"
     "@dnd-kit/sortable": "npm:6.0.0"
@@ -19420,6 +19406,7 @@ __metadata:
     "@safe-global/types-kit": "npm:1.0.2"
     "@scure/bip39": "npm:1.2.1"
     "@sentry/browser": "npm:10.58.0"
+    "@sentry/cli": "npm:2.58.6"
     "@sentry/react": "npm:10.58.0"
     "@sentry/webpack-plugin": "npm:5.3.0"
     "@svgr/webpack": "npm:5.5.0"
@@ -19427,6 +19414,7 @@ __metadata:
     "@tailwindcss/postcss": "npm:4.3.0"
     "@tanstack/eslint-plugin-query": "npm:5.91.4"
     "@tanstack/react-query": "npm:5.102.2"
+    "@testing-library/react": "npm:14.3.1"
     "@trezor/connect-web": "npm:9.6.4"
     "@trezor/connect-webextension": "npm:9.6.4"
     "@types/chrome": "npm:0.0.263"
@@ -19438,7 +19426,6 @@ __metadata:
     "@types/react": "npm:18.3.11"
     "@types/react-dom": "npm:18.3.1"
     "@types/readable-stream": "npm:4.0.14"
-    "@types/sinon": "npm:10.0.13"
     "@types/use-sync-external-store": "npm:0.0.3"
     "@types/webextension-polyfill": "npm:0.10.2"
     "@typescript-eslint/eslint-plugin": "npm:7.1.1"
