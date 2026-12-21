@@ -4769,6 +4769,13 @@
             "blocked": "Blocked",
             "not_applicable": "Not applicable"
           },
+          "typedData": {
+            "domain": "Domain",
+            "verifyingContract": "Verifying contract",
+            "unspecified": "Unspecified",
+            "rawMessage": "Raw message",
+            "unlimited": "Unlimited"
+          },
           "harness": {
             "title": "Test Harness · Dev Only",
             "fixture": "Fixture",

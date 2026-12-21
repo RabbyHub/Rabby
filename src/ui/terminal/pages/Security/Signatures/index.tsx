@@ -6,6 +6,7 @@ import eventBus from '@/eventBus';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
 import { TestHarness } from './TestHarness';
+import { TypedDataSummary } from './TypedDataSummary';
 
 const key = 'page.terminal.security.signaturesPage';
 const card =
@@ -70,7 +71,11 @@ const Review = ({
         </h2>
         <Badges request={request} />
       </header>
-      {request.summary.description && <p>{request.summary.description}</p>}
+      {request.signingKind === 'eth_signTypedData_v4' ? (
+        <TypedDataSummary description={request.summary.description} />
+      ) : (
+        request.summary.description && <p>{request.summary.description}</p>
+      )}
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-20 gap-y-12">
         {rows.map(
           ([label, value]) =>
