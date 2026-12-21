@@ -25,7 +25,8 @@ Update this section whenever a batch lands so parallel agents immediately know w
 
 - **Live (end-to-end wired)**:
   - Coordinator, 9-kind registry, allowlist, deterministic policy engine, 15 fixtures (`types.ts`, `registry.ts`, `allowlist.ts`, `policy.ts`, `fixtures.ts`, `service.ts`).
-  - Persistent allowlist store & management UI (`allowlistStore.ts`, `AllowlistDrawer.tsx`, `wallet.getTerminalSigningAllowlist` / `updateTerminalSigningAllowlist`, loaded on background startup in `src/background/index.ts`, incrementing `policyVersion` and re-evaluating pending requests on every change).
+  - Persistent allowlist store & management UI (`allowlistStore.ts`, `AllowlistDrawer.tsx`, `wallet.getTerminalSigningAllowlist` / `updateTerminalSigningAllowlist`, loaded before `backgroundReadyGate.open()` in `src/background/index.ts`, incrementing `policyVersion` and re-evaluating pending requests on every change).
+  - Persistent settled signing history (`historyStore.ts`, `terminal_signing_history_v1` in `chrome.storage.local`, cap 100, hydrated before `backgroundReadyGate.open()` with `displayPayloadStore` restoration; pending/active approvals remain strictly memory-only and synthetic fixtures are never persisted; signed `personal_sign` and `eth_signTypedData_v4` also record to `signTextHistoryService.createHistory`).
   - Session boundary bridge (`sessionBridge.ts`, mounted in `src/background/index.ts`) expiring pending work and sealing in-flight executions on lock/unlock/account/chain changes.
   - DApp popup handoff (`popupHandoffBridge.ts`, `displayPayloadStore.ts`, `wallet.handoffApprovalToTerminal`, "Open in Secure Terminal" banner above `FooterBar.tsx`) for `personal_sign`, `eth_signTypedData_v4`, and `eth_sendTransaction`.
   - Real software-wallet execution for `personal_sign`, `eth_signTypedData_v4`, and `eth_sendTransaction` (`keyringExecutor.ts`, `txExecutor.ts` with 1.5x estimated gas buffer and `transactionHistoryService.addTx`, `signedReceiptVault.ts`, `rpcFlow.ts` single-use receipt short-circuit preventing double-signing / double-broadcast). Hardware adapter (`hardwareExecutor.ts`, `hardwareKeyring.ts`) is wired with session-boundary `cancelPending()` and gated behind `hardwareExecutionEnabled = false` in `popupHandoffBridge.ts` until hardware waiting UI lands. `entry.fixture` provenance keeps synthetic fixtures strictly on `dryRun`.
@@ -43,7 +44,7 @@ Track open V1/V2 work here and check items off as they land.
 - [ ] **Manual QA — Live `eth_sendTransaction` broadcast smoke check**: broadcast a real small transaction on testnet/mainnet through Secure Terminal and verify gas buffer, `transactionHistoryService` pending entry, and DApp `txHash` receipt.
 
 **P1 — Reliability & UX polish**
-- [ ] **MV3 Service Worker persistence** (`service.ts`, `displayPayloadStore.ts`): persist closed `History` summaries so MV3 SW idle restart (~30s) does not wipe signature history.
+- [x] **MV3 Service Worker persistence** (`historyStore.ts`, `service.ts`, `displayPayloadStore.ts`, `src/background/index.ts`): persist settled non-fixture request history & display payloads in `chrome.storage.local` (100-entry cap, hydrated before `backgroundReadyGate.open()`) and sync signed text/typed-data entries to `signTextHistoryService`.
 - [ ] **Chain confirmation watcher** (`popupHandoffBridge.ts`): register broadcasted terminal transactions with `transactionWatchService.addTx` alongside `transactionHistoryService.addTx`.
 - [ ] **Allowlist visibility & fast-sign policy execution** (`AllowlistDrawer.tsx`, `policy.ts`): surface allowlist match status in the Security Review panel and design spend/rate limits before enabling zero-click `allowFastSign`.
 

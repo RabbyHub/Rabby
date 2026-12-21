@@ -42,6 +42,9 @@ const mockKeyrings = {
 };
 const mockCurrent = jest.fn();
 const mockRpc = jest.fn();
+const mockSignTextHistory = {
+  createHistory: jest.fn(),
+};
 jest.mock('@/background/service/blockedAddress', () => ({
   getTxAddressesToCheck: (tx) => [tx.from, tx.to],
   hasBlockedAddress: async () => false,
@@ -50,6 +53,7 @@ jest.mock('background/service', () => ({
   transactionHistoryService: jest.requireMock(
     '@/background/service/transactionHistory'
   ),
+  signTextHistoryService: mockSignTextHistory,
   RPCService: { hasCustomRPC: () => false, defaultRPCRequest: mockRpc },
   notificationService: jest.requireActual('@/background/service/notification')
     .default,
@@ -204,6 +208,7 @@ function expectNoSigning() {
 export {
   mockKeyrings,
   mockRpc,
+  mockSignTextHistory,
   service,
   notifications,
   rpcFlow,

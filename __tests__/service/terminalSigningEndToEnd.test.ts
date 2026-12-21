@@ -4,6 +4,7 @@ import { bytesToHex } from '@ethereumjs/util';
 import {
   mockKeyrings,
   mockRpc,
+  mockSignTextHistory,
   service,
   notifications,
   rpcFlow,
@@ -48,6 +49,12 @@ it('returns the verified personal signature once without entering the provider o
     params: expect.objectContaining({ success: true, data: signature }),
   });
   expect(consumeTerminalSignedReceipt(receipt)).toBeUndefined();
+  expect(mockSignTextHistory.createHistory).toHaveBeenCalledWith({
+    address,
+    origin: session.origin,
+    text: 'hi',
+    type: 'personalSign',
+  });
 });
 
 it('signs the original V4 JSON once with the selected HD keyring', async () => {
@@ -71,6 +78,12 @@ it('signs the original V4 JSON once with the selected HD keyring', async () => {
     { version: 'V4' }
   );
   expect(consumeTerminalSignedReceipt(receipt)).toBeUndefined();
+  expect(mockSignTextHistory.createHistory).toHaveBeenCalledWith({
+    address: typedAddress,
+    origin: session.origin,
+    text: JSON.stringify(typed),
+    type: 'ethSignTypedDataV4',
+  });
 });
 
 it.each([
@@ -131,6 +144,7 @@ it('rejects unverified signatures and never routes failures to the provider', as
   await expect(response).rejects.toMatchObject({ code: 4001 });
   expect(service.getRequest(receipt.requestId)?.status).toBe('uncertain');
   expect(consumeTerminalSignedReceipt(receipt)).toBeUndefined();
+  expect(mockSignTextHistory.createHistory).not.toHaveBeenCalled();
 });
 
 it('returns the verified tx hash once and never enters the provider broadcast path', async () => {

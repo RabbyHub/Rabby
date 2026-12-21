@@ -8,6 +8,7 @@ import {
   notificationService,
   permissionService,
   preferenceService,
+  signTextHistoryService,
   transactionHistoryService,
 } from '../index';
 import { getTxAddressesToCheck, hasBlockedAddress } from '../blockedAddress';
@@ -387,6 +388,33 @@ export function createPopupHandoffBridge(deps: Dependencies) {
           }
           if (current.signingTxId)
             transactionHistoryService.removeSigningTx(current.signingTxId);
+        } else if (
+          verified &&
+          result.accepted &&
+          typeof signTextHistoryService?.createHistory === 'function'
+        ) {
+          try {
+            if (input.signingKind === 'personal_sign') {
+              signTextHistoryService.createHistory({
+                address: source.accountRef,
+                origin: source.origin,
+                text: input.payload.message,
+                type: 'personalSign',
+              });
+            } else if (
+              input.signingKind === 'eth_signTypedData_v4' &&
+              typeof typedDataJson === 'string'
+            ) {
+              signTextHistoryService.createHistory({
+                address: source.accountRef,
+                origin: source.origin,
+                text: typedDataJson,
+                type: 'ethSignTypedDataV4',
+              });
+            }
+          } catch {
+            // History recording must not roll back an already completed signature.
+          }
         }
       } else {
         void notifications.rejectApprovalFor({

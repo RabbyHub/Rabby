@@ -101,6 +101,7 @@ import { createReadyGate, holdPortRequests } from './utils/readyGate';
 import { findChain } from '@/utils/chain';
 import { terminalSigningService } from './service/terminalSigning';
 import { loadTerminalAllowlist } from './service/terminalSigning/allowlistStore';
+import { attachTerminalSigningHistoryPersistence } from './service/terminalSigning/historyStore';
 import { attachTerminalSigningSessionBridge } from './service/terminalSigning/sessionBridge';
 
 // Register synchronously so update events can wake the MV3 service worker.
@@ -194,19 +195,27 @@ async function restoreAppState() {
 
   rpcCache.start();
 
+  try {
+    const config = await loadTerminalAllowlist();
+    if (
+      config.policyVersion > terminalSigningService.getAllowlist().policyVersion
+    ) {
+      terminalSigningService.updateAllowlist(config);
+    }
+  } catch {
+    console.error('[terminalSigning] failed to load allowlist');
+  }
+  try {
+    await attachTerminalSigningHistoryPersistence({
+      service: terminalSigningService,
+    });
+  } catch {
+    console.error('[terminalSigning] failed to restore signing history');
+  }
+
   backgroundReadyGate.open();
   try {
     attachTerminalSigningSessionBridge(terminalSessionDeps);
-    void loadTerminalAllowlist()
-      .then((config) => {
-        if (
-          config.policyVersion >
-          terminalSigningService.getAllowlist().policyVersion
-        ) {
-          terminalSigningService.updateAllowlist(config);
-        }
-      })
-      .catch(() => undefined);
   } catch {
     console.error('[terminalSigning] failed to attach session bridge');
   }

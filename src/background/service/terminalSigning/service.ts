@@ -138,12 +138,30 @@ function snapshot({ view }: Entry): TerminalSigningRequestView {
   };
 }
 
+const TERMINAL_OUTCOME_SET = new Set<string>([
+  'blocked',
+  'rejected',
+  'expired',
+  'cancelled',
+  'sealed',
+  'signed',
+  'unavailable',
+  'uncertain',
+]);
+
+function isTerminalOutcome(status: string): status is Outcome {
+  return TERMINAL_OUTCOME_SET.has(status);
+}
+
 // In-memory simulation only. Never report a successful signature for a dry run.
 const dryRun: TerminalSignerExecutor = { execute: async () => 'dryRun' };
 
 export class TerminalSigningService {
   private readonly entries = new Map<string, Entry>();
   private readonly listeners = new Set<() => void>();
+  private readonly settledListeners = new Set<
+    (view: TerminalSigningRequestView) => void
+  >();
   private active?: Entry;
   private sessionEpoch = 0;
   // Before the first boundary this service runs in a synthetic session.
@@ -163,6 +181,74 @@ export class TerminalSigningService {
     return () => {
       this.listeners.delete(listener);
     };
+  }
+
+  subscribeSettled(
+    listener: (view: TerminalSigningRequestView) => void
+  ): () => void {
+    this.settledListeners.add(listener);
+    return () => {
+      this.settledListeners.delete(listener);
+    };
+  }
+
+  private notifySettled(view: TerminalSigningRequestView) {
+    for (const listener of Array.from(this.settledListeners)) {
+      try {
+        listener(view);
+      } catch {
+        // Persistence observers cannot interrupt signing or session invalidation.
+      }
+    }
+  }
+
+  // Restore read-only closed history from persistent storage on SW startup.
+  // Never restores pending approvals, handoffs, or active queue slots.
+  hydrateSettledHistory(views: readonly TerminalSigningRequestView[]): number {
+    let added = 0;
+    for (const view of views) {
+      if (
+        !view ||
+        typeof view.requestId !== 'string' ||
+        !view.requestId ||
+        this.entries.has(view.requestId) ||
+        view.settledAt === undefined ||
+        !Number.isFinite(view.settledAt) ||
+        view.settledAt <= 0 ||
+        view.activeApproval !== undefined ||
+        !isTerminalOutcome(view.status)
+      ) {
+        continue;
+      }
+      const entry: Entry = {
+        input: {
+          origin: view.origin,
+          scope: view.scope,
+          operation: view.operation,
+          action: view.action,
+          accountRef: view.accountRef,
+          chainId: view.chainId,
+          signerKind: view.signerKind,
+          summary: { ...view.summary },
+          signingKind: view.signingKind,
+        },
+        fixture: false,
+        view: {
+          ...view,
+          summary: { ...view.summary },
+          policyReasons: [...view.policyReasons],
+          aiReview: { ...view.aiReview, redacted: true },
+          activeApproval: undefined,
+        },
+        component: 'TerminalReview',
+        epoch: -1,
+        generation: 0,
+      };
+      this.entries.set(entry.view.requestId, entry);
+      added++;
+    }
+    if (added > 0) this.notify();
+    return added;
   }
 
   // Publish only complete transitions, never intermediate queue promotions.
@@ -379,6 +465,9 @@ export class TerminalSigningService {
       settledAt: now,
       outcomeReason,
     };
+    if (!entry.fixture) {
+      this.notifySettled(this.viewOf(entry));
+    }
     if (this.active === entry) {
       this.active = undefined;
       for (const next of this.entries.values()) {
