@@ -14,6 +14,7 @@ export type HistoryWatcherCallbacks = {
   onPollCheck: () => Promise<boolean>;
   onFocusCheck: () => Promise<boolean>;
   onTxCompletedCheck: () => Promise<boolean>;
+  onTxCompletedSignal?: (delaysMs: number[]) => void;
   onCrossTabMessage: (message: unknown) => void;
   subscribeCrossTab: (handler: (message: unknown) => void) => () => void;
 };
@@ -190,6 +191,7 @@ export class HistoryWatcher {
 
     this.cancelBurst();
     const burstGen = this.burstGeneration;
+    this.callbacks.onTxCompletedSignal?.(TX_COMPLETED_BURST_DELAYS_MS);
 
     TX_COMPLETED_BURST_DELAYS_MS.forEach((delayMs) => {
       const timer = setTimeout(async () => {

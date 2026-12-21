@@ -169,6 +169,7 @@ export class AssetsConsistencyCoordinator {
       onPollCheck: () => this.checkAndPropagate('poll'),
       onFocusCheck: () => this.checkAndPropagate('focus'),
       onTxCompletedCheck: () => this.checkAndPropagate('tx_completed'),
+      onTxCompletedSignal: (delaysMs) => this.recordTxCompletedSignal(delaysMs),
       onCrossTabMessage: (message) => {
         void this.handleCrossTabMessage(message);
       },
@@ -652,6 +653,45 @@ export class AssetsConsistencyCoordinator {
     });
   }
 
+  private recordTxCompletedSignal(delaysMs: number[]) {
+    const ctx = this.activeCtx;
+    const runId = this.activeRunId;
+    if (!ctx || !this.isRunActive(runId)) {
+      return;
+    }
+    const now = Date.now();
+    const scheduleLabel = delaysMs
+      .map((ms) => `${(ms / 1000).toFixed(ms % 1000 === 0 ? 0 : 1)}s`)
+      .join(' / ');
+    useConsistencyStore.getState().recordEvent({
+      id: nextEventId(),
+      sessionKey: ctx.sessionKey,
+      address: ctx.address,
+      trigger: 'tx_completed',
+      mode: 'tx_check',
+      startedAt: now,
+      finishedAt: now,
+      detectedTxCount: 0,
+      ignoredTxCount: 0,
+      scope: {
+        chains: [],
+        projectIds: [],
+        shouldRefreshBalance: false,
+      },
+      sourceTxs: [],
+      steps: {
+        history: {
+          status: 'running',
+          durationMs: 0,
+          detail: `TX_COMPLETED received -> probing tx at ${scheduleLabel}`,
+        },
+        balance: IDLE_STEP,
+        tokens: IDLE_STEP,
+        protocols: IDLE_STEP,
+      },
+    });
+  }
+
   private async dispatchDeltaResult(params: {
     ctx: AssetStorageContext;
     runId: number;
@@ -668,31 +708,29 @@ export class AssetsConsistencyCoordinator {
     }
 
     if (!delta.unconsumedRows.length) {
-      if (trigger === 'manual') {
-        useConsistencyStore.getState().recordEvent({
-          id: nextEventId(),
-          sessionKey: ctx.sessionKey,
-          address: ctx.address,
-          trigger,
-          mode: 'noop',
-          startedAt,
-          finishedAt: Date.now(),
-          detectedTxCount: 0,
-          ignoredTxCount: 0,
-          scope: {
-            chains: [],
-            projectIds: [],
-            shouldRefreshBalance: false,
-          },
-          sourceTxs: [],
-          steps: {
-            history: historyTrace,
-            balance: IDLE_STEP,
-            tokens: IDLE_STEP,
-            protocols: IDLE_STEP,
-          },
-        });
-      }
+      useConsistencyStore.getState().recordEvent({
+        id: nextEventId(),
+        sessionKey: ctx.sessionKey,
+        address: ctx.address,
+        trigger,
+        mode: 'tx_check',
+        startedAt,
+        finishedAt: Date.now(),
+        detectedTxCount: 0,
+        ignoredTxCount: 0,
+        scope: {
+          chains: [],
+          projectIds: [],
+          shouldRefreshBalance: false,
+        },
+        sourceTxs: [],
+        steps: {
+          history: historyTrace,
+          balance: IDLE_STEP,
+          tokens: IDLE_STEP,
+          protocols: IDLE_STEP,
+        },
+      });
       return false;
     }
 
@@ -756,6 +794,33 @@ export class AssetsConsistencyCoordinator {
       detectedTxCount: rows.length,
       ignoredTxCount: scope.ignoredCount,
     };
+
+    useConsistencyStore.getState().recordEvent({
+      id: nextEventId(),
+      sessionKey: ctx.sessionKey,
+      address: ctx.address,
+      trigger,
+      mode: 'tx_check',
+      startedAt,
+      finishedAt: Date.now(),
+      detectedTxCount: rows.length,
+      ignoredTxCount: scope.ignoredCount,
+      scope: {
+        chains: scope.chains,
+        projectIds: scope.projectIds,
+        shouldRefreshBalance: scope.shouldRefreshBalance,
+      },
+      sourceTxs: scope.sourceTxs,
+      steps: {
+        history: {
+          ...historyTrace,
+          detail: `+${rows.length} new tx -> queued asset refresh`,
+        },
+        balance: IDLE_STEP,
+        tokens: IDLE_STEP,
+        protocols: IDLE_STEP,
+      },
+    });
 
     this.queue.enqueue({
       shouldRefreshBalance: scope.shouldRefreshBalance,

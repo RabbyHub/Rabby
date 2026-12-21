@@ -8,11 +8,11 @@ import type { StorageCapabilities } from '../../../../assets-engine';
 import { ConsistencyLabDialog } from './ConsistencyLabDialog';
 
 const LabRadarIcon = () => (
-  <svg viewBox="0 0 20 20" fill="none" className="h-18 w-18" aria-hidden="true">
+  <svg viewBox="0 0 20 20" fill="none" className="h-14 w-14" aria-hidden="true">
     <path
       d="M2.5 10.5H5.8L7.9 5.5L11.4 14.5L13.5 10.5H17.5"
       stroke="currentColor"
-      strokeWidth="1.7"
+      strokeWidth="1.8"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -83,12 +83,12 @@ export const SyncLabFloatingWidget = memo(
           title={t('page.terminal.assets.syncLab')}
           aria-label={t('page.terminal.assets.syncLab')}
           aria-haspopup="dialog"
-          className="fixed right-20 bottom-20 z-30 grid h-[44px] w-[44px] cursor-pointer place-items-center rounded-full border border-solid border-term-line-card-sm bg-term-card-bg-large font-term text-term-text-body shadow-lg transition-all hover:scale-105 hover:border-term-brand-disable hover:bg-term-card-bg-medium hover:text-term-title-1"
+          className="fixed right-[100px] bottom-[100px] z-30 grid h-[34px] w-[34px] cursor-pointer place-items-center rounded-full border border-solid border-term-line-card-sm bg-term-card-bg-large font-term text-term-text-body shadow-lg transition-all hover:scale-105 hover:border-term-brand-disable hover:bg-term-card-bg-medium hover:text-term-title-1"
         >
           <LabRadarIcon />
           <span
             className={cn(
-              'absolute right-[3px] bottom-[3px] h-[9px] w-[9px] rounded-full border-[2px] border-solid border-term-card-bg-large',
+              'absolute right-[2px] bottom-[2px] h-[7px] w-[7px] rounded-full border-[1.5px] border-solid border-term-card-bg-large',
               isSyncing
                 ? 'animate-pulse bg-term-blue-default'
                 : pollingEnabled
@@ -97,7 +97,7 @@ export const SyncLabFloatingWidget = memo(
             )}
           />
           {deltaEventCount > 0 ? (
-            <span className="absolute -top-[4px] -right-[4px] grid min-w-[18px] h-[18px] place-items-center rounded-full bg-term-brand-default px-4 text-[10px] leading-none font-bold text-white tabular-nums">
+            <span className="absolute -top-[4px] -right-[4px] grid h-[15px] min-w-[15px] place-items-center rounded-full bg-term-brand-default px-3 text-[9px] leading-none font-bold text-white tabular-nums">
               {deltaEventCount > 99 ? '99+' : deltaEventCount}
             </span>
           ) : null}

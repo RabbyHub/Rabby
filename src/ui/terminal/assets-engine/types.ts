@@ -69,7 +69,7 @@ export type ConsistencyEventRecord = {
   sessionKey: AccountSessionKey;
   address: string;
   trigger: SyncTriggerSource;
-  mode: 'bootstrap' | 'delta' | 'full_fallback' | 'noop';
+  mode: 'bootstrap' | 'tx_check' | 'delta' | 'full_fallback' | 'noop';
   startedAt: number;
   finishedAt: number;
   detectedTxCount: number;

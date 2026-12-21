@@ -13,7 +13,7 @@ import type {
   MemorySessionData,
 } from '../types';
 
-const MAX_EVENT_RECORDS = 30;
+const MAX_EVENT_RECORDS = 80;
 const MAX_MEMORY_HISTORY_ROWS = 200;
 const MAX_CACHED_SESSIONS = 5;
 const MAX_TX_TRIGGER_ENTRIES = 120;

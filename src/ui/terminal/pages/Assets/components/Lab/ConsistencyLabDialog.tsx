@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RcIconCloseCC } from 'ui/assets/terminal';
 import type { BalanceCacheData } from '@/db/schema/balance';
@@ -74,10 +74,28 @@ export const ConsistencyLabDialog = ({
 }) => {
   const { t } = useTranslation();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [logFilter, setLogFilter] = useState<'all' | 'changes'>('all');
 
   useLayoutEffect(() => {
     dialogRef.current?.showModal();
   }, []);
+
+  const changeEventsCount = useMemo(
+    () =>
+      events.filter((ev) => ev.mode === 'delta' || ev.mode === 'full_fallback')
+        .length,
+    [events]
+  );
+
+  const visibleEvents = useMemo(
+    () =>
+      logFilter === 'changes'
+        ? events.filter(
+            (ev) => ev.mode === 'delta' || ev.mode === 'full_fallback'
+          )
+        : events,
+    [events, logFilter]
+  );
 
   const apiEvmBalance = balance?.evmUsdValue ?? 0;
   const appChainBalance = balance?.appChainUsdValue ?? 0;
@@ -213,14 +231,46 @@ export const ConsistencyLabDialog = ({
         </div>
 
         {/* 4-Layer Event Timeline */}
+        <div className="flex shrink-0 items-center justify-between gap-8 border-b border-solid border-term-line px-20 py-8">
+          <div className="inline-flex items-center gap-6">
+            <button
+              type="button"
+              onClick={() => setLogFilter('all')}
+              className={cn(
+                'h-[24px] rounded-[6px] border border-solid px-8 text-term-tag-label font-medium',
+                logFilter === 'all'
+                  ? 'border-term-brand-disable bg-term-brand-1 text-term-brand-4'
+                  : 'border-term-line-card-lg bg-transparent text-term-text-foot hover:text-term-title-1'
+              )}
+            >
+              All ({events.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setLogFilter('changes')}
+              className={cn(
+                'h-[24px] rounded-[6px] border border-solid px-8 text-term-tag-label font-medium',
+                logFilter === 'changes'
+                  ? 'border-term-brand-disable bg-term-brand-1 text-term-brand-4'
+                  : 'border-term-line-card-lg bg-transparent text-term-text-foot hover:text-term-title-1'
+              )}
+            >
+              Asset updates ({changeEventsCount})
+            </button>
+          </div>
+          <span className="text-term-tag-label text-term-text-foot">
+            Showing tx triggers &amp; asset refreshes
+          </span>
+        </div>
+
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-20 py-14">
-          {!events.length ? (
+          {!visibleEvents.length ? (
             <div className="grid h-[160px] place-items-center text-term-caption-2 text-term-text-foot">
               Waiting for consistency events...
             </div>
           ) : (
             <ul className="m-0 flex list-none flex-col gap-8 p-0">
-              {events.map((ev) => (
+              {visibleEvents.map((ev) => (
                 <li
                   key={ev.id}
                   className="rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small p-12"
@@ -245,10 +295,23 @@ export const ConsistencyLabDialog = ({
                       ) : null}
                     </div>
                     <span className="text-term-tag-label text-term-text-foot tabular-nums">
-                      {new Date(ev.finishedAt).toLocaleTimeString()} ·{' '}
+                      {new Date(ev.startedAt).toLocaleTimeString()} ·{' '}
                       {Math.max(0, ev.finishedAt - ev.startedAt)}ms
                     </span>
                   </div>
+
+                  {ev.steps.history.detail || ev.steps.history.error ? (
+                    <div
+                      className={cn(
+                        'mb-6 font-mono text-term-tag-label',
+                        ev.steps.history.error
+                          ? 'text-term-red-default'
+                          : 'text-term-text-foot'
+                      )}
+                    >
+                      {ev.steps.history.error || ev.steps.history.detail}
+                    </div>
+                  ) : null}
 
                   {ev.scope.chains.length || ev.scope.projectIds.length ? (
                     <div className="mb-6 font-mono text-term-tag-label text-term-text-body">
