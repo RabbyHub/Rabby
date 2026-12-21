@@ -24,6 +24,10 @@ Before changing `src/background/service/terminalSigning/`, `src/ui/terminal/page
 - Require high-risk review for `approve_agent`. Agent self-signing is unavailable in V1, with no fallback.
 - Keep `dryRun` simulated. Obtain explicit scope-specific approval before connecting real signers or changing legacy popup and approval flows.
 
+## Terminal UI Design System
+
+Before changing or reviewing UI under `src/ui/terminal/`, load [the Terminal UI Design System skill](skills/rabby-terminal-ui/SKILL.md). Note its `Last synced` date and remind the user whether to refresh the living Figma spec (`Rabby-web2026`, `108:588`) before implementing. On `terminal.html`, use the always-dark `term-*` theme and `TerminalAntdProvider` slot guidance in place of the popup color and slot rules below.
+
 ## Styling Conventions
 
 New UI code follows these rules.
