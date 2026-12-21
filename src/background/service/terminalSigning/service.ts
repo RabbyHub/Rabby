@@ -9,7 +9,7 @@ import { isSigningKind, SIGNING_REGISTRY, signingOperation } from './registry';
 import type { TerminalSigningData } from './registry';
 import {
   clearTerminalSigningVault,
-  terminalMessageExecutor,
+  terminalPayloadExecutor,
 } from './signedReceiptVault';
 import type {
   TerminalApprovalComponent,
@@ -415,7 +415,7 @@ export class TerminalSigningService {
     // and simulated handoffs. It cannot be supplied through a request field.
     if (entry.fixture) return dryRun;
     if (this === terminalSigningService && entry.component === 'TerminalReview')
-      return terminalMessageExecutor(entry.view) ?? dryRun;
+      return terminalPayloadExecutor(entry.view) ?? dryRun;
     return this.executor;
   }
 
@@ -452,6 +452,11 @@ export class TerminalSigningService {
     else if (result === 'dryRun') this.settle(entry, 'unavailable', 'dryRun');
     else if (result === 'rejected' && entry.view.signerKind === 'hardware')
       this.settle(entry, 'rejected', 'deviceRejected');
+    else if (
+      result === 'rejected' &&
+      entry.view.signingKind === 'eth_sendTransaction'
+    )
+      this.settle(entry, 'rejected');
     else {
       this.settle(entry, 'uncertain', 'unknownResult');
       this.notify();

@@ -1,6 +1,8 @@
 /** @jest-environment node */
 import 'reflect-metadata';
 import { EventEmitter } from 'events';
+import { LegacyTransaction } from '@ethereumjs/tx';
+import { bytesToHex } from '@ethereumjs/util';
 import {
   recoverPersonalSignature,
   recoverTypedSignature,
@@ -35,7 +37,16 @@ const mockKeyrings = {
   signTransaction: jest.fn(),
 };
 const mockCurrent = jest.fn();
+const mockRpc = jest.fn();
+jest.mock('@/background/service/blockedAddress', () => ({
+  getTxAddressesToCheck: (tx) => [tx.from, tx.to],
+  hasBlockedAddress: async () => false,
+}));
 jest.mock('background/service', () => ({
+  transactionHistoryService: jest.requireMock(
+    '@/background/service/transactionHistory'
+  ),
+  RPCService: { hasCustomRPC: () => false, defaultRPCRequest: mockRpc },
   notificationService: jest.requireActual('@/background/service/notification')
     .default,
   keyringService: mockKeyrings,
@@ -73,7 +84,12 @@ jest.mock('consts', () => ({
 }));
 jest.mock('@/utils/env', () => ({ isManifestV3: true }));
 jest.mock('@/utils/chain', () => ({
-  findChain: () => ({ id: 1, isTestnet: true }),
+  findChain: () => ({
+    id: 1,
+    isTestnet: true,
+    rpcUrl: 'https://rpc.example.org',
+    eip: { 1559: false },
+  }),
 }));
 jest.mock('@/background/service/transactionHistory', () => ({
   addSigningTx: () => 'tx-id',
@@ -93,6 +109,7 @@ jest.mock('@/background/service/signTxPreparation', () => ({}));
 import rpcFlow from '@/background/controller/provider/rpcFlow';
 import eventBus from '@/eventBus';
 import notifications from '@/background/service/notification';
+import transactionHistory from '@/background/service/transactionHistory';
 import { popupHandoffBridge } from '@/background/service/terminalSigning/popupHandoffBridge';
 import {
   TerminalSigningService,
@@ -297,42 +314,120 @@ it('rejects unverified signatures and never routes failures to the provider', as
   expect(consumeTerminalSignedReceipt(receipt)).toBeUndefined();
 });
 
-it.each(['transaction', 'hardware'])('keeps %s on dryRun', async (kind) => {
-  const reject = jest.spyOn(notifications, 'rejectApprovalFor');
-  const { response, claim, requestId } =
-    kind === 'transaction'
-      ? await start({
-          method: 'eth_sendTransaction',
-          params: [{ from: address, to: address, chainId: 1 }],
-        })
-      : await start(personal, { ...account, type: 'Ledger' });
-  await service.decideApproval(claim(), 'confirm');
-  await expect(response).rejects.toMatchObject({ code: 4001 });
-  expect(service.getRequest(requestId)).toMatchObject({
-    status: 'unavailable',
-    outcomeReason: 'dryRun',
+it('returns the verified tx hash once and never enters the provider broadcast path', async () => {
+  const tx = LegacyTransaction.fromTxData({
+    to: address as `0x${string}`,
+    value: 10,
+    nonce: 5,
+    gasLimit: 21000,
+    gasPrice: 12,
   });
-  expect(reject).toHaveBeenCalledTimes(1);
-  expectNoSigning();
+  const signed = tx.addSignature(37n, 1n, 2n);
+  const from = signed.getSenderAddress().toString();
+  const hash = bytesToHex(signed.hash());
+  mockKeyrings.signTransaction.mockResolvedValueOnce(signed);
+  mockRpc.mockResolvedValueOnce(hash);
+  const { response, current, requestId, receipt, claim } = await start(
+    {
+      method: 'eth_sendTransaction',
+      params: [
+        {
+          from,
+          to: address,
+          chainId: 1,
+          value: '0xa',
+          nonce: 5,
+          gas: '0x5208',
+          gasPrice: '0xc',
+        },
+      ],
+    },
+    { ...account, address: from }
+  );
+  current.data.params!.data[0].gasPrice = '0xff';
+  const ref = claim();
+  expect(service.getRequest(requestId)?.executionMode).toBe('live');
+  expect(await service.decideApproval(ref, 'confirm')).toBe(true);
+  expect(await service.decideApproval(ref, 'confirm')).toBe(false);
+  await expect(response).resolves.toBe(hash);
+  expect(mockKeyrings.signTransaction).toHaveBeenCalledTimes(1);
+  expect(transactionHistory.removeSigningTx).toHaveBeenCalledWith('tx-id');
+  expect(mockRpc).toHaveBeenCalledTimes(1);
+  expect(mockRpc).toHaveBeenCalledWith(
+    'https://rpc.example.org',
+    'eth_sendRawTransaction',
+    [bytesToHex(signed.serialize())]
+  );
+  expect(consumeTerminalSignedReceipt(receipt)).toBeUndefined();
 });
 
-it('keeps a claimed DEV fixture on dryRun even with the connected software account', async () => {
-  process.env.BUILD_ENV = 'DEV';
-  service.onSessionBoundary({ accountRef: address, chainId: 1, locked: false });
-  const { requestId, handoffId } = service.simulateTerminalSigningHandoff(
-    'personal-message'
-  );
-  await service.decideApproval(
-    service.claimHandoff(handoffId)!.activeApproval!,
-    'confirm'
-  );
-  expect(service.getRequest(requestId)).toMatchObject({
-    status: 'unavailable',
-    outcomeReason: 'dryRun',
+it('rejects forged transaction receipts without signing or broadcasting', async () => {
+  jest.spyOn(notifications, 'requestApproval').mockResolvedValueOnce({
+    terminalSignedRequestId: 'forged',
+    terminalApprovalId: 'forged',
   });
-  expect(mockKeyrings.isUnlocked).not.toHaveBeenCalled();
+  const data = {
+    method: 'eth_sendTransaction',
+    params: [{ from: address, to: address, chainId: 1 }],
+  };
+  await expect(rpcFlow({ session, account, data })).rejects.toMatchObject({
+    code: 4001,
+    message: 'Invalid terminal signature receipt',
+  });
   expectNoSigning();
+  expect(mockRpc).not.toHaveBeenCalled();
 });
+
+it.each(['transaction', 'message'])(
+  'keeps hardware %s on dryRun',
+  async (kind) => {
+    const reject = jest.spyOn(notifications, 'rejectApprovalFor');
+    const { response, claim, requestId } =
+      kind === 'transaction'
+        ? await start(
+            {
+              method: 'eth_sendTransaction',
+              params: [{ from: address, to: address, chainId: 1 }],
+            },
+            { ...account, type: 'Ledger' }
+          )
+        : await start(personal, { ...account, type: 'Ledger' });
+    await service.decideApproval(claim(), 'confirm');
+    await expect(response).rejects.toMatchObject({ code: 4001 });
+    expect(service.getRequest(requestId)).toMatchObject({
+      status: 'unavailable',
+      outcomeReason: 'dryRun',
+    });
+    expect(reject).toHaveBeenCalledTimes(1);
+    expectNoSigning();
+  }
+);
+
+it.each(['personal-message', 'matched-transaction'])(
+  'keeps claimed DEV fixture %s on dryRun even with the connected software account',
+  async (fixture) => {
+    process.env.BUILD_ENV = 'DEV';
+    service.onSessionBoundary({
+      accountRef: address,
+      chainId: 1,
+      locked: false,
+    });
+    const { requestId, handoffId } = service.simulateTerminalSigningHandoff(
+      fixture
+    );
+    await service.decideApproval(
+      service.claimHandoff(handoffId)!.activeApproval!,
+      'confirm'
+    );
+    expect(service.getRequest(requestId)).toMatchObject({
+      status: 'unavailable',
+      outcomeReason: 'dryRun',
+    });
+    expect(mockKeyrings.isUnlocked).not.toHaveBeenCalled();
+    expect(mockRpc).not.toHaveBeenCalled();
+    expectNoSigning();
+  }
+);
 
 it('isolates direct fixture submissions from custom executors too', async () => {
   const execute = jest.fn(async () => 'signed' as const);

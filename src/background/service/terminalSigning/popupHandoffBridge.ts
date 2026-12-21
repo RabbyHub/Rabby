@@ -3,11 +3,16 @@ import eventBus from '@/eventBus';
 import { findChain } from '@/utils/chain';
 import { parseTypedDataJson } from '@/background/utils/typedDataTypes';
 import {
+  RPCService,
   keyringService,
   notificationService,
   permissionService,
   preferenceService,
+  transactionHistoryService,
 } from '../index';
+import { getTxAddressesToCheck, hasBlockedAddress } from '../blockedAddress';
+import { parseTerminalTx } from './txExecutor';
+import type { TxNetwork } from './txExecutor';
 import type { Approval, ApprovalKind, ApprovalRef } from '../notification';
 import type { Account } from '../preference';
 import { terminalSigningService } from './service';
@@ -50,10 +55,31 @@ interface PopupRef {
   approvalComponent: ApprovalKind;
 }
 
+function resolveNetwork(chainId: number): TxNetwork {
+  const chain = findChain({ id: chainId });
+  if (!chain || chain.id !== chainId) throw new Error('Unknown chain');
+  // Pin one endpoint for the entire execution. The default RPC fallback
+  // loop would resubmit after an ambiguous broadcast error.
+  const url = RPCService.hasCustomRPC(chain.enum)
+    ? RPCService.getRPCByChain(chain.enum)?.url
+    : chain.isTestnet && 'rpcUrl' in chain
+    ? chain.rpcUrl
+    : RPCService.getDefaultRPC(chain.serverId)?.rpcUrl[0];
+  if (!url) throw new Error('Missing RPC endpoint');
+  return {
+    supports1559: !!chain.eip['1559'],
+    requestETHRpc: (method, params) =>
+      RPCService.defaultRPCRequest(url, method, params),
+    isBlocked: (tx) => hasBlockedAddress(getTxAddressesToCheck(tx)),
+  };
+}
+
 function signingInput(
   { data }: Approval,
   deps: Dependencies
-): TerminalSigningInput | undefined {
+):
+  | (TerminalSigningInput & { tx?: ReturnType<typeof parseTerminalTx> })
+  | undefined {
   const { origin, account, params, approvalComponent } = data;
   if (
     !origin ||
@@ -106,34 +132,15 @@ function signingInput(
         payload: { chainId, message: first },
       };
     case 'SignTx': {
-      if (
-        params.method !== 'eth_sendTransaction' ||
-        first?.from?.toLowerCase() !== accountRef ||
-        (first.chainId != null && Number(first.chainId) !== chainId) ||
-        first.authorizationList ||
-        first.calls
-      )
+      if (params.method !== 'eth_sendTransaction' || params.data.length !== 1)
         return;
-      const { to, data, nonce, maxFeePerGas } = first;
-      const rawValue = first.value;
-      const value =
-        rawValue == null || rawValue === '' || rawValue === '0x'
-          ? '0x0'
-          : String(rawValue);
+      const tx = parseTerminalTx(first, chainId);
+      if (tx.from !== accountRef) return;
       return {
         ...context,
         signingKind: 'eth_sendTransaction',
-        payload: {
-          chainId,
-          to,
-          value,
-          data: data === '' ? undefined : data,
-          nonce: nonce == null || nonce === '' ? undefined : Number(nonce),
-          maxFeePerGas:
-            maxFeePerGas == null || maxFeePerGas === '' || maxFeePerGas === '0x'
-              ? undefined
-              : String(maxFeePerGas),
-        },
+        payload: tx.payload,
+        tx,
       };
     }
     case 'SignTypedData': {
@@ -195,12 +202,14 @@ export function createPopupHandoffBridge(deps: Dependencies) {
       component: ref.approvalComponent,
     };
     let source: TerminalSigningRequestView;
-    let input: TerminalSigningInput | undefined;
+    let input: TerminalSigningInput;
+    let tx: ReturnType<typeof parseTerminalTx> | undefined;
     const keyringType = current.data.account?.type;
     const typedDataJson = current.data.params?.data?.[1];
     try {
-      input = signingInput(current, deps);
-      if (!input) return;
+      const parsed = signingInput(current, deps);
+      if (!parsed) return;
+      ({ tx, ...input } = parsed);
       deps.selectSite?.(input.origin);
       source = service.submitRequest(input);
     } catch {
@@ -243,25 +252,19 @@ export function createPopupHandoffBridge(deps: Dependencies) {
           kind: 'personal_sign',
           message: input.payload.message,
         });
-      } else if (input.signingKind === 'eth_sendTransaction') {
-        const rawTx = current.data.params?.data?.[0] || {};
+      } else if (tx) {
         saveTerminalDisplayPayload(requestId, {
           kind: 'eth_sendTransaction',
           tx: {
-            from: source.accountRef,
-            to: input.payload.to,
-            value: input.payload.value,
-            data: input.payload.data,
-            nonce:
-              rawTx.nonce != null ? String(rawTx.nonce) : undefined,
-            gas: rawTx.gas != null ? String(rawTx.gas) : undefined,
-            gasPrice:
-              rawTx.gasPrice != null ? String(rawTx.gasPrice) : undefined,
-            maxFeePerGas: input.payload.maxFeePerGas,
-            maxPriorityFeePerGas:
-              rawTx.maxPriorityFeePerGas != null
-                ? String(rawTx.maxPriorityFeePerGas)
-                : undefined,
+            from: tx.from,
+            to: tx.payload.to,
+            value: tx.payload.value,
+            data: tx.payload.data,
+            nonce: tx.payload.nonce?.toString(),
+            gas: tx.gas,
+            gasPrice: tx.gasPrice,
+            maxFeePerGas: tx.payload.maxFeePerGas,
+            maxPriorityFeePerGas: tx.maxPriorityFeePerGas,
           },
         });
       }
@@ -270,8 +273,6 @@ export function createPopupHandoffBridge(deps: Dependencies) {
       live &&
       token &&
       source.signerKind === 'software' &&
-      (input.signingKind === 'personal_sign' ||
-        input.signingKind === 'eth_signTypedData_v4') &&
       (keyringType === KEYRING_CLASS.PRIVATE_KEY ||
         keyringType === KEYRING_CLASS.MNEMONIC)
     ) {
@@ -282,14 +283,31 @@ export function createPopupHandoffBridge(deps: Dependencies) {
         keyringType,
       };
       const { signingKind, payload } = input;
-      bindTerminalPayload(
-        source,
-        current,
-        signingKind === 'personal_sign'
-          ? { ...binding, signingKind, payload }
-          : { ...binding, signingKind, payload, typedDataJson },
-        keyringService
-      );
+      if (signingKind === 'eth_sendTransaction' && tx) {
+        bindTerminalPayload(
+          source,
+          current,
+          {
+            ...binding,
+            signingKind,
+            ...tx,
+            resolveNetwork,
+          },
+          keyringService
+        );
+      } else if (
+        signingKind === 'personal_sign' ||
+        signingKind === 'eth_signTypedData_v4'
+      ) {
+        bindTerminalPayload(
+          source,
+          current,
+          signingKind === 'personal_sign'
+            ? { ...binding, signingKind, payload }
+            : { ...binding, signingKind, payload, typedDataJson },
+          keyringService
+        );
+      }
     }
     let done = false;
     let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -332,6 +350,9 @@ export function createPopupHandoffBridge(deps: Dependencies) {
             : { requestId, status: 'signed' },
         });
         if (live && !result.accepted) settleTerminalPayload(requestId, false);
+        // The RPC receipt skips ethSendTransaction's normal signing cleanup.
+        if (verified && result.accepted && tx && current.signingTxId)
+          transactionHistoryService.removeSigningTx(current.signingTxId);
       } else {
         void notifications.rejectApprovalFor({
           approval,

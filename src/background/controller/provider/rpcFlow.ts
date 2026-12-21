@@ -458,7 +458,7 @@ const flowContext = flow
         if (handoff || terminalMarker) {
           // Consume only this RPC's receipt, even if a forged marker names
           // another live request. Never install a retry or invoke the controller.
-          const signature =
+          const receipt =
             handoff &&
             consumeTerminalSignedReceipt({
               requestId: handoff.requestId,
@@ -468,13 +468,14 @@ const flowContext = flow
               method,
             });
           const matchesComponent =
+            (method === 'eth_sendTransaction' && approvalType === 'SignTx') ||
             (method === 'personal_sign' && approvalType === 'SignText') ||
             (method === 'eth_signTypedData_v4' &&
               approvalType === 'SignTypedData');
           if (
             !account ||
             !matchesComponent ||
-            !signature ||
+            !receipt ||
             approved?.terminalSignedRequestId !== handoff.requestId ||
             approved?.terminalApprovalId !== handoff.approvalId
           ) {
@@ -487,7 +488,7 @@ const flowContext = flow
             method: EVENTS.SIGN_FINISHED,
             params: {
               success: true,
-              data: signature,
+              data: receipt,
               signingOperation: createSigningOperation({
                 id: handoff.requestId,
                 origin,
@@ -497,7 +498,7 @@ const flowContext = flow
               }),
             },
           });
-          return signature;
+          return receipt;
         }
         if (isSignApproval(approvalType) && approved == null) {
           throw ethErrors.provider.userRejectedRequest(

@@ -21,6 +21,7 @@ jest.mock('consts', () => ({
 }));
 jest.mock('@/utils/env', () => ({ isManifestV3: true }));
 jest.mock('@/utils/chain', () => ({ findChain: () => ({ id: 1 }) }));
+jest.mock('@/background/service/openapi', () => ({}));
 jest.mock('@/background/service/transactionHistory', () => ({
   addSigningTx: () => 'tx-id',
   removeSigningTx: jest.fn(),

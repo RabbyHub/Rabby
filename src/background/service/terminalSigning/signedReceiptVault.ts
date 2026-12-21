@@ -1,8 +1,12 @@
-import type keyringService from '../keyring';
 import { createKeyringSoftwareExecutor } from './keyringExecutor';
 import type { KeyringSigningPayload } from './keyringExecutor';
+import { createKeyringTxExecutor } from './txExecutor';
+import type { KeyringTxPayload, TxNetwork } from './txExecutor';
 import type { TerminalSigningRequestView } from './types';
 
+type Keyrings = Parameters<
+  typeof createKeyringSoftwareExecutor
+>[0]['keyringService'];
 type MessagePayload = Extract<
   KeyringSigningPayload,
   { signingKind: 'personal_sign' | 'eth_signTypedData_v4' }
@@ -16,16 +20,22 @@ interface ReceiptRef {
   method: string;
 }
 
+type BoundPayload =
+  | MessagePayload
+  | (KeyringTxPayload & {
+      resolveNetwork(chainId: number): TxNetwork;
+    });
+
 interface Pending {
-  payload: MessagePayload;
+  payload: BoundPayload;
   stepId: string;
   ref: ReceiptRef;
-  keyrings: typeof keyringService;
-  signature?: string;
+  keyrings: Keyrings;
+  result?: string;
 }
 
 const pending = new Map<string, Pending>();
-const receipts = new Map<string, ReceiptRef & { signature: string }>();
+const receipts = new Map<string, ReceiptRef & { result: string }>();
 // NotificationService retains the exact data object even for queued requests.
 // Never trust an approval ID supplied by a window as proof of RPC ownership.
 const handoffs = new WeakMap<
@@ -36,12 +46,12 @@ const handoffs = new WeakMap<
 export function bindTerminalPayload(
   source: TerminalSigningRequestView,
   approval: { id: string; data: object },
-  payload: MessagePayload,
-  keyrings: typeof keyringService
+  payload: BoundPayload,
+  keyrings: Keyrings
 ) {
   const { requestId, stepId, origin, accountRef } = source;
   const approvalId = approval.id;
-  // Both message schemas contain primitive fields only.
+  // Validated payload fields are all primitives.
   Object.freeze(payload.payload);
   pending.set(requestId, {
     payload: Object.freeze(payload),
@@ -64,23 +74,36 @@ export function takeTerminalHandoff(data: object) {
   return ref;
 }
 
-export function terminalMessageExecutor(request: TerminalSigningRequestView) {
+export function terminalPayloadExecutor(request: TerminalSigningRequestView) {
   const { requestId } = request;
   const entry = pending.get(requestId);
   if (
     !entry ||
     entry.stepId !== request.stepId ||
     entry.ref.origin !== request.origin ||
+    entry.ref.accountRef !== request.accountRef ||
     request.scope !== 'external' ||
     request.signerKind !== 'software' ||
     request.signingKind !== entry.ref.method
   )
     return;
+  if (entry.payload.signingKind === 'eth_sendTransaction') {
+    const { resolveNetwork, ...record } = entry.payload;
+    return createKeyringTxExecutor({
+      keyringService: entry.keyrings,
+      resolveNetwork,
+      resolvePayload: (id) => (pending.get(id) === entry ? record : undefined),
+      onVerifiedTxHash: (hash) => {
+        entry.result = hash;
+      },
+    });
+  }
+  const record = entry.payload;
   return createKeyringSoftwareExecutor({
     keyringService: entry.keyrings,
-    resolvePayload: (id) => pending.get(id)?.payload,
+    resolvePayload: (id) => (pending.get(id) === entry ? record : undefined),
     onVerifiedSignature: (signature) => {
-      entry.signature = signature;
+      entry.result = signature;
     },
   });
 }
@@ -89,11 +112,11 @@ export function terminalMessageExecutor(request: TerminalSigningRequestView) {
 export function settleTerminalPayload(requestId: string, signed: boolean) {
   const entry = pending.get(requestId);
   pending.delete(requestId);
-  if (!signed || !entry?.signature) {
+  if (!signed || !entry?.result) {
     receipts.delete(requestId);
     return false;
   }
-  receipts.set(requestId, { ...entry.ref, signature: entry.signature });
+  receipts.set(requestId, { ...entry.ref, result: entry.result });
   // rpcFlow resumes in the promise microtasks of this turn. Drop orphans if
   // the original RPC disappeared before its notification was resolved.
   setTimeout(() => receipts.delete(requestId), 0);
@@ -121,5 +144,5 @@ export function consumeTerminalSignedReceipt({
     receipt.accountRef === accountRef &&
     receipt.method === method
   )
-    return receipt.signature;
+    return receipt.result;
 }

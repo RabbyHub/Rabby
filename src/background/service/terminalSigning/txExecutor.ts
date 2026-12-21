@@ -1,0 +1,249 @@
+import { Common } from '@ethereumjs/common';
+import { TransactionFactory } from '@ethereumjs/tx';
+import type { TypedTransaction } from '@ethereumjs/tx';
+import { bytesToHex, hexToBytes } from '@ethereumjs/util';
+import { z } from 'zod';
+import type keyringService from '../keyring';
+import { SIGNING_REGISTRY } from './registry';
+import type { TerminalSignerExecutor } from './types';
+
+const kind = 'eth_sendTransaction';
+const spec = SIGNING_REGISTRY[kind];
+const quantity = spec.schema.shape.value;
+const txType = z.union([z.literal(0), z.literal(2)]);
+const wireQuantity = z.union([
+  quantity,
+  z.int().nonnegative().transform(String),
+]);
+const wireTx = z.strictObject({
+  from: spec.schema.shape.to,
+  to: spec.schema.shape.to,
+  chainId: wireQuantity.optional(),
+  nonce: wireQuantity.optional(),
+  value: z.union([wireQuantity, z.literal('0x'), z.literal('')]).optional(),
+  data: z.string().optional(),
+  input: z.string().optional(),
+  gas: wireQuantity.optional(),
+  gasLimit: wireQuantity.optional(),
+  gasPrice: wireQuantity.optional(),
+  maxFeePerGas: wireQuantity.optional(),
+  maxPriorityFeePerGas: wireQuantity.optional(),
+  type: wireQuantity.transform(Number).pipe(txType).optional(),
+});
+
+// Parse before detaching the popup. Unsupported envelopes and conflicting
+// aliases must never silently become a different transaction.
+export function parseTerminalTx(raw: unknown, chainId: number) {
+  const tx = wireTx.parse(raw);
+  if (
+    (tx.chainId !== undefined && Number(tx.chainId) !== chainId) ||
+    (tx.data !== undefined && tx.input !== undefined && tx.data !== tx.input) ||
+    (tx.gas !== undefined &&
+      tx.gasLimit !== undefined &&
+      BigInt(tx.gas) !== BigInt(tx.gasLimit))
+  )
+    throw new Error('Conflicting transaction fields');
+  const payload = spec.schema.parse({
+    chainId,
+    to: tx.to,
+    value: !tx.value || tx.value === '0x' ? '0x0' : tx.value,
+    data: (tx.data ?? tx.input) || undefined,
+    nonce: tx.nonce === undefined ? undefined : Number(tx.nonce),
+    maxFeePerGas: tx.maxFeePerGas,
+  });
+  return {
+    payload,
+    from: tx.from,
+    gas: tx.gas ?? tx.gasLimit,
+    gasPrice: tx.gasPrice,
+    maxPriorityFeePerGas: tx.maxPriorityFeePerGas,
+    type: tx.type,
+  };
+}
+
+const binding = z.strictObject({
+  signingKind: z.literal(kind),
+  requestId: z.string().min(1),
+  revision: z.int().positive(),
+  accountRef: z.string().regex(/^0x[0-9a-f]{40}$/),
+  keyringType: z.enum(['Simple Key Pair', 'HD Key Tree']),
+  payload: spec.schema,
+  from: spec.schema.shape.to,
+  gas: quantity.optional(),
+  gasPrice: quantity.optional(),
+  maxPriorityFeePerGas: quantity.optional(),
+  type: txType.optional(),
+});
+export type KeyringTxPayload = z.input<typeof binding>;
+
+export interface TxNetwork {
+  supports1559: boolean;
+  requestETHRpc(method: string, params: unknown[]): Promise<unknown>;
+  isBlocked(tx: { from: string; to: string; data?: string }): Promise<boolean>;
+}
+
+interface Dependencies {
+  keyringService: Pick<
+    typeof keyringService,
+    'getKeyringForAccount' | 'isUnlocked' | 'signTransaction'
+  >;
+  resolvePayload(requestId: string): KeyringTxPayload | undefined;
+  resolveNetwork(chainId: number): TxNetwork;
+  onVerifiedTxHash(hash: string): void;
+}
+
+const rpcQuantity = z
+  .string()
+  .regex(/^0x[0-9a-fA-F]{1,64}$/)
+  .transform(BigInt);
+const latestBlock = z.object({ baseFeePerGas: rpcQuantity });
+
+async function buildTransaction(input: KeyringTxPayload, network: TxNetwork) {
+  const { from, gas, gasPrice, maxPriorityFeePerGas, type, payload } = input;
+  const { chainId, to, value, data = '0x', maxFeePerGas } = payload;
+  const legacy = type === 0 || gasPrice !== undefined;
+  const dynamic =
+    type === 2 ||
+    maxFeePerGas !== undefined ||
+    maxPriorityFeePerGas !== undefined;
+  if (legacy && dynamic) throw new Error('Conflicting transaction fees');
+  const rpc = network.requestETHRpc;
+  const read = async (method: string, params: unknown[] = []) =>
+    rpcQuantity.parse(await rpc(method, params));
+  const call = { from, to, data, value: '0x' + BigInt(value).toString(16) };
+  const fees = async () => {
+    if (legacy || (!dynamic && !network.supports1559)) {
+      return {
+        type: 0 as const,
+        gasPrice:
+          gasPrice === undefined
+            ? await read('eth_gasPrice')
+            : BigInt(gasPrice),
+      };
+    }
+    const priority =
+      maxPriorityFeePerGas === undefined
+        ? await read('eth_maxPriorityFeePerGas')
+        : BigInt(maxPriorityFeePerGas);
+    let max: bigint;
+    if (maxFeePerGas === undefined) {
+      const block = await rpc('eth_getBlockByNumber', ['latest', false]);
+      max = 2n * latestBlock.parse(block).baseFeePerGas + priority;
+    } else {
+      max = BigInt(maxFeePerGas);
+    }
+    return {
+      type: 2 as const,
+      maxFeePerGas: max,
+      maxPriorityFeePerGas: priority,
+    };
+  };
+  const [nonce, gasLimit, fee, blocked] = await Promise.all([
+    payload.nonce ?? read('eth_getTransactionCount', [from, 'pending']),
+    gas === undefined ? read('eth_estimateGas', [call]) : BigInt(gas),
+    fees(),
+    network.isBlocked(call),
+  ]);
+  if (blocked !== false) throw new Error('Blocked transaction');
+  const common = Common.custom({ chainId });
+  const tx = TransactionFactory.fromTxData(
+    {
+      ...fee,
+      chainId,
+      nonce,
+      gasLimit,
+      to: hexToBytes(to),
+      data: hexToBytes(data),
+      value: BigInt(value),
+    },
+    { common }
+  );
+  if (tx.gasLimit < tx.getBaseFee())
+    throw new Error('Insufficient intrinsic gas');
+  return tx;
+}
+
+export function createKeyringTxExecutor({
+  keyringService: service,
+  resolvePayload,
+  resolveNetwork,
+  onVerifiedTxHash,
+}: Dependencies): TerminalSignerExecutor {
+  return {
+    async execute(request) {
+      let signing = false;
+      try {
+        const { requestId, accountRef, chainId, summary } = request;
+        const record = resolvePayload(requestId);
+        const input = binding.parse(record);
+        const rendered = spec.formatSummary(input.payload);
+        const active = () =>
+          service.isUnlocked() === true && resolvePayload(requestId) === record;
+        if (
+          request.status !== 'signing' ||
+          request.activeApproval ||
+          request.scope !== 'external' ||
+          request.signerKind !== 'software' ||
+          request.signingKind !== kind ||
+          request.operation !== kind ||
+          request.action !== kind ||
+          (request.policyDecision !== 'review' &&
+            request.policyDecision !== 'eligible') ||
+          input.requestId !== requestId ||
+          input.revision !== request.revision ||
+          input.accountRef !== accountRef ||
+          input.from !== accountRef ||
+          input.payload.chainId !== chainId ||
+          rendered.title !== summary.title ||
+          rendered.description !== summary.description ||
+          !active()
+        )
+          return 'rejected';
+
+        const network = resolveNetwork(chainId);
+        const tx = await buildTransaction(input, network);
+        if (!active()) return 'rejected';
+        const keyring = await service.getKeyringForAccount(
+          accountRef,
+          input.keyringType
+        );
+        if (keyring?.type !== input.keyringType || !active()) return 'rejected';
+
+        const digest = bytesToHex(tx.getHashedMessageToSign());
+        signing = true;
+        const result: TypedTransaction = await service.signTransaction(
+          keyring,
+          tx,
+          accountRef
+        );
+        // Verify the exact bytes that will be sent, including fees, nonce and chain.
+        const raw = result.serialize();
+        const signed = TransactionFactory.fromSerializedData(raw, {
+          common: tx.common,
+        });
+        if (
+          !signed.isSigned() ||
+          bytesToHex(signed.getHashedMessageToSign()) !== digest ||
+          signed.getSenderAddress().toString().toLowerCase() !== accountRef ||
+          !active()
+        )
+          return 'uncertain';
+        const expected = bytesToHex(signed.hash());
+        const hash = await network.requestETHRpc('eth_sendRawTransaction', [
+          bytesToHex(raw),
+        ]);
+        if (
+          typeof hash !== 'string' ||
+          !/^0x[0-9a-fA-F]{64}$/.test(hash) ||
+          hash.toLowerCase() !== expected ||
+          !active()
+        )
+          return 'uncertain';
+        onVerifiedTxHash(hash);
+        return 'signed';
+      } catch {
+        return signing ? 'uncertain' : 'rejected';
+      }
+    },
+  };
+}
