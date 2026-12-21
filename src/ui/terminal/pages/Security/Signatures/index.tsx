@@ -5,8 +5,7 @@ import type { TerminalSigningRequestView as RequestView } from '@/background/ser
 import eventBus from '@/eventBus';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
-import { TxSummary } from './TxSummary';
-import { TypedDataSummary } from './TypedDataSummary';
+import { ParsedActionPanel } from './actions/ParsedActionPanel';
 
 const key = 'page.terminal.security.signaturesPage';
 const card =
@@ -217,17 +216,7 @@ const Review = ({
               <Badges request={request} />
             </div>
 
-            {request.signingKind === 'eth_signTypedData_v4' ? (
-              <TypedDataSummary description={request.summary.description} />
-            ) : request.signingKind === 'eth_sendTransaction' ? (
-              <TxSummary description={request.summary.description} />
-            ) : (
-              request.summary.description && (
-                <div className="rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-12">
-                  <p>{request.summary.description}</p>
-                </div>
-              )
-            )}
+            <ParsedActionPanel request={request} />
 
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-16 gap-y-8 text-term-caption-2">
               {rows.map(

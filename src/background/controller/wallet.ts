@@ -40,6 +40,7 @@ import {
 import type { GasAccountServiceStore } from 'background/service/gasAccount';
 import extensionUpdateService from 'background/service/extensionUpdate';
 import { terminalSigningService } from 'background/service/terminalSigning';
+import { getTerminalDisplayPayload } from 'background/service/terminalSigning/displayPayloadStore';
 import { popupHandoffBridge } from 'background/service/terminalSigning/popupHandoffBridge';
 import type { TerminalApprovalRef } from 'background/service/terminalSigning';
 import {
@@ -6724,6 +6725,8 @@ export class WalletController extends BaseController {
   getTerminalSigningRequests = () => terminalSigningService.listRequests();
   getTerminalSigningRequest = (requestId: string) =>
     terminalSigningService.getRequest(requestId);
+  getTerminalSigningDisplayPayload = (requestId: string) =>
+    getTerminalDisplayPayload(requestId);
   decideTerminalSigningRequest = (
     ref: TerminalApprovalRef,
     decision: 'confirm' | 'reject'

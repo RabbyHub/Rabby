@@ -12,6 +12,7 @@ import type { Approval, ApprovalKind, ApprovalRef } from '../notification';
 import type { Account } from '../preference';
 import { terminalSigningService } from './service';
 import type { TerminalSigningService } from './service';
+import { saveTerminalDisplayPayload } from './displayPayloadStore';
 import {
   bindTerminalPayload,
   settleTerminalPayload,
@@ -228,6 +229,43 @@ export function createPopupHandoffBridge(deps: Dependencies) {
 
     const token = service.beginHandoff(requestId, activeApproval);
     const live = service === terminalSigningService;
+    if (live && token) {
+      if (
+        input.signingKind === 'eth_signTypedData_v4' &&
+        typeof typedDataJson === 'string'
+      ) {
+        saveTerminalDisplayPayload(requestId, {
+          kind: 'eth_signTypedData_v4',
+          typedDataJson,
+        });
+      } else if (input.signingKind === 'personal_sign') {
+        saveTerminalDisplayPayload(requestId, {
+          kind: 'personal_sign',
+          message: input.payload.message,
+        });
+      } else if (input.signingKind === 'eth_sendTransaction') {
+        const rawTx = current.data.params?.data?.[0] || {};
+        saveTerminalDisplayPayload(requestId, {
+          kind: 'eth_sendTransaction',
+          tx: {
+            from: source.accountRef,
+            to: input.payload.to,
+            value: input.payload.value,
+            data: input.payload.data,
+            nonce:
+              rawTx.nonce != null ? String(rawTx.nonce) : undefined,
+            gas: rawTx.gas != null ? String(rawTx.gas) : undefined,
+            gasPrice:
+              rawTx.gasPrice != null ? String(rawTx.gasPrice) : undefined,
+            maxFeePerGas: input.payload.maxFeePerGas,
+            maxPriorityFeePerGas:
+              rawTx.maxPriorityFeePerGas != null
+                ? String(rawTx.maxPriorityFeePerGas)
+                : undefined,
+          },
+        });
+      }
+    }
     if (
       live &&
       token &&
