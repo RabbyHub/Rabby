@@ -1,4 +1,10 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import browser from 'webextension-polyfill';
 import { ReactComponent as RcIconClose } from 'ui/assets/close-16-cc.svg';
@@ -164,6 +170,22 @@ const choiceClassName = (pressed: boolean) =>
       : 'border-term-line-card-sm bg-term-card-bg-small hover:border-term-brand-disable'
   );
 
+// The mark as the header last read or saved it. Everything on the page that
+// shows the mark reads it from here, so two places never show different ones.
+let shownMark: Mark | null = null;
+const markListeners = new Set<() => void>();
+const subscribeMark = (listener: () => void) => {
+  markListeners.add(listener);
+  return () => {
+    markListeners.delete(listener);
+  };
+};
+const readMark = () => shownMark;
+const setMark = (mark: Mark) => {
+  shownMark = mark;
+  markListeners.forEach((listener) => listener());
+};
+
 /**
  * The user's anti-phishing mark, in the header.
  *
@@ -177,7 +199,7 @@ const choiceClassName = (pressed: boolean) =>
 export const AntiPhishingMarkButton = () => {
   const { t } = useTranslation();
   const wallet = useWallet();
-  const [mark, setMark] = useState<Mark | null>(null);
+  const mark = useSyncExternalStore(subscribeMark, readMark);
   const [draft, setDraft] = useState<Mark | null>(null);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -502,5 +524,34 @@ export const AntiPhishingMarkButton = () => {
         </section>
       )}
     </div>
+  );
+};
+
+/**
+ * The mark as the header shows it, read-only: for a surface of the terminal
+ * that speaks for Rabby, such as the conversation with the team.
+ */
+export const AntiPhishingMarkBadge = ({
+  className,
+}: {
+  className?: string;
+}) => {
+  const { t } = useTranslation();
+  const mark = useSyncExternalStore(subscribeMark, readMark);
+
+  if (!mark) return null;
+
+  const title = t('page.terminal.mark.title');
+
+  return (
+    <span
+      role="img"
+      aria-label={mark.phrase ? `${title}: ${mark.phrase}` : title}
+      title={title}
+      style={toneStyle(mark.tone)}
+      className={cn(markClassName(mark, 'sm'), className)}
+    >
+      <MarkContent mark={mark} size="sm" />
+    </span>
   );
 };
