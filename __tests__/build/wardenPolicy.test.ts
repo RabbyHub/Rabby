@@ -100,10 +100,6 @@ describe('Warden production policy', () => {
       dexie: ['Promise'],
       ethers: ['_ethers'],
       fflate: ['onmessage'],
-      'intersection-observer': [
-        'IntersectionObserver',
-        'IntersectionObserverEntry',
-      ],
       'jpeg-js': ['jpeg-js'],
       jszip: ['clearImmediate', 'setImmediate'],
       lodash: ['_'],

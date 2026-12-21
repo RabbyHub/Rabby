@@ -1,14 +1,14 @@
 import { KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
 import { openInternalPageInTab, useWallet } from '@/ui/utils';
 import { useCallback, useMemo } from 'react';
-import { useAsync } from 'react-use';
 import { TypeKeyringGroup, useWalletTypeData } from '../ManageAddress/hooks';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
 import { sortSeedPhraseGroups } from './sort';
+import { useRequest } from 'ahooks';
 
 const useGetHdKeys = () => {
   const wallet = useWallet();
-  return useAsync(async () => {
+  return useRequest(async () => {
     const allClassAccounts = await wallet.getAllClassAccounts();
     return allClassAccounts.filter(
       (item) => item.type === KEYRING_TYPE['HdKeyring']
@@ -18,7 +18,7 @@ const useGetHdKeys = () => {
 
 export const UseSeedPhrase = () => {
   const { accountGroup } = useWalletTypeData();
-  const { value } = useGetHdKeys();
+  const { data: value } = useGetHdKeys();
 
   const invokeEnterPassphrase = useEnterPassphraseModal('publickey');
   const wallet = useWallet();

@@ -10,7 +10,6 @@ import { ReactComponent as RcIconExternalCC } from '@/ui/assets/new-user-import/
 import { isSameAddress, useAlias, useWallet } from '@/ui/utils';
 import { ellipsisAddress } from '@/ui/utils/address';
 import { Account } from '@/background/service/preference';
-import { useAsync } from 'react-use';
 import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
 import { BRAND_ALIAN_TYPE_TEXT, KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
 import {
@@ -122,26 +121,30 @@ export const ImportOrCreatedSuccess = () => {
 
   const documentVisibility = useDocumentVisibility();
 
-  const { value: accounts } = useAsync(async () => {
-    if (documentVisibility === 'visible') {
-      const accounts = await wallet.getAllVisibleAccountsArray();
-      if (hd !== KEYRING_CLASS.MNEMONIC) {
-        return accounts;
+  const { data: accountsData, error: accountsError } = useRequest(
+    async () => {
+      if (documentVisibility === 'visible') {
+        const accounts = await wallet.getAllVisibleAccountsArray();
+        if (hd !== KEYRING_CLASS.MNEMONIC) {
+          return accounts;
+        }
+        const addresses = await wallet.requestKeyring(
+          KEYRING_TYPE.HdKeyring,
+          'getAccounts',
+          Number(keyringId) ?? null
+        );
+        if (!addresses.length) {
+          return accounts;
+        }
+        return accounts.filter((account) =>
+          addresses.some((addr) => isSameAddress(addr, account.address))
+        );
       }
-      const addresses = await wallet.requestKeyring(
-        KEYRING_TYPE.HdKeyring,
-        'getAccounts',
-        Number(keyringId) ?? null
-      );
-      if (!addresses.length) {
-        return accounts;
-      }
-      return accounts.filter((account) =>
-        addresses.some((addr) => isSameAddress(addr, account.address))
-      );
-    }
-    return [];
-  }, [documentVisibility, keyringId]);
+      return [];
+    },
+    { refreshDeps: [documentVisibility, keyringId] }
+  );
+  const accounts = accountsError ? undefined : accountsData;
 
   // const { value: allAccounts } = useAsync(
   //   wallet.getAllVisibleAccountsArray,

@@ -13,12 +13,12 @@ import { groupBy, omit } from 'lodash';
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router';
-import { useAsync } from 'react-use';
 import AuthenticationModalPromise from '@/ui/component/AuthenticationModal';
 import i18n from '@/i18n';
 import { useTranslation } from 'react-i18next';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
 import { useShallow } from 'zustand/react/shallow';
+import { useRequest } from 'ahooks';
 
 export type DisplayedAccount = IDisplayedAccountWithBalance & {
   hdPathBasePublicKey?: string;
@@ -164,108 +164,115 @@ export const useWalletTypeData = () => {
     ];
   }, [accountsList, highlightedAddresses]);
 
-  const { value, loading, error } = useAsync(async () => {
-    const walletGroup = groupBy(sortedAccountsList, (a) => a.brandName);
+  const { data: accountGroupData, loading, error } = useRequest(
+    async () => {
+      const walletGroup = groupBy(sortedAccountsList, (a) => a.brandName);
 
-    const hdKeyringGroup = groupBy(
-      walletGroup[KEYRING_TYPE['HdKeyring']],
-      (a) => a.publicKey
-    );
-
-    const notEmptyHdKeyringList = Object.values(hdKeyringGroup).map((item) =>
-      getTypeGroup(item)
-    ) as TypeKeyringGroup[];
-
-    const allClassAccounts = await wallet.getAllClassAccounts();
-
-    const emptyHdKeyringList: TypeKeyringGroup[] = [];
-    allClassAccounts
-      ?.filter(
-        (item) =>
-          item.accounts.length === 0 && item.type === KEYRING_TYPE['HdKeyring']
-      )
-      .forEach((item) => {
-        emptyHdKeyringList.push({
-          list: [] as DisplayedAccount[],
-          name: getWalletTypeName(item.keyring.type),
-          type: item.type,
-          brandName: item.type,
-          publicKey: item.publicKey,
-        });
-      });
-
-    const hdKeyRingList = [
-      ...notEmptyHdKeyringList,
-      ...emptyHdKeyringList,
-    ].sort((a, b) => b.list.length - a.list.length);
-
-    const ledgerAccounts = await Promise.all(
-      (walletGroup[KEYRING_CLASS.HARDWARE.LEDGER] || []).map(async (e) => {
-        try {
-          const res = await wallet.requestKeyring(
-            KEYRING_CLASS.HARDWARE.LEDGER,
-            'getAccountInfo',
-            null,
-            e.address
-          );
-          return {
-            ...e,
-            hdPathBasePublicKey: res.hdPathBasePublicKey,
-            hdPathType: res.hdPathType,
-          };
-        } catch (error) {
-          return { ...e, hdPathBasePublicKey: nanoid() };
-        }
-      })
-    );
-
-    const ledgersGroup = groupBy(ledgerAccounts, (a) => a.hdPathBasePublicKey);
-
-    const ledgerList = Object.values(ledgersGroup)
-      .sort((a, b) => b.length - a.length)
-      .map((item) => getTypeGroup(item)) as TypeKeyringGroup[];
-
-    const v = (Object.values({
-      ...omit(walletGroup, [
-        KEYRING_TYPE['WatchAddressKeyring'],
-        KEYRING_TYPE['HdKeyring'],
-        KEYRING_CLASS.HARDWARE.LEDGER,
-      ]),
-    }) as DisplayedAccount[][]).map((item) => [getTypeGroup(item)]);
-
-    v.push(hdKeyRingList, ledgerList);
-
-    v.sort((a, b) => getWalletScore(a) - getWalletScore(b));
-
-    if (watchSortedAccountsList.length) {
-      v.push([
-        {
-          name: t('page.manageAddress.watch-address'),
-          list: watchSortedAccountsList,
-          type: KEYRING_TYPE['WatchAddressKeyring'],
-        },
-      ]);
-    }
-
-    const list = v.flat();
-
-    if (list.length && sortedRef.current === false) {
-      sortedRef.current = true;
-      sortIdList.current = list.map(
-        (e) => e.type + e.brandName + e.hdPathBasePublicKey + e.publicKey
+      const hdKeyringGroup = groupBy(
+        walletGroup[KEYRING_TYPE['HdKeyring']],
+        (a) => a.publicKey
       );
-    }
 
-    const result = list.reduce((pre, cur) => {
-      pre[
-        cur.type + cur.brandName + cur.hdPathBasePublicKey + cur.publicKey
-      ] = cur;
-      return pre;
-    }, {} as Record<string, typeof list[number]>);
+      const notEmptyHdKeyringList = Object.values(hdKeyringGroup).map((item) =>
+        getTypeGroup(item)
+      ) as TypeKeyringGroup[];
 
-    sortIdList.current = sortIdList.current.filter((e) => !!result[e]);
-    return [result, sortIdList.current] as const;
-  }, [sortedAccountsList, watchSortedAccountsList, wallet]);
+      const allClassAccounts = await wallet.getAllClassAccounts();
+
+      const emptyHdKeyringList: TypeKeyringGroup[] = [];
+      allClassAccounts
+        ?.filter(
+          (item) =>
+            item.accounts.length === 0 &&
+            item.type === KEYRING_TYPE['HdKeyring']
+        )
+        .forEach((item) => {
+          emptyHdKeyringList.push({
+            list: [] as DisplayedAccount[],
+            name: getWalletTypeName(item.keyring.type),
+            type: item.type,
+            brandName: item.type,
+            publicKey: item.publicKey,
+          });
+        });
+
+      const hdKeyRingList = [
+        ...notEmptyHdKeyringList,
+        ...emptyHdKeyringList,
+      ].sort((a, b) => b.list.length - a.list.length);
+
+      const ledgerAccounts = await Promise.all(
+        (walletGroup[KEYRING_CLASS.HARDWARE.LEDGER] || []).map(async (e) => {
+          try {
+            const res = await wallet.requestKeyring(
+              KEYRING_CLASS.HARDWARE.LEDGER,
+              'getAccountInfo',
+              null,
+              e.address
+            );
+            return {
+              ...e,
+              hdPathBasePublicKey: res.hdPathBasePublicKey,
+              hdPathType: res.hdPathType,
+            };
+          } catch (error) {
+            return { ...e, hdPathBasePublicKey: nanoid() };
+          }
+        })
+      );
+
+      const ledgersGroup = groupBy(
+        ledgerAccounts,
+        (a) => a.hdPathBasePublicKey
+      );
+
+      const ledgerList = Object.values(ledgersGroup)
+        .sort((a, b) => b.length - a.length)
+        .map((item) => getTypeGroup(item)) as TypeKeyringGroup[];
+
+      const v = (Object.values({
+        ...omit(walletGroup, [
+          KEYRING_TYPE['WatchAddressKeyring'],
+          KEYRING_TYPE['HdKeyring'],
+          KEYRING_CLASS.HARDWARE.LEDGER,
+        ]),
+      }) as DisplayedAccount[][]).map((item) => [getTypeGroup(item)]);
+
+      v.push(hdKeyRingList, ledgerList);
+
+      v.sort((a, b) => getWalletScore(a) - getWalletScore(b));
+
+      if (watchSortedAccountsList.length) {
+        v.push([
+          {
+            name: t('page.manageAddress.watch-address'),
+            list: watchSortedAccountsList,
+            type: KEYRING_TYPE['WatchAddressKeyring'],
+          },
+        ]);
+      }
+
+      const list = v.flat();
+
+      if (list.length && sortedRef.current === false) {
+        sortedRef.current = true;
+        sortIdList.current = list.map(
+          (e) => e.type + e.brandName + e.hdPathBasePublicKey + e.publicKey
+        );
+      }
+
+      const result = list.reduce((pre, cur) => {
+        pre[
+          cur.type + cur.brandName + cur.hdPathBasePublicKey + cur.publicKey
+        ] = cur;
+        return pre;
+      }, {} as Record<string, typeof list[number]>);
+
+      sortIdList.current = sortIdList.current.filter((e) => !!result[e]);
+      return [result, sortIdList.current] as const;
+    },
+    { refreshDeps: [sortedAccountsList, watchSortedAccountsList, wallet] }
+  );
 
   useEffect(() => {
     dispatch.accountToDisplay.getAllAccountsToDisplay()?.catch((e) => {
@@ -281,7 +288,7 @@ export const useWalletTypeData = () => {
   }
 
   return {
-    accountGroup: value,
+    accountGroup: error ? undefined : accountGroupData,
     loading: loading || loadingAccounts,
     highlightedAddresses,
   };
