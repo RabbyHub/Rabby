@@ -167,7 +167,6 @@ function signingInput(
         action: actions.some((a) => /approve_?agent$/i.test(a))
           ? 'approveAgent'
           : undefined,
-        agentSelfSigning: actions.some((a) => /agentSelfSigning$/i.test(a)),
         payload: {
           chainId,
           primaryType,
