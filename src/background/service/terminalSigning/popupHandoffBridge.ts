@@ -12,6 +12,10 @@ import type { Approval, ApprovalKind, ApprovalRef } from '../notification';
 import type { Account } from '../preference';
 import { terminalSigningService } from './service';
 import type { TerminalSigningService } from './service';
+import {
+  bindTerminalPayload,
+  settleTerminalPayload,
+} from './signedReceiptVault';
 import type { TerminalSigningInput, TerminalSigningRequestView } from './types';
 
 interface Dependencies {
@@ -126,6 +130,7 @@ function signingInput(
     case 'SignTypedData': {
       if (
         params.method !== 'eth_signTypedData_v4' ||
+        typeof second !== 'string' ||
         first?.toLowerCase() !== accountRef
       )
         return;
@@ -137,7 +142,7 @@ function signingInput(
         (domain.chainId != null && Number(domain.chainId) !== chainId)
       )
         return;
-      const actions = [primaryType, message.action, message.type];
+      const actions = [primaryType, message.action, message.type, message.op];
       return {
         ...context,
         signingKind: 'eth_signTypedData_v4',
@@ -181,8 +186,11 @@ export function createPopupHandoffBridge(deps: Dependencies) {
       component: ref.approvalComponent,
     };
     let source: TerminalSigningRequestView;
+    let input: TerminalSigningInput | undefined;
+    const keyringType = current.data.account?.type;
+    const typedDataJson = current.data.params?.data?.[1];
     try {
-      const input = signingInput(current, deps);
+      input = signingInput(current, deps);
       if (!input) return;
       deps.selectSite?.(input.origin);
       source = service.submitRequest(input);
@@ -211,6 +219,32 @@ export function createPopupHandoffBridge(deps: Dependencies) {
       notifications.openNotification(notifications.currentApproval.winProps);
 
     const token = service.beginHandoff(requestId, activeApproval);
+    const live = service === terminalSigningService;
+    if (
+      live &&
+      token &&
+      source.signerKind === 'software' &&
+      (input.signingKind === 'personal_sign' ||
+        input.signingKind === 'eth_signTypedData_v4') &&
+      (keyringType === KEYRING_CLASS.PRIVATE_KEY ||
+        keyringType === KEYRING_CLASS.MNEMONIC)
+    ) {
+      const binding = {
+        requestId,
+        revision,
+        accountRef: source.accountRef,
+        keyringType,
+      };
+      const { signingKind, payload } = input;
+      bindTerminalPayload(
+        source,
+        current,
+        signingKind === 'personal_sign'
+          ? { ...binding, signingKind, payload }
+          : { ...binding, signingKind, payload, typedDataJson },
+        keyringService
+      );
+    }
     let done = false;
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const settle = () => {
@@ -229,21 +263,29 @@ export function createPopupHandoffBridge(deps: Dependencies) {
       done = true;
       if (timeout !== undefined) clearTimeout(timeout);
       unsubscribe();
+      const signed =
+        !!token &&
+        request?.revision === revision &&
+        request.status === 'signed';
+      const verified = live && settleTerminalPayload(requestId, signed);
       if (request?.settledAt === undefined) service.cancelRequest(requestId);
 
       // NotificationService validates and consumes its head synchronously.
       // Restore only this detached entry for that call, preserving the queue.
       notifications.approvals = [current, ...notifications.approvals];
       notifications.currentApproval = current;
-      if (
-        token &&
-        request?.revision === revision &&
-        request.status === 'signed'
-      ) {
-        notifications.resolveApprovalFor({
+      if (signed && (!live || verified)) {
+        const result = notifications.resolveApprovalFor({
           approval,
-          data: { requestId, status: request.status },
+          // Injected executors have no authority to issue RPC receipts.
+          data: live
+            ? {
+                terminalSignedRequestId: requestId,
+                terminalApprovalId: approval.id,
+              }
+            : { requestId, status: 'signed' },
         });
+        if (live && !result.accepted) settleTerminalPayload(requestId, false);
       } else {
         void notifications.rejectApprovalFor({
           approval,

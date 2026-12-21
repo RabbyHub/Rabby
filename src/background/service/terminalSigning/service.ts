@@ -7,6 +7,10 @@ import type { TerminalFixtureOverrides } from './fixtures';
 import { evaluateSigningPolicy } from './policy';
 import { isSigningKind, SIGNING_REGISTRY, signingOperation } from './registry';
 import type { TerminalSigningData } from './registry';
+import {
+  clearTerminalSigningVault,
+  terminalMessageExecutor,
+} from './signedReceiptVault';
 import type {
   TerminalApprovalComponent,
   TerminalApprovalRef,
@@ -55,6 +59,7 @@ type RequestInput = z.output<typeof inputSchema>;
 
 interface Entry {
   input: RequestInput;
+  readonly fixture: boolean;
   view: TerminalSigningRequestView;
   component: TerminalApprovalComponent;
   epoch: number;
@@ -173,7 +178,7 @@ export class TerminalSigningService {
   }
 
   submitFixture(fixtureId: string, overrides?: TerminalFixtureOverrides) {
-    return this.submitRequest(buildFixtureInput(fixtureId, overrides));
+    return this.submit(buildFixtureInput(fixtureId, overrides), true);
   }
 
   private assertHarnessEnabled() {
@@ -276,6 +281,7 @@ export class TerminalSigningService {
 
   resetForTesting() {
     ++this.sessionEpoch;
+    if (this === terminalSigningService) clearTerminalSigningVault();
     this.active = undefined;
     this.entries.clear();
     this.session = undefined;
@@ -284,10 +290,15 @@ export class TerminalSigningService {
   }
 
   submitRequest(input: TerminalSigningInput): TerminalSigningRequestView {
+    return this.submit(input, false);
+  }
+
+  private submit(input: TerminalSigningInput, fixture: boolean) {
     const prepared = prepare(input, this.allowlist);
     const now = Date.now();
     const entry: Entry = {
       input: prepared.input,
+      fixture,
       view: {
         ...prepared.fields,
         requestId: nanoid(),
@@ -359,6 +370,7 @@ export class TerminalSigningService {
   ) {
     const now = Date.now();
     entry.handoff = undefined;
+    delete entry.input.payload;
     entry.view = {
       ...entry.view,
       status,
@@ -398,6 +410,15 @@ export class TerminalSigningService {
     );
   }
 
+  private executorFor(entry: Entry): TerminalSignerExecutor {
+    // Fixture provenance is assigned before enqueue and survives revisions
+    // and simulated handoffs. It cannot be supplied through a request field.
+    if (entry.fixture) return dryRun;
+    if (this === terminalSigningService && entry.component === 'TerminalReview')
+      return terminalMessageExecutor(entry.view) ?? dryRun;
+    return this.executor;
+  }
+
   async decideApproval(
     ref: TerminalApprovalRef,
     decision: 'confirm' | 'reject'
@@ -422,7 +443,7 @@ export class TerminalSigningService {
     if (!this.inSession(entry)) return false;
     let result: Awaited<ReturnType<TerminalSignerExecutor['execute']>>;
     try {
-      result = await this.executor.execute(snapshot(entry));
+      result = await this.executorFor(entry).execute(snapshot(entry));
     } catch {
       result = 'uncertain';
     }
@@ -577,6 +598,7 @@ export class TerminalSigningService {
 
   onSessionBoundary(nextSession: TerminalSigningSession) {
     ++this.sessionEpoch;
+    if (this === terminalSigningService) clearTerminalSigningVault();
     // Detach the queue first so expiring its head cannot promote an old request.
     this.active = undefined;
     for (const entry of this.entries.values()) {

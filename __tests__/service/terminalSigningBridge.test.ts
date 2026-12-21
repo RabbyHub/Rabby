@@ -11,6 +11,18 @@ import { attachTerminalSigningSessionBridge } from '@/background/service/termina
 const fixture = 'personal-message';
 const rejection = { code: 'DEVICE_REJECTED', confirmedNotExecuted: true };
 
+// Exercise injected adapter ports with a regular request. The fixture API
+// always simulates signing, even on services with a custom executor.
+const adapterRequest = {
+  origin: 'https://app.example',
+  scope: 'external',
+  accountRef: 'account-1',
+  chainId: 1,
+  signerKind: 'hardware',
+  signingKind: 'personal_sign',
+  payload: { chainId: 1, message: 'Adapter test' },
+} as const;
+
 function setup(selectSite = true) {
   let finish!: (receipt: unknown) => void;
   const sign = jest.fn(
@@ -83,8 +95,7 @@ function setup(selectSite = true) {
     lockBroadcast: () => broadcast(EVENTS.LOCK_WALLET),
     unlockBroadcast: () => broadcast(EVENTS.UNLOCK_WALLET),
   };
-  const submit = () =>
-    service.submitFixture(fixture, { signerKind: 'hardware' });
+  const submit = () => service.submitRequest(adapterRequest);
   return {
     service,
     keyringService,
@@ -332,7 +343,8 @@ describe('terminal signer adapters', () => {
         .mockResolvedValueOnce({ signature: 'receipt' })
         .mockResolvedValueOnce({ txHash: 'hash' });
       const executor = create(sign);
-      const request = new TerminalSigningService().submitFixture(fixture, {
+      const request = new TerminalSigningService().submitRequest({
+        ...adapterRequest,
         signerKind: kind,
       });
       expect(
@@ -352,7 +364,7 @@ describe('terminal signer adapters', () => {
     const service = new TerminalSigningService(
       createHardwareSignerExecutor(async () => rejection)
     );
-    const request = service.submitFixture(fixture, { signerKind: 'hardware' });
+    const request = service.submitRequest(adapterRequest);
     expect(
       await service.decideApproval(request.activeApproval!, 'confirm')
     ).toBe(true);
@@ -385,7 +397,7 @@ describe('terminal signer adapters', () => {
     const service = new TerminalSigningService(
       createHardwareSignerExecutor(sign)
     );
-    const request = service.submitFixture(fixture, { signerKind: 'hardware' });
+    const request = service.submitRequest(adapterRequest);
     expect(
       await service.decideApproval(request.activeApproval!, 'confirm')
     ).toBe(false);

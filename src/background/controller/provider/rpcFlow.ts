@@ -43,6 +43,10 @@ import {
 import { v4 as uuidv4 } from 'uuid';
 import { isSigningCarrierReported, takeSigningCarrier } from '@/utils/sentry';
 import { isUserCancelledSigningError } from '@/background/utils/signingCancellation';
+import {
+  consumeTerminalSignedReceipt,
+  takeTerminalHandoff,
+} from '@/background/service/terminalSigning/signedReceiptVault';
 
 const isSignApproval = (type: string) => {
   const SIGN_APPROVALS = ['SignText', 'SignTypedData', 'SignTx'];
@@ -381,7 +385,12 @@ const flowContext = flow
           params: {
             $ctx: approvalCtx,
             method,
-            data: ctx.request.data.params,
+            data:
+              (method === 'personal_sign' ||
+                method === 'eth_signTypedData_v4') &&
+              Array.isArray(params)
+                ? [...params]
+                : ctx.request.data.params,
             session: { origin, name, icon, isFromRabby },
           },
           account: ctx.request.account,
@@ -437,11 +446,67 @@ const flowContext = flow
 
         ctx.approvalRes = await approvalPromise;
         const account = ctx.request.account;
+        const approved = ctx.approvalRes;
+        const handoff = takeTerminalHandoff(approvalData);
+        const terminalMarker =
+          approved &&
+          typeof approved === 'object' &&
+          ('terminalSignedRequestId' in approved ||
+            'terminalApprovalId' in approved ||
+            (approved.status === 'signed' && 'requestId' in approved));
+        if (handoff || terminalMarker) {
+          // Consume only this RPC's receipt, even if a forged marker names
+          // another live request. Never install a retry or invoke the controller.
+          const signature =
+            handoff &&
+            consumeTerminalSignedReceipt({
+              requestId: handoff.requestId,
+              approvalId: approved?.terminalApprovalId,
+              origin,
+              accountRef: account?.address?.toLowerCase(),
+              method,
+            });
+          const matchesComponent =
+            (method === 'personal_sign' && approvalType === 'SignText') ||
+            (method === 'eth_signTypedData_v4' &&
+              approvalType === 'SignTypedData');
+          if (
+            !account ||
+            !matchesComponent ||
+            !signature ||
+            approved?.terminalSignedRequestId !== handoff.requestId ||
+            approved?.terminalApprovalId !== handoff.approvalId
+          ) {
+            throw ethErrors.provider.userRejectedRequest(
+              'Invalid terminal signature receipt'
+            );
+          }
+          permissionService.updateConnectSite(origin, { isSigned: true }, true);
+          eventBus.emit(EVENTS.broadcastToUI, {
+            method: EVENTS.SIGN_FINISHED,
+            params: {
+              success: true,
+              data: signature,
+              signingOperation: createSigningOperation({
+                id: handoff.requestId,
+                origin,
+                account,
+                method,
+                params,
+              }),
+            },
+          });
+          return signature;
+        }
+        if (isSignApproval(approvalType) && approved == null) {
+          throw ethErrors.provider.userRejectedRequest(
+            'Missing signing approval'
+          );
+        }
         if (
           isSignApproval(approvalType) &&
           account?.type === KEYRING_CLASS.HARDWARE.ONEKEY
         ) {
-          const approved = ctx.approvalRes;
           const address = account.address.toLowerCase();
           if (
             approved?.uiRequestComponent !== 'CommonWaiting' ||

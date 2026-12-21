@@ -69,6 +69,7 @@ interface Dependencies {
   // Background only. Return the same immutable record while this revision is
   // actively signing, and undefined as soon as it expires or is sealed.
   resolvePayload?(requestId: string): KeyringSigningPayload | undefined;
+  onVerifiedSignature?(signature: string): void;
 }
 
 const v4 = SignTypedDataVersion.V4;
@@ -237,6 +238,7 @@ function prepareTransaction(
 export function createKeyringSoftwareExecutor({
   keyringService: service,
   resolvePayload,
+  onVerifiedSignature,
 }: Dependencies): TerminalSignerExecutor {
   return createSoftwareSignerExecutor(async (request) => {
     const { requestId, revision, signingKind, accountRef } = request;
@@ -286,6 +288,13 @@ export function createKeyringSoftwareExecutor({
       resolvePayload(requestId) !== record
     )
       return;
-    return sign(keyring);
+    const result = await sign(keyring);
+    if (result && 'signature' in result && onVerifiedSignature) {
+      // A boundary can also arrive while the keyring is signing.
+      if (service.isUnlocked() !== true || resolvePayload(requestId) !== record)
+        return;
+      onVerifiedSignature(result.signature);
+    }
+    return result;
   });
 }
