@@ -28,10 +28,28 @@ Update this section whenever a batch lands so parallel agents immediately know w
   - Persistent allowlist store & management UI (`allowlistStore.ts`, `AllowlistDrawer.tsx`, `wallet.getTerminalSigningAllowlist` / `updateTerminalSigningAllowlist`, loaded on background startup in `src/background/index.ts`, incrementing `policyVersion` and re-evaluating pending requests on every change).
   - Session boundary bridge (`sessionBridge.ts`, mounted in `src/background/index.ts`) expiring pending work and sealing in-flight executions on lock/unlock/account/chain changes.
   - DApp popup handoff (`popupHandoffBridge.ts`, `displayPayloadStore.ts`, `wallet.handoffApprovalToTerminal`, "Open in Secure Terminal" banner above `FooterBar.tsx`) for `personal_sign`, `eth_signTypedData_v4`, and `eth_sendTransaction`.
-  - Real software-wallet & hardware-wallet execution for `personal_sign`, `eth_signTypedData_v4`, and `eth_sendTransaction` (`keyringExecutor.ts`, `txExecutor.ts`, `hardwareExecutor.ts`, `hardwareKeyring.ts`, `signedReceiptVault.ts`, `rpcFlow.ts` single-use receipt short-circuit preventing double-signing / double-broadcast, with session-boundary `cancelPending()`). `entry.fixture` provenance keeps synthetic fixtures strictly on `dryRun`.
+  - Real software-wallet execution for `personal_sign`, `eth_signTypedData_v4`, and `eth_sendTransaction` (`keyringExecutor.ts`, `txExecutor.ts` with 1.5x estimated gas buffer and `transactionHistoryService.addTx`, `signedReceiptVault.ts`, `rpcFlow.ts` single-use receipt short-circuit preventing double-signing / double-broadcast). Hardware adapter (`hardwareExecutor.ts`, `hardwareKeyring.ts`) is wired with session-boundary `cancelPending()` and gated behind `hardwareExecutionEnabled = false` in `popupHandoffBridge.ts` until hardware waiting UI lands. `entry.fixture` provenance keeps synthetic fixtures strictly on `dryRun`.
   - Signatures review UI (`src/ui/terminal/pages/Security/Signatures/{index,AllowlistDrawer,TypedDataSummary,TxSummary}.tsx` + `actions/{ActionPrimitives,useParsedSigningAction,ParsedActionPanel,TypedDataActionCards,TxActionCards,TextActionCards}.tsx`) aligned to `Rabby-web2026` (`skills/rabby-terminal-ui/SKILL.md`) and the Signature Requests prototype (table list + `4+8` compact popup-aligned left signing card + right Security Review placeholder), backed by 61 UI regression & Router v7 E2E tests.
-- **Manual QA remaining before production launch**:
-  - Physical hardware device plug-in QA (Ledger / Trezor / OneKey / Keystone) and live mainnet/testnet `eth_sendTransaction` broadcast smoke check.
+
+### Remaining TODOs & Manual QA
+
+Track open V1/V2 work here and check items off as they land.
+
+**P0 — Launch / real-device blockers**
+- [ ] **Hardware wallet interaction UI + enable flag** (`popupHandoffBridge.ts` `hardwareExecutionEnabled = false`): build terminal USB connect/unlock guidance (Ledger / Trezor / OneKey / GridPlus / BitBox02 / ImKey) and QR scan modal (Keystone / NGRAVE), or hide the popup handoff banner for hardware accounts until ready.
+- [ ] **Pre-sign Gas UI for `eth_sendTransaction`**: display estimated gas fee and gas-limit / speed controls in the left signing card before Confirm.
+- [ ] **Right-column Security Review panel** (`Signatures/index.tsx`, `service.ts` `aiReview: placeholder`): integrate security-engine rule results and AI security review discussion (parallel teammate track).
+- [ ] **Manual QA — Physical hardware devices**: test real WebHID/USB permission prompts, locked device / closed ETH app recovery, QR scan round-trip, and physical reject on Ledger / Trezor / OneKey / Keystone before flipping `hardwareExecutionEnabled = true`.
+- [ ] **Manual QA — Live `eth_sendTransaction` broadcast smoke check**: broadcast a real small transaction on testnet/mainnet through Secure Terminal and verify gas buffer, `transactionHistoryService` pending entry, and DApp `txHash` receipt.
+
+**P1 — Reliability & UX polish**
+- [ ] **MV3 Service Worker persistence** (`service.ts`, `displayPayloadStore.ts`): persist closed `History` summaries so MV3 SW idle restart (~30s) does not wipe signature history.
+- [ ] **Chain confirmation watcher** (`popupHandoffBridge.ts`): register broadcasted terminal transactions with `transactionWatchService.addTx` alongside `transactionHistoryService.addTx`.
+- [ ] **Allowlist visibility & fast-sign policy execution** (`AllowlistDrawer.tsx`, `policy.ts`): surface allowlist match status in the Security Review panel and design spend/rate limits before enabling zero-click `allowFastSign`.
+
+**P2 — Future scope expansion**
+- [ ] **Additional signing & account types** (`popupHandoffBridge.ts`): `eth_signTypedData_v1/v3`, EIP-5792 `wallet_sendCalls`, EIP-7702 `authorizationList`, Gnosis Safe multisig, and Watch addresses (currently fail-closed in legacy popup).
+- [ ] **Internal Perps migration & V2 Agent delegated signing**: connect `perps_order` / `perps_cancel` / `perps_withdraw` and implement a dedicated scoped Agent-key executor (never falling back to the main wallet key).
 
 ## Hard system invariants (non-negotiable)
 
