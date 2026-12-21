@@ -197,17 +197,17 @@ const Review = ({
 
             {canDecide ? (
               <>
-                <p className="text-term-caption-1 text-term-text-foot">
-                  {t(
-                    `${key}.${
-                      request.executionMode === 'live'
-                        ? 'liveSigning'
-                        : request.signingKind === 'eth_sendTransaction'
-                        ? 'txBroadcastUnavailable'
-                        : 'simulation'
-                    }`
-                  )}
-                </p>
+                {request.executionMode !== 'live' && (
+                  <p className="text-term-caption-1 text-term-text-foot">
+                    {t(
+                      `${key}.${
+                        request.signerKind === 'hardware'
+                          ? 'hardwareUnavailable'
+                          : 'simulation'
+                      }`
+                    )}
+                  </p>
+                )}
                 <div
                   key={request.activeApproval?.approvalId}
                   className="grid grid-cols-2 gap-12"

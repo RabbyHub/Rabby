@@ -250,9 +250,6 @@ test.each(['confirm', 'reject'] as const)(
     expect(article.textContent).toContain(
       'Simulation only. Confirming will not create a signature.'
     );
-    expect(article.textContent).not.toContain(
-      'Confirming will sign this request'
-    );
     expect(article.textContent).toContain('Sign message 1');
 
     const refreshed = {
@@ -315,10 +312,8 @@ test('shows the live notice for a display-only wallet response and withdraws con
   const live: RequestView = { ...request(2), executionMode: 'live' };
   mockWallet.getTerminalSigningRequests.mockResolvedValue([live]);
   await openPage('?requestId=req-2');
-  expect(container.textContent).toContain(
-    'Confirming will sign this request with your wallet'
-  );
   expect(container.textContent).not.toContain('Simulation only');
+  expect(container.textContent).not.toContain('Hardware wallet signing');
   expect(button('Confirm').disabled).toBe(false);
   mockWallet.getTerminalSigningRequests.mockResolvedValue([
     {
