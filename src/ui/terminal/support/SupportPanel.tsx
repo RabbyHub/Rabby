@@ -1,0 +1,320 @@
+import React, { useEffect, useId, useRef, useState } from 'react';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query';
+import type { InfiniteData } from '@tanstack/react-query';
+import type {
+  ClientFeedbackMessage,
+  GetClientFeedbackMessagesResponse,
+} from '@rabby-wallet/rabby-api/dist/types';
+import { useTranslation } from 'react-i18next';
+import { RcIconCloseCC } from 'ui/assets/terminal';
+import { cn } from '@/ui/utils/cn';
+import { ChatBubble, ChatComposer, ChatLog } from '../components/Chat';
+import { AntiPhishingMarkBadge } from '../layout/AntiPhishingMark';
+import { looksLikeSecret } from './secret';
+import {
+  collectSupportMessages,
+  invalidateSupportMessages,
+  sendSupportMessage,
+  supportMessagesQueryOptions,
+} from './supportQueries';
+import { useSupportDeviceId } from './supportSession';
+
+const MESSAGES_POLL_MS = 5_000;
+const MAX_MESSAGE_LENGTH = 2000;
+const NO_MESSAGES: ClientFeedbackMessage[] = [];
+
+/** A message of the user's that the loaded conversation does not hold yet. */
+type Outgoing = {
+  id: number;
+  content: string;
+  /** The page it was written on, which is sent with it. */
+  page: string;
+  state: 'sending' | 'failed' | 'sent';
+  /** Its id in the conversation, once sent. */
+  serverId?: string;
+};
+
+const selectMessages = (
+  data: InfiniteData<GetClientFeedbackMessagesResponse>
+) => collectSupportMessages(data.pages);
+
+const hasAttachment = (message: ClientFeedbackMessage) =>
+  Boolean(message.image_url_list?.length || message.video_url_list?.length);
+
+const noteClassName = 'text-term-caption-1 font-normal text-term-text-foot';
+const wordClassName =
+  'cursor-pointer border-0 bg-transparent p-0 font-term text-term-caption-1 font-medium text-term-blue-default outline-none hover:underline focus-visible:underline disabled:cursor-not-allowed disabled:opacity-50';
+
+/**
+ * The conversation with the team, opened from the quick entry.
+ *
+ * - The other side is Rabby Team. A message carries its text and the name of
+ *   the page behind the conversation, nothing else.
+ * - Everything is drawn as plain text. Pictures and videos the team attaches
+ *   are not loaded.
+ * - A message that seems to hold a seed phrase or a private key is not sent.
+ * - Messages are read from the service only once the user has sent one.
+ */
+export default function SupportPanel({
+  open,
+  focusKey,
+  pageId,
+  pageLabel,
+  onClose,
+}: {
+  /** False while the conversation is closed or its page is not shown. */
+  open: boolean;
+  /** Changes each time the user opens the conversation. */
+  focusKey: number;
+  /** The page behind the conversation. Unset on a page without the entry. */
+  pageId?: string;
+  pageLabel?: string;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const deviceId = useSupportDeviceId();
+  const [draft, setDraft] = useState('');
+  const [outgoing, setOutgoing] = useState<Outgoing[]>([]);
+  const [refused, setRefused] = useState(false);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const nextIdRef = useRef(0);
+  const titleId = useId();
+
+  const {
+    data,
+    isError,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    refetch,
+  } = useInfiniteQuery({
+    ...supportMessagesQueryOptions(deviceId),
+    enabled: open && Boolean(deviceId),
+    // The browser pauses this while the tab is hidden.
+    refetchInterval: MESSAGES_POLL_MS,
+    select: selectMessages,
+  });
+  const messages = data ?? NO_MESSAGES;
+
+  const { mutateAsync: send } = useMutation({
+    mutationFn: sendSupportMessage,
+    onSuccess: ({ deviceId: sentWith }) => {
+      void invalidateSupportMessages(queryClient, sentWith);
+    },
+  });
+
+  useEffect(() => {
+    inputRef.current?.focus({ preventScroll: true });
+  }, [focusKey]);
+
+  const update = (id: number, patch: Partial<Outgoing>) =>
+    setOutgoing((list) =>
+      list.map((item) => (item.id === id ? { ...item, ...patch } : item))
+    );
+
+  const deliver = async (item: Outgoing) => {
+    update(item.id, { state: 'sending' });
+    try {
+      const { message } = await send({
+        content: item.content,
+        page: item.page,
+      });
+      update(item.id, { state: 'sent', serverId: message.id });
+    } catch {
+      // Never sent again by itself: the message may have arrived even though
+      // the answer to it was lost.
+      update(item.id, { state: 'failed' });
+    }
+  };
+
+  // One at a time, so that messages arrive in the order they were written.
+  const sending = outgoing.some((item) => item.state === 'sending');
+
+  const submit = (text: string) => {
+    if (!pageId || sending) return;
+    if (looksLikeSecret(text)) {
+      setRefused(true);
+      return;
+    }
+    const item: Outgoing = {
+      id: nextIdRef.current++,
+      content: text,
+      page: pageId,
+      state: 'sending',
+    };
+    setDraft('');
+    setOutgoing((list) => [...list, item]);
+    void deliver(item);
+  };
+
+  // A sent message leaves this list once the loaded conversation holds it.
+  const loaded = new Set(messages.map((message) => message.id));
+  const pending = outgoing.filter(
+    (item) => !(item.serverId && loaded.has(item.serverId))
+  );
+  const last = messages[messages.length - 1];
+  const lastPending = pending[pending.length - 1];
+  const awaitingReply = lastPending
+    ? lastPending.state === 'sent'
+    : last?.sender === 'user';
+
+  return (
+    <section
+      role="dialog"
+      aria-labelledby={titleId}
+      className={cn(
+        'h-(--dock-panel-h) w-(--dock-panel-w) flex-col overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-1 font-term text-term-title-1',
+        open ? 'flex' : 'hidden'
+      )}
+    >
+      <header className="flex h-[52px] shrink-0 items-center gap-8 border-b border-solid border-term-line pr-12 pl-16">
+        <h2
+          id={titleId}
+          className="m-0 text-term-body-16 font-bold whitespace-nowrap text-term-title-1"
+        >
+          {t('page.terminal.support.title')}
+        </h2>
+        <AntiPhishingMarkBadge />
+        <button
+          type="button"
+          aria-label={t('page.terminal.support.close')}
+          className="ml-auto grid h-[28px] w-[28px] shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent p-0 text-term-text-foot outline-none hover:bg-term-card-bg-medium hover:text-term-title-1 focus-visible:outline-2 focus-visible:outline-term-brand-default"
+          onClick={onClose}
+        >
+          <RcIconCloseCC className="h-[16px] w-[16px]" />
+        </button>
+      </header>
+
+      <p className="m-0 shrink-0 bg-term-card-bg-medium px-16 py-8 text-term-caption-1 font-normal text-term-text-foot">
+        {t('page.terminal.support.safety')}
+      </p>
+
+      <ChatLog
+        active={open}
+        followKey={`${last?.id ?? ''}:${lastPending?.id ?? ''}`}
+        label={t('page.terminal.support.title')}
+      >
+        {hasNextPage ? (
+          <button
+            type="button"
+            disabled={isFetchingNextPage}
+            className={cn(wordClassName, 'self-center')}
+            onClick={() => void fetchNextPage()}
+          >
+            {t('page.terminal.support.earlier')}
+          </button>
+        ) : (
+          <ChatBubble text={t('page.terminal.support.greeting')} />
+        )}
+
+        {messages.map((message) => (
+          <ChatBubble
+            key={message.id}
+            mine={message.sender === 'user'}
+            text={message.content || ''}
+          >
+            {hasAttachment(message) && (
+              <span className={cn(noteClassName, 'block')}>
+                {t('page.terminal.support.attachmentHidden')}
+              </span>
+            )}
+          </ChatBubble>
+        ))}
+
+        {pending.map((item) => (
+          <ChatBubble
+            key={item.id}
+            mine
+            text={item.content}
+            note={
+              item.state === 'sending' ? (
+                <span className={noteClassName}>
+                  {t('page.terminal.support.sending')}
+                </span>
+              ) : item.state === 'failed' ? (
+                <span className="flex items-center gap-8 text-term-caption-1 font-normal text-term-red-default">
+                  {t('page.terminal.support.notSent')}
+                  <button
+                    type="button"
+                    disabled={sending}
+                    className={wordClassName}
+                    onClick={() => void deliver(item)}
+                  >
+                    {t('page.terminal.support.retry')}
+                  </button>
+                  <button
+                    type="button"
+                    className={wordClassName}
+                    onClick={() =>
+                      setOutgoing((list) =>
+                        list.filter((entry) => entry.id !== item.id)
+                      )
+                    }
+                  >
+                    {t('page.terminal.support.remove')}
+                  </button>
+                </span>
+              ) : null
+            }
+          />
+        ))}
+
+        {awaitingReply && (
+          <p className={cn(noteClassName, 'm-0 self-end')}>
+            {t('page.terminal.support.awaiting')}
+          </p>
+        )}
+
+        {isError && !data && (
+          <p
+            role="alert"
+            className={cn(noteClassName, 'm-0 flex gap-8 self-center')}
+          >
+            {t('page.terminal.support.loadFailed')}
+            <button
+              type="button"
+              className={wordClassName}
+              onClick={() => void refetch()}
+            >
+              {t('page.terminal.support.reload')}
+            </button>
+          </p>
+        )}
+      </ChatLog>
+
+      <footer className="flex shrink-0 flex-col gap-6 px-16 pb-16">
+        {refused && (
+          <p
+            role="alert"
+            className="m-0 text-term-caption-1 font-normal text-term-red-default"
+          >
+            {t('page.terminal.support.secretRefused')}
+          </p>
+        )}
+        {pageLabel && (
+          <p className={cn(noteClassName, 'm-0')}>
+            {t('page.terminal.support.carry', { page: pageLabel })}
+          </p>
+        )}
+        <ChatComposer
+          inputRef={inputRef}
+          value={draft}
+          onChange={(value) => {
+            setDraft(value);
+            setRefused(false);
+          }}
+          onSubmit={submit}
+          placeholder={t('page.terminal.support.placeholder')}
+          sendLabel={t('page.terminal.support.send')}
+          busy={sending}
+          maxLength={MAX_MESSAGE_LENGTH}
+        />
+      </footer>
+    </section>
+  );
+}

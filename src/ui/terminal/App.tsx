@@ -21,6 +21,7 @@ import {
 } from './routes';
 import type { TerminalPage, TerminalSection } from './routes';
 import { TerminalAntdProvider } from './style/AntdProvider';
+import { SupportDock } from './support/SupportDock';
 
 /** A route's page, or a placeholder while the page is not built. */
 const RoutePage = ({ page }: { page: TerminalPage }) => {
@@ -130,6 +131,7 @@ export const App = () => (
               />
             </Routes>
           </TerminalLayout>
+          <SupportDock />
         </HashRouter>
       </WalletProvider>
     </QueryClientProvider>

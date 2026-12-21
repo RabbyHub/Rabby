@@ -53,6 +53,8 @@ export type TerminalSection = TerminalPage & {
   };
   /** Unset: the right of the header stays empty on this section's pages. */
   headerTools?: HeaderTool[];
+  /** The quick entry to the team conversation stands on this section's pages. */
+  supportDock?: boolean;
 };
 
 /** Colors of the icon tiles in the More list. */
@@ -73,6 +75,7 @@ export type MorePageGroup = {
 export const DEFAULT_PATH = '/assets';
 export const MORE_PATH = '/more';
 export const GAS_ACCOUNT_PATH = '/more/gas-account';
+export const LANGUAGE_PATH = '/more/language';
 
 const TRADE_TABS: TerminalPage[] = [
   {
@@ -133,17 +136,20 @@ export const PRIMARY_NAV: TerminalSection[] = [
     labelKey: 'page.terminal.nav.assets',
     component: lazy(() => import('./pages/Assets')),
     headerTools: ['addWallet', 'addressSwitcher'],
+    supportDock: true,
   },
   {
     path: '/trade',
     labelKey: 'page.terminal.nav.trade',
     tabs: { labelKey: 'page.terminal.trade.label', pages: TRADE_TABS },
     headerTools: ['addressSwitcher'],
+    supportDock: true,
   },
   {
     path: '/perps',
     labelKey: 'page.terminal.nav.perps',
     headerTools: ['perpsDeposit', 'addressSwitcher'],
+    supportDock: true,
   },
   {
     path: '/security',
@@ -207,7 +213,7 @@ export const MORE_GROUPS: MorePageGroup[] = [
         tone: 'orange',
       },
       {
-        path: '/more/language',
+        path: LANGUAGE_PATH,
         labelKey: 'page.terminal.more.language',
         component: lazy(() => import('./pages/More/Language')),
         Icon: RcIconLanguageCC,
