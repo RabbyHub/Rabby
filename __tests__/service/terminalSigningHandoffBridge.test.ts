@@ -343,3 +343,23 @@ it('keeps an agent grant high risk and fails closed on an uncertain result', asy
   await service.decideApproval(ref, 'confirm');
   expectRejected();
 });
+
+it('hands off eth_sendTransaction when DApp omits chainId and sends empty 0x value', async () => {
+  const { claim, service } = await setup(undefined, 'SignTx', {
+    method: 'eth_sendTransaction',
+    data: [
+      {
+        from: address,
+        to: '0x' + 'aa'.repeat(20),
+        value: '0x',
+        data: '0x69328dec',
+      },
+    ],
+  });
+  const ref = claim();
+  expect(service.getRequest(ref.requestId)).toMatchObject({
+    signingKind: 'eth_sendTransaction',
+    chainId: 1,
+    status: 'awaitingApproval',
+  });
+});

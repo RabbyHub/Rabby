@@ -108,12 +108,17 @@ function signingInput(
       if (
         params.method !== 'eth_sendTransaction' ||
         first?.from?.toLowerCase() !== accountRef ||
-        Number(first.chainId) !== chainId ||
+        (first.chainId != null && Number(first.chainId) !== chainId) ||
         first.authorizationList ||
         first.calls
       )
         return;
-      const { to, value = '0x0', data, nonce, maxFeePerGas } = first;
+      const { to, data, nonce, maxFeePerGas } = first;
+      const rawValue = first.value;
+      const value =
+        rawValue == null || rawValue === '' || rawValue === '0x'
+          ? '0x0'
+          : String(rawValue);
       return {
         ...context,
         signingKind: 'eth_sendTransaction',
@@ -121,9 +126,12 @@ function signingInput(
           chainId,
           to,
           value,
-          data,
-          nonce: nonce == null ? undefined : Number(nonce),
-          maxFeePerGas,
+          data: data === '' ? undefined : data,
+          nonce: nonce == null || nonce === '' ? undefined : Number(nonce),
+          maxFeePerGas:
+            maxFeePerGas == null || maxFeePerGas === '' || maxFeePerGas === '0x'
+              ? undefined
+              : String(maxFeePerGas),
         },
       };
     }
