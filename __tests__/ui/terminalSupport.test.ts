@@ -1,14 +1,21 @@
+import { clientFeedbackTransport } from '@/ui/terminal/support/clientFeedbackTransport';
 import { layoutDock } from '@/ui/terminal/support/dockPlace';
+import { mockSupportTransport } from '@/ui/terminal/support/mockSupportTransport';
 import { looksLikeSecret } from '@/ui/terminal/support/secret';
 import { sendSupportMessage } from '@/ui/terminal/support/supportQueries';
 import { readSupportDeviceId } from '@/ui/terminal/support/supportSession';
+import { supportTransport } from '@/ui/terminal/support/supportTransport';
 import { wallet } from '@/ui/wallet';
 
 jest.mock('@/ui/wallet', () => ({
   wallet: { openapi: { postClientFeedbackMessage: jest.fn() } },
 }));
+jest.mock('@/ui/terminal/support/supportTransport', () => ({
+  supportTransport: { sendMessage: jest.fn() },
+}));
 
 const post = wallet.openapi.postClientFeedbackMessage as jest.Mock;
+const send = supportTransport.sendMessage as jest.Mock;
 
 test('a seed phrase or a bare private key is refused, a transaction hash is not', () => {
   const phrase =
@@ -60,19 +67,74 @@ test('a conversation id exists only once a first message was accepted', async ()
   // jsdom lacks crypto.randomUUID; extension pages have it.
   Object.assign(crypto, { randomUUID: () => id });
 
-  post.mockRejectedValueOnce(new Error('offline'));
+  send.mockRejectedValueOnce(new Error('offline'));
   await expect(
     sendSupportMessage({ content: 'hello', page: 'assets' })
   ).rejects.toThrow('offline');
   expect(readSupportDeviceId()).toBeNull();
 
-  post.mockResolvedValueOnce({ message: { id: 'm1' } });
+  send.mockResolvedValueOnce({ id: 'm1' });
   await sendSupportMessage({ content: 'hello', page: 'assets' });
-  // The text and the page it was sent from, nothing else.
-  expect(post).toHaveBeenLastCalledWith({
-    device_id: id,
+  expect(send).toHaveBeenLastCalledWith({
+    deviceId: id,
+    content: 'hello',
+    page: 'assets',
+  });
+  expect(readSupportDeviceId()).toBe(id);
+});
+
+test('the real service is sent the text and the page, nothing else', async () => {
+  post.mockResolvedValueOnce({
+    message: { id: 'm1', sender: 'user', content: 'hello', create_at: 1 },
+  });
+  await expect(
+    clientFeedbackTransport.sendMessage({
+      deviceId: 'device',
+      content: 'hello',
+      page: 'assets',
+    })
+  ).resolves.toMatchObject({ id: 'm1', sender: 'user', hasAttachment: false });
+  expect(post).toHaveBeenCalledWith({
+    device_id: 'device',
     content: 'hello',
     extra: { page: 'assets' },
   });
-  expect(readSupportDeviceId()).toBe(id);
+});
+
+test('the stand-in asks to attach after the first message and keeps the answer', async () => {
+  const deviceId = 'device';
+  const load = () =>
+    mockSupportTransport.getMessages({ deviceId, start: 0, limit: 10 });
+  jest.useFakeTimers();
+  try {
+    await mockSupportTransport.sendMessage({
+      deviceId,
+      content: 'hello',
+      page: 'trade',
+    });
+    jest.runAllTimers();
+    expect(await mockSupportTransport.getUnreadCount(deviceId)).toBe(1);
+    const [asked] = (await load()).messages;
+    expect(asked.ask).toEqual({
+      label: 'The sending address and its latest trade record',
+    });
+    // Loading the conversation reads it.
+    expect(await mockSupportTransport.getUnreadCount(deviceId)).toBe(0);
+
+    await mockSupportTransport.answerAsk!({
+      deviceId,
+      messageId: asked.id,
+      allow: false,
+    });
+    jest.runAllTimers();
+    const { messages } = await load();
+    expect(messages.map(({ sender }) => sender)).toEqual([
+      'team',
+      'team',
+      'user',
+    ]);
+    expect(messages[1].ask?.answer).toBe('declined');
+  } finally {
+    jest.useRealTimers();
+  }
 });

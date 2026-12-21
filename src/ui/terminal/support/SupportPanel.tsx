@@ -5,10 +5,6 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import type { InfiniteData } from '@tanstack/react-query';
-import type {
-  ClientFeedbackMessage,
-  GetClientFeedbackMessagesResponse,
-} from '@rabby-wallet/rabby-api/dist/types';
 import { useTranslation } from 'react-i18next';
 import { RcIconCloseCC } from 'ui/assets/terminal';
 import { cn } from '@/ui/utils/cn';
@@ -16,16 +12,24 @@ import { ChatBubble, ChatComposer, ChatLog } from '../components/Chat';
 import { AntiPhishingMarkBadge } from '../layout/AntiPhishingMark';
 import { looksLikeSecret } from './secret';
 import {
+  answerSupportAsk,
   collectSupportMessages,
   invalidateSupportMessages,
   sendSupportMessage,
+  supportCanAsk,
   supportMessagesQueryOptions,
+  supportNotice,
 } from './supportQueries';
 import { useSupportDeviceId } from './supportSession';
+import type {
+  SupportAsk,
+  SupportMessage,
+  SupportMessagesPage,
+} from './supportTransport';
 
 const MESSAGES_POLL_MS = 5_000;
 const MAX_MESSAGE_LENGTH = 2000;
-const NO_MESSAGES: ClientFeedbackMessage[] = [];
+const NO_MESSAGES: SupportMessage[] = [];
 
 /** A message of the user's that the loaded conversation does not hold yet. */
 type Outgoing = {
@@ -38,16 +42,63 @@ type Outgoing = {
   serverId?: string;
 };
 
-const selectMessages = (
-  data: InfiniteData<GetClientFeedbackMessagesResponse>
-) => collectSupportMessages(data.pages);
-
-const hasAttachment = (message: ClientFeedbackMessage) =>
-  Boolean(message.image_url_list?.length || message.video_url_list?.length);
+const selectMessages = (data: InfiniteData<SupportMessagesPage>) =>
+  collectSupportMessages(data.pages);
 
 const noteClassName = 'text-term-caption-1 font-normal text-term-text-foot';
 const wordClassName =
   'cursor-pointer border-0 bg-transparent p-0 font-term text-term-caption-1 font-medium text-term-blue-default outline-none hover:underline focus-visible:underline disabled:cursor-not-allowed disabled:opacity-50';
+
+/**
+ * What the team asks to have attached, under its message. A message carries
+ * only the page's name, so anything more goes when the user allows it here,
+ * and the answer is kept on the card.
+ */
+const AskCard = ({
+  ask,
+  busy,
+  onAnswer,
+}: {
+  ask: SupportAsk;
+  busy: boolean;
+  /** Unset where no answer can be given. */
+  onAnswer?: (allow: boolean) => void;
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="mt-8 flex flex-col gap-2 rounded-term-element border border-solid border-term-line-card-sm px-10 py-8 whitespace-normal">
+      <span className={noteClassName}>
+        {ask.answer === 'allowed'
+          ? t('page.terminal.support.askAllowed')
+          : ask.answer === 'declined'
+          ? t('page.terminal.support.askDeclined')
+          : t('page.terminal.support.askPending')}
+      </span>
+      <span>{ask.label}</span>
+      {!ask.answer && onAnswer && (
+        <span className="mt-4 flex gap-16">
+          <button
+            type="button"
+            disabled={busy}
+            className={wordClassName}
+            onClick={() => onAnswer(true)}
+          >
+            {t('page.terminal.support.allow')}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            className={cn(wordClassName, 'text-term-text-foot')}
+            onClick={() => onAnswer(false)}
+          >
+            {t('page.terminal.support.decline')}
+          </button>
+        </span>
+      )}
+    </div>
+  );
+};
 
 /**
  * The conversation with the team, opened from the quick entry.
@@ -75,9 +126,10 @@ export default function SupportPanel({
   pageLabel?: string;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const deviceId = useSupportDeviceId();
+  const notice = supportNotice(i18n.language);
   const [draft, setDraft] = useState('');
   const [outgoing, setOutgoing] = useState<Outgoing[]>([]);
   const [refused, setRefused] = useState(false);
@@ -105,6 +157,13 @@ export default function SupportPanel({
     mutationFn: sendSupportMessage,
     onSuccess: ({ deviceId: sentWith }) => {
       void invalidateSupportMessages(queryClient, sentWith);
+    },
+  });
+
+  const { mutate: answer, isPending: answering } = useMutation({
+    mutationFn: answerSupportAsk,
+    onSuccess: ({ deviceId: answeredWith }) => {
+      void invalidateSupportMessages(queryClient, answeredWith);
     },
   });
 
@@ -199,6 +258,10 @@ export default function SupportPanel({
         followKey={`${last?.id ?? ''}:${lastPending?.id ?? ''}`}
         label={t('page.terminal.support.title')}
       >
+        {notice && (
+          <p className={cn(noteClassName, 'm-0 text-center')}>{notice}</p>
+        )}
+
         {hasNextPage ? (
           <button
             type="button"
@@ -216,12 +279,24 @@ export default function SupportPanel({
           <ChatBubble
             key={message.id}
             mine={message.sender === 'user'}
-            text={message.content || ''}
+            text={message.content}
           >
-            {hasAttachment(message) && (
+            {message.hasAttachment && (
               <span className={cn(noteClassName, 'block')}>
                 {t('page.terminal.support.attachmentHidden')}
               </span>
+            )}
+            {message.ask && (
+              <AskCard
+                ask={message.ask}
+                busy={answering}
+                onAnswer={
+                  supportCanAsk && deviceId
+                    ? (allow) =>
+                        answer({ deviceId, messageId: message.id, allow })
+                    : undefined
+                }
+              />
             )}
           </ChatBubble>
         ))}

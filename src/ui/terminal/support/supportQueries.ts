@@ -1,18 +1,15 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
-import type {
-  ClientFeedbackMessage,
-  GetClientFeedbackMessagesResponse,
-} from '@rabby-wallet/rabby-api/dist/types';
 import { createQueryKey } from '@/ui/query';
-import { wallet } from '@/ui/wallet';
 import {
   getSupportDeviceIdForSending,
   saveSupportDeviceId,
 } from './supportSession';
+import { supportTransport } from './supportTransport';
+import type { SupportMessage, SupportMessagesPage } from './supportTransport';
 
-// The conversation with the team, on Rabby's client-feedback service, which
-// the mobile app also uses. Only this file calls the service.
+// The conversation with the team, as the UI reads and writes it. The service
+// behind it is chosen in supportTransport.ts.
 
 const RESOURCE = 'terminalSupport';
 const PAGE_SIZE = 30;
@@ -27,14 +24,11 @@ const requireDeviceId = (deviceId: string | null) => {
   return deviceId;
 };
 
-/** Whether the team has replied since the conversation was last read. */
+/** How many replies came since the conversation was last read. */
 export const supportUnreadQueryOptions = (deviceId: string | null) =>
   queryOptions({
     queryKey: supportQueryKey('unread', deviceId),
-    queryFn: () =>
-      wallet.openapi.getClientFeedbackUnread({
-        device_id: requireDeviceId(deviceId),
-      }),
+    queryFn: () => supportTransport.getUnreadCount(requireDeviceId(deviceId)),
     enabled: Boolean(deviceId),
   });
 
@@ -46,15 +40,15 @@ export const supportMessagesQueryOptions = (deviceId: string | null) =>
   infiniteQueryOptions({
     queryKey: supportQueryKey('messages', deviceId),
     queryFn: ({ pageParam }) =>
-      wallet.openapi.getClientFeedbackMessages({
-        device_id: requireDeviceId(deviceId),
+      supportTransport.getMessages({
+        deviceId: requireDeviceId(deviceId),
         start: pageParam,
         limit: PAGE_SIZE,
       }),
     initialPageParam: 0,
     getNextPageParam: (last, pages) => {
       const loaded = pages.reduce((n, page) => n + page.messages.length, 0);
-      return last.messages.length > 0 && loaded < last.total_count
+      return last.messages.length > 0 && loaded < last.total
         ? loaded
         : undefined;
     },
@@ -62,14 +56,12 @@ export const supportMessagesQueryOptions = (deviceId: string | null) =>
   });
 
 /** Every loaded message once, the oldest first. */
-export const collectSupportMessages = (
-  pages: GetClientFeedbackMessagesResponse[]
-) => {
-  const byId = new Map<string, ClientFeedbackMessage>();
+export const collectSupportMessages = (pages: SupportMessagesPage[]) => {
+  const byId = new Map<string, SupportMessage>();
   for (const page of pages) {
     for (const message of page.messages) byId.set(message.id, message);
   }
-  return [...byId.values()].sort((a, b) => a.create_at - b.create_at);
+  return [...byId.values()].sort((a, b) => a.createdAt - b.createdAt);
 };
 
 /**
@@ -84,13 +76,29 @@ export const sendSupportMessage = async ({
   page: string;
 }) => {
   const deviceId = getSupportDeviceIdForSending();
-  const { message } = await wallet.openapi.postClientFeedbackMessage({
-    device_id: deviceId,
+  const message = await supportTransport.sendMessage({
+    deviceId,
     content,
-    extra: { page },
+    page,
   });
   saveSupportDeviceId(deviceId);
   return { deviceId, message };
+};
+
+/** Whether the service can ask the user to attach something. */
+export const supportCanAsk = Boolean(supportTransport.answerAsk);
+
+/**
+ * Answers what a message asks to attach. The answer holds for that one
+ * message: nothing is attached later on the strength of it.
+ */
+export const answerSupportAsk = async (params: {
+  deviceId: string;
+  messageId: string;
+  allow: boolean;
+}) => {
+  await supportTransport.answerAsk?.(params);
+  return params;
 };
 
 export const invalidateSupportMessages = (
@@ -103,10 +111,20 @@ export const invalidateSupportMessages = (
 
 /** Opening the conversation reads it, without waiting for the next poll. */
 export const markSupportRead = (queryClient: QueryClient, deviceId: string) =>
-  queryClient.setQueryData(
-    supportUnreadQueryOptions(deviceId).queryKey,
-    (unread) => unread && { ...unread, unread_count: 0 }
-  );
+  queryClient.setQueryData(supportUnreadQueryOptions(deviceId).queryKey, 0);
+
+/**
+ * Refreshes the conversation as soon as the service tells of a change. Does
+ * nothing for a service that can only be polled.
+ */
+export const subscribeSupportUpdates = (queryClient: QueryClient) =>
+  supportTransport.subscribe?.(() => {
+    void queryClient.invalidateQueries({ queryKey: ['rabby', RESOURCE] });
+  });
+
+/** The note of a stand-in for the real service, if one is in use. */
+export const supportNotice = (language: string) =>
+  supportTransport.notice?.(language);
 
 /** Drops the conversation from memory. */
 export const clearSupportQueries = (queryClient: QueryClient) =>

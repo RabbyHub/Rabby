@@ -23,6 +23,7 @@ import type { DockPlace } from './dockPlace';
 import {
   clearSupportQueries,
   markSupportRead,
+  subscribeSupportUpdates,
   supportUnreadQueryOptions,
 } from './supportQueries';
 import { useSupportDeviceId } from './supportSession';
@@ -105,8 +106,10 @@ const Dock = () => {
     ...supportUnreadQueryOptions(deviceId),
     enabled: Boolean(deviceId) && (view === 'closed' || view === 'menu'),
     refetchInterval: UNREAD_POLL_MS,
-    select: (unread) => unread.unread_count > 0,
+    select: (count) => count > 0,
   });
+
+  useEffect(() => subscribeSupportUpdates(queryClient), [queryClient]);
 
   useEffect(() => {
     const onResize = () => setViewport(readViewport());
