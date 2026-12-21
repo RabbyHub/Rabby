@@ -75,6 +75,7 @@ import { runTokenChainsExecutor } from '@/ui/terminal/assets-engine/executors/to
 import { HistoryDeltaSource } from '@/ui/terminal/assets-engine/ingestion/historyDeltaSource';
 import { extractAssetChanges } from '@/ui/terminal/assets-engine/router/extractAssetChanges';
 import { AssetInvalidationQueue } from '@/ui/terminal/assets-engine/router/invalidationQueue';
+import { clearUnsupportedProtocolCache } from '@/ui/terminal/assets-engine/router/protocolFilter';
 import {
   assetStorageAdapter,
   buildStorageContext,
@@ -103,7 +104,7 @@ const makeTxRow = (
     id: overrides.id,
     chain,
     time_at: overrides.time_at ?? Math.floor(Date.now() / 1000),
-    cate_id: overrides.cate_id ?? 'receive',
+    cate_id: overrides.cate_id !== undefined ? overrides.cate_id : 'receive',
     project_id: overrides.project_id ?? null,
     is_scam: overrides.is_scam ?? false,
     is_small_tx: overrides.is_small_tx ?? false,
@@ -195,6 +196,7 @@ const createMockWallet = (): AssetsCoordinatorWallet & {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  clearUnsupportedProtocolCache();
   useConsistencyStore.getState().clearSession();
   mockBalanceDb.queryBalance.mockResolvedValue(null);
   mockTokenDb.queryTokens.mockResolvedValue([]);
@@ -297,6 +299,7 @@ describe('Layer 2: extractAssetChanges', () => {
     const nullTxReceive = makeTxRow({
       id: '0xok',
       chain: 'eth',
+      cate_id: null,
       tx: null,
       project_id: 'lido',
     });
@@ -335,14 +338,151 @@ describe('Layer 2: extractAssetChanges', () => {
   test('deduplicates multiple same-chain & same-protocol transactions into single targets', () => {
     const scope = extractAssetChanges(
       [
-        makeTxRow({ id: '0x1', chain: 'base', project_id: 'aave3' }),
-        makeTxRow({ id: '0x2', chain: 'base', project_id: 'aave3' }),
-        makeTxRow({ id: '0x3', chain: 'base', project_id: 'uniswap3' }),
+        makeTxRow({
+          id: '0x1',
+          chain: 'base',
+          cate_id: null,
+          project_id: 'aave3',
+        }),
+        makeTxRow({
+          id: '0x2',
+          chain: 'base',
+          cate_id: null,
+          project_id: 'aave3',
+        }),
+        makeTxRow({
+          id: '0x3',
+          chain: 'base',
+          cate_id: null,
+          project_id: 'uniswap3',
+        }),
       ],
       OWNER
     );
     expect(scope.chains).toEqual(['base']);
     expect(scope.projectIds).toEqual(['aave3', 'uniswap3']);
+  });
+
+  test('skips Protocol refresh for approve/send/receive/cancel/deploy, pure token swaps, and known non-portfolio routers while preserving real DeFi positions', () => {
+    const tokenA = { amount: 10, token_id: 'usdc', price: 1 } as any;
+    const tokenB = { amount: 0.005, token_id: 'eth', price: 2000 } as any;
+
+    const approveUniswap = makeTxRow({
+      id: '0xapprove',
+      chain: 'eth',
+      cate_id: 'approve',
+      project_id: 'uniswap3',
+      receives: [],
+      tx: {
+        from_addr: OWNER,
+        to_addr: OTHER,
+        status: 1,
+        name: 'approve',
+      } as any,
+    });
+    const pureUniSwap = makeTxRow({
+      id: '0xswap1',
+      chain: 'arb',
+      cate_id: null,
+      project_id: 'arb_uniswap3',
+      sends: [tokenA],
+      receives: [tokenB],
+      tx: {
+        from_addr: OWNER,
+        to_addr: OTHER,
+        status: 1,
+        name: 'exactInputSingle',
+      } as any,
+    });
+    const pureRouterSwap = makeTxRow({
+      id: '0xswap2',
+      chain: 'base',
+      cate_id: null,
+      project_id: 'base_odos',
+      sends: [tokenA],
+      receives: [tokenB],
+      tx: {
+        from_addr: OWNER,
+        to_addr: OTHER,
+        status: 1,
+        name: 'swapCompact',
+      } as any,
+    });
+    const nftTrade = makeTxRow({
+      id: '0xnft',
+      chain: 'eth',
+      cate_id: null,
+      project_id: 'eth_opensea',
+      sends: [tokenB],
+      receives: [],
+      tx: {
+        from_addr: OWNER,
+        to_addr: OTHER,
+        status: 1,
+        name: 'fulfillBasicOrder',
+      } as any,
+    });
+    const addLiquidity = makeTxRow({
+      id: '0xlp',
+      chain: 'arb',
+      cate_id: null,
+      project_id: 'arb_uniswap3',
+      sends: [tokenA],
+      receives: [tokenB],
+      tx: {
+        from_addr: OWNER,
+        to_addr: OTHER,
+        status: 1,
+        name: 'addLiquidity',
+      } as any,
+    });
+    const swapAndDeposit = makeTxRow({
+      id: '0xzap',
+      chain: 'base',
+      cate_id: null,
+      project_id: 'base_aerodrome',
+      sends: [tokenA],
+      receives: [tokenB],
+      tx: {
+        from_addr: OWNER,
+        to_addr: OTHER,
+        status: 1,
+        name: 'swapAndDeposit',
+      } as any,
+    });
+    const liquidated = makeTxRow({
+      id: '0xliq',
+      chain: 'eth',
+      cate_id: 'debt_liquidated',
+      project_id: 'aave3',
+      sends: [tokenA],
+      receives: [],
+      tx: {
+        from_addr: OTHER,
+        to_addr: OWNER_LOWER,
+        status: 1,
+        name: 'liquidationCall',
+      } as any,
+    });
+
+    const skippedScope = extractAssetChanges(
+      [approveUniswap, pureUniSwap, pureRouterSwap, nftTrade],
+      OWNER
+    );
+    // Balance and affected chains STILL refresh, only Protocol is skipped.
+    expect(skippedScope.shouldRefreshBalance).toBe(true);
+    expect(skippedScope.chains).toEqual(['eth', 'arb', 'base']);
+    expect(skippedScope.projectIds).toEqual([]);
+
+    const defiScope = extractAssetChanges(
+      [addLiquidity, swapAndDeposit, liquidated],
+      OWNER
+    );
+    expect(defiScope.projectIds).toEqual([
+      'arb_uniswap3',
+      'base_aerodrome',
+      'aave3',
+    ]);
   });
 });
 
@@ -694,6 +834,63 @@ describe('Layer 3 Executors safety invariants', () => {
     expect(trace.status).toBe('success');
   });
 
+  test('protocolExecutor treats "protocol not supported" as benign skipped, negative-caches it, and never caches 5xx', async () => {
+    const wallet = createMockWallet();
+    const hdCtx = buildStorageContext({
+      address: OWNER,
+      type: KEYRING_TYPE.HdKeyring,
+      brandName: 'HD',
+    });
+
+    wallet.openapi.getProtocol.mockImplementation(async ({ id }: any) => {
+      if (id === 'custom_router') {
+        throw new Error('protocol not supported');
+      }
+      if (id === 'flaky_defi') {
+        throw Object.assign(new Error('503 Service Unavailable'), {
+          status: 503,
+        });
+      }
+      return { id, chain: 'eth', portfolio_item_list: [{ id: 'p1' }] };
+    });
+
+    // First call: static router `arb_odos` skipped with 0 requests;
+    // `custom_router` hits API once, gets "protocol not supported" -> skipped + cached.
+    const first = await runProtocolIdsExecutor(
+      wallet,
+      hdCtx,
+      ['arb_odos', 'custom_router'],
+      { shouldCommit: () => true }
+    );
+    expect(first.trace.status).toBe('skipped');
+    expect(wallet.openapi.getProtocol).toHaveBeenCalledTimes(1);
+    expect(wallet.openapi.getProtocol).toHaveBeenCalledWith({
+      addr: OWNER_LOWER,
+      id: 'custom_router',
+    });
+
+    // Second call with `custom_router`: served from negative cache with 0 API calls.
+    const second = await runProtocolIdsExecutor(
+      wallet,
+      hdCtx,
+      ['custom_router'],
+      { shouldCommit: () => true }
+    );
+    expect(second.trace.status).toBe('skipped');
+    expect(wallet.openapi.getProtocol).toHaveBeenCalledTimes(1);
+
+    // 503 transient failure is reported as error and NOT negative-cached.
+    const third = await runProtocolIdsExecutor(wallet, hdCtx, ['flaky_defi'], {
+      shouldCommit: () => true,
+    });
+    expect(third.trace.status).toBe('error');
+    const fourth = await runProtocolIdsExecutor(wallet, hdCtx, ['flaky_defi'], {
+      shouldCommit: () => true,
+    });
+    expect(fourth.trace.status).toBe('error');
+    expect(wallet.openapi.getProtocol).toHaveBeenCalledTimes(3);
+  });
+
   test('tokenExecutor incremental refresh updates only affected chain and never bumps TOKEN_SYNC_SCENE', async () => {
     const wallet = createMockWallet();
     const hdCtx = buildStorageContext({
@@ -753,6 +950,7 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
     const newTx = makeTxRow({
       id: '0xnew1',
       chain: 'base',
+      cate_id: null,
       project_id: 'aave3',
     });
     mockHistoryDb.syncWithDelta.mockResolvedValueOnce({

@@ -18,6 +18,11 @@ export type {
 } from './ingestion/adaptivePollScheduler';
 export { extractAssetChanges } from './router/extractAssetChanges';
 export { AssetInvalidationQueue } from './router/invalidationQueue';
+export {
+  isKnownNonPortfolioProject,
+  isPureSwapTx,
+  shouldRefreshProtocolForTx,
+} from './router/protocolFilter';
 
 export {
   resolveStorageCapabilities,
