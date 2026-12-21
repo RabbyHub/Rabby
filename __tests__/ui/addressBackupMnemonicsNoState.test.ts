@@ -42,7 +42,7 @@ jest.mock('@/ui/component/ThemeMode/ThemeIcon', () => ({
   __esModule: true,
   default: () => null,
 }));
-jest.mock('qrcode.react', () => ({ __esModule: true, default: () => null }));
+jest.mock('qrcode.react', () => ({ QRCodeCanvas: () => null }));
 jest.mock('@/ui/views/AddressBackup/Slip39TextAreaContainer', () => ({
   Slip39TextareaContainer: () => null,
 }));

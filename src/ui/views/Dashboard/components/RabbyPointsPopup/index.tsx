@@ -1,6 +1,6 @@
 import { APP_STORE_LINK, GOOGLE_PLAY_LINK } from '@/constant/download';
 import { Popup } from '@/ui/component';
-import QRCode from 'qrcode.react';
+import { QRCodeSVG } from 'qrcode.react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import IconAppStore from 'ui/assets/dashboard/app-store.svg';
@@ -48,13 +48,7 @@ export const RabbyPointsPopup = ({ visible, onClose }: Props) => {
         {downloadLinks.map((item) => {
           return (
             <div className="relative" key={item.url}>
-              <QRCode
-                value={item.url}
-                size={126}
-                level="H"
-                includeMargin={false}
-                renderAs="svg"
-              />
+              <QRCodeSVG value={item.url} size={126} level="H" />
               <img
                 src={item.icon}
                 alt=""

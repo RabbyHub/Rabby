@@ -4337,6 +4337,7 @@
       "tslib"
     ],
     "global": {
+      "CustomEvent": "r",
       "IntersectionObserver": "r",
       "ShadowRoot": "r",
       "addEventListener": "r",
@@ -4344,6 +4345,7 @@
       "clearInterval": "r",
       "clearTimeout": "r",
       "console": "r",
+      "dispatchEvent": "r",
       "document": "r",
       "localStorage": "r",
       "navigator": "r",

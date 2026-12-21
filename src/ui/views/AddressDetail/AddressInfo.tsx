@@ -8,7 +8,7 @@ import {
   useBalance,
   useAccountInfo,
 } from 'ui/utils';
-import QRCode from 'qrcode.react';
+import { QRCodeCanvas } from 'qrcode.react';
 import IconCopy from 'ui/assets/component/icon-copy.svg';
 import IconPen from 'ui/assets/editpen.svg';
 import './style.css';
@@ -204,10 +204,10 @@ const AddressInfo1 = ({ address, type, brandName, source }: Props) => {
               align={{
                 offset: [16, 21],
               }}
-              content={<QRCode value={address} size={140}></QRCode>}
+              content={<QRCodeCanvas value={address} size={140}></QRCodeCanvas>}
             >
               <div className="cursor-pointer">
-                <QRCode value={address} size={28} />
+                <QRCodeCanvas value={address} size={28} />
               </div>
             </Popover>
           </div>
