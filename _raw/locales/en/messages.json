@@ -4776,6 +4776,17 @@
             "rawMessage": "Raw message",
             "unlimited": "Unlimited"
           },
+          "txData": {
+            "to": "To",
+            "value": "Value",
+            "nonce": "Nonce",
+            "maxFeePerGas": "Max fee per gas",
+            "methodId": "Method ID",
+            "dataSize": "Calldata size",
+            "bytes": "{{count}} bytes",
+            "param": "Param {{index}}",
+            "rawCalldata": "Raw calldata"
+          },
           "harness": {
             "title": "Test Harness · Dev Only",
             "fixture": "Fixture",

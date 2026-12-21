@@ -6,6 +6,7 @@ import eventBus from '@/eventBus';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
 import { TestHarness } from './TestHarness';
+import { TxSummary } from './TxSummary';
 import { TypedDataSummary } from './TypedDataSummary';
 
 const key = 'page.terminal.security.signaturesPage';
@@ -73,6 +74,8 @@ const Review = ({
       </header>
       {request.signingKind === 'eth_signTypedData_v4' ? (
         <TypedDataSummary description={request.summary.description} />
+      ) : request.signingKind === 'eth_sendTransaction' ? (
+        <TxSummary description={request.summary.description} />
       ) : (
         request.summary.description && <p>{request.summary.description}</p>
       )}
