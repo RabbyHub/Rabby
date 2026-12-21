@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import type { TerminalSigningRequestView as RequestView } from '@/background/service/terminalSigning';
 import eventBus from '@/eventBus';
 import { cn } from '@/ui/utils/cn';
@@ -184,7 +184,7 @@ function firstRequest(list: RequestView[], history: boolean) {
 
 const RequestBrowser = ({ search }: { search: string }) => {
   const wallet = useWallet();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const params = new URLSearchParams(search);
   const handoffId = params.get('handoffId');
@@ -219,9 +219,12 @@ const RequestBrowser = ({ search }: { search: string }) => {
             return;
           }
           // Replace the single-use token so reloads only read the request.
-          history.replace({
-            search: `?requestId=${encodeURIComponent(claimed.requestId)}`,
-          });
+          navigate(
+            {
+              search: `?requestId=${encodeURIComponent(claimed.requestId)}`,
+            },
+            { replace: true }
+          );
           return;
         }
         const list = await wallet.getTerminalSigningRequests();
@@ -244,7 +247,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
       current = false;
       window.clearTimeout(timer);
     };
-  }, [wallet, history, handoffId, busy, refresh, showHistory]);
+  }, [wallet, navigate, handoffId, busy, refresh, showHistory]);
 
   const selected = requests?.find((r) => r.requestId === selectedId);
   const isHistory = selected ? selected.settledAt !== undefined : showHistory;
@@ -288,7 +291,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
             className="ml-12 text-term-blue-default"
             onClick={() => {
               setError(undefined);
-              if (handoffId !== null) history.replace({ search: '' });
+              if (handoffId !== null) navigate({ search: '' }, { replace: true });
               else setRefresh((n) => n + 1);
             }}
           >
@@ -312,11 +315,14 @@ const RequestBrowser = ({ search }: { search: string }) => {
               setSelectedId(requestId);
               setShowHistory(false);
               if (search) {
-                history.replace({
-                  search: requestId
-                    ? `?requestId=${encodeURIComponent(requestId)}`
-                    : '',
-                });
+                navigate(
+                  {
+                    search: requestId
+                      ? `?requestId=${encodeURIComponent(requestId)}`
+                      : '',
+                  },
+                  { replace: true }
+                );
               }
             }
             setRefresh((n) => n + 1);

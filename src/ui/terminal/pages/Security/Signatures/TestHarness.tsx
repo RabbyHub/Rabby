@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import type { TerminalSigningFixture } from '@/background/service/terminalSigning';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
@@ -25,7 +25,10 @@ export function TestHarness({
 }) {
   const { t } = useTranslation();
   const wallet = useWallet();
-  const history = useHistory();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const locationRef = useRef(location);
+  locationRef.current = location;
   const [open, setOpen] = useState(false);
   const [fixtures, setFixtures] = useState<Fixture[]>();
   const [selected, setSelected] = useState('');
@@ -50,13 +53,13 @@ export function TestHarness({
 
   const run = async (action: () => Promise<string | null | void>) => {
     if (busy) return;
-    const location = history.location;
+    const startLocation = locationRef.current;
     onBusyChange(true);
     setFailed(false);
     setFeedback('');
     try {
       const result = await action();
-      if (history.location === location) {
+      if (locationRef.current === startLocation) {
         onRefresh(result === undefined ? undefined : result);
       }
     } catch {
@@ -68,10 +71,10 @@ export function TestHarness({
   };
 
   const simulateHandoff = async (id: string) => {
-    const location = history.location;
+    const startLocation = locationRef.current;
     const { handoffId } = await wallet.simulateTerminalSigningHandoff(id);
-    if (history.location === location) {
-      history.push({ search: `?handoffId=${encodeURIComponent(handoffId)}` });
+    if (locationRef.current === startLocation) {
+      navigate({ search: `?handoffId=${encodeURIComponent(handoffId)}` });
     }
   };
 
