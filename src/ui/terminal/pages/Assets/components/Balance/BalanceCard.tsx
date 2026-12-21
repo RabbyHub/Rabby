@@ -1,0 +1,164 @@
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import type { BalanceCacheData } from '@/db/schema/balance';
+import type { TxHistoryItemRow } from '@/db/schema/history';
+import { cn } from '@/ui/utils/cn';
+import { formatUsdValue } from '@/ui/utils/number';
+import type { CurveChartData } from '@/ui/views/Dashboard/components/BalanceView/useCurve';
+import { BalanceDotChart } from './BalanceDotChart';
+
+const EyeIcon = ({ hidden }: { hidden: boolean }) => (
+  <svg viewBox="0 0 16 16" fill="none" className="h-14 w-14" aria-hidden="true">
+    <path
+      d="M1.5 8C2.8 5.2 5.2 3.7 8 3.7C10.8 3.7 13.2 5.2 14.5 8C13.2 10.8 10.8 12.3 8 12.3C5.2 12.3 2.8 10.8 1.5 8Z"
+      stroke="currentColor"
+      strokeWidth="1.3"
+    />
+    <circle cx="8" cy="8" r="2" stroke="currentColor" strokeWidth="1.3" />
+    {hidden ? (
+      <path
+        d="M2.5 13.5L13.5 2.5"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    ) : null}
+  </svg>
+);
+
+const QrIcon = () => (
+  <svg viewBox="0 0 16 16" fill="none" className="h-14 w-14" aria-hidden="true">
+    <rect
+      x="2"
+      y="2"
+      width="4.5"
+      height="4.5"
+      rx="0.8"
+      stroke="currentColor"
+      strokeWidth="1.3"
+    />
+    <rect
+      x="9.5"
+      y="2"
+      width="4.5"
+      height="4.5"
+      rx="0.8"
+      stroke="currentColor"
+      strokeWidth="1.3"
+    />
+    <rect
+      x="2"
+      y="9.5"
+      width="4.5"
+      height="4.5"
+      rx="0.8"
+      stroke="currentColor"
+      strokeWidth="1.3"
+    />
+    <path
+      d="M9.5 9.5H11.5V11.5H9.5V9.5ZM12.5 12.5H14V14H12.5V12.5ZM12.5 9.5H14V11H12.5V9.5ZM9.5 12.5H11V14H9.5V12.5Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
+export const BalanceCard = ({
+  balance,
+  isLoading,
+  chartData,
+  recentHistory,
+  hiddenBalance,
+  onToggleHidden,
+  onOpenReceive,
+}: {
+  balance: BalanceCacheData | null;
+  isLoading: boolean;
+  chartData: CurveChartData;
+  recentHistory: TxHistoryItemRow[];
+  hiddenBalance: boolean;
+  onToggleHidden: () => void;
+  onOpenReceive: () => void;
+}) => {
+  const { t } = useTranslation();
+
+  const totalUsd = balance?.total_usd_value;
+  const displayAmount = hiddenBalance
+    ? '****'
+    : typeof totalUsd === 'number' && Number.isFinite(totalUsd)
+    ? formatUsdValue(totalUsd)
+    : isLoading
+    ? '—'
+    : '$0.00';
+
+  const hasCurve = chartData.list.length > 0 && !chartData.isEmptyAssets;
+  const changeSign = chartData.isLoss ? '-' : '+';
+  const displayChange = hiddenBalance
+    ? '****'
+    : hasCurve
+    ? `${changeSign}${chartData.changePercent}`
+    : '0.00%';
+
+  return (
+    <section className="flex h-full min-w-0 flex-col rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large px-20 pt-16 pb-12">
+      <div className="flex items-start justify-between gap-12">
+        <div className="min-w-0">
+          <div className="flex items-center gap-6 text-term-caption-2 text-term-text-foot">
+            <span>{t('page.terminal.assets.totalBalance')}</span>
+            <button
+              type="button"
+              aria-pressed={hiddenBalance}
+              aria-label={
+                hiddenBalance
+                  ? t('page.terminal.assets.showBalances')
+                  : t('page.terminal.assets.hideBalances')
+              }
+              onClick={onToggleHidden}
+              className="grid h-20 w-20 place-items-center rounded-[5px] border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
+            >
+              <EyeIcon hidden={hiddenBalance} />
+            </button>
+          </div>
+
+          <div className="mt-4 flex items-center gap-10">
+            <strong className="truncate text-term-data-28 font-bold text-term-title-1 tabular-nums">
+              {displayAmount}
+            </strong>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={onOpenReceive}
+              className="inline-flex h-[28px] shrink-0 items-center gap-6 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-10 text-term-caption-1 font-medium text-term-text-body hover:border-term-brand-disable hover:text-term-title-1"
+            >
+              <QrIcon />
+              <span>{t('page.terminal.assets.receive')}</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="shrink-0 text-right">
+          <div className="text-term-caption-1 text-term-text-foot">
+            {t('page.terminal.assets.assetChange24h')}
+          </div>
+          <strong
+            className={cn(
+              'mt-4 block text-term-title-20 font-bold tabular-nums',
+              hiddenBalance || !hasCurve
+                ? 'text-term-text-foot'
+                : chartData.isLoss
+                ? 'text-term-red-default'
+                : 'text-term-green-default'
+            )}
+          >
+            {displayChange}
+          </strong>
+        </div>
+      </div>
+
+      <BalanceDotChart
+        chartData={chartData}
+        recentHistory={recentHistory}
+        hiddenBalance={hiddenBalance}
+      />
+    </section>
+  );
+};

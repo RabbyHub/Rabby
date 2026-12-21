@@ -38,19 +38,31 @@ const byPopularity = (a: Chain, b: Chain) =>
 export const NetworkDialog = ({
   value,
   address,
+  allowAll = false,
+  defaultSortMode = 'popularity',
+  balancesMap,
   onSelect,
+  onSelectAll,
   onClose,
 }: {
-  /** The chosen network's enum. */
+  /** The chosen network's enum (`undefined` means All Networks when `allowAll` is set). */
   value?: string;
   /** Whose balances the second order uses. */
   address?: string;
+  /** Show an "All Networks" option at the top of the list. */
+  allowAll?: boolean;
+  /** Initial sort order tab. */
+  defaultSortMode?: SortMode;
+  /** Optional pre-loaded balance map keyed by `chain.serverId`; skips internal RPC fetch when provided. */
+  balancesMap?: Map<string, number>;
   /** Called once the dialog has closed, so focus can move outside it. */
   onSelect: (chain: Chain) => void;
+  /** Called once the dialog has closed after selecting "All Networks". */
+  onSelectAll?: () => void;
   onClose: () => void;
 }) => {
   const { t } = useTranslation();
-  const [mode, setMode] = useState<SortMode>('popularity');
+  const [mode, setMode] = useState<SortMode>(defaultSortMode);
   const [search, setSearch] = useState('');
   const pinned = usePreferenceStore((state) => state.pinnedChain);
   const [chains, setChains] = useState(() => getChainList('mainnet'));
@@ -67,7 +79,7 @@ export const NetworkDialog = ({
     };
   }, []);
 
-  const { data: balances } = useRequest(
+  const { data: fetchedBalances } = useRequest(
     async () => {
       if (!address) return new Map<string, number>();
       const result =
@@ -80,8 +92,9 @@ export const NetworkDialog = ({
         ])
       );
     },
-    { refreshDeps: [address] }
+    { ready: !balancesMap && Boolean(address), refreshDeps: [address] }
   );
+  const balances = balancesMap ?? fetchedBalances;
 
   const list = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -105,6 +118,12 @@ export const NetworkDialog = ({
     );
   }, [chains, search, mode, pinned, balances]);
 
+  const showAllRow =
+    allowAll &&
+    (!search.trim() ||
+      t('page.terminal.network.allNetworks')
+        .toLowerCase()
+        .includes(search.trim().toLowerCase()));
   const togglePin = (chain: Chain) => {
     const { addPinnedChain, removePinnedChain } = usePreferenceStore.getState();
     const toggle = pinned.includes(chain.enum)
@@ -116,13 +135,19 @@ export const NetworkDialog = ({
   };
 
   return (
-    <SelectorDialog<Chain>
+    <SelectorDialog<Chain | null>
       title={t('page.terminal.network.title')}
       closeLabel={t('page.terminal.network.close')}
       placeholder={t('page.terminal.network.search')}
       search={search}
       onSearch={setSearch}
-      onSelect={onSelect}
+      onSelect={(picked) => {
+        if (picked) {
+          onSelect(picked);
+        } else {
+          onSelectAll?.();
+        }
+      }}
       onClose={onClose}
       header={
         <div
@@ -145,8 +170,37 @@ export const NetworkDialog = ({
       }
     >
       {(choose) =>
-        list.length ? (
+        showAllRow || list.length ? (
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {showAllRow ? (
+              <li
+                className={cn(
+                  'group flex items-center rounded-term-element',
+                  !value ? 'bg-term-brand-1' : 'hover:bg-term-card-bg-small'
+                )}
+              >
+                <button
+                  type="button"
+                  data-option
+                  aria-current={!value}
+                  onClick={() => choose(null)}
+                  className="flex h-[44px] min-w-0 flex-1 items-center gap-10 rounded-term-element bg-transparent px-10 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-term-brand-default"
+                >
+                  <span className="grid h-24 w-24 shrink-0 grid-cols-2 gap-[2px] rounded-[7px] bg-term-card-bg-small p-[5px]">
+                    <span className="rounded-[2px] bg-term-brand-default" />
+                    <span className="rounded-[2px] bg-term-blue-default" />
+                    <span className="rounded-[2px] bg-term-green-default" />
+                    <span className="rounded-[2px] bg-term-orange-default" />
+                  </span>
+                  <span className="min-w-0 truncate text-term-body-14 text-term-title-1">
+                    {t('page.terminal.network.allNetworks')}
+                  </span>
+                  <span className="ml-auto grid w-16 shrink-0 place-items-center text-term-brand-default">
+                    {!value ? <RcIconCheckCC className="h-16 w-16" /> : null}
+                  </span>
+                </button>
+              </li>
+            ) : null}
             {list.map((chain) => (
               <NetworkRow
                 key={chain.enum}
