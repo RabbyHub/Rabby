@@ -73,6 +73,8 @@ Complete all five steps. Module paths below are relative to `src/background/serv
    ```sh
    yarn test:terminal
    yarn typecheck
+   # Optional after building dist/: runs 6 headless Chrome MV3 extension smoke checks in an isolated temp profile
+   yarn test:terminal:e2e
    ```
 
 5. **Verify the UI.** In `src/ui/terminal/pages/Security/Signatures/`, compare each fixture with its summary, origin, account, chain, revision, risk and reasons. Show decision controls only for `awaitingApproval` owned by `TerminalReview`. Verify read-only history and the simulation notice. Use only `term-*` design tokens from `src/ui/terminal/style/tailwind-theme.css` and merge classes with `cn()` from `@/ui/utils/cn`.
