@@ -96,7 +96,6 @@ describe('Warden production policy', () => {
       ],
       '@sentry/utils': ['__SENTRY__'],
       '@walletconnect/core': ['downloadLogsBlobInBrowser'],
-      classnames: ['classNames'],
       dexie: ['Promise'],
       ethers: ['_ethers'],
       fflate: ['onmessage'],
