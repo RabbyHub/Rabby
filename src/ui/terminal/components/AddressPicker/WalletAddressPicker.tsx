@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Account } from '@/background/service/preference';
 import { useAccounts } from '@/ui/hooks/useAccounts';
-import { AddressPicker } from './AddressPicker';
+import { AddressPicker } from './index';
 import { AddressRow, isPinned, walletBalance } from './AddressRow';
 
 /** All visible wallet accounts, in wallet order. The caller owns the switch. */

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { Chain } from '@/types/chain';
 import { findChain } from '@/utils/chain';
 import IconChevron from 'ui/assets/terminal/nav-chevron.svg';
-import { NetworkDialog } from './NetworkDialog';
+import { NetworkDialog } from './index';
 
 export function NetworkSwitcher({
   chainEnum,

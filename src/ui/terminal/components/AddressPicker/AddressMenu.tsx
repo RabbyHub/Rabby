@@ -5,7 +5,7 @@ import type { Account } from '@/background/service/preference';
 import { useAccounts } from '@/ui/hooks/useAccounts';
 import { ellipsis } from '@/ui/utils/address';
 import { isSameAccount } from '@/utils/account';
-import { AccountIcon } from './AccountLabel';
+import { AccountIcon } from '../AccountLabel';
 import IconChevron from 'ui/assets/terminal/nav-chevron.svg';
 import { AddressRow, isPinned, walletBalance } from './AddressRow';
 

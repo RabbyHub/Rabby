@@ -1,5 +1,5 @@
 import React from 'react';
-import { InfoTooltip } from './InfoTooltip';
+import { InfoTooltip } from '../InfoTooltip';
 import IconChevron from 'ui/assets/terminal/nav-chevron.svg';
 
 export function PickerField({

@@ -1,20 +1,23 @@
-# 终端地址选择弹窗
+# 终端地址选择组件
+
+基础弹窗从目录入口导入。钱包弹窗和下拉菜单从各自的文件导入，按需加载钱包状态。
 
 | 使用场景                     | 组件                                             | 地址来源                                                                                |
 | ---------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------- |
 | 从钱包的全部可见账户中选择   | [WalletAddressPicker](./WalletAddressPicker.tsx) | 打开时调用 `fetchAllAccounts()` 刷新，沿用 `useAccounts()` 的排序、置顶、复制和余额展示 |
-| 仅允许选择符合业务条件的地址 | [AddressPicker](./AddressPicker.tsx)             | 调用方提供排好序的 `options`，可在每行右侧显示限额等信息                                |
+| 仅允许选择符合业务条件的地址 | [AddressPicker](./index.tsx)                     | 调用方提供排好序的 `options`，可在每行右侧显示限额等信息                                |
+| 在触发按钮下展开地址菜单     | [AddressMenu](./AddressMenu.tsx)                 | 默认使用钱包列表，也可通过 `menu` 传入独立列表和余额                                    |
 
-两个组件共用搜索、选中态和弹窗动效。页面控制弹窗的挂载和卸载。选择后，组件返回完整的 `Account`，由页面决定是否切换钱包、更新表单或请求确认。
+两个弹窗共用搜索、选中态和弹窗动效。页面控制弹窗的挂载和卸载。选择后，组件返回完整的 `Account`，由页面决定是否切换钱包、更新表单或请求确认。
 
 ## 从钱包选择地址
 
-[Connected Dapps](../pages/More/ConnectedSites/index.tsx) 用当前 Dapp 生效的账户作为 `value`。只有打开「为每个 Dapp 单独切换地址」后才展示选择入口。页面在切换前检查连接和钱包状态。
+[Connected Dapps](../../pages/More/ConnectedSites/index.tsx) 用当前 Dapp 生效的账户作为 `value`。只有打开「为每个 Dapp 单独切换地址」后才展示选择入口。页面在切换前检查连接和钱包状态。
 
 ```tsx
 import { useState } from 'react';
 import { isSameAccount } from '@/utils/account';
-import { WalletAddressPicker } from '@/ui/terminal/components/WalletAddressPicker';
+import { WalletAddressPicker } from '@/ui/terminal/components/AddressPicker/WalletAddressPicker';
 
 // 在页面组件内
 const [addressOpen, setAddressOpen] = useState(false);
@@ -56,7 +59,7 @@ return perSite ? (
 
 ## 从业务列表选择地址
 
-[Gas Account 提现](../pages/More/GasAccount/Withdraw.tsx) 先匹配本地账户，过滤无额度的接收地址，再按可提现额度降序排列。只有更换接收地址时才重置网络。
+[Gas Account 提现](../../pages/More/GasAccount/Withdraw.tsx) 先匹配本地账户，过滤无额度的接收地址，再按可提现额度降序排列。只有更换接收地址时才重置网络。
 
 ```tsx
 import { AddressPicker } from '@/ui/terminal/components/AddressPicker';
@@ -92,7 +95,19 @@ const addressPicker = picker === 'address' && (
 | `onSelect`   | `(account: Account) => void`                           | 用户选中一行后执行，点击当前行也会触发                   |
 | `renderRow?` | `({ account, selected, onSelect }) => React.ReactNode` | 替换整行，传入后由自定义行负责展示所有内容               |
 
-## 交互与接入注意事项
+## 在按钮下展开菜单
+
+[终端顶部地址切换](../../layout/AddressSwitcher.tsx) 使用钱包列表。传入当前账户和回调，组件自行管理菜单的展开和关闭。
+
+```tsx
+import { AddressMenu } from '@/ui/terminal/components/AddressPicker/AddressMenu';
+
+<AddressMenu account={currentAccount} onSelect={switchTo} disabled={busy} />;
+```
+
+[Gas Account 切换](../../pages/More/GasAccount/AccountSwitcher.tsx) 使用 `menu` 传入独立列表。每行的 `account` 是登录账户，`balance` 是页面格式化后的 Gas 余额。页面通过 `onOpen` 刷新列表，并提供 `label`、`balanceLabel`、`triggerFallback` 三个文案。
+
+## 弹窗交互与接入注意事项
 
 - 打开时聚焦搜索框。搜索匹配地址和备注（`alianName`），忽略关键词首尾空格和大小写。选中态通过 `isSameAccount` 比对地址、`type` 和 `brandName`。
 - 用 ↑ / ↓ 移动焦点，按 Enter 选中聚焦的行。选择后先完成关闭动画，再依次调用 `onClose` 和 `onSelect`。按 Esc、点击遮罩或关闭按钮只触发 `onClose`。

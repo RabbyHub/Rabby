@@ -1,8 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWalletStatusStore } from '@/ui/state/walletStatus';
-import { AddressMenu } from '../../components/AddressMenu';
-import { NetworkSwitcher } from '../../components/NetworkSwitcher';
+import { AddressMenu } from '../../components/AddressPicker/AddressMenu';
+import { NetworkSwitcher } from '../../components/NetworkDialog/NetworkSwitcher';
 import { Dapp } from './catalog';
 import { useDappSite } from './useDappSite';
 

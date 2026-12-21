@@ -2,12 +2,12 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Account } from '@/background/service/preference';
 import { isSameAccount } from '@/utils/account';
-import { AccountLabel } from './AccountLabel';
+import { AccountLabel } from '../AccountLabel';
 import {
   SelectorDialog,
   SelectorOption,
   SelectorStatus,
-} from './SelectorDialog';
+} from '../SelectorDialog';
 
 type AddressOption = {
   account: Account;

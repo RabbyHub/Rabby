@@ -8,7 +8,7 @@ import { isSameAddress, splitNumberByStep } from '@/ui/utils';
 import { ellipsis } from '@/ui/utils/address';
 import { cn } from '@/ui/utils/cn';
 import { RcIconPinCC, RcIconPinFillCC } from 'ui/assets/terminal';
-import { AccountIcon } from './AccountLabel';
+import { AccountIcon } from '../AccountLabel';
 import type { useAccounts } from '@/ui/hooks/useAccounts';
 
 export const walletBalance = (account: Account) =>
