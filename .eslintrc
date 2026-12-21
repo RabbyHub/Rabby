@@ -1,7 +1,13 @@
 {
   "root": true,
   "parser": "@typescript-eslint/parser",
-  "plugins": ["@typescript-eslint", "react", "react-hooks", "unused-imports"],
+  "plugins": [
+    "@typescript-eslint",
+    "react",
+    "react-hooks",
+    "unused-imports",
+    "import"
+  ],
   "extends": [
     "eslint:recommended",
     "plugin:@typescript-eslint/recommended",
@@ -18,6 +24,13 @@
     "@typescript-eslint/no-non-null-assertion": "off",
     "@typescript-eslint/no-unused-vars": "off",
     "unused-imports/no-unused-imports": "error",
+    "import/no-extraneous-dependencies": [
+      "error",
+      {
+        "devDependencies": ["**/*.test.*", "**/*.spec.*"],
+        "includeTypes": true
+      }
+    ],
     "react-you-might-not-need-an-effect/no-event-handler": "off",
     "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": "off",
     "react-you-might-not-need-an-effect/no-chain-state-updates": "off",

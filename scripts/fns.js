@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const readdir = require('fs-readdir-recursive');
 const archiver = require('archiver');
-const chalk = require('chalk');
+const { styleText } = require('util');
 
 /**
  * 
@@ -73,7 +73,7 @@ async function createConsistentZip(
         zipPath: itemZipPath,
         // filePath: itemPath,
       });
-      // console.log(`\twill add ${chalk.green(itemZipPath)} \t\t ${chalk.yellow`(atime|mtime: ${gitUTC0Time})`}`);
+      // console.log(`\twill add ${styleText('green', itemZipPath)} \t\t ${styleText('yellow', `(atime|mtime: ${gitUTC0Time})`)}`);
       archive.append(fileStream, { name: itemZipPath, date: gitUTC0Time });
     }
   }
@@ -115,5 +115,5 @@ async function get_md5_file(filepath) {
 createConsistentZip(srcDir, destZip, gitUTC0Time, isMV3)
   .then(async (result) => {
     const md5Value = await get_md5_file(destZip);
-    console.log(`[fns] ZIP file created at ${destZip} (md5: ${chalk.yellow(md5Value)}, size: ${chalk.yellow(result.totalBytes)} bytes)`);
+    console.log(`[fns] ZIP file created at ${destZip} (md5: ${styleText('yellow', md5Value)}, size: ${styleText('yellow', String(result.totalBytes))} bytes)`);
   });

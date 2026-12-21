@@ -1,3 +1,6 @@
+// antd's own copy, the one patches/@rc-component+trigger+3.10.1.patch changes.
+// A version declared here could be installed apart from antd's.
+// eslint-disable-next-line import/no-extraneous-dependencies
 import '@rc-component/trigger';
 
 declare module '@rc-component/trigger/es/interface' {
