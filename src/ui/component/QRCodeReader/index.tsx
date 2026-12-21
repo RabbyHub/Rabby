@@ -46,22 +46,28 @@ const QRCodeReader = ({
     checkCameraPermission();
   });
   useEffect(() => {
-    const videoElem = document.getElementById('video');
+    const videoElem = videoEl.current!;
+    // The camera can open after the reader unmounts, e.g. when its page
+    // navigates away; nothing may reach the page after that.
+    let unmounted = false;
     const canplayListener = () => {
       setCanplay(true);
     };
-    videoElem!.addEventListener('canplay', canplayListener);
+    videoElem.addEventListener('canplay', canplayListener);
     const promise = codeReader.decodeFromVideoDevice(
       undefined,
-      'video',
+      videoElem,
       (result) => {
-        if (result) {
+        if (result && !unmounted) {
           onSuccess(result.getText());
         }
       }
     );
 
     promise.catch((e) => {
+      if (unmounted) {
+        return;
+      }
       message.error(
         e?.name === 'NotAllowedError'
           ? 'Please Enable camera permissions. Then scan the QR code on your device using this camera view.'
@@ -70,7 +76,8 @@ const QRCodeReader = ({
     });
 
     return () => {
-      videoElem!.removeEventListener('canplay', canplayListener);
+      unmounted = true;
+      videoElem.removeEventListener('canplay', canplayListener);
       promise
         .then((controls) => {
           if (controls) {
@@ -83,7 +90,6 @@ const QRCodeReader = ({
 
   return (
     <video
-      id="video"
       style={{
         display: canplay ? 'block' : 'none',
         width: `${width}px`,

@@ -1,6 +1,6 @@
 import { NFTApproval, TokenItem } from '@/background/service/openapi';
 import { TokenWithChain } from '@/ui/component';
-import { Alert, Button, Modal, Tooltip } from 'antd';
+import { Button, Modal, Tooltip } from 'antd';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApprovalContractItem } from './ApprovalContractItem';
@@ -9,27 +9,17 @@ import { ReactComponent as RcIconCheckboxChecked } from '../icons/check-checked.
 import { ReactComponent as RcIconCheckboxUnchecked } from '../icons/check-unchecked.svg';
 import { formatNumber } from '@/ui/utils';
 import clsx from 'clsx';
-import { IconWithChain } from '@/ui/component/TokenWithChain';
-import IconUnknown from 'ui/assets/icon-unknown-1.svg';
-import { InfoCircleOutlined } from '@ant-design/icons';
 import { ApprovalSpenderItemToBeRevoked } from '@/utils/approve';
-import { ApprovalItem, getSpenderApprovalAmount } from '@/utils/approval';
+import { ContractApprovalItem } from '@/utils/approval';
 import { cn } from '@/ui/utils/cn';
-import ApprovalsNameAndAddr from './NameAndAddr';
-import {
-  decodeRevokeItem,
-  encodeRevokeItem,
-  isSameRevokeItem,
-  maybeNFTLikeItem,
-  openScanLinkFromChainItem,
-  toRevokeItem,
-} from '../utils';
+import { decodeRevokeItem, encodeRevokeItem, isSameRevokeItem } from '../utils';
+import { openScanLinkFromChainItem } from '@/ui/utils/approvals/scanLink';
+import { toRevokeItem } from '@/ui/utils/approvals/approvalItem';
+import { getContractListItemInfo } from '@/ui/utils/approvals/contractListItem';
 import { findChainByServerID } from '@/utils/chain';
-import { Chain } from '@/types/chain';
 
 import { ReactComponent as RcIconClose } from 'ui/assets/swap/modal-close.svg';
 import { ReactComponent as RcIconExternal } from '../icons/icon-share-cc.svg';
-import { ensureSuffix } from '@/utils/string';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { NFTItemBadge, Permit2Badge } from './Badges';
 import { getTokenSymbol } from '@/ui/utils/token';
@@ -115,23 +105,13 @@ function ApprovalAmountInfo({
 }
 
 export const RevokeApprovalModal = (props: {
-  item?: ApprovalItem;
+  item?: ContractApprovalItem;
   visible: boolean;
   onClose: () => void;
-  className?: string;
   revokeList?: ApprovalSpenderItemToBeRevoked[];
   onConfirm: (items: ApprovalSpenderItemToBeRevoked[]) => void;
-  isDesktop?: boolean;
 }) => {
-  const {
-    item,
-    visible,
-    onClose,
-    className,
-    revokeList,
-    onConfirm,
-    isDesktop,
-  } = props;
+  const { item, visible, onClose, revokeList, onConfirm } = props;
   const { t } = useTranslation();
 
   const [selectedSet, setSelectedSet] = useState<Set<string>>(
@@ -191,206 +171,43 @@ export const RevokeApprovalModal = (props: {
     }
   }, [isSelectedAll, item]);
 
-  const subTitle = useMemo(() => {
-    if (item?.type === 'contract') {
-      // return 'Approved Token and NFT';
-      return t('page.approvals.RevokeApprovalModal.subTitleTokenAndNFT');
-    }
-    // return 'Approved to the following Contracts';
-    return t('page.approvals.RevokeApprovalModal.subTitleContract');
-  }, [item?.type, t]);
-
   const displayList = useMemo(() => {
     if (!item) return null;
-    if (item?.type === 'contract') {
-      return item?.list.map((spenderHost, index) => {
-        const isLastOne = index === item.list.length - 1;
-        const chainItem = findChainByServerID(spenderHost.chain);
-
-        const maybeContractForNFT = maybeNFTLikeItem(spenderHost);
-
-        const itemName = !maybeContractForNFT
-          ? getTokenSymbol(spenderHost)
-          : 'inner_id' in spenderHost
-          ? ensureSuffix(
-              spenderHost.contract_name || 'Unknown',
-              ` #${spenderHost.inner_id}`
-            )
-          : spenderHost.contract_name || 'Unknown';
-        /**
-         * @description
-         * 1. In general, the items from [host].spenders/[host].spender have same properties about nft/nft-collection/amounts, so we just need to check the first of them
-         * 2. It must not be non-token type contract
-         */
-        const associatedSpender =
-          '$indexderSpender' in spenderHost
-            ? spenderHost.$indexderSpender
-            : null;
-
-        const spenderValues = associatedSpender
-          ? getSpenderApprovalAmount(associatedSpender)
-          : null;
-
-        const revokeItem = toRevokeItem(item, spenderHost, true);
-        if (!revokeItem && appIsDebugPkg) {
-          console.warn('Revoke item is not found', item, spenderHost);
-        }
-        const revokeKey = !revokeItem ? '' : encodeRevokeItem(revokeItem);
-        const isSelected = !revokeKey ? false : selectedSet.has(revokeKey);
-
-        /**
-         * you should find the contract spender from [host].spenders for `permit2_id`
-         */
-
-        return (
-          <div
-            key={index}
-            className={clsx(
-              'relative px-[16px] h-[56px] bg-r-neutral-card1 cursor-pointer border border-transparent  hover:border-rabby-blue-default  hover:bg-r-blue-light1/10 hover:rounded-[6px] hover:z-10',
-              isLastOne && 'rounded-b-[6px]',
-              'first:mt-0 first:rounded-t-[6px] dark:hover:bg-r-blue-light1'
-            )}
-            onClick={(e) => {
-              if ((e.target as HTMLElement)?.id !== 'copyIcon') {
-                setSelectedSet((prev) => {
-                  if (isSelected) {
-                    prev.delete(revokeKey);
-                  } else {
-                    prev.add(revokeKey);
-                  }
-                  return new Set([...prev]);
-                });
-              }
-            }}
-          >
-            <div
-              className={clsx(
-                'flex justify-between items-center h-[100%]',
-                !isLastOne &&
-                  'border-b-rabby-neutral-line border-b-[0.5px] border-b-solid'
-              )}
-            >
-              {'logo_url' in spenderHost ? (
-                <TokenWithChain
-                  width="24px"
-                  height="24px"
-                  hideChainIcon
-                  token={(spenderHost as unknown) as TokenItem}
-                />
-              ) : (
-                <NFTAvatar
-                  className="w-[24px] h-[24px]"
-                  type={(spenderHost as NFTApproval)?.content_type || 'image'}
-                  content={
-                    (spenderHost as NFTApproval)?.content ||
-                    (spenderHost as any)?.collection?.logo_url
-                  }
-                  thumbnail
-                  // chain={(spenderHost as NFTApproval)?.chain}
-                  unknown={IconUnknownNFT}
-                />
-              )}
-              {'spender' in spenderHost ? (
-                <div className="flex flex-col ml-[8px]">
-                  <div className="text-13 text-r-neutral-title1 font-medium leading-[15px] inline-flex items-center justify-start">
-                    <span className="inline-block whitespace-nowrap max-w-[180px] overflow-hidden text-ellipsis">
-                      {itemName}
-                    </span>
-
-                    {maybeContractForNFT && (
-                      <ThemeIcon
-                        onClick={(evt) => {
-                          evt.stopPropagation();
-                          openScanLinkFromChainItem(
-                            chainItem?.scanLink,
-                            spenderHost.spender.id
-                          );
-                        }}
-                        src={RcIconExternal}
-                        className={clsx(
-                          'w-[12px] h-[12px] ml-6 cursor-pointer shrink-0'
-                        )}
-                      />
-                    )}
-                  </div>
-                  <NFTItemBadge
-                    className="mt-2"
-                    contractListItem={spenderHost}
-                  />
-                </div>
-              ) : (
-                <div className="ml-[8px] text-13 text-r-neutral-title1 font-medium leading-[15px]">
-                  {getTokenSymbol(spenderHost)}
-                </div>
-              )}
-              {associatedSpender?.permit2_id && (
-                <Permit2Badge
-                  className="ml-[9px]"
-                  contractSpender={associatedSpender}
-                />
-              )}
-
-              <div className="ml-auto flex items-center justify-between shrink-0">
-                <ApprovalAmountInfo
-                  className="mr-[8px]"
-                  {...(spenderValues
-                    ? {
-                        amountValue: spenderValues.displayAmountText,
-                        balanceNumText: spenderValues.balanceNumText,
-                        balanceUnitText: spenderValues.balanceUnitText,
-                        minWidthLimit: spenderValues.isCollectionHasNFTs,
-                      }
-                    : {
-                        amountValue:
-                          'amount' in spenderHost ? spenderHost.amount : '',
-                        balanceNumText: '',
-                        balanceUnitText: '',
-                      })}
-                />
-                <ThemeIcon
-                  src={
-                    isSelected ? RcIconCheckboxChecked : RcIconCheckboxUnchecked
-                  }
-                  className="icon icon-checked w-[20px] h-[20px]"
-                />
-              </div>
-            </div>
-          </div>
-        );
-      });
-    }
-
-    // in fact, it's impossible to reach here because all items passed to this components are contract
-    return item?.list.map((spender, index) => {
-      const risky = ['danger', 'warning'].includes(spender.risk_level);
-      const chainItem = findChainByServerID(spender.chain as Chain['serverId']);
-
-      const fullName =
-        spender.type === 'nft' && spender.nftToken
-          ? ensureSuffix(
-              spender.name || 'Unknown',
-              ` #${spender.nftToken.inner_id}`
-            )
-          : spender.name || 'Unknown';
-
-      const spendValues = spender ? getSpenderApprovalAmount(spender) : null;
+    return item?.list.map((spenderHost, index) => {
       const isLastOne = index === item.list.length - 1;
-      const revokeItem = toRevokeItem(item, spender, true);
-      const revokeKey = revokeItem ? encodeRevokeItem(revokeItem) : '';
+      const chainItem = findChainByServerID(spenderHost.chain);
+
+      const {
+        isNFTLike,
+        itemName,
+        associatedSpender,
+        spenderValues,
+        nftImageURL,
+      } = getContractListItemInfo(spenderHost);
+
+      const revokeItem = toRevokeItem(item, spenderHost, true);
+      if (!revokeItem && appIsDebugPkg) {
+        console.warn('Revoke item is not found', item, spenderHost);
+      }
+      const revokeKey = !revokeItem ? '' : encodeRevokeItem(revokeItem);
+      const isSelected = !revokeKey ? false : selectedSet.has(revokeKey);
+
+      /**
+       * you should find the contract spender from [host].spenders for `permit2_id`
+       */
 
       return (
         <div
-          key={spender.id}
+          key={index}
           className={clsx(
-            'relative px-[16px] bg-r-neutral-card1 cursor-pointer border border-transparent hover:border-rabby-blue-default  hover:bg-r-blue-light1/10 hover:rounded-[6px] hover:z-10',
+            'relative px-[16px] h-[56px] bg-r-neutral-card1 cursor-pointer border border-transparent  hover:border-rabby-blue-default  hover:bg-r-blue-light1/10 hover:rounded-[6px] hover:z-10',
             isLastOne && 'rounded-b-[6px]',
-            'first:rounded-t-[6px]',
-            !risky ? 'h-[51px] ' : 'flex-col pt-[13px]'
+            'first:mt-0 first:rounded-t-[6px] dark:hover:bg-r-blue-light1'
           )}
           onClick={(e) => {
             if ((e.target as HTMLElement)?.id !== 'copyIcon') {
               setSelectedSet((prev) => {
-                if (prev.has(revokeKey)) {
+                if (isSelected) {
                   prev.delete(revokeKey);
                 } else {
                   prev.add(revokeKey);
@@ -407,67 +224,84 @@ export const RevokeApprovalModal = (props: {
                 'border-b-rabby-neutral-line border-b-[0.5px] border-b-solid'
             )}
           >
-            <div className="flex w-full justify-between items-center">
-              <IconWithChain
-                width="16px"
-                height="16px"
+            {'logo_url' in spenderHost ? (
+              <TokenWithChain
+                width="24px"
+                height="24px"
                 hideChainIcon
-                iconUrl={chainItem?.logo || IconUnknown}
-                chainServerId={item.chain}
+                token={(spenderHost as unknown) as TokenItem}
               />
-              <div className="flex flex-col ml-[12px]">
-                <div className="text-13 text-r-neutral-title1 font-medium leading-[15px] mb-2">
-                  {fullName}
-                </div>
-                <ApprovalsNameAndAddr
-                  className="justify-start"
-                  addressClass="text-12 leading-[14px]"
-                  copyIconClass="w-[14px] h-[14px]"
-                  address={spender.id}
-                />
-              </div>
+            ) : (
+              <NFTAvatar
+                className="w-[24px] h-[24px]"
+                type={(spenderHost as NFTApproval)?.content_type || 'image'}
+                content={nftImageURL}
+                thumbnail
+                // chain={(spenderHost as NFTApproval)?.chain}
+                unknown={IconUnknownNFT}
+              />
+            )}
+            {'spender' in spenderHost ? (
+              <div className="flex flex-col ml-[8px]">
+                <div className="text-13 text-r-neutral-title1 font-medium leading-[15px] inline-flex items-center justify-start">
+                  <span className="inline-block whitespace-nowrap max-w-[180px] overflow-hidden text-ellipsis">
+                    {itemName}
+                  </span>
 
-              <div className="ml-auto flex justify-center items-center shrink-0">
-                {item.type === 'token' && spendValues && (
-                  <ApprovalAmountInfo
-                    amountValue={spendValues.displayAmountText}
-                    balanceNumText={spendValues.balanceNumText}
-                    balanceUnitText={spendValues.balanceUnitText}
-                    minWidthLimit={false}
-                  />
-                )}
-                <ThemeIcon
-                  src={
-                    selectedSet.has(revokeKey)
-                      ? RcIconCheckboxChecked
-                      : RcIconCheckboxUnchecked
-                  }
-                  className="icon icon-checked"
-                />
-              </div>
-            </div>
-            {risky && (
-              <div className="pt-[8px] pb-[16px]">
-                <Alert
-                  className={clsx(
-                    'rounded-[4px] px-[8px] py-[3px]',
-                    spender.risk_level === 'danger'
-                      ? 'bg-r-red-default'
-                      : 'bg-r-orange-default'
+                  {isNFTLike && (
+                    <ThemeIcon
+                      onClick={(evt) => {
+                        evt.stopPropagation();
+                        openScanLinkFromChainItem(
+                          chainItem?.scanLink,
+                          spenderHost.spender.id
+                        );
+                      }}
+                      src={RcIconExternal}
+                      className={clsx(
+                        'w-[12px] h-[12px] ml-6 cursor-pointer shrink-0'
+                      )}
+                    />
                   )}
-                  icon={
-                    <InfoCircleOutlined className="text-white pt-[4px] self-start" />
-                  }
-                  banner
-                  title={
-                    <span className="text-12 text-white">
-                      {spender.risk_alert}
-                    </span>
-                  }
-                  type={'error'}
-                />
+                </div>
+                <NFTItemBadge className="mt-2" contractListItem={spenderHost} />
+              </div>
+            ) : (
+              <div className="ml-[8px] text-13 text-r-neutral-title1 font-medium leading-[15px]">
+                {getTokenSymbol(spenderHost)}
               </div>
             )}
+            {associatedSpender?.permit2_id && (
+              <Permit2Badge
+                className="ml-[9px]"
+                contractSpender={associatedSpender}
+              />
+            )}
+
+            <div className="ml-auto flex items-center justify-between shrink-0">
+              <ApprovalAmountInfo
+                className="mr-[8px]"
+                {...(spenderValues
+                  ? {
+                      amountValue: spenderValues.displayAmountText,
+                      balanceNumText: spenderValues.balanceNumText,
+                      balanceUnitText: spenderValues.balanceUnitText,
+                      minWidthLimit: spenderValues.isCollectionHasNFTs,
+                    }
+                  : {
+                      amountValue:
+                        'amount' in spenderHost ? spenderHost.amount : '',
+                      balanceNumText: '',
+                      balanceUnitText: '',
+                    })}
+              />
+              <ThemeIcon
+                src={
+                  isSelected ? RcIconCheckboxChecked : RcIconCheckboxUnchecked
+                }
+                className="icon icon-checked w-[20px] h-[20px]"
+              />
+            </div>
           </div>
         </div>
       );
@@ -502,8 +336,7 @@ export const RevokeApprovalModal = (props: {
       onCancel={onClose}
       className={cn(
         styles.modalStyled,
-        'revoke-approval-modal modal-support-darkmode',
-        className
+        'revoke-approval-modal modal-support-darkmode'
       )}
       classNames={{
         header: cn('revoke-approval-modal-header', styles.header),
@@ -515,12 +348,6 @@ export const RevokeApprovalModal = (props: {
           height: '640px',
           maxHeight: '640px',
         },
-        mask: isDesktop
-          ? {
-              background: 'rgba(0, 0, 0, 0.30)',
-              backdropFilter: 'blur(8px)',
-            }
-          : undefined,
       }}
       destroyOnHidden
       footer={null}
@@ -533,7 +360,9 @@ export const RevokeApprovalModal = (props: {
         </div>
 
         <section className="mb-[6px] flex justify-between items-center shrink-0">
-          <span className="text-12 text-r-neutral-title1">{subTitle}</span>
+          <span className="text-12 text-r-neutral-title1">
+            {t('page.approvals.RevokeApprovalModal.subTitleTokenAndNFT')}
+          </span>
           <div
             className={clsx(
               isSelectedAll ? 'w-[80px]' : 'w-[67px]',

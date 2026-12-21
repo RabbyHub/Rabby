@@ -2,7 +2,7 @@ import { useSidebarGasBalance } from '../pages/More/GasAccount/balance';
 import { formatUsdValue } from '@/ui/utils/number';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { NavLink } from 'react-router-dom';
+import { NavLink } from 'react-router';
 import { cn } from '@/ui/utils/cn';
 import { GAS_ACCOUNT_PATH, MORE_GROUPS, MoreIconTone } from '../routes';
 

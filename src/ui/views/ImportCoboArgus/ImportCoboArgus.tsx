@@ -8,7 +8,7 @@ import { Header } from './Header';
 import { bindApproval, useApproval, useWallet } from '@/ui/utils';
 import { isAddress } from 'viem';
 import { SelectAddressPopup } from './SelectAddressPopup';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { findChainByID, findChainByEnum } from '@/utils/chain';
 import { useRepeatImportConfirm } from '@/ui/utils/useRepeatImportConfirm';
@@ -22,11 +22,11 @@ export const ImportCoboArgus: React.FC<{
   onBack?(): void;
   onNavigate?(type: string, state?: Record<string, any>): void;
 }> = ({ isInModal, onBack, onNavigate }) => {
-  const { state } = useLocation<{
+  const state = useLocation().state as {
     address: string;
     chainId: number | string;
     approvalId?: string;
-  }>();
+  };
   const { t } = useTranslation();
   const [selectedChain, setSelectedChain] = React.useState<
     CHAINS_ENUM | string
@@ -37,7 +37,6 @@ export const ImportCoboArgus: React.FC<{
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const [safeAddress, setSafeAddress] = React.useState<string>('');
   const wallet = useWallet();
-  const history = useHistory();
   const [hasImportError, setHasImportError] = React.useState<boolean>(false);
   const { show, contextHolder } = useRepeatImportConfirm();
   // A manual pick also carries state.approvalId; only hide back when a prefill actually drove us here.

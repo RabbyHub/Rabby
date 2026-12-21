@@ -3,7 +3,8 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from '@/ui/query';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HashRouter, Redirect, Route, Switch } from 'react-router-dom';
+import { HashRouter, Navigate, Outlet, Route, Routes } from 'react-router';
+import { routerWindow } from '../router/routerWindow';
 import { WalletController, WalletProvider } from '../utils/WalletContext';
 import { wallet } from '../wallet';
 import { PagePlaceholder } from './components/PagePlaceholder';
@@ -17,8 +18,8 @@ import {
   MORE_PATH,
   MORE_PAGES,
   PRIMARY_NAV,
-  TerminalPage,
 } from './routes';
+import type { TerminalPage, TerminalSection } from './routes';
 import { TerminalAntdProvider } from './style/AntdProvider';
 
 /** A route's page, or a placeholder while the page is not built. */
@@ -38,16 +39,46 @@ const RoutePage = ({ page }: { page: TerminalPage }) => {
   );
 };
 
-/** One of the given pages by path; any other path opens the first. */
-const PageSwitch = ({ pages }: { pages: TerminalPage[] }) => (
-  <Switch>
-    {pages.map((page) => (
-      <Route key={page.path} path={page.path}>
-        <RoutePage page={page} />
-      </Route>
-    ))}
-    <Redirect to={pages[0].path} />
-  </Switch>
+/**
+ * Routes for the given pages, to nest under their section's route. A page
+ * also takes the paths under its own (`/trade/swap/...`). The section's own
+ * path and any other path in it open the first page; the section's path
+ * needs an index route, since it outranks the `*` route.
+ */
+const pageRoutes = (pages: TerminalPage[]) => {
+  const toFirst = <Navigate to={pages[0].path} replace />;
+  return [
+    ...pages.map((page) => (
+      <Route
+        key={page.path}
+        path={`${page.path}/*`}
+        element={<RoutePage page={page} />}
+      />
+    )),
+    <Route key="index" index element={toFirst} />,
+    <Route key="*" path="*" element={toFirst} />,
+  ];
+};
+
+/** A section with tabs: its tab row, then the open tab's page. */
+const TabsLayout = ({
+  tabs,
+}: {
+  tabs: NonNullable<TerminalSection['tabs']>;
+}) => (
+  <PageContainer className="pt-12 pb-24">
+    <SectionTabs labelKey={tabs.labelKey} pages={tabs.pages} />
+    <Outlet />
+  </PageContainer>
+);
+
+const MoreLayout = () => (
+  <PageContainer className="grid grid-cols-[clamp(214px,22%,286px)_minmax(0,1fr)] items-start gap-[18px] py-24 max-[760px]:grid-cols-1">
+    <GasAccountRefreshIdProvider>
+      <MoreSidebar />
+      <Outlet />
+    </GasAccountRefreshIdProvider>
+  </PageContainer>
 );
 
 // The proxy's `openapi` is typed as the service class, which the provider's
@@ -58,39 +89,46 @@ export const App = () => (
   <TerminalAntdProvider>
     <QueryClientProvider client={queryClient}>
       <WalletProvider wallet={walletController}>
-        <HashRouter>
+        {/* As in the popup, location state stays in memory, out of
+            window.history, which the browser can save with the session. */}
+        <HashRouter window={routerWindow}>
           <TerminalLayout>
-            <Switch>
-              {PRIMARY_NAV.map((section) => (
-                <Route key={section.path} path={section.path}>
-                  {section.tabs ? (
-                    <PageContainer className="pt-12 pb-24">
-                      <SectionTabs
-                        labelKey={section.tabs.labelKey}
-                        pages={section.tabs.pages}
-                      />
-                      <PageSwitch pages={section.tabs.pages} />
-                    </PageContainer>
-                  ) : (
-                    // A single page fills the window's height, so its rows
-                    // can size to it.
-                    <PageContainer className="flex min-h-full flex-col py-20">
-                      <RoutePage page={section} />
-                    </PageContainer>
-                  )}
-                </Route>
-              ))}
-              <Redirect exact from="/more/gas-top-up" to={GAS_ACCOUNT_PATH} />
-              <Route path={MORE_PATH}>
-                <PageContainer className="grid grid-cols-[clamp(214px,22%,286px)_minmax(0,1fr)] items-start gap-[18px] py-24 max-[760px]:grid-cols-1">
-                  <GasAccountRefreshIdProvider>
-                    <MoreSidebar />
-                    <PageSwitch pages={MORE_PAGES} />
-                  </GasAccountRefreshIdProvider>
-                </PageContainer>
+            <Routes>
+              {PRIMARY_NAV.map((section) =>
+                section.tabs ? (
+                  <Route
+                    key={section.path}
+                    path={section.path}
+                    element={<TabsLayout tabs={section.tabs} />}
+                  >
+                    {pageRoutes(section.tabs.pages)}
+                  </Route>
+                ) : (
+                  <Route
+                    key={section.path}
+                    path={`${section.path}/*`}
+                    element={
+                      // A single page fills the window's height, so its rows
+                      // can size to it.
+                      <PageContainer className="flex min-h-full flex-col py-20">
+                        <RoutePage page={section} />
+                      </PageContainer>
+                    }
+                  />
+                )
+              )}
+              <Route
+                path="/more/gas-top-up"
+                element={<Navigate to={GAS_ACCOUNT_PATH} replace />}
+              />
+              <Route path={MORE_PATH} element={<MoreLayout />}>
+                {pageRoutes(MORE_PAGES)}
               </Route>
-              <Redirect to={DEFAULT_PATH} />
-            </Switch>
+              <Route
+                path="*"
+                element={<Navigate to={DEFAULT_PATH} replace />}
+              />
+            </Routes>
           </TerminalLayout>
         </HashRouter>
       </WalletProvider>

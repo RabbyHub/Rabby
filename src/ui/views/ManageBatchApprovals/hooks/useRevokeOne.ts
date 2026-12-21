@@ -7,6 +7,7 @@ import { useWallet } from '@/ui/utils';
 import { waitForTxCompleted } from '@/ui/utils/transaction';
 import { ApprovalSpenderItemToBeRevoked } from '@/utils/approve';
 import { buildTx } from './useBatchRevokeTask';
+import { REVOKE_GA } from '@/utils/preExecScope';
 
 export const useRevokeOne = ({
   account,
@@ -16,7 +17,7 @@ export const useRevokeOne = ({
   chainServerId?: string;
 }) => {
   const wallet = useWallet();
-  const { openDirect, prefetch, close: closeSign } = useMiniSigner({
+  const { openDirect, close: closeSign } = useMiniSigner({
     account: account!,
     chainServerId: chainServerId,
     autoResetGasStoreOnChainChange: true,
@@ -28,6 +29,7 @@ export const useRevokeOne = ({
       closeSign();
       const result = await openDirect({
         txs: [tx],
+        ga: REVOKE_GA,
         onPreExecChange(p) {
           console.log('pre exec change', p);
         },
@@ -52,6 +54,7 @@ export const useRevokeOne = ({
       return wallet.sendRequest({
         method: 'eth_sendTransaction',
         params: [tx],
+        $ctx: { ga: REVOKE_GA },
       });
     }
   });

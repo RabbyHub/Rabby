@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router';
 import { CHAINS_ENUM, ETH_USDT_CONTRACT, EVENTS } from '@/constant';
 import { useAsyncInitializeChainList } from '@/ui/hooks/useChain';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
@@ -26,7 +27,6 @@ import { getChainDefaultToken, tokenAmountBn } from '@/ui/utils/token';
 import BigNumber from 'bignumber.js';
 import { isNaN } from 'lodash';
 import { useBridgeSlippage } from './slippage';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import eventBus from '@/eventBus';
 import {
   bridgeQuoteScore,
@@ -809,7 +809,7 @@ export const useBridge = () => {
     };
   }, [clearExpiredTimer]);
 
-  const query = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [searchObj] = useState<{
     fromChain?: CHAINS_ENUM;
     fromChainServerId?: string;
@@ -822,7 +822,7 @@ export const useBridge = () => {
 
     chain?: string; // for from swap switch to bridge use from token
     payTokenId?: string; // for from swap switch to bridge
-  }>(query);
+  }>(() => Object.fromEntries(searchParams));
 
   useEffect(() => {
     let active = true;

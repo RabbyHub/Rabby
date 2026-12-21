@@ -4,6 +4,12 @@ import { runInNewContext } from 'vm';
 import ts from 'typescript';
 import BigNumber from 'bignumber.js';
 import { isEqual } from 'lodash';
+import { isTxGroupInScope } from '@/utils/preExecScope';
+import { findMaxGasTx } from '@/utils/tx';
+
+jest.mock('@/constant', () => ({
+  INTERNAL_REQUEST_ORIGIN: 'chrome-extension://rabby',
+}));
 
 // Run the real retry pipeline and gas editor without mounting unrelated wallet UI.
 function readCallbacks(file: string, names: string[]) {
@@ -42,8 +48,14 @@ const callbacks = {
     'getSimulationGas',
     'applySimulation',
     'handleGasChange',
+    'handleTxChange',
   ]),
-  ...readCallbacks('utils/transaction.ts', ['buildPreExecTxRequest']),
+  ...readCallbacks('utils/transaction.ts', [
+    'buildPreExecTxRequest',
+    'getPendingTxs',
+    'buildPendingTxList',
+    'resolve1559MaxPriorityFee',
+  ]),
 };
 
 function deferred<T>() {
@@ -69,6 +81,21 @@ const tx = {
   gas: '0x7530',
 };
 
+// A pending Rabby tx of the feature being signed (see `pendingTxScope`).
+function pendingGroup(nonce: number, source = 'swap') {
+  return {
+    chainId: tx.chainId,
+    nonce,
+    $ctx: { ga: { source } },
+    txs: [
+      {
+        rawTx: { ...tx, nonce: `0x${nonce.toString(16)}` },
+        site: { origin: 'chrome-extension://rabby' },
+      },
+    ],
+  };
+}
+
 function fixture() {
   const preExecTx = jest.fn().mockResolvedValue(success);
   const retry = {
@@ -76,7 +103,7 @@ function fixture() {
       tx,
       origin: 'dapp',
       address: tx.from,
-      pending_tx_list: [],
+      pending_tx_list: [] as { nonce: string }[],
       delegate_call: false,
     },
     prepareActions: jest.fn().mockResolvedValue(actions),
@@ -104,6 +131,7 @@ function fixture() {
     isCoboArugsAccount: false,
     checkTxValueInBalance: true,
     explainEpochRef: { current: 1 },
+    preparationGasReadyRef: { current: true },
     refreshedPreExecEpochRef: { current: undefined },
     txRevisionRef: { current: 0 },
     renderTxRevision: 0,
@@ -113,9 +141,12 @@ function fixture() {
     PRE_EXEC_RETRY_INTERVAL: 1000,
     getApproval: jest.fn().mockResolvedValue(approval),
     approvalId: approval.id,
-    getPendingTxs: jest.fn().mockResolvedValue([{ nonce: '0x5' }]),
+    pendingTxScope: 'swap',
+    isTxGroupInScope,
+    findMaxGasTx,
     wallet: {
       openapi: { preExecTx },
+      getTransactionHistory: jest.fn().mockResolvedValue({ pendings: [] }),
       getRecommendGas: jest
         .fn()
         .mockResolvedValue({ gasUsed: 35000, gas: 40000, needRatio: true }),
@@ -124,6 +155,9 @@ function fixture() {
       .fn()
       .mockResolvedValue({ gasLimit: '0xc350', recommendGasLimitRatio: 1.25 }),
     setGasUsed: jest.fn(),
+    setMaxPriorityFee: jest.fn(),
+    setIsReady: jest.fn(),
+    setUpdateId: jest.fn(),
     setTxDetail: jest.fn(),
     setPreprocessSuccess: jest.fn(),
     setRecommendGasLimit: jest.fn(),
@@ -183,6 +217,31 @@ test('applies a successful retry once and keeps the same nonce and fee', async (
   expect(context.invalidateSecurity).not.toHaveBeenCalled();
 });
 
+test('drops a completed transaction on the next retry even when the signing nonce stays the same', async () => {
+  const { context, preExecTx, retry, run } = fixture();
+  retry.request.pending_tx_list = [{ nonce: '0x3' }];
+  context.wallet.getTransactionHistory.mockResolvedValueOnce({
+    pendings: [pendingGroup(3)],
+  });
+  preExecTx.mockResolvedValueOnce({ pre_exec: { success: false } });
+
+  expect(await run()).toBe(false);
+  expect(preExecTx.mock.calls[0][0]).toMatchObject({
+    tx: { nonce: '0x4' },
+    pending_tx_list: [{ nonce: '0x3' }],
+  });
+
+  // The background watcher has since marked nonce 3 as completed.
+  expect(await run()).toBe(true);
+  expect(preExecTx.mock.calls[1][0]).toMatchObject({
+    tx: { nonce: '0x4' },
+    pending_tx_list: [],
+  });
+  expect(context.wallet.getTransactionHistory).toHaveBeenCalledTimes(2);
+  expect(context.wallet.getTransactionHistory).toHaveBeenCalledWith(tx.from);
+  expect(context.setRealNonce).not.toHaveBeenCalled();
+});
+
 test('invalidates old risk acknowledgements when simulated action inputs change', async () => {
   const { context, retry, run } = fixture();
   const updated = { type: 'single', actions: [{ ctx: { amount: 2 } }] };
@@ -191,6 +250,63 @@ test('invalidates old risk acknowledgements when simulated action inputs change'
   expect(context.invalidateSecurity).toHaveBeenCalledTimes(1);
   expect(context.setPreparedActions).toHaveBeenCalledWith(updated);
   expect(context.securityEngineCtx.current).toBe(updated.actions[0].ctx);
+});
+
+test('keeps edited fees and gas limit when pending history changes under the same nonce', async () => {
+  const { context, preExecTx, run, render } = fixture();
+  context.support1559 = true;
+  context.tx = { ...tx, gasPrice: undefined, data: '0x1234', value: '0xa' };
+  const started = deferred<void>();
+  const history = deferred<{ pendings: [] }>();
+  context.wallet.getTransactionHistory.mockImplementationOnce(() => {
+    started.resolve();
+    return history.promise;
+  });
+  const first = run();
+  await started.promise;
+  context.handleGasChange({
+    level: 'fast',
+    gasLimit: 65000,
+    price: 27,
+    maxPriorityFee: 3,
+    nonce: 4,
+  });
+  render();
+  history.resolve({ pendings: [] });
+  expect(await first).toBe(false);
+  expect(preExecTx).not.toHaveBeenCalled();
+
+  expect(await run()).toBe(true);
+  expect(preExecTx.mock.calls[0][0].tx).toMatchObject({
+    nonce: '0x4',
+    gas: '0xfde8',
+    maxFeePerGas: '0x1b',
+    maxPriorityFeePerGas: '0x3',
+    data: '0x1234',
+    value: '0xa',
+  });
+  expect(context.setTx).toHaveBeenCalledTimes(1);
+  expect(context.setGasLimit).toHaveBeenCalledTimes(1);
+  expect(context.setMaxPriorityFee).toHaveBeenCalledTimes(1);
+});
+
+test('a calldata edit invalidates a retry before its simulation can be applied', async () => {
+  const { context, preExecTx, run, render } = fixture();
+  const sent = deferred<void>();
+  const response = deferred<typeof success>();
+  preExecTx.mockImplementationOnce(() => {
+    sent.resolve();
+    return response.promise;
+  });
+  const first = run();
+  await sent.promise;
+  context.handleTxChange({ data: '0x1234' });
+  render();
+  response.resolve(success);
+  await first;
+  expect(context.tx.data).toBe('0x1234');
+  expect(context.setTxDetail).not.toHaveBeenCalled();
+  expect(context.setGasLimit).not.toHaveBeenCalled();
 });
 
 test('a late result cannot revert a confirmed nonce, gas limit or gas price edit', async () => {
@@ -217,6 +333,9 @@ test('a late result cannot revert a confirmed nonce, gas limit or gas price edit
   expect(await first).toBe(false);
   expect(context.setTxDetail).not.toHaveBeenCalled();
 
+  context.wallet.getTransactionHistory.mockResolvedValue({
+    pendings: [pendingGroup(5), pendingGroup(7)],
+  });
   expect(await run()).toBe(true);
   expect(preExecTx.mock.calls[1][0]).toMatchObject({
     tx: { nonce: '0x7', gas: '0xfde8', gasPrice: '0x1b' },
@@ -289,4 +408,26 @@ test('schedules one timer after a failed retry resolves and stops at success', a
   expect(preExecTx).toHaveBeenCalledTimes(2);
   expect(context.setTxDetail).toHaveBeenCalledTimes(1);
   expect(context.setTimeout).toHaveBeenCalledTimes(2);
+});
+
+test("a retry replays only the pending txs of the signing tx's feature", async () => {
+  const { context, preExecTx, run } = fixture();
+  context.wallet.getTransactionHistory.mockResolvedValue({
+    pendings: [pendingGroup(3), pendingGroup(2, 'sendToken')],
+  });
+  expect(await run()).toBe(true);
+  expect(preExecTx.mock.calls[0][0].pending_tx_list).toEqual([
+    expect.objectContaining({ nonce: '0x3' }),
+  ]);
+});
+
+test('a retry of a tx without a feature replays no pending tx', async () => {
+  const { context, preExecTx, run } = fixture();
+  context.pendingTxScope = null;
+  context.wallet.getTransactionHistory.mockResolvedValue({
+    pendings: [pendingGroup(3)],
+  });
+  expect(await run()).toBe(true);
+  expect(preExecTx.mock.calls[0][0].pending_tx_list).toEqual([]);
+  expect(context.wallet.getTransactionHistory).not.toHaveBeenCalled();
 });

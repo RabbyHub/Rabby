@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { NewUserImportOneKey } from '@/ui/views/NewUserImport/ImportOnekey';
 
 const mockUsb = jest.fn();
-const mockPush = jest.fn();
+const mockNavigate = jest.fn();
 const mockSetStore = jest.fn();
 const mockWallet = {
   authorizeOneKeyHIDPermission: jest.fn(),
@@ -29,8 +29,8 @@ jest.mock('@/ui/views/NewUserImport/hooks/useNewUserGuideStore', () => ({
     setStore: mockSetStore,
   }),
 }));
-jest.mock('react-router-dom', () => ({
-  useHistory: () => ({ push: mockPush }),
+jest.mock('react-router', () => ({
+  useNavigate: () => mockNavigate,
 }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -91,7 +91,7 @@ describe('OneKey first account import', () => {
       12
     );
     expect(mockSetStore).toHaveBeenCalledWith({ clearKeyringId: undefined });
-    expect(mockPush).toHaveBeenCalledWith(
+    expect(mockNavigate).toHaveBeenCalledWith(
       expect.objectContaining({ pathname: '/new-user/success' })
     );
     act(() => root.render(null));
@@ -121,6 +121,6 @@ describe('OneKey first account import', () => {
       finish([{ index: 1 }]);
     });
     expect(mockWallet.boot).not.toHaveBeenCalled();
-    expect(mockPush).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });
