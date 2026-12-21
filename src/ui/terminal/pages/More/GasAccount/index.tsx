@@ -24,19 +24,25 @@ import {
 } from '@/ui/views/GasAccount/hooks';
 import { GasAccountHistoryRefreshIdProvider } from '@/ui/views/GasAccount/hooks/context';
 import { AccountSwitcher } from './AccountSwitcher';
-import { Records } from './Records';
-import { Deposit } from './Deposit';
+import { ValuePlaceholder } from '../../../components/ValuePlaceholder';
+import { Records, PendingRecords } from './Records';
+import { Deposit, DepositForm } from './Deposit';
 import { Withdraw } from './Withdraw';
 import { useGasBalance } from './balance';
 
 export default function GasAccount() {
   const { t } = useTranslation();
-  const unlocked = useWalletStatusStore(
-    (s) => s.isInitialized && s.isBooted && s.isUnlocked
-  );
+  const initialized = useWalletStatusStore((s) => s.isInitialized);
+  const unlocked = useWalletStatusStore((s) => s.isBooted && s.isUnlocked);
   return (
     <section className="min-w-0 rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large p-24 font-term text-term-body-14 text-term-title-1">
-      {unlocked ? <AccountPage /> : t('page.terminal.gas.locked')}
+      {!initialized ? (
+        <GasLayout />
+      ) : unlocked ? (
+        <AccountPage />
+      ) : (
+        t('page.terminal.gas.locked')
+      )}
     </section>
   );
 }
@@ -80,7 +86,7 @@ function AccountPage() {
   }, [fetchAllAccounts]);
   if (failed) return <div role="alert">{t('global.failed')}</div>;
   if (!ready || (loadingAccounts && !allSortedAccountList.length))
-    return <div>{t('global.Loading')}</div>;
+    return <GasLayout />;
   // A valid Gas Account can outlive its local keyring. The payment wallet
   // is resolved independently from the selected token in Deposit.
   const signedIn = !!(sig && accountId);
@@ -177,10 +183,83 @@ function Workspace({
   };
   const actions = { busy, setBusy, onSuccess, canContinue };
   const withdrawable = info?.withdrawable_balance;
-  const displayedBalance = withdrawing ? withdrawable : balance;
+  return (
+    <GasLayout
+      withdrawing={withdrawing}
+      busy={busy}
+      onBack={() => setWithdrawSession(undefined)}
+      onWithdraw={() => setWithdrawSession({ sig })}
+      displayedBalance={withdrawing ? withdrawable : balance}
+      switcher={
+        <AccountSwitcher
+          account={account}
+          accountId={accountId}
+          balance={balance}
+          disabled={busy}
+          onSelect={login}
+        />
+      }
+      records={
+        sig ? (
+          <Records onRetry={refreshHistory} />
+        ) : (
+          <span className="text-term-text-foot">—</span>
+        )
+      }
+    >
+      {!sig && account ? (
+        <button
+          type="button"
+          disabled={busy}
+          className="min-h-[44px] w-full rounded-term-element bg-term-brand-default font-medium hover:opacity-90 disabled:bg-term-brand-disable"
+          onClick={() => login(account)}
+        >
+          {busy ? t('global.Loading') : t('page.terminal.gas.login')}
+        </button>
+      ) : withdrawing ? (
+        sig && accountId ? (
+          <Withdraw
+            address={accountId}
+            sig={sig}
+            balance={withdrawable}
+            {...actions}
+          />
+        ) : (
+          <span className="text-term-text-body">
+            {t('page.gasAccount.switchAccount')}
+          </span>
+        )
+      ) : (
+        <Deposit gasAccountId={accountId} {...actions} />
+      )}
+    </GasLayout>
+  );
+}
+
+// The initial layout is safe to render before the wallet is unlocked.
+function GasLayout({
+  withdrawing = false,
+  busy,
+  onBack,
+  onWithdraw,
+  displayedBalance,
+  switcher = <ValuePlaceholder className="block h-[36px] w-[108px]" />,
+  records = <PendingRecords />,
+  children = <DepositForm />,
+}: {
+  withdrawing?: boolean;
+  busy?: boolean;
+  onBack?: () => void;
+  onWithdraw?: () => void;
+  displayedBalance?: number;
+  switcher?: React.ReactNode;
+  records?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
+  const { t } = useTranslation();
   return (
     <>
-      <div className="mb-24 flex flex-wrap items-center gap-16">
+      <div className="mb-24 flex min-h-[36px] flex-wrap items-center gap-16">
         <div className="flex items-center gap-8">
           {withdrawing && (
             <button
@@ -188,7 +267,7 @@ function Workspace({
               aria-label={t('global.back')}
               title={t('global.back')}
               disabled={busy}
-              onClick={() => setWithdrawSession(undefined)}
+              onClick={onBack}
               className="-ml-6 grid h-32 w-32 shrink-0 place-items-center rounded-term-element hover:bg-term-card-bg-small focus-visible:outline-2 focus-visible:outline-term-brand-default disabled:text-term-text-foot"
             >
               <RcIconBack className="h-20 w-20" />
@@ -205,21 +284,14 @@ function Workspace({
         {!withdrawing && (
           <button
             type="button"
-            className="text-term-caption-2 font-medium text-term-brand-default hover:underline"
-            onClick={() => setWithdrawSession({ sig })}
+            className="text-term-caption-2 font-medium text-term-brand-default enabled:hover:underline"
+            disabled={!onWithdraw}
+            onClick={onWithdraw}
           >
             {t('page.terminal.gas.withdraw')}
           </button>
         )}
-        <div className="ml-auto min-w-0 max-w-full">
-          <AccountSwitcher
-            account={account}
-            accountId={accountId}
-            balance={balance}
-            disabled={busy}
-            onSelect={login}
-          />
-        </div>
+        <div className="ml-auto min-w-0 max-w-full">{switcher}</div>
       </div>
       <div className="grid grid-cols-2 max-[1100px]:grid-cols-1">
         <div
@@ -244,41 +316,13 @@ function Workspace({
                 : formatUsdValue(displayedBalance)}
             </div>
           </div>
-          {!sig && account ? (
-            <button
-              type="button"
-              disabled={busy}
-              className="min-h-[44px] w-full rounded-term-element bg-term-brand-default font-medium hover:opacity-90 disabled:bg-term-brand-disable"
-              onClick={() => login(account)}
-            >
-              {busy ? t('global.Loading') : t('page.terminal.gas.login')}
-            </button>
-          ) : withdrawing ? (
-            sig && accountId ? (
-              <Withdraw
-                address={accountId}
-                sig={sig}
-                balance={withdrawable}
-                {...actions}
-              />
-            ) : (
-              <span className="text-term-text-body">
-                {t('page.gasAccount.switchAccount')}
-              </span>
-            )
-          ) : (
-            <Deposit gasAccountId={accountId} {...actions} />
-          )}
+          {children}
         </div>
         <div className="flex min-h-0 min-w-0 flex-col border-l border-solid border-term-line pl-32 max-[1100px]:mt-24 max-[1100px]:border-l-0 max-[1100px]:pl-0">
           <h2 className="mb-12 text-term-body-16 font-bold text-term-title-1">
             {t('page.terminal.gas.records')}
           </h2>
-          {sig ? (
-            <Records onRetry={refreshHistory} />
-          ) : (
-            <span className="text-term-text-foot">—</span>
-          )}
+          {records}
         </div>
       </div>
     </>

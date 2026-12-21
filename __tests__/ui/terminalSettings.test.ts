@@ -2,6 +2,7 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { message } from 'antd';
 import { wallet } from '@/ui/wallet';
+import { useCurrencyStore } from '@/ui/state/currency';
 import { usePermissionStore } from '@/ui/state/permission';
 import { useWalletStatusStore } from '@/ui/state/walletStatus';
 import AutoLock from '@/ui/terminal/pages/More/AutoLock';
@@ -536,4 +537,81 @@ test('does not restore a Dapp disconnected while dismissing an old network appro
   await click(networkOption('Base'));
   expect(wallet.rejectAllApprovals).toHaveBeenCalledTimes(1);
   expect(wallet.setSite).not.toHaveBeenCalled();
+});
+
+test('lock intervals appear before the saved value without selecting Never by default', async () => {
+  let finish!: (value: number) => void;
+  (wallet.getPreference as jest.Mock).mockReturnValueOnce(
+    new Promise<number>((resolve) => {
+      finish = resolve;
+    })
+  );
+  useWalletStatusStore.setState({ isInitialized: false });
+  await act(async () => root.render(createElement(AutoLock)));
+  expect(container.querySelectorAll('button:disabled')).toHaveLength(6);
+  expect(wallet.getPreference).not.toHaveBeenCalled();
+  await act(async () => useWalletStatusStore.setState({ isInitialized: true }));
+  const options = container.querySelectorAll('button');
+  expect(options).toHaveLength(6);
+  expect(container.querySelector('[aria-pressed="true"]')).toBeNull();
+  expect(container.textContent).not.toContain('global.Loading');
+  await click(options[0]);
+  expect(wallet.setAutoLockTime).not.toHaveBeenCalled();
+  await act(async () => finish(0));
+  expect(options[0].getAttribute('aria-pressed')).toBe('true');
+  expect(options[0].disabled).toBe(false);
+});
+
+test('connection layout is visible while the address mode is unknown, without exposing old connections', async () => {
+  let finish!: (value: boolean) => void;
+  (wallet.getPreference as jest.Mock).mockReturnValueOnce(
+    new Promise<boolean>((resolve) => {
+      finish = resolve;
+    })
+  );
+  await act(async () => root.render(createElement(ConnectedSites)));
+  expect(container.querySelector('aside')?.textContent).toContain(
+    settings + 'connectedAddress'
+  );
+  expect(container.textContent).toContain('page.signTx.chain');
+  expect(container.textContent).not.toMatch(
+    /global.Loading|noConnectedDapps|swap.example|Gallery|Trading|followCurrent/
+  );
+  expect(button(bulk).disabled).toBe(true);
+  expect(button(settings + 'disconnect').disabled).toBe(true);
+  expect(container.querySelector('[role="switch"]')).toBeNull();
+  await act(async () => finish(true));
+  expect(container.querySelector('aside')?.textContent).toContain(
+    pinned.origin
+  );
+  expect(button(bulk).disabled).toBe(false);
+});
+
+test('display currency keeps the search field and grid while the first list is syncing', async () => {
+  await useCurrencyStore.persist.hydrate();
+  const { currencyList } = useCurrencyStore.getState();
+  let finish!: () => void;
+  (wallet.syncCurrencyList as jest.Mock).mockReturnValueOnce(
+    new Promise<void>((resolve) => {
+      finish = resolve;
+    })
+  );
+  try {
+    useCurrencyStore.setState({ currencyList: [] });
+    await act(async () => root.render(createElement(Currency)));
+    const search = container.querySelector('input');
+    expect(search).not.toBeNull();
+    expect(container.querySelector('button:disabled')).not.toBeNull();
+    expect(container.textContent).not.toMatch(
+      /global.Loading|global.tryAgain|noData/
+    );
+    await act(async () => {
+      useCurrencyStore.setState({ currencyList });
+      finish();
+    });
+    expect(container.querySelector('input')).toBe(search);
+    expect(container.querySelector('button:enabled')).not.toBeNull();
+  } finally {
+    act(() => useCurrencyStore.setState({ currencyList }));
+  }
 });

@@ -23,6 +23,7 @@ import {
 import { useContactAlias } from '@/ui/state/contactBook';
 import { ellipsis } from '@/ui/utils/address';
 import { cn } from '@/ui/utils/cn';
+import { ValuePlaceholder } from '../../../components/ValuePlaceholder';
 import { InfoTooltip } from '../../../components/InfoTooltip';
 import { AccountLabel } from '../../../components/AccountLabel';
 import IconChevron from 'ui/assets/terminal/nav-chevron.svg';
@@ -30,14 +31,17 @@ import { WalletAddressPicker } from '../../../components/AddressPicker/WalletAdd
 import { NetworkSwitcher } from '../../../components/NetworkDialog/NetworkSwitcher';
 import { useSetDappNetwork } from '../../../hooks/useSetDappNetwork';
 import { TerminalDialog } from '../../../components/TerminalDialog';
-import { SettingsCard, SettingsStatus } from '../SettingsCard';
+import { SettingsCard, SettingsRetry } from '../SettingsCard';
 import { UnlockedSettings } from '../UnlockedSettings';
 
 export default function ConnectedSites() {
   const { t } = useTranslation();
   const title = t('page.terminal.more.connectedSites');
   return (
-    <UnlockedSettings fallbackTitle={title}>
+    <UnlockedSettings
+      fallbackTitle={title}
+      pending={<ConnectionsCard title={title} />}
+    >
       <Connections title={title} />
     </UnlockedSettings>
   );
@@ -153,10 +157,11 @@ function Connections({ title }: { title: string }) {
     },
     { refreshOnWindowFocus: true, focusTimespan: 0 }
   );
+  if (!data && loading) return <ConnectionsCard title={title} />;
   if (error || !data)
     return (
       <SettingsCard title={title}>
-        <SettingsStatus retry={error ? refresh : undefined} />
+        <SettingsRetry retry={refresh} />
       </SettingsCard>
     );
   const { perSite } = data;
@@ -226,9 +231,8 @@ function Connections({ title }: { title: string }) {
     });
 
   return (
-    <SettingsCard
+    <ConnectionsCard
       title={title}
-      className="grid grid-cols-[minmax(0,1fr)_minmax(300px,36%)] gap-x-24 max-[1120px]:grid-cols-1"
       action={
         <AccountModeSwitch
           key={[
@@ -309,6 +313,64 @@ function Connections({ title }: { title: string }) {
           />
         </>
       )}
+    </ConnectionsCard>
+  );
+}
+
+const disconnectClass =
+  'mt-12 min-h-[44px] w-full rounded-term-element bg-term-brand-default px-12 font-medium hover:opacity-90 disabled:bg-term-brand-disable';
+
+const disconnectAllClass =
+  'mt-12 min-h-[44px] w-full rounded-term-element border border-solid border-term-red-disable px-12 font-medium text-term-red-default enabled:hover:bg-term-red-bg-1 disabled:opacity-50';
+
+function ConnectionsCard({
+  title,
+  action,
+  children,
+}: {
+  title: string;
+  action?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <SettingsCard
+      title={title}
+      className="grid grid-cols-[minmax(0,1fr)_minmax(300px,36%)] gap-x-24 max-[1120px]:grid-cols-1"
+      action={action ?? <AccountModeSwitch disabled />}
+    >
+      {children ?? (
+        <>
+          <div className="col-start-1 min-w-0" aria-busy="true">
+            <div className="flex max-h-[448px] flex-col gap-4 overflow-hidden pr-12 max-[1120px]:max-h-[240px]">
+              {Array.from({ length: 8 }, (_, index) => (
+                <div
+                  key={index}
+                  className="flex min-h-[58px] items-center gap-10 rounded-term-element bg-term-card-bg-input px-12"
+                >
+                  <ValuePlaceholder className="h-32 w-32" />
+                  <ValuePlaceholder className="w-1/3" />
+                  <ValuePlaceholder className="ml-auto mr-32" />
+                </div>
+              ))}
+            </div>
+            <button type="button" disabled className={disconnectAllClass}>
+              {t('page.dashboard.recentConnection.disconnectAll')}
+            </button>
+          </div>
+          <DetailsPanel>
+            <div className="flex h-40 items-center gap-10">
+              <ValuePlaceholder className="h-[38px] w-[38px]" />
+              <ValuePlaceholder className="w-1/2" />
+            </div>
+            <ValuePlaceholder className="my-12 block h-16" />
+            <ConnectionFields />
+            <button type="button" disabled className={disconnectClass}>
+              {t('page.terminal.settings.disconnect')}
+            </button>
+          </DetailsPanel>
+        </>
+      )}
     </SettingsCard>
   );
 }
@@ -318,9 +380,9 @@ function AccountModeSwitch({
   disabled,
   onConfirm,
 }: {
-  enabled: boolean;
+  enabled?: boolean;
   disabled: boolean;
-  onConfirm: () => void;
+  onConfirm?: () => void;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -332,19 +394,23 @@ function AccountModeSwitch({
         {label}
         <InfoTooltip hint={hint} />
       </span>
-      <button
-        type="button"
-        role="switch"
-        aria-label={label}
-        aria-checked={enabled}
-        aria-haspopup="dialog"
-        disabled={disabled}
-        onClick={() => setOpen(true)}
-        className="group flex h-20 w-[36px] shrink-0 items-center rounded-full bg-term-text-sec p-2 transition-colors enabled:hover:opacity-90 focus-visible:outline-2 focus-visible:outline-term-brand-default disabled:opacity-50 aria-checked:bg-term-brand-default"
-      >
-        <span className="h-16 w-16 rounded-full bg-term-title-1 transition-transform group-aria-checked:translate-x-16 motion-reduce:transition-none" />
-      </button>
-      {open && (
+      {enabled == null ? (
+        <ValuePlaceholder className="h-20 w-[36px] rounded-full" />
+      ) : (
+        <button
+          type="button"
+          role="switch"
+          aria-label={label}
+          aria-checked={enabled}
+          aria-haspopup="dialog"
+          disabled={disabled}
+          onClick={() => setOpen(true)}
+          className="group flex h-20 w-[36px] shrink-0 items-center rounded-full bg-term-text-sec p-2 transition-colors enabled:hover:opacity-90 focus-visible:outline-2 focus-visible:outline-term-brand-default disabled:opacity-50 aria-checked:bg-term-brand-default"
+        >
+          <span className="h-16 w-16 rounded-full bg-term-title-1 transition-transform group-aria-checked:translate-x-16 motion-reduce:transition-none" />
+        </button>
+      )}
+      {open && onConfirm && (
         <TerminalDialog
           title={enabled ? t('page.terminal.settings.disableTitle') : label}
           onClose={() => setOpen(false)}
@@ -385,7 +451,7 @@ function DisconnectAll({
         type="button"
         disabled={disabled || !count}
         onClick={() => setConfirmAll(true)}
-        className="mt-12 min-h-[44px] w-full rounded-term-element border border-solid border-term-red-disable px-12 font-medium text-term-red-default enabled:hover:bg-term-red-bg-1 disabled:opacity-50"
+        className={disconnectAllClass}
       >
         {t('page.dashboard.recentConnection.disconnectAll')}
       </button>
@@ -483,11 +549,7 @@ function SiteDetails({
     });
   const PinIcon = site.isTop ? RcIconPinFillCC : RcIconPinCC;
   return (
-    <aside className="min-w-0 border-l border-solid border-term-line pl-24 max-[1120px]:mt-24 max-[1120px]:border-l-0 max-[1120px]:border-t max-[1120px]:pt-20 max-[1120px]:pl-0">
-      <h2 className="mb-20 flex items-center gap-8 text-term-caption-2 font-medium text-term-text-body">
-        <RcIconConnectedSitesCC className="h-16 w-16" aria-hidden="true" />
-        {t('page.terminal.settings.details')}
-      </h2>
+    <DetailsPanel>
       <SiteIdentity site={site} detail />
       <button
         type="button"
@@ -503,13 +565,9 @@ function SiteDetails({
             : 'page.terminal.settings.pin'
         )}
       </button>
-      <dl className="grid grid-cols-[fit-content(36%)_minmax(0,1fr)] gap-10 rounded-term-element bg-term-card-bg-input p-12 text-term-caption-2 text-term-text-body">
-        <dt>{t('page.terminal.settings.dapp')}</dt>
-        <dd className="break-all text-right font-medium text-term-title-1">
-          {site.origin}
-        </dd>
-        <dt className="self-center">{t('page.signTx.chain')}</dt>
-        <dd className="flex min-w-0 justify-end">
+      <ConnectionFields
+        origin={site.origin}
+        chain={
           <NetworkSwitcher
             chainEnum={site.chain}
             address={account?.address}
@@ -521,12 +579,9 @@ function SiteDetails({
               );
             }}
           />
-        </dd>
-        <dt className="self-center">
-          {t('page.terminal.settings.connectedAddress')}
-        </dt>
-        <dd className="flex min-h-[36px] min-w-0 items-center justify-end text-right">
-          {perSite ? (
+        }
+        address={
+          perSite ? (
             <button
               type="button"
               disabled={!account || disabled || confirming}
@@ -546,9 +601,9 @@ function SiteDetails({
             </button>
           ) : (
             <span>{t('page.terminal.settings.followCurrent')}</span>
-          )}
-        </dd>
-      </dl>
+          )
+        }
+      />
       {perSite && addressOpen && account && (
         <WalletAddressPicker
           value={account}
@@ -582,13 +637,56 @@ function SiteDetails({
         <button
           type="button"
           disabled={disabled}
-          className="mt-12 min-h-[44px] w-full rounded-term-element bg-term-brand-default px-12 font-medium hover:opacity-90 disabled:bg-term-brand-disable"
+          className={disconnectClass}
           onClick={() => setConfirming(true)}
         >
           {t('page.terminal.settings.disconnect')}
         </button>
       )}
+    </DetailsPanel>
+  );
+}
+
+function DetailsPanel({ children }: React.PropsWithChildren) {
+  const { t } = useTranslation();
+  return (
+    <aside className="min-w-0 border-l border-solid border-term-line pl-24 max-[1120px]:mt-24 max-[1120px]:border-l-0 max-[1120px]:border-t max-[1120px]:pt-20 max-[1120px]:pl-0">
+      <h2 className="mb-20 flex items-center gap-8 text-term-caption-2 font-medium text-term-text-body">
+        <RcIconConnectedSitesCC className="h-16 w-16" aria-hidden="true" />
+        {t('page.terminal.settings.details')}
+      </h2>
+      {children}
     </aside>
+  );
+}
+
+function ConnectionFields({
+  origin = <ValuePlaceholder className="w-1/2" />,
+  chain = <ValuePlaceholder />,
+  address = <ValuePlaceholder />,
+}: {
+  origin?: React.ReactNode;
+  chain?: React.ReactNode;
+  address?: React.ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <dl className="grid grid-cols-[fit-content(36%)_minmax(0,1fr)] gap-10 rounded-term-element bg-term-card-bg-input p-12 text-term-caption-2 text-term-text-body">
+      <dt>{t('page.terminal.settings.dapp')}</dt>
+      <dd className="break-all text-right font-medium text-term-title-1">
+        {origin}
+      </dd>
+      <dt className="self-center">{t('page.signTx.chain')}</dt>
+      <dd className="flex min-h-[36px] min-w-0 items-center justify-end">
+        {chain}
+      </dd>
+      <dt className="self-center">
+        {t('page.terminal.settings.connectedAddress')}
+      </dt>
+      <dd className="flex min-h-[36px] min-w-0 items-center justify-end text-right">
+        {address}
+      </dd>
+    </dl>
   );
 }
 

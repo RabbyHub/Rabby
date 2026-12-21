@@ -68,15 +68,11 @@ export function SettingsOption({
   );
 }
 
-export function SettingsStatus({ retry }: { retry?: () => void }) {
+export function SettingsRetry({ retry }: { retry: () => void }) {
   const { t } = useTranslation();
-  return retry ? (
+  return (
     <button type="button" onClick={retry} className="text-term-brand-default">
       {t('global.tryAgain')}
     </button>
-  ) : (
-    <p role="status" className="text-term-text-body">
-      {t('global.Loading')}
-    </p>
   );
 }
