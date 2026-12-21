@@ -1,13 +1,17 @@
+export const DEFAULT_COALESCE_MS = 600;
+
 export type CoalescedRunMeta = {
   coalescedCount: number;
 };
 
 /**
- * Generic single-flight + micro-batch queue for one asset domain.
- * - Coalesces bursts arriving within `coalesceMs` (default 300ms) into one batch.
+ * Generic leading-edge + trailing-coalesce single-flight queue for one asset domain:
+ * - Idle first enqueue flushes immediately (0ms delay) for instant single-tx UX.
  * - Guarantees at most one in-flight execution per domain.
- * - Merges new targets arriving while in-flight into `pending` and replays once
- *   the current execution settles, so the last transaction is never lost.
+ * - New targets arriving while in-flight or within the `coalesceMs` (default 600ms)
+ *   trailing cooldown window are merged into `pending` and replayed together in one
+ *   deduplicated batch once the cooldown settles, so bursts never spam and the last
+ *   transaction is never lost.
  */
 class DomainSingleFlightQueue<TPayload> {
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -15,6 +19,7 @@ class DomainSingleFlightQueue<TPayload> {
   private pending: TPayload | null = null;
   private coalescedCount = 0;
   private generation = 0;
+  private cooldownUntil = 0;
 
   constructor(
     private readonly coalesceMs: number,
@@ -45,6 +50,7 @@ class DomainSingleFlightQueue<TPayload> {
     this.pending = null;
     this.coalescedCount = 0;
     this.inFlight = false;
+    this.cooldownUntil = 0;
   }
 
   isBusy() {
@@ -55,7 +61,9 @@ class DomainSingleFlightQueue<TPayload> {
     if (this.timer) {
       return;
     }
-    if (this.coalesceMs <= 0) {
+    const remainingMs =
+      this.coalesceMs > 0 ? Math.max(0, this.cooldownUntil - Date.now()) : 0;
+    if (remainingMs <= 0) {
       void this.flush();
       return;
     }
@@ -66,7 +74,7 @@ class DomainSingleFlightQueue<TPayload> {
         return;
       }
       void this.flush();
-    }, this.coalesceMs);
+    }, remainingMs);
   }
 
   private async flush() {
@@ -85,6 +93,8 @@ class DomainSingleFlightQueue<TPayload> {
     } finally {
       if (gen === this.generation) {
         this.inFlight = false;
+        this.cooldownUntil =
+          this.coalesceMs > 0 ? Date.now() + this.coalesceMs : 0;
         if (this.pending !== null) {
           this.scheduleFlush();
         }
@@ -129,7 +139,7 @@ export class AssetInvalidationQueue<TContext = unknown> {
   >;
 
   constructor(handlers: InvalidationQueueHandlers<TContext>) {
-    const coalesceMs = handlers.coalesceMs ?? 300;
+    const coalesceMs = handlers.coalesceMs ?? DEFAULT_COALESCE_MS;
 
     this.balanceQueue = new DomainSingleFlightQueue<BalancePayload<TContext>>(
       coalesceMs,

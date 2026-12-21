@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { QRCodeSVG } from 'qrcode.react';
 import { RcIconCheckCC, RcIconCloseCC } from 'ui/assets/terminal';
@@ -14,17 +14,41 @@ export const ReceiveDialog = ({
 }) => {
   const { t } = useTranslation();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mountedRef = useRef(true);
   const [copied, setCopied] = useState(false);
 
   useLayoutEffect(() => {
     dialogRef.current?.showModal();
   }, []);
 
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+    };
+  }, []);
+
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(address);
+      if (!mountedRef.current) {
+        return;
+      }
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = setTimeout(() => {
+        copyTimerRef.current = null;
+        if (mountedRef.current) {
+          setCopied(false);
+        }
+      }, 1800);
     } catch {
       // Clipboard may be unavailable in restricted contexts.
     }

@@ -1283,6 +1283,7 @@
         "1Day": "1 dia",
         "4Hours": "4 horas",
         "1Hour": "1 hora",
+        "1Minute": "1 minuto",
         "10Minutes": "10 minutos",
         "backendServiceUrl": "URL do Serviço de Backend",
         "inputOpenapiHost": "Por favor, insira o host do OpenAPI",
@@ -4750,7 +4751,7 @@
         "language": "Idioma",
         "currency": "Moeda de exibição",
         "support": "Falar com o suporte",
-        "connectedSites": "Sites conectados",
+        "connectedSites": "Dapp Conectado",
         "networks": "Redes compatíveis",
         "preferences": "Preferências da extensão"
       },
@@ -4768,6 +4769,20 @@
         "pending": "Pendente",
         "login": "Fazer login no Gas Account",
         "locked": "Desbloqueie a Rabby para usar o Gas Account"
+      },
+      "settings": {
+        "unlock": "Desbloqueie a Rabby para gerenciar esta configuração",
+        "rate": "Taxa de referência · 1 USD ≈ {{rate}} {{code}}",
+        "dapp": "Dapp",
+        "connectedAddress": "Endereço conectado",
+        "followCurrent": "Seguir o endereço atual",
+        "disableTitle": "Desativar endereços independentes?",
+        "disableWarning": "As configurações de endereço de cada DApp serão apagadas. Todos os DApps passarão a usar o endereço atual da carteira.",
+        "details": "Detalhes da conexão",
+        "pin": "Fixar Dapp",
+        "unpin": "Desafixar",
+        "disconnect": "Desconectar",
+        "warning": "A Dapp precisará se reconectar. As aprovações existentes na blockchain continuarão válidas."
       }
     }
   },

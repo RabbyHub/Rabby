@@ -10,6 +10,7 @@ import { useWalletStatusStore } from '@/ui/state/walletStatus';
 import { useWhitelistStore } from '@/ui/state/whitelist';
 import { useRabbyDispatch } from '@/ui/store';
 import { useWallet } from '@/ui/utils';
+import { formatUsdValue } from '@/ui/utils/number';
 import { useSyncCurrentAccount } from '@/ui/utils/withAccountChange';
 import { formChartData } from '@/ui/views/Dashboard/components/BalanceView/useCurve';
 import { filterMyAccounts } from '@/utils/account';
@@ -39,6 +40,13 @@ export const useAssetsPageController = () => {
   );
   const unlockedRef = useRef(unlocked);
   unlockedRef.current = unlocked;
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   // Keep currentAccount synced across Popup / Desktop / Terminal while unlocked.
   useSyncCurrentAccount();
@@ -125,11 +133,11 @@ export const useAssetsPageController = () => {
     void coordinator.start(effectiveAccount);
   }, [unlocked, effectiveAccount, activeAddress, activeAccountType]);
 
-  // Cleanup on unmount.
+  // Cleanup on unmount: stop watcher, cancel queues, and release delta tracking maps.
   useEffect(() => {
     const coordinator = coordinatorRef.current;
     return () => {
-      coordinator?.stop({ clearStore: false });
+      coordinator?.stop({ clearStore: false, clearDeltaSource: true });
     };
   }, []);
 
@@ -170,11 +178,13 @@ export const useAssetsPageController = () => {
     }
     try {
       const count = await wallet.getPendingCount(activeAddress);
-      if (unlockedRef.current) {
+      if (mountedRef.current && unlockedRef.current) {
         setPendingCount(Number(count) || 0);
       }
     } catch {
-      setPendingCount(0);
+      if (mountedRef.current) {
+        setPendingCount(0);
+      }
     }
   });
 
@@ -247,66 +257,63 @@ export const useAssetsPageController = () => {
     trustedSigners,
     limit: 120,
   });
-  // Unfiltered-by-chain recent history for 24h BalanceDotChart markers.
-  const { history: allChainHistory } = useAssetHistory({
-    account: effectiveAccount,
-    enabled: queriesEnabled,
-    isFilterScam: true,
-    trustedSigners,
-    limit: 60,
-  });
-
+  // Only subscribe to low-frequency page-level flags here; high-frequency Sync Lab
+  // polling telemetry (`isSyncingHistory`, `lastCheckedAt`, `events`, `pollingEnabled`)
+  // is subscribed exclusively inside `SyncLabFloatingWidget` so 20s idle polls
+  // cause zero re-renders of the Assets page and lists.
   const storeSnapshot = useConsistencyStore(
     useShallow((state) => ({
-      pollingEnabled: state.pollingEnabled,
       isBootstrapping: state.isBootstrapping,
-      isSyncingHistory: state.isSyncingHistory,
-      lastCheckedAt: state.lastCheckedAt,
-      events: state.events,
       recentUpdatedChains: state.recentUpdatedChains,
       recentUpdatedProtocolIds: state.recentUpdatedProtocolIds,
       txTriggersById: state.txTriggersById,
     }))
   );
 
-  // Build 24h chart data with live evmUsdValue tail-patched (passing all args).
+  // Build 24h chart data and always tail-patch with latest `evmUsdValue`
+  // (matching `/v1/user/total_net_curve`'s EVM-only baseline).
+  // `formChartData` only appends a realtime point when elapsed <= min(step, 600s);
+  // whenever it skips patching, append the latest balance point directly so the
+  // rightmost dot and 24h % change always reflect the freshest balance.
   const evmUsdValue = balance?.evmUsdValue ?? null;
   const chartData = useMemo(() => {
     const nowMs = Date.now();
     const formatted = formChartData(curveData, evmUsdValue, nowMs);
-    // If curve's last server point is >10m old, `formChartData` skips tail patch;
-    // append a local live point so the rightmost dot tracks the latest balance.
+    const alreadyPatched = formatted.list.length > curveData.length;
     if (
+      !alreadyPatched &&
       typeof evmUsdValue === 'number' &&
       Number.isFinite(evmUsdValue) &&
       formatted.list.length > 0
     ) {
-      const lastPoint = formatted.list[formatted.list.length - 1];
       const nowSec = Math.floor(nowMs / 1000);
-      if (nowSec - lastPoint.timestamp > 600) {
-        const start = formatted.startUsdValue;
-        const delta = evmUsdValue - start;
-        const pct =
-          start !== 0
-            ? `${Math.abs((delta * 100) / start).toFixed(2)}%`
-            : `${evmUsdValue === 0 ? '0' : '100.00'}%`;
-        return {
-          ...formatted,
-          list: [
-            ...formatted.list,
-            {
-              value: evmUsdValue,
-              netWorth: formatted.netWorth,
-              change: formatted.change,
-              isLoss: delta < 0,
-              changePercent: pct,
-              timestamp: nowSec,
-            },
-          ],
-          isLoss: delta < 0,
-          changePercent: pct,
-        };
-      }
+      const start = formatted.startUsdValue;
+      const delta = evmUsdValue - start;
+      const pct =
+        start !== 0
+          ? `${Math.abs((delta * 100) / start).toFixed(2)}%`
+          : `${evmUsdValue === 0 ? '0' : '100.00'}%`;
+      const netWorthStr = formatUsdValue(evmUsdValue);
+      const changeStr = formatUsdValue(Math.abs(delta));
+      return {
+        ...formatted,
+        list: [
+          ...formatted.list,
+          {
+            value: evmUsdValue,
+            netWorth: netWorthStr,
+            change: changeStr,
+            isLoss: delta < 0,
+            changePercent: pct,
+            timestamp: nowSec,
+          },
+        ],
+        netWorth: netWorthStr,
+        change: changeStr,
+        isLoss: delta < 0,
+        changePercent: pct,
+        isEmptyAssets: evmUsdValue === 0 && start === 0,
+      };
     }
     return formatted;
   }, [curveData, evmUsdValue]);
@@ -376,7 +383,6 @@ export const useAssetsPageController = () => {
     isProtocolsLoading,
     localEvmAssetsSum,
     history,
-    allChainHistory,
     isHistoryLoading,
     ...storeSnapshot,
     manualCheckHistory,

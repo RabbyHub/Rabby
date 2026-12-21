@@ -1,5 +1,6 @@
 import type { TxHistoryItemRow } from '@/db/schema/history';
 import type { AssetInvalidationScope, HistoryTriggerSummary } from '../types';
+import { shouldRefreshProtocolForTx } from './protocolFilter';
 
 const isSuspiciousOrUnverifiedToken = (transfer: {
   token?: { is_verified?: boolean | null; is_suspicious?: boolean | null };
@@ -63,9 +64,13 @@ export const extractAssetChanges = (
 
     chainSet.add(item.chain);
 
-    // Owner-sent reverted txs still burn gas (chain + balance),
-    // but cannot mutate DeFi protocol positions.
-    const projectId = !isFailed ? item.project_id || undefined : undefined;
+    // Owner-sent reverted txs, non-portfolio categories (approve/send/receive/cancel/deploy),
+    // pure token-for-token swaps, and known/cached non-portfolio projects never mutate
+    // DeFi protocol positions, so skip `/v1/user/protocol` for them while still refreshing
+    // chain tokens and balance.
+    const projectId = shouldRefreshProtocolForTx(item)
+      ? item.project_id!.trim()
+      : undefined;
     if (projectId) {
       projectIdSet.add(projectId);
     }
@@ -76,7 +81,7 @@ export const extractAssetChanges = (
           (!item.cate_id && item.tx?.name && item.tx.name !== 'transfer'))
     );
     const unclassifiedContractTx =
-      !isFailed && !projectId && isContractInteraction;
+      !isFailed && !item.project_id && isContractInteraction;
     if (unclassifiedContractTx) {
       unclassifiedContractTxCount += 1;
     }

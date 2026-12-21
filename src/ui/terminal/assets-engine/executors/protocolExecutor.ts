@@ -1,6 +1,11 @@
 import PQueue from 'p-queue';
 import type { ComplexProtocol } from '@rabby-wallet/rabby-api/dist/types';
 import type { WalletControllerType } from '@/ui/utils/WalletContext';
+import {
+  isCachedUnsupportedProtocol,
+  isKnownNonPortfolioProject,
+  markProtocolUnsupported,
+} from '../router/protocolFilter';
 import type { ExecutorStepTrace } from '../types';
 import { assetStorageAdapter } from '../state/assetStorageAdapter';
 import type { AssetStorageContext } from '../state/assetStorageAdapter';
@@ -9,19 +14,36 @@ const PROTOCOL_CONCURRENCY = 6;
 
 export type ProtocolExecutorWallet = Pick<WalletControllerType, 'openapi'>;
 
-const isNotFoundProtocolError = (error: unknown): boolean => {
+const isUnsupportedProtocolError = (error: unknown): boolean => {
   const err = error as {
     status?: number;
     statusCode?: number;
-    response?: { status?: number };
     message?: string;
+    msg?: string;
+    data?: { msg?: string; message?: string };
+    response?: { status?: number; data?: { msg?: string; message?: string } };
   };
   const status = err?.status ?? err?.statusCode ?? err?.response?.status;
   if (status === 404 || status === 400) {
     return true;
   }
-  const msg = (err?.message || '').toLowerCase();
-  return msg.includes('404') || msg.includes('not found');
+  const combinedMsg = [
+    err?.message,
+    err?.msg,
+    err?.data?.msg,
+    err?.data?.message,
+    err?.response?.data?.msg,
+    err?.response?.data?.message,
+  ]
+    .filter((s): s is string => typeof s === 'string' && s.length > 0)
+    .join(' ')
+    .toLowerCase();
+  return (
+    combinedMsg.includes('404') ||
+    combinedMsg.includes('not found') ||
+    combinedMsg.includes('not supported') ||
+    combinedMsg.includes('not support')
+  );
 };
 
 const applySingleProtocolResult = async (
@@ -83,8 +105,17 @@ export const runProtocolIdsExecutor = async (
   const skippedIds: string[] = [];
   const failedIds: string[] = [];
 
+  const candidateIds: string[] = [];
+  for (const id of uniqueIds) {
+    if (isKnownNonPortfolioProject(id) || isCachedUnsupportedProtocol(id)) {
+      skippedIds.push(id);
+    } else {
+      candidateIds.push(id);
+    }
+  }
+
   await Promise.all(
-    uniqueIds.map((id) =>
+    candidateIds.map((id) =>
       queue.add(async () => {
         if (!options.shouldCommit()) {
           return;
@@ -110,7 +141,8 @@ export const runProtocolIdsExecutor = async (
             updatedProtocolIds.push(res?.id || id);
           }
         } catch (error) {
-          if (isNotFoundProtocolError(error)) {
+          if (isUnsupportedProtocolError(error)) {
+            markProtocolUnsupported(id);
             skippedIds.push(id);
           } else {
             failedIds.push(id);
@@ -233,7 +265,7 @@ export const runProtocolFullExecutor = async (
               }
             }
           } catch (error) {
-            if (!isNotFoundProtocolError(error)) {
+            if (!isUnsupportedProtocolError(error)) {
               failedCount += 1;
             }
           }

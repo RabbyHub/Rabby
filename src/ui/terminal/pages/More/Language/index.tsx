@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { LANGS } from 'consts';
 import { addResourceBundle, changeLanguage } from '@/i18n';
 import { preferenceActions } from '@/ui/state/preference';
+import { SettingsCard, SettingsGrid, SettingsOption } from '../SettingsCard';
 import { wallet } from '@/ui/wallet';
 
 export default function Language() {
@@ -29,25 +30,21 @@ export default function Language() {
   };
 
   return (
-    <section className="rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large p-24 font-term text-term-title-1">
-      <h1 className="mb-24 text-term-title-20 font-bold text-term-title-1">
-        {t('page.terminal.more.language')}
-      </h1>
-      <div className="grid grid-cols-3 gap-8 max-[1080px]:grid-cols-2 max-[520px]:grid-cols-1">
+    <SettingsCard title={t('page.terminal.more.language')}>
+      <SettingsGrid>
         {LANGS.map(({ code, name }) => (
-          <button
+          <SettingsOption
             key={code}
-            type="button"
             lang={code}
-            aria-pressed={locale === code}
+            selected={locale === code}
             disabled={saving}
             onClick={() => select(code)}
-            className="min-h-[56px] rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input px-16 py-8 text-left text-term-body-14 font-medium break-words hover:bg-term-card-bg-small aria-pressed:border-term-brand-default aria-pressed:bg-term-brand-2"
+            className="min-h-[56px]"
           >
             {name}
-          </button>
+          </SettingsOption>
         ))}
-      </div>
-    </section>
+      </SettingsGrid>
+    </SettingsCard>
   );
 }

@@ -1471,6 +1471,7 @@
         "pleaseCheckYourHost": "Vui lòng kiểm tra máy chủ của bạn",
         "4Hours": "4 giờ",
         "disableWhitelist": "Vô hiệu hóa Danh sách trắng",
+        "1Minute": "1 phút",
         "10Minutes": "10 phút",
         "claimRabbyBadge": "Nhận huy hiệu Rabby!",
         "clearPending": "Xóa giao dịch chờ trên thiết bị",
@@ -4745,7 +4746,7 @@
         "language": "Ngôn ngữ",
         "currency": "Tiền tệ hiển thị",
         "support": "Liên hệ hỗ trợ",
-        "connectedSites": "Trang web đã kết nối",
+        "connectedSites": "Dapps đã kết nối",
         "networks": "Mạng được hỗ trợ",
         "preferences": "Tùy chọn tiện ích"
       },
@@ -4763,6 +4764,20 @@
         "pending": "Đang xử lý",
         "login": "Đăng nhập Gas Account",
         "locked": "Mở khóa Rabby để sử dụng Gas Account"
+      },
+      "settings": {
+        "unlock": "Mở khóa Rabby để quản lý cài đặt này",
+        "rate": "Tỷ giá tham khảo · 1 USD ≈ {{rate}} {{code}}",
+        "dapp": "Dapp",
+        "connectedAddress": "Địa chỉ kết nối",
+        "followCurrent": "Theo địa chỉ hiện tại",
+        "disableTitle": "Tắt địa chỉ riêng?",
+        "disableWarning": "Cài đặt địa chỉ riêng của từng DApp sẽ bị xóa. Tất cả DApp sẽ dùng địa chỉ ví hiện tại của bạn.",
+        "details": "Chi tiết kết nối",
+        "pin": "Ghim Dapp",
+        "unpin": "Bỏ ghim",
+        "disconnect": "Ngắt kết nối",
+        "warning": "Dapp sẽ cần kết nối lại. Các phê duyệt trên chuỗi hiện có vẫn còn hiệu lực."
       }
     }
   },

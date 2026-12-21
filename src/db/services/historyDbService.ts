@@ -125,6 +125,7 @@ class HistoryDbService {
   // Keyed by lowercased address so concurrent syncs for different addresses
   // never cross-contaminate captured incremental rows.
   private deltaCollectors = new Map<string, Map<string, TxHistoryItemRow>>();
+  private deltaOverflowed = new Set<string>();
   private usedAllHistoryApi = new Set<string>();
   private initialSyncFlags = new Map<string, boolean>();
 
@@ -152,18 +153,34 @@ class HistoryDbService {
 
     const owner = address.toLowerCase();
     const collector = this.deltaCollectors.get(owner);
+    const isInitialSync = this.initialSyncFlags.get(owner) ?? false;
+    const shouldCollectDelta =
+      Boolean(collector) &&
+      !isInitialSync &&
+      !this.deltaOverflowed.has(owner) &&
+      typeof db.history.bulkGet === 'function';
     let insertedRows: TxHistoryItemRow[] = [];
 
-    if (collector && typeof db.history.bulkGet === 'function') {
+    if (shouldCollectDelta) {
       const existing = await db.history.bulkGet(rows.map((row) => row._id));
       insertedRows = rows.filter((_, index) => !existing[index]);
     }
 
     await db.history.bulkPut(rows);
 
-    if (collector && insertedRows.length) {
-      for (const row of insertedRows) {
-        collector.set(row._id, row);
+    if (shouldCollectDelta && collector && insertedRows.length) {
+      const exceededLimit =
+        this.usedAllHistoryApi.has(owner) ||
+        collector.size + insertedRows.length > MAX_INCREMENTAL_HISTORY_DELTA;
+      if (exceededLimit) {
+        // Once we know a full refresh is required, drop retained rows and
+        // skip bulkGet on all remaining pages in this sync.
+        this.deltaOverflowed.add(owner);
+        collector.clear();
+      } else {
+        for (const row of insertedRows) {
+          collector.set(row._id, row);
+        }
       }
     }
   }
@@ -211,6 +228,7 @@ class HistoryDbService {
       const owner = params.address.toLowerCase();
       const collector = new Map<string, TxHistoryItemRow>();
       this.deltaCollectors.set(owner, collector);
+      this.deltaOverflowed.delete(owner);
       this.usedAllHistoryApi.delete(owner);
       this.initialSyncFlags.delete(owner);
 
@@ -222,11 +240,14 @@ class HistoryDbService {
         const syncedAt = Date.now();
         const isInitialSync = this.initialSyncFlags.get(owner) ?? false;
         const collectedRows = Array.from(collector.values());
+        const overflowed = this.deltaOverflowed.has(owner);
         const ranBulkCatchup = this.usedAllHistoryApi.has(owner);
+        const hasDelta = overflowed || collectedRows.length > 0;
         const requiresFullRefresh =
           !isInitialSync &&
-          collectedRows.length > 0 &&
-          (ranBulkCatchup ||
+          hasDelta &&
+          (overflowed ||
+            ranBulkCatchup ||
             collectedRows.length > MAX_INCREMENTAL_HISTORY_DELTA);
 
         return {
@@ -239,16 +260,20 @@ class HistoryDbService {
       } finally {
         const isInitialSync = this.initialSyncFlags.get(owner) ?? false;
         const collectedRows = Array.from(collector.values());
+        const overflowed = this.deltaOverflowed.has(owner);
         const ranBulkCatchup = this.usedAllHistoryApi.has(owner);
+        const hasDelta = overflowed || collectedRows.length > 0;
         this.deltaCollectors.delete(owner);
+        this.deltaOverflowed.delete(owner);
         this.usedAllHistoryApi.delete(owner);
         this.initialSyncFlags.delete(owner);
 
         // Flush already-committed rows even if a later page or getTxCount fails,
         // so committed txs are never silently dropped on retry.
-        if (!isInitialSync && collectedRows.length > 0) {
+        if (!isInitialSync && hasDelta) {
           const syncedAt = Date.now();
           const requiresFullRefresh =
+            overflowed ||
             ranBulkCatchup ||
             collectedRows.length > MAX_INCREMENTAL_HISTORY_DELTA;
           broadcastHistoryDelta({

@@ -16,6 +16,7 @@ import { transformToHistory } from '@/utils/history';
 import type { AccountSessionKey, HistoryMemoryBacking } from '../types';
 
 const MAX_CONSUMED_IDS_PER_SESSION = 2000;
+const MAX_CONSUMED_SESSIONS = 5;
 const MEMORY_PAGE_SIZE = 20;
 
 export type DeltaSourceResult = {
@@ -63,9 +64,20 @@ export class HistoryDeltaSource {
 
   private getConsumedSet(sessionKey: AccountSessionKey): Set<string> {
     let set = this.consumedBySession.get(sessionKey);
-    if (!set) {
-      set = new Set<string>();
+    if (set) {
+      // Refresh LRU recency.
+      this.consumedBySession.delete(sessionKey);
       this.consumedBySession.set(sessionKey, set);
+      return set;
+    }
+    set = new Set<string>();
+    this.consumedBySession.set(sessionKey, set);
+    while (this.consumedBySession.size > MAX_CONSUMED_SESSIONS) {
+      const oldestKey = this.consumedBySession.keys().next().value;
+      if (oldestKey === undefined) {
+        break;
+      }
+      this.consumedBySession.delete(oldestKey);
     }
     return set;
   }
@@ -327,8 +339,11 @@ export class HistoryDeltaSource {
       return () => {
         channel?.removeEventListener('message', listener);
         channel?.close();
+        channel = null;
       };
     } catch {
+      channel?.close();
+      channel = null;
       return () => undefined;
     }
   }

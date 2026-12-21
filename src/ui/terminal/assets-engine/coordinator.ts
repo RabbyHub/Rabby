@@ -21,7 +21,10 @@ import { HistoryDeltaSource } from './ingestion/historyDeltaSource';
 import type { DeltaSourceResult } from './ingestion/historyDeltaSource';
 import { HistoryWatcher } from './ingestion/historyWatcher';
 import { extractAssetChanges } from './router/extractAssetChanges';
-import { AssetInvalidationQueue } from './router/invalidationQueue';
+import {
+  AssetInvalidationQueue,
+  DEFAULT_COALESCE_MS,
+} from './router/invalidationQueue';
 import {
   assetStorageAdapter,
   buildStorageContext,
@@ -85,7 +88,6 @@ export class AssetsConsistencyCoordinator {
   private activeRunId = 0;
   private activeCtx: AssetStorageContext | null = null;
   private bootstrapping = false;
-  private hasZeroHistoryFlag = false;
   private bufferedCrossTabMessages: unknown[] = [];
   private checkInFlight: Promise<boolean> | null = null;
 
@@ -95,7 +97,7 @@ export class AssetsConsistencyCoordinator {
     this.deltaSource = new HistoryDeltaSource(assetStorageAdapter);
 
     this.queue = new AssetInvalidationQueue<QueueContext>({
-      coalesceMs: options.coalesceMs ?? 300,
+      coalesceMs: options.coalesceMs ?? DEFAULT_COALESCE_MS,
       onBalance: async (contexts) => {
         const latest = contexts[contexts.length - 1];
         if (!latest || !this.isRunActive(latest.runId)) {
@@ -165,10 +167,13 @@ export class AssetsConsistencyCoordinator {
       getActiveAddress: () => this.activeCtx?.address ?? null,
       isUnlocked: () => this.isUnlocked(),
       isPollingEnabled: () => useConsistencyStore.getState().pollingEnabled,
-      hasZeroHistory: () => this.hasZeroHistoryFlag,
       onPollCheck: () => this.checkAndPropagate('poll'),
       onFocusCheck: () => this.checkAndPropagate('focus'),
       onTxCompletedCheck: () => this.checkAndPropagate('tx_completed'),
+      onTxCompletedSignal: (delaysMs) => this.recordTxCompletedSignal(delaysMs),
+      onPollIntervalChange: (baseIntervalMs) => {
+        useConsistencyStore.getState().setCurrentPollIntervalMs(baseIntervalMs);
+      },
       onCrossTabMessage: (message) => {
         void this.handleCrossTabMessage(message);
       },
@@ -212,17 +217,18 @@ export class AssetsConsistencyCoordinator {
     await this.bootstrap(nextCtx, runId);
   }
 
-  stop(options?: { clearStore?: boolean }) {
+  stop(options?: { clearStore?: boolean; clearDeltaSource?: boolean }) {
     this.activeRunId += 1;
     this.activeCtx = null;
     this.bootstrapping = false;
-    this.hasZeroHistoryFlag = false;
     this.bufferedCrossTabMessages = [];
     this.checkInFlight = null;
     this.queue.reset();
     this.watcher.stop();
-    if (options?.clearStore) {
+    if (options?.clearStore || options?.clearDeltaSource) {
       this.deltaSource.clearSession();
+    }
+    if (options?.clearStore) {
       useConsistencyStore.getState().clearSession();
     }
   }
@@ -233,6 +239,7 @@ export class AssetsConsistencyCoordinator {
   }
 
   async manualCheckHistory(): Promise<boolean> {
+    this.watcher.notifyActivity();
     return this.checkAndPropagate('manual');
   }
 
@@ -242,6 +249,7 @@ export class AssetsConsistencyCoordinator {
     if (!ctx || !this.isRunActive(runId)) {
       return;
     }
+    this.watcher.notifyActivity();
     await this.runFullRefresh(ctx, runId, 'manual');
   }
 
@@ -362,7 +370,10 @@ export class AssetsConsistencyCoordinator {
               openapi: this.wallet.openapi,
               isBootstrap: true,
             });
-            await this.refreshZeroHistoryFlag(ctx);
+            const latestTxTimeSec = await this.getLatestHistoryTimeSec(ctx);
+            if (this.isRunActive(runId)) {
+              this.watcher.seedFromLastTxTime(latestTxTimeSec);
+            }
             return {
               status: 'success',
               durationMs: Date.now() - historyStart,
@@ -413,7 +424,6 @@ export class AssetsConsistencyCoordinator {
       if (this.isRunActive(runId)) {
         this.bootstrapping = false;
         useConsistencyStore.getState().setBootstrapping(false);
-        this.watcher.reschedulePoll();
         // Replay any cross-tab delta messages buffered during bootstrap.
         const buffered = this.bufferedCrossTabMessages.splice(0);
         for (const message of buffered) {
@@ -462,7 +472,6 @@ export class AssetsConsistencyCoordinator {
               openapi: this.wallet.openapi,
               isBootstrap: true,
             });
-            await this.refreshZeroHistoryFlag(ctx);
             return {
               status: 'success',
               durationMs: Date.now() - historyStart,
@@ -546,7 +555,6 @@ export class AssetsConsistencyCoordinator {
         if (!this.isRunActive(runId)) {
           return false;
         }
-        await this.refreshZeroHistoryFlag(ctx);
         store.setLastCheckedAt(delta.syncedAt);
 
         const historyTrace: ExecutorStepTrace = {
@@ -650,6 +658,45 @@ export class AssetsConsistencyCoordinator {
     });
   }
 
+  private recordTxCompletedSignal(delaysMs: number[]) {
+    const ctx = this.activeCtx;
+    const runId = this.activeRunId;
+    if (!ctx || !this.isRunActive(runId)) {
+      return;
+    }
+    const now = Date.now();
+    const scheduleLabel = delaysMs
+      .map((ms) => `${(ms / 1000).toFixed(ms % 1000 === 0 ? 0 : 1)}s`)
+      .join(' / ');
+    useConsistencyStore.getState().recordEvent({
+      id: nextEventId(),
+      sessionKey: ctx.sessionKey,
+      address: ctx.address,
+      trigger: 'tx_completed',
+      mode: 'tx_check',
+      startedAt: now,
+      finishedAt: now,
+      detectedTxCount: 0,
+      ignoredTxCount: 0,
+      scope: {
+        chains: [],
+        projectIds: [],
+        shouldRefreshBalance: false,
+      },
+      sourceTxs: [],
+      steps: {
+        history: {
+          status: 'running',
+          durationMs: 0,
+          detail: `TX_COMPLETED received -> probing tx at ${scheduleLabel}`,
+        },
+        balance: IDLE_STEP,
+        tokens: IDLE_STEP,
+        protocols: IDLE_STEP,
+      },
+    });
+  }
+
   private async dispatchDeltaResult(params: {
     ctx: AssetStorageContext;
     runId: number;
@@ -661,37 +708,42 @@ export class AssetsConsistencyCoordinator {
     const { ctx, runId, trigger, delta, historyTrace, startedAt } = params;
 
     if (delta.requiresFullRefresh) {
+      if (trigger !== 'poll') {
+        this.watcher.notifyActivity();
+      }
       await this.runFullRefresh(ctx, runId, trigger);
       return true;
     }
 
     if (!delta.unconsumedRows.length) {
-      if (trigger === 'manual') {
-        useConsistencyStore.getState().recordEvent({
-          id: nextEventId(),
-          sessionKey: ctx.sessionKey,
-          address: ctx.address,
-          trigger,
-          mode: 'noop',
-          startedAt,
-          finishedAt: Date.now(),
-          detectedTxCount: 0,
-          ignoredTxCount: 0,
-          scope: {
-            chains: [],
-            projectIds: [],
-            shouldRefreshBalance: false,
-          },
-          sourceTxs: [],
-          steps: {
-            history: historyTrace,
-            balance: IDLE_STEP,
-            tokens: IDLE_STEP,
-            protocols: IDLE_STEP,
-          },
-        });
-      }
+      useConsistencyStore.getState().recordEvent({
+        id: nextEventId(),
+        sessionKey: ctx.sessionKey,
+        address: ctx.address,
+        trigger,
+        mode: 'tx_check',
+        startedAt,
+        finishedAt: Date.now(),
+        detectedTxCount: 0,
+        ignoredTxCount: 0,
+        scope: {
+          chains: [],
+          projectIds: [],
+          shouldRefreshBalance: false,
+        },
+        sourceTxs: [],
+        steps: {
+          history: historyTrace,
+          balance: IDLE_STEP,
+          tokens: IDLE_STEP,
+          protocols: IDLE_STEP,
+        },
+      });
       return false;
+    }
+
+    if (trigger !== 'poll') {
+      this.watcher.notifyActivity();
     }
 
     return this.enqueueRows({
@@ -755,6 +807,33 @@ export class AssetsConsistencyCoordinator {
       ignoredTxCount: scope.ignoredCount,
     };
 
+    useConsistencyStore.getState().recordEvent({
+      id: nextEventId(),
+      sessionKey: ctx.sessionKey,
+      address: ctx.address,
+      trigger,
+      mode: 'tx_check',
+      startedAt,
+      finishedAt: Date.now(),
+      detectedTxCount: rows.length,
+      ignoredTxCount: scope.ignoredCount,
+      scope: {
+        chains: scope.chains,
+        projectIds: scope.projectIds,
+        shouldRefreshBalance: scope.shouldRefreshBalance,
+      },
+      sourceTxs: scope.sourceTxs,
+      steps: {
+        history: {
+          ...historyTrace,
+          detail: `+${rows.length} new tx -> queued asset refresh`,
+        },
+        balance: IDLE_STEP,
+        tokens: IDLE_STEP,
+        protocols: IDLE_STEP,
+      },
+    });
+
     this.queue.enqueue({
       shouldRefreshBalance: scope.shouldRefreshBalance,
       chains: scope.chains,
@@ -813,14 +892,15 @@ export class AssetsConsistencyCoordinator {
     useConsistencyStore.getState().recordEvent(record);
   }
 
-  private async refreshZeroHistoryFlag(ctx: AssetStorageContext) {
+  private async getLatestHistoryTimeSec(
+    ctx: AssetStorageContext
+  ): Promise<number | null> {
     if (ctx.capabilities.historyInDb) {
       const latest = await historyDbService.getLatestItemTime(ctx.address);
-      this.hasZeroHistoryFlag = latest === undefined;
-    } else {
-      const mem = assetStorageAdapter.getHistory(ctx.sessionKey);
-      this.hasZeroHistoryFlag = mem.length === 0;
+      return latest ?? null;
     }
+    const mem = assetStorageAdapter.getHistory(ctx.sessionKey);
+    return mem[0]?.time_at ?? null;
   }
 }
 

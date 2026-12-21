@@ -7,8 +7,22 @@ export type {
   AssetsCoordinatorWallet,
 } from './coordinator';
 
+export {
+  AdaptivePollScheduler,
+  MAX_POLL_INTERVAL_MS,
+  MIN_POLL_INTERVAL_MS,
+} from './ingestion/adaptivePollScheduler';
+export type {
+  AdaptivePollSchedulerOptions,
+  AdaptivePollSnapshot,
+} from './ingestion/adaptivePollScheduler';
 export { extractAssetChanges } from './router/extractAssetChanges';
 export { AssetInvalidationQueue } from './router/invalidationQueue';
+export {
+  isKnownNonPortfolioProject,
+  isPureSwapTx,
+  shouldRefreshProtocolForTx,
+} from './router/protocolFilter';
 
 export {
   resolveStorageCapabilities,

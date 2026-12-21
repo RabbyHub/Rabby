@@ -46,6 +46,7 @@ test('withdrawal is capped by both balances and subtracts the network fee exactl
   expect(result.amount).toBe(8.5);
   expect(result.net.toFixed()).toBe('8.45');
   expect(withdrawal(5, network).amount).toBe(5);
+  expect(withdrawal(0, { ...network, withdraw_fee: 0 }).valid).toBe(false);
   expect(withdrawal(0.05, network).valid).toBe(false);
   expect(withdrawal(10, { ...network, l1_balance: 7 }).valid).toBe(false);
   expect(withdrawal(10, { ...network, withdraw_limit: 0 }).valid).toBe(false);

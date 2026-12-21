@@ -3,14 +3,14 @@ import { useTranslation } from 'react-i18next';
 import type { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import TokenWithChain from '@/ui/component/TokenWithChain';
 import type { Account } from '@/background/service/preference';
-import { AccountLabel } from './AccountLabel';
+import { AccountLabel } from '../AccountLabel';
 import { getTokenSymbol } from '@/ui/utils/token';
 import { formatTokenAmount, formatUsdValue } from '@/ui/utils/number';
 import {
   SelectorDialog,
   SelectorOption,
   SelectorStatus,
-} from './SelectorDialog';
+} from '../SelectorDialog';
 
 type PickerToken = TokenItem & { owner_addr?: string };
 

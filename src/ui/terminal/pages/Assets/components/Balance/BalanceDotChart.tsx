@@ -1,5 +1,4 @@
 import React, { useId, useMemo, useState } from 'react';
-import type { TxHistoryItemRow } from '@/db/schema/history';
 import { formatUsdValue } from '@/ui/utils/number';
 import type { CurveChartData } from '@/ui/views/Dashboard/components/BalanceView/useCurve';
 
@@ -9,7 +8,6 @@ type DotSample = {
   value: number;
   timestamp: number;
   direction: 'up' | 'down' | 'flat';
-  txSummary?: string;
 };
 
 const SVG_WIDTH = 793;
@@ -17,6 +15,8 @@ const SVG_HEIGHT = 96;
 const PAD_X = 6;
 const PAD_Y = 12;
 const TARGET_SAMPLES = 96;
+const MIN_Y_SPAN_RATIO = 0.1;
+const Y_RANGE_PADDING_MULTIPLIER = 1.16;
 
 const formatShortTime = (timestampSec: number) => {
   const date = new Date(timestampSec * 1000);
@@ -29,28 +29,11 @@ const formatShortTime = (timestampSec: number) => {
   });
 };
 
-const summarizeTx = (tx: TxHistoryItemRow): string => {
-  const label = tx.cate_item?.name || tx.cate_id || 'Activity';
-  const recv = tx.receives?.[0];
-  if (recv && Number(recv.amount) > 0) {
-    const sym = recv.token?.optimized_symbol || recv.token?.symbol || '';
-    return `${label} +${Number(recv.amount).toPrecision(3)} ${sym}`.trim();
-  }
-  const send = tx.sends?.[0];
-  if (send && Number(send.amount) > 0) {
-    const sym = send.token?.optimized_symbol || send.token?.symbol || '';
-    return `${label} -${Number(send.amount).toPrecision(3)} ${sym}`.trim();
-  }
-  return label;
-};
-
 export const BalanceDotChart = ({
   chartData,
-  recentHistory,
   hiddenBalance,
 }: {
   chartData: CurveChartData;
-  recentHistory: TxHistoryItemRow[];
   hiddenBalance: boolean;
 }) => {
   const patternId = useId();
@@ -69,25 +52,30 @@ export const BalanceDotChart = ({
     );
 
     const values = sampled.map((p) => p.value);
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    const span = max - min;
+    const rawMin = Math.min(...values);
+    const rawMax = Math.max(...values);
+    const rawSpan = rawMax - rawMin;
+    const mid = (rawMin + rawMax) / 2;
+    // Enforce a minimum 10% relative Y-axis span so tiny fluctuations (e.g. +1%)
+    // don't stretch across the full chart height, while larger swings scale cleanly.
+    const minSpanFloor = Math.abs(mid) * MIN_Y_SPAN_RATIO;
+    const effectiveSpan = Math.max(
+      rawSpan * Y_RANGE_PADDING_MULTIPLIER,
+      minSpanFloor
+    );
+    const domainMin = mid - effectiveSpan / 2;
     const usableW = SVG_WIDTH - PAD_X * 2;
     const usableH = SVG_HEIGHT - PAD_Y * 2;
 
-    const firstTs = sampled[0].timestamp;
-    const lastTs = sampled[sampled.length - 1].timestamp;
-    const recentInWindow = recentHistory.filter(
-      (tx) => tx.time_at >= firstTs && tx.time_at <= lastTs + 600
-    );
-
-    const points: DotSample[] = sampled.map((pt, idx) => {
+    return sampled.map((pt, idx) => {
       const prev = idx > 0 ? sampled[idx - 1].value : pt.value;
       const diff = pt.value - prev;
       const direction: DotSample['direction'] =
         Math.abs(diff) < 1e-6 ? 'flat' : diff > 0 ? 'up' : 'down';
       const ratioX = sampled.length > 1 ? idx / (sampled.length - 1) : 0.5;
-      const ratioY = span > 1e-6 ? (pt.value - min) / span : 0.5;
+      const rawRatioY =
+        effectiveSpan > 1e-6 ? (pt.value - domainMin) / effectiveSpan : 0.5;
+      const ratioY = Math.max(0, Math.min(1, rawRatioY));
       return {
         x: PAD_X + ratioX * usableW,
         y: PAD_Y + (1 - ratioY) * usableH,
@@ -96,25 +84,7 @@ export const BalanceDotChart = ({
         direction,
       };
     });
-
-    // Attach up to 5 recent 24h tx diamond markers onto nearest curve bucket.
-    for (const tx of recentInWindow.slice(0, 5)) {
-      let bestIdx = -1;
-      let bestDelta = Infinity;
-      for (let i = 0; i < points.length; i += 1) {
-        const delta = Math.abs(points[i].timestamp - tx.time_at);
-        if (delta < bestDelta) {
-          bestDelta = delta;
-          bestIdx = i;
-        }
-      }
-      if (bestIdx >= 0 && !points[bestIdx].txSummary) {
-        points[bestIdx].txSummary = summarizeTx(tx);
-      }
-    }
-
-    return points;
-  }, [chartData.list, recentHistory]);
+  }, [chartData.list]);
 
   const hoveredSample =
     hoveredIndex !== null && samples[hoveredIndex]
@@ -182,27 +152,16 @@ export const BalanceDotChart = ({
                 : '#759eaf';
             const isActive = hoveredIndex === idx;
             return (
-              <g key={`${pt.timestamp}-${idx}`}>
-                <rect
-                  x={pt.x - 1.8}
-                  y={pt.y - 1.8}
-                  width={isActive ? 5 : 3.6}
-                  height={isActive ? 5 : 3.6}
-                  rx="0.8"
-                  fill={fill}
-                  opacity={isActive ? 1 : 0.92}
-                />
-                {pt.txSummary ? (
-                  <path
-                    d={`M ${pt.x} ${pt.y - 5.5} L ${pt.x + 4.5} ${pt.y} L ${
-                      pt.x
-                    } ${pt.y + 5.5} L ${pt.x - 4.5} ${pt.y} Z`}
-                    fill="#18181c"
-                    stroke="#eef2fb"
-                    strokeWidth="1.4"
-                  />
-                ) : null}
-              </g>
+              <rect
+                key={`${pt.timestamp}-${idx}`}
+                x={pt.x - 1.8}
+                y={pt.y - 1.8}
+                width={isActive ? 5 : 3.6}
+                height={isActive ? 5 : 3.6}
+                rx="0.8"
+                fill={fill}
+                opacity={isActive ? 1 : 0.92}
+              />
             );
           })}
 
@@ -238,11 +197,6 @@ export const BalanceDotChart = ({
               ? formatUsdValue(hoveredSample.value)
               : '$0.00'}
           </span>
-          {hoveredSample.txSummary ? (
-            <span className="ml-8 text-term-blue-default">
-              {hoveredSample.txSummary}
-            </span>
-          ) : null}
         </div>
       ) : null}
     </div>

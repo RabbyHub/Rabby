@@ -75,11 +75,18 @@ import { runTokenChainsExecutor } from '@/ui/terminal/assets-engine/executors/to
 import { HistoryDeltaSource } from '@/ui/terminal/assets-engine/ingestion/historyDeltaSource';
 import { extractAssetChanges } from '@/ui/terminal/assets-engine/router/extractAssetChanges';
 import { AssetInvalidationQueue } from '@/ui/terminal/assets-engine/router/invalidationQueue';
+import { clearUnsupportedProtocolCache } from '@/ui/terminal/assets-engine/router/protocolFilter';
 import {
   assetStorageAdapter,
   buildStorageContext,
   resolveStorageCapabilities,
 } from '@/ui/terminal/assets-engine/state/assetStorageAdapter';
+import {
+  AdaptivePollScheduler,
+  MAX_POLL_INTERVAL_MS,
+  MIN_POLL_INTERVAL_MS,
+} from '@/ui/terminal/assets-engine/ingestion/adaptivePollScheduler';
+import { HistoryWatcher } from '@/ui/terminal/assets-engine/ingestion/historyWatcher';
 import { useConsistencyStore } from '@/ui/terminal/assets-engine/state/consistencyStore';
 
 const OWNER = '0xAbCd000000000000000000000000000000000001';
@@ -97,7 +104,7 @@ const makeTxRow = (
     id: overrides.id,
     chain,
     time_at: overrides.time_at ?? Math.floor(Date.now() / 1000),
-    cate_id: overrides.cate_id ?? 'receive',
+    cate_id: overrides.cate_id !== undefined ? overrides.cate_id : 'receive',
     project_id: overrides.project_id ?? null,
     is_scam: overrides.is_scam ?? false,
     is_small_tx: overrides.is_small_tx ?? false,
@@ -189,6 +196,7 @@ const createMockWallet = (): AssetsCoordinatorWallet & {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  clearUnsupportedProtocolCache();
   useConsistencyStore.getState().clearSession();
   mockBalanceDb.queryBalance.mockResolvedValue(null);
   mockTokenDb.queryTokens.mockResolvedValue([]);
@@ -291,6 +299,7 @@ describe('Layer 2: extractAssetChanges', () => {
     const nullTxReceive = makeTxRow({
       id: '0xok',
       chain: 'eth',
+      cate_id: null,
       tx: null,
       project_id: 'lido',
     });
@@ -329,14 +338,151 @@ describe('Layer 2: extractAssetChanges', () => {
   test('deduplicates multiple same-chain & same-protocol transactions into single targets', () => {
     const scope = extractAssetChanges(
       [
-        makeTxRow({ id: '0x1', chain: 'base', project_id: 'aave3' }),
-        makeTxRow({ id: '0x2', chain: 'base', project_id: 'aave3' }),
-        makeTxRow({ id: '0x3', chain: 'base', project_id: 'uniswap3' }),
+        makeTxRow({
+          id: '0x1',
+          chain: 'base',
+          cate_id: null,
+          project_id: 'aave3',
+        }),
+        makeTxRow({
+          id: '0x2',
+          chain: 'base',
+          cate_id: null,
+          project_id: 'aave3',
+        }),
+        makeTxRow({
+          id: '0x3',
+          chain: 'base',
+          cate_id: null,
+          project_id: 'uniswap3',
+        }),
       ],
       OWNER
     );
     expect(scope.chains).toEqual(['base']);
     expect(scope.projectIds).toEqual(['aave3', 'uniswap3']);
+  });
+
+  test('skips Protocol refresh for approve/send/receive/cancel/deploy, pure token swaps, and known non-portfolio routers while preserving real DeFi positions', () => {
+    const tokenA = { amount: 10, token_id: 'usdc', price: 1 } as any;
+    const tokenB = { amount: 0.005, token_id: 'eth', price: 2000 } as any;
+
+    const approveUniswap = makeTxRow({
+      id: '0xapprove',
+      chain: 'eth',
+      cate_id: 'approve',
+      project_id: 'uniswap3',
+      receives: [],
+      tx: {
+        from_addr: OWNER,
+        to_addr: OTHER,
+        status: 1,
+        name: 'approve',
+      } as any,
+    });
+    const pureUniSwap = makeTxRow({
+      id: '0xswap1',
+      chain: 'arb',
+      cate_id: null,
+      project_id: 'arb_uniswap3',
+      sends: [tokenA],
+      receives: [tokenB],
+      tx: {
+        from_addr: OWNER,
+        to_addr: OTHER,
+        status: 1,
+        name: 'exactInputSingle',
+      } as any,
+    });
+    const pureRouterSwap = makeTxRow({
+      id: '0xswap2',
+      chain: 'base',
+      cate_id: null,
+      project_id: 'base_odos',
+      sends: [tokenA],
+      receives: [tokenB],
+      tx: {
+        from_addr: OWNER,
+        to_addr: OTHER,
+        status: 1,
+        name: 'swapCompact',
+      } as any,
+    });
+    const nftTrade = makeTxRow({
+      id: '0xnft',
+      chain: 'eth',
+      cate_id: null,
+      project_id: 'eth_opensea',
+      sends: [tokenB],
+      receives: [],
+      tx: {
+        from_addr: OWNER,
+        to_addr: OTHER,
+        status: 1,
+        name: 'fulfillBasicOrder',
+      } as any,
+    });
+    const addLiquidity = makeTxRow({
+      id: '0xlp',
+      chain: 'arb',
+      cate_id: null,
+      project_id: 'arb_uniswap3',
+      sends: [tokenA],
+      receives: [tokenB],
+      tx: {
+        from_addr: OWNER,
+        to_addr: OTHER,
+        status: 1,
+        name: 'addLiquidity',
+      } as any,
+    });
+    const swapAndDeposit = makeTxRow({
+      id: '0xzap',
+      chain: 'base',
+      cate_id: null,
+      project_id: 'base_aerodrome',
+      sends: [tokenA],
+      receives: [tokenB],
+      tx: {
+        from_addr: OWNER,
+        to_addr: OTHER,
+        status: 1,
+        name: 'swapAndDeposit',
+      } as any,
+    });
+    const liquidated = makeTxRow({
+      id: '0xliq',
+      chain: 'eth',
+      cate_id: 'debt_liquidated',
+      project_id: 'aave3',
+      sends: [tokenA],
+      receives: [],
+      tx: {
+        from_addr: OTHER,
+        to_addr: OWNER_LOWER,
+        status: 1,
+        name: 'liquidationCall',
+      } as any,
+    });
+
+    const skippedScope = extractAssetChanges(
+      [approveUniswap, pureUniSwap, pureRouterSwap, nftTrade],
+      OWNER
+    );
+    // Balance and affected chains STILL refresh, only Protocol is skipped.
+    expect(skippedScope.shouldRefreshBalance).toBe(true);
+    expect(skippedScope.chains).toEqual(['eth', 'arb', 'base']);
+    expect(skippedScope.projectIds).toEqual([]);
+
+    const defiScope = extractAssetChanges(
+      [addLiquidity, swapAndDeposit, liquidated],
+      OWNER
+    );
+    expect(defiScope.projectIds).toEqual([
+      'arb_uniswap3',
+      'base_aerodrome',
+      'aave3',
+    ]);
   });
 });
 
@@ -348,7 +494,7 @@ describe('Layer 2: AssetInvalidationQueue (3-level dedup + per-domain independen
     jest.useRealTimers();
   });
 
-  test('coalesces burst within 300ms and replays pendingScope once after in-flight finishes', async () => {
+  test('flushes idle first tx immediately and coalesces follow-up bursts within 600ms cooldown', async () => {
     let releaseFirstToken!: () => void;
     const tokenCalls: string[][] = [];
     const onTokens = jest.fn(async (chains: string[]) => {
@@ -363,50 +509,61 @@ describe('Layer 2: AssetInvalidationQueue (3-level dedup + per-domain independen
     const onProtocols = jest.fn().mockResolvedValue(undefined);
 
     const queue = new AssetInvalidationQueue({
-      coalesceMs: 300,
+      coalesceMs: 600,
       onBalance,
       onTokens,
       onProtocols,
     });
 
-    // Two bursts within 300ms merge into one call.
+    // Idle first enqueue flushes immediately (0ms delay).
     queue.enqueue({
       shouldRefreshBalance: true,
       chains: ['base'],
       projectIds: [],
       context: 1,
     });
+    await Promise.resolve();
+    expect(onTokens).toHaveBeenCalledTimes(1);
+    expect(tokenCalls[0]).toEqual(['base']);
+    expect(onBalance).toHaveBeenCalledTimes(1);
+
+    // Follow-up bursts arriving while in-flight merge without firing concurrently.
     queue.enqueue({
       shouldRefreshBalance: true,
-      chains: ['base', 'eth'],
+      chains: ['eth'],
       projectIds: [],
       context: 2,
     });
-
-    jest.advanceTimersByTime(300);
-    await Promise.resolve();
-    expect(onTokens).toHaveBeenCalledTimes(1);
-    expect(tokenCalls[0]).toEqual(['base', 'eth']);
-    expect(onBalance).toHaveBeenCalledTimes(1);
-
-    // Enqueue while token request is still in-flight -> queued, NOT concurrent.
     queue.enqueue({
-      shouldRefreshBalance: false,
-      chains: ['arb'],
+      shouldRefreshBalance: true,
+      chains: ['arb', 'eth'],
       projectIds: [],
       context: 3,
     });
     expect(onTokens).toHaveBeenCalledTimes(1);
 
-    // Finish first in-flight -> pending ['arb'] replays after 300ms coalesce.
+    // Finish first in-flight -> merged ['eth', 'arb'] waits for 600ms cooldown.
     releaseFirstToken();
     await Promise.resolve();
     await Promise.resolve();
+
+    // Another burst arriving mid-cooldown merges into the same trailing batch.
+    jest.advanceTimersByTime(300);
+    queue.enqueue({
+      shouldRefreshBalance: false,
+      chains: ['op'],
+      projectIds: [],
+      context: 4,
+    });
+    expect(onTokens).toHaveBeenCalledTimes(1);
+
+    // At 600ms cooldown expiry, all merged chains replay in a single call.
     jest.advanceTimersByTime(300);
     await Promise.resolve();
 
     expect(onTokens).toHaveBeenCalledTimes(2);
-    expect(tokenCalls[1]).toEqual(['arb']);
+    expect(tokenCalls[1]).toEqual(['eth', 'arb', 'op']);
+    expect(onBalance).toHaveBeenCalledTimes(2);
   });
 
   test('slow Protocol queue does NOT block independent Token queue', async () => {
@@ -449,26 +606,38 @@ describe('Layer 2: AssetInvalidationQueue (3-level dedup + per-domain independen
     releaseProtocol();
   });
 
-  test('reset() synchronously cancels scheduled flushes', async () => {
+  test('reset() synchronously cancels scheduled trailing cooldown flushes', async () => {
     const onTokens = jest.fn().mockResolvedValue(undefined);
     const queue = new AssetInvalidationQueue({
-      coalesceMs: 300,
+      coalesceMs: 600,
       onBalance: jest.fn().mockResolvedValue(undefined),
       onTokens,
       onProtocols: jest.fn().mockResolvedValue(undefined),
     });
 
+    // Leading call flushes immediately and enters 600ms cooldown.
     queue.enqueue({
       shouldRefreshBalance: false,
       chains: ['base'],
       projectIds: [],
       context: 1,
     });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(onTokens).toHaveBeenCalledTimes(1);
+
+    // Enqueue during cooldown schedules a trailing flush, then reset() cancels it.
+    queue.enqueue({
+      shouldRefreshBalance: false,
+      chains: ['eth'],
+      projectIds: [],
+      context: 2,
+    });
     queue.reset();
-    jest.advanceTimersByTime(500);
+    jest.advanceTimersByTime(1000);
     await Promise.resolve();
 
-    expect(onTokens).not.toHaveBeenCalled();
+    expect(onTokens).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -665,6 +834,63 @@ describe('Layer 3 Executors safety invariants', () => {
     expect(trace.status).toBe('success');
   });
 
+  test('protocolExecutor treats "protocol not supported" as benign skipped, negative-caches it, and never caches 5xx', async () => {
+    const wallet = createMockWallet();
+    const hdCtx = buildStorageContext({
+      address: OWNER,
+      type: KEYRING_TYPE.HdKeyring,
+      brandName: 'HD',
+    });
+
+    wallet.openapi.getProtocol.mockImplementation(async ({ id }: any) => {
+      if (id === 'custom_router') {
+        throw new Error('protocol not supported');
+      }
+      if (id === 'flaky_defi') {
+        throw Object.assign(new Error('503 Service Unavailable'), {
+          status: 503,
+        });
+      }
+      return { id, chain: 'eth', portfolio_item_list: [{ id: 'p1' }] };
+    });
+
+    // First call: static router `arb_odos` skipped with 0 requests;
+    // `custom_router` hits API once, gets "protocol not supported" -> skipped + cached.
+    const first = await runProtocolIdsExecutor(
+      wallet,
+      hdCtx,
+      ['arb_odos', 'custom_router'],
+      { shouldCommit: () => true }
+    );
+    expect(first.trace.status).toBe('skipped');
+    expect(wallet.openapi.getProtocol).toHaveBeenCalledTimes(1);
+    expect(wallet.openapi.getProtocol).toHaveBeenCalledWith({
+      addr: OWNER_LOWER,
+      id: 'custom_router',
+    });
+
+    // Second call with `custom_router`: served from negative cache with 0 API calls.
+    const second = await runProtocolIdsExecutor(
+      wallet,
+      hdCtx,
+      ['custom_router'],
+      { shouldCommit: () => true }
+    );
+    expect(second.trace.status).toBe('skipped');
+    expect(wallet.openapi.getProtocol).toHaveBeenCalledTimes(1);
+
+    // 503 transient failure is reported as error and NOT negative-cached.
+    const third = await runProtocolIdsExecutor(wallet, hdCtx, ['flaky_defi'], {
+      shouldCommit: () => true,
+    });
+    expect(third.trace.status).toBe('error');
+    const fourth = await runProtocolIdsExecutor(wallet, hdCtx, ['flaky_defi'], {
+      shouldCommit: () => true,
+    });
+    expect(fourth.trace.status).toBe('error');
+    expect(wallet.openapi.getProtocol).toHaveBeenCalledTimes(3);
+  });
+
   test('tokenExecutor incremental refresh updates only affected chain and never bumps TOKEN_SYNC_SCENE', async () => {
     const wallet = createMockWallet();
     const hdCtx = buildStorageContext({
@@ -724,6 +950,7 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
     const newTx = makeTxRow({
       id: '0xnew1',
       chain: 'base',
+      cate_id: null,
       project_id: 'aave3',
     });
     mockHistoryDb.syncWithDelta.mockResolvedValueOnce({
@@ -769,5 +996,163 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
     expect(useConsistencyStore.getState().events).toHaveLength(0);
 
     jest.useRealTimers();
+  });
+
+  test('AdaptivePollScheduler seeds by address recency, backs off 15s->180s on idle, applies jitter, and resets on activity', () => {
+    // random = 0.5 -> 0 jitter offset for deterministic step assertions.
+    const scheduler = new AdaptivePollScheduler({ random: () => 0.5 });
+    expect(scheduler.minIntervalMs).toBe(15_000);
+    expect(scheduler.maxIntervalMs).toBe(180_000);
+    expect(MIN_POLL_INTERVAL_MS).toBe(15_000);
+    expect(MAX_POLL_INTERVAL_MS).toBe(180_000);
+
+    const nowMs = 1_700_000_000_000;
+    const nowSec = Math.floor(nowMs / 1000);
+
+    // Hot address (tx 5m ago) -> 15s start
+    expect(scheduler.seedFromLastTxTime(nowSec - 300, nowMs)).toBe(15_000);
+    // Idle exponential backoff: 15s -> 22.5s -> 33.75s -> ... -> capped at 180s
+    expect(scheduler.recordNoNewTx()).toBe(22_500);
+    expect(scheduler.recordNoNewTx()).toBe(33_750);
+    for (let i = 0; i < 10; i += 1) {
+      scheduler.recordNoNewTx();
+    }
+    expect(scheduler.getCurrentBaseIntervalMs()).toBe(180_000);
+
+    // Any activity snaps immediately back to 15s
+    expect(scheduler.recordActivity()).toBe(15_000);
+    expect(scheduler.getSnapshot().consecutiveIdleCount).toBe(0);
+
+    // Warm address (tx 2 days ago) -> 45s start
+    expect(scheduler.seedFromLastTxTime(nowSec - 2 * 86_400, nowMs)).toBe(
+      45_000
+    );
+    // Cold address (tx 30 days ago) -> 90s start
+    expect(scheduler.seedFromLastTxTime(nowSec - 30 * 86_400, nowMs)).toBe(
+      90_000
+    );
+    // 0-tx address -> 90s start
+    expect(scheduler.seedFromLastTxTime(null, nowMs)).toBe(90_000);
+
+    // Jitter stays strictly within [min, max]
+    const lowJitter = new AdaptivePollScheduler({ random: () => 0 });
+    expect(lowJitter.getNextDelayMs()).toBe(15_000);
+    const highJitter = new AdaptivePollScheduler({ random: () => 0.9999 });
+    expect(highJitter.getNextDelayMs()).toBeLessThanOrEqual(16_500);
+    expect(highJitter.getNextDelayMs()).toBeGreaterThanOrEqual(15_000);
+  });
+
+  test('HistoryWatcher uses 15s-180s adaptive backoff, prevents orphan timer chains across restart, and cleans up on stop()', async () => {
+    jest.useFakeTimers();
+
+    let releaseFirstPoll!: () => void;
+    const onPollCheck = jest
+      .fn<Promise<boolean>, []>()
+      .mockImplementationOnce(
+        () =>
+          new Promise<boolean>((resolve) => {
+            releaseFirstPoll = () => resolve(false);
+          })
+      )
+      .mockResolvedValueOnce(false) // idle -> backs off to 22.5s
+      .mockResolvedValueOnce(true); // activity -> resets back to 15s
+    const unsubCrossTab = jest.fn();
+    const intervals: number[] = [];
+
+    const watcher = new HistoryWatcher(
+      {
+        getActiveAddress: () => OWNER_LOWER,
+        isUnlocked: () => true,
+        isPollingEnabled: () => true,
+        onPollCheck,
+        onFocusCheck: jest.fn().mockResolvedValue(false),
+        onTxCompletedCheck: jest.fn().mockResolvedValue(false),
+        onPollIntervalChange: (ms) => intervals.push(ms),
+        onCrossTabMessage: jest.fn(),
+        subscribeCrossTab: () => unsubCrossTab,
+      },
+      new AdaptivePollScheduler({ jitterRatio: 0 })
+    );
+
+    watcher.start();
+    // At 10s, no poll yet (starts at 15s).
+    jest.advanceTimersByTime(10_000);
+    expect(onPollCheck).toHaveBeenCalledTimes(0);
+
+    // At 15s, first poll starts and stays in-flight.
+    jest.advanceTimersByTime(5_000);
+    expect(onPollCheck).toHaveBeenCalledTimes(1);
+
+    // Simulate account switch (stop + start) while first poll is still in-flight.
+    watcher.stop();
+    expect(unsubCrossTab).toHaveBeenCalledTimes(1);
+    watcher.start();
+
+    // Resolve stale first poll; pollGeneration guard must prevent scheduling a duplicate chain.
+    releaseFirstPoll();
+    for (let i = 0; i < 5; i += 1) {
+      await Promise.resolve();
+    }
+
+    // Advance one full 15s interval: must fire ONLY ONCE (not twice from duplicate chains).
+    jest.advanceTimersByTime(15_000);
+    for (let i = 0; i < 5; i += 1) {
+      await Promise.resolve();
+    }
+    expect(onPollCheck).toHaveBeenCalledTimes(2);
+    // Second poll returned false -> backed off to 22_500ms.
+    expect(watcher.getCurrentPollIntervalMs()).toBe(22_500);
+
+    // At +15s, should NOT fire yet because interval is now 22.5s.
+    jest.advanceTimersByTime(15_000);
+    expect(onPollCheck).toHaveBeenCalledTimes(2);
+
+    // At +7.5s (total 22.5s), third poll fires and returns true -> resets back to 15s.
+    jest.advanceTimersByTime(7_500);
+    for (let i = 0; i < 5; i += 1) {
+      await Promise.resolve();
+    }
+    expect(onPollCheck).toHaveBeenCalledTimes(3);
+    expect(watcher.getCurrentPollIntervalMs()).toBe(15_000);
+
+    // Stop permanently and verify no further timers fire over 60s.
+    watcher.stop();
+    expect(unsubCrossTab).toHaveBeenCalledTimes(2);
+    jest.advanceTimersByTime(60_000);
+    for (let i = 0; i < 5; i += 1) {
+      await Promise.resolve();
+    }
+    expect(onPollCheck).toHaveBeenCalledTimes(3);
+    expect(intervals[intervals.length - 1]).toBe(15_000);
+
+    jest.useRealTimers();
+  });
+
+  test('consistencyStore bounds cached memorySessions and curvesBySession with LRU eviction', () => {
+    const store = useConsistencyStore.getState();
+    store.clearSession();
+
+    for (let i = 1; i <= 7; i += 1) {
+      const key = `0x000000000000000000000000000000000000000${i}:HD` as const;
+      store.setSessionCurve(key, []);
+      store.putMemoryBalance(key, {
+        total_usd_value: i,
+        evmUsdValue: i,
+        appChainUsdValue: 0,
+        appChainIds: [],
+        chain_list: [],
+      });
+    }
+
+    const next = useConsistencyStore.getState();
+    expect(Object.keys(next.curvesBySession)).toHaveLength(5);
+    expect(Object.keys(next.memorySessions)).toHaveLength(5);
+    expect(
+      next.memorySessions['0x0000000000000000000000000000000000000001:HD']
+    ).toBeUndefined();
+    expect(
+      next.memorySessions['0x0000000000000000000000000000000000000007:HD']
+        ?.balance?.total_usd_value
+    ).toBe(7);
   });
 });
