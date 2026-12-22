@@ -142,7 +142,7 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
       silent &&
       input.signerKind === 'software' &&
       preview.decision === 'eligible' &&
-      preview.riskLevel === 'low' &&
+      preview.riskLevel === 'none' &&
       preview.allowlistMatch === 'matched';
 
     const source: TerminalSigningRequestView = service.submitRequest({
@@ -162,17 +162,17 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
       source.signerKind === 'software' &&
       source.activeApproval.approvalComponent === 'Inline' &&
       source.policyDecision === 'eligible' &&
-      source.riskLevel === 'low' &&
+      source.riskLevel === 'none' &&
       source.allowlistMatch === 'matched';
 
     if (
       source.activeApproval.approvalComponent === 'Inline' &&
       !canSilentExecute
     ) {
-      // Never auto-confirm requests outside the module's low-risk allowlist.
+      // Never auto-confirm requests that did not pass registered module constraints.
       service.cancelRequest(requestId);
       throw new Error(
-        'Manual review required for non-allowlisted internal signing'
+        'Internal signing request did not pass module constraints'
       );
     }
 

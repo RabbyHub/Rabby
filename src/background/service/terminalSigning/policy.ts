@@ -1,6 +1,9 @@
 import { isBlockedTarget, lookupTerminalContract } from './allowlist';
 import type { TerminalAllowlistConfig } from './allowlist';
-import { getInternalSigningModule } from './moduleRegistry';
+import {
+  evaluateInternalModuleConstraints,
+  getInternalSigningModule,
+} from './moduleRegistry';
 import { isSigningKind, SIGNING_REGISTRY } from './registry';
 import type { TerminalPolicyEvaluation, TerminalSigningContext } from './types';
 
@@ -90,43 +93,34 @@ export function evaluateSigningPolicy(
     return result('deny', 'critical', 'blockedTarget', 'blocked');
   }
 
-  // Enforce per-module closed signing capability boundary before any review/allowlist.
+  // Internal business modules with a registered constraint manifest are
+  // strictly binary: passing all constraints -> allowed (`riskLevel: 'none'`);
+  // violating any constraint -> denied (`critical`). Risk grading applies
+  // only to untrusted external callers (e.g. third-party DApps).
   const moduleManifest =
     scope === 'internal' ? getInternalSigningModule(origin) : undefined;
-  if (
-    moduleManifest?.allowedKinds &&
-    !moduleManifest.allowedKinds.includes(kind)
-  ) {
-    return result('deny', 'critical', 'moduleCapabilityExceeded');
+  if (moduleManifest?.constraints) {
+    const check = evaluateInternalModuleConstraints(
+      moduleManifest.constraints,
+      {
+        origin,
+        accountRef: input.accountRef,
+        chainId,
+        signerKind: input.signerKind,
+        signingKind: kind,
+        payload: inspected.payload,
+        action,
+      }
+    );
+    if (!check.allowed) {
+      return result('deny', 'critical', check.reason, 'blocked');
+    }
+    return result('eligible', 'none', 'moduleAllowed', 'matched');
   }
 
   if (grant) return result('review', 'high', 'agentGrant');
   if (kind === 'eip7702_authorization')
     return result('review', 'high', 'delegationRisk');
-
-  // Module-registered allowlist: requests inside a module's declared boundary
-  // are classified as low-risk eligible (and may execute silently).
-  if (moduleManifest?.matchAllowlist) {
-    const moduleCheck = moduleManifest.matchAllowlist({
-      origin,
-      accountRef: input.accountRef,
-      chainId,
-      signingKind: kind,
-      payload: inspected.payload,
-    });
-    if (moduleCheck.status === 'deny') {
-      return result('deny', 'critical', moduleCheck.reason, 'blocked');
-    }
-    if (moduleCheck.status === 'matched') {
-      return result('eligible', 'low', 'moduleAllowlisted', 'matched');
-    }
-    return result(
-      'review',
-      spec.defaultRiskLevel,
-      moduleCheck.reason,
-      'unmatched'
-    );
-  }
 
   // A known token must never vouch for an unknown spender.
   const address = target.spender ?? target.contractAddress;

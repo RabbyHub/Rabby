@@ -49,7 +49,7 @@ const settledViewSchema = z.strictObject({
   stepId: z.string().min(1).max(128),
   status: z.enum(TERMINAL_OUTCOMES),
   revision: z.int().positive(),
-  riskLevel: z.enum(['low', 'medium', 'high', 'critical']),
+  riskLevel: z.enum(['none', 'low', 'medium', 'high', 'critical']),
   policyDecision: z.enum(['eligible', 'review', 'deny', 'unavailable']),
   policyReasons: z.array(z.string().max(512)).max(64),
   activeApproval: z.undefined().optional(),

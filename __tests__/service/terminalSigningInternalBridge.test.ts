@@ -3,10 +3,13 @@ import { LegacyTransaction } from '@ethereumjs/tx';
 import { bytesToHex } from '@ethereumjs/util';
 import { personalSign, recoverPersonalSignature } from '@metamask/eth-sig-util';
 
+import { L2_DEPOSIT_ADDRESS_MAP } from '@/constant/gas-account';
+
 const PRIVATE_KEY_HEX =
   '0x1111111111111111111111111111111111111111111111111111111111111111';
+const GAS_ACCOUNT_ETH_DEPOSIT = L2_DEPOSIT_ADDRESS_MAP.ETH as `0x${string}`;
 const SIGN_TX_SAMPLE = LegacyTransaction.fromTxData({
-  to: '0x2222222222222222222222222222222222222222',
+  to: GAS_ACCOUNT_ETH_DEPOSIT,
   value: 10,
   nonce: 1,
   gasLimit: 21000,
@@ -168,10 +171,10 @@ describe('terminalSigning internalSigningBridge & moduleRegistry', () => {
     expect(list[0]).toMatchObject({
       scope: 'internal',
       origin: 'rabby://terminal/gas-account',
-      riskLevel: 'low',
+      riskLevel: 'none',
       policyDecision: 'eligible',
       allowlistMatch: 'matched',
-      policyReasons: ['moduleAllowlisted'],
+      policyReasons: ['moduleAllowed'],
       status: 'signed',
     });
     expect(getTerminalDisplayPayload(list[0].requestId)).toEqual({
@@ -188,7 +191,7 @@ describe('terminalSigning internalSigningBridge & moduleRegistry', () => {
       chainId: 1,
       tx: {
         from: TX_SENDER,
-        to: '0x2222222222222222222222222222222222222222',
+        to: GAS_ACCOUNT_ETH_DEPOSIT,
         value: '0xa',
         nonce: '0x1',
         gas: '0x5208',
@@ -205,10 +208,10 @@ describe('terminalSigning internalSigningBridge & moduleRegistry', () => {
       scope: 'internal',
       origin: 'rabby://terminal/gas-account',
       signingKind: 'eth_sendTransaction',
-      riskLevel: 'low',
+      riskLevel: 'none',
       policyDecision: 'eligible',
       allowlistMatch: 'matched',
-      policyReasons: ['moduleAllowlisted'],
+      policyReasons: ['moduleAllowed'],
       status: 'signed',
     });
   });
@@ -349,7 +352,7 @@ describe('terminalSigning internalSigningBridge & moduleRegistry', () => {
     terminalSigningService.updateAllowlist(
       addBlockedSpender(
         terminalSigningService.getAllowlist(),
-        '0x2222222222222222222222222222222222222222'
+        GAS_ACCOUNT_ETH_DEPOSIT
       )
     );
     await expect(
@@ -359,8 +362,8 @@ describe('terminalSigning internalSigningBridge & moduleRegistry', () => {
         chainId: 1,
         tx: {
           from: TX_SENDER,
-          to: '0x2222222222222222222222222222222222222222',
-          value: '0x0',
+          to: GAS_ACCOUNT_ETH_DEPOSIT,
+          value: '0x1',
         },
       })
     ).rejects.toThrow('blocked');

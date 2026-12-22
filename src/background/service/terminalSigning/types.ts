@@ -19,7 +19,7 @@ export type TerminalSigningStatus =
   | 'sealed'
   | 'uncertain';
 
-export type TerminalRiskLevel = 'low' | 'medium' | 'high' | 'critical';
+export type TerminalRiskLevel = 'none' | 'low' | 'medium' | 'high' | 'critical';
 export type TerminalPolicyDecision =
   | 'eligible'
   | 'review'
