@@ -5177,15 +5177,36 @@
         "view": "Afficher",
         "hide": "Masquer",
         "thinking": "Réflexion…",
-        "openFailed": "L'analyse n'a pas pu être chargée.",
+        "advice": {
+          "lookFirst": "Regardez d'abord « {{label}} » : {{result}}",
+          "pending": "Ne rien trouver ne veut pas dire que c'est sûr. C'est le site web qui mérite le plus un second regard : assurez-vous que {{host}} est bien celui que vous avez ouvert.",
+          "signed": "Cette demande est déjà signée. Ne rien trouver ne veut pas dire que c'est sûr : {{host}} devrait être le site que vous vouliez utiliser.",
+          "unsigned": "Rien n'a été signé, cette demande n'a donc aucun effet."
+        },
+        "question": {
+          "worst": "Quel est le pire qui puisse arriver si je signe ?",
+          "domain": "Comment savoir si le site web n'est pas un faux ?",
+          "contract": "Que sait-on de ce contrat ?",
+          "minimum": "Comment le minimum à recevoir est-il calculé ?",
+          "price": "Et si le prix change avant l'exécution ?",
+          "recipient": "Qui reçoit ce transfert ?",
+          "check": "Que dois-je vérifier avant de signer ?",
+          "spender": "Qui peut dépenser mes jetons ?",
+          "revoke": "Comment revenir dessus plus tard ?",
+          "amount": "Cette autorisation est-elle trop élevée ?",
+          "expire": "Que se passe-t-il après l'échéance ?",
+          "funds": "Cette signature peut-elle déplacer mes actifs ?",
+          "fields": "Qu'est-ce que je signe exactement ?",
+          "message": "Que dit le texte ?"
+        },
         "failed": "Aucune réponse n'est arrivée.",
         "stale": "La demande a changé avant la réponse.",
         "retry": "Réessayer",
-        "statusChanged": "La demande est maintenant : {{status}}",
         "suggestions": "Questions suggérées",
-        "placeholder": "Posez une question sur cette demande",
+        "placeholder": "Posez d'autres questions sur la sécurité de cette demande",
         "send": "Envoyer",
-        "disclaimer": "L'IA ne fait qu'expliquer cette demande et peut se tromper. Elle ne peut rien confirmer, rejeter ni modifier. Vérifiez vous-même les détails à gauche."
+        "askUnavailable": "Il n'est pas encore possible de poser des questions sur cette demande.",
+        "disclaimer": "L'analyse ne fait que lire : elle ne peut rien signer ni envoyer à votre place. Elle peut se tromper ; ce sont les données à gauche qui comptent."
       },
       "gas": {
         "topUp": "Recharger",

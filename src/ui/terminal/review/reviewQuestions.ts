@@ -12,6 +12,45 @@ export type ReviewScenario =
   | 'message'
   | 'other';
 
+export type ReviewQuestion =
+  | 'worst'
+  | 'domain'
+  | 'contract'
+  | 'minimum'
+  | 'price'
+  | 'recipient'
+  | 'check'
+  | 'spender'
+  | 'revoke'
+  | 'amount'
+  | 'expire'
+  | 'funds'
+  | 'fields'
+  | 'message';
+
+const QUESTIONS: Record<ReviewScenario, ReviewQuestion[]> = {
+  swap: ['worst', 'domain', 'contract', 'minimum', 'price'],
+  send: ['worst', 'recipient', 'domain', 'check'],
+  approve: ['worst', 'spender', 'revoke', 'amount'],
+  permit: ['worst', 'spender', 'expire', 'revoke'],
+  typedData: ['funds', 'domain', 'fields'],
+  message: ['funds', 'domain', 'message'],
+  other: ['worst', 'domain', 'contract'],
+};
+
+/**
+ * The questions to offer next: three to open with, then two at a time, the
+ * ones that matter most first.
+ */
+export const nextQuestions = (
+  scenario: ReviewScenario,
+  asked: ReviewQuestion[],
+  opening: boolean
+) =>
+  QUESTIONS[scenario]
+    .filter((question) => !asked.includes(question))
+    .slice(0, opening ? 3 : 2);
+
 /** `other` is any request that is not known to be one of the rest. */
 export const reviewScenarioOf = (
   parsed: ParsedSigningState,

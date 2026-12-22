@@ -4829,15 +4829,36 @@
         "view": "Anzeigen",
         "hide": "Ausblenden",
         "thinking": "Denkt nach…",
-        "openFailed": "Die Prüfung konnte nicht geladen werden.",
+        "advice": {
+          "lookFirst": "Sieh dir zuerst „{{label}}“ an: {{result}}",
+          "pending": "Dass nichts gefunden wurde, heißt nicht, dass es sicher ist. Am ehesten lohnt ein zweiter Blick auf die Website: Vergewissere dich, dass du {{host}} geöffnet hast.",
+          "signed": "Diese Anfrage ist bereits signiert. Dass nichts gefunden wurde, heißt nicht, dass es sicher ist: {{host}} sollte die Website sein, die du nutzen wolltest.",
+          "unsigned": "Es wurde nichts signiert, daher hat diese Anfrage keine Wirkung."
+        },
+        "question": {
+          "worst": "Was kann schlimmstenfalls passieren, wenn ich signiere?",
+          "domain": "Woran erkenne ich, dass die Website nicht gefälscht ist?",
+          "contract": "Was ist über diesen Vertrag bekannt?",
+          "minimum": "Wie ergibt sich der Mindestbetrag?",
+          "price": "Was, wenn sich der Preis vor der Ausführung ändert?",
+          "recipient": "Wer erhält diese Überweisung?",
+          "check": "Was sollte ich vor dem Signieren prüfen?",
+          "spender": "Wer kann meine Token ausgeben?",
+          "revoke": "Wie nehme ich es später zurück?",
+          "amount": "Ist diese Freigabe höher als nötig?",
+          "expire": "Was passiert nach Ablauf der Frist?",
+          "funds": "Kann diese Signatur meine Assets bewegen?",
+          "fields": "Was genau signiere ich?",
+          "message": "Was steht in dem Text?"
+        },
         "failed": "Es kam keine Antwort zurück.",
         "stale": "Die Anfrage hat sich geändert, bevor die Antwort kam.",
         "retry": "Erneut versuchen",
-        "statusChanged": "Die Anfrage ist jetzt: {{status}}",
         "suggestions": "Vorgeschlagene Fragen",
-        "placeholder": "Frage zu dieser Anfrage stellen",
+        "placeholder": "Mehr zur Sicherheit dieser Anfrage fragen",
         "send": "Senden",
-        "disclaimer": "Die KI erklärt diese Anfrage nur und kann sich irren. Sie kann nichts bestätigen, ablehnen oder ändern. Prüfe die Details links selbst."
+        "askUnavailable": "Fragen zu dieser Anfrage können noch nicht beantwortet werden.",
+        "disclaimer": "Die Prüfung liest nur: Sie kann nichts für dich signieren oder senden. Sie kann sich irren; maßgeblich sind die Daten links."
       },
       "gas": {
         "topUp": "Aufladen",

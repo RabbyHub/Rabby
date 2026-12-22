@@ -1,6 +1,7 @@
 import type { TerminalSigningRequestView as RequestView } from '@/background/service/terminalSigning';
 import { mockReviewChecks } from '../mocks';
 import type { ParsedSigningState } from '../pages/Security/Signatures/actions/useParsedSigningAction';
+import { hostOf } from './host';
 
 // The checks a review starts with. They are rules applied to the request's
 // own data: the AI has no part in them and cannot change their result.
@@ -70,6 +71,35 @@ export const verdictOf = (
   (['danger', 'warn', 'unknown'] as const).find((level) =>
     checks.some((check) => check.level === level)
   ) ?? (complete ? 'ok' : 'unknown');
+
+/** Closed without a signature. */
+const UNSIGNED: RequestView['status'][] = [
+  'rejected',
+  'expired',
+  'cancelled',
+  'blocked',
+  'unavailable',
+];
+
+/** The one thing to look at first, said under the verdict. */
+export const adviceOf = (
+  checks: ReviewCheck[],
+  { status, origin }: RequestView,
+  t: (textKey: string, options?: Record<string, string>) => string
+) => {
+  const level = verdictOf(checks, true);
+  const first = checks.find((check) => check.level === level);
+  if (first && level !== 'ok') {
+    return t(`${key}.advice.lookFirst`, {
+      label: t(`${key}.check.${first.id}`),
+      result: first.result,
+    });
+  }
+  if (UNSIGNED.includes(status)) return t(`${key}.advice.unsigned`);
+  return t(`${key}.advice.${status === 'signed' ? 'signed' : 'pending'}`, {
+    host: hostOf(origin),
+  });
+};
 
 /**
  * The result of the terminal's own signing policy, as one more check, so

@@ -86,14 +86,17 @@ const Checking = () => {
 /** The result of the checks: the verdict, each check, and their basis. */
 export const VerdictCard = ({
   result,
-  policy,
+  checks,
   parsed,
   notice,
   onRetry,
 }: {
   result: ReviewResult;
-  /** The wallet's own policy result, known even when nothing was checked. */
-  policy?: ReviewCheck;
+  /**
+   * The result's checks and the wallet's own policy, which is known even
+   * when nothing was checked.
+   */
+  checks: ReviewCheck[];
   parsed: ParsedSigningState;
   /** Says that the checks are a stand-in's. */
   notice?: string;
@@ -105,10 +108,6 @@ export const VerdictCard = ({
   if (result.status === 'checking') return <Checking />;
 
   const checked = result.status === 'checked';
-  const checks = [
-    ...(checked ? result.checks : []),
-    ...(policy ? [policy] : []),
-  ];
   const level = verdictOf(checks, checked);
 
   // What was checked, as the wallet read it. It is shown here and sent

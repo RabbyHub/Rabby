@@ -1,9 +1,13 @@
 import type { TerminalSigningRequestView as RequestView } from '@/background/service/terminalSigning';
 import { mockReviewTransport } from '../mocks';
+import type { ReviewCheck } from './reviewChecks';
+import type { ReviewQuestion, ReviewScenario } from './reviewQuestions';
 
 /**
  * All the review is told about a signing request: what the wallet already
- * shows of it, and the result of the wallet's own policy check.
+ * shows of it, and the results of the checks on the card. Those results name
+ * the addresses and amounts of the request, or the card could not be
+ * explained.
  *
  * It holds no signing data, no account and nothing a decision is made with.
  * The origin and the summary come from whoever asked for the signature, so a
@@ -29,13 +33,19 @@ export type ReviewSnapshot = Pick<
 > & {
   summary: { title: string; description?: string };
   policyReasons: string[];
+  scenario: ReviewScenario;
+  checks: ReviewCheck[];
 };
 
 /**
  * Field by field, so that nothing added to a request later reaches the
  * review without being put here.
  */
-export const toReviewSnapshot = (request: RequestView): ReviewSnapshot => ({
+export const toReviewSnapshot = (
+  request: RequestView,
+  scenario: ReviewScenario,
+  checks: ReviewCheck[]
+): ReviewSnapshot => ({
   requestId: request.requestId,
   revision: request.revision,
   policyVersion: request.policyVersion,
@@ -56,38 +66,35 @@ export const toReviewSnapshot = (request: RequestView): ReviewSnapshot => ({
   allowlistMatch: request.allowlistMatch,
   executionMode: request.executionMode,
   outcomeReason: request.outcomeReason,
+  scenario,
+  checks: checks.map(({ id, level, result }) => ({ id, level, result })),
 });
 
 /** One exchange already shown in the conversation. */
 export type ReviewTurn = { question: string; answer: string };
 
-export type ReviewOpening = {
-  /** The explanation the conversation starts with. */
-  content: string;
-  /** Questions offered to the user, to ask with one click. */
-  suggestions: string[];
+export type ReviewAsk = {
+  snapshot: ReviewSnapshot;
+  turns: ReviewTurn[];
+  question: string;
+  /** Which of the offered questions it is, if it is one. */
+  offered?: ReviewQuestion;
+  language: string;
 };
 
 /**
- * The service that explains a signing request. It only ever answers with
- * text: it has no way to confirm, reject or change anything.
+ * The service that explains a signing request. It is called only when the
+ * user asks, and only ever answers with text: it has no way to confirm,
+ * reject or change anything, the checks' results included.
  */
 export interface ReviewTransport {
-  open(params: {
-    snapshot: ReviewSnapshot;
-    language: string;
-    signal?: AbortSignal;
-  }): Promise<ReviewOpening>;
-  ask(params: {
-    snapshot: ReviewSnapshot;
-    turns: ReviewTurn[];
-    question: string;
-    language: string;
-  }): Promise<string>;
-  /** Set by a stand-in for the real service, and shown above its answers. */
+  ask(params: ReviewAsk): Promise<string>;
+  /** Set by a stand-in for the real service, and shown under its answers. */
   notice?(language: string): string;
 }
 
-// There is no review service yet, so a stand-in answers in its place. Going
+// There is no review service yet. A stand-in answers in development builds
+// only: this page signs for real, so other builds take no questions. Going
 // live means putting the real service here.
-export const reviewTransport: ReviewTransport = mockReviewTransport;
+export const reviewTransport: ReviewTransport | null =
+  process.env.BUILD_ENV === 'DEV' ? mockReviewTransport : null;

@@ -4826,15 +4826,36 @@
         "view": "Lihat",
         "hide": "Sembunyikan",
         "thinking": "Berpikir…",
-        "openFailed": "Tinjauan tidak dapat dimuat.",
+        "advice": {
+          "lookFirst": "Lihat dulu “{{label}}”: {{result}}",
+          "pending": "Tidak menemukan apa pun bukan berarti aman. Yang paling perlu dilihat lagi adalah situs webnya: pastikan {{host}} memang yang Anda buka.",
+          "signed": "Permintaan ini sudah ditandatangani. Tidak menemukan apa pun bukan berarti aman: {{host}} seharusnya situs web yang ingin Anda gunakan.",
+          "unsigned": "Tidak ada yang ditandatangani, jadi permintaan ini tidak berdampak."
+        },
+        "question": {
+          "worst": "Apa hal terburuk yang bisa terjadi jika saya tanda tangan?",
+          "domain": "Bagaimana saya tahu situs webnya tidak palsu?",
+          "contract": "Apa yang diketahui tentang kontrak ini?",
+          "minimum": "Bagaimana jumlah minimum yang diterima dihitung?",
+          "price": "Bagaimana jika harga berubah sebelum selesai?",
+          "recipient": "Siapa yang menerima transfer ini?",
+          "check": "Apa yang harus saya periksa sebelum tanda tangan?",
+          "spender": "Siapa yang bisa memakai token saya?",
+          "revoke": "Bagaimana cara mencabutnya nanti?",
+          "amount": "Apakah izin ini lebih besar dari yang diperlukan?",
+          "expire": "Apa yang terjadi setelah batas waktu?",
+          "funds": "Bisakah tanda tangan ini memindahkan aset saya?",
+          "fields": "Apa tepatnya yang saya tanda tangani?",
+          "message": "Apa isi teksnya?"
+        },
         "failed": "Tidak ada jawaban yang diterima.",
         "stale": "Permintaan berubah sebelum pertanyaan ini dijawab.",
         "retry": "Coba lagi",
-        "statusChanged": "Status permintaan sekarang: {{status}}",
         "suggestions": "Pertanyaan yang disarankan",
-        "placeholder": "Tanyakan tentang permintaan ini",
+        "placeholder": "Tanyakan lebih lanjut tentang keamanan permintaan ini",
         "send": "Kirim",
-        "disclaimer": "AI hanya menjelaskan permintaan ini dan bisa keliru. AI tidak dapat mengonfirmasi, menolak, atau mengubah apa pun. Periksa sendiri detail di sebelah kiri."
+        "askUnavailable": "Pertanyaan tentang permintaan ini belum dapat dijawab.",
+        "disclaimer": "Tinjauan hanya membaca: tidak dapat menandatangani atau mengirim apa pun untuk Anda. Tinjauan bisa keliru; yang menjadi acuan adalah data di sebelah kiri."
       },
       "gas": {
         "topUp": "Isi ulang",

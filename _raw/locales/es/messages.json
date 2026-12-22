@@ -4829,15 +4829,36 @@
         "view": "Ver",
         "hide": "Ocultar",
         "thinking": "Pensando…",
-        "openFailed": "No se pudo cargar la revisión.",
+        "advice": {
+          "lookFirst": "Mira primero «{{label}}»: {{result}}",
+          "pending": "Que no se haya encontrado nada no significa que sea seguro. Lo que más merece una segunda mirada es el sitio web: asegúrate de que {{host}} es el que abriste.",
+          "signed": "Esta solicitud ya está firmada. Que no se haya encontrado nada no significa que sea segura: {{host}} debería ser el sitio web que querías usar.",
+          "unsigned": "No se firmó nada, así que esta solicitud no tiene ningún efecto."
+        },
+        "question": {
+          "worst": "¿Qué es lo peor que puede pasar si firmo?",
+          "domain": "¿Cómo sé que el sitio web no es falso?",
+          "contract": "¿Qué se sabe de este contrato?",
+          "minimum": "¿Cómo se calcula el mínimo a recibir?",
+          "price": "¿Qué pasa si el precio cambia antes de ejecutarse?",
+          "recipient": "¿Quién recibe esta transferencia?",
+          "check": "¿Qué debo comprobar antes de firmar?",
+          "spender": "¿Quién puede gastar mis tokens?",
+          "revoke": "¿Cómo lo retiro más adelante?",
+          "amount": "¿Este permiso es mayor de lo necesario?",
+          "expire": "¿Qué pasa después de la fecha límite?",
+          "funds": "¿Esta firma puede mover mis activos?",
+          "fields": "¿Qué estoy firmando exactamente?",
+          "message": "¿Qué dice el texto?"
+        },
         "failed": "No llegó ninguna respuesta.",
         "stale": "La solicitud cambió antes de recibir la respuesta.",
         "retry": "Reintentar",
-        "statusChanged": "La solicitud ahora está: {{status}}",
         "suggestions": "Preguntas sugeridas",
-        "placeholder": "Pregunta sobre esta solicitud",
+        "placeholder": "Pregunta más sobre la seguridad de esta solicitud",
         "send": "Enviar",
-        "disclaimer": "La IA solo explica esta solicitud y puede equivocarse. No puede confirmar, rechazar ni cambiar nada. Revisa tú mismo los detalles de la izquierda."
+        "askUnavailable": "Todavía no se pueden responder preguntas sobre esta solicitud.",
+        "disclaimer": "La revisión solo lee: no puede firmar ni enviar nada por ti. Puede equivocarse; lo que cuenta son los datos de la izquierda."
       },
       "gas": {
         "topUp": "Recargar",

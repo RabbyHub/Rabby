@@ -5029,15 +5029,36 @@
         "view": "View",
         "hide": "Hide",
         "thinking": "Thinking…",
-        "openFailed": "The review couldn't be loaded.",
+        "advice": {
+          "lookFirst": "Look first at “{{label}}”: {{result}}",
+          "pending": "Finding nothing does not make it safe. The website is most worth a second look: make sure {{host}} is the one you opened.",
+          "signed": "This request is already signed. Finding nothing does not make it safe: {{host}} should be the website you meant to use.",
+          "unsigned": "Nothing was signed, so this request has no effect."
+        },
+        "question": {
+          "worst": "What is the worst that can happen if I sign?",
+          "domain": "How do I know the website is not fake?",
+          "contract": "What is known about this contract?",
+          "minimum": "How is the minimum received worked out?",
+          "price": "What if the price moves before it goes through?",
+          "recipient": "Who receives this transfer?",
+          "check": "What should I check before signing?",
+          "spender": "Who can spend my tokens?",
+          "revoke": "How do I take it back later?",
+          "amount": "Is this allowance more than needed?",
+          "expire": "What happens after the deadline?",
+          "funds": "Can this signature move my assets?",
+          "fields": "What exactly am I signing?",
+          "message": "What does the text say?"
+        },
         "failed": "No answer came back.",
         "stale": "The request changed before this was answered.",
         "retry": "Try again",
-        "statusChanged": "The request is now: {{status}}",
         "suggestions": "Suggested questions",
-        "placeholder": "Ask about this request",
+        "placeholder": "Ask more about this request's safety",
         "send": "Send",
-        "disclaimer": "AI only explains this request and can be wrong. It can't confirm, reject or change anything. Check the details on the left yourself."
+        "askUnavailable": "Questions about this request can't be answered yet.",
+        "disclaimer": "The review only reads: it cannot sign or send anything for you. It can be wrong; the data on the left is what counts."
       },
       "gas": {
         "topUp": "Top up",

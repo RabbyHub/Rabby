@@ -4832,15 +4832,36 @@
         "view": "Göster",
         "hide": "Gizle",
         "thinking": "Düşünüyor…",
-        "openFailed": "İnceleme yüklenemedi.",
+        "advice": {
+          "lookFirst": "Önce “{{label}}” bölümüne bakın: {{result}}",
+          "pending": "Bir şey bulunmaması güvenli olduğu anlamına gelmez. Tekrar bakmaya en çok değen şey web sitesidir: açtığınız sitenin {{host}} olduğundan emin olun.",
+          "signed": "Bu istek zaten imzalandı. Bir şey bulunmaması güvenli olduğu anlamına gelmez: {{host}}, kullanmak istediğiniz site olmalıdır.",
+          "unsigned": "Hiçbir şey imzalanmadı, bu yüzden bu isteğin bir etkisi yok."
+        },
+        "question": {
+          "worst": "İmzalarsam en kötü ne olabilir?",
+          "domain": "Web sitesinin sahte olmadığını nasıl anlarım?",
+          "contract": "Bu sözleşme hakkında ne biliniyor?",
+          "minimum": "Alınacak en az miktar nasıl hesaplanıyor?",
+          "price": "İşlem gerçekleşmeden fiyat değişirse ne olur?",
+          "recipient": "Bu transferi kim alıyor?",
+          "check": "İmzalamadan önce neyi kontrol etmeliyim?",
+          "spender": "Token'larımı kim harcayabilir?",
+          "revoke": "Bunu daha sonra nasıl geri alırım?",
+          "amount": "Bu izin gerekenden fazla mı?",
+          "expire": "Son tarihten sonra ne olur?",
+          "funds": "Bu imza varlıklarımı hareket ettirebilir mi?",
+          "fields": "Tam olarak neyi imzalıyorum?",
+          "message": "Metinde ne yazıyor?"
+        },
         "failed": "Yanıt gelmedi.",
         "stale": "İstek, yanıt gelmeden önce değişti.",
         "retry": "Tekrar dene",
-        "statusChanged": "İsteğin şu anki durumu: {{status}}",
         "suggestions": "Önerilen sorular",
-        "placeholder": "Bu istek hakkında sorun",
+        "placeholder": "Bu isteğin güvenliği hakkında daha fazla sorun",
         "send": "Gönder",
-        "disclaimer": "Yapay zekâ yalnızca bu isteği açıklar ve yanılabilir. Hiçbir şeyi onaylayamaz, reddedemez veya değiştiremez. Soldaki ayrıntıları kendiniz kontrol edin."
+        "askUnavailable": "Bu istekle ilgili sorular henüz yanıtlanamıyor.",
+        "disclaimer": "İnceleme yalnızca okur: sizin adınıza hiçbir şey imzalayamaz veya gönderemez. Yanılabilir; esas olan soldaki verilerdir."
       },
       "gas": {
         "topUp": "Yükle",

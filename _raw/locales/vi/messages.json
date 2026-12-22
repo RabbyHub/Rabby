@@ -4826,15 +4826,36 @@
         "view": "Xem",
         "hide": "Ẩn",
         "thinking": "Đang suy nghĩ…",
-        "openFailed": "Không thể tải nội dung đánh giá.",
+        "advice": {
+          "lookFirst": "Hãy xem “{{label}}” trước: {{result}}",
+          "pending": "Không phát hiện gì không có nghĩa là an toàn. Đáng xem lại nhất là trang web: hãy chắc chắn {{host}} đúng là trang bạn đã mở.",
+          "signed": "Yêu cầu này đã được ký. Không phát hiện gì không có nghĩa là an toàn: {{host}} phải là trang web bạn định dùng.",
+          "unsigned": "Chưa có gì được ký nên yêu cầu này không có tác dụng."
+        },
+        "question": {
+          "worst": "Nếu tôi ký thì điều tệ nhất có thể xảy ra là gì?",
+          "domain": "Làm sao biết trang web không phải giả mạo?",
+          "contract": "Ví biết gì về hợp đồng này?",
+          "minimum": "Số nhận tối thiểu được tính thế nào?",
+          "price": "Nếu giá thay đổi trước khi khớp thì sao?",
+          "recipient": "Ai nhận khoản chuyển này?",
+          "check": "Tôi nên kiểm tra gì trước khi ký?",
+          "spender": "Ai có thể dùng token của tôi?",
+          "revoke": "Sau này thu hồi bằng cách nào?",
+          "amount": "Hạn mức này có lớn hơn mức cần thiết không?",
+          "expire": "Sau hạn chót thì sao?",
+          "funds": "Chữ ký này có thể di chuyển tài sản của tôi không?",
+          "fields": "Chính xác thì tôi đang ký gì?",
+          "message": "Nội dung văn bản nói gì?"
+        },
         "failed": "Không nhận được câu trả lời.",
         "stale": "Yêu cầu đã thay đổi trước khi có câu trả lời.",
         "retry": "Thử lại",
-        "statusChanged": "Trạng thái hiện tại của yêu cầu: {{status}}",
         "suggestions": "Câu hỏi gợi ý",
-        "placeholder": "Hỏi về yêu cầu này",
+        "placeholder": "Hỏi thêm về độ an toàn của yêu cầu này",
         "send": "Gửi",
-        "disclaimer": "AI chỉ giải thích yêu cầu này và có thể sai. AI không thể xác nhận, từ chối hay thay đổi bất cứ điều gì. Hãy tự kiểm tra chi tiết ở bên trái."
+        "askUnavailable": "Hiện chưa thể trả lời câu hỏi về yêu cầu này.",
+        "disclaimer": "Phần đánh giá chỉ đọc: không thể ký hay gửi bất cứ thứ gì thay bạn. Nó có thể sai; hãy lấy dữ liệu bên trái làm chuẩn."
       },
       "gas": {
         "topUp": "Nạp",

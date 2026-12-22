@@ -4831,15 +4831,36 @@
         "view": "Ver",
         "hide": "Ocultar",
         "thinking": "Pensando…",
-        "openFailed": "Não foi possível carregar a análise.",
+        "advice": {
+          "lookFirst": "Veja primeiro “{{label}}”: {{result}}",
+          "pending": "Não encontrar nada não significa que seja seguro. O que mais merece uma segunda olhada é o site: confirme que {{host}} é o que você abriu.",
+          "signed": "Esta solicitação já foi assinada. Não encontrar nada não significa que seja segura: {{host}} deve ser o site que você queria usar.",
+          "unsigned": "Nada foi assinado, então esta solicitação não tem nenhum efeito."
+        },
+        "question": {
+          "worst": "O que de pior pode acontecer se eu assinar?",
+          "domain": "Como sei que o site não é falso?",
+          "contract": "O que se sabe sobre este contrato?",
+          "minimum": "Como é calculado o mínimo a receber?",
+          "price": "E se o preço mudar antes da execução?",
+          "recipient": "Quem recebe esta transferência?",
+          "check": "O que devo verificar antes de assinar?",
+          "spender": "Quem pode gastar meus tokens?",
+          "revoke": "Como posso retirar isso depois?",
+          "amount": "Esta autorização é maior que o necessário?",
+          "expire": "O que acontece depois do prazo?",
+          "funds": "Esta assinatura pode mover meus ativos?",
+          "fields": "O que exatamente estou assinando?",
+          "message": "O que diz o texto?"
+        },
         "failed": "Nenhuma resposta chegou.",
         "stale": "A solicitação mudou antes de a resposta chegar.",
         "retry": "Tentar novamente",
-        "statusChanged": "A solicitação agora está: {{status}}",
         "suggestions": "Perguntas sugeridas",
-        "placeholder": "Pergunte sobre esta solicitação",
+        "placeholder": "Pergunte mais sobre a segurança desta solicitação",
         "send": "Enviar",
-        "disclaimer": "A IA apenas explica esta solicitação e pode errar. Ela não pode confirmar, rejeitar nem alterar nada. Verifique você mesmo os detalhes à esquerda."
+        "askUnavailable": "Ainda não é possível responder a perguntas sobre esta solicitação.",
+        "disclaimer": "A análise apenas lê: não pode assinar nem enviar nada por você. Ela pode errar; o que vale são os dados à esquerda."
       },
       "gas": {
         "topUp": "Recarregar",

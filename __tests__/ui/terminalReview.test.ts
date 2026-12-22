@@ -10,13 +10,11 @@ import {
 } from '@/ui/terminal/review/reviewTransport';
 
 jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string, options?: { status?: string }) => options?.status ?? key,
-  }),
+  useTranslation: () => ({ t: (key: string) => key }),
 }));
 jest.mock('@/ui/terminal/review/reviewTransport', () => ({
   ...jest.requireActual('@/ui/terminal/review/reviewTransport'),
-  reviewTransport: { open: jest.fn(), ask: jest.fn() },
+  reviewTransport: { ask: jest.fn() },
 }));
 
 const request = (patch: Partial<RequestView> = {}): RequestView => ({
@@ -54,9 +52,12 @@ const request = (patch: Partial<RequestView> = {}): RequestView => ({
 
 test('the review is told what the wallet shows of a request and nothing to decide with', () => {
   // No account, no approval, no step: adding a field here is a decision.
-  expect(Object.keys(toReviewSnapshot(request())).sort()).toEqual([
+  expect(
+    Object.keys(toReviewSnapshot(request(), 'message', [])).sort()
+  ).toEqual([
     'allowlistMatch',
     'chainId',
+    'checks',
     'executionMode',
     'operation',
     'origin',
@@ -67,6 +68,7 @@ test('the review is told what the wallet shows of a request and nothing to decid
     'requestId',
     'revision',
     'riskLevel',
+    'scenario',
     'scope',
     'signerKind',
     'signingKind',
@@ -90,13 +92,8 @@ test('only a review that ran in full, with nothing found, is a pass', () => {
 
 test('an answer for a request that changed since is dropped, and a revision starts over', async () => {
   const answers: ((answer: string) => void)[] = [];
-  (reviewTransport.open as jest.Mock).mockImplementation(
-    async ({ snapshot }) => ({
-      content: `opening ${snapshot.revision}`,
-      suggestions: ['A?', 'B?', 'C?'],
-    })
-  );
-  (reviewTransport.ask as jest.Mock).mockImplementation(
+  const service = reviewTransport!.ask as jest.Mock;
+  service.mockImplementation(
     () => new Promise<string>((resolve) => answers.push(resolve))
   );
   const container = document.createElement('div');
@@ -127,7 +124,7 @@ test('an answer for a request that changed since is dropped, and a revision star
   const ask = async (question: string) => {
     act(() =>
       Array.from(container.querySelectorAll('button'))
-        .find((button) => button.textContent === question)!
+        .find((button) => button.textContent?.endsWith(`question.${question}`))!
         .click()
     );
     await settled();
@@ -138,22 +135,26 @@ test('an answer for a request that changed since is dropped, and a revision star
   };
   try {
     await show(request());
-    await ask('A?');
+    // Nothing is sent until the user asks, and no check ran in this build.
+    expect(service).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('verdict.unknown');
+    await ask('funds');
     await answer('answer A');
-    expect(container.textContent).toContain('opening 3');
+    expect(service.mock.calls[0][0].offered).toBe('funds');
     expect(container.textContent).toContain('answer A');
 
-    await ask('B?');
-    await show(request({ status: 'signed', activeApproval: undefined }));
+    await ask('domain');
+    const signed = { status: 'signed', settledAt: 2 } as const;
+    await show(request({ ...signed, activeApproval: undefined }));
     await answer('answer B');
     expect(container.textContent).toContain('status.signed');
     expect(container.textContent).toContain('page.terminal.review.stale');
     expect(container.textContent).not.toContain('answer B');
 
-    await ask('C?');
-    await show(request({ status: 'signed', revision: 4 }));
+    await ask('message');
+    await show(request({ ...signed, revision: 4 }));
     await answer('answer C');
-    expect(container.textContent).toContain('opening 4');
+    expect(container.textContent).toContain('verdict.unknown');
     expect(container.textContent).not.toContain('answer');
     expect(container.textContent).not.toContain('page.terminal.review.stale');
   } finally {

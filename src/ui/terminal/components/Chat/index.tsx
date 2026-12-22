@@ -102,6 +102,37 @@ export const ChatBubble = ({
 );
 
 /**
+ * A longer text of the other side, set on the page without a bubble. Drawn
+ * as text and nothing else, as a bubble's is.
+ */
+export const ChatText = ({ text }: { text: string }) => (
+  <p className="m-0 text-term-body-14 font-normal [overflow-wrap:anywhere] whitespace-pre-wrap text-term-text-body">
+    {text}
+  </p>
+);
+
+/** One after the other. The delay is part of the value, which resets it. */
+const DOTS = [
+  'motion-safe:animate-[pulse_1.2s_ease-in-out_0ms_infinite]',
+  'motion-safe:animate-[pulse_1.2s_ease-in-out_200ms_infinite]',
+  'motion-safe:animate-[pulse_1.2s_ease-in-out_400ms_infinite]',
+];
+
+/** Three dots while an answer is on its way. */
+export const ChatThinking = ({ label }: { label: string }) => (
+  <p role="status" className="m-0 flex h-18 items-center gap-6">
+    <span className="sr-only">{label}</span>
+    {DOTS.map((dot) => (
+      <span
+        key={dot}
+        aria-hidden="true"
+        className={cn('h-6 w-6 rounded-full bg-term-text-foot', dot)}
+      />
+    ))}
+  </p>
+);
+
+/**
  * The input of a conversation, growing with its text up to five lines.
  * Enter sends and Shift+Enter breaks the line.
  */

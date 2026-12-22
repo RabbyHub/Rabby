@@ -5,13 +5,14 @@ import type { ParsedTypedDataActionData } from '@rabby-wallet/rabby-action';
 import type { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { formatAmount } from '@/ui/utils/number';
 import { findChainByID } from '@/utils/chain';
+import { hostOf } from '../review/host';
 import type {
   DecodedRequest,
   ReviewCheck,
   ReviewCheckSource,
 } from '../review/reviewChecks';
 import { reviewScenarioOf } from '../review/reviewQuestions';
-import { hostOf, later, say } from './shared';
+import { later, say } from './shared';
 import type { Text } from './shared';
 
 // A stand-in for the security engine, to try the review's card before the
