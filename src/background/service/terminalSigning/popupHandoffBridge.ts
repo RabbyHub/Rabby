@@ -10,6 +10,7 @@ import {
   preferenceService,
   signTextHistoryService,
   transactionHistoryService,
+  transactionWatchService,
 } from '../index';
 import { getTxAddressesToCheck, hasBlockedAddress } from '../blockedAddress';
 import { SUPPORTED_HARDWARE_KEYRINGS } from './hardwareExecutor';
@@ -382,6 +383,20 @@ export function createPopupHandoffBridge(deps: Dependencies) {
                 isDropFailed: true,
                 isReplacement: true,
               });
+              const chain = findChain({ id: submitted.rawTx.chainId });
+              if (
+                chain?.enum &&
+                typeof transactionWatchService?.addTx === 'function'
+              ) {
+                transactionWatchService.addTx(
+                  `${submitted.rawTx.from}_${submitted.rawTx.nonce}_${chain.enum}`,
+                  {
+                    nonce: submitted.rawTx.nonce,
+                    hash: submitted.hash,
+                    chain: chain.enum,
+                  }
+                );
+              }
             } catch {
               // History recording must not roll back an already broadcast tx.
             }

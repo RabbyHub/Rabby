@@ -33,7 +33,20 @@ jest.mock('react-i18next', () => {
 });
 jest.mock('@/constant', () => ({ ALIAS_ADDRESS: {} }));
 jest.mock('@rabby-wallet/rabby-action', () => ({}));
-jest.mock('@/utils/chain', () => ({}));
+jest.mock('@/utils/chain', () => {
+  const eth = {
+    id: 1,
+    serverId: 'eth',
+    nativeTokenSymbol: 'ETH',
+    nativeTokenAddress: 'eth',
+    eip: { '1559': true },
+  };
+  return {
+    findChain: () => eth,
+    findChainByID: () => eth,
+    getEthChain: () => eth,
+  };
+});
 jest.mock('@/ui/utils/token', () => ({}));
 jest.mock('@/ui/utils', () => ({}));
 jest.mock('@/i18n', () => ({}));
@@ -446,4 +459,78 @@ test('does not expose the Allowlist entry on Signature Requests while AllowlistD
   expect(dialog.textContent).toContain(contract);
   await click(dialog.querySelector<HTMLButtonElement>('header button')!);
   expect(container.querySelector('dialog')).toBeNull();
+});
+
+test('renders pre-sign Gas UI for eth_sendTransaction, validates custom gas, and forwards gasOverride on Confirm', async () => {
+  const txReq: RequestView = {
+    ...request(9),
+    operation: 'eth_sendTransaction',
+    signingKind: 'eth_sendTransaction',
+    action: 'eth_sendTransaction',
+    summary: { title: 'Supply Token', description: '0x0 wei' },
+    executionMode: 'live',
+  };
+  mockWallet.getTerminalSigningRequests.mockResolvedValue([txReq]);
+  mockWallet.getTerminalSigningDisplayPayload.mockResolvedValue({
+    kind: 'eth_sendTransaction',
+    tx: {
+      from: txReq.accountRef,
+      to: '0x' + '8'.repeat(40),
+      value: '0x0',
+      data: '0x69328dec',
+    },
+  });
+  (mockWallet as any).gasMarketV2 = jest.fn().mockResolvedValue([
+    { level: 'slow', price: 1_000_000_000, priority_price: 500_000_000 },
+    { level: 'normal', price: 2_000_000_000, priority_price: 1_000_000_000 },
+    { level: 'fast', price: 4_000_000_000, priority_price: 2_000_000_000 },
+  ]);
+  (mockWallet as any).requestETHRpc = jest
+    .fn()
+    .mockImplementation(async ({ method }: { method: string }) => {
+      if (method === 'eth_estimateGas') return '0x186a0'; // 100,000
+      if (method === 'eth_getBalance') return '0xde0b6b3a7640000'; // 1 ETH
+      return '0x0';
+    });
+  (mockWallet as any).openapi = {
+    ...(mockWallet as any).openapi,
+    getToken: jest.fn().mockResolvedValue({ price: 2000 }),
+    preExecTx: jest.fn().mockResolvedValue(null),
+    parseTx: jest.fn().mockResolvedValue(null),
+  };
+  mockWallet.decideTerminalSigningRequest.mockResolvedValue(true);
+
+  await openPage('?requestId=req-9');
+  const gasBox = container.querySelector(
+    '[data-testid="terminal-gas-selector"]'
+  )!;
+  expect(gasBox).not.toBeNull();
+  expect(gasBox.textContent).toContain('Normal');
+  expect(gasBox.textContent).toContain('$0.40');
+
+  // Open speed selector and switch to Fast (4 Gwei / 2 Gwei priority)
+  const toggleBtn = gasBox.querySelector<HTMLButtonElement>(
+    'button[aria-expanded]'
+  )!;
+  await click(toggleBtn);
+  const fastBtn = Array.from(gasBox.querySelectorAll('button')).find((b) =>
+    b.textContent?.includes('Fast')
+  )!;
+  await click(fastBtn);
+  expect(toggleBtn.textContent).toContain('Fast');
+
+  // Confirm forwards validated gasOverride (150,000 buffered gas limit + Fast tier)
+  await click(button('Confirm'));
+  expect(mockWallet.decideTerminalSigningRequest).toHaveBeenCalledWith(
+    txReq.activeApproval,
+    'confirm',
+    {
+      gasOverride: {
+        gasLimit: '0x249f0',
+        maxFeePerGas: '0xee6b2800',
+        maxPriorityFeePerGas: '0x77359400',
+      },
+    }
+  );
+  delete (mockWallet as any).gasMarketV2;
 });

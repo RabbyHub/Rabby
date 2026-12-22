@@ -11,9 +11,11 @@ import {
   clearTerminalSigningVault,
   terminalPayloadExecutor,
 } from './signedReceiptVault';
+import { validateTerminalGasOverride } from './txExecutor';
 import type {
   TerminalApprovalComponent,
   TerminalApprovalRef,
+  TerminalDecideOptions,
   TerminalHandoffToken,
   TerminalSignerExecutor,
   TerminalSigningInput,
@@ -515,10 +517,24 @@ export class TerminalSigningService {
 
   async decideApproval(
     ref: TerminalApprovalRef,
-    decision: 'confirm' | 'reject'
+    decision: 'confirm' | 'reject',
+    options?: TerminalDecideOptions
   ) {
     const entry = this.active;
     if (!entry || !this.matches(entry, ref)) return false;
+    let validatedOptions: TerminalDecideOptions | undefined;
+    if (options?.gasOverride !== undefined) {
+      if (
+        decision !== 'confirm' ||
+        ref.approvalComponent !== 'TerminalReview' ||
+        entry.view.signingKind !== 'eth_sendTransaction'
+      ) {
+        return false;
+      }
+      const gasOverride = validateTerminalGasOverride(options.gasOverride);
+      if (!gasOverride) return false;
+      validatedOptions = { gasOverride };
+    }
     if (decision === 'reject') {
       this.settle(entry, 'rejected');
       this.notify();
@@ -537,7 +553,10 @@ export class TerminalSigningService {
     if (!this.inSession(entry)) return false;
     let result: Awaited<ReturnType<TerminalSignerExecutor['execute']>>;
     try {
-      result = await this.executorFor(entry).execute(snapshot(entry));
+      result = await this.executorFor(entry).execute(
+        snapshot(entry),
+        validatedOptions
+      );
     } catch {
       result = 'uncertain';
     }
