@@ -93,7 +93,7 @@ Every internal `terminal.html` feature that signs messages or sends transactions
    - `DEFAULT_TERMINAL_ALLOWLIST.internalModules` is derived directly from `INTERNAL_SIGNING_MODULES`; unregistered internal modules are hard-denied (`untrustedInternalModule`).
    - **Binary internal model**: passing all constraints -> `decision: 'eligible', riskLevel: 'none', allowlistMatch: 'matched'` (silent execution for software wallets + full audit persistence); violating any constraint -> `decision: 'deny', riskLevel: 'critical'` (hard-blocked, never downgraded). Risk tiers (`low / medium / high / critical`) belong only to untrusted external callers (e.g. DApps).
 2. **PR / AI review boundary**: reviewers can inspect `git diff src/background/service/terminalSigning/moduleRegistry.ts` alone to audit every module's exact signing surface and verify unit tests in `__tests__/service/terminalSigningModuleRegistry.test.ts`.
-3. **Never bypass `internalSigningBridge`**: do not call `sendPersonalMessage`, `miniSign`, or raw `wallet.sendRequest` from new `src/ui/terminal/` modules for software wallets.
+3. **Never bypass `internalSigningBridge`**: do not call `sendPersonalMessage`, `miniSign`, or raw `wallet.sendRequest` from new `src/ui/terminal/` modules for software wallets. This is enforced automatically by the static bypass-prevention test in `__tests__/service/terminalSigningModuleRegistry.test.ts`.
 
 ## Allowlist and policy change protocol
 

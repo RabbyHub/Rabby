@@ -1,4 +1,6 @@
 /** @jest-environment node */
+import fs from 'fs';
+import path from 'path';
 import { getBridgeRouter, getBridgeSpender } from '@rabby-wallet/rabby-bridge';
 import { L2_DEPOSIT_ADDRESS_MAP } from '@/constant/gas-account';
 import * as chainUtils from '@/utils/chain';
@@ -863,5 +865,67 @@ describe('terminalSigning moduleRegistry (binary internal allow/deny + 7-dimensi
         ).toEqual({ allowed: false, reason: 'moduleCapabilityExceeded' });
       }
     }
+  });
+
+  it('prevents src/ui/terminal from bypassing internalSigningBridge via legacy popup signing APIs', () => {
+    const terminalRoot = path.resolve(__dirname, '../../src/ui/terminal');
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (/\.(ts|tsx)$/.test(entry.name)) files.push(full);
+      }
+    };
+    walk(terminalRoot);
+    expect(files.length).toBeGreaterThan(0);
+
+    const forbiddenPatterns: { label: string; regex: RegExp }[] = [
+      {
+        label: 'legacy mini/direct sign import',
+        regex: /\b(?:MiniApproval|MiniPersonalMessgae|MiniSignPersonalMessage|MiniSignTx|useMiniApproval|useMiniApprovalDirectSign|sendPersonalMessage|SignatureSteps)\b/,
+      },
+      {
+        label: 'legacy direct wallet signing RPC',
+        regex: /\bwallet\.(?:sendRequest|signPersonalMessage|signTypedData|signTransaction|sendToken|approveToken|dexSwap|bridgeToken|revokeNFTApprove|revokeTokenApprove)\s*\(/,
+      },
+    ];
+
+    const stripComments = (source: string) =>
+      source
+        .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+        .replace(/\/\/[^\n]*/g, '');
+
+    const violations: string[] = [];
+    for (const file of files) {
+      const rel = path.relative(path.resolve(__dirname, '../..'), file);
+      const code = stripComments(fs.readFileSync(file, 'utf8'));
+      const lines = code.split(/\r?\n/);
+
+      lines.forEach((line, idx) => {
+        for (const { label, regex } of forbiddenPatterns) {
+          if (regex.test(line)) {
+            violations.push(`${rel}:${idx + 1} [${label}] -> ${line.trim()}`);
+          }
+        }
+      });
+
+      // Gas Account calls in terminal MUST opt into useTerminalSigning: true
+      for (const method of ['signGasAccount', 'submitGasAccountDepositTxs']) {
+        const callRegex = new RegExp(`\\bwallet\\.${method}\\s*\\(`, 'g');
+        let match: RegExpExecArray | null;
+        while ((match = callRegex.exec(code)) !== null) {
+          const slice = code.slice(match.index, match.index + 400);
+          if (!/useTerminalSigning\s*:\s*true\b/.test(slice)) {
+            const lineNum = code.slice(0, match.index).split(/\r?\n/).length;
+            violations.push(
+              `${rel}:${lineNum} [missing useTerminalSigning: true on wallet.${method}]`
+            );
+          }
+        }
+      }
+    }
+
+    expect(violations).toEqual([]);
   });
 });
