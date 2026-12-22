@@ -905,8 +905,6 @@ const SignTx = ({
   useEffect(() => {
     setManualGasMethod(undefined);
   }, [gasMethodScopeKey]);
-  const _currentAccount = useRabbySelector((s) => s.account.currentAccount!);
-
   const {
     gasAccountCost,
     gasMethod,
@@ -925,7 +923,10 @@ const SignTx = ({
     txs,
     noCustomRPC,
     isSupportedAddr,
-    currentAccount: _currentAccount,
+    // The signing account, as in MiniSignTx. The store's current account can
+    // still be null in the notification window (RABBY-40P/3Z4), and differs
+    // from the signing account when dapp accounts are on.
+    currentAccount,
   });
   const effectiveGasMethod = manualGasMethod ?? gasMethod;
   const effectiveGasAccountCanPay =
@@ -934,8 +935,8 @@ const SignTx = ({
     () =>
       isTempoChain(chain?.serverId) &&
       effectiveGasMethod !== 'gasAccount' &&
-      isTempoBatchSupportedAccountType(_currentAccount?.type),
-    [chain?.serverId, effectiveGasMethod, _currentAccount?.type]
+      isTempoBatchSupportedAccountType(currentAccount.type),
+    [chain?.serverId, effectiveGasMethod, currentAccount.type]
   );
 
   const handleAutoChangeGasMethod = useMemoizedFn(
