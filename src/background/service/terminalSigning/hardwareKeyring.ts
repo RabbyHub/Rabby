@@ -1,3 +1,4 @@
+import { toTerminalTx } from './gasPayment';
 import { bytesToHex } from '@ethereumjs/util';
 import type keyringService from '../keyring';
 import { createHardwareTerminalExecutor } from './hardwareExecutor';
@@ -5,7 +6,11 @@ import type {
   HardwareSigningPayload,
   TerminalHardwareKeyring,
 } from './hardwareExecutor';
-import { broadcastVerifiedTransaction, buildTransaction } from './txExecutor';
+import {
+  broadcastVerifiedTransaction,
+  buildTransaction,
+  preparePayment,
+} from './txExecutor';
 import type { KeyringTxPayload, TxNetwork } from './txExecutor';
 
 type Keyrings = Pick<
@@ -28,7 +33,7 @@ export function createHardwareKeyringExecutor(
   input: HardwarePayload,
   keyrings: Keyrings,
   isPending: () => boolean,
-  stage: (result: string) => void
+  stage: (result: string, rawTx?: ReturnType<typeof toTerminalTx>) => void
 ) {
   // The device executor validates the review. Keep the wire fees and pinned
   // network resolver in this background adapter, outside the review schema.
@@ -44,12 +49,16 @@ export function createHardwareKeyringExecutor(
           payload: input.payload,
         }
       : input;
+  let submitted: ReturnType<typeof toTerminalTx> | undefined;
   return createHardwareTerminalExecutor({
     isUnlocked: () => keyrings.isUnlocked(),
     resolvePayload: (id) =>
       id === requestId && isPending() ? record : undefined,
     onVerifiedResult: (result) =>
-      stage('signature' in result ? result.signature : result.txHash),
+      stage(
+        'signature' in result ? result.signature : result.txHash,
+        submitted
+      ),
     async getKeyringForAccount(
       address,
       type,
@@ -86,7 +95,7 @@ export function createHardwareKeyringExecutor(
           sign(() =>
             keyrings.signTypedMessage(device, { from, data }, { version })
           ),
-        async signAndBroadcastTransaction(from, payload) {
+        async signAndBroadcastTransaction(from, payload, _signal, options) {
           if (
             input.signingKind !== 'eth_sendTransaction' ||
             input.from !== from ||
@@ -96,10 +105,17 @@ export function createHardwareKeyringExecutor(
           // Only the device call can report user rejection. An RPC error
           // (even code 4001) cannot establish that signing did not happen.
           let network: TxNetwork;
+          let submit;
           let tx: Awaited<ReturnType<typeof buildTransaction>>;
           try {
             network = input.resolveNetwork(payload.chainId);
-            tx = await buildTransaction({ ...input, payload }, network);
+            tx = await buildTransaction(
+              { ...input, payload },
+              network,
+              options?.gasOverride
+            );
+            if (!active()) return;
+            submit = await preparePayment(network, tx, options);
           } catch {
             return;
           }
@@ -109,14 +125,17 @@ export function createHardwareKeyringExecutor(
             keyrings.signTransaction(device, tx, from)
           );
           if (!signed) return;
-          return broadcastVerifiedTransaction(
+          const hash = await broadcastVerifiedTransaction(
             signed,
             tx,
             digest,
             from,
             network,
-            active
+            active,
+            submit
           ).catch(() => undefined);
+          if (hash) submitted = toTerminalTx(tx, from);
+          return hash;
         },
       };
     },

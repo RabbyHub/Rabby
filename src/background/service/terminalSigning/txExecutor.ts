@@ -1,3 +1,6 @@
+import { toTerminalTx } from './gasPayment';
+import type { createGasPayment, BackendSubmit } from './gasPayment';
+import type { TerminalDecideOptions } from './types';
 import { Common } from '@ethereumjs/common';
 import { TransactionFactory } from '@ethereumjs/tx';
 import type { TypedTransaction } from '@ethereumjs/tx';
@@ -121,7 +124,30 @@ const binding = z.strictObject({
 });
 export type KeyringTxPayload = z.input<typeof binding>;
 
+export async function preparePayment(
+  network: TxNetwork,
+  tx: TypedTransaction,
+  options?: TerminalDecideOptions & { approvalId?: string }
+) {
+  if (!options?.payment) {
+    if (network.nativeSubmit)
+      throw new Error('Explicit native payment required');
+    return;
+  }
+  if (!network.payment || !options.approvalId)
+    throw new Error('Unsupported gas payment');
+  if (options.payment.method === 'native') return network.nativeSubmit;
+  const submit = await network.payment.prepare(
+    tx,
+    options.payment,
+    options.approvalId
+  );
+  if (typeof submit !== 'function') throw new Error('Missing gas submission');
+  return submit;
+}
 export interface TxNetwork {
+  nativeSubmit?: BackendSubmit;
+  payment?: ReturnType<typeof createGasPayment>;
   supports1559: boolean;
   requestETHRpc(method: string, params: unknown[]): Promise<unknown>;
   isBlocked(tx: { from: string; to: string; data?: string }): Promise<boolean>;
@@ -285,7 +311,8 @@ export async function broadcastVerifiedTransaction(
   digest: string,
   accountRef: string,
   network: TxNetwork,
-  active: () => boolean
+  active: () => boolean,
+  submit?: BackendSubmit
 ) {
   // Verify the exact bytes that will be sent, including fees, nonce and chain.
   if (!active()) return;
@@ -301,9 +328,9 @@ export async function broadcastVerifiedTransaction(
   )
     return;
   const expected = bytesToHex(signed.hash());
-  const hash = await network.requestETHRpc('eth_sendRawTransaction', [
-    bytesToHex(raw),
-  ]);
+  const hash = submit
+    ? await submit(signed)
+    : await network.requestETHRpc('eth_sendRawTransaction', [bytesToHex(raw)]);
   if (
     typeof hash !== 'string' ||
     !/^0x[0-9a-fA-F]{64}$/.test(hash) ||
@@ -354,6 +381,9 @@ export function createKeyringTxExecutor({
         const network = resolveNetwork(chainId);
         const tx = await buildTransaction(input, network, options?.gasOverride);
         if (!active()) return 'rejected';
+        if (options?.payment && request.scope !== 'external') return 'rejected';
+        const submit = await preparePayment(network, tx, options);
+        if (!active()) return 'rejected';
         const keyring = await service.getKeyringForAccount(
           accountRef,
           input.keyringType
@@ -373,31 +403,11 @@ export function createKeyringTxExecutor({
           digest,
           accountRef,
           network,
-          active
+          active,
+          submit
         );
         if (!hash || !active()) return 'uncertain';
-        const rawTx: SubmittedRawTx = {
-          from: accountRef,
-          to: input.payload.to,
-          value: '0x' + BigInt(input.payload.value).toString(16),
-          data: input.payload.data ?? '0x',
-          nonce: '0x' + tx.nonce.toString(16),
-          gas: '0x' + tx.gasLimit.toString(16),
-          chainId,
-          ...('gasPrice' in tx && tx.gasPrice != null
-            ? { gasPrice: '0x' + tx.gasPrice.toString(16) }
-            : {}),
-          ...('maxFeePerGas' in tx && tx.maxFeePerGas != null
-            ? { maxFeePerGas: '0x' + tx.maxFeePerGas.toString(16) }
-            : {}),
-          ...('maxPriorityFeePerGas' in tx && tx.maxPriorityFeePerGas != null
-            ? {
-                maxPriorityFeePerGas:
-                  '0x' + tx.maxPriorityFeePerGas.toString(16),
-              }
-            : {}),
-        };
-        onVerifiedTxHash(hash, rawTx);
+        onVerifiedTxHash(hash, toTerminalTx(tx, accountRef));
         return 'signed';
       } catch {
         return signing ? 'uncertain' : 'rejected';

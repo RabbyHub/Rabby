@@ -25,7 +25,7 @@ Before changing `src/background/service/terminalSigning/`, `src/ui/terminal/page
 - Fail closed on invalid input, untrusted callers or ambiguous results. Version every policy change. AI may only read redacted snapshots.
 - Internal `terminal.html` business modules are strictly binary allow/deny (`riskLevel: 'none'` when all constraints pass vs. `deny / critical`): every internal signing feature must register closed 7-dimension `constraints` in `src/background/service/terminalSigning/moduleRegistry.ts` and route signing through `internalSigningBridge` (never bypass via `sendPersonalMessage`, `MiniSign*`, or raw `wallet.sendRequest` — enforced by `__tests__/service/terminalSigningModuleRegistry.test.ts`). Risk grading (`low / medium / high / critical`) and manual confirmation dialogs apply to untrusted external callers (e.g. third-party DApps).
 - Require high-risk review for `approve_agent`. Agent self-signing is unavailable in V1, with no fallback.
-- Keep synthetic fixtures and tests on `dryRun` (never route synthetic tests to real signers). Before wiring any new real signing transport, hardware transport, or legacy approval path, pause and obtain explicit user sign-off; all security invariants above remain mandatory.
+- During Terminal Signing development, proceed with implementation, debugging and testing under the [standing development authorization](skills/rabby-terminal-signing/SKILL.md#development-authorization). Do not ask for per-change permission to wire signing, hardware, broadcast, handoff or receipt paths. Keep all wallet security invariants and runtime consent checks in force. Keep synthetic fixtures on `dryRun` and use mock transports for integration tests.
 
 ## Terminal UI Design System
 

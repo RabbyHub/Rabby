@@ -364,3 +364,77 @@ it('hands off eth_sendTransaction when DApp omits chainId and sends empty 0x val
     status: 'awaitingApproval',
   });
 });
+
+it('supports concurrent TerminalReview handoffs, out-of-order approval, and signing mutual exclusion', async () => {
+  let releaseFirstConfirm!: (value: 'signed') => void;
+  let calls = 0;
+  const service = new TerminalSigningService({
+    execute: () => {
+      calls += 1;
+      if (calls === 1) {
+        return new Promise<'signed'>((resolve) => {
+          releaseFirstConfirm = resolve;
+        });
+      }
+      return Promise.resolve('signed');
+    },
+  });
+  const txParams = {
+    method: 'eth_sendTransaction',
+    data: [
+      {
+        from: address,
+        to: '0x' + 'aa'.repeat(20),
+        value: '0x0',
+        data: '0x69328dec',
+      },
+    ],
+  };
+
+  // Hand off request #1 and claim into TerminalReview
+  const first = await setup(service, 'SignTx', txParams);
+  const ref1 = first.claim();
+  expect(service.getRequest(ref1.requestId)?.status).toBe('awaitingApproval');
+
+  // Hand off identical request #2 while request #1 is still awaitingApproval
+  const response2 = notificationService.requestApproval({
+    approvalComponent: 'SignTx',
+    origin: 'https://dapp.example',
+    account,
+    params: {
+      ...txParams,
+      session: { origin: 'https://dapp.example', isFromRabby: false },
+    },
+  });
+  await Promise.resolve();
+  const approval2 = notificationService.getApproval()!;
+  const handoff2 = first.bridge.handoffCurrentApproval({
+    approvalId: approval2.id,
+    approvalComponent: 'SignTx',
+  });
+  expect(handoff2).toBeDefined();
+  const ref2 = service.claimHandoff(handoff2!.handoffId)!.activeApproval!;
+  expect(ref2.requestId).not.toBe(ref1.requestId);
+  expect(service.getRequest(ref1.requestId)?.status).toBe('awaitingApproval');
+  expect(service.getRequest(ref2.requestId)?.status).toBe('awaitingApproval');
+
+  // Confirm request #2 first (out-of-order). While #2 is signing, #1 cannot enter signing.
+  const confirm2 = service.decideApproval(ref2, 'confirm');
+  expect(service.getRequest(ref2.requestId)?.status).toBe('signing');
+  expect(await service.decideApproval(ref1, 'confirm')).toBe(false);
+  expect(service.getRequest(ref1.requestId)?.status).toBe('awaitingApproval');
+
+  // Complete #2, then confirm #1 independently.
+  releaseFirstConfirm('signed');
+  expect(await confirm2).toBe(true);
+  expect(await response2).toEqual({
+    requestId: ref2.requestId,
+    status: 'signed',
+  });
+
+  expect(await service.decideApproval(ref1, 'confirm')).toBe(true);
+  expect(await first.response).toEqual({
+    requestId: ref1.requestId,
+    status: 'signed',
+  });
+});

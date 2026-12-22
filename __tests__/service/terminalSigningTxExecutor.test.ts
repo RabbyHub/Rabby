@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { createGasPayment } from '@/background/service/terminalSigning/gasPayment';
 import { TransactionFactory } from '@ethereumjs/tx';
 import { bytesToHex } from '@ethereumjs/util';
 import {
@@ -383,3 +384,127 @@ it('fails closed in decideApproval on invalid or disallowed gasOverride without 
     'awaitingApproval'
   );
 });
+
+function sponsored() {
+  const f = setup();
+  const auth = { sig: 'test-session', accountId: f.request.accountRef };
+  const cost = { estimate_tx_cost: 0.4, gas_cost: 0.1, total_cost: 0.7 };
+  const api = {
+    checkGasAccountTxs: jest.fn().mockResolvedValue({
+      chain_not_support: false,
+      is_gas_account: true,
+      balance_is_enough: true,
+      gas_account_cost: cost,
+    }),
+    preExecTx: jest.fn().mockResolvedValue({
+      trace_id: 'trace',
+      pre_exec: { success: true },
+      gas: { gas_used: 55000 },
+    }),
+    gasLessTxCheck: jest.fn().mockResolvedValue({ is_gasless: true }),
+    submitTxV2: jest.fn().mockResolvedValue({ tx_id: f.hash }),
+  };
+  const supported = jest.fn(() => true);
+  const payment = createGasPayment(
+    api,
+    () => ({ ...auth }),
+    supported,
+    origin,
+    f.request.accountRef
+  );
+  f.resolveNetwork.mockReturnValue({
+    ...f.resolveNetwork(),
+    payment,
+  } as ReturnType<typeof f.resolveNetwork>);
+  const quote = () => payment.quote(f.tx, 'review');
+  const run = (
+    quoteId: string,
+    method: 'gasAccount' | 'gasless' = 'gasAccount',
+    approvalId = 'review'
+  ) =>
+    f.executor.execute(f.request, {
+      approvalId,
+      payment: { method, quoteId },
+      gasOverride: {
+        gasLimit: '82500',
+        maxFeePerGas: '102',
+        maxPriorityFeePerGas: '2',
+      },
+    });
+  return { ...f, api, auth, cost, supported, quote, run };
+}
+
+it.each(['gasAccount', 'gasless'] as const)(
+  'submits verified %s without raw RPC fallback',
+  async (method) => {
+    const f = sponsored();
+    const q = await f.quote();
+    expect(q).toMatchObject({ status: 'ready', free: true });
+    expect(q).not.toHaveProperty('sig');
+    expect(await f.run(q.id, method)).toBe('signed');
+    expect(f.api.submitTxV2).toHaveBeenCalledWith(
+      expect.objectContaining({
+        backend_push_require: {
+          gas_type: method === 'gasless' ? 'gasless' : 'gas_account',
+        },
+        context: expect.objectContaining({
+          origin,
+          tx: expect.objectContaining({
+            nonce: '0x5',
+            v: '0x1',
+            from: f.request.accountRef,
+          }),
+        }),
+      })
+    );
+    expect(f.api.submitTxV2.mock.calls[0][0].sig).toBe(
+      method === 'gasless' ? undefined : f.auth.sig
+    );
+    expect(await f.run(q.id, method)).toBe('rejected');
+    expect(f.api.submitTxV2).toHaveBeenCalledTimes(1);
+    expect(f.broadcasts()).toHaveLength(0);
+  }
+);
+it.each(['session', 'cost', 'rpc', 'nonce', 'free', 'approval', 'balance'])(
+  'rejects stale %s before signing',
+  async (reason) => {
+    const f = sponsored();
+    const q = await f.quote();
+    if (reason === 'session') f.auth.sig = 'other';
+    if (reason === 'cost') f.cost.total_cost = 2;
+    if (reason === 'rpc') f.supported.mockReturnValue(false);
+    if (reason === 'nonce') f.record.payload = { ...payload, nonce: 6 };
+    if (reason === 'free')
+      f.api.gasLessTxCheck.mockResolvedValue({ is_gasless: false });
+    if (reason === 'balance')
+      f.api.checkGasAccountTxs.mockResolvedValue({ balance_is_enough: false });
+    expect(
+      await f.run(
+        q.id,
+        reason === 'free' ? 'gasless' : 'gasAccount',
+        reason === 'approval' ? 'other' : 'review'
+      )
+    ).toBe('rejected');
+    expect(f.keyringService.signTransaction).not.toHaveBeenCalled();
+    expect(f.api.submitTxV2).not.toHaveBeenCalled();
+    expect(f.broadcasts()).toHaveLength(0);
+  }
+);
+it.each(['timeout', 'hash', 'error'])(
+  'never retries sponsored submission on %s',
+  async (reason) => {
+    const f = sponsored();
+    const q = await f.quote();
+    if (reason === 'timeout')
+      f.api.submitTxV2.mockRejectedValue(new Error('timeout'));
+    else
+      f.api.submitTxV2.mockResolvedValue(
+        reason === 'error'
+          ? { err: 'failed', tx_id: f.hash }
+          : { tx_id: '0x' + '0'.repeat(64) }
+      );
+    expect(await f.run(q.id)).toBe('uncertain');
+    expect(f.api.submitTxV2).toHaveBeenCalledTimes(1);
+    expect(f.broadcasts()).toHaveLength(0);
+  }
+);
