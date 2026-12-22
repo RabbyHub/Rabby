@@ -26,6 +26,11 @@ export const HoldingsCard = memo(
     hiddenBalance,
     recentUpdatedChains,
     recentUpdatedProtocolIds,
+    compact = false,
+    embedded = false,
+    selectedTokenKey,
+    onSelectToken,
+    onClearSelectedToken,
     onSelectChainEnum,
     onRefreshProtocol,
   }: {
@@ -41,6 +46,11 @@ export const HoldingsCard = memo(
     hiddenBalance: boolean;
     recentUpdatedChains: Record<string, number>;
     recentUpdatedProtocolIds: Record<string, number>;
+    compact?: boolean;
+    embedded?: boolean;
+    selectedTokenKey?: string | null;
+    onSelectToken?: (token: AbstractPortfolioToken) => void;
+    onClearSelectedToken?: () => void;
     onSelectChainEnum: (chainEnum: string | undefined) => void;
     onRefreshProtocol: (protocolId: string) => Promise<void>;
   }) => {
@@ -69,7 +79,14 @@ export const HoldingsCard = memo(
     }, [allDisplayTokens]);
 
     return (
-      <section className="flex min-h-0 min-w-0 flex-col rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large p-16">
+      <section
+        className={cn(
+          'flex min-h-0 min-w-0 flex-col p-16',
+          embedded
+            ? 'border-0 border-r border-solid border-term-line bg-transparent'
+            : 'rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large'
+        )}
+      >
         {/* Toolbar: Tokens / DeFi toggle + Chain filter button */}
         <div className="mb-12 flex shrink-0 items-center justify-between gap-12">
           <div
@@ -94,7 +111,10 @@ export const HoldingsCard = memo(
               type="button"
               role="tab"
               aria-selected={tab === 'defi'}
-              onClick={() => setTab('defi')}
+              onClick={() => {
+                setTab('defi');
+                onClearSelectedToken?.();
+              }}
               className={cn(
                 'h-[30px] rounded-[6px] border-0 px-12 text-term-body-14 font-medium transition-colors',
                 tab === 'defi'
@@ -150,6 +170,9 @@ export const HoldingsCard = memo(
               isLoading={isTokensLoading}
               hiddenBalance={hiddenBalance}
               recentUpdatedChains={recentUpdatedChains}
+              compact={compact}
+              selectedTokenKey={selectedTokenKey}
+              onSelectToken={onSelectToken}
             />
           ) : (
             <ProtocolsList

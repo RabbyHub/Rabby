@@ -22,6 +22,7 @@ import { resolveStorageCapabilities } from './assetStorageAdapter';
 import {
   computeCoreTokenUsdTotal,
   computePositionClampedProtocolUsdTotal,
+  matchesHistoryToken,
 } from './balanceDiagnostics';
 import {
   EMPTY_CURVE,
@@ -273,11 +274,13 @@ export const useAssetHistory = ({
   account,
   enabled,
   chainServerId,
+  tokenId,
   isFilterScam = true,
   trustedSigners,
   limit = 100,
 }: QueryGate & {
   chainServerId?: string;
+  tokenId?: string;
   isFilterScam?: boolean;
   trustedSigners?: ReadonlySet<string>;
   limit?: number;
@@ -301,6 +304,7 @@ export const useAssetHistory = ({
       isFilterScam,
       trustedSigners,
       serverChainId: chainServerId,
+      tokenId,
       limit,
     });
     return { owner: address, data };
@@ -311,6 +315,7 @@ export const useAssetHistory = ({
     isFilterScam,
     trustedSigners,
     chainServerId,
+    tokenId,
     limit,
   ]);
 
@@ -345,6 +350,9 @@ export const useAssetHistory = ({
         if (chainServerId && item.chain !== chainServerId) {
           return false;
         }
+        if (tokenId && !matchesHistoryToken(item, tokenId)) {
+          return false;
+        }
         return true;
       })
       .slice(0, limit);
@@ -357,6 +365,7 @@ export const useAssetHistory = ({
     isFilterScam,
     trustedSigners,
     chainServerId,
+    tokenId,
     limit,
   ]);
 

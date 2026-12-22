@@ -10,6 +10,7 @@ import { useWalletStatusStore } from '@/ui/state/walletStatus';
 import { useWhitelistStore } from '@/ui/state/whitelist';
 import { useRabbyDispatch } from '@/ui/store';
 import { useWallet } from '@/ui/utils';
+import type { AbstractPortfolioToken } from '@/ui/utils/portfolio/types';
 import { formatUsdValue } from '@/ui/utils/number';
 import { useSyncCurrentAccount } from '@/ui/utils/withAccountChange';
 import { formChartData } from '@/ui/views/Dashboard/components/BalanceView/useCurve';
@@ -55,11 +56,27 @@ export const useAssetsPageController = () => {
   const currentAccount = useCurrentAccount();
 
   const [accountReadyAfterUnlock, setAccountReadyAfterUnlock] = useState(false);
-  const [selectedChainEnum, setSelectedChainEnum] = useState<
+  const [selectedChainEnum, setSelectedChainEnumState] = useState<
     string | undefined
   >(undefined);
+  const [selectedTokenKey, setSelectedTokenKey] = useState<string | null>(null);
   const [isFilterScam, setIsFilterScam] = useState(true);
   const [pendingCount, setPendingCount] = useState(0);
+
+  const setSelectedChainEnum = useCallback((chainEnum: string | undefined) => {
+    setSelectedChainEnumState(chainEnum);
+    // Changing chain filter closes any open token detail view (matches prototype).
+    setSelectedTokenKey(null);
+  }, []);
+
+  const clearSelectedToken = useCallback(() => {
+    setSelectedTokenKey(null);
+  }, []);
+
+  const selectToken = useCallback((token: AbstractPortfolioToken) => {
+    const key = `${token.chain}:${token._tokenId.toLowerCase()}`;
+    setSelectedTokenKey((prev) => (prev === key ? null : key));
+  }, []);
 
   const hiddenBalance = usePreferenceStore((state) => state.hiddenBalance);
   const toggleHiddenBalance = useMemoizedFn(() => {
@@ -231,6 +248,11 @@ export const useAssetsPageController = () => {
     account: effectiveAccount,
     enabled: queriesEnabled,
   });
+  // Clear token detail selection when switching accounts or locking.
+  useEffect(() => {
+    setSelectedTokenKey(null);
+  }, [unlocked, sessionKey]);
+
   const {
     tokens,
     allDisplayTokens,
@@ -241,6 +263,19 @@ export const useAssetsPageController = () => {
     enabled: queriesEnabled,
     chainServerId: selectedChainServerId,
   });
+
+  const selectedToken = useMemo<AbstractPortfolioToken | null>(() => {
+    if (!selectedTokenKey) {
+      return null;
+    }
+    return (
+      tokens.find(
+        (token) =>
+          `${token.chain}:${token._tokenId.toLowerCase()}` === selectedTokenKey
+      ) ?? null
+    );
+  }, [tokens, selectedTokenKey]);
+
   const {
     protocols,
     allProtocols,
@@ -254,7 +289,8 @@ export const useAssetsPageController = () => {
   const { history, isLoading: isHistoryLoading } = useAssetHistory({
     account: effectiveAccount,
     enabled: queriesEnabled,
-    chainServerId: selectedChainServerId,
+    chainServerId: selectedToken ? selectedToken.chain : selectedChainServerId,
+    tokenId: selectedToken?._tokenId,
     isFilterScam,
     trustedSigners,
     limit: 120,
@@ -277,6 +313,24 @@ export const useAssetsPageController = () => {
         : EMPTY_TX_TRIGGERS,
     }))
   );
+
+  // If the selected token leaves the list (e.g. transferred out to 0 balance),
+  // exit the 3-column detail view cleanly once data is settled.
+  useEffect(() => {
+    if (
+      selectedTokenKey &&
+      !selectedToken &&
+      !isTokensLoading &&
+      !storeSnapshot.isBootstrapping
+    ) {
+      setSelectedTokenKey(null);
+    }
+  }, [
+    selectedTokenKey,
+    selectedToken,
+    isTokensLoading,
+    storeSnapshot.isBootstrapping,
+  ]);
 
   // Build 24h chart data and always tail-patch with latest `evmUsdValue`
   // (matching `/v1/user/total_net_curve`'s EVM-only baseline).
@@ -374,6 +428,10 @@ export const useAssetsPageController = () => {
     selectedChain,
     selectedChainEnum,
     setSelectedChainEnum,
+    selectedTokenKey,
+    selectedToken,
+    selectToken,
+    clearSelectedToken,
     isFilterScam,
     setIsFilterScam,
     pendingCount,

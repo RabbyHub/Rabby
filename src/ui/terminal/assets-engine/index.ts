@@ -43,6 +43,7 @@ export {
 export {
   computeCoreTokenUsdTotal,
   computePositionClampedProtocolUsdTotal,
+  matchesHistoryToken,
 } from './state/balanceDiagnostics';
 export {
   useAssetBalance,

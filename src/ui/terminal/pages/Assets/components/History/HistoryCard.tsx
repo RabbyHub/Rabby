@@ -1,6 +1,10 @@
 import React, { memo, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RcIconBridgeCC, RcIconSwapCC } from 'ui/assets/terminal';
+import {
+  RcIconBridgeCC,
+  RcIconCloseCC,
+  RcIconSwapCC,
+} from 'ui/assets/terminal';
 import type { TxHistoryItemRow } from '@/db/schema/history';
 import { ellipsis } from '@/ui/utils/address';
 import { cn } from '@/ui/utils/cn';
@@ -123,6 +127,9 @@ export const HistoryCard = memo(
     hiddenBalance,
     selectedChainKey,
     txTriggersById,
+    mode = 'all',
+    embedded = false,
+    onCloseRelated,
     onSelectTx,
   }: {
     history: TxHistoryItemRow[];
@@ -133,17 +140,21 @@ export const HistoryCard = memo(
       string,
       { chains: string[]; projectIds: string[]; balance: boolean }
     >;
+    mode?: 'all' | 'related';
+    embedded?: boolean;
+    onCloseRelated?: () => void;
     onSelectTx: (tx: TxHistoryItemRow) => void;
   }) => {
     const { t } = useTranslation();
     const [page, setPage] = useState(1);
+    const isRelated = mode === 'related';
 
     const totalPages = Math.max(1, Math.ceil(history.length / PAGE_SIZE));
 
     // Reset pagination when chain filter or account list shrinks.
     useEffect(() => {
       setPage(1);
-    }, [selectedChainKey]);
+    }, [selectedChainKey, mode]);
 
     useEffect(() => {
       if (page > totalPages) {
@@ -152,9 +163,12 @@ export const HistoryCard = memo(
     }, [page, totalPages]);
 
     const pageItems = useMemo(() => {
+      if (isRelated) {
+        return history;
+      }
       const start = (page - 1) * PAGE_SIZE;
       return history.slice(start, start + PAGE_SIZE);
-    }, [history, page]);
+    }, [history, isRelated, page]);
 
     const dayGroups = useMemo(() => {
       const todayLabel = t('page.terminal.assets.today');
@@ -173,34 +187,54 @@ export const HistoryCard = memo(
     }, [pageItems, t]);
 
     return (
-      <section className="flex min-h-0 min-w-0 flex-col rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large p-16">
+      <section
+        className={cn(
+          'flex min-h-0 min-w-0 flex-col p-16',
+          embedded
+            ? 'border-0 border-l border-solid border-term-line bg-transparent'
+            : 'rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large'
+        )}
+      >
         <div className="mb-12 flex shrink-0 items-center justify-between gap-8">
           <h2 className="m-0 truncate text-term-body-14 font-bold text-term-title-1">
-            {t('page.terminal.assets.history')}
+            {isRelated
+              ? t('page.terminal.assets.relatedHistory')
+              : t('page.terminal.assets.history')}
           </h2>
-          <div className="flex shrink-0 items-center gap-6 text-term-caption-1 text-term-text-foot tabular-nums">
+          {isRelated ? (
             <button
               type="button"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              aria-label="Previous page"
-              className="grid h-22 w-22 place-items-center rounded-[5px] border-0 bg-transparent text-term-text-body hover:bg-term-card-bg-small disabled:cursor-not-allowed disabled:opacity-35"
+              onClick={onCloseRelated}
+              aria-label={t('page.terminal.assets.closeTokenDetail')}
+              className="grid h-24 w-24 shrink-0 cursor-pointer place-items-center rounded-[6px] border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
             >
-              ‹
+              <RcIconCloseCC className="h-14 w-14" />
             </button>
-            <span>
-              {page} / {totalPages}
-            </span>
-            <button
-              type="button"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              aria-label="Next page"
-              className="grid h-22 w-22 place-items-center rounded-[5px] border-0 bg-transparent text-term-text-body hover:bg-term-card-bg-small disabled:cursor-not-allowed disabled:opacity-35"
-            >
-              ›
-            </button>
-          </div>
+          ) : (
+            <div className="flex shrink-0 items-center gap-6 text-term-caption-1 text-term-text-foot tabular-nums">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                aria-label="Previous page"
+                className="grid h-22 w-22 place-items-center rounded-[5px] border-0 bg-transparent text-term-text-body hover:bg-term-card-bg-small disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                ‹
+              </button>
+              <span>
+                {page} / {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                aria-label="Next page"
+                className="grid h-22 w-22 place-items-center rounded-[5px] border-0 bg-transparent text-term-text-body hover:bg-term-card-bg-small disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                ›
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2">
@@ -215,7 +249,9 @@ export const HistoryCard = memo(
             </div>
           ) : !dayGroups.length ? (
             <div className="grid h-[180px] place-items-center text-term-body-14 text-term-text-foot">
-              {t('page.terminal.assets.noHistory')}
+              {isRelated
+                ? t('page.terminal.assets.noTokenHistory')
+                : t('page.terminal.assets.noHistory')}
             </div>
           ) : (
             <div className="flex flex-col gap-12">

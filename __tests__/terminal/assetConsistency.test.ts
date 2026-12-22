@@ -90,6 +90,7 @@ import { HistoryWatcher } from '@/ui/terminal/assets-engine/ingestion/historyWat
 import {
   computeCoreTokenUsdTotal,
   computePositionClampedProtocolUsdTotal,
+  matchesHistoryToken,
 } from '@/ui/terminal/assets-engine/state/balanceDiagnostics';
 import { useConsistencyStore } from '@/ui/terminal/assets-engine/state/consistencyStore';
 
@@ -1228,5 +1229,30 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
       } as any,
     ]);
     expect(protocolTotal).toBe(750);
+  });
+
+  test('matchesHistoryToken filters sends, receives, and token_approve case-insensitively', () => {
+    const usdcAddr = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48';
+    const sendTx = {
+      sends: [{ token_id: usdcAddr.toLowerCase(), amount: 10 }],
+      receives: [],
+      token_approve: null,
+    } as any;
+    const recvTx = {
+      sends: [],
+      receives: [{ token_id: 'eth', amount: 1 }],
+      token_approve: null,
+    } as any;
+    const approveTx = {
+      sends: [],
+      receives: [],
+      token_approve: { token_id: usdcAddr.toLowerCase(), value: 100 },
+    } as any;
+
+    expect(matchesHistoryToken(sendTx, usdcAddr)).toBe(true);
+    expect(matchesHistoryToken(sendTx, 'eth')).toBe(false);
+    expect(matchesHistoryToken(recvTx, 'ETH')).toBe(true);
+    expect(matchesHistoryToken(approveTx, usdcAddr)).toBe(true);
+    expect(matchesHistoryToken(recvTx, undefined)).toBe(true);
   });
 });

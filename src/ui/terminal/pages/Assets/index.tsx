@@ -9,6 +9,7 @@ import { ReceiveDialog } from './components/Balance/ReceiveDialog';
 import { HistoryCard } from './components/History/HistoryCard';
 import { TxDetailDialog } from './components/History/TxDetailDialog';
 import { HoldingsCard } from './components/Holdings/HoldingsCard';
+import { TokenDetailPane } from './components/Holdings/TokenDetailPane';
 import { SyncLabFloatingWidget } from './components/Lab/SyncLabFloatingWidget';
 import { useAssetsPageController } from './hooks/useAssetsPageController';
 
@@ -88,31 +89,79 @@ const AssetsPage = () => {
 
       <ActivityCard pendingCount={ctrl.pendingCount} />
 
-      <HoldingsCard
-        address={address}
-        tokens={ctrl.tokens}
-        allDisplayTokens={ctrl.allDisplayTokens}
-        isTokensLoading={ctrl.isTokensLoading || ctrl.isBootstrapping}
-        protocols={ctrl.protocols}
-        isProtocolsLoading={ctrl.isProtocolsLoading || ctrl.isBootstrapping}
-        selectedChain={ctrl.selectedChain}
-        selectedChainEnum={ctrl.selectedChainEnum}
-        chainBalancesMap={ctrl.chainBalancesMap}
-        hiddenBalance={ctrl.hiddenBalance}
-        recentUpdatedChains={ctrl.recentUpdatedChains}
-        recentUpdatedProtocolIds={ctrl.recentUpdatedProtocolIds}
-        onSelectChainEnum={ctrl.setSelectedChainEnum}
-        onRefreshProtocol={ctrl.refreshSingleProtocol}
-      />
+      {ctrl.selectedToken ? (
+        <div className="col-span-2 grid min-h-0 min-w-0 grid-cols-[minmax(260px,26%)_minmax(0,1fr)_minmax(280px,28%)] overflow-hidden rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large">
+          <HoldingsCard
+            address={address}
+            tokens={ctrl.tokens}
+            allDisplayTokens={ctrl.allDisplayTokens}
+            isTokensLoading={ctrl.isTokensLoading || ctrl.isBootstrapping}
+            protocols={ctrl.protocols}
+            isProtocolsLoading={ctrl.isProtocolsLoading || ctrl.isBootstrapping}
+            selectedChain={ctrl.selectedChain}
+            selectedChainEnum={ctrl.selectedChainEnum}
+            chainBalancesMap={ctrl.chainBalancesMap}
+            hiddenBalance={ctrl.hiddenBalance}
+            recentUpdatedChains={ctrl.recentUpdatedChains}
+            recentUpdatedProtocolIds={ctrl.recentUpdatedProtocolIds}
+            compact
+            embedded
+            selectedTokenKey={ctrl.selectedTokenKey}
+            onSelectToken={ctrl.selectToken}
+            onClearSelectedToken={ctrl.clearSelectedToken}
+            onSelectChainEnum={ctrl.setSelectedChainEnum}
+            onRefreshProtocol={ctrl.refreshSingleProtocol}
+          />
 
-      <HistoryCard
-        history={ctrl.history}
-        isLoading={ctrl.isHistoryLoading || ctrl.isBootstrapping}
-        hiddenBalance={ctrl.hiddenBalance}
-        selectedChainKey={ctrl.selectedChainEnum}
-        txTriggersById={ctrl.txTriggersById}
-        onSelectTx={setSelectedTx}
-      />
+          <TokenDetailPane
+            token={ctrl.selectedToken}
+            hiddenBalance={ctrl.hiddenBalance}
+          />
+
+          <HistoryCard
+            history={ctrl.history}
+            isLoading={ctrl.isHistoryLoading || ctrl.isBootstrapping}
+            hiddenBalance={ctrl.hiddenBalance}
+            selectedChainKey={ctrl.selectedTokenKey || ctrl.selectedChainEnum}
+            txTriggersById={ctrl.txTriggersById}
+            mode="related"
+            embedded
+            onCloseRelated={ctrl.clearSelectedToken}
+            onSelectTx={setSelectedTx}
+          />
+        </div>
+      ) : (
+        <>
+          <HoldingsCard
+            address={address}
+            tokens={ctrl.tokens}
+            allDisplayTokens={ctrl.allDisplayTokens}
+            isTokensLoading={ctrl.isTokensLoading || ctrl.isBootstrapping}
+            protocols={ctrl.protocols}
+            isProtocolsLoading={ctrl.isProtocolsLoading || ctrl.isBootstrapping}
+            selectedChain={ctrl.selectedChain}
+            selectedChainEnum={ctrl.selectedChainEnum}
+            chainBalancesMap={ctrl.chainBalancesMap}
+            hiddenBalance={ctrl.hiddenBalance}
+            recentUpdatedChains={ctrl.recentUpdatedChains}
+            recentUpdatedProtocolIds={ctrl.recentUpdatedProtocolIds}
+            selectedTokenKey={ctrl.selectedTokenKey}
+            onSelectToken={ctrl.selectToken}
+            onClearSelectedToken={ctrl.clearSelectedToken}
+            onSelectChainEnum={ctrl.setSelectedChainEnum}
+            onRefreshProtocol={ctrl.refreshSingleProtocol}
+          />
+
+          <HistoryCard
+            history={ctrl.history}
+            isLoading={ctrl.isHistoryLoading || ctrl.isBootstrapping}
+            hiddenBalance={ctrl.hiddenBalance}
+            selectedChainKey={ctrl.selectedChainEnum}
+            txTriggersById={ctrl.txTriggersById}
+            onSelectTx={setSelectedTx}
+          />
+        </>
+      )}
 
       {receiveOpen && address ? (
         <ReceiveDialog

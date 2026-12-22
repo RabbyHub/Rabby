@@ -2,6 +2,7 @@ import type {
   ComplexProtocol,
   TokenItem,
 } from '@rabby-wallet/rabby-api/dist/types';
+import type { TxHistoryItemRow } from '@/db/schema/history';
 
 /**
  * Matches DeBankCore `/v1/user/total_balance` token formula (`is_all=False`):
@@ -42,4 +43,27 @@ export const computePositionClampedProtocolUsdTotal = (
     }
   }
   return total;
+};
+
+/**
+ * Matches a single token against a transaction row (sends, receives, or approve),
+ * mirroring `historyDbService.queryRecent`'s `tokenId` filter for memory-backed accounts.
+ */
+export const matchesHistoryToken = (
+  item: Pick<TxHistoryItemRow, 'sends' | 'receives' | 'token_approve'>,
+  tokenId?: string
+): boolean => {
+  if (!tokenId) {
+    return true;
+  }
+  const normalized = tokenId.toLowerCase();
+  return (
+    Boolean(
+      item.sends?.some((t) => t.token_id?.toLowerCase() === normalized)
+    ) ||
+    Boolean(
+      item.receives?.some((t) => t.token_id?.toLowerCase() === normalized)
+    ) ||
+    item.token_approve?.token_id?.toLowerCase() === normalized
+  );
 };
