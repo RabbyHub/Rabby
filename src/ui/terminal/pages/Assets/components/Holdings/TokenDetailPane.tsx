@@ -1,10 +1,16 @@
-import React, { memo, useEffect, useRef, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RcIconCheckCC } from 'ui/assets/terminal';
 import { ellipsis } from '@/ui/utils/address';
+import { cn } from '@/ui/utils/cn';
 import { formatTokenAmount, formatUsdValue } from '@/ui/utils/number';
 import type { AbstractPortfolioToken } from '@/ui/utils/portfolio/types';
 import { findChainByServerID } from '@/utils/chain';
+import {
+  DEFAULT_TOKEN_ACTION_TABS,
+  resolveVisibleTokenActionTabs,
+} from './tokenActionTabs';
+import type { TokenActionTabDefinition } from './tokenActionTabs';
 
 const VerifiedShieldIcon = () => (
   <svg
@@ -73,23 +79,46 @@ const CopyIcon = () => (
 
 /**
  * Middle column of the 3-column Token detail view.
- * Renders the selected token summary header (icon, symbol, verification badge,
- * chain pill, native identity / copyable contract address, available balance).
- * The workspace below the header is intentionally left empty (non-asset trade
- * actions are excluded from the Assets domain).
+ * Renders the selected token summary header followed by an extensible
+ * action-tab shell driven by `TokenActionTabDefinition[]`.
  */
 export const TokenDetailPane = memo(
   ({
     token,
     hiddenBalance,
+    actionTabs = DEFAULT_TOKEN_ACTION_TABS,
   }: {
     token: AbstractPortfolioToken;
     hiddenBalance: boolean;
+    actionTabs?: readonly TokenActionTabDefinition[];
   }) => {
     const { t } = useTranslation();
     const [copied, setCopied] = useState(false);
     const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const mountedRef = useRef(true);
+
+    const tokenIdentity = `${token.chain}:${token._tokenId}`;
+    const visibleTabs = useMemo(
+      () => resolveVisibleTokenActionTabs(actionTabs, token),
+      [actionTabs, token]
+    );
+    const [tabSelection, setTabSelection] = useState<{
+      tokenIdentity: string;
+      key: string;
+    }>(() => ({
+      tokenIdentity,
+      key: visibleTabs[0]?.key ?? '',
+    }));
+
+    const activeTab = useMemo(() => {
+      const candidateKey =
+        tabSelection.tokenIdentity === tokenIdentity ? tabSelection.key : '';
+      return (
+        visibleTabs.find((tab) => tab.key === candidateKey) ??
+        visibleTabs[0] ??
+        null
+      );
+    }, [tabSelection, tokenIdentity, visibleTabs]);
 
     useEffect(() => {
       mountedRef.current = true;
@@ -238,8 +267,57 @@ export const TokenDetailPane = memo(
           </div>
         </header>
 
-        {/* Intentionally left empty: non-asset trade actions are out of scope */}
-        <div className="min-h-0 flex-1" />
+        {/* Extensible action-tab workspace (placeholder content only by default) */}
+        {visibleTabs.length > 0 && activeTab ? (
+          <div className="mt-16 flex min-h-0 flex-1 flex-col rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-medium p-12">
+            <div
+              role="tablist"
+              aria-label="Token actions"
+              className="flex shrink-0 items-center gap-6"
+            >
+              {visibleTabs.map((tab) => {
+                const isSelected = tab.key === activeTab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    role="tab"
+                    id={`token-action-tab-${tab.key}`}
+                    aria-selected={isSelected}
+                    aria-controls={`token-action-panel-${tab.key}`}
+                    onClick={() =>
+                      setTabSelection({ tokenIdentity, key: tab.key })
+                    }
+                    className={cn(
+                      'inline-flex h-[36px] min-w-0 flex-1 cursor-pointer items-center justify-center gap-6 rounded-term-element border border-solid px-8 text-term-caption-2 font-medium transition-colors',
+                      isSelected
+                        ? 'border-term-brand-disable bg-term-brand-1 font-bold text-term-title-1'
+                        : 'border-transparent bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-text-body'
+                    )}
+                  >
+                    <span className="shrink-0">{tab.icon}</span>
+                    <span className="truncate">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              role="tabpanel"
+              id={`token-action-panel-${activeTab.key}`}
+              aria-labelledby={`token-action-tab-${activeTab.key}`}
+              className="mt-12 grid min-h-0 flex-1 place-items-center text-term-body-14 text-term-text-foot"
+            >
+              {activeTab.renderPanel ? (
+                activeTab.renderPanel({ token, tab: activeTab })
+              ) : (
+                <span>{activeTab.label}</span>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="min-h-0 flex-1" />
+        )}
       </section>
     );
   }
