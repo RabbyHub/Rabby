@@ -89,6 +89,19 @@ Use `font-term` (SF Pro Rounded with system fallbacks). The only weights are Reg
 | Active item | `bg-term-tab-active rounded-[5px] text-term-bg-1 font-bold` |
 | Inactive item | `bg-transparent text-term-text-foot font-medium` |
 
+### Secondary tab · 284:6294
+
+An icon and a label, for the pages of a section (Swap, Bridge, Dust Conversion, Wrap). [SectionTabs](../../src/ui/terminal/layout/SectionTabs.tsx) implements it for Trade and Security. Place the row 20px below the header and 20px above the content. Never draw a full-width divider under the row.
+
+| Part | Classes |
+| --- | --- |
+| Container | `flex gap-8` |
+| Every item | `relative flex items-center gap-4 px-6 py-8 text-term-caption-1`, with a 16px icon |
+| Active item | `font-bold text-term-text-body`, with a centered `h-2 w-40 rounded-[2px] bg-term-brand-default` line at the bottom |
+| Inactive item | `font-medium text-term-text-sec` |
+
+Reserve the bold label's width in every item, so selecting one never moves the others.
+
 ### Tag · 152:50592
 
 Use `bg-term-card-bg-small border border-solid border-term-line-card-sm rounded-term-element px-8 py-6 text-term-body-14 font-normal`.
