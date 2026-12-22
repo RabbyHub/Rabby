@@ -591,6 +591,7 @@ export function useParsedSigningAction(
     request.accountRef,
     request.chainId,
     request.origin,
+    request.operation,
     request.signingKind,
     request.settledAt,
   ]);
