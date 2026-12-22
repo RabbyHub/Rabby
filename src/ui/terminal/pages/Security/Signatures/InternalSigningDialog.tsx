@@ -11,7 +11,7 @@ import { TerminalDialog } from '../../../components/TerminalDialog';
 import { ParsedActionPanel } from './actions/ParsedActionPanel';
 import { useParsedSigningAction } from './actions/useParsedSigningAction';
 
-const key = 'page.terminal.signatures';
+const key = 'page.terminal.security.signaturesPage';
 
 const formatShortAddress = (address: string) =>
   address.length > 12 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address;
