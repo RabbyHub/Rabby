@@ -15,6 +15,7 @@ import { initializePreferenceStore } from '../state/preference';
 import { initializeWalletStatusStore } from '../state/walletStatus';
 import { wallet } from '../wallet';
 import { App } from './App';
+import { installToastEntries } from './feedback/toastEntry';
 import { TerminalAntdProvider } from './style/AntdProvider';
 
 // antd's static methods, such as the "Copied" toast, render outside the tree.
@@ -23,6 +24,7 @@ ConfigProvider.config({
     <TerminalAntdProvider>{children}</TerminalAntdProvider>
   ),
 });
+installToastEntries();
 
 const logError = (step: string) => (error: unknown) => {
   console.error(`[terminal] ${step} failed`, error);
