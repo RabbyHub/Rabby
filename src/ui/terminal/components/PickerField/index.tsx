@@ -13,7 +13,7 @@ export function PickerField({
   children,
 }: {
   label: string;
-  hint?: string;
+  hint?: React.ComponentProps<typeof InfoTooltip>;
   canChoose: boolean;
   open: boolean;
   busy: boolean;
@@ -25,7 +25,7 @@ export function PickerField({
     <div>
       <div className="mb-8 flex items-center gap-4 text-term-caption-1 text-term-text-body">
         {label}
-        {hint && <InfoTooltip hint={hint} />}
+        {hint && <InfoTooltip {...hint} />}
       </div>
       <button
         type="button"

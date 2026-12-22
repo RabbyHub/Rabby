@@ -39,6 +39,9 @@ jest.mock('@/utils/chain', () => ({
   findChainByServerID: (id: string) =>
     id === 'base' ? { name: 'Base', serverId: id } : undefined,
 }));
+jest.mock('@/ui/state/walletStatus', () => ({
+  useWalletStatusStore: () => true,
+}));
 jest.mock('@/ui/utils/token', () => ({
   getTokenSymbol: (token: { symbol: string }) => token.symbol,
 }));

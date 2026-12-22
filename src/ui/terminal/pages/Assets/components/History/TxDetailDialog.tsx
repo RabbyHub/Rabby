@@ -15,6 +15,7 @@ import { cn } from '@/ui/utils/cn';
 import { formatTokenAmount, formatUsdValue } from '@/ui/utils/number';
 import { getTxScanLink } from '@/utils';
 import { findChainByServerID } from '@/utils/chain';
+import { AskHint } from '../../../../feedback/AskHint';
 import {
   formatAddressWithAlias,
   formatTxDateTime,
@@ -377,6 +378,7 @@ export const TxDetailDialog = ({
                 {isFailed
                   ? t('page.terminal.assets.txStatusFailed')
                   : t('page.terminal.assets.txStatusSuccess')}
+                {isFailed && <AskHint question="txFailed" />}
               </dd>
             </div>
 

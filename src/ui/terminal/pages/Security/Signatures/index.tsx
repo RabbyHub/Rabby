@@ -10,6 +10,7 @@ import { useContactAlias } from '@/ui/state/contactBook';
 import { ReviewChat } from '@/ui/terminal/review/ReviewChat';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
+import { AskHint } from '../../../feedback/AskHint';
 import { resolveChainInfo } from './actions/ActionPrimitives';
 import { DETAILS_KEY } from './actions/labels';
 import { ParsedActionPanel } from './actions/ParsedActionPanel';
@@ -26,6 +27,11 @@ const key = 'page.terminal.security.signaturesPage';
 const card =
   'min-w-0 rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large';
 const PAGE_SIZE = 20;
+const ERROR_QUESTIONS = {
+  handoffFailed: 'handoffExpired',
+  loadFailed: 'signaturesNotLoaded',
+  decisionFailed: 'decisionUnknown',
+} as const;
 
 type FilterTab = 'all' | 'awaiting' | 'signed' | 'cancelled';
 
@@ -576,6 +582,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
           role="status"
         >
           {t(`${key}.${error}`)}
+          <AskHint question={ERROR_QUESTIONS[error]} />
           <button
             type="button"
             className="ml-12 cursor-pointer text-term-blue-default"
@@ -617,6 +624,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
         {error && (
           <p role="alert" className="text-term-body-14 text-term-red-default">
             {t(`${key}.${error}`)}
+            <AskHint question={ERROR_QUESTIONS[error]} />
           </p>
         )}
         {selected ? (

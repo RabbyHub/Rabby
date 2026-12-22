@@ -23,6 +23,7 @@ import {
 import { GasAccountHistoryRefreshIdProvider } from '@/ui/views/GasAccount/hooks/context';
 import { AccountSwitcher } from './AccountSwitcher';
 import { ValuePlaceholder } from '../../../components/ValuePlaceholder';
+import { AskHint } from '../../../feedback/AskHint';
 import { Records, PendingRecords } from './Records';
 import { Deposit, DepositForm } from './Deposit';
 import { Withdraw } from './Withdraw';
@@ -82,7 +83,13 @@ function AccountPage() {
       alive = false;
     };
   }, [fetchAllAccounts]);
-  if (failed) return <div role="alert">{t('global.failed')}</div>;
+  if (failed)
+    return (
+      <div role="alert">
+        {t('global.failed')}
+        <AskHint question="gasAccountFailed" />
+      </div>
+    );
   if (!ready || (loadingAccounts && !allSortedAccountList.length))
     return <GasLayout />;
   // A valid Gas Account can outlive its local keyring. The payment wallet

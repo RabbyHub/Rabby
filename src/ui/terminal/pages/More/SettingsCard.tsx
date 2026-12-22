@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/ui/utils/cn';
+import { AskHint } from '../../feedback/AskHint';
 
 export function SettingsCard({
   title,
@@ -71,8 +72,11 @@ export function SettingsOption({
 export function SettingsRetry({ retry }: { retry: () => void }) {
   const { t } = useTranslation();
   return (
-    <button type="button" onClick={retry} className="text-term-brand-default">
-      {t('global.tryAgain')}
-    </button>
+    <div className="flex items-center">
+      <button type="button" onClick={retry} className="text-term-brand-default">
+        {t('global.tryAgain')}
+      </button>
+      <AskHint question="settingsNotLoaded" />
+    </div>
   );
 }

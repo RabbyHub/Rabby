@@ -5,6 +5,7 @@ import i18n from '@/i18n';
 import { findChainByID, findChainByServerID } from '@/utils/chain';
 import { formatAmount, formatUsdValue } from '@/ui/utils/number';
 import { cn } from '@/ui/utils/cn';
+import { AskHint } from '../../../../feedback/AskHint';
 import { ACTION_LABELS, DETAILS_KEY } from './labels';
 
 export function shortAddress(address?: string | null): string {
@@ -127,6 +128,7 @@ export const UnrecognizedNote = () => {
   return (
     <p className="m-0 text-term-caption-2 font-normal text-term-orange-default">
       {t(`${DETAILS_KEY}.unrecognized`)}
+      <AskHint question="actionUnknown" />
     </p>
   );
 };
@@ -345,6 +347,7 @@ export const BalanceChangePanel: React.FC<{
       <section className="flex flex-col gap-6 rounded-term-element border border-solid border-term-line-card-lg bg-term-red-bg-1 px-12 py-10 text-term-caption-2 text-term-red-default">
         <span className="font-bold">
           {t('page.signTx.balanceChange.failedTitle')}
+          <AskHint question="simulationFailed" />
         </span>
         <span>{balanceChange.error.msg}</span>
       </section>

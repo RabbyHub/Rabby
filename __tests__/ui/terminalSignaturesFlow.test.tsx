@@ -25,7 +25,10 @@ jest.mock('@/ui/state/contactBook', () => ({
 jest.unmock(
   '@/ui/terminal/pages/Security/Signatures/actions/useParsedSigningAction'
 );
-jest.mock('ui/assets/terminal', () => ({ RcIconCloseCC: () => null }));
+jest.mock('ui/assets/terminal', () => ({
+  RcIconCloseCC: () => null,
+  RcIconChatCC: () => null,
+}));
 jest.mock('react-i18next', () => {
   const messages = jest.requireActual('../../_raw/locales/en/messages.json');
   const t = (key: string) =>

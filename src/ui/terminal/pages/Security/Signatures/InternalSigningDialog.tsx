@@ -8,6 +8,7 @@ import { useWalletStatusStore } from '@/ui/state/walletStatus';
 import { useWallet } from '@/ui/utils/WalletContext';
 import { cn } from '@/ui/utils/cn';
 import { TerminalDialog } from '../../../components/TerminalDialog';
+import { AskHint } from '../../../feedback/AskHint';
 import { ParsedActionPanel } from './actions/ParsedActionPanel';
 import { useParsedSigningAction } from './actions/useParsedSigningAction';
 
@@ -187,6 +188,8 @@ export function InternalSigningDialog() {
               className="text-term-caption-2 text-term-red-default"
             >
               {t(`${key}.decisionFailed`)}
+              {/* No button here: closing this dialog rejects the request. */}
+              <AskHint question="decisionUnknown" />
             </p>
           )}
         </div>
