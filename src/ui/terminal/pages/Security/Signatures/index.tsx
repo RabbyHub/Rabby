@@ -286,13 +286,16 @@ const Review = ({
             ) : (
               <div
                 role="status"
-                className="rounded-term-element bg-term-blue-bg-1 p-12 text-term-caption-2"
+                className="flex flex-col items-center justify-center py-10 text-center"
               >
-                {request.settledAt !== undefined
-                  ? t(`${key}.readOnly`)
-                  : t(`${key}.waiting`)}
+                <StatusDot status={request.status} />
+                {request.settledAt === undefined && (
+                  <p className="mt-4 text-term-caption-1 text-term-text-foot">
+                    {t(`${key}.waiting`)}
+                  </p>
+                )}
                 {request.outcomeReason && (
-                  <p className="mt-4">
+                  <p className="mt-4 text-term-caption-1 text-term-text-foot">
                     {t(`${key}.reason.${request.outcomeReason}`)}
                   </p>
                 )}

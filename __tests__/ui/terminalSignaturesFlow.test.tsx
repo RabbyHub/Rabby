@@ -297,7 +297,7 @@ test.each(['confirm', 'reject'] as const)(
       ],
     ]);
     expect(container.querySelector('[role="status"]')?.textContent).toContain(
-      'This request is closed and read-only.'
+      decision === 'confirm' ? 'Unavailable' : 'Rejected'
     );
     if (decision === 'confirm')
       expect(article.textContent).toContain(
