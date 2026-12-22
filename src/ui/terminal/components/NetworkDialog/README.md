@@ -12,7 +12,7 @@ import { NetworkSwitcher } from '@/ui/terminal/components/NetworkDialog/NetworkS
 />;
 ```
 
-Pass the Dapp’s connected address for balance sorting. [Handle the switch](../../pages/Dapps/useDappSite.ts) in `onSelect(chain)`.
+Pass the Dapp’s connected address for balance sorting. Pass `size="small"` for the 28px button of a toolbar. [Handle the switch](../../pages/Dapps/useDappSite.ts) in `onSelect(chain)`.
 
 If you already have a trigger, mount [NetworkDialog](./index.tsx) while open. Pass `value={chain.enum}`, `onClose` and `onSelect`.
 

@@ -18,11 +18,12 @@ These invariants hold for every change. Reviewers must check them even when a PR
 
 ## Terminal Signing System
 
-Before changing `src/background/service/terminalSigning/`, `src/ui/terminal/pages/Security/Signatures/`, signing allowlists or signing types, load [the Terminal Signing skill](skills/rabby-terminal-signing/SKILL.md).
+Before changing `src/background/service/terminalSigning/`, `src/ui/terminal/pages/Security/Signatures/`, signing allowlists, signing types, or adding/changing any signing or transaction flow inside `src/ui/terminal/` (e.g. Gas Account, Swap, Bridge, Send, Perps, Approvals), load [the Terminal Signing skill](skills/rabby-terminal-signing/SKILL.md).
 
 - Bind each decision to all six fields of the rendered `TerminalApprovalRef`. Consume it once. Only one owner may decide, and neither may decide during handoff.
 - Lock, unlock, account or chain changes expire pending work and seal in-flight executions. Revoke handoffs on session, revision or policy changes.
 - Fail closed on invalid input, untrusted callers or ambiguous results. Version every policy change. AI may only read redacted snapshots.
+- Internal `terminal.html` business modules are strictly binary allow/deny (`riskLevel: 'none'` when all constraints pass vs. `deny / critical`): every internal signing feature must register closed 7-dimension `constraints` in `src/background/service/terminalSigning/moduleRegistry.ts` and route signing through `internalSigningBridge` (never bypass via `sendPersonalMessage`, `MiniSign*`, or raw `wallet.sendRequest` — enforced by `__tests__/service/terminalSigningModuleRegistry.test.ts`). Risk grading (`low / medium / high / critical`) and manual confirmation dialogs apply to untrusted external callers (e.g. third-party DApps).
 - Require high-risk review for `approve_agent`. Agent self-signing is unavailable in V1, with no fallback.
 - Keep synthetic fixtures and tests on `dryRun` (never route synthetic tests to real signers). Before wiring any new real signing transport, hardware transport, or legacy approval path, pause and obtain explicit user sign-off; all security invariants above remain mandatory.
 

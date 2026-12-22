@@ -58,7 +58,11 @@ export function attachTerminalSigningSessionBridge({
     lastContext = undefined;
     service.onSessionBoundary(locked);
   };
-  const sync = (expectedChainId?: number, permissionUpdate = false) => {
+  const sync = (
+    expectedChainId?: number,
+    permissionUpdate = false,
+    preserveSameSession = false
+  ) => {
     // Permission writes also include unrelated sites, visits and metadata.
     // They may revoke an active context, never reopen a locked session.
     if (permissionUpdate && !lastContext) return;
@@ -91,19 +95,28 @@ export function attachTerminalSigningSessionBridge({
     } catch {
       // A failed read must also invalidate the preceding session.
     }
-    if (permissionUpdate && context === lastContext) return;
+    if (
+      (permissionUpdate ||
+        (preserveSameSession && lastContext !== undefined)) &&
+      context === lastContext
+    )
+      return;
     lastContext = context;
     service.onSessionBoundary(next);
   };
 
-  const onChain = (event?: { origin?: string; chain?: { id?: number } }) => {
+  const onChain = (event?: {
+    origin?: string;
+    chain?: { id?: number };
+    preserveSameSession?: boolean;
+  }) => {
     origin = event?.origin;
     if (!origin || !event?.chain?.id) {
       origin = undefined;
       invalidate();
       return;
     }
-    sync(event.chain.id);
+    sync(event.chain.id, false, event.preserveSameSession === true);
   };
   const onBroadcast = (event?: {
     method?: string;

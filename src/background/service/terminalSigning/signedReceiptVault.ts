@@ -1,10 +1,11 @@
+import { unavailableGasQuote } from './gasPayment';
 import type {
   createHardwareKeyringExecutor,
   HardwarePayload,
 } from './hardwareKeyring';
 import { createKeyringSoftwareExecutor } from './keyringExecutor';
 import type { KeyringSigningPayload } from './keyringExecutor';
-import { createKeyringTxExecutor } from './txExecutor';
+import { buildTransaction, createKeyringTxExecutor } from './txExecutor';
 import type { KeyringTxPayload, SubmittedRawTx, TxNetwork } from './txExecutor';
 import type { TerminalSigningRequestView } from './types';
 
@@ -22,6 +23,7 @@ interface ReceiptRef {
   origin: string;
   accountRef: string | undefined;
   method: string;
+  scope?: 'external' | 'internal';
 }
 
 type SoftwarePayload =
@@ -73,6 +75,47 @@ export function bindTerminalPayload(
       origin,
       accountRef,
       method: payload.signingKind,
+      scope: 'external',
+    },
+  };
+  if (source.signerKind === 'hardware') {
+    if (!hardwareFactory) return;
+    entry.hardware = hardwareFactory(
+      payload,
+      keyrings,
+      () => pending.get(requestId) === entry,
+      (result, rawTx) => {
+        entry.result = result;
+        entry.submittedRawTx = rawTx;
+      }
+    );
+  }
+  pending.set(requestId, entry);
+  handoffs.set(approval.data, { requestId, approvalId });
+}
+
+export function bindInternalTerminalPayload(
+  source: TerminalSigningRequestView,
+  payload: SoftwarePayload | HardwarePayload,
+  keyrings: Keyrings,
+  hardwareFactory?: typeof createHardwareKeyringExecutor
+) {
+  if (source.scope !== 'internal') return;
+  const { requestId, stepId, origin, accountRef } = source;
+  const approvalId = source.activeApproval?.approvalId ?? stepId;
+  Object.freeze(payload.payload);
+  const entry: Pending = {
+    signerKind: source.signerKind,
+    payload: Object.freeze(payload),
+    stepId,
+    keyrings,
+    ref: {
+      requestId,
+      approvalId,
+      origin,
+      accountRef,
+      method: payload.signingKind,
+      scope: 'internal',
     },
   };
   if (source.signerKind === 'hardware') {
@@ -87,7 +130,6 @@ export function bindTerminalPayload(
     );
   }
   pending.set(requestId, entry);
-  handoffs.set(approval.data, { requestId, approvalId });
 }
 
 export function takeTerminalHandoff(data: object) {
@@ -105,6 +147,36 @@ function isSoftwarePayload(
   );
 }
 
+export async function quoteTerminalGas(
+  request: TerminalSigningRequestView,
+  gas: import('./types').TerminalGasOverride,
+  approvalId: string
+) {
+  const entry = pending.get(request.requestId);
+  const input = entry?.payload;
+  if (
+    !entry ||
+    entry.ref.scope !== 'external' ||
+    input?.signingKind !== 'eth_sendTransaction' ||
+    input.revision !== request.revision ||
+    input.from !== request.accountRef ||
+    input.payload.chainId !== request.chainId
+  )
+    return;
+  let network: TxNetwork;
+  try {
+    network = input.resolveNetwork(request.chainId);
+  } catch {
+    return unavailableGasQuote('network');
+  }
+  if (!network.payment) return;
+  const tx = await buildTransaction(input, network, gas).catch(() => undefined);
+  if (pending.get(request.requestId) !== entry) return;
+  if (!tx) return unavailableGasQuote('transaction');
+  return network.payment
+    .quote(tx, approvalId)
+    .catch(() => unavailableGasQuote('service'));
+}
 export function terminalPayloadExecutor(request: TerminalSigningRequestView) {
   const { requestId } = request;
   const entry = pending.get(requestId);
@@ -113,7 +185,7 @@ export function terminalPayloadExecutor(request: TerminalSigningRequestView) {
     entry.stepId !== request.stepId ||
     entry.ref.origin !== request.origin ||
     entry.ref.accountRef !== request.accountRef ||
-    request.scope !== 'external' ||
+    request.scope !== (entry.ref.scope ?? 'external') ||
     request.signerKind !== entry.signerKind ||
     request.signingKind !== entry.ref.method
   )
@@ -164,6 +236,21 @@ export function settleTerminalPayload(requestId: string, signed: boolean) {
     submittedTxs.delete(requestId);
   }, 0);
   return true;
+}
+
+export function settleInternalTerminalPayload(
+  requestId: string,
+  signed: boolean
+): { result: string; submittedRawTx?: SubmittedRawTx } | undefined {
+  const entry = pending.get(requestId);
+  pending.delete(requestId);
+  if (!signed || entry?.ref.scope !== 'internal' || !entry.result) {
+    return undefined;
+  }
+  return {
+    result: entry.result,
+    submittedRawTx: entry.submittedRawTx,
+  };
 }
 
 export function takeSubmittedTxRecord(requestId: string) {

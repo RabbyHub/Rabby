@@ -19,7 +19,7 @@ export type TerminalSigningStatus =
   | 'sealed'
   | 'uncertain';
 
-export type TerminalRiskLevel = 'low' | 'medium' | 'high' | 'critical';
+export type TerminalRiskLevel = 'none' | 'low' | 'medium' | 'high' | 'critical';
 export type TerminalPolicyDecision =
   | 'eligible'
   | 'review'
@@ -75,6 +75,8 @@ export interface TerminalPolicyEvaluation {
   reasons: string[];
   allowlistMatch: TerminalAllowlistMatch;
   policyVersion: number;
+  /** Verified semantic action title returned by a matched internal module rule. */
+  actionTitle?: string;
 }
 
 type Presentation = Pick<
@@ -106,6 +108,8 @@ export interface TerminalSigningRequestView extends TerminalSigningIntent {
   readonly signingKind: TerminalSigningKind | undefined;
   readonly policyVersion: number;
   readonly allowlistMatch: TerminalAllowlistMatch;
+  /** Declarative semantic action label from a verified internal module manifest. */
+  readonly actionLabel?: string;
   readonly requestId: string;
   readonly stepId: string;
   readonly status: TerminalSigningStatus;
@@ -130,8 +134,42 @@ export interface TerminalSigningRequestView extends TerminalSigningIntent {
   readonly executionMode?: 'dryRun' | 'live';
 }
 
+export interface TerminalGasOverride {
+  readonly gasLimit?: string;
+  readonly gasPrice?: string;
+  readonly maxFeePerGas?: string;
+  readonly maxPriorityFeePerGas?: string;
+}
+
+export interface TerminalGasQuote {
+  reason?:
+    | 'network'
+    | 'transaction'
+    | 'session'
+    | 'service'
+    | 'ineligible'
+    | 'invalidQuote'
+    | 'connection';
+  id: string;
+  accountId?: string;
+  status: 'ready' | 'login' | 'insufficient' | 'unsupported' | 'unavailable';
+  estimate?: number;
+  max?: number;
+  overhead?: number;
+  free: boolean;
+  promotion?: string;
+  gasUsed?: number;
+}
+export interface TerminalDecideOptions {
+  readonly payment?:
+    | { method: 'native' }
+    | { method: 'gasAccount' | 'gasless'; quoteId: string };
+  readonly gasOverride?: TerminalGasOverride;
+}
+
 export interface TerminalSignerExecutor {
   execute(
-    request: TerminalSigningRequestView
+    request: TerminalSigningRequestView,
+    options?: TerminalDecideOptions & { approvalId?: string }
   ): Promise<'signed' | 'dryRun' | 'rejected' | 'uncertain'>;
 }

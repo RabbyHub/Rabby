@@ -3,6 +3,7 @@ import { useIdleTimer } from 'react-idle-timer';
 import { usePreferenceStore } from '@/ui/state/preference';
 import { useWalletStatusStore } from '@/ui/state/walletStatus';
 import { wallet } from '@/ui/wallet';
+import { InternalSigningDialog } from '../pages/Security/Signatures/InternalSigningDialog';
 import { TerminalHeader } from './TerminalHeader';
 
 // The background owns the timer. Report activity just as the popup does.
@@ -32,6 +33,7 @@ export const TerminalLayout = ({ children }: { children: React.ReactNode }) => (
       <TerminalActivity />
       <TerminalHeader />
       <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
+      <InternalSigningDialog />
     </div>
   </div>
 );

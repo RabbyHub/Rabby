@@ -56,10 +56,20 @@ jest.mock('@/db/services/syncDbService', () => ({
 
 jest.mock('@/utils/chain', () => ({
   ...jest.requireActual('@/utils/chain'),
-  findChain: ({ serverId }: { serverId?: string }) =>
-    serverId && ['eth', 'base', 'arb'].includes(serverId)
-      ? { serverId, id: 1, enum: serverId.toUpperCase(), isTestnet: false }
-      : undefined,
+  findChain: ({ serverId }: { serverId?: string }) => {
+    if (serverId && ['eth', 'base', 'arb'].includes(serverId)) {
+      return {
+        serverId,
+        id: 1,
+        enum: serverId.toUpperCase(),
+        isTestnet: false,
+      };
+    }
+    if (serverId === 'sepolia') {
+      return { serverId, id: 11155111, enum: 'SEPOLIA', isTestnet: true };
+    }
+    return undefined;
+  },
   findChainByEnum: (e?: string) => (e ? { enum: e } : undefined),
 }));
 
@@ -71,7 +81,10 @@ import { AssetsConsistencyCoordinator } from '@/ui/terminal/assets-engine/coordi
 import type { AssetsCoordinatorWallet } from '@/ui/terminal/assets-engine/coordinator';
 import { runBalanceExecutor } from '@/ui/terminal/assets-engine/executors/balanceExecutor';
 import { runProtocolIdsExecutor } from '@/ui/terminal/assets-engine/executors/protocolExecutor';
-import { runTokenChainsExecutor } from '@/ui/terminal/assets-engine/executors/tokenExecutor';
+import {
+  runTokenChainsExecutor,
+  runTokenFullExecutor,
+} from '@/ui/terminal/assets-engine/executors/tokenExecutor';
 import { HistoryDeltaSource } from '@/ui/terminal/assets-engine/ingestion/historyDeltaSource';
 import { extractAssetChanges } from '@/ui/terminal/assets-engine/router/extractAssetChanges';
 import { AssetInvalidationQueue } from '@/ui/terminal/assets-engine/router/invalidationQueue';
@@ -86,7 +99,31 @@ import {
   MAX_POLL_INTERVAL_MS,
   MIN_POLL_INTERVAL_MS,
 } from '@/ui/terminal/assets-engine/ingestion/adaptivePollScheduler';
+import {
+  getApproveSummary,
+  getTxActionTitle,
+  getTxSubtitle,
+  resolveTxActionKind,
+} from '@/ui/terminal/pages/Assets/components/History/historyFormatters';
+import {
+  getSafeProtocolSiteUrl,
+  matchGuardModeDapp,
+  resolveCommonSupplyTitleKey,
+  resolveProtocolPositionKind,
+} from '@/ui/terminal/pages/Assets/components/Holdings/protocolFormatters';
 import { HistoryWatcher } from '@/ui/terminal/assets-engine/ingestion/historyWatcher';
+import { getExpandListSwitch } from '@/ui/utils/portfolio/expandList';
+import { getExpandListSwitch as getDefiExpandListSwitch } from '@/ui/views/DesktopProfile/components/TokensTabPane/useExpandList';
+import {
+  buildProtocolHistoryMatchTarget,
+  computeCoreDisplayTokensUsdTotal,
+  computeCoreTokenUsdTotal,
+  computeDisplayProtocolsNetWorth,
+  computePositionClampedProtocolUsdTotal,
+  matchesHistoryProtocol,
+  matchesHistoryToken,
+  sortDisplayTokensByCoreTier,
+} from '@/ui/terminal/assets-engine/state/balanceDiagnostics';
 import { useConsistencyStore } from '@/ui/terminal/assets-engine/state/consistencyStore';
 
 const OWNER = '0xAbCd000000000000000000000000000000000001';
@@ -134,7 +171,10 @@ const makeTxRow = (
             name: 'transfer',
           } as any)
         : overrides.tx,
-    token_approve: null,
+    token_approve: overrides.token_approve ?? null,
+    approve_token: overrides.approve_token,
+    cate_item: overrides.cate_item,
+    project_item: overrides.project_item,
     cex_id: '',
   } as unknown) as TxHistoryItemRow;
 };
@@ -891,38 +931,81 @@ describe('Layer 3 Executors safety invariants', () => {
     expect(wallet.openapi.getProtocol).toHaveBeenCalledTimes(3);
   });
 
-  test('tokenExecutor incremental refresh updates only affected chain and never bumps TOKEN_SYNC_SCENE', async () => {
+  test('tokenExecutor incremental refresh preserves dynamically-synced mainnets, skips explicit testnets, and never bumps TOKEN_SYNC_SCENE', async () => {
     const wallet = createMockWallet();
     const hdCtx = buildStorageContext({
       address: OWNER,
       type: KEYRING_TYPE.HdKeyring,
       brandName: 'HD',
     });
-    wallet.openapi.listToken.mockResolvedValue([
-      { id: 'eth', chain: 'base', is_verified: true, is_core: true },
-      { id: 'scam', chain: 'base', is_verified: false, is_core: false },
-    ]);
+    wallet.openapi.listToken.mockImplementation(
+      async (_addr: string, chain: string) => [
+        { id: 'native', chain, is_verified: true, is_core: true },
+        { id: 'scam', chain, is_verified: false, is_core: false },
+      ]
+    );
 
     const { updatedChains } = await runTokenChainsExecutor(
       wallet,
       hdCtx,
-      ['base', 'unknown_offline_chain'],
+      ['base', 'new_dynamic_mainnet', 'sepolia'],
       { shouldCommit: () => true }
     );
 
-    expect(updatedChains).toEqual(['base']);
-    expect(wallet.openapi.listToken).toHaveBeenCalledTimes(1);
+    expect(updatedChains).toEqual(['base', 'new_dynamic_mainnet']);
+    expect(wallet.openapi.listToken).toHaveBeenCalledTimes(2);
     expect(wallet.openapi.listToken).toHaveBeenCalledWith(
       OWNER_LOWER,
       'base',
       true
     );
+    expect(wallet.openapi.listToken).toHaveBeenCalledWith(
+      OWNER_LOWER,
+      'new_dynamic_mainnet',
+      true
+    );
     expect(mockTokenDb.replaceChainTokens).toHaveBeenCalledWith(
       OWNER_LOWER,
-      'base',
-      [expect.objectContaining({ id: 'eth' })]
+      'new_dynamic_mainnet',
+      [expect.objectContaining({ id: 'native', chain: 'new_dynamic_mainnet' })]
     );
     expect(mockSyncDb.setUpdatedAt).not.toHaveBeenCalled();
+  });
+
+  test('tokenExecutor full refresh stores dynamically-synced mainnets in shared db.token without dropping them', async () => {
+    const wallet = createMockWallet();
+    const hdCtx = buildStorageContext({
+      address: OWNER,
+      type: KEYRING_TYPE.HdKeyring,
+      brandName: 'HD',
+    });
+    wallet.openapi.usedChainList.mockResolvedValue([
+      { id: 'eth' },
+      { id: 'new_dynamic_mainnet' },
+      { id: 'sepolia' },
+    ]);
+    wallet.openapi.listToken.mockImplementation(
+      async (_addr: string, chain: string) => [
+        { id: `${chain}_tok`, chain, is_verified: true, is_core: true },
+      ]
+    );
+
+    const trace = await runTokenFullExecutor(wallet, hdCtx, {
+      shouldCommit: () => true,
+    });
+
+    expect(trace.status).toBe('success');
+    expect(trace.targets).toEqual(['eth', 'new_dynamic_mainnet']);
+    expect(mockTokenDb.replaceAddressTokens).toHaveBeenCalledWith(
+      OWNER_LOWER,
+      expect.arrayContaining([
+        expect.objectContaining({ id: 'eth_tok', chain: 'eth' }),
+        expect.objectContaining({
+          id: 'new_dynamic_mainnet_tok',
+          chain: 'new_dynamic_mainnet',
+        }),
+      ])
+    );
   });
 });
 
@@ -998,29 +1081,29 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
     jest.useRealTimers();
   });
 
-  test('AdaptivePollScheduler seeds by address recency, backs off 15s->180s on idle, applies jitter, and resets on activity', () => {
+  test('AdaptivePollScheduler seeds by address recency, backs off 25s->180s on idle, applies jitter, and resets on activity', () => {
     // random = 0.5 -> 0 jitter offset for deterministic step assertions.
     const scheduler = new AdaptivePollScheduler({ random: () => 0.5 });
-    expect(scheduler.minIntervalMs).toBe(15_000);
+    expect(scheduler.minIntervalMs).toBe(25_000);
     expect(scheduler.maxIntervalMs).toBe(180_000);
-    expect(MIN_POLL_INTERVAL_MS).toBe(15_000);
+    expect(MIN_POLL_INTERVAL_MS).toBe(25_000);
     expect(MAX_POLL_INTERVAL_MS).toBe(180_000);
 
     const nowMs = 1_700_000_000_000;
     const nowSec = Math.floor(nowMs / 1000);
 
-    // Hot address (tx 5m ago) -> 15s start
-    expect(scheduler.seedFromLastTxTime(nowSec - 300, nowMs)).toBe(15_000);
-    // Idle exponential backoff: 15s -> 22.5s -> 33.75s -> ... -> capped at 180s
-    expect(scheduler.recordNoNewTx()).toBe(22_500);
-    expect(scheduler.recordNoNewTx()).toBe(33_750);
+    // Hot address (tx 5m ago) -> 25s start
+    expect(scheduler.seedFromLastTxTime(nowSec - 300, nowMs)).toBe(25_000);
+    // Idle exponential backoff: 25s -> 37.5s -> 56.25s -> ... -> capped at 180s
+    expect(scheduler.recordNoNewTx()).toBe(37_500);
+    expect(scheduler.recordNoNewTx()).toBe(56_250);
     for (let i = 0; i < 10; i += 1) {
       scheduler.recordNoNewTx();
     }
     expect(scheduler.getCurrentBaseIntervalMs()).toBe(180_000);
 
-    // Any activity snaps immediately back to 15s
-    expect(scheduler.recordActivity()).toBe(15_000);
+    // Any activity snaps immediately back to 25s
+    expect(scheduler.recordActivity()).toBe(25_000);
     expect(scheduler.getSnapshot().consecutiveIdleCount).toBe(0);
 
     // Warm address (tx 2 days ago) -> 45s start
@@ -1036,13 +1119,13 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
 
     // Jitter stays strictly within [min, max]
     const lowJitter = new AdaptivePollScheduler({ random: () => 0 });
-    expect(lowJitter.getNextDelayMs()).toBe(15_000);
+    expect(lowJitter.getNextDelayMs()).toBe(25_000);
     const highJitter = new AdaptivePollScheduler({ random: () => 0.9999 });
-    expect(highJitter.getNextDelayMs()).toBeLessThanOrEqual(16_500);
-    expect(highJitter.getNextDelayMs()).toBeGreaterThanOrEqual(15_000);
+    expect(highJitter.getNextDelayMs()).toBeLessThanOrEqual(27_500);
+    expect(highJitter.getNextDelayMs()).toBeGreaterThanOrEqual(25_000);
   });
 
-  test('HistoryWatcher uses 15s-180s adaptive backoff, prevents orphan timer chains across restart, and cleans up on stop()', async () => {
+  test('HistoryWatcher uses 25s-180s adaptive backoff, prevents orphan timer chains across restart, and cleans up on stop()', async () => {
     jest.useFakeTimers();
 
     let releaseFirstPoll!: () => void;
@@ -1054,8 +1137,8 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
             releaseFirstPoll = () => resolve(false);
           })
       )
-      .mockResolvedValueOnce(false) // idle -> backs off to 22.5s
-      .mockResolvedValueOnce(true); // activity -> resets back to 15s
+      .mockResolvedValueOnce(false) // idle -> backs off to 37.5s
+      .mockResolvedValueOnce(true); // activity -> resets back to 25s
     const unsubCrossTab = jest.fn();
     const intervals: number[] = [];
 
@@ -1075,11 +1158,11 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
     );
 
     watcher.start();
-    // At 10s, no poll yet (starts at 15s).
-    jest.advanceTimersByTime(10_000);
+    // At 20s, no poll yet (starts at 25s).
+    jest.advanceTimersByTime(20_000);
     expect(onPollCheck).toHaveBeenCalledTimes(0);
 
-    // At 15s, first poll starts and stays in-flight.
+    // At 25s, first poll starts and stays in-flight.
     jest.advanceTimersByTime(5_000);
     expect(onPollCheck).toHaveBeenCalledTimes(1);
 
@@ -1094,26 +1177,26 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
       await Promise.resolve();
     }
 
-    // Advance one full 15s interval: must fire ONLY ONCE (not twice from duplicate chains).
-    jest.advanceTimersByTime(15_000);
+    // Advance one full 25s interval: must fire ONLY ONCE (not twice from duplicate chains).
+    jest.advanceTimersByTime(25_000);
     for (let i = 0; i < 5; i += 1) {
       await Promise.resolve();
     }
     expect(onPollCheck).toHaveBeenCalledTimes(2);
-    // Second poll returned false -> backed off to 22_500ms.
-    expect(watcher.getCurrentPollIntervalMs()).toBe(22_500);
+    // Second poll returned false -> backed off to 37_500ms.
+    expect(watcher.getCurrentPollIntervalMs()).toBe(37_500);
 
-    // At +15s, should NOT fire yet because interval is now 22.5s.
-    jest.advanceTimersByTime(15_000);
+    // At +25s, should NOT fire yet because interval is now 37.5s.
+    jest.advanceTimersByTime(25_000);
     expect(onPollCheck).toHaveBeenCalledTimes(2);
 
-    // At +7.5s (total 22.5s), third poll fires and returns true -> resets back to 15s.
-    jest.advanceTimersByTime(7_500);
+    // At +12.5s (total 37.5s), third poll fires and returns true -> resets back to 25s.
+    jest.advanceTimersByTime(12_500);
     for (let i = 0; i < 5; i += 1) {
       await Promise.resolve();
     }
     expect(onPollCheck).toHaveBeenCalledTimes(3);
-    expect(watcher.getCurrentPollIntervalMs()).toBe(15_000);
+    expect(watcher.getCurrentPollIntervalMs()).toBe(25_000);
 
     // Stop permanently and verify no further timers fire over 60s.
     watcher.stop();
@@ -1123,7 +1206,7 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
       await Promise.resolve();
     }
     expect(onPollCheck).toHaveBeenCalledTimes(3);
-    expect(intervals[intervals.length - 1]).toBe(15_000);
+    expect(intervals[intervals.length - 1]).toBe(25_000);
 
     jest.useRealTimers();
   });
@@ -1154,5 +1237,792 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
       next.memorySessions['0x0000000000000000000000000000000000000007:HD']
         ?.balance?.total_usd_value
     ).toBe(7);
+  });
+
+  test('Sync Lab local balance sums align with DeBankCore is_core token filter and per-position negative clamp', () => {
+    const tokenTotal = computeCoreTokenUsdTotal([
+      // Counted: core + verified
+      {
+        id: 'eth',
+        chain: 'eth',
+        is_core: true,
+        is_verified: true,
+        price: 2000,
+        amount: 0.5,
+      } as any,
+      // Counted: core + unverified-null (matches DeBankCore `is_verified or is_verified is None`)
+      {
+        id: 'usdc',
+        chain: 'base',
+        is_core: true,
+        is_verified: null,
+        price: 1,
+        amount: 100,
+      } as any,
+      // Excluded: unknown token with is_core=null
+      {
+        id: 'unk',
+        chain: 'eth',
+        is_core: null,
+        is_verified: true,
+        price: 50,
+        amount: 10,
+      } as any,
+      // Excluded: non-core token
+      {
+        id: 'lp',
+        chain: 'eth',
+        is_core: false,
+        is_verified: true,
+        price: 100,
+        amount: 2,
+      } as any,
+      // Excluded: explicitly scam / unverified
+      {
+        id: 'scam',
+        chain: 'eth',
+        is_core: true,
+        is_verified: false,
+        price: 999,
+        amount: 1,
+      } as any,
+    ]);
+    expect(tokenTotal).toBe(1100);
+
+    // Same protocol with one healthy position (+500) and one underwater position (-100):
+    // DeBankCore clamps per position -> 500 + 0 = 500 (not project-level 500 - 100 = 400).
+    const protocolTotal = computePositionClampedProtocolUsdTotal([
+      {
+        id: 'aave3',
+        chain: 'eth',
+        portfolio_item_list: [
+          { stats: { net_usd_value: 500 } },
+          { stats: { net_usd_value: -100 } },
+        ],
+      } as any,
+      {
+        id: 'uni3',
+        chain: 'arb',
+        portfolio_item_list: [{ stats: { net_usd_value: 250 } }],
+      } as any,
+    ]);
+    expect(protocolTotal).toBe(750);
+  });
+
+  test('matchesHistoryToken filters sends, receives, and token_approve case-insensitively', () => {
+    const usdcAddr = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48';
+    const sendTx = {
+      sends: [{ token_id: usdcAddr.toLowerCase(), amount: 10 }],
+      receives: [],
+      token_approve: null,
+    } as any;
+    const recvTx = {
+      sends: [],
+      receives: [{ token_id: 'eth', amount: 1 }],
+      token_approve: null,
+    } as any;
+    const approveTx = {
+      sends: [],
+      receives: [],
+      token_approve: { token_id: usdcAddr.toLowerCase(), value: 100 },
+    } as any;
+
+    expect(matchesHistoryToken(sendTx, usdcAddr)).toBe(true);
+    expect(matchesHistoryToken(sendTx, 'eth')).toBe(false);
+    expect(matchesHistoryToken(recvTx, 'ETH')).toBe(true);
+    expect(matchesHistoryToken(approveTx, usdcAddr)).toBe(true);
+    expect(matchesHistoryToken(recvTx, undefined)).toBe(true);
+  });
+
+  test('historyFormatters maps approve to Approve/Revoke (never Authorize), detects Swap/Bridge/Gas, and resolves aliases', () => {
+    const approveTx = makeTxRow({
+      id: '0xapp1',
+      cate_id: 'approve',
+      cate_item: { id: 'approve', name: 'Authorize' },
+      project_item: { id: 'uniswap', name: 'Uniswap', logo_url: '' } as any,
+      token_approve: {
+        token_id: '0xusdc',
+        spender: '0xspender000000000000000000000000000000001',
+        value: 1e18,
+      },
+      approve_token: {
+        id: '0xusdc',
+        symbol: 'USDC',
+        logo_url: 'usdc.png',
+      } as any,
+    });
+    const approveKind = resolveTxActionKind(approveTx, 'ETH');
+    expect(approveKind).toBe('approve');
+    expect(getTxActionTitle(approveTx, approveKind)).toBe('Approve');
+    expect(getTxSubtitle(approveTx, approveKind, 'Ethereum')).toBe('Uniswap');
+    expect(getApproveSummary(approveTx)).toEqual(
+      expect.objectContaining({
+        isRevoke: false,
+        isUnlimited: true,
+        symbol: 'USDC',
+      })
+    );
+
+    // Null token_approve (e.g. NFT approval or failed tx) must remain Approve, never Revoke.
+    const nftApproveTx = makeTxRow({
+      id: '0xapp_nft',
+      cate_id: 'approve',
+      cate_item: { id: 'approve', name: 'Authorize' },
+      token_approve: null,
+    });
+    expect(resolveTxActionKind(nftApproveTx, 'ETH')).toBe('approve');
+    expect(getTxActionTitle(nftApproveTx, 'approve')).toBe('Approve');
+
+    const revokeTx = makeTxRow({
+      id: '0xrev1',
+      cate_id: 'approve',
+      cate_item: { id: 'approve', name: 'Authorize' },
+      token_approve: {
+        token_id: '0xusdc',
+        spender: '0xspender000000000000000000000000000000001',
+        value: 0,
+      },
+      approve_token: { id: '0xusdc', symbol: 'USDC' } as any,
+    });
+    const revokeKind = resolveTxActionKind(revokeTx, 'ETH');
+    expect(revokeKind).toBe('revoke');
+    expect(getTxActionTitle(revokeTx, revokeKind)).toBe('Revoke');
+
+    const swapTx = makeTxRow({
+      id: '0xswap1',
+      cate_id: null,
+      tx: {
+        name: 'exactInputSingle',
+        from_addr: OWNER_LOWER,
+        to_addr: '0xrouter',
+        status: 1,
+        value: 0,
+        eth_gas_fee: 0.001,
+        usd_gas_fee: 3,
+      } as any,
+      sends: [
+        {
+          token_id: '0xusdc',
+          amount: 10,
+          to_addr: '0xrouter',
+          token: { symbol: 'USDC' } as any,
+        },
+      ],
+      receives: [
+        {
+          token_id: 'eth',
+          amount: 0.003,
+          from_addr: '0xrouter',
+          token: { symbol: 'ETH' } as any,
+        },
+      ],
+    });
+    expect(resolveTxActionKind(swapTx, 'ETH')).toBe('swap');
+    expect(getTxActionTitle(swapTx, 'swap')).toBe('Swap');
+
+    const bridgeTx = makeTxRow({
+      id: '0xbridge1',
+      cate_id: null,
+      tx: { name: 'depositForBurn', status: 1 } as any,
+    });
+    expect(resolveTxActionKind(bridgeTx, 'ETH')).toBe('bridge');
+    expect(getTxActionTitle(bridgeTx, 'bridge')).toBe('Bridge');
+
+    const recvTx = makeTxRow({
+      id: '0xrecv1',
+      cate_id: 'receive',
+      other_addr: '0x8b2d03f05c1b9e3550557179ebcaf6a4245d46a1',
+    });
+    expect(
+      getTxSubtitle(recvTx, 'receive', 'Base', (addr) =>
+        addr?.toLowerCase() === '0x8b2d03f05c1b9e3550557179ebcaf6a4245d46a1'
+          ? 'Savings Wallet'
+          : ''
+      )
+    ).toBe('From Savings Wallet');
+
+    // Aave Borrow / Repay (single-sided debt token burn/mint) must NOT fall back to Send/Receive.
+    const aaveRepayTx = makeTxRow({
+      id: '0xrepay1',
+      chain: 'eth',
+      cate_id: null,
+      project_id: 'aave3',
+      project_item: { id: 'aave3', name: 'Aave V3', logo_url: '' } as any,
+      other_addr: '0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2',
+      tx: {
+        name: 'repay',
+        from_addr: OWNER_LOWER,
+        to_addr: '0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2',
+        status: 1,
+      } as any,
+      sends: [{ token_id: '0xdebt', amount: 0.4064 } as any],
+      receives: [],
+    });
+    const repayKind = resolveTxActionKind(aaveRepayTx, 'ETH');
+    expect(repayKind).toBe('contract');
+    expect(getTxActionTitle(aaveRepayTx, repayKind)).toBe('Repay');
+    expect(getTxSubtitle(aaveRepayTx, repayKind, 'Ethereum')).toBe('Aave V3');
+
+    const aaveBorrowTx = makeTxRow({
+      id: '0xborrow1',
+      chain: 'eth',
+      cate_id: null,
+      project_id: 'aave3',
+      project_item: { id: 'aave3', name: 'Aave V3', logo_url: '' } as any,
+      tx: { name: 'borrow', status: 1 } as any,
+      sends: [],
+      receives: [{ token_id: '0xusdc', amount: 100 } as any],
+    });
+    const borrowKind = resolveTxActionKind(aaveBorrowTx, 'ETH');
+    expect(borrowKind).toBe('contract');
+    expect(getTxActionTitle(aaveBorrowTx, borrowKind)).toBe('Borrow');
+    expect(getTxSubtitle(aaveBorrowTx, borrowKind, 'Ethereum')).toBe('Aave V3');
+
+    // Unknown-method protocol interaction with single-sided send also keeps protocol context.
+    const aaveOpaqueTx = makeTxRow({
+      id: '0xopaque1',
+      chain: 'eth',
+      cate_id: null,
+      project_id: 'aave3',
+      project_item: { id: 'aave3', name: 'Aave V3', logo_url: '' } as any,
+      tx: { name: '', status: 1 } as any,
+      sends: [{ token_id: '0xdebt', amount: 0.0936 } as any],
+      receives: [],
+    });
+    expect(resolveTxActionKind(aaveOpaqueTx, 'ETH')).toBe('contract');
+    expect(getTxSubtitle(aaveOpaqueTx, 'contract', 'Ethereum')).toBe('Aave V3');
+
+    // Plain non-protocol transfer with cate_id: null still resolves to Send.
+    const plainFallbackSend = makeTxRow({
+      id: '0xplain_send',
+      chain: 'eth',
+      cate_id: null,
+      project_id: null,
+      tx: { name: 'transfer', status: 1 } as any,
+      sends: [{ token_id: '0xusdc', amount: 5 } as any],
+      receives: [],
+    });
+    expect(resolveTxActionKind(plainFallbackSend, 'ETH')).toBe('send');
+  });
+
+  test('matchesHistoryProtocol matches protocol/contract history, filters pure swaps, and disambiguates multi-position protocols', () => {
+    const aavePoolAddr = '0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2';
+    const aaveRewardsAddr = '0x8164cc65827dcfe994ab23944cbc90e0aa80bfcb';
+    const usdcAddr = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48';
+    const aaveAddr = '0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9';
+    const wethAddr = '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2';
+
+    const aaveLendingPortfolio = {
+      name: 'Lending',
+      detail_types: ['lending'],
+      pool: {
+        id: aavePoolAddr,
+        controller: aavePoolAddr,
+        project_id: 'aave3',
+        chain: 'eth',
+      },
+      asset_token_list: [{ id: usdcAddr }],
+      detail: {
+        supply_token_list: [{ id: usdcAddr }],
+        borrow_token_list: [],
+      },
+    } as any;
+
+    const aaveRewardsPortfolio = {
+      name: 'Rewards',
+      detail_types: ['reward'],
+      pool: {
+        id: aaveRewardsAddr,
+        controller: aaveRewardsAddr,
+        project_id: 'aave3',
+        chain: 'eth',
+      },
+      asset_token_list: [{ id: aaveAddr }],
+      detail: {
+        token_list: [{ id: aaveAddr }],
+      },
+    } as any;
+
+    const lendingTarget = buildProtocolHistoryMatchTarget({
+      projectId: 'aave3',
+      chain: 'eth',
+      selectedPortfolio: aaveLendingPortfolio,
+      allPortfolios: [aaveLendingPortfolio, aaveRewardsPortfolio],
+      selectedIndex: 0,
+    });
+    const rewardsTarget = buildProtocolHistoryMatchTarget({
+      projectId: 'aave3',
+      chain: 'eth',
+      selectedPortfolio: aaveRewardsPortfolio,
+      allPortfolios: [aaveLendingPortfolio, aaveRewardsPortfolio],
+      selectedIndex: 1,
+    });
+
+    // Lending withdraw hits Aave Pool contract -> matches Lending, excluded from Rewards.
+    const withdrawUsdc = makeTxRow({
+      id: '0xwithdraw_aave',
+      chain: 'eth',
+      project_id: 'aave3',
+      cate_id: null,
+      other_addr: aavePoolAddr,
+      tx: {
+        name: 'withdraw',
+        from_addr: OWNER_LOWER,
+        to_addr: aavePoolAddr,
+        status: 1,
+      } as any,
+      receives: [{ token_id: usdcAddr, amount: 75 } as any],
+    });
+    expect(matchesHistoryProtocol(withdrawUsdc, lendingTarget)).toBe(true);
+    expect(matchesHistoryProtocol(withdrawUsdc, rewardsTarget)).toBe(false);
+
+    // Rewards claim hits Rewards contract -> matches Rewards, excluded from Lending.
+    const claimAave = makeTxRow({
+      id: '0xclaim_aave',
+      chain: 'eth',
+      project_id: 'aave3',
+      cate_id: null,
+      other_addr: aaveRewardsAddr,
+      tx: {
+        name: 'claimRewards',
+        from_addr: OWNER_LOWER,
+        to_addr: aaveRewardsAddr,
+        status: 1,
+      } as any,
+      receives: [{ token_id: aaveAddr, amount: 1.2 } as any],
+    });
+    expect(matchesHistoryProtocol(claimAave, rewardsTarget)).toBe(true);
+    expect(matchesHistoryProtocol(claimAave, lendingTarget)).toBe(false);
+
+    // Approve for USDC on Aave Pool -> kept on Lending, excluded from Rewards.
+    const approveUsdc = makeTxRow({
+      id: '0xapprove_usdc',
+      chain: 'eth',
+      project_id: 'aave3',
+      cate_id: 'approve',
+      other_addr: aavePoolAddr,
+      token_approve: {
+        token_id: usdcAddr,
+        spender: aavePoolAddr,
+        value: 1000,
+      },
+    });
+    expect(matchesHistoryProtocol(approveUsdc, lendingTarget)).toBe(true);
+    expect(matchesHistoryProtocol(approveUsdc, rewardsTarget)).toBe(false);
+
+    // Approve for unrelated WETH -> excluded from both positions.
+    const approveWeth = makeTxRow({
+      id: '0xapprove_weth',
+      chain: 'eth',
+      project_id: 'aave3',
+      cate_id: 'approve',
+      other_addr: aavePoolAddr,
+      token_approve: {
+        token_id: wethAddr,
+        spender: aavePoolAddr,
+        value: 10,
+      },
+    });
+    expect(matchesHistoryProtocol(approveWeth, lendingTarget)).toBe(false);
+
+    // Same-chain Uniswap V3 pure swap must NOT pollute LP position history,
+    // while LP collect fees / addLiquidity MUST match (including contract fallback when project_id is empty).
+    const uniPosMgr = '0xc36442b4a4522e871399cd717abdd847ab11fe88';
+    const uniPoolA = {
+      name: 'Liquidity Pool',
+      detail_types: ['common'],
+      pool: { id: 'uni-pool-a', controller: uniPosMgr, project_id: 'uniswap3' },
+      asset_token_list: [{ id: wethAddr }, { id: usdcAddr }],
+    } as any;
+    const uniPoolB = {
+      name: 'Liquidity Pool',
+      detail_types: ['common'],
+      pool: { id: 'uni-pool-b', controller: uniPosMgr, project_id: 'uniswap3' },
+      asset_token_list: [{ id: usdcAddr }, { id: aaveAddr }],
+    } as any;
+
+    const uniTargetA = buildProtocolHistoryMatchTarget({
+      projectId: 'uniswap3',
+      chain: 'eth',
+      selectedPortfolio: uniPoolA,
+      allPortfolios: [uniPoolA, uniPoolB],
+      selectedIndex: 0,
+    });
+    const uniTargetB = buildProtocolHistoryMatchTarget({
+      projectId: 'uniswap3',
+      chain: 'eth',
+      selectedPortfolio: uniPoolB,
+      allPortfolios: [uniPoolA, uniPoolB],
+      selectedIndex: 1,
+    });
+
+    const uniPureSwap = makeTxRow({
+      id: '0xuni_swap',
+      chain: 'eth',
+      project_id: 'uniswap3',
+      cate_id: null,
+      tx: { name: 'exactInputSingle', status: 1 } as any,
+      sends: [{ token_id: usdcAddr, amount: 100 } as any],
+      receives: [{ token_id: wethAddr, amount: 0.03 } as any],
+    });
+    expect(matchesHistoryProtocol(uniPureSwap, uniTargetA)).toBe(false);
+
+    // Contract fallback (project_id: null) + shared PositionManager -> disambiguates via token overlap.
+    const uniCollectWeth = makeTxRow({
+      id: '0xuni_collect_weth',
+      chain: 'eth',
+      project_id: null,
+      cate_id: null,
+      other_addr: uniPosMgr,
+      tx: { name: 'collect', to_addr: uniPosMgr, status: 1 } as any,
+      receives: [{ token_id: wethAddr, amount: 0.01 } as any],
+    });
+    expect(matchesHistoryProtocol(uniCollectWeth, uniTargetA)).toBe(true);
+    expect(matchesHistoryProtocol(uniCollectWeth, uniTargetB)).toBe(false);
+
+    // Shared token (USDC in both pools) -> inclusive fallback shows on both rather than dropping.
+    const uniCollectUsdc = makeTxRow({
+      id: '0xuni_collect_usdc',
+      chain: 'eth',
+      project_id: 'uniswap3',
+      cate_id: null,
+      other_addr: uniPosMgr,
+      tx: { name: 'collect', to_addr: uniPosMgr, status: 1 } as any,
+      receives: [{ token_id: usdcAddr, amount: 8.4 } as any],
+    });
+    expect(matchesHistoryProtocol(uniCollectUsdc, uniTargetA)).toBe(true);
+    expect(matchesHistoryProtocol(uniCollectUsdc, uniTargetB)).toBe(true);
+
+    // Wrong chain must never match.
+    const arbAaveTx = makeTxRow({
+      id: '0xarb_withdraw',
+      chain: 'arb',
+      project_id: 'aave3',
+      cate_id: null,
+      tx: { name: 'withdraw', status: 1 } as any,
+    });
+    expect(matchesHistoryProtocol(arbAaveTx, lendingTarget)).toBe(false);
+  });
+
+  test('protocolFormatters matches Guard Mode catalog strictly, validates safe URLs, and classifies position kinds', () => {
+    expect(
+      matchGuardModeDapp({ id: 'aave3', site_url: 'https://app.aave.com' })?.id
+    ).toBe('aave');
+    expect(matchGuardModeDapp({ id: 'arb_aave3', site_url: '' })?.id).toBe(
+      'aave'
+    );
+    expect(
+      matchGuardModeDapp({ id: 'curve', site_url: 'https://curve.fi' })?.id
+    ).toBe('curve');
+    // Lido is excluded from Terminal's iframe Guard Mode catalog due to CSP.
+    expect(
+      matchGuardModeDapp({ id: 'lido', site_url: 'https://stake.lido.fi' })
+    ).toBeNull();
+    expect(
+      matchGuardModeDapp({
+        id: 'uniswap3',
+        site_url: 'https://app.uniswap.org',
+      })
+    ).toBeNull();
+
+    expect(getSafeProtocolSiteUrl('https://stake.lido.fi')).toBe(
+      'https://stake.lido.fi/'
+    );
+    expect(getSafeProtocolSiteUrl('javascript:alert(1)')).toBeNull();
+    expect(getSafeProtocolSiteUrl('http://insecure.example.com')).toBeNull();
+
+    expect(
+      resolveProtocolPositionKind({ name: 'Staking', detail_types: ['common'] })
+    ).toBe('staking');
+    expect(
+      resolveProtocolPositionKind({ name: 'Farming', detail_types: ['common'] })
+    ).toBe('farming');
+    expect(
+      resolveProtocolPositionKind({ name: 'Locked', detail_types: ['locked'] })
+    ).toBe('locked');
+    expect(
+      resolveProtocolPositionKind({
+        name: 'Lending',
+        detail_types: ['lending'],
+      })
+    ).toBe('lending');
+    expect(
+      resolveProtocolPositionKind({ name: 'Rewards', detail_types: ['reward'] })
+    ).toBe('rewards');
+    expect(
+      resolveProtocolPositionKind({
+        name: 'Liquidity Pool',
+        detail_types: ['common'],
+      })
+    ).toBe('liquidity');
+    expect(
+      resolveProtocolPositionKind({
+        name: 'Vesting',
+        detail_types: ['vesting'],
+      })
+    ).toBe('vesting');
+    expect(
+      resolveProtocolPositionKind({
+        name: 'Perpetuals',
+        detail_types: ['perpetuals'],
+      })
+    ).toBe('perpetuals');
+
+    expect(resolveCommonSupplyTitleKey('staking')).toBe(
+      'page.terminal.assets.protocolYourStake'
+    );
+    expect(resolveCommonSupplyTitleKey('liquidity')).toBe(
+      'page.terminal.assets.protocolYourLiquidity'
+    );
+    expect(resolveCommonSupplyTitleKey('yield')).toBe(
+      'page.terminal.assets.protocolYourHolding'
+    );
+    expect(resolveCommonSupplyTitleKey('deposit')).toBe(
+      'page.terminal.assets.protocolYourDeposit'
+    );
+  });
+
+  test('token folding mirrors DesktopProfile: 3-tier is_core sort + 1% core-total threshold capped at $1000 (>=4 small items)', () => {
+    const rawDisplayTokens = [
+      // Non-core token with inflated price must stay behind valued core tokens and NOT inflate threshold.
+      { id: 'fake', is_core: null, amount: 1, price: 9000, _usdValue: 9000 },
+      { id: 'usdc', is_core: true, amount: 400, price: 1, _usdValue: 400 },
+      { id: 'eth', is_core: true, amount: 1, price: 600, _usdValue: 600 },
+      { id: 'dust1', is_core: true, amount: 5, price: 1, _usdValue: 5 },
+      { id: 'dust2', is_core: true, amount: 2, price: 1, _usdValue: 2 },
+      { id: 'dust3', is_core: true, amount: 1, price: 1, _usdValue: 1 },
+      { id: 'dust4', is_core: true, amount: 0.5, price: 1, _usdValue: 0.5 },
+      { id: 'zero', is_core: true, amount: 0, price: 100, _usdValue: 0 },
+    ];
+
+    const sorted = sortDisplayTokensByCoreTier(rawDisplayTokens);
+    expect(sorted.map((t) => t.id)).toEqual([
+      'eth',
+      'usdc',
+      'dust1',
+      'dust2',
+      'dust3',
+      'dust4',
+      'fake',
+      'zero',
+    ]);
+
+    // Core total excludes `fake` ($9000): 600 + 400 + 5 + 2 + 1 + 0.5 = 1008.5 -> 1% threshold = 10.085.
+    const coreTotal = computeCoreDisplayTokensUsdTotal(sorted);
+    expect(coreTotal).toBeCloseTo(1008.5, 4);
+
+    // `dust1` ($5 < 10.085) is index 2; 6 items from index 2..7 (>= 4) -> folds cleanly.
+    const fold = getExpandListSwitch(sorted, coreTotal);
+    expect(fold).toEqual({ thresholdIndex: 2, hasExpandSwitch: true });
+
+    // Fewer than 4 small items -> never folds.
+    const onlyThreeSmall = sorted.slice(0, 5); // eth, usdc, dust1, dust2, dust3
+    const noFold = getExpandListSwitch(
+      onlyThreeSmall,
+      computeCoreDisplayTokensUsdTotal(onlyThreeSmall)
+    );
+    expect(noFold.hasExpandSwitch).toBe(false);
+
+    // $1,000 cap: even with $500,000 total (1% = $5,000), a $1,200 token is NEVER folded.
+    const whaleTokens = [
+      { id: 'btc', is_core: true, amount: 5, price: 100000, _usdValue: 500000 },
+      { id: 'eth', is_core: true, amount: 0.4, price: 3000, _usdValue: 1200 },
+      { id: 'a', is_core: true, amount: 500, price: 1, _usdValue: 500 },
+      { id: 'b', is_core: true, amount: 400, price: 1, _usdValue: 400 },
+      { id: 'c', is_core: true, amount: 300, price: 1, _usdValue: 300 },
+      { id: 'd', is_core: true, amount: 200, price: 1, _usdValue: 200 },
+    ];
+    const whaleFold = getExpandListSwitch(
+      whaleTokens,
+      computeCoreDisplayTokensUsdTotal(whaleTokens)
+    );
+    expect(whaleFold).toEqual({ thresholdIndex: 2, hasExpandSwitch: true });
+  });
+
+  test('DeFi folding mirrors DesktopProfile DifiTab: 0.1% net-worth threshold capped at $1000 (>=4 small protocols)', () => {
+    const protocols = [
+      { id: 'lido', netWorth: 6000 },
+      { id: 'aave3', netWorth: 4000 },
+      // $50 is 0.5% of ~$10,060: folded under Token's 1% rule, but KEPT visible under DeFi's 0.1% (~$10.06) rule!
+      { id: 'curve', netWorth: 50 },
+      { id: 'dust1', netWorth: 5 },
+      { id: 'dust2', netWorth: 3 },
+      { id: 'dust3', netWorth: 1.5 },
+      { id: 'dust4', netWorth: 0.5 },
+      { id: 'underwater', netWorth: -20 },
+    ];
+
+    const netWorthTotal = computeDisplayProtocolsNetWorth(protocols);
+    expect(netWorthTotal).toBe(10060);
+
+    // 0.1% of 10,060 = 10.06 -> `dust1` ($5) is index 3; 5 small items (index 3..7 >= 4) -> folds from index 3.
+    const fold = getDefiExpandListSwitch(protocols, netWorthTotal);
+    expect(fold).toEqual({ thresholdIndex: 3, hasExpandSwitch: true });
+
+    // Only 3 small protocols -> does not fold.
+    const smallShort = protocols.slice(0, 6);
+    expect(
+      getDefiExpandListSwitch(
+        smallShort,
+        computeDisplayProtocolsNetWorth(smallShort)
+      ).hasExpandSwitch
+    ).toBe(false);
+  });
+
+  test('coordinator.stop({ clearStore: false }) resets stuck loading flags, and HistoryDeltaSource honors shouldCommit after lock', async () => {
+    const store = useConsistencyStore.getState();
+    store.setActiveSession(
+      `${OWNER_LOWER}:${KEYRING_TYPE.WatchAddressKeyring}`
+    );
+    store.setBootstrapping(true);
+    store.setSyncingHistory(true);
+
+    const wallet = createMockWallet();
+    const coordinator = new AssetsConsistencyCoordinator({
+      wallet,
+      isUnlocked: () => true,
+    });
+    coordinator.stop({ clearStore: false });
+
+    expect(useConsistencyStore.getState().isBootstrapping).toBe(false);
+    expect(useConsistencyStore.getState().isSyncingHistory).toBe(false);
+
+    // Watch in-flight syncMemoryHistory resolving after lock (`shouldCommit` -> false)
+    // must NOT write back to memoryBacking.
+    let resolveList!: (value: any) => void;
+    const upsertHistory = jest.fn(() => []);
+    const setHistoryUpdatedAt = jest.fn();
+    const deltaSource = new HistoryDeltaSource({
+      getHistory: () => [],
+      getHistoryUpdatedAt: () => 0,
+      upsertHistory,
+      setHistoryUpdatedAt,
+    });
+    let active = true;
+    const pending = deltaSource.syncHistory({
+      sessionKey: `${OWNER_LOWER}:${KEYRING_TYPE.WatchAddressKeyring}`,
+      address: OWNER_LOWER,
+      historyInDb: false,
+      openapi: {
+        hasNewTxFrom: jest.fn(),
+        getAllTxHistory: jest.fn(),
+        getTxCount: jest.fn(),
+        listTxHistory: jest.fn(
+          () =>
+            new Promise((resolve) => {
+              resolveList = resolve;
+            })
+        ),
+      },
+      isBootstrap: true,
+      shouldCommit: () => active,
+    });
+
+    // Lock happens while request is in flight.
+    active = false;
+    resolveList({
+      history_list: [
+        {
+          id: '0xpostlock',
+          chain: 'eth',
+          time_at: Math.floor(Date.now() / 1000),
+          sends: [],
+          receives: [],
+        },
+      ],
+      token_dict: {},
+      project_dict: {},
+      cate_dict: {},
+    });
+    const res = await pending;
+    expect(res.unconsumedRows).toEqual([]);
+    expect(upsertHistory).not.toHaveBeenCalled();
+    expect(setHistoryUpdatedAt).not.toHaveBeenCalled();
+  });
+
+  test('protocolFilter allows real-portfolio slugs (blur/looksrare/paraswap/safe) and swapCollateral/swapDebt; ignored scam tx returns false from check', async () => {
+    const scope = extractAssetChanges(
+      [
+        makeTxRow({
+          id: '0xswap_coll',
+          chain: 'eth',
+          cate_id: null,
+          project_id: 'aave3',
+          tx: {
+            name: 'swapCollateral',
+            from_addr: OWNER_LOWER,
+            status: 1,
+          } as any,
+          sends: [{ token_id: '0xusdc', amount: 100 } as any],
+          receives: [{ token_id: '0xweth', amount: 0.03 } as any],
+        }),
+        makeTxRow({
+          id: '0xswap_debt',
+          chain: 'eth',
+          cate_id: null,
+          project_id: 'aave3',
+          tx: { name: 'swapDebt', from_addr: OWNER_LOWER, status: 1 } as any,
+          sends: [{ token_id: '0xusdc', amount: 50 } as any],
+          receives: [{ token_id: '0xdai', amount: 50 } as any],
+        }),
+        makeTxRow({
+          id: '0xblur_stake',
+          chain: 'eth',
+          cate_id: null,
+          project_id: 'blur',
+          tx: { name: 'stake', from_addr: OWNER_LOWER, status: 1 } as any,
+        }),
+        makeTxRow({
+          id: '0xsafe_lock',
+          chain: 'eth',
+          cate_id: null,
+          project_id: 'safe',
+          tx: { name: 'lock', from_addr: OWNER_LOWER, status: 1 } as any,
+        }),
+      ],
+      OWNER_LOWER
+    );
+    expect(scope.projectIds).toEqual(
+      expect.arrayContaining(['aave3', 'blur', 'safe'])
+    );
+
+    // Ignored scam tx must return `false` from manualCheckHistory so burst retries aren't cancelled.
+    mockHistoryDb.syncWithDelta
+      .mockResolvedValueOnce({
+        address: OWNER_LOWER,
+        isInitialSync: false,
+        requiresFullRefresh: false,
+        newRows: [],
+        syncedAt: Date.now(),
+      })
+      .mockResolvedValueOnce({
+        address: OWNER_LOWER,
+        isInitialSync: false,
+        requiresFullRefresh: false,
+        newRows: [
+          makeTxRow({
+            id: '0xspam_only',
+            chain: 'eth',
+            is_scam: true,
+          }),
+        ],
+        syncedAt: Date.now(),
+      });
+    mockHistoryDb.queryRecent.mockResolvedValue([]);
+    mockSyncDb.getUpdatedAt.mockResolvedValue(Date.now());
+
+    const wallet = createMockWallet();
+    const coordinator = new AssetsConsistencyCoordinator({
+      wallet,
+      isUnlocked: () => true,
+    });
+    await coordinator.start({
+      address: OWNER,
+      type: KEYRING_TYPE.HdKeyring,
+      brandName: 'HD',
+    });
+    const triggered = await coordinator.manualCheckHistory();
+    expect(triggered).toBe(false);
+    coordinator.stop({ clearStore: true });
   });
 });

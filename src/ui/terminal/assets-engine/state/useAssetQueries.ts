@@ -8,6 +8,7 @@ import { balanceDbService } from '@/db/services/balanceDbService';
 import { defiDbService } from '@/db/services/defiDbService';
 import { historyDbService } from '@/db/services/historyDbService';
 import { tokenDbService } from '@/db/services/tokenDbService';
+import { usePortfolioDisplayTokens } from '@/ui/hooks/useRemovedTokens';
 import { defaultTokenFilter } from '@/ui/utils/portfolio/lpToken';
 import { DisplayedProject } from '@/ui/utils/portfolio/project';
 import {
@@ -19,6 +20,16 @@ import { snapshot2Display } from '@/ui/utils/portfolio/utils';
 import { isHiddenByScamFilter } from '@/utils/history';
 import { buildAccountSessionKey } from '../types';
 import { resolveStorageCapabilities } from './assetStorageAdapter';
+import {
+  computeCoreDisplayTokensUsdTotal,
+  computeCoreTokenUsdTotal,
+  computeDisplayProtocolsNetWorth,
+  computePositionClampedProtocolUsdTotal,
+  matchesHistoryProtocol,
+  matchesHistoryToken,
+  sortDisplayTokensByCoreTier,
+} from './balanceDiagnostics';
+import type { ProtocolHistoryMatchTarget } from './balanceDiagnostics';
 import {
   EMPTY_CURVE,
   EMPTY_HISTORY,
@@ -149,15 +160,19 @@ export const useAssetTokens = ({
     return memTokens;
   }, [enabled, address, capabilities.tokenInDb, liveResult, memTokens]);
 
-  // Display + diagnostic sum must apply `defaultTokenFilter` + `filterValidChainTokens`
-  // on top of `db.token` (which stores `commonTokenFilter` rows for Popup/Desktop).
-  const allDisplayTokens = useMemo(() => {
+  // Display list applies `defaultTokenFilter`, `filterValidChainTokens`,
+  // 3-tier `is_core` sort, and `usePortfolioDisplayTokens` (matching DesktopProfile).
+  const sortedValidTokens = useMemo(() => {
     if (!rawTokens.length) {
       return EMPTY_DISPLAY_TOKENS;
     }
     const filtered = rawTokens.filter(defaultTokenFilter);
-    return filterValidChainTokens(sortTokenItems(filtered));
+    return sortDisplayTokensByCoreTier(
+      filterValidChainTokens(sortTokenItems(filtered))
+    );
   }, [rawTokens]);
+
+  const allDisplayTokens = usePortfolioDisplayTokens(sortedValidTokens, false);
 
   const tokens = useMemo(() => {
     if (!chainServerId) {
@@ -166,16 +181,21 @@ export const useAssetTokens = ({
     return allDisplayTokens.filter((token) => token.chain === chainServerId);
   }, [allDisplayTokens, chainServerId]);
 
-  const totalTokenUsdValue = useMemo(() => {
-    return allDisplayTokens.reduce(
-      (sum, token) => sum + (token._usdValue || 0),
-      0
-    );
-  }, [allDisplayTokens]);
+  const coreDisplayTokensUsdTotal = useMemo(
+    () => computeCoreDisplayTokensUsdTotal(tokens),
+    [tokens]
+  );
+
+  // Diagnostic total aligns strictly with backend `/v1/user/total_balance` (`is_core === true`).
+  const totalTokenUsdValue = useMemo(
+    () => computeCoreTokenUsdTotal(rawTokens),
+    [rawTokens]
+  );
 
   return {
     tokens,
     allDisplayTokens,
+    coreDisplayTokensUsdTotal,
     totalTokenUsdValue,
     isLoading,
   };
@@ -241,10 +261,9 @@ export const useAssetProtocols = ({
     const sorted = Object.values(list).sort(
       (a, b) => (b.netWorth || 0) - (a.netWorth || 0)
     );
-    // Match DeBankCore total_balance formula: clamp negative net-debt protocol at 0.
-    const positiveNetWorth = sorted.reduce(
-      (sum, project) => sum + Math.max(0, project.netWorth || 0),
-      0
+    // Match DeBankCore total_balance formula: clamp negative net_usd_value per position.
+    const positiveNetWorth = computePositionClampedProtocolUsdTotal(
+      rawProtocols
     );
     return {
       allProtocols: sorted,
@@ -259,9 +278,15 @@ export const useAssetProtocols = ({
     return allProtocols.filter((item) => item.chain === chainServerId);
   }, [allProtocols, chainServerId]);
 
+  const displayProtocolsNetWorth = useMemo(
+    () => computeDisplayProtocolsNetWorth(protocols),
+    [protocols]
+  );
+
   return {
     protocols,
     allProtocols,
+    displayProtocolsNetWorth,
     totalProtocolNetWorth,
     isLoading,
   };
@@ -271,11 +296,15 @@ export const useAssetHistory = ({
   account,
   enabled,
   chainServerId,
+  tokenId,
+  protocolTarget,
   isFilterScam = true,
   trustedSigners,
   limit = 100,
 }: QueryGate & {
   chainServerId?: string;
+  tokenId?: string;
+  protocolTarget?: ProtocolHistoryMatchTarget | null;
   isFilterScam?: boolean;
   trustedSigners?: ReadonlySet<string>;
   limit?: number;
@@ -299,6 +328,10 @@ export const useAssetHistory = ({
       isFilterScam,
       trustedSigners,
       serverChainId: chainServerId,
+      tokenId,
+      predicate: protocolTarget
+        ? (item) => matchesHistoryProtocol(item, protocolTarget)
+        : undefined,
       limit,
     });
     return { owner: address, data };
@@ -309,6 +342,8 @@ export const useAssetHistory = ({
     isFilterScam,
     trustedSigners,
     chainServerId,
+    tokenId,
+    protocolTarget,
     limit,
   ]);
 
@@ -343,6 +378,12 @@ export const useAssetHistory = ({
         if (chainServerId && item.chain !== chainServerId) {
           return false;
         }
+        if (tokenId && !matchesHistoryToken(item, tokenId)) {
+          return false;
+        }
+        if (protocolTarget && !matchesHistoryProtocol(item, protocolTarget)) {
+          return false;
+        }
         return true;
       })
       .slice(0, limit);
@@ -355,6 +396,8 @@ export const useAssetHistory = ({
     isFilterScam,
     trustedSigners,
     chainServerId,
+    tokenId,
+    protocolTarget,
     limit,
   ]);
 

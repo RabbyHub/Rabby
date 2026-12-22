@@ -1,11 +1,12 @@
 import React, { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  RcIconCloseCC,
   RcIconExternalCC,
   RcIconGuardCC,
-  RcIconSignatureCC,
+  RcIconSignatureHistoryCC,
 } from 'ui/assets/terminal';
+import ImgGuardShield from 'ui/assets/terminal/guard-shield.png';
+import { cn } from '@/ui/utils/cn';
 import { Dapp, dappHost } from './catalog';
 import { DappLogo } from './DappLogo';
 import { SiteSwitch } from './SiteSwitch';
@@ -25,11 +26,9 @@ const DETAIL_TABS: DetailTab[] = ['site', 'guard', 'signatures'];
 export const DappViewer = ({
   dapp,
   logos,
-  onClose,
 }: {
   dapp?: Dapp;
   logos: Map<string, string>;
-  onClose: () => void;
 }) => {
   const { t } = useTranslation();
 
@@ -41,12 +40,7 @@ export const DappViewer = ({
       {dapp ? (
         // Keyed by site: opening another site starts on its own tab, with a
         // new frame.
-        <DappDetails
-          key={dapp.id}
-          dapp={dapp}
-          logos={logos}
-          onClose={onClose}
-        />
+        <DappDetails key={dapp.id} dapp={dapp} logos={logos} />
       ) : (
         <GuardModeOverview />
       )}
@@ -102,11 +96,9 @@ const GuardModeOverview = () => {
 const DappDetails = ({
   dapp,
   logos,
-  onClose,
 }: {
   dapp: Dapp;
   logos: Map<string, string>;
-  onClose: () => void;
 }) => {
   const { t } = useTranslation();
   const baseId = useId();
@@ -121,17 +113,7 @@ const DappDetails = ({
   const tabLabel = (key: DetailTab) => {
     switch (key) {
       case 'site':
-        return (
-          <>
-            <DappLogo
-              dapp={dapp}
-              logos={logos}
-              size={16}
-              className="rounded-[4px]"
-            />
-            {host}
-          </>
-        );
+        return host;
       case 'guard':
         return (
           <>
@@ -142,7 +124,7 @@ const DappDetails = ({
       default:
         return (
           <>
-            <RcIconSignatureCC className="h-16 w-16 shrink-0" />
+            <RcIconSignatureHistoryCC className="h-16 w-16 shrink-0" />
             {t('page.terminal.dapps.signatures')}
           </>
         );
@@ -188,15 +170,15 @@ const DappDetails = ({
     },
     { term: t('page.terminal.dapps.facts.url'), value: dapp.home },
   ];
-  const closeLabel = t('page.terminal.dapps.close', { name: dapp.name });
 
   return (
     <>
-      <div className="flex h-[48px] shrink-0 items-center gap-8 border-b border-solid border-term-line pr-8 pl-16">
+      <div className="flex h-[45px] shrink-0 items-center gap-12 border-b border-solid border-term-line px-16">
+        <img src={ImgGuardShield} alt="" className="h-24 w-24 shrink-0" />
         <div
           role="tablist"
           aria-label={t('page.terminal.dapps.details')}
-          className="flex min-w-0 flex-1 gap-24 self-stretch overflow-x-auto"
+          className="flex min-w-0 flex-1 gap-12 self-stretch overflow-x-auto"
         >
           {DETAIL_TABS.map((key, index) => (
             <button
@@ -212,22 +194,18 @@ const DappDetails = ({
               tabIndex={tab === key ? 0 : -1}
               onClick={() => setTab(key)}
               onKeyDown={(event) => onTabKeyDown(event, index)}
-              className="inline-flex shrink-0 items-center gap-6 border-0 border-b-2 border-solid border-transparent bg-transparent px-2 pt-2 text-term-body-14 font-medium whitespace-nowrap text-term-text-foot hover:text-term-title-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-term-brand-default aria-selected:border-term-brand-default aria-selected:text-term-brand-default"
+              className={cn(
+                'relative inline-flex shrink-0 items-center gap-4 border-0 bg-transparent px-4 whitespace-nowrap text-term-text-foot after:absolute after:inset-x-4 after:bottom-1 after:h-2 after:rounded-[2px] hover:text-term-text-body focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-term-brand-default aria-selected:text-term-text-body aria-selected:after:bg-term-brand-default',
+                key === 'site'
+                  ? 'text-term-body-14 font-medium'
+                  : 'text-term-caption-1 font-normal'
+              )}
             >
               {tabLabel(key)}
             </button>
           ))}
         </div>
         <SiteSwitch dapp={dapp} icon={logos.get(host) ?? ''} />
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={closeLabel}
-          title={closeLabel}
-          className="grid h-32 w-32 shrink-0 place-items-center rounded-term-element text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
-        >
-          <RcIconCloseCC className="h-16 w-16" />
-        </button>
       </div>
 
       {/* The panels stay mounted, so going back to the site's tab does not

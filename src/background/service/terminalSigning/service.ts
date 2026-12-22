@@ -8,12 +8,15 @@ import { evaluateSigningPolicy } from './policy';
 import { isSigningKind, SIGNING_REGISTRY, signingOperation } from './registry';
 import type { TerminalSigningData } from './registry';
 import {
+  quoteTerminalGas,
   clearTerminalSigningVault,
   terminalPayloadExecutor,
 } from './signedReceiptVault';
+import { validateTerminalGasOverride } from './txExecutor';
 import type {
   TerminalApprovalComponent,
   TerminalApprovalRef,
+  TerminalDecideOptions,
   TerminalHandoffToken,
   TerminalSignerExecutor,
   TerminalSigningInput,
@@ -123,6 +126,7 @@ function prepare(raw: unknown, allowlist: TerminalAllowlistConfig) {
       policyReasons: policy.reasons,
       policyVersion: policy.policyVersion,
       allowlistMatch: policy.allowlistMatch,
+      ...(policy.actionTitle ? { actionLabel: policy.actionTitle } : {}),
       aiReview: { status: 'placeholder', redacted: true } as const,
     },
   };
@@ -311,7 +315,13 @@ export class TerminalSigningService {
   simulateTerminalSigningHandoff = (fixtureId: string) => {
     this.assertHarnessEnabled();
     // A queued popup has no source approval to transfer.
-    if (this.active) throw new Error('A signing request is already active');
+    if (
+      this.active ||
+      Array.from(this.entries.values()).some(
+        (entry) => entry.view.settledAt === undefined
+      )
+    )
+      throw new Error('A signing request is already active');
     const { requestId, activeApproval } = this.submitTerminalSigningFixture(
       fixtureId,
       'DappPopup'
@@ -418,6 +428,13 @@ export class TerminalSigningService {
     );
   }
 
+  private hasSigningEntry() {
+    for (const entry of this.entries.values()) {
+      if (entry.view.status === 'signing') return true;
+    }
+    return false;
+  }
+
   private enqueue(entry: Entry) {
     if (entry.view.policyDecision === 'deny') {
       this.settle(entry, 'blocked');
@@ -425,14 +442,20 @@ export class TerminalSigningService {
       this.settle(entry, 'unavailable');
     } else if (!this.inSession(entry)) {
       this.settle(entry, 'expired', 'sessionChanged');
-    } else if (!this.active || this.active === entry) {
+    } else if (
+      entry.component === 'TerminalReview' ||
+      !this.active ||
+      this.active === entry
+    ) {
       this.activate(entry);
     }
   }
 
   private activate(entry: Entry) {
     const { requestId, stepId, revision } = entry.view;
-    this.active = entry;
+    if (entry.component !== 'TerminalReview') {
+      this.active = entry;
+    }
     entry.handoff = undefined;
     entry.view = {
       ...entry.view,
@@ -486,7 +509,7 @@ export class TerminalSigningService {
   private matches(entry: Entry, ref: TerminalApprovalRef) {
     const current = entry.view.activeApproval;
     return (
-      entry === this.active &&
+      (entry === this.active || entry.component === 'TerminalReview') &&
       entry.view.status === 'awaitingApproval' &&
       this.inSession(entry) &&
       !!current &&
@@ -503,17 +526,90 @@ export class TerminalSigningService {
     // Fixture provenance is assigned before enqueue and survives revisions
     // and simulated handoffs. It cannot be supplied through a request field.
     if (entry.fixture) return dryRun;
-    if (this === terminalSigningService && entry.component === 'TerminalReview')
+    if (
+      this === terminalSigningService &&
+      (entry.component === 'TerminalReview' ||
+        (entry.component === 'Inline' && entry.view.scope === 'internal'))
+    )
       return terminalPayloadExecutor(entry.view) ?? dryRun;
     return this.executor;
   }
 
+  async quoteGas(ref: TerminalApprovalRef, raw: unknown) {
+    const entry = ref?.requestId ? this.entries.get(ref.requestId) : undefined;
+    if (
+      !entry ||
+      !this.matches(entry, ref) ||
+      entry.fixture ||
+      ref.approvalComponent !== 'TerminalReview' ||
+      entry.view.scope !== 'external' ||
+      entry.view.signingKind !== 'eth_sendTransaction'
+    )
+      return;
+    const gas = validateTerminalGasOverride(raw);
+    if (!gas) return;
+    const quote = await quoteTerminalGas(entry.view, gas, ref.approvalId);
+    return this.matches(entry, ref) ? quote : undefined;
+  }
+
   async decideApproval(
     ref: TerminalApprovalRef,
-    decision: 'confirm' | 'reject'
+    decision: 'confirm' | 'reject',
+    options?: TerminalDecideOptions
   ) {
-    const entry = this.active;
+    const entry = ref?.requestId ? this.entries.get(ref.requestId) : undefined;
     if (!entry || !this.matches(entry, ref)) return false;
+    if (decision === 'confirm' && this.hasSigningEntry()) return false;
+    let validatedOptions:
+      | (TerminalDecideOptions & { approvalId?: string })
+      | undefined;
+    if (
+      options !== undefined &&
+      (!options ||
+        typeof options !== 'object' ||
+        Array.isArray(options) ||
+        Object.keys(options).some(
+          (k) => k !== 'payment' && k !== 'gasOverride'
+        ))
+    )
+      return false;
+    if (options?.payment !== undefined && options.gasOverride === undefined)
+      return false;
+    if (options?.gasOverride !== undefined) {
+      if (
+        decision !== 'confirm' ||
+        ref.approvalComponent !== 'TerminalReview' ||
+        entry.view.signingKind !== 'eth_sendTransaction'
+      ) {
+        return false;
+      }
+      const gasOverride = validateTerminalGasOverride(options.gasOverride);
+      if (!gasOverride) return false;
+      validatedOptions = { gasOverride };
+      if (options.payment !== undefined) {
+        const payment = z
+          .union([
+            z.strictObject({ method: z.literal('native') }),
+            z.strictObject({
+              method: z.enum(['gasAccount', 'gasless']),
+              quoteId: z.string().min(1).max(128),
+            }),
+          ])
+          .safeParse(options.payment);
+        if (
+          !payment.success ||
+          entry.fixture ||
+          entry.view.scope !== 'external' ||
+          this.executorFor(entry) === dryRun
+        )
+          return false;
+        validatedOptions = {
+          gasOverride,
+          payment: payment.data,
+          approvalId: ref.approvalId,
+        };
+      }
+    }
     if (decision === 'reject') {
       this.settle(entry, 'rejected');
       this.notify();
@@ -532,7 +628,10 @@ export class TerminalSigningService {
     if (!this.inSession(entry)) return false;
     let result: Awaited<ReturnType<TerminalSignerExecutor['execute']>>;
     try {
-      result = await this.executorFor(entry).execute(snapshot(entry));
+      result = await this.executorFor(entry).execute(
+        snapshot(entry),
+        validatedOptions
+      );
     } catch {
       result = 'uncertain';
     }
@@ -596,7 +695,18 @@ export class TerminalSigningService {
       return;
     }
     entry.component = 'TerminalReview';
+    this.active = undefined;
     this.activate(entry);
+    for (const next of this.entries.values()) {
+      if (next.view.status === 'queued') {
+        if (!this.inSession(next)) {
+          this.settle(next, 'expired', 'sessionChanged');
+          continue;
+        }
+        this.activate(next);
+        if (this.active) break;
+      }
+    }
     this.notify();
     return this.viewOf(entry);
   }

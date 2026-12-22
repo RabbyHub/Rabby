@@ -1,5 +1,9 @@
 import { isBlockedTarget, lookupTerminalContract } from './allowlist';
 import type { TerminalAllowlistConfig } from './allowlist';
+import {
+  evaluateInternalModuleConstraints,
+  getInternalSigningModule,
+} from './moduleRegistry';
 import { isSigningKind, SIGNING_REGISTRY } from './registry';
 import type { TerminalPolicyEvaluation, TerminalSigningContext } from './types';
 
@@ -19,13 +23,15 @@ export function evaluateSigningPolicy(
     decision: TerminalPolicyEvaluation['decision'],
     riskLevel: TerminalPolicyEvaluation['riskLevel'],
     reason: string,
-    allowlistMatch: TerminalPolicyEvaluation['allowlistMatch'] = 'not_applicable'
+    allowlistMatch: TerminalPolicyEvaluation['allowlistMatch'] = 'not_applicable',
+    actionTitle?: string
   ): TerminalPolicyEvaluation => ({
     decision,
     riskLevel,
     reasons: [reason],
     allowlistMatch,
     policyVersion: allowlist.policyVersion,
+    ...(actionTitle ? { actionTitle } : {}),
   });
   const {
     signingKind: kind,
@@ -88,6 +94,38 @@ export function evaluateSigningPolicy(
   ) {
     return result('deny', 'critical', 'blockedTarget', 'blocked');
   }
+
+  // Internal business modules with a registered constraint manifest are
+  // strictly binary: passing all constraints -> allowed (`riskLevel: 'none'`);
+  // violating any constraint -> denied (`critical`). Risk grading applies
+  // only to untrusted external callers (e.g. third-party DApps).
+  const moduleManifest =
+    scope === 'internal' ? getInternalSigningModule(origin) : undefined;
+  if (moduleManifest?.constraints) {
+    const check = evaluateInternalModuleConstraints(
+      moduleManifest.constraints,
+      {
+        origin,
+        accountRef: input.accountRef,
+        chainId,
+        signerKind: input.signerKind,
+        signingKind: kind,
+        payload: inspected.payload,
+        action,
+      }
+    );
+    if (!check.allowed) {
+      return result('deny', 'critical', check.reason, 'blocked');
+    }
+    return result(
+      'eligible',
+      'none',
+      'moduleAllowed',
+      'matched',
+      check.actionTitle
+    );
+  }
+
   if (grant) return result('review', 'high', 'agentGrant');
   if (kind === 'eip7702_authorization')
     return result('review', 'high', 'delegationRisk');

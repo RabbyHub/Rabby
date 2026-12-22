@@ -36,9 +36,24 @@ export {
   EMPTY_HISTORY,
   EMPTY_PROTOCOLS,
   EMPTY_TOKENS,
+  EMPTY_TX_TRIGGERS,
   useConsistencyStore,
 } from './state/consistencyStore';
 
+export {
+  buildProtocolHistoryMatchTarget,
+  computeCoreDisplayTokensUsdTotal,
+  computeCoreTokenUsdTotal,
+  computeDisplayProtocolsNetWorth,
+  computePositionClampedProtocolUsdTotal,
+  matchesHistoryProtocol,
+  matchesHistoryToken,
+  sortDisplayTokensByCoreTier,
+} from './state/balanceDiagnostics';
+export type {
+  ProtocolHistoryMatchTarget,
+  ProtocolPositionCategory,
+} from './state/balanceDiagnostics';
 export {
   useAssetBalance,
   useAssetCurve,

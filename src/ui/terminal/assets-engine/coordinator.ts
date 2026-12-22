@@ -230,6 +230,10 @@ export class AssetsConsistencyCoordinator {
     }
     if (options?.clearStore) {
       useConsistencyStore.getState().clearSession();
+    } else {
+      const store = useConsistencyStore.getState();
+      store.setBootstrapping(false);
+      store.setSyncingHistory(false);
     }
   }
 
@@ -369,6 +373,7 @@ export class AssetsConsistencyCoordinator {
               historyInDb: ctx.capabilities.historyInDb,
               openapi: this.wallet.openapi,
               isBootstrap: true,
+              shouldCommit: () => this.isRunActive(runId),
             });
             const latestTxTimeSec = await this.getLatestHistoryTimeSec(ctx);
             if (this.isRunActive(runId)) {
@@ -377,9 +382,7 @@ export class AssetsConsistencyCoordinator {
             return {
               status: 'success',
               durationMs: Date.now() - historyStart,
-              detail: res.isInitialSync
-                ? 'initial history seeded'
-                : 'watermark seeded',
+              detail: res.isInitialSync ? '首次历史同步完成' : '历史水位线就绪',
             };
           } catch (error) {
             return {
@@ -471,11 +474,12 @@ export class AssetsConsistencyCoordinator {
               historyInDb: ctx.capabilities.historyInDb,
               openapi: this.wallet.openapi,
               isBootstrap: true,
+              shouldCommit: () => this.isRunActive(runId),
             });
             return {
               status: 'success',
               durationMs: Date.now() - historyStart,
-              detail: 'full sync',
+              detail: '全量历史同步完成',
             };
           } catch (error) {
             return {
@@ -551,6 +555,7 @@ export class AssetsConsistencyCoordinator {
           historyInDb: ctx.capabilities.historyInDb,
           openapi: this.wallet.openapi,
           isBootstrap: false,
+          shouldCommit: () => this.isRunActive(runId),
         });
         if (!this.isRunActive(runId)) {
           return false;
@@ -561,10 +566,10 @@ export class AssetsConsistencyCoordinator {
           status: 'success',
           durationMs: Date.now() - startedAt,
           detail: delta.requiresFullRefresh
-            ? 'bulk catch-up -> full refresh'
+            ? '大量历史补录 → 切换全量刷新'
             : delta.unconsumedRows.length
-            ? `+${delta.unconsumedRows.length} new tx`
-            : 'no new tx',
+            ? `发现 +${delta.unconsumedRows.length} 笔新交易`
+            : '无新交易',
         };
 
         return await this.dispatchDeltaResult({
@@ -634,6 +639,7 @@ export class AssetsConsistencyCoordinator {
       sessionKey: ctx.sessionKey,
       activeAddress: ctx.address,
       message,
+      shouldCommit: () => this.isRunActive(runId),
     });
     if (!delta || !this.isRunActive(runId)) {
       return;
@@ -644,8 +650,8 @@ export class AssetsConsistencyCoordinator {
       status: 'success',
       durationMs: Date.now() - startedAt,
       detail: delta.requiresFullRefresh
-        ? 'cross-tab bulk -> full refresh'
-        : `cross-tab +${delta.unconsumedRows.length} tx`,
+        ? '跨页大量补录 → 切换全量刷新'
+        : `跨页同步发现 +${delta.unconsumedRows.length} 笔新交易`,
     };
 
     await this.dispatchDeltaResult({
@@ -688,7 +694,7 @@ export class AssetsConsistencyCoordinator {
         history: {
           status: 'running',
           durationMs: 0,
-          detail: `TX_COMPLETED received -> probing tx at ${scheduleLabel}`,
+          detail: `收到交易上链事件 → 将在 ${scheduleLabel} 探测历史`,
         },
         balance: IDLE_STEP,
         tokens: IDLE_STEP,
@@ -787,14 +793,16 @@ export class AssetsConsistencyCoordinator {
         steps: {
           history: {
             ...historyTrace,
-            detail: `${rows.length} tx ignored (scam/zero/failed)`,
+            detail: `忽略 ${rows.length} 笔无效交易（诈骗/零值/失败）`,
           },
           balance: IDLE_STEP,
           tokens: IDLE_STEP,
           protocols: IDLE_STEP,
         },
       });
-      return true;
+      // Ignored scam/zero/failed txs did not produce a real asset update;
+      // return false so TX_COMPLETED burst retries and idle backoff are not disrupted.
+      return false;
     }
 
     const context: QueueContext = {
@@ -826,7 +834,7 @@ export class AssetsConsistencyCoordinator {
       steps: {
         history: {
           ...historyTrace,
-          detail: `+${rows.length} new tx -> queued asset refresh`,
+          detail: `发现 +${rows.length} 笔新交易 → 已入队刷新资产`,
         },
         balance: IDLE_STEP,
         tokens: IDLE_STEP,

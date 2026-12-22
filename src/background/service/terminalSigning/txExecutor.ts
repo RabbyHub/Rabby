@@ -1,3 +1,6 @@
+import { toTerminalTx } from './gasPayment';
+import type { createGasPayment, BackendSubmit } from './gasPayment';
+import type { TerminalDecideOptions } from './types';
 import { Common } from '@ethereumjs/common';
 import { TransactionFactory } from '@ethereumjs/tx';
 import type { TypedTransaction } from '@ethereumjs/tx';
@@ -5,11 +8,56 @@ import { bytesToHex, hexToBytes } from '@ethereumjs/util';
 import { z } from 'zod';
 import type keyringService from '../keyring';
 import { SIGNING_REGISTRY } from './registry';
-import type { TerminalSignerExecutor } from './types';
+import type { TerminalGasOverride, TerminalSignerExecutor } from './types';
 
 const kind = 'eth_sendTransaction';
 const spec = SIGNING_REGISTRY[kind];
 const quantity = spec.schema.shape.value;
+const MAX_OVERRIDE_GAS_LIMIT = 30_000_000n;
+const MIN_OVERRIDE_GAS_LIMIT = 21_000n;
+
+export const terminalGasOverrideSchema = z
+  .strictObject({
+    gasLimit: quantity.optional(),
+    gasPrice: quantity.optional(),
+    maxFeePerGas: quantity.optional(),
+    maxPriorityFeePerGas: quantity.optional(),
+  })
+  .refine(
+    (o) =>
+      o.gasPrice === undefined ||
+      (o.maxFeePerGas === undefined && o.maxPriorityFeePerGas === undefined),
+    'Conflicting legacy and EIP-1559 gas override fields'
+  )
+  .refine(
+    (o) =>
+      o.gasLimit === undefined ||
+      (BigInt(o.gasLimit) >= MIN_OVERRIDE_GAS_LIMIT &&
+        BigInt(o.gasLimit) <= MAX_OVERRIDE_GAS_LIMIT),
+    'Gas limit out of valid range'
+  )
+  .refine(
+    (o) => o.gasPrice === undefined || BigInt(o.gasPrice) > 0n,
+    'Gas price must be positive'
+  )
+  .refine(
+    (o) => o.maxFeePerGas === undefined || BigInt(o.maxFeePerGas) > 0n,
+    'Max fee per gas must be positive'
+  )
+  .refine(
+    (o) =>
+      o.maxFeePerGas === undefined ||
+      o.maxPriorityFeePerGas === undefined ||
+      BigInt(o.maxPriorityFeePerGas) <= BigInt(o.maxFeePerGas),
+    'Max priority fee cannot exceed max fee'
+  );
+
+export function validateTerminalGasOverride(
+  raw: unknown
+): TerminalGasOverride | undefined {
+  const parsed = terminalGasOverrideSchema.safeParse(raw);
+  return parsed.success ? parsed.data : undefined;
+}
 const txType = z.union([z.literal(0), z.literal(2)]);
 const wireQuantity = z.union([
   quantity,
@@ -76,7 +124,30 @@ const binding = z.strictObject({
 });
 export type KeyringTxPayload = z.input<typeof binding>;
 
+export async function preparePayment(
+  network: TxNetwork,
+  tx: TypedTransaction,
+  options?: TerminalDecideOptions & { approvalId?: string }
+) {
+  if (!options?.payment) {
+    if (network.nativeSubmit)
+      throw new Error('Explicit native payment required');
+    return;
+  }
+  if (!network.payment || !options.approvalId)
+    throw new Error('Unsupported gas payment');
+  if (options.payment.method === 'native') return network.nativeSubmit;
+  const submit = await network.payment.prepare(
+    tx,
+    options.payment,
+    options.approvalId
+  );
+  if (typeof submit !== 'function') throw new Error('Missing gas submission');
+  return submit;
+}
 export interface TxNetwork {
+  nativeSubmit?: BackendSubmit;
+  payment?: ReturnType<typeof createGasPayment>;
   supports1559: boolean;
   requestETHRpc(method: string, params: unknown[]): Promise<unknown>;
   isBlocked(tx: { from: string; to: string; data?: string }): Promise<boolean>;
@@ -116,21 +187,71 @@ export async function buildTransaction(
     KeyringTxPayload,
     'payload' | 'from' | 'gas' | 'gasPrice' | 'maxPriorityFeePerGas' | 'type'
   >,
-  network: TxNetwork
+  network: TxNetwork,
+  rawGasOverride?: TerminalGasOverride
 ) {
+  const override =
+    rawGasOverride !== undefined
+      ? terminalGasOverrideSchema.parse(rawGasOverride)
+      : undefined;
   const { from, gas, gasPrice, maxPriorityFeePerGas, type, payload } = input;
   const { chainId, to, value, data = '0x', maxFeePerGas } = payload;
-  const legacy = type === 0 || gasPrice !== undefined;
+  const effectiveGas = override?.gasLimit ?? gas;
+  const hasFeeOverride =
+    override?.gasPrice !== undefined ||
+    override?.maxFeePerGas !== undefined ||
+    override?.maxPriorityFeePerGas !== undefined;
+  const legacy = !hasFeeOverride && (type === 0 || gasPrice !== undefined);
   const dynamic =
-    type === 2 ||
-    maxFeePerGas !== undefined ||
-    maxPriorityFeePerGas !== undefined;
+    !hasFeeOverride &&
+    (type === 2 ||
+      maxFeePerGas !== undefined ||
+      maxPriorityFeePerGas !== undefined);
   if (legacy && dynamic) throw new Error('Conflicting transaction fees');
   const rpc = network.requestETHRpc;
   const read = async (method: string, params: unknown[] = []) =>
     rpcQuantity.parse(await rpc(method, params));
   const call = { from, to, data, value: '0x' + BigInt(value).toString(16) };
   const fees = async () => {
+    if (override?.gasPrice !== undefined) {
+      return {
+        type: 0 as const,
+        gasPrice: BigInt(override.gasPrice),
+      };
+    }
+    if (
+      override?.maxFeePerGas !== undefined ||
+      override?.maxPriorityFeePerGas !== undefined
+    ) {
+      if (!network.supports1559) {
+        return {
+          type: 0 as const,
+          gasPrice: BigInt(
+            override.maxFeePerGas ?? override.maxPriorityFeePerGas!
+          ),
+        };
+      }
+      const priority =
+        override.maxPriorityFeePerGas !== undefined
+          ? BigInt(override.maxPriorityFeePerGas)
+          : await read('eth_maxPriorityFeePerGas');
+      const max =
+        override.maxFeePerGas !== undefined
+          ? BigInt(override.maxFeePerGas)
+          : 2n *
+              latestBlock.parse(
+                await rpc('eth_getBlockByNumber', ['latest', false])
+              ).baseFeePerGas +
+            priority;
+      if (priority > max) {
+        throw new Error('Max priority fee cannot exceed max fee');
+      }
+      return {
+        type: 2 as const,
+        maxFeePerGas: max,
+        maxPriorityFeePerGas: priority,
+      };
+    }
     if (legacy || (!dynamic && !network.supports1559)) {
       return {
         type: 0 as const,
@@ -159,9 +280,9 @@ export async function buildTransaction(
   };
   const [nonce, gasLimit, fee, blocked] = await Promise.all([
     payload.nonce ?? read('eth_getTransactionCount', [from, 'pending']),
-    gas === undefined
+    effectiveGas === undefined
       ? ((await read('eth_estimateGas', [call])) * 3n) / 2n
-      : BigInt(gas),
+      : BigInt(effectiveGas),
     fees(),
     network.isBlocked(call),
   ]);
@@ -190,7 +311,8 @@ export async function broadcastVerifiedTransaction(
   digest: string,
   accountRef: string,
   network: TxNetwork,
-  active: () => boolean
+  active: () => boolean,
+  submit?: BackendSubmit
 ) {
   // Verify the exact bytes that will be sent, including fees, nonce and chain.
   if (!active()) return;
@@ -206,9 +328,9 @@ export async function broadcastVerifiedTransaction(
   )
     return;
   const expected = bytesToHex(signed.hash());
-  const hash = await network.requestETHRpc('eth_sendRawTransaction', [
-    bytesToHex(raw),
-  ]);
+  const hash = submit
+    ? await submit(signed)
+    : await network.requestETHRpc('eth_sendRawTransaction', [bytesToHex(raw)]);
   if (
     typeof hash !== 'string' ||
     !/^0x[0-9a-fA-F]{64}$/.test(hash) ||
@@ -226,7 +348,7 @@ export function createKeyringTxExecutor({
   onVerifiedTxHash,
 }: Dependencies): TerminalSignerExecutor {
   return {
-    async execute(request) {
+    async execute(request, options) {
       let signing = false;
       try {
         const { requestId, accountRef, chainId, summary } = request;
@@ -238,7 +360,7 @@ export function createKeyringTxExecutor({
         if (
           request.status !== 'signing' ||
           request.activeApproval ||
-          request.scope !== 'external' ||
+          (request.scope !== 'external' && request.scope !== 'internal') ||
           request.signerKind !== 'software' ||
           request.signingKind !== kind ||
           request.operation !== kind ||
@@ -257,7 +379,10 @@ export function createKeyringTxExecutor({
           return 'rejected';
 
         const network = resolveNetwork(chainId);
-        const tx = await buildTransaction(input, network);
+        const tx = await buildTransaction(input, network, options?.gasOverride);
+        if (!active()) return 'rejected';
+        if (options?.payment && request.scope !== 'external') return 'rejected';
+        const submit = await preparePayment(network, tx, options);
         if (!active()) return 'rejected';
         const keyring = await service.getKeyringForAccount(
           accountRef,
@@ -278,31 +403,11 @@ export function createKeyringTxExecutor({
           digest,
           accountRef,
           network,
-          active
+          active,
+          submit
         );
         if (!hash || !active()) return 'uncertain';
-        const rawTx: SubmittedRawTx = {
-          from: accountRef,
-          to: input.payload.to,
-          value: '0x' + BigInt(input.payload.value).toString(16),
-          data: input.payload.data ?? '0x',
-          nonce: '0x' + tx.nonce.toString(16),
-          gas: '0x' + tx.gasLimit.toString(16),
-          chainId,
-          ...('gasPrice' in tx && tx.gasPrice != null
-            ? { gasPrice: '0x' + tx.gasPrice.toString(16) }
-            : {}),
-          ...('maxFeePerGas' in tx && tx.maxFeePerGas != null
-            ? { maxFeePerGas: '0x' + tx.maxFeePerGas.toString(16) }
-            : {}),
-          ...('maxPriorityFeePerGas' in tx && tx.maxPriorityFeePerGas != null
-            ? {
-                maxPriorityFeePerGas:
-                  '0x' + tx.maxPriorityFeePerGas.toString(16),
-              }
-            : {}),
-        };
-        onVerifiedTxHash(hash, rawTx);
+        onVerifiedTxHash(hash, toTerminalTx(tx, accountRef));
         return 'signed';
       } catch {
         return signing ? 'uncertain' : 'rejected';

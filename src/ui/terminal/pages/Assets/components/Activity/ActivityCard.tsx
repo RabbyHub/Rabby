@@ -5,10 +5,10 @@ import { RcIconApprovalsCC, RcIconSafe } from 'ui/assets/terminal';
 import { cn } from '@/ui/utils/cn';
 
 const ClockIcon = () => (
-  <svg viewBox="0 0 20 20" fill="none" className="h-20 w-20" aria-hidden="true">
-    <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.7" />
+  <svg viewBox="0 0 24 24" fill="none" className="h-28 w-28" aria-hidden="true">
+    <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.7" />
     <path
-      d="M10 6V10.2L12.8 11.8"
+      d="M12 7.5V12.2L15.2 14"
       stroke="currentColor"
       strokeWidth="1.7"
       strokeLinecap="round"
@@ -18,9 +18,9 @@ const ClockIcon = () => (
 );
 
 const PulseIcon = () => (
-  <svg viewBox="0 0 20 20" fill="none" className="h-20 w-20" aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" className="h-28 w-28" aria-hidden="true">
     <path
-      d="M2.5 10.5H6L8 5.5L11.5 14.5L13.5 10.5H17.5"
+      d="M3.5 12.5H7.5L9.8 6.8L13.8 17.2L16.2 12.5H20.5"
       stroke="currentColor"
       strokeWidth="1.8"
       strokeLinecap="round"
@@ -30,30 +30,30 @@ const PulseIcon = () => (
 );
 
 const PerpsIcon = () => (
-  <svg viewBox="0 0 20 20" fill="none" className="h-20 w-20" aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" className="h-28 w-28" aria-hidden="true">
     <path
-      d="M5.5 7.5H14.5C16.2 7.5 17.5 8.8 17.5 10.5V12C17.5 13.7 16.2 15 14.5 15C13.6 15 12.8 14.5 12.3 13.8L11.7 13H8.3L7.7 13.8C7.2 14.5 6.4 15 5.5 15C3.8 15 2.5 13.7 2.5 12V10.5C2.5 8.8 3.8 7.5 5.5 7.5Z"
+      d="M6.8 9H17.2C19.2 9 20.8 10.6 20.8 12.6V14.2C20.8 16.2 19.2 17.8 17.2 17.8C16.1 17.8 15.1 17.2 14.5 16.3L13.8 15.3H10.2L9.5 16.3C8.9 17.2 7.9 17.8 6.8 17.8C4.8 17.8 3.2 16.2 3.2 14.2V12.6C3.2 10.6 4.8 9 6.8 9Z"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth="1.7"
       strokeLinejoin="round"
     />
-    <circle cx="6.8" cy="10.7" r="0.9" fill="currentColor" />
-    <circle cx="13.2" cy="10.7" r="0.9" fill="currentColor" />
+    <circle cx="8.2" cy="12.8" r="1.1" fill="currentColor" />
+    <circle cx="15.8" cy="12.8" r="1.1" fill="currentColor" />
   </svg>
 );
 
 const MegaphoneIcon = () => (
-  <svg viewBox="0 0 20 20" fill="none" className="h-20 w-20" aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" className="h-28 w-28" aria-hidden="true">
     <path
-      d="M4 8.5V11.5C4 12.3 4.7 13 5.5 13H7L13.5 16V4L7 7H5.5C4.7 7 4 7.7 4 8.5Z"
+      d="M5 10.2V13.8C5 14.8 5.8 15.6 6.8 15.6H8.6L16.2 19V5L8.6 8.4H6.8C5.8 8.4 5 9.2 5 10.2Z"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth="1.7"
       strokeLinejoin="round"
     />
     <path
-      d="M15.8 8.2C16.5 9.2 16.5 10.8 15.8 11.8"
+      d="M18.8 9.8C19.7 11 19.7 13 18.8 14.2"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth="1.7"
       strokeLinecap="round"
     />
   </svg>
@@ -65,13 +65,20 @@ type ActivityTileConfig = {
   icon: React.ReactNode;
   badge?: number;
   alert?: boolean;
-  toneColor?: string;
-  toneClass?: string;
+  toneClass: string;
   onClick?: () => void;
 };
 
 export const ActivityCard = memo(
-  ({ pendingCount }: { pendingCount: number }) => {
+  ({
+    className,
+    pendingCount,
+    onOpenPending,
+  }: {
+    className?: string;
+    pendingCount: number;
+    onOpenPending?: () => void;
+  }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
 
@@ -82,6 +89,7 @@ export const ActivityCard = memo(
         icon: <ClockIcon />,
         badge: pendingCount > 0 ? pendingCount : undefined,
         toneClass: 'text-term-orange-default',
+        onClick: onOpenPending,
       },
       {
         key: 'health',
@@ -92,7 +100,7 @@ export const ActivityCard = memo(
       {
         key: 'approvals',
         label: t('page.terminal.assets.activityApprovals'),
-        icon: <RcIconApprovalsCC className="h-20 w-20" />,
+        icon: <RcIconApprovalsCC className="h-28 w-28" />,
         alert: false,
         toneClass: 'text-term-orange-default',
         onClick: () => navigate('/security/approvals'),
@@ -100,7 +108,7 @@ export const ActivityCard = memo(
       {
         key: 'safe',
         label: t('page.terminal.assets.activitySafe'),
-        icon: <RcIconSafe className="h-20 w-20" />,
+        icon: <RcIconSafe className="h-28 w-28" />,
         toneClass: 'text-term-green-default',
         onClick: () => navigate('/more/multisig'),
       },
@@ -115,54 +123,47 @@ export const ActivityCard = memo(
         key: 'announcements',
         label: t('page.terminal.assets.activitySyncEvents'),
         icon: <MegaphoneIcon />,
-        toneColor: '#a87ffb',
+        toneClass: 'text-term-blue-default',
       },
     ];
 
     return (
-      <section className="flex h-full min-w-0 flex-col rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large px-18 pt-16 pb-16">
-        <div className="mb-12 flex items-center justify-between gap-8">
-          <h2 className="m-0 truncate text-term-body-14 font-bold text-term-title-1">
-            {t('page.terminal.assets.activityTitle')}
-          </h2>
-        </div>
-
-        <div className="grid flex-1 grid-cols-3 grid-rows-2 gap-10">
-          {tiles.map((tile) => (
-            <button
-              key={tile.key}
-              type="button"
-              title={tile.label}
-              aria-label={tile.label}
-              onClick={tile.onClick}
-              disabled={!tile.onClick}
-              style={
-                tile.toneColor
-                  ? ({ '--tile-tone': tile.toneColor } as React.CSSProperties)
-                  : undefined
-              }
-              className={cn(
-                'relative grid place-items-center rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small transition-colors',
-                tile.onClick
-                  ? 'cursor-pointer hover:border-term-line-card-sm hover:bg-term-card-bg-medium'
-                  : 'cursor-default opacity-80',
-                tile.toneColor ? 'text-(--tile-tone)' : tile.toneClass
-              )}
-            >
-              {tile.icon}
-              {tile.badge !== undefined ? (
-                <span
-                  className={cn(
-                    'absolute top-6 right-8 text-term-caption-1 font-bold tabular-nums',
-                    tile.alert ? 'text-term-red-default' : 'text-term-brand-4'
-                  )}
-                >
-                  {tile.badge}
-                </span>
-              ) : null}
-            </button>
-          ))}
-        </div>
+      <section
+        aria-label={t('page.terminal.assets.activityTitle')}
+        className={cn(
+          'grid h-full min-w-0 grid-cols-3 grid-rows-2 gap-12 rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large p-16',
+          className
+        )}
+      >
+        {tiles.map((tile) => (
+          <button
+            key={tile.key}
+            type="button"
+            title={tile.label}
+            aria-label={tile.label}
+            onClick={tile.onClick}
+            disabled={!tile.onClick}
+            className={cn(
+              'relative grid place-items-center rounded-[10px] border border-solid border-term-line-card-lg bg-term-card-bg-large transition-colors',
+              tile.onClick
+                ? 'cursor-pointer hover:border-term-line-card-sm hover:bg-term-card-bg-small'
+                : 'cursor-default opacity-80',
+              tile.toneClass
+            )}
+          >
+            {tile.icon}
+            {tile.badge !== undefined && tile.badge > 0 ? (
+              <span
+                className={cn(
+                  'absolute top-8 right-10 text-term-body-14 font-medium tabular-nums',
+                  tile.alert ? 'text-term-red-default' : 'text-term-text-foot'
+                )}
+              >
+                {tile.badge}
+              </span>
+            ) : null}
+          </button>
+        ))}
       </section>
     );
   }

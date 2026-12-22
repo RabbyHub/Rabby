@@ -1,52 +1,73 @@
-import React, { memo, useMemo, useState } from 'react';
+import React, { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RcIconCloseCC } from 'ui/assets/terminal';
 import IconChevron from 'ui/assets/terminal/nav-chevron.svg';
 import type { Chain } from '@/types/chain';
 import { cn } from '@/ui/utils/cn';
 import type { DisplayedProject } from '@/ui/utils/portfolio/project';
-import type { AbstractPortfolioToken } from '@/ui/utils/portfolio/types';
+import type {
+  AbstractPortfolio,
+  AbstractPortfolioToken,
+} from '@/ui/utils/portfolio/types';
 import { findChainByServerID } from '@/utils/chain';
-import { NetworkDialog } from '../../../../components/NetworkDialog';
+import type { HoldingTab } from '../../hooks/useAssetsPageController';
 import { ProtocolsList } from './ProtocolsList';
 import { TokensList } from './TokensList';
 
-type HoldingTab = 'tokens' | 'defi';
-
 export const HoldingsCard = memo(
   ({
-    address,
+    className,
+    activeTab,
     tokens,
     allDisplayTokens,
+    totalCoreTokenUsdValue,
+    resetTokenExpandKey,
     isTokensLoading,
     protocols,
+    totalProtocolsNetWorth,
     isProtocolsLoading,
     selectedChain,
-    selectedChainEnum,
-    chainBalancesMap,
     hiddenBalance,
     recentUpdatedChains,
     recentUpdatedProtocolIds,
-    onSelectChainEnum,
-    onRefreshProtocol,
+    compact = false,
+    embedded = false,
+    selectedTokenKey,
+    selectedProtocolKey,
+    onChangeTab,
+    onSelectToken,
+    onSelectProtocolPosition,
+    onOpenNetworkDialog,
+    onClearChain,
   }: {
-    address: string;
+    className?: string;
+    activeTab: HoldingTab;
     tokens: AbstractPortfolioToken[];
     allDisplayTokens: AbstractPortfolioToken[];
+    totalCoreTokenUsdValue?: number;
+    resetTokenExpandKey?: string;
     isTokensLoading: boolean;
     protocols: DisplayedProject[];
+    totalProtocolsNetWorth?: number;
     isProtocolsLoading: boolean;
     selectedChain?: Chain;
-    selectedChainEnum?: string;
-    chainBalancesMap: Map<string, number>;
     hiddenBalance: boolean;
     recentUpdatedChains: Record<string, number>;
     recentUpdatedProtocolIds: Record<string, number>;
-    onSelectChainEnum: (chainEnum: string | undefined) => void;
-    onRefreshProtocol: (protocolId: string) => Promise<void>;
+    compact?: boolean;
+    embedded?: boolean;
+    selectedTokenKey?: string | null;
+    selectedProtocolKey?: string | null;
+    onChangeTab: (tab: HoldingTab) => void;
+    onSelectToken?: (token: AbstractPortfolioToken) => void;
+    onSelectProtocolPosition?: (
+      project: DisplayedProject,
+      portfolio: AbstractPortfolio
+    ) => void;
+    onOpenNetworkDialog: () => void;
+    onClearChain: () => void;
   }) => {
     const { t } = useTranslation();
-    const [tab, setTab] = useState<HoldingTab>('tokens');
-    const [networkOpen, setNetworkOpen] = useState(false);
 
     // Up to 3 top chains for the stacked logos inside the "All v" button.
     const topChainLogos = useMemo(() => {
@@ -69,23 +90,31 @@ export const HoldingsCard = memo(
     }, [allDisplayTokens]);
 
     return (
-      <section className="flex min-h-0 min-w-0 flex-col rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large p-16">
+      <section
+        className={cn(
+          'flex min-h-0 min-w-0 flex-col p-16',
+          embedded
+            ? 'border-0 border-r border-solid border-term-line-card-lg bg-transparent'
+            : 'rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large',
+          className
+        )}
+      >
         {/* Toolbar: Tokens / DeFi toggle + Chain filter button */}
-        <div className="mb-12 flex shrink-0 items-center justify-between gap-12">
+        <div className="mb-12 flex shrink-0 items-center justify-between gap-8">
           <div
             role="tablist"
-            className="inline-flex items-center gap-4 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-input p-[3px]"
+            className="inline-flex shrink-0 items-center gap-0 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small p-4"
           >
             <button
               type="button"
               role="tab"
-              aria-selected={tab === 'tokens'}
-              onClick={() => setTab('tokens')}
+              aria-selected={activeTab === 'tokens'}
+              onClick={() => onChangeTab('tokens')}
               className={cn(
-                'h-[30px] rounded-[6px] border-0 px-12 text-term-body-14 font-medium transition-colors',
-                tab === 'tokens'
-                  ? 'bg-term-card-bg-small font-bold text-term-title-1'
-                  : 'bg-transparent text-term-text-foot hover:text-term-text-body'
+                'rounded-[5px] border-0 px-10 py-4 text-term-body-14 transition-colors',
+                activeTab === 'tokens'
+                  ? 'bg-term-tab-active font-bold text-term-bg-1'
+                  : 'bg-transparent font-medium text-term-text-foot hover:text-term-text-body'
               )}
             >
               {t('page.terminal.assets.tokensTab')}
@@ -93,33 +122,59 @@ export const HoldingsCard = memo(
             <button
               type="button"
               role="tab"
-              aria-selected={tab === 'defi'}
-              onClick={() => setTab('defi')}
+              aria-selected={activeTab === 'defi'}
+              onClick={() => onChangeTab('defi')}
               className={cn(
-                'h-[30px] rounded-[6px] border-0 px-12 text-term-body-14 font-medium transition-colors',
-                tab === 'defi'
-                  ? 'bg-term-card-bg-small font-bold text-term-title-1'
-                  : 'bg-transparent text-term-text-foot hover:text-term-text-body'
+                'rounded-[5px] border-0 px-10 py-4 text-term-body-14 transition-colors',
+                activeTab === 'defi'
+                  ? 'bg-term-tab-active font-bold text-term-bg-1'
+                  : 'bg-transparent font-medium text-term-text-foot hover:text-term-text-body'
               )}
             >
               {t('page.terminal.assets.defiTab')}
             </button>
           </div>
 
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            onClick={() => setNetworkOpen(true)}
-            className="inline-flex h-[32px] items-center gap-8 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-10 text-term-caption-2 font-medium text-term-title-1 hover:border-term-brand-disable"
-          >
-            {selectedChain ? (
-              <img
-                src={selectedChain.logo}
-                alt={selectedChain.name}
-                className="h-18 w-18 rounded-[5px] object-contain"
-              />
-            ) : (
-              <span className="flex items-center -space-x-[6px]">
+          {selectedChain ? (
+            <div className="inline-flex h-[30px] min-w-0 items-center overflow-hidden rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small transition-colors hover:border-term-line-card-sm">
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={onOpenNetworkDialog}
+                className="inline-flex h-full min-w-0 cursor-pointer items-center gap-6 border-0 bg-transparent pr-4 pl-8 text-term-body-14 font-medium text-term-text-body transition-colors hover:text-term-title-1"
+              >
+                <img
+                  src={selectedChain.logo}
+                  alt={selectedChain.name}
+                  className="h-18 w-18 shrink-0 rounded-full object-contain"
+                />
+                <span
+                  className={cn(
+                    'min-w-0 truncate',
+                    compact ? 'max-w-[72px]' : 'max-w-[110px]'
+                  )}
+                >
+                  {selectedChain.name}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={onClearChain}
+                aria-label={t('global.Clear')}
+                title={t('global.Clear')}
+                className="mr-4 grid h-20 w-20 shrink-0 cursor-pointer place-items-center rounded-[5px] border-0 bg-transparent text-term-text-foot transition-colors hover:bg-term-card-bg-large hover:text-term-title-1"
+              >
+                <RcIconCloseCC className="h-12 w-12" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={onOpenNetworkDialog}
+              className="inline-flex h-[30px] min-w-0 cursor-pointer items-center gap-6 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small px-8 text-term-body-14 font-medium transition-colors hover:border-term-line-card-sm"
+            >
+              <span className="flex shrink-0 items-center -space-x-[2px]">
                 {topChainLogos.map((chain) => (
                   <img
                     key={chain.serverId}
@@ -129,51 +184,47 @@ export const HoldingsCard = memo(
                   />
                 ))}
               </span>
-            )}
-            <span className="max-w-[110px] truncate">
-              {selectedChain?.name || t('page.terminal.assets.allChains')}
-            </span>
-            <img
-              src={IconChevron}
-              alt=""
-              className="h-12 w-12 opacity-70"
-              aria-hidden="true"
-            />
-          </button>
+              <span className="min-w-0 truncate text-[#6A7587]">
+                {t('page.terminal.assets.allChains')}
+              </span>
+              <img
+                src={IconChevron}
+                alt=""
+                className="h-12 w-12 shrink-0 rotate-90 opacity-70"
+                aria-hidden="true"
+              />
+            </button>
+          )}
         </div>
 
         {/* Scrollable list container */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2">
-          {tab === 'tokens' ? (
+          {activeTab === 'tokens' ? (
             <TokensList
               tokens={tokens}
+              totalCoreUsdValue={totalCoreTokenUsdValue}
+              resetExpandKey={resetTokenExpandKey}
               isLoading={isTokensLoading}
               hiddenBalance={hiddenBalance}
               recentUpdatedChains={recentUpdatedChains}
+              compact={compact}
+              selectedTokenKey={selectedTokenKey}
+              onSelectToken={onSelectToken}
             />
           ) : (
             <ProtocolsList
               protocols={protocols}
+              totalProtocolsNetWorth={totalProtocolsNetWorth}
+              resetExpandKey={resetTokenExpandKey}
               isLoading={isProtocolsLoading}
               hiddenBalance={hiddenBalance}
               recentUpdatedProtocolIds={recentUpdatedProtocolIds}
-              onRefreshProtocol={onRefreshProtocol}
+              compact={compact}
+              selectedProtocolKey={selectedProtocolKey}
+              onSelectProtocolPosition={onSelectProtocolPosition}
             />
           )}
         </div>
-
-        {networkOpen ? (
-          <NetworkDialog
-            value={selectedChainEnum}
-            address={address}
-            allowAll
-            defaultSortMode="balance"
-            balancesMap={chainBalancesMap}
-            onSelect={(chain) => onSelectChainEnum(chain.enum)}
-            onSelectAll={() => onSelectChainEnum(undefined)}
-            onClose={() => setNetworkOpen(false)}
-          />
-        ) : null}
       </section>
     );
   }

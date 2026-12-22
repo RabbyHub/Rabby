@@ -349,6 +349,7 @@ class HistoryDbService {
     trustedSigners,
     serverChainId,
     tokenId,
+    predicate,
     limit,
   }: {
     address: string;
@@ -357,6 +358,7 @@ class HistoryDbService {
     trustedSigners?: ReadonlySet<string>;
     serverChainId?: string;
     tokenId?: string;
+    predicate?: (item: TxHistoryItemRow) => boolean;
     limit?: number;
   }) {
     const owner = address.toLowerCase();
@@ -370,12 +372,18 @@ class HistoryDbService {
       if (isFilterScam && isHiddenByScamFilter(item, trustedSigners)) {
         return false;
       }
-      return (
-        token === undefined ||
-        item.sends.some(matchesToken) ||
-        item.receives.some(matchesToken) ||
-        item.token_approve?.token_id.toLowerCase() === token
-      );
+      if (
+        token !== undefined &&
+        !item.sends.some(matchesToken) &&
+        !item.receives.some(matchesToken) &&
+        item.token_approve?.token_id.toLowerCase() !== token
+      ) {
+        return false;
+      }
+      if (predicate && !predicate(item)) {
+        return false;
+      }
+      return true;
     };
     const collection = db.history
       .where('[owner_addr+time_at]')

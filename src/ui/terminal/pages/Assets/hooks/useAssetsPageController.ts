@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMemoizedFn, useRequest } from 'ahooks';
 import { useShallow } from 'zustand/react/shallow';
 import { EVENTS, KEYRING_TYPE } from '@/constant';
+import type { TransactionGroup } from '@/background/service/transactionHistory';
 import eventBus from '@/eventBus';
 import type { Chain } from '@/types/chain';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
@@ -10,6 +11,11 @@ import { useWalletStatusStore } from '@/ui/state/walletStatus';
 import { useWhitelistStore } from '@/ui/state/whitelist';
 import { useRabbyDispatch } from '@/ui/store';
 import { useWallet } from '@/ui/utils';
+import type { DisplayedProject } from '@/ui/utils/portfolio/project';
+import type {
+  AbstractPortfolio,
+  AbstractPortfolioToken,
+} from '@/ui/utils/portfolio/types';
 import { formatUsdValue } from '@/ui/utils/number';
 import { useSyncCurrentAccount } from '@/ui/utils/withAccountChange';
 import { formChartData } from '@/ui/views/Dashboard/components/BalanceView/useCurve';
@@ -17,7 +23,10 @@ import { filterMyAccounts } from '@/utils/account';
 import { findChainByEnum } from '@/utils/chain';
 import {
   buildAccountSessionKey,
+  buildProtocolHistoryMatchTarget,
   createAssetsCoordinator,
+  EMPTY_HIGHLIGHTS,
+  EMPTY_TX_TRIGGERS,
   resolveStorageCapabilities,
   useAssetBalance,
   useAssetCurve,
@@ -27,10 +36,39 @@ import {
   useConsistencyStore,
 } from '../../../assets-engine';
 import type { AssetsConsistencyCoordinator } from '../../../assets-engine';
+import { buildProtocolPositionKey } from '../components/Holdings/protocolFormatters';
+
+export type HoldingTab = 'tokens' | 'defi';
+
+export interface SelectedProtocolPosition {
+  key: string;
+  project: DisplayedProject;
+  portfolio: AbstractPortfolio;
+  index: number;
+}
 
 const EMPTY_STRING_ARRAY: string[] = [];
 
+// Process-lifetime guard: clear cached memory sessions/curves/events on lock or
+// password reset even when AssetsPage is unmounted (e.g. user navigated to /dapps).
+let consistencyStoreLockSubscribed = false;
+const ensureConsistencyStoreLockCleanup = () => {
+  if (consistencyStoreLockSubscribed) {
+    return;
+  }
+  consistencyStoreLockSubscribed = true;
+  useWalletStatusStore.subscribe((state, prev) => {
+    const wasUnlocked = prev.isInitialized && prev.isBooted && prev.isUnlocked;
+    const isNowUnlocked =
+      state.isInitialized && state.isBooted && state.isUnlocked;
+    if (wasUnlocked && !isNowUnlocked) {
+      useConsistencyStore.getState().clearSession();
+    }
+  });
+};
+
 export const useAssetsPageController = () => {
+  ensureConsistencyStoreLockCleanup();
   const wallet = useWallet();
   const dispatch = useRabbyDispatch();
 
@@ -53,11 +91,53 @@ export const useAssetsPageController = () => {
   const currentAccount = useCurrentAccount();
 
   const [accountReadyAfterUnlock, setAccountReadyAfterUnlock] = useState(false);
-  const [selectedChainEnum, setSelectedChainEnum] = useState<
+  const [selectedChainEnum, setSelectedChainEnumState] = useState<
     string | undefined
   >(undefined);
+  const [holdingTab, setHoldingTabState] = useState<HoldingTab>('tokens');
+  const [selectedTokenKey, setSelectedTokenKey] = useState<string | null>(null);
+  const [selectedProtocolKey, setSelectedProtocolKey] = useState<string | null>(
+    null
+  );
   const [isFilterScam, setIsFilterScam] = useState(true);
-  const [pendingCount, setPendingCount] = useState(0);
+  const [pendingGroups, setPendingGroups] = useState<TransactionGroup[]>([]);
+  const pendingCount = pendingGroups.length;
+
+  const setSelectedChainEnum = useCallback((chainEnum: string | undefined) => {
+    setSelectedChainEnumState(chainEnum);
+  }, []);
+
+  const setHoldingTab = useCallback((nextTab: HoldingTab) => {
+    setHoldingTabState(nextTab);
+    if (nextTab !== 'tokens') {
+      setSelectedTokenKey(null);
+    }
+    if (nextTab !== 'defi') {
+      setSelectedProtocolKey(null);
+    }
+  }, []);
+
+  const clearSelectedDetail = useCallback(() => {
+    setSelectedTokenKey(null);
+    setSelectedProtocolKey(null);
+  }, []);
+
+  const selectToken = useCallback((token: AbstractPortfolioToken) => {
+    const key = `${token.chain}:${token._tokenId.toLowerCase()}`;
+    setHoldingTabState('tokens');
+    setSelectedProtocolKey(null);
+    setSelectedTokenKey(key);
+  }, []);
+
+  const selectProtocolPosition = useCallback(
+    (project: DisplayedProject, portfolio: AbstractPortfolio) => {
+      const key = buildProtocolPositionKey(project.id, portfolio.id);
+      setHoldingTabState('defi');
+      setSelectedTokenKey(null);
+      setSelectedProtocolKey(key);
+    },
+    []
+  );
 
   const hiddenBalance = usePreferenceStore((state) => state.hiddenBalance);
   const toggleHiddenBalance = useMemoizedFn(() => {
@@ -85,7 +165,7 @@ export const useAssetsPageController = () => {
     let active = true;
     if (!unlocked) {
       setAccountReadyAfterUnlock(false);
-      setPendingCount(0);
+      setPendingGroups([]);
       return;
     }
     setAccountReadyAfterUnlock(false);
@@ -166,24 +246,29 @@ export const useAssetsPageController = () => {
     return set;
   }, [whitelist, myAddresses]);
 
-  // Live pending transaction count (current address; skipped for Gnosis).
+  // Live pending transactions (current address; skipped for Gnosis).
   const refreshPendingCount = useMemoizedFn(async () => {
     if (
       !unlockedRef.current ||
       !activeAddress ||
       activeAccountType === KEYRING_TYPE.GnosisKeyring
     ) {
-      setPendingCount(0);
+      setPendingGroups([]);
       return;
     }
     try {
-      const count = await wallet.getPendingCount(activeAddress);
+      const result = await wallet.getTransactionHistory(activeAddress);
+      const pendings = Array.isArray(result?.pendings)
+        ? [...result.pendings].sort(
+            (a, b) => (b.createdAt || 0) - (a.createdAt || 0)
+          )
+        : [];
       if (mountedRef.current && unlockedRef.current) {
-        setPendingCount(Number(count) || 0);
+        setPendingGroups(pendings);
       }
     } catch {
       if (mountedRef.current) {
-        setPendingCount(0);
+        setPendingGroups([]);
       }
     }
   });
@@ -229,9 +314,16 @@ export const useAssetsPageController = () => {
     account: effectiveAccount,
     enabled: queriesEnabled,
   });
+  // Clear token & protocol detail selection when switching accounts or locking.
+  useEffect(() => {
+    setSelectedTokenKey(null);
+    setSelectedProtocolKey(null);
+  }, [unlocked, sessionKey]);
+
   const {
     tokens,
     allDisplayTokens,
+    coreDisplayTokensUsdTotal,
     totalTokenUsdValue,
     isLoading: isTokensLoading,
   } = useAssetTokens({
@@ -239,9 +331,25 @@ export const useAssetsPageController = () => {
     enabled: queriesEnabled,
     chainServerId: selectedChainServerId,
   });
+
+  // Resolve from all-chain `allDisplayTokens` so changing the left-list chain
+  // filter never closes or clears an open Token detail view.
+  const selectedToken = useMemo<AbstractPortfolioToken | null>(() => {
+    if (!selectedTokenKey) {
+      return null;
+    }
+    return (
+      allDisplayTokens.find(
+        (token) =>
+          `${token.chain}:${token._tokenId.toLowerCase()}` === selectedTokenKey
+      ) ?? null
+    );
+  }, [allDisplayTokens, selectedTokenKey]);
+
   const {
     protocols,
     allProtocols,
+    displayProtocolsNetWorth,
     totalProtocolNetWorth,
     isLoading: isProtocolsLoading,
   } = useAssetProtocols({
@@ -249,10 +357,49 @@ export const useAssetsPageController = () => {
     enabled: queriesEnabled,
     chainServerId: selectedChainServerId,
   });
+
+  // Resolve from all-chain `allProtocols` so changing the left-list chain
+  // filter never closes or clears an open Protocol detail view.
+  const selectedProtocolSelection = useMemo<SelectedProtocolPosition | null>(() => {
+    if (!selectedProtocolKey) {
+      return null;
+    }
+    for (const project of allProtocols) {
+      for (let i = 0; i < project._portfolios.length; i += 1) {
+        const portfolio = project._portfolios[i];
+        const key = buildProtocolPositionKey(project.id, portfolio.id);
+        if (key === selectedProtocolKey) {
+          return { key, project, portfolio, index: i };
+        }
+      }
+    }
+    return null;
+  }, [allProtocols, selectedProtocolKey]);
+
+  const protocolHistoryTarget = useMemo(() => {
+    if (!selectedProtocolSelection) {
+      return null;
+    }
+    const { project, portfolio, index } = selectedProtocolSelection;
+    return buildProtocolHistoryMatchTarget({
+      projectId: project.id,
+      chain: project.chain,
+      selectedPortfolio: portfolio._originPortfolio,
+      allPortfolios: project._portfolios.map((p) => p._originPortfolio),
+      selectedIndex: index,
+    });
+  }, [selectedProtocolSelection]);
+
   const { history, isLoading: isHistoryLoading } = useAssetHistory({
     account: effectiveAccount,
     enabled: queriesEnabled,
-    chainServerId: selectedChainServerId,
+    chainServerId: selectedToken
+      ? selectedToken.chain
+      : selectedProtocolSelection
+      ? selectedProtocolSelection.project.chain
+      : selectedChainServerId,
+    tokenId: selectedToken?._tokenId,
+    protocolTarget: selectedToken ? null : protocolHistoryTarget,
     isFilterScam,
     trustedSigners,
     limit: 120,
@@ -262,13 +409,58 @@ export const useAssetsPageController = () => {
   // is subscribed exclusively inside `SyncLabFloatingWidget` so 20s idle polls
   // cause zero re-renders of the Assets page and lists.
   const storeSnapshot = useConsistencyStore(
-    useShallow((state) => ({
-      isBootstrapping: state.isBootstrapping,
-      recentUpdatedChains: state.recentUpdatedChains,
-      recentUpdatedProtocolIds: state.recentUpdatedProtocolIds,
-      txTriggersById: state.txTriggersById,
-    }))
+    useShallow((state) => {
+      const highlightsActive =
+        Boolean(process.env.DEBUG) && state.showSyncHighlights;
+      return {
+        isBootstrapping: state.isBootstrapping,
+        recentUpdatedChains: highlightsActive
+          ? state.recentUpdatedChains
+          : EMPTY_HIGHLIGHTS,
+        recentUpdatedProtocolIds: highlightsActive
+          ? state.recentUpdatedProtocolIds
+          : EMPTY_HIGHLIGHTS,
+        txTriggersById: highlightsActive
+          ? state.txTriggersById
+          : EMPTY_TX_TRIGGERS,
+      };
+    })
   );
+
+  // If the selected token leaves the list (e.g. transferred out to 0 balance),
+  // exit the 3-column detail view cleanly once data is settled.
+  useEffect(() => {
+    if (
+      selectedTokenKey &&
+      !selectedToken &&
+      !isTokensLoading &&
+      !storeSnapshot.isBootstrapping
+    ) {
+      setSelectedTokenKey(null);
+    }
+  }, [
+    selectedTokenKey,
+    selectedToken,
+    isTokensLoading,
+    storeSnapshot.isBootstrapping,
+  ]);
+
+  // Same safeguard for a selected protocol position when withdrawn to 0.
+  useEffect(() => {
+    if (
+      selectedProtocolKey &&
+      !selectedProtocolSelection &&
+      !isProtocolsLoading &&
+      !storeSnapshot.isBootstrapping
+    ) {
+      setSelectedProtocolKey(null);
+    }
+  }, [
+    selectedProtocolKey,
+    selectedProtocolSelection,
+    isProtocolsLoading,
+    storeSnapshot.isBootstrapping,
+  ]);
 
   // Build 24h chart data and always tail-patch with latest `evmUsdValue`
   // (matching `/v1/user/total_net_curve`'s EVM-only baseline).
@@ -343,13 +535,6 @@ export const useAssetsPageController = () => {
     return coordinatorRef.current?.manualFullRefresh() ?? Promise.resolve();
   }, []);
 
-  const refreshSingleProtocol = useCallback((protocolId: string) => {
-    return (
-      coordinatorRef.current?.refreshSingleProtocol(protocolId) ??
-      Promise.resolve()
-    );
-  }, []);
-
   const togglePolling = useCallback(() => {
     const current = useConsistencyStore.getState().pollingEnabled;
     coordinatorRef.current?.setPollingEnabled(!current);
@@ -366,8 +551,18 @@ export const useAssetsPageController = () => {
     selectedChain,
     selectedChainEnum,
     setSelectedChainEnum,
+    holdingTab,
+    setHoldingTab,
+    selectedTokenKey,
+    selectedToken,
+    selectToken,
+    selectedProtocolKey,
+    selectedProtocolSelection,
+    selectProtocolPosition,
+    clearSelectedDetail,
     isFilterScam,
     setIsFilterScam,
+    pendingGroups,
     pendingCount,
     balance,
     isBalanceLoading,
@@ -375,10 +570,12 @@ export const useAssetsPageController = () => {
     chainBalancesMap,
     tokens,
     allDisplayTokens,
+    coreDisplayTokensUsdTotal,
     totalTokenUsdValue,
     isTokensLoading,
     protocols,
     allProtocols,
+    displayProtocolsNetWorth,
     totalProtocolNetWorth,
     isProtocolsLoading,
     localEvmAssetsSum,
@@ -387,7 +584,6 @@ export const useAssetsPageController = () => {
     ...storeSnapshot,
     manualCheckHistory,
     manualFullRefresh,
-    refreshSingleProtocol,
     togglePolling,
   };
 };

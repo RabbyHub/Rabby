@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   fetchActionRequiredData,
   parseAction,
@@ -16,9 +16,15 @@ import type {
 } from '@rabby-wallet/rabby-api/dist/types';
 import { ALIAS_ADDRESS } from '@/constant';
 import type { TerminalSigningRequestView } from '@/background/service/terminalSigning';
+import {
+  extractTitleFromActionData,
+  inferTxTitleFromCalldata,
+} from '@/background/service/terminalSigning/txTitle';
 import { findChain, findChainByID, getEthChain } from '@/utils/chain';
 import { useWallet } from '@/ui/utils/WalletContext';
+import { getActionTypeText as getTxActionTypeText } from '@/ui/views/Approval/components/Actions/utils';
 import {
+  getActionTypeText as getTypedDataActionTypeText,
   getNormalizeTypeDataVersion,
   normalizeTypeData,
 } from '@/ui/views/Approval/components/TypedDataActions/utils';
@@ -59,7 +65,134 @@ export type ParsedSigningState =
     };
 
 const MAX_CACHE = 50;
+const MAX_TITLE_CACHE = 200;
+const TITLE_CACHE_STORAGE_KEY = 'terminal_signing_action_titles_v1';
+const GENERIC_LIST_TITLES = new Set([
+  'Send transaction',
+  'Contract Interaction',
+  'Unknown Signature Type',
+]);
+const IGNORED_RESOLVED_TITLES = new Set([
+  '',
+  'Unknown Signature Type',
+  'Contract Interaction',
+  'Unknown',
+]);
+
 const parsedCache = new Map<string, ParsedSigningState>();
+const resolvedTitleCache = new Map<string, string>();
+const inFlightTitleRequests = new Set<string>();
+const titleListeners = new Set<() => void>();
+let titleCacheHydrated = false;
+
+function hydrateResolvedTitleCache() {
+  if (titleCacheHydrated) return;
+  titleCacheHydrated = true;
+  try {
+    const raw = window.localStorage?.getItem(TITLE_CACHE_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+    for (const [id, title] of Object.entries(parsed)) {
+      if (typeof title === 'string' && title.trim()) {
+        resolvedTitleCache.set(id, title.trim());
+      }
+    }
+  } catch {
+    // Ignore storage unavailability or corrupt cache.
+  }
+}
+
+function persistResolvedTitleCache() {
+  try {
+    const entries = Array.from(resolvedTitleCache.entries()).slice(
+      -MAX_TITLE_CACHE
+    );
+    window.localStorage?.setItem(
+      TITLE_CACHE_STORAGE_KEY,
+      JSON.stringify(Object.fromEntries(entries))
+    );
+  } catch {
+    // Ignore storage quota/availability errors.
+  }
+}
+
+function notifyTitleListeners() {
+  for (const listener of Array.from(titleListeners)) {
+    listener();
+  }
+}
+
+export function setResolvedActionTitle(requestId: string, title?: string) {
+  hydrateResolvedTitleCache();
+  const normalized = title?.trim();
+  if (!normalized || IGNORED_RESOLVED_TITLES.has(normalized)) return;
+  if (resolvedTitleCache.get(requestId) === normalized) return;
+  if (resolvedTitleCache.size >= MAX_TITLE_CACHE) {
+    const oldest = resolvedTitleCache.keys().next().value;
+    if (oldest !== undefined) resolvedTitleCache.delete(oldest);
+  }
+  resolvedTitleCache.set(requestId, normalized);
+  persistResolvedTitleCache();
+  notifyTitleListeners();
+}
+
+export function getResolvedActionTitle(requestId: string): string | undefined {
+  hydrateResolvedTitleCache();
+  return resolvedTitleCache.get(requestId);
+}
+
+export function clearResolvedActionTitleCacheForTesting() {
+  resolvedTitleCache.clear();
+  inFlightTitleRequests.clear();
+  titleCacheHydrated = true;
+  try {
+    window.localStorage?.removeItem(TITLE_CACHE_STORAGE_KEY);
+  } catch {
+    // Ignore in environments without localStorage.
+  }
+}
+
+function resolveTxParsedTitle(
+  data: ParsedTransactionActionData
+): string | undefined {
+  try {
+    const localized = getTxActionTypeText(data);
+    if (
+      localized &&
+      !IGNORED_RESOLVED_TITLES.has(localized) &&
+      !localized.startsWith('page.')
+    ) {
+      return localized;
+    }
+  } catch {
+    // Fall back to static action mapping when i18n is unavailable.
+  }
+  return extractTitleFromActionData(
+    (data as unknown) as Record<string, unknown>
+  );
+}
+
+function extractTitleFromParsedState(
+  state: ParsedSigningState
+): string | undefined {
+  if (state.status === 'transaction' && state.actions[0]) {
+    return resolveTxParsedTitle(state.actions[0].data);
+  }
+  if (state.status === 'typed_data' && state.actions[0]) {
+    try {
+      return getTypedDataActionTypeText(state.actions[0].data);
+    } catch {
+      return undefined;
+    }
+  }
+  if (state.status === 'text' && state.data) {
+    if (state.data.common?.title) return state.data.common.title;
+    if (state.data.verifyAddress) return 'Verify Address';
+    if (state.data.createKey) return 'Create Key';
+  }
+  return undefined;
+}
 
 function cacheResult(requestId: string, state: ParsedSigningState) {
   if (parsedCache.size >= MAX_CACHE) {
@@ -67,6 +200,134 @@ function cacheResult(requestId: string, state: ParsedSigningState) {
     if (oldest !== undefined) parsedCache.delete(oldest);
   }
   parsedCache.set(requestId, state);
+  setResolvedActionTitle(requestId, extractTitleFromParsedState(state));
+}
+
+function isGenericTxTitle(title: string): boolean {
+  return GENERIC_LIST_TITLES.has(title.trim());
+}
+
+/**
+ * Resolves semantic titles for visible Signature Request rows whose stored
+ * `summary.title` is still generic (e.g. legacy `'Send transaction'` entries).
+ * Uses offline calldata inference first, then lightweight `openapi.parseTx`
+ * (without `preExecTx`) and caches results by `requestId`.
+ */
+export function useResolvedActionTitles(
+  requests: readonly TerminalSigningRequestView[]
+): Readonly<Record<string, string>> {
+  const wallet = useWallet();
+  const [, setVersion] = useState(0);
+
+  useEffect(() => {
+    hydrateResolvedTitleCache();
+    const onUpdate = () => setVersion((v) => v + 1);
+    titleListeners.add(onUpdate);
+    return () => {
+      titleListeners.delete(onUpdate);
+    };
+  }, []);
+
+  const requestsRef = useRef(requests);
+  requestsRef.current = requests;
+  const requestKey = requests
+    .map((r) => `${r.requestId}:${r.actionLabel ?? ''}:${r.summary.title}`)
+    .join('|');
+
+  useEffect(() => {
+    hydrateResolvedTitleCache();
+    let active = true;
+    const candidates = requestsRef.current.filter(
+      (req) =>
+        !req.actionLabel &&
+        req.signingKind === 'eth_sendTransaction' &&
+        isGenericTxTitle(req.summary.title) &&
+        !resolvedTitleCache.has(req.requestId) &&
+        !inFlightTitleRequests.has(req.requestId)
+    );
+    if (candidates.length === 0) return;
+    if (typeof wallet.getTerminalSigningDisplayPayload !== 'function') return;
+
+    for (const req of candidates) {
+      inFlightTitleRequests.add(req.requestId);
+      void (async () => {
+        try {
+          const display = await wallet.getTerminalSigningDisplayPayload(
+            req.requestId
+          );
+          if (!active || display?.kind !== 'eth_sendTransaction') return;
+
+          const offlineTitle = inferTxTitleFromCalldata(display.tx);
+          if (offlineTitle) {
+            setResolvedActionTitle(req.requestId, offlineTitle);
+          }
+
+          const chain = findChainByID(req.chainId) || getEthChain();
+          const apiProvider = chain?.isTestnet
+            ? (wallet.fakeTestnetOpenapi as any)
+            : wallet.openapi;
+          if (typeof apiProvider?.parseTx !== 'function') return;
+
+          const baseTx = {
+            chainId: req.chainId,
+            from: display.tx.from,
+            to: display.tx.to || '',
+            value: display.tx.value || '0x0',
+            data: display.tx.data || '0x',
+            nonce: display.tx.nonce || '0x0',
+            gas: '0x0',
+          };
+          const parseTxRes = await apiProvider
+            .parseTx({
+              chainId: chain.serverId,
+              tx: baseTx,
+              origin: req.origin,
+              addr: req.accountRef,
+            })
+            .catch(() => null);
+          if (!active || !parseTxRes?.action) return;
+
+          const firstAction =
+            parseTxRes.action.type === 'multi_actions'
+              ? (parseTxRes.action.data as any[])?.[0]
+              : parseTxRes.action;
+          if (!firstAction) return;
+
+          const parsed = parseAction({
+            type: 'transaction',
+            data: firstAction,
+            balanceChange: ({} as unknown) as BalanceChange,
+            tx: baseTx,
+            preExecVersion: 'v0',
+            gasUsed: 0,
+            sender: req.accountRef,
+          });
+          const resolvedTitle = resolveTxParsedTitle(parsed);
+          if (resolvedTitle) {
+            setResolvedActionTitle(req.requestId, resolvedTitle);
+          }
+        } catch {
+          // Best-effort title enrichment must never break list rendering.
+        } finally {
+          inFlightTitleRequests.delete(req.requestId);
+        }
+      })();
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [wallet, requestKey]);
+
+  hydrateResolvedTitleCache();
+  const result: Record<string, string> = {};
+  for (const req of requests) {
+    const resolved = resolvedTitleCache.get(req.requestId);
+    if (resolved) {
+      result[req.requestId] = resolved;
+    }
+  }
+  return result;
 }
 
 export function useParsedSigningAction(
@@ -330,6 +591,7 @@ export function useParsedSigningAction(
     request.accountRef,
     request.chainId,
     request.origin,
+    request.operation,
     request.signingKind,
     request.settledAt,
   ]);

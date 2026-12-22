@@ -67,7 +67,7 @@ const TabsLayout = ({
 }: {
   tabs: NonNullable<TerminalSection['tabs']>;
 }) => (
-  <PageContainer className="pt-12 pb-24">
+  <PageContainer className="py-20">
     <SectionTabs labelKey={tabs.labelKey} pages={tabs.pages} />
     <Outlet />
   </PageContainer>

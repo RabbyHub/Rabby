@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Chain } from '@/types/chain';
 import { findChain } from '@/utils/chain';
+import { cn } from '@/ui/utils/cn';
 import IconChevron from 'ui/assets/terminal/nav-chevron.svg';
 import { NetworkDialog } from './index';
 
@@ -9,14 +10,18 @@ export function NetworkSwitcher({
   chainEnum,
   address,
   disabled,
+  size = 'default',
   onSelect,
 }: {
   chainEnum: Chain['enum'];
   address?: string;
   disabled?: boolean;
+  /** `small` is the 28px button of a toolbar, such as a website's tab row. */
+  size?: 'default' | 'small';
   onSelect: (chain: Chain) => void;
 }) {
   const { t } = useTranslation();
+  const small = size === 'small';
   const [networkOpen, setNetworkOpen] = useState(false);
   const [failedLogo, setFailedLogo] = useState<string>();
   const networkRef = useRef<HTMLButtonElement>(null);
@@ -40,17 +45,32 @@ export function NetworkSwitcher({
         aria-label={t('page.terminal.network.trigger', { name: chainName })}
         title={chainName}
         onClick={() => setNetworkOpen(true)}
-        className="group flex h-[36px] max-w-[min(180px,100%)] min-w-0 shrink-0 items-center gap-6 rounded-term-element border border-solid border-term-card-bg-small bg-term-card-bg-small px-8 enabled:hover:border-term-line-card-sm disabled:opacity-50 aria-expanded:border-term-line-card-sm"
+        className={cn(
+          'group flex max-w-[min(180px,100%)] min-w-0 shrink-0 items-center border border-solid bg-term-card-bg-small disabled:opacity-50',
+          small
+            ? 'h-28 gap-4 rounded-[6px] border-term-line-card-sm px-[5px] enabled:hover:border-term-brand-disable aria-expanded:border-term-brand-disable'
+            : 'h-[36px] gap-6 rounded-term-element border-term-card-bg-small px-8 enabled:hover:border-term-line-card-sm aria-expanded:border-term-line-card-sm'
+        )}
       >
         {chain?.logo && failedLogo !== chain.logo ? (
           <img
             src={chain.logo}
             onError={() => setFailedLogo(chain.logo)}
             alt=""
-            className="h-16 w-16 shrink-0 rounded-[4px] object-contain"
+            className={cn(
+              'shrink-0 rounded-[4px] object-contain',
+              small ? 'h-14 w-14' : 'h-16 w-16'
+            )}
           />
         ) : null}
-        <span className="min-w-0 truncate text-term-body-14 font-bold text-term-text-body">
+        <span
+          className={cn(
+            'min-w-0 truncate text-term-text-body',
+            small
+              ? 'text-term-caption-1 font-medium'
+              : 'text-term-body-14 font-bold'
+          )}
+        >
           {chainName}
         </span>
         <img

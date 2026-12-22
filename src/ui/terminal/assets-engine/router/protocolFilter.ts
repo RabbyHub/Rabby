@@ -25,7 +25,6 @@ const NON_PORTFOLIO_CATE_IDS = new Set([
  */
 const KNOWN_NON_PORTFOLIO_SLUGS = new Set([
   'odos',
-  'paraswap',
   '0x',
   'matcha',
   'cowswap',
@@ -39,11 +38,8 @@ const KNOWN_NON_PORTFOLIO_SLUGS = new Set([
   'socket',
   'bungee',
   'opensea',
-  'blur',
   'magiceden',
-  'looksrare',
   'ens',
-  'safe',
   'gnosis_safe',
   'multicall',
   'disperse',
@@ -61,7 +57,7 @@ const PURE_SWAP_METHOD_RE = /(?:swap|exactinput|exactoutput|sellto|transformerc2
  * Guard: if the method name also hints at liquidity/staking/lending/vault/zap
  * position mutation, NEVER classify it as a pure swap.
  */
-const POSITION_MUTATION_METHOD_RE = /(?:liquidit|mint|burn|stake|unstake|deposit|withdraw|borrow|repay|claim|vault|position|farm|lend|supply|redeem|zap|migrate|compound|harvest|lock|unlock|gauge|pool|add|remove)/i;
+const POSITION_MUTATION_METHOD_RE = /(?:liquidit|mint|burn|stake|unstake|deposit|withdraw|borrow|repay|claim|vault|position|farm|lend|supply|redeem|zap|migrate|compound|harvest|lock|unlock|gauge|pool|add|remove|collateral|debt)/i;
 
 /**
  * Session-scoped bounded LRU negative cache of `project_id`s that the backend

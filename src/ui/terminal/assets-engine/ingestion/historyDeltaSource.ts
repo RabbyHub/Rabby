@@ -122,11 +122,18 @@ export class HistoryDeltaSource {
     return unconsumed;
   }
 
-  async seedConsumedFromDb(sessionKey: AccountSessionKey, address: string) {
+  async seedConsumedFromDb(
+    sessionKey: AccountSessionKey,
+    address: string,
+    shouldCommit?: () => boolean
+  ) {
     const existing = await historyDbService.queryRecent({
       address,
       limit: MAX_CONSUMED_IDS_PER_SESSION,
     });
+    if (shouldCommit && !shouldCommit()) {
+      return;
+    }
     this.markConsumed(
       sessionKey,
       existing.map((row) => row._id)
@@ -147,14 +154,31 @@ export class HistoryDeltaSource {
     historyInDb: boolean;
     openapi: HistoryOpenapi;
     isBootstrap?: boolean;
+    shouldCommit?: () => boolean;
   }): Promise<DeltaSourceResult> {
-    const { sessionKey, address, historyInDb, openapi, isBootstrap } = params;
+    const {
+      sessionKey,
+      address,
+      historyInDb,
+      openapi,
+      isBootstrap,
+      shouldCommit,
+    } = params;
+    const canCommit = () => (shouldCommit ? shouldCommit() : true);
 
     if (historyInDb) {
       const delta = await historyDbService.syncWithDelta({ openapi, address });
+      if (!canCommit()) {
+        return {
+          isInitialSync: delta.isInitialSync,
+          requiresFullRefresh: false,
+          unconsumedRows: [],
+          syncedAt: delta.syncedAt,
+        };
+      }
       if (delta.isInitialSync || isBootstrap) {
-        await this.seedConsumedFromDb(sessionKey, address);
-        if (delta.newRows.length) {
+        await this.seedConsumedFromDb(sessionKey, address, shouldCommit);
+        if (canCommit() && delta.newRows.length) {
           this.markConsumed(
             sessionKey,
             delta.newRows.map((row) => row._id)
@@ -169,7 +193,7 @@ export class HistoryDeltaSource {
       }
 
       if (delta.requiresFullRefresh) {
-        await this.seedConsumedFromDb(sessionKey, address);
+        await this.seedConsumedFromDb(sessionKey, address, shouldCommit);
         return {
           isInitialSync: false,
           requiresFullRefresh: true,
@@ -192,6 +216,7 @@ export class HistoryDeltaSource {
       address,
       openapi,
       isBootstrap,
+      shouldCommit,
     });
   }
 
@@ -200,8 +225,10 @@ export class HistoryDeltaSource {
     address: string;
     openapi: HistoryOpenapi;
     isBootstrap?: boolean;
+    shouldCommit?: () => boolean;
   }): Promise<DeltaSourceResult> {
-    const { sessionKey, address, openapi, isBootstrap } = params;
+    const { sessionKey, address, openapi, isBootstrap, shouldCommit } = params;
+    const canCommit = () => (shouldCommit ? shouldCommit() : true);
     const existingRows = this.memoryBacking.getHistory(sessionKey);
     const lastSyncedAt = this.memoryBacking.getHistoryUpdatedAt(sessionKey);
     const isInitialSync = lastSyncedAt === 0;
@@ -214,7 +241,9 @@ export class HistoryDeltaSource {
       });
       if (!probe.has_new_tx) {
         const syncedAt = Date.now();
-        this.memoryBacking.setHistoryUpdatedAt(sessionKey, syncedAt);
+        if (canCommit()) {
+          this.memoryBacking.setHistoryUpdatedAt(sessionKey, syncedAt);
+        }
         return {
           isInitialSync: false,
           requiresFullRefresh: false,
@@ -224,11 +253,29 @@ export class HistoryDeltaSource {
       }
     }
 
+    if (!canCommit()) {
+      return {
+        isInitialSync,
+        requiresFullRefresh: false,
+        unconsumedRows: [],
+        syncedAt: Date.now(),
+      };
+    }
+
     const res = await openapi.listTxHistory({
       id: address,
       start_time: 0,
       page_count: MEMORY_PAGE_SIZE,
     });
+    const syncedAt = Date.now();
+    if (!canCommit()) {
+      return {
+        isInitialSync,
+        requiresFullRefresh: false,
+        unconsumedRows: [],
+        syncedAt,
+      };
+    }
     const retentionStart = getHistoryRetentionStart();
     const filteredList = (res.history_list || []).filter(
       (item) => item.time_at > retentionStart
@@ -242,7 +289,6 @@ export class HistoryDeltaSource {
       sessionKey,
       transformed
     );
-    const syncedAt = Date.now();
     this.memoryBacking.setHistoryUpdatedAt(sessionKey, syncedAt);
 
     if (isInitialSync || isBootstrap) {
@@ -284,8 +330,10 @@ export class HistoryDeltaSource {
     sessionKey: AccountSessionKey;
     activeAddress: string;
     message: unknown;
+    shouldCommit?: () => boolean;
   }): Promise<DeltaSourceResult | null> {
-    const { sessionKey, activeAddress, message } = params;
+    const { sessionKey, activeAddress, message, shouldCommit } = params;
+    const canCommit = () => (shouldCommit ? shouldCommit() : true);
     if (!isValidDeltaMessage(message)) {
       return null;
     }
@@ -301,7 +349,10 @@ export class HistoryDeltaSource {
       message.mode === 'full' ||
       message.ids.length > MAX_INCREMENTAL_HISTORY_DELTA
     ) {
-      await this.seedConsumedFromDb(sessionKey, activeAddress);
+      await this.seedConsumedFromDb(sessionKey, activeAddress, shouldCommit);
+      if (!canCommit()) {
+        return null;
+      }
       return {
         isInitialSync: false,
         requiresFullRefresh: true,
@@ -313,6 +364,9 @@ export class HistoryDeltaSource {
     const rows = await historyDbService.getRowsByIds(
       message.ids.slice(0, MAX_INCREMENTAL_HISTORY_DELTA)
     );
+    if (!canCommit()) {
+      return null;
+    }
     const unconsumedRows = this.filterUnconsumed(sessionKey, rows);
     if (!unconsumedRows.length) {
       return null;

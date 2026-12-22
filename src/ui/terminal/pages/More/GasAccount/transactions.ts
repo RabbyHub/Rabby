@@ -143,6 +143,7 @@ export async function submitDeposit({
     amount,
     chainServerId: token.chain,
     depositType: token.gasAccountDepositType,
+    useTerminalSigning: true,
     ...(bridge && {
       tokenId: token.id,
       tokenAmount: getBridgeFromTokenAmount({
