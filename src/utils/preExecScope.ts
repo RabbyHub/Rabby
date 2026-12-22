@@ -196,9 +196,9 @@ const isRecentTxGroup = (group: Pick<TransactionGroup, 'txs'>, now: number) =>
  * - every completed local tx: right after a receipt the RPC may still report
  *   the old count;
  * - every pending tx of the same scope;
- * - the recent pending txs of other scopes, up to the first one that is not
- *   recent: its nonce is reused, as queueing behind a dropped tx would leave
- *   the new one stuck too.
+ * - the recent pending txs of other scopes, up to the first nonce that has
+ *   none (missing, or its tx is not recent): that nonce is used, as queueing
+ *   behind a gap or a dropped tx would leave the new one stuck too.
  *
  * Txs that never went out (submit failed, withdrawn) are ignored.
  */
@@ -237,7 +237,7 @@ export const getNextLocalNonce = (
     .filter((group) => group.nonce >= next)
     .sort((a, b) => a.nonce - b.nonce);
   for (const group of others) {
-    if (!isRecentTxGroup(group, now)) {
+    if (group.nonce !== next || !isRecentTxGroup(group, now)) {
       break;
     }
     next = group.nonce + 1;

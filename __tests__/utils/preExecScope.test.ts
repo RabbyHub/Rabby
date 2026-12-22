@@ -234,6 +234,14 @@ describe('getNextLocalNonce', () => {
     expect(next([localGroup(3)], { chainNonce: 5 })).toBe(5);
   });
 
+  test('fills a missing or withdrawn nonce instead of queueing behind it', () => {
+    expect(next([localGroup(6)])).toBe(5);
+    expect(next([localGroup(5, { isWithdrawed: true }), localGroup(6)])).toBe(
+      5
+    );
+    expect(next([localGroup(5), localGroup(7)])).toBe(6);
+  });
+
   test('ignores other chains and txs that never went out', () => {
     expect(
       next([
