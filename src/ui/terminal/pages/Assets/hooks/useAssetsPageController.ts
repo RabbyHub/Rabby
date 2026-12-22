@@ -126,7 +126,7 @@ export const useAssetsPageController = () => {
     const key = `${token.chain}:${token._tokenId.toLowerCase()}`;
     setHoldingTabState('tokens');
     setSelectedProtocolKey(null);
-    setSelectedTokenKey((prev) => (prev === key ? null : key));
+    setSelectedTokenKey(key);
   }, []);
 
   const selectProtocolPosition = useCallback(
@@ -134,7 +134,7 @@ export const useAssetsPageController = () => {
       const key = buildProtocolPositionKey(project.id, portfolio.id);
       setHoldingTabState('defi');
       setSelectedTokenKey(null);
-      setSelectedProtocolKey((prev) => (prev === key ? null : key));
+      setSelectedProtocolKey(key);
     },
     []
   );
