@@ -128,6 +128,7 @@ function fixture() {
     support1559: false,
     enable7702: false,
     isGnosisAccount: false,
+    isViewGnosisSafe: false,
     isCoboArugsAccount: false,
     checkTxValueInBalance: true,
     explainEpochRef: { current: 1 },
