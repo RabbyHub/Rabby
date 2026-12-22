@@ -17,7 +17,7 @@ import { nanoid } from 'nanoid';
 import { findChain, findChainByID } from '@/utils/chain';
 import { makeTransactionId } from '@/utils/transaction';
 import { getGasDepositTxKey } from '@/utils/history';
-import { getNextNonceOfScope } from '@/utils/preExecScope';
+import { getNextLocalNonce } from '@/utils/preExecScope';
 import type { PendingTxScope } from '@/utils/preExecScope';
 import { sortBy } from 'lodash';
 import {
@@ -808,8 +808,8 @@ class TxHistory {
       if (isDropFailed && isFailed) {
         addNewTxGroup();
       } else {
-        // A new tx that reused a pending nonce (another feature or a dapp
-        // since the nonce is scoped per feature) replaces that tx on chain,
+        // A new tx that reused a pending nonce (it does not queue behind an
+        // old pending tx of another feature or dapp) replaces that tx on chain,
         // so the group now stands for it, not for the tx it replaced.
         if (isReplacement) {
           replaceGroupOwner(group, tx, {
@@ -1646,25 +1646,25 @@ class TxHistory {
     return null;
   }
 
-  /**
-   * The next nonce after the local txs of `scope` on the chain, or null when
-   * there are none (see `PendingTxScope`). Only `'all'` also accounts for txs
-   * still on a signing page, which carry no feature.
-   */
-  getNonceByChain(
+  /** The nonce for a new tx of `scope`; see `getNextLocalNonce`. */
+  getNextNonce(
     address: string,
-    chainId: number,
-    scope: PendingTxScope = 'all'
+    params: { chainId: number; chainNonce: number; scope: PendingTxScope }
   ) {
-    if (!scope) {
-      return null;
-    }
+    return getNextLocalNonce(
+      Object.values(this.store.transactions[address.toLowerCase()] || {}),
+      params
+    );
+  }
+
+  /**
+   * The next nonce after every local tx on the chain, including those still on
+   * a signing page, or null when there are none.
+   */
+  getNonceByChain(address: string, chainId: number) {
     const list = Object.values(
       this.store.transactions[address.toLowerCase()] || {}
     );
-    if (scope !== 'all') {
-      return getNextNonceOfScope(list, chainId, scope);
-    }
     const maxNonceTx = maxBy(
       list.filter((item) => {
         const maxGasTx = findMaxGasTx(item.txs);
