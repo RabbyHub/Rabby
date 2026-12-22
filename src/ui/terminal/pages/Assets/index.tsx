@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { TxHistoryItemRow } from '@/db/schema/history';
+import { NetworkDialog } from '../../components/NetworkDialog';
 import { MORE_PATH } from '../../routes';
 import { ActivityCard } from './components/Activity/ActivityCard';
 import { BalanceCard } from './components/Balance/BalanceCard';
@@ -23,11 +24,14 @@ const AssetsPage = () => {
   const { t } = useTranslation();
   const ctrl = useAssetsPageController();
   const [receiveOpen, setReceiveOpen] = useState(false);
+  const [networkOpen, setNetworkOpen] = useState(false);
   const [selectedTx, setSelectedTx] = useState<TxHistoryItemRow | null>(null);
 
   const { setIsFilterScam, manualCheckHistory, manualFullRefresh } = ctrl;
   const handleOpenReceive = useCallback(() => setReceiveOpen(true), []);
   const handleCloseReceive = useCallback(() => setReceiveOpen(false), []);
+  const handleOpenNetwork = useCallback(() => setNetworkOpen(true), []);
+  const handleCloseNetwork = useCallback(() => setNetworkOpen(false), []);
   const handleCloseTxDetail = useCallback(() => setSelectedTx(null), []);
   const handleToggleFilterScam = useCallback(
     () => setIsFilterScam((prev) => !prev),
@@ -93,24 +97,22 @@ const AssetsPage = () => {
       {ctrl.selectedToken ? (
         <div className="col-span-12 grid min-h-0 min-w-0 grid-cols-[minmax(260px,26%)_minmax(0,1fr)_minmax(280px,28%)] overflow-hidden rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large">
           <HoldingsCard
-            address={address}
+            activeTab={ctrl.holdingTab}
             tokens={ctrl.tokens}
             allDisplayTokens={ctrl.allDisplayTokens}
             isTokensLoading={ctrl.isTokensLoading || ctrl.isBootstrapping}
             protocols={ctrl.protocols}
             isProtocolsLoading={ctrl.isProtocolsLoading || ctrl.isBootstrapping}
             selectedChain={ctrl.selectedChain}
-            selectedChainEnum={ctrl.selectedChainEnum}
-            chainBalancesMap={ctrl.chainBalancesMap}
             hiddenBalance={ctrl.hiddenBalance}
             recentUpdatedChains={ctrl.recentUpdatedChains}
             recentUpdatedProtocolIds={ctrl.recentUpdatedProtocolIds}
             compact
             embedded
             selectedTokenKey={ctrl.selectedTokenKey}
+            onChangeTab={ctrl.setHoldingTab}
             onSelectToken={ctrl.selectToken}
-            onClearSelectedToken={ctrl.clearSelectedToken}
-            onSelectChainEnum={ctrl.setSelectedChainEnum}
+            onOpenNetworkDialog={handleOpenNetwork}
             onRefreshProtocol={ctrl.refreshSingleProtocol}
           />
 
@@ -135,22 +137,20 @@ const AssetsPage = () => {
         <>
           <HoldingsCard
             className="col-span-8"
-            address={address}
+            activeTab={ctrl.holdingTab}
             tokens={ctrl.tokens}
             allDisplayTokens={ctrl.allDisplayTokens}
             isTokensLoading={ctrl.isTokensLoading || ctrl.isBootstrapping}
             protocols={ctrl.protocols}
             isProtocolsLoading={ctrl.isProtocolsLoading || ctrl.isBootstrapping}
             selectedChain={ctrl.selectedChain}
-            selectedChainEnum={ctrl.selectedChainEnum}
-            chainBalancesMap={ctrl.chainBalancesMap}
             hiddenBalance={ctrl.hiddenBalance}
             recentUpdatedChains={ctrl.recentUpdatedChains}
             recentUpdatedProtocolIds={ctrl.recentUpdatedProtocolIds}
             selectedTokenKey={ctrl.selectedTokenKey}
+            onChangeTab={ctrl.setHoldingTab}
             onSelectToken={ctrl.selectToken}
-            onClearSelectedToken={ctrl.clearSelectedToken}
-            onSelectChainEnum={ctrl.setSelectedChainEnum}
+            onOpenNetworkDialog={handleOpenNetwork}
             onRefreshProtocol={ctrl.refreshSingleProtocol}
           />
 
@@ -165,6 +165,19 @@ const AssetsPage = () => {
           />
         </>
       )}
+
+      {networkOpen ? (
+        <NetworkDialog
+          value={ctrl.selectedChainEnum}
+          address={address}
+          allowAll
+          defaultSortMode="balance"
+          balancesMap={ctrl.chainBalancesMap}
+          onSelect={(chain) => ctrl.setSelectedChainEnum(chain.enum)}
+          onSelectAll={() => ctrl.setSelectedChainEnum(undefined)}
+          onClose={handleCloseNetwork}
+        />
+      ) : null}
 
       {receiveOpen && address ? (
         <ReceiveDialog

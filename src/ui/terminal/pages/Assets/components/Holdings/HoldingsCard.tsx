@@ -1,4 +1,4 @@
-import React, { memo, useMemo, useState } from 'react';
+import React, { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import IconChevron from 'ui/assets/terminal/nav-chevron.svg';
 import type { Chain } from '@/types/chain';
@@ -6,59 +6,51 @@ import { cn } from '@/ui/utils/cn';
 import type { DisplayedProject } from '@/ui/utils/portfolio/project';
 import type { AbstractPortfolioToken } from '@/ui/utils/portfolio/types';
 import { findChainByServerID } from '@/utils/chain';
-import { NetworkDialog } from '../../../../components/NetworkDialog';
+import type { HoldingTab } from '../../hooks/useAssetsPageController';
 import { ProtocolsList } from './ProtocolsList';
 import { TokensList } from './TokensList';
-
-type HoldingTab = 'tokens' | 'defi';
 
 export const HoldingsCard = memo(
   ({
     className,
-    address,
+    activeTab,
     tokens,
     allDisplayTokens,
     isTokensLoading,
     protocols,
     isProtocolsLoading,
     selectedChain,
-    selectedChainEnum,
-    chainBalancesMap,
     hiddenBalance,
     recentUpdatedChains,
     recentUpdatedProtocolIds,
     compact = false,
     embedded = false,
     selectedTokenKey,
+    onChangeTab,
     onSelectToken,
-    onClearSelectedToken,
-    onSelectChainEnum,
+    onOpenNetworkDialog,
     onRefreshProtocol,
   }: {
     className?: string;
-    address: string;
+    activeTab: HoldingTab;
     tokens: AbstractPortfolioToken[];
     allDisplayTokens: AbstractPortfolioToken[];
     isTokensLoading: boolean;
     protocols: DisplayedProject[];
     isProtocolsLoading: boolean;
     selectedChain?: Chain;
-    selectedChainEnum?: string;
-    chainBalancesMap: Map<string, number>;
     hiddenBalance: boolean;
     recentUpdatedChains: Record<string, number>;
     recentUpdatedProtocolIds: Record<string, number>;
     compact?: boolean;
     embedded?: boolean;
     selectedTokenKey?: string | null;
+    onChangeTab: (tab: HoldingTab) => void;
     onSelectToken?: (token: AbstractPortfolioToken) => void;
-    onClearSelectedToken?: () => void;
-    onSelectChainEnum: (chainEnum: string | undefined) => void;
+    onOpenNetworkDialog: () => void;
     onRefreshProtocol: (protocolId: string) => Promise<void>;
   }) => {
     const { t } = useTranslation();
-    const [tab, setTab] = useState<HoldingTab>('tokens');
-    const [networkOpen, setNetworkOpen] = useState(false);
 
     // Up to 3 top chains for the stacked logos inside the "All v" button.
     const topChainLogos = useMemo(() => {
@@ -91,19 +83,19 @@ export const HoldingsCard = memo(
         )}
       >
         {/* Toolbar: Tokens / DeFi toggle + Chain filter button */}
-        <div className="mb-12 flex shrink-0 items-center justify-between gap-12">
+        <div className="mb-12 flex shrink-0 items-center justify-between gap-8">
           <div
             role="tablist"
-            className="inline-flex items-center gap-0 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small p-4"
+            className="inline-flex shrink-0 items-center gap-0 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small p-4"
           >
             <button
               type="button"
               role="tab"
-              aria-selected={tab === 'tokens'}
-              onClick={() => setTab('tokens')}
+              aria-selected={activeTab === 'tokens'}
+              onClick={() => onChangeTab('tokens')}
               className={cn(
                 'rounded-[5px] border-0 px-10 py-4 text-term-body-14 transition-colors',
-                tab === 'tokens'
+                activeTab === 'tokens'
                   ? 'bg-term-tab-active font-bold text-term-bg-1'
                   : 'bg-transparent font-medium text-term-text-foot hover:text-term-text-body'
               )}
@@ -113,14 +105,11 @@ export const HoldingsCard = memo(
             <button
               type="button"
               role="tab"
-              aria-selected={tab === 'defi'}
-              onClick={() => {
-                setTab('defi');
-                onClearSelectedToken?.();
-              }}
+              aria-selected={activeTab === 'defi'}
+              onClick={() => onChangeTab('defi')}
               className={cn(
                 'rounded-[5px] border-0 px-10 py-4 text-term-body-14 transition-colors',
-                tab === 'defi'
+                activeTab === 'defi'
                   ? 'bg-term-tab-active font-bold text-term-bg-1'
                   : 'bg-transparent font-medium text-term-text-foot hover:text-term-text-body'
               )}
@@ -132,17 +121,17 @@ export const HoldingsCard = memo(
           <button
             type="button"
             aria-haspopup="dialog"
-            onClick={() => setNetworkOpen(true)}
-            className="inline-flex h-[40px] items-center gap-8 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input px-8 py-6 text-term-body-14 font-normal hover:border-term-brand-disable"
+            onClick={onOpenNetworkDialog}
+            className="inline-flex h-[40px] min-w-0 items-center gap-6 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input px-8 py-6 text-term-body-14 font-normal hover:border-term-brand-disable"
           >
             {selectedChain ? (
               <img
                 src={selectedChain.logo}
                 alt={selectedChain.name}
-                className="h-18 w-18 rounded-full object-contain"
+                className="h-18 w-18 shrink-0 rounded-full object-contain"
               />
             ) : (
-              <span className="flex items-center -space-x-[6px]">
+              <span className="flex shrink-0 items-center -space-x-[6px]">
                 {topChainLogos.map((chain) => (
                   <img
                     key={chain.serverId}
@@ -155,7 +144,8 @@ export const HoldingsCard = memo(
             )}
             <span
               className={cn(
-                'max-w-[110px] truncate',
+                'min-w-0 truncate',
+                compact ? 'max-w-[72px]' : 'max-w-[110px]',
                 selectedChain ? 'text-term-title-1' : 'text-[#6A7587]'
               )}
             >
@@ -164,7 +154,7 @@ export const HoldingsCard = memo(
             <img
               src={IconChevron}
               alt=""
-              className="h-12 w-12 opacity-70"
+              className="h-12 w-12 shrink-0 opacity-70"
               aria-hidden="true"
             />
           </button>
@@ -172,7 +162,7 @@ export const HoldingsCard = memo(
 
         {/* Scrollable list container */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2">
-          {tab === 'tokens' ? (
+          {activeTab === 'tokens' ? (
             <TokensList
               tokens={tokens}
               isLoading={isTokensLoading}
@@ -192,19 +182,6 @@ export const HoldingsCard = memo(
             />
           )}
         </div>
-
-        {networkOpen ? (
-          <NetworkDialog
-            value={selectedChainEnum}
-            address={address}
-            allowAll
-            defaultSortMode="balance"
-            balancesMap={chainBalancesMap}
-            onSelect={(chain) => onSelectChainEnum(chain.enum)}
-            onSelectAll={() => onSelectChainEnum(undefined)}
-            onClose={() => setNetworkOpen(false)}
-          />
-        ) : null}
       </section>
     );
   }

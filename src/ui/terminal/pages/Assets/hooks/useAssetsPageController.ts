@@ -31,6 +31,8 @@ import {
 } from '../../../assets-engine';
 import type { AssetsConsistencyCoordinator } from '../../../assets-engine';
 
+export type HoldingTab = 'tokens' | 'defi';
+
 const EMPTY_STRING_ARRAY: string[] = [];
 
 export const useAssetsPageController = () => {
@@ -59,14 +61,20 @@ export const useAssetsPageController = () => {
   const [selectedChainEnum, setSelectedChainEnumState] = useState<
     string | undefined
   >(undefined);
+  const [holdingTab, setHoldingTabState] = useState<HoldingTab>('tokens');
   const [selectedTokenKey, setSelectedTokenKey] = useState<string | null>(null);
   const [isFilterScam, setIsFilterScam] = useState(true);
   const [pendingCount, setPendingCount] = useState(0);
 
   const setSelectedChainEnum = useCallback((chainEnum: string | undefined) => {
     setSelectedChainEnumState(chainEnum);
-    // Changing chain filter closes any open token detail view (matches prototype).
-    setSelectedTokenKey(null);
+  }, []);
+
+  const setHoldingTab = useCallback((nextTab: HoldingTab) => {
+    setHoldingTabState(nextTab);
+    if (nextTab !== 'tokens') {
+      setSelectedTokenKey(null);
+    }
   }, []);
 
   const clearSelectedToken = useCallback(() => {
@@ -75,6 +83,7 @@ export const useAssetsPageController = () => {
 
   const selectToken = useCallback((token: AbstractPortfolioToken) => {
     const key = `${token.chain}:${token._tokenId.toLowerCase()}`;
+    setHoldingTabState('tokens');
     setSelectedTokenKey((prev) => (prev === key ? null : key));
   }, []);
 
@@ -264,17 +273,19 @@ export const useAssetsPageController = () => {
     chainServerId: selectedChainServerId,
   });
 
+  // Resolve from all-chain `allDisplayTokens` so changing the left-list chain
+  // filter never closes or clears an open Token detail view.
   const selectedToken = useMemo<AbstractPortfolioToken | null>(() => {
     if (!selectedTokenKey) {
       return null;
     }
     return (
-      tokens.find(
+      allDisplayTokens.find(
         (token) =>
           `${token.chain}:${token._tokenId.toLowerCase()}` === selectedTokenKey
       ) ?? null
     );
-  }, [tokens, selectedTokenKey]);
+  }, [allDisplayTokens, selectedTokenKey]);
 
   const {
     protocols,
@@ -428,6 +439,8 @@ export const useAssetsPageController = () => {
     selectedChain,
     selectedChainEnum,
     setSelectedChainEnum,
+    holdingTab,
+    setHoldingTab,
     selectedTokenKey,
     selectedToken,
     selectToken,
