@@ -4787,6 +4787,50 @@
       "review": {
         "label": "Bu istek hakkında konuşma",
         "reviewing": "Bu istek inceleniyor…",
+        "verdictLabel": "İnceleme sonucu",
+        "verdict": {
+          "ok": "Risk bulunamadı",
+          "warn": "Dikkat edilecekler: {{count}}",
+          "danger": "Tehlike: imzalamayın",
+          "unknown": "Tam olarak kontrol edilmedi"
+        },
+        "checkCount": "Kontrol: {{count}}",
+        "level": {
+          "ok": "Geçti",
+          "warn": "Dikkat",
+          "danger": "Tehlike",
+          "unknown": "Kontrol edilemedi"
+        },
+        "check": {
+          "website": "Web sitesi",
+          "contract": "Sözleşme",
+          "assets": "Varlıklar",
+          "minimum": "En az",
+          "allowance": "Harcama izni",
+          "recipient": "Alıcı",
+          "amount": "Tutar",
+          "network": "Ağ",
+          "spender": "İzin verilen",
+          "lasts": "Geçerlilik",
+          "kind": "Tür",
+          "deadline": "Son tarih",
+          "text": "Metin",
+          "policy": "Cüzdan kuralları"
+        },
+        "policyClear": "Cüzdanın hiçbir imza kuralı buna karşı değil",
+        "unchecked": {
+          "unavailable": "Güvenlik kontrolleri henüz kullanılamıyor. Soldaki ayrıntıları kendiniz kontrol edin.",
+          "unreadable": "Bu istek okunamadığı için kontrol edilmedi. Soldaki ayrıntıları kendiniz kontrol edin.",
+          "failed": "Güvenlik kontrolleri tamamlanmadı."
+        },
+        "basis": {
+          "simulated": "Dayanak: isteğin ham verileri ve simülasyon sonucu",
+          "transaction": "Dayanak: isteğin ham verileri",
+          "typedData": "Dayanak: yapılandırılmış verilerin tamamı",
+          "message": "Dayanak: metnin tamamı ve isteği gönderen web sitesi"
+        },
+        "view": "Göster",
+        "hide": "Gizle",
         "thinking": "Düşünüyor…",
         "openFailed": "İnceleme yüklenemedi.",
         "failed": "Yanıt gelmedi.",

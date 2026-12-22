@@ -4831,6 +4831,50 @@
       "review": {
         "label": "關於這筆請求的對話",
         "reviewing": "正在審查這筆請求…",
+        "verdictLabel": "審查結論",
+        "verdict": {
+          "ok": "未發現風險",
+          "warn": "{{count}} 項要注意",
+          "danger": "危險：不建議簽名",
+          "unknown": "未能完成檢查"
+        },
+        "checkCount": "查了 {{count}} 項",
+        "level": {
+          "ok": "通過",
+          "warn": "注意",
+          "danger": "危險",
+          "unknown": "未能檢查"
+        },
+        "check": {
+          "website": "網站",
+          "contract": "互動合約",
+          "assets": "資產變化",
+          "minimum": "最少收到",
+          "allowance": "授權額度",
+          "recipient": "收款地址",
+          "amount": "金額",
+          "network": "網絡",
+          "spender": "被授權地址",
+          "lasts": "有效期",
+          "kind": "簽名類型",
+          "deadline": "截止時間",
+          "text": "內容",
+          "policy": "錢包策略"
+        },
+        "policyClear": "沒有觸發錢包的簽名規則",
+        "unchecked": {
+          "unavailable": "安全檢查暫不可用，請自行核對左側的詳情。",
+          "unreadable": "無法讀取這筆請求，因此沒有檢查。請自行核對左側的詳情。",
+          "failed": "安全檢查沒有完成。"
+        },
+        "basis": {
+          "simulated": "依據：這筆請求的原始資料和模擬結果",
+          "transaction": "依據：這筆請求的原始資料",
+          "typedData": "依據：完整的結構化資料",
+          "message": "依據：要簽的全文和發起請求的網站"
+        },
+        "view": "查看",
+        "hide": "收起",
         "thinking": "正在思考…",
         "openFailed": "審查內容載入失敗。",
         "failed": "沒有收到回答。",

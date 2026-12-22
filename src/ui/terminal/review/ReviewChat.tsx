@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import type { TerminalSigningRequestView as RequestView } from '@/background/service/terminalSigning';
 import { cn } from '@/ui/utils/cn';
 import { ChatBubble, ChatComposer, ChatLog } from '../components/Chat';
+import type { ParsedSigningState } from '../pages/Security/Signatures/actions/useParsedSigningAction';
+import { policyCheck, reviewChecks } from './reviewChecks';
 import {
   askReview,
   reviewLanguage,
@@ -12,6 +14,8 @@ import {
 } from './reviewQueries';
 import { toReviewSnapshot } from './reviewTransport';
 import type { ReviewSnapshot, ReviewTurn } from './reviewTransport';
+import { useReviewChecks } from './useReviewChecks';
+import { VerdictCard } from './VerdictCard';
 
 const key = 'page.terminal.review';
 const statusKey = 'page.terminal.security.signaturesPage.status';
@@ -32,10 +36,23 @@ const noteClassName = 'text-term-caption-1 font-normal text-term-text-foot';
 const wordClassName =
   'cursor-pointer border-0 bg-transparent p-0 font-term text-term-caption-1 font-medium text-term-blue-default outline-none hover:underline focus-visible:underline disabled:cursor-not-allowed disabled:opacity-50';
 
-const Thread = ({ snapshot }: { snapshot: ReviewSnapshot }) => {
+const Thread = ({
+  request,
+  parsed,
+  snapshot,
+}: {
+  request: RequestView;
+  parsed: ParsedSigningState;
+  snapshot: ReviewSnapshot;
+}) => {
   const { t } = useTranslation();
   const language = reviewLanguage();
   const notice = reviewNotice(language);
+  const { result, retry: retryChecks } = useReviewChecks(
+    request,
+    parsed,
+    language
+  );
   // The opening explains the request as it was when the review was opened.
   const [opened] = useState(snapshot);
   const [status, setStatus] = useState(snapshot.status);
@@ -126,12 +143,21 @@ const Thread = ({ snapshot }: { snapshot: ReviewSnapshot }) => {
   return (
     <div className="flex max-h-[600px] min-h-0 flex-1 flex-col">
       <ChatLog
-        followKey={`${opening.status}:${entries.length}:${
-          last?.kind === 'exchange' ? last.state : ''
-        }`}
+        followKey={
+          last &&
+          `${entries.length}:${last.kind === 'exchange' ? last.state : ''}`
+        }
         label={t(`${key}.label`)}
         className="px-0"
       >
+        <VerdictCard
+          result={result}
+          policy={policyCheck(request, t)}
+          parsed={parsed}
+          notice={reviewChecks?.notice?.(language)}
+          onRetry={retryChecks}
+        />
+
         {notice && (
           <p className={cn(noteClassName, 'm-0 text-center')}>{notice}</p>
         )}
@@ -249,12 +275,21 @@ const Thread = ({ snapshot }: { snapshot: ReviewSnapshot }) => {
  *   way are dropped.
  * - It is kept in memory only, while the request is open.
  */
-export const ReviewChat = ({ request }: { request: RequestView }) => {
+export const ReviewChat = ({
+  request,
+  parsed,
+}: {
+  request: RequestView;
+  /** The request's data, as the wallet read it. */
+  parsed: ParsedSigningState;
+}) => {
   const snapshot = toReviewSnapshot(request);
 
   return (
     <Thread
       key={`${snapshot.requestId}:${snapshot.revision}:${snapshot.policyVersion}`}
+      request={request}
+      parsed={parsed}
       snapshot={snapshot}
     />
   );

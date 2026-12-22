@@ -4784,6 +4784,50 @@
       "review": {
         "label": "Unterhaltung zu dieser Anfrage",
         "reviewing": "Anfrage wird geprüft…",
+        "verdictLabel": "Prüfergebnis",
+        "verdict": {
+          "ok": "Kein Risiko gefunden",
+          "warn": "Zu beachten: {{count}}",
+          "danger": "Gefahr: nicht signieren",
+          "unknown": "Nicht vollständig geprüft"
+        },
+        "checkCount": "Prüfungen: {{count}}",
+        "level": {
+          "ok": "Bestanden",
+          "warn": "Beachten",
+          "danger": "Gefahr",
+          "unknown": "Nicht prüfbar"
+        },
+        "check": {
+          "website": "Website",
+          "contract": "Vertrag",
+          "assets": "Assets",
+          "minimum": "Minimum",
+          "allowance": "Freigabe",
+          "recipient": "Empfänger",
+          "amount": "Betrag",
+          "network": "Netzwerk",
+          "spender": "Berechtigter",
+          "lasts": "Gültigkeit",
+          "kind": "Art",
+          "deadline": "Frist",
+          "text": "Text",
+          "policy": "Wallet-Regeln"
+        },
+        "policyClear": "Keine Signaturregel der Wallet spricht dagegen",
+        "unchecked": {
+          "unavailable": "Die Sicherheitsprüfungen sind noch nicht verfügbar. Prüfe die Details links selbst.",
+          "unreadable": "Diese Anfrage konnte nicht gelesen werden und wurde daher nicht geprüft. Prüfe die Details links selbst.",
+          "failed": "Die Sicherheitsprüfungen wurden nicht abgeschlossen."
+        },
+        "basis": {
+          "simulated": "Grundlage: Rohdaten der Anfrage und ihr simuliertes Ergebnis",
+          "transaction": "Grundlage: Rohdaten der Anfrage",
+          "typedData": "Grundlage: die vollständigen strukturierten Daten",
+          "message": "Grundlage: der vollständige Text und die anfragende Website"
+        },
+        "view": "Anzeigen",
+        "hide": "Ausblenden",
         "thinking": "Denkt nach…",
         "openFailed": "Die Prüfung konnte nicht geladen werden.",
         "failed": "Es kam keine Antwort zurück.",

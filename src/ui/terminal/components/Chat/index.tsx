@@ -19,24 +19,26 @@ export const ChatLog = ({
 }: {
   /** False while the conversation is hidden. Showing it goes to the end. */
   active?: boolean;
-  /** Changes when a message is added at the end. */
-  followKey: string | number;
+  /**
+   * Changes when a message is added at the end. While it is not set there is
+   * nothing to follow, and the list opens at its start.
+   */
+  followKey?: string | number;
   label: string;
   className?: string;
   children: React.ReactNode;
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const atEndRef = useRef(true);
+  const shownRef = useRef(false);
 
   useLayoutEffect(() => {
     const log = ref.current;
-    if (log && active) log.scrollTop = log.scrollHeight;
-  }, [active]);
-
-  useLayoutEffect(() => {
-    const log = ref.current;
-    if (log && atEndRef.current) log.scrollTop = log.scrollHeight;
-  }, [followKey]);
+    if (!log || followKey === undefined) return;
+    const opened = active && !shownRef.current;
+    shownRef.current = active;
+    if (opened || atEndRef.current) log.scrollTop = log.scrollHeight;
+  }, [active, followKey]);
 
   return (
     <div

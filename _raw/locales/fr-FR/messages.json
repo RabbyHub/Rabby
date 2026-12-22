@@ -5132,6 +5132,50 @@
       "review": {
         "label": "Conversation sur cette demande",
         "reviewing": "Analyse de cette demande…",
+        "verdictLabel": "Résultat de l'analyse",
+        "verdict": {
+          "ok": "Aucun risque trouvé",
+          "warn": "Points à surveiller : {{count}}",
+          "danger": "Danger : ne signez pas",
+          "unknown": "Vérification incomplète"
+        },
+        "checkCount": "Vérifications : {{count}}",
+        "level": {
+          "ok": "Validé",
+          "warn": "Attention",
+          "danger": "Danger",
+          "unknown": "Vérification impossible"
+        },
+        "check": {
+          "website": "Site web",
+          "contract": "Contrat",
+          "assets": "Actifs",
+          "minimum": "Minimum",
+          "allowance": "Autorisation",
+          "recipient": "Destinataire",
+          "amount": "Montant",
+          "network": "Réseau",
+          "spender": "Autorisé",
+          "lasts": "Durée",
+          "kind": "Type",
+          "deadline": "Échéance",
+          "text": "Texte",
+          "policy": "Règles du portefeuille"
+        },
+        "policyClear": "Aucune règle de signature du portefeuille ne s'y oppose",
+        "unchecked": {
+          "unavailable": "Les vérifications de sécurité ne sont pas encore disponibles. Vérifiez vous-même les détails à gauche.",
+          "unreadable": "Cette demande n'a pas pu être lue et n'a donc pas été vérifiée. Vérifiez vous-même les détails à gauche.",
+          "failed": "Les vérifications de sécurité n'ont pas abouti."
+        },
+        "basis": {
+          "simulated": "D'après les données brutes de la demande et son résultat simulé",
+          "transaction": "D'après les données brutes de la demande",
+          "typedData": "D'après les données structurées complètes",
+          "message": "D'après le texte complet et le site web demandeur"
+        },
+        "view": "Afficher",
+        "hide": "Masquer",
         "thinking": "Réflexion…",
         "openFailed": "L'analyse n'a pas pu être chargée.",
         "failed": "Aucune réponse n'est arrivée.",

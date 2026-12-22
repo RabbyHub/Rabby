@@ -3,7 +3,7 @@ import type {
   ReviewSnapshot,
   ReviewTransport,
 } from '../review/reviewTransport';
-import { isZh, later, say } from './shared';
+import { hostOf, isZh, later, say } from './shared';
 import type { Text } from './shared';
 
 // A stand-in for the review service, to try the conversation before a real
@@ -47,14 +47,6 @@ const walletWord = (
     lng: isZh(language) ? language : 'en',
     defaultValue: code,
   }) || code;
-
-const hostOf = (origin: string) => {
-  try {
-    return new URL(origin).host || origin;
-  } catch {
-    return origin;
-  }
-};
 
 const isPending = ({ status }: ReviewSnapshot) =>
   status === 'queued' ||

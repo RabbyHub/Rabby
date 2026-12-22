@@ -4786,6 +4786,50 @@
       "review": {
         "label": "Conversa sobre esta solicitação",
         "reviewing": "Analisando esta solicitação…",
+        "verdictLabel": "Resultado da análise",
+        "verdict": {
+          "ok": "Nenhum risco encontrado",
+          "warn": "Pontos de atenção: {{count}}",
+          "danger": "Perigo: não assine",
+          "unknown": "Verificação incompleta"
+        },
+        "checkCount": "Verificações: {{count}}",
+        "level": {
+          "ok": "Aprovado",
+          "warn": "Atenção",
+          "danger": "Perigo",
+          "unknown": "Não foi possível verificar"
+        },
+        "check": {
+          "website": "Site",
+          "contract": "Contrato",
+          "assets": "Ativos",
+          "minimum": "Mínimo",
+          "allowance": "Autorização",
+          "recipient": "Destinatário",
+          "amount": "Valor",
+          "network": "Rede",
+          "spender": "Autorizado",
+          "lasts": "Validade",
+          "kind": "Tipo",
+          "deadline": "Prazo",
+          "text": "Texto",
+          "policy": "Regras da carteira"
+        },
+        "policyClear": "Nenhuma regra de assinatura da carteira é contra",
+        "unchecked": {
+          "unavailable": "As verificações de segurança ainda não estão disponíveis. Verifique você mesmo os detalhes à esquerda.",
+          "unreadable": "Não foi possível ler esta solicitação, por isso ela não foi verificada. Verifique você mesmo os detalhes à esquerda.",
+          "failed": "As verificações de segurança não foram concluídas."
+        },
+        "basis": {
+          "simulated": "Com base nos dados brutos da solicitação e no resultado simulado",
+          "transaction": "Com base nos dados brutos da solicitação",
+          "typedData": "Com base nos dados estruturados completos",
+          "message": "Com base no texto completo e no site que fez a solicitação"
+        },
+        "view": "Ver",
+        "hide": "Ocultar",
         "thinking": "Pensando…",
         "openFailed": "Não foi possível carregar a análise.",
         "failed": "Nenhuma resposta chegou.",

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { TerminalSigningRequestView as RequestView } from '@/background/service/terminalSigning';
 import { ReviewChat } from '@/ui/terminal/review/ReviewChat';
+import { policyCheck, verdictOf } from '@/ui/terminal/review/reviewChecks';
 import {
   reviewTransport,
   toReviewSnapshot,
@@ -74,6 +75,19 @@ test('the review is told what the wallet shows of a request and nothing to decid
   ]);
 });
 
+test('only a review that ran in full, with nothing found, is a pass', () => {
+  const t = (key: string) => key;
+  const passed = { id: 'website', level: 'ok', result: '' } as const;
+  expect(verdictOf([passed], true)).toBe('ok');
+  expect(verdictOf([passed], false)).toBe('unknown');
+  expect(verdictOf([passed, { ...passed, level: 'unknown' }], true)).toBe(
+    'unknown'
+  );
+  // The wallet's own policy counts, whatever the other checks found.
+  const denied = policyCheck(request({ policyDecision: 'deny' }), t)!;
+  expect(verdictOf([passed, denied], true)).toBe('danger');
+});
+
 test('an answer for a request that changed since is dropped, and a revision starts over', async () => {
   const answers: ((answer: string) => void)[] = [];
   (reviewTransport.open as jest.Mock).mockImplementation(
@@ -101,7 +115,10 @@ test('an answer for a request that changed since is dropped, and a revision star
         createElement(
           QueryClientProvider,
           { client },
-          createElement(ReviewChat, { request: view })
+          createElement(ReviewChat, {
+            request: view,
+            parsed: { status: 'fallback' },
+          })
         )
       )
     );

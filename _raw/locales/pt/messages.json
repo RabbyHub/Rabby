@@ -4781,6 +4781,50 @@
       "review": {
         "label": "Conversa sobre este pedido",
         "reviewing": "A analisar este pedido…",
+        "verdictLabel": "Resultado da análise",
+        "verdict": {
+          "ok": "Nenhum risco encontrado",
+          "warn": "Pontos a ter em atenção: {{count}}",
+          "danger": "Perigo: não assine",
+          "unknown": "Verificação incompleta"
+        },
+        "checkCount": "Verificações: {{count}}",
+        "level": {
+          "ok": "Aprovado",
+          "warn": "Atenção",
+          "danger": "Perigo",
+          "unknown": "Não foi possível verificar"
+        },
+        "check": {
+          "website": "Site",
+          "contract": "Contrato",
+          "assets": "Ativos",
+          "minimum": "Mínimo",
+          "allowance": "Autorização",
+          "recipient": "Destinatário",
+          "amount": "Montante",
+          "network": "Rede",
+          "spender": "Autorizado",
+          "lasts": "Validade",
+          "kind": "Tipo",
+          "deadline": "Prazo",
+          "text": "Texto",
+          "policy": "Regras da carteira"
+        },
+        "policyClear": "Nenhuma regra de assinatura da carteira se opõe",
+        "unchecked": {
+          "unavailable": "As verificações de segurança ainda não estão disponíveis. Verifique você mesmo os detalhes à esquerda.",
+          "unreadable": "Não foi possível ler este pedido, por isso não foi verificado. Verifique você mesmo os detalhes à esquerda.",
+          "failed": "As verificações de segurança não terminaram."
+        },
+        "basis": {
+          "simulated": "Com base nos dados em bruto do pedido e no resultado simulado",
+          "transaction": "Com base nos dados em bruto do pedido",
+          "typedData": "Com base nos dados estruturados completos",
+          "message": "Com base no texto completo e no site que fez o pedido"
+        },
+        "view": "Ver",
+        "hide": "Ocultar",
         "thinking": "A pensar…",
         "openFailed": "Não foi possível carregar a análise.",
         "failed": "Não chegou nenhuma resposta.",

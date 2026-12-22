@@ -4858,7 +4858,7 @@
           "software": "Software wallet",
           "hardware": "Hardware wallet",
           "revision": "Revision",
-          "ai": "AI Security Review",
+          "ai": "Security review",
           "aiPlaceholder": "AI review is not available yet. No AI analysis has been performed.",
           "simulation": "Simulation only. Confirming will not create a signature.",
           "hardwareUnavailable": "Hardware wallet signing is not enabled in Secure Terminal yet.",
@@ -4984,6 +4984,50 @@
       "review": {
         "label": "Conversation about this request",
         "reviewing": "Reviewing this request…",
+        "verdictLabel": "Review result",
+        "verdict": {
+          "ok": "No risk found",
+          "warn": "Things to watch: {{count}}",
+          "danger": "Danger: do not sign",
+          "unknown": "Not fully checked"
+        },
+        "checkCount": "Checks: {{count}}",
+        "level": {
+          "ok": "Passed",
+          "warn": "Watch",
+          "danger": "Danger",
+          "unknown": "Could not check"
+        },
+        "check": {
+          "website": "Website",
+          "contract": "Contract",
+          "assets": "Assets",
+          "minimum": "Minimum",
+          "allowance": "Allowance",
+          "recipient": "Recipient",
+          "amount": "Amount",
+          "network": "Network",
+          "spender": "Spender",
+          "lasts": "Lasts",
+          "kind": "Kind",
+          "deadline": "Deadline",
+          "text": "Text",
+          "policy": "Wallet policy"
+        },
+        "policyClear": "No signing rule of the wallet is against it",
+        "unchecked": {
+          "unavailable": "The security checks are not available yet. Check the details on the left yourself.",
+          "unreadable": "This request could not be read, so it was not checked. Check the details on the left yourself.",
+          "failed": "The security checks did not finish."
+        },
+        "basis": {
+          "simulated": "Based on the request's raw data and its simulated result",
+          "transaction": "Based on the request's raw data",
+          "typedData": "Based on the typed data in full",
+          "message": "Based on the full text and the website that asked"
+        },
+        "view": "View",
+        "hide": "Hide",
         "thinking": "Thinking…",
         "openFailed": "The review couldn't be loaded.",
         "failed": "No answer came back.",

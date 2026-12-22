@@ -4781,6 +4781,50 @@
       "review": {
         "label": "Percakapan tentang permintaan ini",
         "reviewing": "Meninjau permintaan ini…",
+        "verdictLabel": "Hasil tinjauan",
+        "verdict": {
+          "ok": "Tidak ditemukan risiko",
+          "warn": "Hal yang perlu diperhatikan: {{count}}",
+          "danger": "Bahaya: jangan tanda tangani",
+          "unknown": "Belum diperiksa sepenuhnya"
+        },
+        "checkCount": "Pemeriksaan: {{count}}",
+        "level": {
+          "ok": "Lolos",
+          "warn": "Perhatikan",
+          "danger": "Bahaya",
+          "unknown": "Tidak dapat diperiksa"
+        },
+        "check": {
+          "website": "Situs web",
+          "contract": "Kontrak",
+          "assets": "Aset",
+          "minimum": "Minimum",
+          "allowance": "Izin",
+          "recipient": "Penerima",
+          "amount": "Jumlah",
+          "network": "Jaringan",
+          "spender": "Pihak berizin",
+          "lasts": "Masa berlaku",
+          "kind": "Jenis",
+          "deadline": "Batas waktu",
+          "text": "Teks",
+          "policy": "Aturan dompet"
+        },
+        "policyClear": "Tidak ada aturan tanda tangan dompet yang menolaknya",
+        "unchecked": {
+          "unavailable": "Pemeriksaan keamanan belum tersedia. Periksa sendiri detail di sebelah kiri.",
+          "unreadable": "Permintaan ini tidak dapat dibaca sehingga tidak diperiksa. Periksa sendiri detail di sebelah kiri.",
+          "failed": "Pemeriksaan keamanan tidak selesai."
+        },
+        "basis": {
+          "simulated": "Berdasarkan data mentah permintaan dan hasil simulasinya",
+          "transaction": "Berdasarkan data mentah permintaan",
+          "typedData": "Berdasarkan data terstruktur lengkap",
+          "message": "Berdasarkan teks lengkap dan situs web yang meminta"
+        },
+        "view": "Lihat",
+        "hide": "Sembunyikan",
         "thinking": "Berpikir…",
         "openFailed": "Tinjauan tidak dapat dimuat.",
         "failed": "Tidak ada jawaban yang diterima.",

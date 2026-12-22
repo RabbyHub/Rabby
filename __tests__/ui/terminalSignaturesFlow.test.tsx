@@ -250,7 +250,7 @@ test.each(['confirm', 'reject'] as const)(
     );
     expect(article.classList.contains('col-span-4')).toBe(true);
     expect(aside.classList.contains('col-span-8')).toBe(true);
-    expect(aside.textContent).toContain('AI Security Review');
+    expect(aside.textContent).toContain('Security review');
     expect(article.textContent).toContain(
       'Simulation only. Confirming will not create a signature.'
     );

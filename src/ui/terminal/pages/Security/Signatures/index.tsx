@@ -9,6 +9,7 @@ import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
 import { AllowlistDrawer } from './AllowlistDrawer';
 import { ParsedActionPanel } from './actions/ParsedActionPanel';
+import { useParsedSigningAction } from './actions/useParsedSigningAction';
 
 const key = 'page.terminal.security.signaturesPage';
 const card =
@@ -133,6 +134,8 @@ const Review = ({
   onDecision: (decision: 'confirm' | 'reject') => void;
 }) => {
   const { t } = useTranslation();
+  // Read once, for the details on the left and the review on the right.
+  const parsed = useParsedSigningAction(request);
   const canDecide =
     request.status === 'awaitingApproval' &&
     request.activeApproval?.approvalComponent === 'TerminalReview';
@@ -170,7 +173,7 @@ const Review = ({
               </span>
             </div>
 
-            <ParsedActionPanel request={request} />
+            <ParsedActionPanel request={request} parsed={parsed} />
           </div>
 
           <footer className="flex flex-col gap-12 border-t border-solid border-term-line bg-term-card-bg-large p-16">
@@ -261,7 +264,7 @@ const Review = ({
               {t(`${key}.ai`)}
             </h3>
           </header>
-          <ReviewChat request={request} />
+          <ReviewChat request={request} parsed={parsed} />
         </aside>
       </div>
     </div>

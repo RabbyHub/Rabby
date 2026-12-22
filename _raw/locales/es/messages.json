@@ -4784,6 +4784,50 @@
       "review": {
         "label": "Conversación sobre esta solicitud",
         "reviewing": "Revisando esta solicitud…",
+        "verdictLabel": "Resultado de la revisión",
+        "verdict": {
+          "ok": "No se encontraron riesgos",
+          "warn": "Puntos a vigilar: {{count}}",
+          "danger": "Peligro: no firmes",
+          "unknown": "Revisión incompleta"
+        },
+        "checkCount": "Comprobaciones: {{count}}",
+        "level": {
+          "ok": "Correcto",
+          "warn": "Atención",
+          "danger": "Peligro",
+          "unknown": "No se pudo comprobar"
+        },
+        "check": {
+          "website": "Sitio web",
+          "contract": "Contrato",
+          "assets": "Activos",
+          "minimum": "Mínimo",
+          "allowance": "Permiso",
+          "recipient": "Destinatario",
+          "amount": "Importe",
+          "network": "Red",
+          "spender": "Autorizado",
+          "lasts": "Vigencia",
+          "kind": "Tipo",
+          "deadline": "Fecha límite",
+          "text": "Texto",
+          "policy": "Reglas de la billetera"
+        },
+        "policyClear": "Ninguna regla de firma de la billetera lo impide",
+        "unchecked": {
+          "unavailable": "Las comprobaciones de seguridad aún no están disponibles. Revisa tú mismo los detalles de la izquierda.",
+          "unreadable": "No se pudo leer esta solicitud, así que no se comprobó. Revisa tú mismo los detalles de la izquierda.",
+          "failed": "Las comprobaciones de seguridad no terminaron."
+        },
+        "basis": {
+          "simulated": "Según los datos sin procesar de la solicitud y su resultado simulado",
+          "transaction": "Según los datos sin procesar de la solicitud",
+          "typedData": "Según los datos estructurados completos",
+          "message": "Según el texto completo y el sitio web que lo pide"
+        },
+        "view": "Ver",
+        "hide": "Ocultar",
         "thinking": "Pensando…",
         "openFailed": "No se pudo cargar la revisión.",
         "failed": "No llegó ninguna respuesta.",

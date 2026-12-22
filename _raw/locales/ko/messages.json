@@ -4781,6 +4781,50 @@
       "review": {
         "label": "이 요청에 대한 대화",
         "reviewing": "이 요청을 검토하는 중…",
+        "verdictLabel": "검토 결과",
+        "verdict": {
+          "ok": "발견된 위험 없음",
+          "warn": "주의할 항목: {{count}}개",
+          "danger": "위험: 서명하지 마세요",
+          "unknown": "검사가 완료되지 않음"
+        },
+        "checkCount": "검사 {{count}}개",
+        "level": {
+          "ok": "통과",
+          "warn": "주의",
+          "danger": "위험",
+          "unknown": "검사할 수 없음"
+        },
+        "check": {
+          "website": "웹사이트",
+          "contract": "컨트랙트",
+          "assets": "자산 변동",
+          "minimum": "최소 수령량",
+          "allowance": "승인 한도",
+          "recipient": "받는 주소",
+          "amount": "금액",
+          "network": "네트워크",
+          "spender": "승인 대상",
+          "lasts": "유효 기간",
+          "kind": "유형",
+          "deadline": "마감 시간",
+          "text": "텍스트",
+          "policy": "지갑 규칙"
+        },
+        "policyClear": "지갑의 서명 규칙에 걸리는 항목이 없습니다",
+        "unchecked": {
+          "unavailable": "보안 검사를 아직 사용할 수 없습니다. 왼쪽의 세부 정보를 직접 확인하세요.",
+          "unreadable": "이 요청을 읽을 수 없어 검사하지 않았습니다. 왼쪽의 세부 정보를 직접 확인하세요.",
+          "failed": "보안 검사가 완료되지 않았습니다."
+        },
+        "basis": {
+          "simulated": "근거: 요청의 원본 데이터와 시뮬레이션 결과",
+          "transaction": "근거: 요청의 원본 데이터",
+          "typedData": "근거: 구조화된 데이터 전체",
+          "message": "근거: 서명할 전체 텍스트와 요청한 웹사이트"
+        },
+        "view": "보기",
+        "hide": "숨기기",
         "thinking": "생각하는 중…",
         "openFailed": "검토 내용을 불러오지 못했습니다.",
         "failed": "답변을 받지 못했습니다.",

@@ -16,14 +16,7 @@ import {
   TypedDataActionCards,
   TypedDataActionItem,
 } from '@/ui/terminal/pages/Security/Signatures/actions/TypedDataActionCards';
-import { useParsedSigningAction } from '@/ui/terminal/pages/Security/Signatures/actions/useParsedSigningAction';
 
-jest.mock(
-  '@/ui/terminal/pages/Security/Signatures/actions/useParsedSigningAction',
-  () => ({
-    useParsedSigningAction: jest.fn(),
-  })
-);
 jest.mock('@/i18n', () => {
   const messages = jest.requireActual('../../_raw/locales/en/messages.json');
   return {
@@ -661,12 +654,13 @@ describe('ParsedActionPanel', () => {
         signingKind,
         summary: { description },
       } as TerminalSigningRequestView;
-      const parse = jest.mocked(useParsedSigningAction);
-      parse.mockReturnValue({ status: 'loading' });
-      render(<ParsedActionPanel request={request} />);
+      render(
+        <ParsedActionPanel request={request} parsed={{ status: 'loading' }} />
+      );
       expect(container.textContent).toBe('Parsing signature request…');
-      parse.mockReturnValue({ status: 'fallback' });
-      render(<ParsedActionPanel request={request} />);
+      render(
+        <ParsedActionPanel request={request} parsed={{ status: 'fallback' }} />
+      );
       expect(container.querySelector('dl')?.textContent).toContain(spender);
       expect(
         Array.from(container.querySelectorAll('dt'), (el) => el.textContent)

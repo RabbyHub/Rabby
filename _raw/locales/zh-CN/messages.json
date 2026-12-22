@@ -4831,6 +4831,50 @@
       "review": {
         "label": "关于这笔请求的对话",
         "reviewing": "正在审查这笔请求…",
+        "verdictLabel": "审查结论",
+        "verdict": {
+          "ok": "未发现风险",
+          "warn": "{{count}} 项要注意",
+          "danger": "危险：不建议签名",
+          "unknown": "未能完成检查"
+        },
+        "checkCount": "查了 {{count}} 项",
+        "level": {
+          "ok": "通过",
+          "warn": "注意",
+          "danger": "危险",
+          "unknown": "未能检查"
+        },
+        "check": {
+          "website": "网站",
+          "contract": "交互合约",
+          "assets": "资产变化",
+          "minimum": "最少收到",
+          "allowance": "授权额度",
+          "recipient": "收款地址",
+          "amount": "金额",
+          "network": "网络",
+          "spender": "被授权地址",
+          "lasts": "有效期",
+          "kind": "签名类型",
+          "deadline": "截止时间",
+          "text": "内容",
+          "policy": "钱包策略"
+        },
+        "policyClear": "没有触发钱包的签名规则",
+        "unchecked": {
+          "unavailable": "安全检查暂不可用，请自行核对左侧的详情。",
+          "unreadable": "无法读取这笔请求，因此没有检查。请自行核对左侧的详情。",
+          "failed": "安全检查没有完成。"
+        },
+        "basis": {
+          "simulated": "依据：这笔请求的原始数据和模拟结果",
+          "transaction": "依据：这笔请求的原始数据",
+          "typedData": "依据：完整的结构化数据",
+          "message": "依据：要签的全文和发起请求的网站"
+        },
+        "view": "查看",
+        "hide": "收起",
         "thinking": "正在思考…",
         "openFailed": "审查内容加载失败。",
         "failed": "没有收到回答。",

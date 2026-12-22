@@ -4781,6 +4781,50 @@
       "review": {
         "label": "Cuộc trò chuyện về yêu cầu này",
         "reviewing": "Đang xem xét yêu cầu này…",
+        "verdictLabel": "Kết quả đánh giá",
+        "verdict": {
+          "ok": "Không phát hiện rủi ro",
+          "warn": "Điểm cần chú ý: {{count}}",
+          "danger": "Nguy hiểm: đừng ký",
+          "unknown": "Chưa kiểm tra đầy đủ"
+        },
+        "checkCount": "Đã kiểm tra: {{count}}",
+        "level": {
+          "ok": "Đạt",
+          "warn": "Chú ý",
+          "danger": "Nguy hiểm",
+          "unknown": "Không thể kiểm tra"
+        },
+        "check": {
+          "website": "Trang web",
+          "contract": "Hợp đồng",
+          "assets": "Tài sản",
+          "minimum": "Tối thiểu",
+          "allowance": "Hạn mức",
+          "recipient": "Người nhận",
+          "amount": "Số tiền",
+          "network": "Mạng",
+          "spender": "Bên được cấp",
+          "lasts": "Hiệu lực",
+          "kind": "Loại",
+          "deadline": "Hạn chót",
+          "text": "Nội dung",
+          "policy": "Quy tắc ví"
+        },
+        "policyClear": "Không có quy tắc ký nào của ví phản đối",
+        "unchecked": {
+          "unavailable": "Chưa có kiểm tra bảo mật. Hãy tự kiểm tra chi tiết ở bên trái.",
+          "unreadable": "Không đọc được yêu cầu này nên chưa kiểm tra. Hãy tự kiểm tra chi tiết ở bên trái.",
+          "failed": "Kiểm tra bảo mật chưa hoàn tất."
+        },
+        "basis": {
+          "simulated": "Dựa trên dữ liệu gốc của yêu cầu và kết quả mô phỏng",
+          "transaction": "Dựa trên dữ liệu gốc của yêu cầu",
+          "typedData": "Dựa trên toàn bộ dữ liệu có cấu trúc",
+          "message": "Dựa trên toàn bộ văn bản và trang web gửi yêu cầu"
+        },
+        "view": "Xem",
+        "hide": "Ẩn",
         "thinking": "Đang suy nghĩ…",
         "openFailed": "Không thể tải nội dung đánh giá.",
         "failed": "Không nhận được câu trả lời.",

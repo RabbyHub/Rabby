@@ -4784,6 +4784,50 @@
       "review": {
         "label": "このリクエストについての会話",
         "reviewing": "このリクエストを確認中…",
+        "verdictLabel": "レビュー結果",
+        "verdict": {
+          "ok": "リスクは見つかりませんでした",
+          "warn": "注意点：{{count}} 件",
+          "danger": "危険：署名しないでください",
+          "unknown": "チェックが完了していません"
+        },
+        "checkCount": "チェック：{{count}} 件",
+        "level": {
+          "ok": "問題なし",
+          "warn": "注意",
+          "danger": "危険",
+          "unknown": "チェック不可"
+        },
+        "check": {
+          "website": "ウェブサイト",
+          "contract": "コントラクト",
+          "assets": "資産の変動",
+          "minimum": "最小受取量",
+          "allowance": "承認額",
+          "recipient": "受取人",
+          "amount": "金額",
+          "network": "ネットワーク",
+          "spender": "承認先",
+          "lasts": "有効期間",
+          "kind": "種類",
+          "deadline": "期限",
+          "text": "テキスト",
+          "policy": "ウォレットのルール"
+        },
+        "policyClear": "ウォレットの署名ルールに抵触していません",
+        "unchecked": {
+          "unavailable": "セキュリティチェックはまだ利用できません。左側の詳細をご自身で確認してください。",
+          "unreadable": "このリクエストを読み取れなかったため、チェックしていません。左側の詳細をご自身で確認してください。",
+          "failed": "セキュリティチェックが完了しませんでした。"
+        },
+        "basis": {
+          "simulated": "根拠：リクエストの生データとシミュレーション結果",
+          "transaction": "根拠：リクエストの生データ",
+          "typedData": "根拠：構造化データの全内容",
+          "message": "根拠：署名するテキスト全文と要求元のウェブサイト"
+        },
+        "view": "表示",
+        "hide": "非表示",
         "thinking": "考え中…",
         "openFailed": "レビューを読み込めませんでした。",
         "failed": "回答が返ってきませんでした。",
