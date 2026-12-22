@@ -31,10 +31,26 @@ function classifyStatus(
   return 'cancelled';
 }
 
-function formatHost(origin: string): string {
+function formatModuleName(slug: string): string {
+  return slug
+    .split(/[-_]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+}
+
+function formatHost(origin: string, scope?: RequestView['scope']): string {
   if (origin.startsWith('rabby://terminal/')) {
-    const mod = origin.slice('rabby://terminal/'.length);
-    return mod ? `Rabby · ${mod}` : 'Rabby Terminal';
+    const mod = formatModuleName(origin.slice('rabby://terminal/'.length));
+    return mod ? `Rabby Secure Terminal · ${mod}` : 'Rabby Secure Terminal';
+  }
+  if (
+    scope === 'internal' &&
+    (origin === 'https://rabby.io' ||
+      origin.startsWith('chrome-extension://') ||
+      origin.startsWith('moz-extension://'))
+  ) {
+    return 'Rabby Popup';
   }
   try {
     return new URL(origin).host || origin;
@@ -195,7 +211,7 @@ const Review = ({
               {displayTitle}
             </h2>
             <p className="text-term-caption-1 font-normal text-term-text-foot">
-              {formatHost(request.origin)} · {t(`${key}.chain`)}{' '}
+              {formatHost(request.origin, request.scope)} · {t(`${key}.chain`)}{' '}
               {request.chainId} ·{' '}
               <AccountDisplayName
                 address={request.accountRef}
@@ -226,7 +242,9 @@ const Review = ({
           <div className="flex flex-col gap-12 p-16">
             <div className="flex items-center justify-center rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-12">
               <span className="truncate text-term-body-16 font-bold text-term-title-1">
-                {request.origin}
+                {request.scope === 'internal'
+                  ? formatHost(request.origin, request.scope)
+                  : request.origin}
               </span>
             </div>
 
@@ -650,7 +668,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
                       request.summary.title}
                   </div>
                   <div className="truncate text-term-caption-1 font-normal text-term-text-foot">
-                    {formatHost(request.origin)}
+                    {formatHost(request.origin, request.scope)}
                   </div>
                 </div>
               </div>

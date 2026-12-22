@@ -15,6 +15,19 @@ const key = 'page.terminal.signatures';
 const formatShortAddress = (address: string) =>
   address.length > 12 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address;
 
+const formatInternalOrigin = (origin: string) => {
+  if (origin.startsWith('rabby://terminal/')) {
+    const mod = origin
+      .slice('rabby://terminal/'.length)
+      .split(/[-_]+/)
+      .filter(Boolean)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' ');
+    return mod ? `Rabby Secure Terminal · ${mod}` : 'Rabby Secure Terminal';
+  }
+  return origin;
+};
+
 function findActiveInternalRequest(
   list: TerminalSigningRequestView[]
 ): TerminalSigningRequestView | undefined {
@@ -146,8 +159,8 @@ export function InternalSigningDialog() {
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="flex min-h-0 flex-1 flex-col gap-12 overflow-y-auto p-16">
           <div className="flex items-center justify-between gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-8">
-            <span className="truncate font-mono text-term-caption-2 font-medium text-term-title-1">
-              {request.origin}
+            <span className="truncate text-term-caption-2 font-medium text-term-title-1">
+              {formatInternalOrigin(request.origin)}
             </span>
             <span className="shrink-0 text-term-caption-1 text-term-text-foot">
               {t(`${key}.chain`)} {request.chainId}
