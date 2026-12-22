@@ -4885,6 +4885,7 @@
     "Nonce": "Nonce",
     "notSupportTesntnet": "カスタムネットワークには対応していません。",
     "tryAgain": "再試行してください",
+    "reopenRabbyAfterContextLoss": "このウィンドウは Rabby との接続が切れました。ウィンドウを閉じて、Rabby を開き直してください。",
     "appDescription": "EthereumとEVMのための定番ウォレット",
     "collapse": "折りたたむ",
     "Yes": "はい",

@@ -10,6 +10,7 @@ import { useImportMnemonicsStore } from '@/ui/state/importMnemonics';
 import { useTranslation } from 'react-i18next';
 import { useMemoizedFn } from 'ahooks';
 import { getAccountInfoLoader } from './accountInfo';
+import { isExpectedDeviceImportError } from './importErrors';
 
 export const sleep = (ms: number) =>
   new Promise((resolve) => setTimeout(resolve, ms));
@@ -155,7 +156,9 @@ const useTaskQueue = ({ keyring }) => {
         return;
       }
       console.error(e);
-      Sentry.captureException(e);
+      if (!isExpectedDeviceImportError(e)) {
+        Sentry.captureException(e);
+      }
       // A seed phrase has no device to reconnect, so the hardware wording
       // misleads; surface the real reason (e.g. an expired import session).
       const content =

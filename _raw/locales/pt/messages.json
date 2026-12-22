@@ -4878,6 +4878,7 @@
     "Deleted": "Eliminado",
     "Clear": "Limpar",
     "tryAgain": "Tente Novamente",
+    "reopenRabbyAfterContextLoss": "Esta janela perdeu a ligação ao Rabby. Feche-a e abra o Rabby novamente.",
     "closeButton": "Fechar",
     "addButton": "Adicionar",
     "nonce": "nonce",

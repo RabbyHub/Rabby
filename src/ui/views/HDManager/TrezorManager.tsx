@@ -8,6 +8,7 @@ import {
 import { HDPathType } from './HDPathTypeButton';
 import { MainContainer } from './MainContainer';
 import { HDManagerStateContext, sleep } from './utils';
+import { isExpectedTrezorImportError } from './importErrors';
 import { ReactComponent as RcSettingSVG } from 'ui/assets/setting-outline-cc.svg';
 import useModal from 'antd/es/modal/useModal';
 import * as Sentry from '@sentry/browser';
@@ -103,7 +104,9 @@ export const TrezorManager: React.FC<Props> = ({ HDName = 'Trezor' }) => {
     } else {
       setPreventLoading(true);
       console.error(fetchCurrentAccountsRetry.error);
-      Sentry.captureException(`TrezorManager: ${errMessage}`);
+      if (!isExpectedTrezorImportError(errMessage)) {
+        Sentry.captureException(`TrezorManager: ${errMessage}`);
+      }
 
       modal.error({
         content: t('page.newAddress.hd.trezor.message.disconnected', [HDName]),

@@ -32,6 +32,7 @@
     "nonce": "nonce",
     "Nonce": "Nonce",
     "tryAgain": "再试一次",
+    "reopenRabbyAfterContextLoss": "此窗口已与 Rabby 断开连接。请关闭此窗口，然后重新打开 Rabby。",
     "notSupportTesntnet": "不支持自定义网络",
     "appDescription": "你首选的以太坊和 EVM 钱包",
     "collapse": "折叠",

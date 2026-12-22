@@ -4887,6 +4887,7 @@
     "Done": "Concluído",
     "notSupportTesntnet": "Não é compatível com rede personalizada",
     "tryAgain": "Tente Novamente",
+    "reopenRabbyAfterContextLoss": "Esta janela perdeu a conexão com o Rabby. Feche-a e abra o Rabby novamente.",
     "Nonce": "Nonce",
     "appDescription": "Sua carteira de referência para Ethereum e EVM",
     "collapse": "Recolher",
