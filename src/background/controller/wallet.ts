@@ -52,7 +52,10 @@ import {
   mergeTerminalAndPopupRequests,
 } from 'background/service/terminalSigning/popupHistoryAdapter';
 import { popupHandoffBridge } from 'background/service/terminalSigning/popupHandoffBridge';
-import type { TerminalApprovalRef } from 'background/service/terminalSigning';
+import type {
+  TerminalApprovalRef,
+  TerminalDecideOptions,
+} from 'background/service/terminalSigning';
 import {
   clearWalletConnectTransportError,
   getWalletConnectTransportErrorCode,
@@ -6791,8 +6794,9 @@ export class WalletController extends BaseController {
       ?.displayPayload;
   decideTerminalSigningRequest = (
     ref: TerminalApprovalRef,
-    decision: 'confirm' | 'reject'
-  ) => terminalSigningService.decideApproval(ref, decision);
+    decision: 'confirm' | 'reject',
+    options?: TerminalDecideOptions
+  ) => terminalSigningService.decideApproval(ref, decision, options);
   claimTerminalSigningHandoff = (handoffId: string) =>
     terminalSigningService.claimHandoff(handoffId);
   cancelTerminalSigningRequest = (requestId: string) =>

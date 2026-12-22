@@ -1,13 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
-import type { TerminalSigningRequestView as RequestView } from '@/background/service/terminalSigning';
+import type {
+  TerminalDecideOptions,
+  TerminalSigningRequestView as RequestView,
+} from '@/background/service/terminalSigning';
 import eventBus from '@/eventBus';
 import { useContactAlias } from '@/ui/state/contactBook';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
 import { ParsedActionPanel } from './actions/ParsedActionPanel';
 import { useResolvedActionTitles } from './actions/useParsedSigningAction';
+import {
+  TerminalGasSelector,
+  useTerminalGasState,
+} from './TerminalGasSelector';
 
 const key = 'page.terminal.security.signaturesPage';
 const card =
@@ -189,7 +196,10 @@ const Review = ({
   busy: boolean;
   pendingDecision?: 'confirm' | 'reject';
   onBack: () => void;
-  onDecision: (decision: 'confirm' | 'reject') => void;
+  onDecision: (
+    decision: 'confirm' | 'reject',
+    options?: TerminalDecideOptions
+  ) => void;
 }) => {
   const { t } = useTranslation();
   const resolvedTitles = useResolvedActionTitles([request]);
@@ -200,6 +210,9 @@ const Review = ({
   const canDecide =
     request.status === 'awaitingApproval' &&
     request.activeApproval?.approvalComponent === 'TerminalReview';
+  const showGasSelector =
+    canDecide && request.signingKind === 'eth_sendTransaction';
+  const gasState = useTerminalGasState(request, showGasSelector);
 
   return (
     <div className="flex flex-col gap-20 text-term-body-14 text-term-text-body">
@@ -252,6 +265,14 @@ const Review = ({
           </div>
 
           <footer className="flex flex-col gap-12 border-t border-solid border-term-line bg-term-card-bg-large p-16">
+            {showGasSelector && (
+              <TerminalGasSelector
+                key={request.requestId}
+                state={gasState}
+                disabled={busy}
+              />
+            )}
+
             <div className="flex items-center justify-between gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-8 text-term-caption-2">
               <span className="truncate font-bold text-term-title-1">
                 <AccountDisplayName
@@ -288,8 +309,17 @@ const Review = ({
                     <button
                       key={decision}
                       type="button"
-                      disabled={busy}
-                      onClick={() => onDecision(decision)}
+                      disabled={
+                        busy || (decision === 'confirm' && !gasState.valid)
+                      }
+                      onClick={() =>
+                        onDecision(
+                          decision,
+                          decision === 'confirm' && gasState.gasOverride
+                            ? { gasOverride: gasState.gasOverride }
+                            : undefined
+                        )
+                      }
                       className={cn(
                         'inline-flex cursor-pointer items-center justify-center gap-8 rounded-term-element py-10 font-bold disabled:cursor-not-allowed',
                         decision === 'confirm'
@@ -428,7 +458,10 @@ const RequestBrowser = ({ search }: { search: string }) => {
     };
   }, [wallet, navigate, handoffId, busy, refresh]);
 
-  const decide = async (decision: 'confirm' | 'reject') => {
+  const decide = async (
+    decision: 'confirm' | 'reject',
+    options?: TerminalDecideOptions
+  ) => {
     const selected = requests?.find((r) => r.requestId === selectedId);
     const ref = selected?.activeApproval;
     if (
@@ -442,7 +475,9 @@ const RequestBrowser = ({ search }: { search: string }) => {
     setPendingDecision(decision);
     setError(undefined);
     try {
-      const accepted = await wallet.decideTerminalSigningRequest(ref, decision);
+      const accepted = options
+        ? await wallet.decideTerminalSigningRequest(ref, decision, options)
+        : await wallet.decideTerminalSigningRequest(ref, decision);
       if (!accepted) setError('decisionFailed');
     } catch {
       setError('decisionFailed');
