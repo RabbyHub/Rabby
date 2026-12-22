@@ -45,6 +45,7 @@ const settledViewSchema = z.strictObject({
   signingKind: z.custom<TerminalSigningKind>(isSigningKind).optional(),
   policyVersion: z.int().positive(),
   allowlistMatch: z.enum(['matched', 'unmatched', 'blocked', 'not_applicable']),
+  actionLabel: z.string().min(1).max(256).optional(),
   requestId: z.string().min(1).max(128),
   stepId: z.string().min(1).max(128),
   status: z.enum(TERMINAL_OUTCOMES),

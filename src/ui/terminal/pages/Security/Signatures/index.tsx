@@ -7,6 +7,7 @@ import { useContactAlias } from '@/ui/state/contactBook';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
 import { ParsedActionPanel } from './actions/ParsedActionPanel';
+import { useResolvedActionTitles } from './actions/useParsedSigningAction';
 
 const key = 'page.terminal.security.signaturesPage';
 const card =
@@ -175,6 +176,11 @@ const Review = ({
   onDecision: (decision: 'confirm' | 'reject') => void;
 }) => {
   const { t } = useTranslation();
+  const resolvedTitles = useResolvedActionTitles([request]);
+  const displayTitle =
+    request.actionLabel ??
+    resolvedTitles[request.requestId] ??
+    request.summary.title;
   const canDecide =
     request.status === 'awaitingApproval' &&
     request.activeApproval?.approvalComponent === 'TerminalReview';
@@ -186,7 +192,7 @@ const Review = ({
           <KindIcon kind={request.signingKind} />
           <div className="min-w-0">
             <h2 className="text-term-title-20 font-bold text-term-title-1">
-              {request.summary.title}
+              {displayTitle}
             </h2>
             <p className="text-term-caption-1 font-normal text-term-text-foot">
               {formatHost(request.origin)} · {t(`${key}.chain`)}{' '}
@@ -429,6 +435,47 @@ const RequestBrowser = ({ search }: { search: string }) => {
     }
   };
 
+  const selected =
+    selectedId !== null
+      ? requests?.find((r) => r.requestId === selectedId)
+      : undefined;
+
+  // Newest first, with awaiting requests surfaced at the top when viewing "All".
+  const ordered = requests
+    ? [...requests].sort((a, b) => {
+        if (filter === 'all') {
+          const aAwaiting = classifyStatus(a.status) === 'awaiting' ? 0 : 1;
+          const bAwaiting = classifyStatus(b.status) === 'awaiting' ? 0 : 1;
+          if (aAwaiting !== bAwaiting) return aAwaiting - bAwaiting;
+        }
+        return b.createdAt - a.createdAt;
+      })
+    : [];
+
+  const counts = {
+    all: ordered.length,
+    awaiting: ordered.filter((r) => classifyStatus(r.status) === 'awaiting')
+      .length,
+    signed: ordered.filter((r) => classifyStatus(r.status) === 'signed').length,
+    cancelled: ordered.filter((r) => classifyStatus(r.status) === 'cancelled')
+      .length,
+  };
+
+  const filtered =
+    filter === 'all'
+      ? ordered
+      : ordered.filter((r) => classifyStatus(r.status) === filter);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageItems = filtered.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
+  );
+  const resolvedTitles = useResolvedActionTitles(
+    selectedId === null ? pageItems : []
+  );
+
   if (!requests) {
     if (error) {
       return (
@@ -471,11 +518,6 @@ const RequestBrowser = ({ search }: { search: string }) => {
       </section>
     );
   }
-
-  const selected =
-    selectedId !== null
-      ? requests.find((r) => r.requestId === selectedId)
-      : undefined;
 
   if (selectedId !== null) {
     return (
@@ -521,37 +563,6 @@ const RequestBrowser = ({ search }: { search: string }) => {
       </div>
     );
   }
-
-  // Newest first, with awaiting requests surfaced at the top when viewing "All".
-  const ordered = [...requests].sort((a, b) => {
-    if (filter === 'all') {
-      const aAwaiting = classifyStatus(a.status) === 'awaiting' ? 0 : 1;
-      const bAwaiting = classifyStatus(b.status) === 'awaiting' ? 0 : 1;
-      if (aAwaiting !== bAwaiting) return aAwaiting - bAwaiting;
-    }
-    return b.createdAt - a.createdAt;
-  });
-
-  const counts = {
-    all: ordered.length,
-    awaiting: ordered.filter((r) => classifyStatus(r.status) === 'awaiting')
-      .length,
-    signed: ordered.filter((r) => classifyStatus(r.status) === 'signed').length,
-    cancelled: ordered.filter((r) => classifyStatus(r.status) === 'cancelled')
-      .length,
-  };
-
-  const filtered =
-    filter === 'all'
-      ? ordered
-      : ordered.filter((r) => classifyStatus(r.status) === filter);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const pageItems = filtered.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE
-  );
 
   return (
     <section
@@ -634,7 +645,9 @@ const RequestBrowser = ({ search }: { search: string }) => {
                 <KindIcon kind={request.signingKind} />
                 <div className="min-w-0">
                   <div className="truncate text-term-body-14 font-bold text-term-title-1">
-                    {request.summary.title}
+                    {request.actionLabel ??
+                      resolvedTitles[request.requestId] ??
+                      request.summary.title}
                   </div>
                   <div className="truncate text-term-caption-1 font-normal text-term-text-foot">
                     {formatHost(request.origin)}

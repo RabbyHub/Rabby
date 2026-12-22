@@ -75,6 +75,8 @@ export interface TerminalPolicyEvaluation {
   reasons: string[];
   allowlistMatch: TerminalAllowlistMatch;
   policyVersion: number;
+  /** Verified semantic action title returned by a matched internal module rule. */
+  actionTitle?: string;
 }
 
 type Presentation = Pick<
@@ -106,6 +108,8 @@ export interface TerminalSigningRequestView extends TerminalSigningIntent {
   readonly signingKind: TerminalSigningKind | undefined;
   readonly policyVersion: number;
   readonly allowlistMatch: TerminalAllowlistMatch;
+  /** Declarative semantic action label from a verified internal module manifest. */
+  readonly actionLabel?: string;
   readonly requestId: string;
   readonly stepId: string;
   readonly status: TerminalSigningStatus;

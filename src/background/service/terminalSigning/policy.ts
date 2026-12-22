@@ -23,13 +23,15 @@ export function evaluateSigningPolicy(
     decision: TerminalPolicyEvaluation['decision'],
     riskLevel: TerminalPolicyEvaluation['riskLevel'],
     reason: string,
-    allowlistMatch: TerminalPolicyEvaluation['allowlistMatch'] = 'not_applicable'
+    allowlistMatch: TerminalPolicyEvaluation['allowlistMatch'] = 'not_applicable',
+    actionTitle?: string
   ): TerminalPolicyEvaluation => ({
     decision,
     riskLevel,
     reasons: [reason],
     allowlistMatch,
     policyVersion: allowlist.policyVersion,
+    ...(actionTitle ? { actionTitle } : {}),
   });
   const {
     signingKind: kind,
@@ -115,7 +117,13 @@ export function evaluateSigningPolicy(
     if (!check.allowed) {
       return result('deny', 'critical', check.reason, 'blocked');
     }
-    return result('eligible', 'none', 'moduleAllowed', 'matched');
+    return result(
+      'eligible',
+      'none',
+      'moduleAllowed',
+      'matched',
+      check.actionTitle
+    );
   }
 
   if (grant) return result('review', 'high', 'agentGrant');

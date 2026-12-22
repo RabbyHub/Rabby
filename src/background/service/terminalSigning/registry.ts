@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { inferTxTitleFromCalldata } from './txTitle';
 import type { TerminalRiskLevel } from './types';
 
 export type TerminalSigningKind =
@@ -90,7 +91,8 @@ export const SIGNING_REGISTRY = {
       defaultRiskLevel: 'medium',
       fastSignCapable: true,
       formatSummary: ({ to, value, data, nonce, maxFeePerGas }) => ({
-        title: 'Send transaction',
+        title:
+          inferTxTitleFromCalldata({ to, value, data }) ?? 'Send transaction',
         description:
           `${value} wei to ${to}${showNonce(nonce)}` +
           (maxFeePerGas ? ` · max fee per gas ${maxFeePerGas} wei` : '') +

@@ -123,6 +123,7 @@ function prepare(raw: unknown, allowlist: TerminalAllowlistConfig) {
       policyReasons: policy.reasons,
       policyVersion: policy.policyVersion,
       allowlistMatch: policy.allowlistMatch,
+      ...(policy.actionTitle ? { actionLabel: policy.actionTitle } : {}),
       aiReview: { status: 'placeholder', redacted: true } as const,
     },
   };

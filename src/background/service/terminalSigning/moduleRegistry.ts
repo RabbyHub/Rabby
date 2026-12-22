@@ -25,8 +25,24 @@ export interface InternalModuleConstraintContext {
 }
 
 export type InternalModuleConstraintResult =
-  | { readonly allowed: true }
+  | { readonly allowed: true; readonly actionTitle?: string }
   | { readonly allowed: false; readonly reason: string };
+
+/**
+ * Declarative human-readable action titles for each verified signing branch of
+ * an internal module. The title is chosen only from the constraint branch that
+ * actually passed verification, then persisted in `view.summary.title`.
+ */
+export interface InternalModuleActionLabels {
+  readonly personalSign?: string;
+  readonly typedData?: string;
+  readonly nativeTransfer?: string;
+  readonly erc20Transfer?: string;
+  readonly erc20Approve?: string;
+  readonly erc20Revoke?: string;
+  readonly contractCall?: string;
+  readonly contractCreation?: string;
+}
 
 /**
  * Declarative, deterministic pre-execution constraints for an internal Rabby
@@ -82,6 +98,12 @@ export interface InternalModuleConstraints {
   readonly customVerify?: (
     context: InternalModuleConstraintContext
   ) => InternalModuleConstraintResult;
+  /**
+   * Optional declarative action titles bound to each verified constraint branch.
+   * Stored in `view.summary.title` so Signature Requests shows semantic actions
+   * immediately without waiting for network parsing.
+   */
+  readonly actionLabels?: InternalModuleActionLabels;
 }
 
 export interface InternalSigningModuleManifest {
@@ -199,6 +221,7 @@ export function evaluateInternalModuleConstraints(
     payload,
     action,
   } = context;
+  let matchedTitle: string | undefined;
 
   // 1. Closed signing kind allowlist
   if (!constraints.allowedKinds.includes(signingKind)) {
@@ -240,6 +263,7 @@ export function evaluateInternalModuleConstraints(
     ) {
       return { allowed: false, reason: constraints.personalSign.errorReason };
     }
+    matchedTitle = constraints.actionLabels?.personalSign;
   }
 
   // 5. eth_signTypedData_v4 constraints
@@ -269,6 +293,7 @@ export function evaluateInternalModuleConstraints(
         return { allowed: false, reason: 'moduleTypedDataForbidden' };
       }
     }
+    matchedTitle = constraints.actionLabels?.typedData;
   }
 
   // 6. eth_sendTransaction constraints
@@ -282,6 +307,7 @@ export function evaluateInternalModuleConstraints(
       if (!txRule.allowContractCreation) {
         return { allowed: false, reason: 'moduleContractCreationForbidden' };
       }
+      matchedTitle = constraints.actionLabels?.contractCreation;
     } else {
       const value = parseWei(payload.value);
       if (value === undefined || value < 0n) {
@@ -306,6 +332,7 @@ export function evaluateInternalModuleConstraints(
         if (!allowedRecipients.includes(to)) {
           return { allowed: false, reason: 'moduleRecipientNotAllowed' };
         }
+        matchedTitle = constraints.actionLabels?.nativeTransfer;
       } else if (data.length < 10 || data.length % 2 !== 0) {
         // Case E: Truncated or malformed calldata
         return { allowed: false, reason: 'moduleMalformedCalldata' };
@@ -326,6 +353,7 @@ export function evaluateInternalModuleConstraints(
           if (!allowedRecipients.includes(decoded.address)) {
             return { allowed: false, reason: 'moduleRecipientNotAllowed' };
           }
+          matchedTitle = constraints.actionLabels?.erc20Transfer;
         } else if (selector === ERC20_APPROVE_SELECTOR) {
           // Case C: ERC-20 approve(address,uint256)
           if (value !== 0n) {
@@ -350,6 +378,11 @@ export function evaluateInternalModuleConstraints(
           if (!allowedSpenders.includes(decoded.address)) {
             return { allowed: false, reason: 'moduleSpenderNotAllowed' };
           }
+          matchedTitle =
+            decoded.amount === 0n
+              ? constraints.actionLabels?.erc20Revoke ??
+                constraints.actionLabels?.erc20Approve
+              : constraints.actionLabels?.erc20Approve;
         } else {
           // Case D: General contract call (e.g. Bridge / Swap router)
           if (txRule.allowedContractSelectors) {
@@ -366,6 +399,7 @@ export function evaluateInternalModuleConstraints(
           if (!allowedTargets.includes(to)) {
             return { allowed: false, reason: 'moduleContractTargetNotAllowed' };
           }
+          matchedTitle = constraints.actionLabels?.contractCall;
         }
       }
     }
@@ -373,10 +407,15 @@ export function evaluateInternalModuleConstraints(
 
   // 7. Module-specific custom protocol check
   if (constraints.customVerify) {
-    return constraints.customVerify(context);
+    const custom = constraints.customVerify(context);
+    if (!custom.allowed) return custom;
+    const actionTitle = custom.actionTitle ?? matchedTitle;
+    return actionTitle ? { allowed: true, actionTitle } : { allowed: true };
   }
 
-  return { allowed: true };
+  return matchedTitle
+    ? { allowed: true, actionTitle: matchedTitle }
+    : { allowed: true };
 }
 
 /**
@@ -429,6 +468,14 @@ export const INTERNAL_SIGNING_MODULES: Readonly<
         allowedErc20TransferRecipients: getGasAccountDirectDepositAddresses,
         allowedApproveSpenders: getGasAccountBridgeSpenders,
         allowedContractTargets: getGasAccountBridgeRouters,
+      },
+      actionLabels: {
+        personalSign: 'Gas Account Login',
+        nativeTransfer: 'Deposit to Gas Account',
+        erc20Transfer: 'Deposit to Gas Account',
+        erc20Approve: 'Token Approval',
+        erc20Revoke: 'Revoke Token Approval',
+        contractCall: 'Bridge to Gas Account',
       },
     },
   },

@@ -62,6 +62,7 @@ describe('terminalSigning moduleRegistry (binary internal allow/deny + 7-dimensi
       reasons: ['moduleAllowed'],
       allowlistMatch: 'matched',
       policyVersion: 1,
+      actionTitle: 'Gas Account Login',
     });
 
     // Wrong chain for login -> denied
@@ -779,10 +780,142 @@ describe('terminalSigning moduleRegistry (binary internal allow/deny + 7-dimensi
           signingKind: 'eth_sendTransaction',
           payload: { chainId: 1, to: ETH_DEPOSIT, value: '0x1' },
         })
-      ).toEqual({ allowed: true });
+      ).toEqual({ allowed: true, actionTitle: 'Deposit to Gas Account' });
     } finally {
       spy.mockRestore();
     }
+
+    // actionLabels map each verified branch (approve, revoke, bridge call, typedData, contractCreation, customVerify)
+    const zeroApproveData = encodeAddrUint(
+      '0x095ea7b3',
+      RELAY_ETH_SPENDER,
+      '0x0'
+    );
+    expect(
+      evaluateInternalModuleConstraints(gasConstraints, {
+        origin: 'rabby://terminal/gas-account',
+        accountRef: ACCOUNT,
+        chainId: 1,
+        signerKind: 'software',
+        signingKind: 'eth_sendTransaction',
+        payload: {
+          chainId: 1,
+          to: RANDOM_ADDR,
+          value: '0x0',
+          data: zeroApproveData,
+        },
+      })
+    ).toEqual({ allowed: true, actionTitle: 'Revoke Token Approval' });
+
+    const approveData = encodeAddrUint(
+      '0x095ea7b3',
+      RELAY_ETH_SPENDER,
+      '0x1f4'
+    );
+    expect(
+      evaluateInternalModuleConstraints(gasConstraints, {
+        origin: 'rabby://terminal/gas-account',
+        accountRef: ACCOUNT,
+        chainId: 1,
+        signerKind: 'software',
+        signingKind: 'eth_sendTransaction',
+        payload: {
+          chainId: 1,
+          to: RANDOM_ADDR,
+          value: '0x0',
+          data: approveData,
+        },
+      })
+    ).toEqual({ allowed: true, actionTitle: 'Token Approval' });
+
+    expect(
+      evaluateInternalModuleConstraints(gasConstraints, {
+        origin: 'rabby://terminal/gas-account',
+        accountRef: ACCOUNT,
+        chainId: 1,
+        signerKind: 'software',
+        signingKind: 'eth_sendTransaction',
+        payload: {
+          chainId: 1,
+          to: RELAY_ETH_ROUTER,
+          value: '0x0',
+          data: '0x12345678',
+        },
+      })
+    ).toEqual({ allowed: true, actionTitle: 'Bridge to Gas Account' });
+
+    expect(
+      evaluateInternalModuleConstraints(
+        {
+          allowedKinds: ['eth_sendTransaction'],
+          transaction: { allowContractCreation: true },
+          actionLabels: { contractCreation: 'Deploy Vault' },
+          customVerify: () => ({ allowed: true }),
+        },
+        {
+          origin: 'rabby://terminal/custom',
+          accountRef: ACCOUNT,
+          chainId: 1,
+          signerKind: 'software',
+          signingKind: 'eth_sendTransaction',
+          payload: {
+            chainId: 1,
+            to: '' as `0x${string}`,
+            value: '0x0',
+            data: '0x60806040',
+          },
+        }
+      )
+    ).toEqual({ allowed: true, actionTitle: 'Deploy Vault' });
+
+    expect(
+      evaluateInternalModuleConstraints(
+        {
+          allowedKinds: ['eth_sendTransaction'],
+          transaction: {
+            allowedApproveSpenders: () => [RELAY_ETH_SPENDER],
+          },
+          actionLabels: { erc20Approve: 'Approve Spender' },
+          customVerify: () => ({ allowed: true, actionTitle: 'Custom Title' }),
+        },
+        {
+          origin: 'rabby://terminal/custom',
+          accountRef: ACCOUNT,
+          chainId: 1,
+          signerKind: 'software',
+          signingKind: 'eth_sendTransaction',
+          payload: {
+            chainId: 1,
+            to: RANDOM_ADDR,
+            value: '0x0',
+            data: zeroApproveData,
+          },
+        }
+      )
+    ).toEqual({ allowed: true, actionTitle: 'Custom Title' });
+
+    expect(
+      evaluateInternalModuleConstraints(
+        {
+          allowedKinds: ['eth_signTypedData_v4'],
+          typedData: { allowedPrimaryTypes: ['Order'] },
+          actionLabels: { typedData: 'Place Perps Order' },
+        },
+        {
+          origin: 'rabby://terminal/perps',
+          accountRef: ACCOUNT,
+          chainId: 1,
+          signerKind: 'software',
+          signingKind: 'eth_signTypedData_v4',
+          payload: {
+            chainId: 1,
+            primaryType: 'Order',
+            domainName: 'Exchange',
+            messageSummary: '{}',
+          },
+        }
+      )
+    ).toEqual({ allowed: true, actionTitle: 'Place Perps Order' });
   });
 
   it('enforces automatic manifest contract gate across every registered module', () => {

@@ -1,6 +1,7 @@
 import type { SignTextHistoryItem } from '../signTextHistory';
 import type { TransactionGroup } from '../transactionHistory';
 import type { TerminalDisplayPayload } from './displayPayloadStore';
+import { resolvePopupTxTitle } from './txTitle';
 import type { TerminalSigningRequestView } from './types';
 
 export const POPUP_HISTORY_ID_PREFIX = 'popup:';
@@ -390,6 +391,8 @@ function buildPopupTxEntries(
           },
         };
 
+        const title = resolvePopupTxTitle(tx, group);
+
         entries.push({
           view: {
             origin,
@@ -399,7 +402,7 @@ function buildPopupTxEntries(
             chainId,
             signerKind: 'software',
             summary: {
-              title: 'Send transaction',
+              title,
               description: descriptionParts.join(' · '),
             },
             signingKind: 'eth_sendTransaction',

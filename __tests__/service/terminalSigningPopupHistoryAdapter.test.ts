@@ -528,5 +528,97 @@ describe('terminalSigning popupHistoryAdapter', () => {
     expect(merged[1].requestId.startsWith(POPUP_HISTORY_ID_PREFIX)).toBe(true);
     expect(merged[1].origin).toBe('https://rabby.io');
     expect(merged[1].scope).toBe('internal');
+    expect(merged[1].summary.title).toBe('Send Token');
+  });
+
+  it('derives semantic popup transaction titles from actionData and offline calldata selectors', () => {
+    const approveData =
+      '0x095ea7b3' + '0'.repeat(24) + SPENDER.slice(2) + '0'.repeat(63) + '5';
+    const revokeData =
+      '0x095ea7b3' + '0'.repeat(24) + SPENDER.slice(2) + '0'.repeat(64);
+    const merged = mergeTerminalAndPopupRequests({
+      terminalRequests: [],
+      getTerminalDisplayPayload: () => undefined,
+      transactions: {
+        [ACCOUNT]: {
+          '1-40': {
+            chainId: 1,
+            nonce: 40,
+            isPending: false,
+            isFailed: false,
+            createdAt: 1_000_000,
+            action: { actionData: { crossToken: { payToken: {} } } } as any,
+            txs: [
+              {
+                rawTx: {
+                  from: ACCOUNT,
+                  to: SPENDER,
+                  value: '0x0',
+                  data: '0xdeadbeef',
+                  nonce: '0x28',
+                  chainId: 1,
+                },
+                createdAt: 1_000_000,
+                isCompleted: true,
+                failed: false,
+                hash: '0x' + '11'.repeat(32),
+              },
+            ],
+          },
+          '1-41': {
+            chainId: 1,
+            nonce: 41,
+            isPending: false,
+            isFailed: false,
+            createdAt: 1_001_000,
+            txs: [
+              {
+                rawTx: {
+                  from: ACCOUNT,
+                  to: SPENDER,
+                  value: '0x0',
+                  data: approveData,
+                  nonce: '0x29',
+                  chainId: 1,
+                },
+                createdAt: 1_001_000,
+                isCompleted: true,
+                failed: false,
+                hash: '0x' + '22'.repeat(32),
+              },
+            ],
+          },
+          '1-42': {
+            chainId: 1,
+            nonce: 42,
+            isPending: false,
+            isFailed: false,
+            createdAt: 1_002_000,
+            txs: [
+              {
+                rawTx: {
+                  from: ACCOUNT,
+                  to: SPENDER,
+                  value: '0x0',
+                  data: revokeData,
+                  nonce: '0x2a',
+                  chainId: 1,
+                },
+                createdAt: 1_002_000,
+                isCompleted: true,
+                failed: false,
+                hash: '0x' + '33'.repeat(32),
+              },
+            ],
+          },
+        },
+      },
+    });
+
+    expect(merged.map((r) => r.summary.title)).toEqual([
+      'Bridge Token',
+      'Token Approval',
+      'Revoke Token Approval',
+    ]);
   });
 });

@@ -137,7 +137,7 @@ export function InternalSigningDialog() {
 
   return (
     <TerminalDialog
-      title={request.summary.title}
+      title={request.actionLabel ?? request.summary.title}
       className="w-[440px]"
       onClose={() => {
         if (!busy) void decide('reject');
