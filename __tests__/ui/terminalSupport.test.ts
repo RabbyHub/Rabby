@@ -1,6 +1,17 @@
 import { mockSupportTransport } from '@/ui/terminal/mocks';
 import { clientFeedbackTransport } from '@/ui/terminal/support/clientFeedbackTransport';
-import { layoutDock } from '@/ui/terminal/support/dockPlace';
+import {
+  DOCK_ENTRY_SIZE,
+  fitPlace,
+  placeByEntry,
+} from '@/ui/terminal/support/dockPlace';
+import { linkedPage } from '@/ui/terminal/support/pages';
+import { offeredQuestions } from '@/ui/terminal/support/questions';
+import {
+  approvalOptions,
+  transactionOptions,
+} from '@/ui/terminal/support/records';
+import { fetchRecentHistory } from '@/ui/terminal/support/records/recentHistory';
 import { looksLikeSecret } from '@/ui/terminal/support/secret';
 import { sendSupportMessage } from '@/ui/terminal/support/supportQueries';
 import { readSupportDeviceId } from '@/ui/terminal/support/supportSession';
@@ -37,29 +48,149 @@ test('a seed phrase or a bare private key is refused, a transaction hash is not'
 
 test('the dock stays inside the window and opens away from the nearest corner', () => {
   const viewport = { width: 1440, height: 900 };
+  const panel = { width: 400, height: 540 };
 
-  expect(layoutDock({ place: { right: 44, bottom: 44 }, viewport })).toEqual({
-    x: 44,
-    y: 44,
-    atLeft: false,
-    atTop: false,
-  });
-  // Left at the top left: tied to those two edges instead.
-  expect(
-    layoutDock({ place: { right: 1380, bottom: 840 }, viewport })
-  ).toEqual({ x: 20, y: 20, atLeft: true, atTop: true });
   // A place outside the window, which was larger, comes back to its edge.
   expect(
-    layoutDock({ place: { right: -200, bottom: 5000 }, viewport })
-  ).toEqual({ x: 8, y: 8, atLeft: false, atTop: true });
-  // The conversation is moved in as far as it needs to fit.
+    fitPlace({ right: -200, bottom: 5000 }, DOCK_ENTRY_SIZE, viewport)
+  ).toEqual({ right: 8, bottom: 848 });
+  // By the bottom right corner the conversation shares that corner.
+  expect(placeByEntry({ right: 44, bottom: 44 }, panel, viewport)).toEqual({
+    right: 44,
+    bottom: 44,
+  });
+  // By the top left one it shares the entry's left and top edges.
+  expect(placeByEntry({ right: 1376, bottom: 836 }, panel, viewport)).toEqual({
+    right: 1440 - 20 - panel.width,
+    bottom: 900 - 20 - panel.height,
+  });
+});
+
+test('questions follow what was clicked, the record, the hints, then the page', () => {
+  const record = {
+    kind: 'transaction' as const,
+    status: 'failed' as const,
+    title: 'Swap',
+    amounts: [],
+  };
+  const base = { clicked: null, hints: [], asked: [], pageId: 'trade/swap' };
+
+  expect(offeredQuestions(base)).toEqual(['noQuote', 'slippage']);
   expect(
-    layoutDock({
-      place: { right: 44, bottom: 44 },
-      viewport: { width: 420, height: 500 },
-      open: { width: 372, height: 452 },
-    })
-  ).toMatchObject({ x: 40, y: 40 });
+    offeredQuestions({ ...base, record, hints: ['rpcUnavailable'] })
+  ).toEqual(['txFailed', 'txFailedGas', 'rpcUnavailable']);
+  // Not offered twice, unless the user clicks for it again.
+  expect(offeredQuestions({ ...base, asked: ['noQuote'] })).toEqual([
+    'slippage',
+  ]);
+  expect(
+    offeredQuestions({ ...base, clicked: 'noQuote', asked: ['noQuote'] })
+  ).toEqual(['noQuote', 'slippage']);
+});
+
+test('an answer leads only to pages of the terminal that are built', () => {
+  expect(linkedPage('more/language')?.path).toBe('/more/language');
+  expect(linkedPage('https://example.com')).toBeUndefined();
+  expect(linkedPage('nowhere')).toBeUndefined();
+});
+
+test('recent transactions are asked for until two days are covered', async () => {
+  const since = 1_000_000;
+  const item = (id: number, time_at: number, is_scam = false) => ({
+    id: `0x${id}`,
+    chain: 'eth',
+    time_at,
+    is_scam,
+    sends: [],
+    receives: [],
+    tx: { from_addr: '0xabc' },
+  });
+  const pages = [
+    Array.from({ length: 20 }, (_, i) => item(i, 1100 - i, i === 0)),
+    [item(20, 1080), item(21, 999)],
+  ];
+  const listTxHistory = jest.fn(async ({ start_time }) => ({
+    history_list: pages[start_time ? 1 : 0],
+    project_dict: {},
+    token_dict: {},
+  }));
+  const rows = await fetchRecentHistory(
+    { listTxHistory } as any,
+    '0xabc',
+    since
+  );
+
+  expect(
+    listTxHistory.mock.calls.map(([{ start_time }]) => start_time)
+  ).toEqual([0, 1081]);
+  // Without the scam and without the one that is too old.
+  expect(rows.map(({ time_at }) => time_at)).toEqual([
+    ...Array.from({ length: 19 }, (_, i) => 1099 - i),
+    1080,
+  ]);
+});
+
+test('an attached record names no address and no hash', () => {
+  const t = ((key: string) => key) as any;
+  const hash = `0x${'ab'.repeat(32)}`;
+  const address = `0x${'cd'.repeat(20)}`;
+  const at = Date.now();
+  const group = {
+    chainId: 1,
+    nonce: 1,
+    isPending: true,
+    isFailed: false,
+    createdAt: at,
+    txs: [
+      {
+        hash,
+        createdAt: at,
+        rawTx: { from: address, to: address, value: '0x1' },
+      },
+    ],
+  } as any;
+  const row = {
+    id: hash,
+    chain: 'eth',
+    cate_id: 'send',
+    time_at: at / 1000,
+    sends: [{ amount: 2, token_id: address, token: { symbol: 'USDC' } }],
+    receives: [],
+    other_addr: address,
+    tx: { status: 0, from_addr: address },
+  } as any;
+
+  const options = transactionOptions(
+    { pendings: [group], completeds: [] },
+    [row, { ...row, id: '0xold', time_at: 1 }],
+    at - 1000,
+    t
+  );
+  // The indexed row replaces the wallet's own; the old one is left out.
+  expect(options).toHaveLength(1);
+  expect(options[0].record).toMatchObject({
+    status: 'failed',
+    amounts: ['-2 USDC'],
+  });
+
+  const [risky] = approvalOptions(
+    [
+      {
+        id: address,
+        chain: 'eth',
+        symbol: 'USDC',
+        spenders: [
+          { id: '0x1', value: 5, exposure_usd: 900, risk_level: 'safe' },
+          { id: address, value: 1e30, exposure_usd: 1, risk_level: 'danger' },
+        ],
+      },
+    ] as any,
+    t
+  );
+  expect(risky.record.risk).toBe('danger');
+  const sent = JSON.stringify([options[0].record, risky.record]);
+  expect(sent).not.toContain(hash);
+  expect(sent).not.toContain(address);
 });
 
 test('a conversation id exists only once a first message was accepted', async () => {
@@ -101,23 +232,34 @@ test('the real service is sent the text and the page, nothing else', async () =>
   });
 });
 
-test('the stand-in asks to attach after the first message and keeps the answer', async () => {
+test('the stand-in answers, leads to a page, and asks for a record only when it needs one', async () => {
   const deviceId = 'device';
   const load = () =>
     mockSupportTransport.getMessages({ deviceId, start: 0, limit: 10 });
-  jest.useFakeTimers();
-  try {
+  const ask = async (content: string) => {
     await mockSupportTransport.sendMessage({
       deviceId,
-      content: 'hello',
-      page: 'trade',
+      content,
+      page: 'trade/swap',
+    });
+    jest.runAllTimers();
+    return (await load()).messages[0];
+  };
+  jest.useFakeTimers();
+  try {
+    const where = await ask('Where is the language setting?');
+    expect(where.pages).toEqual(['more/language']);
+    expect(where.ask).toBeUndefined();
+
+    await mockSupportTransport.sendMessage({
+      deviceId,
+      content: 'My swap failed',
+      page: 'trade/swap',
     });
     jest.runAllTimers();
     expect(await mockSupportTransport.getUnreadCount(deviceId)).toBe(1);
     const [asked] = (await load()).messages;
-    expect(asked.ask).toEqual({
-      label: 'The sending address and its latest trade record',
-    });
+    expect(asked.ask).toEqual({ label: 'The transaction in question' });
     // Loading the conversation reads it.
     expect(await mockSupportTransport.getUnreadCount(deviceId)).toBe(0);
 
@@ -128,7 +270,7 @@ test('the stand-in asks to attach after the first message and keeps the answer',
     });
     jest.runAllTimers();
     const { messages } = await load();
-    expect(messages.map(({ sender }) => sender)).toEqual([
+    expect(messages.slice(0, 3).map(({ sender }) => sender)).toEqual([
       'team',
       'team',
       'user',

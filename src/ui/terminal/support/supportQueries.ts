@@ -6,7 +6,11 @@ import {
   saveSupportDeviceId,
 } from './supportSession';
 import { supportTransport } from './supportTransport';
-import type { SupportMessage, SupportMessagesPage } from './supportTransport';
+import type {
+  SupportMessage,
+  SupportMessagesPage,
+  SupportTransport,
+} from './supportTransport';
 
 // The conversation with the team, as the UI reads and writes it. The service
 // behind it is chosen in supportTransport.ts.
@@ -64,23 +68,19 @@ export const collectSupportMessages = (pages: SupportMessagesPage[]) => {
   return [...byId.values()].sort((a, b) => a.createdAt - b.createdAt);
 };
 
+export type OutgoingMessage = Omit<
+  Parameters<SupportTransport['sendMessage']>[0],
+  'deviceId'
+>;
+
 /**
  * Sends one message. Besides its text it carries the page it was sent from
- * and nothing else. The first accepted message starts the conversation.
+ * and the record the user attached. The first accepted message starts the
+ * conversation.
  */
-export const sendSupportMessage = async ({
-  content,
-  page,
-}: {
-  content: string;
-  page: string;
-}) => {
+export const sendSupportMessage = async (outgoing: OutgoingMessage) => {
   const deviceId = getSupportDeviceIdForSending();
-  const message = await supportTransport.sendMessage({
-    deviceId,
-    content,
-    page,
-  });
+  const message = await supportTransport.sendMessage({ deviceId, ...outgoing });
   saveSupportDeviceId(deviceId);
   return { deviceId, message };
 };
@@ -121,10 +121,6 @@ export const subscribeSupportUpdates = (queryClient: QueryClient) =>
   supportTransport.subscribe?.(() => {
     void queryClient.invalidateQueries({ queryKey: ['rabby', RESOURCE] });
   });
-
-/** The note of a stand-in for the real service, if one is in use. */
-export const supportNotice = (language: string) =>
-  supportTransport.notice?.(language);
 
 /** Drops the conversation from memory. */
 export const clearSupportQueries = (queryClient: QueryClient) =>

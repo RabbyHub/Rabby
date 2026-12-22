@@ -26,7 +26,7 @@ import {
   MORE_PATH,
   MORE_PAGES,
   PRIMARY_NAV,
-  SIGNATURES_PATH,
+  isSigningRequest,
 } from './routes';
 import type { TerminalPage, TerminalSection } from './routes';
 import { TerminalAntdProvider } from './style/AntdProvider';
@@ -80,11 +80,7 @@ const TabsLayout = ({
 }: {
   tabs: NonNullable<TerminalSection['tabs']>;
 }) => {
-  const { pathname, search } = useLocation();
-  const params = new URLSearchParams(search);
-  const isRequest =
-    pathname === SIGNATURES_PATH &&
-    (params.has('requestId') || params.has('handoffId'));
+  const isRequest = isSigningRequest(useLocation());
 
   return (
     <PageContainer

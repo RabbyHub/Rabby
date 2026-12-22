@@ -53,8 +53,6 @@ export type TerminalSection = TerminalPage & {
   };
   /** Unset: the right of the header stays empty on this section's pages. */
   headerTools?: HeaderTool[];
-  /** The quick entry to the team conversation stands on this section's pages. */
-  supportDock?: boolean;
 };
 
 /** Colors of the icon tiles in the More list. */
@@ -77,6 +75,21 @@ export const MORE_PATH = '/more';
 export const GAS_ACCOUNT_PATH = '/more/gas-account';
 export const LANGUAGE_PATH = '/more/language';
 export const SIGNATURES_PATH = '/security/signatures';
+
+/** Whether one signing request is open, in a browser tab of its own. */
+export const isSigningRequest = ({
+  pathname,
+  search,
+}: {
+  pathname: string;
+  search: string;
+}) => {
+  const params = new URLSearchParams(search);
+  return (
+    pathname === SIGNATURES_PATH &&
+    (params.has('requestId') || params.has('handoffId'))
+  );
+};
 
 const TRADE_TABS: TerminalPage[] = [
   {
@@ -137,20 +150,17 @@ export const PRIMARY_NAV: TerminalSection[] = [
     labelKey: 'page.terminal.nav.assets',
     component: lazy(() => import('./pages/Assets')),
     headerTools: ['addWallet', 'addressSwitcher'],
-    supportDock: true,
   },
   {
     path: '/trade',
     labelKey: 'page.terminal.nav.trade',
     tabs: { labelKey: 'page.terminal.trade.label', pages: TRADE_TABS },
     headerTools: ['addressSwitcher'],
-    supportDock: true,
   },
   {
     path: '/perps',
     labelKey: 'page.terminal.nav.perps',
     headerTools: ['perpsDeposit', 'addressSwitcher'],
-    supportDock: true,
   },
   {
     path: '/security',

@@ -5,48 +5,22 @@ import type {
 } from '../support/supportTransport';
 import { say as sayIn } from './shared';
 import type { Text } from './shared';
+import { answerSupport } from './supportAnswers';
 
 // A stand-in for the team, to try the conversation before the real service
-// is connected. It answers by itself and keeps the conversation in this
-// tab's memory.
+// is connected. It answers by itself, from the texts in ./supportAnswers, and
+// keeps the conversation in this tab's memory.
 
 const REPLY_DELAY_MS = 900;
 
-const NOTICE: Text = {
-  en:
-    'Demo conversation: messages stay in this tab and are not sent to the team.',
-  zh: '演示对话：消息只留在当前标签页，不会发送给团队。',
-};
-const FIRST_REPLY: Text = {
-  en: 'We’ll look into it. To find the cause we need a little more:',
-  zh: '我们来看一下。要定位原因，还需要这些信息：',
-};
-const LATER_REPLY: Text = {
-  en: 'Got it. We’ll reply here once we’ve checked.',
-  zh: '收到，我们看完在这里回复你。',
-};
 const ALLOWED_REPLY: Text = {
-  en: 'Thanks, we have it. We’ll reply here once we’ve checked.',
-  zh: '收到。我们查完在这里回复你。',
+  en:
+    'Pick the transaction with the button left of the input and send your question again.',
+  zh: '点输入框左边的按钮选中那笔交易，再把问题发给我。',
 };
 const DECLINED_REPLY: Text = {
   en: 'That’s fine. Which step went wrong, and what did you see?',
   zh: '好的，不附带也可以。能再说一下是哪一步出的问题、当时看到了什么吗？',
-};
-/** What the team asks for when the page's name is not enough, by page. */
-const ASKS: Record<string, Text> = {
-  assets: {
-    en: 'The current address and its token list',
-    zh: '当前地址和它的代币列表',
-  },
-  trade: {
-    en: 'The sending address and its latest trade record',
-    zh: '发起地址和最近一笔交易记录',
-  },
-  perps: {
-    en: 'The current address and its open positions',
-    zh: '当前地址和当前持仓',
-  },
 };
 
 const say = (text: Text) => sayIn(text, i18n.language || 'en');
@@ -73,7 +47,7 @@ const conversationOf = (deviceId: string) => {
 
 const add = (
   deviceId: string,
-  message: Pick<SupportMessage, 'sender' | 'content' | 'ask'>
+  message: Omit<SupportMessage, 'id' | 'createdAt' | 'hasAttachment'>
 ) => {
   const added: SupportMessage = {
     ...message,
@@ -87,7 +61,7 @@ const add = (
 
 const replyLater = (
   deviceId: string,
-  reply: Pick<SupportMessage, 'content' | 'ask'>
+  reply: Pick<SupportMessage, 'content' | 'ask' | 'pages'>
 ) => {
   setTimeout(() => {
     add(deviceId, { sender: 'team', ...reply });
@@ -117,17 +91,12 @@ export const mockSupportTransport: SupportTransport = {
       .length;
   },
 
-  async sendMessage({ deviceId, content, page }) {
-    const first = conversationOf(deviceId).messages.length === 0;
-    const sent = add(deviceId, { sender: 'user', content });
+  async sendMessage({ deviceId, content, question, record }) {
+    const sent = add(deviceId, { sender: 'user', content, record });
+    const language = i18n.language || 'en';
     replyLater(
       deviceId,
-      first
-        ? {
-            content: say(FIRST_REPLY),
-            ask: { label: say(ASKS[page] || ASKS.assets) },
-          }
-        : { content: say(LATER_REPLY) }
+      answerSupport({ content, question, record, language })
     );
     return { ...sent };
   },
@@ -149,6 +118,4 @@ export const mockSupportTransport: SupportTransport = {
       listeners.delete(listener);
     };
   },
-
-  notice: (language) => sayIn(NOTICE, language || 'en'),
 };
