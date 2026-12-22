@@ -4675,6 +4675,8 @@
         "balance": "Gesamtguthaben",
         "totalBalance": "Gesamtguthaben",
         "receive": "Empfangen",
+        "receiveWatchBanner": "Watch-only-Adresse (kein privater Schlüssel). Vor dem Senden prüfen.",
+        "receiveSafeWarning": "Senden Sie Vermögenswerte nur über Netzwerke, in denen dieser Safe bereitgestellt ist.",
         "assetChange24h": "24h-Änderung",
         "hideBalances": "Guthaben ausblenden",
         "showBalances": "Guthaben anzeigen",

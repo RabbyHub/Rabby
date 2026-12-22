@@ -4705,6 +4705,8 @@
         "balance": "Total Balance",
         "totalBalance": "Total balance",
         "receive": "Receive",
+        "receiveWatchBanner": "Watch-only address (no private key). Verify before sending.",
+        "receiveSafeWarning": "Only send assets on networks where this Safe is deployed.",
         "assetChange24h": "24h asset change",
         "hideBalances": "Hide balances",
         "showBalances": "Show balances",

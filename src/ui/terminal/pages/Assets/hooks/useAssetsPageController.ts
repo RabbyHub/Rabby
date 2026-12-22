@@ -49,7 +49,26 @@ export interface SelectedProtocolPosition {
 
 const EMPTY_STRING_ARRAY: string[] = [];
 
+// Process-lifetime guard: clear cached memory sessions/curves/events on lock or
+// password reset even when AssetsPage is unmounted (e.g. user navigated to /dapps).
+let consistencyStoreLockSubscribed = false;
+const ensureConsistencyStoreLockCleanup = () => {
+  if (consistencyStoreLockSubscribed) {
+    return;
+  }
+  consistencyStoreLockSubscribed = true;
+  useWalletStatusStore.subscribe((state, prev) => {
+    const wasUnlocked = prev.isInitialized && prev.isBooted && prev.isUnlocked;
+    const isNowUnlocked =
+      state.isInitialized && state.isBooted && state.isUnlocked;
+    if (wasUnlocked && !isNowUnlocked) {
+      useConsistencyStore.getState().clearSession();
+    }
+  });
+};
+
 export const useAssetsPageController = () => {
+  ensureConsistencyStoreLockCleanup();
   const wallet = useWallet();
   const dispatch = useRabbyDispatch();
 
@@ -390,18 +409,22 @@ export const useAssetsPageController = () => {
   // is subscribed exclusively inside `SyncLabFloatingWidget` so 20s idle polls
   // cause zero re-renders of the Assets page and lists.
   const storeSnapshot = useConsistencyStore(
-    useShallow((state) => ({
-      isBootstrapping: state.isBootstrapping,
-      recentUpdatedChains: state.showSyncHighlights
-        ? state.recentUpdatedChains
-        : EMPTY_HIGHLIGHTS,
-      recentUpdatedProtocolIds: state.showSyncHighlights
-        ? state.recentUpdatedProtocolIds
-        : EMPTY_HIGHLIGHTS,
-      txTriggersById: state.showSyncHighlights
-        ? state.txTriggersById
-        : EMPTY_TX_TRIGGERS,
-    }))
+    useShallow((state) => {
+      const highlightsActive =
+        Boolean(process.env.DEBUG) && state.showSyncHighlights;
+      return {
+        isBootstrapping: state.isBootstrapping,
+        recentUpdatedChains: highlightsActive
+          ? state.recentUpdatedChains
+          : EMPTY_HIGHLIGHTS,
+        recentUpdatedProtocolIds: highlightsActive
+          ? state.recentUpdatedProtocolIds
+          : EMPTY_HIGHLIGHTS,
+        txTriggersById: highlightsActive
+          ? state.txTriggersById
+          : EMPTY_TX_TRIGGERS,
+      };
+    })
   );
 
   // If the selected token leaves the list (e.g. transferred out to 0 balance),

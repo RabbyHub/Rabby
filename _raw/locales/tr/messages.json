@@ -4678,6 +4678,8 @@
         "balance": "Toplam bakiye",
         "totalBalance": "Toplam bakiye",
         "receive": "Al",
+        "receiveWatchBanner": "Salt okunur izleme adresi (özel anahtar yok). Göndermeden önce doğrulayın.",
+        "receiveSafeWarning": "Varlıkları yalnızca bu Safe'in dağıtıldığı ağlarda gönderin.",
         "assetChange24h": "24s varlık değişimi",
         "hideBalances": "Bakiyeleri gizle",
         "showBalances": "Bakiyeleri göster",

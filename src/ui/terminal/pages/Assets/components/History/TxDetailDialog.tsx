@@ -200,11 +200,11 @@ export const TxDetailDialog = ({
           dialogRef.current?.close();
         }
       }}
-      className="m-auto w-[460px] max-w-[calc(100vw-32px)] overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-1 p-0 font-term text-term-title-1 backdrop:bg-term-mask"
+      className="m-auto max-h-[calc(100dvh-32px)] w-[460px] max-w-[calc(100vw-32px)] overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-1 p-0 font-term text-term-title-1 backdrop:bg-term-mask"
     >
-      <div className="flex flex-col gap-16 bg-term-card-bg-large p-20">
+      <div className="flex max-h-[calc(100dvh-32px)] flex-col bg-term-card-bg-large">
         {/* Header: action icon + chain badge + title + Security review placeholder + close */}
-        <div className="flex items-center justify-between gap-12">
+        <div className="flex shrink-0 items-center justify-between gap-12 p-20 pb-0">
           <div className="flex min-w-0 items-center gap-10">
             <TxActionGlyph
               kind={kind}
@@ -248,352 +248,357 @@ export const TxDetailDialog = ({
           </div>
         </div>
 
-        {/* Token flows or Approval summary */}
-        {hasFlows ? (
-          <div className="flex flex-col gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12">
-            {(tx.receives || []).map((item, idx) => {
-              const sym = readHistoryTokenSymbol(item.token, item.token_id);
-              const usd =
-                Number(item.amount) *
-                Number(item.price || item.token?.price || 0);
-              return (
-                <div
-                  key={`r-${item.token_id}-${idx}`}
-                  className="flex items-center justify-between gap-10 text-term-body-14 tabular-nums"
-                >
-                  <div className="flex min-w-0 items-center gap-8">
-                    <TokenBadge logoUrl={item.token?.logo_url} symbol={sym} />
-                    <span
-                      className={cn(
-                        'flex min-w-0 items-center gap-4 font-bold',
-                        isFailed
-                          ? 'text-term-text-foot'
-                          : 'text-term-green-default'
-                      )}
-                    >
-                      <span className="shrink-0">
-                        + {formatTokenAmount(Math.abs(item.amount))}
-                      </span>
+        <div className="flex min-h-0 flex-1 flex-col gap-16 overflow-y-auto overscroll-contain p-20 pt-16">
+          {/* Token flows or Approval summary */}
+          {hasFlows ? (
+            <div className="flex flex-col gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12">
+              {(tx.receives || []).map((item, idx) => {
+                const sym = readHistoryTokenSymbol(item.token, item.token_id);
+                const usd =
+                  Number(item.amount) *
+                  Number(item.price || item.token?.price || 0);
+                return (
+                  <div
+                    key={`r-${item.token_id}-${idx}`}
+                    className="flex items-center justify-between gap-10 text-term-body-14 tabular-nums"
+                  >
+                    <div className="flex min-w-0 items-center gap-8">
+                      <TokenBadge logoUrl={item.token?.logo_url} symbol={sym} />
                       <span
-                        title={sym}
-                        className="min-w-0 max-w-[160px] truncate"
+                        className={cn(
+                          'flex min-w-0 items-center gap-4 font-bold',
+                          isFailed
+                            ? 'text-term-text-foot'
+                            : 'text-term-green-default'
+                        )}
                       >
-                        {sym}
+                        <span className="shrink-0">
+                          + {formatTokenAmount(Math.abs(item.amount))}
+                        </span>
+                        <span
+                          title={sym}
+                          className="min-w-0 max-w-[160px] truncate"
+                        >
+                          {sym}
+                        </span>
                       </span>
-                    </span>
+                    </div>
+                    {Number.isFinite(usd) && usd > 0 ? (
+                      <span className="shrink-0 text-term-caption-1 text-term-text-foot">
+                        ≈ {formatUsdValue(usd)}
+                      </span>
+                    ) : null}
                   </div>
-                  {Number.isFinite(usd) && usd > 0 ? (
-                    <span className="shrink-0 text-term-caption-1 text-term-text-foot">
-                      ≈ {formatUsdValue(usd)}
-                    </span>
-                  ) : null}
-                </div>
-              );
-            })}
-            {(tx.sends || []).map((item, idx) => {
-              const sym = readHistoryTokenSymbol(item.token, item.token_id);
-              const usd =
-                Number(item.amount) *
-                Number(item.price || item.token?.price || 0);
-              return (
-                <div
-                  key={`s-${item.token_id}-${idx}`}
-                  className="flex items-center justify-between gap-10 text-term-body-14 tabular-nums"
-                >
-                  <div className="flex min-w-0 items-center gap-8">
-                    <TokenBadge logoUrl={item.token?.logo_url} symbol={sym} />
-                    <span
-                      className={cn(
-                        'flex min-w-0 items-center gap-4 font-medium',
-                        isFailed ? 'text-term-text-foot' : 'text-term-text-body'
-                      )}
-                    >
-                      <span className="shrink-0">
-                        - {formatTokenAmount(Math.abs(item.amount))}
-                      </span>
+                );
+              })}
+              {(tx.sends || []).map((item, idx) => {
+                const sym = readHistoryTokenSymbol(item.token, item.token_id);
+                const usd =
+                  Number(item.amount) *
+                  Number(item.price || item.token?.price || 0);
+                return (
+                  <div
+                    key={`s-${item.token_id}-${idx}`}
+                    className="flex items-center justify-between gap-10 text-term-body-14 tabular-nums"
+                  >
+                    <div className="flex min-w-0 items-center gap-8">
+                      <TokenBadge logoUrl={item.token?.logo_url} symbol={sym} />
                       <span
-                        title={sym}
-                        className="min-w-0 max-w-[160px] truncate"
+                        className={cn(
+                          'flex min-w-0 items-center gap-4 font-medium',
+                          isFailed
+                            ? 'text-term-text-foot'
+                            : 'text-term-text-body'
+                        )}
                       >
-                        {sym}
+                        <span className="shrink-0">
+                          - {formatTokenAmount(Math.abs(item.amount))}
+                        </span>
+                        <span
+                          title={sym}
+                          className="min-w-0 max-w-[160px] truncate"
+                        >
+                          {sym}
+                        </span>
                       </span>
-                    </span>
+                    </div>
+                    {Number.isFinite(usd) && usd > 0 ? (
+                      <span className="shrink-0 text-term-caption-1 text-term-text-foot">
+                        ≈ {formatUsdValue(usd)}
+                      </span>
+                    ) : null}
                   </div>
-                  {Number.isFinite(usd) && usd > 0 ? (
-                    <span className="shrink-0 text-term-caption-1 text-term-text-foot">
-                      ≈ {formatUsdValue(usd)}
-                    </span>
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
-        ) : approveSummary ? (
-          <div className="flex items-center justify-between gap-10 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12 text-term-body-14 tabular-nums">
-            <div className="flex min-w-0 items-center gap-8">
-              <TokenBadge
-                logoUrl={approveSummary.logoUrl}
-                symbol={approveSummary.symbol}
-              />
-              <span
+                );
+              })}
+            </div>
+          ) : approveSummary ? (
+            <div className="flex items-center justify-between gap-10 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12 text-term-body-14 tabular-nums">
+              <div className="flex min-w-0 items-center gap-8">
+                <TokenBadge
+                  logoUrl={approveSummary.logoUrl}
+                  symbol={approveSummary.symbol}
+                />
+                <span
+                  className={cn(
+                    'flex min-w-0 items-center gap-4 font-bold',
+                    isFailed ? 'text-term-text-foot' : 'text-term-text-body'
+                  )}
+                >
+                  <span className="shrink-0">
+                    {approveSummary.isRevoke
+                      ? 'Revoke'
+                      : approveSummary.isUnlimited
+                      ? `Approve ${t('page.terminal.assets.unlimited')}`
+                      : `Approve ${formatTokenAmount(approveSummary.amount)}`}
+                  </span>
+                  <span
+                    title={approveSummary.symbol}
+                    className="min-w-0 max-w-[180px] truncate"
+                  >
+                    {approveSummary.symbol}
+                  </span>
+                </span>
+              </div>
+            </div>
+          ) : null}
+
+          {/* Metadata facts */}
+          <dl className="m-0 flex flex-col gap-10 text-term-caption-2">
+            <div className="flex items-center justify-between gap-12">
+              <dt className="shrink-0 text-term-text-foot">
+                {t('page.terminal.assets.txStatus')}
+              </dt>
+              <dd
                 className={cn(
-                  'flex min-w-0 items-center gap-4 font-bold',
-                  isFailed ? 'text-term-text-foot' : 'text-term-text-body'
+                  'm-0 font-medium',
+                  isFailed ? 'text-term-red-default' : 'text-term-green-default'
                 )}
               >
-                <span className="shrink-0">
-                  {approveSummary.isRevoke
-                    ? 'Revoke'
-                    : approveSummary.isUnlimited
-                    ? `Approve ${t('page.terminal.assets.unlimited')}`
-                    : `Approve ${formatTokenAmount(approveSummary.amount)}`}
-                </span>
-                <span
-                  title={approveSummary.symbol}
-                  className="min-w-0 max-w-[180px] truncate"
-                >
-                  {approveSummary.symbol}
-                </span>
-              </span>
-            </div>
-          </div>
-        ) : null}
-
-        {/* Metadata facts */}
-        <dl className="m-0 flex flex-col gap-10 text-term-caption-2">
-          <div className="flex items-center justify-between gap-12">
-            <dt className="shrink-0 text-term-text-foot">
-              {t('page.terminal.assets.txStatus')}
-            </dt>
-            <dd
-              className={cn(
-                'm-0 font-medium',
-                isFailed ? 'text-term-red-default' : 'text-term-green-default'
-              )}
-            >
-              {isFailed
-                ? t('page.terminal.assets.txStatusFailed')
-                : t('page.terminal.assets.txStatusSuccess')}
-            </dd>
-          </div>
-
-          <div className="flex items-center justify-between gap-12">
-            <dt className="shrink-0 text-term-text-foot">
-              {t('page.terminal.assets.txTime')}
-            </dt>
-            <dd className="m-0 text-term-text-body tabular-nums">
-              {formatTxDateTime(tx.time_at)}
-            </dd>
-          </div>
-
-          <div className="flex items-center justify-between gap-12">
-            <dt className="shrink-0 text-term-text-foot">
-              {t('page.terminal.assets.txNetwork')}
-            </dt>
-            <dd className="m-0 flex items-center gap-6 text-term-text-body">
-              {chain?.logo ? (
-                <img
-                  src={chain.logo}
-                  alt={chainName}
-                  className="h-16 w-16 shrink-0 rounded-full object-contain"
-                />
-              ) : null}
-              <span>{chainName}</span>
-            </dd>
-          </div>
-
-          {isGasKind ? (
-            <div className="flex items-center justify-between gap-12">
-              <dt className="shrink-0 text-term-text-foot">
-                {t('page.terminal.assets.txService')}
-              </dt>
-              <dd className="m-0 text-term-text-body">Gas Account</dd>
-            </div>
-          ) : null}
-
-          {showProtocolRow ? (
-            <div className="flex items-center justify-between gap-12">
-              <dt className="shrink-0 text-term-text-foot">
-                {t('page.terminal.assets.txProtocol')}
-              </dt>
-              <dd className="m-0 flex min-w-0 items-center gap-6 text-term-text-body">
-                {tx.project_item?.logo_url ? (
-                  <img
-                    src={tx.project_item.logo_url}
-                    alt={tx.project_item.name}
-                    className="h-16 w-16 shrink-0 rounded-full object-cover"
-                  />
-                ) : null}
-                <span className="truncate">
-                  {tx.project_item?.name || tx.project_id}
-                </span>
+                {isFailed
+                  ? t('page.terminal.assets.txStatusFailed')
+                  : t('page.terminal.assets.txStatusSuccess')}
               </dd>
             </div>
-          ) : null}
 
-          {showAddressRoleRow && counterpartyAddr ? (
-            <div className="flex items-center justify-between gap-12">
-              <dt className="shrink-0 text-term-text-foot">{roleLabel}</dt>
-              <dd className="m-0 flex min-w-0 items-center gap-6 text-term-text-body">
-                {counterpartyInfo.alias ? (
-                  <span className="truncate font-medium text-term-title-1">
-                    {counterpartyInfo.alias}
-                  </span>
-                ) : null}
-                <span
-                  title={counterpartyAddr}
-                  className="shrink-0 font-mono text-term-text-foot"
-                >
-                  {counterpartyInfo.shortAddress}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    void handleCopy('counterparty', counterpartyAddr)
-                  }
-                  aria-label={t('page.terminal.assets.copyAddress')}
-                  title={
-                    copiedKey === 'counterparty'
-                      ? t('page.terminal.assets.copied')
-                      : t('page.terminal.assets.copyAddress')
-                  }
-                  className="grid h-20 w-20 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
-                >
-                  {copiedKey === 'counterparty' ? (
-                    <RcIconCheckCC className="h-12 w-12 text-term-green-default" />
-                  ) : (
-                    <CopyIcon />
-                  )}
-                </button>
-              </dd>
-            </div>
-          ) : null}
-
-          {initiatorAddr ? (
             <div className="flex items-center justify-between gap-12">
               <dt className="shrink-0 text-term-text-foot">
-                {t('page.terminal.assets.txInitiatingAddress')}
-              </dt>
-              <dd className="m-0 flex min-w-0 items-center gap-6 text-term-text-body">
-                {initiatorInfo.alias ? (
-                  <span className="truncate font-medium text-term-title-1">
-                    {initiatorInfo.alias}
-                  </span>
-                ) : null}
-                <span
-                  title={initiatorAddr}
-                  className="shrink-0 font-mono text-term-text-foot"
-                >
-                  {initiatorInfo.shortAddress}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => void handleCopy('initiator', initiatorAddr)}
-                  aria-label={t('page.terminal.assets.copyAddress')}
-                  title={
-                    copiedKey === 'initiator'
-                      ? t('page.terminal.assets.copied')
-                      : t('page.terminal.assets.copyAddress')
-                  }
-                  className="grid h-20 w-20 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
-                >
-                  {copiedKey === 'initiator' ? (
-                    <RcIconCheckCC className="h-12 w-12 text-term-green-default" />
-                  ) : (
-                    <CopyIcon />
-                  )}
-                </button>
-              </dd>
-            </div>
-          ) : null}
-
-          {hasGasFee ? (
-            <div className="flex items-center justify-between gap-12">
-              <dt className="shrink-0 text-term-text-foot">
-                {t('page.terminal.assets.txGasFee')}
+                {t('page.terminal.assets.txTime')}
               </dt>
               <dd className="m-0 text-term-text-body tabular-nums">
-                {formatTokenAmount(ethGasFee)} {chain?.nativeTokenSymbol || ''}
-                {Number.isFinite(usdGasFee) && usdGasFee > 0 ? (
-                  <span className="ml-4 text-term-text-foot">
-                    ({formatUsdValue(usdGasFee)})
-                  </span>
-                ) : null}
+                {formatTxDateTime(tx.time_at)}
               </dd>
             </div>
-          ) : null}
 
-          <div className="flex items-center justify-between gap-12">
-            <dt className="shrink-0 text-term-text-foot">
-              {t('page.terminal.assets.txHash')}
-            </dt>
-            <dd className="m-0 flex min-w-0 items-center gap-6">
-              {explorerUrl ? (
+            <div className="flex items-center justify-between gap-12">
+              <dt className="shrink-0 text-term-text-foot">
+                {t('page.terminal.assets.txNetwork')}
+              </dt>
+              <dd className="m-0 flex items-center gap-6 text-term-text-body">
+                {chain?.logo ? (
+                  <img
+                    src={chain.logo}
+                    alt={chainName}
+                    className="h-16 w-16 shrink-0 rounded-full object-contain"
+                  />
+                ) : null}
+                <span>{chainName}</span>
+              </dd>
+            </div>
+
+            {isGasKind ? (
+              <div className="flex items-center justify-between gap-12">
+                <dt className="shrink-0 text-term-text-foot">
+                  {t('page.terminal.assets.txService')}
+                </dt>
+                <dd className="m-0 text-term-text-body">Gas Account</dd>
+              </div>
+            ) : null}
+
+            {showProtocolRow ? (
+              <div className="flex items-center justify-between gap-12">
+                <dt className="shrink-0 text-term-text-foot">
+                  {t('page.terminal.assets.txProtocol')}
+                </dt>
+                <dd className="m-0 flex min-w-0 items-center gap-6 text-term-text-body">
+                  {tx.project_item?.logo_url ? (
+                    <img
+                      src={tx.project_item.logo_url}
+                      alt={tx.project_item.name}
+                      className="h-16 w-16 shrink-0 rounded-full object-cover"
+                    />
+                  ) : null}
+                  <span className="truncate">
+                    {tx.project_item?.name || tx.project_id}
+                  </span>
+                </dd>
+              </div>
+            ) : null}
+
+            {showAddressRoleRow && counterpartyAddr ? (
+              <div className="flex items-center justify-between gap-12">
+                <dt className="shrink-0 text-term-text-foot">{roleLabel}</dt>
+                <dd className="m-0 flex min-w-0 items-center gap-6 text-term-text-body">
+                  {counterpartyInfo.alias ? (
+                    <span className="truncate font-medium text-term-title-1">
+                      {counterpartyInfo.alias}
+                    </span>
+                  ) : null}
+                  <span
+                    title={counterpartyAddr}
+                    className="shrink-0 font-mono text-term-text-foot"
+                  >
+                    {counterpartyInfo.shortAddress}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void handleCopy('counterparty', counterpartyAddr)
+                    }
+                    aria-label={t('page.terminal.assets.copyAddress')}
+                    title={
+                      copiedKey === 'counterparty'
+                        ? t('page.terminal.assets.copied')
+                        : t('page.terminal.assets.copyAddress')
+                    }
+                    className="grid h-20 w-20 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
+                  >
+                    {copiedKey === 'counterparty' ? (
+                      <RcIconCheckCC className="h-12 w-12 text-term-green-default" />
+                    ) : (
+                      <CopyIcon />
+                    )}
+                  </button>
+                </dd>
+              </div>
+            ) : null}
+
+            {initiatorAddr ? (
+              <div className="flex items-center justify-between gap-12">
+                <dt className="shrink-0 text-term-text-foot">
+                  {t('page.terminal.assets.txInitiatingAddress')}
+                </dt>
+                <dd className="m-0 flex min-w-0 items-center gap-6 text-term-text-body">
+                  {initiatorInfo.alias ? (
+                    <span className="truncate font-medium text-term-title-1">
+                      {initiatorInfo.alias}
+                    </span>
+                  ) : null}
+                  <span
+                    title={initiatorAddr}
+                    className="shrink-0 font-mono text-term-text-foot"
+                  >
+                    {initiatorInfo.shortAddress}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopy('initiator', initiatorAddr)}
+                    aria-label={t('page.terminal.assets.copyAddress')}
+                    title={
+                      copiedKey === 'initiator'
+                        ? t('page.terminal.assets.copied')
+                        : t('page.terminal.assets.copyAddress')
+                    }
+                    className="grid h-20 w-20 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
+                  >
+                    {copiedKey === 'initiator' ? (
+                      <RcIconCheckCC className="h-12 w-12 text-term-green-default" />
+                    ) : (
+                      <CopyIcon />
+                    )}
+                  </button>
+                </dd>
+              </div>
+            ) : null}
+
+            {hasGasFee ? (
+              <div className="flex items-center justify-between gap-12">
+                <dt className="shrink-0 text-term-text-foot">
+                  {t('page.terminal.assets.txGasFee')}
+                </dt>
+                <dd className="m-0 text-term-text-body tabular-nums">
+                  {formatTokenAmount(ethGasFee)}{' '}
+                  {chain?.nativeTokenSymbol || ''}
+                  {Number.isFinite(usdGasFee) && usdGasFee > 0 ? (
+                    <span className="ml-4 text-term-text-foot">
+                      ({formatUsdValue(usdGasFee)})
+                    </span>
+                  ) : null}
+                </dd>
+              </div>
+            ) : null}
+
+            <div className="flex items-center justify-between gap-12">
+              <dt className="shrink-0 text-term-text-foot">
+                {t('page.terminal.assets.txHash')}
+              </dt>
+              <dd className="m-0 flex min-w-0 items-center gap-6">
+                {explorerUrl ? (
+                  <button
+                    type="button"
+                    onClick={() => openInTab(explorerUrl, false)}
+                    title={t('page.terminal.assets.viewOnExplorer')}
+                    className="inline-flex cursor-pointer items-center gap-4 border-0 bg-transparent p-0 font-mono text-term-caption-2 text-term-blue-default hover:underline"
+                  >
+                    <span>{ellipsis(tx.id)}</span>
+                    <ExternalLinkIcon />
+                  </button>
+                ) : (
+                  <span title={tx.id} className="font-mono text-term-text-body">
+                    {ellipsis(tx.id)}
+                  </span>
+                )}
                 <button
                   type="button"
-                  onClick={() => openInTab(explorerUrl, false)}
-                  title={t('page.terminal.assets.viewOnExplorer')}
-                  className="inline-flex cursor-pointer items-center gap-4 border-0 bg-transparent p-0 font-mono text-term-caption-2 text-term-blue-default hover:underline"
+                  onClick={() => void handleCopy('hash', tx.id)}
+                  aria-label={t('page.terminal.assets.copyHash')}
+                  title={
+                    copiedKey === 'hash'
+                      ? t('page.terminal.assets.copied')
+                      : t('page.terminal.assets.copyHash')
+                  }
+                  className="grid h-20 w-20 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
                 >
-                  <span>{ellipsis(tx.id)}</span>
-                  <ExternalLinkIcon />
+                  {copiedKey === 'hash' ? (
+                    <RcIconCheckCC className="h-12 w-12 text-term-green-default" />
+                  ) : (
+                    <CopyIcon />
+                  )}
                 </button>
-              ) : (
-                <span title={tx.id} className="font-mono text-term-text-body">
-                  {ellipsis(tx.id)}
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={() => void handleCopy('hash', tx.id)}
-                aria-label={t('page.terminal.assets.copyHash')}
-                title={
-                  copiedKey === 'hash'
-                    ? t('page.terminal.assets.copied')
-                    : t('page.terminal.assets.copyHash')
-                }
-                className="grid h-20 w-20 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
-              >
-                {copiedKey === 'hash' ? (
-                  <RcIconCheckCC className="h-12 w-12 text-term-green-default" />
-                ) : (
-                  <CopyIcon />
-                )}
-              </button>
-            </dd>
-          </div>
-        </dl>
+              </dd>
+            </div>
+          </dl>
 
-        {triggeredInfo ? (
-          <div className="rounded-term-element border border-solid border-term-green-disable bg-term-green-bg-1 p-10">
-            <div className="mb-6 text-term-caption-1 font-bold text-term-green-default">
-              {t('page.terminal.assets.txTriggered')}
+          {triggeredInfo ? (
+            <div className="rounded-term-element border border-solid border-term-green-disable bg-term-green-bg-1 p-10">
+              <div className="mb-6 text-term-caption-1 font-bold text-term-green-default">
+                {t('page.terminal.assets.txTriggered')}
+              </div>
+              <div className="flex flex-wrap gap-6 text-term-tag-label">
+                {triggeredInfo.balance ? (
+                  <span className="rounded-full bg-term-card-bg-small px-8 py-[2px] text-term-title-1">
+                    Balance
+                  </span>
+                ) : null}
+                {triggeredInfo.chains.map((ch) => (
+                  <span
+                    key={ch}
+                    className="rounded-full bg-term-card-bg-small px-8 py-[2px] text-term-title-1"
+                  >
+                    Token({ch})
+                  </span>
+                ))}
+                {triggeredInfo.projectIds.map((pid) => (
+                  <span
+                    key={pid}
+                    className="rounded-full bg-term-card-bg-small px-8 py-[2px] text-term-title-1"
+                  >
+                    Protocol({pid})
+                  </span>
+                ))}
+              </div>
             </div>
-            <div className="flex flex-wrap gap-6 text-term-tag-label">
-              {triggeredInfo.balance ? (
-                <span className="rounded-full bg-term-card-bg-small px-8 py-[2px] text-term-title-1">
-                  Balance
-                </span>
-              ) : null}
-              {triggeredInfo.chains.map((ch) => (
-                <span
-                  key={ch}
-                  className="rounded-full bg-term-card-bg-small px-8 py-[2px] text-term-title-1"
-                >
-                  Token({ch})
-                </span>
-              ))}
-              {triggeredInfo.projectIds.map((pid) => (
-                <span
-                  key={pid}
-                  className="rounded-full bg-term-card-bg-small px-8 py-[2px] text-term-title-1"
-                >
-                  Protocol({pid})
-                </span>
-              ))}
-            </div>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
       </div>
     </dialog>
   );

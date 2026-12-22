@@ -4672,6 +4672,8 @@
         "balance": "총 잔액",
         "totalBalance": "총 잔액",
         "receive": "받기",
+        "receiveWatchBanner": "관찰 전용 주소(개인키 없음)입니다. 전송 전 반드시 확인하세요.",
+        "receiveSafeWarning": "이 Safe가 배포된 네트워크로만 자산을 전송하세요.",
         "assetChange24h": "24시간 자산 변동",
         "hideBalances": "잔액 숨기기",
         "showBalances": "잔액 표시",

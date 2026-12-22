@@ -2,7 +2,7 @@ import PQueue from 'p-queue';
 import type { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { commonTokenFilter } from '@/ui/utils/portfolio/lpToken';
 import type { WalletControllerType } from '@/ui/utils/WalletContext';
-import { findChain } from '@/utils/chain';
+import { findChain, waitForLocalMainnetList } from '@/utils/chain';
 import type { ExecutorStepTrace } from '../types';
 import { assetStorageAdapter } from '../state/assetStorageAdapter';
 import type { AssetStorageContext } from '../state/assetStorageAdapter';
@@ -11,14 +11,22 @@ const TOKEN_CONCURRENCY = 8;
 
 export type TokenExecutorWallet = Pick<WalletControllerType, 'openapi'>;
 
-const isSupportedMainnetChain = (serverId: string): boolean => {
-  const chain = findChain({ serverId });
-  return Boolean(chain && !chain.isTestnet);
+const isEligibleMainnetChain = (serverId: string): boolean => {
+  const trimmed = serverId?.trim();
+  if (!trimmed) {
+    return false;
+  }
+  const chain = findChain({ serverId: trimmed });
+  // Only reject explicitly known testnets; keep dynamically-synced mainnets
+  // even before `waitForLocalMainnetList()` finishes so shared `db.token`
+  // matches Popup/Desktop `batchQueryTokens` (display filtering runs via
+  // `filterValidChainTokens`).
+  return chain?.isTestnet !== true;
 };
 
 /**
  * Layer 3 Token Executor (incremental chain-scoped):
- * Fetches `listToken(addr, chain, true)` only for affected supported chains
+ * Fetches `listToken(addr, chain, true)` only for affected non-testnet chains
  * via a bounded queue, stores `commonTokenFilter`-filtered rows per chain,
  * and NEVER bumps global `TOKEN_SYNC_SCENE`.
  */
@@ -32,8 +40,11 @@ export const runTokenChainsExecutor = async (
   }
 ): Promise<{ trace: ExecutorStepTrace; updatedChains: string[] }> => {
   const startedAt = Date.now();
+  if (typeof waitForLocalMainnetList === 'function') {
+    await waitForLocalMainnetList().catch(() => undefined);
+  }
   const validChains = Array.from(new Set(chains)).filter(
-    isSupportedMainnetChain
+    isEligibleMainnetChain
   );
 
   if (!validChains.length) {
@@ -42,7 +53,7 @@ export const runTokenChainsExecutor = async (
         status: 'skipped',
         durationMs: Date.now() - startedAt,
         targets: [],
-        detail: 'no supported chains',
+        detail: 'no eligible chains',
       },
       updatedChains: [],
     };
@@ -124,6 +135,9 @@ export const runTokenFullExecutor = async (
 ): Promise<ExecutorStepTrace> => {
   const startedAt = Date.now();
   try {
+    if (typeof waitForLocalMainnetList === 'function') {
+      await waitForLocalMainnetList().catch(() => undefined);
+    }
     const usedChains = await wallet.openapi.usedChainList(ctx.address);
     if (!options.shouldCommit()) {
       return {
@@ -135,9 +149,7 @@ export const runTokenFullExecutor = async (
 
     const chainIds = Array.from(
       new Set(
-        (usedChains || [])
-          .map((item) => item.id)
-          .filter(isSupportedMainnetChain)
+        (usedChains || []).map((item) => item.id).filter(isEligibleMainnetChain)
       )
     );
 

@@ -4675,6 +4675,8 @@
         "balance": "Saldo total",
         "totalBalance": "Saldo total",
         "receive": "Recibir",
+        "receiveWatchBanner": "Dirección de solo lectura (sin clave privada). Verifica antes de enviar.",
+        "receiveSafeWarning": "Envía activos solo en las redes donde este Safe está desplegado.",
         "assetChange24h": "Cambio 24h",
         "hideBalances": "Ocultar saldos",
         "showBalances": "Mostrar saldos",

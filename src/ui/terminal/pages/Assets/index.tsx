@@ -1,7 +1,8 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { TxHistoryItemRow } from '@/db/schema/history';
+import { cn } from '@/ui/utils/cn';
 import { NetworkDialog } from '../../components/NetworkDialog';
 import { MORE_PATH } from '../../routes';
 import { ActivityCard } from './components/Activity/ActivityCard';
@@ -15,6 +16,8 @@ import { ProtocolDetailPane } from './components/Holdings/ProtocolDetailPane';
 import { TokenDetailPane } from './components/Holdings/TokenDetailPane';
 import { SyncLabFloatingWidget } from './components/Lab/SyncLabFloatingWidget';
 import { useAssetsPageController } from './hooks/useAssetsPageController';
+
+const IS_SYNC_LAB_ENABLED = Boolean(process.env.DEBUG);
 
 /**
  * The Assets page (`/terminal.html#/assets`):
@@ -57,6 +60,15 @@ const AssetsPage = () => {
     void manualFullRefresh();
   }, [manualFullRefresh]);
 
+  // Close all open modals on lock, password reset, or account switch so
+  // pre-lock or previous-account dialogs never linger over the next session.
+  useEffect(() => {
+    setReceiveOpen(false);
+    setNetworkOpen(false);
+    setPendingOpen(false);
+    setSelectedTx(null);
+  }, [ctrl.unlocked, ctrl.sessionKey]);
+
   // Strict session gate: never render cached assets or keep modals open while locked/unbooted.
   if (!ctrl.unlocked) {
     return (
@@ -95,6 +107,9 @@ const AssetsPage = () => {
   const resetTokenExpandKey = `${ctrl.sessionKey || ''}:${
     ctrl.selectedChainEnum || 'all'
   }`;
+  const isDetailOpen = Boolean(
+    ctrl.selectedToken || ctrl.selectedProtocolSelection
+  );
 
   return (
     <div className="grid min-h-0 flex-[1_1_0px] grid-cols-12 grid-rows-[191px_minmax(360px,1fr)] gap-20 font-term">
@@ -114,104 +129,79 @@ const AssetsPage = () => {
         onOpenPending={handleOpenPending}
       />
 
-      {ctrl.selectedToken || ctrl.selectedProtocolSelection ? (
-        <div className="col-span-12 grid min-h-0 min-w-0 grid-cols-[minmax(260px,26%)_minmax(0,1fr)_minmax(280px,28%)] overflow-hidden rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large">
-          <HoldingsCard
-            activeTab={ctrl.holdingTab}
-            tokens={ctrl.tokens}
-            allDisplayTokens={ctrl.allDisplayTokens}
-            totalCoreTokenUsdValue={ctrl.coreDisplayTokensUsdTotal}
-            resetTokenExpandKey={resetTokenExpandKey}
-            isTokensLoading={ctrl.isTokensLoading || ctrl.isBootstrapping}
-            protocols={ctrl.protocols}
-            totalProtocolsNetWorth={ctrl.displayProtocolsNetWorth}
-            isProtocolsLoading={ctrl.isProtocolsLoading || ctrl.isBootstrapping}
-            selectedChain={ctrl.selectedChain}
-            hiddenBalance={ctrl.hiddenBalance}
-            recentUpdatedChains={ctrl.recentUpdatedChains}
-            recentUpdatedProtocolIds={ctrl.recentUpdatedProtocolIds}
-            compact
-            embedded
-            selectedTokenKey={ctrl.selectedTokenKey}
-            selectedProtocolKey={ctrl.selectedProtocolKey}
-            onChangeTab={ctrl.setHoldingTab}
-            onSelectToken={ctrl.selectToken}
-            onSelectProtocolPosition={ctrl.selectProtocolPosition}
-            onOpenNetworkDialog={handleOpenNetwork}
-            onClearChain={handleClearChain}
-          />
+      {/* Keep a single persistent container across 2-col <-> 3-col transitions so
+          HoldingsCard (expanded small-asset fold + scroll) and HistoryCard never remount. */}
+      <div
+        className={cn(
+          'col-span-12 grid min-h-0 min-w-0',
+          isDetailOpen
+            ? 'grid-cols-[minmax(260px,26%)_minmax(0,1fr)_minmax(280px,28%)] overflow-hidden rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large'
+            : 'grid-cols-12 gap-20'
+        )}
+      >
+        <HoldingsCard
+          className={isDetailOpen ? undefined : 'col-span-8'}
+          activeTab={ctrl.holdingTab}
+          tokens={ctrl.tokens}
+          allDisplayTokens={ctrl.allDisplayTokens}
+          totalCoreTokenUsdValue={ctrl.coreDisplayTokensUsdTotal}
+          resetTokenExpandKey={resetTokenExpandKey}
+          isTokensLoading={ctrl.isTokensLoading || ctrl.isBootstrapping}
+          protocols={ctrl.protocols}
+          totalProtocolsNetWorth={ctrl.displayProtocolsNetWorth}
+          isProtocolsLoading={ctrl.isProtocolsLoading || ctrl.isBootstrapping}
+          selectedChain={ctrl.selectedChain}
+          hiddenBalance={ctrl.hiddenBalance}
+          recentUpdatedChains={ctrl.recentUpdatedChains}
+          recentUpdatedProtocolIds={ctrl.recentUpdatedProtocolIds}
+          compact={isDetailOpen}
+          embedded={isDetailOpen}
+          selectedTokenKey={ctrl.selectedTokenKey}
+          selectedProtocolKey={ctrl.selectedProtocolKey}
+          onChangeTab={ctrl.setHoldingTab}
+          onSelectToken={ctrl.selectToken}
+          onSelectProtocolPosition={ctrl.selectProtocolPosition}
+          onOpenNetworkDialog={handleOpenNetwork}
+          onClearChain={handleClearChain}
+        />
 
-          {ctrl.selectedToken ? (
-            <TokenDetailPane
-              token={ctrl.selectedToken}
-              hiddenBalance={ctrl.hiddenBalance}
-            />
-          ) : ctrl.selectedProtocolSelection ? (
-            <ProtocolDetailPane
-              project={ctrl.selectedProtocolSelection.project}
-              portfolio={ctrl.selectedProtocolSelection.portfolio}
-              hiddenBalance={ctrl.hiddenBalance}
-            />
-          ) : null}
+        {ctrl.selectedToken ? (
+          <TokenDetailPane
+            token={ctrl.selectedToken}
+            hiddenBalance={ctrl.hiddenBalance}
+          />
+        ) : ctrl.selectedProtocolSelection ? (
+          <ProtocolDetailPane
+            project={ctrl.selectedProtocolSelection.project}
+            portfolio={ctrl.selectedProtocolSelection.portfolio}
+            hiddenBalance={ctrl.hiddenBalance}
+          />
+        ) : null}
 
-          <HistoryCard
-            history={ctrl.history}
-            isLoading={ctrl.isHistoryLoading || ctrl.isBootstrapping}
-            hiddenBalance={ctrl.hiddenBalance}
-            selectedChainKey={
-              ctrl.selectedTokenKey ||
-              ctrl.selectedProtocolKey ||
-              ctrl.selectedChainEnum
-            }
-            txTriggersById={ctrl.txTriggersById}
-            mode="related"
-            embedded
-            emptyRelatedText={
-              ctrl.selectedProtocolSelection
-                ? t('page.terminal.assets.noPositionHistory')
-                : t('page.terminal.assets.noTokenHistory')
-            }
-            onCloseRelated={ctrl.clearSelectedDetail}
-            onSelectTx={setSelectedTx}
-          />
-        </div>
-      ) : (
-        <>
-          <HoldingsCard
-            className="col-span-8"
-            activeTab={ctrl.holdingTab}
-            tokens={ctrl.tokens}
-            allDisplayTokens={ctrl.allDisplayTokens}
-            totalCoreTokenUsdValue={ctrl.coreDisplayTokensUsdTotal}
-            resetTokenExpandKey={resetTokenExpandKey}
-            isTokensLoading={ctrl.isTokensLoading || ctrl.isBootstrapping}
-            protocols={ctrl.protocols}
-            totalProtocolsNetWorth={ctrl.displayProtocolsNetWorth}
-            isProtocolsLoading={ctrl.isProtocolsLoading || ctrl.isBootstrapping}
-            selectedChain={ctrl.selectedChain}
-            hiddenBalance={ctrl.hiddenBalance}
-            recentUpdatedChains={ctrl.recentUpdatedChains}
-            recentUpdatedProtocolIds={ctrl.recentUpdatedProtocolIds}
-            selectedTokenKey={ctrl.selectedTokenKey}
-            selectedProtocolKey={ctrl.selectedProtocolKey}
-            onChangeTab={ctrl.setHoldingTab}
-            onSelectToken={ctrl.selectToken}
-            onSelectProtocolPosition={ctrl.selectProtocolPosition}
-            onOpenNetworkDialog={handleOpenNetwork}
-            onClearChain={handleClearChain}
-          />
-
-          <HistoryCard
-            className="col-span-4"
-            history={ctrl.history}
-            isLoading={ctrl.isHistoryLoading || ctrl.isBootstrapping}
-            hiddenBalance={ctrl.hiddenBalance}
-            selectedChainKey={ctrl.selectedChainEnum}
-            txTriggersById={ctrl.txTriggersById}
-            onSelectTx={setSelectedTx}
-          />
-        </>
-      )}
+        <HistoryCard
+          className={isDetailOpen ? undefined : 'col-span-4'}
+          history={ctrl.history}
+          isLoading={ctrl.isHistoryLoading || ctrl.isBootstrapping}
+          hiddenBalance={ctrl.hiddenBalance}
+          selectedChainKey={
+            isDetailOpen
+              ? ctrl.selectedTokenKey ||
+                ctrl.selectedProtocolKey ||
+                ctrl.selectedChainEnum
+              : ctrl.selectedChainEnum
+          }
+          txTriggersById={ctrl.txTriggersById}
+          mode={isDetailOpen ? 'related' : 'all'}
+          embedded={isDetailOpen}
+          emptyRelatedText={
+            ctrl.selectedProtocolSelection
+              ? t('page.terminal.assets.noPositionHistory')
+              : t('page.terminal.assets.noTokenHistory')
+          }
+          onCloseRelated={isDetailOpen ? ctrl.clearSelectedDetail : undefined}
+          onSelectTx={setSelectedTx}
+        />
+      </div>
 
       {networkOpen ? (
         <NetworkDialog
@@ -239,6 +229,7 @@ const AssetsPage = () => {
         <ReceiveDialog
           address={address}
           accountName={ctrl.account?.alianName}
+          accountType={ctrl.account?.type}
           onClose={handleCloseReceive}
         />
       ) : null}
@@ -246,22 +237,28 @@ const AssetsPage = () => {
       {selectedTx ? (
         <TxDetailDialog
           tx={selectedTx}
-          triggeredInfo={ctrl.txTriggersById[selectedTx._id]}
+          triggeredInfo={
+            IS_SYNC_LAB_ENABLED
+              ? ctrl.txTriggersById[selectedTx._id]
+              : undefined
+          }
           onClose={handleCloseTxDetail}
         />
       ) : null}
 
-      <SyncLabFloatingWidget
-        address={address}
-        capabilities={ctrl.capabilities}
-        balance={ctrl.balance}
-        localEvmAssetsSum={ctrl.localEvmAssetsSum}
-        isFilterScam={ctrl.isFilterScam}
-        onToggleFilterScam={handleToggleFilterScam}
-        onCheckNow={handleCheckNow}
-        onFullRefresh={handleFullRefresh}
-        onTogglePolling={ctrl.togglePolling}
-      />
+      {IS_SYNC_LAB_ENABLED ? (
+        <SyncLabFloatingWidget
+          address={address}
+          capabilities={ctrl.capabilities}
+          balance={ctrl.balance}
+          localEvmAssetsSum={ctrl.localEvmAssetsSum}
+          isFilterScam={ctrl.isFilterScam}
+          onToggleFilterScam={handleToggleFilterScam}
+          onCheckNow={handleCheckNow}
+          onFullRefresh={handleFullRefresh}
+          onTogglePolling={ctrl.togglePolling}
+        />
+      ) : null}
     </div>
   );
 };

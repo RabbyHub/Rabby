@@ -4675,6 +4675,8 @@
         "balance": "総残高",
         "totalBalance": "総残高",
         "receive": "受信",
+        "receiveWatchBanner": "ウォッチ専用アドレス（秘密鍵なし）。送金前にご確認ください。",
+        "receiveSafeWarning": "この Safe がデプロイされているネットワークでのみ資産を送金してください。",
         "assetChange24h": "24時間資産推移",
         "hideBalances": "残高を非表示",
         "showBalances": "残高を表示",

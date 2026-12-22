@@ -5023,6 +5023,8 @@
         "balance": "Solde total",
         "totalBalance": "Solde total",
         "receive": "Recevoir",
+        "receiveWatchBanner": "Adresse en lecture seule (sans clé privée). Vérifiez avant d'envoyer.",
+        "receiveSafeWarning": "Envoyez des actifs uniquement sur les réseaux où ce Safe est déployé.",
         "assetChange24h": "Variation 24h",
         "hideBalances": "Masquer les soldes",
         "showBalances": "Afficher les soldes",

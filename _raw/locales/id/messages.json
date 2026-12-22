@@ -4672,6 +4672,8 @@
         "balance": "Total saldo",
         "totalBalance": "Total saldo",
         "receive": "Terima",
+        "receiveWatchBanner": "Alamat hanya-lihat (tanpa kunci privat). Periksa sebelum mengirim.",
+        "receiveSafeWarning": "Hanya kirim aset di jaringan tempat Safe ini telah diterapkan.",
         "assetChange24h": "Perubahan aset 24j",
         "hideBalances": "Sembunyikan saldo",
         "showBalances": "Tampilkan saldo",

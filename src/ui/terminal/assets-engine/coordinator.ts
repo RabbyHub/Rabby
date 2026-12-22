@@ -230,6 +230,10 @@ export class AssetsConsistencyCoordinator {
     }
     if (options?.clearStore) {
       useConsistencyStore.getState().clearSession();
+    } else {
+      const store = useConsistencyStore.getState();
+      store.setBootstrapping(false);
+      store.setSyncingHistory(false);
     }
   }
 
@@ -369,6 +373,7 @@ export class AssetsConsistencyCoordinator {
               historyInDb: ctx.capabilities.historyInDb,
               openapi: this.wallet.openapi,
               isBootstrap: true,
+              shouldCommit: () => this.isRunActive(runId),
             });
             const latestTxTimeSec = await this.getLatestHistoryTimeSec(ctx);
             if (this.isRunActive(runId)) {
@@ -469,6 +474,7 @@ export class AssetsConsistencyCoordinator {
               historyInDb: ctx.capabilities.historyInDb,
               openapi: this.wallet.openapi,
               isBootstrap: true,
+              shouldCommit: () => this.isRunActive(runId),
             });
             return {
               status: 'success',
@@ -549,6 +555,7 @@ export class AssetsConsistencyCoordinator {
           historyInDb: ctx.capabilities.historyInDb,
           openapi: this.wallet.openapi,
           isBootstrap: false,
+          shouldCommit: () => this.isRunActive(runId),
         });
         if (!this.isRunActive(runId)) {
           return false;
@@ -632,6 +639,7 @@ export class AssetsConsistencyCoordinator {
       sessionKey: ctx.sessionKey,
       activeAddress: ctx.address,
       message,
+      shouldCommit: () => this.isRunActive(runId),
     });
     if (!delta || !this.isRunActive(runId)) {
       return;
@@ -792,7 +800,9 @@ export class AssetsConsistencyCoordinator {
           protocols: IDLE_STEP,
         },
       });
-      return true;
+      // Ignored scam/zero/failed txs did not produce a real asset update;
+      // return false so TX_COMPLETED burst retries and idle backoff are not disrupted.
+      return false;
     }
 
     const context: QueueContext = {

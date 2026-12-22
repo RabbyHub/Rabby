@@ -56,10 +56,20 @@ jest.mock('@/db/services/syncDbService', () => ({
 
 jest.mock('@/utils/chain', () => ({
   ...jest.requireActual('@/utils/chain'),
-  findChain: ({ serverId }: { serverId?: string }) =>
-    serverId && ['eth', 'base', 'arb'].includes(serverId)
-      ? { serverId, id: 1, enum: serverId.toUpperCase(), isTestnet: false }
-      : undefined,
+  findChain: ({ serverId }: { serverId?: string }) => {
+    if (serverId && ['eth', 'base', 'arb'].includes(serverId)) {
+      return {
+        serverId,
+        id: 1,
+        enum: serverId.toUpperCase(),
+        isTestnet: false,
+      };
+    }
+    if (serverId === 'sepolia') {
+      return { serverId, id: 11155111, enum: 'SEPOLIA', isTestnet: true };
+    }
+    return undefined;
+  },
   findChainByEnum: (e?: string) => (e ? { enum: e } : undefined),
 }));
 
@@ -71,7 +81,10 @@ import { AssetsConsistencyCoordinator } from '@/ui/terminal/assets-engine/coordi
 import type { AssetsCoordinatorWallet } from '@/ui/terminal/assets-engine/coordinator';
 import { runBalanceExecutor } from '@/ui/terminal/assets-engine/executors/balanceExecutor';
 import { runProtocolIdsExecutor } from '@/ui/terminal/assets-engine/executors/protocolExecutor';
-import { runTokenChainsExecutor } from '@/ui/terminal/assets-engine/executors/tokenExecutor';
+import {
+  runTokenChainsExecutor,
+  runTokenFullExecutor,
+} from '@/ui/terminal/assets-engine/executors/tokenExecutor';
 import { HistoryDeltaSource } from '@/ui/terminal/assets-engine/ingestion/historyDeltaSource';
 import { extractAssetChanges } from '@/ui/terminal/assets-engine/router/extractAssetChanges';
 import { AssetInvalidationQueue } from '@/ui/terminal/assets-engine/router/invalidationQueue';
@@ -918,38 +931,81 @@ describe('Layer 3 Executors safety invariants', () => {
     expect(wallet.openapi.getProtocol).toHaveBeenCalledTimes(3);
   });
 
-  test('tokenExecutor incremental refresh updates only affected chain and never bumps TOKEN_SYNC_SCENE', async () => {
+  test('tokenExecutor incremental refresh preserves dynamically-synced mainnets, skips explicit testnets, and never bumps TOKEN_SYNC_SCENE', async () => {
     const wallet = createMockWallet();
     const hdCtx = buildStorageContext({
       address: OWNER,
       type: KEYRING_TYPE.HdKeyring,
       brandName: 'HD',
     });
-    wallet.openapi.listToken.mockResolvedValue([
-      { id: 'eth', chain: 'base', is_verified: true, is_core: true },
-      { id: 'scam', chain: 'base', is_verified: false, is_core: false },
-    ]);
+    wallet.openapi.listToken.mockImplementation(
+      async (_addr: string, chain: string) => [
+        { id: 'native', chain, is_verified: true, is_core: true },
+        { id: 'scam', chain, is_verified: false, is_core: false },
+      ]
+    );
 
     const { updatedChains } = await runTokenChainsExecutor(
       wallet,
       hdCtx,
-      ['base', 'unknown_offline_chain'],
+      ['base', 'new_dynamic_mainnet', 'sepolia'],
       { shouldCommit: () => true }
     );
 
-    expect(updatedChains).toEqual(['base']);
-    expect(wallet.openapi.listToken).toHaveBeenCalledTimes(1);
+    expect(updatedChains).toEqual(['base', 'new_dynamic_mainnet']);
+    expect(wallet.openapi.listToken).toHaveBeenCalledTimes(2);
     expect(wallet.openapi.listToken).toHaveBeenCalledWith(
       OWNER_LOWER,
       'base',
       true
     );
+    expect(wallet.openapi.listToken).toHaveBeenCalledWith(
+      OWNER_LOWER,
+      'new_dynamic_mainnet',
+      true
+    );
     expect(mockTokenDb.replaceChainTokens).toHaveBeenCalledWith(
       OWNER_LOWER,
-      'base',
-      [expect.objectContaining({ id: 'eth' })]
+      'new_dynamic_mainnet',
+      [expect.objectContaining({ id: 'native', chain: 'new_dynamic_mainnet' })]
     );
     expect(mockSyncDb.setUpdatedAt).not.toHaveBeenCalled();
+  });
+
+  test('tokenExecutor full refresh stores dynamically-synced mainnets in shared db.token without dropping them', async () => {
+    const wallet = createMockWallet();
+    const hdCtx = buildStorageContext({
+      address: OWNER,
+      type: KEYRING_TYPE.HdKeyring,
+      brandName: 'HD',
+    });
+    wallet.openapi.usedChainList.mockResolvedValue([
+      { id: 'eth' },
+      { id: 'new_dynamic_mainnet' },
+      { id: 'sepolia' },
+    ]);
+    wallet.openapi.listToken.mockImplementation(
+      async (_addr: string, chain: string) => [
+        { id: `${chain}_tok`, chain, is_verified: true, is_core: true },
+      ]
+    );
+
+    const trace = await runTokenFullExecutor(wallet, hdCtx, {
+      shouldCommit: () => true,
+    });
+
+    expect(trace.status).toBe('success');
+    expect(trace.targets).toEqual(['eth', 'new_dynamic_mainnet']);
+    expect(mockTokenDb.replaceAddressTokens).toHaveBeenCalledWith(
+      OWNER_LOWER,
+      expect.arrayContaining([
+        expect.objectContaining({ id: 'eth_tok', chain: 'eth' }),
+        expect.objectContaining({
+          id: 'new_dynamic_mainnet_tok',
+          chain: 'new_dynamic_mainnet',
+        }),
+      ])
+    );
   });
 });
 
@@ -1811,5 +1867,162 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
         computeDisplayProtocolsNetWorth(smallShort)
       ).hasExpandSwitch
     ).toBe(false);
+  });
+
+  test('coordinator.stop({ clearStore: false }) resets stuck loading flags, and HistoryDeltaSource honors shouldCommit after lock', async () => {
+    const store = useConsistencyStore.getState();
+    store.setActiveSession(
+      `${OWNER_LOWER}:${KEYRING_TYPE.WatchAddressKeyring}`
+    );
+    store.setBootstrapping(true);
+    store.setSyncingHistory(true);
+
+    const wallet = createMockWallet();
+    const coordinator = new AssetsConsistencyCoordinator({
+      wallet,
+      isUnlocked: () => true,
+    });
+    coordinator.stop({ clearStore: false });
+
+    expect(useConsistencyStore.getState().isBootstrapping).toBe(false);
+    expect(useConsistencyStore.getState().isSyncingHistory).toBe(false);
+
+    // Watch in-flight syncMemoryHistory resolving after lock (`shouldCommit` -> false)
+    // must NOT write back to memoryBacking.
+    let resolveList!: (value: any) => void;
+    const upsertHistory = jest.fn(() => []);
+    const setHistoryUpdatedAt = jest.fn();
+    const deltaSource = new HistoryDeltaSource({
+      getHistory: () => [],
+      getHistoryUpdatedAt: () => 0,
+      upsertHistory,
+      setHistoryUpdatedAt,
+    });
+    let active = true;
+    const pending = deltaSource.syncHistory({
+      sessionKey: `${OWNER_LOWER}:${KEYRING_TYPE.WatchAddressKeyring}`,
+      address: OWNER_LOWER,
+      historyInDb: false,
+      openapi: {
+        hasNewTxFrom: jest.fn(),
+        getAllTxHistory: jest.fn(),
+        getTxCount: jest.fn(),
+        listTxHistory: jest.fn(
+          () =>
+            new Promise((resolve) => {
+              resolveList = resolve;
+            })
+        ),
+      },
+      isBootstrap: true,
+      shouldCommit: () => active,
+    });
+
+    // Lock happens while request is in flight.
+    active = false;
+    resolveList({
+      history_list: [
+        {
+          id: '0xpostlock',
+          chain: 'eth',
+          time_at: Math.floor(Date.now() / 1000),
+          sends: [],
+          receives: [],
+        },
+      ],
+      token_dict: {},
+      project_dict: {},
+      cate_dict: {},
+    });
+    const res = await pending;
+    expect(res.unconsumedRows).toEqual([]);
+    expect(upsertHistory).not.toHaveBeenCalled();
+    expect(setHistoryUpdatedAt).not.toHaveBeenCalled();
+  });
+
+  test('protocolFilter allows real-portfolio slugs (blur/looksrare/paraswap/safe) and swapCollateral/swapDebt; ignored scam tx returns false from check', async () => {
+    const scope = extractAssetChanges(
+      [
+        makeTxRow({
+          id: '0xswap_coll',
+          chain: 'eth',
+          cate_id: null,
+          project_id: 'aave3',
+          tx: {
+            name: 'swapCollateral',
+            from_addr: OWNER_LOWER,
+            status: 1,
+          } as any,
+          sends: [{ token_id: '0xusdc', amount: 100 } as any],
+          receives: [{ token_id: '0xweth', amount: 0.03 } as any],
+        }),
+        makeTxRow({
+          id: '0xswap_debt',
+          chain: 'eth',
+          cate_id: null,
+          project_id: 'aave3',
+          tx: { name: 'swapDebt', from_addr: OWNER_LOWER, status: 1 } as any,
+          sends: [{ token_id: '0xusdc', amount: 50 } as any],
+          receives: [{ token_id: '0xdai', amount: 50 } as any],
+        }),
+        makeTxRow({
+          id: '0xblur_stake',
+          chain: 'eth',
+          cate_id: null,
+          project_id: 'blur',
+          tx: { name: 'stake', from_addr: OWNER_LOWER, status: 1 } as any,
+        }),
+        makeTxRow({
+          id: '0xsafe_lock',
+          chain: 'eth',
+          cate_id: null,
+          project_id: 'safe',
+          tx: { name: 'lock', from_addr: OWNER_LOWER, status: 1 } as any,
+        }),
+      ],
+      OWNER_LOWER
+    );
+    expect(scope.projectIds).toEqual(
+      expect.arrayContaining(['aave3', 'blur', 'safe'])
+    );
+
+    // Ignored scam tx must return `false` from manualCheckHistory so burst retries aren't cancelled.
+    mockHistoryDb.syncWithDelta
+      .mockResolvedValueOnce({
+        address: OWNER_LOWER,
+        isInitialSync: false,
+        requiresFullRefresh: false,
+        newRows: [],
+        syncedAt: Date.now(),
+      })
+      .mockResolvedValueOnce({
+        address: OWNER_LOWER,
+        isInitialSync: false,
+        requiresFullRefresh: false,
+        newRows: [
+          makeTxRow({
+            id: '0xspam_only',
+            chain: 'eth',
+            is_scam: true,
+          }),
+        ],
+        syncedAt: Date.now(),
+      });
+    mockHistoryDb.queryRecent.mockResolvedValue([]);
+    mockSyncDb.getUpdatedAt.mockResolvedValue(Date.now());
+
+    const wallet = createMockWallet();
+    const coordinator = new AssetsConsistencyCoordinator({
+      wallet,
+      isUnlocked: () => true,
+    });
+    await coordinator.start({
+      address: OWNER,
+      type: KEYRING_TYPE.HdKeyring,
+      brandName: 'HD',
+    });
+    const triggered = await coordinator.manualCheckHistory();
+    expect(triggered).toBe(false);
+    coordinator.stop({ clearStore: true });
   });
 });

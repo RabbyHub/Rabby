@@ -4672,6 +4672,8 @@
         "balance": "Tổng số dư",
         "totalBalance": "Tổng số dư",
         "receive": "Nhận",
+        "receiveWatchBanner": "Địa chỉ chỉ xem (không có khóa riêng). Kiểm tra kỹ trước khi gửi.",
+        "receiveSafeWarning": "Chỉ gửi tài sản trên các mạng mà Safe này đã được triển khai.",
         "assetChange24h": "Biến động 24h",
         "hideBalances": "Ẩn số dư",
         "showBalances": "Hiện số dư",

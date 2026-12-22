@@ -4722,6 +4722,8 @@
         "balance": "总余额",
         "totalBalance": "总余额",
         "receive": "接收",
+        "receiveWatchBanner": "观察地址（无私钥），转入前请务必核对。",
+        "receiveSafeWarning": "请仅在该 Safe 已部署的网络上转入资产。",
         "assetChange24h": "24h 资产变化",
         "hideBalances": "隐藏余额",
         "showBalances": "显示余额",
