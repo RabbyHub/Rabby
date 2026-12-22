@@ -4835,6 +4835,53 @@
       "security": {
         "label": "Ferramentas de segurança",
         "signatures": "Solicitações de assinatura",
+        "signaturesPage": {
+          "typedData": {
+            "domain": "Domínio",
+            "verifyingContract": "Contrato de verificação",
+            "unspecified": "Não especificado",
+            "rawMessage": "Mensagem original",
+            "unlimited": "Ilimitado"
+          },
+          "txData": {
+            "to": "Para",
+            "value": "Valor",
+            "nonce": "Nonce",
+            "maxFeePerGas": "Taxa máxima por gas",
+            "methodId": "ID do método",
+            "dataSize": "Tamanho dos dados",
+            "bytes": "{{count}} bytes",
+            "param": "Parâmetro {{index}}",
+            "rawCalldata": "Dados originais"
+          },
+          "details": {
+            "parsing": "Lendo a solicitação…",
+            "unrecognized": "A Rabby não conseguiu identificar esta ação. Confira os dados diretamente.",
+            "hideRaw": "Ocultar dados originais",
+            "copy": "Copiar",
+            "signMessage": "Assinar mensagem",
+            "emptyMessage": "(Mensagem vazia)",
+            "signIn": "Solicitação de login",
+            "site": "Site",
+            "statement": "Declaração",
+            "version": "Versão",
+            "issuedAt": "Emitido em",
+            "expiresAt": "Expira em",
+            "notBefore": "Válido a partir de",
+            "requestId": "ID da solicitação",
+            "resources": "Recursos",
+            "from": "De",
+            "receiveChain": "Rede de recebimento",
+            "contractCreation": "Criação de contrato",
+            "selfCancel": "Cancelamento por envio para si mesmo",
+            "expired": "Expirado",
+            "forever": "Para sempre",
+            "minutes": "{{count}} min",
+            "hours": "{{count}} h",
+            "days": "{{count}} d",
+            "cancelledTx": "Esta transação nunca foi assinada, então não há nada para analisar."
+          }
+        },
         "transferSettings": "Configurações de transferência",
         "approvals": "Aprovações",
         "delegations": "Delegações EIP-7702",

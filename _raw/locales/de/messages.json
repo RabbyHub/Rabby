@@ -4833,6 +4833,53 @@
       "security": {
         "label": "Sicherheitswerkzeuge",
         "signatures": "Signaturanfragen",
+        "signaturesPage": {
+          "typedData": {
+            "domain": "Domain",
+            "verifyingContract": "Prüfender Vertrag",
+            "unspecified": "Nicht angegeben",
+            "rawMessage": "Originalnachricht",
+            "unlimited": "Unbegrenzt"
+          },
+          "txData": {
+            "to": "An",
+            "value": "Betrag",
+            "nonce": "Nonce",
+            "maxFeePerGas": "Max. Gebühr pro Gas",
+            "methodId": "Methoden-ID",
+            "dataSize": "Größe der Calldata",
+            "bytes": "{{count}} Bytes",
+            "param": "Parameter {{index}}",
+            "rawCalldata": "Originale Calldata"
+          },
+          "details": {
+            "parsing": "Anfrage wird gelesen…",
+            "unrecognized": "Rabby konnte diese Aktion nicht erkennen. Prüfe die Daten selbst.",
+            "hideRaw": "Rohdaten ausblenden",
+            "copy": "Kopieren",
+            "signMessage": "Nachricht signieren",
+            "emptyMessage": "(Leere Nachricht)",
+            "signIn": "Anmeldeanfrage",
+            "site": "Website",
+            "statement": "Erklärung",
+            "version": "Version",
+            "issuedAt": "Ausgestellt am",
+            "expiresAt": "Läuft ab am",
+            "notBefore": "Gültig ab",
+            "requestId": "Anfrage-ID",
+            "resources": "Ressourcen",
+            "from": "Von",
+            "receiveChain": "Empfangs-Chain",
+            "contractCreation": "Vertragserstellung",
+            "selfCancel": "Abbruch durch Überweisung an sich selbst",
+            "expired": "Abgelaufen",
+            "forever": "Unbefristet",
+            "minutes": "{{count}} Min.",
+            "hours": "{{count}} Std.",
+            "days": "{{count}} T.",
+            "cancelledTx": "Diese Transaktion wurde nie signiert, es gibt also nichts zu prüfen."
+          }
+        },
         "transferSettings": "Überweisungseinstellungen",
         "approvals": "Freigaben",
         "delegations": "EIP-7702-Delegierungen",

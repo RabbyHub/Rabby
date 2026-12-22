@@ -27,8 +27,10 @@ import type {
   RevokeTokenApproveAction,
   TokenItem,
 } from '@rabby-wallet/rabby-api/dist/types';
+import i18n from '@/i18n';
 import { getActionTypeText } from '@/ui/views/Approval/components/Actions/utils';
 import { formatAmount } from '@/ui/utils/number';
+import { TxSummary } from '../TxSummary';
 import {
   ActionCard,
   ActionRow,
@@ -39,7 +41,9 @@ import {
   ProtocolSubCard,
   resolveChainInfo,
   TokenChip,
+  UnrecognizedNote,
 } from './ActionPrimitives';
+import { DETAILS_KEY } from './labels';
 
 export interface TxActionItem {
   data: ParsedTransactionActionData;
@@ -654,8 +658,8 @@ function renderTxActionBody(
           label="Pending transaction"
           value={
             pendingCount > 0
-              ? `${pendingCount} pending tx to cancel`
-              : 'Self-transfer cancellation'
+              ? pendingCount
+              : i18n.t(`${DETAILS_KEY}.selfCancel`)
           }
         />
       </>
@@ -666,7 +670,10 @@ function renderTxActionBody(
     return (
       <>
         <ChainRow chainId={chainId} />
-        <ActionRow label="Action" value="Deploy new smart contract" />
+        <ActionRow
+          label="Description"
+          value={i18n.t('page.signTx.deployContract.description')}
+        />
       </>
     );
   }
@@ -1070,10 +1077,7 @@ function renderTxActionBody(
   return (
     <>
       <ChainRow chainId={chainId} />
-      <p className="text-term-caption-2 text-term-text-foot">
-        Unrecognized transaction action. Inspect the raw transaction payload
-        before approving.
-      </p>
+      <UnrecognizedNote />
     </>
   );
 }
@@ -1084,20 +1088,22 @@ export const TxActionCards: React.FC<TxActionCardsProps> = ({
   rawJson,
   chainId,
 }) => {
+  const unknownTitle = i18n.t('page.signTx.contractCall.title');
   return (
     <div className="flex flex-col gap-12">
       <BalanceChangePanel balanceChange={balanceChange} />
       {actions.length === 0 ? (
-        <ActionCard title="Contract Interaction" rawContent={rawJson}>
+        <ActionCard title={unknownTitle} rawContent={rawJson}>
           <ChainRow chainId={chainId} />
-          <p className="text-term-caption-2 text-term-text-foot">
-            No decoded actions returned. Inspect the raw transaction payload
-            before approving.
-          </p>
+          <TxSummary
+            tx={JSON.parse(rawJson)}
+            symbol={resolveChainInfo(chainId)?.nativeTokenSymbol}
+          />
+          <UnrecognizedNote />
         </ActionCard>
       ) : (
         actions.map((item, idx) => {
-          const title = getActionTypeText(item.data) || 'Contract Interaction';
+          const title = getActionTypeText(item.data) || unknownTitle;
           return (
             <ActionCard
               key={`${title}-${idx}`}

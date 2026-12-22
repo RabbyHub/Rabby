@@ -4833,6 +4833,53 @@
       "security": {
         "label": "セキュリティツール",
         "signatures": "署名リクエスト",
+        "signaturesPage": {
+          "typedData": {
+            "domain": "ドメイン",
+            "verifyingContract": "検証コントラクト",
+            "unspecified": "指定なし",
+            "rawMessage": "元のメッセージ",
+            "unlimited": "無制限"
+          },
+          "txData": {
+            "to": "宛先",
+            "value": "金額",
+            "nonce": "Nonce",
+            "maxFeePerGas": "ガス単価の上限",
+            "methodId": "メソッド ID",
+            "dataSize": "コールデータのサイズ",
+            "bytes": "{{count}} バイト",
+            "param": "パラメータ {{index}}",
+            "rawCalldata": "元のコールデータ"
+          },
+          "details": {
+            "parsing": "リクエストを読み込み中…",
+            "unrecognized": "Rabby はこの操作を識別できませんでした。データを直接確認してください。",
+            "hideRaw": "元データを隠す",
+            "copy": "コピー",
+            "signMessage": "メッセージに署名",
+            "emptyMessage": "（空のメッセージ）",
+            "signIn": "ログインリクエスト",
+            "site": "サイト",
+            "statement": "声明",
+            "version": "バージョン",
+            "issuedAt": "発行日時",
+            "expiresAt": "有効期限",
+            "notBefore": "有効開始日時",
+            "requestId": "リクエスト ID",
+            "resources": "リソース",
+            "from": "送信元",
+            "receiveChain": "受取チェーン",
+            "contractCreation": "コントラクトの作成",
+            "selfCancel": "自分宛ての送金によるキャンセル",
+            "expired": "期限切れ",
+            "forever": "無期限",
+            "minutes": "{{count}} 分",
+            "hours": "{{count}} 時間",
+            "days": "{{count}} 日",
+            "cancelledTx": "この取引は署名されていないため、確認する内容はありません。"
+          }
+        },
         "transferSettings": "送金設定",
         "approvals": "承認",
         "delegations": "EIP-7702 委任",

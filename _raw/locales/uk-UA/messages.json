@@ -4845,6 +4845,53 @@
       "security": {
         "label": "Інструменти безпеки",
         "signatures": "Запити на підпис",
+        "signaturesPage": {
+          "typedData": {
+            "domain": "Домен",
+            "verifyingContract": "Контракт перевірки",
+            "unspecified": "Не вказано",
+            "rawMessage": "Початкове повідомлення",
+            "unlimited": "Без обмежень"
+          },
+          "txData": {
+            "to": "Кому",
+            "value": "Сума",
+            "nonce": "Nonce",
+            "maxFeePerGas": "Макс. ціна газу",
+            "methodId": "ID методу",
+            "dataSize": "Розмір даних виклику",
+            "bytes": "{{count}} байт",
+            "param": "Параметр {{index}}",
+            "rawCalldata": "Початкові дані виклику"
+          },
+          "details": {
+            "parsing": "Читання запиту…",
+            "unrecognized": "Rabby не вдалося розпізнати цю дію. Перевірте самі дані.",
+            "hideRaw": "Сховати початкові дані",
+            "copy": "Копіювати",
+            "signMessage": "Підписати повідомлення",
+            "emptyMessage": "(Порожнє повідомлення)",
+            "signIn": "Запит на вхід",
+            "site": "Сайт",
+            "statement": "Заява",
+            "version": "Версія",
+            "issuedAt": "Видано",
+            "expiresAt": "Діє до",
+            "notBefore": "Діє з",
+            "requestId": "ID запиту",
+            "resources": "Ресурси",
+            "from": "Від кого",
+            "receiveChain": "Мережа отримання",
+            "contractCreation": "Створення контракту",
+            "selfCancel": "Скасування переказом самому собі",
+            "expired": "Термін минув",
+            "forever": "Безстроково",
+            "minutes": "{{count}} хв",
+            "hours": "{{count}} год",
+            "days": "{{count}} дн.",
+            "cancelledTx": "Цю транзакцію не було підписано, тож перевіряти нічого."
+          }
+        },
         "transferSettings": "Налаштування переказів",
         "approvals": "Дозволи",
         "delegations": "Делегування EIP-7702",

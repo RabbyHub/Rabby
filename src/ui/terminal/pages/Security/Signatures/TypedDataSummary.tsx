@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/ui/utils/cn';
+import { DETAILS_KEY } from './actions/labels';
 
 const key = 'page.terminal.security.signaturesPage.typedData';
 
@@ -35,6 +36,8 @@ export interface ParsedTypedDataField {
 export interface ParsedTypedDataDescription {
   domainName: string;
   verifyingContract: string | null;
+  version?: string;
+  primaryType?: string;
   rawMessage: string;
   fields: ParsedTypedDataField[] | null;
   prettyJson: string | null;
@@ -135,17 +138,52 @@ export function parseTypedDataDescription(
   };
 }
 
-export const TypedDataSummary = ({ description }: { description?: string }) => {
-  const { t } = useTranslation();
-  if (!description) return null;
+const textOf = (value: unknown): string | undefined =>
+  typeof value === 'string' || typeof value === 'number'
+    ? String(value) || undefined
+    : undefined;
 
-  const parsed = parseTypedDataDescription(description);
+function readTypedData(json: string): ParsedTypedDataDescription | null {
+  try {
+    const data: unknown = JSON.parse(json);
+    if (!isPlainObject(data) || !isPlainObject(data.message)) return null;
+    const domain = isPlainObject(data.domain) ? data.domain : {};
+    return {
+      domainName: textOf(domain.name) ?? '-',
+      verifyingContract: textOf(domain.verifyingContract) ?? null,
+      version: textOf(domain.version),
+      primaryType: textOf(data.primaryType),
+      rawMessage: '',
+      fields: flattenFields(data.message),
+      prettyJson: null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Typed data nothing more is known about, field by field. */
+export const TypedDataSummary = ({
+  json,
+  description,
+}: {
+  json?: string;
+  /** The request's own summary, for when the data is not at hand. */
+  description?: string;
+}) => {
+  const { t } = useTranslation();
+
+  const parsed =
+    (json ? readTypedData(json) : null) ??
+    parseTypedDataDescription(description ?? '');
   if (!parsed) {
-    return <p>{description}</p>;
+    return description ? (
+      <p className="m-0 break-words whitespace-pre-wrap">{description}</p>
+    ) : null;
   }
 
   return (
-    <section className="flex flex-col gap-12 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-12">
+    <>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-16 gap-y-8">
         <dt className="whitespace-nowrap font-medium text-term-text-foot">
           {t(`${key}.domain`)}
@@ -153,6 +191,26 @@ export const TypedDataSummary = ({ description }: { description?: string }) => {
         <dd className="min-w-0 text-right font-medium text-term-title-1">
           {parsed.domainName}
         </dd>
+        {parsed.version && (
+          <>
+            <dt className="whitespace-nowrap font-medium text-term-text-foot">
+              {t(`${DETAILS_KEY}.version`)}
+            </dt>
+            <dd className="min-w-0 text-right font-medium text-term-title-1">
+              {parsed.version}
+            </dd>
+          </>
+        )}
+        {parsed.primaryType && (
+          <>
+            <dt className="whitespace-nowrap font-medium text-term-text-foot">
+              {t('page.signTx.primaryType')}
+            </dt>
+            <dd className="min-w-0 text-right font-medium text-term-title-1 break-all">
+              {parsed.primaryType}
+            </dd>
+          </>
+        )}
         <dt className="whitespace-nowrap font-medium text-term-text-foot">
           {t(`${key}.verifyingContract`)}
         </dt>
@@ -198,11 +256,11 @@ export const TypedDataSummary = ({ description }: { description?: string }) => {
             </React.Fragment>
           ))}
         </dl>
-      ) : (
+      ) : parsed.rawMessage ? (
         <p className="border-t border-solid border-term-line pt-12 text-term-body-14 text-term-text-body">
           {parsed.rawMessage}
         </p>
-      )}
+      ) : null}
 
       {parsed.prettyJson && (
         <details className="border-t border-solid border-term-line pt-8">
@@ -214,6 +272,6 @@ export const TypedDataSummary = ({ description }: { description?: string }) => {
           </pre>
         </details>
       )}
-    </section>
+    </>
   );
 };

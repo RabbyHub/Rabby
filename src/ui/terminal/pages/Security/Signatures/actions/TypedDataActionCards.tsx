@@ -14,6 +14,7 @@ import type {
   NFTItem,
   TokenItem,
 } from '@rabby-wallet/rabby-api/dist/types';
+import i18n from '@/i18n';
 import { getActionTypeText } from '@/ui/views/Approval/components/TypedDataActions/utils';
 import { getTokenSymbol } from '@/ui/utils/token';
 import { isSameAddress } from '@/ui/utils';
@@ -29,7 +30,9 @@ import {
   formatExpireTime,
   formatTokenAmount,
   resolveChainInfo,
+  UnrecognizedNote,
 } from './ActionPrimitives';
+import { DETAILS_KEY } from './labels';
 
 export interface TypedDataActionItem {
   data: ParsedTypedDataActionData;
@@ -63,7 +66,7 @@ function formatExpireDisplay(expireAt?: number | string | null): string {
   if (!Number.isFinite(num) || num <= 0) return '-';
   const nowSec = Math.floor(Date.now() / 1000);
   if (num - nowSec >= FOREVER_EXPIRE_SECONDS) {
-    return 'Forever';
+    return i18n.t(`${DETAILS_KEY}.forever`);
   }
   return formatExpireTime(num) ?? '-';
 }
@@ -107,28 +110,24 @@ function extractRawMeta(
 }
 
 function resolveActionTitle(data: ParsedTypedDataActionData): string {
-  if (data.permit) return 'Permit Token Approval';
-  if (data.permit2) return 'Permit2 Token Approval';
-  if (data.batchPermit2) return 'Batch Permit2 Token Approval';
-  if (data.swapTokenOrder) return 'Swap Token Order';
-  if (data.buyNFT) return 'Buy NFT';
-  if (data.sellNFT) return 'Sell NFT';
-  if (data.batchSellNFT) return 'Batch Sell NFT';
-  if (data.signMultiSig) return 'Sign MultiSig';
-  if (data.contractCall) return 'Contract Call';
-  if (data.coboSafeCreate) return 'Create Cobo Safe';
-  if (data.coboSafeModificationRole) return 'Modify Cobo Safe Rule';
-  if (data.coboSafeModificationDelegatedAddress) {
-    return 'Modify Cobo Safe Delegated Address';
-  }
-  if (data.coboSafeModificationTokenApproval) {
-    return 'Modify Cobo Safe Token Approval';
-  }
-  if (data.createKey) return 'Create Key';
-  if (data.verifyAddress) return 'Verify Address';
+  if (data.contractCall) return i18n.t('page.signTx.contractCall.title');
   if (data.common?.title) return data.common.title;
-  return getActionTypeText(data) || 'Typed Data';
+  return getActionTypeText(data) || i18n.t('page.signTx.typedDataMessage');
 }
+
+const eoaRows = (isEOA?: boolean) =>
+  isEOA
+    ? [
+        {
+          label: 'Address type',
+          value: (
+            <span className="text-term-red-default">
+              {i18n.t('page.signTx.tokenApprove.eoaAddress')}
+            </span>
+          ),
+        },
+      ]
+    : undefined;
 
 const NftChip: React.FC<{ nft: NFTItem }> = ({ nft }) => {
   const image = nft.content || nft.collection?.logo_url;
@@ -254,18 +253,7 @@ const TypedDataActionBody: React.FC<{
           bornAt={req.bornAt}
           rank={req.rank}
           isDanger={Boolean(req.isDanger || req.isEOA)}
-          extraRows={
-            req.isEOA
-              ? [
-                  {
-                    label: 'Address type',
-                    value: (
-                      <span className="text-term-red-default">EOA Address</span>
-                    ),
-                  },
-                ]
-              : undefined
-          }
+          extraRows={eoaRows(req.isEOA)}
         />
       </>
     );
@@ -317,18 +305,7 @@ const TypedDataActionBody: React.FC<{
           bornAt={req.bornAt}
           rank={req.rank}
           isDanger={Boolean(req.isDanger || req.isEOA)}
-          extraRows={
-            req.isEOA
-              ? [
-                  {
-                    label: 'Address type',
-                    value: (
-                      <span className="text-term-red-default">EOA Address</span>
-                    ),
-                  },
-                ]
-              : undefined
-          }
+          extraRows={eoaRows(req.isEOA)}
         />
       </>
     );
@@ -395,18 +372,7 @@ const TypedDataActionBody: React.FC<{
           bornAt={req.bornAt}
           rank={req.rank}
           isDanger={Boolean(req.isDanger || req.isEOA)}
-          extraRows={
-            req.isEOA
-              ? [
-                  {
-                    label: 'Address type',
-                    value: (
-                      <span className="text-term-red-default">EOA Address</span>
-                    ),
-                  },
-                ]
-              : undefined
-          }
+          extraRows={eoaRows(req.isEOA)}
         />
       </>
     );
@@ -453,7 +419,7 @@ const TypedDataActionBody: React.FC<{
                 <AddressChip address={swap.receiver} />
                 {isDifferentReceiver && (
                   <span className="text-term-caption-1 font-medium text-term-orange-default">
-                    Not sender
+                    {i18n.t('page.signTx.swap.notPaymentAddress')}
                   </span>
                 )}
               </span>
@@ -596,7 +562,8 @@ const TypedDataActionBody: React.FC<{
         <ChainRow chainId={effectiveChainId} />
         <div className="flex flex-col gap-6">
           <span className="text-term-body-14 text-term-text-foot">
-            List NFTs ({batchSell.pay_nft_list?.length ?? 0})
+            {i18n.t('page.signTypedData.sellNFT.listNFT')} (
+            {batchSell.pay_nft_list?.length ?? 0})
           </span>
           <div className="flex flex-col items-end gap-6">
             {(batchSell.pay_nft_list || []).map((nft) => (
@@ -834,14 +801,9 @@ const TypedDataActionBody: React.FC<{
           />
         )}
         {common.is_involving_privacy && (
-          <ActionRow
-            label="Privacy"
-            value={
-              <span className="text-term-orange-default">
-                Involves privacy data
-              </span>
-            }
-          />
+          <p className="m-0 text-term-caption-2 text-term-orange-default">
+            {i18n.t('page.signTx.common.descTipWarningPrivacy')}
+          </p>
         )}
       </>
     );
@@ -878,9 +840,7 @@ const TypedDataActionBody: React.FC<{
           }
         />
       )}
-      <p className="text-term-caption-2 font-normal text-term-text-foot">
-        Review the raw typed data payload before signing.
-      </p>
+      <UnrecognizedNote />
     </>
   );
 };

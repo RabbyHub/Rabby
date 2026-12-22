@@ -4830,6 +4830,53 @@
       "security": {
         "label": "보안 도구",
         "signatures": "서명 요청",
+        "signaturesPage": {
+          "typedData": {
+            "domain": "도메인",
+            "verifyingContract": "검증 컨트랙트",
+            "unspecified": "지정되지 않음",
+            "rawMessage": "원본 메시지",
+            "unlimited": "무제한"
+          },
+          "txData": {
+            "to": "받는 주소",
+            "value": "금액",
+            "nonce": "Nonce",
+            "maxFeePerGas": "최대 가스 단가",
+            "methodId": "메서드 ID",
+            "dataSize": "콜데이터 크기",
+            "bytes": "{{count}}바이트",
+            "param": "매개변수 {{index}}",
+            "rawCalldata": "원본 콜데이터"
+          },
+          "details": {
+            "parsing": "요청을 읽는 중…",
+            "unrecognized": "Rabby가 이 작업을 식별하지 못했습니다. 데이터를 직접 확인하세요.",
+            "hideRaw": "원본 숨기기",
+            "copy": "복사",
+            "signMessage": "메시지 서명",
+            "emptyMessage": "(빈 메시지)",
+            "signIn": "로그인 요청",
+            "site": "사이트",
+            "statement": "설명",
+            "version": "버전",
+            "issuedAt": "발급 시간",
+            "expiresAt": "만료 시간",
+            "notBefore": "유효 시작 시간",
+            "requestId": "요청 ID",
+            "resources": "리소스",
+            "from": "보내는 주소",
+            "receiveChain": "받는 체인",
+            "contractCreation": "컨트랙트 생성",
+            "selfCancel": "본인에게 전송하여 취소",
+            "expired": "만료됨",
+            "forever": "영구",
+            "minutes": "{{count}}분",
+            "hours": "{{count}}시간",
+            "days": "{{count}}일",
+            "cancelledTx": "서명되지 않은 거래이므로 검토할 내용이 없습니다."
+          }
+        },
         "transferSettings": "송금 설정",
         "approvals": "승인",
         "delegations": "EIP-7702 위임",

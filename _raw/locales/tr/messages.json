@@ -4836,6 +4836,53 @@
       "security": {
         "label": "Güvenlik araçları",
         "signatures": "İmza istekleri",
+        "signaturesPage": {
+          "typedData": {
+            "domain": "Alan",
+            "verifyingContract": "Doğrulayan sözleşme",
+            "unspecified": "Belirtilmemiş",
+            "rawMessage": "Özgün mesaj",
+            "unlimited": "Sınırsız"
+          },
+          "txData": {
+            "to": "Alıcı",
+            "value": "Tutar",
+            "nonce": "Nonce",
+            "maxFeePerGas": "Gas başına en yüksek ücret",
+            "methodId": "Yöntem kimliği",
+            "dataSize": "Çağrı verisi boyutu",
+            "bytes": "{{count}} bayt",
+            "param": "Parametre {{index}}",
+            "rawCalldata": "Özgün çağrı verisi"
+          },
+          "details": {
+            "parsing": "İstek okunuyor…",
+            "unrecognized": "Rabby bu işlemi tanıyamadı. Verinin kendisini kontrol edin.",
+            "hideRaw": "Ham veriyi gizle",
+            "copy": "Kopyala",
+            "signMessage": "Mesajı imzala",
+            "emptyMessage": "(Boş mesaj)",
+            "signIn": "Giriş isteği",
+            "site": "Site",
+            "statement": "Beyan",
+            "version": "Sürüm",
+            "issuedAt": "Düzenlenme zamanı",
+            "expiresAt": "Bitiş zamanı",
+            "notBefore": "Geçerlilik başlangıcı",
+            "requestId": "İstek kimliği",
+            "resources": "Kaynaklar",
+            "from": "Gönderen",
+            "receiveChain": "Alıcı ağ",
+            "contractCreation": "Sözleşme oluşturma",
+            "selfCancel": "Kendine transferle iptal",
+            "expired": "Süresi doldu",
+            "forever": "Süresiz",
+            "minutes": "{{count}} dk",
+            "hours": "{{count}} sa",
+            "days": "{{count}} gün",
+            "cancelledTx": "Bu işlem hiç imzalanmadı, bu nedenle incelenecek bir şey yok."
+          }
+        },
         "transferSettings": "Transfer ayarları",
         "approvals": "Onaylar",
         "delegations": "EIP-7702 yetkilendirmeleri",

@@ -4880,6 +4880,53 @@
       "security": {
         "label": "安全工具",
         "signatures": "簽署請求",
+        "signaturesPage": {
+          "typedData": {
+            "domain": "網域",
+            "verifyingContract": "驗證合約",
+            "unspecified": "未指定",
+            "rawMessage": "原始訊息",
+            "unlimited": "無限"
+          },
+          "txData": {
+            "to": "接收方",
+            "value": "金額",
+            "nonce": "Nonce",
+            "maxFeePerGas": "最高 Gas 單價",
+            "methodId": "方法 ID",
+            "dataSize": "調用數據大小",
+            "bytes": "{{count}} 位元組",
+            "param": "參數 {{index}}",
+            "rawCalldata": "原始調用數據"
+          },
+          "details": {
+            "parsing": "正在讀取請求…",
+            "unrecognized": "Rabby 未能識別這個操作，請直接核對數據。",
+            "hideRaw": "收起原始數據",
+            "copy": "複製",
+            "signMessage": "簽署訊息",
+            "emptyMessage": "（空訊息）",
+            "signIn": "登入請求",
+            "site": "網站",
+            "statement": "聲明",
+            "version": "版本",
+            "issuedAt": "簽發時間",
+            "expiresAt": "到期時間",
+            "notBefore": "生效時間",
+            "requestId": "請求 ID",
+            "resources": "資源",
+            "from": "轉出方",
+            "receiveChain": "接收鏈",
+            "contractCreation": "建立合約",
+            "selfCancel": "向自己轉帳以取消",
+            "expired": "已過期",
+            "forever": "永久",
+            "minutes": "{{count}} 分鐘",
+            "hours": "{{count}} 小時",
+            "days": "{{count}} 天",
+            "cancelledTx": "這筆交易沒有簽署，沒有可審查的內容。"
+          }
+        },
         "transferSettings": "轉帳設定",
         "approvals": "授權管理",
         "delegations": "EIP-7702 委託",

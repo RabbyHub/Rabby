@@ -4830,6 +4830,53 @@
       "security": {
         "label": "Công cụ bảo mật",
         "signatures": "Yêu cầu ký",
+        "signaturesPage": {
+          "typedData": {
+            "domain": "Miền",
+            "verifyingContract": "Hợp đồng xác minh",
+            "unspecified": "Không chỉ định",
+            "rawMessage": "Thông điệp gốc",
+            "unlimited": "Không giới hạn"
+          },
+          "txData": {
+            "to": "Đến",
+            "value": "Số tiền",
+            "nonce": "Nonce",
+            "maxFeePerGas": "Phí tối đa mỗi gas",
+            "methodId": "ID phương thức",
+            "dataSize": "Kích thước dữ liệu gọi",
+            "bytes": "{{count}} byte",
+            "param": "Tham số {{index}}",
+            "rawCalldata": "Dữ liệu gọi gốc"
+          },
+          "details": {
+            "parsing": "Đang đọc yêu cầu…",
+            "unrecognized": "Rabby không nhận diện được thao tác này. Hãy kiểm tra trực tiếp dữ liệu.",
+            "hideRaw": "Ẩn dữ liệu gốc",
+            "copy": "Sao chép",
+            "signMessage": "Ký thông điệp",
+            "emptyMessage": "(Thông điệp trống)",
+            "signIn": "Yêu cầu đăng nhập",
+            "site": "Trang web",
+            "statement": "Tuyên bố",
+            "version": "Phiên bản",
+            "issuedAt": "Thời gian cấp",
+            "expiresAt": "Thời gian hết hạn",
+            "notBefore": "Có hiệu lực từ",
+            "requestId": "ID yêu cầu",
+            "resources": "Tài nguyên",
+            "from": "Từ",
+            "receiveChain": "Chuỗi nhận",
+            "contractCreation": "Tạo hợp đồng",
+            "selfCancel": "Hủy bằng cách chuyển cho chính mình",
+            "expired": "Đã hết hạn",
+            "forever": "Vĩnh viễn",
+            "minutes": "{{count}} phút",
+            "hours": "{{count}} giờ",
+            "days": "{{count}} ngày",
+            "cancelledTx": "Giao dịch này chưa từng được ký nên không có gì để xem xét."
+          }
+        },
         "transferSettings": "Cài đặt chuyển tiền",
         "approvals": "Phê duyệt",
         "delegations": "Ủy quyền EIP-7702",

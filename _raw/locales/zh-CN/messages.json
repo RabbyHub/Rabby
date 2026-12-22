@@ -4880,6 +4880,53 @@
       "security": {
         "label": "安全工具",
         "signatures": "签名请求",
+        "signaturesPage": {
+          "typedData": {
+            "domain": "域",
+            "verifyingContract": "验证合约",
+            "unspecified": "未指定",
+            "rawMessage": "原始消息",
+            "unlimited": "无限"
+          },
+          "txData": {
+            "to": "接收方",
+            "value": "金额",
+            "nonce": "Nonce",
+            "maxFeePerGas": "最高 Gas 单价",
+            "methodId": "方法 ID",
+            "dataSize": "调用数据大小",
+            "bytes": "{{count}} 字节",
+            "param": "参数 {{index}}",
+            "rawCalldata": "原始调用数据"
+          },
+          "details": {
+            "parsing": "正在读取请求…",
+            "unrecognized": "Rabby 未能识别这个操作，请直接核对数据。",
+            "hideRaw": "收起原始数据",
+            "copy": "复制",
+            "signMessage": "签名消息",
+            "emptyMessage": "（空消息）",
+            "signIn": "登录请求",
+            "site": "网站",
+            "statement": "声明",
+            "version": "版本",
+            "issuedAt": "签发时间",
+            "expiresAt": "过期时间",
+            "notBefore": "生效时间",
+            "requestId": "请求 ID",
+            "resources": "资源",
+            "from": "转出方",
+            "receiveChain": "接收链",
+            "contractCreation": "创建合约",
+            "selfCancel": "向自己转账以取消",
+            "expired": "已过期",
+            "forever": "永久",
+            "minutes": "{{count}} 分钟",
+            "hours": "{{count}} 小时",
+            "days": "{{count}} 天",
+            "cancelledTx": "这笔交易没有签名，没有可审查的内容。"
+          }
+        },
         "transferSettings": "转账设置",
         "approvals": "授权管理",
         "delegations": "EIP-7702 委托",

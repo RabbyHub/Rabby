@@ -4830,6 +4830,53 @@
       "security": {
         "label": "Alat keamanan",
         "signatures": "Permintaan tanda tangan",
+        "signaturesPage": {
+          "typedData": {
+            "domain": "Domain",
+            "verifyingContract": "Kontrak verifikasi",
+            "unspecified": "Tidak ditentukan",
+            "rawMessage": "Pesan asli",
+            "unlimited": "Tanpa batas"
+          },
+          "txData": {
+            "to": "Ke",
+            "value": "Jumlah",
+            "nonce": "Nonce",
+            "maxFeePerGas": "Biaya maks. per gas",
+            "methodId": "ID metode",
+            "dataSize": "Ukuran calldata",
+            "bytes": "{{count}} byte",
+            "param": "Parameter {{index}}",
+            "rawCalldata": "Calldata asli"
+          },
+          "details": {
+            "parsing": "Membaca permintaan…",
+            "unrecognized": "Rabby tidak dapat mengenali tindakan ini. Periksa datanya secara langsung.",
+            "hideRaw": "Sembunyikan data asli",
+            "copy": "Salin",
+            "signMessage": "Tanda tangani pesan",
+            "emptyMessage": "(Pesan kosong)",
+            "signIn": "Permintaan masuk",
+            "site": "Situs",
+            "statement": "Pernyataan",
+            "version": "Versi",
+            "issuedAt": "Diterbitkan pada",
+            "expiresAt": "Kedaluwarsa pada",
+            "notBefore": "Berlaku mulai",
+            "requestId": "ID permintaan",
+            "resources": "Sumber daya",
+            "from": "Dari",
+            "receiveChain": "Chain penerima",
+            "contractCreation": "Pembuatan kontrak",
+            "selfCancel": "Pembatalan dengan transfer ke diri sendiri",
+            "expired": "Kedaluwarsa",
+            "forever": "Selamanya",
+            "minutes": "{{count}} mnt",
+            "hours": "{{count}} jam",
+            "days": "{{count}} hari",
+            "cancelledTx": "Transaksi ini tidak pernah ditandatangani, jadi tidak ada yang perlu ditinjau."
+          }
+        },
         "transferSettings": "Pengaturan transfer",
         "approvals": "Persetujuan",
         "delegations": "Delegasi EIP-7702",

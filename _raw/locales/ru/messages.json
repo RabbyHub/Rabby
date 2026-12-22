@@ -4835,6 +4835,53 @@
       "security": {
         "label": "Инструменты безопасности",
         "signatures": "Запросы на подпись",
+        "signaturesPage": {
+          "typedData": {
+            "domain": "Домен",
+            "verifyingContract": "Проверяющий контракт",
+            "unspecified": "Не указано",
+            "rawMessage": "Исходное сообщение",
+            "unlimited": "Без ограничений"
+          },
+          "txData": {
+            "to": "Кому",
+            "value": "Сумма",
+            "nonce": "Nonce",
+            "maxFeePerGas": "Макс. цена газа",
+            "methodId": "ID метода",
+            "dataSize": "Размер данных вызова",
+            "bytes": "{{count}} байт",
+            "param": "Параметр {{index}}",
+            "rawCalldata": "Исходные данные вызова"
+          },
+          "details": {
+            "parsing": "Чтение запроса…",
+            "unrecognized": "Rabby не удалось распознать это действие. Проверьте сами данные.",
+            "hideRaw": "Скрыть исходные данные",
+            "copy": "Копировать",
+            "signMessage": "Подписать сообщение",
+            "emptyMessage": "(Пустое сообщение)",
+            "signIn": "Запрос на вход",
+            "site": "Сайт",
+            "statement": "Заявление",
+            "version": "Версия",
+            "issuedAt": "Выдано",
+            "expiresAt": "Истекает",
+            "notBefore": "Действует с",
+            "requestId": "ID запроса",
+            "resources": "Ресурсы",
+            "from": "От кого",
+            "receiveChain": "Сеть получения",
+            "contractCreation": "Создание контракта",
+            "selfCancel": "Отмена переводом самому себе",
+            "expired": "Срок истёк",
+            "forever": "Бессрочно",
+            "minutes": "{{count}} мин",
+            "hours": "{{count}} ч",
+            "days": "{{count}} дн.",
+            "cancelledTx": "Эта транзакция не была подписана, поэтому проверять нечего."
+          }
+        },
         "transferSettings": "Настройки переводов",
         "approvals": "Разрешения",
         "delegations": "Делегирования EIP-7702",
