@@ -12,11 +12,12 @@ export const RcIconSafe = (props: React.SVGProps<SVGSVGElement>) => (
 export { ReactComponent as RcIconPinCC } from './pin-cc.svg';
 export { ReactComponent as RcIconPinFillCC } from './pin-fill-cc.svg';
 
-// The Websites page. These keep a viewBox wider than their size, so they
-// scale with their box.
+// The Websites page. These keep a viewBox that differs from their size (or
+// are sized in em), so they scale with their box.
 export { ReactComponent as RcIconSearchCC } from './search-cc.svg';
 export { ReactComponent as RcIconSidebarCollapseCC } from './sidebar-collapse-cc.svg';
 export { ReactComponent as RcIconGuardCC } from './guard-cc.svg';
+export { ReactComponent as RcIconSignatureHistoryCC } from './signature-history-cc.svg';
 export { ReactComponent as RcIconCloseCC } from './close-cc.svg';
 export { ReactComponent as RcIconExternalCC } from './external-cc.svg';
 export { ReactComponent as RcIconChevronRightCC } from './chevron-right-cc.svg';

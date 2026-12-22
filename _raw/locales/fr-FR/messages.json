@@ -5046,9 +5046,8 @@
         },
         "details": "Détails du site",
         "guardMode": "Mode protégé",
-        "signatures": "Demandes de signature",
+        "signatures": "Historique des signatures",
         "signaturesPlaceholder": "Les demandes de signature de ce site apparaîtront ici.",
-        "close": "Fermer {{name}}",
         "frameTitle": "Site de {{name}}",
         "siteSwitch": "Adresse et réseau de {{name}}",
         "overview": {

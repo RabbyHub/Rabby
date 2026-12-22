@@ -4698,9 +4698,8 @@
         },
         "details": "Website-Details",
         "guardMode": "Schutzmodus",
-        "signatures": "Signaturanfragen",
+        "signatures": "Signaturverlauf",
         "signaturesPlaceholder": "Signaturanfragen dieser Website erscheinen hier.",
-        "close": "{{name}} schließen",
         "frameTitle": "Website von {{name}}",
         "siteSwitch": "Adresse und Netzwerk von {{name}}",
         "overview": {

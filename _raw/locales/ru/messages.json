@@ -4700,9 +4700,8 @@
         },
         "details": "Сведения о сайте",
         "guardMode": "Режим защиты",
-        "signatures": "Запросы на подпись",
+        "signatures": "История подписей",
         "signaturesPlaceholder": "Здесь появятся запросы на подпись от этого сайта.",
-        "close": "Закрыть {{name}}",
         "frameTitle": "Сайт {{name}}",
         "siteSwitch": "Адрес и сеть {{name}}",
         "overview": {

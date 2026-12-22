@@ -4698,9 +4698,8 @@
         },
         "details": "サイトの詳細",
         "guardMode": "保護モード",
-        "signatures": "署名リクエスト",
+        "signatures": "署名履歴",
         "signaturesPlaceholder": "このサイトからの署名リクエストがここに表示されます。",
-        "close": "{{name}} を閉じる",
         "frameTitle": "{{name}} のサイト",
         "siteSwitch": "{{name}} のアドレスとネットワーク",
         "overview": {

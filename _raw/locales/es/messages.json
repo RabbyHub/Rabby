@@ -4698,9 +4698,8 @@
         },
         "details": "Detalles del sitio",
         "guardMode": "Modo protegido",
-        "signatures": "Solicitudes de firma",
+        "signatures": "Historial de firmas",
         "signaturesPlaceholder": "Aquí se mostrarán las solicitudes de firma de este sitio.",
-        "close": "Cerrar {{name}}",
         "frameTitle": "Sitio web de {{name}}",
         "siteSwitch": "Dirección y red de {{name}}",
         "overview": {

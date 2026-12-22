@@ -4,6 +4,7 @@ import { useMemoizedFn } from 'ahooks';
 import type { Account } from '@/background/service/preference';
 import { useAccounts } from '@/ui/hooks/useAccounts';
 import { ellipsis } from '@/ui/utils/address';
+import { cn } from '@/ui/utils/cn';
 import { isSameAccount } from '@/utils/account';
 import { AccountIcon } from '../AccountLabel';
 import IconChevron from 'ui/assets/terminal/nav-chevron.svg';
@@ -12,6 +13,8 @@ import { AddressRow, isPinned, walletBalance } from './AddressRow';
 type AddressMenuProps = {
   onSelect: (account: Account) => void;
   disabled?: boolean;
+  /** `small` is the 28px button of a toolbar, such as a website's tab row. */
+  size?: 'default' | 'small';
 } & (
   | { account: Account; menu?: undefined }
   | {
@@ -37,8 +40,10 @@ export const AddressMenu = ({
   onSelect,
   menu,
   disabled,
+  size = 'default',
 }: AddressMenuProps) => {
   const { t } = useTranslation();
+  const small = size === 'small';
   const {
     allSortedAccountList,
     highlightedAddresses,
@@ -137,14 +142,34 @@ export const AddressMenu = ({
           if (!open) menu?.onOpen();
           setOpen(!open);
         }}
-        className="group flex max-w-full min-w-0 items-center gap-4 rounded-term-element border border-solid border-term-card-bg-small bg-term-card-bg-small p-8 hover:border-term-line-card-sm aria-expanded:border-term-line-card-sm"
+        className={cn(
+          'group flex max-w-full min-w-0 items-center gap-4 border border-solid bg-term-card-bg-small',
+          small
+            ? 'h-28 rounded-[6px] border-term-line-card-sm px-[5px] hover:border-term-brand-disable aria-expanded:border-term-brand-disable'
+            : 'rounded-term-element border-term-card-bg-small p-8 hover:border-term-line-card-sm aria-expanded:border-term-line-card-sm'
+        )}
       >
-        {shown && <AccountIcon account={shown} className="h-16 w-16" />}
-        <span className="min-w-0 truncate text-term-body-14 font-bold text-term-text-body">
+        {shown && (
+          <AccountIcon
+            account={shown}
+            className={small ? 'h-14 w-14' : 'h-16 w-16'}
+          />
+        )}
+        <span
+          className={cn(
+            'min-w-0 truncate font-bold text-term-text-body',
+            small ? 'text-term-caption-2' : 'text-term-body-14'
+          )}
+        >
           {name}
         </span>
         {shown && !menu && (
-          <span className="shrink-0 text-term-body-14 font-medium text-term-text-foot max-[1280px]:hidden">
+          <span
+            className={cn(
+              'shrink-0 font-medium text-term-text-foot max-[1280px]:hidden',
+              small ? 'text-term-caption-1' : 'text-term-body-14'
+            )}
+          >
             {ellipsis(shown.address)}
           </span>
         )}

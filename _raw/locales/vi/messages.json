@@ -4695,9 +4695,8 @@
         },
         "details": "Chi tiết trang web",
         "guardMode": "Chế độ bảo vệ",
-        "signatures": "Yêu cầu ký",
+        "signatures": "Lịch sử chữ ký",
         "signaturesPlaceholder": "Yêu cầu ký từ trang web này sẽ xuất hiện ở đây.",
-        "close": "Đóng {{name}}",
         "frameTitle": "Trang web {{name}}",
         "siteSwitch": "Địa chỉ và mạng của {{name}}",
         "overview": {

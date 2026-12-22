@@ -4710,9 +4710,8 @@
         },
         "details": "Відомості про сайт",
         "guardMode": "Режим захисту",
-        "signatures": "Запити на підпис",
+        "signatures": "Історія підписів",
         "signaturesPlaceholder": "Тут з’являться запити на підпис від цього сайту.",
-        "close": "Закрити {{name}}",
         "frameTitle": "Сайт {{name}}",
         "siteSwitch": "Адреса й мережа {{name}}",
         "overview": {
