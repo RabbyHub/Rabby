@@ -200,9 +200,15 @@ test('filters grouped status counts, paginates and opens a request in a new tab'
     'awaitingApproval',
     'signing',
     'transferring',
+    ...Array<RequestView['status']>(10).fill('signed'),
   ];
+  const olderSigned = Array.from({ length: 10 }, (_, i) => 13 + i);
   mockWallet.getTerminalSigningRequests.mockResolvedValue(
-    statuses.map((status, i) => request(i + 1, status))
+    statuses.map((status, i) => ({
+      ...request(i + 1, status),
+      // A transaction turned down unsigned leaves nothing to open.
+      ...(i === 1 ? { signingKind: 'eth_sendTransaction' } : {}),
+    }))
   );
   await openPage();
   const tabs = () =>
@@ -210,9 +216,9 @@ test('filters grouped status counts, paginates and opens a request in a new tab'
   expect(
     tabs().map((tab) => Array.from(tab.children, (el) => el.textContent))
   ).toEqual([
-    ['All', '12'],
+    ['All', '22'],
     ['Awaiting signature', '4'],
-    ['Signed', '3'],
+    ['Signed', '13'],
     ['Cancelled', '5'],
   ]);
   expect(tabs()[0].getAttribute('aria-selected')).toBe('true');
@@ -220,33 +226,38 @@ test('filters grouped status counts, paginates and opens a request in a new tab'
     rows()
       .map((el) => el.textContent?.match(/Request #(\d+)/)?.[1])
       .map(Number);
-  expect(rowIds()).toEqual([9, 10, 11, 12, 1, 2, 3, 4, 5, 6]);
+  expect(rowIds()).toEqual(
+    [9, 10, 11, 12, 1, 2, 3, 4, 5, 6, 7, 8].concat(olderSigned.slice(0, 8))
+  );
+  expect(
+    rows().flatMap((row, i) => (row.disabled ? rowIds()[i] : []))
+  ).toEqual([2]);
   expect(button('Previous page').disabled).toBe(true);
   await click(button('Next page'));
   expect(container.textContent).toContain('2 / 2');
-  expect(rowIds()).toEqual([7, 8]);
+  expect(rowIds()).toEqual([21, 22]);
   expect(button('Next page').disabled).toBe(true);
   const open = jest.spyOn(window, 'open').mockReturnValue(null);
   await click(rows()[0]);
   // A request opens in a tab of its own, by its ID alone.
   expect(open.mock.calls).toEqual([
-    [path + '?requestId=req-7', '_blank', 'noopener'],
+    [path + '?requestId=req-21', '_blank', 'noopener'],
   ]);
   open.mockRestore();
   expect(container.querySelector('article')).toBeNull();
   expect(rows()[0].getAttribute('aria-pressed')).toBe('true');
-  expect(rowIds()).toEqual([7, 8]);
+  expect(rowIds()).toEqual([21, 22]);
   await click(button('Previous page'));
   expect(container.textContent).toContain('1 / 2');
   await click(tabs()[1]);
   expect(rowIds()).toEqual([9, 10, 11, 12]);
   await click(tabs()[2]);
-  expect(rowIds()).toEqual([1, 3, 6]);
+  expect(rowIds()).toEqual([1, 3, 6, ...olderSigned]);
   await click(tabs()[3]);
   expect(rowIds()).toEqual([2, 4, 5, 7, 8]);
   expect(tabs()[3].getAttribute('aria-selected')).toBe('true');
   await click(tabs()[0]);
-  expect(rows()).toHaveLength(10);
+  expect(rows()).toHaveLength(20);
 });
 
 test.each(['confirm', 'reject'] as const)(
@@ -614,7 +625,9 @@ test.each([
       expect(button('Confirm').disabled).toBe(true);
       await click(tab('gasAccount'));
       await click(
-        container.querySelector<HTMLButtonElement>('button[aria-expanded]')!
+        container.querySelector<HTMLButtonElement>(
+          '[data-testid="terminal-gas-selector"] button[aria-expanded]'
+        )!
       );
       await click(
         Array.from(container.querySelectorAll('button')).find(

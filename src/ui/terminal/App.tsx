@@ -3,7 +3,15 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from '@/ui/query';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HashRouter, Navigate, Outlet, Route, Routes } from 'react-router';
+import {
+  HashRouter,
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router';
+import { cn } from '@/ui/utils/cn';
 import { routerWindow } from '../router/routerWindow';
 import { WalletController, WalletProvider } from '../utils/WalletContext';
 import { wallet } from '../wallet';
@@ -18,6 +26,7 @@ import {
   MORE_PATH,
   MORE_PAGES,
   PRIMARY_NAV,
+  SIGNATURES_PATH,
 } from './routes';
 import type { TerminalPage, TerminalSection } from './routes';
 import { TerminalAntdProvider } from './style/AntdProvider';
@@ -61,17 +70,36 @@ const pageRoutes = (pages: TerminalPage[]) => {
   ];
 };
 
-/** A section with tabs: its tab row, then the open tab's page. */
+/**
+ * A section with tabs: its tab row, then the open tab's page. A signing
+ * request opens in a browser tab of its own, to be read by itself: it has no
+ * tab row and fills the window's height, so its columns can scroll.
+ */
 const TabsLayout = ({
   tabs,
 }: {
   tabs: NonNullable<TerminalSection['tabs']>;
-}) => (
-  <PageContainer className="py-20">
-    <SectionTabs labelKey={tabs.labelKey} pages={tabs.pages} />
-    <Outlet />
-  </PageContainer>
-);
+}) => {
+  const { pathname, search } = useLocation();
+  const params = new URLSearchParams(search);
+  const isRequest =
+    pathname === SIGNATURES_PATH &&
+    (params.has('requestId') || params.has('handoffId'));
+
+  return (
+    <PageContainer
+      className={cn(
+        'py-20',
+        isRequest && 'flex h-full min-h-[640px] flex-col sm:h-auto'
+      )}
+    >
+      {!isRequest && (
+        <SectionTabs labelKey={tabs.labelKey} pages={tabs.pages} />
+      )}
+      <Outlet />
+    </PageContainer>
+  );
+};
 
 const MoreLayout = () => (
   <PageContainer className="grid grid-cols-[clamp(214px,22%,286px)_minmax(0,1fr)] items-start gap-[18px] py-24 max-[760px]:grid-cols-1">

@@ -10,6 +10,8 @@ import { useContactAlias } from '@/ui/state/contactBook';
 import { ReviewChat } from '@/ui/terminal/review/ReviewChat';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
+import { resolveChainInfo } from './actions/ActionPrimitives';
+import { DETAILS_KEY } from './actions/labels';
 import { ParsedActionPanel } from './actions/ParsedActionPanel';
 import {
   useParsedSigningAction,
@@ -23,7 +25,7 @@ import {
 const key = 'page.terminal.security.signaturesPage';
 const card =
   'min-w-0 rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large';
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 20;
 
 type FilterTab = 'all' | 'awaiting' | 'signed' | 'cancelled';
 
@@ -40,6 +42,18 @@ function classifyStatus(
   }
   if (status === 'signed') return 'signed';
   return 'cancelled';
+}
+
+/**
+ * A transaction that was turned down before it was signed never went on
+ * chain, so there is nothing to review. One whose result is not known, or
+ * that was blocked, can still be opened: its page says why.
+ */
+function isClosedUnsigned({ signingKind, status }: RequestView): boolean {
+  return (
+    signingKind === 'eth_sendTransaction' &&
+    (status === 'cancelled' || status === 'rejected' || status === 'expired')
+  );
 }
 
 function formatModuleName(slug: string): string {
@@ -220,9 +234,16 @@ const Review = ({
     canDecide && request.signingKind === 'eth_sendTransaction';
   const gasState = useTerminalGasState(request, showGasSelector);
 
+  // A text is signed for no chain in particular.
+  const chainName =
+    request.signingKind === 'personal_sign'
+      ? undefined
+      : resolveChainInfo(request.chainId)?.name ??
+        `${t(`${key}.chain`)} ${request.chainId}`;
+
   return (
-    <div className="flex flex-col gap-20 text-term-body-14 text-term-text-body">
-      <header className="flex flex-wrap items-center justify-between gap-12">
+    <div className="flex min-h-0 flex-1 flex-col gap-20 text-term-body-14 text-term-text-body">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-12">
         <div className="flex min-w-0 items-center gap-12">
           <KindIcon kind={request.signingKind} />
           <div className="min-w-0">
@@ -230,8 +251,8 @@ const Review = ({
               {displayTitle}
             </h2>
             <p className="text-term-caption-1 font-normal text-term-text-foot">
-              {formatHost(request.origin, request.scope)} · {t(`${key}.chain`)}{' '}
-              {request.chainId} ·{' '}
+              {formatHost(request.origin, request.scope)} ·{' '}
+              {chainName && `${chainName} · `}
               <AccountDisplayName
                 address={request.accountRef}
                 signerKind={request.signerKind}
@@ -243,15 +264,17 @@ const Review = ({
         </div>
       </header>
 
-      <div className="grid grid-cols-12 items-start gap-20 sm:grid-cols-1">
+      {/* Two columns as high as the window leaves room for. Each scrolls
+          inside itself, so the buttons stay in view. */}
+      <div className="grid min-h-0 flex-1 grid-cols-12 grid-rows-[minmax(0,1fr)] gap-20 sm:flex-none sm:grid-cols-1 sm:grid-rows-none">
         <article
           className={cn(
             card,
-            'col-span-4 flex flex-col overflow-hidden wrap-anywhere sm:col-span-1'
+            'col-span-4 flex min-h-0 flex-col overflow-hidden wrap-anywhere sm:col-span-1'
           )}
         >
-          <div className="flex flex-col gap-12 p-16">
-            <div className="flex items-center justify-center rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-12">
+          <div className="flex min-h-0 flex-1 flex-col gap-12 overflow-y-auto p-16">
+            <div className="flex shrink-0 items-center justify-center rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-12">
               <span className="truncate text-term-body-16 font-bold text-term-title-1">
                 {request.scope === 'internal'
                   ? formatHost(request.origin, request.scope)
@@ -262,7 +285,8 @@ const Review = ({
             <ParsedActionPanel request={request} parsed={parsed} />
           </div>
 
-          <footer className="flex flex-col gap-12 border-t border-solid border-term-line bg-term-card-bg-large p-16">
+          {/* With the gas options open it can outgrow a low window. */}
+          <footer className="flex max-h-[75%] shrink-0 flex-col gap-12 overflow-y-auto border-t border-solid border-term-line bg-term-card-bg-large p-16 sm:max-h-none">
             {showGasSelector && (
               <TerminalGasSelector
                 key={request.requestId}
@@ -366,7 +390,7 @@ const Review = ({
         <aside
           className={cn(
             card,
-            'col-span-8 flex min-h-[520px] flex-col p-16 sm:col-span-1 sm:min-h-[240px]'
+            'col-span-8 flex min-h-0 flex-col p-16 sm:col-span-1 sm:h-[600px]'
           )}
         >
           <header className="flex items-center gap-8 border-b border-solid border-term-line pb-12">
@@ -589,7 +613,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
 
   if (selectedId !== null) {
     return (
-      <div className="flex flex-col gap-12">
+      <div className="flex min-h-0 flex-1 flex-col gap-12">
         {error && (
           <p role="alert" className="text-term-body-14 text-term-red-default">
             {t(`${key}.${error}`)}
@@ -706,8 +730,14 @@ const RequestBrowser = ({ search }: { search: string }) => {
               key={request.requestId}
               type="button"
               aria-pressed={request.requestId === openedId}
+              disabled={isClosedUnsigned(request)}
+              title={
+                isClosedUnsigned(request)
+                  ? t(`${DETAILS_KEY}.cancelledTx`)
+                  : undefined
+              }
               onClick={() => openRequest(request.requestId)}
-              className="grid w-full cursor-pointer grid-cols-[minmax(0,2.2fr)_minmax(0,1.5fr)_minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-12 border-t border-solid border-term-line px-16 py-12 text-left transition-colors hover:bg-term-card-bg-small aria-pressed:bg-term-card-bg-small sm:grid-cols-1"
+              className="grid w-full cursor-pointer grid-cols-[minmax(0,2.2fr)_minmax(0,1.5fr)_minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-12 border-t border-solid border-term-line px-16 py-12 text-left transition-colors enabled:hover:bg-term-card-bg-small disabled:cursor-default aria-pressed:bg-term-card-bg-small sm:grid-cols-1"
             >
               <div className="flex min-w-0 items-center gap-12">
                 <KindIcon kind={request.signingKind} />
@@ -743,9 +773,11 @@ const RequestBrowser = ({ search }: { search: string }) => {
                 <span title={new Date(request.createdAt).toISOString()}>
                   {formatRelativeTime(request.createdAt, t)}
                 </span>
-                <span aria-hidden="true" className="text-term-text-sec">
-                  ›
-                </span>
+                {!isClosedUnsigned(request) && (
+                  <span aria-hidden="true" className="text-term-text-sec">
+                    ›
+                  </span>
+                )}
               </div>
             </button>
           ))}

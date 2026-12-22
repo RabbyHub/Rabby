@@ -233,7 +233,7 @@ const Thread = ({ request, parsed }: ReviewProps) => {
   const last = entries[entries.length - 1];
 
   return (
-    <div className="flex max-h-[max(600px,calc(100vh-220px))] min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <ChatLog
         followKey={
           last &&

@@ -76,6 +76,7 @@ export const DEFAULT_PATH = '/assets';
 export const MORE_PATH = '/more';
 export const GAS_ACCOUNT_PATH = '/more/gas-account';
 export const LANGUAGE_PATH = '/more/language';
+export const SIGNATURES_PATH = '/security/signatures';
 
 const TRADE_TABS: TerminalPage[] = [
   {
@@ -102,7 +103,7 @@ const TRADE_TABS: TerminalPage[] = [
 
 const SECURITY_TABS: TerminalPage[] = [
   {
-    path: '/security/signatures',
+    path: SIGNATURES_PATH,
     labelKey: 'page.terminal.security.signatures',
     Icon: RcIconSignatureCC,
     component: lazy(() => import('./pages/Security/Signatures')),
