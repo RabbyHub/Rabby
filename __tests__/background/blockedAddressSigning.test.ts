@@ -279,6 +279,38 @@ describe('ethSendTransaction blocked address check', () => {
   );
 
   test.each([
+    ['insufficient funds for gas * price + value: have 1 want 2', true],
+    [
+      'invalid transaction: insufficient funds for l1fee + gas * price + value',
+      true,
+    ],
+    ['nonce too low: next nonce 5, tx nonce 4', false],
+    ['transaction underpriced', false],
+  ])(
+    'reports a failed submission unless the sender lacks funds: %s (RABBY-65C)',
+    async (nodeMessage, lacksFunds) => {
+      isBlockedAddress.mockResolvedValue({ is_blocked: false });
+      jest.mocked(keyringService.signTransaction).mockResolvedValueOnce({
+        r: '01',
+        s: '01',
+        v: '1b',
+        serializedTransaction: '0x76ff',
+      } as any);
+      jest
+        .mocked(RPCService.defaultRPCSubmitTxWithFallback)
+        .mockRejectedValueOnce({ code: -32000, message: nodeMessage });
+      jest
+        .mocked(transactionOpenapi.submitTxV2)
+        .mockRejectedValueOnce(new Error('backend push failed'));
+      jest.spyOn(console, 'log').mockImplementation(() => undefined);
+
+      const error = await submit().catch((e) => e);
+      expect(error.message).toContain(nodeMessage);
+      expect(isUserCancelledSigningError(error)).toBe(lacksFunds);
+    }
+  );
+
+  test.each([
     [
       'the wallet locked',
       () => jest.mocked(keyringService.isUnlocked).mockReturnValue(false),

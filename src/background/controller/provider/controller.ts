@@ -428,6 +428,11 @@ const signTypedDataVlidation = ({
     throw ethErrors.rpc.invalidParams('from should be same as current address');
 };
 
+// Node wording for a sender that cannot pay: "insufficient funds for gas
+// * price + value", the OP-stack "insufficient funds for l1fee + ...", and
+// "insufficient funds for transfer".
+const INSUFFICIENT_FUNDS_PATTERN = /\binsufficient funds for (?:gas|l1fee|transfer)\b/i;
+
 class ProviderController extends BaseController {
   @Reflect.metadata('PRIVATE', true)
   ethRpc = (req, forceChainServerId?: string) => {
@@ -1142,7 +1147,11 @@ class ProviderController extends BaseController {
         }
         const errMsg = e.details || e.message || JSON.stringify(e);
         const error = new Error(errMsg);
-        if (userCancelled) markUserCancelledSigningError(error);
+        // A node refusing the transaction for lack of balance is the
+        // account's state, not a Rabby failure: not reported (RABBY-65C).
+        if (userCancelled || INSUFFICIENT_FUNDS_PATTERN.test(errMsg)) {
+          markUserCancelledSigningError(error);
+        }
         throw error;
       };
 
