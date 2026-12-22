@@ -329,4 +329,296 @@ describe('terminalSigning popupHistoryAdapter', () => {
       merged.filter((r) => r.requestId.startsWith(POPUP_HISTORY_ID_PREFIX))
     ).toHaveLength(2);
   });
+
+  it('deduplicates internal rabby://terminal/* records against https://rabby.io popup history entries', () => {
+    const terminalPayloads = new Map<string, TerminalDisplayPayload>([
+      [
+        'term-gas-tx',
+        {
+          kind: 'eth_sendTransaction',
+          tx: {
+            from: ACCOUNT,
+            to: SPENDER,
+            // Wire quote value may be decimal while SubmittedRawTx stores canonical hex
+            value: '1000000000000000',
+            data: '0x095ea7b3',
+          },
+        },
+      ],
+      [
+        'term-gas-login',
+        {
+          kind: 'personal_sign',
+          message: 'Gas Account login',
+        },
+      ],
+    ]);
+
+    const merged = mergeTerminalAndPopupRequests({
+      terminalRequests: [
+        makeTerminalView({
+          requestId: 'term-gas-tx',
+          origin: 'rabby://terminal/gas-account',
+          scope: 'internal',
+          signingKind: 'eth_sendTransaction',
+          operation: 'eth_sendTransaction',
+          summary: { title: 'Send transaction' },
+          settledAt: 700_000,
+        }),
+        makeTerminalView({
+          requestId: 'term-gas-login',
+          origin: 'rabby://terminal/gas-account',
+          scope: 'internal',
+          signingKind: 'personal_sign',
+          settledAt: 705_000,
+        }),
+      ],
+      getTerminalDisplayPayload: (id) => terminalPayloads.get(id),
+      signTextHistory: {
+        [ACCOUNT]: [
+          {
+            site: {
+              origin: 'https://rabby.io',
+              name: 'Rabby Wallet',
+              icon: '',
+              chain: CHAINS_ENUM.ETH,
+              isSigned: false,
+              isTop: false,
+              isConnected: true,
+            },
+            createAt: 705_500,
+            text: 'Gas Account login',
+            type: 'personalSign',
+          },
+        ],
+      },
+      transactions: {
+        [ACCOUNT]: {
+          '1-20': {
+            chainId: 1,
+            nonce: 20,
+            isPending: false,
+            isFailed: false,
+            createdAt: 700_400,
+            txs: [
+              {
+                rawTx: {
+                  from: ACCOUNT,
+                  to: SPENDER,
+                  value: '0x38d7ea4c68000',
+                  data: '0x095ea7b3',
+                  nonce: '0x14',
+                  chainId: 1,
+                },
+                createdAt: 700_400,
+                isCompleted: true,
+                failed: false,
+                hash: '0x' + 'dd'.repeat(32),
+              },
+            ],
+          },
+        },
+      },
+    });
+
+    expect(merged).toHaveLength(2);
+    expect(merged.map((r) => r.requestId)).toEqual([
+      'term-gas-tx',
+      'term-gas-login',
+    ]);
+  });
+
+  it('deduplicates internal rabby://terminal/* records against chrome-extension:// popup history and normalizes standalone extension entries', () => {
+    const extSite = {
+      origin: 'chrome-extension://acmacodkjbdgmoleebolmdjonilkdbch',
+      name: 'Rabby Wallet',
+      icon: '',
+      chain: CHAINS_ENUM.ETH,
+      isSigned: false,
+      isTop: false,
+      isConnected: true,
+    };
+
+    const terminalPayloads = new Map<string, TerminalDisplayPayload>([
+      [
+        'term-gas-tx-ext',
+        {
+          kind: 'eth_sendTransaction',
+          tx: {
+            from: ACCOUNT,
+            to: SPENDER,
+            value: '0',
+            data: '0x095ea7b3',
+          },
+        },
+      ],
+    ]);
+
+    const merged = mergeTerminalAndPopupRequests({
+      terminalRequests: [
+        makeTerminalView({
+          requestId: 'term-gas-tx-ext',
+          origin: 'rabby://terminal/gas-account',
+          scope: 'internal',
+          signingKind: 'eth_sendTransaction',
+          operation: 'eth_sendTransaction',
+          summary: { title: 'Send transaction' },
+          settledAt: 800_000,
+        }),
+      ],
+      getTerminalDisplayPayload: (id) => terminalPayloads.get(id),
+      transactions: {
+        [ACCOUNT]: {
+          '1-30': {
+            chainId: 1,
+            nonce: 30,
+            isPending: false,
+            isFailed: false,
+            createdAt: 800_200,
+            txs: [
+              // Duplicate of term-gas-tx-ext recorded with chrome-extension:// origin -> skipped
+              {
+                rawTx: {
+                  from: ACCOUNT,
+                  to: SPENDER,
+                  value: '0x0',
+                  data: '0x095ea7b3',
+                  nonce: '0x1e',
+                  chainId: 1,
+                },
+                createdAt: 800_200,
+                isCompleted: true,
+                failed: false,
+                hash: '0x' + 'ee'.repeat(32),
+                site: extSite,
+              },
+            ],
+          },
+          '1-31': {
+            chainId: 1,
+            nonce: 31,
+            isPending: false,
+            isFailed: false,
+            createdAt: 900_000,
+            txs: [
+              // Standalone popup internal tx -> kept as internal https://rabby.io (not raw chrome-extension:// id)
+              {
+                rawTx: {
+                  from: ACCOUNT,
+                  to: SPENDER,
+                  value: '0x1',
+                  data: '0x',
+                  nonce: '0x1f',
+                  chainId: 1,
+                },
+                createdAt: 900_000,
+                isCompleted: true,
+                failed: false,
+                hash: '0x' + 'ff'.repeat(32),
+                site: extSite,
+              },
+            ],
+          },
+        },
+      },
+    });
+
+    expect(merged).toHaveLength(2);
+    expect(merged[0].requestId).toBe('term-gas-tx-ext');
+    expect(merged[1].requestId.startsWith(POPUP_HISTORY_ID_PREFIX)).toBe(true);
+    expect(merged[1].origin).toBe('https://rabby.io');
+    expect(merged[1].scope).toBe('internal');
+    expect(merged[1].summary.title).toBe('Send Token');
+  });
+
+  it('derives semantic popup transaction titles from actionData and offline calldata selectors', () => {
+    const approveData =
+      '0x095ea7b3' + '0'.repeat(24) + SPENDER.slice(2) + '0'.repeat(63) + '5';
+    const revokeData =
+      '0x095ea7b3' + '0'.repeat(24) + SPENDER.slice(2) + '0'.repeat(64);
+    const merged = mergeTerminalAndPopupRequests({
+      terminalRequests: [],
+      getTerminalDisplayPayload: () => undefined,
+      transactions: {
+        [ACCOUNT]: {
+          '1-40': {
+            chainId: 1,
+            nonce: 40,
+            isPending: false,
+            isFailed: false,
+            createdAt: 1_000_000,
+            action: { actionData: { crossToken: { payToken: {} } } } as any,
+            txs: [
+              {
+                rawTx: {
+                  from: ACCOUNT,
+                  to: SPENDER,
+                  value: '0x0',
+                  data: '0xdeadbeef',
+                  nonce: '0x28',
+                  chainId: 1,
+                },
+                createdAt: 1_000_000,
+                isCompleted: true,
+                failed: false,
+                hash: '0x' + '11'.repeat(32),
+              },
+            ],
+          },
+          '1-41': {
+            chainId: 1,
+            nonce: 41,
+            isPending: false,
+            isFailed: false,
+            createdAt: 1_001_000,
+            txs: [
+              {
+                rawTx: {
+                  from: ACCOUNT,
+                  to: SPENDER,
+                  value: '0x0',
+                  data: approveData,
+                  nonce: '0x29',
+                  chainId: 1,
+                },
+                createdAt: 1_001_000,
+                isCompleted: true,
+                failed: false,
+                hash: '0x' + '22'.repeat(32),
+              },
+            ],
+          },
+          '1-42': {
+            chainId: 1,
+            nonce: 42,
+            isPending: false,
+            isFailed: false,
+            createdAt: 1_002_000,
+            txs: [
+              {
+                rawTx: {
+                  from: ACCOUNT,
+                  to: SPENDER,
+                  value: '0x0',
+                  data: revokeData,
+                  nonce: '0x2a',
+                  chainId: 1,
+                },
+                createdAt: 1_002_000,
+                isCompleted: true,
+                failed: false,
+                hash: '0x' + '33'.repeat(32),
+              },
+            ],
+          },
+        },
+      },
+    });
+
+    expect(merged.map((r) => r.summary.title)).toEqual([
+      'Bridge Token',
+      'Token Approval',
+      'Revoke Token Approval',
+    ]);
+  });
 });

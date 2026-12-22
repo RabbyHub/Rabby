@@ -11,13 +11,11 @@ import { useWallet } from '@/ui/utils/WalletContext';
 import { accountActions } from '@/ui/state/account';
 import { gasAccountActions, useGasAccountStore } from '@/ui/state/gasAccount';
 import { useWalletStatusStore } from '@/ui/state/walletStatus';
-import { supportedHardwareDirectSign } from '@/ui/hooks/useMiniApprovalDirectSign';
 import { isSameAccount } from '@/utils/account';
 import { waitForLocalMainnetList } from '@/utils/chain';
 import { formatGasAccountUsdValueV2, formatUsdValue } from '@/ui/utils/number';
 import {
   useGasAccountInfo,
-  useGasAccountMethods,
   useGasAccountSign,
   useGasAccountRefresh,
   useGasAccountHistoryRefresh,
@@ -131,7 +129,6 @@ function Workspace({
 }) {
   const { t } = useTranslation();
   const wallet = useWallet();
-  const { login: loginGasAccount } = useGasAccountMethods();
   const [withdrawSession, setWithdrawSession] = useState<{ sig?: string }>();
   const withdrawing = !!withdrawSession && withdrawSession.sig === sig;
   const { refresh } = useGasAccountRefresh();
@@ -163,11 +160,12 @@ function Workspace({
       return;
     setBusy(true);
     try {
-      // The popup's hardware mini signer requires a PortalHost. The terminal
-      // uses the existing background approval window for those devices.
-      const signature = supportedHardwareDirectSign(next.type)
-        ? await wallet.signGasAccount(next)
-        : await loginGasAccount(next);
+      // Route terminal Gas Account login through the unified terminal signing
+      // bridge for software wallets; hardware wallets fall back to the
+      // background approval window until terminal hardware waiting UI lands.
+      const signature = await wallet.signGasAccount(next, false, {
+        useTerminalSigning: true,
+      });
       if (!signature) throw new Error('Login cancelled');
       await gasAccountActions.syncState();
     } catch {

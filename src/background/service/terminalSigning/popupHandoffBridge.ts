@@ -61,7 +61,7 @@ interface PopupRef {
   approvalComponent: ApprovalKind;
 }
 
-function resolveNetwork(chainId: number): TxNetwork {
+export function resolveTerminalTxNetwork(chainId: number): TxNetwork {
   const chain = findChain({ id: chainId });
   if (!chain || chain.id !== chainId) throw new Error('Unknown chain');
   // Pin one endpoint for the entire execution. The default RPC fallback
@@ -299,7 +299,7 @@ export function createPopupHandoffBridge(deps: Dependencies) {
             ...binding,
             signingKind,
             ...tx,
-            resolveNetwork,
+            resolveNetwork: resolveTerminalTxNetwork,
           },
           keyringService,
           createHardwareKeyringExecutor
@@ -376,8 +376,8 @@ export function createPopupHandoffBridge(deps: Dependencies) {
                   hash: submitted.hash,
                   failed: false,
                 },
-                explain: {} as any,
-                actionData: {} as any,
+                explain: undefined as any,
+                actionData: undefined as any,
                 origin: source.origin,
                 isDropFailed: true,
                 isReplacement: true,

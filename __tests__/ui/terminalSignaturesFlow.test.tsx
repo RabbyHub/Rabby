@@ -14,8 +14,13 @@ import type {
 } from '@/background/service/terminalSigning';
 import eventBus from '@/eventBus';
 import SignaturesPage from '@/ui/terminal/pages/Security/Signatures';
+import { AllowlistDrawer } from '@/ui/terminal/pages/Security/Signatures/AllowlistDrawer';
 
 jest.mock('@/ui/utils/WalletContext', () => ({ useWallet: () => mockWallet }));
+jest.mock('@/ui/state/contactBook', () => ({
+  useContactAlias: (address?: string) =>
+    (address && mockAliases[address.toLowerCase()]) || '',
+}));
 jest.unmock(
   '@/ui/terminal/pages/Security/Signatures/actions/useParsedSigningAction'
 );
@@ -33,6 +38,7 @@ jest.mock('@/ui/utils/token', () => ({}));
 jest.mock('@/ui/utils', () => ({}));
 jest.mock('@/i18n', () => ({}));
 
+const mockAliases: Record<string, string> = {};
 const mockWallet = {
   getTerminalSigningRequests: jest.fn(),
   getTerminalSigningDisplayPayload: jest.fn(),
@@ -292,7 +298,7 @@ test.each(['confirm', 'reject'] as const)(
       ],
     ]);
     expect(container.querySelector('[role="status"]')?.textContent).toContain(
-      'This request is closed and read-only.'
+      decision === 'confirm' ? 'Unavailable' : 'Rejected'
     );
     if (decision === 'confirm')
       expect(article.textContent).toContain(
@@ -347,7 +353,14 @@ test('an expired handoff returns to the list without replaying the token', async
   expect(container.querySelector('[role="tablist"]')).not.toBeNull();
 });
 
-test('saves a contract rule and a blocked spender as successive policy versions', async () => {
+test('does not expose the Allowlist entry on Signature Requests while AllowlistDrawer still saves successive policy versions', async () => {
+  await openPage();
+  expect(
+    Array.from(container.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Allowlist'
+    )
+  ).toBeUndefined();
+
   const initial: TerminalAllowlistConfig = {
     policyVersion: 7,
     internalModules: [],
@@ -357,12 +370,27 @@ test('saves a contract rule and a blocked spender as successive policy versions'
   };
   const contract = '0x' + 'a'.repeat(40);
   const spender = '0x' + 'b'.repeat(40);
-  mockWallet.getTerminalSigningAllowlist.mockResolvedValue(initial);
   mockWallet.updateTerminalSigningAllowlist.mockImplementation(
     async (next: TerminalAllowlistConfig) => next
   );
-  await openPage();
-  await click(button('Allowlist'));
+  const Harness = () => {
+    const [open, setOpen] = React.useState(true);
+    const [cfg, setCfg] = React.useState(initial);
+    return (
+      <AllowlistDrawer
+        open={open}
+        onClose={() => setOpen(false)}
+        config={cfg}
+        onSave={async (next) => {
+          const updated = await mockWallet.updateTerminalSigningAllowlist(next);
+          setCfg(updated);
+        }}
+      />
+    );
+  };
+  await act(async () => {
+    root.render(<Harness />);
+  });
   const dialog = container.querySelector<HTMLDialogElement>(
     'dialog[aria-label="Signing allowlist"]'
   )!;

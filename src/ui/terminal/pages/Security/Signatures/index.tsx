@@ -2,12 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import type { TerminalSigningRequestView as RequestView } from '@/background/service/terminalSigning';
-import type { TerminalAllowlistConfig } from '@/background/service/terminalSigning/allowlist';
 import eventBus from '@/eventBus';
+import { useContactAlias } from '@/ui/state/contactBook';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
-import { AllowlistDrawer } from './AllowlistDrawer';
 import { ParsedActionPanel } from './actions/ParsedActionPanel';
+import { useResolvedActionTitles } from './actions/useParsedSigningAction';
 
 const key = 'page.terminal.security.signaturesPage';
 const card =
@@ -31,13 +31,45 @@ function classifyStatus(
   return 'cancelled';
 }
 
-function formatHost(origin: string): string {
+function formatModuleName(slug: string): string {
+  return slug
+    .split(/[-_]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+}
+
+function formatHost(origin: string, scope?: RequestView['scope']): string {
+  if (origin.startsWith('rabby://terminal/')) {
+    const mod = formatModuleName(origin.slice('rabby://terminal/'.length));
+    return mod ? `Rabby Secure Terminal · ${mod}` : 'Rabby Secure Terminal';
+  }
+  if (
+    scope === 'internal' &&
+    (origin === 'https://rabby.io' ||
+      origin.startsWith('chrome-extension://') ||
+      origin.startsWith('moz-extension://'))
+  ) {
+    return 'Rabby Popup';
+  }
   try {
     return new URL(origin).host || origin;
   } catch {
     return origin;
   }
 }
+
+const AccountDisplayName = ({
+  address,
+  signerKind,
+}: {
+  address: string;
+  signerKind: RequestView['signerKind'];
+}) => {
+  const { t } = useTranslation();
+  const alias = useContactAlias(address);
+  return <>{alias || t(`${key}.${signerKind}`)}</>;
+};
 
 function formatShortAddress(addr: string): string {
   if (addr.length <= 14) return addr;
@@ -122,18 +154,49 @@ const StatusDot = ({ status }: { status: RequestView['status'] }) => {
   );
 };
 
+const ButtonSpinner = () => (
+  <svg
+    viewBox="0 0 16 16"
+    className="h-14 w-14 shrink-0 motion-safe:animate-spin"
+    fill="none"
+    aria-hidden="true"
+  >
+    <circle
+      cx="8"
+      cy="8"
+      r="6"
+      stroke="currentColor"
+      strokeOpacity="0.25"
+      strokeWidth="2"
+    />
+    <path
+      d="M14 8a6 6 0 0 0-6-6"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
 const Review = ({
   request,
   busy,
+  pendingDecision,
   onBack,
   onDecision,
 }: {
   request: RequestView;
   busy: boolean;
+  pendingDecision?: 'confirm' | 'reject';
   onBack: () => void;
   onDecision: (decision: 'confirm' | 'reject') => void;
 }) => {
   const { t } = useTranslation();
+  const resolvedTitles = useResolvedActionTitles([request]);
+  const displayTitle =
+    request.actionLabel ??
+    resolvedTitles[request.requestId] ??
+    request.summary.title;
   const canDecide =
     request.status === 'awaitingApproval' &&
     request.activeApproval?.approvalComponent === 'TerminalReview';
@@ -145,11 +208,15 @@ const Review = ({
           <KindIcon kind={request.signingKind} />
           <div className="min-w-0">
             <h2 className="text-term-title-20 font-bold text-term-title-1">
-              {request.summary.title}
+              {displayTitle}
             </h2>
             <p className="text-term-caption-1 font-normal text-term-text-foot">
-              {formatHost(request.origin)} · {t(`${key}.chain`)}{' '}
-              {request.chainId} · {t(`${key}.${request.signerKind}`)}{' '}
+              {formatHost(request.origin, request.scope)} · {t(`${key}.chain`)}{' '}
+              {request.chainId} ·{' '}
+              <AccountDisplayName
+                address={request.accountRef}
+                signerKind={request.signerKind}
+              />{' '}
               {formatShortAddress(request.accountRef)} ·{' '}
               {formatRelativeTime(request.createdAt, t)}
             </p>
@@ -175,7 +242,9 @@ const Review = ({
           <div className="flex flex-col gap-12 p-16">
             <div className="flex items-center justify-center rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-12">
               <span className="truncate text-term-body-16 font-bold text-term-title-1">
-                {request.origin}
+                {request.scope === 'internal'
+                  ? formatHost(request.origin, request.scope)
+                  : request.origin}
               </span>
             </div>
 
@@ -184,11 +253,14 @@ const Review = ({
 
           <footer className="flex flex-col gap-12 border-t border-solid border-term-line bg-term-card-bg-large p-16">
             <div className="flex items-center justify-between gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-8 text-term-caption-2">
-              <span className="font-bold text-term-title-1">
-                {t(`${key}.${request.signerKind}`)}
+              <span className="truncate font-bold text-term-title-1">
+                <AccountDisplayName
+                  address={request.accountRef}
+                  signerKind={request.signerKind}
+                />
               </span>
               <span
-                className="font-mono text-term-caption-1 text-term-text-foot"
+                className="shrink-0 font-mono text-term-caption-1 text-term-text-foot"
                 title={request.accountRef}
               >
                 {formatShortAddress(request.accountRef)}
@@ -219,13 +291,16 @@ const Review = ({
                       disabled={busy}
                       onClick={() => onDecision(decision)}
                       className={cn(
-                        'cursor-pointer rounded-term-element py-10 font-bold text-term-title-1 disabled:cursor-not-allowed',
+                        'inline-flex cursor-pointer items-center justify-center gap-8 rounded-term-element py-10 font-bold disabled:cursor-not-allowed',
                         decision === 'confirm'
-                          ? 'bg-term-brand-default hover:bg-term-brand-4 disabled:bg-term-brand-disable disabled:text-term-title-1'
-                          : 'bg-term-card-bg-small hover:bg-term-card-bg-medium disabled:opacity-50'
+                          ? 'bg-term-brand-default text-term-title-1 hover:bg-term-brand-4 disabled:bg-term-brand-disable disabled:text-term-title-1/40'
+                          : 'border border-solid border-term-brand-4 bg-transparent text-term-brand-default hover:bg-term-brand-1 disabled:border-term-brand-disable disabled:text-term-brand-disable'
                       )}
                     >
-                      {t(`${key}.${decision}`)}
+                      {busy && pendingDecision === decision && (
+                        <ButtonSpinner />
+                      )}
+                      <span>{t(`${key}.${decision}`)}</span>
                     </button>
                   ))}
                 </div>
@@ -233,13 +308,16 @@ const Review = ({
             ) : (
               <div
                 role="status"
-                className="rounded-term-element bg-term-blue-bg-1 p-12 text-term-caption-2"
+                className="flex flex-col items-center justify-center py-10 text-center"
               >
-                {request.settledAt !== undefined
-                  ? t(`${key}.readOnly`)
-                  : t(`${key}.waiting`)}
+                <StatusDot status={request.status} />
+                {request.settledAt === undefined && (
+                  <p className="mt-4 text-term-caption-1 text-term-text-foot">
+                    {t(`${key}.waiting`)}
+                  </p>
+                )}
                 {request.outcomeReason && (
-                  <p className="mt-4">
+                  <p className="mt-4 text-term-caption-1 text-term-text-foot">
                     {t(`${key}.reason.${request.outcomeReason}`)}
                   </p>
                 )}
@@ -297,22 +375,10 @@ const RequestBrowser = ({ search }: { search: string }) => {
     'handoffFailed' | 'loadFailed' | 'decisionFailed'
   >();
   const [busy, setBusy] = useState(false);
+  const [pendingDecision, setPendingDecision] = useState<
+    'confirm' | 'reject'
+  >();
   const [refresh, setRefresh] = useState(0);
-  const [allowlistOpen, setAllowlistOpen] = useState(false);
-  const [
-    allowlistConfig,
-    setAllowlistConfig,
-  ] = useState<TerminalAllowlistConfig>();
-
-  const openAllowlist = async () => {
-    try {
-      const cfg = await wallet.getTerminalSigningAllowlist();
-      setAllowlistConfig(cfg);
-      setAllowlistOpen(true);
-    } catch {
-      setError('loadFailed');
-    }
-  };
 
   useEffect(() => {
     // Never let a broadcast trigger or replay a single-use handoff claim.
@@ -373,6 +439,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
       return;
     }
     setBusy(true);
+    setPendingDecision(decision);
     setError(undefined);
     try {
       const accepted = await wallet.decideTerminalSigningRequest(ref, decision);
@@ -381,18 +448,60 @@ const RequestBrowser = ({ search }: { search: string }) => {
       setError('decisionFailed');
     } finally {
       setBusy(false);
+      setPendingDecision(undefined);
       setRefresh((n) => n + 1);
     }
   };
 
+  const selected =
+    selectedId !== null
+      ? requests?.find((r) => r.requestId === selectedId)
+      : undefined;
+
+  // Newest first, with awaiting requests surfaced at the top when viewing "All".
+  const ordered = requests
+    ? [...requests].sort((a, b) => {
+        if (filter === 'all') {
+          const aAwaiting = classifyStatus(a.status) === 'awaiting' ? 0 : 1;
+          const bAwaiting = classifyStatus(b.status) === 'awaiting' ? 0 : 1;
+          if (aAwaiting !== bAwaiting) return aAwaiting - bAwaiting;
+        }
+        return b.createdAt - a.createdAt;
+      })
+    : [];
+
+  const counts = {
+    all: ordered.length,
+    awaiting: ordered.filter((r) => classifyStatus(r.status) === 'awaiting')
+      .length,
+    signed: ordered.filter((r) => classifyStatus(r.status) === 'signed').length,
+    cancelled: ordered.filter((r) => classifyStatus(r.status) === 'cancelled')
+      .length,
+  };
+
+  const filtered =
+    filter === 'all'
+      ? ordered
+      : ordered.filter((r) => classifyStatus(r.status) === filter);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageItems = filtered.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
+  );
+  const resolvedTitles = useResolvedActionTitles(
+    selectedId === null ? pageItems : []
+  );
+
   if (!requests) {
-    return (
-      <div
-        className={cn(card, 'px-16 py-40 text-center text-term-text-body')}
-        role="status"
-      >
-        {t(`${key}.${error ?? 'loading'}`)}
-        {error && (
+    if (error) {
+      return (
+        <div
+          className={cn(card, 'px-16 py-40 text-center text-term-text-body')}
+          role="status"
+        >
+          {t(`${key}.${error}`)}
           <button
             type="button"
             className="ml-12 cursor-pointer text-term-blue-default"
@@ -405,15 +514,28 @@ const RequestBrowser = ({ search }: { search: string }) => {
           >
             {t(`${key}.reload`)}
           </button>
-        )}
-      </div>
+        </div>
+      );
+    }
+    return (
+      <section className={cn(card, 'flex flex-col p-16')} role="status">
+        <span className="sr-only">{t(`${key}.loading`)}</span>
+        <div className="mb-12 flex items-center justify-between gap-12">
+          <div className="h-[34px] w-[300px] max-w-full rounded-[6px] bg-gradient-to-r from-[rgba(232,235,248,0.05)] to-[rgba(232,235,248,0.01)] motion-safe:animate-pulse" />
+          <div className="h-[28px] w-[140px] rounded-[6px] bg-gradient-to-r from-[rgba(232,235,248,0.05)] to-[rgba(232,235,248,0.01)] motion-safe:animate-pulse" />
+        </div>
+        <div className="flex flex-col gap-8">
+          {[0, 1, 2, 3, 4, 5].map((idx) => (
+            <div
+              key={idx}
+              aria-hidden="true"
+              className="h-[52px] w-full rounded-[6px] bg-gradient-to-r from-[rgba(232,235,248,0.05)] to-[rgba(232,235,248,0.01)] motion-safe:animate-pulse"
+            />
+          ))}
+        </div>
+      </section>
     );
   }
-
-  const selected =
-    selectedId !== null
-      ? requests.find((r) => r.requestId === selectedId)
-      : undefined;
 
   if (selectedId !== null) {
     return (
@@ -427,6 +549,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
           <Review
             request={selected}
             busy={busy}
+            pendingDecision={pendingDecision}
             onBack={() => {
               setSelectedId(null);
               setError(undefined);
@@ -458,37 +581,6 @@ const RequestBrowser = ({ search }: { search: string }) => {
       </div>
     );
   }
-
-  // Newest first, with awaiting requests surfaced at the top when viewing "All".
-  const ordered = [...requests].sort((a, b) => {
-    if (filter === 'all') {
-      const aAwaiting = classifyStatus(a.status) === 'awaiting' ? 0 : 1;
-      const bAwaiting = classifyStatus(b.status) === 'awaiting' ? 0 : 1;
-      if (aAwaiting !== bAwaiting) return aAwaiting - bAwaiting;
-    }
-    return b.createdAt - a.createdAt;
-  });
-
-  const counts = {
-    all: ordered.length,
-    awaiting: ordered.filter((r) => classifyStatus(r.status) === 'awaiting')
-      .length,
-    signed: ordered.filter((r) => classifyStatus(r.status) === 'signed').length,
-    cancelled: ordered.filter((r) => classifyStatus(r.status) === 'cancelled')
-      .length,
-  };
-
-  const filtered =
-    filter === 'all'
-      ? ordered
-      : ordered.filter((r) => classifyStatus(r.status) === filter);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const pageItems = filtered.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE
-  );
 
   return (
     <section
@@ -523,38 +615,28 @@ const RequestBrowser = ({ search }: { search: string }) => {
           ))}
         </div>
 
-        <div className="flex items-center gap-12 text-term-caption-1 font-medium text-term-text-foot">
+        <div className="flex items-center gap-8 text-term-caption-1 font-medium text-term-text-foot">
           <button
             type="button"
-            disabled={busy}
-            onClick={() => void openAllowlist()}
-            className="cursor-pointer rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-10 py-6 text-term-caption-1 font-medium text-term-text-body hover:text-term-title-1 disabled:opacity-50"
+            aria-label={t(`${key}.prevPage`)}
+            disabled={currentPage <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            className="flex h-24 w-24 cursor-pointer items-center justify-center rounded-term-element hover:bg-term-card-bg-small hover:text-term-title-1 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {t(`${key}.allowlistMatch`)}
+            ‹
           </button>
-          <div className="flex items-center gap-8">
-            <button
-              type="button"
-              aria-label={t(`${key}.prevPage`)}
-              disabled={currentPage <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="flex h-24 w-24 cursor-pointer items-center justify-center rounded-term-element hover:bg-term-card-bg-small hover:text-term-title-1 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              ‹
-            </button>
-            <span className="min-w-[40px] text-center text-term-text-body">
-              {currentPage} / {totalPages}
-            </span>
-            <button
-              type="button"
-              aria-label={t(`${key}.nextPage`)}
-              disabled={currentPage >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="flex h-24 w-24 cursor-pointer items-center justify-center rounded-term-element hover:bg-term-card-bg-small hover:text-term-title-1 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              ›
-            </button>
-          </div>
+          <span className="min-w-[40px] text-center text-term-text-body">
+            {currentPage} / {totalPages}
+          </span>
+          <button
+            type="button"
+            aria-label={t(`${key}.nextPage`)}
+            disabled={currentPage >= totalPages}
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            className="flex h-24 w-24 cursor-pointer items-center justify-center rounded-term-element hover:bg-term-card-bg-small hover:text-term-title-1 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            ›
+          </button>
         </div>
       </header>
 
@@ -581,17 +663,22 @@ const RequestBrowser = ({ search }: { search: string }) => {
                 <KindIcon kind={request.signingKind} />
                 <div className="min-w-0">
                   <div className="truncate text-term-body-14 font-bold text-term-title-1">
-                    {request.summary.title}
+                    {request.actionLabel ??
+                      resolvedTitles[request.requestId] ??
+                      request.summary.title}
                   </div>
                   <div className="truncate text-term-caption-1 font-normal text-term-text-foot">
-                    {formatHost(request.origin)}
+                    {formatHost(request.origin, request.scope)}
                   </div>
                 </div>
               </div>
 
               <div className="min-w-0" title={request.accountRef}>
                 <div className="truncate text-term-body-14 font-bold text-term-title-1">
-                  {t(`${key}.${request.signerKind}`)}
+                  <AccountDisplayName
+                    address={request.accountRef}
+                    signerKind={request.signerKind}
+                  />
                 </div>
                 <div className="truncate font-mono text-term-caption-1 font-normal text-term-text-foot">
                   {formatShortAddress(request.accountRef)}
@@ -617,19 +704,6 @@ const RequestBrowser = ({ search }: { search: string }) => {
         <div className="border-t border-solid border-term-line px-16 py-60 text-center text-term-text-foot">
           {t(`${key}.${requests.length ? 'empty' : 'noRequests'}`)}
         </div>
-      )}
-      {allowlistConfig && (
-        <AllowlistDrawer
-          open={allowlistOpen}
-          onClose={() => setAllowlistOpen(false)}
-          config={allowlistConfig}
-          busy={busy}
-          onSave={async (next) => {
-            const updated = await wallet.updateTerminalSigningAllowlist(next);
-            setAllowlistConfig(updated);
-            setRefresh((n) => n + 1);
-          }}
-        />
       )}
     </section>
   );

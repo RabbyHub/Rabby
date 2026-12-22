@@ -238,7 +238,7 @@ export function createKeyringTxExecutor({
         if (
           request.status !== 'signing' ||
           request.activeApproval ||
-          request.scope !== 'external' ||
+          (request.scope !== 'external' && request.scope !== 'internal') ||
           request.signerKind !== 'software' ||
           request.signingKind !== kind ||
           request.operation !== kind ||

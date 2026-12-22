@@ -14,8 +14,23 @@ export const ParsedActionPanel: React.FC<{
 
   if (parsed.status === 'loading') {
     return (
-      <div className="rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-16 text-center text-term-caption-1 text-term-text-foot">
-        Parsing signature request…
+      <div
+        role="status"
+        className="flex flex-col gap-10 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12"
+      >
+        <span className="sr-only">Parsing signature request…</span>
+        <div
+          aria-hidden="true"
+          className="h-20 w-[140px] rounded-[6px] bg-gradient-to-r from-[rgba(232,235,248,0.05)] to-[rgba(232,235,248,0.01)] motion-safe:animate-pulse"
+        />
+        <div
+          aria-hidden="true"
+          className="h-[36px] w-full rounded-[6px] bg-gradient-to-r from-[rgba(232,235,248,0.05)] to-[rgba(232,235,248,0.01)] motion-safe:animate-pulse"
+        />
+        <div
+          aria-hidden="true"
+          className="h-[36px] w-full rounded-[6px] bg-gradient-to-r from-[rgba(232,235,248,0.05)] to-[rgba(232,235,248,0.01)] motion-safe:animate-pulse"
+        />
       </div>
     );
   }

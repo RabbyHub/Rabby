@@ -22,6 +22,7 @@ interface ReceiptRef {
   origin: string;
   accountRef: string | undefined;
   method: string;
+  scope?: 'external' | 'internal';
 }
 
 type SoftwarePayload =
@@ -73,6 +74,7 @@ export function bindTerminalPayload(
       origin,
       accountRef,
       method: payload.signingKind,
+      scope: 'external',
     },
   };
   if (source.signerKind === 'hardware') {
@@ -88,6 +90,44 @@ export function bindTerminalPayload(
   }
   pending.set(requestId, entry);
   handoffs.set(approval.data, { requestId, approvalId });
+}
+
+export function bindInternalTerminalPayload(
+  source: TerminalSigningRequestView,
+  payload: SoftwarePayload | HardwarePayload,
+  keyrings: Keyrings,
+  hardwareFactory?: typeof createHardwareKeyringExecutor
+) {
+  if (source.scope !== 'internal') return;
+  const { requestId, stepId, origin, accountRef } = source;
+  const approvalId = source.activeApproval?.approvalId ?? stepId;
+  Object.freeze(payload.payload);
+  const entry: Pending = {
+    signerKind: source.signerKind,
+    payload: Object.freeze(payload),
+    stepId,
+    keyrings,
+    ref: {
+      requestId,
+      approvalId,
+      origin,
+      accountRef,
+      method: payload.signingKind,
+      scope: 'internal',
+    },
+  };
+  if (source.signerKind === 'hardware') {
+    if (!hardwareFactory) return;
+    entry.hardware = hardwareFactory(
+      payload,
+      keyrings,
+      () => pending.get(requestId) === entry,
+      (result) => {
+        entry.result = result;
+      }
+    );
+  }
+  pending.set(requestId, entry);
 }
 
 export function takeTerminalHandoff(data: object) {
@@ -113,7 +153,7 @@ export function terminalPayloadExecutor(request: TerminalSigningRequestView) {
     entry.stepId !== request.stepId ||
     entry.ref.origin !== request.origin ||
     entry.ref.accountRef !== request.accountRef ||
-    request.scope !== 'external' ||
+    request.scope !== (entry.ref.scope ?? 'external') ||
     request.signerKind !== entry.signerKind ||
     request.signingKind !== entry.ref.method
   )
@@ -164,6 +204,21 @@ export function settleTerminalPayload(requestId: string, signed: boolean) {
     submittedTxs.delete(requestId);
   }, 0);
   return true;
+}
+
+export function settleInternalTerminalPayload(
+  requestId: string,
+  signed: boolean
+): { result: string; submittedRawTx?: SubmittedRawTx } | undefined {
+  const entry = pending.get(requestId);
+  pending.delete(requestId);
+  if (!signed || entry?.ref.scope !== 'internal' || !entry.result) {
+    return undefined;
+  }
+  return {
+    result: entry.result,
+    submittedRawTx: entry.submittedRawTx,
+  };
 }
 
 export function takeSubmittedTxRecord(requestId: string) {

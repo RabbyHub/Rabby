@@ -123,6 +123,7 @@ function prepare(raw: unknown, allowlist: TerminalAllowlistConfig) {
       policyReasons: policy.reasons,
       policyVersion: policy.policyVersion,
       allowlistMatch: policy.allowlistMatch,
+      ...(policy.actionTitle ? { actionLabel: policy.actionTitle } : {}),
       aiReview: { status: 'placeholder', redacted: true } as const,
     },
   };
@@ -503,7 +504,11 @@ export class TerminalSigningService {
     // Fixture provenance is assigned before enqueue and survives revisions
     // and simulated handoffs. It cannot be supplied through a request field.
     if (entry.fixture) return dryRun;
-    if (this === terminalSigningService && entry.component === 'TerminalReview')
+    if (
+      this === terminalSigningService &&
+      (entry.component === 'TerminalReview' ||
+        (entry.component === 'Inline' && entry.view.scope === 'internal'))
+    )
       return terminalPayloadExecutor(entry.view) ?? dryRun;
     return this.executor;
   }

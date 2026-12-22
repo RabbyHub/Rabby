@@ -147,6 +147,7 @@ test('direct deposit signs with the token owner and credits the separate Gas Acc
     amount: 5,
     chainServerId: 'base',
     depositType: 'direct',
+    useTerminalSigning: true,
     txs: [{ rawAmount: '5000000' }],
   });
 });

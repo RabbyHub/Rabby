@@ -59,7 +59,10 @@ jest.doMock('@/ui/utils/WalletContext', () => ({
 }));
 
 const {
+  clearResolvedActionTitleCacheForTesting,
   useParsedSigningAction,
+  useResolvedActionTitles,
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
 } = require('@/ui/terminal/pages/Security/Signatures/actions/useParsedSigningAction');
 
 const baseRequest = (
@@ -346,5 +349,47 @@ describe('useParsedSigningAction', () => {
     await flush();
 
     expect(probe.state).toEqual({ status: 'fallback' });
+  });
+
+  test('useResolvedActionTitles enriches generic Send transaction rows via parseTx without preExecTx and skips rows with actionLabel', async () => {
+    clearResolvedActionTitleCacheForTesting();
+
+    mockWallet.getTerminalSigningDisplayPayload.mockResolvedValue({
+      kind: 'eth_sendTransaction',
+      tx: {
+        from: '0x341a1fbd51825e5a107db54ccb3166deba145479',
+        to: '0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2',
+        value: '0x0',
+        data: '0x12345678',
+      },
+    });
+    mockWallet.openapi.parseTx.mockResolvedValue({
+      action: { type: 'cross_token', data: {} },
+    });
+    mockParseAction.mockReturnValue({
+      crossToken: { payToken: {} },
+    });
+
+    let latestTitles: Record<string, string> = {};
+    const list = [
+      baseRequest({ requestId: 'generic-bridge-1' }),
+      baseRequest({
+        requestId: 'labeled-gas-1',
+        actionLabel: 'Bridge to Gas Account',
+      }),
+    ];
+    const Probe = () => {
+      latestTitles = useResolvedActionTitles(list);
+      return null;
+    };
+    await act(async () => {
+      root.render(<Probe />);
+    });
+    await flush();
+
+    expect(mockWallet.openapi.preExecTx).not.toHaveBeenCalled();
+    expect(mockWallet.openapi.parseTx).toHaveBeenCalledTimes(1);
+    expect(latestTitles['generic-bridge-1']).toBe('Bridge Token');
+    expect(latestTitles['labeled-gas-1']).toBeUndefined();
   });
 });

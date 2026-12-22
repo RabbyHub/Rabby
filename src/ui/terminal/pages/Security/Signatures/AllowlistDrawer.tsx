@@ -35,7 +35,7 @@ const field = 'flex min-w-0 flex-col gap-6 text-term-caption-2 font-medium';
 const input =
   'h-[40px] w-full rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input px-8 py-6 text-term-body-14 font-normal text-term-text-body placeholder:text-term-text-foot focus:border-term-brand-default';
 const primary =
-  'h-[40px] self-end rounded-term-element bg-term-brand-default px-16 font-medium text-term-title-1 hover:bg-term-brand-4 disabled:bg-term-brand-disable';
+  'h-[40px] self-end rounded-term-element bg-term-brand-default px-16 font-bold text-term-title-1 hover:bg-term-brand-4 disabled:cursor-not-allowed disabled:bg-term-brand-disable disabled:text-term-title-1/40';
 const remove =
   'shrink-0 rounded-term-element px-8 py-6 font-medium text-term-red-default hover:bg-term-red-bg-1 disabled:text-term-red-disable';
 const row =
