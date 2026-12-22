@@ -100,10 +100,12 @@ import {
 } from '@/ui/terminal/pages/Assets/components/Holdings/protocolFormatters';
 import { HistoryWatcher } from '@/ui/terminal/assets-engine/ingestion/historyWatcher';
 import { getExpandListSwitch } from '@/ui/utils/portfolio/expandList';
+import { getExpandListSwitch as getDefiExpandListSwitch } from '@/ui/views/DesktopProfile/components/TokensTabPane/useExpandList';
 import {
   buildProtocolHistoryMatchTarget,
   computeCoreDisplayTokensUsdTotal,
   computeCoreTokenUsdTotal,
+  computeDisplayProtocolsNetWorth,
   computePositionClampedProtocolUsdTotal,
   matchesHistoryProtocol,
   matchesHistoryToken,
@@ -1779,5 +1781,35 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
       computeCoreDisplayTokensUsdTotal(whaleTokens)
     );
     expect(whaleFold).toEqual({ thresholdIndex: 2, hasExpandSwitch: true });
+  });
+
+  test('DeFi folding mirrors DesktopProfile DifiTab: 0.1% net-worth threshold capped at $1000 (>=4 small protocols)', () => {
+    const protocols = [
+      { id: 'lido', netWorth: 6000 },
+      { id: 'aave3', netWorth: 4000 },
+      // $50 is 0.5% of ~$10,060: folded under Token's 1% rule, but KEPT visible under DeFi's 0.1% (~$10.06) rule!
+      { id: 'curve', netWorth: 50 },
+      { id: 'dust1', netWorth: 5 },
+      { id: 'dust2', netWorth: 3 },
+      { id: 'dust3', netWorth: 1.5 },
+      { id: 'dust4', netWorth: 0.5 },
+      { id: 'underwater', netWorth: -20 },
+    ];
+
+    const netWorthTotal = computeDisplayProtocolsNetWorth(protocols);
+    expect(netWorthTotal).toBe(10060);
+
+    // 0.1% of 10,060 = 10.06 -> `dust1` ($5) is index 3; 5 small items (index 3..7 >= 4) -> folds from index 3.
+    const fold = getDefiExpandListSwitch(protocols, netWorthTotal);
+    expect(fold).toEqual({ thresholdIndex: 3, hasExpandSwitch: true });
+
+    // Only 3 small protocols -> does not fold.
+    const smallShort = protocols.slice(0, 6);
+    expect(
+      getDefiExpandListSwitch(
+        smallShort,
+        computeDisplayProtocolsNetWorth(smallShort)
+      ).hasExpandSwitch
+    ).toBe(false);
   });
 });

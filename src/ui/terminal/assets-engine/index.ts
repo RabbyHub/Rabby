@@ -44,6 +44,7 @@ export {
   buildProtocolHistoryMatchTarget,
   computeCoreDisplayTokensUsdTotal,
   computeCoreTokenUsdTotal,
+  computeDisplayProtocolsNetWorth,
   computePositionClampedProtocolUsdTotal,
   matchesHistoryProtocol,
   matchesHistoryToken,

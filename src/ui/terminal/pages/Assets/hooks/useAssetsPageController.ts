@@ -330,6 +330,7 @@ export const useAssetsPageController = () => {
   const {
     protocols,
     allProtocols,
+    displayProtocolsNetWorth,
     totalProtocolNetWorth,
     isLoading: isProtocolsLoading,
   } = useAssetProtocols({
@@ -551,6 +552,7 @@ export const useAssetsPageController = () => {
     isTokensLoading,
     protocols,
     allProtocols,
+    displayProtocolsNetWorth,
     totalProtocolNetWorth,
     isProtocolsLoading,
     localEvmAssetsSum,

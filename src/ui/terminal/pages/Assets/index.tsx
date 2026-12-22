@@ -124,6 +124,7 @@ const AssetsPage = () => {
             resetTokenExpandKey={resetTokenExpandKey}
             isTokensLoading={ctrl.isTokensLoading || ctrl.isBootstrapping}
             protocols={ctrl.protocols}
+            totalProtocolsNetWorth={ctrl.displayProtocolsNetWorth}
             isProtocolsLoading={ctrl.isProtocolsLoading || ctrl.isBootstrapping}
             selectedChain={ctrl.selectedChain}
             hiddenBalance={ctrl.hiddenBalance}
@@ -185,6 +186,7 @@ const AssetsPage = () => {
             resetTokenExpandKey={resetTokenExpandKey}
             isTokensLoading={ctrl.isTokensLoading || ctrl.isBootstrapping}
             protocols={ctrl.protocols}
+            totalProtocolsNetWorth={ctrl.displayProtocolsNetWorth}
             isProtocolsLoading={ctrl.isProtocolsLoading || ctrl.isBootstrapping}
             selectedChain={ctrl.selectedChain}
             hiddenBalance={ctrl.hiddenBalance}

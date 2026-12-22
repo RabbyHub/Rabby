@@ -5,6 +5,7 @@ import { cn } from '@/ui/utils/cn';
 import { formatUsdValue } from '@/ui/utils/number';
 import type { DisplayedProject } from '@/ui/utils/portfolio/project';
 import type { AbstractPortfolio } from '@/ui/utils/portfolio/types';
+import { useExpandList } from '@/ui/views/DesktopProfile/components/TokensTabPane/useExpandList';
 import { findChainByServerID } from '@/utils/chain';
 import {
   buildProtocolPositionKey,
@@ -28,9 +29,31 @@ const ArrowRightIcon = () => (
   </svg>
 );
 
+const ChevronDownIcon = ({ rotated }: { rotated?: boolean }) => (
+  <svg
+    viewBox="0 0 14 14"
+    fill="none"
+    className={cn(
+      'h-12 w-12 shrink-0 transition-transform',
+      rotated && 'rotate-180'
+    )}
+    aria-hidden="true"
+  >
+    <path
+      d="M3.5 5.25L7 8.75L10.5 5.25"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 export const ProtocolsList = memo(
   ({
     protocols,
+    totalProtocolsNetWorth,
+    resetExpandKey,
     isLoading,
     hiddenBalance,
     recentUpdatedProtocolIds,
@@ -39,6 +62,8 @@ export const ProtocolsList = memo(
     onSelectProtocolPosition,
   }: {
     protocols: DisplayedProject[];
+    totalProtocolsNetWorth?: number;
+    resetExpandKey?: string;
     isLoading: boolean;
     hiddenBalance: boolean;
     recentUpdatedProtocolIds: Record<string, number>;
@@ -52,6 +77,18 @@ export const ProtocolsList = memo(
     const { t } = useTranslation();
     const navigate = useNavigate();
     const [now, setNow] = useState(() => Date.now());
+    const {
+      result: expandedList,
+      isExpanded,
+      hasExpandSwitch,
+      smallLength,
+      toggleExpand,
+      turnExpand,
+    } = useExpandList(protocols, totalProtocolsNetWorth);
+
+    useEffect(() => {
+      turnExpand(false);
+    }, [resetExpandKey, turnExpand]);
 
     useEffect(() => {
       const timestamps = Object.values(recentUpdatedProtocolIds);
@@ -89,9 +126,11 @@ export const ProtocolsList = memo(
       );
     }
 
+    const visibleProtocols = expandedList || protocols;
+
     return (
       <div className="flex flex-col gap-12">
-        {protocols.map((project) => {
+        {visibleProtocols.map((project) => {
           const chain = project.chain
             ? findChainByServerID(project.chain)
             : undefined;
@@ -250,6 +289,47 @@ export const ProtocolsList = memo(
             </div>
           );
         })}
+
+        {hasExpandSwitch ? (
+          isExpanded ? (
+            <div className="pointer-events-none sticky bottom-8 z-10 flex justify-center">
+              <button
+                type="button"
+                onClick={toggleExpand}
+                className="pointer-events-auto inline-flex max-w-full cursor-pointer items-center gap-6 rounded-full border border-solid border-term-line-card-sm bg-term-bg-1 px-14 py-6 text-term-caption-2 font-medium text-term-text-foot shadow-[0_4px_16px_rgba(0,0,0,0.36)] transition-colors hover:border-term-brand-4 hover:text-term-title-1"
+              >
+                <span className="truncate">
+                  {t(
+                    'page.desktopProfile.portfolio.hidden.hideDeFiWithSmallDeposits'
+                  )}
+                </span>
+                <ChevronDownIcon rotated />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={toggleExpand}
+              className="flex w-full cursor-pointer items-center justify-center gap-6 border-0 border-t border-solid border-term-line-card-lg bg-transparent px-12 py-12 text-term-caption-2 font-medium text-term-text-foot transition-colors hover:text-term-text-body"
+            >
+              {!compact ? (
+                <span>
+                  {t(
+                    'page.desktopProfile.portfolio.hidden.hideDeFiWithSmallDepositsDesc'
+                  )}
+                </span>
+              ) : null}
+              <span className="inline-flex shrink-0 items-center gap-4 underline">
+                {compact
+                  ? `${t(
+                      'page.desktopProfile.portfolio.hidden.showAll'
+                    )} (${smallLength})`
+                  : t('page.desktopProfile.portfolio.hidden.showAll')}
+              </span>
+              <ChevronDownIcon />
+            </button>
+          )
+        ) : null}
       </div>
     );
   }

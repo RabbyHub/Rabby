@@ -90,6 +90,23 @@ export const computeCoreDisplayTokensUsdTotal = (
 };
 
 /**
+ * Sums positive protocol net worth across currently displayed protocols
+ * as the baseline for DesktopProfile's 0.1% DeFi fold threshold.
+ */
+export const computeDisplayProtocolsNetWorth = (
+  protocols: Array<{ netWorth?: number }>
+): number => {
+  let total = 0;
+  for (const project of protocols) {
+    const net = Number(project.netWorth) || 0;
+    if (Number.isFinite(net) && net > 0) {
+      total += net;
+    }
+  }
+  return total;
+};
+
+/**
  * Matches DeBankCore `/v1/user/total_balance` DeFi formula (`position.py`):
  * clamps negative net_usd_value to 0 per individual portfolio position (not per project).
  */

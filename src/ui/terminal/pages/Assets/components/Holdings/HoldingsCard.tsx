@@ -24,6 +24,7 @@ export const HoldingsCard = memo(
     resetTokenExpandKey,
     isTokensLoading,
     protocols,
+    totalProtocolsNetWorth,
     isProtocolsLoading,
     selectedChain,
     hiddenBalance,
@@ -47,6 +48,7 @@ export const HoldingsCard = memo(
     resetTokenExpandKey?: string;
     isTokensLoading: boolean;
     protocols: DisplayedProject[];
+    totalProtocolsNetWorth?: number;
     isProtocolsLoading: boolean;
     selectedChain?: Chain;
     hiddenBalance: boolean;
@@ -212,6 +214,8 @@ export const HoldingsCard = memo(
           ) : (
             <ProtocolsList
               protocols={protocols}
+              totalProtocolsNetWorth={totalProtocolsNetWorth}
+              resetExpandKey={resetTokenExpandKey}
               isLoading={isProtocolsLoading}
               hiddenBalance={hiddenBalance}
               recentUpdatedProtocolIds={recentUpdatedProtocolIds}

@@ -23,6 +23,7 @@ import { resolveStorageCapabilities } from './assetStorageAdapter';
 import {
   computeCoreDisplayTokensUsdTotal,
   computeCoreTokenUsdTotal,
+  computeDisplayProtocolsNetWorth,
   computePositionClampedProtocolUsdTotal,
   matchesHistoryProtocol,
   matchesHistoryToken,
@@ -277,9 +278,15 @@ export const useAssetProtocols = ({
     return allProtocols.filter((item) => item.chain === chainServerId);
   }, [allProtocols, chainServerId]);
 
+  const displayProtocolsNetWorth = useMemo(
+    () => computeDisplayProtocolsNetWorth(protocols),
+    [protocols]
+  );
+
   return {
     protocols,
     allProtocols,
+    displayProtocolsNetWorth,
     totalProtocolNetWorth,
     isLoading,
   };
