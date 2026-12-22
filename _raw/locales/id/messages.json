@@ -967,6 +967,12 @@
       "service-fee-tip": "Dengan menyediakan layanan untuk Gas Top Up, Rabby harus menanggung kerugian fluktuasi token dan biaya gas untuk top up. Oleh karena itu, biaya layanan sebesar 20% dikenakan."
     },
     "swap": {
+      "priceDetail": "Detail harga",
+      "retryQuote": "Coba lagi",
+      "lowSlippage": "Slippage rendah",
+      "highSlippage": "Slippage tinggi",
+      "checkGas": "Periksa pengaturan gas",
+      "acknowledgeAlert": "Saya memahami peringatan ini dan ingin melanjutkan",
       "rabbyFee": {
         "button": "Mengerti",
         "wallet": "Dompet",

@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router';
 import { CHAINS_ENUM, ETH_USDT_CONTRACT, EVENTS } from '@/constant';
 import { useAsyncInitializeChainList } from '@/ui/hooks/useChain';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
-import { formatUsdValue, isSameAddress, useWallet } from '@/ui/utils';
+import { isSameAddress, useWallet } from '@/ui/utils';
 import { findChain, findChainByEnum, findChainByServerID } from '@/utils/chain';
 import { BridgeQuote, TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import type { BridgeAggregator } from '@/background/service/openapi';
@@ -25,7 +25,6 @@ import useAsync from 'react-use/lib/useAsync';
 import { useRefreshId, useSetQuoteVisible, useSetRefreshId } from './context';
 import { getChainDefaultToken, tokenAmountBn } from '@/ui/utils/token';
 import BigNumber from 'bignumber.js';
-import { isNaN } from 'lodash';
 import { useBridgeSlippage } from './slippage';
 import eventBus from '@/eventBus';
 import {
@@ -60,34 +59,6 @@ const isValidBridgeQuote = (quote?: Omit<BridgeQuote, 'tx'>) =>
 
 const isBridgeQuoteSelectable = (quote: SelectedBridgeQuote) =>
   !quote.loading && isValidBridgeQuote(quote);
-
-export const tokenPriceImpact = (
-  fromToken?: TokenItem,
-  toToken?: TokenItem,
-  fromAmount?: string | number,
-  toAmount?: string | number
-) => {
-  const notReady = [fromToken, toToken, fromAmount, toAmount].some((e) =>
-    isNaN(e)
-  );
-
-  if (notReady) {
-    return;
-  }
-
-  const fromUsdBn = new BigNumber(fromAmount || 0).times(fromToken?.price || 0);
-  const toUsdBn = new BigNumber(toAmount || 0).times(toToken?.price || 0);
-
-  const cut = toUsdBn.minus(fromUsdBn).div(fromUsdBn).times(100);
-
-  return {
-    showLoss: cut.lte(-5),
-    lossUsd: formatUsdValue(toUsdBn.minus(fromUsdBn).abs().toString()),
-    diff: cut.abs().toFixed(2),
-    fromUsd: formatUsdValue(fromUsdBn.toString(10)),
-    toUsd: formatUsdValue(toUsdBn.toString(10)),
-  };
-};
 
 const useToken = (type: 'from' | 'to', refreshTokenId: number) => {
   const userAddress = useRabbySelector(
@@ -783,18 +754,6 @@ export const useBridge = () => {
     console.error('quotesError', quotesError);
   }
 
-  const showLoss = useMemo(() => {
-    if (selectedBridgeQuote) {
-      return !!tokenPriceImpact(
-        fromToken,
-        toToken,
-        amount,
-        selectedBridgeQuote?.to_token_amount
-      )?.showLoss;
-    }
-    return false;
-  }, [fromToken, toToken, amount, selectedBridgeQuote]);
-
   const clearExpiredTimer = useCallback(() => {
     if (expiredTimer.current) {
       clearTimeout(expiredTimer.current);
@@ -943,7 +902,6 @@ export const useBridge = () => {
     handleAmountChange,
     feeRate,
     feeTier,
-    showLoss,
 
     openQuotesList,
     quoteLoading: displayQuoteLoading,

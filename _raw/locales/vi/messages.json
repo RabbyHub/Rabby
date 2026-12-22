@@ -967,6 +967,12 @@
       "Balance": "Số dư"
     },
     "swap": {
+      "priceDetail": "Chi tiết giá",
+      "retryQuote": "Thử lại",
+      "lowSlippage": "Trượt giá thấp",
+      "highSlippage": "Trượt giá cao",
+      "checkGas": "Kiểm tra cài đặt gas",
+      "acknowledgeAlert": "Tôi hiểu cảnh báo và muốn tiếp tục",
       "rabbyFee": {
         "wallet": "Ví",
         "rate": "Tỷ lệ phí",

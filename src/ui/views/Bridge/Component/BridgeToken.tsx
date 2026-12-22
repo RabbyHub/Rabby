@@ -46,7 +46,6 @@ export const BridgeToken = ({
   valueLoading,
   fromChainId,
   fromTokenId,
-  noQuote,
   inSufficient,
   handleSetGasPrice,
   getContainer,
@@ -68,7 +67,6 @@ export const BridgeToken = ({
   valueLoading?: boolean;
   fromChainId?: string;
   fromTokenId?: string;
-  noQuote?: boolean;
   getContainer?: DrawerProps['getContainer'];
   skeletonLoading?: boolean;
   disabled?: boolean;
@@ -301,11 +299,6 @@ export const BridgeToken = ({
     }
   }, [value]);
 
-  const showNoQuote = useMemo(() => isToToken && !!noQuote, [
-    noQuote,
-    isToToken,
-  ]);
-
   const useValue = useMemo(() => {
     if (token && value) {
       return formatUsdValue(
@@ -369,7 +362,7 @@ export const BridgeToken = ({
   ]);
 
   return (
-    <div className={clsx('h-[148px] bg-r-neutral-card1 rounded-[8px]')}>
+    <div className={clsx('h-[156px] bg-r-neutral-card1 rounded-[8px]')}>
       <div
         className={clsx(
           'flex items-center gap-8',
@@ -423,7 +416,7 @@ export const BridgeToken = ({
                     inSufficient && 'text-rabby-red-default',
                     valueLoading && 'opacity-50'
                   )}
-                  placeholder={showNoQuote ? t('page.bridge.no-quote') : '0'}
+                  placeholder="0"
                   value={value}
                   onChange={inputChange}
                   readOnly={disabled || !isFromToken}

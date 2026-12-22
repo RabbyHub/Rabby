@@ -1989,6 +1989,12 @@
       "safeCantSignTypedData": "這是一個 Safe 地址，僅支援簽署 EIP-712 類型化資料或字串。"
     },
     "swap": {
+      "priceDetail": "價格詳情",
+      "retryQuote": "重試",
+      "lowSlippage": "滑點過低",
+      "highSlippage": "滑點過高",
+      "checkGas": "請檢查 Gas 設定",
+      "acknowledgeAlert": "我已了解此警告，仍要繼續",
       "Completed": "已完成",
       "InSufficientTip": "結餘不足，無法進行交易模擬和 Gas 估算。\n將顯示原始報價",
       "Pending": "待完成",
