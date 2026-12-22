@@ -693,15 +693,26 @@ class ProviderController extends BaseController {
     }
     const keyring = await this._checkAddress(txParams.from, options);
     const assertSigningActive = () => {
+      const unlocked = keyringService.isUnlocked();
+      const keyringPresent = keyringService.keyrings.includes(keyring);
       if (
         transactionHistoryService.getSigningTx(signingTxId!) !== approvingTx ||
-        !keyringService.isUnlocked() ||
-        !keyringService.keyrings.includes(keyring)
+        !unlocked ||
+        !keyringPresent
       ) {
         const error = ethErrors.provider.userRejectedRequest(
           'The transaction signing request is no longer active.'
         );
-        if (transactionHistoryService.wasSigningTxUserCancelled(approvingTx)) {
+        // Not reported when the request ended for a known reason: the user
+        // cancelled it, the wallet locked, the keyring went away, or the
+        // transaction was already signed (another attempt submitted it).
+        // (RABBY-3XT)
+        if (
+          transactionHistoryService.wasSigningTxUserCancelled(approvingTx) ||
+          approvingTx.isSubmitted ||
+          !unlocked ||
+          !keyringPresent
+        ) {
           markUserCancelledSigningError(error);
         }
         throw error;

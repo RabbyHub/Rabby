@@ -23,7 +23,7 @@ const other = '0x1111111111111111111111111111111111111111';
 const data = `0xa9059cbb${'dead'.padStart(64, '0')}${'2710'.padStart(64, '0')}`;
 const keyring = new SimpleKeyring(['1'.padStart(64, '0')]);
 const stopAfterSigning = new Error('stop before broadcast');
-let mockSigningTx: { rawTx: object } | undefined;
+let mockSigningTx: { rawTx: object; isSubmitted?: boolean } | undefined;
 
 jest.mock('background/service', () => ({
   keyringService: {
@@ -38,7 +38,9 @@ jest.mock('background/service', () => ({
   transactionHistoryService: {
     getSigningTx: () => mockSigningTx,
     wasSigningTxUserCancelled: jest.fn(() => false),
-    updateSigningTx: jest.fn(),
+    updateSigningTx: jest.fn((_id: string, data: { isSubmitted?: boolean }) => {
+      if (mockSigningTx) mockSigningTx.isSubmitted = data.isSubmitted;
+    }),
     addSubmitFailedTransaction: jest.fn(),
   },
   RPCService: {
@@ -266,9 +268,54 @@ describe('ethSendTransaction blocked address check', () => {
       expect(
         transactionHistoryService.wasSigningTxUserCancelled
       ).toHaveBeenCalledWith(signingTx);
-      expect(isUserCancelledSigningError(error)).toBe(userCancelled);
+      // Once this attempt has signed, the record can only go away because
+      // the request ended, so the rejection is not reported either way.
+      expect(isUserCancelledSigningError(error)).toBe(
+        userCancelled || stage === 'frontend RPC push'
+      );
       expect(transactionOpenapi.submitTxV2).not.toHaveBeenCalled();
       if (stage === 'signing') expect(error.method).toBe('REJECTED');
     }
   );
+
+  test.each([
+    [
+      'the wallet locked',
+      () => jest.mocked(keyringService.isUnlocked).mockReturnValue(false),
+    ],
+    [
+      'the keyring went away',
+      () => {
+        keyringService.keyrings = [{} as any];
+      },
+    ],
+    [
+      'another attempt already signed it',
+      () => {
+        mockSigningTx!.isSubmitted = true;
+        mockSigningTx = undefined;
+      },
+    ],
+  ])('does not report a request that ended because %s', async (_name, end) => {
+    isBlockedAddress.mockResolvedValue({ is_blocked: false });
+    jest
+      .mocked(keyringService.signTransaction)
+      .mockImplementationOnce(async () => {
+        end();
+        return {
+          r: '01',
+          s: '01',
+          v: '1b',
+          serializedTransaction: '0x76ff',
+        } as any;
+      });
+
+    const error = await submit().catch((e) => e);
+    expect(error.message).toBe(
+      'The transaction signing request is no longer active.'
+    );
+    expect(isUserCancelledSigningError(error)).toBe(true);
+    expect(RPCService.defaultRPCSubmitTxWithFallback).not.toHaveBeenCalled();
+    expect(transactionOpenapi.submitTxV2).not.toHaveBeenCalled();
+  });
 });
