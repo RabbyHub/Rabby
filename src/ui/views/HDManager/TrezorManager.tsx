@@ -8,7 +8,7 @@ import {
 import { HDPathType } from './HDPathTypeButton';
 import { MainContainer } from './MainContainer';
 import { HDManagerStateContext, sleep } from './utils';
-import { isTrezorImportCancellation } from './importErrors';
+import { isExpectedTrezorImportError } from './importErrors';
 import { ReactComponent as RcSettingSVG } from 'ui/assets/setting-outline-cc.svg';
 import { useAsyncRetry } from 'react-use';
 import useModal from 'antd/es/modal/useModal';
@@ -104,7 +104,7 @@ export const TrezorManager: React.FC<Props> = ({ HDName = 'Trezor' }) => {
     } else {
       setPreventLoading(true);
       console.error(fetchCurrentAccountsRetry.error);
-      if (!isTrezorImportCancellation(errMessage)) {
+      if (!isExpectedTrezorImportError(errMessage)) {
         Sentry.captureException(`TrezorManager: ${errMessage}`);
       }
 
