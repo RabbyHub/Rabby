@@ -122,6 +122,7 @@ const getActionSubtitle = (tx: TxHistoryItemRow) => {
 
 export const HistoryCard = memo(
   ({
+    className,
     history,
     isLoading,
     hiddenBalance,
@@ -132,6 +133,7 @@ export const HistoryCard = memo(
     onCloseRelated,
     onSelectTx,
   }: {
+    className?: string;
     history: TxHistoryItemRow[];
     isLoading: boolean;
     hiddenBalance: boolean;
@@ -192,7 +194,8 @@ export const HistoryCard = memo(
           'flex min-h-0 min-w-0 flex-col p-16',
           embedded
             ? 'border-0 border-l border-solid border-term-line bg-transparent'
-            : 'rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large'
+            : 'rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large',
+          className
         )}
       >
         <div className="mb-12 flex shrink-0 items-center justify-between gap-8">
@@ -206,7 +209,7 @@ export const HistoryCard = memo(
               type="button"
               onClick={onCloseRelated}
               aria-label={t('page.terminal.assets.closeTokenDetail')}
-              className="grid h-24 w-24 shrink-0 cursor-pointer place-items-center rounded-[6px] border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
+              className="grid h-24 w-24 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
             >
               <RcIconCloseCC className="h-14 w-14" />
             </button>
@@ -217,7 +220,7 @@ export const HistoryCard = memo(
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 aria-label="Previous page"
-                className="grid h-22 w-22 place-items-center rounded-[5px] border-0 bg-transparent text-term-text-body hover:bg-term-card-bg-small disabled:cursor-not-allowed disabled:opacity-35"
+                className="grid h-24 w-24 place-items-center rounded-term-element border-0 bg-transparent text-term-text-body hover:bg-term-card-bg-small disabled:cursor-not-allowed disabled:opacity-35"
               >
                 ‹
               </button>
@@ -229,7 +232,7 @@ export const HistoryCard = memo(
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 aria-label="Next page"
-                className="grid h-22 w-22 place-items-center rounded-[5px] border-0 bg-transparent text-term-text-body hover:bg-term-card-bg-small disabled:cursor-not-allowed disabled:opacity-35"
+                className="grid h-24 w-24 place-items-center rounded-term-element border-0 bg-transparent text-term-text-body hover:bg-term-card-bg-small disabled:cursor-not-allowed disabled:opacity-35"
               >
                 ›
               </button>
@@ -239,11 +242,11 @@ export const HistoryCard = memo(
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2">
           {isLoading && !history.length ? (
-            <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-4">
               {[0, 1, 2, 3].map((idx) => (
                 <div
                   key={idx}
-                  className="h-[52px] animate-pulse rounded-term-element bg-term-card-bg-small"
+                  className="h-[52px] rounded-[6px] bg-gradient-to-r from-[rgba(232,235,248,0.05)] to-[rgba(232,235,248,0.01)] motion-safe:animate-pulse"
                 />
               ))}
             </div>
@@ -295,14 +298,14 @@ export const HistoryCard = memo(
                             type="button"
                             onClick={() => onSelectTx(tx)}
                             className={cn(
-                              'flex w-full items-center justify-between gap-10 rounded-term-element border border-solid px-8 py-8 text-left transition-colors',
+                              'flex min-h-[52px] w-full items-center justify-between gap-10 rounded-term-element border border-solid px-12 py-8 text-left transition-colors',
                               triggered
                                 ? 'border-term-green-disable bg-term-green-bg-1 hover:bg-term-green-bg-2'
-                                : 'border-transparent bg-transparent hover:bg-term-card-bg-small'
+                                : 'border-transparent bg-transparent hover:bg-term-card-bg-large'
                             )}
                           >
                             <div className="flex min-w-0 items-center gap-10">
-                              <div className="relative grid h-32 w-32 shrink-0 place-items-center rounded-[9px] bg-term-card-bg-small text-term-text-body">
+                              <div className="relative grid h-32 w-32 shrink-0 place-items-center rounded-term-element bg-term-card-bg-small text-term-text-body">
                                 <ActionGlyph cateId={tx.cate_id} />
                                 {chain?.logo ? (
                                   <img

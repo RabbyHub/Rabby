@@ -41,7 +41,7 @@ const CategoryGlyph = ({ name }: { name: string }) => {
     : 'D';
 
   return (
-    <span className="grid h-28 w-28 shrink-0 place-items-center rounded-[7px] border border-solid border-term-line-card-lg bg-term-card-bg-small text-term-tag-label font-bold text-term-text-body">
+    <span className="grid h-28 w-28 shrink-0 place-items-center rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small text-term-tag-label font-bold text-term-text-body">
       {label}
     </span>
   );
@@ -111,11 +111,11 @@ export const ProtocolsList = memo(
 
     if (isLoading && !protocols.length) {
       return (
-        <div className="flex flex-col gap-8 px-4 py-8">
+        <div className="flex flex-col gap-8 py-4">
           {[0, 1, 2].map((idx) => (
             <div
               key={idx}
-              className="h-[88px] animate-pulse rounded-term-element bg-term-card-bg-small"
+              className="h-[88px] rounded-[6px] bg-gradient-to-r from-[rgba(232,235,248,0.05)] to-[rgba(232,235,248,0.01)] motion-safe:animate-pulse"
             />
           ))}
         </div>
@@ -131,7 +131,7 @@ export const ProtocolsList = memo(
     }
 
     return (
-      <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-12">
         {protocols.map((project) => {
           const chain = project.chain
             ? findChainByServerID(project.chain)
@@ -152,7 +152,7 @@ export const ProtocolsList = memo(
                 'group rounded-term-element border border-solid p-12 transition-colors',
                 isFreshlyUpdated
                   ? 'border-term-green-disable bg-term-green-bg-1'
-                  : 'border-term-line-card-lg bg-term-card-bg-medium'
+                  : 'border-term-line-card-lg bg-term-card-bg-large'
               )}
             >
               {/* Protocol group header */}
@@ -178,7 +178,7 @@ export const ProtocolsList = memo(
                         alt={chain.name}
                         loading="lazy"
                         decoding="async"
-                        className="absolute -right-[2px] -bottom-[2px] h-12 w-12 rounded-[3px] border border-solid border-term-bg-1 bg-term-bg-1 object-contain"
+                        className="absolute -right-[2px] -bottom-[2px] h-12 w-12 rounded-full border border-solid border-term-bg-1 bg-term-bg-1 object-contain"
                       />
                     ) : null}
                   </div>
@@ -195,7 +195,7 @@ export const ProtocolsList = memo(
                     title={t('page.terminal.assets.refreshProtocol')}
                     aria-label={t('page.terminal.assets.refreshProtocol')}
                     onClick={() => void handleRefresh(project.id)}
-                    className="grid h-22 w-22 place-items-center rounded-[5px] border-0 bg-transparent text-term-text-foot opacity-0 transition-opacity group-hover:opacity-100 hover:bg-term-card-bg-small hover:text-term-title-1 focus-visible:opacity-100"
+                    className="grid h-24 w-24 place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot opacity-0 transition-opacity group-hover:opacity-100 hover:bg-term-card-bg-small hover:text-term-title-1 focus-visible:opacity-100"
                   >
                     <RefreshIcon spinning={refreshingId === project.id} />
                   </button>
@@ -216,7 +216,7 @@ export const ProtocolsList = memo(
                   return (
                     <li
                       key={`${portfolio.id}-${idx}`}
-                      className="flex items-center justify-between gap-10 rounded-[7px] px-8 py-6 hover:bg-term-card-bg-small"
+                      className="flex min-h-[52px] items-center justify-between gap-10 rounded-term-element px-12 py-8 hover:bg-term-card-bg-large"
                     >
                       <div className="flex min-w-0 items-center gap-10">
                         <CategoryGlyph name={portfolio.name || ''} />

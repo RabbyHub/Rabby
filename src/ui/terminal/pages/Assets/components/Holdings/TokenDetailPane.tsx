@@ -207,7 +207,7 @@ export const TokenDetailPane = memo(
               ) : (
                 <CautionIcon />
               )}
-              <span className="inline-flex h-[22px] max-w-[160px] items-center gap-6 rounded-full border border-solid border-term-line-card-sm bg-term-card-bg-small px-8 text-term-caption-1 font-medium text-term-text-body">
+              <span className="inline-flex h-[24px] max-w-[160px] items-center gap-6 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-8 text-term-caption-1 font-normal text-term-text-body">
                 {chain?.logo ? (
                   <img
                     src={chain.logo}
@@ -239,7 +239,7 @@ export const TokenDetailPane = memo(
                         ? t('page.terminal.assets.copied')
                         : t('page.terminal.assets.copyAddress')
                     }
-                    className="grid h-20 w-20 shrink-0 cursor-pointer place-items-center rounded-[5px] border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
+                    className="grid h-20 w-20 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
                   >
                     {copied ? (
                       <RcIconCheckCC className="h-12 w-12 text-term-green-default" />
@@ -269,11 +269,11 @@ export const TokenDetailPane = memo(
 
         {/* Extensible action-tab workspace (placeholder content only by default) */}
         {visibleTabs.length > 0 && activeTab ? (
-          <div className="mt-16 flex min-h-0 flex-1 flex-col rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-medium p-12">
+          <div className="mt-16 flex min-h-0 flex-1 flex-col rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12">
             <div
               role="tablist"
               aria-label="Token actions"
-              className="flex shrink-0 items-center gap-6"
+              className="flex shrink-0 items-center gap-0 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small p-4"
             >
               {visibleTabs.map((tab) => {
                 const isSelected = tab.key === activeTab.key;
@@ -289,10 +289,10 @@ export const TokenDetailPane = memo(
                       setTabSelection({ tokenIdentity, key: tab.key })
                     }
                     className={cn(
-                      'inline-flex h-[36px] min-w-0 flex-1 cursor-pointer items-center justify-center gap-6 rounded-term-element border border-solid px-8 text-term-caption-2 font-medium transition-colors',
+                      'inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-6 rounded-[5px] border-0 px-10 py-4 text-term-body-14 transition-colors',
                       isSelected
-                        ? 'border-term-brand-disable bg-term-brand-1 font-bold text-term-title-1'
-                        : 'border-transparent bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-text-body'
+                        ? 'bg-term-tab-active font-bold text-term-bg-1'
+                        : 'bg-transparent font-medium text-term-text-foot hover:text-term-text-body'
                     )}
                   >
                     <span className="shrink-0">{tab.icon}</span>

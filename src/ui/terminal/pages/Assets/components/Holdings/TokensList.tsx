@@ -49,11 +49,11 @@ export const TokensList = memo(
 
     if (isLoading && !tokens.length) {
       return (
-        <div className="flex flex-col gap-6 px-4 py-8">
+        <div className="flex flex-col gap-4 py-4">
           {[0, 1, 2, 3, 4].map((idx) => (
             <div
               key={idx}
-              className="h-[52px] animate-pulse rounded-term-element bg-term-card-bg-small"
+              className="h-[52px] rounded-[6px] bg-gradient-to-r from-[rgba(232,235,248,0.05)] to-[rgba(232,235,248,0.01)] motion-safe:animate-pulse"
             />
           ))}
         </div>
@@ -105,7 +105,7 @@ export const TokensList = memo(
                 aria-expanded={isSelected}
                 onClick={() => onSelectToken?.(token)}
                 className={cn(
-                  'grid h-[56px] w-full cursor-pointer items-center gap-12 rounded-term-element border border-solid px-12 text-left transition-colors',
+                  'grid h-[52px] w-full cursor-pointer items-center gap-12 rounded-term-element border border-solid px-12 text-left transition-colors',
                   compact
                     ? 'grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]'
                     : 'grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]',
@@ -113,7 +113,7 @@ export const TokensList = memo(
                     ? 'border-term-brand-disable bg-term-brand-1'
                     : isFreshlyUpdated
                     ? 'border-term-green-disable bg-term-green-bg-1'
-                    : 'border-transparent bg-term-card-bg-medium hover:border-term-line-card-lg hover:bg-term-card-bg-small'
+                    : 'border-transparent bg-transparent hover:bg-term-card-bg-large'
                 )}
               >
                 {/* Left: token logo + chain badge + symbol / (name or compact price) */}
@@ -138,7 +138,7 @@ export const TokensList = memo(
                         alt={chain.name}
                         loading="lazy"
                         decoding="async"
-                        className="absolute -right-[2px] -bottom-[2px] h-14 w-14 rounded-[4px] border border-solid border-term-bg-1 bg-term-bg-1 object-contain"
+                        className="absolute -right-[2px] -bottom-[2px] h-14 w-14 rounded-full border border-solid border-term-bg-1 bg-term-bg-1 object-contain"
                       />
                     ) : null}
                   </div>

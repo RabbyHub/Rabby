@@ -65,7 +65,7 @@ const AssetsPage = () => {
           </h2>
           <Link
             to={`${MORE_PATH}/add-wallet`}
-            className="mt-16 inline-flex h-[38px] items-center justify-center rounded-term-element bg-term-brand-default px-18 text-term-body-14 font-bold text-white hover:opacity-90"
+            className="mt-16 inline-flex h-[40px] items-center justify-center rounded-term-card bg-term-brand-default px-18 text-term-body-14 font-bold text-term-title-1 hover:opacity-90"
           >
             {t('page.terminal.assets.addWalletCta')}
           </Link>
@@ -77,8 +77,9 @@ const AssetsPage = () => {
   const address = ctrl.account?.address || '';
 
   return (
-    <div className="grid min-h-0 flex-[1_1_0px] grid-cols-[minmax(0,2fr)_minmax(0,1fr)] grid-rows-[191px_minmax(360px,1fr)] gap-20 font-term">
+    <div className="grid min-h-0 flex-[1_1_0px] grid-cols-12 grid-rows-[191px_minmax(360px,1fr)] gap-20 font-term">
       <BalanceCard
+        className="col-span-8"
         balance={ctrl.balance}
         isLoading={ctrl.isBalanceLoading || ctrl.isBootstrapping}
         chartData={ctrl.chartData}
@@ -87,10 +88,10 @@ const AssetsPage = () => {
         onOpenReceive={handleOpenReceive}
       />
 
-      <ActivityCard pendingCount={ctrl.pendingCount} />
+      <ActivityCard className="col-span-4" pendingCount={ctrl.pendingCount} />
 
       {ctrl.selectedToken ? (
-        <div className="col-span-2 grid min-h-0 min-w-0 grid-cols-[minmax(260px,26%)_minmax(0,1fr)_minmax(280px,28%)] overflow-hidden rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large">
+        <div className="col-span-12 grid min-h-0 min-w-0 grid-cols-[minmax(260px,26%)_minmax(0,1fr)_minmax(280px,28%)] overflow-hidden rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large">
           <HoldingsCard
             address={address}
             tokens={ctrl.tokens}
@@ -133,6 +134,7 @@ const AssetsPage = () => {
       ) : (
         <>
           <HoldingsCard
+            className="col-span-8"
             address={address}
             tokens={ctrl.tokens}
             allDisplayTokens={ctrl.allDisplayTokens}
@@ -153,6 +155,7 @@ const AssetsPage = () => {
           />
 
           <HistoryCard
+            className="col-span-4"
             history={ctrl.history}
             isLoading={ctrl.isHistoryLoading || ctrl.isBootstrapping}
             hiddenBalance={ctrl.hiddenBalance}

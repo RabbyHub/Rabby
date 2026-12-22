@@ -65,13 +65,18 @@ type ActivityTileConfig = {
   icon: React.ReactNode;
   badge?: number;
   alert?: boolean;
-  toneColor?: string;
-  toneClass?: string;
+  toneClass: string;
   onClick?: () => void;
 };
 
 export const ActivityCard = memo(
-  ({ pendingCount }: { pendingCount: number }) => {
+  ({
+    className,
+    pendingCount,
+  }: {
+    className?: string;
+    pendingCount: number;
+  }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
 
@@ -115,19 +120,24 @@ export const ActivityCard = memo(
         key: 'announcements',
         label: t('page.terminal.assets.activitySyncEvents'),
         icon: <MegaphoneIcon />,
-        toneColor: '#a87ffb',
+        toneClass: 'text-term-blue-default',
       },
     ];
 
     return (
-      <section className="flex h-full min-w-0 flex-col rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large px-18 pt-16 pb-16">
+      <section
+        className={cn(
+          'flex h-full min-w-0 flex-col rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large p-16',
+          className
+        )}
+      >
         <div className="mb-12 flex items-center justify-between gap-8">
           <h2 className="m-0 truncate text-term-body-14 font-bold text-term-title-1">
             {t('page.terminal.assets.activityTitle')}
           </h2>
         </div>
 
-        <div className="grid flex-1 grid-cols-3 grid-rows-2 gap-10">
+        <div className="grid flex-1 grid-cols-3 grid-rows-2 gap-8">
           {tiles.map((tile) => (
             <button
               key={tile.key}
@@ -136,17 +146,12 @@ export const ActivityCard = memo(
               aria-label={tile.label}
               onClick={tile.onClick}
               disabled={!tile.onClick}
-              style={
-                tile.toneColor
-                  ? ({ '--tile-tone': tile.toneColor } as React.CSSProperties)
-                  : undefined
-              }
               className={cn(
-                'relative grid place-items-center rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small transition-colors',
+                'relative grid place-items-center rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large transition-colors',
                 tile.onClick
-                  ? 'cursor-pointer hover:border-term-line-card-sm hover:bg-term-card-bg-medium'
+                  ? 'cursor-pointer hover:border-term-line-card-sm hover:bg-term-card-bg-small'
                   : 'cursor-default opacity-80',
-                tile.toneColor ? 'text-(--tile-tone)' : tile.toneClass
+                tile.toneClass
               )}
             >
               {tile.icon}

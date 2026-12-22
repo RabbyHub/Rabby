@@ -115,7 +115,7 @@ export const SyncLabFloatingWidget = memo(
             )}
           />
           {deltaEventCount > 0 ? (
-            <span className="absolute -top-[4px] -right-[4px] grid h-[15px] min-w-[15px] place-items-center rounded-full bg-term-brand-default px-3 text-[9px] leading-none font-bold text-white tabular-nums">
+            <span className="absolute -top-[4px] -right-[4px] grid h-[15px] min-w-[15px] place-items-center rounded-full bg-term-brand-default px-4 text-term-tag-label leading-none font-bold text-term-title-1 tabular-nums">
               {deltaEventCount > 99 ? '99+' : deltaEventCount}
             </span>
           ) : null}

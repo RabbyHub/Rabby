@@ -64,9 +64,9 @@ export const ReceiveDialog = ({
           dialogRef.current?.close();
         }
       }}
-      className="m-auto w-[380px] max-w-[calc(100vw-32px)] overflow-hidden rounded-[16px] border border-solid border-term-line-card-sm bg-term-bg-1 p-0 font-term text-term-title-1 backdrop:bg-term-mask"
+      className="m-auto w-[380px] max-w-[calc(100vw-32px)] overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-1 p-0 font-term text-term-title-1 backdrop:bg-term-mask"
     >
-      <div className="flex flex-col gap-16 bg-term-card-bg-medium p-20">
+      <div className="flex flex-col gap-16 bg-term-card-bg-large p-20">
         <div className="flex items-center justify-between gap-12">
           <div className="min-w-0">
             <h3 className="m-0 text-term-subtitle-17 font-bold text-term-title-1">
@@ -88,7 +88,7 @@ export const ReceiveDialog = ({
           </button>
         </div>
 
-        <div className="mx-auto rounded-[12px] bg-white p-14">
+        <div className="mx-auto rounded-term-card bg-white p-14">
           <QRCodeSVG value={address} size={172} />
         </div>
 
@@ -99,7 +99,7 @@ export const ReceiveDialog = ({
         <button
           type="button"
           onClick={handleCopy}
-          className="flex h-[40px] w-full items-center justify-center gap-6 rounded-term-element border-0 bg-term-brand-default text-term-body-14 font-bold text-white hover:opacity-90"
+          className="flex h-[40px] w-full items-center justify-center gap-6 rounded-term-card border-0 bg-term-brand-default text-term-body-14 font-bold text-term-title-1 hover:opacity-90"
         >
           {copied ? <RcIconCheckCC className="h-16 w-16" /> : null}
           <span>

@@ -63,6 +63,7 @@ const QrIcon = () => (
 
 export const BalanceCard = memo(
   ({
+    className,
     balance,
     isLoading,
     chartData,
@@ -70,6 +71,7 @@ export const BalanceCard = memo(
     onToggleHidden,
     onOpenReceive,
   }: {
+    className?: string;
     balance: BalanceCacheData | null;
     isLoading: boolean;
     chartData: CurveChartData;
@@ -97,7 +99,12 @@ export const BalanceCard = memo(
       : '0.00%';
 
     return (
-      <section className="flex h-full min-w-0 flex-col rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large px-20 pt-16 pb-12">
+      <section
+        className={cn(
+          'flex h-full min-w-0 flex-col rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large px-16 pt-16 pb-12',
+          className
+        )}
+      >
         <div className="flex items-start justify-between gap-12">
           <div className="min-w-0">
             <div className="flex items-center gap-6 text-term-caption-2 text-term-text-foot">
@@ -111,7 +118,7 @@ export const BalanceCard = memo(
                     : t('page.terminal.assets.hideBalances')
                 }
                 onClick={onToggleHidden}
-                className="grid h-20 w-20 place-items-center rounded-[5px] border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
+                className="grid h-20 w-20 place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
               >
                 <EyeIcon hidden={hiddenBalance} />
               </button>
@@ -125,7 +132,7 @@ export const BalanceCard = memo(
                 type="button"
                 aria-haspopup="dialog"
                 onClick={onOpenReceive}
-                className="inline-flex h-[28px] shrink-0 items-center gap-6 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-10 text-term-caption-1 font-medium text-term-text-body hover:border-term-brand-disable hover:text-term-title-1"
+                className="inline-flex h-[28px] shrink-0 items-center gap-6 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-8 text-term-caption-1 font-medium text-term-text-body hover:border-term-brand-disable hover:text-term-title-1"
               >
                 <QrIcon />
                 <span>{t('page.terminal.assets.receive')}</span>

@@ -14,6 +14,7 @@ type HoldingTab = 'tokens' | 'defi';
 
 export const HoldingsCard = memo(
   ({
+    className,
     address,
     tokens,
     allDisplayTokens,
@@ -34,6 +35,7 @@ export const HoldingsCard = memo(
     onSelectChainEnum,
     onRefreshProtocol,
   }: {
+    className?: string;
     address: string;
     tokens: AbstractPortfolioToken[];
     allDisplayTokens: AbstractPortfolioToken[];
@@ -84,14 +86,15 @@ export const HoldingsCard = memo(
           'flex min-h-0 min-w-0 flex-col p-16',
           embedded
             ? 'border-0 border-r border-solid border-term-line bg-transparent'
-            : 'rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large'
+            : 'rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large',
+          className
         )}
       >
         {/* Toolbar: Tokens / DeFi toggle + Chain filter button */}
         <div className="mb-12 flex shrink-0 items-center justify-between gap-12">
           <div
             role="tablist"
-            className="inline-flex items-center gap-4 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-input p-[3px]"
+            className="inline-flex items-center gap-0 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small p-4"
           >
             <button
               type="button"
@@ -99,10 +102,10 @@ export const HoldingsCard = memo(
               aria-selected={tab === 'tokens'}
               onClick={() => setTab('tokens')}
               className={cn(
-                'h-[30px] rounded-[6px] border-0 px-12 text-term-body-14 font-medium transition-colors',
+                'rounded-[5px] border-0 px-10 py-4 text-term-body-14 transition-colors',
                 tab === 'tokens'
-                  ? 'bg-term-card-bg-small font-bold text-term-title-1'
-                  : 'bg-transparent text-term-text-foot hover:text-term-text-body'
+                  ? 'bg-term-tab-active font-bold text-term-bg-1'
+                  : 'bg-transparent font-medium text-term-text-foot hover:text-term-text-body'
               )}
             >
               {t('page.terminal.assets.tokensTab')}
@@ -116,10 +119,10 @@ export const HoldingsCard = memo(
                 onClearSelectedToken?.();
               }}
               className={cn(
-                'h-[30px] rounded-[6px] border-0 px-12 text-term-body-14 font-medium transition-colors',
+                'rounded-[5px] border-0 px-10 py-4 text-term-body-14 transition-colors',
                 tab === 'defi'
-                  ? 'bg-term-card-bg-small font-bold text-term-title-1'
-                  : 'bg-transparent text-term-text-foot hover:text-term-text-body'
+                  ? 'bg-term-tab-active font-bold text-term-bg-1'
+                  : 'bg-transparent font-medium text-term-text-foot hover:text-term-text-body'
               )}
             >
               {t('page.terminal.assets.defiTab')}
@@ -130,13 +133,13 @@ export const HoldingsCard = memo(
             type="button"
             aria-haspopup="dialog"
             onClick={() => setNetworkOpen(true)}
-            className="inline-flex h-[32px] items-center gap-8 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-10 text-term-caption-2 font-medium text-term-title-1 hover:border-term-brand-disable"
+            className="inline-flex h-[40px] items-center gap-8 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input px-8 py-6 text-term-body-14 font-normal hover:border-term-brand-disable"
           >
             {selectedChain ? (
               <img
                 src={selectedChain.logo}
                 alt={selectedChain.name}
-                className="h-18 w-18 rounded-[5px] object-contain"
+                className="h-18 w-18 rounded-full object-contain"
               />
             ) : (
               <span className="flex items-center -space-x-[6px]">
@@ -150,7 +153,12 @@ export const HoldingsCard = memo(
                 ))}
               </span>
             )}
-            <span className="max-w-[110px] truncate">
+            <span
+              className={cn(
+                'max-w-[110px] truncate',
+                selectedChain ? 'text-term-title-1' : 'text-[#6A7587]'
+              )}
+            >
               {selectedChain?.name || t('page.terminal.assets.allChains')}
             </span>
             <img

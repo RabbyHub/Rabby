@@ -128,8 +128,8 @@ export const BalanceDotChart = ({
               width="2.6"
               height="2.6"
               rx="0.6"
-              fill="#78a4bd"
-              opacity="0.22"
+              fill="var(--term-text-foot)"
+              opacity="0.28"
             />
           </pattern>
         </defs>
@@ -146,10 +146,10 @@ export const BalanceDotChart = ({
           samples.map((pt, idx) => {
             const fill =
               pt.direction === 'up'
-                ? '#58c669'
+                ? 'var(--term-green-default)'
                 : pt.direction === 'down'
-                ? '#d97770'
-                : '#759eaf';
+                ? 'var(--term-red-default)'
+                : 'var(--term-text-foot)';
             const isActive = hoveredIndex === idx;
             return (
               <rect
@@ -171,7 +171,7 @@ export const BalanceDotChart = ({
             x2={hoveredSample.x}
             y1={0}
             y2={SVG_HEIGHT}
-            stroke="#eef2fb"
+            stroke="var(--term-title-1)"
             strokeOpacity="0.25"
             strokeDasharray="2 2"
           />

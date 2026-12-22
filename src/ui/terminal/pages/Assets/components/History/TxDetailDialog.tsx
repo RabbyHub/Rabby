@@ -42,16 +42,16 @@ export const TxDetailDialog = ({
           dialogRef.current?.close();
         }
       }}
-      className="m-auto w-[440px] max-w-[calc(100vw-32px)] overflow-hidden rounded-[16px] border border-solid border-term-line-card-sm bg-term-bg-1 p-0 font-term text-term-title-1 backdrop:bg-term-mask"
+      className="m-auto w-[440px] max-w-[calc(100vw-32px)] overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-1 p-0 font-term text-term-title-1 backdrop:bg-term-mask"
     >
-      <div className="flex flex-col gap-16 bg-term-card-bg-medium p-20">
+      <div className="flex flex-col gap-16 bg-term-card-bg-large p-20">
         <div className="flex items-center justify-between gap-12">
           <div className="flex min-w-0 items-center gap-10">
             {chain?.logo ? (
               <img
                 src={chain.logo}
                 alt={chain.name}
-                className="h-24 w-24 shrink-0 rounded-[6px] object-contain"
+                className="h-24 w-24 shrink-0 rounded-term-element object-contain"
               />
             ) : null}
             <h3 className="m-0 truncate text-term-subtitle-17 font-bold text-term-title-1">
@@ -75,7 +75,7 @@ export const TxDetailDialog = ({
 
         {/* Token changes summary */}
         {tx.receives?.length || tx.sends?.length ? (
-          <div className="flex flex-col gap-6 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small p-12">
+          <div className="flex flex-col gap-6 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12">
             {(tx.receives || []).map((item, idx) => {
               const sym = getTokenSymbol(item.token) || item.token_id;
               const usd =
