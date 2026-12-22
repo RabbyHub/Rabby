@@ -11,6 +11,10 @@ export const isExtensionContextInvalidated = () => {
   }
 };
 
+const isExtensionContextError = (e: unknown) =>
+  isExtensionContextInvalidated() ||
+  /Extension context invalidated/i.test((e as Error)?.message ?? '');
+
 /**
  * Asks the browser to reload Rabby. Returns false, instead of throwing, when
  * this page has lost its extension context (RABBY-5N1): no reload can work
@@ -23,12 +27,22 @@ export const reloadExtension = () => {
     browser.runtime.reload();
     return true;
   } catch (e) {
-    if (
-      isExtensionContextInvalidated() ||
-      /Extension context invalidated/i.test((e as Error)?.message ?? '')
-    ) {
-      return false;
-    }
+    if (isExtensionContextError(e)) return false;
+    throw e;
+  }
+};
+
+/**
+ * `runtime.sendMessage` throws synchronously, instead of rejecting, once this
+ * page has lost its extension context (RABBY-5DX). Returns null then: no
+ * message can reach the background from such a page. Any other failure is
+ * rethrown.
+ */
+export const sendMessageUnlessContextLost = (message: unknown) => {
+  try {
+    return browser.runtime.sendMessage(message);
+  } catch (e) {
+    if (isExtensionContextError(e)) return null;
     throw e;
   }
 };

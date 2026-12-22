@@ -21,6 +21,7 @@ import { getSentryConfig } from '@/utils/sentry-config';
 import {
   isExtensionContextInvalidated,
   reloadExtension,
+  sendMessageUnlessContextLost,
 } from '@/ui/utils/extensionContext';
 import { Button, ConfigProvider } from 'antd';
 import { AntdProvider } from './style/AntdProvider';
@@ -276,7 +277,9 @@ const main = async () => {
 const BOOTSTRAP_TIMEOUT = 10_000;
 
 const BootstrapTimeoutFallback = () => {
-  const [contextInvalidated, setContextInvalidated] = useState(false);
+  const [contextInvalidated, setContextInvalidated] = useState(
+    isExtensionContextInvalidated
+  );
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center gap-[16px] bg-rb-neutral-bg-2">
       <div className="p-[20px] flex flex-col items-center gap-[16px] max-w-full text-center">
@@ -308,17 +311,21 @@ const BootstrapTimeoutFallback = () => {
   );
 };
 
+const showBootstrapFallback = () => {
+  root?.render(
+    <AntdProvider>
+      <BootstrapTimeoutFallback />
+    </AntdProvider>
+  );
+};
+
 // `sendMessage` can hang forever when the service worker is stuck, so neither
 // `.then` nor `.catch` fires and the retry chain stalls. Cleared once `main`
 // renders; if the app renders later anyway, it replaces this fallback.
 const bootstrapTimeoutTimer = setTimeout(() => {
   bootstrapStatus.timedOut = true;
   Sentry.captureMessage('bootstrap timeout', getBootstrapDiagnostics());
-  root?.render(
-    <AntdProvider>
-      <BootstrapTimeoutFallback />
-    </AntdProvider>
-  );
+  showBootstrapFallback();
 }, BOOTSTRAP_TIMEOUT);
 
 const runMain = () => {
@@ -336,8 +343,15 @@ const bootstrap = () => {
   }
 
   bootstrapStatus.attempts += 1;
-  browser.runtime
-    .sendMessage({ type: 'getBackgroundReady' })
+  const ready = sendMessageUnlessContextLost({ type: 'getBackgroundReady' });
+  if (!ready) {
+    // This page can never reach the background again (RABBY-5DX): ask the
+    // user to reopen Rabby now instead of retrying until the timeout.
+    clearTimeout(bootstrapTimeoutTimer);
+    showBootstrapFallback();
+    return;
+  }
+  ready
     .then((res) => {
       if (!res) {
         bootstrapStatus.lastResult = 'not_ready';
