@@ -1368,27 +1368,3 @@ function tokenAmountBn(token: TokenItem) {
     10 ** token.decimals
   );
 }
-
-export const useDetectLoss = ({
-  receiveRawAmount: receiveAmount,
-  payAmount,
-  payToken,
-  receiveToken,
-}: {
-  payAmount: string;
-  receiveRawAmount: string | number;
-  payToken?: TokenItem;
-  receiveToken?: TokenItem;
-}) => {
-  return useMemo(() => {
-    if (!payToken || !receiveToken) {
-      return false;
-    }
-    const pay = new BigNumber(payAmount).times(payToken.price || 0);
-    const receiveAll = new BigNumber(receiveAmount);
-    const receive = receiveAll.times(receiveToken.price || 0);
-    const cut = receive.minus(pay).div(pay).times(100);
-
-    return cut.lte(-5);
-  }, [payAmount, receiveAmount, payToken, receiveToken]);
-};

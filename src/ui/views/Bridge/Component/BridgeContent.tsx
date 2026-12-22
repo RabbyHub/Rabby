@@ -7,9 +7,8 @@ import React, {
 } from 'react';
 import { useRabbySelector } from '@/ui/store';
 import { useBridge } from '../hooks/token';
-import { Alert, Button, message, Modal, Tooltip } from 'antd';
-import { getUiType, useWallet } from '@/ui/utils';
-import clsx from 'clsx';
+import { Button, message, Modal, Tooltip } from 'antd';
+import { formatUsdValue, getUiType, useWallet } from '@/ui/utils';
 import { QuoteList } from './BridgeQuotes';
 import {
   useQuoteVisible,
@@ -28,7 +27,6 @@ import { useNavigate, useLocation } from 'react-router';
 import { BridgeToken } from './BridgeToken';
 import { BridgeShowMore } from './BridgeShowMore';
 import { BridgeSwitchBtn } from './BridgeSwitchButton';
-import { ReactComponent as RcIconWarningCC } from '@/ui/assets/warning-cc.svg';
 import { Header } from './BridgeHeader';
 import { obj2query } from '@/ui/utils/url';
 import { useExternalSwapBridgeDapps } from '@/ui/component/ExternalSwapBridgeDappPopup/hooks';
@@ -36,10 +34,7 @@ import {
   ExternalSwapBridgeDappTips,
   SwapBridgeDappPopup,
 } from '@/ui/component/ExternalSwapBridgeDappPopup';
-import {
-  DirectSignToConfirmBtn,
-  RiskTipsWrapper,
-} from '@/ui/component/ToConfirmButton';
+import { DirectSignToConfirmBtn } from '@/ui/component/ToConfirmButton';
 import { supportedDirectSign } from '@/ui/hooks/useMiniApprovalDirectSign';
 import { DbkButton } from '../../Ecology/dbk-chain/components/DbkButton';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
@@ -135,7 +130,6 @@ export const BridgeContent = () => {
     maxNativeTokenGasPrice,
     setMaxNativeTokenGasPrice,
     inSufficientCanGetQuote,
-    showLoss,
   } = useBridge();
 
   const [historyVisible, setHistoryVisible] = useState(false);
@@ -455,19 +449,9 @@ export const BridgeContent = () => {
     !!toToken &&
     Number(amount) > 0 &&
     !quoteLoading &&
-    !quoteList?.length;
-  const [bridgeProgressVisible, setBridgeProgressVisible] = useState(false);
+    (!selectedBridgeQuote || !quoteList?.length);
   const [bridgePending, setBridgePending] = useState(false);
   const hideBridgeProgress = amountAvailable || !!selectedBridgeQuote;
-  const showQuoteAlert = !inSufficientCanGetQuote || noQuote;
-  const showStickyInfo =
-    !!fromToken &&
-    !!toToken &&
-    !noQuote &&
-    !(bridgeProgressVisible && !amountAvailable);
-  const canScrollContent =
-    showStickyInfo && (showExternalDappTips || !inSufficientCanGetQuote);
-
   const btnDisabled =
     inSufficient ||
     !fromToken ||
@@ -483,15 +467,6 @@ export const BridgeContent = () => {
     [isSupportedChain, currentAccount?.type]
   );
 
-  const noRiskSign =
-    !toToken?.low_credit_score &&
-    !toToken?.is_suspicious &&
-    toToken?.is_verified !== false &&
-    !isSlippageHigh &&
-    !isSlippageLow &&
-    !showLoss;
-
-  const showRiskTips = isSlippageHigh || isSlippageLow || showLoss;
   const bridgeButtonDisabled =
     !isSupportedChain && externalDapps.length > 0 ? false : btnDisabled;
 
@@ -589,6 +564,8 @@ export const BridgeContent = () => {
   }, [buildTopUpSnapshot, closeSign]);
 
   const handleBridge = useMemoizedFn(async () => {
+    // The sheet can be clicked again before the asynchronous build shows a spinner.
+    if (submitTxRef.current) return;
     submitTxRef.current = true;
     setQuoteRefreshLocked(true);
     if (canUseDirectSubmitTx) {
@@ -916,6 +893,98 @@ export const BridgeContent = () => {
     switchFeePopup(true);
   }, [switchFeePopup]);
 
+  const renderQuoteAction = (inDetail: boolean, riskDisabled: boolean) =>
+    (fromChain as string) === 'DBK' ? (
+      <DbkButton
+        className="h-[48px] w-full text-[16px] font-medium bg-r-orange-DBK border-transparent rounded-[6px]"
+        onClick={() => {
+          navigate(`/ecology/${DBK_CHAIN_ID}/bridge?activeTab=withdraw`);
+        }}
+      >
+        {t('page.bridge.bridgeDbkBtn')}
+      </DbkButton>
+    ) : (
+      <Tooltip
+        classNames={{ root: 'w-[max-content]' }}
+        title={
+          !isSupportedChain && externalDapps.length < 1
+            ? t('component.externalSwapBrideDappPopup.noDapps')
+            : t('page.swap.insufficient-balance')
+        }
+        open={
+          !isSupportedChain && externalDapps.length < 1
+            ? undefined
+            : inSufficient && selectedBridgeQuote
+            ? undefined
+            : false
+        }
+      >
+        {canUseDirectSubmitTx && currentAccount?.type && isSupportedChain ? (
+          <DirectSignToConfirmBtn
+            disabled={btnDisabled || riskDisabled}
+            isConfirmation={inDetail}
+            title={inDetail ? t('global.confirm') : btnText}
+            onConfirm={handleBridge}
+            onConfirmStart={() => setQuoteRefreshLocked(true)}
+            onCancel={resumeQuoteRefresh}
+            accountType={currentAccount?.type}
+            signatureInstance={instance}
+            loading={miniSignLoading}
+          />
+        ) : (
+          <Button
+            loading={fetchingBridgeQuote}
+            type="primary"
+            block
+            size="large"
+            className="h-[48px] rounded-[6px] text-white text-[16px] font-medium"
+            onClick={() => {
+              if (showExternalDappTips && externalDapps.length > 0) {
+                setExternalDappOpen(true);
+                return;
+              }
+              if (fetchingBridgeQuote) return;
+              if (!selectedBridgeQuote) {
+                refresh((e) => e + 1);
+
+                return;
+              }
+              if (selectedBridgeQuote?.shouldTwoStepApprove) {
+                setQuoteRefreshLocked(true);
+                return Modal.confirm({
+                  width: 360,
+                  closable: true,
+                  centered: true,
+                  className: twoStepApproveStyles.modal,
+                  title: null,
+                  content: (
+                    <>
+                      <div className="text-[16px] font-medium text-r-neutral-title-1 mb-18 text-center">
+                        {t('page.swap.two-step-approve')}
+                      </div>
+                      <div className="text-13 leading-[17px]  text-r-neutral-body">
+                        {t('page.swap.two-step-approve-details')}
+                      </div>
+                    </>
+                  ),
+                  okText: t('page.swap.process-with-two-step-approve'),
+                  onCancel: resumeQuoteRefresh,
+
+                  onOk() {
+                    handleBridge();
+                  },
+                });
+              }
+              handleBridge();
+            }}
+            disabled={bridgeButtonDisabled || riskDisabled}
+          >
+            {inDetail ? t('global.confirm') : btnText}
+          </Button>
+        )}
+      </Tooltip>
+    );
+
   return (
     <>
       <Header
@@ -954,14 +1023,8 @@ export const BridgeContent = () => {
           window.close();
         }}
       />
-      <div
-        className={clsx(
-          'flex-1 page-has-ant-input',
-          canScrollContent ? 'overflow-auto' : 'overflow-hidden',
-          selectedBridgeQuote?.shouldApproveToken ? 'pb-[130px]' : 'pb-[110px]'
-        )}
-      >
-        <div className="relative flex flex-col mx-20 gap-[6px]">
+      <div className="flex-1 page-has-ant-input overflow-y-auto pb-[80px]">
+        <div className="relative flex flex-col mx-20 gap-8">
           <BridgeToken
             type="from"
             chain={fromChain}
@@ -989,7 +1052,6 @@ export const BridgeContent = () => {
             valueLoading={quoteLoading}
             value={selectedBridgeQuote?.to_token_amount}
             excludeChains={fromChain ? [fromChain] : undefined}
-            noQuote={noQuote}
             getContainer={getContainer}
           />
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
@@ -1017,35 +1079,68 @@ export const BridgeContent = () => {
           </div>
         ) : null}
 
-        {showQuoteAlert ? (
-          <Alert
-            className={clsx(
-              'mx-[20px] rounded-[4px] px-0 py-[3px] bg-transparent mt-6'
-            )}
-            icon={
-              <RcIconWarningCC
-                viewBox="0 0 16 16"
-                className={clsx(
-                  'relative top-[3px] mr-2 self-start origin-center w-16 h-15',
-                  'text-rabby-red-default'
-                )}
-              />
-            }
-            banner
-            title={
-              <span
-                className={clsx(
-                  'text-13 font-medium',
-                  'text-rabby-red-default'
-                )}
-              >
-                {!inSufficientCanGetQuote
-                  ? t('page.bridge.insufficient-balance')
-                  : t('page.bridge.no-quote-found')}
-              </span>
-            }
-          />
-        ) : null}
+        <BridgeShowMore
+          review={{
+            active:
+              isSupportedChain &&
+              (fromChain as string) !== 'DBK' &&
+              !!fromToken &&
+              !!toToken &&
+              amountAvailable,
+            ready: !btnDisabled,
+            insufficient: inSufficient,
+            loading: quoteLoading,
+            noQuote,
+            submitting: miniSignLoading || fetchingBridgeQuote,
+            actionLabel: btnText,
+            reviewKey: [
+              userAddress,
+              currentAccount?.type,
+              quoteRequestId,
+              selectedBridgeQuoteBuildKey,
+            ].join('|'),
+            onRetry: () => refresh((id) => id + 1),
+            renderAction: renderQuoteAction,
+          }}
+          isSlippageLow={isSlippageLow}
+          isSlippageHigh={isSlippageHigh}
+          fallbackGas={
+            selectedBridgeQuote?.gas_fee?.usd_value != null
+              ? formatUsdValue(selectedBridgeQuote.gas_fee.usd_value)
+              : undefined
+          }
+          supportDirectSign={canUseDirectSubmitTx}
+          signatureInstance={instance}
+          openFeePopup={openFeePopup}
+          sourceName={selectedBridgeQuote?.aggregator.name || ''}
+          sourceLogo={selectedBridgeQuote?.aggregator.logo_url || ''}
+          duration={selectedBridgeQuote?.duration || 0}
+          slippage={slippageState}
+          displaySlippage={slippage}
+          onSlippageChange={(e) => {
+            setSlippageChanged(true);
+            setSlippage(e);
+          }}
+          fromToken={fromToken}
+          toToken={toToken}
+          amount={amount || 0}
+          toAmount={selectedBridgeQuote?.to_token_amount}
+          openQuotesList={openQuotesList}
+          gasFeeLoading={directSignTxPreparing}
+          autoSlippage={autoSlippage}
+          isCustomSlippage={isCustomSlippage}
+          setAutoSlippage={setAutoSlippage}
+          setIsCustomSlippage={setIsCustomSlippage}
+          type="bridge"
+          getContainer={getContainer}
+          feeTier={feeTier}
+          isBestQuote={
+            !!bestQuoteId &&
+            !!selectedBridgeQuote &&
+            bestQuoteId?.aggregatorId === selectedBridgeQuote.aggregator.id &&
+            bestQuoteId?.bridgeId === selectedBridgeQuote.bridge_id
+          }
+        />
 
         {/* 隐藏展示时仍跟踪状态，供历史入口提示。 */}
         <div className={hideBridgeProgress ? 'hidden' : 'mt-20 mx-20'}>
@@ -1053,167 +1148,9 @@ export const BridgeContent = () => {
             hidden={hideBridgeProgress}
             onPendingChange={setBridgePending}
             getContainer={getContainer}
-            onDisplayChange={setBridgeProgressVisible}
           />
         </div>
 
-        {/* for bottom padding */}
-        <div
-          className={clsx('w-full', showStickyInfo ? 'h-[192px]' : 'h-[68px]')}
-        />
-
-        <div className="fixed z-10 w-full bottom-0 mt-auto px-20 pb-20">
-          <div className="w-full rounded-[8px] bg-r-neutral-bg-2">
-            {showStickyInfo && (
-              <BridgeShowMore
-                insufficient={inSufficient}
-                supportDirectSign={canUseDirectSubmitTx}
-                signatureInstance={instance}
-                openFeePopup={openFeePopup}
-                sourceName={selectedBridgeQuote?.aggregator.name || ''}
-                sourceLogo={selectedBridgeQuote?.aggregator.logo_url || ''}
-                duration={selectedBridgeQuote?.duration || 0}
-                slippage={slippageState}
-                displaySlippage={slippage}
-                onSlippageChange={(e) => {
-                  setSlippageChanged(true);
-                  setSlippage(e);
-                }}
-                fromToken={fromToken}
-                toToken={toToken}
-                amount={amount || 0}
-                toAmount={selectedBridgeQuote?.to_token_amount}
-                openQuotesList={openQuotesList}
-                quoteLoading={quoteLoading}
-                gasFeeLoading={directSignTxPreparing}
-                autoSlippage={autoSlippage}
-                isCustomSlippage={isCustomSlippage}
-                setAutoSlippage={setAutoSlippage}
-                setIsCustomSlippage={setIsCustomSlippage}
-                type="bridge"
-                getContainer={getContainer}
-                feeTier={feeTier}
-                isBestQuote={
-                  !!bestQuoteId &&
-                  !!selectedBridgeQuote &&
-                  bestQuoteId?.aggregatorId ===
-                    selectedBridgeQuote.aggregator.id &&
-                  bestQuoteId?.bridgeId === selectedBridgeQuote.bridge_id
-                }
-              />
-            )}
-            {(fromChain as string) === 'DBK' ? (
-              <DbkButton
-                className="h-[48px] w-full text-[16px] font-medium bg-r-orange-DBK border-transparent rounded-[6px]"
-                onClick={() => {
-                  navigate(
-                    `/ecology/${DBK_CHAIN_ID}/bridge?activeTab=withdraw`
-                  );
-                }}
-              >
-                {t('page.bridge.bridgeDbkBtn')}
-              </DbkButton>
-            ) : (
-              <Tooltip
-                classNames={{ root: 'w-[max-content]' }}
-                title={
-                  !isSupportedChain && externalDapps.length < 1
-                    ? t('component.externalSwapBrideDappPopup.noDapps')
-                    : t('page.swap.insufficient-balance')
-                }
-                open={
-                  !isSupportedChain && externalDapps.length < 1
-                    ? undefined
-                    : inSufficient && selectedBridgeQuote
-                    ? undefined
-                    : false
-                }
-              >
-                {canUseDirectSubmitTx &&
-                currentAccount?.type &&
-                isSupportedChain ? (
-                  <DirectSignToConfirmBtn
-                    disabled={btnDisabled}
-                    title={btnText}
-                    onConfirm={handleBridge}
-                    onConfirmStart={() => setQuoteRefreshLocked(true)}
-                    onCancel={resumeQuoteRefresh}
-                    showRiskTips={showRiskTips && !btnDisabled}
-                    accountType={currentAccount?.type}
-                    signatureInstance={instance}
-                    riskReset={btnDisabled}
-                    loading={miniSignLoading}
-                  />
-                ) : (
-                  <RiskTipsWrapper
-                    showRiskTips={showRiskTips && !bridgeButtonDisabled}
-                    riskReset={bridgeButtonDisabled}
-                  >
-                    {({ riskDisabled }) => (
-                      <Button
-                        loading={fetchingBridgeQuote}
-                        type="primary"
-                        block
-                        size="large"
-                        className="h-[48px] rounded-[6px] text-white text-[16px] font-medium"
-                        onClick={() => {
-                          if (
-                            showExternalDappTips &&
-                            externalDapps.length > 0
-                          ) {
-                            setExternalDappOpen(true);
-                            return;
-                          }
-                          if (fetchingBridgeQuote) return;
-                          if (!selectedBridgeQuote) {
-                            refresh((e) => e + 1);
-
-                            return;
-                          }
-                          if (selectedBridgeQuote?.shouldTwoStepApprove) {
-                            setQuoteRefreshLocked(true);
-                            return Modal.confirm({
-                              width: 360,
-                              closable: true,
-                              centered: true,
-                              className: twoStepApproveStyles.modal,
-                              title: null,
-                              content: (
-                                <>
-                                  <div className="text-[16px] font-medium text-r-neutral-title-1 mb-18 text-center">
-                                    Sign 2 transactions to change allowance
-                                  </div>
-                                  <div className="text-13 leading-[17px]  text-r-neutral-body">
-                                    Token USDT requires 2 transactions to change
-                                    allowance. First you would need to reset
-                                    allowance to zero, and only then set new
-                                    allowance value.
-                                  </div>
-                                </>
-                              ),
-                              okText: 'Proceed with two step approve',
-                              onCancel: resumeQuoteRefresh,
-
-                              onOk() {
-                                // gotoBridge();
-                                handleBridge();
-                              },
-                            });
-                          }
-                          // gotoBridge();
-                          handleBridge();
-                        }}
-                        disabled={bridgeButtonDisabled || riskDisabled}
-                      >
-                        {btnText}
-                      </Button>
-                    )}
-                  </RiskTipsWrapper>
-                )}
-              </Tooltip>
-            )}
-          </div>
-        </div>
         {fromToken && toToken ? (
           <QuoteList
             list={quoteList}

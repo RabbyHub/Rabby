@@ -2313,6 +2313,12 @@
       "Balance": "Balance"
     },
     "swap": {
+      "priceDetail": "Price detail",
+      "retryQuote": "Retry",
+      "lowSlippage": "Low slippage",
+      "highSlippage": "High slippage",
+      "checkGas": "Check gas settings",
+      "acknowledgeAlert": "I understand the alert and want to continue",
       "title": "Swap",
       "approve": "Approve",
       "pendingTip": "Tx submitted. If the tx is pending for long hours, you can try to clear pending in settings.",

@@ -2414,6 +2414,12 @@
       "safeCantSignTypedData": "Il s’agit d’une adresse Safe, qui prend uniquement en charge la signature de données typées EIP-712 ou de chaînes de caractères."
     },
     "swap": {
+      "priceDetail": "Détail du prix",
+      "retryQuote": "Réessayer",
+      "lowSlippage": "Glissement faible",
+      "highSlippage": "Glissement élevé",
+      "checkGas": "Vérifier les paramètres de gas",
+      "acknowledgeAlert": "Je comprends l’avertissement et souhaite continuer",
       "Completed": "Terminée",
       "InSufficientTip": "Solde insuffisant pour simuler la transaction et estimer le gas. Les cotations d'origine de l'agrégateur sont affichées",
       "Pending": "En attente",

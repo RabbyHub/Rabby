@@ -2,10 +2,7 @@ import useSyncStaleValue from '@/ui/hooks/useDebounceValue';
 import { isSameAddress } from '@/ui/utils';
 import { CHAINS_ENUM } from '@/types/chain';
 import type { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
-import { useState } from 'react';
 import type { QuoteProvider } from './quote';
-
-type SwapProgressStatus = 'pending' | 'success' | 'failed' | null;
 
 export const isMEVProtectionSupported = (chain: CHAINS_ENUM) =>
   ([CHAINS_ENUM.ETH, CHAINS_ENUM.BSC] as CHAINS_ENUM[]).includes(chain);
@@ -28,11 +25,6 @@ interface UseSwapMainRenderStateParams {
     isSupportedChain: boolean;
     hasExternalDapps: boolean;
   };
-  risk: {
-    isSlippageLow: boolean;
-    isSlippageHigh: boolean;
-    showLoss: boolean;
-  };
   directSign: {
     enabled: boolean;
     accountType?: string;
@@ -51,15 +43,9 @@ export const useSwapMainRenderState = ({
   form,
   quote,
   page,
-  risk,
   directSign,
   pending,
 }: UseSwapMainRenderStateParams) => {
-  const [
-    swapProgressStatus,
-    setSwapProgressStatus,
-  ] = useState<SwapProgressStatus>(null);
-
   const amountAvailable = Number(form.inputAmount) > 0;
   const hasTokenPair = !!form.payToken && !!form.receiveToken;
   const isSameTokenPair =
@@ -78,10 +64,6 @@ export const useSwapMainRenderState = ({
     hasTokenPair &&
     !quote.activeProvider;
   const noQuote = useSyncStaleValue(noQuoteOrigin, 10);
-  const hasSwapProgress = swapProgressStatus !== null;
-  const shouldPrioritizeSwapProgress =
-    !amountAvailable && pending.type === 'swap' && hasSwapProgress;
-
   const swapBtnDisabled = page.isSupportedChain
     ? quote.loading ||
       !hasTokenPair ||
@@ -108,29 +90,25 @@ export const useSwapMainRenderState = ({
     amountAvailable,
     swapBtnDisabled,
     showMEVGuardedSwitch: isMEVProtectionSupported(form.chain),
-    showRiskTips: risk.isSlippageLow || risk.isSlippageHigh || risk.showLoss,
     directSignTxPreparing:
       canPrepareDirectSign &&
       (directSign.buildLoading || !directSign.currentTxsLength),
     noQuote,
     showUnsupportedChainTips: !page.isSupportedChain,
-    showQuoteAlert: !form.inSufficientCanGetQuote || noQuote,
     showPendingTxItem:
       amountAvailable && pending.type === 'swap'
         ? false
         : !!pending.approveHash ||
           Boolean(!isShowMoreVisible && !quote.activeProvider?.quote),
-    hasSwapProgress,
-    showStickyInfo:
+    showQuoteDetails:
       hasTokenPair &&
       !isSameTokenPair &&
       page.isSupportedChain &&
-      !shouldPrioritizeSwapProgress,
+      amountAvailable,
     showSubmitTooltip:
       (!page.isSupportedChain && !page.hasExternalDapps) ||
       (form.inSufficient && !!quote.activeProvider),
     showDirectSignButton: directSign.enabled && !!directSign.accountType,
     quoteListRenderData,
-    setSwapProgressStatus,
   };
 };
