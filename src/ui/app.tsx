@@ -21,7 +21,15 @@ import { getSentryConfig } from '@/utils/sentry-config';
 import {
   isExtensionContextInvalidated,
   reloadExtension,
+  sendMessageUnlessContextLost,
 } from '@/ui/utils/extensionContext';
+import {
+  BOOTSTRAP_REPORT_SAMPLE_RATE,
+  BootstrapReloadRecord,
+  readBootstrapReload,
+  shouldReportBootstrap,
+  writeBootstrapReload,
+} from '@/ui/utils/bootstrapReport';
 import { Button, ConfigProvider } from 'antd';
 import { AntdProvider } from './style/AntdProvider';
 import { wallet } from './wallet';
@@ -96,39 +104,8 @@ const bootstrapStatus = {
   timedOut: false,
 };
 
-// Counts Reload clicks on the timeout fallback until a later bootstrap
-// succeeds. `runtime.reload()` tears the page down before a Sentry request can
-// flush, so the outcome is reported by the next UI page that boots instead.
-// localStorage (not `browser.storage`) because it survives the reload and still
-// works when the page's extension context is already invalidated.
-const BOOTSTRAP_RELOAD_KEY = 'bootstrapReload';
-
-type BootstrapReloadRecord = {
-  attempts: number;
-  lastReloadAt: number;
-  lastReloadError?: string;
-};
-
-const readBootstrapReload = (): BootstrapReloadRecord | null => {
-  try {
-    const raw = localStorage.getItem(BOOTSTRAP_RELOAD_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-};
-
-const writeBootstrapReload = (record: BootstrapReloadRecord | null) => {
-  try {
-    if (record) {
-      localStorage.setItem(BOOTSTRAP_RELOAD_KEY, JSON.stringify(record));
-    } else {
-      localStorage.removeItem(BOOTSTRAP_RELOAD_KEY);
-    }
-  } catch {
-    // Diagnostics only; never block the reload on storage.
-  }
-};
+// Only a sample of page loads report (`BOOTSTRAP_REPORT_SAMPLE_RATE`).
+const reportBootstrap = shouldReportBootstrap();
 
 // Set once this page has issued `runtime.reload()`. The reload is async: the
 // background stops first, which rejects the wallet calls `main` is stuck on, so
@@ -142,6 +119,7 @@ const reloadFromBootstrapFallback = () => {
   const record: BootstrapReloadRecord = {
     attempts: (readBootstrapReload()?.attempts ?? 0) + 1,
     lastReloadAt: Date.now(),
+    sampled: reportBootstrap,
   };
   writeBootstrapReload(record);
   try {
@@ -174,6 +152,7 @@ const getBootstrapDiagnostics = () => {
         ? 'invalidated'
         : 'valid',
       bootstrap_reload_attempts: reload?.attempts ?? 0,
+      sample_rate: BOOTSTRAP_REPORT_SAMPLE_RATE,
     },
     extra: {
       ...bootstrapStatus,
@@ -183,6 +162,12 @@ const getBootstrapDiagnostics = () => {
       lastReloadError: reload?.lastReloadError ?? null,
     },
   };
+};
+
+const captureBootstrapMessage = (message: string) => {
+  if (reportBootstrap) {
+    Sentry.captureMessage(message, getBootstrapDiagnostics());
+  }
 };
 
 const main = async () => {
@@ -259,24 +244,20 @@ const main = async () => {
   bootstrapStatus.step = 'done';
   if (readBootstrapReload()) {
     // A Reload from the timeout fallback got the extension booting again.
-    Sentry.captureMessage(
-      'bootstrap recovered after reload',
-      getBootstrapDiagnostics()
-    );
+    captureBootstrapMessage('bootstrap recovered after reload');
     writeBootstrapReload(null);
   } else if (bootstrapStatus.timedOut) {
     // Separates a slow start that recovered from one that never did.
-    Sentry.captureMessage(
-      'bootstrap recovered after timeout',
-      getBootstrapDiagnostics()
-    );
+    captureBootstrapMessage('bootstrap recovered after timeout');
   }
 };
 
 const BOOTSTRAP_TIMEOUT = 10_000;
 
 const BootstrapTimeoutFallback = () => {
-  const [contextInvalidated, setContextInvalidated] = useState(false);
+  const [contextInvalidated, setContextInvalidated] = useState(
+    isExtensionContextInvalidated
+  );
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center gap-[16px] bg-rb-neutral-bg-2">
       <div className="p-[20px] flex flex-col items-center gap-[16px] max-w-full text-center">
@@ -308,17 +289,21 @@ const BootstrapTimeoutFallback = () => {
   );
 };
 
-// `sendMessage` can hang forever when the service worker is stuck, so neither
-// `.then` nor `.catch` fires and the retry chain stalls. Cleared once `main`
-// renders; if the app renders later anyway, it replaces this fallback.
-const bootstrapTimeoutTimer = setTimeout(() => {
-  bootstrapStatus.timedOut = true;
-  Sentry.captureMessage('bootstrap timeout', getBootstrapDiagnostics());
+const showBootstrapFallback = () => {
   root?.render(
     <AntdProvider>
       <BootstrapTimeoutFallback />
     </AntdProvider>
   );
+};
+
+// `sendMessage` can hang forever when the service worker is stuck, so neither
+// `.then` nor `.catch` fires and the retry chain stalls. Cleared once `main`
+// renders; if the app renders later anyway, it replaces this fallback.
+const bootstrapTimeoutTimer = setTimeout(() => {
+  bootstrapStatus.timedOut = true;
+  captureBootstrapMessage('bootstrap timeout');
+  showBootstrapFallback();
 }, BOOTSTRAP_TIMEOUT);
 
 const runMain = () => {
@@ -336,8 +321,15 @@ const bootstrap = () => {
   }
 
   bootstrapStatus.attempts += 1;
-  browser.runtime
-    .sendMessage({ type: 'getBackgroundReady' })
+  const ready = sendMessageUnlessContextLost({ type: 'getBackgroundReady' });
+  if (!ready) {
+    // This page can never reach the background again (RABBY-5DX): ask the
+    // user to reopen Rabby now instead of retrying until the timeout.
+    clearTimeout(bootstrapTimeoutTimer);
+    showBootstrapFallback();
+    return;
+  }
+  ready
     .then((res) => {
       if (!res) {
         bootstrapStatus.lastResult = 'not_ready';
