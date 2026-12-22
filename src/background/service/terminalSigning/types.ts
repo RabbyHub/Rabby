@@ -141,13 +141,35 @@ export interface TerminalGasOverride {
   readonly maxPriorityFeePerGas?: string;
 }
 
+export interface TerminalGasQuote {
+  reason?:
+    | 'network'
+    | 'transaction'
+    | 'session'
+    | 'service'
+    | 'ineligible'
+    | 'invalidQuote'
+    | 'connection';
+  id: string;
+  accountId?: string;
+  status: 'ready' | 'login' | 'insufficient' | 'unsupported' | 'unavailable';
+  estimate?: number;
+  max?: number;
+  overhead?: number;
+  free: boolean;
+  promotion?: string;
+  gasUsed?: number;
+}
 export interface TerminalDecideOptions {
+  readonly payment?:
+    | { method: 'native' }
+    | { method: 'gasAccount' | 'gasless'; quoteId: string };
   readonly gasOverride?: TerminalGasOverride;
 }
 
 export interface TerminalSignerExecutor {
   execute(
     request: TerminalSigningRequestView,
-    options?: TerminalDecideOptions
+    options?: TerminalDecideOptions & { approvalId?: string }
   ): Promise<'signed' | 'dryRun' | 'rejected' | 'uncertain'>;
 }

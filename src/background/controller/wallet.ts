@@ -6792,6 +6792,8 @@ export class WalletController extends BaseController {
     getTerminalDisplayPayload(requestId) ??
     findPopupSignedEntry(requestId, this.#getPopupHistorySources())
       ?.displayPayload;
+  quoteTerminalGas = (ref: TerminalApprovalRef, gas: unknown) =>
+    terminalSigningService.quoteGas(ref, gas);
   decideTerminalSigningRequest = (
     ref: TerminalApprovalRef,
     decision: 'confirm' | 'reject',

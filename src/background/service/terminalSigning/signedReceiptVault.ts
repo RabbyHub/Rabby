@@ -1,10 +1,11 @@
+import { unavailableGasQuote } from './gasPayment';
 import type {
   createHardwareKeyringExecutor,
   HardwarePayload,
 } from './hardwareKeyring';
 import { createKeyringSoftwareExecutor } from './keyringExecutor';
 import type { KeyringSigningPayload } from './keyringExecutor';
-import { createKeyringTxExecutor } from './txExecutor';
+import { buildTransaction, createKeyringTxExecutor } from './txExecutor';
 import type { KeyringTxPayload, SubmittedRawTx, TxNetwork } from './txExecutor';
 import type { TerminalSigningRequestView } from './types';
 
@@ -83,8 +84,9 @@ export function bindTerminalPayload(
       payload,
       keyrings,
       () => pending.get(requestId) === entry,
-      (result) => {
+      (result, rawTx) => {
         entry.result = result;
+        entry.submittedRawTx = rawTx;
       }
     );
   }
@@ -145,6 +147,36 @@ function isSoftwarePayload(
   );
 }
 
+export async function quoteTerminalGas(
+  request: TerminalSigningRequestView,
+  gas: import('./types').TerminalGasOverride,
+  approvalId: string
+) {
+  const entry = pending.get(request.requestId);
+  const input = entry?.payload;
+  if (
+    !entry ||
+    entry.ref.scope !== 'external' ||
+    input?.signingKind !== 'eth_sendTransaction' ||
+    input.revision !== request.revision ||
+    input.from !== request.accountRef ||
+    input.payload.chainId !== request.chainId
+  )
+    return;
+  let network: TxNetwork;
+  try {
+    network = input.resolveNetwork(request.chainId);
+  } catch {
+    return unavailableGasQuote('network');
+  }
+  if (!network.payment) return;
+  const tx = await buildTransaction(input, network, gas).catch(() => undefined);
+  if (pending.get(request.requestId) !== entry) return;
+  if (!tx) return unavailableGasQuote('transaction');
+  return network.payment
+    .quote(tx, approvalId)
+    .catch(() => unavailableGasQuote('service'));
+}
 export function terminalPayloadExecutor(request: TerminalSigningRequestView) {
   const { requestId } = request;
   const entry = pending.get(requestId);

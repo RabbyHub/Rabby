@@ -1,9 +1,12 @@
+import { createGasPayment } from './gasPayment';
 import { KEYRING_CLASS } from 'consts';
 import eventBus from '@/eventBus';
 import { findChain } from '@/utils/chain';
 import { parseTypedDataJson } from '@/background/utils/typedDataTypes';
 import {
   RPCService,
+  openapiService,
+  gasAccountService,
   keyringService,
   notificationService,
   permissionService,
@@ -77,6 +80,48 @@ export function resolveTerminalTxNetwork(chainId: number): TxNetwork {
     supports1559: !!chain.eip['1559'],
     requestETHRpc: (method, params) =>
       RPCService.defaultRPCRequest(url, method, params),
+    isBlocked: (tx) => hasBlockedAddress(getTxAddressesToCheck(tx)),
+  };
+}
+
+// A sponsored DApp transaction only needs reads here. Some mainnets (including
+// Ethereum) have no direct RPC entry. Never send signed bytes through a retrying
+// read path, or switch a sponsored submission to a native transfer.
+function resolveDappNetwork(
+  chainId: number,
+  payment: ReturnType<typeof createGasPayment>
+): TxNetwork {
+  const chain = findChain({ id: chainId });
+  if (!chain || chain.id !== chainId) throw new Error('Unknown chain');
+  if (chain.isTestnet || RPCService.hasCustomRPC(chain.enum)) {
+    return { ...resolveTerminalTxNetwork(chainId), payment };
+  }
+  const url = RPCService.getDefaultRPC(chain.serverId)?.rpcUrl[0];
+  return {
+    payment,
+    supports1559: !!chain.eip['1559'],
+    nativeSubmit: url ? undefined : payment.submitNative,
+    requestETHRpc: (method, params) => {
+      if (method === 'eth_sendRawTransaction') {
+        if (!url) throw new Error('Missing RPC endpoint');
+        return RPCService.defaultRPCRequest(url, method, params);
+      }
+      if (
+        ![
+          'eth_getTransactionCount',
+          'eth_estimateGas',
+          'eth_gasPrice',
+          'eth_maxPriorityFeePerGas',
+          'eth_getBlockByNumber',
+        ].includes(method)
+      )
+        throw new Error('Unsupported transaction read');
+      return RPCService.requestDefaultRPC({
+        chainServerId: chain.serverId,
+        method,
+        params,
+      });
+    },
     isBlocked: (tx) => hasBlockedAddress(getTxAddressesToCheck(tx)),
   };
 }
@@ -199,7 +244,15 @@ export function createPopupHandoffBridge(deps: Dependencies) {
       ) ||
       notifications.notifiWindowId == null ||
       notifications.approvals[0] !== current ||
-      service.listRequests().some((request) => request.settledAt === undefined)
+      service
+        .listRequests()
+        .some(
+          (request) =>
+            request.settledAt === undefined &&
+            (request.status === 'signing' ||
+              request.status === 'transferring' ||
+              request.activeApproval?.approvalComponent === 'DappPopup')
+        )
     )
       return;
 
@@ -293,6 +346,20 @@ export function createPopupHandoffBridge(deps: Dependencies) {
       };
       const { signingKind, payload } = input;
       if (signingKind === 'eth_sendTransaction' && tx) {
+        const payment = createGasPayment(
+          openapiService,
+          () => gasAccountService.getGasAccountSig(),
+          () => {
+            const chain = findChain({ id: source.chainId });
+            return (
+              !!chain &&
+              !chain.isTestnet &&
+              !RPCService.hasCustomRPC(chain.enum)
+            );
+          },
+          source.origin,
+          source.accountRef
+        );
         bindTerminalPayload(
           source,
           current,
@@ -300,7 +367,7 @@ export function createPopupHandoffBridge(deps: Dependencies) {
             ...binding,
             signingKind,
             ...tx,
-            resolveNetwork: resolveTerminalTxNetwork,
+            resolveNetwork: (id: number) => resolveDappNetwork(id, payment),
           },
           keyringService,
           createHardwareKeyringExecutor
@@ -488,6 +555,10 @@ export const popupHandoffBridge = createPopupHandoffBridge({
     const site = permissionService.getWithoutUpdate(origin);
     const chain = site && findChain({ enum: site.chain });
     if (!chain) throw new Error('Missing connected chain');
-    eventBus.emit('rabby:chainChanged', { origin, chain });
+    eventBus.emit('rabby:chainChanged', {
+      origin,
+      chain,
+      preserveSameSession: true,
+    });
   },
 });
