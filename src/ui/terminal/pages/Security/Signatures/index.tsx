@@ -2,12 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import type { TerminalSigningRequestView as RequestView } from '@/background/service/terminalSigning';
-import type { TerminalAllowlistConfig } from '@/background/service/terminalSigning/allowlist';
 import eventBus from '@/eventBus';
 import { useContactAlias } from '@/ui/state/contactBook';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
-import { AllowlistDrawer } from './AllowlistDrawer';
 import { ParsedActionPanel } from './actions/ParsedActionPanel';
 
 const key = 'page.terminal.security.signaturesPage';
@@ -357,21 +355,6 @@ const RequestBrowser = ({ search }: { search: string }) => {
     'confirm' | 'reject'
   >();
   const [refresh, setRefresh] = useState(0);
-  const [allowlistOpen, setAllowlistOpen] = useState(false);
-  const [
-    allowlistConfig,
-    setAllowlistConfig,
-  ] = useState<TerminalAllowlistConfig>();
-
-  const openAllowlist = async () => {
-    try {
-      const cfg = await wallet.getTerminalSigningAllowlist();
-      setAllowlistConfig(cfg);
-      setAllowlistOpen(true);
-    } catch {
-      setError('loadFailed');
-    }
-  };
 
   useEffect(() => {
     // Never let a broadcast trigger or replay a single-use handoff claim.
@@ -603,38 +586,28 @@ const RequestBrowser = ({ search }: { search: string }) => {
           ))}
         </div>
 
-        <div className="flex items-center gap-12 text-term-caption-1 font-medium text-term-text-foot">
+        <div className="flex items-center gap-8 text-term-caption-1 font-medium text-term-text-foot">
           <button
             type="button"
-            disabled={busy}
-            onClick={() => void openAllowlist()}
-            className="cursor-pointer rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-10 py-6 text-term-caption-1 font-medium text-term-text-body hover:text-term-title-1 disabled:opacity-50"
+            aria-label={t(`${key}.prevPage`)}
+            disabled={currentPage <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            className="flex h-24 w-24 cursor-pointer items-center justify-center rounded-term-element hover:bg-term-card-bg-small hover:text-term-title-1 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {t(`${key}.allowlistMatch`)}
+            ‹
           </button>
-          <div className="flex items-center gap-8">
-            <button
-              type="button"
-              aria-label={t(`${key}.prevPage`)}
-              disabled={currentPage <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="flex h-24 w-24 cursor-pointer items-center justify-center rounded-term-element hover:bg-term-card-bg-small hover:text-term-title-1 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              ‹
-            </button>
-            <span className="min-w-[40px] text-center text-term-text-body">
-              {currentPage} / {totalPages}
-            </span>
-            <button
-              type="button"
-              aria-label={t(`${key}.nextPage`)}
-              disabled={currentPage >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="flex h-24 w-24 cursor-pointer items-center justify-center rounded-term-element hover:bg-term-card-bg-small hover:text-term-title-1 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              ›
-            </button>
-          </div>
+          <span className="min-w-[40px] text-center text-term-text-body">
+            {currentPage} / {totalPages}
+          </span>
+          <button
+            type="button"
+            aria-label={t(`${key}.nextPage`)}
+            disabled={currentPage >= totalPages}
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            className="flex h-24 w-24 cursor-pointer items-center justify-center rounded-term-element hover:bg-term-card-bg-small hover:text-term-title-1 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            ›
+          </button>
         </div>
       </header>
 
@@ -700,19 +673,6 @@ const RequestBrowser = ({ search }: { search: string }) => {
         <div className="border-t border-solid border-term-line px-16 py-60 text-center text-term-text-foot">
           {t(`${key}.${requests.length ? 'empty' : 'noRequests'}`)}
         </div>
-      )}
-      {allowlistConfig && (
-        <AllowlistDrawer
-          open={allowlistOpen}
-          onClose={() => setAllowlistOpen(false)}
-          config={allowlistConfig}
-          busy={busy}
-          onSave={async (next) => {
-            const updated = await wallet.updateTerminalSigningAllowlist(next);
-            setAllowlistConfig(updated);
-            setRefresh((n) => n + 1);
-          }}
-        />
       )}
     </section>
   );
