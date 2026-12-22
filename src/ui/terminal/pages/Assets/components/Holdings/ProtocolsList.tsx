@@ -206,7 +206,7 @@ export const ProtocolsList = memo(
               </div>
 
               {/* Position rows */}
-              <ul className="m-0 flex list-none flex-col gap-4 border-t border-solid border-term-line pt-8 pl-0">
+              <ul className="m-0 flex list-none flex-col gap-4 pt-4 pl-0">
                 {project._portfolios.map((portfolio, idx) => {
                   const posValue = hiddenBalance
                     ? '****'

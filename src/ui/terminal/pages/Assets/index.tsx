@@ -27,11 +27,19 @@ const AssetsPage = () => {
   const [networkOpen, setNetworkOpen] = useState(false);
   const [selectedTx, setSelectedTx] = useState<TxHistoryItemRow | null>(null);
 
-  const { setIsFilterScam, manualCheckHistory, manualFullRefresh } = ctrl;
+  const {
+    setIsFilterScam,
+    setSelectedChainEnum,
+    manualCheckHistory,
+    manualFullRefresh,
+  } = ctrl;
   const handleOpenReceive = useCallback(() => setReceiveOpen(true), []);
   const handleCloseReceive = useCallback(() => setReceiveOpen(false), []);
   const handleOpenNetwork = useCallback(() => setNetworkOpen(true), []);
   const handleCloseNetwork = useCallback(() => setNetworkOpen(false), []);
+  const handleClearChain = useCallback(() => setSelectedChainEnum(undefined), [
+    setSelectedChainEnum,
+  ]);
   const handleCloseTxDetail = useCallback(() => setSelectedTx(null), []);
   const handleToggleFilterScam = useCallback(
     () => setIsFilterScam((prev) => !prev),
@@ -113,6 +121,7 @@ const AssetsPage = () => {
             onChangeTab={ctrl.setHoldingTab}
             onSelectToken={ctrl.selectToken}
             onOpenNetworkDialog={handleOpenNetwork}
+            onClearChain={handleClearChain}
             onRefreshProtocol={ctrl.refreshSingleProtocol}
           />
 
@@ -151,6 +160,7 @@ const AssetsPage = () => {
             onChangeTab={ctrl.setHoldingTab}
             onSelectToken={ctrl.selectToken}
             onOpenNetworkDialog={handleOpenNetwork}
+            onClearChain={handleClearChain}
             onRefreshProtocol={ctrl.refreshSingleProtocol}
           />
 

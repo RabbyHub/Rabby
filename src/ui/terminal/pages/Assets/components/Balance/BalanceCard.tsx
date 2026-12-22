@@ -26,36 +26,36 @@ const EyeIcon = ({ hidden }: { hidden: boolean }) => (
 );
 
 const QrIcon = () => (
-  <svg viewBox="0 0 16 16" fill="none" className="h-14 w-14" aria-hidden="true">
+  <svg viewBox="0 0 18 18" fill="none" className="h-18 w-18" aria-hidden="true">
     <rect
-      x="2"
-      y="2"
-      width="4.5"
-      height="4.5"
-      rx="0.8"
+      x="2.5"
+      y="2.5"
+      width="5"
+      height="5"
+      rx="0.9"
       stroke="currentColor"
-      strokeWidth="1.3"
+      strokeWidth="1.35"
     />
     <rect
-      x="9.5"
-      y="2"
-      width="4.5"
-      height="4.5"
-      rx="0.8"
+      x="10.5"
+      y="2.5"
+      width="5"
+      height="5"
+      rx="0.9"
       stroke="currentColor"
-      strokeWidth="1.3"
+      strokeWidth="1.35"
     />
     <rect
-      x="2"
-      y="9.5"
-      width="4.5"
-      height="4.5"
-      rx="0.8"
+      x="2.5"
+      y="10.5"
+      width="5"
+      height="5"
+      rx="0.9"
       stroke="currentColor"
-      strokeWidth="1.3"
+      strokeWidth="1.35"
     />
     <path
-      d="M9.5 9.5H11.5V11.5H9.5V9.5ZM12.5 12.5H14V14H12.5V12.5ZM12.5 9.5H14V11H12.5V9.5ZM9.5 12.5H11V14H9.5V12.5Z"
+      d="M10.5 10.5H12.7V12.7H10.5V10.5ZM13.8 13.8H15.5V15.5H13.8V13.8ZM13.8 10.5H15.5V12.2H13.8V10.5ZM10.5 13.8H12.2V15.5H10.5V13.8Z"
       fill="currentColor"
     />
   </svg>
@@ -107,7 +107,7 @@ export const BalanceCard = memo(
       >
         <div className="flex items-start justify-between gap-12">
           <div className="min-w-0">
-            <div className="flex items-center gap-6 text-term-caption-2 text-term-text-foot">
+            <div className="flex items-center gap-6 text-term-body-14 font-bold text-term-text-foot">
               <span>{t('page.terminal.assets.totalBalance')}</span>
               <button
                 type="button"
@@ -124,15 +124,15 @@ export const BalanceCard = memo(
               </button>
             </div>
 
-            <div className="mt-4 flex items-center gap-10">
-              <strong className="truncate text-term-data-28 font-bold text-term-title-1 tabular-nums">
+            <div className="mt-4 flex items-center gap-12">
+              <strong className="truncate text-term-title-24 font-bold text-term-title-1 tabular-nums">
                 {displayAmount}
               </strong>
               <button
                 type="button"
                 aria-haspopup="dialog"
                 onClick={onOpenReceive}
-                className="inline-flex h-[28px] shrink-0 items-center gap-6 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-8 text-term-caption-1 font-medium text-term-text-body hover:border-term-brand-disable hover:text-term-title-1"
+                className="inline-flex h-[28px] shrink-0 items-center gap-4 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small px-8 text-term-body-14 font-medium text-term-text-body transition-colors hover:border-term-line-card-sm hover:text-term-title-1"
               >
                 <QrIcon />
                 <span>{t('page.terminal.assets.receive')}</span>
@@ -141,12 +141,12 @@ export const BalanceCard = memo(
           </div>
 
           <div className="shrink-0 text-right">
-            <div className="text-term-caption-1 text-term-text-foot">
+            <div className="text-term-caption-1 font-normal text-term-text-foot">
               {t('page.terminal.assets.assetChange24h')}
             </div>
             <strong
               className={cn(
-                'mt-4 block text-term-title-20 font-bold tabular-nums',
+                'mt-4 block text-term-subtitle-17 font-bold tabular-nums',
                 hiddenBalance || !hasCurve
                   ? 'text-term-text-foot'
                   : chartData.isLoss

@@ -193,12 +193,12 @@ export const HistoryCard = memo(
         className={cn(
           'flex min-h-0 min-w-0 flex-col p-16',
           embedded
-            ? 'border-0 border-l border-solid border-term-line bg-transparent'
+            ? 'border-0 border-l border-solid border-term-line-card-lg bg-transparent'
             : 'rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large',
           className
         )}
       >
-        <div className="mb-12 flex shrink-0 items-center justify-between gap-8">
+        <div className="mb-4 flex h-[36px] shrink-0 items-center justify-between gap-8 px-12">
           <h2 className="m-0 truncate text-term-body-14 font-bold text-term-title-1">
             {isRelated
               ? t('page.terminal.assets.relatedHistory')
@@ -214,13 +214,13 @@ export const HistoryCard = memo(
               <RcIconCloseCC className="h-14 w-14" />
             </button>
           ) : (
-            <div className="flex shrink-0 items-center gap-6 text-term-caption-1 text-term-text-foot tabular-nums">
+            <div className="flex shrink-0 items-center gap-4 text-term-body-14 font-normal text-term-text-foot tabular-nums">
               <button
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 aria-label="Previous page"
-                className="grid h-24 w-24 place-items-center rounded-term-element border-0 bg-transparent text-term-text-body hover:bg-term-card-bg-small disabled:cursor-not-allowed disabled:opacity-35"
+                className="grid h-24 w-24 place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1 disabled:cursor-not-allowed disabled:opacity-35"
               >
                 ‹
               </button>
@@ -232,7 +232,7 @@ export const HistoryCard = memo(
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 aria-label="Next page"
-                className="grid h-24 w-24 place-items-center rounded-term-element border-0 bg-transparent text-term-text-body hover:bg-term-card-bg-small disabled:cursor-not-allowed disabled:opacity-35"
+                className="grid h-24 w-24 place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1 disabled:cursor-not-allowed disabled:opacity-35"
               >
                 ›
               </button>
@@ -257,13 +257,13 @@ export const HistoryCard = memo(
                 : t('page.terminal.assets.noHistory')}
             </div>
           ) : (
-            <div className="flex flex-col gap-12">
+            <div className="flex flex-col gap-8">
               {dayGroups.map((group) => (
-                <div key={group.label} className="flex flex-col gap-4">
-                  <h3 className="m-0 px-4 text-term-caption-1 font-medium text-term-text-foot">
+                <div key={group.label} className="flex flex-col gap-2">
+                  <h3 className="m-0 px-12 py-4 text-term-caption-2 font-medium text-term-text-sec">
                     {group.label}
                   </h3>
-                  <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                  <ul className="m-0 flex list-none flex-col gap-4 p-0">
                     {group.items.map((tx) => {
                       const chain = findChainByServerID(tx.chain);
                       const isFailed = tx.tx?.status === 0;
@@ -298,26 +298,26 @@ export const HistoryCard = memo(
                             type="button"
                             onClick={() => onSelectTx(tx)}
                             className={cn(
-                              'flex min-h-[52px] w-full items-center justify-between gap-10 rounded-term-element border border-solid px-12 py-8 text-left transition-colors',
+                              'flex h-[52px] w-full items-center justify-between gap-10 rounded-term-element border border-solid px-12 py-4 text-left transition-colors',
                               triggered
                                 ? 'border-term-green-disable bg-term-green-bg-1 hover:bg-term-green-bg-2'
                                 : 'border-transparent bg-transparent hover:bg-term-card-bg-large'
                             )}
                           >
-                            <div className="flex min-w-0 items-center gap-10">
-                              <div className="relative grid h-32 w-32 shrink-0 place-items-center rounded-term-element bg-term-card-bg-small text-term-text-body">
+                            <div className="flex min-w-0 items-center gap-12">
+                              <div className="relative grid h-32 w-32 shrink-0 place-items-center rounded-[11px] bg-term-brand-2 text-term-brand-default">
                                 <ActionGlyph cateId={tx.cate_id} />
                                 {chain?.logo ? (
                                   <img
                                     src={chain.logo}
                                     alt={chain.name}
-                                    className="absolute -top-[3px] -right-[3px] h-14 w-14 rounded-full border border-solid border-term-bg-1 bg-term-bg-1 object-contain"
+                                    className="absolute right-0 bottom-0 h-12 w-12 rounded-full border border-solid border-term-bg-1 bg-term-bg-1 object-contain"
                                   />
                                 ) : null}
                               </div>
                               <div className="min-w-0">
                                 <div className="flex items-center gap-6">
-                                  <span className="truncate text-term-caption-2 font-bold text-term-title-1">
+                                  <span className="truncate text-term-body-14 font-bold text-term-text-body">
                                     {getActionTitle(tx)}
                                   </span>
                                   {isFailed ? (
@@ -326,7 +326,7 @@ export const HistoryCard = memo(
                                     </span>
                                   ) : null}
                                 </div>
-                                <div className="truncate text-term-caption-1 text-term-text-foot">
+                                <div className="truncate text-term-caption-1 font-normal text-term-text-foot">
                                   {getActionSubtitle(tx)}
                                 </div>
                               </div>
@@ -334,20 +334,20 @@ export const HistoryCard = memo(
 
                             <div className="shrink-0 text-right tabular-nums">
                               {hiddenBalance ? (
-                                <span className="text-term-caption-2 text-term-text-foot">
+                                <span className="text-term-body-14 text-term-text-foot">
                                   ****
                                 </span>
                               ) : primaryRecv && primarySend ? (
                                 <>
-                                  <div className="text-term-caption-2 font-medium text-term-green-default">
-                                    +
+                                  <div className="text-term-body-14 font-bold text-term-green-default">
+                                    +{' '}
                                     {formatTokenAmount(
                                       Math.abs(primaryRecv.amount)
                                     )}{' '}
                                     {recvSym}
                                   </div>
-                                  <div className="text-term-caption-1 text-term-text-foot">
-                                    -
+                                  <div className="text-term-caption-1 font-medium text-term-text-foot">
+                                    -{' '}
                                     {formatTokenAmount(
                                       Math.abs(primarySend.amount)
                                     )}{' '}
@@ -356,30 +356,30 @@ export const HistoryCard = memo(
                                 </>
                               ) : primaryRecv ? (
                                 <>
-                                  <div className="text-term-caption-2 font-medium text-term-green-default">
-                                    +
+                                  <div className="text-term-body-14 font-bold text-term-green-default">
+                                    +{' '}
                                     {formatTokenAmount(
                                       Math.abs(primaryRecv.amount)
                                     )}{' '}
                                     {recvSym}
                                   </div>
                                   {Number.isFinite(recvUsd) && recvUsd > 0 ? (
-                                    <div className="text-term-caption-1 text-term-text-foot">
+                                    <div className="text-term-caption-1 font-medium text-term-text-foot">
                                       ≈ {formatUsdValue(recvUsd)}
                                     </div>
                                   ) : null}
                                 </>
                               ) : primarySend ? (
                                 <>
-                                  <div className="text-term-caption-2 font-medium text-term-text-body">
-                                    -
+                                  <div className="text-term-body-14 font-bold text-term-text-body">
+                                    -{' '}
                                     {formatTokenAmount(
                                       Math.abs(primarySend.amount)
                                     )}{' '}
                                     {sendSym}
                                   </div>
                                   {Number.isFinite(sendUsd) && sendUsd > 0 ? (
-                                    <div className="text-term-caption-1 text-term-text-foot">
+                                    <div className="text-term-caption-1 font-medium text-term-text-foot">
                                       ≈ {formatUsdValue(sendUsd)}
                                     </div>
                                   ) : null}

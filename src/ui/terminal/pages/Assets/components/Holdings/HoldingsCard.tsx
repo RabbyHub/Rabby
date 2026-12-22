@@ -1,5 +1,6 @@
 import React, { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RcIconCloseCC } from 'ui/assets/terminal';
 import IconChevron from 'ui/assets/terminal/nav-chevron.svg';
 import type { Chain } from '@/types/chain';
 import { cn } from '@/ui/utils/cn';
@@ -29,6 +30,7 @@ export const HoldingsCard = memo(
     onChangeTab,
     onSelectToken,
     onOpenNetworkDialog,
+    onClearChain,
     onRefreshProtocol,
   }: {
     className?: string;
@@ -48,6 +50,7 @@ export const HoldingsCard = memo(
     onChangeTab: (tab: HoldingTab) => void;
     onSelectToken?: (token: AbstractPortfolioToken) => void;
     onOpenNetworkDialog: () => void;
+    onClearChain: () => void;
     onRefreshProtocol: (protocolId: string) => Promise<void>;
   }) => {
     const { t } = useTranslation();
@@ -77,7 +80,7 @@ export const HoldingsCard = memo(
         className={cn(
           'flex min-h-0 min-w-0 flex-col p-16',
           embedded
-            ? 'border-0 border-r border-solid border-term-line bg-transparent'
+            ? 'border-0 border-r border-solid border-term-line-card-lg bg-transparent'
             : 'rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large',
           className
         )}
@@ -118,20 +121,46 @@ export const HoldingsCard = memo(
             </button>
           </div>
 
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            onClick={onOpenNetworkDialog}
-            className="inline-flex h-[40px] min-w-0 items-center gap-6 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input px-8 py-6 text-term-body-14 font-normal hover:border-term-brand-disable"
-          >
-            {selectedChain ? (
-              <img
-                src={selectedChain.logo}
-                alt={selectedChain.name}
-                className="h-18 w-18 shrink-0 rounded-full object-contain"
-              />
-            ) : (
-              <span className="flex shrink-0 items-center -space-x-[6px]">
+          {selectedChain ? (
+            <div className="inline-flex h-[30px] min-w-0 items-center overflow-hidden rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small transition-colors hover:border-term-line-card-sm">
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={onOpenNetworkDialog}
+                className="inline-flex h-full min-w-0 cursor-pointer items-center gap-6 border-0 bg-transparent pr-4 pl-8 text-term-body-14 font-medium text-term-text-body transition-colors hover:text-term-title-1"
+              >
+                <img
+                  src={selectedChain.logo}
+                  alt={selectedChain.name}
+                  className="h-18 w-18 shrink-0 rounded-full object-contain"
+                />
+                <span
+                  className={cn(
+                    'min-w-0 truncate',
+                    compact ? 'max-w-[72px]' : 'max-w-[110px]'
+                  )}
+                >
+                  {selectedChain.name}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={onClearChain}
+                aria-label={t('global.Clear')}
+                title={t('global.Clear')}
+                className="mr-4 grid h-20 w-20 shrink-0 cursor-pointer place-items-center rounded-[5px] border-0 bg-transparent text-term-text-foot transition-colors hover:bg-term-card-bg-large hover:text-term-title-1"
+              >
+                <RcIconCloseCC className="h-12 w-12" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={onOpenNetworkDialog}
+              className="inline-flex h-[30px] min-w-0 cursor-pointer items-center gap-6 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small px-8 text-term-body-14 font-medium transition-colors hover:border-term-line-card-sm"
+            >
+              <span className="flex shrink-0 items-center -space-x-[2px]">
                 {topChainLogos.map((chain) => (
                   <img
                     key={chain.serverId}
@@ -141,23 +170,17 @@ export const HoldingsCard = memo(
                   />
                 ))}
               </span>
-            )}
-            <span
-              className={cn(
-                'min-w-0 truncate',
-                compact ? 'max-w-[72px]' : 'max-w-[110px]',
-                selectedChain ? 'text-term-title-1' : 'text-[#6A7587]'
-              )}
-            >
-              {selectedChain?.name || t('page.terminal.assets.allChains')}
-            </span>
-            <img
-              src={IconChevron}
-              alt=""
-              className="h-12 w-12 shrink-0 opacity-70"
-              aria-hidden="true"
-            />
-          </button>
+              <span className="min-w-0 truncate text-[#6A7587]">
+                {t('page.terminal.assets.allChains')}
+              </span>
+              <img
+                src={IconChevron}
+                alt=""
+                className="h-12 w-12 shrink-0 rotate-90 opacity-70"
+                aria-hidden="true"
+              />
+            </button>
+          )}
         </div>
 
         {/* Scrollable list container */}
