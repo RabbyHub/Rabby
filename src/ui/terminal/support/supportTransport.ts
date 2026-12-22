@@ -1,4 +1,4 @@
-import { mockSupportTransport } from './mockSupportTransport';
+import { mockSupportTransport } from '../mocks';
 
 /** What the team asks the user to attach, and the answer once given. */
 export type SupportAsk = {

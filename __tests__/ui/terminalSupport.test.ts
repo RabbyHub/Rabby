@@ -1,6 +1,6 @@
+import { mockSupportTransport } from '@/ui/terminal/mocks';
 import { clientFeedbackTransport } from '@/ui/terminal/support/clientFeedbackTransport';
 import { layoutDock } from '@/ui/terminal/support/dockPlace';
-import { mockSupportTransport } from '@/ui/terminal/support/mockSupportTransport';
 import { looksLikeSecret } from '@/ui/terminal/support/secret';
 import { sendSupportMessage } from '@/ui/terminal/support/supportQueries';
 import { readSupportDeviceId } from '@/ui/terminal/support/supportSession';

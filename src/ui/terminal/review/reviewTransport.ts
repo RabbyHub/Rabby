@@ -1,5 +1,5 @@
 import type { TerminalSigningRequestView as RequestView } from '@/background/service/terminalSigning';
-import { mockReviewTransport } from './mockReviewTransport';
+import { mockReviewTransport } from '../mocks';
 
 /**
  * All the review is told about a signing request: what the wallet already

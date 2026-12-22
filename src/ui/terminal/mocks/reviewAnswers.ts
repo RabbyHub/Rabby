@@ -1,13 +1,15 @@
 import i18n from 'i18next';
-import type { ReviewSnapshot, ReviewTransport } from './reviewTransport';
+import type {
+  ReviewSnapshot,
+  ReviewTransport,
+} from '../review/reviewTransport';
+import { isZh, later, say } from './shared';
+import type { Text } from './shared';
 
 // A stand-in for the review service, to try the conversation before a real
-// one exists. It answers in this tab and sends nothing anywhere. All it says
-// restates the request and the wallet's own policy check: it never judges a
-// request safe. Its texts are written here, in two languages, and are no
-// part of the product's translations.
+// one exists. All it says restates the request and the wallet's own policy
+// check: it never judges a request safe.
 
-type Text = { en: string; zh: string };
 type Topic = 'what' | 'risk' | 'check' | 'outcome';
 
 const ANSWER_DELAY_MS = 700;
@@ -35,10 +37,6 @@ const KEYWORDS: [Topic, RegExp][] = [
   ['outcome', /happen|status|result|outcome|怎样|状态|结果/i],
   ['what', /what|sign|mean|签什么|内容|是什么|意思/i],
 ];
-
-const isZh = (language: string) => /^zh/i.test(language);
-const say = (text: Text, language: string) =>
-  isZh(language) ? text.zh : text.en;
 
 const walletWord = (
   group: 'risk' | 'policy' | 'reason' | 'status',
@@ -147,15 +145,6 @@ const topicOf = (question: string): Topic | undefined => {
   return suggested ?? KEYWORDS.find(([, words]) => words.test(asked))?.[0];
 };
 
-const later = <T>(answer: () => T, signal?: AbortSignal) =>
-  new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => resolve(answer()), ANSWER_DELAY_MS);
-    signal?.addEventListener('abort', () => {
-      clearTimeout(timer);
-      reject(new Error('Aborted'));
-    });
-  });
-
 export const mockReviewTransport: ReviewTransport = {
   open: ({ snapshot, language, signal }) =>
     later(
@@ -167,6 +156,7 @@ export const mockReviewTransport: ReviewTransport = {
           isPending(snapshot) ? 'check' : 'outcome',
         ] as const).map((topic) => say(QUESTIONS[topic], language)),
       }),
+      ANSWER_DELAY_MS,
       signal
     ),
 
@@ -183,7 +173,7 @@ export const mockReviewTransport: ReviewTransport = {
         },
         language
       )}\n${what(snapshot, language)}`;
-    }),
+    }, ANSWER_DELAY_MS),
 
   notice: (language) => say(NOTICE, language),
 };

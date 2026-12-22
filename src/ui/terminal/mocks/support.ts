@@ -1,12 +1,14 @@
 import i18n from 'i18next';
-import type { SupportMessage, SupportTransport } from './supportTransport';
+import type {
+  SupportMessage,
+  SupportTransport,
+} from '../support/supportTransport';
+import { say as sayIn } from './shared';
+import type { Text } from './shared';
 
 // A stand-in for the team, to try the conversation before the real service
-// is connected. It answers by itself, keeps the conversation in this tab's
-// memory and sends nothing anywhere. Its texts are written here, in two
-// languages, and are no part of the product's translations.
-
-type Text = { en: string; zh: string };
+// is connected. It answers by itself and keeps the conversation in this
+// tab's memory.
 
 const REPLY_DELAY_MS = 900;
 
@@ -47,8 +49,7 @@ const ASKS: Record<string, Text> = {
   },
 };
 
-const say = (text: Text, language = i18n.language) =>
-  /^zh/i.test(language || '') ? text.zh : text.en;
+const say = (text: Text) => sayIn(text, i18n.language || 'en');
 
 type Conversation = {
   /** The oldest first. */
@@ -149,5 +150,5 @@ export const mockSupportTransport: SupportTransport = {
     };
   },
 
-  notice: (language) => say(NOTICE, language),
+  notice: (language) => sayIn(NOTICE, language || 'en'),
 };
