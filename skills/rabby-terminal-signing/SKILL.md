@@ -107,10 +107,10 @@ Make allowlist edits as pure data in `DEFAULT_TERMINAL_ALLOWLIST` in `allowlist.
 - [ ] Verify that a match cannot relax `deny`, `unavailable` or mandatory Agent review. For external DApps, treat `eligible` as a policy classification only (never silent consent); for registered internal modules, binary silent execution requires passing all `moduleRegistry.ts` constraints (`eligible` + `riskLevel: 'none'` + `matched`).
 - [ ] Prove old references and handoff tokens fail after the change. Run the focused tests and typecheck above.
 
-## Development authorization
+## Real-wallet integration gate (active)
 
-During the current development phase, the user has authorized implementation, debugging and testing of the Terminal Signing pipeline. Proceed without asking again for each signing, hardware, Gas payment or broadcast integration, terminal approval handoff, or terminal receipt change in `rpcFlow.ts` / `signedReceiptVault.ts`. This replaces the per-change sign-off rule as of 2026-12-22.
+> **Status (2026-12-21, re-enabled after V1 core completion)**: Pause and obtain explicit user sign-off (`@jinming0618`) before wiring any new real signing transport (such as live hardware device transports), modifying `rpcFlow.ts` / `signedReceiptVault.ts` receipt consumption, or expanding legacy approval handoff paths.
 
-Keep changes isolated to the terminal and its existing integration boundaries. Refer exceptions to the isolation rule back to the user. This development authorization does not grant runtime wallet consent, permission to sign with user funds or broadcast live transactions, or permission to release to production. Outside the development phase, obtain explicit approval for new live transports, handoff paths and receipt handling changes.
+Ask before introducing a new live broadcast route, changing approval ownership or crossing the terminal isolation boundary. Reuse explicit approval already given for the same scope in the current session. Routine UI work, debugging, tests and registered module integrations within existing boundaries can proceed without another prompt. Keep wallet security invariants mandatory.
 
 Keep synthetic fixtures and tests strictly on `dryRun` (never route synthetic fixtures to real keys or RPC broadcast). Keep key management outside the terminal. Never read raw private keys, silently route failures to legacy signing or clear another window's approvals. Every wallet security invariant remains strictly enforced.
