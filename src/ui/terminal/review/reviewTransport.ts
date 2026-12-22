@@ -102,8 +102,6 @@ export type ReviewAnswer = {
  */
 export interface ReviewTransport {
   ask(params: ReviewAsk): Promise<ReviewAnswer>;
-  /** Set by a stand-in for the real service, and shown under its answers. */
-  notice?(language: string): string;
 }
 
 // There is no review service yet. A stand-in answers in development builds

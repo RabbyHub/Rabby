@@ -30,11 +30,6 @@ const signInHost = ({ scenario, summary }: ReviewSnapshot) =>
 
 const ANSWER_DELAY_MS = 700;
 
-const NOTICE: Text = {
-  en: 'Demo answers: made in this tab, without any AI.',
-  zh: '演示回答：在当前标签页生成，没有使用 AI。',
-};
-
 /** Topics that make sense for any request. */
 const GENERAL: Topic[] = ['fee', 'worst', 'domain', 'funds', 'status', 'check'];
 
@@ -469,6 +464,4 @@ export const mockReviewTransport: ReviewTransport = {
         covers,
       };
     }, ANSWER_DELAY_MS),
-
-  notice: (language) => say(NOTICE, language),
 };

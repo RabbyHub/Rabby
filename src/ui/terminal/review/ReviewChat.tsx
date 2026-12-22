@@ -13,12 +13,7 @@ import {
 import type { ParsedSigningState } from '../pages/Security/Signatures/actions/useParsedSigningAction';
 import { adviceOf, policyCheck, reviewChecks } from './reviewChecks';
 import type { ReviewCheck } from './reviewChecks';
-import {
-  askReview,
-  canAskReview,
-  reviewLanguage,
-  reviewNotice,
-} from './reviewQueries';
+import { askReview, canAskReview, reviewLanguage } from './reviewQueries';
 import { nextQuestions, reviewScenarioOf } from './reviewQuestions';
 import type { ReviewQuestion } from './reviewQuestions';
 import { toReviewSnapshot } from './reviewTransport';
@@ -98,7 +93,6 @@ type ReviewProps = {
 const Thread = ({ request, parsed }: ReviewProps) => {
   const { t } = useTranslation();
   const language = reviewLanguage();
-  const notice = reviewNotice(language);
   const { result, retry: retryChecks } = useReviewChecks(
     request,
     parsed,
@@ -337,9 +331,7 @@ const Thread = ({ request, parsed }: ReviewProps) => {
               busy={busy}
               maxLength={MAX_QUESTION_LENGTH}
             />
-            <p className={cn(noteClassName, 'm-0')}>
-              {t(`${key}.disclaimer`)} {notice}
-            </p>
+            <p className={cn(noteClassName, 'm-0')}>{t(`${key}.disclaimer`)}</p>
           </>
         ) : (
           <p className={cn(noteClassName, 'm-0 text-center')}>
