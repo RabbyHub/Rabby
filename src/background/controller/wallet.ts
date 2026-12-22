@@ -46,6 +46,7 @@ import {
   validateTerminalAllowlistConfig,
 } from 'background/service/terminalSigning/allowlistStore';
 import { getTerminalDisplayPayload } from 'background/service/terminalSigning/displayPayloadStore';
+import { internalSigningBridge } from 'background/service/terminalSigning/internalSigningBridge';
 import {
   findPopupSignedEntry,
   mergeTerminalAndPopupRequests,
@@ -6068,32 +6069,45 @@ export class WalletController extends BaseController {
     account: Account,
     options?: {
       closeWindowBeforeSign?: boolean;
+      useTerminalSigning?: boolean;
     }
   ): Promise<{
     signature: string;
     success: boolean;
     result?: any;
   }> {
-    const { closeWindowBeforeSign = true } = options || {};
+    const { closeWindowBeforeSign = true, useTerminalSigning = false } =
+      options || {};
     const { text: rawText } = await wallet.openapi.getGasAccountSignText(
       account.address
     );
     const text = assertGasAccountSignText(rawText, account.address);
 
-    if (closeWindowBeforeSign) {
+    const routeThroughTerminal =
+      useTerminalSigning &&
+      internalSigningBridge.canUseInternalTerminalSigning(account);
+
+    if (closeWindowBeforeSign && !routeThroughTerminal) {
       eventBus.emit(EVENTS.broadcastToUI, {
         method: EVENTS.GAS_ACCOUNT.CLOSE_WINDOW,
       });
     }
-    const signature = await this.sendRequest<string>(
-      {
-        method: 'personal_sign',
-        params: [text, account.address],
-      },
-      {
-        account,
-      }
-    );
+    const signature = routeThroughTerminal
+      ? await internalSigningBridge.requestInternalPersonalSign({
+          moduleOrigin: 'rabby://terminal/gas-account',
+          account,
+          chainId: 1,
+          message: text,
+        })
+      : await this.sendRequest<string>(
+          {
+            method: 'personal_sign',
+            params: [text, account.address],
+          },
+          {
+            account,
+          }
+        );
 
     if (!signature) {
       return { signature: '', success: false };
@@ -6117,6 +6131,7 @@ export class WalletController extends BaseController {
     options?: {
       closeWindowBeforeSign?: boolean;
       expectedGasAccountId?: string | null;
+      useTerminalSigning?: boolean;
     }
   ) => {
     const currentSession = this.getGasAccountSig();
@@ -6198,8 +6213,15 @@ export class WalletController extends BaseController {
     });
   };
 
-  signGasAccount = async (account: Account, isClaimGift: boolean = false) => {
-    const { signature, success } = await this.executeGasAccountLogin(account);
+  signGasAccount = async (
+    account: Account,
+    isClaimGift: boolean = false,
+    options?: { useTerminalSigning?: boolean }
+  ) => {
+    const { signature, success } = await this.executeGasAccountLogin(
+      account,
+      options
+    );
     if (!success || !signature) {
       return '';
     }
@@ -6222,6 +6244,7 @@ export class WalletController extends BaseController {
     tokenId,
     tokenAmount,
     scene = 'recharge',
+    useTerminalSigning = false,
   }: {
     account: Account;
     /** Omitted by legacy callers. null explicitly requests first-time login. */
@@ -6233,10 +6256,12 @@ export class WalletController extends BaseController {
     tokenId?: string;
     tokenAmount?: number;
     scene?: 'in_tx_flow' | 'recharge';
+    useTerminalSigning?: boolean;
   }) => {
     const gasAccountSession = await this.ensureGasAccountSession(account, {
       closeWindowBeforeSign: false,
       expectedGasAccountId,
+      useTerminalSigning,
     });
 
     if (depositType === 'direct') {
@@ -6246,6 +6271,12 @@ export class WalletController extends BaseController {
     }
 
     const hashes: string[] = [];
+    const routeThroughTerminal =
+      useTerminalSigning &&
+      internalSigningBridge.canUseInternalTerminalSigning(account);
+    const depositChainId = routeThroughTerminal
+      ? findChainByServerID(chainServerId)?.id
+      : undefined;
 
     for (const tx of txs) {
       if (expectedGasAccountId !== undefined) {
@@ -6260,21 +6291,30 @@ export class WalletController extends BaseController {
           throw new Error('GasAccount changed');
         }
       }
-      const hash = await this.sendRequest<string>(
-        {
-          method: 'eth_sendTransaction',
-          params: [tx],
-          $ctx: {
-            ga: {
-              category: 'GasAccount',
-              action: 'deposit',
-            },
-          },
-        },
-        {
-          account,
-        }
-      );
+      const txChainId = depositChainId ?? Number(tx.chainId);
+      const hash =
+        routeThroughTerminal && Number.isSafeInteger(txChainId) && txChainId > 0
+          ? await internalSigningBridge.requestInternalSendTransaction({
+              moduleOrigin: 'rabby://terminal/gas-account',
+              account,
+              chainId: txChainId,
+              tx,
+            })
+          : await this.sendRequest<string>(
+              {
+                method: 'eth_sendTransaction',
+                params: [tx],
+                $ctx: {
+                  ga: {
+                    category: 'GasAccount',
+                    action: 'deposit',
+                  },
+                },
+              },
+              {
+                account,
+              }
+            );
       hashes.push(hash);
     }
 

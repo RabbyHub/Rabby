@@ -21,6 +21,7 @@ export const DEFAULT_TERMINAL_ALLOWLIST: TerminalAllowlistConfig = {
     'rabby://terminal/perps',
     'rabby://terminal/trade',
     'rabby://terminal/deposit',
+    'rabby://terminal/gas-account',
   ],
   trustedDappOrigins: [
     'https://app.uniswap.org',

@@ -1,0 +1,188 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { useLocation } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import type { TerminalSigningRequestView } from '@/background/service/terminalSigning';
+import eventBus from '@/eventBus';
+import { useWalletStatusStore } from '@/ui/state/walletStatus';
+import { useWallet } from '@/ui/utils/WalletContext';
+import { cn } from '@/ui/utils/cn';
+import { TerminalDialog } from '../../../components/TerminalDialog';
+import { ParsedActionPanel } from './actions/ParsedActionPanel';
+
+const key = 'page.terminal.signatures';
+
+const formatShortAddress = (address: string) =>
+  address.length > 12 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address;
+
+function findActiveInternalRequest(
+  list: TerminalSigningRequestView[]
+): TerminalSigningRequestView | undefined {
+  return list.find(
+    (item) =>
+      item.scope === 'internal' &&
+      item.status === 'awaitingApproval' &&
+      item.activeApproval?.approvalComponent === 'TerminalReview'
+  );
+}
+
+/**
+ * In-place review modal for internal terminal signing requests (e.g. Gas Account,
+ * future Trade / Perps / Approvals). Keeps the calling page mounted so multi-step
+ * flows and post-sign callbacks continue cleanly after user confirmation.
+ */
+export function InternalSigningDialog() {
+  const wallet = useWallet();
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const unlocked = useWalletStatusStore((s) => s.isBooted && s.isUnlocked);
+  const [request, setRequest] = useState<TerminalSigningRequestView>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+
+  const onSignaturesPage = pathname === '/security/signatures';
+
+  const sync = useCallback(async () => {
+    if (!unlocked || onSignaturesPage) {
+      setRequest(undefined);
+      return;
+    }
+    try {
+      const list = await wallet.getTerminalSigningRequests();
+      const next = findActiveInternalRequest(list);
+      setRequest((prev) => {
+        if (
+          prev?.activeApproval?.approvalId !== next?.activeApproval?.approvalId
+        ) {
+          setError(false);
+        }
+        return next;
+      });
+    } catch {
+      setRequest(undefined);
+    }
+  }, [unlocked, onSignaturesPage, wallet]);
+
+  useEffect(() => {
+    void sync();
+    if (!unlocked || onSignaturesPage) return;
+    const onUpdated = () => {
+      void sync();
+    };
+    eventBus.addEventListener('terminalSigningUpdated', onUpdated);
+    return () =>
+      eventBus.removeEventListener('terminalSigningUpdated', onUpdated);
+  }, [sync, unlocked, onSignaturesPage]);
+
+  const decide = async (decision: 'confirm' | 'reject') => {
+    const ref = request?.activeApproval;
+    if (
+      busy ||
+      !request ||
+      request.status !== 'awaitingApproval' ||
+      ref?.approvalComponent !== 'TerminalReview'
+    ) {
+      return;
+    }
+    setBusy(true);
+    setError(false);
+    try {
+      const accepted = await wallet.decideTerminalSigningRequest(ref, decision);
+      if (!accepted) {
+        setError(true);
+      } else {
+        setRequest(undefined);
+      }
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+      void sync();
+    }
+  };
+
+  if (!request || !request.activeApproval || onSignaturesPage || !unlocked) {
+    return null;
+  }
+
+  return (
+    <TerminalDialog
+      title={request.summary.title}
+      className="w-[440px]"
+      onClose={() => {
+        if (!busy) void decide('reject');
+      }}
+    >
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className="flex min-h-0 flex-1 flex-col gap-12 overflow-y-auto p-16">
+          <div className="flex items-center justify-between gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-8">
+            <span className="truncate font-mono text-term-caption-2 font-medium text-term-title-1">
+              {request.origin}
+            </span>
+            <span className="shrink-0 text-term-caption-1 text-term-text-foot">
+              {t(`${key}.chain`)} {request.chainId}
+            </span>
+          </div>
+
+          <ParsedActionPanel key={request.requestId} request={request} />
+
+          {error && (
+            <p
+              role="alert"
+              className="text-term-caption-2 text-term-red-default"
+            >
+              {t(`${key}.decisionFailed`)}
+            </p>
+          )}
+        </div>
+
+        <footer className="flex shrink-0 flex-col gap-12 border-t border-solid border-term-line bg-term-card-bg-large p-16">
+          <div className="flex items-center justify-between gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-8 text-term-caption-2">
+            <span className="font-bold text-term-title-1">
+              {t(`${key}.${request.signerKind}`)}
+            </span>
+            <span
+              className="font-mono text-term-caption-1 text-term-text-foot"
+              title={request.accountRef}
+            >
+              {formatShortAddress(request.accountRef)}
+            </span>
+          </div>
+
+          {request.executionMode !== 'live' && (
+            <p className="text-term-caption-1 text-term-text-foot">
+              {t(
+                `${key}.${
+                  request.signerKind === 'hardware'
+                    ? 'hardwareUnavailable'
+                    : 'simulation'
+                }`
+              )}
+            </p>
+          )}
+
+          <div
+            key={request.activeApproval.approvalId}
+            className="grid grid-cols-2 gap-12"
+          >
+            {(['confirm', 'reject'] as const).map((decision) => (
+              <button
+                key={decision}
+                type="button"
+                disabled={busy}
+                onClick={() => void decide(decision)}
+                className={cn(
+                  'cursor-pointer rounded-term-element py-10 font-bold text-term-title-1 disabled:cursor-not-allowed',
+                  decision === 'confirm'
+                    ? 'bg-term-brand-default hover:bg-term-brand-4 disabled:bg-term-brand-disable disabled:text-term-title-1'
+                    : 'bg-term-card-bg-small hover:bg-term-card-bg-medium disabled:opacity-50'
+                )}
+              >
+                {t(`${key}.${decision}`)}
+              </button>
+            ))}
+          </div>
+        </footer>
+      </div>
+    </TerminalDialog>
+  );
+}

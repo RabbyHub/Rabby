@@ -81,12 +81,31 @@ export function validateTerminalAllowlistConfig(
   return configSchema.parse(value);
 }
 
+const LEGACY_DEFAULT_INTERNAL_MODULES = [
+  'rabby://terminal/perps',
+  'rabby://terminal/trade',
+  'rabby://terminal/deposit',
+] as const;
+
 export async function loadTerminalAllowlist(
   storage?: TerminalAllowlistStorage
 ): Promise<TerminalAllowlistConfig> {
   try {
     const items = await (storage ?? chrome.storage.local).get(STORAGE_KEY);
-    return validateTerminalAllowlistConfig(items[STORAGE_KEY]);
+    const config = validateTerminalAllowlistConfig(items[STORAGE_KEY]);
+    if (
+      config.internalModules.length ===
+        LEGACY_DEFAULT_INTERNAL_MODULES.length &&
+      LEGACY_DEFAULT_INTERNAL_MODULES.every((mod) =>
+        config.internalModules.includes(mod)
+      )
+    ) {
+      return {
+        ...config,
+        internalModules: [...DEFAULT_TERMINAL_ALLOWLIST.internalModules],
+      };
+    }
+    return config;
   } catch {
     return cloneTerminalAllowlist(DEFAULT_TERMINAL_ALLOWLIST);
   }
