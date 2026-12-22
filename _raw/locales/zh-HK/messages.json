@@ -4745,9 +4745,8 @@
         },
         "details": "網站詳情",
         "guardMode": "安全模式",
-        "signatures": "簽署請求",
+        "signatures": "簽署記錄",
         "signaturesPlaceholder": "此網站發出的簽署請求會在此顯示。",
-        "close": "關閉 {{name}}",
         "frameTitle": "{{name}} 網站",
         "siteSwitch": "{{name}} 的地址和網絡",
         "overview": {

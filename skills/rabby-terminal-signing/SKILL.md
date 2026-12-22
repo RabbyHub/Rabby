@@ -42,14 +42,14 @@ Track open V1/V2 work here and check items off as they land.
 
 **P0 — Launch / real-device blockers**
 - [ ] **Hardware wallet interaction UI + enable flag** (`popupHandoffBridge.ts` `hardwareExecutionEnabled = false`): build terminal USB connect/unlock guidance (Ledger / Trezor / OneKey / GridPlus / BitBox02 / ImKey) and QR scan modal (Keystone / NGRAVE), or hide the popup handoff banner for hardware accounts until ready.
-- [ ] **Pre-sign Gas UI for `eth_sendTransaction`**: display estimated gas fee and gas-limit / speed controls in the left signing card before Confirm.
+- [x] **Pre-sign Gas UI for `eth_sendTransaction`** (`TerminalGasSelector.tsx`, `Signatures/index.tsx`, `txExecutor.ts`, `service.ts`, `wallet.ts`): displays estimated USD & native gas cost, Slow / Normal / Fast / Custom speed selector, EIP-1559 priority fee & Gas Limit editing, insufficient-gas alert, and fail-closed `gasOverride` forwarding on Confirm.
 - [ ] **Right-column Security Review panel** (`Signatures/index.tsx`, `service.ts` `aiReview: placeholder`): integrate security-engine rule results and AI security review discussion (parallel teammate track).
 - [ ] **Manual QA — Physical hardware devices**: test real WebHID/USB permission prompts, locked device / closed ETH app recovery, QR scan round-trip, and physical reject on Ledger / Trezor / OneKey / Keystone before flipping `hardwareExecutionEnabled = true`.
 - [ ] **Manual QA — Live `eth_sendTransaction` broadcast smoke check**: broadcast a real small transaction on testnet/mainnet through Secure Terminal and verify gas buffer, `transactionHistoryService` pending entry, and DApp `txHash` receipt.
 
 **P1 — Reliability & UX polish**
 - [x] **MV3 Service Worker persistence** (`historyStore.ts`, `service.ts`, `displayPayloadStore.ts`, `src/background/index.ts`): persist settled non-fixture request history & display payloads in `chrome.storage.local` (100-entry cap, hydrated before `backgroundReadyGate.open()`) and sync signed text/typed-data entries to `signTextHistoryService`.
-- [ ] **Chain confirmation watcher** (`popupHandoffBridge.ts`): register broadcasted terminal transactions with `transactionWatchService.addTx` alongside `transactionHistoryService.addTx`.
+- [x] **Chain confirmation watcher** (`popupHandoffBridge.ts`, `internalSigningBridge.ts`): registers broadcasted terminal transactions with `transactionWatchService.addTx` alongside `transactionHistoryService.addTx`.
 - [ ] **External DApp allowlist visibility & fast-sign policy** (`AllowlistDrawer.tsx`, `policy.ts`): surface allowlist match status in the Security Review panel and design spend/rate limits before enabling zero-click `allowFastSign` for external DApps (internal closed-loop business modules already use binary `moduleRegistry.ts` allow/deny with `riskLevel: 'none'`).
 
 **P2 — Future scope expansion**

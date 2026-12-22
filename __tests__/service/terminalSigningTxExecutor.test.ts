@@ -2,6 +2,7 @@
 import { TransactionFactory } from '@ethereumjs/tx';
 import { bytesToHex } from '@ethereumjs/util';
 import {
+  buildTransaction,
   createKeyringTxExecutor,
   parseTerminalTx,
 } from '@/background/service/terminalSigning/txExecutor';
@@ -292,4 +293,93 @@ it('keeps a transaction fixture on dryRun even with a software executor', async 
   expect(resolvePayload).not.toHaveBeenCalled();
   expect(keyringService.getKeyringForAccount).not.toHaveBeenCalled();
   expect(rpc).not.toHaveBeenCalled();
+});
+
+it('applies validated EIP-1559 and legacy gasOverride in buildTransaction without altering tx intent', async () => {
+  const { record, resolveNetwork } = setup();
+  const tx1559 = await buildTransaction(record, resolveNetwork(), {
+    gasLimit: '0x30d40',
+    maxFeePerGas: '0x77359400',
+    maxPriorityFeePerGas: '0x3b9aca00',
+  });
+  expect(tx1559.type).toBe(2);
+  expect(tx1559.gasLimit).toBe(200_000n);
+  expect('maxFeePerGas' in tx1559 && tx1559.maxFeePerGas).toBe(2_000_000_000n);
+  expect('maxPriorityFeePerGas' in tx1559 && tx1559.maxPriorityFeePerGas).toBe(
+    1_000_000_000n
+  );
+
+  const txLegacyFallback = await buildTransaction(
+    record,
+    { ...resolveNetwork(), supports1559: false },
+    {
+      gasLimit: '0x186a0',
+      maxFeePerGas: '0xb2d05e00',
+      maxPriorityFeePerGas: '0x3b9aca00',
+    }
+  );
+  expect(txLegacyFallback.type).toBe(0);
+  expect(txLegacyFallback.gasLimit).toBe(100_000n);
+  expect('gasPrice' in txLegacyFallback && txLegacyFallback.gasPrice).toBe(
+    3_000_000_000n
+  );
+
+  await expect(
+    buildTransaction(record, resolveNetwork(), {
+      gasLimit: '0x100',
+    })
+  ).rejects.toThrow();
+  await expect(
+    buildTransaction(record, resolveNetwork(), {
+      maxFeePerGas: '0x3b9aca00',
+      maxPriorityFeePerGas: '0x77359400',
+    })
+  ).rejects.toThrow();
+  await expect(
+    buildTransaction(record, resolveNetwork(), {
+      gasPrice: '0x3b9aca00',
+      maxFeePerGas: '0x77359400',
+    })
+  ).rejects.toThrow();
+});
+
+it('fails closed in decideApproval on invalid or disallowed gasOverride without consuming approval', async () => {
+  const { executor, request } = setup();
+  const service = new TerminalSigningService(executor);
+  service.onSessionBoundary({
+    locked: false,
+    accountRef: request.accountRef,
+    chainId: 1,
+  });
+  const submitted = service.submitRequest({
+    origin,
+    scope: 'external',
+    accountRef: request.accountRef,
+    chainId: 1,
+    signerKind: 'software',
+    approvalComponent: 'TerminalReview',
+    signingKind: 'eth_sendTransaction',
+    payload: { chainId: 1, to, value: '0x0', data: '0x1234' },
+  });
+  const ref = submitted.activeApproval!;
+
+  // Invalid gas limit -> rejected before consuming approval
+  expect(
+    await service.decideApproval(ref, 'confirm', {
+      gasOverride: { gasLimit: '0x10' },
+    })
+  ).toBe(false);
+  expect(service.getRequest(submitted.requestId)?.status).toBe(
+    'awaitingApproval'
+  );
+
+  // gasOverride on reject -> rejected before consuming approval
+  expect(
+    await service.decideApproval(ref, 'reject', {
+      gasOverride: { gasLimit: '0x5208' },
+    })
+  ).toBe(false);
+  expect(service.getRequest(submitted.requestId)?.status).toBe(
+    'awaitingApproval'
+  );
 });

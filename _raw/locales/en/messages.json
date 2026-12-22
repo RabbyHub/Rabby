@@ -4758,9 +4758,8 @@
         },
         "details": "Website details",
         "guardMode": "Guard Mode",
-        "signatures": "Signature Requests",
+        "signatures": "Signature History",
         "signaturesPlaceholder": "Signature requests from this website will be listed here.",
-        "close": "Close {{name}}",
         "frameTitle": "{{name}} website",
         "siteSwitch": "{{name}}'s address and network",
         "overview": {

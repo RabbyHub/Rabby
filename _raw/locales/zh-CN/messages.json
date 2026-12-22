@@ -4745,9 +4745,8 @@
         },
         "details": "网站详情",
         "guardMode": "安全模式",
-        "signatures": "签名请求",
+        "signatures": "签名记录",
         "signaturesPlaceholder": "此网站发起的签名请求会显示在这里。",
-        "close": "关闭 {{name}}",
         "frameTitle": "{{name}} 网站",
         "siteSwitch": "{{name}} 的地址和网络",
         "overview": {

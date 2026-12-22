@@ -32,8 +32,9 @@ const SiteSwitchControls = ({ dapp, icon }: { dapp: Dapp; icon: string }) => {
       aria-label={t('page.terminal.dapps.siteSwitch', { name: dapp.name })}
       className="flex min-w-0 shrink items-center gap-8"
     >
-      <AddressMenu account={account} onSelect={selectAccount} />
+      <AddressMenu size="small" account={account} onSelect={selectAccount} />
       <NetworkSwitcher
+        size="small"
         chainEnum={chainEnum}
         address={account.address}
         onSelect={selectChain}

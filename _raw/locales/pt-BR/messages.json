@@ -4700,9 +4700,8 @@
         },
         "details": "Detalhes do site",
         "guardMode": "Modo protegido",
-        "signatures": "Solicitações de assinatura",
+        "signatures": "Histórico de assinaturas",
         "signaturesPlaceholder": "As solicitações de assinatura deste site aparecerão aqui.",
-        "close": "Fechar {{name}}",
         "frameTitle": "Site de {{name}}",
         "siteSwitch": "Endereço e rede de {{name}}",
         "overview": {

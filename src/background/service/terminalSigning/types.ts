@@ -134,8 +134,20 @@ export interface TerminalSigningRequestView extends TerminalSigningIntent {
   readonly executionMode?: 'dryRun' | 'live';
 }
 
+export interface TerminalGasOverride {
+  readonly gasLimit?: string;
+  readonly gasPrice?: string;
+  readonly maxFeePerGas?: string;
+  readonly maxPriorityFeePerGas?: string;
+}
+
+export interface TerminalDecideOptions {
+  readonly gasOverride?: TerminalGasOverride;
+}
+
 export interface TerminalSignerExecutor {
   execute(
-    request: TerminalSigningRequestView
+    request: TerminalSigningRequestView,
+    options?: TerminalDecideOptions
   ): Promise<'signed' | 'dryRun' | 'rejected' | 'uncertain'>;
 }

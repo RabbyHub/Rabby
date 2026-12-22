@@ -4701,9 +4701,8 @@
         },
         "details": "Site ayrıntıları",
         "guardMode": "Koruma modu",
-        "signatures": "İmza istekleri",
+        "signatures": "İmza geçmişi",
         "signaturesPlaceholder": "Bu siteden gelen imza istekleri burada listelenir.",
-        "close": "{{name}} sitesini kapat",
         "frameTitle": "{{name}} sitesi",
         "siteSwitch": "{{name}} adresi ve ağı",
         "overview": {

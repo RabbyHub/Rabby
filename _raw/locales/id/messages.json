@@ -4695,9 +4695,8 @@
         },
         "details": "Detail situs",
         "guardMode": "Mode perlindungan",
-        "signatures": "Permintaan tanda tangan",
+        "signatures": "Riwayat tanda tangan",
         "signaturesPlaceholder": "Permintaan tanda tangan dari situs ini akan muncul di sini.",
-        "close": "Tutup {{name}}",
         "frameTitle": "Situs {{name}}",
         "siteSwitch": "Alamat dan jaringan {{name}}",
         "overview": {

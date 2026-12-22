@@ -4695,9 +4695,8 @@
         },
         "details": "웹사이트 상세 정보",
         "guardMode": "보호 모드",
-        "signatures": "서명 요청",
+        "signatures": "서명 기록",
         "signaturesPlaceholder": "이 사이트의 서명 요청이 여기에 표시됩니다.",
-        "close": "{{name}} 닫기",
         "frameTitle": "{{name}} 웹사이트",
         "siteSwitch": "{{name}} 주소 및 네트워크",
         "overview": {

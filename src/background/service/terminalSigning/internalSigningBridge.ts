@@ -1,9 +1,11 @@
 import { INTERNAL_REQUEST_ORIGIN, KEYRING_CLASS } from 'consts';
 import { parseTypedDataJson } from '@/background/utils/typedDataTypes';
+import { findChain } from '@/utils/chain';
 import {
   keyringService,
   signTextHistoryService,
   transactionHistoryService,
+  transactionWatchService,
 } from '../index';
 import type { Account } from '../preference';
 import { saveTerminalDisplayPayload } from './displayPayloadStore';
@@ -512,6 +514,28 @@ export const internalSigningBridge = createInternalSigningBridge({
         isDropFailed: true,
         isReplacement: true,
       });
+    }
+    const submitted = rawTx as
+      | { from?: string; nonce?: string; chainId?: number }
+      | undefined;
+    const chain =
+      submitted?.chainId !== undefined
+        ? findChain({ id: submitted.chainId })
+        : undefined;
+    if (
+      submitted?.from &&
+      submitted?.nonce !== undefined &&
+      chain?.enum &&
+      typeof transactionWatchService?.addTx === 'function'
+    ) {
+      transactionWatchService.addTx(
+        `${submitted.from}_${submitted.nonce}_${chain.enum}`,
+        {
+          nonce: submitted.nonce,
+          hash,
+          chain: chain.enum,
+        }
+      );
     }
   },
 });
