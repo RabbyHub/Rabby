@@ -92,10 +92,18 @@ import {
   getTxSubtitle,
   resolveTxActionKind,
 } from '@/ui/terminal/pages/Assets/components/History/historyFormatters';
+import {
+  getSafeProtocolSiteUrl,
+  matchGuardModeDapp,
+  resolveCommonSupplyTitleKey,
+  resolveProtocolPositionKind,
+} from '@/ui/terminal/pages/Assets/components/Holdings/protocolFormatters';
 import { HistoryWatcher } from '@/ui/terminal/assets-engine/ingestion/historyWatcher';
 import {
+  buildProtocolHistoryMatchTarget,
   computeCoreTokenUsdTotal,
   computePositionClampedProtocolUsdTotal,
+  matchesHistoryProtocol,
   matchesHistoryToken,
 } from '@/ui/terminal/assets-engine/state/balanceDiagnostics';
 import { useConsistencyStore } from '@/ui/terminal/assets-engine/state/consistencyStore';
@@ -1371,5 +1379,345 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
           : ''
       )
     ).toBe('From Savings Wallet');
+
+    // Aave Borrow / Repay (single-sided debt token burn/mint) must NOT fall back to Send/Receive.
+    const aaveRepayTx = makeTxRow({
+      id: '0xrepay1',
+      chain: 'eth',
+      cate_id: null,
+      project_id: 'aave3',
+      project_item: { id: 'aave3', name: 'Aave V3', logo_url: '' } as any,
+      other_addr: '0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2',
+      tx: {
+        name: 'repay',
+        from_addr: OWNER_LOWER,
+        to_addr: '0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2',
+        status: 1,
+      } as any,
+      sends: [{ token_id: '0xdebt', amount: 0.4064 } as any],
+      receives: [],
+    });
+    const repayKind = resolveTxActionKind(aaveRepayTx, 'ETH');
+    expect(repayKind).toBe('contract');
+    expect(getTxActionTitle(aaveRepayTx, repayKind)).toBe('Repay');
+    expect(getTxSubtitle(aaveRepayTx, repayKind, 'Ethereum')).toBe('Aave V3');
+
+    const aaveBorrowTx = makeTxRow({
+      id: '0xborrow1',
+      chain: 'eth',
+      cate_id: null,
+      project_id: 'aave3',
+      project_item: { id: 'aave3', name: 'Aave V3', logo_url: '' } as any,
+      tx: { name: 'borrow', status: 1 } as any,
+      sends: [],
+      receives: [{ token_id: '0xusdc', amount: 100 } as any],
+    });
+    const borrowKind = resolveTxActionKind(aaveBorrowTx, 'ETH');
+    expect(borrowKind).toBe('contract');
+    expect(getTxActionTitle(aaveBorrowTx, borrowKind)).toBe('Borrow');
+    expect(getTxSubtitle(aaveBorrowTx, borrowKind, 'Ethereum')).toBe('Aave V3');
+
+    // Unknown-method protocol interaction with single-sided send also keeps protocol context.
+    const aaveOpaqueTx = makeTxRow({
+      id: '0xopaque1',
+      chain: 'eth',
+      cate_id: null,
+      project_id: 'aave3',
+      project_item: { id: 'aave3', name: 'Aave V3', logo_url: '' } as any,
+      tx: { name: '', status: 1 } as any,
+      sends: [{ token_id: '0xdebt', amount: 0.0936 } as any],
+      receives: [],
+    });
+    expect(resolveTxActionKind(aaveOpaqueTx, 'ETH')).toBe('contract');
+    expect(getTxSubtitle(aaveOpaqueTx, 'contract', 'Ethereum')).toBe('Aave V3');
+
+    // Plain non-protocol transfer with cate_id: null still resolves to Send.
+    const plainFallbackSend = makeTxRow({
+      id: '0xplain_send',
+      chain: 'eth',
+      cate_id: null,
+      project_id: null,
+      tx: { name: 'transfer', status: 1 } as any,
+      sends: [{ token_id: '0xusdc', amount: 5 } as any],
+      receives: [],
+    });
+    expect(resolveTxActionKind(plainFallbackSend, 'ETH')).toBe('send');
+  });
+
+  test('matchesHistoryProtocol matches protocol/contract history, filters pure swaps, and disambiguates multi-position protocols', () => {
+    const aavePoolAddr = '0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2';
+    const aaveRewardsAddr = '0x8164cc65827dcfe994ab23944cbc90e0aa80bfcb';
+    const usdcAddr = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48';
+    const aaveAddr = '0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9';
+    const wethAddr = '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2';
+
+    const aaveLendingPortfolio = {
+      name: 'Lending',
+      detail_types: ['lending'],
+      pool: {
+        id: aavePoolAddr,
+        controller: aavePoolAddr,
+        project_id: 'aave3',
+        chain: 'eth',
+      },
+      asset_token_list: [{ id: usdcAddr }],
+      detail: {
+        supply_token_list: [{ id: usdcAddr }],
+        borrow_token_list: [],
+      },
+    } as any;
+
+    const aaveRewardsPortfolio = {
+      name: 'Rewards',
+      detail_types: ['reward'],
+      pool: {
+        id: aaveRewardsAddr,
+        controller: aaveRewardsAddr,
+        project_id: 'aave3',
+        chain: 'eth',
+      },
+      asset_token_list: [{ id: aaveAddr }],
+      detail: {
+        token_list: [{ id: aaveAddr }],
+      },
+    } as any;
+
+    const lendingTarget = buildProtocolHistoryMatchTarget({
+      projectId: 'aave3',
+      chain: 'eth',
+      selectedPortfolio: aaveLendingPortfolio,
+      allPortfolios: [aaveLendingPortfolio, aaveRewardsPortfolio],
+      selectedIndex: 0,
+    });
+    const rewardsTarget = buildProtocolHistoryMatchTarget({
+      projectId: 'aave3',
+      chain: 'eth',
+      selectedPortfolio: aaveRewardsPortfolio,
+      allPortfolios: [aaveLendingPortfolio, aaveRewardsPortfolio],
+      selectedIndex: 1,
+    });
+
+    // Lending withdraw hits Aave Pool contract -> matches Lending, excluded from Rewards.
+    const withdrawUsdc = makeTxRow({
+      id: '0xwithdraw_aave',
+      chain: 'eth',
+      project_id: 'aave3',
+      cate_id: null,
+      other_addr: aavePoolAddr,
+      tx: {
+        name: 'withdraw',
+        from_addr: OWNER_LOWER,
+        to_addr: aavePoolAddr,
+        status: 1,
+      } as any,
+      receives: [{ token_id: usdcAddr, amount: 75 } as any],
+    });
+    expect(matchesHistoryProtocol(withdrawUsdc, lendingTarget)).toBe(true);
+    expect(matchesHistoryProtocol(withdrawUsdc, rewardsTarget)).toBe(false);
+
+    // Rewards claim hits Rewards contract -> matches Rewards, excluded from Lending.
+    const claimAave = makeTxRow({
+      id: '0xclaim_aave',
+      chain: 'eth',
+      project_id: 'aave3',
+      cate_id: null,
+      other_addr: aaveRewardsAddr,
+      tx: {
+        name: 'claimRewards',
+        from_addr: OWNER_LOWER,
+        to_addr: aaveRewardsAddr,
+        status: 1,
+      } as any,
+      receives: [{ token_id: aaveAddr, amount: 1.2 } as any],
+    });
+    expect(matchesHistoryProtocol(claimAave, rewardsTarget)).toBe(true);
+    expect(matchesHistoryProtocol(claimAave, lendingTarget)).toBe(false);
+
+    // Approve for USDC on Aave Pool -> kept on Lending, excluded from Rewards.
+    const approveUsdc = makeTxRow({
+      id: '0xapprove_usdc',
+      chain: 'eth',
+      project_id: 'aave3',
+      cate_id: 'approve',
+      other_addr: aavePoolAddr,
+      token_approve: {
+        token_id: usdcAddr,
+        spender: aavePoolAddr,
+        value: 1000,
+      },
+    });
+    expect(matchesHistoryProtocol(approveUsdc, lendingTarget)).toBe(true);
+    expect(matchesHistoryProtocol(approveUsdc, rewardsTarget)).toBe(false);
+
+    // Approve for unrelated WETH -> excluded from both positions.
+    const approveWeth = makeTxRow({
+      id: '0xapprove_weth',
+      chain: 'eth',
+      project_id: 'aave3',
+      cate_id: 'approve',
+      other_addr: aavePoolAddr,
+      token_approve: {
+        token_id: wethAddr,
+        spender: aavePoolAddr,
+        value: 10,
+      },
+    });
+    expect(matchesHistoryProtocol(approveWeth, lendingTarget)).toBe(false);
+
+    // Same-chain Uniswap V3 pure swap must NOT pollute LP position history,
+    // while LP collect fees / addLiquidity MUST match (including contract fallback when project_id is empty).
+    const uniPosMgr = '0xc36442b4a4522e871399cd717abdd847ab11fe88';
+    const uniPoolA = {
+      name: 'Liquidity Pool',
+      detail_types: ['common'],
+      pool: { id: 'uni-pool-a', controller: uniPosMgr, project_id: 'uniswap3' },
+      asset_token_list: [{ id: wethAddr }, { id: usdcAddr }],
+    } as any;
+    const uniPoolB = {
+      name: 'Liquidity Pool',
+      detail_types: ['common'],
+      pool: { id: 'uni-pool-b', controller: uniPosMgr, project_id: 'uniswap3' },
+      asset_token_list: [{ id: usdcAddr }, { id: aaveAddr }],
+    } as any;
+
+    const uniTargetA = buildProtocolHistoryMatchTarget({
+      projectId: 'uniswap3',
+      chain: 'eth',
+      selectedPortfolio: uniPoolA,
+      allPortfolios: [uniPoolA, uniPoolB],
+      selectedIndex: 0,
+    });
+    const uniTargetB = buildProtocolHistoryMatchTarget({
+      projectId: 'uniswap3',
+      chain: 'eth',
+      selectedPortfolio: uniPoolB,
+      allPortfolios: [uniPoolA, uniPoolB],
+      selectedIndex: 1,
+    });
+
+    const uniPureSwap = makeTxRow({
+      id: '0xuni_swap',
+      chain: 'eth',
+      project_id: 'uniswap3',
+      cate_id: null,
+      tx: { name: 'exactInputSingle', status: 1 } as any,
+      sends: [{ token_id: usdcAddr, amount: 100 } as any],
+      receives: [{ token_id: wethAddr, amount: 0.03 } as any],
+    });
+    expect(matchesHistoryProtocol(uniPureSwap, uniTargetA)).toBe(false);
+
+    // Contract fallback (project_id: null) + shared PositionManager -> disambiguates via token overlap.
+    const uniCollectWeth = makeTxRow({
+      id: '0xuni_collect_weth',
+      chain: 'eth',
+      project_id: null,
+      cate_id: null,
+      other_addr: uniPosMgr,
+      tx: { name: 'collect', to_addr: uniPosMgr, status: 1 } as any,
+      receives: [{ token_id: wethAddr, amount: 0.01 } as any],
+    });
+    expect(matchesHistoryProtocol(uniCollectWeth, uniTargetA)).toBe(true);
+    expect(matchesHistoryProtocol(uniCollectWeth, uniTargetB)).toBe(false);
+
+    // Shared token (USDC in both pools) -> inclusive fallback shows on both rather than dropping.
+    const uniCollectUsdc = makeTxRow({
+      id: '0xuni_collect_usdc',
+      chain: 'eth',
+      project_id: 'uniswap3',
+      cate_id: null,
+      other_addr: uniPosMgr,
+      tx: { name: 'collect', to_addr: uniPosMgr, status: 1 } as any,
+      receives: [{ token_id: usdcAddr, amount: 8.4 } as any],
+    });
+    expect(matchesHistoryProtocol(uniCollectUsdc, uniTargetA)).toBe(true);
+    expect(matchesHistoryProtocol(uniCollectUsdc, uniTargetB)).toBe(true);
+
+    // Wrong chain must never match.
+    const arbAaveTx = makeTxRow({
+      id: '0xarb_withdraw',
+      chain: 'arb',
+      project_id: 'aave3',
+      cate_id: null,
+      tx: { name: 'withdraw', status: 1 } as any,
+    });
+    expect(matchesHistoryProtocol(arbAaveTx, lendingTarget)).toBe(false);
+  });
+
+  test('protocolFormatters matches Guard Mode catalog strictly, validates safe URLs, and classifies position kinds', () => {
+    expect(
+      matchGuardModeDapp({ id: 'aave3', site_url: 'https://app.aave.com' })?.id
+    ).toBe('aave');
+    expect(matchGuardModeDapp({ id: 'arb_aave3', site_url: '' })?.id).toBe(
+      'aave'
+    );
+    expect(
+      matchGuardModeDapp({ id: 'curve', site_url: 'https://curve.fi' })?.id
+    ).toBe('curve');
+    // Lido is excluded from Terminal's iframe Guard Mode catalog due to CSP.
+    expect(
+      matchGuardModeDapp({ id: 'lido', site_url: 'https://stake.lido.fi' })
+    ).toBeNull();
+    expect(
+      matchGuardModeDapp({
+        id: 'uniswap3',
+        site_url: 'https://app.uniswap.org',
+      })
+    ).toBeNull();
+
+    expect(getSafeProtocolSiteUrl('https://stake.lido.fi')).toBe(
+      'https://stake.lido.fi/'
+    );
+    expect(getSafeProtocolSiteUrl('javascript:alert(1)')).toBeNull();
+    expect(getSafeProtocolSiteUrl('http://insecure.example.com')).toBeNull();
+
+    expect(
+      resolveProtocolPositionKind({ name: 'Staking', detail_types: ['common'] })
+    ).toBe('staking');
+    expect(
+      resolveProtocolPositionKind({ name: 'Farming', detail_types: ['common'] })
+    ).toBe('farming');
+    expect(
+      resolveProtocolPositionKind({ name: 'Locked', detail_types: ['locked'] })
+    ).toBe('locked');
+    expect(
+      resolveProtocolPositionKind({
+        name: 'Lending',
+        detail_types: ['lending'],
+      })
+    ).toBe('lending');
+    expect(
+      resolveProtocolPositionKind({ name: 'Rewards', detail_types: ['reward'] })
+    ).toBe('rewards');
+    expect(
+      resolveProtocolPositionKind({
+        name: 'Liquidity Pool',
+        detail_types: ['common'],
+      })
+    ).toBe('liquidity');
+    expect(
+      resolveProtocolPositionKind({
+        name: 'Vesting',
+        detail_types: ['vesting'],
+      })
+    ).toBe('vesting');
+    expect(
+      resolveProtocolPositionKind({
+        name: 'Perpetuals',
+        detail_types: ['perpetuals'],
+      })
+    ).toBe('perpetuals');
+
+    expect(resolveCommonSupplyTitleKey('staking')).toBe(
+      'page.terminal.assets.protocolYourStake'
+    );
+    expect(resolveCommonSupplyTitleKey('liquidity')).toBe(
+      'page.terminal.assets.protocolYourLiquidity'
+    );
+    expect(resolveCommonSupplyTitleKey('yield')).toBe(
+      'page.terminal.assets.protocolYourHolding'
+    );
+    expect(resolveCommonSupplyTitleKey('deposit')).toBe(
+      'page.terminal.assets.protocolYourDeposit'
+    );
   });
 });

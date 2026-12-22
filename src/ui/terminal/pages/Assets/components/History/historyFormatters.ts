@@ -40,6 +40,7 @@ const DEFI_PORTFOLIO_METHOD_RE = /deposit|withdraw|stake|unstake|mint|burn|addli
 const WITHDRAW_METHOD_RE = /withdraw|unstake|redeem|removeliquidity|exit/i;
 const DEPOSIT_METHOD_RE = /deposit|stake|supply|addliquidity|mint|lock/i;
 const CLAIM_METHOD_RE = /claim|harvest|collect|getreward/i;
+const PLAIN_TRANSFER_METHOD_RE = /^(?:transfer|transferfrom|safetransferfrom)$/i;
 
 const isSameAddr = (a?: string | null, b?: string | null) =>
   Boolean(a && b && a.toLowerCase() === b.toLowerCase());
@@ -114,12 +115,19 @@ export const resolveTxActionKind = (
     if (WITHDRAW_METHOD_RE.test(methodName)) return 'withdraw';
     if (DEPOSIT_METHOD_RE.test(methodName)) return 'deposit';
     if (CLAIM_METHOD_RE.test(methodName)) return 'claim';
+    if (DEFI_PORTFOLIO_METHOD_RE.test(methodName)) return 'contract';
   }
 
   const hasSends = Boolean(tx.sends?.length);
   const hasReceives = Boolean(tx.receives?.length);
-  if (hasSends && hasReceives && !DEFI_PORTFOLIO_METHOD_RE.test(methodName)) {
+  if (hasSends && hasReceives) {
     return 'swap';
+  }
+  if (
+    tx.project_id &&
+    (!methodName || !PLAIN_TRANSFER_METHOD_RE.test(methodName))
+  ) {
+    return 'contract';
   }
   if (hasReceives && !hasSends) return 'receive';
   if (hasSends && !hasReceives) return 'send';

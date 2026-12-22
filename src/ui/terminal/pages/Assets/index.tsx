@@ -11,6 +11,7 @@ import { ReceiveDialog } from './components/Balance/ReceiveDialog';
 import { HistoryCard } from './components/History/HistoryCard';
 import { TxDetailDialog } from './components/History/TxDetailDialog';
 import { HoldingsCard } from './components/Holdings/HoldingsCard';
+import { ProtocolDetailPane } from './components/Holdings/ProtocolDetailPane';
 import { TokenDetailPane } from './components/Holdings/TokenDetailPane';
 import { SyncLabFloatingWidget } from './components/Lab/SyncLabFloatingWidget';
 import { useAssetsPageController } from './hooks/useAssetsPageController';
@@ -110,7 +111,7 @@ const AssetsPage = () => {
         onOpenPending={handleOpenPending}
       />
 
-      {ctrl.selectedToken ? (
+      {ctrl.selectedToken || ctrl.selectedProtocolSelection ? (
         <div className="col-span-12 grid min-h-0 min-w-0 grid-cols-[minmax(260px,26%)_minmax(0,1fr)_minmax(280px,28%)] overflow-hidden rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large">
           <HoldingsCard
             activeTab={ctrl.holdingTab}
@@ -126,27 +127,45 @@ const AssetsPage = () => {
             compact
             embedded
             selectedTokenKey={ctrl.selectedTokenKey}
+            selectedProtocolKey={ctrl.selectedProtocolKey}
             onChangeTab={ctrl.setHoldingTab}
             onSelectToken={ctrl.selectToken}
+            onSelectProtocolPosition={ctrl.selectProtocolPosition}
             onOpenNetworkDialog={handleOpenNetwork}
             onClearChain={handleClearChain}
-            onRefreshProtocol={ctrl.refreshSingleProtocol}
           />
 
-          <TokenDetailPane
-            token={ctrl.selectedToken}
-            hiddenBalance={ctrl.hiddenBalance}
-          />
+          {ctrl.selectedToken ? (
+            <TokenDetailPane
+              token={ctrl.selectedToken}
+              hiddenBalance={ctrl.hiddenBalance}
+            />
+          ) : ctrl.selectedProtocolSelection ? (
+            <ProtocolDetailPane
+              project={ctrl.selectedProtocolSelection.project}
+              portfolio={ctrl.selectedProtocolSelection.portfolio}
+              hiddenBalance={ctrl.hiddenBalance}
+            />
+          ) : null}
 
           <HistoryCard
             history={ctrl.history}
             isLoading={ctrl.isHistoryLoading || ctrl.isBootstrapping}
             hiddenBalance={ctrl.hiddenBalance}
-            selectedChainKey={ctrl.selectedTokenKey || ctrl.selectedChainEnum}
+            selectedChainKey={
+              ctrl.selectedTokenKey ||
+              ctrl.selectedProtocolKey ||
+              ctrl.selectedChainEnum
+            }
             txTriggersById={ctrl.txTriggersById}
             mode="related"
             embedded
-            onCloseRelated={ctrl.clearSelectedToken}
+            emptyRelatedText={
+              ctrl.selectedProtocolSelection
+                ? t('page.terminal.assets.noPositionHistory')
+                : t('page.terminal.assets.noTokenHistory')
+            }
+            onCloseRelated={ctrl.clearSelectedDetail}
             onSelectTx={setSelectedTx}
           />
         </div>
@@ -165,11 +184,12 @@ const AssetsPage = () => {
             recentUpdatedChains={ctrl.recentUpdatedChains}
             recentUpdatedProtocolIds={ctrl.recentUpdatedProtocolIds}
             selectedTokenKey={ctrl.selectedTokenKey}
+            selectedProtocolKey={ctrl.selectedProtocolKey}
             onChangeTab={ctrl.setHoldingTab}
             onSelectToken={ctrl.selectToken}
+            onSelectProtocolPosition={ctrl.selectProtocolPosition}
             onOpenNetworkDialog={handleOpenNetwork}
             onClearChain={handleClearChain}
-            onRefreshProtocol={ctrl.refreshSingleProtocol}
           />
 
           <HistoryCard

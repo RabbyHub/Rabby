@@ -98,11 +98,9 @@ export const TokensList = memo(
               Number.isFinite(token._usdValue)
             ? formatUsdValue(token._usdValue)
             : '$0.00';
-          const amountDisplay = hiddenBalance
+          const amountOnlyDisplay = hiddenBalance
             ? '****'
-            : `${formatTokenAmount(Math.abs(token.amount || 0))} ${
-                token.symbol
-              }`;
+            : formatTokenAmount(Math.abs(token.amount || 0));
           const chainUpdatedAt = recentUpdatedChains[token.chain] || 0;
           const isFreshlyUpdated = now - chainUpdatedAt < HIGHLIGHT_TTL_MS;
           const tokenKey = `${token.chain}:${token._tokenId.toLowerCase()}`;
@@ -156,8 +154,9 @@ export const TokensList = memo(
                   </div>
                   <div className="min-w-0">
                     <div
+                      title={token.symbol}
                       className={cn(
-                        'truncate font-bold text-term-text-body',
+                        'max-w-[140px] truncate font-bold text-term-text-body',
                         compact ? 'text-term-body-14' : 'text-term-body-16'
                       )}
                     >
@@ -226,8 +225,16 @@ export const TokensList = memo(
                     >
                       {usdDisplay}
                     </div>
-                    <div className="truncate text-term-caption-1 font-medium text-term-text-foot">
-                      {amountDisplay}
+                    <div className="flex items-center justify-end gap-4 text-term-caption-1 font-medium text-term-text-foot">
+                      <span className="shrink-0">{amountOnlyDisplay}</span>
+                      {!hiddenBalance ? (
+                        <span
+                          title={token.symbol}
+                          className="min-w-0 max-w-[72px] truncate"
+                        >
+                          {token.symbol}
+                        </span>
+                      ) : null}
                     </div>
                   </div>
                   {!compact ? (

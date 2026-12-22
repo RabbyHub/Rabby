@@ -54,6 +54,7 @@ export const HistoryCard = memo(
     txTriggersById,
     mode = 'all',
     embedded = false,
+    emptyRelatedText,
     onCloseRelated,
     onSelectTx,
   }: {
@@ -68,6 +69,7 @@ export const HistoryCard = memo(
     >;
     mode?: 'all' | 'related';
     embedded?: boolean;
+    emptyRelatedText?: string;
     onCloseRelated?: () => void;
     onSelectTx: (tx: TxHistoryItemRow) => void;
   }) => {
@@ -139,7 +141,7 @@ export const HistoryCard = memo(
             <button
               type="button"
               onClick={onCloseRelated}
-              aria-label={t('page.terminal.assets.closeTokenDetail')}
+              aria-label={t('page.terminal.assets.closeDetail')}
               className="grid h-24 w-24 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
             >
               <RcIconCloseCC className="h-14 w-14" />
@@ -184,7 +186,7 @@ export const HistoryCard = memo(
           ) : !dayGroups.length ? (
             <div className="grid h-[180px] place-items-center text-term-body-14 text-term-text-foot">
               {isRelated
-                ? t('page.terminal.assets.noTokenHistory')
+                ? emptyRelatedText || t('page.terminal.assets.noTokenHistory')
                 : t('page.terminal.assets.noHistory')}
             </div>
           ) : (
@@ -257,7 +259,7 @@ export const HistoryCard = memo(
                                 : 'border-transparent bg-transparent hover:bg-term-card-bg-large'
                             )}
                           >
-                            <div className="flex min-w-0 items-center gap-12">
+                            <div className="flex min-w-0 flex-1 items-center gap-12">
                               <TxActionGlyph
                                 kind={kind}
                                 chainLogo={chain?.logo}
@@ -285,7 +287,7 @@ export const HistoryCard = memo(
                               </div>
                             </div>
 
-                            <div className="shrink-0 text-right tabular-nums">
+                            <div className="min-w-0 max-w-[54%] shrink-0 text-right tabular-nums">
                               {hiddenBalance ? (
                                 <span className="text-term-body-14 text-term-text-foot">
                                   ****
@@ -294,40 +296,61 @@ export const HistoryCard = memo(
                                 <>
                                   <div
                                     className={cn(
-                                      'text-term-body-14 font-bold',
+                                      'flex items-center justify-end gap-4 text-term-body-14 font-bold',
                                       recvColorClass
                                     )}
                                   >
-                                    +{' '}
-                                    {formatTokenAmount(
-                                      Math.abs(primaryRecv.amount)
-                                    )}{' '}
-                                    {recvSym}
+                                    <span className="shrink-0">
+                                      +{' '}
+                                      {formatTokenAmount(
+                                        Math.abs(primaryRecv.amount)
+                                      )}
+                                    </span>
+                                    <span
+                                      title={recvSym}
+                                      className="min-w-0 max-w-[72px] truncate"
+                                    >
+                                      {recvSym}
+                                    </span>
                                   </div>
-                                  <div className="text-term-caption-1 font-medium text-term-text-foot">
-                                    -{' '}
-                                    {formatTokenAmount(
-                                      Math.abs(primarySend.amount)
-                                    )}{' '}
-                                    {sendSym}
+                                  <div className="flex items-center justify-end gap-4 text-term-caption-1 font-medium text-term-text-foot">
+                                    <span className="shrink-0">
+                                      -{' '}
+                                      {formatTokenAmount(
+                                        Math.abs(primarySend.amount)
+                                      )}
+                                    </span>
+                                    <span
+                                      title={sendSym}
+                                      className="min-w-0 max-w-[72px] truncate"
+                                    >
+                                      {sendSym}
+                                    </span>
                                   </div>
                                 </>
                               ) : primaryRecv ? (
                                 <>
                                   <div
                                     className={cn(
-                                      'text-term-body-14 font-bold',
+                                      'flex items-center justify-end gap-4 text-term-body-14 font-bold',
                                       recvColorClass
                                     )}
                                   >
-                                    +{' '}
-                                    {formatTokenAmount(
-                                      Math.abs(primaryRecv.amount)
-                                    )}{' '}
-                                    {recvSym}
+                                    <span className="shrink-0">
+                                      +{' '}
+                                      {formatTokenAmount(
+                                        Math.abs(primaryRecv.amount)
+                                      )}
+                                    </span>
+                                    <span
+                                      title={recvSym}
+                                      className="min-w-0 max-w-[72px] truncate"
+                                    >
+                                      {recvSym}
+                                    </span>
                                   </div>
                                   {Number.isFinite(recvUsd) && recvUsd > 0 ? (
-                                    <div className="text-term-caption-1 font-medium text-term-text-foot">
+                                    <div className="truncate text-term-caption-1 font-medium text-term-text-foot">
                                       ≈ {formatUsdValue(recvUsd)}
                                     </div>
                                   ) : null}
@@ -336,18 +359,25 @@ export const HistoryCard = memo(
                                 <>
                                   <div
                                     className={cn(
-                                      'text-term-body-14 font-bold',
+                                      'flex items-center justify-end gap-4 text-term-body-14 font-bold',
                                       sendColorClass
                                     )}
                                   >
-                                    -{' '}
-                                    {formatTokenAmount(
-                                      Math.abs(primarySend.amount)
-                                    )}{' '}
-                                    {sendSym}
+                                    <span className="shrink-0">
+                                      -{' '}
+                                      {formatTokenAmount(
+                                        Math.abs(primarySend.amount)
+                                      )}
+                                    </span>
+                                    <span
+                                      title={sendSym}
+                                      className="min-w-0 max-w-[72px] truncate"
+                                    >
+                                      {sendSym}
+                                    </span>
                                   </div>
                                   {Number.isFinite(sendUsd) && sendUsd > 0 ? (
-                                    <div className="text-term-caption-1 font-medium text-term-text-foot">
+                                    <div className="truncate text-term-caption-1 font-medium text-term-text-foot">
                                       ≈ {formatUsdValue(sendUsd)}
                                     </div>
                                   ) : null}
@@ -355,19 +385,25 @@ export const HistoryCard = memo(
                               ) : approveSummary ? (
                                 <div
                                   className={cn(
-                                    'text-term-body-14 font-medium',
+                                    'flex items-center justify-end gap-4 text-term-body-14 font-medium',
                                     sendColorClass
                                   )}
                                 >
-                                  {approveSummary.isRevoke
-                                    ? approveSummary.symbol
-                                    : approveSummary.isUnlimited
-                                    ? `${t('page.terminal.assets.unlimited')} ${
-                                        approveSummary.symbol
-                                      }`
-                                    : `${formatTokenAmount(
-                                        approveSummary.amount
-                                      )} ${approveSummary.symbol}`}
+                                  {!approveSummary.isRevoke ? (
+                                    <span className="shrink-0">
+                                      {approveSummary.isUnlimited
+                                        ? t('page.terminal.assets.unlimited')
+                                        : formatTokenAmount(
+                                            approveSummary.amount
+                                          )}
+                                    </span>
+                                  ) : null}
+                                  <span
+                                    title={approveSummary.symbol}
+                                    className="min-w-0 max-w-[72px] truncate"
+                                  >
+                                    {approveSummary.symbol}
+                                  </span>
                                 </div>
                               ) : (
                                 <span className="text-term-caption-1 text-term-text-sec">

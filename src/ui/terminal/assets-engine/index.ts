@@ -41,9 +41,15 @@ export {
 } from './state/consistencyStore';
 
 export {
+  buildProtocolHistoryMatchTarget,
   computeCoreTokenUsdTotal,
   computePositionClampedProtocolUsdTotal,
+  matchesHistoryProtocol,
   matchesHistoryToken,
+} from './state/balanceDiagnostics';
+export type {
+  ProtocolHistoryMatchTarget,
+  ProtocolPositionCategory,
 } from './state/balanceDiagnostics';
 export {
   useAssetBalance,

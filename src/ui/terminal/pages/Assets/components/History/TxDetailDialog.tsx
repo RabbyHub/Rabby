@@ -265,13 +265,21 @@ export const TxDetailDialog = ({
                     <TokenBadge logoUrl={item.token?.logo_url} symbol={sym} />
                     <span
                       className={cn(
-                        'truncate font-bold',
+                        'flex min-w-0 items-center gap-4 font-bold',
                         isFailed
                           ? 'text-term-text-foot'
                           : 'text-term-green-default'
                       )}
                     >
-                      + {formatTokenAmount(Math.abs(item.amount))} {sym}
+                      <span className="shrink-0">
+                        + {formatTokenAmount(Math.abs(item.amount))}
+                      </span>
+                      <span
+                        title={sym}
+                        className="min-w-0 max-w-[160px] truncate"
+                      >
+                        {sym}
+                      </span>
                     </span>
                   </div>
                   {Number.isFinite(usd) && usd > 0 ? (
@@ -296,11 +304,19 @@ export const TxDetailDialog = ({
                     <TokenBadge logoUrl={item.token?.logo_url} symbol={sym} />
                     <span
                       className={cn(
-                        'truncate font-medium',
+                        'flex min-w-0 items-center gap-4 font-medium',
                         isFailed ? 'text-term-text-foot' : 'text-term-text-body'
                       )}
                     >
-                      - {formatTokenAmount(Math.abs(item.amount))} {sym}
+                      <span className="shrink-0">
+                        - {formatTokenAmount(Math.abs(item.amount))}
+                      </span>
+                      <span
+                        title={sym}
+                        className="min-w-0 max-w-[160px] truncate"
+                      >
+                        {sym}
+                      </span>
                     </span>
                   </div>
                   {Number.isFinite(usd) && usd > 0 ? (
@@ -321,19 +337,23 @@ export const TxDetailDialog = ({
               />
               <span
                 className={cn(
-                  'truncate font-bold',
+                  'flex min-w-0 items-center gap-4 font-bold',
                   isFailed ? 'text-term-text-foot' : 'text-term-text-body'
                 )}
               >
-                {approveSummary.isRevoke
-                  ? `Revoke ${approveSummary.symbol}`
-                  : approveSummary.isUnlimited
-                  ? `Approve ${t('page.terminal.assets.unlimited')} ${
-                      approveSummary.symbol
-                    }`
-                  : `Approve ${formatTokenAmount(approveSummary.amount)} ${
-                      approveSummary.symbol
-                    }`}
+                <span className="shrink-0">
+                  {approveSummary.isRevoke
+                    ? 'Revoke'
+                    : approveSummary.isUnlimited
+                    ? `Approve ${t('page.terminal.assets.unlimited')}`
+                    : `Approve ${formatTokenAmount(approveSummary.amount)}`}
+                </span>
+                <span
+                  title={approveSummary.symbol}
+                  className="min-w-0 max-w-[180px] truncate"
+                >
+                  {approveSummary.symbol}
+                </span>
               </span>
             </div>
           </div>

@@ -11,7 +11,11 @@ import { useWalletStatusStore } from '@/ui/state/walletStatus';
 import { useWhitelistStore } from '@/ui/state/whitelist';
 import { useRabbyDispatch } from '@/ui/store';
 import { useWallet } from '@/ui/utils';
-import type { AbstractPortfolioToken } from '@/ui/utils/portfolio/types';
+import type { DisplayedProject } from '@/ui/utils/portfolio/project';
+import type {
+  AbstractPortfolio,
+  AbstractPortfolioToken,
+} from '@/ui/utils/portfolio/types';
 import { formatUsdValue } from '@/ui/utils/number';
 import { useSyncCurrentAccount } from '@/ui/utils/withAccountChange';
 import { formChartData } from '@/ui/views/Dashboard/components/BalanceView/useCurve';
@@ -19,6 +23,7 @@ import { filterMyAccounts } from '@/utils/account';
 import { findChainByEnum } from '@/utils/chain';
 import {
   buildAccountSessionKey,
+  buildProtocolHistoryMatchTarget,
   createAssetsCoordinator,
   EMPTY_HIGHLIGHTS,
   EMPTY_TX_TRIGGERS,
@@ -31,8 +36,16 @@ import {
   useConsistencyStore,
 } from '../../../assets-engine';
 import type { AssetsConsistencyCoordinator } from '../../../assets-engine';
+import { buildProtocolPositionKey } from '../components/Holdings/protocolFormatters';
 
 export type HoldingTab = 'tokens' | 'defi';
+
+export interface SelectedProtocolPosition {
+  key: string;
+  project: DisplayedProject;
+  portfolio: AbstractPortfolio;
+  index: number;
+}
 
 const EMPTY_STRING_ARRAY: string[] = [];
 
@@ -64,6 +77,9 @@ export const useAssetsPageController = () => {
   >(undefined);
   const [holdingTab, setHoldingTabState] = useState<HoldingTab>('tokens');
   const [selectedTokenKey, setSelectedTokenKey] = useState<string | null>(null);
+  const [selectedProtocolKey, setSelectedProtocolKey] = useState<string | null>(
+    null
+  );
   const [isFilterScam, setIsFilterScam] = useState(true);
   const [pendingGroups, setPendingGroups] = useState<TransactionGroup[]>([]);
   const pendingCount = pendingGroups.length;
@@ -77,17 +93,32 @@ export const useAssetsPageController = () => {
     if (nextTab !== 'tokens') {
       setSelectedTokenKey(null);
     }
+    if (nextTab !== 'defi') {
+      setSelectedProtocolKey(null);
+    }
   }, []);
 
-  const clearSelectedToken = useCallback(() => {
+  const clearSelectedDetail = useCallback(() => {
     setSelectedTokenKey(null);
+    setSelectedProtocolKey(null);
   }, []);
 
   const selectToken = useCallback((token: AbstractPortfolioToken) => {
     const key = `${token.chain}:${token._tokenId.toLowerCase()}`;
     setHoldingTabState('tokens');
+    setSelectedProtocolKey(null);
     setSelectedTokenKey((prev) => (prev === key ? null : key));
   }, []);
+
+  const selectProtocolPosition = useCallback(
+    (project: DisplayedProject, portfolio: AbstractPortfolio) => {
+      const key = buildProtocolPositionKey(project.id, portfolio.id);
+      setHoldingTabState('defi');
+      setSelectedTokenKey(null);
+      setSelectedProtocolKey((prev) => (prev === key ? null : key));
+    },
+    []
+  );
 
   const hiddenBalance = usePreferenceStore((state) => state.hiddenBalance);
   const toggleHiddenBalance = useMemoizedFn(() => {
@@ -264,9 +295,10 @@ export const useAssetsPageController = () => {
     account: effectiveAccount,
     enabled: queriesEnabled,
   });
-  // Clear token detail selection when switching accounts or locking.
+  // Clear token & protocol detail selection when switching accounts or locking.
   useEffect(() => {
     setSelectedTokenKey(null);
+    setSelectedProtocolKey(null);
   }, [unlocked, sessionKey]);
 
   const {
@@ -304,11 +336,49 @@ export const useAssetsPageController = () => {
     enabled: queriesEnabled,
     chainServerId: selectedChainServerId,
   });
+
+  // Resolve from all-chain `allProtocols` so changing the left-list chain
+  // filter never closes or clears an open Protocol detail view.
+  const selectedProtocolSelection = useMemo<SelectedProtocolPosition | null>(() => {
+    if (!selectedProtocolKey) {
+      return null;
+    }
+    for (const project of allProtocols) {
+      for (let i = 0; i < project._portfolios.length; i += 1) {
+        const portfolio = project._portfolios[i];
+        const key = buildProtocolPositionKey(project.id, portfolio.id);
+        if (key === selectedProtocolKey) {
+          return { key, project, portfolio, index: i };
+        }
+      }
+    }
+    return null;
+  }, [allProtocols, selectedProtocolKey]);
+
+  const protocolHistoryTarget = useMemo(() => {
+    if (!selectedProtocolSelection) {
+      return null;
+    }
+    const { project, portfolio, index } = selectedProtocolSelection;
+    return buildProtocolHistoryMatchTarget({
+      projectId: project.id,
+      chain: project.chain,
+      selectedPortfolio: portfolio._originPortfolio,
+      allPortfolios: project._portfolios.map((p) => p._originPortfolio),
+      selectedIndex: index,
+    });
+  }, [selectedProtocolSelection]);
+
   const { history, isLoading: isHistoryLoading } = useAssetHistory({
     account: effectiveAccount,
     enabled: queriesEnabled,
-    chainServerId: selectedToken ? selectedToken.chain : selectedChainServerId,
+    chainServerId: selectedToken
+      ? selectedToken.chain
+      : selectedProtocolSelection
+      ? selectedProtocolSelection.project.chain
+      : selectedChainServerId,
     tokenId: selectedToken?._tokenId,
+    protocolTarget: selectedToken ? null : protocolHistoryTarget,
     isFilterScam,
     trustedSigners,
     limit: 120,
@@ -347,6 +417,23 @@ export const useAssetsPageController = () => {
     selectedTokenKey,
     selectedToken,
     isTokensLoading,
+    storeSnapshot.isBootstrapping,
+  ]);
+
+  // Same safeguard for a selected protocol position when withdrawn to 0.
+  useEffect(() => {
+    if (
+      selectedProtocolKey &&
+      !selectedProtocolSelection &&
+      !isProtocolsLoading &&
+      !storeSnapshot.isBootstrapping
+    ) {
+      setSelectedProtocolKey(null);
+    }
+  }, [
+    selectedProtocolKey,
+    selectedProtocolSelection,
+    isProtocolsLoading,
     storeSnapshot.isBootstrapping,
   ]);
 
@@ -423,13 +510,6 @@ export const useAssetsPageController = () => {
     return coordinatorRef.current?.manualFullRefresh() ?? Promise.resolve();
   }, []);
 
-  const refreshSingleProtocol = useCallback((protocolId: string) => {
-    return (
-      coordinatorRef.current?.refreshSingleProtocol(protocolId) ??
-      Promise.resolve()
-    );
-  }, []);
-
   const togglePolling = useCallback(() => {
     const current = useConsistencyStore.getState().pollingEnabled;
     coordinatorRef.current?.setPollingEnabled(!current);
@@ -451,7 +531,10 @@ export const useAssetsPageController = () => {
     selectedTokenKey,
     selectedToken,
     selectToken,
-    clearSelectedToken,
+    selectedProtocolKey,
+    selectedProtocolSelection,
+    selectProtocolPosition,
+    clearSelectedDetail,
     isFilterScam,
     setIsFilterScam,
     pendingGroups,
@@ -474,7 +557,6 @@ export const useAssetsPageController = () => {
     ...storeSnapshot,
     manualCheckHistory,
     manualFullRefresh,
-    refreshSingleProtocol,
     togglePolling,
   };
 };

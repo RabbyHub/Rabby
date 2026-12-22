@@ -5,7 +5,10 @@ import IconChevron from 'ui/assets/terminal/nav-chevron.svg';
 import type { Chain } from '@/types/chain';
 import { cn } from '@/ui/utils/cn';
 import type { DisplayedProject } from '@/ui/utils/portfolio/project';
-import type { AbstractPortfolioToken } from '@/ui/utils/portfolio/types';
+import type {
+  AbstractPortfolio,
+  AbstractPortfolioToken,
+} from '@/ui/utils/portfolio/types';
 import { findChainByServerID } from '@/utils/chain';
 import type { HoldingTab } from '../../hooks/useAssetsPageController';
 import { ProtocolsList } from './ProtocolsList';
@@ -27,11 +30,12 @@ export const HoldingsCard = memo(
     compact = false,
     embedded = false,
     selectedTokenKey,
+    selectedProtocolKey,
     onChangeTab,
     onSelectToken,
+    onSelectProtocolPosition,
     onOpenNetworkDialog,
     onClearChain,
-    onRefreshProtocol,
   }: {
     className?: string;
     activeTab: HoldingTab;
@@ -47,11 +51,15 @@ export const HoldingsCard = memo(
     compact?: boolean;
     embedded?: boolean;
     selectedTokenKey?: string | null;
+    selectedProtocolKey?: string | null;
     onChangeTab: (tab: HoldingTab) => void;
     onSelectToken?: (token: AbstractPortfolioToken) => void;
+    onSelectProtocolPosition?: (
+      project: DisplayedProject,
+      portfolio: AbstractPortfolio
+    ) => void;
     onOpenNetworkDialog: () => void;
     onClearChain: () => void;
-    onRefreshProtocol: (protocolId: string) => Promise<void>;
   }) => {
     const { t } = useTranslation();
 
@@ -201,7 +209,9 @@ export const HoldingsCard = memo(
               isLoading={isProtocolsLoading}
               hiddenBalance={hiddenBalance}
               recentUpdatedProtocolIds={recentUpdatedProtocolIds}
-              onRefreshProtocol={onRefreshProtocol}
+              compact={compact}
+              selectedProtocolKey={selectedProtocolKey}
+              onSelectProtocolPosition={onSelectProtocolPosition}
             />
           )}
         </div>

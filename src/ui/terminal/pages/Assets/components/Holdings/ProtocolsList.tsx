@@ -1,21 +1,25 @@
 import React, { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { cn } from '@/ui/utils/cn';
 import { formatUsdValue } from '@/ui/utils/number';
 import type { DisplayedProject } from '@/ui/utils/portfolio/project';
+import type { AbstractPortfolio } from '@/ui/utils/portfolio/types';
 import { findChainByServerID } from '@/utils/chain';
+import {
+  buildProtocolPositionKey,
+  matchGuardModeDapp,
+  resolveProtocolPositionKind,
+  summarizePortfolioAssets,
+} from './protocolFormatters';
+import { ProtocolTypeGlyph } from './ProtocolTypeGlyph';
 
 const HIGHLIGHT_TTL_MS = 4_500;
 
-const RefreshIcon = ({ spinning }: { spinning: boolean }) => (
-  <svg
-    viewBox="0 0 16 16"
-    fill="none"
-    className={cn('h-14 w-14', spinning && 'animate-spin')}
-    aria-hidden="true"
-  >
+const ArrowRightIcon = () => (
+  <svg viewBox="0 0 16 16" fill="none" className="h-14 w-14" aria-hidden="true">
     <path
-      d="M13.2 8A5.2 5.2 0 1 1 11.7 4.3M13.2 3.2V5.8H10.6"
+      d="M3 8H13M13 8L8.8 3.8M13 8L8.8 12.2"
       stroke="currentColor"
       strokeWidth="1.4"
       strokeLinecap="round"
@@ -24,62 +28,29 @@ const RefreshIcon = ({ spinning }: { spinning: boolean }) => (
   </svg>
 );
 
-const CategoryGlyph = ({ name }: { name: string }) => {
-  const lower = (name || '').toLowerCase();
-  const label = lower.includes('stak')
-    ? 'S'
-    : lower.includes('lend') || lower.includes('borrow')
-    ? 'L'
-    : lower.includes('liquid') || lower.includes('pool')
-    ? 'LP'
-    : lower.includes('farm') || lower.includes('yield')
-    ? 'Y'
-    : lower.includes('perp')
-    ? 'P'
-    : lower.includes('reward')
-    ? 'R'
-    : 'D';
-
-  return (
-    <span className="grid h-28 w-28 shrink-0 place-items-center rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small text-term-tag-label font-bold text-term-text-body">
-      {label}
-    </span>
-  );
-};
-
-const summarizePortfolioAssets = (
-  portfolio: DisplayedProject['_portfolios'][number]
-) => {
-  const symbols = Array.from(
-    new Set(
-      (portfolio._tokenList || []).map((token) => token.symbol).filter(Boolean)
-    )
-  );
-  if (!symbols.length) {
-    return portfolio.name || 'Position';
-  }
-  if (symbols.length <= 3) {
-    return symbols.join(' / ');
-  }
-  return `${symbols[0]} +${symbols.length - 1}`;
-};
-
 export const ProtocolsList = memo(
   ({
     protocols,
     isLoading,
     hiddenBalance,
     recentUpdatedProtocolIds,
-    onRefreshProtocol,
+    compact = false,
+    selectedProtocolKey,
+    onSelectProtocolPosition,
   }: {
     protocols: DisplayedProject[];
     isLoading: boolean;
     hiddenBalance: boolean;
     recentUpdatedProtocolIds: Record<string, number>;
-    onRefreshProtocol: (protocolId: string) => Promise<void>;
+    compact?: boolean;
+    selectedProtocolKey?: string | null;
+    onSelectProtocolPosition?: (
+      project: DisplayedProject,
+      portfolio: AbstractPortfolio
+    ) => void;
   }) => {
     const { t } = useTranslation();
-    const [refreshingId, setRefreshingId] = useState<string | null>(null);
+    const navigate = useNavigate();
     const [now, setNow] = useState(() => Date.now());
 
     useEffect(() => {
@@ -96,18 +67,6 @@ export const ProtocolsList = memo(
       const timer = setTimeout(() => setNow(Date.now()), remaining + 50);
       return () => clearTimeout(timer);
     }, [recentUpdatedProtocolIds]);
-
-    const handleRefresh = async (protocolId: string) => {
-      if (refreshingId) {
-        return;
-      }
-      setRefreshingId(protocolId);
-      try {
-        await onRefreshProtocol(protocolId);
-      } finally {
-        setRefreshingId(null);
-      }
-    };
 
     if (isLoading && !protocols.length) {
       return (
@@ -139,6 +98,7 @@ export const ProtocolsList = memo(
           const updatedAt =
             recentUpdatedProtocolIds[project.id.toLowerCase()] || 0;
           const isFreshlyUpdated = now - updatedAt < HIGHLIGHT_TTL_MS;
+          const guardModeDapp = matchGuardModeDapp(project);
           const netWorthDisplay = hiddenBalance
             ? '****'
             : Number.isFinite(project.netWorth)
@@ -149,7 +109,7 @@ export const ProtocolsList = memo(
             <div
               key={project.id}
               className={cn(
-                'group rounded-term-element border border-solid p-12 transition-colors',
+                'rounded-term-element border border-solid p-12 transition-colors',
                 isFreshlyUpdated
                   ? 'border-term-green-disable bg-term-green-bg-1'
                   : 'border-term-line-card-lg bg-term-card-bg-large'
@@ -157,7 +117,7 @@ export const ProtocolsList = memo(
             >
               {/* Protocol group header */}
               <div className="flex items-center justify-between gap-10 pb-8">
-                <div className="flex min-w-0 items-center gap-10">
+                <div className="flex min-w-0 items-center gap-8">
                   <div className="relative h-24 w-24 shrink-0">
                     {project.logo ? (
                       <img
@@ -178,60 +138,111 @@ export const ProtocolsList = memo(
                         alt={chain.name}
                         loading="lazy"
                         decoding="async"
-                        className="absolute -right-[2px] -bottom-[2px] h-12 w-12 rounded-full border border-solid border-term-bg-1 bg-term-bg-1 object-contain"
+                        className="absolute right-0 bottom-0 h-12 w-12 rounded-full border border-solid border-term-bg-1 bg-term-bg-1 object-contain"
                       />
                     ) : null}
                   </div>
                   <span className="truncate text-term-body-14 font-bold text-term-title-1">
                     {project.name}
                   </span>
+                  {guardModeDapp ? (
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        navigate(`/dapps/${guardModeDapp.id}`);
+                      }}
+                      className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-term-caption-1 font-medium text-term-blue-default transition-opacity hover:opacity-85"
+                    >
+                      {t('page.terminal.assets.guardMode')} →
+                    </button>
+                  ) : null}
                   {isFreshlyUpdated ? (
-                    <span className="rounded-full bg-term-green-bg-2 px-6 py-[1px] text-term-tag-label font-medium text-term-green-default">
+                    <span className="shrink-0 rounded-full bg-term-green-bg-2 px-6 py-[1px] text-term-tag-label font-medium text-term-green-default">
                       {t('page.terminal.assets.updated')}
                     </span>
                   ) : null}
-                  <button
-                    type="button"
-                    title={t('page.terminal.assets.refreshProtocol')}
-                    aria-label={t('page.terminal.assets.refreshProtocol')}
-                    onClick={() => void handleRefresh(project.id)}
-                    className="grid h-24 w-24 place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot opacity-0 transition-opacity group-hover:opacity-100 hover:bg-term-card-bg-small hover:text-term-title-1 focus-visible:opacity-100"
-                  >
-                    <RefreshIcon spinning={refreshingId === project.id} />
-                  </button>
                 </div>
-                <strong className="shrink-0 text-term-body-14 font-bold text-term-title-1 tabular-nums">
-                  {netWorthDisplay}
-                </strong>
+                {!compact ? (
+                  <strong className="shrink-0 text-term-body-14 font-bold text-term-title-1 tabular-nums">
+                    {netWorthDisplay}
+                  </strong>
+                ) : null}
               </div>
 
               {/* Position rows */}
-              <ul className="m-0 flex list-none flex-col gap-4 pt-4 pl-0">
+              <ul className="m-0 flex list-none flex-col gap-4 p-0">
                 {project._portfolios.map((portfolio, idx) => {
+                  const positionKey = buildProtocolPositionKey(
+                    project.id,
+                    portfolio.id
+                  );
+                  const isSelected = Boolean(
+                    selectedProtocolKey && selectedProtocolKey === positionKey
+                  );
+                  const kind = resolveProtocolPositionKind(
+                    portfolio._originPortfolio
+                  );
                   const posValue = hiddenBalance
                     ? '****'
                     : Number.isFinite(portfolio.netWorth)
                     ? formatUsdValue(portfolio.netWorth)
                     : '$0.00';
+
                   return (
-                    <li
-                      key={`${portfolio.id}-${idx}`}
-                      className="flex min-h-[52px] items-center justify-between gap-10 rounded-term-element px-12 py-8 hover:bg-term-card-bg-large"
-                    >
-                      <div className="flex min-w-0 items-center gap-10">
-                        <CategoryGlyph name={portfolio.name || ''} />
-                        <div className="min-w-0">
-                          <div className="truncate text-term-caption-2 font-medium text-term-title-1">
-                            {summarizePortfolioAssets(portfolio)}
-                          </div>
-                          <div className="truncate text-term-caption-1 text-term-text-foot">
-                            {portfolio.name}
+                    <li key={`${portfolio.id}-${idx}`}>
+                      <button
+                        type="button"
+                        aria-expanded={isSelected}
+                        onClick={() =>
+                          onSelectProtocolPosition?.(project, portfolio)
+                        }
+                        className={cn(
+                          'group flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-10 rounded-term-element border border-solid px-12 py-8 text-left transition-colors',
+                          isSelected
+                            ? 'border-term-brand-disable bg-term-brand-1'
+                            : 'border-transparent bg-transparent hover:border-term-card-bg-large hover:bg-term-card-bg-large'
+                        )}
+                      >
+                        <div className="flex min-w-0 items-center gap-10">
+                          <ProtocolTypeGlyph
+                            kind={kind}
+                            size={compact ? 'sm' : 'md'}
+                          />
+                          <div className="min-w-0">
+                            <div
+                              className={cn(
+                                'truncate font-bold text-term-text-body',
+                                compact
+                                  ? 'text-term-body-14'
+                                  : 'text-term-body-16'
+                              )}
+                            >
+                              {summarizePortfolioAssets(portfolio)}
+                            </div>
+                            <div className="truncate text-term-caption-1 font-medium text-term-text-foot">
+                              {portfolio.name}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      <span className="shrink-0 text-term-caption-2 font-medium text-term-text-body tabular-nums">
-                        {posValue}
-                      </span>
+                        <div className="flex shrink-0 items-center gap-10 tabular-nums">
+                          <span
+                            className={cn(
+                              'font-bold text-term-text-body',
+                              compact
+                                ? 'text-term-body-14'
+                                : 'text-term-body-16'
+                            )}
+                          >
+                            {posValue}
+                          </span>
+                          {!compact ? (
+                            <span className="grid h-28 w-20 shrink-0 place-items-center text-term-text-sec transition-colors group-hover:text-term-text-body">
+                              <ArrowRightIcon />
+                            </span>
+                          ) : null}
+                        </div>
+                      </button>
                     </li>
                   );
                 })}

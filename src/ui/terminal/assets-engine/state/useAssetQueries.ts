@@ -22,8 +22,10 @@ import { resolveStorageCapabilities } from './assetStorageAdapter';
 import {
   computeCoreTokenUsdTotal,
   computePositionClampedProtocolUsdTotal,
+  matchesHistoryProtocol,
   matchesHistoryToken,
 } from './balanceDiagnostics';
+import type { ProtocolHistoryMatchTarget } from './balanceDiagnostics';
 import {
   EMPTY_CURVE,
   EMPTY_HISTORY,
@@ -275,12 +277,14 @@ export const useAssetHistory = ({
   enabled,
   chainServerId,
   tokenId,
+  protocolTarget,
   isFilterScam = true,
   trustedSigners,
   limit = 100,
 }: QueryGate & {
   chainServerId?: string;
   tokenId?: string;
+  protocolTarget?: ProtocolHistoryMatchTarget | null;
   isFilterScam?: boolean;
   trustedSigners?: ReadonlySet<string>;
   limit?: number;
@@ -305,6 +309,9 @@ export const useAssetHistory = ({
       trustedSigners,
       serverChainId: chainServerId,
       tokenId,
+      predicate: protocolTarget
+        ? (item) => matchesHistoryProtocol(item, protocolTarget)
+        : undefined,
       limit,
     });
     return { owner: address, data };
@@ -316,6 +323,7 @@ export const useAssetHistory = ({
     trustedSigners,
     chainServerId,
     tokenId,
+    protocolTarget,
     limit,
   ]);
 
@@ -353,6 +361,9 @@ export const useAssetHistory = ({
         if (tokenId && !matchesHistoryToken(item, tokenId)) {
           return false;
         }
+        if (protocolTarget && !matchesHistoryProtocol(item, protocolTarget)) {
+          return false;
+        }
         return true;
       })
       .slice(0, limit);
@@ -366,6 +377,7 @@ export const useAssetHistory = ({
     trustedSigners,
     chainServerId,
     tokenId,
+    protocolTarget,
     limit,
   ]);
 

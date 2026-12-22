@@ -1384,7 +1384,11 @@
       }
     },
     "perpsPro": {
-      "__skip_translation": ["TWAP", "TP", "SL"],
+      "__skip_translation": [
+        "TWAP",
+        "TP",
+        "SL"
+      ],
       "chatArea": {
         "markTips": "Used for margining, computing unrealized PNL, liquidations, and triggering TP/SL orders.",
         "oracleTips": "The median of external prices reported by validators, used for computing funding rates.",
@@ -1408,7 +1412,9 @@
       },
       "userInfo": {
         "tab": {
-          "__skip_translation": ["twap"],
+          "__skip_translation": [
+            "twap"
+          ],
           "unrealizedPnlTooltip": "Mark price is used to estimate unrealized PNL. Only trade prices are used for realized PNL.",
           "fundingTips": "Net funding payments since the position was opened. If negative, it means funding gains.",
           "fundingTipsV2": "Net funding since the position was opened. a red (negative) funding value indicates funding paid, while a green (positive) value indicates funding received.",
@@ -1521,7 +1527,9 @@
           "reverseAction": "{{side}} {{size}} {{coin}} to Reverse"
         },
         "openOrders": {
-          "__skip_translation": ["ro"],
+          "__skip_translation": [
+            "ro"
+          ],
           "order": "Order",
           "time": "Time",
           "triggerConditions": "Trigger Conditions",
@@ -2803,7 +2811,9 @@
           "ecosystem": "Ecosystem"
         },
         "settings": {
-          "__skip_translation": ["ledgerClearSigning"],
+          "__skip_translation": [
+            "ledgerClearSigning"
+          ],
           "label": "Settings",
           "enableWhitelistForSendingAssets": "Enable Whitelist For Sending Assets",
           "customRpc": "Modify RPC URL",
@@ -4324,7 +4334,9 @@
     },
     "search": {
       "sectionHeader": {
-        "__skip_translation": ["Defi"],
+        "__skip_translation": [
+          "Defi"
+        ],
         "token": "Tokens",
         "Defi": "DeFi",
         "NFT": "NFT",
@@ -4400,7 +4412,9 @@
         "pending": "{{pendingTxCount}} Pending"
       },
       "tabs": {
-        "__skip_translation": ["defi"],
+        "__skip_translation": [
+          "defi"
+        ],
         "tokens": "Tokens",
         "transactions": "Transactions",
         "approvals": "Approvals",
@@ -4718,9 +4732,48 @@
         "relatedHistory": "Related transaction history",
         "noHistory": "No recent transactions",
         "noTokenHistory": "No transactions for this token",
+        "noPositionHistory": "No activity for this position",
         "availableBalance": "Available balance",
         "nativeToken": "{{chain}} Native Token",
+        "closeDetail": "Close details",
         "closeTokenDetail": "Close token details",
+        "guardMode": "Guard Mode",
+        "openInGuardMode": "Open in Guard Mode",
+        "openOfficialSite": "Open official site",
+        "protocolFooterHint": "For more actions, use the protocol's own site.",
+        "protocolNetWorth": "Net worth",
+        "protocolPositionValue": "Position value",
+        "protocolHealthFactor": "Health factor",
+        "protocolYourSupplies": "Your supplies",
+        "protocolYourBorrows": "Your borrows",
+        "protocolYourLock": "Your lock",
+        "protocolYourVesting": "Your vesting",
+        "protocolYourLiquidity": "Your liquidity",
+        "protocolYourStake": "Your stake",
+        "protocolYourHolding": "Your holding",
+        "protocolYourDeposit": "Your deposit",
+        "protocolYourPosition": "Your position",
+        "protocolClaimableRewards": "Claimable rewards",
+        "protocolClaimable": "Claimable",
+        "protocolDailyUnlock": "Daily unlock",
+        "protocolVestingEnds": "Vesting ends",
+        "protocolUnlocks": "Unlocks",
+        "protocolDebtRatio": "Debt ratio",
+        "protocolTradePair": "Trade pair",
+        "protocolSide": "Side",
+        "protocolLeverage": "Leverage",
+        "protocolUnrealizedPnl": "Unrealized PnL",
+        "protocolMargin": "Margin",
+        "protocolOptionType": "Type",
+        "protocolStrikePrice": "Strike price",
+        "protocolExerciseEnd": "Exercise end",
+        "protocolUnderlying": "Underlying",
+        "protocolCollateral": "Collateral",
+        "protocolAsset": "Asset",
+        "protocolAmount": "Amount",
+        "protocolPrice": "Price",
+        "protocolValue": "Value",
+        "protocolUnsupported": "Detailed breakdown unavailable for this position.",
         "today": "Today",
         "yesterday": "Yesterday",
         "failed": "Failed",
@@ -5204,7 +5257,10 @@
       "title": "Risk Detected"
     },
     "DappActions": {
-      "__skip_translation": ["withdraw", "claim"],
+      "__skip_translation": [
+        "withdraw",
+        "claim"
+      ],
       "withdraw": "Withdraw",
       "claim": "Claim",
       "queueDescription": "Current withdrawal​ will enter a waiting queue. Once processed, it can be ​withdrawn​ to your wallet.",
