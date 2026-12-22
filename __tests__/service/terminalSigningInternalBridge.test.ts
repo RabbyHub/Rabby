@@ -139,36 +139,16 @@ describe('terminalSigning internalSigningBridge', () => {
     ).toBe(false);
   });
 
-  it('routes internal Gas Account personal_sign through TerminalReview and records history', async () => {
+  it('silently executes trusted internal Gas Account personal_sign and audits in history', async () => {
     const bridge = makeBridge();
-    const pendingPromise = bridge.requestInternalPersonalSign({
+    const signature = await bridge.requestInternalPersonalSign({
       moduleOrigin: 'rabby://terminal/gas-account',
       account: softwareAccount,
       chainId: 1,
       message: 'GasAccount login nonce 123',
     });
 
-    await new Promise((r) => setTimeout(r, 0));
-    const list = terminalSigningService.listRequests();
-    expect(list).toHaveLength(1);
-    const req = list[0];
-    expect(req.scope).toBe('internal');
-    expect(req.origin).toBe('rabby://terminal/gas-account');
-    expect(req.status).toBe('awaitingApproval');
-    expect(req.activeApproval?.approvalComponent).toBe('TerminalReview');
-    expect(getTerminalDisplayPayload(req.requestId)).toEqual({
-      kind: 'personal_sign',
-      message: 'GasAccount login nonce 123',
-    });
-
-    expect(
-      await terminalSigningService.decideApproval(
-        req.activeApproval!,
-        'confirm'
-      )
-    ).toBe(true);
-
-    await expect(pendingPromise).resolves.toBe(SIGNED_PERSONAL);
+    expect(signature).toBe(SIGNED_PERSONAL);
     expect(mockKeyrings.signPersonalMessage).toHaveBeenCalledTimes(1);
     expect(mockSignTextHistory.createHistory).toHaveBeenCalledWith({
       address: PERSONAL_ADDR,
@@ -176,14 +156,23 @@ describe('terminalSigning internalSigningBridge', () => {
       text: 'GasAccount login nonce 123',
       type: 'personalSign',
     });
-    expect(terminalSigningService.getRequest(req.requestId)?.status).toBe(
-      'signed'
-    );
+
+    const list = terminalSigningService.listRequests();
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({
+      scope: 'internal',
+      origin: 'rabby://terminal/gas-account',
+      status: 'signed',
+    });
+    expect(getTerminalDisplayPayload(list[0].requestId)).toEqual({
+      kind: 'personal_sign',
+      message: 'GasAccount login nonce 123',
+    });
   });
 
-  it('routes internal Gas Account eth_sendTransaction through TerminalReview and broadcasts once', async () => {
+  it('silently executes trusted internal Gas Account eth_sendTransaction and audits in history', async () => {
     const bridge = makeBridge();
-    const pendingPromise = bridge.requestInternalSendTransaction({
+    const hash = await bridge.requestInternalSendTransaction({
       moduleOrigin: 'rabby://terminal/gas-account',
       account: txAccount,
       chainId: 1,
@@ -198,37 +187,67 @@ describe('terminalSigning internalSigningBridge', () => {
       },
     });
 
-    await new Promise((r) => setTimeout(r, 0));
-    const req = terminalSigningService.listRequests()[0];
-    expect(req.scope).toBe('internal');
-    expect(req.origin).toBe('rabby://terminal/gas-account');
-    expect(req.signingKind).toBe('eth_sendTransaction');
-    expect(req.executionMode).toBe('live');
-
-    expect(
-      await terminalSigningService.decideApproval(
-        req.activeApproval!,
-        'confirm'
-      )
-    ).toBe(true);
-
-    await expect(pendingPromise).resolves.toBe(TX_HASH);
+    expect(hash).toBe(TX_HASH);
     expect(mockKeyrings.signTransaction).toHaveBeenCalledTimes(1);
     expect(mockRpc).toHaveBeenCalledTimes(1);
     expect(mockTxHistory.addTx).toHaveBeenCalledTimes(1);
+    expect(terminalSigningService.listRequests()[0]).toMatchObject({
+      scope: 'internal',
+      origin: 'rabby://terminal/gas-account',
+      signingKind: 'eth_sendTransaction',
+      status: 'signed',
+    });
   });
 
-  it('fails closed on user reject, wallet lock boundary, blocked target, or mismatched sender', async () => {
+  it('never silently signs high-risk approveAgent requests even when silent is true', async () => {
+    const bridge = makeBridge();
+    const approveAgentJson = JSON.stringify({
+      types: {
+        EIP712Domain: [{ name: 'name', type: 'string' }],
+        ApproveAgent: [{ name: 'agentAddress', type: 'address' }],
+      },
+      primaryType: 'ApproveAgent',
+      domain: { name: 'Hyperliquid', chainId: 1 },
+      message: {
+        action: 'approve_agent',
+        agentAddress: '0x3333333333333333333333333333333333333333',
+      },
+    });
+
+    const pending = bridge.requestInternalTypedDataV4({
+      moduleOrigin: 'rabby://terminal/perps',
+      account: softwareAccount,
+      chainId: 1,
+      typedDataJson: approveAgentJson,
+      silent: true,
+    });
+
+    await new Promise((r) => setTimeout(r, 0));
+    const req = terminalSigningService.listRequests()[0];
+    expect(req.status).toBe('awaitingApproval');
+    expect(req.riskLevel).toBe('high');
+    expect(req.activeApproval?.approvalComponent).toBe('TerminalReview');
+    expect(mockKeyrings.signTypedMessage).not.toHaveBeenCalled();
+
+    // User rejects in TerminalReview
+    await terminalSigningService.decideApproval(req.activeApproval!, 'reject');
+    await expect(pending).rejects.toThrow('rejected');
+  });
+
+  it('requires manual review when silent is false and fails closed on reject, lock, blocked target, or mismatched sender', async () => {
     const bridge = makeBridge();
 
-    // 1. Reject
+    // 1. Explicit silent: false waits for TerminalReview and rejects cleanly
     const p1 = bridge.requestInternalPersonalSign({
       moduleOrigin: 'rabby://terminal/gas-account',
       account: softwareAccount,
-      message: 'Reject me',
+      message: 'Review me',
+      silent: false,
     });
     await new Promise((r) => setTimeout(r, 0));
     const r1 = terminalSigningService.listRequests()[0];
+    expect(r1.status).toBe('awaitingApproval');
+    expect(r1.activeApproval?.approvalComponent).toBe('TerminalReview');
     await terminalSigningService.decideApproval(r1.activeApproval!, 'reject');
     await expect(p1).rejects.toThrow('rejected');
     expect(mockKeyrings.signPersonalMessage).not.toHaveBeenCalled();
@@ -238,6 +257,7 @@ describe('terminalSigning internalSigningBridge', () => {
       moduleOrigin: 'rabby://terminal/gas-account',
       account: softwareAccount,
       message: 'Lock me',
+      silent: false,
     });
     await new Promise((r) => setTimeout(r, 0));
     terminalSigningService.onSessionBoundary({
@@ -247,7 +267,7 @@ describe('terminalSigning internalSigningBridge', () => {
     });
     await expect(p2).rejects.toThrow('sessionChanged');
 
-    // 3. Blocked contract target denied by policy before approval
+    // 3. Blocked contract target denied by policy BEFORE silent sign can run
     terminalSigningService.updateAllowlist(
       addBlockedSpender(
         terminalSigningService.getAllowlist(),
@@ -266,6 +286,8 @@ describe('terminalSigning internalSigningBridge', () => {
         },
       })
     ).rejects.toThrow('blocked');
+    expect(mockKeyrings.signTransaction).not.toHaveBeenCalled();
+    expect(mockRpc).not.toHaveBeenCalled();
 
     // 4. Mismatched tx.from rejected before submission
     await expect(

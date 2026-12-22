@@ -31,6 +31,8 @@ export interface InternalPersonalSignRequest {
   readonly account: Account;
   readonly chainId?: number;
   readonly message: string;
+  /** Default true for trusted internal modules (mirrors popup direct-sign UX). */
+  readonly silent?: boolean;
 }
 
 export interface InternalTypedDataV4Request {
@@ -38,6 +40,8 @@ export interface InternalTypedDataV4Request {
   readonly account: Account;
   readonly chainId: number;
   readonly typedDataJson: string;
+  /** Default true for low/medium-risk internal actions; high-risk / approveAgent always requires review. */
+  readonly silent?: boolean;
 }
 
 export interface InternalSendTransactionRequest {
@@ -45,12 +49,15 @@ export interface InternalSendTransactionRequest {
   readonly account: Account;
   readonly chainId: number;
   readonly tx: unknown;
+  /** Default true for trusted internal modules (mirrors popup direct-sign UX). */
+  readonly silent?: boolean;
 }
 
 interface InternalBridgeDependencies {
   service: Pick<
     TerminalSigningService,
     | 'submitRequest'
+    | 'decideApproval'
     | 'getRequest'
     | 'cancelRequest'
     | 'subscribe'
@@ -99,11 +106,20 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
     account: Account;
     chainId: number;
     input: TerminalSigningInput;
+    silent: boolean;
     tx?: ReturnType<typeof parseTerminalTx>;
     typedDataJson?: string;
     rawMessage?: string;
   }): Promise<string> {
-    const { moduleOrigin, account, chainId, input, tx, typedDataJson } = params;
+    const {
+      moduleOrigin,
+      account,
+      chainId,
+      input,
+      silent,
+      tx,
+      typedDataJson,
+    } = params;
     if (!deps.isUnlocked()) throw new Error('Wallet locked');
     if (!canUseInternalTerminalSigning(account)) {
       throw new Error('Account type is not supported for terminal signing');
@@ -128,6 +144,25 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
       throw new Error(
         source.outcomeReason ?? source.status ?? 'Signing request denied'
       );
+    }
+
+    const canSilentExecute =
+      silent &&
+      source.scope === 'internal' &&
+      source.signerKind === 'software' &&
+      source.activeApproval.approvalComponent === 'Inline' &&
+      source.riskLevel !== 'high' &&
+      source.riskLevel !== 'critical' &&
+      source.action !== 'approveAgent' &&
+      source.signingKind !== 'approve_agent';
+
+    if (
+      source.activeApproval.approvalComponent === 'Inline' &&
+      !canSilentExecute
+    ) {
+      // Never auto-confirm high/critical risk or agent grants on an Inline slot.
+      service.cancelRequest(requestId);
+      throw new Error('Manual review required for high-risk internal signing');
     }
 
     const live = service === terminalSigningService;
@@ -285,6 +320,16 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
         resolve(settled.result);
       };
       const unsubscribe = service.subscribe(check);
+      if (canSilentExecute && source.activeApproval) {
+        void service.decideApproval(source.activeApproval, 'confirm').then(
+          (accepted) => {
+            if (!accepted) check();
+          },
+          () => {
+            check();
+          }
+        );
+      }
       check();
     });
   }
@@ -294,6 +339,7 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
     account,
     chainId = 1,
     message,
+    silent = true,
   }: InternalPersonalSignRequest): Promise<string> {
     if (typeof message !== 'string' || !message.length) {
       throw new Error('Invalid signing message');
@@ -302,10 +348,12 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
     const signerKind = isHardwareAccountType(account.type)
       ? 'hardware'
       : 'software';
+    const allowInline = silent && signerKind === 'software';
     return runInternalRequest({
       moduleOrigin,
       account,
       chainId,
+      silent: allowInline,
       rawMessage: message,
       input: {
         origin: moduleOrigin,
@@ -313,7 +361,7 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
         accountRef,
         chainId,
         signerKind,
-        approvalComponent: 'TerminalReview',
+        approvalComponent: allowInline ? 'Inline' : 'TerminalReview',
         signingKind: 'personal_sign',
         payload: { chainId, message },
       },
@@ -325,6 +373,7 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
     account,
     chainId,
     typedDataJson,
+    silent = true,
   }: InternalTypedDataV4Request): Promise<string> {
     const { json, hasProtoKey } = parseTypedDataJson(typedDataJson);
     const { primaryType, domain, message } = json;
@@ -340,10 +389,14 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
       ? 'hardware'
       : 'software';
     const actions = [primaryType, message.action, message.type, message.op];
+    const isAgentGrant = actions.some((a) => /approve_?agent$/i.test(a));
+    // Agent authorizations always require explicit TerminalReview.
+    const allowInline = silent && signerKind === 'software' && !isAgentGrant;
     return runInternalRequest({
       moduleOrigin,
       account,
       chainId,
+      silent: allowInline,
       typedDataJson,
       input: {
         origin: moduleOrigin,
@@ -351,11 +404,9 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
         accountRef,
         chainId,
         signerKind,
-        approvalComponent: 'TerminalReview',
+        approvalComponent: allowInline ? 'Inline' : 'TerminalReview',
         signingKind: 'eth_signTypedData_v4',
-        action: actions.some((a) => /approve_?agent$/i.test(a))
-          ? 'approveAgent'
-          : undefined,
+        action: isAgentGrant ? 'approveAgent' : undefined,
         payload: {
           chainId,
           primaryType,
@@ -372,6 +423,7 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
     account,
     chainId,
     tx: rawTx,
+    silent = true,
   }: InternalSendTransactionRequest): Promise<string> {
     const accountRef = account.address.toLowerCase();
     const parsed = parseTerminalTx(rawTx, chainId);
@@ -381,10 +433,12 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
     const signerKind = isHardwareAccountType(account.type)
       ? 'hardware'
       : 'software';
+    const allowInline = silent && signerKind === 'software';
     return runInternalRequest({
       moduleOrigin,
       account,
       chainId,
+      silent: allowInline,
       tx: parsed,
       input: {
         origin: moduleOrigin,
@@ -392,7 +446,7 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
         accountRef,
         chainId,
         signerKind,
-        approvalComponent: 'TerminalReview',
+        approvalComponent: allowInline ? 'Inline' : 'TerminalReview',
         signingKind: 'eth_sendTransaction',
         payload: parsed.payload,
       },
