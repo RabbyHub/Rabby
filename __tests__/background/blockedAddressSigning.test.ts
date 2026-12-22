@@ -305,8 +305,17 @@ describe('ethSendTransaction blocked address check', () => {
       jest.spyOn(console, 'log').mockImplementation(() => undefined);
 
       const error = await submit().catch((e) => e);
-      expect(error.message).toContain(nodeMessage);
+      // The node's message, as the waiting page and dApp show it: not
+      // wrapped in JSON quotes.
+      expect(error.message).toBe(nodeMessage);
       expect(isUserCancelledSigningError(error)).toBe(lacksFunds);
+      expect(
+        transactionHistoryService.addSubmitFailedTransaction
+      ).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tx: expect.objectContaining({ isSubmitFailed: true }),
+        })
+      );
     }
   );
 

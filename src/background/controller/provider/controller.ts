@@ -1145,7 +1145,13 @@ class ProviderController extends BaseController {
             origin,
           });
         }
-        const errMsg = e.details || e.message || JSON.stringify(e);
+        // Callers pass either the error or its message, already prefixed
+        // with the RPC origin; stringifying that message again wrapped it in
+        // quotes.
+        const errMsg =
+          typeof e === 'string'
+            ? e
+            : e.details || e.message || JSON.stringify(e);
         const error = new Error(errMsg);
         // A node refusing the transaction for lack of balance is the
         // account's state, not a Rabby failure: not reported (RABBY-65C).
