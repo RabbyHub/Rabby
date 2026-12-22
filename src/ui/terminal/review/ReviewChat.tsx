@@ -8,11 +8,11 @@ import {
   ChatBubble,
   ChatComposer,
   ChatLog,
-  ChatText,
   ChatThinking,
 } from '../components/Chat';
 import type { ParsedSigningState } from '../pages/Security/Signatures/actions/useParsedSigningAction';
 import { adviceOf, policyCheck, reviewChecks } from './reviewChecks';
+import type { ReviewCheck } from './reviewChecks';
 import {
   askReview,
   canAskReview,
@@ -22,9 +22,9 @@ import {
 import { nextQuestions, reviewScenarioOf } from './reviewQuestions';
 import type { ReviewQuestion } from './reviewQuestions';
 import { toReviewSnapshot } from './reviewTransport';
-import type { ReviewTurn } from './reviewTransport';
+import type { ReviewAnswer, ReviewTurn } from './reviewTransport';
 import { useReviewChecks } from './useReviewChecks';
-import { VerdictCard } from './VerdictCard';
+import { LevelMark, VerdictCard } from './VerdictCard';
 
 const key = 'page.terminal.review';
 const statusKey = 'page.terminal.security.signaturesPage.status';
@@ -36,7 +36,9 @@ type Exchange = {
   question: string;
   /** Set when it was one of the offered questions. */
   offered?: ReviewQuestion;
-  answer?: string;
+  answer?: ReviewAnswer;
+  /** The checks the answer rests on, as they stood when it was asked. */
+  facts?: ReviewCheck[];
   /** `stale`: the request changed before the answer came, so none is shown. */
   state: 'asking' | 'answered' | 'failed' | 'stale';
 };
@@ -50,6 +52,42 @@ const columnClassName = 'mx-auto flex w-full max-w-[720px] flex-col';
 const noteClassName = 'text-term-caption-1 font-normal text-term-text-foot';
 const wordClassName =
   'cursor-pointer border-0 bg-transparent p-0 font-term text-term-caption-1 font-medium text-term-blue-default outline-none hover:underline focus-visible:underline disabled:cursor-not-allowed disabled:opacity-50';
+
+/** An answer: what it comes to, what it rests on, and what to do. */
+const Answer = ({
+  answer: { text, advice },
+  facts = [],
+}: {
+  answer: ReviewAnswer;
+  facts?: ReviewCheck[];
+}) => {
+  const { t } = useTranslation();
+  return (
+    <ChatBubble wide text={text}>
+      {facts.length > 0 && (
+        <ul className="m-0 mt-8 flex list-none flex-col gap-6 border-0 border-t border-solid border-term-line p-0 pt-8">
+          {facts.map((fact) => (
+            <li
+              key={fact.id}
+              className="grid grid-cols-[16px_88px_minmax(0,1fr)] items-start gap-x-8"
+            >
+              <LevelMark level={fact.level} />
+              <span className="text-term-text-foot">
+                {t(`${key}.check.${fact.id}`)}
+              </span>
+              <span>{fact.result}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {advice && (
+        <p className="m-0 mt-8 border-0 border-t border-solid border-term-line pt-8 text-term-text-body">
+          {advice}
+        </p>
+      )}
+    </ChatBubble>
+  );
+};
 
 type ReviewProps = {
   request: RequestView;
@@ -122,7 +160,14 @@ const Thread = ({ request, parsed }: ReviewProps) => {
       );
     const turns: ReviewTurn[] = exchanges.flatMap((entry) =>
       entry.state === 'answered' && entry.answer !== undefined
-        ? [{ question: entry.question, answer: entry.answer }]
+        ? [
+            {
+              question: entry.question,
+              answer: [entry.answer.text, entry.answer.advice]
+                .filter(Boolean)
+                .join('\n'),
+            },
+          ]
         : []
     );
     // These are not called once this thread is gone, which drops an answer
@@ -136,7 +181,15 @@ const Thread = ({ request, parsed }: ReviewProps) => {
         language,
       },
       {
-        onSuccess: (answer) => settle({ state: 'answered', answer }),
+        onSuccess: (answer) =>
+          settle({
+            state: 'answered',
+            answer,
+            facts: checks.filter(({ id: check }) =>
+              answer.facts?.includes(check)
+            ),
+            offered: offered ?? answer.covers,
+          }),
         onError: () => settle({ state: 'failed' }),
       }
     );
@@ -168,6 +221,7 @@ const Thread = ({ request, parsed }: ReviewProps) => {
     canAskReview() && !busy
       ? nextQuestions(
           scenario,
+          checks,
           [
             ...exchanges.flatMap(({ offered }) => offered ?? []),
             // Nothing is left to check before signing.
@@ -197,7 +251,7 @@ const Thread = ({ request, parsed }: ReviewProps) => {
             onRetry={retryChecks}
           />
           {result.status === 'checked' && (
-            <ChatText text={adviceOf(checks, request, t)} />
+            <ChatBubble wide text={adviceOf(checks, request, t)} />
           )}
 
           {entries.map((entry, index) =>
@@ -231,10 +285,12 @@ const Thread = ({ request, parsed }: ReviewProps) => {
                   }
                 />
                 {entry.state === 'answered' && entry.answer !== undefined && (
-                  <ChatText text={entry.answer} />
+                  <Answer answer={entry.answer} facts={entry.facts} />
                 )}
                 {entry.state === 'asking' && (
-                  <ChatThinking label={t(`${key}.thinking`)} />
+                  <ChatBubble wide>
+                    <ChatThinking label={t(`${key}.thinking`)} />
+                  </ChatBubble>
                 )}
               </React.Fragment>
             )

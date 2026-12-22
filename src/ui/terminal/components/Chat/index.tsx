@@ -71,7 +71,7 @@ export const ChatBubble = ({
   note,
   children,
 }: {
-  text: string;
+  text?: string;
   /** Sent by the user: drawn on the right. */
   mine?: boolean;
   /** In a conversation wider than a side panel: sized by its width. */
@@ -99,16 +99,6 @@ export const ChatBubble = ({
     </div>
     {note}
   </div>
-);
-
-/**
- * A longer text of the other side, set on the page without a bubble. Drawn
- * as text and nothing else, as a bubble's is.
- */
-export const ChatText = ({ text }: { text: string }) => (
-  <p className="m-0 text-term-body-14 font-normal [overflow-wrap:anywhere] whitespace-pre-wrap text-term-text-body">
-    {text}
-  </p>
 );
 
 /** One after the other. The delay is part of the value, which resets it. */

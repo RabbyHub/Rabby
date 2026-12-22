@@ -1,6 +1,7 @@
 import type { ParsedTypedDataActionData } from '@rabby-wallet/rabby-action';
 import type { TerminalSigningRequestView as RequestView } from '@/background/service/terminalSigning';
 import type { ParsedSigningState } from '../pages/Security/Signatures/actions/useParsedSigningAction';
+import type { ReviewCheck, ReviewCheckId } from './reviewChecks';
 
 /** What a request is about, which decides what is checked and asked. */
 export type ReviewScenario =
@@ -38,17 +39,38 @@ const QUESTIONS: Record<ReviewScenario, ReviewQuestion[]> = {
   other: ['worst', 'domain', 'contract'],
 };
 
+/** Questions that only the result of a check can answer. */
+const NEEDS: Partial<Record<ReviewQuestion, ReviewCheckId>> = {
+  contract: 'contract',
+  minimum: 'minimum',
+  price: 'minimum',
+  recipient: 'recipient',
+  spender: 'spender',
+  amount: 'allowance',
+  expire: 'deadline',
+};
+
+export const isAnswerable = (question: ReviewQuestion, checks: ReviewCheck[]) =>
+  !NEEDS[question] ||
+  checks.some(({ id, level }) => id === NEEDS[question] && level !== 'unknown');
+
+export const belongsTo = (question: ReviewQuestion, scenario: ReviewScenario) =>
+  QUESTIONS[scenario].includes(question);
+
 /**
  * The questions to offer next: three to open with, then two at a time, the
- * ones that matter most first.
+ * ones that matter most first. One that could not be answered is left out.
  */
 export const nextQuestions = (
   scenario: ReviewScenario,
+  checks: ReviewCheck[],
   asked: ReviewQuestion[],
   opening: boolean
 ) =>
   QUESTIONS[scenario]
-    .filter((question) => !asked.includes(question))
+    .filter(
+      (question) => !asked.includes(question) && isAnswerable(question, checks)
+    )
     .slice(0, opening ? 3 : 2);
 
 /** `other` is any request that is not known to be one of the rest. */

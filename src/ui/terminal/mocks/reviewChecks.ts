@@ -12,7 +12,7 @@ import type {
   ReviewCheckSource,
 } from '../review/reviewChecks';
 import { reviewScenarioOf } from '../review/reviewQuestions';
-import { later, say } from './shared';
+import { later, say, signInOf } from './shared';
 import type { Text } from './shared';
 
 // A stand-in for the security engine, to try the review's card before the
@@ -358,6 +358,7 @@ const checksOf = (
     const coded = /\b(challenge|nonce|(one-time|verification) code)\b|验证码/i.test(
       textOf(decoded.message)
     );
+    const signInHost = signInOf(decoded.message);
     const movesAssets = decoded.data?.common?.is_asset_changed;
     return [
       movesAssets
@@ -373,7 +374,14 @@ const checksOf = (
             'A text signature: not a transaction, no network fee',
             '文本签名：不是交易，不花网络费'
           ),
-      coded
+      signInHost && signInHost.toLowerCase() !== hostOf(origin).toLowerCase()
+        ? check(
+            'text',
+            'danger',
+            `Signs you in to ${signInHost}, not to the website that asked`,
+            `用于登录 ${signInHost}，不是发起请求的网站`
+          )
+        : coded
         ? check('text', 'ok', 'Carries a one-time code', '带一次性验证码')
         : check(
             'text',

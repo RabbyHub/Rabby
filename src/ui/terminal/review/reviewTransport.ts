@@ -1,6 +1,6 @@
 import type { TerminalSigningRequestView as RequestView } from '@/background/service/terminalSigning';
 import { mockReviewTransport } from '../mocks';
-import type { ReviewCheck } from './reviewChecks';
+import type { ReviewCheck, ReviewCheckId } from './reviewChecks';
 import type { ReviewQuestion, ReviewScenario } from './reviewQuestions';
 
 /**
@@ -82,13 +82,26 @@ export type ReviewAsk = {
   language: string;
 };
 
+export type ReviewAnswer = {
+  text: string;
+  /**
+   * The checks the answer rests on, by name only. The conversation shows
+   * their results from the card, so an answer cannot restate them wrongly.
+   */
+  facts?: ReviewCheckId[];
+  /** What the user can do about it. */
+  advice?: string;
+  /** The offered question it covers, which is then not offered again. */
+  covers?: ReviewQuestion;
+};
+
 /**
  * The service that explains a signing request. It is called only when the
- * user asks, and only ever answers with text: it has no way to confirm,
+ * user asks, and only ever answers with words: it has no way to confirm,
  * reject or change anything, the checks' results included.
  */
 export interface ReviewTransport {
-  ask(params: ReviewAsk): Promise<string>;
+  ask(params: ReviewAsk): Promise<ReviewAnswer>;
   /** Set by a stand-in for the real service, and shown under its answers. */
   notice?(language: string): string;
 }

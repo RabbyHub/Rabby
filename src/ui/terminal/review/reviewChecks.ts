@@ -2,6 +2,7 @@ import type { TerminalSigningRequestView as RequestView } from '@/background/ser
 import { mockReviewChecks } from '../mocks';
 import type { ParsedSigningState } from '../pages/Security/Signatures/actions/useParsedSigningAction';
 import { hostOf } from './host';
+import { UNSIGNED } from './unsigned';
 
 // The checks a review starts with. They are rules applied to the request's
 // own data: the AI has no part in them and cannot change their result.
@@ -71,15 +72,6 @@ export const verdictOf = (
   (['danger', 'warn', 'unknown'] as const).find((level) =>
     checks.some((check) => check.level === level)
   ) ?? (complete ? 'ok' : 'unknown');
-
-/** Closed without a signature. */
-const UNSIGNED: RequestView['status'][] = [
-  'rejected',
-  'expired',
-  'cancelled',
-  'blocked',
-  'unavailable',
-];
 
 /** The one thing to look at first, said under the verdict. */
 export const adviceOf = (

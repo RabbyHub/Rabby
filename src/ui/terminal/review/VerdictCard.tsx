@@ -50,6 +50,20 @@ const LevelGlyph = ({ level }: { level: ReviewCheckLevel }) => (
   </svg>
 );
 
+/** The mark in front of a check, on the card and under an answer. */
+export const LevelMark = ({ level }: { level: ReviewCheckLevel }) => {
+  const { t } = useTranslation();
+  return (
+    <span
+      role="img"
+      aria-label={t(`${key}.level.${level}`)}
+      className={cn('mt-1', LEVELS[level].icon)}
+    >
+      <LevelGlyph level={level} />
+    </span>
+  );
+};
+
 const cardClassName =
   'overflow-hidden rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large';
 const rowClassName =
@@ -157,13 +171,7 @@ export const VerdictCard = ({
         <ul className="m-0 list-none p-0">
           {checks.map((check) => (
             <li key={check.id} className={rowClassName}>
-              <span
-                role="img"
-                aria-label={t(`${key}.level.${check.level}`)}
-                className={cn('mt-1', LEVELS[check.level].icon)}
-              >
-                <LevelGlyph level={check.level} />
-              </span>
+              <LevelMark level={check.level} />
               <span className="text-term-text-foot">
                 {t(`${key}.check.${check.id}`)}
               </span>

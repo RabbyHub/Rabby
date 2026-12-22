@@ -8,6 +8,7 @@ import {
   reviewTransport,
   toReviewSnapshot,
 } from '@/ui/terminal/review/reviewTransport';
+import type { ReviewAnswer } from '@/ui/terminal/review/reviewTransport';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -91,10 +92,10 @@ test('only a review that ran in full, with nothing found, is a pass', () => {
 });
 
 test('an answer for a request that changed since is dropped, and a revision starts over', async () => {
-  const answers: ((answer: string) => void)[] = [];
+  const answers: ((answer: ReviewAnswer) => void)[] = [];
   const service = reviewTransport!.ask as jest.Mock;
   service.mockImplementation(
-    () => new Promise<string>((resolve) => answers.push(resolve))
+    () => new Promise<ReviewAnswer>((resolve) => answers.push(resolve))
   );
   const container = document.createElement('div');
   const root = createRoot(container);
@@ -130,7 +131,8 @@ test('an answer for a request that changed since is dropped, and a revision star
     await settled();
   };
   const answer = async (text: string) => {
-    answers.shift()!(text);
+    // `minimum` was never checked here, so it must not be shown as a fact.
+    answers.shift()!({ text, facts: ['policy', 'minimum'] });
     await settled();
   };
   try {
@@ -142,6 +144,8 @@ test('an answer for a request that changed since is dropped, and a revision star
     await answer('answer A');
     expect(service.mock.calls[0][0].offered).toBe('funds');
     expect(container.textContent).toContain('answer A');
+    expect(container.textContent!.split('check.policy')).toHaveLength(3);
+    expect(container.textContent).not.toContain('check.minimum');
 
     await ask('domain');
     const signed = { status: 'signed', settledAt: 2 } as const;
