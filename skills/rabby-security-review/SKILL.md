@@ -1,6 +1,6 @@
 ---
 name: rabby-security-review
-description: Hunt architectural, lifecycle, and state-confusion security bugs in Rabby that diff-scoped review misses — consent surviving session boundaries, cross-context message confusion, fail-open guards, and unsafe state across restarts. Use for any security audit of the Rabby codebase, especially non-PR-scoped or release-time audits.
+description: Audit Rabby for signing intent mismatches, consent surviving session boundaries, cross-context message confusion, fail-open guards, and unsafe state across restarts. Use for Rabby security audits and when reviewing changes to transaction editors, previews, proposal queues, or signing flows.
 metadata:
   short-description: Rabby architectural security audit
 ---
@@ -107,6 +107,49 @@ origin, chain, account — no swap between render and sign)?
 *Also check the getaway:* flows that resolve a request and then close the
 window or clear the screen leave no evidence — self-closing UI after a
 resolve deserves scrutiny.
+
+#### Verify every transaction edit against the signer
+
+For each signing flow in scope, follow the caller into the final confirmation
+even when the diff only changes a UI control, a service, or a dependency.
+Trace new requests separately from existing proposals, retries, and replacements.
+Check single and batch actions where supported.
+
+1. Inventory every way to change the transaction. Include direct inputs,
+   drawers, balance or maximum shortcuts, and changes to individual calls.
+   Compare removed guards with the previous version. Check both the rendered
+   controls and whether their callbacks can still update the transaction.
+2. For each editable field, trace its value from the original request through
+   the last rendered preview and simulation to the bytes handed to the signer.
+   Identify any stored transaction, typed data, or hash reused on that path.
+   Verify the actual recipient, spender, amount, operation, and call order
+   where applicable. An approval ID or a hash checked against its own cached
+   payload cannot establish what the user reviewed.
+3. For an editable transaction, verify that edits invalidate the old review
+   and reach the newly reviewed payload. A fixed proposal must stay read-only
+   across every entry point. A replacement requires its own review. Identify
+   the check that prevents signing if the reviewed and signed values diverge.
+
+#### Change one source at a time
+
+Use synthetic inputs and a mock signer. Start with a matching request,
+preview, and stored payload. Capture the signer's arguments and compare them
+with an expectation derived independently from the final user-visible review.
+Then vary one source at a time, holding the other two and the approval identity
+fixed. Repeat for each distinct signing branch.
+
+| Source varied | What to verify |
+| --- | --- |
+| Preview only | Exercise each edit and shortcut. An immutable action cannot be changed. A stale payload must never reach the signer after a visible edit. |
+| Stored payload only | Replace or clear the cached transaction or signing data. Signing must stop or require a fresh review before using different bytes. |
+| Original request only | Change the request after review. A pinned, unchanged reviewed payload may proceed only for the same authorization. Changed intent requires a fresh review. |
+
+Include an unchanged positive control and a valid edit on an editable path.
+For rejected cases assert zero signer calls and no successful approval.
+Check whether existing tests derive both sides from the same state or change
+several sources together. Record the control, each independent change, and
+the observed result with file and line evidence. If execution is unavailable,
+trace each case statically and label untested behavior explicitly.
 
 ### 6. Safe-by-accident detection
 
