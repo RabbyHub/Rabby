@@ -427,4 +427,106 @@ describe('terminalSigning popupHistoryAdapter', () => {
       'term-gas-login',
     ]);
   });
+
+  it('deduplicates internal rabby://terminal/* records against chrome-extension:// popup history and normalizes standalone extension entries', () => {
+    const extSite = {
+      origin: 'chrome-extension://acmacodkjbdgmoleebolmdjonilkdbch',
+      name: 'Rabby Wallet',
+      icon: '',
+      chain: CHAINS_ENUM.ETH,
+      isSigned: false,
+      isTop: false,
+      isConnected: true,
+    };
+
+    const terminalPayloads = new Map<string, TerminalDisplayPayload>([
+      [
+        'term-gas-tx-ext',
+        {
+          kind: 'eth_sendTransaction',
+          tx: {
+            from: ACCOUNT,
+            to: SPENDER,
+            value: '0',
+            data: '0x095ea7b3',
+          },
+        },
+      ],
+    ]);
+
+    const merged = mergeTerminalAndPopupRequests({
+      terminalRequests: [
+        makeTerminalView({
+          requestId: 'term-gas-tx-ext',
+          origin: 'rabby://terminal/gas-account',
+          scope: 'internal',
+          signingKind: 'eth_sendTransaction',
+          operation: 'eth_sendTransaction',
+          summary: { title: 'Send transaction' },
+          settledAt: 800_000,
+        }),
+      ],
+      getTerminalDisplayPayload: (id) => terminalPayloads.get(id),
+      transactions: {
+        [ACCOUNT]: {
+          '1-30': {
+            chainId: 1,
+            nonce: 30,
+            isPending: false,
+            isFailed: false,
+            createdAt: 800_200,
+            txs: [
+              // Duplicate of term-gas-tx-ext recorded with chrome-extension:// origin -> skipped
+              {
+                rawTx: {
+                  from: ACCOUNT,
+                  to: SPENDER,
+                  value: '0x0',
+                  data: '0x095ea7b3',
+                  nonce: '0x1e',
+                  chainId: 1,
+                },
+                createdAt: 800_200,
+                isCompleted: true,
+                failed: false,
+                hash: '0x' + 'ee'.repeat(32),
+                site: extSite,
+              },
+            ],
+          },
+          '1-31': {
+            chainId: 1,
+            nonce: 31,
+            isPending: false,
+            isFailed: false,
+            createdAt: 900_000,
+            txs: [
+              // Standalone popup internal tx -> kept as internal https://rabby.io (not raw chrome-extension:// id)
+              {
+                rawTx: {
+                  from: ACCOUNT,
+                  to: SPENDER,
+                  value: '0x1',
+                  data: '0x',
+                  nonce: '0x1f',
+                  chainId: 1,
+                },
+                createdAt: 900_000,
+                isCompleted: true,
+                failed: false,
+                hash: '0x' + 'ff'.repeat(32),
+                site: extSite,
+              },
+            ],
+          },
+        },
+      },
+    });
+
+    expect(merged).toHaveLength(2);
+    expect(merged[0].requestId).toBe('term-gas-tx-ext');
+    expect(merged[1].requestId.startsWith(POPUP_HISTORY_ID_PREFIX)).toBe(true);
+    expect(merged[1].origin).toBe('https://rabby.io');
+    expect(merged[1].scope).toBe('internal');
+  });
 });

@@ -7,8 +7,28 @@ export const POPUP_HISTORY_ID_PREFIX = 'popup:';
 
 const INTERNAL_ORIGIN = 'https://rabby.io';
 const TERMINAL_INTERNAL_ORIGIN_PREFIX = 'rabby://terminal/';
+const EXTENSION_ORIGIN_PREFIXES = ['chrome-extension://', 'moz-extension://'];
 const DEDUP_WINDOW_WITH_PAYLOAD_MS = 15_000;
 const DEDUP_WINDOW_FALLBACK_MS = 5_000;
+
+function isPopupInternalOrigin(origin?: string): boolean {
+  const trimmed = origin?.trim();
+  if (!trimmed || trimmed === INTERNAL_ORIGIN) return true;
+  if (trimmed.startsWith(TERMINAL_INTERNAL_ORIGIN_PREFIX)) return true;
+  return EXTENSION_ORIGIN_PREFIXES.some((prefix) => trimmed.startsWith(prefix));
+}
+
+function normalizePopupOrigin(
+  origin?: string
+): {
+  origin: string;
+  scope: 'internal' | 'external';
+} {
+  if (isPopupInternalOrigin(origin)) {
+    return { origin: INTERNAL_ORIGIN, scope: 'internal' };
+  }
+  return { origin: origin!.trim(), scope: 'external' };
+}
 
 function isSameOriginForDedup(
   terminalOrigin: string,
@@ -17,7 +37,7 @@ function isSameOriginForDedup(
   if (terminalOrigin === popupOrigin) return true;
   return (
     terminalOrigin.startsWith(TERMINAL_INTERNAL_ORIGIN_PREFIX) &&
-    popupOrigin === INTERNAL_ORIGIN
+    isPopupInternalOrigin(popupOrigin)
   );
 }
 
@@ -209,8 +229,7 @@ function buildPopupTextEntries(
       if (!item || typeof item.createAt !== 'number' || item.createAt <= 0) {
         continue;
       }
-      const origin = item.site?.origin?.trim() || INTERNAL_ORIGIN;
-      const scope = origin === INTERNAL_ORIGIN ? 'internal' : 'external';
+      const { origin, scope } = normalizePopupOrigin(item.site?.origin);
       const text = typeof item.text === 'string' ? item.text : '';
       const isPersonal = item.type === 'personalSign';
       const isV4 = item.type === 'ethSignTypedDataV4';
@@ -316,8 +335,7 @@ function buildPopupTxEntries(
               Number(tx.rawTx.chainId) > 0
             ? Number(tx.rawTx.chainId)
             : 1;
-        const origin = tx.site?.origin?.trim() || INTERNAL_ORIGIN;
-        const scope = origin === INTERNAL_ORIGIN ? 'internal' : 'external';
+        const { origin, scope } = normalizePopupOrigin(tx.site?.origin);
         const createdAt = tx.createdAt || group.createdAt;
         if (typeof createdAt !== 'number' || createdAt <= 0) continue;
 
