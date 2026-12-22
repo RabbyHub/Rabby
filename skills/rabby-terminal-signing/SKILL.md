@@ -1,6 +1,6 @@
 ---
 name: rabby-terminal-signing
-description: Maintain or review Rabby Terminal Signing in terminal.html. Use for changes to the signing service, Signatures page, signing types, allowlists, policy, approval handoff or signer integration.
+description: Maintain or review Rabby Terminal Signing in terminal.html. Use for changes to the signing service, Signatures page, signing types, allowlists, policy, approval handoff, signer integration, or any internal terminal.html feature that signs messages or sends transactions (e.g. Gas Account, Swap, Bridge, Send, Perps, Approvals).
 metadata:
   short-description: Rabby Terminal Signing V1 maintenance and safety rules
 ---
@@ -50,7 +50,7 @@ Track open V1/V2 work here and check items off as they land.
 **P1 — Reliability & UX polish**
 - [x] **MV3 Service Worker persistence** (`historyStore.ts`, `service.ts`, `displayPayloadStore.ts`, `src/background/index.ts`): persist settled non-fixture request history & display payloads in `chrome.storage.local` (100-entry cap, hydrated before `backgroundReadyGate.open()`) and sync signed text/typed-data entries to `signTextHistoryService`.
 - [ ] **Chain confirmation watcher** (`popupHandoffBridge.ts`): register broadcasted terminal transactions with `transactionWatchService.addTx` alongside `transactionHistoryService.addTx`.
-- [ ] **Allowlist visibility & fast-sign policy execution** (`AllowlistDrawer.tsx`, `policy.ts`): surface allowlist match status in the Security Review panel and design spend/rate limits before enabling zero-click `allowFastSign`.
+- [ ] **External DApp allowlist visibility & fast-sign policy** (`AllowlistDrawer.tsx`, `policy.ts`): surface allowlist match status in the Security Review panel and design spend/rate limits before enabling zero-click `allowFastSign` for external DApps (internal closed-loop business modules already use binary `moduleRegistry.ts` allow/deny with `riskLevel: 'none'`).
 
 **P2 — Future scope expansion**
 - [ ] **Additional signing & account types** (`popupHandoffBridge.ts`): `eth_signTypedData_v1/v3`, EIP-5792 `wallet_sendCalls`, EIP-7702 `authorizationList`, Gnosis Safe multisig, and Watch addresses (currently fail-closed in legacy popup).
@@ -102,7 +102,7 @@ Make allowlist edits as pure data in `DEFAULT_TERMINAL_ALLOWLIST` in `allowlist.
 - [ ] Identify the exact internal module or DApp origin. For contract rules, verify the chain, lowercase address, `allowedKinds` and `allowFastSign`. Document which requests change decisions and why.
 - [ ] Bump `policyVersion`. Re-evaluate pending work and invalidate stale approvals, transfers and AI advice before accepting a decision.
 - [ ] Test an exact match and a near miss for each changed condition. For `erc20_approve`, keep the token fixed and change the spender to an unknown address. Expect `review` for an otherwise valid request. A blocked spender must yield `deny`.
-- [ ] Verify that a match cannot relax `deny`, `unavailable` or mandatory Agent review. Treat `eligible` as a policy classification only. It grants no consent.
+- [ ] Verify that a match cannot relax `deny`, `unavailable` or mandatory Agent review. For external DApps, treat `eligible` as a policy classification only (never silent consent); for registered internal modules, binary silent execution requires passing all `moduleRegistry.ts` constraints (`eligible` + `riskLevel: 'none'` + `matched`).
 - [ ] Prove old references and handoff tokens fail after the change. Run the focused tests and typecheck above.
 
 ## Real-wallet integration gate (active)

@@ -11,7 +11,7 @@ description: Implement or review Rabby Terminal pages, components, layouts and t
 
 > **Sync check (required on load):** Because `108:588` is still evolving, whenever you load this skill for a Terminal UI task, briefly inform the user of the `Last synced` date (`2026-12-21`) and ask whether to sync the latest spec from Figma before implementing or reviewing. When syncing updates from Figma, update the affected sections below, refresh **Specification gaps**, and bump `Last synced` to the current date.
 
-For the Signatures page, also load [Terminal Signing](../rabby-terminal-signing/SKILL.md).
+For the Signatures page or any terminal page that signs messages or sends transactions, also load [Terminal Signing](../rabby-terminal-signing/SKILL.md).
 
 ## Theme and integration
 
