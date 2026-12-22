@@ -20,6 +20,7 @@ import type {
   TerminalSigningRequestView,
 } from './types';
 
+type ExecutionOptions = Parameters<TerminalSignerExecutor['execute']>[1];
 const hardware = KEYRING_CLASS.HARDWARE;
 export const SUPPORTED_HARDWARE_KEYRINGS = Object.freeze([
   hardware.LEDGER,
@@ -76,7 +77,8 @@ export interface TerminalHardwareKeyring {
   signAndBroadcastTransaction(
     from: string,
     tx: z.output<typeof SIGNING_REGISTRY.eth_sendTransaction.schema>,
-    signal: AbortSignal
+    signal: AbortSignal,
+    options?: ExecutionOptions
   ): Promise<unknown>;
   cancel?(): void | Promise<void>;
   cancelPendingWork?(): void | Promise<void>;
@@ -135,12 +137,21 @@ function matchesFields(fields: unknown, value: unknown) {
 const v4 = SignTypedDataVersion.V4;
 const signatureHex = /^0x[0-9a-fA-F]{128}1[bBcC]$/;
 
-function prepare(input: HardwareSigningPayload, signal: AbortSignal) {
+function prepare(
+  input: HardwareSigningPayload,
+  signal: AbortSignal,
+  options?: ExecutionOptions
+) {
   const { accountRef: from } = input;
   if (input.signingKind === 'eth_sendTransaction') {
     return {
       sign: (device: TerminalHardwareKeyring) =>
-        device.signAndBroadcastTransaction(from, input.payload, signal),
+        device.signAndBroadcastTransaction(
+          from,
+          input.payload,
+          signal,
+          ...(options ? [options] : [])
+        ),
       verify: (txHash: string) =>
         /^0x[0-9a-fA-F]{64}$/.test(txHash) ? { txHash } : undefined,
     };
@@ -257,7 +268,7 @@ export function createHardwareTerminalExecutor(
         // The signal seals the operation even if device cleanup fails.
       }
     },
-    async execute(request) {
+    async execute(request, options) {
       if (
         pending ||
         request.signerKind !== 'hardware' ||
@@ -284,7 +295,7 @@ export function createHardwareTerminalExecutor(
         const input = boundPayload.parse(record);
         if (!matchesReview(request, input) || deps.isUnlocked() !== true)
           return 'uncertain';
-        const operation = prepare(input, signal);
+        const operation = prepare(input, signal, options);
         if (!operation || signal.aborted) return 'uncertain';
         const device = await Promise.race([
           deps.getKeyringForAccount(

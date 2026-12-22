@@ -188,12 +188,14 @@ const ButtonSpinner = () => (
 const Review = ({
   request,
   busy,
+  anotherSigning,
   pendingDecision,
   onBack,
   onDecision,
 }: {
   request: RequestView;
   busy: boolean;
+  anotherSigning: boolean;
   pendingDecision?: 'confirm' | 'reject';
   onBack: () => void;
   onDecision: (
@@ -310,16 +312,25 @@ const Review = ({
                       key={decision}
                       type="button"
                       disabled={
-                        busy || (decision === 'confirm' && !gasState.valid)
+                        busy ||
+                        (decision === 'confirm' &&
+                          (anotherSigning || !gasState.valid))
                       }
-                      onClick={() =>
+                      onClick={() => {
+                        if (decision === 'confirm' && gasState.valid)
+                          gasState.rememberLevel();
                         onDecision(
                           decision,
                           decision === 'confirm' && gasState.gasOverride
-                            ? { gasOverride: gasState.gasOverride }
+                            ? {
+                                gasOverride: gasState.gasOverride,
+                                ...(gasState.paymentState.payment
+                                  ? { payment: gasState.paymentState.payment }
+                                  : {}),
+                              }
                             : undefined
-                        )
-                      }
+                        );
+                      }}
                       className={cn(
                         'inline-flex cursor-pointer items-center justify-center gap-8 rounded-term-element py-10 font-bold disabled:cursor-not-allowed',
                         decision === 'confirm'
@@ -582,8 +593,15 @@ const RequestBrowser = ({ search }: { search: string }) => {
         )}
         {selected ? (
           <Review
+            key={selected.requestId}
             request={selected}
             busy={busy}
+            anotherSigning={Boolean(
+              requests.some(
+                (r) =>
+                  r.status === 'signing' && r.requestId !== selected.requestId
+              )
+            )}
             pendingDecision={pendingDecision}
             onBack={() => {
               setSelectedId(null);

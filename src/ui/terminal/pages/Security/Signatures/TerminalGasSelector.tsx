@@ -1,8 +1,11 @@
+import { useTerminalGasPayment } from './useTerminalGasPayment';
 import React, { useEffect, useMemo, useState } from 'react';
+import { Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';
 import type { GasLevel } from '@rabby-wallet/rabby-api/dist/types';
 import type {
   TerminalGasOverride,
+  TerminalGasQuote,
   TerminalSigningRequestView,
 } from '@/background/service/terminalSigning';
 import { findChainByID, getEthChain } from '@/utils/chain';
@@ -11,6 +14,24 @@ import { useWallet } from '@/ui/utils/WalletContext';
 
 type GasLevelKey = 'slow' | 'normal' | 'fast' | 'custom';
 
+// Keep fee preferences local to this terminal. Payment consent is never cached.
+const preferredLevels = new Map<
+  number,
+  {
+    level: GasLevelKey;
+    custom?: { price: string; priority: string; until: number };
+  }
+>();
+const quoteErrors: Record<NonNullable<TerminalGasQuote['reason']>, string> = {
+  network: 'Network configuration unavailable',
+  transaction:
+    'Could not prepare the transaction. Check the network and Gas Limit.',
+  session: 'Gas Account or network changed. Refresh the quote.',
+  service: 'Gas Account request failed. Try again.',
+  ineligible: 'Gas Account cannot pay for this transaction.',
+  invalidQuote: 'Gas Account returned incomplete fee details.',
+  connection: 'Could not reach the wallet. Reload the terminal.',
+};
 const GWEI = 1_000_000_000n;
 const MIN_GAS_LIMIT = 21_000n;
 const MAX_GAS_LIMIT = 30_000_000n;
@@ -40,7 +61,7 @@ function weiToGweiString(wei: bigint): string {
   const padded = frac
     .toString()
     .padStart(9, '0')
-    .slice(0, 4)
+    .slice(0, 9)
     .replace(/0+$/, '');
   return padded ? `${whole}.${padded}` : whole.toString();
 }
@@ -76,6 +97,11 @@ function formatGweiLabel(wei: bigint): string {
 }
 
 export interface TerminalGasState {
+  readonly paymentState: ReturnType<typeof useTerminalGasPayment>;
+  readonly chainName: string;
+  readonly rememberLevel: () => void;
+  readonly setEditing: (value: boolean) => void;
+  readonly chainId: number;
   readonly loading: boolean;
   readonly loadFailed: boolean;
   readonly supports1559: boolean;
@@ -106,6 +132,7 @@ export function useTerminalGasState(
 ): TerminalGasState {
   const wallet = useWallet();
 
+  const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(enabled);
   const [loadFailed, setLoadFailed] = useState(false);
   const [supports1559, setSupports1559] = useState(true);
@@ -173,7 +200,17 @@ export function useTerminalGasState(
           }
           try {
             const est = await wallet.requestETHRpc(
-              { method: 'eth_estimateGas', params: [baseTx] },
+              {
+                method: 'eth_estimateGas',
+                // JSON-RPC quantities are hex strings. gasMarketV2 uses a numeric chainId.
+                params: [
+                  {
+                    ...baseTx,
+                    chainId: '0x' + request.chainId.toString(16),
+                    value: '0x' + BigInt(baseTx.value).toString(16),
+                  },
+                ],
+              },
               chain.serverId
             );
             const parsed =
@@ -293,6 +330,14 @@ export function useTerminalGasState(
         ]);
         if (!active) return;
 
+        if (
+          est === undefined &&
+          request.executionMode === 'live' &&
+          request.scope === 'external'
+        ) {
+          setLoadFailed(true);
+          return;
+        }
         const baseEstimate = est ?? FALLBACK_GAS_ESTIMATE;
         const bufferedLimit = display.tx.gas
           ? baseEstimate
@@ -321,14 +366,26 @@ export function useTerminalGasState(
           setLoadFailed(true);
         } else {
           setGasLevels(usableLevels);
+          const preference =
+            request.scope === 'external' && request.executionMode === 'live'
+              ? preferredLevels.get(request.chainId)
+              : undefined;
           const normal =
-            usableLevels.find((g) => g.level === 'normal') ?? usableLevels[0];
+            usableLevels.find((g) => g.level === preference?.level) ??
+            usableLevels.find((g) => g.level === 'normal') ??
+            usableLevels[0];
           const normalWei = BigInt(Math.max(1, Math.round(normal.price)));
           const priorityWei =
             typeof normal.priority_price === 'number' &&
             normal.priority_price >= 0
               ? BigInt(Math.round(normal.priority_price))
               : normalWei;
+          if (preference?.custom && preference.custom.until > Date.now()) {
+            setSelectedLevel('custom');
+            setCustomGwei(preference.custom.price);
+            setCustomPriorityGwei(preference.custom.priority);
+            return;
+          }
           setSelectedLevel(normal.level as GasLevelKey);
           setCustomGwei(weiToGweiString(normalWei));
           setCustomPriorityGwei(
@@ -346,7 +403,16 @@ export function useTerminalGasState(
     return () => {
       active = false;
     };
-  }, [enabled, wallet, request.requestId, request.accountRef, request.chainId]);
+  }, [
+    enabled,
+    wallet,
+    request.requestId,
+    request.accountRef,
+    request.chainId,
+    request.scope,
+    request.executionMode,
+    request.activeApproval?.approvalId,
+  ]);
 
   const computed = useMemo<{
     gasOverride?: TerminalGasOverride;
@@ -469,7 +535,49 @@ export function useTerminalGasState(
     }
   };
 
+  const short =
+    nativeBalanceWei !== undefined &&
+    computed.maxCostWei !== undefined &&
+    nativeBalanceWei < txValueWei + computed.maxCostWei;
+  const paymentState = useTerminalGasPayment(
+    request,
+    enabled,
+    computed.gasOverride,
+    short
+  );
+  const used = paymentState.quote?.gasUsed;
+  const limit = parseBigIntSafe(customGasLimit);
+  const measured =
+    used &&
+    Number.isSafeInteger(used) &&
+    used > 0 &&
+    limit &&
+    BigInt(used) <= limit
+      ? BigInt(used)
+      : undefined;
   return {
+    chainId: request.chainId,
+    setEditing,
+    rememberLevel: () => {
+      if (!paymentState.available || !computed.valid) return;
+      const level =
+        selectedLevel === 'custom'
+          ? preferredLevels.get(request.chainId)?.level ?? 'normal'
+          : selectedLevel;
+      preferredLevels.set(request.chainId, {
+        level,
+        custom:
+          selectedLevel === 'custom'
+            ? {
+                price: customGwei,
+                priority: customPriorityGwei,
+                until: Date.now() + 3600000,
+              }
+            : undefined,
+      });
+    },
+    paymentState,
+    chainName: findChainByID(request.chainId)?.name || nativeSymbol,
     loading,
     loadFailed,
     supports1559,
@@ -477,16 +585,27 @@ export function useTerminalGasState(
     nativePriceUsd,
     nativeBalanceWei,
     txValueWei,
-    estimatedGasUsed,
+    estimatedGasUsed: measured ?? estimatedGasUsed,
     gasLevels,
     selectedLevel,
     customGwei,
     customPriorityGwei,
     customGasLimit,
     gasOverride: enabled ? computed.gasOverride : undefined,
-    valid: enabled ? computed.valid : true,
+    valid:
+      !enabled ||
+      (!editing &&
+        computed.valid &&
+        (!paymentState.available ||
+          (!!computed.gasOverride &&
+            paymentState.valid &&
+            (nativeBalanceWei === undefined ||
+              nativeBalanceWei >= txValueWei)))),
     error: computed.error,
-    estimatedCostWei: computed.estimatedCostWei,
+    estimatedCostWei:
+      measured && computed.displayPriceWei
+        ? measured * computed.displayPriceWei
+        : computed.estimatedCostWei,
     maxCostWei: computed.maxCostWei,
     selectPreset,
     setCustomGwei,
@@ -506,6 +625,41 @@ export const TerminalGasSelector: React.FC<TerminalGasSelectorProps> = ({
 }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<{
+    level: GasLevelKey;
+    price: string;
+    priority: string;
+    limit: string;
+  }>();
+  const closeEditor = () => {
+    if (draft) {
+      state.selectPreset(draft.level);
+      state.setCustomGwei(draft.price);
+      state.setCustomPriorityGwei(draft.priority);
+      state.setCustomGasLimit(draft.limit);
+    }
+    state.setEditing(false);
+    setDraft(undefined);
+    setOpen(false);
+  };
+  const wallet = useWallet();
+  const [median, setMedian] = useState<bigint>();
+  useEffect(() => {
+    const chain = findChainByID(state.chainId);
+    if (!open || !chain || typeof wallet.openapi?.gasPriceStats !== 'function')
+      return;
+    let active = true;
+    void wallet.openapi
+      .gasPriceStats(chain.serverId)
+      .then(({ median }) => {
+        if (active && Number.isFinite(median) && median >= 0)
+          setMedian(BigInt(Math.round(median)));
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [wallet, state.chainId, open]);
 
   const {
     loading,
@@ -538,13 +692,29 @@ export const TerminalGasSelector: React.FC<TerminalGasSelectorProps> = ({
       : LEVEL_FALLBACK_LABELS[level];
   };
 
+  const {
+    method,
+    select,
+    available,
+    pending,
+    quote,
+    retry,
+  } = state.paymentState;
+  const account = method === 'gasAccount';
+  const free = method === 'gasless';
   const insufficientGas =
+    !account &&
+    !free &&
     nativeBalanceWei !== undefined &&
     maxCostWei !== undefined &&
     nativeBalanceWei < maxCostWei + txValueWei;
 
   if (!loading && (loadFailed || gasLevels.length === 0)) {
-    return null;
+    return available ? (
+      <p role="alert" className="text-term-caption-1 text-term-red-default">
+        Gas estimate unavailable. Reload to retry.
+      </p>
+    ) : null;
   }
 
   const estimatedUsd =
@@ -552,39 +722,181 @@ export const TerminalGasSelector: React.FC<TerminalGasSelectorProps> = ({
       ? (Number(estimatedCostWei) / 1e18) * nativePriceUsd
       : undefined;
 
+  const gasAccountTotalUsd =
+    quote?.estimate !== undefined
+      ? formatUsdCost(quote.estimate + (quote.overhead ?? 0))
+      : undefined;
+  const isSummaryNotEnough = account
+    ? quote?.status === 'insufficient'
+    : insufficientGas;
+
   return (
-    <div
-      data-testid="terminal-gas-selector"
-      className="flex flex-col gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-10"
-    >
+    <div data-testid="terminal-gas-selector" className="flex flex-col gap-8">
       <div className="flex items-center justify-between gap-8">
-        <div className="flex min-w-0 items-center gap-6">
-          <svg
-            viewBox="0 0 16 16"
-            className="h-14 w-14 shrink-0 text-term-brand-default"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M3 14V3.5A1.5 1.5 0 0 1 4.5 2h4A1.5 1.5 0 0 1 10 3.5V14" />
-            <path d="M2 14h9" />
-            <path d="M5 5h3v3H5z" />
-            <path d="M10 6h1.2a1.3 1.3 0 0 1 1.3 1.3v3.2a1 1 0 0 0 2 0V5.5L12.5 3.5" />
-          </svg>
-          {loading ? (
+        <div className="flex min-w-0 items-center gap-8">
+          <div className="flex shrink-0 items-center gap-2 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input p-2">
+            {(['native', 'gasAccount'] as const).map((m) => {
+              if (m === 'gasAccount' && !available) return null;
+              const label =
+                m === 'native'
+                  ? t('page.signTx.nativeTokenForGas', {
+                      tokenName: nativeSymbol,
+                      chainName: state.chainName,
+                    })
+                  : t('page.signTx.gasAccountForGas');
+              const selected = m === 'gasAccount' ? account : !account;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  title={label}
+                  aria-label={label}
+                  data-method={m}
+                  aria-pressed={selected}
+                  disabled={disabled || loading || !available}
+                  onClick={() => select(m)}
+                  className={cn(
+                    'flex h-[24px] w-[26px] cursor-pointer items-center justify-center rounded-[5px] transition-colors disabled:cursor-not-allowed',
+                    selected
+                      ? 'bg-term-brand-1 text-term-brand-default'
+                      : 'text-term-text-foot hover:text-term-title-1'
+                  )}
+                >
+                  {m === 'gasAccount' ? (
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 20 20"
+                      className="h-16 w-16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                    >
+                      <path d="M5 3h6l6 6v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM6 5.5h4M15 2.5l2.5 2.5" />
+                      <path
+                        fill="currentColor"
+                        stroke="none"
+                        d="M10 8q-5 7 0 7t0-7"
+                      />
+                    </svg>
+                  ) : (
+                    <svg
+                      viewBox="0 0 16 16"
+                      className="h-16 w-16 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 14V3.5A1.5 1.5 0 0 1 4.5 2h4A1.5 1.5 0 0 1 10 3.5V14" />
+                      <path d="M2 14h9" />
+                      <path d="M5 5h3v3H5z" />
+                      <path d="M10 6h1.2a1.3 1.3 0 0 1 1.3 1.3v3.2a1 1 0 0 0 2 0V5.5L12.5 3.5" />
+                    </svg>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          {account ? (
+            pending ? (
+              <div className="h-[16px] w-[110px] rounded-[4px] bg-gradient-to-r from-[rgba(232,235,248,0.05)] to-[rgba(232,235,248,0.01)] motion-safe:animate-pulse" />
+            ) : (
+              <div className="flex min-w-0 items-center gap-6">
+                <div className="flex min-w-0 flex-wrap items-center gap-4">
+                  <span
+                    className={cn(
+                      'text-term-body-16 font-bold leading-none',
+                      isSummaryNotEnough
+                        ? 'text-term-red-default'
+                        : 'text-term-brand-default'
+                    )}
+                  >
+                    {gasAccountTotalUsd ?? 'Gas Account'}
+                  </span>
+                  {gasAccountTotalUsd && (
+                    <span className="truncate text-term-caption-2 font-normal leading-none text-term-text-foot">
+                      ~{gasAccountTotalUsd.replace('$', '')} USD
+                    </span>
+                  )}
+                  {quote?.max !== undefined && (
+                    <Tooltip
+                      placement="top"
+                      title={
+                        <div className="flex flex-col gap-2 text-term-caption-1">
+                          <div>
+                            {t('page.signTx.gasAccount.description') ||
+                              'Pay gas with Gas Account'}
+                          </div>
+                          <div>
+                            {t('page.signTx.gasAccount.estimatedGas') ||
+                              'Estimated gas:'}{' '}
+                            {formatUsdCost(quote.estimate ?? 0)}
+                          </div>
+                          <div>
+                            {t('page.signTx.gasAccount.maxGas') || 'Max gas:'}{' '}
+                            {formatUsdCost(quote.max)}
+                          </div>
+                          <div>
+                            {t('page.signTx.gasAccount.gasCost') ||
+                              'Gas Account fee:'}{' '}
+                            {formatUsdCost(quote.overhead ?? 0)}
+                          </div>
+                        </div>
+                      }
+                    >
+                      <span
+                        aria-label="Gas Account details"
+                        className="inline-flex h-12 w-12 shrink-0 cursor-default items-center justify-center text-term-text-foot hover:text-term-text-body"
+                      >
+                        <svg
+                          viewBox="0 0 12 12"
+                          className="h-12 w-12 block"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.1"
+                          aria-hidden="true"
+                        >
+                          <circle cx="6" cy="6" r="5" />
+                          <path d="M6 5.5v3" strokeLinecap="round" />
+                          <circle
+                            cx="6"
+                            cy="3.7"
+                            r="0.55"
+                            fill="currentColor"
+                            stroke="none"
+                          />
+                        </svg>
+                      </span>
+                    </Tooltip>
+                  )}
+                </div>
+              </div>
+            )
+          ) : free ? (
+            <span className="text-term-body-16 font-bold text-term-brand-default">
+              Free Gas
+            </span>
+          ) : loading ? (
             <div className="h-[16px] w-[120px] rounded-[4px] bg-gradient-to-r from-[rgba(232,235,248,0.05)] to-[rgba(232,235,248,0.01)] motion-safe:animate-pulse" />
           ) : (
-            <div className="flex min-w-0 flex-wrap items-baseline gap-6">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-4">
               {estimatedUsd !== undefined && (
-                <span className="text-term-body-14 font-bold text-term-brand-default">
+                <span
+                  className={cn(
+                    'text-term-body-16 font-bold',
+                    isSummaryNotEnough
+                      ? 'text-term-red-default'
+                      : 'text-term-brand-default'
+                  )}
+                >
                   {formatUsdCost(estimatedUsd)}
                 </span>
               )}
               {estimatedCostWei !== undefined && (
-                <span className="truncate font-mono text-term-caption-1 text-term-text-foot">
+                <span className="truncate font-mono text-term-caption-2 text-term-text-foot">
                   ~{formatEthCost(estimatedCostWei)} {nativeSymbol}
                 </span>
               )}
@@ -596,7 +908,7 @@ export const TerminalGasSelector: React.FC<TerminalGasSelectorProps> = ({
           type="button"
           disabled={disabled || loading}
           aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => (open ? closeEditor() : setOpen(true))}
           className="inline-flex shrink-0 cursor-pointer items-center gap-4 rounded-[100px] border border-solid border-term-line-card-sm bg-term-card-bg-small px-10 py-4 text-term-caption-2 font-medium text-term-title-1 hover:border-term-brand-default disabled:cursor-not-allowed disabled:opacity-50"
         >
           <span>{levelLabel(selectedLevel)}</span>
@@ -612,7 +924,70 @@ export const TerminalGasSelector: React.FC<TerminalGasSelectorProps> = ({
         </button>
       </div>
 
-      {insufficientGas && (
+      {available &&
+        !loading &&
+        account &&
+        !pending &&
+        quote?.status !== 'ready' && (
+          <div className="flex flex-wrap items-center justify-between gap-4 text-term-caption-1 text-term-text-foot">
+            {quote?.status === 'login' || quote?.status === 'insufficient' ? (
+              <a
+                href="#/more/gas-account"
+                target="_blank"
+                rel="noreferrer"
+                className="text-term-brand-default hover:underline"
+              >
+                {quote.status === 'login'
+                  ? 'Log in to Gas Account'
+                  : 'Insufficient Gas Account balance · Top up'}
+              </a>
+            ) : (
+              <span role="alert" className="text-term-red-default">
+                {quote?.status === 'unsupported'
+                  ? 'Gas Account unavailable on this network or custom RPC'
+                  : quote?.reason
+                  ? quoteErrors[quote.reason]
+                  : 'Gas quote expired. Refresh to check again.'}
+              </span>
+            )}
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={retry}
+              className="cursor-pointer text-term-brand-default hover:underline"
+            >
+              Refresh
+            </button>
+          </div>
+        )}
+      {!account &&
+        (free || (quote?.free && (insufficientGas || quote.promotion))) && (
+          <div className="flex items-center justify-between text-term-caption-1 text-term-text-sec">
+            {free && !quote?.free && (
+              <span role="alert">
+                {pending ? 'Checking free Gas...' : 'Free Gas unavailable'}
+              </span>
+            )}
+            <button
+              type="button"
+              className="text-term-brand-default"
+              disabled={disabled}
+              onClick={() => select(free ? 'native' : 'gasless')}
+            >
+              {free
+                ? 'Use ' + nativeSymbol
+                : quote?.promotion || 'Use Free Gas'}
+            </button>
+          </div>
+        )}
+      {(account || free) &&
+        nativeBalanceWei !== undefined &&
+        nativeBalanceWei < txValueWei && (
+          <p role="alert" className="text-term-caption-1 text-term-red-default">
+            Insufficient {nativeSymbol} for transaction value
+          </p>
+        )}
+      {insufficientGas && !pending && (
         <p role="alert" className="text-term-caption-1 text-term-red-default">
           Insufficient {nativeSymbol} for gas
         </p>
@@ -625,7 +1000,7 @@ export const TerminalGasSelector: React.FC<TerminalGasSelectorProps> = ({
       )}
 
       {open && !loading && (
-        <div className="flex flex-col gap-10 border-t border-solid border-term-line pt-10">
+        <div className="flex flex-col gap-10 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12">
           <div className="grid grid-cols-4 gap-6">
             {(['slow', 'normal', 'fast', 'custom'] as const).map((lvl) => {
               const info = gasLevels.find((g) => g.level === lvl);
@@ -640,7 +1015,19 @@ export const TerminalGasSelector: React.FC<TerminalGasSelectorProps> = ({
                   type="button"
                   disabled={disabled}
                   aria-pressed={isSelected}
-                  onClick={() => selectPreset(lvl)}
+                  onClick={() => {
+                    if (lvl === 'custom' && !draft) {
+                      state.setEditing(true);
+                      setDraft({
+                        level: selectedLevel,
+                        price: customGwei,
+                        priority: customPriorityGwei,
+                        limit: customGasLimit,
+                      });
+                    }
+                    selectPreset(lvl);
+                    if (!draft && lvl !== 'custom') setOpen(false);
+                  }}
                   className={cn(
                     'flex cursor-pointer flex-col items-center gap-2 rounded-term-element border border-solid px-6 py-6 text-center transition-colors disabled:opacity-50',
                     isSelected
@@ -656,11 +1043,33 @@ export const TerminalGasSelector: React.FC<TerminalGasSelectorProps> = ({
                       ? formatGweiLabel(priceWei)
                       : 'Edit'}
                   </span>
+                  {info && info.estimated_seconds > 0 && (
+                    <span className="text-term-tag-label text-term-text-foot">
+                      ~{info.estimated_seconds}s
+                    </span>
+                  )}
                 </button>
               );
             })}
           </div>
-
+          <div className="flex flex-wrap justify-between gap-4 text-term-caption-1 text-term-text-sec">
+            {nativeBalanceWei !== undefined && (
+              <span>
+                {t('page.signTx.myNativeTokenBalance')}{' '}
+                {formatEthCost(nativeBalanceWei)} {nativeSymbol}
+              </span>
+            )}
+            {median !== undefined && (
+              <span>
+                {t('page.signTx.gasPriceMedian')} {formatGweiLabel(median)}
+              </span>
+            )}
+            {maxCostWei !== undefined && !account && !free && (
+              <span>
+                Max {formatEthCost(maxCostWei)} {nativeSymbol}
+              </span>
+            )}
+          </div>
           {selectedLevel === 'custom' && (
             <div className="flex flex-col gap-8">
               <label className="flex flex-col gap-4 text-term-caption-1 text-term-text-foot">
@@ -714,6 +1123,30 @@ export const TerminalGasSelector: React.FC<TerminalGasSelectorProps> = ({
               className="h-[36px] w-full rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input px-10 font-mono text-term-body-14 font-normal text-term-title-1 focus:border-term-brand-default"
             />
           </label>
+          {draft && (
+            <div className="flex justify-end gap-12">
+              <button
+                type="button"
+                disabled={disabled}
+                className="text-term-text-sec"
+                onClick={closeEditor}
+              >
+                {t('global.cancel')}
+              </button>
+              <button
+                type="button"
+                disabled={disabled || !!error}
+                className="rounded-term-element bg-term-brand-default px-12 py-6 text-term-title-1 disabled:opacity-50"
+                onClick={() => {
+                  state.setEditing(false);
+                  setDraft(undefined);
+                  setOpen(false);
+                }}
+              >
+                Apply Gas
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -43,6 +43,7 @@ Track open V1/V2 work here and check items off as they land.
 **P0 — Launch / real-device blockers**
 - [ ] **Hardware wallet interaction UI + enable flag** (`popupHandoffBridge.ts` `hardwareExecutionEnabled = false`): build terminal USB connect/unlock guidance (Ledger / Trezor / OneKey / GridPlus / BitBox02 / ImKey) and QR scan modal (Keystone / NGRAVE), or hide the popup handoff banner for hardware accounts until ready.
 - [x] **Pre-sign Gas UI for `eth_sendTransaction`** (`TerminalGasSelector.tsx`, `Signatures/index.tsx`, `txExecutor.ts`, `service.ts`, `wallet.ts`): displays estimated USD & native gas cost, Slow / Normal / Fast / Custom speed selector, EIP-1559 priority fee & Gas Limit editing, insufficient-gas alert, and fail-closed `gasOverride` forwarding on Confirm.
+- [x] **DApp Gas Account and free Gas** (live TerminalReview only): bind quotes to the approval and transaction digest, recheck before signing, and submit through `submitTxV2` once. Use Rabby default RPC reads even on mainnets with no direct endpoint. Never retry a sponsored submission as native. Only an explicit native choice on a default mainnet without a direct endpoint can use `submitTxV2` with `gas_type: null`. See `gasPayment.ts` and `terminalSigningTxEndToEnd.test.ts`.
 - [ ] **Right-column Security Review panel** (`Signatures/index.tsx`, `service.ts` `aiReview: placeholder`): integrate security-engine rule results and AI security review discussion (parallel teammate track).
 - [ ] **Manual QA — Physical hardware devices**: test real WebHID/USB permission prompts, locked device / closed ETH app recovery, QR scan round-trip, and physical reject on Ledger / Trezor / OneKey / Keystone before flipping `hardwareExecutionEnabled = true`.
 - [ ] **Manual QA — Live `eth_sendTransaction` broadcast smoke check**: broadcast a real small transaction on testnet/mainnet through Secure Terminal and verify gas buffer, `transactionHistoryService` pending entry, and DApp `txHash` receipt.
@@ -109,5 +110,7 @@ Make allowlist edits as pure data in `DEFAULT_TERMINAL_ALLOWLIST` in `allowlist.
 ## Real-wallet integration gate (active)
 
 > **Status (2026-12-21, re-enabled after V1 core completion)**: Pause and obtain explicit user sign-off (`@jinming0618`) before wiring any new real signing transport (such as live hardware device transports), modifying `rpcFlow.ts` / `signedReceiptVault.ts` receipt consumption, or expanding legacy approval handoff paths.
+
+Ask before introducing a new live broadcast route, changing approval ownership or crossing the terminal isolation boundary. Reuse explicit approval already given for the same scope in the current session. Routine UI work, debugging, tests and registered module integrations within existing boundaries can proceed without another prompt. Keep wallet security invariants mandatory.
 
 Keep synthetic fixtures and tests strictly on `dryRun` (never route synthetic fixtures to real keys or RPC broadcast). Keep key management outside the terminal. Never read raw private keys, silently route failures to legacy signing or clear another window's approvals. Every wallet security invariant remains strictly enforced.

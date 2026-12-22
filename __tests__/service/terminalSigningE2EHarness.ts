@@ -112,7 +112,9 @@ jest.mock('@/utils/transaction', () => ({
   normalizeTxParams: (tx) => tx,
   shouldUpdateNonce: () => false,
 }));
-jest.mock('@/background/service/signTxPreparation', () => ({}));
+jest.mock('@/background/service/signTxPreparation', () => ({
+  cancelSignTxPreparation: jest.fn(),
+}));
 
 import rpcFlow from '@/background/controller/provider/rpcFlow';
 import notifications from '@/background/service/notification';

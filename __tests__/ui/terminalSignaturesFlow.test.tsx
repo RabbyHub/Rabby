@@ -501,6 +501,13 @@ test('renders pre-sign Gas UI for eth_sendTransaction, validates custom gas, and
   mockWallet.decideTerminalSigningRequest.mockResolvedValue(true);
 
   await openPage('?requestId=req-9');
+  expect((mockWallet as any).requestETHRpc).toHaveBeenCalledWith(
+    {
+      method: 'eth_estimateGas',
+      params: [expect.objectContaining({ chainId: '0x1', value: '0x0' })],
+    },
+    'eth'
+  );
   const gasBox = container.querySelector(
     '[data-testid="terminal-gas-selector"]'
   )!;
@@ -525,6 +532,7 @@ test('renders pre-sign Gas UI for eth_sendTransaction, validates custom gas, and
     txReq.activeApproval,
     'confirm',
     {
+      payment: { method: 'native' },
       gasOverride: {
         gasLimit: '0x249f0',
         maxFeePerGas: '0xee6b2800',
@@ -533,4 +541,127 @@ test('renders pre-sign Gas UI for eth_sendTransaction, validates custom gas, and
     }
   );
   delete (mockWallet as any).gasMarketV2;
+});
+
+test.each([
+  'gasAccount',
+  'gasless',
+  'insufficient',
+  'login',
+  'unsupported',
+  'unavailable',
+])('terminal gas selection %s', async (mode) => {
+  jest.useFakeTimers();
+  const wallet = mockWallet as any;
+  const req: RequestView = {
+    ...request(11),
+    executionMode: 'live',
+    signingKind: 'eth_sendTransaction',
+    operation: 'eth_sendTransaction',
+    action: 'eth_sendTransaction',
+  };
+  wallet.getTerminalSigningRequests.mockResolvedValue([req]);
+  wallet.getTerminalSigningDisplayPayload.mockResolvedValue({
+    kind: 'eth_sendTransaction',
+    tx: {
+      from: req.accountRef,
+      to: '0x' + '8'.repeat(40),
+      gas: mode === 'gasAccount' ? undefined : '0x5208',
+      value: '0x0',
+    },
+  });
+  wallet.gasMarketV2 = jest.fn().mockResolvedValue([
+    { level: 'normal', price: 1000 },
+    { level: 'fast', price: 2000 },
+  ]);
+  wallet.requestETHRpc = jest
+    .fn()
+    .mockImplementation(async ({ method, params }) => {
+      if (method !== 'eth_estimateGas') return '0x0';
+      if (params[0].chainId !== '0x1') throw new Error('Invalid RPC quantity');
+      return '0x5208';
+    });
+  wallet.quoteTerminalGas = jest.fn().mockResolvedValue({
+    id: 'quote',
+    reason: mode === 'unavailable' ? 'transaction' : undefined,
+    status: ['gasAccount', 'gasless'].includes(mode) ? 'ready' : mode,
+    accountId: req.accountRef,
+    free: mode === 'gasless',
+    estimate: 0.4,
+    overhead: 0.1,
+    max: 0.7,
+  });
+  wallet.decideTerminalSigningRequest.mockResolvedValue(true);
+  const tab = (name: string) =>
+    container.querySelector<HTMLButtonElement>('[data-method="' + name + '"]')!;
+  const tick = async () =>
+    act(async () => {
+      jest.advanceTimersByTime(301);
+    });
+  try {
+    await openPage('?requestId=req-11');
+    await tick();
+    expect(tab('native')).toBeTruthy();
+    expect(tab('gasAccount')).toBeTruthy();
+    if (mode === 'gasless') {
+      expect(tab('native').getAttribute('aria-pressed')).toBe('true');
+      await click(button('Use Free Gas'));
+    } else if (mode === 'gasAccount') {
+      expect(tab('gasAccount').getAttribute('aria-pressed')).toBe('true');
+      expect(container.textContent).toContain('$0.50');
+      await click(tab('native'));
+      expect(button('Confirm').disabled).toBe(true);
+      await click(tab('gasAccount'));
+      await click(
+        container.querySelector<HTMLButtonElement>('button[aria-expanded]')!
+      );
+      await click(
+        Array.from(container.querySelectorAll('button')).find(
+          (b) =>
+            b.getAttribute('aria-pressed') === 'false' &&
+            /Normal|Fast/.test(b.textContent || '')
+        )!
+      );
+      expect(button('Confirm').disabled).toBe(true);
+      await tick();
+    } else {
+      await click(tab('gasAccount'));
+      expect(button('Confirm').disabled).toBe(true);
+      if (mode === 'unavailable') {
+        expect(container.textContent).toContain(
+          'Could not prepare the transaction'
+        );
+        wallet.quoteTerminalGas.mockResolvedValue({
+          id: 'retry',
+          status: 'ready',
+          free: false,
+          estimate: 0.1,
+          max: 0.3,
+          overhead: 0.1,
+        });
+        await click(button('Refresh'));
+        await tick();
+        expect(button('Confirm').disabled).toBe(false);
+        expect(container.textContent).toContain('$0.20');
+        return;
+      }
+      if (mode !== 'unsupported')
+        expect(
+          container.querySelector('a[href="#/more/gas-account"]')
+        ).toBeTruthy();
+      return;
+    }
+    expect(button('Confirm').disabled).toBe(false);
+    await click(button('Confirm'));
+    expect(wallet.decideTerminalSigningRequest).toHaveBeenCalledWith(
+      req.activeApproval,
+      'confirm',
+      expect.objectContaining({ payment: { method: mode, quoteId: 'quote' } })
+    );
+  } finally {
+    delete wallet.quoteTerminalGas;
+    delete wallet.gasMarketV2;
+    delete wallet.requestETHRpc;
+    jest.useRealTimers();
+  }
 });
