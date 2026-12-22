@@ -1,12 +1,20 @@
 /** @jest-environment node */
 import { getBridgeRouter, getBridgeSpender } from '@rabby-wallet/rabby-bridge';
 import { L2_DEPOSIT_ADDRESS_MAP } from '@/constant/gas-account';
+import * as chainUtils from '@/utils/chain';
 import {
   DEFAULT_TERMINAL_ALLOWLIST,
   evaluateInternalModuleConstraints,
   evaluateSigningPolicy,
+  getInternalSigningModule,
+  INTERNAL_SIGNING_MODULES,
+  REGISTERED_INTERNAL_MODULE_ORIGINS,
+  SIGNING_REGISTRY,
 } from '@/background/service/terminalSigning';
-import type { InternalModuleConstraints } from '@/background/service/terminalSigning';
+import type {
+  InternalModuleConstraints,
+  TerminalSigningKind,
+} from '@/background/service/terminalSigning';
 
 const ACCOUNT = '0x1111111111111111111111111111111111111111';
 const USDC = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48';
@@ -430,5 +438,430 @@ describe('terminalSigning moduleRegistry (binary internal allow/deny + 7-dimensi
         },
       })
     ).toEqual({ allowed: false, reason: 'customBlockedValue' });
+
+    // TypedData domainName, verifyingContract & missing chain rejections
+    expect(
+      evaluateInternalModuleConstraints(swapLike, {
+        origin: 'rabby://terminal/trade',
+        accountRef: ACCOUNT,
+        chainId: 1,
+        signerKind: 'software',
+        signingKind: 'eth_signTypedData_v4',
+        payload: {
+          chainId: 1,
+          primaryType: 'PermitSingle',
+          domainName: 'WrongDomain',
+          verifyingContract: RELAY_ETH_ROUTER,
+          messageSummary: '{}',
+        },
+      })
+    ).toEqual({ allowed: false, reason: 'moduleTypedDataForbidden' });
+    expect(
+      evaluateInternalModuleConstraints(swapLike, {
+        origin: 'rabby://terminal/trade',
+        accountRef: ACCOUNT,
+        chainId: 1,
+        signerKind: 'software',
+        signingKind: 'eth_signTypedData_v4',
+        payload: {
+          chainId: 1,
+          primaryType: 'PermitSingle',
+          domainName: 'Permit2',
+          verifyingContract: RANDOM_ADDR,
+          messageSummary: '{}',
+        },
+      })
+    ).toEqual({ allowed: false, reason: 'moduleTypedDataForbidden' });
+    expect(
+      evaluateInternalModuleConstraints(swapLike, {
+        origin: 'rabby://terminal/trade',
+        accountRef: ACCOUNT,
+        chainId: 8453,
+        signerKind: 'software',
+        signingKind: 'eth_signTypedData_v4',
+        payload: {
+          chainId: 8453,
+          primaryType: 'PermitSingle',
+          domainName: 'Permit2',
+          messageSummary: '{}',
+        },
+      })
+    ).toEqual({ allowed: false, reason: 'moduleTypedDataForbidden' });
+  });
+
+  it('fails closed on ABI dirty padding, invalid tx values, contract creation, approve with ETH, agent grants, and incomplete manifests', () => {
+    const gasConstraints = getInternalSigningModule(
+      'rabby://terminal/gas-account'
+    )!.constraints!;
+
+    // Unknown module lookup
+    expect(
+      getInternalSigningModule('rabby://terminal/unknown')
+    ).toBeUndefined();
+
+    // Agent grants are always rejected inside binary internal modules
+    for (const action of ['approveAgent', 'approve_agent']) {
+      expect(
+        evaluateInternalModuleConstraints(gasConstraints, {
+          origin: 'rabby://terminal/gas-account',
+          accountRef: ACCOUNT,
+          chainId: 1,
+          signerKind: 'software',
+          signingKind: 'personal_sign',
+          action,
+          payload: { chainId: 1, message: VALID_LOGIN_MSG },
+        })
+      ).toEqual({ allowed: false, reason: 'moduleCapabilityExceeded' });
+    }
+
+    // Incomplete constraint manifests fail closed (moduleConstraintIncomplete)
+    expect(
+      evaluateInternalModuleConstraints(
+        { allowedKinds: ['personal_sign'] },
+        {
+          origin: 'rabby://terminal/gas-account',
+          accountRef: ACCOUNT,
+          chainId: 1,
+          signerKind: 'software',
+          signingKind: 'personal_sign',
+          payload: { chainId: 1, message: VALID_LOGIN_MSG },
+        }
+      )
+    ).toEqual({ allowed: false, reason: 'moduleConstraintIncomplete' });
+    expect(
+      evaluateInternalModuleConstraints(
+        { allowedKinds: ['eth_signTypedData_v4'] },
+        {
+          origin: 'rabby://terminal/trade',
+          accountRef: ACCOUNT,
+          chainId: 1,
+          signerKind: 'software',
+          signingKind: 'eth_signTypedData_v4',
+          payload: {
+            chainId: 1,
+            primaryType: 'Permit',
+            domainName: 'USDC',
+            messageSummary: '{}',
+          },
+        }
+      )
+    ).toEqual({ allowed: false, reason: 'moduleConstraintIncomplete' });
+    expect(
+      evaluateInternalModuleConstraints(
+        { allowedKinds: ['eth_sendTransaction'] },
+        {
+          origin: 'rabby://terminal/trade',
+          accountRef: ACCOUNT,
+          chainId: 1,
+          signerKind: 'software',
+          signingKind: 'eth_sendTransaction',
+          payload: { chainId: 1, to: ETH_DEPOSIT, value: '0x1' },
+        }
+      )
+    ).toEqual({ allowed: false, reason: 'moduleConstraintIncomplete' });
+
+    // Contract creation forbidden by default, allowed only when explicitly enabled
+    expect(
+      evaluateInternalModuleConstraints(gasConstraints, {
+        origin: 'rabby://terminal/gas-account',
+        accountRef: ACCOUNT,
+        chainId: 1,
+        signerKind: 'software',
+        signingKind: 'eth_sendTransaction',
+        payload: { chainId: 1, to: '' as `0x${string}`, value: '0x0' },
+      })
+    ).toEqual({ allowed: false, reason: 'moduleContractCreationForbidden' });
+    expect(
+      evaluateInternalModuleConstraints(
+        {
+          allowedKinds: ['eth_sendTransaction'],
+          transaction: { allowContractCreation: true },
+        },
+        {
+          origin: 'rabby://terminal/trade',
+          accountRef: ACCOUNT,
+          chainId: 1,
+          signerKind: 'software',
+          signingKind: 'eth_sendTransaction',
+          payload: { chainId: 1, to: '' as `0x${string}`, value: '0x0' },
+        }
+      )
+    ).toEqual({ allowed: true });
+
+    // Invalid / negative tx values fail closed
+    for (const badValue of ['not-a-number', '-1']) {
+      expect(
+        evaluateInternalModuleConstraints(gasConstraints, {
+          origin: 'rabby://terminal/gas-account',
+          accountRef: ACCOUNT,
+          chainId: 1,
+          signerKind: 'software',
+          signingKind: 'eth_sendTransaction',
+          payload: { chainId: 1, to: ETH_DEPOSIT, value: badValue },
+        })
+      ).toEqual({ allowed: false, reason: 'moduleInvalidTxValue' });
+    }
+
+    // ERC-20 transfer ABI edge cases: dirty high 12 address bytes, wrong length, zero amount
+    const dirtyAddrTransfer =
+      '0xa9059cbb' +
+      '0'.repeat(22) +
+      'ff' +
+      ETH_DEPOSIT.slice(2).toLowerCase() +
+      '1'.padStart(64, '0');
+    const zeroAmountTransfer = encodeAddrUint('0xa9059cbb', ETH_DEPOSIT, '0');
+    const shortTransfer = '0xa9059cbb' + '00'.repeat(10);
+    for (const badData of [
+      dirtyAddrTransfer,
+      zeroAmountTransfer,
+      shortTransfer,
+    ]) {
+      expect(
+        evaluateInternalModuleConstraints(gasConstraints, {
+          origin: 'rabby://terminal/gas-account',
+          accountRef: ACCOUNT,
+          chainId: 1,
+          signerKind: 'software',
+          signingKind: 'eth_sendTransaction',
+          payload: { chainId: 1, to: USDC, value: '0x0', data: badData },
+        })
+      ).toEqual({ allowed: false, reason: 'moduleMalformedCalldata' });
+    }
+
+    // ERC-20 approve with ETH value or malformed calldata
+    expect(
+      evaluateInternalModuleConstraints(gasConstraints, {
+        origin: 'rabby://terminal/gas-account',
+        accountRef: ACCOUNT,
+        chainId: 1,
+        signerKind: 'software',
+        signingKind: 'eth_sendTransaction',
+        payload: {
+          chainId: 1,
+          to: USDC,
+          value: '0x1',
+          data: encodeAddrUint('0x095ea7b3', RELAY_ETH_SPENDER, '10'),
+        },
+      })
+    ).toEqual({ allowed: false, reason: 'moduleUnexpectedNativeValue' });
+    expect(
+      evaluateInternalModuleConstraints(gasConstraints, {
+        origin: 'rabby://terminal/gas-account',
+        accountRef: ACCOUNT,
+        chainId: 1,
+        signerKind: 'software',
+        signingKind: 'eth_sendTransaction',
+        payload: {
+          chainId: 1,
+          to: USDC,
+          value: '0x0',
+          data: '0x095ea7b3' + '00'.repeat(10),
+        },
+      })
+    ).toEqual({ allowed: false, reason: 'moduleMalformedCalldata' });
+
+    // Unknown chainId returns empty whitelists and denies all Gas Account txs
+    expect(
+      evaluateInternalModuleConstraints(gasConstraints, {
+        origin: 'rabby://terminal/gas-account',
+        accountRef: ACCOUNT,
+        chainId: 999_999,
+        signerKind: 'software',
+        signingKind: 'eth_sendTransaction',
+        payload: { chainId: 999_999, to: ETH_DEPOSIT, value: '0x1' },
+      })
+    ).toEqual({ allowed: false, reason: 'moduleRecipientNotAllowed' });
+    expect(
+      evaluateInternalModuleConstraints(gasConstraints, {
+        origin: 'rabby://terminal/gas-account',
+        accountRef: ACCOUNT,
+        chainId: 999_999,
+        signerKind: 'software',
+        signingKind: 'eth_sendTransaction',
+        payload: {
+          chainId: 999_999,
+          to: USDC,
+          value: '0x0',
+          data: encodeAddrUint('0x095ea7b3', RELAY_ETH_SPENDER, '10'),
+        },
+      })
+    ).toEqual({ allowed: false, reason: 'moduleSpenderNotAllowed' });
+    expect(
+      evaluateInternalModuleConstraints(gasConstraints, {
+        origin: 'rabby://terminal/gas-account',
+        accountRef: ACCOUNT,
+        chainId: 999_999,
+        signerKind: 'software',
+        signingKind: 'eth_sendTransaction',
+        payload: {
+          chainId: 999_999,
+          to: RELAY_ETH_ROUTER,
+          value: '0x0',
+          data: '0xdeadbeef00',
+        },
+      })
+    ).toEqual({ allowed: false, reason: 'moduleContractTargetNotAllowed' });
+
+    // Empty transaction rule ({}) fails closed across all 4 tx shapes
+    const emptyTxRule: InternalModuleConstraints = {
+      allowedKinds: ['eth_sendTransaction'],
+      transaction: {},
+    };
+    expect(
+      evaluateInternalModuleConstraints(emptyTxRule, {
+        origin: 'rabby://terminal/trade',
+        accountRef: ACCOUNT,
+        chainId: 1,
+        signerKind: 'software',
+        signingKind: 'eth_sendTransaction',
+        payload: { chainId: 1, to: ETH_DEPOSIT, value: '0x1' },
+      })
+    ).toEqual({ allowed: false, reason: 'moduleRecipientNotAllowed' });
+    expect(
+      evaluateInternalModuleConstraints(emptyTxRule, {
+        origin: 'rabby://terminal/trade',
+        accountRef: ACCOUNT,
+        chainId: 1,
+        signerKind: 'software',
+        signingKind: 'eth_sendTransaction',
+        payload: {
+          chainId: 1,
+          to: USDC,
+          value: '0x0',
+          data: encodeAddrUint('0xa9059cbb', ETH_DEPOSIT, '1'),
+        },
+      })
+    ).toEqual({ allowed: false, reason: 'moduleRecipientNotAllowed' });
+    expect(
+      evaluateInternalModuleConstraints(emptyTxRule, {
+        origin: 'rabby://terminal/trade',
+        accountRef: ACCOUNT,
+        chainId: 1,
+        signerKind: 'software',
+        signingKind: 'eth_sendTransaction',
+        payload: {
+          chainId: 1,
+          to: USDC,
+          value: '0x0',
+          data: encodeAddrUint('0x095ea7b3', RELAY_ETH_SPENDER, '1'),
+        },
+      })
+    ).toEqual({ allowed: false, reason: 'moduleSpenderNotAllowed' });
+    expect(
+      evaluateInternalModuleConstraints(emptyTxRule, {
+        origin: 'rabby://terminal/trade',
+        accountRef: ACCOUNT,
+        chainId: 1,
+        signerKind: 'software',
+        signingKind: 'eth_sendTransaction',
+        payload: {
+          chainId: 1,
+          to: RELAY_ETH_ROUTER,
+          value: '0x0',
+          data: '0xdeadbeef00',
+        },
+      })
+    ).toEqual({ allowed: false, reason: 'moduleContractTargetNotAllowed' });
+
+    // findChain throwing falls back cleanly to built-in chain enum map
+    const spy = jest.spyOn(chainUtils, 'findChain').mockImplementation(() => {
+      throw new Error('chain store not ready');
+    });
+    try {
+      expect(
+        evaluateInternalModuleConstraints(gasConstraints, {
+          origin: 'rabby://terminal/gas-account',
+          accountRef: ACCOUNT,
+          chainId: 1,
+          signerKind: 'software',
+          signingKind: 'eth_sendTransaction',
+          payload: { chainId: 1, to: ETH_DEPOSIT, value: '0x1' },
+        })
+      ).toEqual({ allowed: true });
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('enforces automatic manifest contract gate across every registered module', () => {
+    // 1. DEFAULT_TERMINAL_ALLOWLIST.internalModules must never drift from INTERNAL_SIGNING_MODULES
+    expect(DEFAULT_TERMINAL_ALLOWLIST.internalModules).toEqual(
+      REGISTERED_INTERNAL_MODULE_ORIGINS
+    );
+
+    const allKinds = Object.keys(SIGNING_REGISTRY) as TerminalSigningKind[];
+    const dummyPayload: Record<TerminalSigningKind, Record<string, unknown>> = {
+      eth_sendTransaction: { chainId: 1, to: RANDOM_ADDR, value: '0x1' },
+      erc20_approve: {
+        chainId: 1,
+        token: USDC,
+        spender: RANDOM_ADDR,
+        amount: '1',
+      },
+      personal_sign: { chainId: 1, message: 'probe' },
+      eth_signTypedData_v4: {
+        chainId: 1,
+        primaryType: 'Probe',
+        domainName: 'Probe',
+        messageSummary: '{}',
+      },
+      eip7702_authorization: {
+        chainId: 1,
+        delegateAddress: RANDOM_ADDR,
+        nonce: 1,
+      },
+      perps_order: {
+        chainId: 1,
+        market: 'ETH',
+        side: 'buy',
+        size: '1',
+        price: '1000',
+        nonce: 1,
+      },
+      perps_cancel: { chainId: 1, market: 'ETH', orderId: '1', nonce: 1 },
+      perps_withdraw: {
+        chainId: 1,
+        asset: 'USDC',
+        amount: '1',
+        destination: RANDOM_ADDR,
+      },
+      approve_agent: { chainId: 1, agentAddress: RANDOM_ADDR },
+    };
+
+    for (const [origin, manifest] of Object.entries(INTERNAL_SIGNING_MODULES)) {
+      expect(manifest.origin).toBe(origin);
+      expect(manifest.label.trim().length).toBeGreaterThan(0);
+      if (!manifest.constraints) continue;
+
+      const { allowedKinds } = manifest.constraints;
+      expect(allowedKinds.length).toBeGreaterThan(0);
+      expect(new Set(allowedKinds).size).toBe(allowedKinds.length);
+
+      // Every enabled kind MUST declare its corresponding constraint block
+      if (allowedKinds.includes('personal_sign')) {
+        expect(manifest.constraints.personalSign).toBeDefined();
+      }
+      if (allowedKinds.includes('eth_signTypedData_v4')) {
+        expect(manifest.constraints.typedData).toBeDefined();
+      }
+      if (allowedKinds.includes('eth_sendTransaction')) {
+        expect(manifest.constraints.transaction).toBeDefined();
+      }
+
+      // Every undeclared signing kind MUST be hard-denied
+      for (const kind of allKinds) {
+        if (allowedKinds.includes(kind)) continue;
+        expect(
+          evaluateInternalModuleConstraints(manifest.constraints, {
+            origin,
+            accountRef: ACCOUNT,
+            chainId: 1,
+            signerKind: 'software',
+            signingKind: kind,
+            payload: dummyPayload[kind] as never,
+          })
+        ).toEqual({ allowed: false, reason: 'moduleCapabilityExceeded' });
+      }
+    }
   });
 });
