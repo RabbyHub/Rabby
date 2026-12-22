@@ -4880,6 +4880,7 @@
     "failed": "Gagal",
     "notSupportTesntnet": "Tidak didukung untuk jaringan kustom",
     "tryAgain": "Coba Lagi",
+    "reopenRabbyAfterContextLoss": "Jendela ini kehilangan koneksi ke Rabby. Tutup jendela ini, lalu buka Rabby lagi.",
     "Nonce": "Nonce",
     "backButton": "Kembali",
     "appDescription": "Dompet andalan Anda untuk Ethereum dan EVM",

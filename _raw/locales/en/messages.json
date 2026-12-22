@@ -4903,6 +4903,7 @@
     "Done": "Done",
     "Nonce": "Nonce",
     "tryAgain": "Try Again",
+    "reopenRabbyAfterContextLoss": "This window lost its connection to Rabby. Close it and open Rabby again.",
     "notSupportTesntnet": "Not supported for custom network",
     "collapse": "Collapse",
     "Yes": "Yes",

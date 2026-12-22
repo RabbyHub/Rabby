@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
 import BigNumber from 'bignumber.js';
@@ -18,6 +18,10 @@ import { initializeBizStores } from './state/initializeBizStores';
 import { isManifestV3 } from '@/utils/env';
 import { updateChainStore } from '@/utils/chain';
 import { getSentryConfig } from '@/utils/sentry-config';
+import {
+  isExtensionContextInvalidated,
+  reloadExtension,
+} from '@/ui/utils/extensionContext';
 import { Button, ConfigProvider } from 'antd';
 import { AntdProvider } from './style/AntdProvider';
 import { wallet } from './wallet';
@@ -132,6 +136,8 @@ const writeBootstrapReload = (record: BootstrapReloadRecord | null) => {
 // invalidated, before the browser gets round to closing the page.
 let reloadRequested = false;
 
+// Returns false when this page has lost its extension context, where only
+// closing it and opening Rabby again helps.
 const reloadFromBootstrapFallback = () => {
   const record: BootstrapReloadRecord = {
     attempts: (readBootstrapReload()?.attempts ?? 0) + 1,
@@ -139,8 +145,15 @@ const reloadFromBootstrapFallback = () => {
   };
   writeBootstrapReload(record);
   try {
-    browser.runtime.reload();
+    if (!reloadExtension()) {
+      writeBootstrapReload({
+        ...record,
+        lastReloadError: 'Extension context invalidated.',
+      });
+      return false;
+    }
     reloadRequested = true;
+    return true;
   } catch (e) {
     writeBootstrapReload({
       ...record,
@@ -153,18 +166,13 @@ const reloadFromBootstrapFallback = () => {
 
 const getBootstrapDiagnostics = () => {
   const reload = readBootstrapReload();
-  let runtimeContext = 'valid';
-  try {
-    // Chrome clears `runtime.id` once the page is detached from the extension.
-    if (!browser.runtime?.id) runtimeContext = 'invalidated';
-  } catch {
-    runtimeContext = 'invalidated';
-  }
   return {
     tags: {
       bootstrap_step: bootstrapStatus.step,
       bootstrap_last_result: bootstrapStatus.lastResult,
-      runtime_context: runtimeContext,
+      runtime_context: isExtensionContextInvalidated()
+        ? 'invalidated'
+        : 'valid',
       bootstrap_reload_attempts: reload?.attempts ?? 0,
     },
     extra: {
@@ -268,17 +276,33 @@ const main = async () => {
 const BOOTSTRAP_TIMEOUT = 10_000;
 
 const BootstrapTimeoutFallback = () => {
+  const [contextInvalidated, setContextInvalidated] = useState(false);
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center gap-[16px] bg-rb-neutral-bg-2">
       <div className="p-[20px] flex flex-col items-center gap-[16px] max-w-full text-center">
         <h2 className="text-r-neutral-title-1">Rabby failed to start</h2>
-        <p className="text-r-neutral-body">
-          The extension background is not responding. Please reload the
-          extension and try again.
-        </p>
-        <Button type="primary" onClick={reloadFromBootstrapFallback}>
-          Reload
-        </Button>
+        {contextInvalidated ? (
+          <p className="text-r-neutral-body">
+            {i18n.t('global.reopenRabbyAfterContextLoss')}
+          </p>
+        ) : (
+          <>
+            <p className="text-r-neutral-body">
+              The extension background is not responding. Please reload the
+              extension and try again.
+            </p>
+            <Button
+              type="primary"
+              onClick={() => {
+                if (!reloadFromBootstrapFallback()) {
+                  setContextInvalidated(true);
+                }
+              }}
+            >
+              Reload
+            </Button>
+          </>
+        )}
       </div>
     </div>
   );
