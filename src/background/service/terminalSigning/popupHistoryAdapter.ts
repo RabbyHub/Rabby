@@ -50,6 +50,16 @@ function normalizeHex(value?: string): string {
   return value.trim().toLowerCase();
 }
 
+function normalizeQuantity(value?: string): string {
+  const trimmed = value?.trim();
+  if (!trimmed || trimmed === '0x' || trimmed === '0X') return '0';
+  try {
+    return BigInt(trimmed).toString(10);
+  } catch {
+    return trimmed.toLowerCase();
+  }
+}
+
 function parseTypedDataSummary(
   text: string
 ): {
@@ -171,8 +181,7 @@ function isDuplicateTx(
     if (payload?.kind === 'eth_sendTransaction') {
       const sameTo = normalizeHex(payload.tx.to) === normalizeHex(rawTx.to);
       const sameValue =
-        normalizeHex(payload.tx.value || '0x0') ===
-        normalizeHex(rawTx.value || '0x0');
+        normalizeQuantity(payload.tx.value) === normalizeQuantity(rawTx.value);
       const sameData =
         normalizeHex(payload.tx.data || '0x') ===
         normalizeHex(rawTx.data || '0x');

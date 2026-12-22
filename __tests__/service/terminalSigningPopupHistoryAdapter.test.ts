@@ -339,7 +339,8 @@ describe('terminalSigning popupHistoryAdapter', () => {
           tx: {
             from: ACCOUNT,
             to: SPENDER,
-            value: '0x0',
+            // Wire quote value may be decimal while SubmittedRawTx stores canonical hex
+            value: '1000000000000000',
             data: '0x095ea7b3',
           },
         },
@@ -404,7 +405,7 @@ describe('terminalSigning popupHistoryAdapter', () => {
                 rawTx: {
                   from: ACCOUNT,
                   to: SPENDER,
-                  value: '0x0',
+                  value: '0x38d7ea4c68000',
                   data: '0x095ea7b3',
                   nonce: '0x14',
                   chainId: 1,
