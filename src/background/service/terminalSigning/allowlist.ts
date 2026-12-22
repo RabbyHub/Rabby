@@ -1,3 +1,4 @@
+import { REGISTERED_INTERNAL_MODULE_ORIGINS } from './moduleRegistry';
 import type { TerminalSigningKind } from './registry';
 
 export interface TerminalContractRule {
@@ -17,12 +18,7 @@ export interface TerminalAllowlistConfig {
 // Synthetic targets only. No production contracts are approved here.
 export const DEFAULT_TERMINAL_ALLOWLIST: TerminalAllowlistConfig = {
   policyVersion: 1,
-  internalModules: [
-    'rabby://terminal/perps',
-    'rabby://terminal/trade',
-    'rabby://terminal/deposit',
-    'rabby://terminal/gas-account',
-  ],
+  internalModules: [...REGISTERED_INTERNAL_MODULE_ORIGINS],
   trustedDappOrigins: [
     'https://app.uniswap.org',
     'https://app.hyperliquid.xyz',

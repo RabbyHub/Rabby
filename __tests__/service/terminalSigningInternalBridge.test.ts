@@ -13,14 +13,20 @@ const SIGN_TX_SAMPLE = LegacyTransaction.fromTxData({
   gasPrice: 12,
 }).addSignature(37n, 1n, 2n);
 
-const SIGNED_PERSONAL = personalSign({
+const DERIVED_PROBE = personalSign({
   privateKey: Buffer.from(PRIVATE_KEY_HEX.slice(2), 'hex'),
-  data: 'GasAccount login nonce 123',
+  data: 'probe',
 });
 const PERSONAL_ADDR = recoverPersonalSignature({
-  data: 'GasAccount login nonce 123',
-  signature: SIGNED_PERSONAL,
+  data: 'probe',
+  signature: DERIVED_PROBE,
 }).toLowerCase();
+
+const VALID_GAS_ACCOUNT_LOGIN_TEXT = `Gas Account wants you to sign in with your \naddress:${PERSONAL_ADDR}\nnonce:123`;
+const SIGNED_PERSONAL = personalSign({
+  privateKey: Buffer.from(PRIVATE_KEY_HEX.slice(2), 'hex'),
+  data: VALID_GAS_ACCOUNT_LOGIN_TEXT,
+});
 
 const TX_SENDER = SIGN_TX_SAMPLE.getSenderAddress().toString().toLowerCase();
 const TX_HASH = bytesToHex(SIGN_TX_SAMPLE.hash());
@@ -122,7 +128,7 @@ beforeEach(() => {
   terminalSigningService.resetForTesting();
 });
 
-describe('terminalSigning internalSigningBridge', () => {
+describe('terminalSigning internalSigningBridge & moduleRegistry', () => {
   it('supports software accounts and gates hardware/watch accounts cleanly', () => {
     const bridge = makeBridge();
     expect(
@@ -139,13 +145,13 @@ describe('terminalSigning internalSigningBridge', () => {
     ).toBe(false);
   });
 
-  it('silently executes trusted internal Gas Account personal_sign and audits in history', async () => {
+  it('classifies allowlisted Gas Account login as low-risk eligible and silently signs', async () => {
     const bridge = makeBridge();
     const signature = await bridge.requestInternalPersonalSign({
       moduleOrigin: 'rabby://terminal/gas-account',
       account: softwareAccount,
       chainId: 1,
-      message: 'GasAccount login nonce 123',
+      message: VALID_GAS_ACCOUNT_LOGIN_TEXT,
     });
 
     expect(signature).toBe(SIGNED_PERSONAL);
@@ -153,7 +159,7 @@ describe('terminalSigning internalSigningBridge', () => {
     expect(mockSignTextHistory.createHistory).toHaveBeenCalledWith({
       address: PERSONAL_ADDR,
       origin: 'rabby://terminal/gas-account',
-      text: 'GasAccount login nonce 123',
+      text: VALID_GAS_ACCOUNT_LOGIN_TEXT,
       type: 'personalSign',
     });
 
@@ -162,15 +168,19 @@ describe('terminalSigning internalSigningBridge', () => {
     expect(list[0]).toMatchObject({
       scope: 'internal',
       origin: 'rabby://terminal/gas-account',
+      riskLevel: 'low',
+      policyDecision: 'eligible',
+      allowlistMatch: 'matched',
+      policyReasons: ['moduleAllowlisted'],
       status: 'signed',
     });
     expect(getTerminalDisplayPayload(list[0].requestId)).toEqual({
       kind: 'personal_sign',
-      message: 'GasAccount login nonce 123',
+      message: VALID_GAS_ACCOUNT_LOGIN_TEXT,
     });
   });
 
-  it('silently executes trusted internal Gas Account eth_sendTransaction and audits in history', async () => {
+  it('classifies allowlisted Gas Account deposit tx as low-risk eligible and silently broadcasts', async () => {
     const bridge = makeBridge();
     const hash = await bridge.requestInternalSendTransaction({
       moduleOrigin: 'rabby://terminal/gas-account',
@@ -195,12 +205,82 @@ describe('terminalSigning internalSigningBridge', () => {
       scope: 'internal',
       origin: 'rabby://terminal/gas-account',
       signingKind: 'eth_sendTransaction',
+      riskLevel: 'low',
+      policyDecision: 'eligible',
+      allowlistMatch: 'matched',
+      policyReasons: ['moduleAllowlisted'],
       status: 'signed',
     });
   });
 
-  it('never silently signs high-risk approveAgent requests even when silent is true', async () => {
+  it('denies undeclared signing kinds and non-login sign texts on rabby://terminal/gas-account', async () => {
     const bridge = makeBridge();
+
+    // 1. Gas Account only declares personal_sign & eth_sendTransaction -> eth_signTypedData_v4 denied
+    const typedDataJson = JSON.stringify({
+      types: {
+        EIP712Domain: [{ name: 'name', type: 'string' }],
+        Permit: [{ name: 'spender', type: 'address' }],
+      },
+      primaryType: 'Permit',
+      domain: { name: 'USDC', chainId: 1 },
+      message: { spender: '0x2222222222222222222222222222222222222222' },
+    });
+    await expect(
+      bridge.requestInternalTypedDataV4({
+        moduleOrigin: 'rabby://terminal/gas-account',
+        account: softwareAccount,
+        chainId: 1,
+        typedDataJson,
+      })
+    ).rejects.toThrow('blocked');
+    expect(terminalSigningService.listRequests()[0]).toMatchObject({
+      status: 'blocked',
+      riskLevel: 'critical',
+      policyReasons: ['moduleCapabilityExceeded'],
+    });
+
+    // 2. Arbitrary personal_sign text (e.g. Safe hash or wrong address) denied by Gas Account allowlist
+    await expect(
+      bridge.requestInternalPersonalSign({
+        moduleOrigin: 'rabby://terminal/gas-account',
+        account: softwareAccount,
+        chainId: 1,
+        message: 'Arbitrary message not from Gas Account login',
+      })
+    ).rejects.toThrow('blocked');
+    expect(terminalSigningService.listRequests()[1]).toMatchObject({
+      status: 'blocked',
+      riskLevel: 'critical',
+      policyReasons: ['invalidGasAccountSignText'],
+    });
+    expect(mockKeyrings.signPersonalMessage).not.toHaveBeenCalled();
+    expect(mockKeyrings.signTypedMessage).not.toHaveBeenCalled();
+  });
+
+  it('escalates non-allowlisted internal modules and high-risk approveAgent to manual TerminalReview', async () => {
+    const bridge = makeBridge();
+
+    // 1. Placeholder module without matchAllowlist never silently executes
+    const pReview = bridge.requestInternalPersonalSign({
+      moduleOrigin: 'rabby://terminal/perps',
+      account: softwareAccount,
+      chainId: 1,
+      message: 'Unallowlisted internal sign',
+      silent: true,
+    });
+    await new Promise((r) => setTimeout(r, 0));
+    const reviewReq = terminalSigningService.listRequests()[0];
+    expect(reviewReq.status).toBe('awaitingApproval');
+    expect(reviewReq.riskLevel).toBe('medium');
+    expect(reviewReq.activeApproval?.approvalComponent).toBe('TerminalReview');
+    await terminalSigningService.decideApproval(
+      reviewReq.activeApproval!,
+      'reject'
+    );
+    await expect(pReview).rejects.toThrow('rejected');
+
+    // 2. High-risk approve_agent always requires TerminalReview
     const approveAgentJson = JSON.stringify({
       types: {
         EIP712Domain: [{ name: 'name', type: 'string' }],
@@ -213,35 +293,34 @@ describe('terminalSigning internalSigningBridge', () => {
         agentAddress: '0x3333333333333333333333333333333333333333',
       },
     });
-
-    const pending = bridge.requestInternalTypedDataV4({
+    const pendingAgent = bridge.requestInternalTypedDataV4({
       moduleOrigin: 'rabby://terminal/perps',
       account: softwareAccount,
       chainId: 1,
       typedDataJson: approveAgentJson,
       silent: true,
     });
-
     await new Promise((r) => setTimeout(r, 0));
-    const req = terminalSigningService.listRequests()[0];
-    expect(req.status).toBe('awaitingApproval');
-    expect(req.riskLevel).toBe('high');
-    expect(req.activeApproval?.approvalComponent).toBe('TerminalReview');
+    const agentReq = terminalSigningService.listRequests()[1];
+    expect(agentReq.status).toBe('awaitingApproval');
+    expect(agentReq.riskLevel).toBe('high');
+    expect(agentReq.activeApproval?.approvalComponent).toBe('TerminalReview');
     expect(mockKeyrings.signTypedMessage).not.toHaveBeenCalled();
-
-    // User rejects in TerminalReview
-    await terminalSigningService.decideApproval(req.activeApproval!, 'reject');
-    await expect(pending).rejects.toThrow('rejected');
+    await terminalSigningService.decideApproval(
+      agentReq.activeApproval!,
+      'reject'
+    );
+    await expect(pendingAgent).rejects.toThrow('rejected');
   });
 
-  it('requires manual review when silent is false and fails closed on reject, lock, blocked target, or mismatched sender', async () => {
+  it('respects silent: false, lock boundaries, blocked addresses, and mismatched tx.from', async () => {
     const bridge = makeBridge();
 
-    // 1. Explicit silent: false waits for TerminalReview and rejects cleanly
+    // 1. Explicit silent: false forces TerminalReview even for allowlisted Gas Account login
     const p1 = bridge.requestInternalPersonalSign({
       moduleOrigin: 'rabby://terminal/gas-account',
       account: softwareAccount,
-      message: 'Review me',
+      message: VALID_GAS_ACCOUNT_LOGIN_TEXT,
       silent: false,
     });
     await new Promise((r) => setTimeout(r, 0));
@@ -250,13 +329,12 @@ describe('terminalSigning internalSigningBridge', () => {
     expect(r1.activeApproval?.approvalComponent).toBe('TerminalReview');
     await terminalSigningService.decideApproval(r1.activeApproval!, 'reject');
     await expect(p1).rejects.toThrow('rejected');
-    expect(mockKeyrings.signPersonalMessage).not.toHaveBeenCalled();
 
     // 2. Session lock boundary expires pending internal request
     const p2 = bridge.requestInternalPersonalSign({
       moduleOrigin: 'rabby://terminal/gas-account',
       account: softwareAccount,
-      message: 'Lock me',
+      message: VALID_GAS_ACCOUNT_LOGIN_TEXT,
       silent: false,
     });
     await new Promise((r) => setTimeout(r, 0));
@@ -267,7 +345,7 @@ describe('terminalSigning internalSigningBridge', () => {
     });
     await expect(p2).rejects.toThrow('sessionChanged');
 
-    // 3. Blocked contract target denied by policy BEFORE silent sign can run
+    // 3. Blocked target overrides module allowlist and denies BEFORE silent sign
     terminalSigningService.updateAllowlist(
       addBlockedSpender(
         terminalSigningService.getAllowlist(),

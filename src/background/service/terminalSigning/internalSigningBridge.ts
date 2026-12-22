@@ -9,6 +9,8 @@ import type { Account } from '../preference';
 import { saveTerminalDisplayPayload } from './displayPayloadStore';
 import { SUPPORTED_HARDWARE_KEYRINGS } from './hardwareExecutor';
 import { createHardwareKeyringExecutor } from './hardwareKeyring';
+import type { InternalSigningModuleOrigin } from './moduleRegistry';
+import { evaluateSigningPolicy } from './policy';
 import { resolveTerminalTxNetwork } from './popupHandoffBridge';
 import { terminalSigningService } from './service';
 import type { TerminalSigningService } from './service';
@@ -20,11 +22,7 @@ import { parseTerminalTx } from './txExecutor';
 import type { TxNetwork } from './txExecutor';
 import type { TerminalSigningInput, TerminalSigningRequestView } from './types';
 
-export type InternalTerminalModuleOrigin =
-  | 'rabby://terminal/gas-account'
-  | 'rabby://terminal/trade'
-  | 'rabby://terminal/perps'
-  | 'rabby://terminal/deposit';
+export type InternalTerminalModuleOrigin = InternalSigningModuleOrigin;
 
 export interface InternalPersonalSignRequest {
   readonly moduleOrigin: InternalTerminalModuleOrigin;
@@ -58,6 +56,7 @@ interface InternalBridgeDependencies {
     TerminalSigningService,
     | 'submitRequest'
     | 'decideApproval'
+    | 'getAllowlist'
     | 'getRequest'
     | 'cancelRequest'
     | 'subscribe'
@@ -138,7 +137,18 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
       chainId,
     });
 
-    const source: TerminalSigningRequestView = service.submitRequest(input);
+    const preview = evaluateSigningPolicy(input, service.getAllowlist());
+    const preferInline =
+      silent &&
+      input.signerKind === 'software' &&
+      preview.decision === 'eligible' &&
+      preview.riskLevel === 'low' &&
+      preview.allowlistMatch === 'matched';
+
+    const source: TerminalSigningRequestView = service.submitRequest({
+      ...input,
+      approvalComponent: preferInline ? 'Inline' : 'TerminalReview',
+    });
     const { requestId, revision } = source;
     if (!source.activeApproval) {
       throw new Error(
@@ -151,18 +161,19 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
       source.scope === 'internal' &&
       source.signerKind === 'software' &&
       source.activeApproval.approvalComponent === 'Inline' &&
-      source.riskLevel !== 'high' &&
-      source.riskLevel !== 'critical' &&
-      source.action !== 'approveAgent' &&
-      source.signingKind !== 'approve_agent';
+      source.policyDecision === 'eligible' &&
+      source.riskLevel === 'low' &&
+      source.allowlistMatch === 'matched';
 
     if (
       source.activeApproval.approvalComponent === 'Inline' &&
       !canSilentExecute
     ) {
-      // Never auto-confirm high/critical risk or agent grants on an Inline slot.
+      // Never auto-confirm requests outside the module's low-risk allowlist.
       service.cancelRequest(requestId);
-      throw new Error('Manual review required for high-risk internal signing');
+      throw new Error(
+        'Manual review required for non-allowlisted internal signing'
+      );
     }
 
     const live = service === terminalSigningService;
