@@ -18,6 +18,8 @@ import { findChainByEnum } from '@/utils/chain';
 import {
   buildAccountSessionKey,
   createAssetsCoordinator,
+  EMPTY_HIGHLIGHTS,
+  EMPTY_TX_TRIGGERS,
   resolveStorageCapabilities,
   useAssetBalance,
   useAssetCurve,
@@ -264,9 +266,15 @@ export const useAssetsPageController = () => {
   const storeSnapshot = useConsistencyStore(
     useShallow((state) => ({
       isBootstrapping: state.isBootstrapping,
-      recentUpdatedChains: state.recentUpdatedChains,
-      recentUpdatedProtocolIds: state.recentUpdatedProtocolIds,
-      txTriggersById: state.txTriggersById,
+      recentUpdatedChains: state.showSyncHighlights
+        ? state.recentUpdatedChains
+        : EMPTY_HIGHLIGHTS,
+      recentUpdatedProtocolIds: state.showSyncHighlights
+        ? state.recentUpdatedProtocolIds
+        : EMPTY_HIGHLIGHTS,
+      txTriggersById: state.showSyncHighlights
+        ? state.txTriggersById
+        : EMPTY_TX_TRIGGERS,
     }))
   );
 

@@ -48,6 +48,10 @@ export const EMPTY_HISTORY: TxHistoryItemRow[] = [];
 export const EMPTY_CURVE: CurvePointCollection = [];
 export const EMPTY_EVENTS: ConsistencyEventRecord[] = [];
 export const EMPTY_HIGHLIGHTS: Record<string, number> = {};
+export const EMPTY_TX_TRIGGERS: Record<
+  string,
+  { chains: string[]; projectIds: string[]; balance: boolean }
+> = {};
 
 const createEmptyMemorySession = (): MemorySessionData => ({
   balance: null,
@@ -65,6 +69,7 @@ const createEmptyMemorySession = (): MemorySessionData => ({
 export type ConsistencyStoreState = {
   activeSessionKey: AccountSessionKey | null;
   pollingEnabled: boolean;
+  showSyncHighlights: boolean;
   currentPollIntervalMs: number;
   isBootstrapping: boolean;
   isSyncingHistory: boolean;
@@ -84,6 +89,7 @@ export type ConsistencyStoreState = {
 
   setActiveSession: (sessionKey: AccountSessionKey | null) => void;
   setPollingEnabled: (enabled: boolean) => void;
+  setShowSyncHighlights: (enabled: boolean) => void;
   setCurrentPollIntervalMs: (intervalMs: number) => void;
   setBootstrapping: (loading: boolean) => void;
   setSyncingHistory: (syncing: boolean) => void;
@@ -142,6 +148,7 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
   (set, get) => ({
     activeSessionKey: null,
     pollingEnabled: true,
+    showSyncHighlights: false,
     currentPollIntervalMs: MIN_POLL_INTERVAL_MS,
     isBootstrapping: false,
     isSyncingHistory: false,
@@ -149,7 +156,7 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
     events: EMPTY_EVENTS,
     recentUpdatedChains: EMPTY_HIGHLIGHTS,
     recentUpdatedProtocolIds: EMPTY_HIGHLIGHTS,
-    txTriggersById: {},
+    txTriggersById: EMPTY_TX_TRIGGERS,
     memorySessions: {},
     curvesBySession: {},
 
@@ -167,11 +174,12 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
           events: EMPTY_EVENTS,
           recentUpdatedChains: EMPTY_HIGHLIGHTS,
           recentUpdatedProtocolIds: EMPTY_HIGHLIGHTS,
-          txTriggersById: {},
+          txTriggersById: EMPTY_TX_TRIGGERS,
         };
       }),
 
     setPollingEnabled: (enabled) => set({ pollingEnabled: enabled }),
+    setShowSyncHighlights: (enabled) => set({ showSyncHighlights: enabled }),
     setCurrentPollIntervalMs: (intervalMs) =>
       set((state) =>
         state.currentPollIntervalMs === intervalMs
@@ -439,6 +447,7 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
     clearSession: () =>
       set({
         activeSessionKey: null,
+        showSyncHighlights: false,
         currentPollIntervalMs: MIN_POLL_INTERVAL_MS,
         isBootstrapping: false,
         isSyncingHistory: false,
@@ -446,7 +455,7 @@ export const useConsistencyStore = create<ConsistencyStoreState>(
         events: EMPTY_EVENTS,
         recentUpdatedChains: EMPTY_HIGHLIGHTS,
         recentUpdatedProtocolIds: EMPTY_HIGHLIGHTS,
-        txTriggersById: {},
+        txTriggersById: EMPTY_TX_TRIGGERS,
         memorySessions: {},
         curvesBySession: {},
       }),

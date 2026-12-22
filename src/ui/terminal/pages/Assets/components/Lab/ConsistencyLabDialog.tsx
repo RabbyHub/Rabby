@@ -5,9 +5,36 @@ import { cn } from '@/ui/utils/cn';
 import { formatUsdValue } from '@/ui/utils/number';
 import type {
   ConsistencyEventRecord,
+  ExecutorStepStatus,
   ExecutorStepTrace,
   StorageCapabilities,
+  SyncTriggerSource,
 } from '../../../../assets-engine';
+
+const TRIGGER_LABELS: Record<SyncTriggerSource, string> = {
+  bootstrap: '冷启动',
+  tx_completed: '交易上链',
+  focus: '切回聚焦',
+  poll: '定时轮询',
+  cross_tab: '跨页同步',
+  manual: '手动触发',
+};
+
+const MODE_LABELS: Record<ConsistencyEventRecord['mode'], string> = {
+  bootstrap: '初始化',
+  tx_check: '交易探测',
+  delta: '增量刷新',
+  full_fallback: '全量兜底',
+  noop: '忽略/异常',
+};
+
+const STEP_STATUS_LABELS: Record<ExecutorStepStatus, string> = {
+  idle: '空闲',
+  running: '执行中',
+  success: '成功',
+  skipped: '跳过',
+  error: '失败',
+};
 
 const StepPill = ({
   label,
@@ -27,14 +54,14 @@ const StepPill = ({
 
   return (
     <span
-      title={trace.error || trace.detail || trace.status}
+      title={trace.error || trace.detail || STEP_STATUS_LABELS[trace.status]}
       className={cn(
         'inline-flex items-center gap-4 rounded-[6px] border border-solid px-6 py-[2px] text-term-tag-label font-medium tabular-nums',
         tone
       )}
     >
       <span>{label}</span>
-      <span>{trace.status}</span>
+      <span>{STEP_STATUS_LABELS[trace.status]}</span>
       {trace.durationMs > 0 ? <span>{trace.durationMs}ms</span> : null}
     </span>
   );
@@ -46,12 +73,14 @@ export const ConsistencyLabDialog = ({
   balance,
   localEvmAssetsSum,
   pollingEnabled,
+  showSyncHighlights,
   currentPollIntervalMs,
   isSyncing,
   lastCheckedAt,
   events,
   isFilterScam,
   onToggleFilterScam,
+  onToggleHighlights,
   onCheckNow,
   onFullRefresh,
   onTogglePolling,
@@ -62,12 +91,14 @@ export const ConsistencyLabDialog = ({
   balance: BalanceCacheData | null;
   localEvmAssetsSum: number;
   pollingEnabled: boolean;
+  showSyncHighlights: boolean;
   currentPollIntervalMs: number;
   isSyncing: boolean;
   lastCheckedAt: number;
   events: ConsistencyEventRecord[];
   isFilterScam: boolean;
   onToggleFilterScam: () => void;
+  onToggleHighlights: () => void;
   onCheckNow: () => void;
   onFullRefresh: () => void;
   onTogglePolling: () => void;
@@ -105,7 +136,7 @@ export const ConsistencyLabDialog = ({
   return (
     <dialog
       ref={dialogRef}
-      aria-label="Sync Lab"
+      aria-label="同步实验台"
       onClose={onClose}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
@@ -119,18 +150,18 @@ export const ConsistencyLabDialog = ({
         <div className="flex shrink-0 items-center justify-between gap-12 border-b border-solid border-term-line px-20 py-14">
           <div className="min-w-0">
             <h3 className="m-0 text-term-subtitle-17 font-bold text-term-title-1">
-              Sync Lab
+              同步实验台 (Sync Lab)
             </h3>
             <div className="mt-2 truncate font-mono text-term-tag-label text-term-text-foot">
-              {address} · history:{capabilities.historyInDb ? 'DB' : 'Mem'} ·
-              token/defi:{capabilities.tokenInDb ? 'DB' : 'Mem'} · balance:
-              {capabilities.balanceInDb ? 'DB' : 'Mem'}
+              {address} · 历史:{capabilities.historyInDb ? 'DB' : '内存'} ·
+              代币/DeFi:{capabilities.tokenInDb ? 'DB' : '内存'} · 余额:
+              {capabilities.balanceInDb ? 'DB' : '内存'}
             </div>
           </div>
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            aria-label="Close"
+            aria-label="关闭"
             className="grid h-32 w-32 shrink-0 place-items-center rounded-term-element text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
           >
             <RcIconCloseCC className="h-18 w-18" />
@@ -146,7 +177,7 @@ export const ConsistencyLabDialog = ({
               onClick={onCheckNow}
               className="h-[32px] rounded-term-element border-0 bg-term-brand-default px-12 text-term-caption-2 font-bold text-white hover:opacity-90 disabled:opacity-50"
             >
-              Check new tx
+              检查新交易
             </button>
             <button
               type="button"
@@ -154,12 +185,12 @@ export const ConsistencyLabDialog = ({
               onClick={onFullRefresh}
               className="h-[32px] rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-12 text-term-caption-2 font-medium text-term-title-1 hover:border-term-brand-disable disabled:opacity-50"
             >
-              Full refresh
+              全量刷新
             </button>
             <button
               type="button"
               onClick={onTogglePolling}
-              title="Adaptive backoff 15s – 180s"
+              title="自适应指数退避 15s – 180s"
               className={cn(
                 'h-[32px] rounded-term-element border border-solid px-12 text-term-caption-2 font-medium tabular-nums',
                 pollingEnabled
@@ -168,19 +199,32 @@ export const ConsistencyLabDialog = ({
               )}
             >
               {pollingEnabled
-                ? `Auto poll: ON (${Math.round(currentPollIntervalMs / 1000)}s)`
-                : 'Auto poll: OFF'}
+                ? `自动轮询: 开 (${Math.round(currentPollIntervalMs / 1000)}s)`
+                : '自动轮询: 关'}
+            </button>
+            <button
+              type="button"
+              onClick={onToggleHighlights}
+              title="控制交易历史、代币、协议的实验期联动高亮"
+              className={cn(
+                'h-[32px] rounded-term-element border border-solid px-10 text-term-caption-1 font-medium',
+                showSyncHighlights
+                  ? 'border-term-green-disable bg-term-green-bg-1 text-term-green-default'
+                  : 'border-term-line-card-sm bg-term-card-bg-small text-term-text-foot hover:text-term-title-1'
+              )}
+            >
+              {showSyncHighlights ? '联动高亮: 开' : '联动高亮: 关'}
             </button>
             <button
               type="button"
               onClick={onToggleFilterScam}
               className="h-[32px] rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-10 text-term-caption-1 text-term-text-body hover:text-term-title-1"
             >
-              {isFilterScam ? 'Hide scam' : 'Show all'}
+              {isFilterScam ? '已隐藏诈骗交易' : '显示全部交易'}
             </button>
             {lastCheckedAt > 0 ? (
               <span className="ml-auto text-term-tag-label text-term-text-foot tabular-nums">
-                Last check: {new Date(lastCheckedAt).toLocaleTimeString()}
+                上次检查: {new Date(lastCheckedAt).toLocaleTimeString()}
               </span>
             ) : null}
           </div>
@@ -188,7 +232,7 @@ export const ConsistencyLabDialog = ({
           <div className="grid grid-cols-4 gap-8 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small p-10 tabular-nums">
             <div>
               <div className="text-term-tag-label text-term-text-foot">
-                API EVM balance
+                API EVM 余额
               </div>
               <div className="mt-2 text-term-body-14 font-bold text-term-title-1">
                 {formatUsdValue(apiEvmBalance)}
@@ -196,7 +240,7 @@ export const ConsistencyLabDialog = ({
             </div>
             <div>
               <div className="text-term-tag-label text-term-text-foot">
-                Local Tokens + DeFi
+                本地 Tokens + DeFi
               </div>
               <div className="mt-2 text-term-body-14 font-bold text-term-title-1">
                 {formatUsdValue(localEvmAssetsSum)}
@@ -204,7 +248,7 @@ export const ConsistencyLabDialog = ({
             </div>
             <div>
               <div className="text-term-tag-label text-term-text-foot">
-                Diff
+                差值
               </div>
               <div
                 className={cn(
@@ -220,7 +264,7 @@ export const ConsistencyLabDialog = ({
             </div>
             <div>
               <div className="text-term-tag-label text-term-text-foot">
-                AppChain
+                AppChain 余额
               </div>
               <div className="mt-2 text-term-body-14 font-bold text-term-text-body">
                 {formatUsdValue(appChainBalance)}
@@ -242,7 +286,7 @@ export const ConsistencyLabDialog = ({
                   : 'border-term-line-card-lg bg-transparent text-term-text-foot hover:text-term-title-1'
               )}
             >
-              All ({events.length})
+              全部 ({events.length})
             </button>
             <button
               type="button"
@@ -254,18 +298,18 @@ export const ConsistencyLabDialog = ({
                   : 'border-term-line-card-lg bg-transparent text-term-text-foot hover:text-term-title-1'
               )}
             >
-              Asset updates ({changeEventsCount})
+              资产更新 ({changeEventsCount})
             </button>
           </div>
           <span className="text-term-tag-label text-term-text-foot">
-            Showing tx triggers &amp; asset refreshes
+            展示 tx 触发检查与资产刷新日志
           </span>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-20 py-14">
           {!visibleEvents.length ? (
             <div className="grid h-[160px] place-items-center text-term-caption-2 text-term-text-foot">
-              Waiting for consistency events...
+              等待同步事件...
             </div>
           ) : (
             <ul className="m-0 flex list-none flex-col gap-8 p-0">
@@ -277,19 +321,19 @@ export const ConsistencyLabDialog = ({
                   <div className="mb-6 flex items-center justify-between gap-8 text-term-caption-1">
                     <div className="flex items-center gap-6">
                       <span className="rounded-[5px] bg-term-brand-1 px-6 py-[1px] font-bold text-term-brand-4">
-                        {ev.trigger}
+                        {TRIGGER_LABELS[ev.trigger] || ev.trigger}
                       </span>
                       <span className="font-medium text-term-title-1">
-                        {ev.mode}
+                        {MODE_LABELS[ev.mode] || ev.mode}
                       </span>
                       {ev.detectedTxCount > 0 ? (
                         <span className="text-term-green-default">
-                          +{ev.detectedTxCount} tx
+                          +{ev.detectedTxCount} 笔交易
                         </span>
                       ) : null}
                       {ev.ignoredTxCount > 0 ? (
                         <span className="text-term-text-foot">
-                          ({ev.ignoredTxCount} ignored)
+                          (忽略 {ev.ignoredTxCount} 笔)
                         </span>
                       ) : null}
                     </div>
@@ -315,19 +359,19 @@ export const ConsistencyLabDialog = ({
                   {ev.scope.chains.length || ev.scope.projectIds.length ? (
                     <div className="mb-6 font-mono text-term-tag-label text-term-text-body">
                       {ev.scope.chains.length
-                        ? `chains=[${ev.scope.chains.join(', ')}] `
+                        ? `涉及链=[${ev.scope.chains.join(', ')}] `
                         : ''}
                       {ev.scope.projectIds.length
-                        ? `protocols=[${ev.scope.projectIds.join(', ')}]`
+                        ? `涉及协议=[${ev.scope.projectIds.join(', ')}]`
                         : ''}
                     </div>
                   ) : null}
 
                   <div className="flex flex-wrap gap-6">
-                    <StepPill label="L1 History" trace={ev.steps.history} />
-                    <StepPill label="L3 Balance" trace={ev.steps.balance} />
-                    <StepPill label="L3 Tokens" trace={ev.steps.tokens} />
-                    <StepPill label="L3 Protocols" trace={ev.steps.protocols} />
+                    <StepPill label="L1 历史" trace={ev.steps.history} />
+                    <StepPill label="L3 余额" trace={ev.steps.balance} />
+                    <StepPill label="L3 代币" trace={ev.steps.tokens} />
+                    <StepPill label="L3 协议" trace={ev.steps.protocols} />
                   </div>
                 </li>
               ))}

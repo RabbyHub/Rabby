@@ -377,9 +377,7 @@ export class AssetsConsistencyCoordinator {
             return {
               status: 'success',
               durationMs: Date.now() - historyStart,
-              detail: res.isInitialSync
-                ? 'initial history seeded'
-                : 'watermark seeded',
+              detail: res.isInitialSync ? '首次历史同步完成' : '历史水位线就绪',
             };
           } catch (error) {
             return {
@@ -475,7 +473,7 @@ export class AssetsConsistencyCoordinator {
             return {
               status: 'success',
               durationMs: Date.now() - historyStart,
-              detail: 'full sync',
+              detail: '全量历史同步完成',
             };
           } catch (error) {
             return {
@@ -561,10 +559,10 @@ export class AssetsConsistencyCoordinator {
           status: 'success',
           durationMs: Date.now() - startedAt,
           detail: delta.requiresFullRefresh
-            ? 'bulk catch-up -> full refresh'
+            ? '大量历史补录 → 切换全量刷新'
             : delta.unconsumedRows.length
-            ? `+${delta.unconsumedRows.length} new tx`
-            : 'no new tx',
+            ? `发现 +${delta.unconsumedRows.length} 笔新交易`
+            : '无新交易',
         };
 
         return await this.dispatchDeltaResult({
@@ -644,8 +642,8 @@ export class AssetsConsistencyCoordinator {
       status: 'success',
       durationMs: Date.now() - startedAt,
       detail: delta.requiresFullRefresh
-        ? 'cross-tab bulk -> full refresh'
-        : `cross-tab +${delta.unconsumedRows.length} tx`,
+        ? '跨页大量补录 → 切换全量刷新'
+        : `跨页同步发现 +${delta.unconsumedRows.length} 笔新交易`,
     };
 
     await this.dispatchDeltaResult({
@@ -688,7 +686,7 @@ export class AssetsConsistencyCoordinator {
         history: {
           status: 'running',
           durationMs: 0,
-          detail: `TX_COMPLETED received -> probing tx at ${scheduleLabel}`,
+          detail: `收到交易上链事件 → 将在 ${scheduleLabel} 探测历史`,
         },
         balance: IDLE_STEP,
         tokens: IDLE_STEP,
@@ -787,7 +785,7 @@ export class AssetsConsistencyCoordinator {
         steps: {
           history: {
             ...historyTrace,
-            detail: `${rows.length} tx ignored (scam/zero/failed)`,
+            detail: `忽略 ${rows.length} 笔无效交易（诈骗/零值/失败）`,
           },
           balance: IDLE_STEP,
           tokens: IDLE_STEP,
@@ -826,7 +824,7 @@ export class AssetsConsistencyCoordinator {
       steps: {
         history: {
           ...historyTrace,
-          detail: `+${rows.length} new tx -> queued asset refresh`,
+          detail: `发现 +${rows.length} 笔新交易 → 已入队刷新资产`,
         },
         balance: IDLE_STEP,
         tokens: IDLE_STEP,

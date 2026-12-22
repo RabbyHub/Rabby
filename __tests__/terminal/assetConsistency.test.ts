@@ -87,6 +87,10 @@ import {
   MIN_POLL_INTERVAL_MS,
 } from '@/ui/terminal/assets-engine/ingestion/adaptivePollScheduler';
 import { HistoryWatcher } from '@/ui/terminal/assets-engine/ingestion/historyWatcher';
+import {
+  computeCoreTokenUsdTotal,
+  computePositionClampedProtocolUsdTotal,
+} from '@/ui/terminal/assets-engine/state/balanceDiagnostics';
 import { useConsistencyStore } from '@/ui/terminal/assets-engine/state/consistencyStore';
 
 const OWNER = '0xAbCd000000000000000000000000000000000001';
@@ -1154,5 +1158,75 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
       next.memorySessions['0x0000000000000000000000000000000000000007:HD']
         ?.balance?.total_usd_value
     ).toBe(7);
+  });
+
+  test('Sync Lab local balance sums align with DeBankCore is_core token filter and per-position negative clamp', () => {
+    const tokenTotal = computeCoreTokenUsdTotal([
+      // Counted: core + verified
+      {
+        id: 'eth',
+        chain: 'eth',
+        is_core: true,
+        is_verified: true,
+        price: 2000,
+        amount: 0.5,
+      } as any,
+      // Counted: core + unverified-null (matches DeBankCore `is_verified or is_verified is None`)
+      {
+        id: 'usdc',
+        chain: 'base',
+        is_core: true,
+        is_verified: null,
+        price: 1,
+        amount: 100,
+      } as any,
+      // Excluded: unknown token with is_core=null
+      {
+        id: 'unk',
+        chain: 'eth',
+        is_core: null,
+        is_verified: true,
+        price: 50,
+        amount: 10,
+      } as any,
+      // Excluded: non-core token
+      {
+        id: 'lp',
+        chain: 'eth',
+        is_core: false,
+        is_verified: true,
+        price: 100,
+        amount: 2,
+      } as any,
+      // Excluded: explicitly scam / unverified
+      {
+        id: 'scam',
+        chain: 'eth',
+        is_core: true,
+        is_verified: false,
+        price: 999,
+        amount: 1,
+      } as any,
+    ]);
+    expect(tokenTotal).toBe(1100);
+
+    // Same protocol with one healthy position (+500) and one underwater position (-100):
+    // DeBankCore clamps per position -> 500 + 0 = 500 (not project-level 500 - 100 = 400).
+    const protocolTotal = computePositionClampedProtocolUsdTotal([
+      {
+        id: 'aave3',
+        chain: 'eth',
+        portfolio_item_list: [
+          { stats: { net_usd_value: 500 } },
+          { stats: { net_usd_value: -100 } },
+        ],
+      } as any,
+      {
+        id: 'uni3',
+        chain: 'arb',
+        portfolio_item_list: [{ stats: { net_usd_value: 250 } }],
+      } as any,
+    ]);
+    expect(protocolTotal).toBe(750);
   });
 });

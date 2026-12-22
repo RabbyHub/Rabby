@@ -36,9 +36,14 @@ export {
   EMPTY_HISTORY,
   EMPTY_PROTOCOLS,
   EMPTY_TOKENS,
+  EMPTY_TX_TRIGGERS,
   useConsistencyStore,
 } from './state/consistencyStore';
 
+export {
+  computeCoreTokenUsdTotal,
+  computePositionClampedProtocolUsdTotal,
+} from './state/balanceDiagnostics';
 export {
   useAssetBalance,
   useAssetCurve,

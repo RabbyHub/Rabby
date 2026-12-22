@@ -20,6 +20,10 @@ import { isHiddenByScamFilter } from '@/utils/history';
 import { buildAccountSessionKey } from '../types';
 import { resolveStorageCapabilities } from './assetStorageAdapter';
 import {
+  computeCoreTokenUsdTotal,
+  computePositionClampedProtocolUsdTotal,
+} from './balanceDiagnostics';
+import {
   EMPTY_CURVE,
   EMPTY_HISTORY,
   EMPTY_PROTOCOLS,
@@ -149,8 +153,8 @@ export const useAssetTokens = ({
     return memTokens;
   }, [enabled, address, capabilities.tokenInDb, liveResult, memTokens]);
 
-  // Display + diagnostic sum must apply `defaultTokenFilter` + `filterValidChainTokens`
-  // on top of `db.token` (which stores `commonTokenFilter` rows for Popup/Desktop).
+  // Display list applies `defaultTokenFilter` + `filterValidChainTokens`
+  // on top of `db.token` (matching Popup/Desktop token list).
   const allDisplayTokens = useMemo(() => {
     if (!rawTokens.length) {
       return EMPTY_DISPLAY_TOKENS;
@@ -166,12 +170,11 @@ export const useAssetTokens = ({
     return allDisplayTokens.filter((token) => token.chain === chainServerId);
   }, [allDisplayTokens, chainServerId]);
 
-  const totalTokenUsdValue = useMemo(() => {
-    return allDisplayTokens.reduce(
-      (sum, token) => sum + (token._usdValue || 0),
-      0
-    );
-  }, [allDisplayTokens]);
+  // Diagnostic total aligns strictly with backend `/v1/user/total_balance` (`is_core === true`).
+  const totalTokenUsdValue = useMemo(
+    () => computeCoreTokenUsdTotal(rawTokens),
+    [rawTokens]
+  );
 
   return {
     tokens,
@@ -241,10 +244,9 @@ export const useAssetProtocols = ({
     const sorted = Object.values(list).sort(
       (a, b) => (b.netWorth || 0) - (a.netWorth || 0)
     );
-    // Match DeBankCore total_balance formula: clamp negative net-debt protocol at 0.
-    const positiveNetWorth = sorted.reduce(
-      (sum, project) => sum + Math.max(0, project.netWorth || 0),
-      0
+    // Match DeBankCore total_balance formula: clamp negative net_usd_value per position.
+    const positiveNetWorth = computePositionClampedProtocolUsdTotal(
+      rawProtocols
     );
     return {
       allProtocols: sorted,
