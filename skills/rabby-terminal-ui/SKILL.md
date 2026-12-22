@@ -5,13 +5,13 @@ description: Implement or review Rabby Terminal pages, components, layouts and t
 
 # Rabby Terminal UI Design System
 
-- **Last synced**: `2026-12-21`
+- **Last synced**: `2026-12-22`
 - **Figma source**: [Rabby-web2026 · 108:588](https://www.figma.com/design/ofXmnCk1BKbZYzlZ27GvEJ/Rabby-web2026?node-id=108-588) (`fileKey: ofXmnCk1BKbZYzlZ27GvEJ`, `nodeId: 108:588`)
 - **Spec status**: Living specification (actively updated in Figma)
 
-> **Sync check (required on load):** Because `108:588` is still evolving, whenever you load this skill for a Terminal UI task, briefly inform the user of the `Last synced` date (`2026-12-21`) and ask whether to sync the latest spec from Figma before implementing or reviewing. When syncing updates from Figma, update the affected sections below, refresh **Specification gaps**, and bump `Last synced` to the current date.
+> **Sync check (required on load):** Because `108:588` is still evolving, whenever you load this skill for a Terminal UI task, briefly inform the user of the `Last synced` date (`2026-12-22`) and ask whether to sync the latest spec from Figma before implementing or reviewing. When syncing updates from Figma, update the affected sections below, refresh **Specification gaps**, and bump `Last synced` to the current date.
 
-For the Signatures page or any terminal page that signs messages or sends transactions, also load [Terminal Signing](../rabby-terminal-signing/SKILL.md).
+For any development under `src/ui/terminal/`, also load [Terminal Signing](../rabby-terminal-signing/SKILL.md).
 
 ## Theme and integration
 
@@ -93,9 +93,24 @@ Use `font-term` (SF Pro Rounded with system fallbacks). The only weights are Reg
 
 Use `bg-term-card-bg-small border border-solid border-term-line-card-sm rounded-term-element px-8 py-6 text-term-body-14 font-normal`.
 
-### Input and select · 152:50626
+### Button · 284:5646
 
-Use `h-[40px] bg-term-card-bg-input border border-solid border-term-line-card-sm rounded-term-element px-8 py-6 text-term-body-14 font-normal`. For a native `<select>`, add `[color-scheme:dark]` and explicitly style each `<option>` with `bg-term-bg-1 text-term-text-body`.
+Width and height are context-dependent (specimen uses `h-[52px] rounded-term-card` / 12px radius, bold label). Use Primary when there is only one button on a page; use Primary for the main action and Secondary for others when hierarchy exists; multiple groups with equal-level primary actions may each use Primary.
+
+| Variant | Default | Disabled |
+| --- | --- | --- |
+| Primary (主按钮) | `bg-term-brand-default text-term-title-1` | `bg-term-brand-disable text-term-title-1/40` |
+| Secondary / Outline (次要按钮) | `bg-transparent border border-solid border-term-brand-4 text-term-brand-default` | `bg-transparent border border-solid border-term-brand-disable text-term-brand-disable` |
+| Secondary 2 / Soft (次要按钮2) | `bg-term-brand-2 text-term-brand-default` | `bg-term-brand-1 text-term-brand-disable` |
+
+### Input and select · 152:50626 · 284:4969
+
+Any control involving information entry or selection (text inputs, search boxes, dropdowns, chain/token selectors) uses `bg-term-card-bg-input border border-solid border-term-line-card-sm` with `rounded-term-element` (8px; token pill selectors may use `rounded-[28px]`). Standard single-line height is `h-[40px] px-8 py-6 text-term-body-14 font-normal` (form inputs may scale to `h-[52px] px-16`). For a native `<select>`, add `[color-scheme:dark]` and explicitly style each `<option>` with `bg-term-bg-1 text-term-text-body`.
+
+### Loading · 284:5229
+
+- **Skeleton loading (`284:6330`)**: Render structural placeholders matching the target layout (e.g. `h-[52px] rounded-[6px]` list rows) filled with an animated flowing linear gradient from `rgba(232, 235, 248, 0.05)` to `rgba(232, 235, 248, 0.01)` (`#E8EBF8` 5% → 1%).
+- **Action / button loading (`284:5239`)**: Use disabled button surface (`bg-term-brand-disable text-term-title-1/40`), a spinning loading icon (`gap-8`), and progressive copy (e.g. `Deposit` → `Deposit in progress...`). For indeterminate transitional delays, show a spinning loading icon.
 
 ### List · 152:40311
 
@@ -103,4 +118,4 @@ Use `h-[52px] px-12 gap-4` with 32px icons. Keep informational rows transparent 
 
 ## Specification gaps
 
-Node `108:588` leaves button height and padding by size, modals and backdrops, toasts, empty states and responsive behavior below 1366px unspecified. Reuse existing behavior or consult a dedicated design before defining new tokens. The existing `--term-mask` comes from a prototype. Keep it separate from the Figma base palette.
+Node `108:588` intentionally leaves button width/height context-dependent (`284:5827`), and still leaves modals and backdrops, toasts, empty states and responsive behavior below 1366px unspecified. Reuse existing behavior or consult a dedicated design before defining new tokens. The existing `--term-mask` comes from a prototype. Keep it separate from the Figma base palette.
