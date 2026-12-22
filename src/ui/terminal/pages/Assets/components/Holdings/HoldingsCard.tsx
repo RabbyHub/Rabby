@@ -20,6 +20,8 @@ export const HoldingsCard = memo(
     activeTab,
     tokens,
     allDisplayTokens,
+    totalCoreTokenUsdValue,
+    resetTokenExpandKey,
     isTokensLoading,
     protocols,
     isProtocolsLoading,
@@ -41,6 +43,8 @@ export const HoldingsCard = memo(
     activeTab: HoldingTab;
     tokens: AbstractPortfolioToken[];
     allDisplayTokens: AbstractPortfolioToken[];
+    totalCoreTokenUsdValue?: number;
+    resetTokenExpandKey?: string;
     isTokensLoading: boolean;
     protocols: DisplayedProject[];
     isProtocolsLoading: boolean;
@@ -196,6 +200,8 @@ export const HoldingsCard = memo(
           {activeTab === 'tokens' ? (
             <TokensList
               tokens={tokens}
+              totalCoreUsdValue={totalCoreTokenUsdValue}
+              resetExpandKey={resetTokenExpandKey}
               isLoading={isTokensLoading}
               hiddenBalance={hiddenBalance}
               recentUpdatedChains={recentUpdatedChains}

@@ -8,6 +8,7 @@ import { balanceDbService } from '@/db/services/balanceDbService';
 import { defiDbService } from '@/db/services/defiDbService';
 import { historyDbService } from '@/db/services/historyDbService';
 import { tokenDbService } from '@/db/services/tokenDbService';
+import { usePortfolioDisplayTokens } from '@/ui/hooks/useRemovedTokens';
 import { defaultTokenFilter } from '@/ui/utils/portfolio/lpToken';
 import { DisplayedProject } from '@/ui/utils/portfolio/project';
 import {
@@ -20,10 +21,12 @@ import { isHiddenByScamFilter } from '@/utils/history';
 import { buildAccountSessionKey } from '../types';
 import { resolveStorageCapabilities } from './assetStorageAdapter';
 import {
+  computeCoreDisplayTokensUsdTotal,
   computeCoreTokenUsdTotal,
   computePositionClampedProtocolUsdTotal,
   matchesHistoryProtocol,
   matchesHistoryToken,
+  sortDisplayTokensByCoreTier,
 } from './balanceDiagnostics';
 import type { ProtocolHistoryMatchTarget } from './balanceDiagnostics';
 import {
@@ -156,15 +159,19 @@ export const useAssetTokens = ({
     return memTokens;
   }, [enabled, address, capabilities.tokenInDb, liveResult, memTokens]);
 
-  // Display list applies `defaultTokenFilter` + `filterValidChainTokens`
-  // on top of `db.token` (matching Popup/Desktop token list).
-  const allDisplayTokens = useMemo(() => {
+  // Display list applies `defaultTokenFilter`, `filterValidChainTokens`,
+  // 3-tier `is_core` sort, and `usePortfolioDisplayTokens` (matching DesktopProfile).
+  const sortedValidTokens = useMemo(() => {
     if (!rawTokens.length) {
       return EMPTY_DISPLAY_TOKENS;
     }
     const filtered = rawTokens.filter(defaultTokenFilter);
-    return filterValidChainTokens(sortTokenItems(filtered));
+    return sortDisplayTokensByCoreTier(
+      filterValidChainTokens(sortTokenItems(filtered))
+    );
   }, [rawTokens]);
+
+  const allDisplayTokens = usePortfolioDisplayTokens(sortedValidTokens, false);
 
   const tokens = useMemo(() => {
     if (!chainServerId) {
@@ -172,6 +179,11 @@ export const useAssetTokens = ({
     }
     return allDisplayTokens.filter((token) => token.chain === chainServerId);
   }, [allDisplayTokens, chainServerId]);
+
+  const coreDisplayTokensUsdTotal = useMemo(
+    () => computeCoreDisplayTokensUsdTotal(tokens),
+    [tokens]
+  );
 
   // Diagnostic total aligns strictly with backend `/v1/user/total_balance` (`is_core === true`).
   const totalTokenUsdValue = useMemo(
@@ -182,6 +194,7 @@ export const useAssetTokens = ({
   return {
     tokens,
     allDisplayTokens,
+    coreDisplayTokensUsdTotal,
     totalTokenUsdValue,
     isLoading,
   };

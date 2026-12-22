@@ -99,12 +99,15 @@ import {
   resolveProtocolPositionKind,
 } from '@/ui/terminal/pages/Assets/components/Holdings/protocolFormatters';
 import { HistoryWatcher } from '@/ui/terminal/assets-engine/ingestion/historyWatcher';
+import { getExpandListSwitch } from '@/ui/utils/portfolio/expandList';
 import {
   buildProtocolHistoryMatchTarget,
+  computeCoreDisplayTokensUsdTotal,
   computeCoreTokenUsdTotal,
   computePositionClampedProtocolUsdTotal,
   matchesHistoryProtocol,
   matchesHistoryToken,
+  sortDisplayTokensByCoreTier,
 } from '@/ui/terminal/assets-engine/state/balanceDiagnostics';
 import { useConsistencyStore } from '@/ui/terminal/assets-engine/state/consistencyStore';
 
@@ -1719,5 +1722,62 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
     expect(resolveCommonSupplyTitleKey('deposit')).toBe(
       'page.terminal.assets.protocolYourDeposit'
     );
+  });
+
+  test('token folding mirrors DesktopProfile: 3-tier is_core sort + 1% core-total threshold capped at $1000 (>=4 small items)', () => {
+    const rawDisplayTokens = [
+      // Non-core token with inflated price must stay behind valued core tokens and NOT inflate threshold.
+      { id: 'fake', is_core: null, amount: 1, price: 9000, _usdValue: 9000 },
+      { id: 'usdc', is_core: true, amount: 400, price: 1, _usdValue: 400 },
+      { id: 'eth', is_core: true, amount: 1, price: 600, _usdValue: 600 },
+      { id: 'dust1', is_core: true, amount: 5, price: 1, _usdValue: 5 },
+      { id: 'dust2', is_core: true, amount: 2, price: 1, _usdValue: 2 },
+      { id: 'dust3', is_core: true, amount: 1, price: 1, _usdValue: 1 },
+      { id: 'dust4', is_core: true, amount: 0.5, price: 1, _usdValue: 0.5 },
+      { id: 'zero', is_core: true, amount: 0, price: 100, _usdValue: 0 },
+    ];
+
+    const sorted = sortDisplayTokensByCoreTier(rawDisplayTokens);
+    expect(sorted.map((t) => t.id)).toEqual([
+      'eth',
+      'usdc',
+      'dust1',
+      'dust2',
+      'dust3',
+      'dust4',
+      'fake',
+      'zero',
+    ]);
+
+    // Core total excludes `fake` ($9000): 600 + 400 + 5 + 2 + 1 + 0.5 = 1008.5 -> 1% threshold = 10.085.
+    const coreTotal = computeCoreDisplayTokensUsdTotal(sorted);
+    expect(coreTotal).toBeCloseTo(1008.5, 4);
+
+    // `dust1` ($5 < 10.085) is index 2; 6 items from index 2..7 (>= 4) -> folds cleanly.
+    const fold = getExpandListSwitch(sorted, coreTotal);
+    expect(fold).toEqual({ thresholdIndex: 2, hasExpandSwitch: true });
+
+    // Fewer than 4 small items -> never folds.
+    const onlyThreeSmall = sorted.slice(0, 5); // eth, usdc, dust1, dust2, dust3
+    const noFold = getExpandListSwitch(
+      onlyThreeSmall,
+      computeCoreDisplayTokensUsdTotal(onlyThreeSmall)
+    );
+    expect(noFold.hasExpandSwitch).toBe(false);
+
+    // $1,000 cap: even with $500,000 total (1% = $5,000), a $1,200 token is NEVER folded.
+    const whaleTokens = [
+      { id: 'btc', is_core: true, amount: 5, price: 100000, _usdValue: 500000 },
+      { id: 'eth', is_core: true, amount: 0.4, price: 3000, _usdValue: 1200 },
+      { id: 'a', is_core: true, amount: 500, price: 1, _usdValue: 500 },
+      { id: 'b', is_core: true, amount: 400, price: 1, _usdValue: 400 },
+      { id: 'c', is_core: true, amount: 300, price: 1, _usdValue: 300 },
+      { id: 'd', is_core: true, amount: 200, price: 1, _usdValue: 200 },
+    ];
+    const whaleFold = getExpandListSwitch(
+      whaleTokens,
+      computeCoreDisplayTokensUsdTotal(whaleTokens)
+    );
+    expect(whaleFold).toEqual({ thresholdIndex: 2, hasExpandSwitch: true });
   });
 });

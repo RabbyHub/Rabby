@@ -92,6 +92,9 @@ const AssetsPage = () => {
   }
 
   const address = ctrl.account?.address || '';
+  const resetTokenExpandKey = `${ctrl.sessionKey || ''}:${
+    ctrl.selectedChainEnum || 'all'
+  }`;
 
   return (
     <div className="grid min-h-0 flex-[1_1_0px] grid-cols-12 grid-rows-[191px_minmax(360px,1fr)] gap-20 font-term">
@@ -117,6 +120,8 @@ const AssetsPage = () => {
             activeTab={ctrl.holdingTab}
             tokens={ctrl.tokens}
             allDisplayTokens={ctrl.allDisplayTokens}
+            totalCoreTokenUsdValue={ctrl.coreDisplayTokensUsdTotal}
+            resetTokenExpandKey={resetTokenExpandKey}
             isTokensLoading={ctrl.isTokensLoading || ctrl.isBootstrapping}
             protocols={ctrl.protocols}
             isProtocolsLoading={ctrl.isProtocolsLoading || ctrl.isBootstrapping}
@@ -176,6 +181,8 @@ const AssetsPage = () => {
             activeTab={ctrl.holdingTab}
             tokens={ctrl.tokens}
             allDisplayTokens={ctrl.allDisplayTokens}
+            totalCoreTokenUsdValue={ctrl.coreDisplayTokensUsdTotal}
+            resetTokenExpandKey={resetTokenExpandKey}
             isTokensLoading={ctrl.isTokensLoading || ctrl.isBootstrapping}
             protocols={ctrl.protocols}
             isProtocolsLoading={ctrl.isProtocolsLoading || ctrl.isBootstrapping}

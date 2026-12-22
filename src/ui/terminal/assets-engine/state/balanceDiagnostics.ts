@@ -25,6 +25,71 @@ export const computeCoreTokenUsdTotal = (tokens: TokenItem[]): number => {
 };
 
 /**
+ * Mirrors DesktopProfile (`useSortTokens`) 3-tier token ordering so `useExpandList`
+ * folds low-value and non-core tokens identically:
+ * 1) `is_core === true` with positive USD value, descending by USD value
+ * 2) Remaining tokens with `amount > 0` (non-core / zero-price), descending by USD value
+ * 3) Zero-balance tokens
+ */
+export const sortDisplayTokensByCoreTier = <
+  T extends {
+    is_core?: boolean | null;
+    amount?: number;
+    price?: number;
+    _usdValue?: number;
+  }
+>(
+  tokens: T[]
+): T[] => {
+  const coreValued: T[] = [];
+  const otherPositiveAmount: T[] = [];
+  const zeroAmount: T[] = [];
+
+  const readUsd = (item: T) => {
+    const val =
+      typeof item._usdValue === 'number' && Number.isFinite(item._usdValue)
+        ? item._usdValue
+        : Math.abs((Number(item.price) || 0) * (Number(item.amount) || 0));
+    return Number.isFinite(val) ? val : 0;
+  };
+
+  for (const item of tokens) {
+    const usd = readUsd(item);
+    const amount = Number(item.amount) || 0;
+    if (usd > 0 && item.is_core === true) {
+      coreValued.push(item);
+    } else if (amount > 0) {
+      otherPositiveAmount.push(item);
+    } else {
+      zeroAmount.push(item);
+    }
+  }
+
+  coreValued.sort((a, b) => readUsd(b) - readUsd(a));
+  otherPositiveAmount.sort((a, b) => readUsd(b) - readUsd(a));
+  return [...coreValued, ...otherPositiveAmount, ...zeroAmount];
+};
+
+/**
+ * Mirrors DesktopProfile `TokenTab` fold baseline:
+ * sums `_usdValue` of `is_core` tokens in the currently visible (chain-filtered) list.
+ */
+export const computeCoreDisplayTokensUsdTotal = (
+  tokens: Array<{ is_core?: boolean | null; _usdValue?: number }>
+): number => {
+  let total = 0;
+  for (const item of tokens) {
+    if (item.is_core) {
+      const usd = Number(item._usdValue) || 0;
+      if (Number.isFinite(usd) && usd > 0) {
+        total += usd;
+      }
+    }
+  }
+  return total;
+};
+
+/**
  * Matches DeBankCore `/v1/user/total_balance` DeFi formula (`position.py`):
  * clamps negative net_usd_value to 0 per individual portfolio position (not per project).
  */

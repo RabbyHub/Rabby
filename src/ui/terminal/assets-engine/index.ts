@@ -42,10 +42,12 @@ export {
 
 export {
   buildProtocolHistoryMatchTarget,
+  computeCoreDisplayTokensUsdTotal,
   computeCoreTokenUsdTotal,
   computePositionClampedProtocolUsdTotal,
   matchesHistoryProtocol,
   matchesHistoryToken,
+  sortDisplayTokensByCoreTier,
 } from './state/balanceDiagnostics';
 export type {
   ProtocolHistoryMatchTarget,

@@ -304,6 +304,7 @@ export const useAssetsPageController = () => {
   const {
     tokens,
     allDisplayTokens,
+    coreDisplayTokensUsdTotal,
     totalTokenUsdValue,
     isLoading: isTokensLoading,
   } = useAssetTokens({
@@ -545,6 +546,7 @@ export const useAssetsPageController = () => {
     chainBalancesMap,
     tokens,
     allDisplayTokens,
+    coreDisplayTokensUsdTotal,
     totalTokenUsdValue,
     isTokensLoading,
     protocols,
