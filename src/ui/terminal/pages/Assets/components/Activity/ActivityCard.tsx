@@ -73,9 +73,11 @@ export const ActivityCard = memo(
   ({
     className,
     pendingCount,
+    onOpenPending,
   }: {
     className?: string;
     pendingCount: number;
+    onOpenPending?: () => void;
   }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -85,8 +87,9 @@ export const ActivityCard = memo(
         key: 'pending',
         label: t('page.terminal.assets.activityPending'),
         icon: <ClockIcon />,
-        badge: pendingCount,
+        badge: pendingCount > 0 ? pendingCount : undefined,
         toneClass: 'text-term-orange-default',
+        onClick: onOpenPending,
       },
       {
         key: 'health',
@@ -149,15 +152,11 @@ export const ActivityCard = memo(
             )}
           >
             {tile.icon}
-            {tile.badge !== undefined ? (
+            {tile.badge !== undefined && tile.badge > 0 ? (
               <span
                 className={cn(
                   'absolute top-8 right-10 text-term-body-14 font-medium tabular-nums',
-                  tile.badge === 0
-                    ? 'text-term-text-info'
-                    : tile.alert
-                    ? 'text-term-red-default'
-                    : 'text-term-text-foot'
+                  tile.alert ? 'text-term-red-default' : 'text-term-text-foot'
                 )}
               >
                 {tile.badge}

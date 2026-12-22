@@ -5,6 +5,7 @@ import type { TxHistoryItemRow } from '@/db/schema/history';
 import { NetworkDialog } from '../../components/NetworkDialog';
 import { MORE_PATH } from '../../routes';
 import { ActivityCard } from './components/Activity/ActivityCard';
+import { PendingTxsDialog } from './components/Activity/PendingTxsDialog';
 import { BalanceCard } from './components/Balance/BalanceCard';
 import { ReceiveDialog } from './components/Balance/ReceiveDialog';
 import { HistoryCard } from './components/History/HistoryCard';
@@ -25,6 +26,7 @@ const AssetsPage = () => {
   const ctrl = useAssetsPageController();
   const [receiveOpen, setReceiveOpen] = useState(false);
   const [networkOpen, setNetworkOpen] = useState(false);
+  const [pendingOpen, setPendingOpen] = useState(false);
   const [selectedTx, setSelectedTx] = useState<TxHistoryItemRow | null>(null);
 
   const {
@@ -37,6 +39,8 @@ const AssetsPage = () => {
   const handleCloseReceive = useCallback(() => setReceiveOpen(false), []);
   const handleOpenNetwork = useCallback(() => setNetworkOpen(true), []);
   const handleCloseNetwork = useCallback(() => setNetworkOpen(false), []);
+  const handleOpenPending = useCallback(() => setPendingOpen(true), []);
+  const handleClosePending = useCallback(() => setPendingOpen(false), []);
   const handleClearChain = useCallback(() => setSelectedChainEnum(undefined), [
     setSelectedChainEnum,
   ]);
@@ -100,7 +104,11 @@ const AssetsPage = () => {
         onOpenReceive={handleOpenReceive}
       />
 
-      <ActivityCard className="col-span-4" pendingCount={ctrl.pendingCount} />
+      <ActivityCard
+        className="col-span-4"
+        pendingCount={ctrl.pendingCount}
+        onOpenPending={handleOpenPending}
+      />
 
       {ctrl.selectedToken ? (
         <div className="col-span-12 grid min-h-0 min-w-0 grid-cols-[minmax(260px,26%)_minmax(0,1fr)_minmax(280px,28%)] overflow-hidden rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large">
@@ -186,6 +194,15 @@ const AssetsPage = () => {
           onSelect={(chain) => ctrl.setSelectedChainEnum(chain.enum)}
           onSelectAll={() => ctrl.setSelectedChainEnum(undefined)}
           onClose={handleCloseNetwork}
+        />
+      ) : null}
+
+      {pendingOpen && address ? (
+        <PendingTxsDialog
+          address={address}
+          accountName={ctrl.account?.alianName}
+          pendingGroups={ctrl.pendingGroups}
+          onClose={handleClosePending}
         />
       ) : null}
 

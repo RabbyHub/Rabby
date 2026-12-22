@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMemoizedFn, useRequest } from 'ahooks';
 import { useShallow } from 'zustand/react/shallow';
 import { EVENTS, KEYRING_TYPE } from '@/constant';
+import type { TransactionGroup } from '@/background/service/transactionHistory';
 import eventBus from '@/eventBus';
 import type { Chain } from '@/types/chain';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
@@ -64,7 +65,8 @@ export const useAssetsPageController = () => {
   const [holdingTab, setHoldingTabState] = useState<HoldingTab>('tokens');
   const [selectedTokenKey, setSelectedTokenKey] = useState<string | null>(null);
   const [isFilterScam, setIsFilterScam] = useState(true);
-  const [pendingCount, setPendingCount] = useState(0);
+  const [pendingGroups, setPendingGroups] = useState<TransactionGroup[]>([]);
+  const pendingCount = pendingGroups.length;
 
   const setSelectedChainEnum = useCallback((chainEnum: string | undefined) => {
     setSelectedChainEnumState(chainEnum);
@@ -113,7 +115,7 @@ export const useAssetsPageController = () => {
     let active = true;
     if (!unlocked) {
       setAccountReadyAfterUnlock(false);
-      setPendingCount(0);
+      setPendingGroups([]);
       return;
     }
     setAccountReadyAfterUnlock(false);
@@ -194,24 +196,29 @@ export const useAssetsPageController = () => {
     return set;
   }, [whitelist, myAddresses]);
 
-  // Live pending transaction count (current address; skipped for Gnosis).
+  // Live pending transactions (current address; skipped for Gnosis).
   const refreshPendingCount = useMemoizedFn(async () => {
     if (
       !unlockedRef.current ||
       !activeAddress ||
       activeAccountType === KEYRING_TYPE.GnosisKeyring
     ) {
-      setPendingCount(0);
+      setPendingGroups([]);
       return;
     }
     try {
-      const count = await wallet.getPendingCount(activeAddress);
+      const result = await wallet.getTransactionHistory(activeAddress);
+      const pendings = Array.isArray(result?.pendings)
+        ? [...result.pendings].sort(
+            (a, b) => (b.createdAt || 0) - (a.createdAt || 0)
+          )
+        : [];
       if (mountedRef.current && unlockedRef.current) {
-        setPendingCount(Number(count) || 0);
+        setPendingGroups(pendings);
       }
     } catch {
       if (mountedRef.current) {
-        setPendingCount(0);
+        setPendingGroups([]);
       }
     }
   });
@@ -447,6 +454,7 @@ export const useAssetsPageController = () => {
     clearSelectedToken,
     isFilterScam,
     setIsFilterScam,
+    pendingGroups,
     pendingCount,
     balance,
     isBalanceLoading,

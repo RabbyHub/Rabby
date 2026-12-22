@@ -1,79 +1,21 @@
-import React, { memo, useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  RcIconBridgeCC,
-  RcIconCloseCC,
-  RcIconSwapCC,
-} from 'ui/assets/terminal';
+import { RcIconCloseCC } from 'ui/assets/terminal';
 import type { TxHistoryItemRow } from '@/db/schema/history';
-import { ellipsis } from '@/ui/utils/address';
+import { useContactBookStore } from '@/ui/state/contactBook';
 import { cn } from '@/ui/utils/cn';
 import { formatTokenAmount, formatUsdValue } from '@/ui/utils/number';
-import { getTokenSymbol } from '@/ui/utils/token';
 import { findChainByServerID } from '@/utils/chain';
+import {
+  getApproveSummary,
+  getTxActionTitle,
+  getTxSubtitle,
+  readHistoryTokenSymbol,
+  resolveTxActionKind,
+} from './historyFormatters';
+import { TxActionGlyph } from './TxActionGlyph';
 
 const PAGE_SIZE = 6;
-
-const ActionGlyph = ({ cateId }: { cateId?: string | null }) => {
-  const lower = (cateId || '').toLowerCase();
-  if (lower.includes('swap')) {
-    return <RcIconSwapCC className="h-16 w-16" />;
-  }
-  if (lower.includes('bridge')) {
-    return <RcIconBridgeCC className="h-16 w-16" />;
-  }
-  if (lower.includes('receive')) {
-    return (
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        className="h-16 w-16"
-        aria-hidden="true"
-      >
-        <path
-          d="M8 2.5V10.5M8 10.5L5 7.5M8 10.5L11 7.5M3 13H13"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
-  if (lower.includes('send')) {
-    return (
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        className="h-16 w-16"
-        aria-hidden="true"
-      >
-        <path
-          d="M8 13.5V5.5M8 5.5L5 8.5M8 5.5L11 8.5M3 3H13"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      className="h-16 w-16"
-      aria-hidden="true"
-    >
-      <path
-        d="M8 2L13 5V11L8 14L3 11V5L8 2Z"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-};
 
 const getDayLabel = (
   timestampSec: number,
@@ -100,24 +42,6 @@ const getDayLabel = (
     day: 'numeric',
     year: 'numeric',
   });
-};
-
-const getActionTitle = (tx: TxHistoryItemRow) => {
-  if (tx.cate_item?.name) return tx.cate_item.name;
-  if (tx.cate_id) {
-    return tx.cate_id.charAt(0).toUpperCase() + tx.cate_id.slice(1);
-  }
-  if (tx.tx?.name) return tx.tx.name;
-  if (tx.receives?.length && !tx.sends?.length) return 'Receive';
-  if (tx.sends?.length && !tx.receives?.length) return 'Send';
-  return 'Contract';
-};
-
-const getActionSubtitle = (tx: TxHistoryItemRow) => {
-  if (tx.project_item?.name) return tx.project_item.name;
-  if (tx.other_addr) return ellipsis(tx.other_addr);
-  const chain = findChainByServerID(tx.chain);
-  return chain?.name || tx.chain;
 };
 
 export const HistoryCard = memo(
@@ -148,8 +72,15 @@ export const HistoryCard = memo(
     onSelectTx: (tx: TxHistoryItemRow) => void;
   }) => {
     const { t } = useTranslation();
+    const contactBook = useContactBookStore();
     const [page, setPage] = useState(1);
     const isRelated = mode === 'related';
+
+    const resolveAlias = useCallback(
+      (address?: string | null) =>
+        address ? contactBook[address.toLowerCase()]?.name || '' : '',
+      [contactBook]
+    );
 
     const totalPages = Math.max(1, Math.ceil(history.length / PAGE_SIZE));
 
@@ -266,18 +197,33 @@ export const HistoryCard = memo(
                   <ul className="m-0 flex list-none flex-col gap-4 p-0">
                     {group.items.map((tx) => {
                       const chain = findChainByServerID(tx.chain);
+                      const chainName = chain?.name || tx.chain;
+                      const kind = resolveTxActionKind(tx, chain?.enum);
+                      const title = getTxActionTitle(tx, kind);
+                      const subtitle = getTxSubtitle(
+                        tx,
+                        kind,
+                        chainName,
+                        resolveAlias
+                      );
+                      const approveSummary = getApproveSummary(tx);
                       const isFailed = tx.tx?.status === 0;
+                      const isScam = Boolean(tx.is_scam);
                       const primaryRecv = tx.receives?.[0];
                       const primarySend = tx.sends?.[0];
                       const triggered = txTriggersById[tx._id];
 
                       const recvSym = primaryRecv
-                        ? getTokenSymbol(primaryRecv.token) ||
-                          primaryRecv.token_id
+                        ? readHistoryTokenSymbol(
+                            primaryRecv.token,
+                            primaryRecv.token_id
+                          )
                         : '';
                       const sendSym = primarySend
-                        ? getTokenSymbol(primarySend.token) ||
-                          primarySend.token_id
+                        ? readHistoryTokenSymbol(
+                            primarySend.token,
+                            primarySend.token_id
+                          )
                         : '';
                       const recvUsd = primaryRecv
                         ? Number(primaryRecv.amount) *
@@ -292,6 +238,13 @@ export const HistoryCard = memo(
                           )
                         : 0;
 
+                      const recvColorClass = isFailed
+                        ? 'text-term-text-foot'
+                        : 'text-term-green-default';
+                      const sendColorClass = isFailed
+                        ? 'text-term-text-foot'
+                        : 'text-term-text-body';
+
                       return (
                         <li key={tx._id}>
                           <button
@@ -305,29 +258,29 @@ export const HistoryCard = memo(
                             )}
                           >
                             <div className="flex min-w-0 items-center gap-12">
-                              <div className="relative grid h-32 w-32 shrink-0 place-items-center rounded-[11px] bg-term-brand-2 text-term-brand-default">
-                                <ActionGlyph cateId={tx.cate_id} />
-                                {chain?.logo ? (
-                                  <img
-                                    src={chain.logo}
-                                    alt={chain.name}
-                                    className="absolute right-0 bottom-0 h-12 w-12 rounded-full border border-solid border-term-bg-1 bg-term-bg-1 object-contain"
-                                  />
-                                ) : null}
-                              </div>
+                              <TxActionGlyph
+                                kind={kind}
+                                chainLogo={chain?.logo}
+                                chainName={chainName}
+                              />
                               <div className="min-w-0">
                                 <div className="flex items-center gap-6">
                                   <span className="truncate text-term-body-14 font-bold text-term-text-body">
-                                    {getActionTitle(tx)}
+                                    {title}
                                   </span>
                                   {isFailed ? (
                                     <span className="shrink-0 rounded-[4px] bg-term-red-bg-1 px-4 py-[1px] text-term-tag-label font-bold text-term-red-default">
                                       {t('page.terminal.assets.failed')}
                                     </span>
                                   ) : null}
+                                  {isScam ? (
+                                    <span className="shrink-0 rounded-[4px] bg-term-orange-bg-1 px-4 py-[1px] text-term-tag-label font-bold text-term-orange-default">
+                                      {t('page.terminal.assets.scamTx')}
+                                    </span>
+                                  ) : null}
                                 </div>
                                 <div className="truncate text-term-caption-1 font-normal text-term-text-foot">
-                                  {getActionSubtitle(tx)}
+                                  {subtitle}
                                 </div>
                               </div>
                             </div>
@@ -339,7 +292,12 @@ export const HistoryCard = memo(
                                 </span>
                               ) : primaryRecv && primarySend ? (
                                 <>
-                                  <div className="text-term-body-14 font-bold text-term-green-default">
+                                  <div
+                                    className={cn(
+                                      'text-term-body-14 font-bold',
+                                      recvColorClass
+                                    )}
+                                  >
                                     +{' '}
                                     {formatTokenAmount(
                                       Math.abs(primaryRecv.amount)
@@ -356,7 +314,12 @@ export const HistoryCard = memo(
                                 </>
                               ) : primaryRecv ? (
                                 <>
-                                  <div className="text-term-body-14 font-bold text-term-green-default">
+                                  <div
+                                    className={cn(
+                                      'text-term-body-14 font-bold',
+                                      recvColorClass
+                                    )}
+                                  >
                                     +{' '}
                                     {formatTokenAmount(
                                       Math.abs(primaryRecv.amount)
@@ -371,7 +334,12 @@ export const HistoryCard = memo(
                                 </>
                               ) : primarySend ? (
                                 <>
-                                  <div className="text-term-body-14 font-bold text-term-text-body">
+                                  <div
+                                    className={cn(
+                                      'text-term-body-14 font-bold',
+                                      sendColorClass
+                                    )}
+                                  >
                                     -{' '}
                                     {formatTokenAmount(
                                       Math.abs(primarySend.amount)
@@ -384,6 +352,23 @@ export const HistoryCard = memo(
                                     </div>
                                   ) : null}
                                 </>
+                              ) : approveSummary ? (
+                                <div
+                                  className={cn(
+                                    'text-term-body-14 font-medium',
+                                    sendColorClass
+                                  )}
+                                >
+                                  {approveSummary.isRevoke
+                                    ? approveSummary.symbol
+                                    : approveSummary.isUnlimited
+                                    ? `${t('page.terminal.assets.unlimited')} ${
+                                        approveSummary.symbol
+                                      }`
+                                    : `${formatTokenAmount(
+                                        approveSummary.amount
+                                      )} ${approveSummary.symbol}`}
+                                </div>
                               ) : (
                                 <span className="text-term-caption-1 text-term-text-sec">
                                   —

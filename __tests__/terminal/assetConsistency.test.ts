@@ -86,6 +86,12 @@ import {
   MAX_POLL_INTERVAL_MS,
   MIN_POLL_INTERVAL_MS,
 } from '@/ui/terminal/assets-engine/ingestion/adaptivePollScheduler';
+import {
+  getApproveSummary,
+  getTxActionTitle,
+  getTxSubtitle,
+  resolveTxActionKind,
+} from '@/ui/terminal/pages/Assets/components/History/historyFormatters';
 import { HistoryWatcher } from '@/ui/terminal/assets-engine/ingestion/historyWatcher';
 import {
   computeCoreTokenUsdTotal,
@@ -139,7 +145,10 @@ const makeTxRow = (
             name: 'transfer',
           } as any)
         : overrides.tx,
-    token_approve: null,
+    token_approve: overrides.token_approve ?? null,
+    approve_token: overrides.approve_token,
+    cate_item: overrides.cate_item,
+    project_item: overrides.project_item,
     cex_id: '',
   } as unknown) as TxHistoryItemRow;
 };
@@ -1254,5 +1263,113 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
     expect(matchesHistoryToken(recvTx, 'ETH')).toBe(true);
     expect(matchesHistoryToken(approveTx, usdcAddr)).toBe(true);
     expect(matchesHistoryToken(recvTx, undefined)).toBe(true);
+  });
+
+  test('historyFormatters maps approve to Approve/Revoke (never Authorize), detects Swap/Bridge/Gas, and resolves aliases', () => {
+    const approveTx = makeTxRow({
+      id: '0xapp1',
+      cate_id: 'approve',
+      cate_item: { id: 'approve', name: 'Authorize' },
+      project_item: { id: 'uniswap', name: 'Uniswap', logo_url: '' } as any,
+      token_approve: {
+        token_id: '0xusdc',
+        spender: '0xspender000000000000000000000000000000001',
+        value: 1e18,
+      },
+      approve_token: {
+        id: '0xusdc',
+        symbol: 'USDC',
+        logo_url: 'usdc.png',
+      } as any,
+    });
+    const approveKind = resolveTxActionKind(approveTx, 'ETH');
+    expect(approveKind).toBe('approve');
+    expect(getTxActionTitle(approveTx, approveKind)).toBe('Approve');
+    expect(getTxSubtitle(approveTx, approveKind, 'Ethereum')).toBe('Uniswap');
+    expect(getApproveSummary(approveTx)).toEqual(
+      expect.objectContaining({
+        isRevoke: false,
+        isUnlimited: true,
+        symbol: 'USDC',
+      })
+    );
+
+    // Null token_approve (e.g. NFT approval or failed tx) must remain Approve, never Revoke.
+    const nftApproveTx = makeTxRow({
+      id: '0xapp_nft',
+      cate_id: 'approve',
+      cate_item: { id: 'approve', name: 'Authorize' },
+      token_approve: null,
+    });
+    expect(resolveTxActionKind(nftApproveTx, 'ETH')).toBe('approve');
+    expect(getTxActionTitle(nftApproveTx, 'approve')).toBe('Approve');
+
+    const revokeTx = makeTxRow({
+      id: '0xrev1',
+      cate_id: 'approve',
+      cate_item: { id: 'approve', name: 'Authorize' },
+      token_approve: {
+        token_id: '0xusdc',
+        spender: '0xspender000000000000000000000000000000001',
+        value: 0,
+      },
+      approve_token: { id: '0xusdc', symbol: 'USDC' } as any,
+    });
+    const revokeKind = resolveTxActionKind(revokeTx, 'ETH');
+    expect(revokeKind).toBe('revoke');
+    expect(getTxActionTitle(revokeTx, revokeKind)).toBe('Revoke');
+
+    const swapTx = makeTxRow({
+      id: '0xswap1',
+      cate_id: null,
+      tx: {
+        name: 'exactInputSingle',
+        from_addr: OWNER_LOWER,
+        to_addr: '0xrouter',
+        status: 1,
+        value: 0,
+        eth_gas_fee: 0.001,
+        usd_gas_fee: 3,
+      } as any,
+      sends: [
+        {
+          token_id: '0xusdc',
+          amount: 10,
+          to_addr: '0xrouter',
+          token: { symbol: 'USDC' } as any,
+        },
+      ],
+      receives: [
+        {
+          token_id: 'eth',
+          amount: 0.003,
+          from_addr: '0xrouter',
+          token: { symbol: 'ETH' } as any,
+        },
+      ],
+    });
+    expect(resolveTxActionKind(swapTx, 'ETH')).toBe('swap');
+    expect(getTxActionTitle(swapTx, 'swap')).toBe('Swap');
+
+    const bridgeTx = makeTxRow({
+      id: '0xbridge1',
+      cate_id: null,
+      tx: { name: 'depositForBurn', status: 1 } as any,
+    });
+    expect(resolveTxActionKind(bridgeTx, 'ETH')).toBe('bridge');
+    expect(getTxActionTitle(bridgeTx, 'bridge')).toBe('Bridge');
+
+    const recvTx = makeTxRow({
+      id: '0xrecv1',
+      cate_id: 'receive',
+      other_addr: '0x8b2d03f05c1b9e3550557179ebcaf6a4245d46a1',
+    });
+    expect(
+      getTxSubtitle(recvTx, 'receive', 'Base', (addr) =>
+        addr?.toLowerCase() === '0x8b2d03f05c1b9e3550557179ebcaf6a4245d46a1'
+          ? 'Savings Wallet'
+          : ''
+      )
+    ).toBe('From Savings Wallet');
   });
 });
