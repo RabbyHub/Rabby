@@ -8,10 +8,10 @@ import { findMaxGasTx, findOriginTx } from './tx';
  * - Pre-exec only replays the local pending txs of the same feature: a Swap
  *   pre-exec replays the pending Swap approval in front of it, but never a
  *   pending Send. Dapp transactions replay nothing.
- * - The recommended nonce only follows the local txs of the same feature
- *   (`getRecommendNonce`): a quick second Swap queues behind the pending
- *   first one, while a pending tx of another feature, or of a dapp, no longer
- *   holds it up. Dapp transactions read the chain only.
+ * - The recommended nonce (`getRecommendNonce`) always follows the local txs
+ *   of the same feature. Pending txs of other features and of dapps only count
+ *   while they are recent (`RECENT_PENDING_TX_MS`), so a dropped one does not
+ *   hold up everything else for good.
  *
  * Every tx of one flow (approve, main tx, retries, the per-tx SignTx
  * fallback) must resolve to the same scope.
@@ -47,9 +47,9 @@ export const REVOKE_GA = { preExecScope: PRE_EXEC_SCOPE.Revoke };
 
 /**
  * Which local txs a tx follows, for its pre-exec pending list and its
- * recommended nonce:
- * - `null`: none (dapp txs, built-in txs without a known feature); the nonce
- *   reads the chain only.
+ * recommended nonce (which also follows completed and recent pending txs of
+ * any scope, see `getNextLocalNonce`):
+ * - `null`: none (dapp txs, built-in txs without a known feature).
  * - `'all'`: every local tx (speed up / cancel; account-wide nonces such as
  *   an EIP-7702 revoke).
  * - a feature: only Rabby's own txs of that same feature.
@@ -176,32 +176,71 @@ export const isTxGroupInScope = (
 };
 
 /**
- * The nonce right after the local txs of `scope` on the chain, or null when
- * the feature has none there. Completed txs count too: right after a receipt
- * the RPC may still report the old count. Txs that never went out
- * (submit failed, withdrawn) do not.
+ * How long a pending tx holds up the txs of other features and dapps. The
+ * nonce is shared by the whole account, so a tx has to queue behind one that
+ * was just sent, whatever sent it. One still pending after this long may have
+ * been dropped, and then only holds up its own feature.
  */
-export const getNextNonceOfScope = (
+export const RECENT_PENDING_TX_MS = 10 * 60 * 1000;
+
+const isRecentTxGroup = (group: Pick<TransactionGroup, 'txs'>, now: number) =>
+  group.txs.some(
+    (tx) =>
+      !tx.isSubmitFailed &&
+      !tx.isWithdrawed &&
+      now - tx.createdAt < RECENT_PENDING_TX_MS
+  );
+
+/**
+ * The nonce for a new tx of `scope`, at least `chainNonce`. It goes after:
+ * - every completed local tx: right after a receipt the RPC may still report
+ *   the old count;
+ * - every pending tx of the same scope;
+ * - the recent pending txs of other scopes, up to the first nonce that has
+ *   none (missing, or its tx is not recent): that nonce is used, as queueing
+ *   behind a gap or a dropped tx would leave the new one stuck too.
+ *
+ * Txs that never went out (submit failed, withdrawn) are ignored.
+ */
+export const getNextLocalNonce = (
   groups: Pick<
     TransactionGroup,
-    'chainId' | 'nonce' | 'txs' | '$ctx' | 'isSubmitFailed'
+    'chainId' | 'nonce' | 'txs' | '$ctx' | 'isPending' | 'isSubmitFailed'
   >[],
-  chainId: number,
-  scope: PreExecScope
+  {
+    chainId,
+    chainNonce,
+    scope,
+    now = Date.now(),
+  }: {
+    chainId: number;
+    chainNonce: number;
+    scope: PendingTxScope;
+    now?: number;
+  }
 ) => {
-  let maxNonce: number | null = null;
-  groups.forEach((group) => {
-    if (
-      group.chainId !== chainId ||
-      group.isSubmitFailed ||
-      findMaxGasTx(group.txs)?.isWithdrawed ||
-      !isTxGroupInScope(group, scope)
-    ) {
-      return;
-    }
-    if (maxNonce === null || group.nonce > maxNonce) {
-      maxNonce = group.nonce;
+  const sent = groups.filter(
+    (group) =>
+      group.chainId === chainId &&
+      !group.isSubmitFailed &&
+      !findMaxGasTx(group.txs)?.isWithdrawed
+  );
+
+  let next = chainNonce;
+  sent.forEach((group) => {
+    if (!group.isPending || isTxGroupInScope(group, scope)) {
+      next = Math.max(next, group.nonce + 1);
     }
   });
-  return maxNonce === null ? null : maxNonce + 1;
+
+  const others = sent
+    .filter((group) => group.nonce >= next)
+    .sort((a, b) => a.nonce - b.nonce);
+  for (const group of others) {
+    if (group.nonce !== next || !isRecentTxGroup(group, now)) {
+      break;
+    }
+    next = group.nonce + 1;
+  }
+  return next;
 };

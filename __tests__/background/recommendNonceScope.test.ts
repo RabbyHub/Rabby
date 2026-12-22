@@ -1,5 +1,6 @@
 const mockEthRpc = jest.fn();
 const mockGetNonceByChain = jest.fn();
+const mockGetNextNonce = jest.fn();
 
 jest.mock('@/background/controller/provider/controller', () => ({
   __esModule: true,
@@ -10,6 +11,7 @@ jest.mock('@/background/service', () => ({
   openapiService: {},
   transactionHistoryService: {
     getNonceByChain: (...args: any[]) => mockGetNonceByChain(...args),
+    getNextNonce: (...args: any[]) => mockGetNextNonce(...args),
   },
 }));
 
@@ -31,35 +33,38 @@ describe('getRecommendNonce scope', () => {
   beforeEach(() => {
     mockEthRpc.mockReset().mockResolvedValue('0x5');
     mockGetNonceByChain.mockReset();
+    mockGetNextNonce.mockReset();
   });
 
-  test('follows the local txs of the given scope above the chain count', async () => {
-    mockGetNonceByChain.mockReturnValue(8);
+  test.each([['swap' as const], [null]])(
+    'scope %s asks the local history for the nonce after the chain count',
+    async (scope) => {
+      mockGetNextNonce.mockReturnValue(10);
 
-    const nonce = await getRecommendNonce({
-      from: '0xfrom',
-      chainId: 1,
-      scope: 'swap',
-    });
+      expect(
+        await getRecommendNonce({ from: '0xfrom', chainId: 1, scope })
+      ).toBe('0xa');
+      expect(mockGetNextNonce).toHaveBeenCalledWith('0xfrom', {
+        chainId: 1,
+        chainNonce: 5,
+        scope,
+      });
+      expect(mockGetNonceByChain).not.toHaveBeenCalled();
+    }
+  );
 
-    expect(nonce).toBe('0x8');
-    expect(mockGetNonceByChain).toHaveBeenCalledWith('0xfrom', 1, 'swap');
-  });
+  test.each([
+    [8, '0x8'],
+    [3, '0x5'],
+    [null, '0x5'],
+  ])(
+    "'all' takes the higher of local %s and the chain",
+    async (local, want) => {
+      mockGetNonceByChain.mockReturnValue(local);
 
-  test('keeps the chain count when the local txs are behind it', async () => {
-    mockGetNonceByChain.mockReturnValue(3);
-
-    expect(
-      await getRecommendNonce({ from: '0xfrom', chainId: 1, scope: 'all' })
-    ).toBe('0x5');
-  });
-
-  test('a scope without local txs reads the chain only', async () => {
-    mockGetNonceByChain.mockReturnValue(null);
-
-    expect(
-      await getRecommendNonce({ from: '0xfrom', chainId: 1, scope: null })
-    ).toBe('0x5');
-    expect(mockGetNonceByChain).toHaveBeenCalledWith('0xfrom', 1, null);
-  });
+      expect(
+        await getRecommendNonce({ from: '0xfrom', chainId: 1, scope: 'all' })
+      ).toBe(want);
+    }
+  );
 });
