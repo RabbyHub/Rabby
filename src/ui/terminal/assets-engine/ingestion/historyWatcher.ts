@@ -31,11 +31,11 @@ const isDocumentVisible = () =>
  * Layer 1 Watcher:
  * Coordinates the 3 live triggers + cross-tab channel without touching assets:
  * 1) `EVENTS.TX_COMPLETED` (filtered to active address) -> 2.5s/6s/12s burst
- *    stopping immediately once a new tx is observed, and resets adaptive poll to 15s.
- * 2) `window focus` / `visibilitychange` (visible) -> resets adaptive poll to 15s
+ *    stopping immediately once a new tx is observed, and resets adaptive poll to 25s.
+ * 2) `window focus` / `visibilitychange` (visible) -> resets adaptive poll to 25s
  *    and triggers a 3s debounced check.
  * 3) Visible-only adaptive polling -> delegated to `AdaptivePollScheduler`
- *    (15s–180s exponential backoff with address-recency seeding and +/-10% jitter).
+ *    (25s–180s exponential backoff with address-recency seeding and +/-10% jitter).
  * 4) Cross-tab BroadcastChannel wakeups.
  */
 export class HistoryWatcher {

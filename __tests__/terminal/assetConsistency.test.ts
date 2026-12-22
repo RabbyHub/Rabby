@@ -1002,29 +1002,29 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
     jest.useRealTimers();
   });
 
-  test('AdaptivePollScheduler seeds by address recency, backs off 15s->180s on idle, applies jitter, and resets on activity', () => {
+  test('AdaptivePollScheduler seeds by address recency, backs off 25s->180s on idle, applies jitter, and resets on activity', () => {
     // random = 0.5 -> 0 jitter offset for deterministic step assertions.
     const scheduler = new AdaptivePollScheduler({ random: () => 0.5 });
-    expect(scheduler.minIntervalMs).toBe(15_000);
+    expect(scheduler.minIntervalMs).toBe(25_000);
     expect(scheduler.maxIntervalMs).toBe(180_000);
-    expect(MIN_POLL_INTERVAL_MS).toBe(15_000);
+    expect(MIN_POLL_INTERVAL_MS).toBe(25_000);
     expect(MAX_POLL_INTERVAL_MS).toBe(180_000);
 
     const nowMs = 1_700_000_000_000;
     const nowSec = Math.floor(nowMs / 1000);
 
-    // Hot address (tx 5m ago) -> 15s start
-    expect(scheduler.seedFromLastTxTime(nowSec - 300, nowMs)).toBe(15_000);
-    // Idle exponential backoff: 15s -> 22.5s -> 33.75s -> ... -> capped at 180s
-    expect(scheduler.recordNoNewTx()).toBe(22_500);
-    expect(scheduler.recordNoNewTx()).toBe(33_750);
+    // Hot address (tx 5m ago) -> 25s start
+    expect(scheduler.seedFromLastTxTime(nowSec - 300, nowMs)).toBe(25_000);
+    // Idle exponential backoff: 25s -> 37.5s -> 56.25s -> ... -> capped at 180s
+    expect(scheduler.recordNoNewTx()).toBe(37_500);
+    expect(scheduler.recordNoNewTx()).toBe(56_250);
     for (let i = 0; i < 10; i += 1) {
       scheduler.recordNoNewTx();
     }
     expect(scheduler.getCurrentBaseIntervalMs()).toBe(180_000);
 
-    // Any activity snaps immediately back to 15s
-    expect(scheduler.recordActivity()).toBe(15_000);
+    // Any activity snaps immediately back to 25s
+    expect(scheduler.recordActivity()).toBe(25_000);
     expect(scheduler.getSnapshot().consecutiveIdleCount).toBe(0);
 
     // Warm address (tx 2 days ago) -> 45s start
@@ -1040,13 +1040,13 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
 
     // Jitter stays strictly within [min, max]
     const lowJitter = new AdaptivePollScheduler({ random: () => 0 });
-    expect(lowJitter.getNextDelayMs()).toBe(15_000);
+    expect(lowJitter.getNextDelayMs()).toBe(25_000);
     const highJitter = new AdaptivePollScheduler({ random: () => 0.9999 });
-    expect(highJitter.getNextDelayMs()).toBeLessThanOrEqual(16_500);
-    expect(highJitter.getNextDelayMs()).toBeGreaterThanOrEqual(15_000);
+    expect(highJitter.getNextDelayMs()).toBeLessThanOrEqual(27_500);
+    expect(highJitter.getNextDelayMs()).toBeGreaterThanOrEqual(25_000);
   });
 
-  test('HistoryWatcher uses 15s-180s adaptive backoff, prevents orphan timer chains across restart, and cleans up on stop()', async () => {
+  test('HistoryWatcher uses 25s-180s adaptive backoff, prevents orphan timer chains across restart, and cleans up on stop()', async () => {
     jest.useFakeTimers();
 
     let releaseFirstPoll!: () => void;
@@ -1058,8 +1058,8 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
             releaseFirstPoll = () => resolve(false);
           })
       )
-      .mockResolvedValueOnce(false) // idle -> backs off to 22.5s
-      .mockResolvedValueOnce(true); // activity -> resets back to 15s
+      .mockResolvedValueOnce(false) // idle -> backs off to 37.5s
+      .mockResolvedValueOnce(true); // activity -> resets back to 25s
     const unsubCrossTab = jest.fn();
     const intervals: number[] = [];
 
@@ -1079,11 +1079,11 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
     );
 
     watcher.start();
-    // At 10s, no poll yet (starts at 15s).
-    jest.advanceTimersByTime(10_000);
+    // At 20s, no poll yet (starts at 25s).
+    jest.advanceTimersByTime(20_000);
     expect(onPollCheck).toHaveBeenCalledTimes(0);
 
-    // At 15s, first poll starts and stays in-flight.
+    // At 25s, first poll starts and stays in-flight.
     jest.advanceTimersByTime(5_000);
     expect(onPollCheck).toHaveBeenCalledTimes(1);
 
@@ -1098,26 +1098,26 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
       await Promise.resolve();
     }
 
-    // Advance one full 15s interval: must fire ONLY ONCE (not twice from duplicate chains).
-    jest.advanceTimersByTime(15_000);
+    // Advance one full 25s interval: must fire ONLY ONCE (not twice from duplicate chains).
+    jest.advanceTimersByTime(25_000);
     for (let i = 0; i < 5; i += 1) {
       await Promise.resolve();
     }
     expect(onPollCheck).toHaveBeenCalledTimes(2);
-    // Second poll returned false -> backed off to 22_500ms.
-    expect(watcher.getCurrentPollIntervalMs()).toBe(22_500);
+    // Second poll returned false -> backed off to 37_500ms.
+    expect(watcher.getCurrentPollIntervalMs()).toBe(37_500);
 
-    // At +15s, should NOT fire yet because interval is now 22.5s.
-    jest.advanceTimersByTime(15_000);
+    // At +25s, should NOT fire yet because interval is now 37.5s.
+    jest.advanceTimersByTime(25_000);
     expect(onPollCheck).toHaveBeenCalledTimes(2);
 
-    // At +7.5s (total 22.5s), third poll fires and returns true -> resets back to 15s.
-    jest.advanceTimersByTime(7_500);
+    // At +12.5s (total 37.5s), third poll fires and returns true -> resets back to 25s.
+    jest.advanceTimersByTime(12_500);
     for (let i = 0; i < 5; i += 1) {
       await Promise.resolve();
     }
     expect(onPollCheck).toHaveBeenCalledTimes(3);
-    expect(watcher.getCurrentPollIntervalMs()).toBe(15_000);
+    expect(watcher.getCurrentPollIntervalMs()).toBe(25_000);
 
     // Stop permanently and verify no further timers fire over 60s.
     watcher.stop();
@@ -1127,7 +1127,7 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
       await Promise.resolve();
     }
     expect(onPollCheck).toHaveBeenCalledTimes(3);
-    expect(intervals[intervals.length - 1]).toBe(15_000);
+    expect(intervals[intervals.length - 1]).toBe(25_000);
 
     jest.useRealTimers();
   });

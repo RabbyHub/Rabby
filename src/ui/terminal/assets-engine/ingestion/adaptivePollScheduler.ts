@@ -1,9 +1,9 @@
-export const MIN_POLL_INTERVAL_MS = 15_000;
+export const MIN_POLL_INTERVAL_MS = 25_000;
 export const MAX_POLL_INTERVAL_MS = 180_000;
 export const DEFAULT_BACKOFF_FACTOR = 1.5;
 export const DEFAULT_JITTER_RATIO = 0.1;
 
-const HOT_ADDRESS_WINDOW_SEC = 60 * 60; // <= 1h since last tx -> start at min (15s)
+const HOT_ADDRESS_WINDOW_SEC = 60 * 60; // <= 1h since last tx -> start at min (25s)
 const WARM_ADDRESS_WINDOW_SEC = 7 * 24 * 60 * 60; // <= 7d since last tx -> start at 45s
 const WARM_START_INTERVAL_MS = 45_000;
 const COLD_START_INTERVAL_MS = 90_000;
@@ -25,11 +25,11 @@ export type AdaptivePollSnapshot = {
 };
 
 /**
- * Pure standalone adaptive exponential-backoff poll scheduler (MIN=15s, MAX=180s):
- * - Seeds starting interval from address recency (hot <=1h: 15s, warm <=7d: 45s,
+ * Pure standalone adaptive exponential-backoff poll scheduler (MIN=25s, MAX=180s):
+ * - Seeds starting interval from address recency (hot <=1h: 25s, warm <=7d: 45s,
  *   cold >7d or 0-tx: 90s).
  * - Backs off by `backoffFactor` (1.5x) on every idle poll (`no new tx`) up to `maxIntervalMs`.
- * - Snaps immediately back to `minIntervalMs` (15s) on any activity signal
+ * - Snaps immediately back to `minIntervalMs` (25s) on any activity signal
  *   (new tx detected, TX_COMPLETED, window focus/visible, cross-tab delta, manual refresh).
  * - Applies bounded +/-10% jitter to actual timer delays to avoid synchronized spikes.
  */

@@ -190,7 +190,7 @@ export const ConsistencyLabDialog = ({
             <button
               type="button"
               onClick={onTogglePolling}
-              title="自适应指数退避 15s – 180s"
+              title="自适应指数退避 25s – 180s"
               className={cn(
                 'h-[32px] rounded-term-element border border-solid px-12 text-term-caption-2 font-medium tabular-nums',
                 pollingEnabled
