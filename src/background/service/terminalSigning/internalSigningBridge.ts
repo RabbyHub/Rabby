@@ -1,4 +1,4 @@
-import { KEYRING_CLASS } from 'consts';
+import { INTERNAL_REQUEST_ORIGIN, KEYRING_CLASS } from 'consts';
 import { parseTypedDataJson } from '@/background/utils/typedDataTypes';
 import {
   keyringService,
@@ -490,10 +490,13 @@ export const internalSigningBridge = createInternalSigningBridge({
   resolveNetwork: resolveTerminalTxNetwork,
   recordTextHistory(entry) {
     if (typeof signTextHistoryService?.createHistory === 'function') {
-      signTextHistoryService.createHistory(entry);
+      signTextHistoryService.createHistory({
+        ...entry,
+        origin: INTERNAL_REQUEST_ORIGIN,
+      });
     }
   },
-  recordTxHistory({ rawTx, hash, origin }) {
+  recordTxHistory({ rawTx, hash }) {
     if (typeof transactionHistoryService?.addTx === 'function') {
       transactionHistoryService.addTx({
         tx: {
@@ -503,9 +506,9 @@ export const internalSigningBridge = createInternalSigningBridge({
           hash,
           failed: false,
         },
-        explain: {} as any,
-        actionData: {} as any,
-        origin,
+        explain: undefined as any,
+        actionData: undefined as any,
+        origin: INTERNAL_REQUEST_ORIGIN,
         isDropFailed: true,
         isReplacement: true,
       });

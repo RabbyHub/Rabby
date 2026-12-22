@@ -6,8 +6,20 @@ import type { TerminalSigningRequestView } from './types';
 export const POPUP_HISTORY_ID_PREFIX = 'popup:';
 
 const INTERNAL_ORIGIN = 'https://rabby.io';
+const TERMINAL_INTERNAL_ORIGIN_PREFIX = 'rabby://terminal/';
 const DEDUP_WINDOW_WITH_PAYLOAD_MS = 15_000;
 const DEDUP_WINDOW_FALLBACK_MS = 5_000;
+
+function isSameOriginForDedup(
+  terminalOrigin: string,
+  popupOrigin: string
+): boolean {
+  if (terminalOrigin === popupOrigin) return true;
+  return (
+    terminalOrigin.startsWith(TERMINAL_INTERNAL_ORIGIN_PREFIX) &&
+    popupOrigin === INTERNAL_ORIGIN
+  );
+}
 
 export interface PopupHistorySources {
   readonly terminalRequests: readonly TerminalSigningRequestView[];
@@ -106,7 +118,7 @@ function isDuplicateText(
       req.status !== 'signed' ||
       req.signingKind !== signingKind ||
       req.accountRef.toLowerCase() !== accountRef ||
-      req.origin !== origin
+      !isSameOriginForDedup(req.origin, origin)
     ) {
       continue;
     }
@@ -149,7 +161,7 @@ function isDuplicateTx(
       req.signingKind !== 'eth_sendTransaction' ||
       req.accountRef.toLowerCase() !== accountRef ||
       req.chainId !== chainId ||
-      req.origin !== origin
+      !isSameOriginForDedup(req.origin, origin)
     ) {
       continue;
     }

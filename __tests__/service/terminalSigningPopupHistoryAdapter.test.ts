@@ -329,4 +329,101 @@ describe('terminalSigning popupHistoryAdapter', () => {
       merged.filter((r) => r.requestId.startsWith(POPUP_HISTORY_ID_PREFIX))
     ).toHaveLength(2);
   });
+
+  it('deduplicates internal rabby://terminal/* records against https://rabby.io popup history entries', () => {
+    const terminalPayloads = new Map<string, TerminalDisplayPayload>([
+      [
+        'term-gas-tx',
+        {
+          kind: 'eth_sendTransaction',
+          tx: {
+            from: ACCOUNT,
+            to: SPENDER,
+            value: '0x0',
+            data: '0x095ea7b3',
+          },
+        },
+      ],
+      [
+        'term-gas-login',
+        {
+          kind: 'personal_sign',
+          message: 'Gas Account login',
+        },
+      ],
+    ]);
+
+    const merged = mergeTerminalAndPopupRequests({
+      terminalRequests: [
+        makeTerminalView({
+          requestId: 'term-gas-tx',
+          origin: 'rabby://terminal/gas-account',
+          scope: 'internal',
+          signingKind: 'eth_sendTransaction',
+          operation: 'eth_sendTransaction',
+          summary: { title: 'Send transaction' },
+          settledAt: 700_000,
+        }),
+        makeTerminalView({
+          requestId: 'term-gas-login',
+          origin: 'rabby://terminal/gas-account',
+          scope: 'internal',
+          signingKind: 'personal_sign',
+          settledAt: 705_000,
+        }),
+      ],
+      getTerminalDisplayPayload: (id) => terminalPayloads.get(id),
+      signTextHistory: {
+        [ACCOUNT]: [
+          {
+            site: {
+              origin: 'https://rabby.io',
+              name: 'Rabby Wallet',
+              icon: '',
+              chain: CHAINS_ENUM.ETH,
+              isSigned: false,
+              isTop: false,
+              isConnected: true,
+            },
+            createAt: 705_500,
+            text: 'Gas Account login',
+            type: 'personalSign',
+          },
+        ],
+      },
+      transactions: {
+        [ACCOUNT]: {
+          '1-20': {
+            chainId: 1,
+            nonce: 20,
+            isPending: false,
+            isFailed: false,
+            createdAt: 700_400,
+            txs: [
+              {
+                rawTx: {
+                  from: ACCOUNT,
+                  to: SPENDER,
+                  value: '0x0',
+                  data: '0x095ea7b3',
+                  nonce: '0x14',
+                  chainId: 1,
+                },
+                createdAt: 700_400,
+                isCompleted: true,
+                failed: false,
+                hash: '0x' + 'dd'.repeat(32),
+              },
+            ],
+          },
+        },
+      },
+    });
+
+    expect(merged).toHaveLength(2);
+    expect(merged.map((r) => r.requestId)).toEqual([
+      'term-gas-tx',
+      'term-gas-login',
+    ]);
+  });
 });

@@ -16,6 +16,10 @@ import eventBus from '@/eventBus';
 import SignaturesPage from '@/ui/terminal/pages/Security/Signatures';
 
 jest.mock('@/ui/utils/WalletContext', () => ({ useWallet: () => mockWallet }));
+jest.mock('@/ui/state/contactBook', () => ({
+  useContactAlias: (address?: string) =>
+    (address && mockAliases[address.toLowerCase()]) || '',
+}));
 jest.unmock(
   '@/ui/terminal/pages/Security/Signatures/actions/useParsedSigningAction'
 );
@@ -33,6 +37,7 @@ jest.mock('@/ui/utils/token', () => ({}));
 jest.mock('@/ui/utils', () => ({}));
 jest.mock('@/i18n', () => ({}));
 
+const mockAliases: Record<string, string> = {};
 const mockWallet = {
   getTerminalSigningRequests: jest.fn(),
   getTerminalSigningDisplayPayload: jest.fn(),

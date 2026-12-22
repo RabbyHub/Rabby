@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router';
 import type { TerminalSigningRequestView as RequestView } from '@/background/service/terminalSigning';
 import type { TerminalAllowlistConfig } from '@/background/service/terminalSigning/allowlist';
 import eventBus from '@/eventBus';
+import { useContactAlias } from '@/ui/state/contactBook';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
 import { AllowlistDrawer } from './AllowlistDrawer';
@@ -32,12 +33,28 @@ function classifyStatus(
 }
 
 function formatHost(origin: string): string {
+  if (origin.startsWith('rabby://terminal/')) {
+    const mod = origin.slice('rabby://terminal/'.length);
+    return mod ? `Rabby · ${mod}` : 'Rabby Terminal';
+  }
   try {
     return new URL(origin).host || origin;
   } catch {
     return origin;
   }
 }
+
+const AccountDisplayName = ({
+  address,
+  signerKind,
+}: {
+  address: string;
+  signerKind: RequestView['signerKind'];
+}) => {
+  const { t } = useTranslation();
+  const alias = useContactAlias(address);
+  return <>{alias || t(`${key}.${signerKind}`)}</>;
+};
 
 function formatShortAddress(addr: string): string {
   if (addr.length <= 14) return addr;
@@ -122,14 +139,40 @@ const StatusDot = ({ status }: { status: RequestView['status'] }) => {
   );
 };
 
+const ButtonSpinner = () => (
+  <svg
+    viewBox="0 0 16 16"
+    className="h-14 w-14 shrink-0 motion-safe:animate-spin"
+    fill="none"
+    aria-hidden="true"
+  >
+    <circle
+      cx="8"
+      cy="8"
+      r="6"
+      stroke="currentColor"
+      strokeOpacity="0.25"
+      strokeWidth="2"
+    />
+    <path
+      d="M14 8a6 6 0 0 0-6-6"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
 const Review = ({
   request,
   busy,
+  pendingDecision,
   onBack,
   onDecision,
 }: {
   request: RequestView;
   busy: boolean;
+  pendingDecision?: 'confirm' | 'reject';
   onBack: () => void;
   onDecision: (decision: 'confirm' | 'reject') => void;
 }) => {
@@ -149,7 +192,11 @@ const Review = ({
             </h2>
             <p className="text-term-caption-1 font-normal text-term-text-foot">
               {formatHost(request.origin)} · {t(`${key}.chain`)}{' '}
-              {request.chainId} · {t(`${key}.${request.signerKind}`)}{' '}
+              {request.chainId} ·{' '}
+              <AccountDisplayName
+                address={request.accountRef}
+                signerKind={request.signerKind}
+              />{' '}
               {formatShortAddress(request.accountRef)} ·{' '}
               {formatRelativeTime(request.createdAt, t)}
             </p>
@@ -184,11 +231,14 @@ const Review = ({
 
           <footer className="flex flex-col gap-12 border-t border-solid border-term-line bg-term-card-bg-large p-16">
             <div className="flex items-center justify-between gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-8 text-term-caption-2">
-              <span className="font-bold text-term-title-1">
-                {t(`${key}.${request.signerKind}`)}
+              <span className="truncate font-bold text-term-title-1">
+                <AccountDisplayName
+                  address={request.accountRef}
+                  signerKind={request.signerKind}
+                />
               </span>
               <span
-                className="font-mono text-term-caption-1 text-term-text-foot"
+                className="shrink-0 font-mono text-term-caption-1 text-term-text-foot"
                 title={request.accountRef}
               >
                 {formatShortAddress(request.accountRef)}
@@ -219,13 +269,16 @@ const Review = ({
                       disabled={busy}
                       onClick={() => onDecision(decision)}
                       className={cn(
-                        'cursor-pointer rounded-term-element py-10 font-bold text-term-title-1 disabled:cursor-not-allowed',
+                        'inline-flex cursor-pointer items-center justify-center gap-8 rounded-term-element py-10 font-bold disabled:cursor-not-allowed',
                         decision === 'confirm'
-                          ? 'bg-term-brand-default hover:bg-term-brand-4 disabled:bg-term-brand-disable disabled:text-term-title-1'
-                          : 'bg-term-card-bg-small hover:bg-term-card-bg-medium disabled:opacity-50'
+                          ? 'bg-term-brand-default text-term-title-1 hover:bg-term-brand-4 disabled:bg-term-brand-disable disabled:text-term-title-1/40'
+                          : 'border border-solid border-term-brand-4 bg-transparent text-term-brand-default hover:bg-term-brand-1 disabled:border-term-brand-disable disabled:text-term-brand-disable'
                       )}
                     >
-                      {t(`${key}.${decision}`)}
+                      {busy && pendingDecision === decision && (
+                        <ButtonSpinner />
+                      )}
+                      <span>{t(`${key}.${decision}`)}</span>
                     </button>
                   ))}
                 </div>
@@ -297,6 +350,9 @@ const RequestBrowser = ({ search }: { search: string }) => {
     'handoffFailed' | 'loadFailed' | 'decisionFailed'
   >();
   const [busy, setBusy] = useState(false);
+  const [pendingDecision, setPendingDecision] = useState<
+    'confirm' | 'reject'
+  >();
   const [refresh, setRefresh] = useState(0);
   const [allowlistOpen, setAllowlistOpen] = useState(false);
   const [
@@ -373,6 +429,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
       return;
     }
     setBusy(true);
+    setPendingDecision(decision);
     setError(undefined);
     try {
       const accepted = await wallet.decideTerminalSigningRequest(ref, decision);
@@ -381,18 +438,19 @@ const RequestBrowser = ({ search }: { search: string }) => {
       setError('decisionFailed');
     } finally {
       setBusy(false);
+      setPendingDecision(undefined);
       setRefresh((n) => n + 1);
     }
   };
 
   if (!requests) {
-    return (
-      <div
-        className={cn(card, 'px-16 py-40 text-center text-term-text-body')}
-        role="status"
-      >
-        {t(`${key}.${error ?? 'loading'}`)}
-        {error && (
+    if (error) {
+      return (
+        <div
+          className={cn(card, 'px-16 py-40 text-center text-term-text-body')}
+          role="status"
+        >
+          {t(`${key}.${error}`)}
           <button
             type="button"
             className="ml-12 cursor-pointer text-term-blue-default"
@@ -405,8 +463,26 @@ const RequestBrowser = ({ search }: { search: string }) => {
           >
             {t(`${key}.reload`)}
           </button>
-        )}
-      </div>
+        </div>
+      );
+    }
+    return (
+      <section className={cn(card, 'flex flex-col p-16')} role="status">
+        <span className="sr-only">{t(`${key}.loading`)}</span>
+        <div className="mb-12 flex items-center justify-between gap-12">
+          <div className="h-[34px] w-[300px] max-w-full rounded-[6px] bg-gradient-to-r from-[rgba(232,235,248,0.05)] to-[rgba(232,235,248,0.01)] motion-safe:animate-pulse" />
+          <div className="h-[28px] w-[140px] rounded-[6px] bg-gradient-to-r from-[rgba(232,235,248,0.05)] to-[rgba(232,235,248,0.01)] motion-safe:animate-pulse" />
+        </div>
+        <div className="flex flex-col gap-8">
+          {[0, 1, 2, 3, 4, 5].map((idx) => (
+            <div
+              key={idx}
+              aria-hidden="true"
+              className="h-[52px] w-full rounded-[6px] bg-gradient-to-r from-[rgba(232,235,248,0.05)] to-[rgba(232,235,248,0.01)] motion-safe:animate-pulse"
+            />
+          ))}
+        </div>
+      </section>
     );
   }
 
@@ -427,6 +503,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
           <Review
             request={selected}
             busy={busy}
+            pendingDecision={pendingDecision}
             onBack={() => {
               setSelectedId(null);
               setError(undefined);
@@ -591,7 +668,10 @@ const RequestBrowser = ({ search }: { search: string }) => {
 
               <div className="min-w-0" title={request.accountRef}>
                 <div className="truncate text-term-body-14 font-bold text-term-title-1">
-                  {t(`${key}.${request.signerKind}`)}
+                  <AccountDisplayName
+                    address={request.accountRef}
+                    signerKind={request.signerKind}
+                  />
                 </div>
                 <div className="truncate font-mono text-term-caption-1 font-normal text-term-text-foot">
                   {formatShortAddress(request.accountRef)}
