@@ -1,3 +1,4 @@
+import { canKeepGasLimit } from '@/utils/transferGas';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { runInNewContext } from 'vm';
@@ -111,6 +112,7 @@ function fixture() {
   const nextRender: Record<string, unknown> = {};
   const context: Record<string, any> = {
     BigNumber,
+    canKeepGasLimit,
     isEqual,
     intToHex: (n: number) => `0x${n.toString(16)}`,
     tx,
@@ -431,4 +433,22 @@ test('a retry of a tx without a feature replays no pending tx', async () => {
   expect(await run()).toBe(true);
   expect(preExecTx.mock.calls[0][0].pending_tx_list).toEqual([]);
   expect(context.wallet.getTransactionHistory).not.toHaveBeenCalled();
+});
+
+it('replaces a stale internal gas preset when the transfer now creates an account', async () => {
+  const { context, run } = fixture();
+  context.origin = context.INTERNAL_REQUEST_ORIGIN;
+  context.wallet.getRecommendGas.mockResolvedValue({
+    gas: 204600,
+    gasUsed: 204600,
+    needRatio: true,
+  });
+  context.calcGasLimit.mockResolvedValue({
+    gasLimit: '0x' + (204600).toString(16),
+    recommendGasLimitRatio: 1,
+  });
+  await run();
+  expect(context.setGasLimit).toHaveBeenCalledWith(
+    '0x' + (204600).toString(16)
+  );
 });

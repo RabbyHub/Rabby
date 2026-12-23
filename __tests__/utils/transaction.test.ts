@@ -990,3 +990,28 @@ describe('Max amount gas reserve', () => {
     );
   });
 });
+
+describe('Ethereum transfer gas validation', () => {
+  test.each([
+    ['0xsender', '0x0', 12000, 18000, false],
+    ['0xrecipient', '0x0', 15000, 15000, false],
+    ['0xrecipient', '0x1', 204600, 21000, true],
+    ['0xrecipient', '0x1', 204600, 204600, false],
+    ['0xrecipient', '0x1', 0, 21000, true],
+    ['0xrecipient', '0x1', 21000, 21000, false],
+  ])(
+    'checks %s value %s, estimate %i and final limit %i',
+    (to, value, recommendGasLimit, gasLimit, blocked) => {
+      const errors = checkGasAndNonce(
+        createCheckParams({
+          recommendGasLimit,
+          gasLimit,
+          tx: { chainId: 1, from: '0xsender', to, value, data: '0x' },
+        }) as Parameters<typeof checkGasAndNonce>[0]
+      );
+      expect(
+        errors.some((e) => e.code === 3006 && e.level === 'forbidden')
+      ).toBe(blocked);
+    }
+  );
+});
