@@ -58,7 +58,7 @@ const Answer = ({
 }) => {
   const { t } = useTranslation();
   return (
-    <ChatBubble wide text={text}>
+    <ChatBubble text={text}>
       {facts.length > 0 && (
         <ul className="m-0 mt-8 flex list-none flex-col gap-6 border-0 border-t border-solid border-term-line p-0 pt-8">
           {facts.map((fact) => (
@@ -245,7 +245,7 @@ const Thread = ({ request, parsed }: ReviewProps) => {
             onRetry={retryChecks}
           />
           {result.status === 'checked' && (
-            <ChatBubble wide text={adviceOf(checks, request, t)} />
+            <ChatBubble text={adviceOf(checks, request, t)} />
           )}
 
           {entries.map((entry, index) =>
@@ -257,7 +257,6 @@ const Thread = ({ request, parsed }: ReviewProps) => {
             ) : (
               <React.Fragment key={index}>
                 <ChatBubble
-                  wide
                   mine
                   text={entry.question}
                   note={
@@ -282,7 +281,7 @@ const Thread = ({ request, parsed }: ReviewProps) => {
                   <Answer answer={entry.answer} facts={entry.facts} />
                 )}
                 {entry.state === 'asking' && (
-                  <ChatBubble wide>
+                  <ChatBubble>
                     <ChatThinking label={t(`${key}.thinking`)} />
                   </ChatBubble>
                 )}
