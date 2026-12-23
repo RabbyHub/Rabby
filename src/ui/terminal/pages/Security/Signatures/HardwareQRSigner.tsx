@@ -18,8 +18,10 @@ import type {
 import eventBus from '@/eventBus';
 import { useWallet } from '@/ui/utils/WalletContext';
 import { cn } from '@/ui/utils/cn';
-
-const key = 'page.terminal.security.signaturesPage.hardwareUi';
+import ConnectWiredSVG from 'ui/assets/approval/connect-wired.svg';
+import ConnectQRCodeSVG from 'ui/assets/approval/connect-qrcode.svg';
+import TxWarnSVG from '@/ui/assets/info-warn.svg';
+import { Dots } from '@/ui/views/Approval/components/Popup/Dots';
 
 export interface QRSignSessionData {
   terminalRequestId: string;
@@ -30,31 +32,21 @@ export interface QRSignSessionData {
   };
 }
 
-type UsbErrorKey =
-  | 'errorKeystoneLocked'
-  | 'errorKeystoneHomePage'
-  | 'errorKeystoneMismatchedWallet'
-  | 'errorKeystonePassword'
-  | 'errorDeviceRejected'
-  | 'errorDisconnected'
-  | 'usbSignFailed';
-
-function keystoneUsbErrorKey(code: TerminalHardwareErrorCode): UsbErrorKey {
+function keystoneUsbErrorKey(code: TerminalHardwareErrorCode): string {
   switch (code) {
     case 'keystone_locked':
-      return 'errorKeystoneLocked';
-    case 'keystone_home_page':
-      return 'errorKeystoneHomePage';
-    case 'keystone_mismatched_wallet':
-      return 'errorKeystoneMismatchedWallet';
     case 'keystone_password_error':
-      return 'errorKeystonePassword';
+      return 'page.signFooterBar.keystone.verifyPasswordError';
+    case 'keystone_home_page':
+      return 'page.signFooterBar.keystone.shouldOpenKeystoneHomePageError';
+    case 'keystone_mismatched_wallet':
+      return 'page.signFooterBar.keystone.mismatchedWalletError';
     case 'device_rejected':
-      return 'errorDeviceRejected';
+      return 'page.signFooterBar.keystone.hardwareRejectError';
     case 'device_disconnected':
-      return 'errorDisconnected';
+      return 'page.signFooterBar.ledger.notConnected';
     default:
-      return 'usbSignFailed';
+      return 'page.signFooterBar.keystone.shouldRetry';
   }
 }
 
@@ -86,10 +78,12 @@ const QRCodeAnimatedDisplay = ({
   type,
   cbor,
   brandName,
+  size = 240,
 }: {
   type: string;
   cbor: string;
   brandName: string;
+  size?: number;
 }) => {
   const urEncoder = useMemo(
     // Fragment size 200 matches NGRAVE ZERO and Keystone camera limits.
@@ -108,10 +102,10 @@ const QRCodeAnimatedDisplay = ({
 
   return (
     <div
-      className="rounded-term-card border border-solid border-term-line-card-sm bg-term-qr-surface p-12"
+      className="rounded-term-element border border-solid border-term-line-card-sm bg-term-qr-surface p-6"
       aria-label={brandName}
     >
-      <QRCode value={part.toUpperCase()} size={224} />
+      <QRCode value={part.toUpperCase()} size={size} />
     </div>
   );
 };
@@ -162,7 +156,8 @@ const CameraQRScanner = ({
           const devices = await navigator.mediaDevices.enumerateDevices();
           const cameras = devices.filter((d) => d.kind === 'videoinput');
           if (cameras.length === 0) {
-            if (!unmounted) setScanError(t(`${key}.cameraNotFound`));
+            if (!unmounted)
+              setScanError(t('page.signFooterBar.keystone.shouldRetry'));
             return;
           }
         }
@@ -181,7 +176,7 @@ const CameraQRScanner = ({
               if (ur.type !== 'eth-signature') {
                 decoderRef.current = new URDecoder();
                 setProgress(0);
-                setScanError(t(`${key}.qrUnknownCode`));
+                setScanError(t('page.signFooterBar.qrcode.unknownQRCode'));
                 return;
               }
               const ethSignature = ETHSignature.fromCBOR(ur.cbor);
@@ -189,7 +184,7 @@ const CameraQRScanner = ({
               if (signId !== signRequestId) {
                 decoderRef.current = new URDecoder();
                 setProgress(0);
-                setScanError(t(`${key}.qrMismatchId`));
+                setScanError(t('page.signFooterBar.qrcode.misMatchSignId'));
                 return;
               }
               completed = true;
@@ -197,7 +192,7 @@ const CameraQRScanner = ({
             } catch {
               decoderRef.current = new URDecoder();
               setProgress(0);
-              setScanError(t(`${key}.qrUnknownCode`));
+              setScanError(t('page.signFooterBar.qrcode.unknownQRCode'));
             }
           }
         );
@@ -210,12 +205,10 @@ const CameraQRScanner = ({
           err?.name === 'PermissionDeniedError'
         ) {
           setPermissionDenied(true);
-          setScanError(t(`${key}.cameraPermissionDenied`));
-        } else if (err?.name === 'NotFoundError') {
-          setScanError(t(`${key}.cameraNotFound`));
-        } else {
-          setScanError(err?.message || t(`${key}.cameraUnavailable`));
         }
+        setScanError(
+          err?.message || t('page.signFooterBar.keystone.shouldRetry')
+        );
       }
     };
     void start();
@@ -228,25 +221,22 @@ const CameraQRScanner = ({
   }, [signRequestId, attempt, t]);
 
   return (
-    <div className="flex flex-col items-center gap-12">
-      <div className="relative flex h-[224px] w-[224px] items-center justify-center overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-card-bg-input">
+    <div className="flex flex-col items-center gap-16">
+      <div className="relative flex h-[222px] w-[222px] items-center justify-center overflow-hidden rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input p-10">
         <video
           ref={videoRef}
           className={cn(
-            'h-[224px] w-[224px] object-cover [transform:scaleX(-1)]',
+            'h-[200px] w-[200px] object-cover [transform:scaleX(-1)]',
             canPlay ? 'block' : 'hidden'
           )}
         />
         {!canPlay && !scanError && (
-          <div className="flex flex-col items-center gap-8 px-16 text-center text-term-caption-1 text-term-text-foot">
-            <Spinner className="h-20 w-20 text-term-brand-default" />
-            <span>{t(`${key}.cameraStarting`)}</span>
-          </div>
+          <Spinner className="h-24 w-24 text-term-brand-default" />
         )}
       </div>
 
       {progress > 0 ? (
-        <div className="flex w-full max-w-[224px] flex-col gap-4">
+        <div className="flex w-[140px] flex-col gap-4">
           <div className="h-[6px] w-full overflow-hidden rounded-full bg-term-card-bg-small">
             <div
               className="h-full w-(--qr-progress) rounded-full bg-term-brand-default transition-all"
@@ -258,12 +248,12 @@ const CameraQRScanner = ({
             />
           </div>
           <p className="text-center text-term-caption-1 text-term-text-foot">
-            {t(`${key}.qrScanningProgress`, { percent: progress })}
+            {progress}%
           </p>
         </div>
       ) : (
-        <p className="text-center text-term-caption-1 text-term-text-foot">
-          {t(`${key}.qrScanInstruction`, { brand: brandName })}
+        <p className="text-center text-term-caption-2 font-medium text-term-text-body">
+          {t('page.signFooterBar.qrcode.afterSignDesc', { brand: brandName })}
         </p>
       )}
 
@@ -278,9 +268,9 @@ const CameraQRScanner = ({
               <button
                 type="button"
                 onClick={onCameraPermission}
-                className="cursor-pointer rounded-term-element bg-term-brand-2 px-10 py-4 text-term-caption-1 font-medium text-term-brand-default hover:bg-term-brand-1"
+                className="cursor-pointer text-term-caption-1 font-medium text-term-brand-default underline"
               >
-                {t(`${key}.grantCameraPermission`)}
+                {t('component.ConnectStatus.connect')}
               </button>
             )}
             <button
@@ -294,7 +284,7 @@ const CameraQRScanner = ({
               }}
               className="cursor-pointer rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-10 py-4 text-term-caption-1 font-medium text-term-title-1"
             >
-              {t(`${key}.retryScan`)}
+              {t('page.signFooterBar.resend')}
             </button>
           </div>
         </div>
@@ -334,8 +324,6 @@ export const HardwareQRSigner = ({
   const [usbAttempt, setUsbAttempt] = useState(0);
   const autoRetriedSignIdRef = useRef<string>();
   const submittedRef = useRef(false);
-
-  const canCancel = request.hardwareStage !== 'broadcasting';
 
   // Fetch QR signing payload strictly from the background session bound to this
   // requestId; broadcasts only trigger a refresh, never supply signing payloads.
@@ -382,7 +370,7 @@ export const HardwareQRSigner = ({
       if (!ok) {
         submittedRef.current = false;
         setUsbError({
-          message: t(`${key}.qrSubmitFailed`),
+          message: t('page.signFooterBar.keystone.shouldRetry'),
           needsPermission: false,
         });
         setStep('received');
@@ -390,7 +378,7 @@ export const HardwareQRSigner = ({
     } catch {
       submittedRef.current = false;
       setUsbError({
-        message: t(`${key}.qrSubmitFailed`),
+        message: t('page.signFooterBar.keystone.shouldRetry'),
         needsPermission: false,
       });
       setStep('received');
@@ -427,7 +415,7 @@ export const HardwareQRSigner = ({
         return;
       }
       setUsbError({
-        message: t(`${key}.${keystoneUsbErrorKey(result.errorCode)}`, {
+        message: t(keystoneUsbErrorKey(result.errorCode), {
           brand: brandName,
         }),
         needsPermission: result.needsPermission,
@@ -450,19 +438,15 @@ export const HardwareQRSigner = ({
 
   if (request.hardwareStage === 'broadcasting' || step === 'submitting') {
     return (
-      <div className="flex flex-col items-center gap-16 p-24 text-center">
-        <div className="flex h-48 w-48 items-center justify-center rounded-full bg-term-brand-1 text-term-brand-default">
-          <Spinner className="h-24 w-24" />
-        </div>
-        <div className="flex flex-col gap-4">
-          <p className="text-term-body-16 font-bold text-term-title-1">
-            {request.hardwareStage === 'broadcasting'
-              ? t(`${key}.stageBroadcasting`)
-              : t(`${key}.qrSubmitting`)}
-          </p>
-          <p className="text-term-caption-1 text-term-text-foot">
-            {t(`${key}.doNotClose`)}
-          </p>
+      <div className="flex flex-col items-center px-20 pt-16 pb-24 text-center">
+        <img
+          src={method === 'usb' ? ConnectWiredSVG : ConnectQRCodeSVG}
+          alt=""
+          className="h-[140px] w-[140px]"
+        />
+        <div className="mt-20 flex items-center justify-center text-term-title-20 font-medium text-term-title-1">
+          <span>{t('page.signFooterBar.ledger.submitting')}</span>
+          <Dots />
         </div>
       </div>
     );
@@ -470,246 +454,200 @@ export const HardwareQRSigner = ({
 
   if (!signSession) {
     return (
-      <div className="flex flex-col items-center gap-16 p-24 text-center">
-        <div className="flex h-48 w-48 items-center justify-center rounded-full bg-term-brand-1 text-term-brand-default">
-          <Spinner className="h-24 w-24" />
+      <div className="flex flex-col items-center px-20 pt-16 pb-24 text-center">
+        <img src={ConnectQRCodeSVG} alt="" className="h-[140px] w-[140px]" />
+        <div className="mt-20 flex items-center justify-center text-term-title-20 font-medium text-term-title-1">
+          <span>{t('page.signFooterBar.keystone.siging')}</span>
+          <Dots />
         </div>
-        <p className="text-term-body-14 font-medium text-term-title-1">
-          {t(`${key}.qrPreparing`, { brand: brandName })}
-        </p>
         <button
           type="button"
-          disabled={!canCancel}
           onClick={onCancel}
-          className="w-full cursor-pointer rounded-term-element border border-solid border-term-brand-4 bg-transparent py-10 font-bold text-term-brand-default hover:bg-term-brand-1 disabled:cursor-not-allowed disabled:border-term-brand-disable disabled:text-term-brand-disable"
+          className="mt-24 cursor-pointer text-term-body-14 font-medium text-term-text-body underline hover:text-term-title-1"
         >
-          {t(`${key}.cancel`)}
+          {t('global.cancelButton')}
         </button>
       </div>
     );
   }
 
-  return (
-    <div className="flex flex-col gap-16 p-16">
-      {isKeystone && keystoneUsbConnected && step !== 'received' && (
-        <div
-          role="tablist"
-          className="grid grid-cols-2 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small p-4"
-        >
-          {(['qr', 'usb'] as const).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              role="tab"
-              aria-selected={method === tab}
-              onClick={() => {
-                setUserPickedMethod(tab);
-                setUsbError(undefined);
-                setStep('display');
-              }}
-              className={cn(
-                'cursor-pointer rounded-[5px] py-6 text-term-caption-2 font-medium transition-colors',
-                method === tab
-                  ? 'bg-term-tab-active font-bold text-term-bg-1'
-                  : 'bg-transparent text-term-text-foot hover:text-term-title-1'
-              )}
-            >
-              {t(`${key}.method.${tab}`)}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {method === 'usb' ? (
-        <div className="flex flex-col items-center gap-16 py-8 text-center">
-          {!usbError ? (
-            <>
-              <div className="flex h-48 w-48 items-center justify-center rounded-full bg-term-brand-1 text-term-brand-default">
-                <Spinner className="h-24 w-24" />
-              </div>
-              <div className="flex flex-col gap-4">
-                <p className="text-term-body-16 font-bold text-term-title-1">
-                  {t(`${key}.stageConfirming`, { brand: brandName })}
-                </p>
-                <p className="text-term-caption-1 text-term-text-foot">
-                  {t(`${key}.keystoneUsbTip`)}
-                </p>
-              </div>
-            </>
-          ) : (
-            <div
-              role="alert"
-              className="flex w-full flex-col gap-10 rounded-term-element border border-solid border-term-red-bg-2 bg-term-red-bg-1 px-12 py-12 text-center text-term-caption-1 text-term-red-default"
-            >
-              <span className="font-medium">{usbError.message}</span>
-              <div className="flex flex-wrap items-center justify-center gap-8">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setUsbError(undefined);
-                    setUsbAttempt((n) => n + 1);
-                  }}
-                  className="cursor-pointer rounded-term-element bg-term-brand-default px-12 py-6 text-term-caption-1 font-bold text-term-title-1"
-                >
-                  {t(`${key}.retryUsb`)}
-                </button>
-                {usbError.needsPermission && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenPermission('keystone')}
-                    className="cursor-pointer rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-12 py-6 text-term-caption-1 font-medium text-term-title-1"
-                  >
-                    {t(`${key}.grantUsbPermission`)}
-                  </button>
-                )}
-              </div>
+  if (method === 'usb') {
+    if (usbError) {
+      return (
+        <div className="flex flex-col items-center text-center">
+          <div className="flex flex-col items-center px-20 pt-24 pb-24">
+            <div className="flex items-center justify-center gap-6 text-term-title-20 font-medium text-term-title-1">
+              <img src={TxWarnSVG} alt="" className="h-20 w-20 shrink-0" />
+              <span>{t('page.signFooterBar.qrcode.txFailed')}</span>
             </div>
-          )}
+            <p className="mt-12 text-term-caption-2 text-term-text-foot">
+              {usbError.message}
+            </p>
+            {usbError.needsPermission && (
+              <button
+                type="button"
+                onClick={() => onOpenPermission('keystone')}
+                className="mt-12 cursor-pointer text-term-caption-2 font-medium text-term-brand-default underline hover:text-term-brand-4"
+              >
+                {t('component.ConnectStatus.connect')}
+              </button>
+            )}
+          </div>
 
-          <div className="grid w-full grid-cols-2 gap-12">
+          <div className="w-full border-t border-solid border-term-line px-20 py-16">
+            <div className="grid grid-cols-2 gap-12">
+              <button
+                type="button"
+                onClick={onCancel}
+                className="cursor-pointer rounded-term-element border border-solid border-term-brand-4 bg-transparent py-10 text-term-body-14 font-bold text-term-brand-default hover:bg-term-brand-1"
+              >
+                {t('global.cancelButton')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setUsbError(undefined);
+                  setUsbAttempt((n) => n + 1);
+                }}
+                className="cursor-pointer rounded-term-element bg-term-brand-default py-10 text-term-body-14 font-bold text-term-title-1 hover:bg-term-brand-4"
+              >
+                {t('page.signFooterBar.resend')}
+              </button>
+            </div>
             <button
               type="button"
               onClick={() => {
                 setUserPickedMethod('qr');
                 setUsbError(undefined);
               }}
-              className="cursor-pointer rounded-term-element bg-term-brand-2 py-10 text-term-body-14 font-bold text-term-brand-default hover:bg-term-brand-1"
+              className="mt-12 w-full cursor-pointer text-term-caption-2 font-medium text-term-text-foot underline hover:text-term-title-1"
             >
-              {t(`${key}.switchToQr`)}
-            </button>
-            <button
-              type="button"
-              disabled={!canCancel}
-              onClick={onCancel}
-              className="cursor-pointer rounded-term-element border border-solid border-term-brand-4 bg-transparent py-10 text-term-body-14 font-bold text-term-brand-default hover:bg-term-brand-1 disabled:cursor-not-allowed disabled:border-term-brand-disable disabled:text-term-brand-disable"
-            >
-              {t(`${key}.cancel`)}
+              {t('page.signFooterBar.keystone.signWith', { method: 'QR Code' })}
             </button>
           </div>
         </div>
-      ) : step === 'received' ? (
-        <div
-          data-testid="terminal-qr-received"
-          className="flex flex-col items-center gap-16 py-8 text-center"
+      );
+    }
+
+    return (
+      <div className="flex flex-col items-center px-20 pt-16 pb-24 text-center">
+        <img src={ConnectWiredSVG} alt="" className="h-[140px] w-[140px]" />
+        <div className="mt-20 flex items-center justify-center text-term-title-20 font-medium text-term-title-1">
+          <span>{t('page.signFooterBar.keystone.siging')}</span>
+          <Dots />
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setUserPickedMethod('qr');
+            setUsbError(undefined);
+          }}
+          className="mt-20 cursor-pointer text-term-caption-2 font-medium text-term-text-foot underline hover:text-term-title-1"
         >
-          <div className="flex h-48 w-48 items-center justify-center rounded-full bg-term-green-bg-1 text-term-green-default">
-            <svg
-              viewBox="0 0 24 24"
-              className="h-24 w-24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M5 13l4 4L19 7" />
-            </svg>
-          </div>
-          <div className="flex flex-col gap-4">
-            <p className="text-term-body-16 font-bold text-term-title-1">
-              {t(`${key}.qrReceivedTitle`)}
-            </p>
-            <p className="text-term-caption-1 text-term-text-foot">
-              {t(`${key}.qrReceivedDesc`)}
-            </p>
-          </div>
-          {usbError && (
-            <p
-              role="alert"
-              className="w-full rounded-term-element bg-term-red-bg-1 px-12 py-8 text-center text-term-caption-1 text-term-red-default"
-            >
-              {usbError.message}
-            </p>
-          )}
-          <div className="grid w-full grid-cols-2 gap-12 pt-4">
-            <button
-              type="button"
-              onClick={() => void submitScannedSignature()}
-              className="cursor-pointer rounded-term-element bg-term-brand-default py-10 text-term-body-14 font-bold text-term-title-1 hover:bg-term-brand-4"
-            >
-              {t(`${key}.submitSignature`)}
-            </button>
-            <button
-              type="button"
-              disabled={!canCancel}
-              onClick={onCancel}
-              className="cursor-pointer rounded-term-element border border-solid border-term-brand-4 bg-transparent py-10 text-term-body-14 font-bold text-term-brand-default hover:bg-term-brand-1 disabled:cursor-not-allowed disabled:border-term-brand-disable disabled:text-term-brand-disable"
-            >
-              {t(`${key}.cancel`)}
-            </button>
-          </div>
-        </div>
-      ) : step === 'display' ? (
-        <div className="flex flex-col items-center gap-12">
-          <QRCodeAnimatedDisplay
-            type={signSession.payload.type}
-            cbor={signSession.payload.cbor}
-            brandName={brandName}
-          />
-          <p className="text-center text-term-caption-1 text-term-text-foot">
-            {t(`${key}.qrDisplayInstruction`, { brand: brandName })}
+          {t('page.signFooterBar.keystone.signWith', { method: 'QR Code' })}
+        </button>
+      </div>
+    );
+  }
+
+  if (step === 'received') {
+    return (
+      <div
+        data-testid="terminal-qr-received"
+        className="flex flex-col items-center px-20 pt-16 pb-24 text-center"
+      >
+        <img src={ConnectQRCodeSVG} alt="" className="h-[140px] w-[140px]" />
+        <p className="mt-20 text-term-title-20 font-medium text-term-title-1">
+          {t('page.signFooterBar.qrcode.sigReceived')}
+        </p>
+        {usbError && (
+          <p
+            role="alert"
+            className="mt-12 w-full rounded-term-element bg-term-red-bg-1 px-12 py-8 text-center text-term-caption-1 text-term-red-default"
+          >
+            {usbError.message}
           </p>
-          {usbError && (
-            <p
-              role="alert"
-              className="w-full rounded-term-element bg-term-red-bg-1 px-12 py-8 text-center text-term-caption-1 text-term-red-default"
-            >
-              {usbError.message}
-            </p>
-          )}
-          <div className="grid w-full grid-cols-2 gap-12 pt-4">
-            <button
-              type="button"
-              onClick={() => {
-                setUsbError(undefined);
-                setStep('scan');
-              }}
-              className="cursor-pointer rounded-term-element bg-term-brand-default py-10 text-term-body-14 font-bold text-term-title-1 hover:bg-term-brand-4"
-            >
-              {t(`${key}.scanSignature`)}
-            </button>
-            <button
-              type="button"
-              disabled={!canCancel}
-              onClick={onCancel}
-              className="cursor-pointer rounded-term-element border border-solid border-term-brand-4 bg-transparent py-10 text-term-body-14 font-bold text-term-brand-default hover:bg-term-brand-1 disabled:cursor-not-allowed disabled:border-term-brand-disable disabled:text-term-brand-disable"
-            >
-              {t(`${key}.cancel`)}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-12">
-          <CameraQRScanner
-            key={signSession.signRequestId}
-            signRequestId={signSession.signRequestId}
-            brandName={brandName}
-            onScanned={(cborHex) => {
-              setScannedCbor(cborHex);
-              setStep('received');
+        )}
+        <button
+          type="button"
+          onClick={() => void submitScannedSignature()}
+          className="mt-24 w-[200px] cursor-pointer rounded-term-element bg-term-brand-default py-10 text-term-body-14 font-bold text-term-title-1 hover:bg-term-brand-4"
+        >
+          {t('page.signFooterBar.submitTx')}
+        </button>
+      </div>
+    );
+  }
+
+  if (step === 'display') {
+    const showSwitchToUsb = isKeystone && keystoneUsbConnected;
+    const rawDesc = isKeystone
+      ? t('page.signFooterBar.keystone.qrcodeDesc')
+      : t('page.signFooterBar.qrcode.qrcodeDesc', { brand: brandName });
+    const descLines = rawDesc.split(/<br\s*\/?>(?:<\/br>)?/i);
+
+    return (
+      <div className="flex flex-col items-center px-20 pt-16 pb-20 text-center">
+        <QRCodeAnimatedDisplay
+          type={signSession.payload.type}
+          cbor={signSession.payload.cbor}
+          brandName={brandName}
+          size={showSwitchToUsb ? 180 : 240}
+        />
+        <p className="mt-16 text-term-caption-2 font-medium text-term-text-body">
+          {descLines.map((line, i) => (
+            <React.Fragment key={i}>
+              {i > 0 && <br />}
+              {line}
+            </React.Fragment>
+          ))}
+        </p>
+        {usbError && (
+          <p
+            role="alert"
+            className="mt-12 w-full rounded-term-element bg-term-red-bg-1 px-12 py-8 text-center text-term-caption-1 text-term-red-default"
+          >
+            {usbError.message}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            setUsbError(undefined);
+            setStep('scan');
+          }}
+          className="mt-16 w-[180px] cursor-pointer rounded-term-element bg-term-brand-default py-10 text-term-body-14 font-bold text-term-title-1 hover:bg-term-brand-4"
+        >
+          {t('page.signFooterBar.qrcode.getSig')}
+        </button>
+        {showSwitchToUsb && (
+          <button
+            type="button"
+            onClick={() => {
+              setUserPickedMethod('usb');
+              setUsbError(undefined);
             }}
-            onCameraPermission={() => onOpenPermission('camera')}
-          />
-          <div className="grid w-full grid-cols-2 gap-12 pt-4">
-            <button
-              type="button"
-              onClick={() => setStep('display')}
-              className="cursor-pointer rounded-term-element bg-term-brand-2 py-10 text-term-body-14 font-bold text-term-brand-default hover:bg-term-brand-1"
-            >
-              {t(`${key}.backToQr`)}
-            </button>
-            <button
-              type="button"
-              disabled={!canCancel}
-              onClick={onCancel}
-              className="cursor-pointer rounded-term-element border border-solid border-term-brand-4 bg-transparent py-10 text-term-body-14 font-bold text-term-brand-default hover:bg-term-brand-1 disabled:cursor-not-allowed disabled:border-term-brand-disable disabled:text-term-brand-disable"
-            >
-              {t(`${key}.cancel`)}
-            </button>
-          </div>
-        </div>
-      )}
+            className="mt-16 cursor-pointer text-term-caption-2 font-medium text-term-text-foot underline hover:text-term-title-1"
+          >
+            {t('page.signFooterBar.keystone.signWith', { method: 'USB' })}
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col items-center px-20 pt-16 pb-20">
+      <CameraQRScanner
+        key={signSession.signRequestId}
+        signRequestId={signSession.signRequestId}
+        brandName={brandName}
+        onScanned={(cborHex) => {
+          setScannedCbor(cborHex);
+          setStep('received');
+        }}
+        onCameraPermission={() => onOpenPermission('camera')}
+      />
     </div>
   );
 };

@@ -328,6 +328,16 @@ export function classifyHardwareFailure(
     if (lower.includes('0x6e00') || lower.includes('0x6b00')) {
       return { code: 'ledger_firmware', retryable: true };
     }
+    // Real Ledger DMK rejection during signing (pre-broadcast) throws
+    // EthAppCommandError Condition not satisfied 6985 0x6985. Keep a bare
+    // { statusCode: 0x6985 } object uncertain (no EthAppCommandError context).
+    if (
+      (lower.includes('ethappcommanderror') ||
+        lower.includes('condition not satisfied')) &&
+      (lower.includes('0x6985') || /\b6985\b/.test(lower))
+    ) {
+      return { code: 'device_rejected', retryable: true };
+    }
   }
   if (keyringType === hardware.ONEKEY) {
     if (
@@ -343,7 +353,8 @@ export function classifyHardwareFailure(
     lower.includes('no connected ledger device found') ||
     lower.includes('failed to open the device') ||
     lower.includes('connectionopeningerror') ||
-    lower.includes('devicedisconnectedbeforesendingapdu')
+    lower.includes('devicedisconnectedbeforesendingapdu') ||
+    lower.includes('disconnecteddeviceduringoperation')
   ) {
     return { code: 'device_disconnected', retryable: true };
   }

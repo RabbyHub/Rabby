@@ -725,7 +725,7 @@ test.each([
   }
 });
 
-test('renders Ledger hardware pre-sign guidance, live waiting modal while signing, and cancels without false error', async () => {
+test('renders production-aligned Ledger Begin signing process button, waiting modal, and cancels cleanly', async () => {
   const ledgerReq: RequestView = {
     ...request(20, 'awaitingApproval'),
     signerKind: 'hardware',
@@ -758,15 +758,12 @@ test('renders Ledger hardware pre-sign guidance, live waiting modal while signin
   });
 
   await openPage('?requestId=req-20');
-  expect(
-    container.querySelector('[data-testid="terminal-hardware-presign"]')
-      ?.textContent
-  ).toContain('Ledger');
-  expect(container.textContent).toContain('open the Ethereum app');
+  expect(button('Begin signing process')).toBeTruthy();
+  expect(button('Cancel')).toBeTruthy();
 
   // Start signing; background immediately broadcasts status='signing' while decide RPC is in-flight.
   await act(async () => {
-    button('Confirm').click();
+    button('Begin signing process').click();
   });
   currentList = [
     {
@@ -785,10 +782,10 @@ test('renders Ledger hardware pre-sign guidance, live waiting modal while signin
     '[data-testid="terminal-hardware-waiting"]'
   );
   expect(modal).toBeTruthy();
-  expect(modal?.textContent).toContain('Confirm on your Ledger');
+  expect(modal?.textContent).toContain('Sending signing request');
 
   // Cancel from the waiting modal before broadcast.
-  const cancelBtn = Array.from(container.querySelectorAll('button')).find(
+  const cancelBtn = Array.from(modal!.querySelectorAll('button')).find(
     (b) => b.textContent?.trim() === 'Cancel'
   )!;
   await click(cancelBtn);
@@ -804,25 +801,71 @@ test('renders Ledger hardware pre-sign guidance, live waiting modal while signin
   expect(container.textContent).toContain('Cancelled');
 });
 
-test('displays actionable Ledger lock recovery hint and Retry button on awaitingApproval retry state', async () => {
-  const retryLedger: RequestView = {
+test('keeps Ledger modal open with Fail to create, production rejection copy, and Cancel/Retry without bogus Connect', async () => {
+  const initialLedger: RequestView = {
     ...request(21, 'awaitingApproval'),
     signerKind: 'hardware',
     executionMode: 'live',
     hardwareDevice: { keyringType: 'Ledger Hardware', brandName: 'Ledger' },
-    hardwareErrorCode: 'ledger_locked',
   };
-  mockWallet.getTerminalSigningRequests.mockResolvedValue([retryLedger]);
+  const retriedApproval = {
+    ...initialLedger.activeApproval!,
+    approvalId: 'approval-21-retry',
+    ownerGeneration: 2,
+  };
+  const failedLedger: RequestView = {
+    ...initialLedger,
+    activeApproval: retriedApproval,
+    hardwareErrorCode: 'device_rejected',
+    hardwareError: 'EthAppCommandError Condition not satisfied 6985 0x6985',
+  };
+  let currentList: RequestView[] = [initialLedger];
+  mockWallet.getTerminalSigningRequests.mockImplementation(async () =>
+    currentList.map((r) => ({ ...r }))
+  );
+  mockWallet.getTerminalSigningRequest.mockImplementation(
+    async () => currentList[0]
+  );
+  mockWallet.decideTerminalSigningRequest.mockImplementationOnce(async () => {
+    currentList = [failedLedger];
+    return false;
+  });
 
   await openPage('?requestId=req-21');
-  const notice = container.querySelector(
-    '[data-testid="terminal-hardware-retry-hint"]'
+  await click(button('Begin signing process'));
+
+  const failedModal = container.querySelector(
+    '[data-testid="terminal-hardware-failed"]'
   );
-  expect(notice).toBeTruthy();
-  expect(notice?.textContent).toContain(
-    'Your Ledger is locked or the Ethereum app is closed'
+  expect(failedModal).toBeTruthy();
+  expect(failedModal?.textContent).toContain('Fail to create');
+  expect(failedModal?.textContent).toContain(
+    'Transaction is rejected on your Ledger'
   );
-  expect(button('Retry')).toBeTruthy();
+  expect(failedModal?.textContent).not.toContain('EthAppCommandError');
+  expect(failedModal?.textContent).not.toContain('Connect');
+  expect(failedModal?.textContent).not.toContain('Grant USB permission');
+
+  mockWallet.decideTerminalSigningRequest.mockImplementationOnce(async () => {
+    currentList = [
+      {
+        ...failedLedger,
+        status: 'signed',
+        activeApproval: undefined,
+        settledAt: Date.now(),
+      },
+    ];
+    return true;
+  });
+  await click(button('Retry'));
+  expect(mockWallet.decideTerminalSigningRequest).toHaveBeenLastCalledWith(
+    retriedApproval,
+    'confirm'
+  );
+  expect(
+    container.querySelector('[data-testid="terminal-hardware-failed"]')
+  ).toBeNull();
+  expect(container.textContent).toContain('Signed');
 });
 
 test('runs Keystone background-bound QR display -> camera scan -> received -> Submit flow while signing', async () => {
@@ -880,7 +923,7 @@ test('runs Keystone background-bound QR display -> camera scan -> received -> Su
   expect(qrEl).toBeTruthy();
   expect(qrEl?.getAttribute('data-value')).toMatch(/^UR:ETH-SIGN-REQUEST\//);
 
-  await click(button('Scan Signature'));
+  await click(button('Get signature'));
   expect(mockDecodeFromVideoDevice).toHaveBeenCalledTimes(1);
 
   await act(async () => {
@@ -888,13 +931,13 @@ test('runs Keystone background-bound QR display -> camera scan -> received -> Su
     await Promise.resolve();
   });
 
-  // Matches production QRHardWareWaiting: pauses in received state until user clicks Submit.
+  // Matches production QRHardWareWaiting: pauses in received state until user clicks Submit Transaction.
   expect(mockWallet.submitTerminalQRSignature).not.toHaveBeenCalled();
   expect(
     container.querySelector('[data-testid="terminal-qr-received"]')
   ).toBeTruthy();
 
-  await click(button('Submit'));
+  await click(button('Submit Transaction'));
   expect(mockWallet.submitTerminalQRSignature).toHaveBeenCalledWith(
     'req-22',
     signRequestId,
