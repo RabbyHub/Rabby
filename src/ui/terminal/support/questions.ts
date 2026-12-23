@@ -60,7 +60,8 @@ export const SUPPORT_QUESTIONS = [
 
 export type SupportQuestion = typeof SUPPORT_QUESTIONS[number];
 
-const MAX_OFFERED = 3;
+/** No more than these are shown over the input at once. */
+export const MAX_OFFERED = 3;
 
 /** By page id, or by its section where the page has none of its own. */
 const PAGE_QUESTIONS: Record<string, SupportQuestion[]> = {
@@ -172,8 +173,12 @@ export const followUp = ({
 };
 
 /**
- * What to offer now, the most telling first: what the user clicked to get
- * here, the chosen record, what the pages just said, then the open page.
+ * All that is on offer now, the most telling first: what the user clicked to
+ * get here, the chosen record, what the pages just said, then the open page.
+ *
+ * A question is offered on arriving, or when something new raises it. One
+ * that was asked, or that was on offer when a message went and was passed
+ * over, does not come back by itself.
  */
 export const offeredQuestions = ({
   clicked,
@@ -181,6 +186,7 @@ export const offeredQuestions = ({
   hints,
   pageId,
   asked,
+  passed,
 }: {
   clicked: SupportQuestion | null;
   record?: SupportRecord;
@@ -188,14 +194,15 @@ export const offeredQuestions = ({
   pageId: string;
   /** Not offered again, unless the user clicks for it again. */
   asked: SupportQuestion[];
+  /** On offer when a message went: the same holds for them. */
+  passed: SupportQuestion[];
 }) => {
   const others = [
     ...recordQuestions(record),
     ...hints,
     ...(PAGE_QUESTIONS[pageId] ?? PAGE_QUESTIONS[pageId.split('/')[0]] ?? []),
-  ].filter((question) => !asked.includes(question));
-  return [...new Set([...(clicked ? [clicked] : []), ...others])].slice(
-    0,
-    MAX_OFFERED
+  ].filter(
+    (question) => !asked.includes(question) && !passed.includes(question)
   );
+  return [...new Set([...(clicked ? [clicked] : []), ...others])];
 };

@@ -9,7 +9,7 @@ type SupportState = {
    * closing it keeps its draft and a message that is still being sent.
    */
   openings: number;
-  /** What the user clicked to open it, until it is asked. */
+  /** What the user clicked to open it, until a message is sent. */
   clicked: SupportQuestion | null;
 };
 
@@ -41,7 +41,7 @@ export const openSupport = (clicked: SupportQuestion | null = null) => {
 export const closeSupport = () =>
   useSupportStore.setState({ open: false, clicked: null });
 
-/** The question was asked, so it is no longer waiting to be. */
+/** A message was sent, so the question is no longer waiting to be asked. */
 export const clearClicked = () => useSupportStore.setState({ clicked: null });
 
 export const resetSupport = () => useSupportStore.setState(CLOSED);

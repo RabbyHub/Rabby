@@ -317,8 +317,9 @@ export default function SupportPanel({
         ...list.filter((entry) => !renewed.includes(entry)),
         question,
       ]);
-      if (question === clicked) clearClicked();
     }
+    // What was clicked to get here has had its turn, taken or not.
+    if (clicked) clearClicked();
     setTopic(question ?? null);
     if (chosen) setPicked({ ...chosen, attached: false });
     setOutgoing((list) => [...list, item]);

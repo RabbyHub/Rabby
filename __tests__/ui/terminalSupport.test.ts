@@ -117,12 +117,24 @@ test('questions follow what was clicked, the record, the hints, then the page', 
     title: 'Swap',
     amounts: [],
   };
-  const base = { clicked: null, hints: [], asked: [], pageId: 'trade/swap' };
+  const base = {
+    clicked: null,
+    hints: [],
+    asked: [],
+    passed: [],
+    pageId: 'trade/swap',
+  };
 
   expect(offeredQuestions(base)).toEqual(['noQuote', 'slippage']);
   expect(
     offeredQuestions({ ...base, record, hints: ['rpcUnavailable'] })
-  ).toEqual(['txFailed', 'txFailedGas', 'rpcUnavailable']);
+  ).toEqual([
+    'txFailed',
+    'txFailedGas',
+    'rpcUnavailable',
+    'noQuote',
+    'slippage',
+  ]);
   // Not offered twice, unless the user clicks for it again.
   expect(offeredQuestions({ ...base, asked: ['noQuote'] })).toEqual([
     'slippage',
@@ -130,6 +142,18 @@ test('questions follow what was clicked, the record, the hints, then the page', 
   expect(
     offeredQuestions({ ...base, clicked: 'noQuote', asked: ['noQuote'] })
   ).toEqual(['noQuote', 'slippage']);
+  // Nor is what was on offer when a message went, taken or not. Only what
+  // is new comes up after that: a click, or what a page says next.
+  const passed = ['noQuote', 'slippage'] as const;
+  expect(offeredQuestions({ ...base, passed: [...passed] })).toEqual([]);
+  expect(
+    offeredQuestions({
+      ...base,
+      passed: [...passed],
+      clicked: 'slippage',
+      hints: ['rpcUnavailable'],
+    })
+  ).toEqual(['slippage', 'rpcUnavailable']);
 });
 
 test('a typed text brings up the questions it is heading for', () => {

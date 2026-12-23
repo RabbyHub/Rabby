@@ -9,7 +9,13 @@ import { pastedImage, prepareImage } from './image';
 import type { ImageRefusal } from './image';
 import { QUESTION_KEYWORDS } from './questionKeywords';
 import { matchQuestions } from './questionMatch';
-import { followUp, offeredQuestions, typedQuestions } from './questions';
+import {
+  MAX_OFFERED,
+  followUp,
+  offeredQuestions,
+  recordQuestions,
+  typedQuestions,
+} from './questions';
 import type { SupportQuestion } from './questions';
 import type { RecordOption, SupportRecord } from './records';
 import { RecentRecords } from './records/RecentRecords';
@@ -21,7 +27,8 @@ import { supportSendsImages } from './supportQueries';
 import { useSupportStore } from './supportStore';
 
 const MAX_MESSAGE_LENGTH = 2000;
-const MAX_COMPLETIONS = 3;
+/** One at a time: the list stays out of the conversation's way. */
+const MAX_COMPLETIONS = 1;
 
 /** What a paste is meant for, where it is not the conversation. */
 const OTHER_FIELDS =
@@ -50,6 +57,10 @@ export type SupportSubmit = (message: {
  *   questions, word for word, is sent as that question.
  * - That list is matched on the page. Nothing typed leaves it before the
  *   user sends it.
+ * - The questions over the input are for arriving, and for what comes up
+ *   later. They show while the input is empty and holds no question of its
+ *   own, and those on offer when a message goes do not come back by
+ *   themselves, so the conversation stays clear (see offeredQuestions).
  * - While nothing is typed or chosen, what the wallet did last is shown
  *   over the input, to send with one click. It is read from the wallet
  *   itself, and stays on the page until that click.
@@ -128,6 +139,16 @@ export const SupportFooter = ({
   const image = pasted && pasted.address === address ? pasted.blob : undefined;
   // What the offered questions are drawn from.
   const [context, setContext] = useState({ pageId, hints });
+  // What was on offer when a message went, taken or not.
+  const [passed, setPassed] = useState<SupportQuestion[]>([]);
+  const [passedOf, setPassedOf] = useState(recordKey);
+
+  // Asked of another record, its questions are new ones.
+  if (passedOf !== recordKey) {
+    setPassedOf(recordKey);
+    const renewed = recordQuestions(record);
+    setPassed((list) => list.filter((question) => !renewed.includes(question)));
+  }
 
   // The offered questions follow the page and what it just said, but do not
   // change under the user's hands: not while typing, nor before an answer.
@@ -141,21 +162,22 @@ export const SupportFooter = ({
   }
   // The empty input shows one question, to take with Tab: what a pasted
   // picture raises, since that is what the next message is about, or else
-  // what the last answer leaves open. It is not offered over the input too.
+  // what the last answer leaves open.
   const raised: SupportQuestion | undefined = image
     ? 'screenshotMeaning'
     : followUp({ covered, record, asked });
   const next = raised === dropped ? undefined : raised;
   const nextText = next && t(`page.terminal.support.question.${next}`);
-  // None while a picture waits: a click on one would send it along.
-  const offers = image
-    ? []
-    : offeredQuestions({
-        ...context,
-        clicked,
-        record,
-        asked,
-      }).filter((question) => question !== next);
+  const onOffer = offeredQuestions({
+    ...context,
+    clicked,
+    record,
+    asked,
+    passed,
+  });
+  // They show while nothing else is in hand: no text, no question in the
+  // input, and no picture, which a click on one would send along.
+  const offers = draft || next || image ? [] : onOffer.slice(0, MAX_OFFERED);
 
   // Not while something else is in hand: a text, a record, a picture, an
   // answer due.
@@ -186,6 +208,8 @@ export const SupportFooter = ({
       setPasted(null);
       // What was dropped can be offered again after another answer.
       setDropped(null);
+      // What was on offer has had its turn, shown at this moment or not.
+      setPassed((list) => [...new Set([...list, ...onOffer])]);
     }
     return taken;
   };
