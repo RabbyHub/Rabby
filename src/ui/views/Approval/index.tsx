@@ -85,10 +85,11 @@ const Approval: React.FC<{
       approvalComponent === 'SignTypedData' ||
       approvalComponent === 'SignTx');
 
-  const openTerminal = async () => {
+  const openTerminal = async (options?: { securityBlocked?: boolean }) => {
     const result = await wallet.handoffApprovalToTerminal({
       approvalId: approval.id,
       approvalComponent,
+      ...(options?.securityBlocked ? { securityBlocked: true } : {}),
     });
     if (!result) {
       // An immediately blocked request may have advanced the popup queue.

@@ -144,4 +144,5 @@
   /* Dialog: the backdrop behind a modal dialog. Not in the spec; the
      prototype's network window dims the page this much. */
   --term-mask: #00000099;
+  --term-qr-surface: #ffffff;
 }

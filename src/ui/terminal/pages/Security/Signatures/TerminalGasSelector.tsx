@@ -177,7 +177,9 @@ export function useTerminalGasState(
         }
 
         const chain = findChainByID(request.chainId) || getEthChain();
-        const is1559 = Boolean(chain?.eip?.['1559']);
+        const is1559 =
+          Boolean(chain?.eip?.['1559']) &&
+          request.hardwareDevice?.keyringType !== 'imKey Hardware';
         if (active) {
           setSupports1559(is1559);
           setNativeSymbol(chain?.nativeTokenSymbol || 'ETH');
@@ -411,6 +413,7 @@ export function useTerminalGasState(
     request.chainId,
     request.scope,
     request.executionMode,
+    request.hardwareDevice?.keyringType,
     request.activeApproval?.approvalId,
   ]);
 

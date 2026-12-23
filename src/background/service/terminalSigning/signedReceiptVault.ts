@@ -1,3 +1,4 @@
+import { clearTerminalQRSession } from './qrSession';
 import { unavailableGasQuote } from './gasPayment';
 import type {
   createHardwareKeyringExecutor,
@@ -27,9 +28,10 @@ interface ReceiptRef {
 }
 
 type SoftwarePayload =
-  | MessagePayload
+  | (MessagePayload & { verifyOriginPermission?(): boolean })
   | (KeyringTxPayload & {
       resolveNetwork(chainId: number): TxNetwork;
+      verifyOriginPermission?(): boolean;
     });
 
 interface Pending {
@@ -192,8 +194,17 @@ export function terminalPayloadExecutor(request: TerminalSigningRequestView) {
     return;
   if (entry.signerKind === 'hardware') return entry.hardware;
   if (!isSoftwarePayload(entry.payload)) return;
+  if (
+    entry.payload.verifyOriginPermission &&
+    !entry.payload.verifyOriginPermission()
+  )
+    return;
   if (entry.payload.signingKind === 'eth_sendTransaction') {
-    const { resolveNetwork, ...record } = entry.payload;
+    const {
+      resolveNetwork,
+      verifyOriginPermission: _verify,
+      ...record
+    } = entry.payload;
     return createKeyringTxExecutor({
       keyringService: entry.keyrings,
       resolveNetwork,
@@ -204,7 +215,7 @@ export function terminalPayloadExecutor(request: TerminalSigningRequestView) {
       },
     });
   }
-  const record = entry.payload;
+  const { verifyOriginPermission: _verifyMsg, ...record } = entry.payload;
   return createKeyringSoftwareExecutor({
     keyringService: entry.keyrings,
     resolvePayload: (id) => (pending.get(id) === entry ? record : undefined),
@@ -259,12 +270,23 @@ export function takeSubmittedTxRecord(requestId: string) {
   return record;
 }
 
+export function cancelTerminalSigningHardware(requestId: string) {
+  const entry = pending.get(requestId);
+  if (!entry || entry.signerKind !== 'hardware') return false;
+  pending.delete(requestId);
+  receipts.delete(requestId);
+  submittedTxs.delete(requestId);
+  entry.hardware?.cancelPending();
+  return true;
+}
+
 export function clearTerminalSigningVault() {
   const entries = Array.from(pending.values());
   pending.clear();
   receipts.clear();
   submittedTxs.clear();
   for (const entry of entries) entry.hardware?.cancelPending();
+  clearTerminalQRSession();
 }
 
 export function consumeTerminalSignedReceipt({

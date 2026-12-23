@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import type {
@@ -11,6 +11,12 @@ import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
 import { ParsedActionPanel } from './actions/ParsedActionPanel';
 import { useResolvedActionTitles } from './actions/useParsedSigningAction';
+import {
+  HardwareOutcomeNotice,
+  HardwarePreSignBanner,
+  HardwareSigningModal,
+  requestLedgerHidGestureIfNeeded,
+} from './HardwareSigningPanel';
 import {
   TerminalGasSelector,
   useTerminalGasState,
@@ -192,6 +198,7 @@ const Review = ({
   pendingDecision,
   onBack,
   onDecision,
+  onCancelSigning,
 }: {
   request: RequestView;
   busy: boolean;
@@ -202,6 +209,7 @@ const Review = ({
     decision: 'confirm' | 'reject',
     options?: TerminalDecideOptions
   ) => void;
+  onCancelSigning: () => void;
 }) => {
   const { t } = useTranslation();
   const resolvedTitles = useResolvedActionTitles([request]);
@@ -214,6 +222,10 @@ const Review = ({
     request.activeApproval?.approvalComponent === 'TerminalReview';
   const showGasSelector =
     canDecide && request.signingKind === 'eth_sendTransaction';
+  const showHardwareModal =
+    request.status === 'signing' &&
+    request.signerKind === 'hardware' &&
+    request.executionMode === 'live';
   const gasState = useTerminalGasState(request, showGasSelector);
 
   return (
@@ -292,6 +304,19 @@ const Review = ({
 
             {canDecide ? (
               <>
+                {request.confirmBlockedReason && (
+                  <p
+                    role="alert"
+                    data-testid="terminal-confirm-blocked"
+                    className="rounded-term-element border border-solid border-term-red-bg-2 bg-term-red-bg-1 px-12 py-8 text-term-caption-1 text-term-red-default"
+                  >
+                    {t(`${key}.confirmBlocked.${request.confirmBlockedReason}`)}
+                  </p>
+                )}
+                {request.signerKind === 'hardware' &&
+                  request.executionMode === 'live' && (
+                    <HardwarePreSignBanner request={request} />
+                  )}
                 {request.executionMode !== 'live' && (
                   <p className="text-term-caption-1 text-term-text-foot">
                     {t(
@@ -314,22 +339,30 @@ const Review = ({
                       disabled={
                         busy ||
                         (decision === 'confirm' &&
-                          (anotherSigning || !gasState.valid))
+                          (anotherSigning ||
+                            !gasState.valid ||
+                            Boolean(request.confirmBlockedReason)))
                       }
                       onClick={() => {
                         if (decision === 'confirm' && gasState.valid)
                           gasState.rememberLevel();
-                        onDecision(
-                          decision,
-                          decision === 'confirm' && gasState.gasOverride
-                            ? {
-                                gasOverride: gasState.gasOverride,
-                                ...(gasState.paymentState.payment
-                                  ? { payment: gasState.paymentState.payment }
-                                  : {}),
-                              }
-                            : undefined
-                        );
+                        const run = async () => {
+                          if (decision === 'confirm') {
+                            await requestLedgerHidGestureIfNeeded(request);
+                          }
+                          onDecision(
+                            decision,
+                            decision === 'confirm' && gasState.gasOverride
+                              ? {
+                                  gasOverride: gasState.gasOverride,
+                                  ...(gasState.paymentState.payment
+                                    ? { payment: gasState.paymentState.payment }
+                                    : {}),
+                                }
+                              : undefined
+                          );
+                        };
+                        void run();
                       }}
                       className={cn(
                         'inline-flex cursor-pointer items-center justify-center gap-8 rounded-term-element py-10 font-bold disabled:cursor-not-allowed',
@@ -341,7 +374,13 @@ const Review = ({
                       {busy && pendingDecision === decision && (
                         <ButtonSpinner />
                       )}
-                      <span>{t(`${key}.${decision}`)}</span>
+                      <span>
+                        {decision === 'confirm' &&
+                        request.signerKind === 'hardware' &&
+                        (request.hardwareErrorCode || request.hardwareError)
+                          ? t(`${key}.hardwareUi.retry`)
+                          : t(`${key}.${decision}`)}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -352,20 +391,26 @@ const Review = ({
                 className="flex flex-col items-center justify-center py-10 text-center"
               >
                 <StatusDot status={request.status} />
-                {request.settledAt === undefined && (
-                  <p className="mt-4 text-term-caption-1 text-term-text-foot">
-                    {t(`${key}.waiting`)}
-                  </p>
-                )}
+                {request.settledAt === undefined &&
+                  request.status !== 'signing' && (
+                    <p className="mt-4 text-term-caption-1 text-term-text-foot">
+                      {t(`${key}.waiting`)}
+                    </p>
+                  )}
                 {request.outcomeReason && (
                   <p className="mt-4 text-term-caption-1 text-term-text-foot">
                     {t(`${key}.reason.${request.outcomeReason}`)}
                   </p>
                 )}
+                <HardwareOutcomeNotice request={request} />
               </div>
             )}
           </footer>
         </article>
+
+        {showHardwareModal && (
+          <HardwareSigningModal request={request} onCancel={onCancelSigning} />
+        )}
 
         <aside
           className={cn(
@@ -420,15 +465,16 @@ const RequestBrowser = ({ search }: { search: string }) => {
     'confirm' | 'reject'
   >();
   const [refresh, setRefresh] = useState(0);
+  const cancelledRequestIdRef = useRef<string>();
 
   useEffect(() => {
     // Never let a broadcast trigger or replay a single-use handoff claim.
-    if (busy || handoffId !== null) return;
+    if (handoffId !== null) return;
     const refreshList = () => setRefresh((n) => n + 1);
     eventBus.addEventListener('terminalSigningUpdated', refreshList);
     return () =>
       eventBus.removeEventListener('terminalSigningUpdated', refreshList);
-  }, [busy, handoffId]);
+  }, [handoffId]);
 
   useEffect(() => {
     let current = true;
@@ -462,12 +508,28 @@ const RequestBrowser = ({ search }: { search: string }) => {
         }
       }
     };
-    if (!busy) void read();
+    void read();
     return () => {
       current = false;
       window.clearTimeout(timer);
     };
-  }, [wallet, navigate, handoffId, busy, refresh]);
+  }, [wallet, navigate, handoffId, refresh]);
+
+  const cancelSigning = async () => {
+    if (
+      !selectedId ||
+      typeof wallet.cancelTerminalSigningRequest !== 'function'
+    )
+      return;
+    cancelledRequestIdRef.current = selectedId;
+    try {
+      await wallet.cancelTerminalSigningRequest(selectedId);
+    } catch {
+      // Refresh below reflects actual background state.
+    } finally {
+      setRefresh((n) => n + 1);
+    }
+  };
 
   const decide = async (
     decision: 'confirm' | 'reject',
@@ -485,13 +547,32 @@ const RequestBrowser = ({ search }: { search: string }) => {
     setBusy(true);
     setPendingDecision(decision);
     setError(undefined);
+    cancelledRequestIdRef.current = undefined;
     try {
       const accepted = options
         ? await wallet.decideTerminalSigningRequest(ref, decision, options)
         : await wallet.decideTerminalSigningRequest(ref, decision);
-      if (!accepted) setError('decisionFailed');
+      if (!accepted && cancelledRequestIdRef.current !== selected.requestId) {
+        const latest =
+          typeof wallet.getTerminalSigningRequest === 'function'
+            ? await wallet
+                .getTerminalSigningRequest(selected.requestId)
+                .catch(() => undefined)
+            : undefined;
+        // If a hardware attempt returned to awaitingApproval for retry with an
+        // inline recovery banner, avoid duplicating a generic decisionFailed alert.
+        const isHardwareRetryable =
+          latest?.status === 'awaitingApproval' &&
+          latest.signerKind === 'hardware' &&
+          Boolean(latest.hardwareErrorCode || latest.hardwareError);
+        if (!isHardwareRetryable) {
+          setError('decisionFailed');
+        }
+      }
     } catch {
-      setError('decisionFailed');
+      if (cancelledRequestIdRef.current !== selected.requestId) {
+        setError('decisionFailed');
+      }
     } finally {
       setBusy(false);
       setPendingDecision(undefined);
@@ -601,6 +682,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
               if (search) navigate({ search: '' }, { replace: true });
             }}
             onDecision={decide}
+            onCancelSigning={() => void cancelSigning()}
           />
         ) : (
           <div
