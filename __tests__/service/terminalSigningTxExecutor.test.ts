@@ -288,7 +288,9 @@ it.each([
 it('keeps a transaction fixture on dryRun even with a software executor', async () => {
   const { executor, resolvePayload, rpc, keyringService } = setup();
   const service = new TerminalSigningService(executor);
-  const fixture = service.submitFixture('matched-transaction');
+  const fixture = service.submitFixture('matched-transaction', {
+    approvalComponent: 'TerminalReview',
+  });
   await service.decideApproval(fixture.activeApproval!, 'confirm');
   expect(service.getRequest(fixture.requestId)?.outcomeReason).toBe('dryRun');
   expect(resolvePayload).not.toHaveBeenCalled();

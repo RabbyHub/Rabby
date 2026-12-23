@@ -157,10 +157,13 @@ describe('terminal wallet session bridge', () => {
     'seals hardware execution and ignores late success on %s',
     async (name) => {
       const { service, submit, boundaries, sign, finish, dispose } = setup();
-      const { requestId, activeApproval } = submit();
+      const { requestId, activeApproval } = service.submitRequest({
+        ...adapterRequest,
+        approvalComponent: 'TerminalReview',
+      });
       const pending = service.decideApproval(activeApproval!, 'confirm');
       expect(service.getRequest(requestId)?.status).toBe('signing');
-      expect(submit().status).toBe('queued');
+      expect(submit().status).toBe('awaitingApproval');
       boundaries[name]();
       expect(service.listRequests().map((r) => r.status)).toEqual([
         'sealed',
@@ -364,7 +367,10 @@ describe('terminal signer adapters', () => {
     const service = new TerminalSigningService(
       createHardwareSignerExecutor(async () => rejection)
     );
-    const request = service.submitRequest(adapterRequest);
+    const request = service.submitRequest({
+      ...adapterRequest,
+      approvalComponent: 'TerminalReview',
+    });
     expect(
       await service.decideApproval(request.activeApproval!, 'confirm')
     ).toBe(true);
@@ -397,7 +403,10 @@ describe('terminal signer adapters', () => {
     const service = new TerminalSigningService(
       createHardwareSignerExecutor(sign)
     );
-    const request = service.submitRequest(adapterRequest);
+    const request = service.submitRequest({
+      ...adapterRequest,
+      approvalComponent: 'TerminalReview',
+    });
     expect(
       await service.decideApproval(request.activeApproval!, 'confirm')
     ).toBe(false);

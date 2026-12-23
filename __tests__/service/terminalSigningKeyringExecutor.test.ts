@@ -75,6 +75,7 @@ function setup(
     ...input,
     origin: 'https://example.org',
     scope: 'external',
+    approvalComponent: 'TerminalReview',
     signerKind,
     accountRef,
     chainId: 1,

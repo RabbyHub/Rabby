@@ -13,8 +13,11 @@ import type {
   TerminalAllowlistConfig,
 } from '@/background/service/terminalSigning';
 import eventBus from '@/eventBus';
+import { DappViewer } from '@/ui/terminal/pages/Dapps/DappViewer';
+import { DAPPS } from '@/ui/terminal/pages/Dapps/catalog';
 import SignaturesPage from '@/ui/terminal/pages/Security/Signatures';
 import { AllowlistDrawer } from '@/ui/terminal/pages/Security/Signatures/AllowlistDrawer';
+import { PolicyBlockedToast } from '@/ui/terminal/pages/Security/Signatures/PolicyBlockedToast';
 
 jest.mock('@/ui/utils/WalletContext', () => ({ useWallet: () => mockWallet }));
 jest.mock('@/ui/state/contactBook', () => ({
@@ -40,7 +43,18 @@ jest.mock('@zxing/browser', () => ({
     }
   },
 }));
-jest.mock('ui/assets/terminal', () => ({ RcIconCloseCC: () => null }));
+jest.mock('ui/assets/terminal', () => ({
+  RcIconCloseCC: () => null,
+  RcIconExternalCC: () => null,
+  RcIconSignatureCC: () => null,
+  RcIconGuardCC: () => null,
+}));
+jest.mock('@/ui/terminal/pages/Dapps/SiteSwitch', () => ({
+  SiteSwitch: () => null,
+}));
+jest.mock('@/ui/terminal/pages/Dapps/DappLogo', () => ({
+  DappLogo: () => null,
+}));
 jest.mock('react-i18next', () => {
   const messages = jest.requireActual('../../_raw/locales/en/messages.json');
   const t = (key: string, opts?: Record<string, unknown>) => {
@@ -210,6 +224,223 @@ function expectNoDecision() {
   expect(labels).not.toContain('Confirm');
   expect(labels).not.toContain('Reject');
 }
+
+test.each([
+  {
+    view: {
+      callerSurface: 'terminalWebsite',
+      allowlistMatch: 'matched',
+      policyReasons: ['websiteGuardPassed'],
+    },
+    source: 'Guard Mode',
+    pill: 'Matched',
+    message: 'matches the site’s rules',
+  },
+  {
+    view: { policyReasons: ['unmatchedTarget'] },
+    source: 'External DApp',
+    pill: 'Manual review',
+    message: 'No rule matches',
+  },
+  {
+    view: {
+      callerSurface: 'terminalWebsite',
+      status: 'blocked',
+      policyDecision: 'deny',
+      allowlistMatch: 'blocked',
+      policyReasons: ['websiteKindForbidden'],
+    },
+    source: 'Guard Mode',
+    pill: 'Blocked',
+    message: 'cannot request this signing type',
+  },
+  {
+    view: {
+      scope: 'internal',
+      riskLevel: 'none',
+      status: 'signed',
+      policyDecision: 'eligible',
+      allowlistMatch: 'matched',
+      policyReasons: ['moduleAllowed'],
+    },
+    source: 'Rabby Internal',
+    pill: 'Verified',
+    message: 'passed all checks',
+  },
+  {
+    view: { policyReasons: ['unknownFutureReason'] },
+    source: 'External DApp',
+    pill: 'Manual review',
+    message: 'Manual review required',
+  },
+] as const)(
+  'shows $source policy in the left signing card ($pill)',
+  async ({ view, source, pill, message }) => {
+    mockWallet.getTerminalSigningRequests.mockResolvedValue([
+      {
+        ...request(1, 'status' in view ? view.status : 'awaitingApproval'),
+        ...view,
+      },
+    ]);
+    await openPage('?requestId=req-1');
+    const notice = container.querySelector(
+      'article section[aria-label="Signing policy"]'
+    )!;
+    for (const text of [source, pill, message])
+      expect(notice.textContent).toContain(text);
+    expect(notice.textContent).not.toContain(view.policyReasons[0]);
+    expect(notice.closest('article')?.querySelector('footer')).toBeTruthy();
+  }
+);
+
+test('omits the policy notice for clean imported popup history', async () => {
+  mockWallet.getTerminalSigningRequests.mockResolvedValue([
+    {
+      ...request(1, 'signed'),
+      allowlistMatch: 'not_applicable',
+      policyReasons: [],
+    },
+  ]);
+  await openPage('?requestId=req-1');
+  expect(container.querySelector('article footer')).toBeTruthy();
+  expect(
+    container.querySelector('article section[aria-label="Signing policy"]')
+  ).toBeNull();
+});
+
+async function openWebsite() {
+  const dapp = DAPPS.find((item) => item.id === 'aave')!;
+  await act(async () => {
+    root.render(
+      <MemoryRouter initialEntries={['/dapps/aave']}>
+        <LocationProbe />
+        <DappViewer dapp={dapp} logos={new Map()} onClose={jest.fn()} />
+      </MemoryRouter>
+    );
+  });
+}
+
+test('shows Guard Mode rules from background allowlist and defaults to manual review when empty', async () => {
+  mockWallet.getTerminalSigningAllowlist
+    .mockResolvedValueOnce({
+      websiteRules: {
+        'https://app.aave.com': {
+          label: 'Aave',
+          allowedKinds: [
+            'eth_sendTransaction',
+            'erc20_approve',
+            'eth_signTypedData_v4',
+          ],
+          allowFastSign: false,
+        },
+      },
+    })
+    .mockRejectedValueOnce(new Error('Unavailable'));
+  await openWebsite();
+  await click(button('Guard Mode'));
+  expect(container.textContent).toContain('Allowlist configured in code');
+  expect(container.textContent).toContain(
+    'Transactions, Token approvals, Typed data'
+  );
+  expect(container.textContent).toContain('Manual confirmation required');
+  expect(container.textContent).toContain('blocked targets');
+  await click(button('app.aave.com'));
+  await click(button('Guard Mode'));
+  expect(container.textContent).toContain('Default manual review');
+  expect(container.textContent).not.toContain('Allowed signing types');
+});
+
+test('shows PolicyBlockedToast only for newly blocked requests and navigates to details', async () => {
+  const oldBlocked: RequestView = {
+    ...request(90, 'blocked'),
+    policyDecision: 'deny',
+    allowlistMatch: 'blocked',
+    policyReasons: ['blockedTarget'],
+  };
+  const newBlocked: RequestView = {
+    ...request(91, 'blocked'),
+    origin: 'https://app.aave.com',
+    callerSurface: 'terminalWebsite',
+    policyDecision: 'deny',
+    allowlistMatch: 'blocked',
+    policyReasons: ['websiteKindForbidden'],
+  };
+  let list: RequestView[] = [oldBlocked];
+  mockWallet.getTerminalSigningRequests.mockImplementation(async () => list);
+
+  await act(async () => {
+    root.render(
+      <MemoryRouter initialEntries={['/dapps/aave']}>
+        <LocationProbe />
+        <PolicyBlockedToast />
+      </MemoryRouter>
+    );
+    await Promise.resolve();
+  });
+  // Existing blocked history on mount must not pop a toast.
+  expect(
+    container.querySelector('[data-testid="terminal-policy-blocked-toast"]')
+  ).toBeNull();
+
+  // Newly blocked request triggers toast on terminalSigningUpdated.
+  list = [newBlocked, oldBlocked];
+  await act(async () => {
+    eventBus.emit('terminalSigningUpdated');
+    await Promise.resolve();
+  });
+
+  const toast = container.querySelector(
+    '[data-testid="terminal-policy-blocked-toast"]'
+  );
+  expect(toast).toBeTruthy();
+  expect(toast?.textContent).toContain('Signature blocked by policy');
+  expect(toast?.textContent).toContain(
+    'This site cannot request this signing type in Guard Mode.'
+  );
+
+  await click(button('View details'));
+  expect(
+    container.querySelector('[data-testid="terminal-policy-blocked-toast"]')
+  ).toBeNull();
+  expect(container.querySelector('[data-navigation]')?.textContent).toBe(
+    path + '?requestId=req-91'
+  );
+});
+
+test('lists only this origin in time order, refreshes and opens an encoded request ID', async () => {
+  await openWebsite();
+  expect(mockWallet.getTerminalSigningRequests).not.toHaveBeenCalled();
+  await click(button('Signature Requests'));
+  expect(container.textContent).toContain(
+    'Signature requests from this website will be listed here.'
+  );
+  mockWallet.getTerminalSigningRequests.mockResolvedValue([
+    { ...request(3, 'signed'), origin: 'https://app.aave.com/path' },
+    { ...request(2), origin: 'https://app.aave.com.example' },
+    { ...request(4), origin: 'invalid URL' },
+    { ...request(5), origin: 'https://app.aave.com:8080' },
+    {
+      ...request(1),
+      origin: 'https://APP.AAVE.COM:443/',
+      requestId: 'popup:1&x=2',
+      callerSurface: 'terminalWebsite',
+    },
+  ]);
+  await act(async () => eventBus.emit('terminalSigningUpdated'));
+  expect(rows()).toHaveLength(2);
+  expect(rows()[0].textContent).toContain('Request #1');
+  expect(rows()[0].textContent).toContain('0x111111…111111');
+  expect(rows()[1].textContent).toContain('Signed');
+  expect(rows()[0].textContent).toContain('Just now');
+  await click(rows()[0]);
+  expect(container.querySelector('[data-navigation]')?.textContent).toBe(
+    path + '?requestId=popup%3A1%26x%3D2'
+  );
+  expect(mockWallet.decideTerminalSigningRequest).not.toHaveBeenCalled();
+  await click(button('Guard Mode'));
+  await act(async () => eventBus.emit('terminalSigningUpdated'));
+  expect(mockWallet.getTerminalSigningRequests).toHaveBeenCalledTimes(2);
+});
 
 test('shows later Supply above its Permit even within the same relative hour', async () => {
   const start = Date.now() - 75 * 60_000;
@@ -437,6 +668,7 @@ test('does not expose the Allowlist entry on Signature Requests while AllowlistD
     policyVersion: 7,
     internalModules: [],
     trustedDappOrigins: [],
+    websiteRules: {},
     contractsByChain: {},
     blockedAddresses: [],
   };

@@ -240,7 +240,9 @@ it.each(['personal-message', 'matched-transaction'])(
 it('isolates direct fixture submissions from custom executors too', async () => {
   const execute = jest.fn(async () => 'signed' as const);
   const isolated = new TerminalSigningService({ execute });
-  const fixture = isolated.submitFixture('personal-message');
+  const fixture = isolated.submitFixture('personal-message', {
+    approvalComponent: 'TerminalReview',
+  });
   await isolated.decideApproval(fixture.activeApproval!, 'confirm');
   expect(isolated.getRequest(fixture.requestId)?.outcomeReason).toBe('dryRun');
   expect(execute).not.toHaveBeenCalled();

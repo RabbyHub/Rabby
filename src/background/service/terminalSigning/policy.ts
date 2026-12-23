@@ -41,6 +41,17 @@ export function evaluateSigningPolicy(
     operation,
     action,
   } = input;
+  const inspected = isSigningKind(kind)
+    ? SIGNING_REGISTRY[kind].inspect(input.payload)
+    : undefined;
+  if (
+    inspected &&
+    Object.values(inspected.target).some(
+      (address) => address && isBlockedTarget(allowlist, address)
+    )
+  ) {
+    return result('deny', 'critical', 'blockedTarget', 'blocked');
+  }
   const actions = [operation, action];
   if (input.agentSelfSigning || actions.includes('agentSelfSigning')) {
     return result('unavailable', 'high', 'agentSelf');
@@ -51,6 +62,7 @@ export function evaluateSigningPolicy(
     kind === undefined &&
     input.payload === undefined &&
     (operation === 'approveAgent' ||
+      operation === 'approve_agent' ||
       operation === 'signTypedData' ||
       operation === 'personalSign' ||
       operation === 'sendTransaction');
@@ -81,20 +93,12 @@ export function evaluateSigningPolicy(
       : result('review', 'medium', 'verifyIntent');
   }
   const spec = SIGNING_REGISTRY[kind];
-  const inspected = spec.inspect(input.payload);
+
   if (!inspected || inspected.payload.chainId !== chainId) {
     return result('unavailable', 'high', 'invalidPayload');
   }
 
   const { target, fastSignCapable } = inspected;
-  if (
-    Object.values(target).some(
-      (address) => address && isBlockedTarget(allowlist, address)
-    )
-  ) {
-    return result('deny', 'critical', 'blockedTarget', 'blocked');
-  }
-
   // Internal business modules with a registered constraint manifest are
   // strictly binary: passing all constraints -> allowed (`riskLevel: 'none'`);
   // violating any constraint -> denied (`critical`). Risk grading applies
@@ -111,7 +115,7 @@ export function evaluateSigningPolicy(
         signerKind: input.signerKind,
         signingKind: kind,
         payload: inspected.payload,
-        action,
+        action: grant ? 'approveAgent' : action,
       }
     );
     if (!check.allowed) {
@@ -127,11 +131,47 @@ export function evaluateSigningPolicy(
   }
 
   if (grant) return result('review', 'high', 'agentGrant');
-  if (kind === 'eip7702_authorization')
-    return result('review', 'high', 'delegationRisk');
 
   // A known token must never vouch for an unknown spender.
   const address = target.spender ?? target.contractAddress;
+  if (scope === 'external' && input.callerSurface === 'terminalWebsite') {
+    const site = Object.prototype.hasOwnProperty.call(
+      allowlist.websiteRules,
+      origin
+    )
+      ? allowlist.websiteRules[origin]
+      : undefined;
+    if (!site)
+      return result(
+        'review',
+        spec.defaultRiskLevel,
+        'unmatchedTarget',
+        'unmatched'
+      );
+    if (!site.allowedKinds.includes(kind))
+      return result('deny', 'critical', 'websiteKindForbidden', 'blocked');
+    if (site.allowedChainIds?.length && !site.allowedChainIds.includes(chainId))
+      return result('deny', 'critical', 'websiteChainForbidden', 'blocked');
+    const { contractsByChain } = site;
+    if (
+      contractsByChain &&
+      (!address ||
+        !lookupTerminalContract({ contractsByChain }, chainId, address, kind))
+    )
+      return result('deny', 'critical', 'websiteContractForbidden', 'blocked');
+    if (kind === 'eip7702_authorization')
+      return result('review', 'high', 'delegationRisk', 'matched');
+    if (site.allowFastSign === true && fastSignCapable)
+      return result('eligible', 'low', 'websiteAllowlisted', 'matched');
+    return result(
+      'review',
+      spec.defaultRiskLevel,
+      'websiteGuardPassed',
+      'matched'
+    );
+  }
+  if (kind === 'eip7702_authorization')
+    return result('review', 'high', 'delegationRisk');
   if (!address) return result('review', spec.defaultRiskLevel, 'verifyIntent');
   const rule = lookupTerminalContract(allowlist, chainId, address, kind);
   if (!rule)
@@ -142,10 +182,19 @@ export function evaluateSigningPolicy(
       'unmatched'
     );
 
-  const trusted =
-    scope === 'internal' || allowlist.trustedDappOrigins.includes(origin);
-  if (trusted && fastSignCapable && rule.allowFastSign === true) {
+  // A legacy contract match is informational for browser DApps, even when
+  // a fixture explicitly trusts both the origin and the contract.
+  if (scope === 'internal' && fastSignCapable && rule.allowFastSign === true) {
     return result('eligible', 'low', 'allowlistedTarget', 'matched');
   }
-  return result('review', spec.defaultRiskLevel, 'verifyIntent', 'matched');
+  const trustedTarget =
+    allowlist.trustedDappOrigins.includes(origin) &&
+    fastSignCapable &&
+    rule.allowFastSign === true;
+  return result(
+    'review',
+    spec.defaultRiskLevel,
+    trustedTarget ? 'allowlistedTarget' : 'verifyIntent',
+    'matched'
+  );
 }

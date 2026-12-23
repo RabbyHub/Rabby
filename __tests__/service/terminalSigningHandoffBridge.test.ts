@@ -48,10 +48,16 @@ import {
 } from '@/background/service/terminalSigning/popupHandoffBridge';
 import { attachTerminalSigningSessionBridge } from '@/background/service/terminalSigning/sessionBridge';
 import {
+  bindApprovalCallerSurface,
+  enforceTerminalPrePopupGuard,
+  isTerminalWebsiteSender,
+} from '@/background/service/terminalSigning/websiteGuard';
+import {
   TerminalSigningService,
   terminalSigningService,
   createSoftwareSignerExecutor,
   cloneTerminalAllowlist,
+  TERMINAL_FIXTURE_ALLOWLIST,
 } from '@/background/service/terminalSigning';
 
 const origin = 'https://example.org';
@@ -311,10 +317,14 @@ it.each(['timeout', 'policy change'])(
 );
 
 it('rejects an immediately blocked transaction without issuing a token', async () => {
-  const { start, service, expectRejected } = await setup(undefined, 'SignTx', {
-    method: 'eth_sendTransaction',
-    data: [{ from: address, chainId: '0x1', to: '0x' + 'dd'.repeat(20) }],
-  });
+  const { start, service, expectRejected } = await setup(
+    new TerminalSigningService(undefined, TERMINAL_FIXTURE_ALLOWLIST),
+    'SignTx',
+    {
+      method: 'eth_sendTransaction',
+      data: [{ from: address, chainId: '0x1', to: '0x' + 'dd'.repeat(20) }],
+    }
+  );
   expect(start()).toBeUndefined();
   expect(service.listRequests()[0].status).toBe('blocked');
   expectRejected();
@@ -436,5 +446,272 @@ it('supports concurrent TerminalReview handoffs, out-of-order approval, and sign
   expect(await first.response).toEqual({
     requestId: ref1.requestId,
     status: 'signed',
+  });
+});
+
+describe('websiteGuard runtime detection and pre-popup enforcement', () => {
+  const terminalUrl =
+    'chrome-extension://acmacodkjbdgmoleebolmdjonilkdbch/terminal.html';
+
+  it('verifies embedded terminal.html iframes strictly from trusted MessageSender', () => {
+    expect(
+      isTerminalWebsiteSender(
+        {
+          url: 'https://app.aave.com/',
+          frameId: 7,
+          tab: { url: `${terminalUrl}#/dapps/aave` },
+        },
+        terminalUrl
+      )
+    ).toBe(true);
+    // Normal browser tab on the same origin must never be treated as terminalWebsite
+    expect(
+      isTerminalWebsiteSender(
+        {
+          url: 'https://app.aave.com/',
+          frameId: 7,
+          tab: { url: 'https://app.aave.com/' },
+        },
+        terminalUrl
+      )
+    ).toBe(false);
+    // Top-level terminal.html (frameId 0), popup.html, or another extension ID
+    expect(
+      isTerminalWebsiteSender(
+        {
+          url: 'https://app.aave.com/',
+          frameId: 0,
+          tab: { url: `${terminalUrl}#/dapps/aave` },
+        },
+        terminalUrl
+      )
+    ).toBe(false);
+    expect(
+      isTerminalWebsiteSender(
+        {
+          url: 'https://app.aave.com/',
+          frameId: 2,
+          tab: {
+            url:
+              'chrome-extension://acmacodkjbdgmoleebolmdjonilkdbch/popup.html',
+          },
+        },
+        terminalUrl
+      )
+    ).toBe(false);
+    expect(
+      isTerminalWebsiteSender(
+        {
+          url: 'https://app.aave.com/',
+          frameId: 2,
+          tab: {
+            url:
+              'chrome-extension://otherextensionid/terminal.html#/dapps/aave',
+          },
+        },
+        terminalUrl
+      )
+    ).toBe(false);
+    expect(
+      isTerminalWebsiteSender(
+        {
+          url: `${terminalUrl}#/dapps/aave`,
+          frameId: 2,
+          tab: { url: `${terminalUrl}#/dapps/aave` },
+        },
+        terminalUrl
+      )
+    ).toBe(false);
+  });
+
+  it('blocks disallowed terminalWebsite signing kinds pre-popup, records blocked history, and leaves active approvals intact', () => {
+    const service = new TerminalSigningService(undefined, {
+      ...cloneTerminalAllowlist(),
+      websiteRules: {
+        'https://app.aave.com': {
+          label: 'Aave',
+          allowedKinds: [
+            'eth_sendTransaction',
+            'erc20_approve',
+            'eth_signTypedData_v4',
+          ],
+          allowFastSign: false,
+        },
+      },
+    });
+    const saveDisplayPayload = jest.fn();
+    // Seed an existing active approval to verify pre-popup block does not disturb it.
+    const existing = service.submitRequest({
+      origin: 'https://other.example',
+      scope: 'external',
+      callerSurface: 'browserDapp',
+      chainId: 1,
+      accountRef: address,
+      signerKind: 'software',
+      signingKind: 'personal_sign',
+      payload: { chainId: 1, message: 'Keep me alive' },
+    });
+    expect(existing.status).toBe('awaitingApproval');
+
+    // Aave in Websites Guard Mode forbids personal_sign -> blocked pre-popup.
+    const blocked = enforceTerminalPrePopupGuard(
+      {
+        approvalType: 'SignText',
+        method: 'personal_sign',
+        params: ['Compromised Aave sign-in', address],
+        origin: 'https://app.aave.com',
+        account,
+        chainId: 1,
+        callerSurface: 'terminalWebsite',
+      },
+      { service, saveDisplayPayload }
+    );
+    expect(blocked.blocked).toBe(true);
+    expect(blocked.reason).toBe('websiteKindForbidden');
+    expect(blocked.request).toMatchObject({
+      origin: 'https://app.aave.com',
+      callerSurface: 'terminalWebsite',
+      status: 'blocked',
+      policyDecision: 'deny',
+      allowlistMatch: 'blocked',
+      policyReasons: ['websiteKindForbidden'],
+    });
+    expect(saveDisplayPayload).toHaveBeenCalledWith(
+      blocked.request!.requestId,
+      {
+        kind: 'personal_sign',
+        message: 'Compromised Aave sign-in',
+      }
+    );
+    // Existing approval stays untouched
+    expect(service.getRequest(existing.requestId)?.status).toBe(
+      'awaitingApproval'
+    );
+
+    // Same origin from a normal browser tab is NOT blocked by websiteRules
+    const browserAllowed = enforceTerminalPrePopupGuard(
+      {
+        approvalType: 'SignText',
+        method: 'personal_sign',
+        params: ['Normal tab message', address],
+        origin: 'https://app.aave.com',
+        account,
+        chainId: 1,
+        callerSurface: 'browserDapp',
+      },
+      { service, saveDisplayPayload }
+    );
+    expect(browserAllowed.blocked).toBe(false);
+
+    // Allowed kind on Aave inside Websites passes pre-popup guard (proceeds to manual review)
+    const txAllowed = enforceTerminalPrePopupGuard(
+      {
+        approvalType: 'SignTx',
+        method: 'eth_sendTransaction',
+        params: [
+          {
+            from: address,
+            chainId: '0x1',
+            to: '0x' + '11'.repeat(20),
+            value: '0x0',
+          },
+        ],
+        origin: 'https://app.aave.com',
+        account,
+        chainId: 1,
+        callerSurface: 'terminalWebsite',
+      },
+      { service, saveDisplayPayload }
+    );
+    expect(txAllowed.blocked).toBe(false);
+  });
+
+  it('blocks universal blockedAddresses pre-popup for browserDapp and carries bound terminalWebsite surface across popup handoff', async () => {
+    const blockedAddr = '0x' + 'dd'.repeat(20);
+    const service = new TerminalSigningService(undefined, {
+      ...cloneTerminalAllowlist(),
+      blockedAddresses: [blockedAddr],
+      websiteRules: {
+        'https://app.aave.com': {
+          label: 'Aave',
+          allowedKinds: [
+            'eth_sendTransaction',
+            'erc20_approve',
+            'eth_signTypedData_v4',
+          ],
+          allowFastSign: false,
+        },
+      },
+    });
+    const saveDisplayPayload = jest.fn();
+
+    const blocked = enforceTerminalPrePopupGuard(
+      {
+        approvalType: 'SignTx',
+        method: 'eth_sendTransaction',
+        params: [
+          {
+            from: address,
+            chainId: '0x1',
+            to: blockedAddr,
+            value: '0x0',
+          },
+        ],
+        origin: 'https://random-dapp.example',
+        account,
+        chainId: 1,
+        callerSurface: 'browserDapp',
+      },
+      { service, saveDisplayPayload }
+    );
+    expect(blocked.blocked).toBe(true);
+    expect(blocked.reason).toBe('blockedTarget');
+    expect(blocked.request?.status).toBe('blocked');
+    expect(saveDisplayPayload).toHaveBeenCalledTimes(1);
+
+    // Bound terminalWebsite surface on approvalData flows cleanly through popupHandoffBridge
+    const aaveOrigin = 'https://app.aave.com';
+    const approvalData = {
+      approvalComponent: 'SignTx' as const,
+      origin: aaveOrigin,
+      account,
+      params: {
+        method: 'eth_sendTransaction',
+        data: [
+          {
+            from: address,
+            chainId: '0x1',
+            to: '0x' + '22'.repeat(20),
+            value: '0x0',
+          },
+        ],
+        session: { origin: aaveOrigin, isFromRabby: false },
+      },
+    };
+    bindApprovalCallerSurface(approvalData, 'terminalWebsite');
+    const pendingApproval = notificationService.requestApproval(approvalData);
+    await Promise.resolve();
+    const current = notificationService.getApproval()!;
+    const bridge = createPopupHandoffBridge({
+      service,
+      notificationService,
+      getCurrentAccount: () => account,
+      getSiteChainId: () => 1,
+    });
+    const handoff = bridge.handoffCurrentApproval({
+      approvalId: current.id,
+      approvalComponent: 'SignTx',
+    });
+    expect(handoff).toBeDefined();
+    const claimed = service.claimHandoff(handoff!.handoffId)!;
+    expect(claimed).toMatchObject({
+      origin: aaveOrigin,
+      callerSurface: 'terminalWebsite',
+      allowlistMatch: 'matched',
+      policyDecision: 'review',
+      policyReasons: ['websiteGuardPassed'],
+    });
+    await service.decideApproval(claimed.activeApproval!, 'reject');
+    await expect(pendingApproval).rejects.toBeDefined();
   });
 });

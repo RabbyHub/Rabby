@@ -105,6 +105,7 @@ function setup(
     chainId: 1,
     origin: 'https://example.org',
     scope: 'external',
+    approvalComponent: 'TerminalReview',
     signerKind: 'hardware',
   });
   const { requestId, revision } = request;

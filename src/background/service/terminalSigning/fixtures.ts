@@ -1,3 +1,5 @@
+import { cloneTerminalAllowlist } from './allowlist';
+import type { TerminalAllowlistConfig } from './allowlist';
 import type { TerminalSigningData } from './registry';
 import type {
   TerminalPolicyDecision,
@@ -36,6 +38,25 @@ const router = '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 const verifier = '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
 const unknownAddress = '0xcccccccccccccccccccccccccccccccccccccccc';
 const blocked = '0xdddddddddddddddddddddddddddddddddddddddd';
+export const TERMINAL_FIXTURE_ALLOWLIST: TerminalAllowlistConfig = {
+  ...cloneTerminalAllowlist(),
+  trustedDappOrigins: [external.origin, 'https://app.hyperliquid.xyz'],
+  contractsByChain: {
+    1: {
+      [router]: {
+        label: 'Synthetic router',
+        allowedKinds: ['eth_sendTransaction', 'erc20_approve'],
+        allowFastSign: true,
+      },
+      [verifier]: {
+        label: 'Synthetic verifier',
+        allowedKinds: ['eth_signTypedData_v4'],
+      },
+    },
+  },
+  blockedAddresses: [blocked],
+};
+
 const transaction = {
   chainId: 1,
   to: router,
@@ -64,8 +85,8 @@ export const TERMINAL_SIGNING_FIXTURES: readonly TerminalSigningFixture[] = [
     id: 'matched-transaction',
     label: 'Trusted router transaction',
     category: 'transaction',
-    expectedDecision: 'eligible',
-    expectedRiskLevel: 'low',
+    expectedDecision: 'review',
+    expectedRiskLevel: 'medium',
     input: {
       ...external,
       signingKind: 'eth_sendTransaction',
@@ -76,8 +97,8 @@ export const TERMINAL_SIGNING_FIXTURES: readonly TerminalSigningFixture[] = [
     id: 'matched-approval',
     label: 'Limited router allowance',
     category: 'permission',
-    expectedDecision: 'eligible',
-    expectedRiskLevel: 'low',
+    expectedDecision: 'review',
+    expectedRiskLevel: 'high',
     input: { ...external, signingKind: 'erc20_approve', payload: approval },
   },
   {

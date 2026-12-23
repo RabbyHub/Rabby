@@ -5,9 +5,11 @@ import {
   evaluateSigningPolicy,
   SIGNING_REGISTRY,
   TERMINAL_SIGNING_FIXTURES,
+  TERMINAL_FIXTURE_ALLOWLIST,
   TerminalSigningService,
 } from '@/background/service/terminalSigning';
 import type {
+  TerminalAllowlistConfig,
   TerminalApprovalRef,
   TerminalSigningInput,
 } from '@/background/service/terminalSigning';
@@ -23,10 +25,14 @@ const input: TerminalSigningInput = {
 };
 const session = { locked: false, accountRef: input.accountRef, chainId: 1 };
 
-function setup() {
+function setup(
+  context: Partial<
+    Pick<TerminalSigningInput, 'scope' | 'origin' | 'approvalComponent'>
+  > = {}
+) {
   const execute = jest.fn(async () => 'signed' as const);
   const service = new TerminalSigningService({ execute });
-  const request = service.submitRequest(input);
+  const request = service.submitRequest({ ...input, ...context });
   return { service, execute, request, ref: request.activeApproval! };
 }
 
@@ -78,7 +84,7 @@ describe('terminal signing development harness', () => {
     expect(service.listRequests()).toEqual([]);
   });
 
-  it('lists detached metadata and sends every fixture through the default policy', () => {
+  it('lists detached metadata and evaluates dry runs with the fixture policy', () => {
     const fixtures = service.listTerminalSigningFixtures();
     expect(fixtures).toEqual(
       TERMINAL_SIGNING_FIXTURES.map(({ input: _, ...metadata }) => metadata)
@@ -230,7 +236,10 @@ describe('TerminalSigningService', () => {
   });
 
   it('consumes approval before execution and promotes the queue once', async () => {
-    const { service, ref, execute } = setup();
+    const { service, ref, execute } = setup({
+      scope: 'internal',
+      origin: 'rabby://terminal/trade',
+    });
     const next = service.submitRequest(input);
     expect(next.status).toBe('queued');
     const first = service.decideApproval(ref, 'confirm');
@@ -277,7 +286,7 @@ describe('TerminalSigningService', () => {
         'expired'
       );
 
-      const signing = setup();
+      const signing = setup({ approvalComponent: 'TerminalReview' });
       const pending = signing.service.decideApproval(signing.ref, 'confirm');
       signing.service.onSessionBoundary(nextSession);
       expect(signing.service.getRequest(signing.ref.requestId)?.status).toBe(
@@ -447,13 +456,16 @@ describe('TerminalSigningService', () => {
 
   it('never fabricates a signature on a dry run or an adapter failure', async () => {
     const service = new TerminalSigningService();
-    const ref = service.submitRequest(input).activeApproval!;
+    const ref = service.submitRequest({
+      ...input,
+      approvalComponent: 'TerminalReview',
+    }).activeApproval!;
     await service.decideApproval(ref, 'confirm');
     expect(service.getRequest(ref.requestId)).toMatchObject({
       status: 'unavailable',
       outcomeReason: 'dryRun',
     });
-    const failed = setup();
+    const failed = setup({ approvalComponent: 'TerminalReview' });
     failed.execute.mockRejectedValueOnce(new Error('adapter'));
     await failed.service.decideApproval(failed.ref, 'confirm');
     expect(failed.service.getRequest(failed.ref.requestId)?.status).toBe(
@@ -462,8 +474,237 @@ describe('TerminalSigningService', () => {
   });
 });
 
+describe('Guard Mode', () => {
+  const origin = 'https://app.aave.com';
+  const website = {
+    origin,
+    callerSurface: 'terminalWebsite',
+    scope: 'external',
+  } as const;
+  const site = {
+    label: 'Aave',
+    allowedKinds: [
+      'eth_sendTransaction',
+      'erc20_approve',
+      'eth_signTypedData_v4',
+    ] as const,
+    allowFastSign: false,
+  };
+  const hyperSite = {
+    label: 'Hyperliquid',
+    allowedKinds: ['eth_signTypedData_v4', 'eth_sendTransaction'] as const,
+    allowFastSign: false,
+  };
+  const guardedConfig = (): TerminalAllowlistConfig => ({
+    ...cloneTerminalAllowlist(),
+    websiteRules: {
+      [origin]: { ...site, allowedKinds: [...site.allowedKinds] },
+      'https://app.hyperliquid.xyz': {
+        ...hyperSite,
+        allowedKinds: [...hyperSite.allowedKinds],
+      },
+    },
+  });
+  const guarded = buildFixtureInput('matched-approval', website);
+  const evaluate = (input: TerminalSigningInput, config = guardedConfig()) =>
+    evaluateSigningPolicy(input, config);
+
+  it('ships empty default websiteRules with no synthetic targets or active site blocks', () => {
+    expect(DEFAULT_TERMINAL_ALLOWLIST).toMatchObject({
+      policyVersion: 3,
+      trustedDappOrigins: [],
+      contractsByChain: {},
+      blockedAddresses: [],
+      websiteRules: {},
+    });
+    expect(
+      evaluateSigningPolicy(guarded, DEFAULT_TERMINAL_ALLOWLIST)
+    ).toMatchObject({
+      decision: 'review',
+      allowlistMatch: 'unmatched',
+      reasons: ['unmatchedTarget'],
+    });
+    expect(evaluate(guarded)).toMatchObject({
+      decision: 'review',
+      riskLevel: 'high',
+      reasons: ['websiteGuardPassed'],
+      allowlistMatch: 'matched',
+    });
+    expect(
+      evaluate({ ...guarded, origin: 'https://app.aave.com.example' })
+    ).toMatchObject({
+      decision: 'review',
+      allowlistMatch: 'unmatched',
+      reasons: ['unmatchedTarget'],
+    });
+    expect(
+      evaluate({ ...guarded, origin: 'https://app.hyperliquid.xyz' })
+    ).toMatchObject({
+      decision: 'deny',
+      riskLevel: 'critical',
+      reasons: ['websiteKindForbidden'],
+      allowlistMatch: 'blocked',
+    });
+  });
+
+  it('checks network, then spender and signing kind, before scoped eligibility', () => {
+    const config = cloneTerminalAllowlist();
+    config.websiteRules[origin] = {
+      ...site,
+      allowedChainIds: [1],
+      contractsByChain: TERMINAL_FIXTURE_ALLOWLIST.contractsByChain,
+      allowFastSign: true,
+    };
+    expect(evaluate(guarded, config)).toMatchObject({
+      decision: 'eligible',
+      riskLevel: 'low',
+      reasons: ['websiteAllowlisted'],
+    });
+    expect(
+      evaluate(
+        buildFixtureInput('matched-approval', { ...website, chainId: 10 }),
+        config
+      )
+    ).toMatchObject({
+      decision: 'deny',
+      riskLevel: 'critical',
+      allowlistMatch: 'blocked',
+      reasons: ['websiteChainForbidden'],
+    });
+    for (const input of [
+      buildFixtureInput('unknown-spender', website),
+      buildFixtureInput('matched-approval', {
+        ...website,
+        payload: { spender: '0x' + 'b'.repeat(40) },
+      }),
+      buildFixtureInput('typed-data', {
+        ...website,
+        payload: { verifyingContract: undefined },
+      }),
+    ])
+      expect(evaluate(input, config)).toMatchObject({
+        decision: 'deny',
+        riskLevel: 'critical',
+        allowlistMatch: 'blocked',
+        reasons: ['websiteContractForbidden'],
+      });
+    expect(
+      evaluate(buildFixtureInput('unlimited-approval', website), config)
+        .decision
+    ).toBe('review');
+  });
+
+  it.each(['https://app.hyperliquid.xyz', origin])(
+    'keeps browser requests manual on %s',
+    (siteOrigin) => {
+      const config = cloneTerminalAllowlist();
+      config.websiteRules[siteOrigin] = { ...site, allowFastSign: true };
+      for (const callerSurface of [undefined, 'browserDapp'] as const) {
+        const input = buildFixtureInput('matched-transaction', {
+          origin: siteOrigin,
+          callerSurface,
+        });
+        expect(evaluate(input, TERMINAL_FIXTURE_ALLOWLIST).decision).toBe(
+          'review'
+        );
+        expect(evaluate(input, config)).toMatchObject({
+          decision: 'review',
+          allowlistMatch: 'unmatched',
+        });
+        expect(
+          evaluate(
+            buildFixtureInput('personal-message', {
+              origin: siteOrigin,
+              callerSurface,
+            }),
+            config
+          ).decision
+        ).toBe('review');
+        expect(
+          new TerminalSigningService(undefined, config).submitRequest(input)
+            .callerSurface
+        ).toBe('browserDapp');
+      }
+    }
+  );
+
+  it('keeps grants and delegation high risk and gives blocks precedence', () => {
+    const config = cloneTerminalAllowlist();
+    config.websiteRules[origin] = {
+      ...site,
+      allowFastSign: true,
+      allowedKinds: ['eth_signTypedData_v4', 'eip7702_authorization'],
+    };
+    for (const grant of [
+      buildFixtureInput('approve-agent', website),
+      { ...buildFixtureInput('typed-data', website), action: 'approveAgent' },
+    ]) {
+      expect(evaluate(grant, config)).toMatchObject({
+        decision: 'review',
+        riskLevel: 'high',
+        reasons: ['agentGrant'],
+      });
+    }
+    expect(
+      evaluate(buildFixtureInput('delegation', website), config)
+    ).toMatchObject({
+      decision: 'review',
+      riskLevel: 'high',
+      reasons: ['delegationRisk'],
+      allowlistMatch: 'matched',
+    });
+    config.blockedAddresses = ['0x' + 'a'.repeat(40)];
+    for (const id of ['approve-agent', 'matched-approval', 'delegation'])
+      expect(evaluate(buildFixtureInput(id, website), config)).toMatchObject({
+        decision: 'deny',
+        riskLevel: 'critical',
+        reasons: ['blockedTarget'],
+        allowlistMatch: 'blocked',
+      });
+  });
+
+  it('keeps the synthetic blocklist isolated and binds the caller surface on submission', () => {
+    const service = new TerminalSigningService();
+    const request = service.submitRequest(buildFixtureInput('blocked-target'));
+    expect(request).toMatchObject({
+      callerSurface: 'browserDapp',
+      status: 'awaitingApproval',
+      allowlistMatch: 'unmatched',
+    });
+    expect(service.submitFixture('blocked-target').status).toBe('blocked');
+    expect(() =>
+      service.reviseRequest(request.requestId, {
+        callerSurface: 'terminalWebsite',
+      } as never)
+    ).toThrow();
+    expect(service.getRequest(request.requestId)).toEqual(request);
+    expect(service.getAllowlist()).toEqual(DEFAULT_TERMINAL_ALLOWLIST);
+  });
+
+  it('requires an explicit review even when the website would be eligible', async () => {
+    const config = cloneTerminalAllowlist();
+    config.websiteRules[origin] = { ...site, allowFastSign: true };
+    const service = new TerminalSigningService(undefined, config);
+    const view = service.submitFixture('matched-approval', website);
+    expect(view).toMatchObject({
+      callerSurface: 'terminalWebsite',
+      status: 'awaitingApproval',
+      policyDecision: 'eligible',
+    });
+    expect(await service.decideApproval(view.activeApproval!, 'confirm')).toBe(
+      false
+    );
+    const token = service.beginHandoff(view.requestId, view.activeApproval!)!;
+    const claimed = service.claimHandoff(token.handoffId)!;
+    expect(
+      await service.decideApproval(claimed.activeApproval!, 'confirm')
+    ).toBe(true);
+    expect(service.getRequest(view.requestId)?.outcomeReason).toBe('dryRun');
+  });
+});
+
 describe('Terminal signing registry and policy', () => {
-  const config = DEFAULT_TERMINAL_ALLOWLIST;
+  const config = TERMINAL_FIXTURE_ALLOWLIST;
 
   it('covers every kind with unique fixture IDs', () => {
     const kinds = TERMINAL_SIGNING_FIXTURES.map(
@@ -565,7 +806,7 @@ describe('Terminal signing registry and policy', () => {
   it.each(['software', 'hardware'] as const)(
     'cannot relax agent review for %s',
     (signerKind) => {
-      const allow = cloneTerminalAllowlist();
+      const allow = cloneTerminalAllowlist(config);
       allow.contractsByChain[1]['0x' + 'a'.repeat(40)].allowedKinds = [
         'approve_agent',
         'eip7702_authorization',
@@ -589,9 +830,17 @@ describe('Terminal signing registry and policy', () => {
   it.each(['approveAgent', 'approve_agent'])(
     'retains mandatory review for an explicit %s action',
     (action) => {
-      const request = buildFixtureInput('typed-data');
+      const origin = 'https://app.hyperliquid.xyz';
+      const request = buildFixtureInput('typed-data', {
+        origin,
+        callerSurface: 'terminalWebsite',
+      });
       const allow = cloneTerminalAllowlist();
-      allow.contractsByChain[1]['0x' + 'b'.repeat(40)].allowFastSign = true;
+      allow.websiteRules[origin] = {
+        label: 'Hyperliquid',
+        allowedKinds: ['eth_signTypedData_v4', 'eth_sendTransaction'],
+        allowFastSign: true,
+      };
       expect(evaluateSigningPolicy(request, allow).decision).toBe('eligible');
       expect(
         evaluateSigningPolicy({ ...request, action }, allow)
@@ -617,7 +866,7 @@ describe('Terminal signing registry and policy', () => {
     }
   );
 
-  it('requires an exact origin, chain, kind and spender for eligibility', () => {
+  it('matches legacy contracts by chain, kind and spender and keeps browser review', () => {
     const policy = (request: TerminalSigningInput) =>
       evaluateSigningPolicy(request, config);
     expect(
@@ -751,11 +1000,11 @@ describe('Terminal signing queue under policy and session changes', () => {
       const token = transfer
         ? service.beginHandoff(head.requestId, ref)!
         : undefined;
-      const next = cloneTerminalAllowlist();
+      const next = cloneTerminalAllowlist(TERMINAL_FIXTURE_ALLOWLIST);
       const router = next.contractsByChain[1]['0x' + 'a'.repeat(40)];
-      router.allowFastSign = false;
+      router.allowedKinds = ['personal_sign'];
       service.updateAllowlist(next);
-      router.allowFastSign = true;
+      router.allowedKinds = ['eth_sendTransaction', 'erc20_approve'];
       expect(await service.decideApproval(ref, 'confirm')).toBe(false);
       expect(await service.decideApproval(ref, 'reject')).toBe(false);
       if (token) {
@@ -765,6 +1014,7 @@ describe('Terminal signing queue under policy and session changes', () => {
       const fresh = service.getRequest(head.requestId)!;
       expect(fresh).toMatchObject({
         revision: 2,
+        allowlistMatch: 'unmatched',
         policyVersion: head.policyVersion + 1,
         policyDecision: 'review',
         status: 'awaitingApproval',
@@ -776,8 +1026,8 @@ describe('Terminal signing queue under policy and session changes', () => {
         policyDecision: 'review',
         status: 'queued',
       });
-      expect(service.submitFixture('matched-transaction').policyDecision).toBe(
-        'review'
+      expect(service.submitFixture('matched-transaction').allowlistMatch).toBe(
+        'unmatched'
       );
       expect(
         await service.decideApproval(fresh.activeApproval!, 'reject')
@@ -805,7 +1055,7 @@ describe('Terminal signing queue under policy and session changes', () => {
         .listRequests()
         .map(({ status, policyVersion }) => [status, policyVersion])
     ).toEqual([
-      ['blocked', 1],
+      ['blocked', DEFAULT_TERMINAL_ALLOWLIST.policyVersion],
       ['blocked', 10],
       ['blocked', 10],
       ['awaitingApproval', 10],
@@ -816,7 +1066,10 @@ describe('Terminal signing queue under policy and session changes', () => {
   });
 
   it('retains the execution slot and refreshes only pending requests', async () => {
-    const { service, execute, ref } = setup();
+    const { service, execute, ref } = setup({
+      scope: 'internal',
+      origin: 'rabby://terminal/trade',
+    });
     const pending = service.decideApproval(ref, 'confirm');
     const next = service.submitFixture('matched-transaction');
     service.updateAllowlist(cloneTerminalAllowlist());
@@ -860,7 +1113,7 @@ describe('Terminal signing queue under policy and session changes', () => {
   });
 
   it('resets fixture state and ignores a late execution', async () => {
-    const { service, ref } = setup();
+    const { service, ref } = setup({ approvalComponent: 'TerminalReview' });
     const pending = service.decideApproval(ref, 'confirm');
     service.updateAllowlist({
       ...cloneTerminalAllowlist(),
@@ -869,7 +1122,10 @@ describe('Terminal signing queue under policy and session changes', () => {
     service.resetForTesting();
     expect(service.listRequests()).toEqual([]);
     const fresh = service.submitFixture('matched-transaction');
-    expect(fresh.policyDecision).toBe('eligible');
+    expect(fresh).toMatchObject({
+      policyDecision: 'review',
+      allowlistMatch: 'matched',
+    });
     expect(await pending).toBe(false);
     expect(service.listRequests()).toEqual([fresh]);
   });

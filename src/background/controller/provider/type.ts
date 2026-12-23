@@ -1,5 +1,6 @@
 import { Account } from '@/background/service/preference';
 import type { ApprovalRef } from '@/background/service/notification';
+import type { TerminalCallerSurface } from '@/background/service/terminalSigning/types';
 
 type InternalMethods = keyof typeof import('./internalMethod')['default'];
 
@@ -23,4 +24,6 @@ export type ProviderRequest<
   origin?: string;
   requestedApproval?: boolean;
   sourceFrameId?: number;
+  // In-process surface verified strictly from browser port.sender (never page input).
+  terminalCallerSurface?: TerminalCallerSurface;
 };

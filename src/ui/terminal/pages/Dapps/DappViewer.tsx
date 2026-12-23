@@ -6,6 +6,10 @@ import {
   RcIconGuardCC,
   RcIconSignatureCC,
 } from 'ui/assets/terminal';
+import {
+  WebsiteGuardPolicy,
+  WebsiteSignatureRequests,
+} from '../Security/Signatures/WebsiteSigningPanels';
 import { Dapp, dappHost } from './catalog';
 import { DappLogo } from './DappLogo';
 import { SiteSwitch } from './SiteSwitch';
@@ -115,6 +119,7 @@ const DappDetails = ({
     {}
   );
   const host = dappHost(dapp);
+  const origin = new URL(dapp.embed).origin;
   const tabId = (key: DetailTab) => `${baseId}-tab-${key}`;
   const panelId = (key: DetailTab) => `${baseId}-panel-${key}`;
 
@@ -168,7 +173,7 @@ const DappDetails = ({
   const facts = [
     {
       term: t('page.terminal.dapps.facts.origin'),
-      value: new URL(dapp.embed).origin,
+      value: origin,
     },
     {
       term: t('page.terminal.dapps.facts.isolation'),
@@ -270,6 +275,7 @@ const DappDetails = ({
               </div>
             ))}
           </dl>
+          {tab === 'guard' && <WebsiteGuardPolicy origin={origin} />}
           <a
             href={dapp.home}
             target="_blank"
@@ -305,9 +311,7 @@ const DappDetails = ({
               </div>
             </div>
           </div>
-          <p className="mt-24 mb-0 text-term-body-14 text-term-text-foot">
-            {t('page.terminal.dapps.signaturesPlaceholder')}
-          </p>
+          {tab === 'signatures' && <WebsiteSignatureRequests origin={origin} />}
         </div>
       </div>
     </>

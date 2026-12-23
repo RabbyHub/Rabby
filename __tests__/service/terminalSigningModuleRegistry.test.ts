@@ -61,7 +61,7 @@ describe('terminalSigning moduleRegistry (binary internal allow/deny + 7-dimensi
       riskLevel: 'none',
       reasons: ['moduleAllowed'],
       allowlistMatch: 'matched',
-      policyVersion: 1,
+      policyVersion: DEFAULT_TERMINAL_ALLOWLIST.policyVersion,
       actionTitle: 'Gas Account Login',
     });
 
