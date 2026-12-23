@@ -182,6 +182,8 @@ type Picked = RecordOption & {
  *   picture the user sent is drawn from this page's memory, while it lasts.
  * - Messages are read from the service only once the user has sent one.
  * - What can be sent, and what is refused, is in ./SupportFooter.
+ * - It stands over the page without dimming it, so it is told from the page
+ *   by its own ground, a brand-coloured edge and a shadow.
  * - A sound tells of a message that was accepted and of an answer that came
  *   while it is open, unless the user turned the sounds off (see ./sound).
  */
@@ -618,7 +620,7 @@ export default function SupportPanel({
       role="dialog"
       aria-labelledby={titleId}
       className={cn(
-        'fixed right-(--dock-panel-x) bottom-(--dock-panel-y) z-[60] h-(--dock-panel-h) w-(--dock-panel-w) flex-col overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-1 font-term text-term-title-1',
+        'fixed right-(--dock-panel-x) bottom-(--dock-panel-y) z-[60] h-(--dock-panel-h) w-(--dock-panel-w) flex-col overflow-hidden rounded-[16px] border border-solid border-term-brand-disable bg-term-bg-1 font-term text-term-title-1 shadow-[0_18px_48px_var(--term-mask)]',
         open ? 'flex' : 'hidden'
       )}
       onKeyDown={(event) => {
@@ -627,7 +629,11 @@ export default function SupportPanel({
         else closeSupport();
       }}
     >
-      <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col">
+      {/* One step lighter than the page, as a dialog's ground is. */}
+      <div
+        ref={bodyRef}
+        className="flex min-h-0 flex-1 flex-col bg-term-card-bg-medium"
+      >
         {body}
       </div>
       {/* Over the conversation and inside it: the page stays in use. */}

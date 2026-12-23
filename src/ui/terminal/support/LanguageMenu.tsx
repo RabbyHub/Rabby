@@ -48,7 +48,7 @@ export const LanguageMenu = ({
           id={menuId}
           role="group"
           aria-label={label}
-          className="absolute top-[48px] right-12 z-10 flex max-h-[320px] w-[208px] cursor-default flex-col overflow-y-auto overscroll-contain rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-1 p-6"
+          className="absolute top-[48px] right-12 z-10 flex max-h-[320px] w-[208px] cursor-default flex-col overflow-y-auto overscroll-contain rounded-term-card border border-solid border-term-brand-disable bg-term-bg-1 p-6 shadow-[0_18px_48px_var(--term-mask)]"
         >
           {LANGS.map(({ code, name }) => (
             <button
