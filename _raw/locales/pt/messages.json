@@ -14,7 +14,8 @@
       "explain": {
         "unknown": "Interação com Contratos",
         "approve": "Aprovar {{amount}} {{symbol}} para {{project}}",
-        "cancel": "Cancelou uma transação pendente"
+        "cancel": "Cancelou uma transação pendente",
+        "depositedGas": "Gas depositado"
       },
       "txHistory": {
         "tipInputData": "A transação inclui uma mensagem",
@@ -3852,7 +3853,8 @@
           "badAloPxRejected": "Rejeitado devido ao mau ALO PX",
           "iocCancelRejected": "Rejeitado devido ao cancelamento IOC",
           "perpMarginRejected": "Margem de Perp Rejeitada",
-          "siblingFilledCanceled": "Cancelada porque a ordem associada foi executada"
+          "siblingFilledCanceled": "Cancelada porque a ordem associada foi executada",
+          "partiallyFilledTip": "Ordem parcialmente executada"
         },
         "assets": {
           "columnAsset": "Ativos",
@@ -4906,7 +4908,8 @@
       "unlock": "tem de desbloquear a carteira primeiro",
       "duplicateAccount": "A conta que está tentando importar é duplicada.",
       "invalidPrivateKey": "A chave privada é inválida",
-      "canNotUnlock": "Não é possível desbloquear sem um cofre anterior"
+      "canNotUnlock": "Não é possível desbloquear sem um cofre anterior",
+      "invalidRevokeParams": "Parâmetros de revogação inválidos"
     },
     "transactionWatcher": {
       "submitted": "Transação submetida",

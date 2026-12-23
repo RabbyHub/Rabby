@@ -14,7 +14,8 @@
       "explain": {
         "approve": "Phê duyệt {{amount}} {{symbol}} cho {{project}}",
         "unknown": "Tương tác hợp đồng",
-        "cancel": "Hủy bỏ một giao dịch đang chờ xử lý"
+        "cancel": "Hủy bỏ một giao dịch đang chờ xử lý",
+        "depositedGas": "Đã nạp gas"
       },
       "txHistory": {
         "tipInputData": "Giao dịch bao gồm một tin nhắn",
@@ -3852,7 +3853,8 @@
           "badAloPxRejected": "Bị từ chối do ALO PX xấu",
           "minTradeNtlRejected": "Bị từ chối do min trade NTL",
           "perpMarginRejected": "Đã từ chối ký quỹ Perp",
-          "siblingFilledCanceled": "Đã hủy vì lệnh liên kết đã được khớp"
+          "siblingFilledCanceled": "Đã hủy vì lệnh liên kết đã được khớp",
+          "partiallyFilledTip": "Lệnh đã khớp một phần"
         },
         "assets": {
           "columnAsset": "Tài sản",
@@ -4906,7 +4908,8 @@
       "invalidMnemonic": "Cụm từ khôi phục không hợp lệ, vui lòng kiểm tra!",
       "canNotUnlock": "Không thể mở khóa mà không có kho báu trước đó",
       "generateCacheAliasNames": "[GenerateCacheAliasNames]: cần ít nhất một địa chỉ",
-      "notFoundKeyringByAddress": "Không thể tìm thấy keyring theo địa chỉ"
+      "notFoundKeyringByAddress": "Không thể tìm thấy keyring theo địa chỉ",
+      "invalidRevokeParams": "Tham số thu hồi không hợp lệ"
     },
     "transactionWatcher": {
       "completed": "Giao dịch đã hoàn tất",

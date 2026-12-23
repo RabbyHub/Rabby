@@ -15,7 +15,8 @@
       "explain": {
         "approve": "{{amount}} {{symbol}} für {{project}} genehmigen",
         "unknown": "Smart Contract-Interaktion",
-        "cancel": "Eine ausstehende Transaktion wurde abgebrochen"
+        "cancel": "Eine ausstehende Transaktion wurde abgebrochen",
+        "depositedGas": "Gas eingezahlt"
       },
       "txHistory": {
         "tipInputData": "Die Transaktion enthält eine Nachricht",
@@ -3855,7 +3856,8 @@
           "perpMarginRejected": "Aufgrund der Perp-Margin abgelehnt",
           "minTradeNtlRejected": "Abgelehnt aufgrund des minimalen Handels NTL",
           "reduceOnlyCanceled": "Wegen „Reduce Only“ storniert ",
-          "siblingFilledCanceled": "Storniert, da die verknüpfte Order ausgeführt wurde"
+          "siblingFilledCanceled": "Storniert, da die verknüpfte Order ausgeführt wurde",
+          "partiallyFilledTip": "Order teilweise ausgeführt"
         },
         "assets": {
           "columnAsset": "Vermögen",
@@ -4909,7 +4911,8 @@
       "txPushFailed": "Transaktionsübertragung fehlgeschlagen",
       "unlock": "Sie müssen zuerst die Wallet entsperren",
       "duplicateAccount": "Das Konto, das Sie importieren möchten, ist bereits vorhanden",
-      "canNotUnlock": "Ohne vorhandenen Vault kann die Wallet nicht entsperrt werden"
+      "canNotUnlock": "Ohne vorhandenen Vault kann die Wallet nicht entsperrt werden",
+      "invalidRevokeParams": "Ungültige Widerrufsparameter"
     },
     "transactionWatcher": {
       "submitted": "Transaktion eingereicht",

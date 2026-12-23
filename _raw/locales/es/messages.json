@@ -15,7 +15,8 @@
       "explain": {
         "approve": "Aprobar {{amount}} {{symbol}} para {{project}}",
         "unknown": "Interacción con el contrato",
-        "cancel": "Se canceló una transacción pendiente"
+        "cancel": "Se canceló una transacción pendiente",
+        "depositedGas": "Gas depositado"
       },
       "txHistory": {
         "parseInputDataError": "Error al analizar el mensaje",
@@ -3855,7 +3856,8 @@
           "iocCancelRejected": "Rechazado debido a cancelación de IOC",
           "minTradeNtlRejected": "Rechazada por no alcanzar el valor nocional mínimo (NTL)",
           "reduceOnlyCanceled": "Cancelada por «Solo reducir» ",
-          "siblingFilledCanceled": "Cancelada porque se ejecutó la orden vinculada"
+          "siblingFilledCanceled": "Cancelada porque se ejecutó la orden vinculada",
+          "partiallyFilledTip": "Orden parcialmente ejecutada"
         },
         "assets": {
           "columnAsset": "Activos",
@@ -4909,7 +4911,8 @@
       "txPushFailed": "Fallo al enviar la transacción",
       "unlock": "Primero debes desbloquear la wallet",
       "duplicateAccount": "La cuenta que estás intentando importar ya existe",
-      "canNotUnlock": "No se puede desbloquear sin un almacén de seguridad anterior"
+      "canNotUnlock": "No se puede desbloquear sin un almacén de seguridad anterior",
+      "invalidRevokeParams": "Parámetros de revocación no válidos"
     },
     "transactionWatcher": {
       "submitted": "Transacción enviada",

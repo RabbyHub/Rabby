@@ -15,7 +15,8 @@
       "explain": {
         "approve": "{{project}} için {{amount}} {{symbol}} onayla",
         "unknown": "Sözleşme Etkileşimi",
-        "cancel": "Bekleyen işlem iptal edildi"
+        "cancel": "Bekleyen işlem iptal edildi",
+        "depositedGas": "Gas yatırıldı"
       },
       "txHistory": {
         "parseInputDataError": "Mesajı ayrıştırma başarısız oldu",
@@ -3858,7 +3859,8 @@
           "badAloPxRejected": "Kötü ALO PX nedeniyle reddedildi",
           "perpMarginRejected": "Reddedilen Perp Marjı Reddedildi",
           "minTradeNtlRejected": "Min tic NTL nedeniyle reddedildi",
-          "siblingFilledCanceled": "Bağlantılı emir gerçekleştiği için iptal edildi."
+          "siblingFilledCanceled": "Bağlantılı emir gerçekleştiği için iptal edildi.",
+          "partiallyFilledTip": "Emir kısmen gerçekleşti"
         },
         "assets": {
           "columnAsset": "Varlıklar",
@@ -4912,7 +4914,8 @@
       "txPushFailed": "İşlem gönderme başarısız",
       "unlock": "önce cüzdan kilidini açmalısınız",
       "duplicateAccount": "İçe aktarmaya çalıştığınız hesap zaten var",
-      "canNotUnlock": "Önceki vault olmadan kilit açılamaz"
+      "canNotUnlock": "Önceki vault olmadan kilit açılamaz",
+      "invalidRevokeParams": "Geçersiz iptal parametreleri"
     },
     "transactionWatcher": {
       "submitted": "İşlem gönderildi",
