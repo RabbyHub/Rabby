@@ -13,7 +13,12 @@ import {
 import type { InfiniteData } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { RcIconChevronRightCC, RcIconCloseCC } from 'ui/assets/terminal';
+import {
+  RcIconChevronRightCC,
+  RcIconCloseCC,
+  RcIconSoundOffCC,
+  RcIconSoundOnCC,
+} from 'ui/assets/terminal';
 import { cn } from '@/ui/utils/cn';
 import { ChatBubble, ChatLog, ChatThinking } from '../components/Chat';
 import { AntiPhishingMarkBadge } from '../layout/AntiPhishingMark';
@@ -30,6 +35,7 @@ import type { RecordOption } from './records';
 import { RecordPicker } from './records/RecordPicker';
 import { RecordCard } from './records/RecordSummary';
 import { prefetchRecentRecords } from './records/useRecords';
+import { playSupportSound, setSupportSound, useSupportSound } from './sound';
 import { headForSpot } from './spot';
 import { SupportFooter } from './SupportFooter';
 import type { SupportSubmit } from './SupportFooter';
@@ -176,6 +182,8 @@ type Picked = RecordOption & {
  *   picture the user sent is drawn from this page's memory, while it lasts.
  * - Messages are read from the service only once the user has sent one.
  * - What can be sent, and what is refused, is in ./SupportFooter.
+ * - A sound tells of a message that was accepted and of an answer that came
+ *   while it is open, unless the user turned the sounds off (see ./sound).
  */
 export default function SupportPanel({
   pageId,
@@ -202,16 +210,20 @@ export default function SupportPanel({
   const [asked, setAsked] = useState<SupportQuestion[]>([]);
   // The offered question the last message was, if it was one.
   const [topic, setTopic] = useState<SupportQuestion | null>(null);
+  const soundOn = useSupportSound();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   /** All of the conversation but the sheet a record is picked from. */
   const bodyRef = useRef<HTMLDivElement>(null);
   /** Where the focus goes once that sheet is put away. */
   const afterPickingRef = useRef<HTMLElement | null>(null);
+  /** When this opening began, and the last answer heard in it. */
+  const heardRef = useRef<{ since: number; teamId?: string | null }>();
   const nextIdRef = useRef(0);
   const titleId = useId();
 
   const {
     data,
+    dataUpdatedAt,
     isError,
     hasNextPage,
     isFetchingNextPage,
@@ -259,6 +271,7 @@ export default function SupportPanel({
     try {
       const { message } = await send(item.message);
       update(item.id, { state: 'sent', serverId: message.id });
+      playSupportSound('sent');
     } catch {
       // Never sent again by itself: the message may have arrived even though
       // the answer to it was lost.
@@ -333,6 +346,32 @@ export default function SupportPanel({
   const covered =
     !pending.length && last?.sender === 'team' ? last.covers ?? topic : null;
 
+  // An answer that comes while the conversation is open is heard. What the
+  // first reading after an opening ends with was there before, and is not
+  // news; where no conversation existed yet, every answer is.
+  const answerId = last?.sender === 'team' ? last.id : null;
+  useEffect(() => {
+    if (!open) {
+      heardRef.current = undefined;
+      return;
+    }
+    if (!heardRef.current) {
+      heardRef.current = {
+        since: Date.now(),
+        teamId: deviceId ? undefined : null,
+      };
+    }
+    const heard = heardRef.current;
+    if (heard.teamId === undefined) {
+      if (dataUpdatedAt >= heard.since) heard.teamId = answerId;
+      return;
+    }
+    if (answerId && answerId !== heard.teamId) {
+      heard.teamId = answerId;
+      playSupportSound('received');
+    }
+  }, [open, deviceId, dataUpdatedAt, answerId]);
+
   // There is a sheet to pick from only while there is an account.
   const sheetShown = picking && Boolean(address);
 
@@ -368,6 +407,8 @@ export default function SupportPanel({
     setPicking(false);
   };
 
+  const soundLabel = t(`page.terminal.support.sound.${soundOn ? 'on' : 'off'}`);
+
   const body = (
     <>
       <header
@@ -382,10 +423,23 @@ export default function SupportPanel({
           {t('page.terminal.support.title')}
         </h2>
         <AntiPhishingMarkBadge />
+        <button
+          type="button"
+          aria-label={soundLabel}
+          title={soundLabel}
+          className={cn(iconButtonClassName, 'ml-auto')}
+          onClick={() => setSupportSound(!soundOn)}
+        >
+          {soundOn ? (
+            <RcIconSoundOnCC className="h-18 w-18" />
+          ) : (
+            <RcIconSoundOffCC className="h-18 w-18" />
+          )}
+        </button>
         <LanguageMenu
           open={languagesOpen}
           onToggle={setLanguagesOpen}
-          className={cn(iconButtonClassName, 'ml-auto')}
+          className={iconButtonClassName}
         />
         <button
           type="button"

@@ -22,6 +22,7 @@ import {
 } from './dockPlace';
 import type { DockSize } from './dockPlace';
 import { pageAt, pageIdOf } from './pages';
+import { playSupportSound } from './sound';
 import {
   clearSupportQueries,
   subscribeSupportUpdates,
@@ -55,6 +56,8 @@ const Dock = () => {
   const entryRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
   const lastAddressRef = useRef(address);
+  /** Whether the dot showed, once that is known. */
+  const knownUnreadRef = useRef<boolean>();
 
   const entry = useDrag({
     place: fitPlace(
@@ -81,12 +84,23 @@ const Dock = () => {
   const entryShown = !open && !isSigningRequest(location);
 
   // Asked only once a conversation exists, and only while its entry shows.
-  const { data: hasUnread = false } = useQuery({
+  const { data: unread } = useQuery({
     ...supportUnreadQueryOptions(deviceId),
     enabled: Boolean(deviceId) && entryShown,
     refetchInterval: UNREAD_POLL_MS,
     select: (count) => count > 0,
   });
+  const hasUnread = unread ?? false;
+
+  // A reply that comes while the conversation is closed is heard, as the
+  // dot is seen. One that was already waiting when the page opened is not.
+  useEffect(() => {
+    if (unread === undefined) return;
+    if (unread && knownUnreadRef.current === false) {
+      playSupportSound('received');
+    }
+    knownUnreadRef.current = unread;
+  }, [unread]);
 
   // Not every page has the address switcher, which reads the account too.
   useSyncCurrentAccount();
