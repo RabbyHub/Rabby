@@ -3,6 +3,7 @@ import { clientFeedbackTransport } from '@/ui/terminal/support/clientFeedbackTra
 import {
   DOCK_ENTRY_SIZE,
   fitPlace,
+  panelSize,
   placeByEntry,
 } from '@/ui/terminal/support/dockPlace';
 import {
@@ -74,6 +75,21 @@ test('the dock stays inside the window and opens away from the nearest corner', 
   expect(placeByEntry({ right: 1376, bottom: 836 }, panel, viewport)).toEqual({
     right: 1440 - 20 - panel.width,
     bottom: 900 - 20 - panel.height,
+  });
+
+  // The conversation follows the window's size, between a least and a most,
+  // and never fills a small window.
+  expect(panelSize({ width: 1366, height: 650 })).toEqual({
+    width: 410,
+    height: 560,
+  });
+  expect(panelSize({ width: 2560, height: 1320 })).toEqual({
+    width: 480,
+    height: 760,
+  });
+  expect(panelSize({ width: 420, height: 500 })).toEqual({
+    width: 372,
+    height: 452,
   });
 });
 

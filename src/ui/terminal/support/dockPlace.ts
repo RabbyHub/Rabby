@@ -12,6 +12,22 @@ export const DOCK_ENTRY_SIZE: DockSize = {
 };
 /** The least distance kept from every edge of the window. */
 const EDGE = 8;
+/** The conversation never comes nearer than this to the window's size. */
+const PANEL_MARGIN = 48;
+
+/**
+ * The conversation's size, which follows the window's: 30% of its width
+ * (400 to 480) and 72% of its height (560 to 760). Its foot holds more than
+ * an input, and the messages need the room above it.
+ */
+export const panelSize = ({ width, height }: DockSize): DockSize => {
+  const within = (least: number, value: number, most: number) =>
+    Math.min(Math.max(least, Math.round(value)), most);
+  return {
+    width: Math.min(within(400, width * 0.3, 480), width - PANEL_MARGIN),
+    height: Math.min(within(560, height * 0.72, 760), height - PANEL_MARGIN),
+  };
+};
 /** 24px inside the product panel, which is itself inset by 20px. */
 export const DEFAULT_ENTRY_PLACE: DockPlace = { right: 44, bottom: 44 };
 

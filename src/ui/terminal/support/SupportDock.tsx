@@ -16,6 +16,7 @@ import {
   ENTRY_PLACE_KEY,
   PANEL_PLACE_KEY,
   fitPlace,
+  panelSize,
   placeByEntry,
   useSavedPlace,
 } from './dockPlace';
@@ -38,12 +39,6 @@ const UNREAD_POLL_MS = 60_000;
 const readViewport = (): DockSize => ({
   width: window.innerWidth,
   height: window.innerHeight,
-});
-
-/** The conversation: 400 wide, 60% of the window high (480 to 720). */
-const panelSize = ({ width, height }: DockSize): DockSize => ({
-  width: Math.min(400, width - 48),
-  height: Math.min(Math.max(480, Math.min(height * 0.6, 720)), height - 48),
 });
 
 const Dock = () => {
