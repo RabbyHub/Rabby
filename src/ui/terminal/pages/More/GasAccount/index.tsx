@@ -24,6 +24,7 @@ import { GasAccountHistoryRefreshIdProvider } from '@/ui/views/GasAccount/hooks/
 import { AccountSwitcher } from './AccountSwitcher';
 import { ValuePlaceholder } from '../../../components/ValuePlaceholder';
 import { AskHint } from '../../../feedback/AskHint';
+import { useSpot } from '../../../support/spot';
 import { Records, PendingRecords } from './Records';
 import { Deposit, DepositForm } from './Deposit';
 import { Withdraw } from './Withdraw';
@@ -138,6 +139,11 @@ function Workspace({
   const wallet = useWallet();
   const [withdrawSession, setWithdrawSession] = useState<{ sig?: string }>();
   const withdrawing = !!withdrawSession && withdrawSession.sig === sig;
+  // An answer in the conversation with the team can lead to the withdrawal
+  // form. Without a login there is nothing to withdraw: the page is shown.
+  useSpot('more/gas-account#withdraw', () => {
+    if (sig) setWithdrawSession({ sig });
+  });
   const { refresh } = useGasAccountRefresh();
   const { refreshHistory } = useGasAccountHistoryRefresh();
   const { value } = useGasAccountInfo({ enabled: !!sig });

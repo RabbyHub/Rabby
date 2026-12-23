@@ -1,4 +1,4 @@
-import { linkedPage } from '../support/pages';
+import { linkedPage, linkedPlace } from '../support/pages';
 import type { SupportQuestion } from '../support/questions';
 import type { SupportRecord } from '../support/records';
 import type { SupportMessage } from '../support/supportTransport';
@@ -6,11 +6,17 @@ import { say } from './shared';
 import type { Text } from './shared';
 
 type Answer = Text & {
-  /** The pages it is done on. A page that is not built is said to be so. */
+  /**
+   * The pages it is done on, or the spots inside them. A page that is not
+   * built is said to be so.
+   */
   pages?: string[];
 };
 
 const GAS_ACCOUNT = ['more/gas-account'];
+const WITHDRAW = ['more/gas-account#withdraw'];
+const PENDING = ['assets#pending'];
+const RECEIVE = ['assets#receive'];
 const CONNECTED = ['more/connected-sites'];
 const SIGNATURES = ['security/signatures'];
 const APPROVALS = ['security/approvals'];
@@ -174,26 +180,28 @@ const ANSWERS: Record<SupportQuestion, Answer> = {
       'The limit or the balance may have just changed, or the network failed. Check the records for a new withdrawal before you try again.',
     zh:
       '可能是额度或余额刚有变化，也可能是网络问题。先看记录里有没有新的提现，再决定要不要重试。',
-    pages: GAS_ACCOUNT,
+    pages: WITHDRAW,
   },
   gasWithdrawLimit: {
     en:
       'For risk control, how much you can withdraw to a network depends on how much you deposited from it. A network you never deposited from may not be available.',
     zh:
       '出于风控，每条链能提多少，取决于你从这条链充值过多少。没充值过的网络可能选不了。',
-    pages: GAS_ACCOUNT,
+    pages: WITHDRAW,
   },
   gasVaultShort: {
     en:
       'The funds set aside for withdrawals on this network are short for now. Your balance is not affected. Choose another network or try later.',
     zh:
       '这条链上用来付提现的资金暂时不够，你的余额没有变少。换一条链，或者过一会儿再试。',
+    pages: WITHDRAW,
   },
   gasTooLow: {
     en:
       'The network fee is taken from the amount you withdraw, and it is not enough to cover it. Choose a network with a lower fee, or withdraw more later.',
     zh:
       '提现要从金额里扣网络费，现在的金额不够扣。换一条网络费更低的链，或者等余额多一些再提。',
+    pages: WITHDRAW,
   },
   signaturesNotLoaded: {
     en:
@@ -245,12 +253,14 @@ const ANSWERS: Record<SupportQuestion, Answer> = {
       'It can receive, but this wallet has no key for a watch-only address and cannot move what arrives. Use it only if you hold its key elsewhere.',
     zh:
       '能收，但观察地址在这个钱包里没有私钥，收到的资产动不了。只有确定私钥在你手里时，才用它收款。',
+    pages: RECEIVE,
   },
   safeReceive: {
     en:
       'A Safe is a contract and exists only on the networks it was deployed to. Receive only on the networks listed: what is sent elsewhere may be out of reach.',
     zh:
       'Safe 地址是合约，只在部署过的链上存在。请只在列出的链上收款，转到别的链可能取不出来。',
+    pages: RECEIVE,
   },
   unknownHint: {
     en:
@@ -268,12 +278,14 @@ const ANSWERS: Record<SupportQuestion, Answer> = {
       'It was sent and is waiting for the network, usually because its gas is low or the network is busy. It also waits for any earlier transaction of this address on the same network.',
     zh:
       '交易已经发出，在等网络确认，通常是 Gas 给低了或网络拥堵。同一地址在这条链上有更早的交易没确认时，它也会跟着等。',
+    pages: PENDING,
   },
   txSpeedUp: {
     en:
       'Yes, in the transaction history of the Rabby extension. Speeding up sends it again with more gas. Cancelling replaces it with an empty transaction, costs gas too, and does nothing if the first one is confirmed before it.',
     zh:
       '可以，在 Rabby 插件的交易记录里操作。加速是用更高的 Gas 重发；取消是用一笔空交易顶替它，也要付 Gas，如果原交易先确认，取消就不生效。',
+    pages: PENDING,
   },
   txFailed: {
     en:
@@ -381,7 +393,7 @@ const replyWith = (
   language: string,
   record?: SupportRecord
 ): SupportReply => {
-  const missing = pages?.some((id) => !linkedPage(id));
+  const missing = pages?.some((id) => !linkedPlace(id));
   return {
     content: [
       record && [record.title, record.chain].filter(Boolean).join(' · '),

@@ -5,7 +5,7 @@ import {
   fitPlace,
   placeByEntry,
 } from '@/ui/terminal/support/dockPlace';
-import { linkedPage } from '@/ui/terminal/support/pages';
+import { linkedPage, linkedPlace } from '@/ui/terminal/support/pages';
 import { matchQuestions } from '@/ui/terminal/support/questionMatch';
 import {
   followUp,
@@ -147,10 +147,20 @@ test('a typed text brings up the questions it is heading for', () => {
   ).toBeUndefined();
 });
 
-test('an answer leads only to pages of the terminal that are built', () => {
+test('an answer leads only to pages of the terminal that are built, and to the listed spots in them', () => {
   expect(linkedPage('more/language')?.path).toBe('/more/language');
   expect(linkedPage('https://example.com')).toBeUndefined();
   expect(linkedPage('nowhere')).toBeUndefined();
+
+  expect(linkedPlace('more/language')?.path).toBe('/more/language');
+  expect(linkedPlace('assets#pending')).toMatchObject({
+    path: '/assets',
+    spot: 'assets#pending',
+    modal: true,
+  });
+  expect(linkedPlace('assets#send')).toBeUndefined();
+  expect(linkedPlace('assets#')).toBeUndefined();
+  expect(linkedPlace('nowhere#pending')).toBeUndefined();
 });
 
 test('recent transactions are asked for until two days are covered', async () => {

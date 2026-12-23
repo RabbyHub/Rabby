@@ -17,12 +17,13 @@ import {
   wordClassName,
 } from './classNames';
 import { LanguageMenu } from './LanguageMenu';
-import { linkedPage } from './pages';
+import { linkedPlace } from './pages';
 import { recordQuestions } from './questions';
 import type { SupportQuestion } from './questions';
 import type { RecordOption } from './records';
 import { RecordPicker } from './records/RecordPicker';
 import { RecordCard } from './records/RecordSummary';
+import { headForSpot } from './spot';
 import { SupportFooter } from './SupportFooter';
 import type { SupportSubmit } from './SupportFooter';
 import {
@@ -110,20 +111,29 @@ const AskCard = ({
   );
 };
 
-/** The pages an answer leads to. The conversation stays open on the way. */
+/**
+ * The pages an answer leads to, and the spots inside them. The conversation
+ * stays open on the way, except where the spot opens over the whole window:
+ * the conversation would be out of reach behind it, so it closes, and keeps
+ * what it holds.
+ */
 const PageLinks = ({ pages }: { pages: string[] }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const links = pages.flatMap((id) => linkedPage(id) ?? []);
+  const links = pages.flatMap((id) => linkedPlace(id) ?? []);
   if (!links.length) return null;
   return (
     <span className="mt-8 flex flex-wrap gap-8">
-      {links.map(({ path, labelKey }) => (
+      {links.map(({ id, path, labelKey, spot, modal }) => (
         <button
-          key={path}
+          key={id}
           type="button"
           className="flex cursor-pointer items-center gap-4 rounded-term-element border-0 bg-term-brand-2 py-6 pr-6 pl-10 text-left font-term text-term-caption-1 font-medium text-term-title-1 outline-none hover:bg-term-brand-disable focus-visible:outline-2 focus-visible:outline-term-brand-default"
-          onClick={() => navigate(path)}
+          onClick={() => {
+            if (spot) headForSpot(spot);
+            if (modal) closeSupport();
+            navigate(path);
+          }}
         >
           {t('page.terminal.support.goTo', { page: t(labelKey) })}
           <RcIconChevronRightCC className="h-14 w-14 shrink-0" />
