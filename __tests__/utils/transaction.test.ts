@@ -31,7 +31,10 @@ jest.mock('consts', () => ({
   MINIMUM_GAS_LIMIT: 21000,
   SAFE_GAS_LIMIT_BUFFER: 0,
   SAFE_GAS_LIMIT_RATIO: 1,
+  INTERNAL_REQUEST_ORIGIN: 'chrome-extension://rabby',
 }));
+
+const INTERNAL_ORIGIN = 'chrome-extension://rabby';
 
 describe('shouldUpdateNonce', () => {
   const tx = { from: '0xfrom', to: '0xto' } as any;
@@ -161,40 +164,92 @@ describe('checkGasAndNonce tempo fee token', () => {
 });
 
 describe('getPendingTxs', () => {
-  test('returns same-chain pending txs sorted by nonce for pre-exec', async () => {
-    const pending = (chainId: number, nonce: number) => ({
-      chainId,
-      nonce,
-      createdAt: nonce * 1000,
-      txs: [
-        {
-          rawTx: {
-            from: '0xfrom',
-            to: `0xto${nonce}`,
-            chainId,
-            data: `0x${nonce}`,
-            nonce: `0x${nonce}`,
-            value: '0x0',
-            gasPrice: `0x${nonce}`,
-            gas: '0x5208',
-          },
-        },
-      ],
-    });
-    const wallet = {
-      getTransactionHistory: jest.fn().mockResolvedValue({
-        pendings: [pending(1, 3), pending(1, 1), pending(2, 2), pending(1, 2)],
-      }),
-    };
-
-    const txs = await getPendingTxs({
-      recommendNonce: '0x4',
-      wallet: wallet as any,
+  const rawTx = (chainId: number, nonce: number, gasPrice: number) => ({
+    from: '0xfrom',
+    to: `0xto${nonce}`,
+    chainId,
+    data: `0x${nonce}`,
+    nonce: `0x${nonce}`,
+    value: '0x0',
+    gasPrice: `0x${gasPrice.toString(16)}`,
+    gas: '0x5208',
+  });
+  const pending = (
+    chainId: number,
+    nonce: number,
+    {
+      origin = INTERNAL_ORIGIN,
+      ga,
+      gasPrices = [nonce],
+    }: {
+      origin?: string;
+      ga?: Record<string, unknown>;
+      gasPrices?: number[];
+    } = {}
+  ) => ({
+    chainId,
+    nonce,
+    createdAt: nonce * 1000,
+    $ctx: ga ? { ga } : undefined,
+    txs: gasPrices.map((gasPrice) => ({
+      rawTx: rawTx(chainId, nonce, gasPrice),
+      site: { origin },
+    })),
+  });
+  const walletWith = (pendings: any[]) => ({
+    getTransactionHistory: jest.fn().mockResolvedValue({ pendings }),
+  });
+  const run = (wallet: any, scope: any) =>
+    getPendingTxs({
+      recommendNonce: '0x9',
+      wallet,
       address: '0xfrom',
       chainId: 1,
+      scope,
     });
 
+  test("returns every same-chain pending tx sorted by nonce for 'all'", async () => {
+    const wallet = walletWith([
+      pending(1, 3, { origin: 'https://dapp.example' }),
+      pending(1, 1),
+      pending(2, 2),
+      pending(1, 2, { ga: { source: 'sendToken' } }),
+    ]);
+
+    const txs = await run(wallet, 'all');
+
     expect(txs.map((tx) => tx.nonce)).toEqual(['0x1', '0x2', '0x3']);
+  });
+
+  test('returns nothing without a scope and skips reading history', async () => {
+    const wallet = walletWith([pending(1, 1, { ga: { source: 'swap' } })]);
+
+    expect(await run(wallet, null)).toEqual([]);
+    expect(wallet.getTransactionHistory).not.toHaveBeenCalled();
+  });
+
+  test('keeps only internal pending txs of the same feature', async () => {
+    const wallet = walletWith([
+      pending(1, 1, { ga: { source: 'approvalAndSwap|tokenApproval' } }),
+      pending(1, 2, { ga: { source: 'sendToken' } }),
+      // a dapp cannot claim a feature through its own $ctx
+      pending(1, 3, { origin: 'https://dapp.example', ga: { source: 'swap' } }),
+      pending(1, 4, { ga: { category: 'Swap', source: 'swap' } }),
+      pending(1, 5),
+    ]);
+
+    const txs = await run(wallet, 'swap');
+
+    expect(txs.map((tx) => tx.nonce)).toEqual(['0x1', '0x4']);
+  });
+
+  test('replays only the max-gas tx of each nonce', async () => {
+    const wallet = walletWith([pending(1, 1, { gasPrices: [5, 20, 10] })]);
+
+    const txs = await run(wallet, 'all');
+
+    expect(txs).toHaveLength(1);
+    expect(txs[0].gasPrice).toBe('0x14');
   });
 });
 

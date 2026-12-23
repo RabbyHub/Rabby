@@ -21,7 +21,7 @@ import { TokenWithChain } from '@/ui/component';
 import { getTokenSymbol } from '@/ui/utils/token';
 import { Virtuoso } from 'react-virtuoso';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { PerpsBlueBorderedButton } from '../components/BlueBorderedButton';
 import { useThemeMode } from '@/ui/hooks/usePreference';
 
@@ -50,7 +50,7 @@ export const TokenSelectPopup: React.FC<TokenSelectPopupProps> = ({
 }) => {
   const { t } = useTranslation();
   const { isDarkTheme } = useThemeMode();
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   const [clickLoading, setClickLoading] = React.useState(false);
   const isWithdrawMode = mode === 'withdraw';
@@ -162,7 +162,7 @@ export const TokenSelectPopup: React.FC<TokenSelectPopupProps> = ({
                       type="primary"
                       onClick={async () => {
                         await changeAccount();
-                        history.push(
+                        navigate(
                           `/dex-swap?rbisource=perps&payTokenId=${token.id}&chain=${token.chain}&receiveTokenId=${ARB_USDC_TOKEN_ID}`
                         );
                         modal.destroy();
@@ -228,7 +228,7 @@ export const TokenSelectPopup: React.FC<TokenSelectPopupProps> = ({
                       type="primary"
                       onClick={async () => {
                         await changeAccount();
-                        history.push(
+                        navigate(
                           `/bridge?fromTokenId=${token.id}&fromChainServerId=${token.chain}&toTokenId=${ARB_USDC_TOKEN_ID}&toChainServerId=${ARB_USDC_TOKEN_SERVER_CHAIN}`
                         );
                         modal.destroy();

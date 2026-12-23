@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router';
 import React from 'react';
 import { ReactComponent as RcIconHelp } from 'ui/assets/tokenDetail/IconHelp.svg';
 import { ReactComponent as IconCopy } from 'ui/assets/tokenDetail/IconCopy.svg';
@@ -29,7 +30,6 @@ import { TokenDetailPopup } from '.';
 import { Skeleton, Tooltip } from 'antd';
 import { copyAddress } from '@/ui/utils/clipboard';
 import { usePopupContainer } from '@/ui/hooks/usePopupContainer';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
 const isDesktop = getUiType().isDesktop;
@@ -280,7 +280,8 @@ const ListSiteAndCex = ({
     | undefined;
 }) => {
   const { getContainer: fromModalContainer } = usePopupContainer();
-  const { action } = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const action = searchParams.get('action');
   const isInDesktopActionModal =
     isDesktop &&
     (action === 'send' || action === 'swap' || action === 'bridge');

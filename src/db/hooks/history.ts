@@ -50,20 +50,8 @@ export const useSyncDbHistory = (options: { account?: Account | null }) => {
 const PAGE_COUNT = 20;
 const DB_PAGE_COUNT = 50;
 
-export const useQueryDbHistory = (options: {
-  account?: Account | null;
-  isFilterScam?: boolean;
-  serverChainId?: string;
-}) => {
-  const { account, isFilterScam, serverChainId } = options;
+const useTrustedSigners = (enabled: boolean) => {
   const wallet = useWallet();
-
-  const { loading: isSyncing } = useSyncDbHistory({ account });
-
-  const isSupportAccount = useMemo(() => isSupportDBAccount(account), [
-    account,
-  ]);
-
   // Small txs from the whitelist or the user's own addresses are not spam.
   const whitelist = useWhitelistStore((state) => state.whitelists);
   const { data: myAddresses } = useRequest(
@@ -73,53 +61,98 @@ export const useQueryDbHistory = (options: {
         .filter((item) => filterMyAccounts(item).isMyImported)
         .map((item) => item.address);
     },
-    { ready: !!isFilterScam }
+    { ready: enabled }
   );
-  const trustedSigners = useMemo(
+  return useMemo(
     () =>
       new Set(
         [...whitelist, ...(myAddresses || [])].map((item) => item.toLowerCase())
       ),
     [whitelist, myAddresses]
   );
+};
 
+const useLocalHistory = ({
+  address,
+  isFilterScam,
+  trustedSigners,
+  serverChainId,
+  tokenId,
+  pageSize = DB_PAGE_COUNT,
+}: {
+  address?: string;
+  isFilterScam?: boolean;
+  trustedSigners: ReadonlySet<string>;
+  serverChainId?: string;
+  tokenId?: string;
+  pageSize?: number;
+}) => {
   // Keyed so a new account or filter starts again from the first page
   // without an effect.
   const dbQueryKey = [
-    account?.address?.toLowerCase() || '',
+    address?.toLowerCase() || '',
     isFilterScam ? 'noScam' : '',
     serverChainId || '',
+    tokenId?.toLowerCase() || '',
   ].join(':');
   const [dbLimitState, setDbLimitState] = useState({
     key: dbQueryKey,
-    limit: DB_PAGE_COUNT,
+    limit: pageSize,
   });
   const dbLimit =
-    dbLimitState.key === dbQueryKey ? dbLimitState.limit : DB_PAGE_COUNT;
+    dbLimitState.key === dbQueryKey ? dbLimitState.limit : pageSize;
 
-  const dbHistory = useLiveQuery(() => {
-    if (!account?.address || !isSupportAccount) {
-      return [];
-    }
-    return historyDbService.queryRecent({
-      address: account.address,
-      isFilterScam,
-      trustedSigners,
-      serverChainId,
-      limit: dbLimit,
-    });
+  const page = useLiveQuery(async () => {
+    const rows = address
+      ? await historyDbService.queryRecent({
+          address,
+          isFilterScam,
+          trustedSigners,
+          serverChainId,
+          tokenId,
+          limit: dbLimit,
+        })
+      : [];
+    return { key: dbQueryKey, rows };
   }, [
-    isSupportAccount,
-    account?.address,
+    dbQueryKey,
+    address,
     isFilterScam,
     trustedSigners,
     serverChainId,
+    tokenId,
     dbLimit,
   ]);
 
-  const loadMoreDbHistory = useCallback(() => {
-    setDbLimitState({ key: dbQueryKey, limit: dbLimit + DB_PAGE_COUNT });
-  }, [dbQueryKey, dbLimit]);
+  // Dexie keeps the previous result while subscribing to a new query.
+  const rows = page?.key === dbQueryKey ? page.rows : undefined;
+  const count = rows?.length ?? 0;
+  const loadMore = useCallback(() => {
+    // queryRecent includes all transactions in the last second of a page.
+    if (count >= dbLimit) {
+      setDbLimitState({ key: dbQueryKey, limit: count + pageSize });
+    }
+  }, [dbQueryKey, dbLimit, count, pageSize]);
+
+  return { rows, loadMore, noMore: count < dbLimit };
+};
+
+export const useQueryDbHistory = (options: {
+  account?: Account | null;
+  isFilterScam?: boolean;
+  serverChainId?: string;
+}) => {
+  const { account, isFilterScam, serverChainId } = options;
+  const wallet = useWallet();
+  const { loading: isSyncing } = useSyncDbHistory({ account });
+  const isSupportAccount = isSupportDBAccount(account);
+  const trustedSigners = useTrustedSigners(!!isFilterScam);
+  const local = useLocalHistory({
+    address: isSupportAccount ? account?.address : undefined,
+    isFilterScam,
+    trustedSigners,
+    serverChainId,
+  });
 
   const apiQueryKey = [
     account?.address?.toLowerCase() || '',
@@ -188,17 +221,49 @@ export const useQueryDbHistory = (options: {
     });
   }, [apiHistory, apiQueryKey, isFilterScam, trustedSigners, serverChainId]);
 
-  const result = useMemo(() => {
-    if (isSupportAccount) {
-      return dbHistory || [];
-    }
-    return list;
-  }, [dbHistory, list, isSupportAccount]);
+  const data = useHistoryWithGasDeposits(
+    account?.address,
+    isSupportAccount ? local.rows : list
+  );
+  return {
+    data,
+    loading: !isSupportAccount
+      ? isLoadingApiHistory
+      : isSyncing || local.rows === undefined,
+    loadingMore: !isSupportAccount && loadingMore,
+    loadMore: isSupportAccount ? local.loadMore : loadMore,
+    noMore: isSupportAccount ? local.noMore : noMore,
+  };
+};
 
+// Token details only read what the wallet has already synced, even for
+// accounts where the main history view would fall back to the API.
+export const useLocalTokenHistory = (
+  address: string | undefined,
+  token: { chain: string; id: string }
+) => {
+  const trustedSigners = useTrustedSigners(true);
+  const { rows, loadMore, noMore } = useLocalHistory({
+    address: token.chain && token.id ? address : undefined,
+    serverChainId: token.chain,
+    tokenId: token.id,
+    isFilterScam: true,
+    trustedSigners,
+    pageSize: 10,
+  });
+  const data = useHistoryWithGasDeposits(address, rows);
+  return { data, loading: rows === undefined, loadMore, noMore };
+};
+
+function useHistoryWithGasDeposits(
+  address: string | undefined,
+  result?: TxHistoryItemRow[]
+) {
+  const wallet = useWallet();
   // A new gas deposit tx is in the local tx store before it reaches history,
   // and lands at the top once it does, so refetching when the newest item
   // changes is enough.
-  const newestKey = result[0] ? `${result[0].chain}:${result[0].id}` : '';
+  const newestKey = result?.[0] ? `${result[0].chain}:${result[0].id}` : '';
   const { data: gasDepositTxKeys } = useRequest(
     () =>
       wallet
@@ -206,29 +271,18 @@ export const useQueryDbHistory = (options: {
         .then((keys) => new Set(keys))
         .catch(() => new Set<string>()),
     {
-      refreshDeps: [account?.address, newestKey],
+      ready: !!newestKey,
+      refreshDeps: [address, newestKey],
     }
   );
 
-  const enrichedResult = useMemo<TxHistoryItemWithGasDeposit[]>(
+  return useMemo<TxHistoryItemWithGasDeposit[]>(
     () =>
       markGasDepositTxs(
-        result,
+        result ?? [],
         gasDepositTxKeys,
         (serverId) => findChain({ serverId })?.id
       ),
     [gasDepositTxKeys, result]
   );
-
-  return {
-    data: enrichedResult,
-    loading: !isSupportAccount
-      ? isLoadingApiHistory
-      : isSyncing || dbHistory === undefined,
-    loadingMore: !isSupportAccount && loadingMore,
-    loadMore: isSupportAccount ? loadMoreDbHistory : loadMore,
-    noMore: isSupportAccount
-      ? !dbHistory || dbHistory.length < dbLimit
-      : noMore,
-  };
-};
+}

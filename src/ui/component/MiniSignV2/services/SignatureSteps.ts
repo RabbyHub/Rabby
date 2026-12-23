@@ -71,6 +71,7 @@ import {
   toTempoCallsTx,
   TxWithTempoExtras,
 } from '@/utils/tempo';
+import { resolveInternalPendingScope } from '@/utils/preExecScope';
 
 const pickTempoTxFields = (tx: TxWithTempoExtras<Tx>) => ({
   type: tx.type,
@@ -540,6 +541,12 @@ export class SignatureSteps {
     } = params;
     const chainId = txs[0].chainId;
     const chain = findChain({ id: chainId })!;
+    // The local txs the batch's nonce and pre-exec pending list follow.
+    const pendingTxScope = resolveInternalPendingScope({
+      ga: config?.ga,
+      isSpeedUp: (txs[0] as any)?.isSpeedUp,
+      isCancel: (txs[0] as any)?.isCancel,
+    });
     const customGasPrice = computeCustomGasPrice({
       txs,
       flags: gasSelection?.flags,
@@ -581,6 +588,7 @@ export class SignatureSteps {
       wallet.getRecommendNonce({
         from: account.address,
         chainId: chain.id,
+        scope: pendingTxScope,
       }),
     ]);
 
@@ -636,11 +644,14 @@ export class SignatureSteps {
       }) as Tx;
     });
 
+    // Pending txs before the batch's first nonce simulate ahead of it; with a
+    // preset nonce that is the caller's nonce, not the recommended one.
     const pending_tx_list_promise = getPendingTxs({
-      recommendNonce: baseRecommendNonce,
+      recommendNonce: tempTxs[0]?.nonce || baseRecommendNonce,
       wallet,
       address: account.address,
       chainId: txs[0].chainId,
+      scope: pendingTxScope,
     });
 
     const preExecProcess = async (index: number) => {
@@ -1081,6 +1092,9 @@ export class SignatureSteps {
 
     try {
       const txHashes: { txHash: string }[] = [];
+      // The first tx sent again in this retry takes the retry nonce and the
+      // ones after it follow in order, so no two share a nonce.
+      let firstRetryIndex: number | null = null;
       for (; i < txsCalc.length; i++) {
         if (shouldPause?.(i, txHashes.length)) {
           return {
@@ -1095,12 +1109,19 @@ export class SignatureSteps {
         let tx = txsCalc[i].tx;
         if (isRetry) {
           tx = retryTxs[i];
+          if (firstRetryIndex === null) {
+            firstRetryIndex = i;
+          }
 
           const retryType = await getRetryTxType();
           switch (retryType) {
             case 'nonce': {
               const recommendNonce = await getRetryTxRecommendNonce();
-              tx.nonce = recommendNonce;
+              tx.nonce = intToHex(
+                new BigNumber(recommendNonce)
+                  .plus(i - firstRetryIndex)
+                  .toNumber()
+              );
               break;
             }
 
@@ -1165,6 +1186,11 @@ export class SignatureSteps {
             from: tx.from,
             chainId: tx.chainId,
             nonce: tx.nonce,
+            scope: resolveInternalPendingScope({
+              ga: options?.ga,
+              isSpeedUp: (tx as any)?.isSpeedUp,
+              isCancel: (tx as any)?.isCancel,
+            }),
           });
         } catch (error) {
           console.error(

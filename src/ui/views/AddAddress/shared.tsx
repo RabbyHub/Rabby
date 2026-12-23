@@ -7,7 +7,7 @@ import {
 } from 'consts';
 import _ from 'lodash';
 import React from 'react';
-import { useHistory } from 'react-router-dom';
+import { NavigateFunction, useNavigate } from 'react-router';
 import { openInternalPageInTab } from 'ui/utils/webapi';
 import { useWallet } from '@/ui/utils';
 import { UI_TYPE } from '@/constant/ui';
@@ -48,20 +48,19 @@ export const useAddAddressWalletOptions = ({
   // Forwarded into brandWallets' manual click handlers so a bound approvalId survives a manual pick, not just the auto redirect.
   params?: Pick<WalletRouteParams, 'approvalId'>;
 } = {}) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
 
   const handleRouter = React.useCallback(
-    async (action: (h: typeof history) => void) =>
+    async (action: (h: NavigateFunction) => void) =>
       (await wallet.isBooted())
-        ? action(history)
-        : history.push({
-            pathname: '/password',
+        ? action(navigate)
+        : navigate('/password', {
             state: {
-              handle: (h: typeof history) => action(h),
+              handle: (h: NavigateFunction) => action(h),
             },
           }),
-    [history, wallet]
+    [navigate, wallet]
   );
 
   const connectRouter = React.useCallback(
@@ -69,8 +68,8 @@ export const useAddAddressWalletOptions = ({
       item: ValueOf<typeof WALLET_BRAND_CONTENT>,
       params?: Partial<WalletRouteParams>
     ) =>
-      handleRouter((currentHistory) => {
-        // Single place that forwards `params` into history.push/onNavigate, so no
+      handleRouter((currentNavigate) => {
+        // Single place that forwards `params` into navigate/onNavigate, so no
         // branch can silently drop it building its own payload (desktop's own
         // AddAddressModal still doesn't read this state for Cobo Argus/Gnosis/Coinbase — separate gap).
         const go = (
@@ -82,7 +81,7 @@ export const useAddAddressWalletOptions = ({
           if (isDesktop) {
             onNavigate?.(type, state);
           } else {
-            currentHistory.push({ pathname, state });
+            currentNavigate(pathname, { state });
           }
         };
 

@@ -28,7 +28,7 @@ import {
   DEFAULT_PRICE_IMPACT,
 } from './constant';
 import { useBatchSwapTask } from './hooks/useBatchSwapTask';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { reportWebPageView } from '@/ui/utils/ga-event';
 
 const DesktopSmallSwapContent: React.FC = () => {

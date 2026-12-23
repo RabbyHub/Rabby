@@ -5,7 +5,7 @@ import { Button, message, Modal, Switch } from 'antd';
 import { useMemoizedFn } from 'ahooks';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { CUSTOM_RPC_ENABLED, LANGS, ThemeModes } from 'consts';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import IconTwitterHover from 'ui/assets/twitter-hover.svg';
@@ -102,7 +102,7 @@ export const useSettingGroups = ({
   onCheckUpdate: () => void;
 }): SettingGroup[] => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   const dispatch = useRabbyDispatch();
   const biometric = useBiometricUnlock();
@@ -182,18 +182,18 @@ export const useSettingGroups = ({
         ),
         onClick: async () => {
           await wallet.lockWallet();
-          history.push('/unlock');
+          navigate('/unlock');
         },
       },
       {
         leftIcon: RcIconActivities,
         content: t('page.dashboard.settings.features.signatureRecord'),
-        onClick: () => history.push('/activities'),
+        onClick: () => navigate('/activities'),
       },
       {
         leftIcon: RcIconAddresses,
         content: t('page.dashboard.settings.features.manageAddress'),
-        onClick: () => history.push('/settings/address'),
+        onClick: () => navigate('/settings/address'),
       },
       {
         leftIcon: RcIconEcosystemCC,
@@ -327,14 +327,14 @@ export const useSettingGroups = ({
       {
         leftIcon: RcIconCustomTestnet,
         content: t('page.dashboard.settings.settings.customTestnet'),
-        onClick: () => history.push('/custom-testnet'),
+        onClick: () => navigate('/custom-testnet'),
       },
       ...(CUSTOM_RPC_ENABLED
         ? [
             {
               leftIcon: RcIconCustomRPC,
               content: t('page.dashboard.settings.settings.customRpc'),
-              onClick: () => history.push('/custom-rpc'),
+              onClick: () => navigate('/custom-rpc'),
             },
           ]
         : []),
@@ -390,7 +390,7 @@ export const useSettingGroups = ({
             {t('page.dashboard.settings.settings.metamaskMode')}
           </div>
         ),
-        onClick: () => history.push('/metamask-mode-dapps'),
+        onClick: () => navigate('/metamask-mode-dapps'),
       },
       {
         leftIcon: RcIconAutoLock,
@@ -602,7 +602,7 @@ export const useSettingGroups = ({
       {
         leftIcon: RcIconSettingsAboutSupporetedChains,
         content: t('page.dashboard.settings.supportedChains'),
-        onClick: () => history.push('/settings/chain-list'),
+        onClick: () => navigate('/settings/chain-list'),
         rightIcon: (
           <SettingValueWithArrow value={getChainList('mainnet').length} />
         ),

@@ -68,9 +68,11 @@ export function useParseContractAddress(
     }
 
     try {
+      // only simulates the call to describe the address; never sent
       const nonce = await wallet.getRecommendNonce({
         from: userAddress,
         chainId: chain.id,
+        scope: null,
       });
 
       const res = await wallet.openapi.preExecTx({
