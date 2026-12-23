@@ -165,7 +165,6 @@ const Dock = () => {
         <Suspense fallback={null}>
           <SupportPanel
             pageId={page ? pageIdOf(page) : ''}
-            pageLabel={page && t(page.labelKey)}
             address={address}
             dragHandlers={panel.handlers}
           />

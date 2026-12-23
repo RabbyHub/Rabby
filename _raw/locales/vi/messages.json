@@ -5085,7 +5085,6 @@
         "loadFailed": "Không tải được cuộc trò chuyện",
         "reload": "Thử lại",
         "secretRefused": "Nội dung này trông giống cụm từ khôi phục hoặc khóa riêng nên chưa được gửi. Đừng chia sẻ với bất kỳ ai, kể cả đội ngũ.",
-        "carry": "Gửi kèm tin nhắn của bạn: trang hiện tại, “{{page}}”",
         "placeholder": "Mô tả vấn đề",
         "send": "Gửi",
         "askPending": "Yêu cầu đính kèm",

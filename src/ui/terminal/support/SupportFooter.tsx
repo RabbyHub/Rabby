@@ -4,7 +4,7 @@ import { RcIconCloseCC } from 'ui/assets/terminal';
 import { cn } from '@/ui/utils/cn';
 import { ChatComposer } from '../components/Chat';
 import { recentQuestions, useHintLog } from '../feedback/hintLog';
-import { iconButtonClassName, noteClassName } from './classNames';
+import { iconButtonClassName } from './classNames';
 import { pastedImage, prepareImage } from './image';
 import type { ImageRefusal } from './image';
 import { QUESTION_KEYWORDS } from './questionKeywords';
@@ -61,6 +61,7 @@ export type SupportSubmit = (message: {
  *   later. They show while the input is empty and holds no question of its
  *   own, and those on offer when a message goes do not come back by
  *   themselves, so the conversation stays clear (see offeredQuestions).
+ * - Picking a record is an action of the input's own row.
  * - While nothing is typed or chosen, what the wallet did last is shown
  *   over the input, to send with one click. It is read from the wallet
  *   itself, and stays on the page until that click.
@@ -77,7 +78,6 @@ export type SupportSubmit = (message: {
 export const SupportFooter = ({
   inputRef,
   pageId,
-  pageLabel,
   address,
   record,
   recordKey,
@@ -95,7 +95,6 @@ export const SupportFooter = ({
   inputRef: React.RefObject<HTMLTextAreaElement>;
   /** The page behind the conversation. */
   pageId: string;
-  pageLabel?: string;
   /** The current account's. Unset while it is being read. */
   address?: string;
   /** The record the user chose, whose questions are offered. */
@@ -363,28 +362,23 @@ export const SupportFooter = ({
           </p>
         </div>
       )}
-      <div className="flex items-center gap-8">
-        <button
-          type="button"
-          disabled={!canPick}
-          aria-haspopup="dialog"
-          title={t('page.terminal.support.record.pick')}
-          className="h-28 shrink-0 cursor-pointer rounded-term-element border-0 bg-term-brand-2 px-10 font-term text-term-caption-1 font-medium text-term-title-1 outline-none enabled:hover:bg-term-brand-disable focus-visible:outline-2 focus-visible:outline-term-brand-default disabled:cursor-not-allowed disabled:opacity-50"
-          onClick={onPick}
-          // The list is asked for a moment before it is opened.
-          onPointerEnter={onPickIntent}
-          onFocus={onPickIntent}
-        >
-          {t('page.terminal.support.record.pickShort')}
-        </button>
-        {pageLabel && (
-          <p className={cn(noteClassName, 'm-0 min-w-0 flex-1 text-right')}>
-            {t('page.terminal.support.carry', { page: pageLabel })}
-          </p>
-        )}
-      </div>
       <ChatComposer
         inputRef={inputRef}
+        leading={
+          <button
+            type="button"
+            disabled={!canPick}
+            aria-haspopup="dialog"
+            title={t('page.terminal.support.record.pick')}
+            className="h-28 shrink-0 cursor-pointer rounded-term-element border-0 bg-term-brand-2 px-10 font-term text-term-caption-1 font-medium whitespace-nowrap text-term-title-1 outline-none enabled:hover:bg-term-brand-disable focus-visible:outline-2 focus-visible:outline-term-brand-default disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={onPick}
+            // The list is asked for a moment before it is opened.
+            onPointerEnter={onPickIntent}
+            onFocus={onPickIntent}
+          >
+            {t('page.terminal.support.record.pickShort')}
+          </button>
+        }
         value={draft}
         onChange={(value) => {
           setDraft(value);

@@ -5038,7 +5038,7 @@
         },
         "record": {
           "pick": "Elegir una transacción o aprobación",
-          "pickShort": "Elegir transacción",
+          "pickShort": "Transacción",
           "choose": "Elegir",
           "chosen": "Elegido",
           "loadingMore": "Cargando más registros…",
@@ -5088,7 +5088,6 @@
         "loadFailed": "No se pudo cargar la conversación",
         "reload": "Reintentar",
         "secretRefused": "Esto parece una frase semilla o una clave privada, así que no se envió. No la compartas con nadie, ni siquiera con el equipo.",
-        "carry": "Se envía con tu mensaje: la página actual, «{{page}}»",
         "placeholder": "Describe el problema",
         "send": "Enviar",
         "askPending": "Solicita adjuntar",

@@ -5038,7 +5038,7 @@
         },
         "record": {
           "pick": "Transaktion oder Freigabe auswählen",
-          "pickShort": "Transaktion auswählen",
+          "pickShort": "Transaktion",
           "choose": "Auswählen",
           "chosen": "Ausgewählt",
           "loadingMore": "Weitere Einträge werden geladen…",
@@ -5088,7 +5088,6 @@
         "loadFailed": "Unterhaltung konnte nicht geladen werden",
         "reload": "Erneut versuchen",
         "secretRefused": "Das sieht nach einer Seed-Phrase oder einem privaten Schlüssel aus und wurde nicht gesendet. Teile so etwas mit niemandem, auch nicht mit dem Team.",
-        "carry": "Wird mit deiner Nachricht gesendet: die aktuelle Seite „{{page}}“",
         "placeholder": "Beschreibe das Problem",
         "send": "Senden",
         "askPending": "Bittet um Anhang",

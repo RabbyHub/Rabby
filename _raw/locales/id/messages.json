@@ -5085,7 +5085,6 @@
         "loadFailed": "Gagal memuat percakapan",
         "reload": "Coba lagi",
         "secretRefused": "Ini tampak seperti frasa pemulihan atau kunci pribadi, jadi tidak dikirim. Jangan bagikan kepada siapa pun, termasuk tim.",
-        "carry": "Dikirim bersama pesan Anda: halaman saat ini, “{{page}}”",
         "placeholder": "Jelaskan masalahnya",
         "send": "Kirim",
         "askPending": "Meminta lampiran",

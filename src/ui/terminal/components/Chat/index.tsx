@@ -161,6 +161,8 @@ const Marked = ({ text, ranges = [] }: Omit<ChatCompletion, 'key'>) => {
  *
  * Taking a completion or the hint sends nothing: its text becomes the text
  * of the input, to be changed or sent as any other.
+ *
+ * What is given as `leading` stands in the input's own row, before the text.
  */
 export const ChatComposer = ({
   inputRef,
@@ -177,6 +179,7 @@ export const ChatComposer = ({
   hintKeyLabel,
   onDropHint,
   allowEmpty,
+  leading,
 }: {
   inputRef: React.RefObject<HTMLTextAreaElement>;
   value: string;
@@ -200,6 +203,8 @@ export const ChatComposer = ({
   onDropHint?: () => void;
   /** Something else goes with the message, which can do without a text. */
   allowEmpty?: boolean;
+  /** An action of the conversation's, such as attaching something. */
+  leading?: React.ReactNode;
 }) => {
   const text = value.trim();
   const canSend = !busy && (text.length > 0 || Boolean(allowEmpty));
@@ -249,7 +254,11 @@ export const ChatComposer = ({
   return (
     <form
       // 40px high on one line, as the design system's input.
-      className="relative flex items-end gap-8 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input py-[5px] pr-[5px] pl-12 focus-within:border-term-brand-default"
+      className={cn(
+        'relative flex items-end gap-8 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input py-[5px] pr-[5px] focus-within:border-term-brand-default',
+        // What leads stands as far from the edge as the send button does.
+        leading ? 'pl-[5px]' : 'pl-12'
+      )}
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -287,6 +296,7 @@ export const ChatComposer = ({
           ))}
         </div>
       )}
+      {leading}
       <div className="relative flex min-w-0 flex-1">
         {hinted && (
           <span className="pointer-events-none absolute inset-0 flex items-center gap-6">

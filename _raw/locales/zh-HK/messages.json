@@ -5135,7 +5135,6 @@
         "loadFailed": "無法載入對話",
         "reload": "重試",
         "secretRefused": "這段內容看起來像助記詞或私鑰，未傳送。請勿把它傳給任何人，包括團隊。",
-        "carry": "將附帶：目前頁面「{{page}}」",
         "placeholder": "描述你遇到的問題",
         "send": "傳送",
         "askPending": "請求附帶",

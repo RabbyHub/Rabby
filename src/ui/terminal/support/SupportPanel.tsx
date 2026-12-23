@@ -191,13 +191,11 @@ type Picked = RecordOption & {
  */
 export default function SupportPanel({
   pageId,
-  pageLabel,
   address,
   dragHandlers,
 }: {
   /** The page behind the conversation. */
   pageId: string;
-  pageLabel?: string;
   /** The current account's. Unset while it is being read. */
   address?: string;
   /** The conversation is moved by its header. */
@@ -598,7 +596,6 @@ export default function SupportPanel({
       <SupportFooter
         inputRef={inputRef}
         pageId={pageId}
-        pageLabel={pageLabel}
         address={address}
         record={picked?.record}
         recordKey={picked?.key}

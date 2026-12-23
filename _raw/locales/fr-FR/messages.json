@@ -5386,7 +5386,7 @@
         },
         "record": {
           "pick": "Choisir une transaction ou une autorisation",
-          "pickShort": "Choisir une transaction",
+          "pickShort": "Transaction",
           "choose": "Choisir",
           "chosen": "Choisi",
           "loadingMore": "Chargement d’autres éléments…",
@@ -5436,7 +5436,6 @@
         "loadFailed": "Impossible de charger la conversation",
         "reload": "Réessayer",
         "secretRefused": "Ce texte ressemble à une phrase de récupération ou à une clé privée ; il n’a donc pas été envoyé. Ne le partagez avec personne, pas même avec l’équipe.",
-        "carry": "Envoyé avec votre message : la page actuelle, « {{page}} »",
         "placeholder": "Décrivez le problème",
         "send": "Envoyer",
         "askPending": "Demande à joindre",

@@ -5091,7 +5091,6 @@
         "loadFailed": "Görüşme yüklenemedi",
         "reload": "Tekrar dene",
         "secretRefused": "Bu bir kurtarma ifadesine veya özel anahtara benziyor, bu yüzden gönderilmedi. Ekip dahil hiç kimseyle paylaşmayın.",
-        "carry": "Mesajınızla birlikte gönderilir: geçerli sayfa, “{{page}}”",
         "placeholder": "Sorunu açıklayın",
         "send": "Gönder",
         "askPending": "Eklenmesini istiyor",

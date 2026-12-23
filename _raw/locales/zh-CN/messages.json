@@ -5135,7 +5135,6 @@
         "loadFailed": "对话加载失败",
         "reload": "重试",
         "secretRefused": "这段内容看起来像助记词或私钥，未发送。不要把它发给任何人，包括团队。",
-        "carry": "将附带：当前页面「{{page}}」",
         "placeholder": "描述你遇到的问题",
         "send": "发送",
         "askPending": "请求附带",

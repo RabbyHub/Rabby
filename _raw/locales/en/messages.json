@@ -5193,7 +5193,7 @@
         },
         "record": {
           "pick": "Choose a transaction or approval",
-          "pickShort": "Choose transaction",
+          "pickShort": "Transaction",
           "choose": "Choose",
           "chosen": "Chosen",
           "loadingMore": "Loading more records…",
@@ -5243,7 +5243,6 @@
         "loadFailed": "Couldn't load the conversation",
         "reload": "Try again",
         "secretRefused": "This looks like a seed phrase or private key, so it was not sent. Never share it with anyone, including the team.",
-        "carry": "Sent with your message: the current page, “{{page}}”",
         "placeholder": "Describe the problem",
         "send": "Send",
         "askPending": "Asks to attach",
