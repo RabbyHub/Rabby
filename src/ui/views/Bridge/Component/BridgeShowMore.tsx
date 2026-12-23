@@ -1029,7 +1029,7 @@ export const DirectSignGasInfo = ({
     <div
       className={clsx(
         styles.gasTipsWrapper,
-        useInfoCardStyle && 'info-card-style'
+        useInfoCardStyle && 'info-card-style empty:hidden'
       )}
     >
       {showGasLessToSign ? (
