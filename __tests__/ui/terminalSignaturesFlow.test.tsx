@@ -183,6 +183,37 @@ function expectNoDecision() {
   expect(labels).not.toContain('Reject');
 }
 
+test('shows later Supply above its Permit even within the same relative hour', async () => {
+  const start = Date.now() - 75 * 60_000;
+  const history = [0, 1, 2, 3].map<RequestView>((i) => {
+    const permit = i % 2 === 0;
+    const createdAt = start + i * 5000;
+    return {
+      ...request(i, permit ? 'signed' : 'rejected'),
+      actionLabel: permit ? 'Permit Token Approval' : 'Supply Token',
+      signingKind: permit ? 'eth_signTypedData_v4' : 'eth_sendTransaction',
+      createdAt,
+      updatedAt: createdAt + 1000,
+      settledAt: createdAt + 1000,
+    };
+  });
+  mockWallet.getTerminalSigningRequests.mockResolvedValue([
+    history[0],
+    history[2],
+    history[1],
+    history[3],
+  ]);
+  await openPage();
+  const times = Array.from(
+    container.querySelectorAll<HTMLSpanElement>('button span[title]')
+  );
+  expect(times).toHaveLength(4);
+  history.reverse().forEach(({ createdAt, actionLabel }, i) => {
+    expect(times[i].closest('button')?.textContent).toContain(actionLabel);
+    expect(times[i].title).toBe(new Date(createdAt).toISOString());
+  });
+});
+
 test('filters grouped status counts, paginates and returns to the selected list page', async () => {
   const statuses: RequestView['status'][] = [
     'signed',
@@ -217,21 +248,21 @@ test('filters grouped status counts, paginates and returns to the selected list 
     rows()
       .map((el) => el.textContent?.match(/Request #(\d+)/)?.[1])
       .map(Number);
-  expect(rowIds()).toEqual([9, 10, 11, 12, 1, 2, 3, 4, 5, 6]);
+  expect(rowIds()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   expect(button('Previous page').disabled).toBe(true);
   await click(button('Next page'));
   expect(container.textContent).toContain('2 / 2');
-  expect(rowIds()).toEqual([7, 8]);
+  expect(rowIds()).toEqual([11, 12]);
   expect(button('Next page').disabled).toBe(true);
   await click(rows()[0]);
-  expect(container.querySelector('h2')?.textContent).toBe('Request #7');
+  expect(container.querySelector('h2')?.textContent).toBe('Request #11');
   expect(container.querySelector('article')?.textContent).toContain(
-    'Sign message 7'
+    'Sign message 11'
   );
   expectNoDecision();
   await click(button('‹ Back to Signature Requests'));
   expect(container.querySelector('article')).toBeNull();
-  expect(rowIds()).toEqual([7, 8]);
+  expect(rowIds()).toEqual([11, 12]);
   await click(button('Previous page'));
   expect(container.textContent).toContain('1 / 2');
   await click(tabs()[1]);

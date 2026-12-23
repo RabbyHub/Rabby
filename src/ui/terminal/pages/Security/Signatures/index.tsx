@@ -504,16 +504,8 @@ const RequestBrowser = ({ search }: { search: string }) => {
       ? requests?.find((r) => r.requestId === selectedId)
       : undefined;
 
-  // Newest first, with awaiting requests surfaced at the top when viewing "All".
   const ordered = requests
-    ? [...requests].sort((a, b) => {
-        if (filter === 'all') {
-          const aAwaiting = classifyStatus(a.status) === 'awaiting' ? 0 : 1;
-          const bAwaiting = classifyStatus(b.status) === 'awaiting' ? 0 : 1;
-          if (aAwaiting !== bAwaiting) return aAwaiting - bAwaiting;
-        }
-        return b.createdAt - a.createdAt;
-      })
+    ? [...requests].sort((a, b) => b.createdAt - a.createdAt)
     : [];
 
   const counts = {
