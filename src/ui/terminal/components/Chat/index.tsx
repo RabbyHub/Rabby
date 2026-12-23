@@ -1,4 +1,5 @@
 import React, { useId, useLayoutEffect, useRef, useState } from 'react';
+import { RcIconSendCC } from 'ui/assets/terminal';
 import { cn } from '@/ui/utils/cn';
 
 /** How far from the end still counts as reading the latest message. */
@@ -190,6 +191,7 @@ export const ChatComposer = ({
    */
   onSubmit: (text: string) => void;
   placeholder: string;
+  /** The name of the send button, which is drawn as an icon. */
   sendLabel: string;
   /** Nothing can be sent for now; the text can still be edited. */
   busy?: boolean;
@@ -406,9 +408,11 @@ export const ChatComposer = ({
       <button
         type="submit"
         disabled={!canSend}
-        className="h-[28px] shrink-0 cursor-pointer rounded-term-element border-0 bg-term-brand-default px-10 font-term text-term-body-14 font-bold text-term-title-1 outline-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-term-brand-default disabled:cursor-not-allowed disabled:bg-term-brand-disable disabled:text-term-title-1/40 disabled:hover:opacity-100"
+        aria-label={sendLabel}
+        title={sendLabel}
+        className="grid h-28 w-28 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-term-brand-default p-0 text-term-title-1 outline-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-term-brand-default disabled:cursor-not-allowed disabled:bg-term-brand-disable disabled:text-term-title-1/40 disabled:hover:opacity-100"
       >
-        {sendLabel}
+        <RcIconSendCC className="h-16 w-16" />
       </button>
     </form>
   );

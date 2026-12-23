@@ -48,7 +48,11 @@ test('the composer sends on Enter alone, and a bubble draws markup as text', () 
   const onSubmit = jest.fn();
   try {
     render({ value: '   ', onSubmit });
+    // The send button is an icon, named for those who cannot see it.
     expect(container.querySelector('button')!.disabled).toBe(true);
+    expect(container.querySelector('button')!.getAttribute('aria-label')).toBe(
+      'Send'
+    );
     press('Enter');
     render({ value: ' hello ', onSubmit });
     press('Enter', { shiftKey: true });

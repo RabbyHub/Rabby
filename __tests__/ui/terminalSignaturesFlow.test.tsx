@@ -44,6 +44,7 @@ jest.mock('@zxing/browser', () => ({
 jest.mock('ui/assets/terminal', () => ({
   RcIconCloseCC: () => null,
   RcIconChatCC: () => null,
+  RcIconSendCC: () => null,
 }));
 jest.mock('react-i18next', () => {
   const messages = jest.requireActual('../../_raw/locales/en/messages.json');
