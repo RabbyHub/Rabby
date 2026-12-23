@@ -4977,6 +4977,13 @@
           "signature": "Chữ ký gần đây",
           "dismiss": "Ẩn bản ghi này"
         },
+        "image": {
+          "alt": "Ảnh đã dán",
+          "remove": "Xóa ảnh",
+          "notice": "Ảnh không được kiểm tra trước khi gửi. Hãy chắc chắn ảnh này không chứa cụm từ khôi phục hoặc khóa riêng.",
+          "tooLarge": "Ảnh này quá lớn để gửi. Hãy thử một phần nhỏ hơn của màn hình.",
+          "unsupported": "Không thể đọc ảnh này."
+        },
         "askAbout": "Hỏi về điều này",
         "goTo": "Đến {{page}}",
         "question": {
@@ -5023,7 +5030,8 @@
           "txFailed": "Vì sao giao dịch này thất bại?",
           "txFailedGas": "Thất bại có mất gas không?",
           "txDone": "Giao dịch này đã làm gì?",
-          "approvalSafe": "Phê duyệt này có an toàn không?"
+          "approvalSafe": "Phê duyệt này có an toàn không?",
+          "screenshotMeaning": "Ảnh chụp màn hình này đang cho thấy điều gì?"
         },
         "record": {
           "pick": "Chọn giao dịch hoặc phê duyệt",

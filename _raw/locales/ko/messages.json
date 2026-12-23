@@ -4977,6 +4977,13 @@
           "signature": "최근 서명",
           "dismiss": "이 기록 숨기기"
         },
+        "image": {
+          "alt": "붙여넣은 이미지",
+          "remove": "이미지 제거",
+          "notice": "이미지는 전송 전에 검사되지 않습니다. 시드 구문이나 개인 키가 보이지 않는지 확인하세요.",
+          "tooLarge": "이미지가 너무 커서 보낼 수 없습니다. 화면의 더 작은 부분으로 다시 시도해 보세요.",
+          "unsupported": "이 이미지를 읽을 수 없습니다."
+        },
         "askAbout": "이 내용 질문하기",
         "goTo": "{{page}}(으)로 이동",
         "question": {
@@ -5023,7 +5030,8 @@
           "txFailed": "이 거래가 실패한 이유는?",
           "txFailedGas": "실패해도 가스가 차감되나요?",
           "txDone": "이 거래는 무엇을 했나요?",
-          "approvalSafe": "이 승인은 안전한가요?"
+          "approvalSafe": "이 승인은 안전한가요?",
+          "screenshotMeaning": "이 스크린샷은 어떤 상황인가요?"
         },
         "record": {
           "pick": "거래 또는 승인 선택",

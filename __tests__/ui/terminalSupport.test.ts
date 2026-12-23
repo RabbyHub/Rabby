@@ -5,6 +5,11 @@ import {
   fitPlace,
   placeByEntry,
 } from '@/ui/terminal/support/dockPlace';
+import {
+  MAX_IMAGE_BYTES,
+  fitWithin,
+  shrinkToFit,
+} from '@/ui/terminal/support/image';
 import { linkedPage, linkedPlace } from '@/ui/terminal/support/pages';
 import { matchQuestions } from '@/ui/terminal/support/questionMatch';
 import {
@@ -301,6 +306,23 @@ test('what the wallet did last is offered for three hours, a pending transaction
   ).toEqual([]);
 });
 
+test('a pasted picture is brought down in size, and not sent while still too heavy', async () => {
+  const size = { width: 3200, height: 1800 };
+  expect(fitWithin(size, 1600)).toEqual({ width: 1600, height: 900 });
+  // Never enlarged.
+  expect(fitWithin({ width: 400, height: 300 }, 1600)).toEqual({
+    width: 400,
+    height: 300,
+  });
+
+  const heavy = { size: MAX_IMAGE_BYTES + 1 } as Blob;
+  const light = { size: MAX_IMAGE_BYTES } as Blob;
+  const draw = jest.fn(async ({ width }) => (width > 1080 ? heavy : light));
+  await expect(shrinkToFit(size, draw)).resolves.toBe(light);
+  expect(draw.mock.calls.map(([drawn]) => drawn.width)).toEqual([1600, 1080]);
+  await expect(shrinkToFit(size, async () => heavy)).resolves.toBeNull();
+});
+
 test('a conversation id exists only once a first message was accepted', async () => {
   const id = '123e4567-e89b-42d3-a456-426614174000';
   // jsdom lacks crypto.randomUUID; extension pages have it.
@@ -387,6 +409,18 @@ test('the stand-in answers, leads to a page, and asks for a record only when it 
       'user',
     ]);
     expect(messages[1].ask?.answer).toBe('declined');
+
+    // A picture comes as an attachment, and is answered as one.
+    await mockSupportTransport.sendMessage({
+      deviceId,
+      content: 'Look',
+      page: 'assets',
+      image: new Blob(['x']),
+    });
+    jest.runAllTimers();
+    const [reply, pictured] = (await load()).messages;
+    expect(pictured.hasAttachment).toBe(true);
+    expect(reply.covers).toBe('screenshotMeaning');
   } finally {
     jest.useRealTimers();
   }

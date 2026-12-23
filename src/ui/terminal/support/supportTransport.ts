@@ -57,7 +57,14 @@ export type SupportTransport = {
     /** Set when it is one of the offered questions. */
     question?: SupportQuestion;
     record?: SupportRecord;
+    /** A picture the user pasted, already drawn anew (see ./image). */
+    image?: Blob;
   }): Promise<SupportMessage>;
+  /**
+   * Whether a message can carry a picture. Where it cannot, none can be
+   * pasted: a picture is never dropped on the way.
+   */
+  sendsImages?: boolean;
   /** Answers what a message asks to attach, where the service can ask. */
   answerAsk?(params: {
     deviceId: string;

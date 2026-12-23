@@ -5065,6 +5065,13 @@
           "signature": "Recent signature",
           "dismiss": "Hide this record"
         },
+        "image": {
+          "alt": "Pasted picture",
+          "remove": "Remove picture",
+          "notice": "Pictures are not checked before they are sent. Make sure this one shows no seed phrase or private key.",
+          "tooLarge": "This picture is too large to send. Try a smaller part of the screen.",
+          "unsupported": "This picture could not be read."
+        },
         "askAbout": "Ask about this",
         "goTo": "Go to {{page}}",
         "question": {
@@ -5111,7 +5118,8 @@
           "txFailed": "Why did this transaction fail?",
           "txFailedGas": "Do I pay gas if it failed?",
           "txDone": "What did this transaction do?",
-          "approvalSafe": "Is this approval safe?"
+          "approvalSafe": "Is this approval safe?",
+          "screenshotMeaning": "What is going on in this screenshot?"
         },
         "record": {
           "pick": "Choose a transaction or approval",

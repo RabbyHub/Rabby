@@ -1,10 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RcIconCloseCC, RcIconSwapCC } from 'ui/assets/terminal';
 import { cn } from '@/ui/utils/cn';
 import { ChatComposer } from '../components/Chat';
 import { recentQuestions, useHintLog } from '../feedback/hintLog';
 import { iconButtonClassName, noteClassName } from './classNames';
+import { prepareImage } from './image';
+import type { ImageRefusal } from './image';
 import { QUESTION_KEYWORDS } from './questionKeywords';
 import { matchQuestions } from './questionMatch';
 import { followUp, offeredQuestions, typedQuestions } from './questions';
@@ -14,10 +16,13 @@ import { RecentRecords } from './records/RecentRecords';
 import { RecordCard } from './records/RecordSummary';
 import { useLatestRecords } from './records/useRecords';
 import { looksLikeSecret } from './secret';
+import { SupportImage } from './SupportImage';
+import { supportSendsImages } from './supportQueries';
 import { useSupportStore } from './supportStore';
 
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_COMPLETIONS = 3;
+const MAX_OFFERS = 3;
 
 /** Takes what the user sends. False where nothing can be sent for now. */
 export type SupportSubmit = (message: {
@@ -26,6 +31,8 @@ export type SupportSubmit = (message: {
   question?: SupportQuestion;
   /** A record to choose and send with it. */
   option?: RecordOption;
+  /** A pasted picture, drawn anew (see ./image). */
+  image?: Blob;
 }) => boolean;
 
 /**
@@ -41,6 +48,10 @@ export type SupportSubmit = (message: {
  *   over the input, to send with one click. It is read from the wallet
  *   itself, and stays on the page until that click.
  * - A text that seems to hold a seed phrase or a private key is not sent.
+ * - A picture can be pasted into the input, one for a message. It is shown
+ *   before anything is sent, and goes only when the user sends. What a
+ *   picture shows cannot be checked as a text is, which the note beside it
+ *   says. The other account's picture does not go with this one's message.
  */
 export const SupportFooter = ({
   inputRef,
@@ -94,6 +105,14 @@ export const SupportFooter = ({
   const [dropped, setDropped] = useState<SupportQuestion | null>(null);
   // The records put away, or sent. They are not shown again by themselves.
   const [dismissed, setDismissed] = useState<string[]>([]);
+  const [pasted, setPasted] = useState<{
+    blob: Blob;
+    address?: string;
+  } | null>(null);
+  const [imageRefused, setImageRefused] = useState<ImageRefusal | null>(null);
+  const pastesRef = useRef(0);
+  // Another account's picture does not go with this one's message.
+  const image = pasted && pasted.address === address ? pasted.blob : undefined;
   // What the offered questions are drawn from.
   const [context, setContext] = useState({ pageId, hints });
 
@@ -111,16 +130,21 @@ export const SupportFooter = ({
   // offered questions as well.
   const leftOpen = followUp({ covered, record, asked });
   const next = leftOpen === dropped ? undefined : leftOpen;
-  const offers = offeredQuestions({
-    ...context,
-    clicked,
-    record,
-    asked,
-  }).filter((question) => question !== next);
+  const offers = [
+    // A picture is asked about first.
+    ...(image ? (['screenshotMeaning'] as const) : []),
+    ...offeredQuestions({
+      ...context,
+      clicked,
+      record,
+      asked,
+    }).filter((question) => question !== next),
+  ].slice(0, MAX_OFFERS);
 
-  // Not while something else is in hand: a text, a record, an answer due.
+  // Not while something else is in hand: a text, a record, a picture, an
+  // answer due.
   const recent =
-    draft || answering || attached
+    draft || answering || attached || image
       ? []
       : latestRecords.filter(
           ({ key }) => key !== recordKey && !dismissed.includes(key)
@@ -140,10 +164,24 @@ export const SupportFooter = ({
   const matches = matchQuestions(draft, candidates, MAX_COMPLETIONS);
 
   const submit: SupportSubmit = (message) => {
-    const taken = onSubmit(message);
-    // What was dropped can be offered again after another answer.
-    if (taken) setDropped(null);
+    // The pasted picture goes with whatever is sent next.
+    const taken = onSubmit({ ...message, image });
+    if (taken) {
+      setPasted(null);
+      // What was dropped can be offered again after another answer.
+      setDropped(null);
+    }
     return taken;
+  };
+
+  const paste = async (file: File) => {
+    const turn = ++pastesRef.current;
+    setImageRefused(null);
+    const result = await prepareImage(file);
+    // A later paste replaces this one.
+    if (turn !== pastesRef.current) return;
+    if ('refused' in result) setImageRefused(result.refused);
+    else setPasted({ blob: result.blob, address });
   };
 
   /** One of the offered questions, in its own words. */
@@ -154,6 +192,11 @@ export const SupportFooter = ({
     });
 
   const send = (content: string) => {
+    // A picture sent without a word asks what it shows.
+    if (!content) {
+      ask('screenshotMeaning');
+      return;
+    }
     if (looksLikeSecret(content)) {
       setRefused(true);
       return;
@@ -216,6 +259,35 @@ export const SupportFooter = ({
           </button>
         </RecordCard>
       )}
+      {imageRefused && (
+        <p
+          role="alert"
+          className="m-0 text-term-caption-1 font-normal text-term-red-default"
+        >
+          {t(`page.terminal.support.image.${imageRefused}`)}
+        </p>
+      )}
+      {image && (
+        <div className="flex items-start gap-8 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small p-8">
+          <SupportImage
+            blob={image}
+            alt={t('page.terminal.support.image.alt')}
+            className="h-[56px] w-[56px] shrink-0 rounded-[4px] object-cover"
+          />
+          <p className="m-0 min-w-0 flex-1 text-term-caption-1 font-normal text-term-orange-default">
+            {t('page.terminal.support.image.notice')}
+          </p>
+          <button
+            type="button"
+            aria-label={t('page.terminal.support.image.remove')}
+            title={t('page.terminal.support.image.remove')}
+            className={cn(iconButtonClassName, 'h-20 w-20')}
+            onClick={() => setPasted(null)}
+          >
+            <RcIconCloseCC className="h-14 w-14" />
+          </button>
+        </div>
+      )}
       {pageLabel && (
         <p className={cn(noteClassName, 'm-0')}>
           {t('page.terminal.support.carry', { page: pageLabel })}
@@ -240,7 +312,12 @@ export const SupportFooter = ({
             onChange={(value) => {
               setDraft(value);
               setRefused(false);
+              setImageRefused(null);
             }}
+            allowEmpty={Boolean(image)}
+            onPasteImage={
+              supportSendsImages ? (file) => void paste(file) : undefined
+            }
             onSubmit={send}
             placeholder={t('page.terminal.support.placeholder')}
             sendLabel={t('page.terminal.support.send')}

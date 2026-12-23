@@ -5027,6 +5027,13 @@
           "signature": "最近的簽名",
           "dismiss": "隱藏這條記錄"
         },
+        "image": {
+          "alt": "貼上的圖片",
+          "remove": "移除圖片",
+          "notice": "圖片傳送前不會被檢查，請確認裡面沒有助記詞或私鑰。",
+          "tooLarge": "這張圖片太大，無法傳送。可以只截一部分再試。",
+          "unsupported": "這張圖片無法讀取。"
+        },
         "askAbout": "問問這是怎麼回事",
         "goTo": "前往{{page}}",
         "question": {
@@ -5073,7 +5080,8 @@
           "txFailed": "這筆交易為什麼失敗？",
           "txFailedGas": "失敗了還會扣 Gas 嗎？",
           "txDone": "這筆交易做了什麼？",
-          "approvalSafe": "這個授權安全嗎？"
+          "approvalSafe": "這個授權安全嗎？",
+          "screenshotMeaning": "這張截圖是怎麼回事？"
         },
         "record": {
           "pick": "選擇交易或授權",

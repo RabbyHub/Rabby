@@ -4980,6 +4980,13 @@
           "signature": "Letzte Signatur",
           "dismiss": "Diesen Eintrag ausblenden"
         },
+        "image": {
+          "alt": "Eingefügtes Bild",
+          "remove": "Bild entfernen",
+          "notice": "Bilder werden vor dem Senden nicht geprüft. Achte darauf, dass darauf weder eine Seed-Phrase noch ein privater Schlüssel zu sehen ist.",
+          "tooLarge": "Dieses Bild ist zu groß zum Senden. Versuche es mit einem kleineren Ausschnitt.",
+          "unsupported": "Dieses Bild konnte nicht gelesen werden."
+        },
         "askAbout": "Dazu eine Frage stellen",
         "goTo": "Zu {{page}}",
         "question": {
@@ -5026,7 +5033,8 @@
           "txFailed": "Warum ist diese Transaktion fehlgeschlagen?",
           "txFailedGas": "Zahle ich auch bei einem Fehlschlag Gas?",
           "txDone": "Was hat diese Transaktion bewirkt?",
-          "approvalSafe": "Ist diese Freigabe sicher?"
+          "approvalSafe": "Ist diese Freigabe sicher?",
+          "screenshotMeaning": "Was passiert auf diesem Screenshot?"
         },
         "record": {
           "pick": "Transaktion oder Freigabe auswählen",

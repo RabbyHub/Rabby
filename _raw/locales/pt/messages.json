@@ -4977,6 +4977,13 @@
           "signature": "Assinatura recente",
           "dismiss": "Ocultar este registo"
         },
+        "image": {
+          "alt": "Imagem colada",
+          "remove": "Remover imagem",
+          "notice": "As imagens não são verificadas antes do envio. Confirme que esta não mostra uma frase de recuperação nem uma chave privada.",
+          "tooLarge": "Esta imagem é demasiado grande para enviar. Tente uma parte mais pequena do ecrã.",
+          "unsupported": "Não foi possível ler esta imagem."
+        },
         "askAbout": "Perguntar sobre isto",
         "goTo": "Ir para {{page}}",
         "question": {
@@ -5023,7 +5030,8 @@
           "txFailed": "Porque falhou esta transação?",
           "txFailedGas": "Pago gas mesmo que falhe?",
           "txDone": "O que fez esta transação?",
-          "approvalSafe": "Esta aprovação é segura?"
+          "approvalSafe": "Esta aprovação é segura?",
+          "screenshotMeaning": "O que se passa nesta captura de ecrã?"
         },
         "record": {
           "pick": "Escolher uma transação ou aprovação",

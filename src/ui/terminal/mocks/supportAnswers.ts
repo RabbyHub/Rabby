@@ -273,6 +273,11 @@ const ANSWERS: Record<SupportQuestion, Answer> = {
     zh:
       '我只知道刚才有一步没成功，看不到原因。说说当时在做什么、提示写了什么；和交易有关的话，把那笔交易附上。',
   },
+  screenshotMeaning: {
+    en:
+      'I have the picture. Tell me what you were doing and what you expected to see instead, and I will go from there.',
+    zh: '图片收到了。再说说当时在做什么、本来想看到什么，我接着帮你看。',
+  },
   txPending: {
     en:
       'It was sent and is waiting for the network, usually because its gas is low or the network is busy. It also waits for any earlier transaction of this address on the same network.',
@@ -424,11 +429,14 @@ export const answerSupport = ({
   content,
   question,
   record,
+  pictured,
   language,
 }: {
   content: string;
   question?: SupportQuestion;
   record?: SupportRecord;
+  /** A picture came with it. What it shows is not looked at. */
+  pictured?: boolean;
   language: string;
 }): SupportReply => {
   if (!question && WHERE.test(content)) {
@@ -454,7 +462,9 @@ export const answerSupport = ({
     );
   }
   const topic =
-    question ?? TOPICS.find(([, pattern]) => pattern.test(content))?.[0];
+    question ??
+    TOPICS.find(([, pattern]) => pattern.test(content))?.[0] ??
+    (pictured ? 'screenshotMeaning' : undefined);
   if (!topic) return { content: say(NO_ANSWER, language) };
   return answerTo(topic, language, record);
 };

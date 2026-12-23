@@ -96,6 +96,9 @@ export const sendSupportMessage = async (outgoing: OutgoingMessage) => {
 /** Whether the service can ask the user to attach something. */
 export const supportCanAsk = Boolean(supportTransport.answerAsk);
 
+/** Whether a picture can go with a message. */
+export const supportSendsImages = Boolean(supportTransport.sendsImages);
+
 /**
  * Answers what a message asks to attach. The answer holds for that one
  * message: nothing is attached later on the strength of it.

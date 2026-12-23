@@ -47,6 +47,8 @@ export const SUPPORT_QUESTIONS = [
   'safeReceive',
   'unknownHint',
   'unknownError',
+  // A pasted picture
+  'screenshotMeaning',
   // A chosen record
   'txPending',
   'txSpeedUp',
@@ -83,8 +85,15 @@ const RECORD_QUESTIONS: Record<SupportRecord['status'], SupportQuestion[]> = {
 export const recordQuestions = (record: SupportRecord | undefined) =>
   record ? RECORD_QUESTIONS[record.status] : [];
 
-/** They are about what a page just said, which no typed text can name. */
-const ABOUT_THE_MOMENT: SupportQuestion[] = ['unknownHint', 'unknownError'];
+/**
+ * They are about what is at hand, which no typed text can name: what a page
+ * just said, or a pasted picture.
+ */
+const ABOUT_THE_MOMENT: SupportQuestion[] = [
+  'unknownHint',
+  'unknownError',
+  'screenshotMeaning',
+];
 /** They are about a record, and mean nothing without one. */
 const ABOUT_A_RECORD: SupportQuestion[] = [
   'txPending',

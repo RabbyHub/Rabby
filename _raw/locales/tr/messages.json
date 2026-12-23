@@ -4983,6 +4983,13 @@
           "signature": "Son imza",
           "dismiss": "Bu kaydı gizle"
         },
+        "image": {
+          "alt": "Yapıştırılan görsel",
+          "remove": "Görseli kaldır",
+          "notice": "Görseller gönderilmeden önce kontrol edilmez. Bu görselde kurtarma ifadesi veya özel anahtar olmadığından emin olun.",
+          "tooLarge": "Bu görsel gönderilemeyecek kadar büyük. Ekranın daha küçük bir bölümünü deneyin.",
+          "unsupported": "Bu görsel okunamadı."
+        },
         "askAbout": "Bunun hakkında sorun",
         "goTo": "{{page}} sayfasına git",
         "question": {
@@ -5029,7 +5036,8 @@
           "txFailed": "Bu işlem neden başarısız oldu?",
           "txFailedGas": "Başarısız olsa da gas öder miyim?",
           "txDone": "Bu işlem ne yaptı?",
-          "approvalSafe": "Bu onay güvenli mi?"
+          "approvalSafe": "Bu onay güvenli mi?",
+          "screenshotMeaning": "Bu ekran görüntüsünde ne oluyor?"
         },
         "record": {
           "pick": "Bir işlem veya onay seçin",

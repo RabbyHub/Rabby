@@ -4977,6 +4977,13 @@
           "signature": "Tanda tangan terbaru",
           "dismiss": "Sembunyikan catatan ini"
         },
+        "image": {
+          "alt": "Gambar yang ditempel",
+          "remove": "Hapus gambar",
+          "notice": "Gambar tidak diperiksa sebelum dikirim. Pastikan gambar ini tidak menampilkan frasa pemulihan atau kunci pribadi.",
+          "tooLarge": "Gambar ini terlalu besar untuk dikirim. Coba bagian layar yang lebih kecil.",
+          "unsupported": "Gambar ini tidak dapat dibaca."
+        },
         "askAbout": "Tanyakan hal ini",
         "goTo": "Buka {{page}}",
         "question": {
@@ -5023,7 +5030,8 @@
           "txFailed": "Mengapa transaksi ini gagal?",
           "txFailedGas": "Apakah gas tetap dibayar jika gagal?",
           "txDone": "Apa yang dilakukan transaksi ini?",
-          "approvalSafe": "Apakah persetujuan ini aman?"
+          "approvalSafe": "Apakah persetujuan ini aman?",
+          "screenshotMeaning": "Apa yang terjadi di tangkapan layar ini?"
         },
         "record": {
           "pick": "Pilih transaksi atau persetujuan",

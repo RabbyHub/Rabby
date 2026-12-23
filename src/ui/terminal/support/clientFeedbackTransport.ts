@@ -16,6 +16,10 @@ const toMessage = (message: ClientFeedbackMessage): SupportMessage => ({
  * Rabby's client-feedback service, which the mobile app also uses. Not in
  * use yet (see supportTransport.ts), and not tried against the service: that
  * the first page holds the newest messages follows the mobile app's use.
+ *
+ * It does not say it `sendsImages`, so no picture can be pasted with it. The
+ * service has an upload (`uploadClientFeedback`) and takes `image_url_list`
+ * with a message: both are to be wired and tried before it says so.
  */
 export const clientFeedbackTransport: SupportTransport = {
   async getMessages({ deviceId, start, limit }) {

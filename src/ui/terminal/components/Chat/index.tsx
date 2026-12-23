@@ -161,6 +161,9 @@ const Marked = ({ text, ranges = [] }: Omit<ChatCompletion, 'key'>) => {
  *
  * Given a hint, it shows it while empty, where the placeholder was. Tab, or
  * a click on the key drawn after it, takes the hint; Escape drops it.
+ *
+ * Where pictures are taken, one pasted alone is handed over, and is not
+ * part of the text. Pasting anything else is left as it is.
  */
 export const ChatComposer = ({
   inputRef,
@@ -178,11 +181,16 @@ export const ChatComposer = ({
   hintKeyLabel,
   onTakeHint,
   onDropHint,
+  allowEmpty,
+  onPasteImage,
 }: {
   inputRef: React.RefObject<HTMLTextAreaElement>;
   value: string;
   onChange: (value: string) => void;
-  /** Called with the trimmed text, never with an empty one. */
+  /**
+   * Called with the trimmed text, and with an empty one only where
+   * `allowEmpty` is set.
+   */
   onSubmit: (text: string) => void;
   placeholder: string;
   sendLabel: string;
@@ -199,9 +207,12 @@ export const ChatComposer = ({
   hintKeyLabel?: string;
   onTakeHint?: () => void;
   onDropHint?: () => void;
+  /** Something else goes with the message, which can do without a text. */
+  allowEmpty?: boolean;
+  onPasteImage?: (file: File) => void;
 }) => {
   const text = value.trim();
-  const canSend = !busy && text.length > 0;
+  const canSend = !busy && (text.length > 0 || Boolean(allowEmpty));
   const listId = useId();
   const hintId = useId();
   const hinted = Boolean(hint && onTakeHint) && value.length === 0;
@@ -325,6 +336,18 @@ export const ChatComposer = ({
           onChange={(event) => onChange(event.target.value)}
           onCompositionStart={() => setComposing(true)}
           onCompositionEnd={() => setComposing(false)}
+          onPaste={(event) => {
+            if (!onPasteImage) return;
+            const { files } = event.clipboardData;
+            const image = Array.from(files).find(({ type }) =>
+              type.startsWith('image/')
+            );
+            // Copied text can come with a picture of itself: the text is
+            // what was meant.
+            if (!image || event.clipboardData.getData('text/plain')) return;
+            event.preventDefault();
+            onPasteImage(image);
+          }}
           onKeyDown={(event) => {
             // While an input method composes, the keys are its own: Enter
             // picks a candidate. Some browsers report that only through the

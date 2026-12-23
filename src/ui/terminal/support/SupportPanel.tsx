@@ -26,6 +26,7 @@ import { RecordCard } from './records/RecordSummary';
 import { headForSpot } from './spot';
 import { SupportFooter } from './SupportFooter';
 import type { SupportSubmit } from './SupportFooter';
+import { SupportImage } from './SupportImage';
 import {
   answerSupportAsk,
   collectSupportMessages,
@@ -59,6 +60,10 @@ type Outgoing = {
 
 const selectMessages = (data: InfiniteData<SupportMessagesPage>) =>
   collectSupportMessages(data.pages);
+
+/** A picture in a message, under its text. */
+const imageClassName =
+  'mt-8 block max-h-[180px] max-w-full rounded-term-element object-contain';
 
 /**
  * What the team asks to have attached, under its message. A message carries
@@ -155,10 +160,11 @@ type Picked = RecordOption & {
  * error or a notice on a page.
  *
  * - The other side is Rabby Team. A message carries its text, the name of the
- *   page behind the conversation and the record the user attached to it,
- *   nothing else.
+ *   page behind the conversation, and the record or the picture the user
+ *   attached to it, nothing else.
  * - Everything is drawn as plain text. Pictures and videos the team attaches
- *   are not loaded, and an answer leads only to pages of the terminal.
+ *   are not loaded, and an answer leads only to pages of the terminal. A
+ *   picture the user sent is drawn from this page's memory, while it lasts.
  * - Messages are read from the service only once the user has sent one.
  * - What can be sent, and what is refused, is in ./SupportFooter.
  */
@@ -253,7 +259,7 @@ export default function SupportPanel({
   // Another account's record is not offered to this one.
   const picked = lastPicked?.address === address ? lastPicked : null;
 
-  const submit: SupportSubmit = ({ content, question, option }) => {
+  const submit: SupportSubmit = ({ content, question, option, image }) => {
     if (sending || (option && !address)) return false;
     // A record sent with its question is the chosen one from then on.
     const chosen =
@@ -270,6 +276,7 @@ export default function SupportPanel({
         page: pageId,
         question,
         record: withRecord ? chosen.record : undefined,
+        image,
       },
       state: 'sending',
     };
@@ -288,6 +295,15 @@ export default function SupportPanel({
     void deliver(item);
     return true;
   };
+
+  // The pictures the user sent since the conversation was opened, by the
+  // message they went with. They are drawn from memory: the service's copy
+  // is not loaded, as no attachment is.
+  const sentImages = new Map(
+    outgoing.flatMap(({ serverId, message }) =>
+      serverId && message.image ? [[serverId, message.image] as const] : []
+    )
+  );
 
   // A sent message leaves this list once the loaded conversation holds it.
   const loaded = new Set(messages.map((message) => message.id));
@@ -379,33 +395,44 @@ export default function SupportPanel({
           <ChatBubble text={t('page.terminal.support.greeting')} />
         )}
 
-        {messages.map((message) => (
-          <ChatBubble
-            key={message.id}
-            mine={message.sender === 'user'}
-            text={message.content}
-            note={message.record && <RecordCard record={message.record} />}
-          >
-            {message.pages && <PageLinks pages={message.pages} />}
-            {message.hasAttachment && (
-              <span className={cn(noteClassName, 'block')}>
-                {t('page.terminal.support.attachmentHidden')}
-              </span>
-            )}
-            {message.ask && (
-              <AskCard
-                ask={message.ask}
-                busy={answeringAsk}
-                onAnswer={
-                  supportCanAsk && deviceId
-                    ? (allow) =>
-                        answer({ deviceId, messageId: message.id, allow })
-                    : undefined
-                }
-              />
-            )}
-          </ChatBubble>
-        ))}
+        {messages.map((message) => {
+          const sentImage = sentImages.get(message.id);
+          return (
+            <ChatBubble
+              key={message.id}
+              mine={message.sender === 'user'}
+              text={message.content}
+              note={message.record && <RecordCard record={message.record} />}
+            >
+              {message.pages && <PageLinks pages={message.pages} />}
+              {sentImage ? (
+                <SupportImage
+                  blob={sentImage}
+                  alt={t('page.terminal.support.image.alt')}
+                  className={imageClassName}
+                />
+              ) : (
+                message.hasAttachment && (
+                  <span className={cn(noteClassName, 'block')}>
+                    {t('page.terminal.support.attachmentHidden')}
+                  </span>
+                )
+              )}
+              {message.ask && (
+                <AskCard
+                  ask={message.ask}
+                  busy={answeringAsk}
+                  onAnswer={
+                    supportCanAsk && deviceId
+                      ? (allow) =>
+                          answer({ deviceId, messageId: message.id, allow })
+                      : undefined
+                  }
+                />
+              )}
+            </ChatBubble>
+          );
+        })}
 
         {pending.map((item) => (
           <ChatBubble
@@ -447,7 +474,15 @@ export default function SupportPanel({
                 ) : null}
               </>
             }
-          />
+          >
+            {item.message.image && (
+              <SupportImage
+                blob={item.message.image}
+                alt={t('page.terminal.support.image.alt')}
+                className={imageClassName}
+              />
+            )}
+          </ChatBubble>
         ))}
 
         {/* The answer then comes whole. */}

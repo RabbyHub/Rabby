@@ -5027,6 +5027,13 @@
           "signature": "最近的签名",
           "dismiss": "隐藏这条记录"
         },
+        "image": {
+          "alt": "粘贴的图片",
+          "remove": "移除图片",
+          "notice": "图片发送前不会被检查，请确认里面没有助记词或私钥。",
+          "tooLarge": "这张图片太大，无法发送。可以只截一部分再试。",
+          "unsupported": "这张图片读不出来。"
+        },
         "askAbout": "问问这是怎么回事",
         "goTo": "前往{{page}}",
         "question": {
@@ -5073,7 +5080,8 @@
           "txFailed": "这笔交易为什么失败？",
           "txFailedGas": "失败了还会扣 Gas 吗？",
           "txDone": "这笔交易做了什么？",
-          "approvalSafe": "这个授权安全吗？"
+          "approvalSafe": "这个授权安全吗？",
+          "screenshotMeaning": "这张截图是怎么回事？"
         },
         "record": {
           "pick": "选择交易或授权",

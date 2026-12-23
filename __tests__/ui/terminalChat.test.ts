@@ -36,6 +36,17 @@ const mount = () => {
           new KeyboardEvent('keydown', { key, bubbles: true, ...init })
         );
       }),
+    /** Whether the paste was taken from the input. */
+    paste: (clipboardData: { files: File[]; getData: () => string }) => {
+      const event = Object.assign(
+        new Event('paste', { bubbles: true, cancelable: true }),
+        { clipboardData }
+      );
+      act(() => {
+        inputRef.current!.dispatchEvent(event);
+      });
+      return event.defaultPrevented;
+    },
     unmount: () => {
       act(() => root.unmount());
       (globalThis as any).IS_REACT_ACT_ENVIRONMENT = previous;
@@ -109,6 +120,28 @@ test('a hint is taken with Tab, and only while the input is empty', () => {
     press('Tab');
     expect(onTakeHint).toHaveBeenCalledTimes(1);
     expect(onDropHint).toHaveBeenCalledTimes(1);
+  } finally {
+    unmount();
+  }
+});
+
+test('a picture pasted alone is handed over, and can be sent without a text', () => {
+  const { render, press, paste, unmount } = mount();
+  const onPasteImage = jest.fn();
+  const onSubmit = jest.fn();
+  const image = new File(['x'], 'shot.png', { type: 'image/png' });
+  try {
+    render({ onPasteImage, onSubmit });
+    // Copied text that comes with a picture of itself stays text.
+    expect(paste({ files: [image], getData: () => 'cell' })).toBe(false);
+    expect(onPasteImage).not.toHaveBeenCalled();
+    expect(paste({ files: [image], getData: () => '' })).toBe(true);
+    expect(onPasteImage).toHaveBeenCalledWith(image);
+    press('Enter');
+    expect(onSubmit).not.toHaveBeenCalled();
+    render({ onPasteImage, onSubmit, allowEmpty: true });
+    press('Enter');
+    expect(onSubmit).toHaveBeenCalledWith('');
   } finally {
     unmount();
   }

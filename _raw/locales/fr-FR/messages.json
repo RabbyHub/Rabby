@@ -5328,6 +5328,13 @@
           "signature": "Signature récente",
           "dismiss": "Masquer cet élément"
         },
+        "image": {
+          "alt": "Image collée",
+          "remove": "Retirer l’image",
+          "notice": "Les images ne sont pas vérifiées avant l’envoi. Assurez-vous que celle-ci ne montre ni phrase de récupération ni clé privée.",
+          "tooLarge": "Cette image est trop volumineuse pour être envoyée. Essayez avec une partie plus petite de l’écran.",
+          "unsupported": "Impossible de lire cette image."
+        },
         "askAbout": "Poser une question à ce sujet",
         "goTo": "Aller à {{page}}",
         "question": {
@@ -5374,7 +5381,8 @@
           "txFailed": "Pourquoi cette transaction a-t-elle échoué ?",
           "txFailedGas": "Dois-je payer le gas en cas d’échec ?",
           "txDone": "Qu’a fait cette transaction ?",
-          "approvalSafe": "Cette autorisation est-elle sûre ?"
+          "approvalSafe": "Cette autorisation est-elle sûre ?",
+          "screenshotMeaning": "Que se passe-t-il sur cette capture d’écran ?"
         },
         "record": {
           "pick": "Choisir une transaction ou une autorisation",

@@ -48,13 +48,14 @@ const conversationOf = (deviceId: string) => {
 
 const add = (
   deviceId: string,
-  message: Omit<SupportMessage, 'id' | 'createdAt' | 'hasAttachment'>
+  message: Omit<SupportMessage, 'id' | 'createdAt' | 'hasAttachment'>,
+  hasAttachment = false
 ) => {
   const added: SupportMessage = {
     ...message,
     id: `mock-${nextId++}`,
     createdAt: Date.now(),
-    hasAttachment: false,
+    hasAttachment,
   };
   conversationOf(deviceId).messages.push(added);
   return added;
@@ -89,12 +90,16 @@ export const mockSupportTransport: SupportTransport = {
       .length;
   },
 
-  async sendMessage({ deviceId, content, question, record }) {
-    const sent = add(deviceId, { sender: 'user', content, record });
+  // A picture is not kept: all that is known of it is that it came.
+  sendsImages: true,
+
+  async sendMessage({ deviceId, content, question, record, image }) {
+    const pictured = Boolean(image);
+    const sent = add(deviceId, { sender: 'user', content, record }, pictured);
     const language = i18n.language || 'en';
     replyLater(
       deviceId,
-      answerSupport({ content, question, record, language })
+      answerSupport({ content, question, record, pictured, language })
     );
     return { ...sent };
   },
