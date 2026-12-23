@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RcIconCloseCC, RcIconSwapCC } from 'ui/assets/terminal';
+import { RcIconCloseCC } from 'ui/assets/terminal';
 import { cn } from '@/ui/utils/cn';
 import { ChatComposer } from '../components/Chat';
 import { recentQuestions, useHintLog } from '../feedback/hintLog';
@@ -78,6 +78,7 @@ export const SupportFooter = ({
   canPick,
   onSubmit,
   onPick,
+  onPickIntent,
   onDetach,
 }: {
   inputRef: React.RefObject<HTMLTextAreaElement>;
@@ -103,6 +104,8 @@ export const SupportFooter = ({
   canPick: boolean;
   onSubmit: SupportSubmit;
   onPick: () => void;
+  /** The pointer or the focus is on the way to picking. */
+  onPickIntent: () => void;
   onDetach: () => void;
 }) => {
   const { t } = useTranslation();
@@ -336,50 +339,50 @@ export const SupportFooter = ({
           </p>
         </div>
       )}
-      {pageLabel && (
-        <p className={cn(noteClassName, 'm-0')}>
-          {t('page.terminal.support.carry', { page: pageLabel })}
-        </p>
-      )}
-      <div className="flex items-end gap-8">
+      <div className="flex items-center gap-8">
         <button
           type="button"
           disabled={!canPick}
           aria-haspopup="dialog"
-          aria-label={t('page.terminal.support.record.pick')}
           title={t('page.terminal.support.record.pick')}
-          className="grid h-[40px] w-[40px] shrink-0 cursor-pointer place-items-center rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small p-0 text-term-text-body outline-none hover:border-term-brand-disable hover:text-term-title-1 focus-visible:outline-2 focus-visible:outline-term-brand-default disabled:cursor-not-allowed disabled:opacity-50"
+          className="h-28 shrink-0 cursor-pointer rounded-term-element border-0 bg-term-brand-2 px-10 font-term text-term-caption-1 font-medium text-term-title-1 outline-none enabled:hover:bg-term-brand-disable focus-visible:outline-2 focus-visible:outline-term-brand-default disabled:cursor-not-allowed disabled:opacity-50"
           onClick={onPick}
+          // The list is asked for a moment before it is opened.
+          onPointerEnter={onPickIntent}
+          onFocus={onPickIntent}
         >
-          <RcIconSwapCC className="h-16 w-16" />
+          {t('page.terminal.support.record.pickShort')}
         </button>
-        <div className="min-w-0 flex-1">
-          <ChatComposer
-            inputRef={inputRef}
-            value={draft}
-            onChange={(value) => {
-              setDraft(value);
-              setRefused(false);
-              setImageRefused(null);
-            }}
-            allowEmpty={Boolean(image)}
-            onSubmit={send}
-            placeholder={t('page.terminal.support.placeholder')}
-            sendLabel={t('page.terminal.support.send')}
-            busy={sending}
-            maxLength={MAX_MESSAGE_LENGTH}
-            completions={matches.map(({ question, ranges }) => ({
-              key: question.question,
-              text: question.text,
-              ranges,
-            }))}
-            completionsLabel={t('page.terminal.support.completions')}
-            hint={nextText}
-            hintKeyLabel={t('page.terminal.support.tabToFill')}
-            onDropHint={() => setDropped(next ?? null)}
-          />
-        </div>
+        {pageLabel && (
+          <p className={cn(noteClassName, 'm-0 min-w-0 flex-1 text-right')}>
+            {t('page.terminal.support.carry', { page: pageLabel })}
+          </p>
+        )}
       </div>
+      <ChatComposer
+        inputRef={inputRef}
+        value={draft}
+        onChange={(value) => {
+          setDraft(value);
+          setRefused(false);
+          setImageRefused(null);
+        }}
+        allowEmpty={Boolean(image)}
+        onSubmit={send}
+        placeholder={t('page.terminal.support.placeholder')}
+        sendLabel={t('page.terminal.support.send')}
+        busy={sending}
+        maxLength={MAX_MESSAGE_LENGTH}
+        completions={matches.map(({ question, ranges }) => ({
+          key: question.question,
+          text: question.text,
+          ranges,
+        }))}
+        completionsLabel={t('page.terminal.support.completions')}
+        hint={nextText}
+        hintKeyLabel={t('page.terminal.support.tabToFill')}
+        onDropHint={() => setDropped(next ?? null)}
+      />
     </footer>
   );
 };

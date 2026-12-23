@@ -1,4 +1,10 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   useInfiniteQuery,
   useMutation,
@@ -23,6 +29,7 @@ import type { SupportQuestion } from './questions';
 import type { RecordOption } from './records';
 import { RecordPicker } from './records/RecordPicker';
 import { RecordCard } from './records/RecordSummary';
+import { prefetchRecentRecords } from './records/useRecords';
 import { headForSpot } from './spot';
 import { SupportFooter } from './SupportFooter';
 import type { SupportSubmit } from './SupportFooter';
@@ -196,6 +203,10 @@ export default function SupportPanel({
   // The offered question the last message was, if it was one.
   const [topic, setTopic] = useState<SupportQuestion | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  /** All of the conversation but the sheet a record is picked from. */
+  const bodyRef = useRef<HTMLDivElement>(null);
+  /** Where the focus goes once that sheet is put away. */
+  const afterPickingRef = useRef<HTMLElement | null>(null);
   const nextIdRef = useRef(0);
   const titleId = useId();
 
@@ -322,29 +333,43 @@ export default function SupportPanel({
   const covered =
     !pending.length && last?.sender === 'team' ? last.covers ?? topic : null;
 
+  // There is a sheet to pick from only while there is an account.
+  const sheetShown = picking && Boolean(address);
+
+  // While a record is picked, the rest of the conversation is out of reach.
+  // After that the focus goes back to where it was, or to the input where a
+  // record was picked: the question about it comes next.
+  useLayoutEffect(() => {
+    bodyRef.current?.toggleAttribute('inert', sheetShown);
+    if (sheetShown) return;
+    afterPickingRef.current?.focus({ preventScroll: true });
+    afterPickingRef.current = null;
+  }, [sheetShown]);
+
+  const openPicker = () => {
+    const { activeElement } = document;
+    afterPickingRef.current =
+      activeElement instanceof HTMLElement ? activeElement : null;
+    setPicking(true);
+  };
+
   const pick = (option: RecordOption) => {
     if (!address) return;
     setPicked({ ...option, address, attached: true });
     // Asked of another record, these are new questions.
     const questions = recordQuestions(option.record);
     setAsked((list) => list.filter((item) => !questions.includes(item)));
-    inputRef.current?.focus({ preventScroll: true });
+    afterPickingRef.current = inputRef.current;
   };
 
-  const panel = (
-    <section
-      role="dialog"
-      aria-labelledby={titleId}
-      className={cn(
-        'fixed right-(--dock-panel-x) bottom-(--dock-panel-y) z-[60] h-(--dock-panel-h) w-(--dock-panel-w) flex-col overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-1 font-term text-term-title-1',
-        open ? 'flex' : 'hidden'
-      )}
-      onKeyDown={(event) => {
-        if (event.key !== 'Escape' || event.nativeEvent.isComposing) return;
-        if (languagesOpen) setLanguagesOpen(false);
-        else closeSupport();
-      }}
-    >
+  /** Puts the sheet away, with the record that was picked from it, if any. */
+  const closePicker = (option?: RecordOption) => {
+    if (option) pick(option);
+    setPicking(false);
+  };
+
+  const body = (
+    <>
       <header
         title={t('page.terminal.support.dragHint')}
         className="flex h-[52px] shrink-0 cursor-grab touch-none items-center gap-8 border-b border-solid border-term-line pr-12 pl-16 select-none active:cursor-grabbing"
@@ -525,25 +550,41 @@ export default function SupportPanel({
         answering={sending || awaitingReply}
         canPick={Boolean(address)}
         onSubmit={submit}
-        onPick={() => setPicking(true)}
+        onPick={openPicker}
+        onPickIntent={() => {
+          if (address) prefetchRecentRecords(queryClient, address);
+        }}
         onDetach={() => setPicked(null)}
       />
-    </section>
+    </>
   );
 
   return (
-    <>
-      {panel}
-      {/* Beside the conversation, so that Escape closes only this. */}
-      {picking && address && (
+    <section
+      role="dialog"
+      aria-labelledby={titleId}
+      className={cn(
+        'fixed right-(--dock-panel-x) bottom-(--dock-panel-y) z-[60] h-(--dock-panel-h) w-(--dock-panel-w) flex-col overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-1 font-term text-term-title-1',
+        open ? 'flex' : 'hidden'
+      )}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || event.nativeEvent.isComposing) return;
+        if (languagesOpen) setLanguagesOpen(false);
+        else closeSupport();
+      }}
+    >
+      <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col">
+        {body}
+      </div>
+      {/* Over the conversation and inside it: the page stays in use. */}
+      {sheetShown && address && (
         <RecordPicker
           key={address}
           address={address}
           selectedKey={picked?.attached ? picked.key : undefined}
-          onPick={pick}
-          onClose={() => setPicking(false)}
+          onClose={closePicker}
         />
       )}
-    </>
+    </section>
   );
 }
