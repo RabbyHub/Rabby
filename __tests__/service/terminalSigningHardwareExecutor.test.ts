@@ -436,6 +436,20 @@ describe('terminal hardware signing', () => {
     }
   );
 
+  it('treats real Ledger DMK EthAppCommandError 0x6985 as retryable device_rejected without ending the request', async () => {
+    const test = setup(tx);
+    test.device.signAndBroadcastTransaction.mockRejectedValueOnce(
+      new Error('EthAppCommandError Condition not satisfied 6985 0x6985')
+    );
+    expect(await test.confirm()).toBe(false);
+    expect(test.read()).toMatchObject({
+      status: 'awaitingApproval',
+      hardwareErrorCode: 'device_rejected',
+    });
+    expect(test.read().activeApproval?.approvalId).toBeTruthy();
+    expect(test.onVerifiedResult).not.toHaveBeenCalled();
+  });
+
   it.each(['lock', 'replace'])(
     'discards results after %s even without explicit abort',
     async (change) => {
