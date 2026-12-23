@@ -30,6 +30,23 @@ const TERMINAL_OUTCOMES = [
   'uncertain',
 ] as const;
 
+const HARDWARE_ERROR_CODES = [
+  'device_rejected',
+  'ledger_locked',
+  'ledger_blind_signing',
+  'ledger_blind_signing_or_clear_signing',
+  'ledger_firmware',
+  'onekey_permission',
+  'keystone_locked',
+  'keystone_home_page',
+  'keystone_mismatched_wallet',
+  'keystone_password_error',
+  'device_disconnected',
+  'preparation_failed',
+  'timeout',
+  'unknown',
+] as const;
+
 const settledViewSchema = z.strictObject({
   origin: z.string().min(1).max(256),
   scope: z.enum(['external', 'internal']),
@@ -66,6 +83,18 @@ const settledViewSchema = z.strictObject({
     .enum(['sessionChanged', 'dryRun', 'deviceRejected', 'unknownResult'])
     .optional(),
   executionMode: z.enum(['dryRun', 'live']).optional(),
+  hardwareDevice: z
+    .strictObject({
+      keyringType: z.string().min(1).max(128),
+      brandName: z.string().min(1).max(128).optional(),
+    })
+    .optional(),
+  hardwareStage: z.undefined().optional(),
+  hardwareErrorCode: z.enum(HARDWARE_ERROR_CODES).optional(),
+  hardwareError: z.undefined().optional(),
+  confirmBlockedReason: z
+    .enum(['extraFeeProtection', 'securityEngine'])
+    .optional(),
 });
 
 const displayPayloadSchema = z.discriminatedUnion('kind', [
@@ -125,8 +154,17 @@ function normalizeRecord(
   view: TerminalSigningRequestView,
   displayPayload?: TerminalDisplayPayload
 ): TerminalSigningHistoryRecord | undefined {
+  const { hardwareError: _rawError, ...safeView } = view;
+  const description =
+    safeView.summary.description && safeView.summary.description.length > 2048
+      ? `${safeView.summary.description.slice(0, 2045)}...`
+      : safeView.summary.description;
   const parsedView = settledViewSchema.safeParse({
-    ...view,
+    ...safeView,
+    summary: {
+      ...safeView.summary,
+      ...(description !== undefined ? { description } : {}),
+    },
     activeApproval: undefined,
   });
   if (!parsedView.success) return undefined;

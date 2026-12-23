@@ -8,6 +8,7 @@ import { evaluateSigningPolicy } from './policy';
 import { isSigningKind, SIGNING_REGISTRY, signingOperation } from './registry';
 import type { TerminalSigningData } from './registry';
 import {
+  cancelTerminalSigningHardware,
   quoteTerminalGas,
   clearTerminalSigningVault,
   terminalPayloadExecutor,
@@ -47,6 +48,10 @@ const intentSchema = z.strictObject({
     description: z.string().trim().max(2048).optional(),
   }),
 });
+const hardwareDeviceSchema = z.strictObject({
+  keyringType: label,
+  brandName: label.optional(),
+});
 const inputSchema = intentSchema
   .partial({ operation: true, summary: true })
   .extend({
@@ -56,6 +61,10 @@ const inputSchema = intentSchema
       .enum(['Inline', 'DappPopup', 'TerminalReview'])
       .optional(),
     agentSelfSigning: z.boolean().optional(),
+    hardwareDevice: hardwareDeviceSchema.optional(),
+    confirmBlockedReason: z
+      .enum(['extraFeeProtection', 'securityEngine'])
+      .optional(),
   });
 
 type RequestInput = z.output<typeof inputSchema>;
@@ -87,6 +96,8 @@ function prepare(raw: unknown, allowlist: TerminalAllowlistConfig) {
   const {
     approvalComponent,
     agentSelfSigning,
+    hardwareDevice,
+    confirmBlockedReason,
     payload,
     signingKind,
     ...context
@@ -127,6 +138,10 @@ function prepare(raw: unknown, allowlist: TerminalAllowlistConfig) {
       policyVersion: policy.policyVersion,
       allowlistMatch: policy.allowlistMatch,
       ...(policy.actionTitle ? { actionLabel: policy.actionTitle } : {}),
+      ...(context.signerKind === 'hardware' && hardwareDevice
+        ? { hardwareDevice: { ...hardwareDevice } }
+        : {}),
+      ...(confirmBlockedReason ? { confirmBlockedReason } : {}),
       aiReview: { status: 'placeholder', redacted: true } as const,
     },
   };
@@ -139,6 +154,7 @@ function snapshot({ view }: Entry): TerminalSigningRequestView {
     policyReasons: [...view.policyReasons],
     aiReview: { ...view.aiReview },
     activeApproval: view.activeApproval && { ...view.activeApproval },
+    hardwareDevice: view.hardwareDevice && { ...view.hardwareDevice },
   };
 }
 
@@ -243,6 +259,9 @@ export class TerminalSigningService {
           policyReasons: [...view.policyReasons],
           aiReview: { ...view.aiReview, redacted: true },
           activeApproval: undefined,
+          ...(view.hardwareDevice
+            ? { hardwareDevice: { ...view.hardwareDevice } }
+            : {}),
         },
         component: 'TerminalReview',
         epoch: -1,
@@ -480,8 +499,9 @@ export class TerminalSigningService {
     const now = Date.now();
     entry.handoff = undefined;
     delete entry.input.payload;
+    const { hardwareStage: _stage, ...viewWithoutStage } = entry.view;
     entry.view = {
-      ...entry.view,
+      ...viewWithoutStage,
       status,
       activeApproval: undefined,
       updatedAt: now,
@@ -559,6 +579,7 @@ export class TerminalSigningService {
   ) {
     const entry = ref?.requestId ? this.entries.get(ref.requestId) : undefined;
     if (!entry || !this.matches(entry, ref)) return false;
+    if (decision === 'confirm' && entry.view.confirmBlockedReason) return false;
     if (decision === 'confirm' && this.hasSigningEntry()) return false;
     let validatedOptions:
       | (TerminalDecideOptions & { approvalId?: string })
@@ -618,24 +639,94 @@ export class TerminalSigningService {
     if (decision !== 'confirm') return false;
 
     // Consume before invoking even a synchronous or re-entrant adapter.
+    const {
+      hardwareError: _prevError,
+      hardwareErrorCode: _prevCode,
+      ...signingBaseView
+    } = entry.view;
     entry.view = {
-      ...entry.view,
+      ...signingBaseView,
       status: 'signing',
       activeApproval: undefined,
+      ...(entry.view.signerKind === 'hardware'
+        ? { hardwareStage: 'connecting' as const }
+        : {}),
       updatedAt: Date.now(),
     };
     this.notify();
-    if (!this.inSession(entry)) return false;
+    if (!this.inSession(entry) || entry.view.status !== 'signing') return false;
+    let hardwareError: string | undefined;
+    let hardwareErrorCode: TerminalSigningRequestView['hardwareErrorCode'];
+    const executeOptions =
+      entry.view.signerKind === 'hardware'
+        ? {
+            ...validatedOptions,
+            onHardwareStage: (
+              stage: NonNullable<TerminalSigningRequestView['hardwareStage']>
+            ) => {
+              if (!this.inSession(entry) || entry.view.status !== 'signing')
+                return;
+              if (entry.view.hardwareStage === stage) return;
+              entry.view = {
+                ...entry.view,
+                hardwareStage: stage,
+                updatedAt: Date.now(),
+              };
+              this.notify();
+            },
+            onHardwareErrorCode: (
+              code: NonNullable<TerminalSigningRequestView['hardwareErrorCode']>
+            ) => {
+              if (!this.inSession(entry) || entry.view.status !== 'signing')
+                return;
+              hardwareErrorCode = code;
+            },
+            onHardwareError: (message: string) => {
+              if (!this.inSession(entry) || entry.view.status !== 'signing')
+                return;
+              hardwareError = message;
+            },
+            onHardwareQRReady: () => {
+              if (!this.inSession(entry) || entry.view.status !== 'signing')
+                return;
+              this.notify();
+            },
+          }
+        : validatedOptions;
     let result: Awaited<ReturnType<TerminalSignerExecutor['execute']>>;
     try {
       result = await this.executorFor(entry).execute(
         snapshot(entry),
-        validatedOptions
+        executeOptions
       );
     } catch {
       result = 'uncertain';
     }
-    if (!this.inSession(entry)) return false;
+    if (!this.inSession(entry) || entry.view.status !== 'signing') return false;
+    if (
+      result === 'retryable' &&
+      entry.view.signerKind === 'hardware' &&
+      entry.view.hardwareStage !== 'broadcasting'
+    ) {
+      // Definite pre-broadcast failure: keep the pending DApp RPC alive and issue
+      // a fresh 6-field approval reference so the user can fix the device and retry.
+      const { hardwareStage: _stage, ...restView } = entry.view;
+      entry.view = {
+        ...restView,
+        ...(hardwareErrorCode ? { hardwareErrorCode } : {}),
+        ...(hardwareError ? { hardwareError } : {}),
+      };
+      this.activate(entry);
+      this.notify();
+      return false;
+    }
+    if (result !== 'signed') {
+      entry.view = {
+        ...entry.view,
+        ...(hardwareErrorCode ? { hardwareErrorCode } : {}),
+        ...(hardwareError ? { hardwareError } : {}),
+      };
+    }
     if (result === 'signed') this.settle(entry, 'signed');
     else if (result === 'dryRun') this.settle(entry, 'unavailable', 'dryRun');
     else if (result === 'rejected' && entry.view.signerKind === 'hardware')
@@ -798,10 +889,47 @@ export class TerminalSigningService {
 
   cancelRequest(requestId: string) {
     const entry = this.entries.get(requestId);
-    if (!entry || !this.canRevise(entry)) return false;
-    this.settle(entry, 'cancelled');
-    this.notify();
-    return true;
+    if (!entry) return false;
+    if (this.canRevise(entry)) {
+      this.settle(entry, 'cancelled');
+      this.notify();
+      return true;
+    }
+    // Allow cancelling an active hardware signing request only before broadcast
+    // begins; abort the pending device transport first so no late signature escapes.
+    if (
+      entry.view.status === 'signing' &&
+      entry.view.signerKind === 'hardware' &&
+      entry.view.hardwareStage !== 'broadcasting'
+    ) {
+      this.settle(entry, 'cancelled');
+      if (this === terminalSigningService) {
+        cancelTerminalSigningHardware(requestId);
+      }
+      this.notify();
+      return true;
+    }
+    return false;
+  }
+
+  expireRequestsForOrigin(targetOrigin: string) {
+    let changed = false;
+    for (const entry of this.entries.values()) {
+      if (
+        entry.view.scope === 'external' &&
+        entry.view.origin === targetOrigin &&
+        entry.view.settledAt === undefined
+      ) {
+        const wasSigning = entry.view.status === 'signing';
+        this.settle(entry, wasSigning ? 'sealed' : 'expired', 'sessionChanged');
+        if (wasSigning && this === terminalSigningService) {
+          cancelTerminalSigningHardware(entry.view.requestId);
+        }
+        changed = true;
+      }
+    }
+    if (changed) this.notify();
+    return changed;
   }
 
   onSessionBoundary(nextSession: TerminalSigningSession) {

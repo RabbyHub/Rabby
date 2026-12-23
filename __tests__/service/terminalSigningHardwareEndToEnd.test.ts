@@ -15,6 +15,10 @@ import {
 } from './terminalSigningE2EHarness';
 import { SUPPORTED_HARDWARE_KEYRINGS } from '@/background/service/terminalSigning/hardwareExecutor';
 import { setTerminalHardwareExecutionEnabledForTesting } from '@/background/service/terminalSigning/popupHandoffBridge';
+import {
+  getTerminalQRSigningRequest,
+  submitTerminalQRSignature,
+} from '@/background/service/terminalSigning/qrSession';
 import { consumeTerminalSignedReceipt } from '@/background/service/terminalSigning/signedReceiptVault';
 
 beforeAll(() => {
@@ -22,7 +26,7 @@ beforeAll(() => {
 });
 
 afterAll(() => {
-  setTerminalHardwareExecutionEnabledForTesting(false);
+  setTerminalHardwareExecutionEnabledForTesting(true);
 });
 
 const typedRequest = {
@@ -266,3 +270,301 @@ it.each(['personal-message', 'matched-transaction'])(
     expect(mockRpc).not.toHaveBeenCalled();
   }
 );
+
+it('re-arms awaitingApproval with fresh approvalId on definite pre-sign Ledger lock error and succeeds on retry', async () => {
+  const stages: Array<string | undefined> = [];
+  const unsubscribe = service.subscribe(() => {
+    const req = service.listRequests()[0];
+    if (req?.status === 'signing') stages.push(req.hardwareStage);
+  });
+  try {
+    const ledgerType = SUPPORTED_HARDWARE_KEYRINGS[0];
+    const device = { type: ledgerType, cleanUp: jest.fn() };
+    mockKeyrings.getKeyringForAccount
+      .mockResolvedValueOnce(device)
+      .mockResolvedValueOnce(device);
+    mockKeyrings.signTransaction
+      .mockRejectedValueOnce(
+        new Error('DeviceLockedError (0x5515)\nunlock device')
+      )
+      .mockResolvedValueOnce(signed);
+    mockRpc.mockResolvedValueOnce(hash);
+    const { claim, response, receipt } = await start(transaction, {
+      type: ledgerType,
+      address: from,
+      brandName: 'Ledger',
+    });
+    const firstRef = claim();
+    expect(service.getRequest(receipt.requestId)?.hardwareDevice).toEqual({
+      keyringType: ledgerType,
+      brandName: 'Ledger',
+    });
+    expect(await service.decideApproval(firstRef, 'confirm')).toBe(false);
+    expect(stages).toContain('connecting');
+    expect(stages).toContain('confirming');
+
+    const retryView = service.getRequest(receipt.requestId);
+    expect(retryView).toMatchObject({
+      status: 'awaitingApproval',
+      hardwareErrorCode: 'ledger_locked',
+      hardwareError: 'DeviceLockedError (0x5515) unlock device',
+    });
+    expect(retryView?.hardwareStage).toBeUndefined();
+    expect(retryView?.activeApproval?.approvalId).toBeDefined();
+    expect(retryView?.activeApproval?.approvalId).not.toBe(firstRef.approvalId);
+    expect(retryView?.activeApproval?.ownerGeneration).toBeGreaterThan(
+      firstRef.ownerGeneration
+    );
+    // Old ref cannot be replayed.
+    expect(await service.decideApproval(firstRef, 'confirm')).toBe(false);
+
+    // Retry with fresh ref succeeds and resolves the preserved DApp RPC.
+    expect(
+      await service.decideApproval(retryView!.activeApproval!, 'confirm')
+    ).toBe(true);
+    await expect(response).resolves.toBe(hash);
+    expect(service.getRequest(receipt.requestId)?.status).toBe('signed');
+  } finally {
+    unsubscribe();
+  }
+});
+
+it('recognizes Ledger RefusedByUserDAError wrapped in Error.cause as rejected and calls cleanUp on cancel', async () => {
+  const ledgerType = SUPPORTED_HARDWARE_KEYRINGS[0];
+  const wrappedRefusal = Object.assign(new Error('Ledger: User rejected'), {
+    cause: { _tag: 'RefusedByUserDAError' },
+  });
+  mockKeyrings.signTransaction.mockRejectedValueOnce(wrappedRefusal);
+  const { confirm, response, receipt } = await open(
+    transaction,
+    from,
+    ledgerType
+  );
+  expect(await confirm()).toBe(true);
+  await expect(response).rejects.toMatchObject({ code: 4001 });
+  expect(service.getRequest(receipt.requestId)).toMatchObject({
+    status: 'rejected',
+    outcomeReason: 'deviceRejected',
+    hardwareErrorCode: 'device_rejected',
+  });
+
+  // Cancel calls Ledger cleanUp() when cancelPendingWork/cancel are absent.
+  let finish!: (value: typeof signed) => void;
+  const late = new Promise<typeof signed>((resolve) => {
+    finish = resolve;
+  });
+  const started = new Promise<void>((resolve) => {
+    mockKeyrings.signTransaction.mockImplementationOnce(() => {
+      resolve();
+      return late;
+    });
+  });
+  const ledgerDevice = { type: ledgerType, cleanUp: jest.fn() };
+  mockKeyrings.getKeyringForAccount.mockResolvedValueOnce(ledgerDevice);
+  const second = await start(transaction, {
+    type: ledgerType,
+    address: from,
+    brandName: 'Ledger',
+  });
+  const secondRef = second.claim();
+  const decision = service.decideApproval(secondRef, 'confirm');
+  await started;
+  expect(service.cancelRequest(second.receipt.requestId)).toBe(true);
+  expect(ledgerDevice.cleanUp).toHaveBeenCalledTimes(1);
+  await expect(second.response).rejects.toMatchObject({ code: 4001 });
+  expect(await decision).toBe(false);
+  finish(signed);
+});
+
+it('binds Keystone QR session exclusively to the active terminal request and refuses cross-request submit/cancel', async () => {
+  const qrType = SUPPORTED_HARDWARE_KEYRINGS[6];
+  const signId = '11111111-2222-4333-8444-555555555555';
+  let state: {
+    sign?: {
+      request?: {
+        requestId: string;
+        payload: { type: string; cbor: string };
+      };
+    };
+  } = {};
+  const listeners = new Set<(s: typeof state) => void>();
+  let resolveSign!: (sig: string) => void;
+  const device = {
+    type: qrType,
+    getMemStore: () => ({
+      getState: () => state,
+      subscribe: (fn: (s: typeof state) => void) => listeners.add(fn),
+      unsubscribe: (fn: (s: typeof state) => void) => listeners.delete(fn),
+    }),
+    submitSignature: jest.fn((reqId: string, cbor: string) => {
+      if (reqId === signId && cbor === 'aabb') resolveSign(signature);
+    }),
+    cancelSignRequest: jest.fn(),
+  };
+  mockKeyrings.getKeyringForAccount.mockResolvedValueOnce(device);
+  mockKeyrings.signPersonalMessage.mockImplementationOnce(() => {
+    state = {
+      sign: {
+        request: {
+          requestId: signId,
+          payload: { type: 'eth-sign-request', cbor: 'a10101' },
+        },
+      },
+    };
+    listeners.forEach((fn) => fn(state));
+    return new Promise<string>((resolve) => {
+      resolveSign = resolve;
+    });
+  });
+
+  const { claim, response, receipt } = await start(personal, {
+    type: qrType,
+    address,
+    brandName: 'Keystone',
+  });
+  const ref = claim();
+  const decision = service.decideApproval(ref, 'confirm');
+  await new Promise((r) => setTimeout(r, 0));
+
+  expect(getTerminalQRSigningRequest('wrong-request-id')).toBeUndefined();
+  expect(getTerminalQRSigningRequest(receipt.requestId)).toEqual({
+    terminalRequestId: receipt.requestId,
+    signRequestId: signId,
+    payload: { type: 'eth-sign-request', cbor: 'a10101' },
+  });
+  expect(
+    await submitTerminalQRSignature(receipt.requestId, 'wrong-sign-id', 'aabb')
+  ).toBe(false);
+  expect(
+    await submitTerminalQRSignature(receipt.requestId, signId, 'aabb')
+  ).toBe(true);
+  expect(await decision).toBe(true);
+  await expect(response).resolves.toBe(signature);
+  expect(getTerminalQRSigningRequest(receipt.requestId)).toBeUndefined();
+});
+
+it('expires only the targeted origin on permission revocation while keeping other sites intact', async () => {
+  const imKeyType = SUPPORTED_HARDWARE_KEYRINGS[5];
+  const legacyTx = {
+    method: 'eth_sendTransaction',
+    params: [
+      {
+        from,
+        to: address,
+        chainId: 1,
+        value: '0xa',
+        nonce: 5,
+        gas: '0x5208',
+        gasPrice: '0x66',
+      },
+    ],
+  };
+  const { claim, response, receipt } = await start(legacyTx, {
+    type: imKeyType,
+    address: from,
+    brandName: 'imKey',
+  });
+  const ref = claim();
+  expect(service.expireRequestsForOrigin('https://other.example')).toBe(false);
+  expect(service.getRequest(receipt.requestId)?.status).toBe(
+    'awaitingApproval'
+  );
+  expect(service.expireRequestsForOrigin(receipt.origin)).toBe(true);
+  expect(service.getRequest(receipt.requestId)).toMatchObject({
+    status: 'expired',
+    outcomeReason: 'sessionChanged',
+  });
+  expect(await service.decideApproval(ref, 'confirm')).toBe(false);
+  await expect(response).rejects.toMatchObject({ code: 4001 });
+});
+
+it('allows blocked requests to open in Secure Terminal while refusing confirm in background and allowing reject', async () => {
+  const blocked = service.submitRequest({
+    origin: 'https://app.hyperliquid.xyz',
+    scope: 'external',
+    accountRef: address,
+    chainId: 1,
+    signerKind: 'hardware',
+    approvalComponent: 'TerminalReview',
+    confirmBlockedReason: 'extraFeeProtection',
+    signingKind: 'personal_sign',
+    payload: { chainId: 1, message: '0x6869' },
+  });
+  expect(blocked.status).toBe('awaitingApproval');
+  expect(blocked.confirmBlockedReason).toBe('extraFeeProtection');
+  expect(await service.decideApproval(blocked.activeApproval!, 'confirm')).toBe(
+    false
+  );
+  expectNoSigning();
+  expect(service.getRequest(blocked.requestId)?.status).toBe(
+    'awaitingApproval'
+  );
+  expect(await service.decideApproval(blocked.activeApproval!, 'reject')).toBe(
+    true
+  );
+  expect(service.getRequest(blocked.requestId)?.status).toBe('rejected');
+});
+
+it('cancels an in-flight hardware signing request before broadcast and calls cancelSignRequest on QR devices', async () => {
+  const qrType = SUPPORTED_HARDWARE_KEYRINGS[6];
+  let finish!: (value: typeof signed) => void;
+  const late = new Promise<typeof signed>((resolve) => {
+    finish = resolve;
+  });
+  const started = new Promise<void>((resolve) => {
+    mockKeyrings.signTransaction.mockImplementationOnce(() => {
+      resolve();
+      return late;
+    });
+  });
+  const device = { type: qrType, cancelSignRequest: jest.fn() };
+  mockKeyrings.getKeyringForAccount.mockResolvedValueOnce(device);
+  const { claim, response, receipt } = await start(transaction, {
+    type: qrType,
+    address: from,
+    brandName: 'Keystone',
+  });
+  const ref = claim();
+  const decision = service.decideApproval(ref, 'confirm');
+  await started;
+  expect(service.getRequest(receipt.requestId)).toMatchObject({
+    status: 'signing',
+    hardwareStage: 'confirming',
+    hardwareDevice: { keyringType: qrType, brandName: 'Keystone' },
+  });
+  expect(service.cancelRequest(receipt.requestId)).toBe(true);
+  expect(device.cancelSignRequest).toHaveBeenCalledTimes(1);
+  await expect(response).rejects.toMatchObject({ code: 4001 });
+  expect(await decision).toBe(false);
+  finish(signed);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(service.getRequest(receipt.requestId)?.status).toBe('cancelled');
+  expect(mockRpc).not.toHaveBeenCalled();
+  expect(consumeTerminalSignedReceipt(receipt)).toBeUndefined();
+});
+
+it('refuses to cancel a hardware transaction once broadcasting has started', async () => {
+  let finishRpc!: (value: string) => void;
+  const lateRpc = new Promise<string>((resolve) => {
+    finishRpc = resolve;
+  });
+  const broadcasting = new Promise<void>((resolve) => {
+    mockRpc.mockImplementationOnce(() => {
+      resolve();
+      return lateRpc;
+    });
+  });
+  mockKeyrings.signTransaction.mockResolvedValueOnce(signed);
+  const { confirm, response, receipt } = await open(transaction, from);
+  const decision = confirm();
+  await broadcasting;
+  expect(service.getRequest(receipt.requestId)).toMatchObject({
+    status: 'signing',
+    hardwareStage: 'broadcasting',
+  });
+  expect(service.cancelRequest(receipt.requestId)).toBe(false);
+  finishRpc(hash);
+  expect(await decision).toBe(true);
+  await expect(response).resolves.toBe(hash);
+  expect(service.getRequest(receipt.requestId)?.status).toBe('signed');
+});

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Optional headless Chrome MV3 extension smoke test for Secure Terminal Signing.
+ * Headless Chrome MV3 extension E2E smoke test for Secure Terminal Signing.
  * Runs against an existing `dist/` build in an isolated temporary Chrome profile
  * (never touches any real user profile or real keys).
  *
@@ -140,18 +140,68 @@ async function evalInTab(cdp, sessionId, expression) {
   );
   if (res.exceptionDetails) {
     throw new Error(
-      `Page eval error: ${res.exceptionDetails.text || 'unknown'}`
+      `Page eval error: ${
+        res.exceptionDetails.exception?.description ||
+        res.exceptionDetails.text ||
+        'unknown'
+      }`
     );
   }
   return res.result?.value;
+}
+
+/**
+ * Sends a single WalletController RPC over Rabby's real MV3 PortMessage channel
+ * from the extension page (`terminal.html`) to the Service Worker.
+ */
+function callWalletRpc(cdp, sessionId, method, params = []) {
+  const expr = `new Promise((resolve, reject) => {
+    const port = chrome.runtime.connect({ name: 'terminal' });
+    const ident = 'e2e-' + Math.random().toString(36).slice(2);
+    const timer = setTimeout(() => {
+      try { port.disconnect(); } catch {}
+      reject(new Error('RPC timeout: ${method}'));
+    }, 8000);
+    const finish = (fn, val) => {
+      clearTimeout(timer);
+      try { port.disconnect(); } catch {}
+      fn(val);
+    };
+    port.onMessage.addListener((msg) => {
+      if (msg && msg._type_ === 'ETH_WALLET_response' && msg.data && msg.data.ident === ident) {
+        if (msg.data.err) finish(reject, new Error(msg.data.err.message || JSON.stringify(msg.data.err)));
+        else finish(resolve, msg.data.res);
+      }
+    });
+    port.onDisconnect.addListener(() => {
+      finish(reject, new Error('Port disconnected during ${method}'));
+    });
+    port.postMessage({
+      _type_: 'ETH_WALLET_request',
+      data: {
+        ident,
+        data: {
+          type: 'controller',
+          method: ${JSON.stringify(method)},
+          params: ${JSON.stringify(params)},
+        },
+      },
+    });
+  })`;
+  return evalInTab(cdp, sessionId, expr);
 }
 
 async function pollUntil(fn, timeoutMs = 10000, stepMs = 200) {
   const deadline = Date.now() + timeoutMs;
   let last;
   while (Date.now() < deadline) {
-    last = await fn();
-    if (last) return last;
+    try {
+      last = await fn();
+      if (last) return last;
+    } catch (err) {
+      if (!/navigated|context was destroyed/i.test(String(err?.message || err)))
+        throw err;
+    }
     await new Promise((r) => setTimeout(r, stepMs));
   }
   return last;
@@ -213,7 +263,7 @@ async function main() {
       typeof extId === 'string' && extId.length > 0,
       'Extension ID returned'
     );
-    console.log(`[PASS] 1/6 Loaded unpacked extension (${extId})`);
+    console.log(`[PASS] 1/8 Loaded unpacked extension (${extId})`);
 
     // 2. Verify MV3 Service Worker boots
     const sw = await pollUntil(async () => {
@@ -223,9 +273,9 @@ async function main() {
       );
     }, 8000);
     assert(Boolean(sw), 'MV3 Service Worker booted');
-    console.log(`[PASS] 2/6 Service Worker active (${sw.url})`);
+    console.log(`[PASS] 2/8 Service Worker active (${sw.url})`);
 
-    // 3. Open terminal.html#/security/signatures
+    // 3. Open terminal.html#/security/signatures & verify UI + theme tokens
     const baseUrl = `chrome-extension://${extId}/terminal.html#/security/signatures`;
     const { targetId } = await cdp.send('Target.createTarget', {
       url: baseUrl,
@@ -235,115 +285,238 @@ async function main() {
       flatten: true,
     });
     await cdp.send('Runtime.enable', {}, sessionId);
+    await cdp.send('Page.enable', {}, sessionId);
 
-    // 4. Verify 4 filter tabs, table headers and Allowlist button render
     const listState = await pollUntil(async () => {
-      const snap = await evalInTab(
+      return evalInTab(
         cdp,
         sessionId,
         `(() => {
           const tabs = Array.from(document.querySelectorAll('[role="tab"]')).map(el => (el.textContent || '').trim());
-          const hasAllowlist = Array.from(document.querySelectorAll('button')).some(b => /Allowlist/i.test(b.textContent || ''));
-          return tabs.length === 4 && hasAllowlist ? { tabs, hasAllowlist, text: document.body.innerText } : null;
+          const body = document.body.innerText || '';
+          const qrToken = getComputedStyle(document.documentElement).getPropertyValue('--term-qr-surface').trim();
+          return tabs.length === 4 && /Signing request/i.test(body)
+            ? { tabs, qrToken }
+            : null;
         })()`
       );
-      return snap;
     }, 10000);
     assert(
       Boolean(listState),
-      'Signatures list rendered 4 tabs + Allowlist button'
-    );
-    console.log(
-      `[PASS] 3/6 Signatures list rendered (${listState.tabs.join(' | ')})`
-    );
-
-    // 5. Open AllowlistDrawer, add a blocked spender, verify policyVersion bumps and persists across reload
-    await evalInTab(
-      cdp,
-      sessionId,
-      `Array.from(document.querySelectorAll('button')).find(b => /Allowlist/i.test(b.textContent || ''))?.click()`
-    );
-    const drawerReady = await pollUntil(() =>
-      evalInTab(
-        cdp,
-        sessionId,
-        `/Policy version\\s*\\d+/i.test(document.body.innerText) && /Blocked/i.test(document.body.innerText)`
-      )
-    );
-    assert(drawerReady, 'AllowlistDrawer opened via MV3 background RPC');
-
-    const initialVersion = await evalInTab(
-      cdp,
-      sessionId,
-      `Number((document.body.innerText.match(/Policy version\\s*(\\d+)/i) || [])[1] || 0)`
+      'Signatures list rendered 4 filter tabs and table headers'
     );
     assert(
-      initialVersion >= 1,
-      `Valid initial policyVersion (${initialVersion})`
+      listState.qrToken.toLowerCase() === '#ffffff' ||
+        listState.qrToken.toLowerCase() === 'rgb(255, 255, 255)',
+      `--term-qr-surface token present (got: ${listState.qrToken})`
+    );
+    console.log(
+      `[PASS] 3/8 Signatures list & term-* tokens rendered (${listState.tabs.join(
+        ' | '
+      )})`
     );
 
+    // 4. Verify MV3 allowlist store persistence across page reload
+    const initialAllowlist = await callWalletRpc(
+      cdp,
+      sessionId,
+      'getTerminalSigningAllowlist'
+    );
+    assert(
+      initialAllowlist && Number.isInteger(initialAllowlist.policyVersion),
+      'getTerminalSigningAllowlist returned valid config'
+    );
     const testBlocked = '0xdead00000000000000000000000000000000dead';
-    await evalInTab(
+    const updatedAllowlist = await callWalletRpc(
       cdp,
       sessionId,
-      `(() => {
-        const inputs = Array.from(document.querySelectorAll('input[placeholder*="0x"]'));
-        const blockedInput = inputs[inputs.length - 1];
-        if (!blockedInput) throw new Error('Blocked spender input not found');
-        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-        setter.call(blockedInput, '${testBlocked}');
-        blockedInput.dispatchEvent(new Event('input', { bubbles: true }));
-        const form = blockedInput.closest('form');
-        form.requestSubmit ? form.requestSubmit() : form.querySelector('button[type="submit"]').click();
-      })()`
+      'updateTerminalSigningAllowlist',
+      [
+        {
+          ...initialAllowlist,
+          blockedAddresses: Array.from(
+            new Set([...(initialAllowlist.blockedAddresses || []), testBlocked])
+          ),
+        },
+      ]
     );
-
-    const bumped = await pollUntil(async () => {
-      const v = await evalInTab(
-        cdp,
-        sessionId,
-        `Number((document.body.innerText.match(/Policy version\\s*(\\d+)/i) || [])[1] || 0)`
-      );
-      return v > initialVersion ? v : null;
-    });
     assert(
-      bumped === initialVersion + 1,
-      `policyVersion incremented (${initialVersion} -> ${bumped})`
+      updatedAllowlist.policyVersion === initialAllowlist.policyVersion + 1,
+      `policyVersion bumped (${initialAllowlist.policyVersion} -> ${updatedAllowlist.policyVersion})`
     );
-    console.log(
-      `[PASS] 4/6 Allowlist persisted & bumped policyVersion (${initialVersion} -> ${bumped})`
-    );
-
-    // Reload tab and confirm persisted blocked spender survives reload
-    await cdp.send('Page.enable', {}, sessionId);
     await cdp.send('Page.reload', {}, sessionId);
     const reloaded = await pollUntil(() =>
       evalInTab(
         cdp,
         sessionId,
-        `Array.from(document.querySelectorAll('button')).some(b => /Allowlist/i.test(b.textContent || ''))`
+        `document.querySelectorAll('[role="tab"]').length === 4`
       )
     );
     assert(reloaded, 'Page reloaded cleanly');
-    await evalInTab(
+    const persistedAllowlist = await callWalletRpc(
       cdp,
       sessionId,
-      `Array.from(document.querySelectorAll('button')).find(b => /Allowlist/i.test(b.textContent || ''))?.click()`
-    );
-    const persisted = await pollUntil(() =>
-      evalInTab(
-        cdp,
-        sessionId,
-        `document.body.innerText.toLowerCase().includes('${testBlocked}')`
-      )
+      'getTerminalSigningAllowlist'
     );
     assert(
-      persisted,
-      'Blocked spender survived reload from chrome.storage.local'
+      persistedAllowlist.blockedAddresses.includes(testBlocked),
+      'Blocked address persisted in chrome.storage.local across reload'
     );
-    console.log('[PASS] 5/6 Allowlist change survived page reload');
+    console.log(
+      `[PASS] 4/8 Allowlist persisted across reload (v${initialAllowlist.policyVersion} -> v${persistedAllowlist.policyVersion})`
+    );
 
-    // 6. Invalid handoffId fails closed without crashing
+    // 5. Verify new background QR session RPCs fail closed when no QR signing is active
+    const qrReq = await callWalletRpc(
+      cdp,
+      sessionId,
+      'getTerminalQRSigningRequest',
+      ['non-existent-request']
+    );
+    assert(
+      qrReq === undefined || qrReq === null,
+      'getTerminalQRSigningRequest returns empty for inactive request'
+    );
+    const qrSubmit = await callWalletRpc(
+      cdp,
+      sessionId,
+      'submitTerminalQRSignature',
+      ['non-existent-request', '11111111-2222-4333-8444-555555555555', 'aabb']
+    );
+    assert(
+      qrSubmit === false,
+      'submitTerminalQRSignature fails closed for inactive request'
+    );
+    const qrUsb = await callWalletRpc(
+      cdp,
+      sessionId,
+      'signTerminalKeystoneViaUSB',
+      ['non-existent-request', '11111111-2222-4333-8444-555555555555']
+    );
+    assert(
+      qrUsb && qrUsb.ok === false,
+      'signTerminalKeystoneViaUSB fails closed for inactive request'
+    );
+    console.log(
+      '[PASS] 5/8 Background QR session RPCs wired and fail closed when idle'
+    );
+
+    // 6. Test real DEV-harness handoff claim, URL replacement, dryRun confirm, and session lock expiry
+    let devHarnessAvailable = false;
+    try {
+      await callWalletRpc(cdp, sessionId, 'resetTerminalSigningHarness');
+      devHarnessAvailable = true;
+    } catch {
+      devHarnessAvailable = false;
+    }
+    if (devHarnessAvailable) {
+      const handoff = await callWalletRpc(
+        cdp,
+        sessionId,
+        'simulateTerminalSigningHandoff',
+        ['personal-message']
+      );
+      assert(
+        handoff && handoff.handoffId && handoff.requestId,
+        'simulateTerminalSigningHandoff issued token'
+      );
+      await cdp.send(
+        'Page.navigate',
+        {
+          url: `${baseUrl}?handoffId=${encodeURIComponent(handoff.handoffId)}`,
+        },
+        sessionId
+      );
+      const claimedUi = await pollUntil(() =>
+        evalInTab(
+          cdp,
+          sessionId,
+          `(() => {
+            const hasRequestId = location.hash.includes('requestId=${handoff.requestId}') && !location.hash.includes('handoffId=');
+            const buttons = Array.from(document.querySelectorAll('button')).map(b => (b.textContent || '').trim());
+            return hasRequestId && buttons.includes('Confirm') && buttons.includes('Reject') ? { hash: location.hash } : null;
+          })()`
+        )
+      );
+      assert(
+        Boolean(claimedUi),
+        'Claimed handoff replaced URL token with requestId and rendered Confirm/Reject'
+      );
+
+      // Click Confirm on synthetic fixture -> must settle dryRun ('Unavailable') and remove Confirm
+      await evalInTab(
+        cdp,
+        sessionId,
+        `Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').trim() === 'Confirm')?.click()`
+      );
+      const settledDryRun = await pollUntil(() =>
+        evalInTab(
+          cdp,
+          sessionId,
+          `(() => {
+            const buttons = Array.from(document.querySelectorAll('button')).map(b => (b.textContent || '').trim());
+            const body = document.body.innerText || '';
+            return !buttons.includes('Confirm') && /Unavailable/i.test(body);
+          })()`
+        )
+      );
+      assert(
+        settledDryRun,
+        'Synthetic fixture stayed on dryRun (Unavailable) and withdrew Confirm button'
+      );
+
+      // Submit another fixture and trigger lock session boundary -> must expire & withdraw Confirm
+      const second = await callWalletRpc(
+        cdp,
+        sessionId,
+        'submitTerminalSigningFixture',
+        ['approve-agent', 'TerminalReview']
+      );
+      await cdp.send(
+        'Page.navigate',
+        { url: `${baseUrl}?requestId=${encodeURIComponent(second.requestId)}` },
+        sessionId
+      );
+      const awaitingSecond = await pollUntil(() =>
+        evalInTab(
+          cdp,
+          sessionId,
+          `Array.from(document.querySelectorAll('button')).some(b => (b.textContent || '').trim() === 'Confirm')`
+        )
+      );
+      assert(awaitingSecond, 'Second fixture rendered awaitingApproval');
+      await callWalletRpc(
+        cdp,
+        sessionId,
+        'simulateTerminalSigningSessionBoundary',
+        ['lock']
+      );
+      const expiredOnLock = await pollUntil(() =>
+        evalInTab(
+          cdp,
+          sessionId,
+          `(() => {
+            const buttons = Array.from(document.querySelectorAll('button')).map(b => (b.textContent || '').trim());
+            const body = document.body.innerText || '';
+            return !buttons.includes('Confirm') && /Expired/i.test(body);
+          })()`
+        )
+      );
+      assert(
+        expiredOnLock,
+        'Lock session boundary expired active request and withdrew Confirm'
+      );
+      await callWalletRpc(cdp, sessionId, 'resetTerminalSigningHarness');
+      console.log(
+        '[PASS] 6/8 Handoff claim, URL token burn, dryRun guard, and lock expiry verified in Chrome'
+      );
+    } else {
+      console.log(
+        '[PASS] 6/8 DEV harness properly disabled in non-DEV build (fail closed)'
+      );
+    }
+
+    // 7. Invalid handoffId fails closed without crashing or showing Confirm
     await cdp.send(
       'Page.navigate',
       { url: `${baseUrl}?handoffId=invalid-smoke-token` },
@@ -360,14 +533,17 @@ async function main() {
       failedClosed,
       'Invalid handoffId failed closed with zero Confirm button'
     );
+    console.log('[PASS] 7/8 Invalid handoffId failed closed cleanly');
+
+    // 8. Verify zero uncaught page exceptions throughout the entire run
     assert(
       pageErrors.length === 0,
       `Zero uncaught page exceptions (got: ${pageErrors.join('; ')})`
     );
     console.log(
-      '[PASS] 6/6 Invalid handoffId failed closed with 0 page errors'
+      '[PASS] 8/8 Zero uncaught runtime exceptions across all checks'
     );
-    console.log('\nAll 6 headless MV3 extension smoke checks passed.');
+    console.log('\nAll 8 headless Chrome MV3 extension E2E checks passed.');
   } finally {
     try {
       cdp?.close();

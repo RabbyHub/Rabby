@@ -14,8 +14,13 @@ import {
   isTypeGraphTooLarge,
   parseTypedDataJson,
 } from '@/background/utils/typedDataTypes';
+import {
+  LEDGER_BLIND_SIGNING_DISABLED_ERROR,
+  LEDGER_CLEAR_SIGNING_OFF_HINT,
+} from '@/constant/ledger';
 import { SIGNING_REGISTRY, signingOperation } from './registry';
 import type {
+  TerminalHardwareErrorCode,
   TerminalSignerExecutor,
   TerminalSigningRequestView,
 } from './types';
@@ -95,6 +100,8 @@ interface Dependencies {
   resolvePayload(requestId: string): HardwareSigningPayload | undefined;
   // Stage a receipt for this request until the coordinator accepts the result.
   onVerifiedResult(result: HardwareSigningResult): void;
+  // Optional wait timeout (ms) before sealing/aborting an abandoned device wait.
+  waitTimeoutMs?: number;
 }
 
 function matchesReview(
@@ -135,7 +142,15 @@ function matchesFields(fields: unknown, value: unknown) {
 }
 
 const v4 = SignTypedDataVersion.V4;
-const signatureHex = /^0x[0-9a-fA-F]{128}1[bBcC]$/;
+const signatureHex = /^0x[0-9a-fA-F]{128}(?:1[bBcC]|0[01])$/;
+
+function normalizeSignatureV(signature: string): string | undefined {
+  if (!signatureHex.test(signature)) return undefined;
+  const tail = signature.slice(-2).toLowerCase();
+  if (tail === '00') return `${signature.slice(0, -2)}1b`;
+  if (tail === '01') return `${signature.slice(0, -2)}1c`;
+  return signature;
+}
 
 function prepare(
   input: HardwareSigningPayload,
@@ -144,13 +159,30 @@ function prepare(
 ) {
   const { accountRef: from } = input;
   if (input.signingKind === 'eth_sendTransaction') {
+    const txOptions =
+      options &&
+      (options.gasOverride !== undefined ||
+        options.payment !== undefined ||
+        options.approvalId !== undefined)
+        ? {
+            ...(options.gasOverride !== undefined
+              ? { gasOverride: options.gasOverride }
+              : {}),
+            ...(options.payment !== undefined
+              ? { payment: options.payment }
+              : {}),
+            ...(options.approvalId !== undefined
+              ? { approvalId: options.approvalId }
+              : {}),
+          }
+        : undefined;
     return {
       sign: (device: TerminalHardwareKeyring) =>
         device.signAndBroadcastTransaction(
           from,
           input.payload,
           signal,
-          ...(options ? [options] : [])
+          ...(txOptions ? [txOptions] : [])
         ),
       verify: (txHash: string) =>
         /^0x[0-9a-fA-F]{64}$/.test(txHash) ? { txHash } : undefined,
@@ -163,11 +195,13 @@ function prepare(
     return {
       sign: (device: TerminalHardwareKeyring) =>
         device.signPersonalMessage(from, data, signal),
-      verify: (signature: string) =>
-        signatureHex.test(signature) &&
-        recoverPersonalSignature({ data, signature }) === from
-          ? { signature }
-          : undefined,
+      verify: (signature: string) => {
+        const normalized = normalizeSignatureV(signature);
+        return normalized &&
+          recoverPersonalSignature({ data, signature: normalized }) === from
+          ? { signature: normalized }
+          : undefined;
+      },
     };
   }
 
@@ -206,12 +240,132 @@ function prepare(
     // Keep the verified data independent of any SDK normalization.
     sign: (device: TerminalHardwareKeyring) =>
       device.signTypedData(from, JSON.parse(input.typedDataJson), v4, signal),
-    verify: (signature: string) =>
-      signatureHex.test(signature) &&
-      recoverTypedSignature({ data, signature, version: v4 }) === from
-        ? { signature }
-        : undefined,
+    verify: (signature: string) => {
+      const normalized = normalizeSignatureV(signature);
+      return normalized &&
+        recoverTypedSignature({ data, signature: normalized, version: v4 }) ===
+          from
+        ? { signature: normalized }
+        : undefined;
+    },
   };
+}
+
+const DEFAULT_HARDWARE_WAIT_TIMEOUT_MS = 5 * 60_000;
+const LEDGER_LOCK_CODES = ['0x5515', '0x6b0c', '0x650f'];
+
+function collectErrorMessages(error: unknown, depth = 0): string[] {
+  if (!error || depth > 6) return [];
+  if (typeof error === 'string') return [error];
+  if (typeof error === 'number') return [String(error)];
+  if (typeof error !== 'object') return [];
+  const obj = error as Record<string, unknown>;
+  const parts: string[] = [];
+  for (const field of ['message', 'statusText', 'reason', '_tag']) {
+    if (typeof obj[field] === 'string' && obj[field]) {
+      parts.push(obj[field] as string);
+    }
+  }
+  if (typeof obj.code === 'string' || typeof obj.code === 'number') {
+    parts.push(String(obj.code));
+  }
+  if ('cause' in obj && obj.cause !== error) {
+    parts.push(...collectErrorMessages(obj.cause, depth + 1));
+  }
+  return parts;
+}
+
+function extractHardwareErrorMessage(error: unknown): string | undefined {
+  let raw: unknown;
+  if (typeof error === 'string') {
+    raw = error;
+  } else if (error instanceof Error) {
+    raw = error.message || error.name;
+  } else if (error && typeof error === 'object') {
+    const obj = error as Record<string, unknown>;
+    raw = obj.message ?? obj.statusText ?? obj.reason ?? obj._tag ?? obj.code;
+  }
+  if (typeof raw !== 'string' && typeof raw !== 'number') return undefined;
+  const cleaned = String(raw)
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/[^\x20-\x7E]/g, '')
+    .trim();
+  if (!cleaned) return undefined;
+  return cleaned.length > 256 ? `${cleaned.slice(0, 253)}...` : cleaned;
+}
+
+export function classifyHardwareFailure(
+  error: unknown,
+  keyringType: string
+): { code: TerminalHardwareErrorCode; retryable: boolean } {
+  if (error && typeof error === 'object') {
+    const obj = error as Record<string, unknown>;
+    if (obj.terminalHardwareCode === 'preparation_failed') {
+      return { code: 'preparation_failed', retryable: true };
+    }
+    if (obj.code === 901 || obj.errorCode === 901) {
+      return { code: 'onekey_permission', retryable: true };
+    }
+  }
+  const combined = collectErrorMessages(error).join(' ');
+  const lower = combined.toLowerCase();
+  if (keyringType === hardware.LEDGER) {
+    if (
+      LEDGER_LOCK_CODES.some((c) => lower.includes(c)) ||
+      lower.includes('devicelockederror') ||
+      lower.includes('device is locked')
+    ) {
+      return { code: 'ledger_locked', retryable: true };
+    }
+    if (combined.includes(LEDGER_BLIND_SIGNING_DISABLED_ERROR)) {
+      return {
+        code: combined.includes(LEDGER_CLEAR_SIGNING_OFF_HINT)
+          ? 'ledger_blind_signing_or_clear_signing'
+          : 'ledger_blind_signing',
+        retryable: true,
+      };
+    }
+    if (lower.includes('0x6e00') || lower.includes('0x6b00')) {
+      return { code: 'ledger_firmware', retryable: true };
+    }
+    // Real Ledger DMK rejection during signing (pre-broadcast) throws
+    // EthAppCommandError Condition not satisfied 6985 0x6985. Keep a bare
+    // { statusCode: 0x6985 } object uncertain (no EthAppCommandError context).
+    if (
+      (lower.includes('ethappcommanderror') ||
+        lower.includes('condition not satisfied')) &&
+      (lower.includes('0x6985') || /\b6985\b/.test(lower))
+    ) {
+      return { code: 'device_rejected', retryable: true };
+    }
+  }
+  if (keyringType === hardware.ONEKEY) {
+    if (
+      /\b901\b/.test(lower) ||
+      lower.includes('webdevicenotfoundorneedspermission') ||
+      lower.includes('no onekey device found')
+    ) {
+      return { code: 'onekey_permission', retryable: true };
+    }
+  }
+  // Definite pre-sending disconnect / open errors prove no APDU was sent yet.
+  if (
+    lower.includes('no connected ledger device found') ||
+    lower.includes('failed to open the device') ||
+    lower.includes('connectionopeningerror') ||
+    lower.includes('devicedisconnectedbeforesendingapdu') ||
+    lower.includes('disconnecteddeviceduringoperation')
+  ) {
+    return { code: 'device_disconnected', retryable: true };
+  }
+  if (
+    lower.includes('disconnected') ||
+    lower.includes('cannot be found') ||
+    lower.includes('no device selected')
+  ) {
+    return { code: 'device_disconnected', retryable: false };
+  }
+  return { code: 'unknown', retryable: false };
 }
 
 // Only explicit refusals from the signing operation establish non-execution.
@@ -220,6 +374,16 @@ const confirmedRejection = z.strictObject({
   code: z.literal('DEVICE_REJECTED'),
   confirmedNotExecuted: z.literal(true),
 });
+
+function hasRefusedCause(error: unknown, depth = 0): boolean {
+  if (!error || typeof error !== 'object' || depth > 6) return false;
+  const obj = error as Record<string, unknown>;
+  if (obj._tag === 'RefusedByUserDAError') return true;
+  if ('cause' in obj && obj.cause !== error) {
+    return hasRefusedCause(obj.cause, depth + 1);
+  }
+  return false;
+}
 
 function deviceRejected(error: unknown) {
   if (!error || typeof error !== 'object') return false;
@@ -237,6 +401,7 @@ function deviceRejected(error: unknown) {
     );
   }
   if ('_tag' in error) return error._tag === 'RefusedByUserDAError';
+  if (error instanceof Error && hasRefusedCause(error)) return true;
   return (
     error instanceof Error &&
     /^(Action cancelled by user|User rejected the request|User cancelled)$/i.test(
@@ -283,6 +448,25 @@ export function createHardwareTerminalExecutor(
       const work: Pending = { controller: new AbortController() };
       pending = work;
       const { signal } = work.controller;
+      let timedOut = false;
+      const timeoutMs = deps.waitTimeoutMs ?? DEFAULT_HARDWARE_WAIT_TIMEOUT_MS;
+      const timeoutHandle =
+        timeoutMs > 0
+          ? setTimeout(() => {
+              if (pending !== work) return;
+              timedOut = true;
+              work.controller.abort();
+              try {
+                const cancel =
+                  work.device?.cancelPendingWork ?? work.device?.cancel;
+                void Promise.resolve(cancel?.call(work.device)).catch(
+                  () => undefined
+                );
+              } catch {
+                // Ignore device cancel failure on timeout.
+              }
+            }, timeoutMs)
+          : undefined;
       // Release the coordinator even when an SDK ignores abort indefinitely.
       const aborted = new Promise<undefined>((resolve) =>
         signal.addEventListener('abort', () => resolve(undefined), {
@@ -297,6 +481,7 @@ export function createHardwareTerminalExecutor(
           return 'uncertain';
         const operation = prepare(input, signal, options);
         if (!operation || signal.aborted) return 'uncertain';
+        options?.onHardwareStage?.('connecting');
         const device = await Promise.race([
           deps.getKeyringForAccount(
             input.accountRef,
@@ -310,26 +495,60 @@ export function createHardwareTerminalExecutor(
           deps.isUnlocked() === true &&
           deps.resolvePayload(requestId) === record &&
           !signal.aborted;
+        if (timedOut) {
+          options?.onHardwareErrorCode?.('timeout');
+          return 'uncertain';
+        }
         if (!device || !current()) return 'uncertain';
         work.device = device;
+        options?.onHardwareStage?.('confirming');
         let value: unknown;
         try {
           value = await Promise.race([operation.sign(device), aborted]);
         } catch (error) {
-          return current() && deviceRejected(error) ? 'rejected' : 'uncertain';
+          if (timedOut) {
+            options?.onHardwareErrorCode?.('timeout');
+            return 'uncertain';
+          }
+          if (!current()) return 'uncertain';
+          if (deviceRejected(error)) {
+            options?.onHardwareErrorCode?.('device_rejected');
+            return 'rejected';
+          }
+          const classified = classifyHardwareFailure(error, input.keyringType);
+          options?.onHardwareErrorCode?.(classified.code);
+          const msg = extractHardwareErrorMessage(error);
+          if (msg) options?.onHardwareError?.(msg);
+          return classified.retryable ? 'retryable' : 'uncertain';
+        }
+        if (timedOut) {
+          options?.onHardwareErrorCode?.('timeout');
+          return 'uncertain';
         }
         if (!current()) return 'uncertain';
-        if (typeof value !== 'string')
-          return confirmedRejection.safeParse(value).success
-            ? 'rejected'
-            : 'uncertain';
+        if (typeof value !== 'string') {
+          if (confirmedRejection.safeParse(value).success) {
+            options?.onHardwareErrorCode?.('device_rejected');
+            return 'rejected';
+          }
+          return 'uncertain';
+        }
         const result = operation.verify(value);
         if (!result) return 'uncertain';
         deps.onVerifiedResult(result);
         return 'signed';
-      } catch {
+      } catch (error) {
+        if (timedOut) {
+          options?.onHardwareErrorCode?.('timeout');
+          return 'uncertain';
+        }
+        if (!signal.aborted) {
+          const msg = extractHardwareErrorMessage(error);
+          if (msg) options?.onHardwareError?.(msg);
+        }
         return 'uncertain';
       } finally {
+        if (timeoutHandle !== undefined) clearTimeout(timeoutHandle);
         if (pending === work) pending = undefined;
       }
     },

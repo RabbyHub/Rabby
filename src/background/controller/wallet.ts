@@ -51,6 +51,11 @@ import {
   findPopupSignedEntry,
   mergeTerminalAndPopupRequests,
 } from 'background/service/terminalSigning/popupHistoryAdapter';
+import {
+  getTerminalQRSigningRequest,
+  signTerminalKeystoneViaUSB,
+  submitTerminalQRSignature,
+} from 'background/service/terminalSigning/qrSession';
 import { popupHandoffBridge } from 'background/service/terminalSigning/popupHandoffBridge';
 import type {
   TerminalApprovalRef,
@@ -6803,6 +6808,15 @@ export class WalletController extends BaseController {
     terminalSigningService.claimHandoff(handoffId);
   cancelTerminalSigningRequest = (requestId: string) =>
     terminalSigningService.cancelRequest(requestId);
+  getTerminalQRSigningRequest = (requestId: string) =>
+    getTerminalQRSigningRequest(requestId);
+  submitTerminalQRSignature = (
+    requestId: string,
+    signRequestId: string,
+    cborHex: string
+  ) => submitTerminalQRSignature(requestId, signRequestId, cborHex);
+  signTerminalKeystoneViaUSB = (requestId: string, signRequestId: string) =>
+    signTerminalKeystoneViaUSB(requestId, signRequestId);
   getTerminalSigningAllowlist = () => terminalSigningService.getAllowlist();
   updateTerminalSigningAllowlist = async (next: TerminalAllowlistConfig) => {
     const validated = validateTerminalAllowlistConfig(next);

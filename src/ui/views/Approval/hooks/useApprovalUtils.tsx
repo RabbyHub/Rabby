@@ -13,8 +13,12 @@ const useApprovalUtilsState = () => {
   return { alias };
 };
 
+type OpenTerminalOptions = {
+  securityBlocked?: boolean;
+};
+
 type ApprovalUtilsContextValue = ReturnType<typeof useApprovalUtilsState> & {
-  onOpenTerminal?: () => Promise<void>;
+  onOpenTerminal?: (options?: OpenTerminalOptions) => Promise<void>;
   transferringTerminal?: boolean;
 };
 
@@ -30,7 +34,7 @@ export const ApprovalUtilsProvider = ({
   children,
   onOpenTerminal,
 }: React.PropsWithChildren<{
-  onOpenTerminal?: () => Promise<boolean>;
+  onOpenTerminal?: (options?: OpenTerminalOptions) => Promise<boolean>;
 }>) => {
   const baseValue = useApprovalUtilsState();
   const { t } = useTranslation();
@@ -38,9 +42,9 @@ export const ApprovalUtilsProvider = ({
 
   const handleOpenTerminal = React.useMemo(() => {
     if (!onOpenTerminal) return undefined;
-    return async () => {
+    return async (options?: OpenTerminalOptions) => {
       setTransferringTerminal(true);
-      const opened = await onOpenTerminal().catch(() => false);
+      const opened = await onOpenTerminal(options).catch(() => false);
       if (!opened) {
         setTransferringTerminal(false);
         message.error(t('page.terminal.security.signaturesPage.handoffFailed'));
