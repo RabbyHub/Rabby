@@ -5,14 +5,17 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { useRequest } from 'ahooks';
+import type { QueryClient } from '@tanstack/react-query';
 import PQueue from 'p-queue';
 import { useTranslation } from 'react-i18next';
 import { EVENTS } from '@/constant';
 import eventBus from '@/eventBus';
 import { openapiQueryOptions } from '@/ui/query/openapiQuery';
 import { wallet } from '@/ui/wallet';
-import { supportRecordsQueryKey } from '../supportQueries';
+import {
+  supportHistoryQueryKey,
+  supportRecordsQueryKey,
+} from '../supportQueries';
 import {
   approvalOptions,
   latestOptions,
@@ -24,10 +27,15 @@ import { fetchRecentHistory } from './recentHistory';
 
 /** Transactions and signatures are offered for two days. */
 const WINDOW_MS = 48 * 60 * 60 * 1000;
+/** For this long the service's list is shown again without being asked for. */
+const HISTORY_FRESH_MS = 60_000;
 const NO_OPTIONS: RecordOption[] = [];
 
-/** An address can have used dozens of networks: not all are asked at once. */
-const approvalQueue = new PQueue({ concurrency: 5 });
+/**
+ * An address can have used dozens of networks: they are asked as the
+ * extension's own approvals page asks them, forty at a time.
+ */
+const approvalQueue = new PQueue({ concurrency: 40 });
 
 /** What this wallet sent and signed. The wallet is asked, no service. */
 const localRecordsQueryOptions = (address: string) =>
@@ -41,6 +49,30 @@ const localRecordsQueryOptions = (address: string) =>
       return { local, signed };
     },
   });
+
+/**
+ * What the service knows of the address's last two days. It takes a while
+ * to answer, so its answer is kept: the list opens with it, and asks again
+ * only once it is a minute old.
+ */
+const indexedRecordsQueryOptions = (address: string) =>
+  queryOptions({
+    queryKey: supportHistoryQueryKey(address),
+    queryFn: async () => {
+      const since = Date.now() - WINDOW_MS;
+      return {
+        since,
+        rows: await fetchRecentHistory(wallet.openapi, address, since),
+      };
+    },
+    staleTime: HISTORY_FRESH_MS,
+  });
+
+/** Asks ahead of the list being opened, so that it has less to wait for. */
+export const prefetchRecentRecords = (
+  queryClient: QueryClient,
+  address: string
+) => void queryClient.prefetchQuery(indexedRecordsQueryOptions(address));
 
 /**
  * The wallet's latest transaction and signature, read again whenever one of
@@ -60,10 +92,15 @@ export const useLatestRecords = (
 
   useEffect(() => {
     if (!watched) return;
-    const refresh = () =>
+    const refresh = () => {
       void queryClient.invalidateQueries({
         queryKey: supportRecordsQueryKey(watched),
       });
+      // The service's list is asked again when it is next shown.
+      void queryClient.invalidateQueries({
+        queryKey: supportHistoryQueryKey(watched),
+      });
+    };
     eventBus.addEventListener(EVENTS.RELOAD_TX, refresh);
     eventBus.addEventListener(EVENTS.TX_SUBMITTING, refresh);
     return () => {
@@ -81,52 +118,39 @@ export const useLatestRecords = (
   );
 };
 
-/** What this wallet sent and signed, and what the service knows besides. */
+/**
+ * What this wallet sent and signed, and what the service knows besides.
+ * The wallet's own is shown at once; the service's joins it when it comes.
+ */
 export const useRecentRecords = (address: string) => {
   const { t } = useTranslation();
   const local = useQuery(localRecordsQueryOptions(address));
-  const { data: indexed, loading, refresh } = useRequest(
-    async () => {
-      const since = Date.now() - WINDOW_MS;
-      return {
-        since,
-        // Without it, what this wallet sent can still be picked.
-        rows: await fetchRecentHistory(wallet.openapi, address, since).catch(
-          () => null
-        ),
-      };
-    },
-    { refreshDeps: [address] }
-  );
+  const indexed = useQuery(indexedRecordsQueryOptions(address));
+  // Until the service has answered, the two days end where the wallet was
+  // last read.
+  const since = indexed.data?.since ?? local.dataUpdatedAt - WINDOW_MS;
+  const rows = indexed.data?.rows;
   const transactions = useMemo(
     () =>
-      local.data &&
-      indexed &&
-      transactionOptions(
-        local.data.local,
-        indexed.rows ?? [],
-        indexed.since,
-        t
-      ),
-    [local.data, indexed, t]
+      local.data && transactionOptions(local.data.local, rows ?? [], since, t),
+    [local.data, rows, since, t]
   );
   const signatures = useMemo(
-    () =>
-      local.data &&
-      indexed &&
-      signatureOptions(local.data.signed, indexed.since, t),
-    [local.data, indexed, t]
+    () => local.data && signatureOptions(local.data.signed, since, t),
+    [local.data, since, t]
   );
   return {
     transactions,
     signatures,
-    loading: local.isPending || loading,
+    loading: local.isPending,
+    /** The service has not answered yet: transactions may still be added. */
+    loadingMore: indexed.isPending,
     failed: local.isError,
     /** The list may miss transactions. */
-    transactionsFailed: local.isError || indexed?.rows === null,
+    transactionsFailed: local.isError || indexed.isError,
     retry: () => {
-      void local.refetch();
-      refresh();
+      if (local.isError) void local.refetch();
+      if (indexed.isError) void indexed.refetch();
     },
   };
 };

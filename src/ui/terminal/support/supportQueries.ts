@@ -31,6 +31,13 @@ const supportQueryKey = (
 export const supportRecordsQueryKey = (address: string) =>
   createQueryKey(RESOURCE, { address }, { kind: 'records' });
 
+/**
+ * What the service knows of an address's recent transactions, for the list
+ * a record is picked from. Kept and dropped with the conversation too.
+ */
+export const supportHistoryQueryKey = (address: string) =>
+  createQueryKey(RESOURCE, { address }, { kind: 'history' });
+
 const requireDeviceId = (deviceId: string | null) => {
   if (!deviceId) throw new Error('The conversation has not started');
   return deviceId;
