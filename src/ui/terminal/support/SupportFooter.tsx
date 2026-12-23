@@ -127,9 +127,10 @@ export const SupportFooter = ({
     setContext(current);
   }
   // What the last answer leaves open waits in the input, and not among the
-  // offered questions as well.
+  // offered questions as well. It gives way to a pasted picture, which is
+  // what the next message is about.
   const leftOpen = followUp({ covered, record, asked });
-  const next = leftOpen === dropped ? undefined : leftOpen;
+  const next = image || leftOpen === dropped ? undefined : leftOpen;
   const offers = [
     // A picture is asked about first.
     ...(image ? (['screenshotMeaning'] as const) : []),
@@ -194,7 +195,7 @@ export const SupportFooter = ({
   const send = (content: string) => {
     // A picture sent without a word asks what it shows.
     if (!content) {
-      ask('screenshotMeaning');
+      if (ask('screenshotMeaning')) setDraft('');
       return;
     }
     if (looksLikeSecret(content)) {
