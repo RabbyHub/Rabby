@@ -20,6 +20,22 @@ const RISK_TONE = {
 const tagClassName =
   'shrink-0 rounded-[4px] px-6 py-2 text-term-tag-label font-bold';
 
+/** How it stands, or how risky it is where that is known. */
+export const RecordTag = ({
+  record: { status, risk },
+}: {
+  record: SupportRecord;
+}) => {
+  const { t } = useTranslation();
+  return (
+    <span
+      className={cn(tagClassName, risk ? RISK_TONE[risk] : STATUS_TONE[status])}
+    >
+      {t(risk ? `${key}.risk.${risk}` : `${key}.status.${status}`)}
+    </span>
+  );
+};
+
 /** A record on its own surface: by the input and in a message. */
 export const RecordCard = ({
   record,
@@ -36,8 +52,7 @@ export const RecordCard = ({
 
 /** A record in a few words: in the list, by the input and in a message. */
 export const RecordSummary = ({ record }: { record: SupportRecord }) => {
-  const { t } = useTranslation();
-  const { status, risk, title, amounts, chain, protocol, at } = record;
+  const { title, amounts, chain, protocol, at } = record;
   const details = [
     chain,
     protocol,
@@ -50,14 +65,7 @@ export const RecordSummary = ({ record }: { record: SupportRecord }) => {
         <span className="truncate text-term-body-14 font-medium text-term-title-1">
           {title}
         </span>
-        <span
-          className={cn(
-            tagClassName,
-            risk ? RISK_TONE[risk] : STATUS_TONE[status]
-          )}
-        >
-          {t(risk ? `${key}.risk.${risk}` : `${key}.status.${status}`)}
-        </span>
+        <RecordTag record={record} />
       </span>
       {amounts.length > 0 && (
         <span className="text-term-caption-1 font-normal [overflow-wrap:anywhere] text-term-text-body tabular-nums">

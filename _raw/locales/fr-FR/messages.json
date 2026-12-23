@@ -5323,6 +5323,11 @@
         "suggestions": "Questions suggérées",
         "completions": "Questions correspondantes",
         "tabToSend": "Appuyez sur Tab pour envoyer",
+        "recent": {
+          "transaction": "Transaction récente",
+          "signature": "Signature récente",
+          "dismiss": "Masquer cet élément"
+        },
         "askAbout": "Poser une question à ce sujet",
         "goTo": "Aller à {{page}}",
         "question": {

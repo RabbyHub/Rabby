@@ -166,6 +166,29 @@ export const signatureOptions = (
     }))
     .sort(newestFirst);
 
+/** For this long a record is offered without being looked for. */
+const LATEST_MS = 3 * 60 * 60 * 1000;
+
+/**
+ * What the wallet itself did last: a transaction and a signature, while
+ * they are recent. A transaction still pending comes before one that is
+ * done, and is recent however old.
+ */
+export const latestOptions = (
+  local: { pendings: TransactionGroup[]; completeds: TransactionGroup[] },
+  signed: SignTextHistoryItem[],
+  now: number,
+  t: TFunction
+): RecordOption[] => {
+  const since = now - LATEST_MS;
+  const transactions = transactionOptions(local, [], since, t);
+  return [
+    transactions.find(({ record }) => record.status === 'pending') ??
+      transactions[0],
+    signatureOptions(signed, since, t)[0],
+  ].filter((option): option is RecordOption => Boolean(option));
+};
+
 const riskOf = ({ risk_level }: Spender): SupportRecord['risk'] =>
   risk_level === 'danger' || risk_level === 'warning' ? risk_level : undefined;
 

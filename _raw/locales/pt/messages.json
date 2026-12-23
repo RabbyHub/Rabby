@@ -4972,6 +4972,11 @@
         "suggestions": "Perguntas sugeridas",
         "completions": "Perguntas relacionadas",
         "tabToSend": "Prima Tab para enviar",
+        "recent": {
+          "transaction": "Transação recente",
+          "signature": "Assinatura recente",
+          "dismiss": "Ocultar este registo"
+        },
         "askAbout": "Perguntar sobre isto",
         "goTo": "Ir para {{page}}",
         "question": {

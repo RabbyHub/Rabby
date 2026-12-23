@@ -23,6 +23,14 @@ const supportQueryKey = (
   deviceId: string | null
 ) => createQueryKey(RESOURCE, {}, { kind, deviceId });
 
+/**
+ * What the wallet itself knows of an address's transactions and signatures
+ * (see ./records/useRecords). It is kept with the conversation, and leaves
+ * memory with it.
+ */
+export const supportRecordsQueryKey = (address: string) =>
+  createQueryKey(RESOURCE, { address }, { kind: 'records' });
+
 const requireDeviceId = (deviceId: string | null) => {
   if (!deviceId) throw new Error('The conversation has not started');
   return deviceId;

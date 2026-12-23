@@ -4978,6 +4978,11 @@
         "suggestions": "Önerilen sorular",
         "completions": "Eşleşen sorular",
         "tabToSend": "Göndermek için Tab'a basın",
+        "recent": {
+          "transaction": "Son işlem",
+          "signature": "Son imza",
+          "dismiss": "Bu kaydı gizle"
+        },
         "askAbout": "Bunun hakkında sorun",
         "goTo": "{{page}} sayfasına git",
         "question": {

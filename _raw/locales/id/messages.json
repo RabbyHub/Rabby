@@ -4972,6 +4972,11 @@
         "suggestions": "Pertanyaan yang disarankan",
         "completions": "Pertanyaan terkait",
         "tabToSend": "Tekan Tab untuk mengirim",
+        "recent": {
+          "transaction": "Transaksi terbaru",
+          "signature": "Tanda tangan terbaru",
+          "dismiss": "Sembunyikan catatan ini"
+        },
         "askAbout": "Tanyakan hal ini",
         "goTo": "Buka {{page}}",
         "question": {

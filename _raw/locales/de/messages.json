@@ -4975,6 +4975,11 @@
         "suggestions": "Vorgeschlagene Fragen",
         "completions": "Passende Fragen",
         "tabToSend": "Mit Tab senden",
+        "recent": {
+          "transaction": "Letzte Transaktion",
+          "signature": "Letzte Signatur",
+          "dismiss": "Diesen Eintrag ausblenden"
+        },
         "askAbout": "Dazu eine Frage stellen",
         "goTo": "Zu {{page}}",
         "question": {

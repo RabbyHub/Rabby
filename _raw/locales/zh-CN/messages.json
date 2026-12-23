@@ -5022,6 +5022,11 @@
         "suggestions": "推荐问题",
         "completions": "相关问题",
         "tabToSend": "按 Tab 发送",
+        "recent": {
+          "transaction": "最近的交易",
+          "signature": "最近的签名",
+          "dismiss": "隐藏这条记录"
+        },
         "askAbout": "问问这是怎么回事",
         "goTo": "前往{{page}}",
         "question": {

@@ -4975,6 +4975,11 @@
         "suggestions": "おすすめの質問",
         "completions": "関連する質問",
         "tabToSend": "Tab キーで送信",
+        "recent": {
+          "transaction": "最近の取引",
+          "signature": "最近の署名",
+          "dismiss": "この記録を非表示"
+        },
         "askAbout": "これについて質問する",
         "goTo": "{{page}}へ移動",
         "question": {

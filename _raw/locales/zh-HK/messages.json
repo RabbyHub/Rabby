@@ -5022,6 +5022,11 @@
         "suggestions": "推薦問題",
         "completions": "相關問題",
         "tabToSend": "按 Tab 傳送",
+        "recent": {
+          "transaction": "最近的交易",
+          "signature": "最近的簽名",
+          "dismiss": "隱藏這條記錄"
+        },
         "askAbout": "問問這是怎麼回事",
         "goTo": "前往{{page}}",
         "question": {

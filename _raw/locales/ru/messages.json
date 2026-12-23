@@ -4977,6 +4977,11 @@
         "suggestions": "Предлагаемые вопросы",
         "completions": "Похожие вопросы",
         "tabToSend": "Нажмите Tab, чтобы отправить",
+        "recent": {
+          "transaction": "Недавняя транзакция",
+          "signature": "Недавняя подпись",
+          "dismiss": "Скрыть эту запись"
+        },
         "askAbout": "Спросить об этом",
         "goTo": "Перейти: {{page}}",
         "question": {

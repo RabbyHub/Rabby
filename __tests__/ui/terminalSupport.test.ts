@@ -14,6 +14,7 @@ import {
 } from '@/ui/terminal/support/questions';
 import {
   approvalOptions,
+  latestOptions,
   transactionOptions,
 } from '@/ui/terminal/support/records';
 import { fetchRecentHistory } from '@/ui/terminal/support/records/recentHistory';
@@ -249,6 +250,45 @@ test('an attached record names no address and no hash', () => {
   const sent = JSON.stringify([options[0].record, risky.record]);
   expect(sent).not.toContain(hash);
   expect(sent).not.toContain(address);
+});
+
+test('what the wallet did last is offered for three hours, a pending transaction first', () => {
+  const t = ((key: string) => key) as any;
+  const hour = 60 * 60 * 1000;
+  const now = 10 * hour;
+  const group = (nonce: number, createdAt: number, isPending: boolean) =>
+    ({
+      chainId: 1,
+      nonce,
+      isPending,
+      isFailed: false,
+      createdAt,
+      txs: [{ hash: `0x${nonce}`, createdAt, rawTx: { value: '0x1' } }],
+    } as any);
+  const signed = (createAt: number) =>
+    ({ type: 'personalSign', site: { name: 'App' }, createAt } as any);
+
+  const options = latestOptions(
+    {
+      pendings: [group(1, now - 5 * hour, true)],
+      completeds: [group(2, now - hour, false)],
+    },
+    [signed(now - 4 * hour), signed(now - 2 * hour)],
+    now,
+    t
+  );
+  expect(options.map(({ record }) => [record.status, record.at])).toEqual([
+    ['pending', now - 5 * hour],
+    ['signed', now - 2 * hour],
+  ]);
+  expect(
+    latestOptions(
+      { pendings: [], completeds: [group(2, now - 4 * hour, false)] },
+      [signed(now - 4 * hour)],
+      now,
+      t
+    )
+  ).toEqual([]);
 });
 
 test('a conversation id exists only once a first message was accepted', async () => {

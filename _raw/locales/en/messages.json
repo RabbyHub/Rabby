@@ -5060,6 +5060,11 @@
         "suggestions": "Suggested questions",
         "completions": "Matching questions",
         "tabToSend": "Press Tab to send",
+        "recent": {
+          "transaction": "Recent transaction",
+          "signature": "Recent signature",
+          "dismiss": "Hide this record"
+        },
         "askAbout": "Ask about this",
         "goTo": "Go to {{page}}",
         "question": {

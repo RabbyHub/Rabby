@@ -9,8 +9,10 @@ import { QUESTION_KEYWORDS } from './questionKeywords';
 import { matchQuestions } from './questionMatch';
 import { followUp, offeredQuestions, typedQuestions } from './questions';
 import type { SupportQuestion } from './questions';
-import type { SupportRecord } from './records';
+import type { RecordOption, SupportRecord } from './records';
+import { RecentRecords } from './records/RecentRecords';
 import { RecordCard } from './records/RecordSummary';
+import { useLatestRecords } from './records/useRecords';
 import { looksLikeSecret } from './secret';
 import { useSupportStore } from './supportStore';
 
@@ -22,6 +24,8 @@ export type SupportSubmit = (message: {
   content: string;
   /** Set when it is one of the offered questions. */
   question?: SupportQuestion;
+  /** A record to choose and send with it. */
+  option?: RecordOption;
 }) => boolean;
 
 /**
@@ -33,13 +37,18 @@ export type SupportSubmit = (message: {
  *   where the empty input shows the one an answer leaves open.
  * - That list is matched on the page. Nothing typed leaves it before the
  *   user sends it.
+ * - While nothing is typed or chosen, what the wallet did last is shown
+ *   over the input, to send with one click. It is read from the wallet
+ *   itself, and stays on the page until that click.
  * - A text that seems to hold a seed phrase or a private key is not sent.
  */
 export const SupportFooter = ({
   inputRef,
   pageId,
   pageLabel,
+  address,
   record,
+  recordKey,
   attached,
   asked,
   covered,
@@ -54,8 +63,11 @@ export const SupportFooter = ({
   /** The page behind the conversation. */
   pageId: string;
   pageLabel?: string;
+  /** The current account's. Unset while it is being read. */
+  address?: string;
   /** The record the user chose, whose questions are offered. */
   record?: SupportRecord;
+  recordKey?: string;
   /** It goes with the next message. */
   attached: boolean;
   /** Not offered again, unless the user clicks for it again. */
@@ -73,34 +85,48 @@ export const SupportFooter = ({
   onDetach: () => void;
 }) => {
   const { t } = useTranslation();
+  const open = useSupportStore((state) => state.open);
   const clicked = useSupportStore((state) => state.clicked);
   const hints = recentQuestions(useHintLog((state) => state.hints));
+  const latestRecords = useLatestRecords(address, open);
   const [draft, setDraft] = useState('');
   const [refused, setRefused] = useState(false);
   const [dropped, setDropped] = useState<SupportQuestion | null>(null);
+  // The records put away, or sent. They are not shown again by themselves.
+  const [dismissed, setDismissed] = useState<string[]>([]);
   // What the offered questions are drawn from.
   const [context, setContext] = useState({ pageId, hints });
 
   // The offered questions follow the page and what it just said, but do not
   // change under the user's hands: not while typing, nor before an answer.
-  const latest = { pageId, hints };
+  const current = { pageId, hints };
   if (
     !draft &&
     !answering &&
-    JSON.stringify(latest) !== JSON.stringify(context)
+    JSON.stringify(current) !== JSON.stringify(context)
   ) {
-    setContext(latest);
+    setContext(current);
   }
   // What the last answer leaves open waits in the input, and not among the
   // offered questions as well.
-  const open = followUp({ covered, record, asked });
-  const next = open === dropped ? undefined : open;
+  const leftOpen = followUp({ covered, record, asked });
+  const next = leftOpen === dropped ? undefined : leftOpen;
   const offers = offeredQuestions({
     ...context,
     clicked,
     record,
     asked,
   }).filter((question) => question !== next);
+
+  // Not while something else is in hand: a text, a record, an answer due.
+  const recent =
+    draft || answering || attached
+      ? []
+      : latestRecords.filter(
+          ({ key }) => key !== recordKey && !dismissed.includes(key)
+        );
+  const dismiss = ({ key }: RecordOption) =>
+    setDismissed((list) => [...list, key]);
 
   const candidates = useMemo(
     () =>
@@ -164,6 +190,19 @@ export const SupportFooter = ({
           ))}
         </div>
       )}
+      <RecentRecords
+        options={recent}
+        disabled={sending}
+        onAsk={(option, question) => {
+          const sent = submit({
+            content: t(`page.terminal.support.question.${question}`),
+            question,
+            option,
+          });
+          if (sent) dismiss(option);
+        }}
+        onDismiss={dismiss}
+      />
       {record && attached && (
         <RecordCard record={record}>
           <button

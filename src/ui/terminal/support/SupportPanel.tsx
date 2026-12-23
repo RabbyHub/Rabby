@@ -243,29 +243,37 @@ export default function SupportPanel({
   // Another account's record is not offered to this one.
   const picked = lastPicked?.address === address ? lastPicked : null;
 
-  const submit: SupportSubmit = ({ content, question }) => {
-    if (sending) return false;
+  const submit: SupportSubmit = ({ content, question, option }) => {
+    if (sending || (option && !address)) return false;
+    // A record sent with its question is the chosen one from then on.
+    const chosen =
+      option && address ? { ...option, address, attached: true } : picked;
     // A further question about a record already sent takes it along again.
     const withRecord =
-      picked &&
-      (picked.attached ||
-        (question && recordQuestions(picked.record).includes(question)));
+      chosen &&
+      (chosen.attached ||
+        (question && recordQuestions(chosen.record).includes(question)));
     const item: Outgoing = {
       id: nextIdRef.current++,
       message: {
         content,
         page: pageId,
         question,
-        record: withRecord ? picked.record : undefined,
+        record: withRecord ? chosen.record : undefined,
       },
       state: 'sending',
     };
     if (question) {
-      setAsked((list) => [...list, question]);
+      // Asked of another record, its questions are new ones.
+      const renewed = recordQuestions(option?.record);
+      setAsked((list) => [
+        ...list.filter((entry) => !renewed.includes(entry)),
+        question,
+      ]);
       if (question === clicked) clearClicked();
     }
     setTopic(question ?? null);
-    if (picked) setPicked({ ...picked, attached: false });
+    if (chosen) setPicked({ ...chosen, attached: false });
     setOutgoing((list) => [...list, item]);
     void deliver(item);
     return true;
@@ -460,7 +468,9 @@ export default function SupportPanel({
         inputRef={inputRef}
         pageId={pageId}
         pageLabel={pageLabel}
+        address={address}
         record={picked?.record}
+        recordKey={picked?.key}
         attached={Boolean(picked?.attached)}
         asked={asked}
         covered={covered}

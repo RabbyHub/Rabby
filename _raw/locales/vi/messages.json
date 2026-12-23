@@ -4972,6 +4972,11 @@
         "suggestions": "Câu hỏi gợi ý",
         "completions": "Câu hỏi liên quan",
         "tabToSend": "Nhấn Tab để gửi",
+        "recent": {
+          "transaction": "Giao dịch gần đây",
+          "signature": "Chữ ký gần đây",
+          "dismiss": "Ẩn bản ghi này"
+        },
         "askAbout": "Hỏi về điều này",
         "goTo": "Đến {{page}}",
         "question": {
