@@ -48,9 +48,13 @@ export interface TerminalSigningSession {
   readonly chainId: number;
 }
 
+export type TerminalCallerSurface = 'terminalWebsite' | 'browserDapp';
+
 export interface TerminalSigningIntent {
   readonly origin: string;
   readonly scope: 'external' | 'internal';
+  /** Supplied by the trusted caller, never inferred from a site's URL. */
+  readonly callerSurface?: TerminalCallerSurface;
   readonly operation: string;
   /** A known protocol action carried by a generic signing operation. */
   readonly action?: string;

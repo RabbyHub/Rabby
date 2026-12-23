@@ -1,3 +1,4 @@
+import isEqual from 'lodash/isEqual';
 import { z } from 'zod';
 import {
   cloneTerminalAllowlist,
@@ -66,7 +67,26 @@ const trustedSubset = (defaults: readonly string[]) =>
     .refine(unique);
 
 const configSchema = z.strictObject({
-  policyVersion: positiveInt,
+  policyVersion: positiveInt.min(DEFAULT_TERMINAL_ALLOWLIST.policyVersion),
+  // Only exact copies of compiled rules may cross the storage/UI boundary.
+  websiteRules: z.record(z.string(), z.unknown()).transform((rules, ctx) => {
+    const defaults = cloneTerminalAllowlist().websiteRules;
+    for (const [origin, rule] of Object.entries(rules)) {
+      if (
+        !Object.prototype.hasOwnProperty.call(defaults, origin) ||
+        !isEqual(rule, defaults[origin])
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Website policies are read-only.',
+        });
+        return z.NEVER;
+      }
+    }
+    return Object.fromEntries(
+      Object.keys(rules).map((origin) => [origin, defaults[origin]])
+    );
+  }),
   internalModules: trustedSubset(DEFAULT_TERMINAL_ALLOWLIST.internalModules),
   trustedDappOrigins: trustedSubset(
     DEFAULT_TERMINAL_ALLOWLIST.trustedDappOrigins
@@ -79,6 +99,21 @@ export function validateTerminalAllowlistConfig(
   value: unknown
 ): TerminalAllowlistConfig {
   return configSchema.parse(value);
+}
+
+// A wallet edit may update blocks, but removing a site would turn its
+// hard denials into manual review. Only code changes can change that scope.
+export function prepareTerminalAllowlistUpdate(
+  current: TerminalAllowlistConfig,
+  value: unknown
+) {
+  const next = validateTerminalAllowlistConfig(value);
+  if (!isEqual(current.websiteRules, next.websiteRules))
+    throw new Error('Website policies are read-only.');
+  next.policyVersion = positiveInt.parse(
+    Math.max(current.policyVersion + 1, next.policyVersion)
+  );
+  return next;
 }
 
 const LEGACY_DEFAULT_INTERNAL_MODULES = [

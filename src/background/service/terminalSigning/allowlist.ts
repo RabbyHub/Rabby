@@ -1,3 +1,4 @@
+import cloneDeep from 'lodash/cloneDeep';
 import { REGISTERED_INTERNAL_MODULE_ORIGINS } from './moduleRegistry';
 import type { TerminalSigningKind } from './registry';
 
@@ -7,7 +8,20 @@ export interface TerminalContractRule {
   allowFastSign?: boolean;
 }
 
+export interface TerminalWebsiteRule {
+  readonly label: string;
+  readonly allowedKinds: readonly TerminalSigningKind[];
+  readonly allowedChainIds?: readonly number[];
+  readonly contractsByChain?: Record<
+    number,
+    Record<string, TerminalContractRule>
+  >;
+  /** Reserved for scoped fast-sign eligibility. Never relaxes agent review. */
+  readonly allowFastSign?: boolean;
+}
+
 export interface TerminalAllowlistConfig {
+  websiteRules: Record<string, TerminalWebsiteRule>;
   policyVersion: number;
   internalModules: readonly string[];
   trustedDappOrigins: readonly string[];
@@ -15,54 +29,39 @@ export interface TerminalAllowlistConfig {
   blockedAddresses: readonly string[];
 }
 
-// Synthetic targets only. No production contracts are approved here.
-export const DEFAULT_TERMINAL_ALLOWLIST: TerminalAllowlistConfig = {
-  policyVersion: 1,
-  internalModules: [...REGISTERED_INTERNAL_MODULE_ORIGINS],
-  trustedDappOrigins: [
-    'https://app.uniswap.org',
-    'https://app.hyperliquid.xyz',
-  ],
-  contractsByChain: {
-    1: {
-      '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa': {
-        label: 'Synthetic router',
-        allowedKinds: ['eth_sendTransaction', 'erc20_approve'],
-        allowFastSign: true,
-      },
-      '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb': {
-        label: 'Synthetic verifier',
-        allowedKinds: ['eth_signTypedData_v4'],
-      },
-    },
+/**
+ * Code example for a per-website Guard Mode rule (NOT active by default).
+ * Copy verified entries into `DEFAULT_TERMINAL_ALLOWLIST.websiteRules` only
+ * when ready to enforce site-specific signing restrictions in production.
+ */
+export const EXAMPLE_TERMINAL_WEBSITE_RULES: Record<
+  string,
+  TerminalWebsiteRule
+> = {
+  'https://app.hyperliquid.xyz': {
+    label: 'Hyperliquid',
+    allowedKinds: ['eth_signTypedData_v4', 'eth_sendTransaction'],
+    allowFastSign: false,
   },
-  blockedAddresses: ['0xdddddddddddddddddddddddddddddddddddddddd'],
+};
+
+export const DEFAULT_TERMINAL_ALLOWLIST: TerminalAllowlistConfig = {
+  policyVersion: 3,
+  internalModules: [...REGISTERED_INTERNAL_MODULE_ORIGINS],
+  trustedDappOrigins: [],
+  contractsByChain: {},
+  blockedAddresses: [],
+  websiteRules: {},
 };
 
 export function cloneTerminalAllowlist(
   config: TerminalAllowlistConfig = DEFAULT_TERMINAL_ALLOWLIST
 ): TerminalAllowlistConfig {
-  return {
-    policyVersion: config.policyVersion,
-    internalModules: [...config.internalModules],
-    trustedDappOrigins: [...config.trustedDappOrigins],
-    blockedAddresses: [...config.blockedAddresses],
-    contractsByChain: Object.fromEntries(
-      Object.entries(config.contractsByChain).map(([chain, contracts]) => [
-        chain,
-        Object.fromEntries(
-          Object.entries(contracts).map(([address, rule]) => [
-            address,
-            { ...rule, allowedKinds: [...rule.allowedKinds] },
-          ])
-        ),
-      ])
-    ),
-  };
+  return cloneDeep(config);
 }
 
 export function lookupTerminalContract(
-  config: TerminalAllowlistConfig,
+  config: Pick<TerminalAllowlistConfig, 'contractsByChain'>,
   chainId: number,
   address: string,
   kind: TerminalSigningKind

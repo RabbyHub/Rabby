@@ -39,6 +39,7 @@ import browser from 'webextension-polyfill';
 import BigNumber from 'bignumber.js';
 import { providerController, walletController } from './controller';
 import createSubscription from './controller/provider/subscriptionManager';
+import { isTerminalWebsiteSender } from './service/terminalSigning/websiteGuard';
 import getOwnMethod from './utils/getOwnMethod';
 import {
   bridgeService,
@@ -564,11 +565,19 @@ browser.runtime.onConnect.addListener((port) => {
       }
     }
 
+    const terminalCallerSurface = isTerminalWebsiteSender(
+      port.sender,
+      browser.runtime.getURL('terminal.html')
+    )
+      ? ('terminalWebsite' as const)
+      : ('browserDapp' as const);
+
     const req = {
       data,
       session,
       origin,
       sourceFrameId: port.sender.frameId,
+      terminalCallerSurface,
     };
     if (!session?.origin) {
       const tabInfo = await browser.tabs.get(sessionId);

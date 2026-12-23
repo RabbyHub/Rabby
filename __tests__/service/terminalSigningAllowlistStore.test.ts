@@ -2,6 +2,7 @@ import {
   buildFixtureInput,
   cloneTerminalAllowlist,
   DEFAULT_TERMINAL_ALLOWLIST,
+  TERMINAL_FIXTURE_ALLOWLIST,
   evaluateSigningPolicy,
   TerminalSigningService,
 } from '@/background/service/terminalSigning';
@@ -9,6 +10,7 @@ import {
   addBlockedSpender,
   addContractRule,
   loadTerminalAllowlist,
+  prepareTerminalAllowlistUpdate,
   removeBlockedSpender,
   removeContractRule,
   resetTerminalAllowlist,
@@ -37,6 +39,35 @@ function memoryStorage(value?: unknown) {
 }
 
 describe('terminal allowlist storage', () => {
+  it('versions a block edit once before persistence and prevents removing a site via the wallet', async () => {
+    const storage = memoryStorage();
+    const service = new TerminalSigningService();
+    const snapshot = service.getAllowlist();
+    const next = prepareTerminalAllowlistUpdate(snapshot, {
+      ...snapshot,
+      blockedAddresses: [spender],
+    });
+    expect(next.policyVersion).toBe(snapshot.policyVersion + 1);
+    expect(prepareTerminalAllowlistUpdate(snapshot, next)).toEqual(next);
+    await saveTerminalAllowlist(next, storage);
+    service.updateAllowlist(next);
+    expect(await loadTerminalAllowlist(storage)).toEqual(
+      service.getAllowlist()
+    );
+    expect(() =>
+      prepareTerminalAllowlistUpdate(next, {
+        ...next,
+        websiteRules: {
+          'https://app.hyperliquid.xyz': {
+            label: 'Hyperliquid',
+            allowedKinds: ['eth_sendTransaction'],
+            allowFastSign: false,
+          },
+        },
+      })
+    ).toThrow('read-only');
+  });
+
   it('round trips a detached, normalized snapshot under the v1 key', async () => {
     const storage = memoryStorage();
     const config = {
@@ -58,6 +89,37 @@ describe('terminal allowlist storage', () => {
     expect(await loadTerminalAllowlist(storage)).toEqual(expected);
   });
 
+  it('accepts only unchanged website rules and drops stale synthetic storage', async () => {
+    const origin = 'https://app.aave.com';
+    const base = cloneTerminalAllowlist();
+    const injectedSite = {
+      label: 'Aave',
+      allowedKinds: ['eth_sendTransaction'] as const,
+      allowFastSign: false,
+    };
+    expect(
+      validateTerminalAllowlistConfig({
+        ...base,
+        websiteRules: {},
+      }).websiteRules
+    ).toEqual({});
+    for (const websiteRules of [
+      { [origin]: injectedSite },
+      { [origin]: { ...injectedSite, allowFastSign: true } },
+      { [origin]: { ...injectedSite, allowedKinds: ['personal_sign'] } },
+    ])
+      expect(() =>
+        validateTerminalAllowlistConfig({ ...base, websiteRules })
+      ).toThrow();
+    const stale = {
+      ...TERMINAL_FIXTURE_ALLOWLIST,
+      policyVersion: 8,
+      websiteRules: undefined,
+    };
+    expect(await loadTerminalAllowlist(memoryStorage(stale))).toEqual(
+      DEFAULT_TERMINAL_ALLOWLIST
+    );
+  });
   it.each([
     undefined,
     'invalid',
@@ -82,8 +144,8 @@ describe('terminal allowlist storage', () => {
       const storage = memoryStorage(value);
       const config = await loadTerminalAllowlist(storage);
       expect(config).toEqual(DEFAULT_TERMINAL_ALLOWLIST);
-      expect(config.contractsByChain[1][router]).not.toBe(
-        DEFAULT_TERMINAL_ALLOWLIST.contractsByChain[1][router]
+      expect(config.websiteRules).not.toBe(
+        DEFAULT_TERMINAL_ALLOWLIST.websiteRules
       );
       expect(storage.set).not.toHaveBeenCalled();
     }
@@ -108,7 +170,7 @@ describe('terminal allowlist storage', () => {
       allowedKinds: ['erc20_approve', 'approve_agent'],
     } as const;
     expect(() => addContractRule(config, 10, spender, unsafe)).toThrow();
-    config.contractsByChain[1][router] = unsafe;
+    config.contractsByChain[1] = { [router]: unsafe };
     expect(() => validateTerminalAllowlistConfig(config)).toThrow();
     const storage = memoryStorage(config);
     await expect(saveTerminalAllowlist(config, storage)).rejects.toThrow();
@@ -189,7 +251,10 @@ describe('terminal allowlist edits', () => {
     const next = addContractRule(base, 1, mixed, rule);
     const input = buildFixtureInput('unknown-spender');
     expect(evaluateSigningPolicy(input, base).decision).toBe('review');
-    expect(evaluateSigningPolicy(input, next).decision).toBe('eligible');
+    expect(evaluateSigningPolicy(input, next)).toMatchObject({
+      decision: 'review',
+      allowlistMatch: 'matched',
+    });
     expect(
       evaluateSigningPolicy(
         buildFixtureInput('unknown-spender', { chainId: 10 }),
@@ -221,10 +286,14 @@ describe('terminal allowlist edits', () => {
 
   it('invalidates prior consent and re-evaluates active and queued work on each update', async () => {
     const service = new TerminalSigningService();
-    const head = service.submitFixture('matched-transaction');
-    const queued = service.submitFixture('matched-approval');
+    const configured = addContractRule(base, 1, router, rule);
+    service.updateAllowlist(configured);
+    const head = service.submitRequest(
+      buildFixtureInput('matched-transaction')
+    );
+    const queued = service.submitRequest(buildFixtureInput('matched-approval'));
     const ref = head.activeApproval!;
-    const removed = removeContractRule(base, 1, router);
+    const removed = removeContractRule(configured, 1, router);
     service.updateAllowlist(removed);
     expect(await service.decideApproval(ref, 'confirm')).toBe(false);
     const fresh = service.getRequest(head.requestId)!;

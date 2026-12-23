@@ -4,6 +4,7 @@ import { usePreferenceStore } from '@/ui/state/preference';
 import { useWalletStatusStore } from '@/ui/state/walletStatus';
 import { wallet } from '@/ui/wallet';
 import { InternalSigningDialog } from '../pages/Security/Signatures/InternalSigningDialog';
+import { PolicyBlockedToast } from '../pages/Security/Signatures/PolicyBlockedToast';
 import { TerminalHeader } from './TerminalHeader';
 
 // The background owns the timer. Report activity just as the popup does.
@@ -34,6 +35,7 @@ export const TerminalLayout = ({ children }: { children: React.ReactNode }) => (
       <TerminalHeader />
       <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
       <InternalSigningDialog />
+      <PolicyBlockedToast />
     </div>
   </div>
 );

@@ -9,6 +9,14 @@ import eventBus from '@/eventBus';
 import { useContactAlias } from '@/ui/state/contactBook';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
+import { SigningPolicyNotice } from './SigningPolicyNotice';
+import {
+  classifyStatus,
+  formatRelativeTime,
+  formatShortAddress,
+  StatusDot,
+} from './RequestDisplay';
+import type { FilterTab } from './RequestDisplay';
 import { ParsedActionPanel } from './actions/ParsedActionPanel';
 import { useResolvedActionTitles } from './actions/useParsedSigningAction';
 import {
@@ -25,23 +33,6 @@ const key = 'page.terminal.security.signaturesPage';
 const card =
   'min-w-0 rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large';
 const PAGE_SIZE = 10;
-
-type FilterTab = 'all' | 'awaiting' | 'signed' | 'cancelled';
-
-function classifyStatus(
-  status: RequestView['status']
-): Exclude<FilterTab, 'all'> {
-  if (
-    status === 'awaitingApproval' ||
-    status === 'queued' ||
-    status === 'transferring' ||
-    status === 'signing'
-  ) {
-    return 'awaiting';
-  }
-  if (status === 'signed') return 'signed';
-  return 'cancelled';
-}
 
 function formatModuleName(slug: string): string {
   return slug
@@ -83,25 +74,6 @@ const AccountDisplayName = ({
   return <>{alias || t(`${key}.${signerKind}`)}</>;
 };
 
-function formatShortAddress(addr: string): string {
-  if (addr.length <= 14) return addr;
-  return `${addr.slice(0, 8)}…${addr.slice(-6)}`;
-}
-
-function formatRelativeTime(
-  timestamp: number,
-  t: (k: string, opts?: Record<string, unknown>) => string
-): string {
-  const diffSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
-  if (diffSec < 60) return t(`${key}.time.justNow`);
-  const mins = Math.floor(diffSec / 60);
-  if (mins < 60) return t(`${key}.time.minutesAgo`, { count: mins });
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return t(`${key}.time.hoursAgo`, { count: hours });
-  const days = Math.floor(hours / 24);
-  return t(`${key}.time.daysAgo`, { count: days });
-}
-
 const KindIcon = ({ kind }: { kind: RequestView['signingKind'] }) => {
   const glyph =
     kind === 'personal_sign' ? (
@@ -129,39 +101,6 @@ const KindIcon = ({ kind }: { kind: RequestView['signingKind'] }) => {
       aria-hidden="true"
     >
       {glyph}
-    </span>
-  );
-};
-
-const StatusDot = ({ status }: { status: RequestView['status'] }) => {
-  const { t } = useTranslation();
-  const group = classifyStatus(status);
-  const dotClass =
-    group === 'awaiting'
-      ? 'bg-term-orange-default'
-      : group === 'signed'
-      ? 'bg-term-green-default'
-      : status === 'blocked' || status === 'uncertain'
-      ? 'bg-term-red-default'
-      : 'bg-term-text-foot';
-  const textClass =
-    group === 'awaiting'
-      ? 'text-term-orange-default'
-      : group === 'signed'
-      ? 'text-term-green-default'
-      : status === 'blocked' || status === 'uncertain'
-      ? 'text-term-red-default'
-      : 'text-term-text-body';
-
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-6 text-term-body-14 font-medium',
-        textClass
-      )}
-    >
-      <span className={cn('h-6 w-6 shrink-0 rounded-full', dotClass)} />
-      <span>{t(`${key}.status.${status}`)}</span>
     </span>
   );
 };
@@ -329,6 +268,7 @@ const Review = ({
             </div>
 
             <ParsedActionPanel request={request} />
+            <SigningPolicyNotice request={request} />
           </div>
 
           <footer className="flex flex-col gap-12 border-t border-solid border-term-line bg-term-card-bg-large p-16">

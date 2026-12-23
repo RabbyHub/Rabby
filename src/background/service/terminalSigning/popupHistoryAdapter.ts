@@ -281,6 +281,9 @@ function buildPopupTextEntries(
         view: {
           origin,
           scope,
+          ...(scope === 'external'
+            ? { callerSurface: 'browserDapp' as const }
+            : {}),
           operation: signingKind ?? item.type,
           accountRef,
           chainId,
@@ -397,6 +400,9 @@ function buildPopupTxEntries(
           view: {
             origin,
             scope,
+            ...(scope === 'external'
+              ? { callerSurface: 'browserDapp' as const }
+              : {}),
             operation: 'eth_sendTransaction',
             accountRef,
             chainId,

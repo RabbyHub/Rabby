@@ -35,6 +35,7 @@ import {
   settleTerminalPayload,
   takeSubmittedTxRecord,
 } from './signedReceiptVault';
+import { getApprovalCallerSurface } from './websiteGuard';
 import type { TerminalSigningInput, TerminalSigningRequestView } from './types';
 
 interface Dependencies {
@@ -188,11 +189,13 @@ function signingInput(
     account.type !== KEYRING_CLASS.PRIVATE_KEY
   )
     return;
+  const callerSurface = getApprovalCallerSurface(data);
   const context = {
     origin,
     chainId,
     accountRef,
     scope: 'external',
+    ...(callerSurface ? { callerSurface } : {}),
     signerKind: hardware ? 'hardware' : 'software',
     approvalComponent: 'DappPopup',
     ...(hardware
