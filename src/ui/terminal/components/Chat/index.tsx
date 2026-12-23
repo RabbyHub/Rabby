@@ -162,8 +162,8 @@ const Marked = ({ text, ranges = [] }: Omit<ChatCompletion, 'key'>) => {
  * Given a hint, it shows it while empty, where the placeholder was. Tab, or
  * a click on the key drawn after it, takes the hint; Escape drops it.
  *
- * Where pictures are taken, one pasted alone is handed over, and is not
- * part of the text. Pasting anything else is left as it is.
+ * Taking a completion or the hint sends nothing: its text becomes the text
+ * of the input, to be changed or sent as any other.
  */
 export const ChatComposer = ({
   inputRef,
@@ -176,13 +176,10 @@ export const ChatComposer = ({
   maxLength,
   completions = NO_COMPLETIONS,
   completionsLabel,
-  onComplete,
   hint,
   hintKeyLabel,
-  onTakeHint,
   onDropHint,
   allowEmpty,
-  onPasteImage,
 }: {
   inputRef: React.RefObject<HTMLTextAreaElement>;
   value: string;
@@ -199,40 +196,42 @@ export const ChatComposer = ({
   maxLength?: number;
   completions?: ChatCompletion[];
   completionsLabel?: string;
-  /** Called with the key of the completion that was taken. */
-  onComplete?: (key: string) => void;
   /** What could be said next. */
   hint?: string;
   /** What Tab does with the hint, in words. */
   hintKeyLabel?: string;
-  onTakeHint?: () => void;
   onDropHint?: () => void;
   /** Something else goes with the message, which can do without a text. */
   allowEmpty?: boolean;
-  onPasteImage?: (file: File) => void;
 }) => {
   const text = value.trim();
   const canSend = !busy && (text.length > 0 || Boolean(allowEmpty));
   const listId = useId();
   const hintId = useId();
-  const hinted = Boolean(hint && onTakeHint) && value.length === 0;
+  const hinted = Boolean(hint) && value.length === 0;
   // What an input method is composing is not the text yet.
   const [composing, setComposing] = useState(false);
   const [closedAt, setClosedAt] = useState<string | null>(null);
   const [cursor, setCursor] = useState({ list: '', index: -1 });
 
   const listed =
-    onComplete && !composing && closedAt !== value
-      ? completions
-      : NO_COMPLETIONS;
+    !composing && closedAt !== value ? completions : NO_COMPLETIONS;
   // The arrow keys start over when the list changes.
   const listKey = listed.map((item) => item.key).join('\n');
   const active = cursor.list === listKey ? cursor.index : -1;
   /** The one Tab takes. */
   const first = Math.max(active, 0);
 
+  /** Puts a text in the input, with the caret after it. */
+  const fill = (taken: string) => {
+    // The list does not come back for the text it gave.
+    setClosedAt(taken);
+    onChange(taken);
+    inputRef.current?.focus({ preventScroll: true });
+  };
+
   const complete = (index: number) => {
-    if (!busy && listed[index]) onComplete?.(listed[index].key);
+    if (listed[index]) fill(listed[index].text);
   };
 
   useLayoutEffect(() => {
@@ -274,8 +273,7 @@ export const ChatComposer = ({
               role="option"
               aria-selected={index === active}
               tabIndex={-1}
-              disabled={busy}
-              className="flex min-h-[32px] w-full cursor-pointer items-center gap-8 rounded-[4px] border-0 bg-transparent px-8 py-6 text-left font-term text-term-caption-1 font-normal text-term-text-body outline-none hover:bg-term-card-bg-medium disabled:cursor-not-allowed disabled:opacity-50 aria-selected:bg-term-card-bg-medium"
+              className="flex min-h-[32px] w-full cursor-pointer items-center gap-8 rounded-[4px] border-0 bg-transparent px-8 py-6 text-left font-term text-term-caption-1 font-normal text-term-text-body outline-none hover:bg-term-card-bg-medium aria-selected:bg-term-card-bg-medium"
               // The caret stays in the input.
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => complete(index)}
@@ -304,16 +302,15 @@ export const ChatComposer = ({
             <button
               type="button"
               tabIndex={-1}
-              disabled={busy}
               aria-label={hintKeyLabel}
               title={hintKeyLabel}
               className={cn(
                 keyClassName,
-                'pointer-events-auto cursor-pointer bg-transparent outline-none hover:border-term-brand-disable hover:text-term-title-1 disabled:cursor-not-allowed'
+                'pointer-events-auto cursor-pointer bg-transparent outline-none hover:border-term-brand-disable hover:text-term-title-1'
               )}
               // The caret stays in the input.
               onMouseDown={(event) => event.preventDefault()}
-              onClick={onTakeHint}
+              onClick={() => hint && fill(hint)}
             >
               Tab
             </button>
@@ -327,7 +324,7 @@ export const ChatComposer = ({
           placeholder={hinted ? undefined : placeholder}
           aria-label={placeholder}
           aria-describedby={hinted ? hintId : undefined}
-          aria-autocomplete={onComplete ? 'list' : undefined}
+          aria-autocomplete={listed.length > 0 ? 'list' : undefined}
           aria-controls={listed.length > 0 ? listId : undefined}
           aria-activedescendant={
             active >= 0 ? `${listId}-${active}` : undefined
@@ -336,18 +333,6 @@ export const ChatComposer = ({
           onChange={(event) => onChange(event.target.value)}
           onCompositionStart={() => setComposing(true)}
           onCompositionEnd={() => setComposing(false)}
-          onPaste={(event) => {
-            if (!onPasteImage) return;
-            const { files } = event.clipboardData;
-            const image = Array.from(files).find(({ type }) =>
-              type.startsWith('image/')
-            );
-            // Copied text can come with a picture of itself: the text is
-            // what was meant.
-            if (!image || event.clipboardData.getData('text/plain')) return;
-            event.preventDefault();
-            onPasteImage(image);
-          }}
           onKeyDown={(event) => {
             // While an input method composes, the keys are its own: Enter
             // picks a candidate. Some browsers report that only through the
@@ -391,10 +376,10 @@ export const ChatComposer = ({
                 return;
               }
             }
-            if (hinted && plain) {
+            if (hint && hinted && plain) {
               if (event.key === 'Tab') {
                 event.preventDefault();
-                if (!busy) onTakeHint?.();
+                fill(hint);
                 return;
               }
               if (event.key === 'Escape' && onDropHint) {

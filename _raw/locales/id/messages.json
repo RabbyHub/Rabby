@@ -4971,7 +4971,7 @@
       "support": {
         "suggestions": "Pertanyaan yang disarankan",
         "completions": "Pertanyaan terkait",
-        "tabToSend": "Tekan Tab untuk mengirim",
+        "tabToFill": "Tekan Tab untuk mengisi",
         "recent": {
           "transaction": "Transaksi terbaru",
           "signature": "Tanda tangan terbaru",
@@ -4980,7 +4980,7 @@
         "image": {
           "alt": "Gambar yang ditempel",
           "remove": "Hapus gambar",
-          "notice": "Gambar tidak diperiksa sebelum dikirim. Pastikan gambar ini tidak menampilkan frasa pemulihan atau kunci pribadi.",
+          "notice": "Pastikan gambar tidak menampilkan frasa pemulihan atau kunci pribadi.",
           "tooLarge": "Gambar ini terlalu besar untuk dikirim. Coba bagian layar yang lebih kecil.",
           "unsupported": "Gambar ini tidak dapat dibaca."
         },
@@ -5035,6 +5035,10 @@
         },
         "record": {
           "pick": "Pilih transaksi atau persetujuan",
+          "pickShort": "Pilih transaksi",
+          "choose": "Pilih",
+          "chosen": "Dipilih",
+          "loadingMore": "Memuat catatan lainnya…",
           "remove": "Hapus",
           "transactions": "Transaksi",
           "approvals": "Persetujuan dan tanda tangan",
@@ -5059,6 +5063,10 @@
             "warning": "Waspada",
             "danger": "Risiko tinggi"
           }
+        },
+        "sound": {
+          "on": "Suara pesan aktif",
+          "off": "Suara pesan nonaktif"
         },
         "dragHint": "Seret untuk memindahkan",
         "newReply": "Balasan baru dari tim",

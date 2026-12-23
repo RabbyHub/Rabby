@@ -5059,7 +5059,7 @@
       "support": {
         "suggestions": "Suggested questions",
         "completions": "Matching questions",
-        "tabToSend": "Press Tab to send",
+        "tabToFill": "Press Tab to fill in",
         "recent": {
           "transaction": "Recent transaction",
           "signature": "Recent signature",
@@ -5068,7 +5068,7 @@
         "image": {
           "alt": "Pasted picture",
           "remove": "Remove picture",
-          "notice": "Pictures are not checked before they are sent. Make sure this one shows no seed phrase or private key.",
+          "notice": "Make sure it shows no seed phrase or private key.",
           "tooLarge": "This picture is too large to send. Try a smaller part of the screen.",
           "unsupported": "This picture could not be read."
         },
@@ -5123,6 +5123,10 @@
         },
         "record": {
           "pick": "Choose a transaction or approval",
+          "pickShort": "Choose transaction",
+          "choose": "Choose",
+          "chosen": "Chosen",
+          "loadingMore": "Loading more records…",
           "remove": "Remove",
           "transactions": "Transactions",
           "approvals": "Approvals and signatures",
@@ -5147,6 +5151,10 @@
             "warning": "Caution",
             "danger": "High risk"
           }
+        },
+        "sound": {
+          "on": "Message sounds on",
+          "off": "Message sounds off"
         },
         "dragHint": "Drag to move",
         "newReply": "New reply from the team",

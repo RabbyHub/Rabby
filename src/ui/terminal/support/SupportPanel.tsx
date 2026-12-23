@@ -61,9 +61,11 @@ type Outgoing = {
 const selectMessages = (data: InfiniteData<SupportMessagesPage>) =>
   collectSupportMessages(data.pages);
 
-/** A picture in a message, under its text. */
+/** A picture in a message. */
 const imageClassName =
-  'mt-8 block max-h-[180px] max-w-full rounded-term-element object-contain';
+  'block max-h-[180px] max-w-full rounded-term-element object-contain';
+/** Under the message's text, where it has one. */
+const imageUnder = (content: string) => cn(imageClassName, content && 'mt-8');
 
 /**
  * What the team asks to have attached, under its message. A message carries
@@ -409,7 +411,7 @@ export default function SupportPanel({
                 <SupportImage
                   blob={sentImage}
                   alt={t('page.terminal.support.image.alt')}
-                  className={imageClassName}
+                  className={imageUnder(message.content)}
                 />
               ) : (
                 message.hasAttachment && (
@@ -479,7 +481,7 @@ export default function SupportPanel({
               <SupportImage
                 blob={item.message.image}
                 alt={t('page.terminal.support.image.alt')}
-                className={imageClassName}
+                className={imageUnder(item.message.content)}
               />
             )}
           </ChatBubble>

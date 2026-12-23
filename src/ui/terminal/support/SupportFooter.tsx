@@ -1,11 +1,11 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RcIconCloseCC, RcIconSwapCC } from 'ui/assets/terminal';
 import { cn } from '@/ui/utils/cn';
 import { ChatComposer } from '../components/Chat';
 import { recentQuestions, useHintLog } from '../feedback/hintLog';
 import { iconButtonClassName, noteClassName } from './classNames';
-import { prepareImage } from './image';
+import { pastedImage, prepareImage } from './image';
 import type { ImageRefusal } from './image';
 import { QUESTION_KEYWORDS } from './questionKeywords';
 import { matchQuestions } from './questionMatch';
@@ -22,10 +22,14 @@ import { useSupportStore } from './supportStore';
 
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_COMPLETIONS = 3;
-const MAX_OFFERS = 3;
+
+/** What a paste is meant for, where it is not the conversation. */
+const OTHER_FIELDS =
+  'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
 
 /** Takes what the user sends. False where nothing can be sent for now. */
 export type SupportSubmit = (message: {
+  /** Empty where a picture goes by itself. */
   content: string;
   /** Set when it is one of the offered questions. */
   question?: SupportQuestion;
@@ -39,19 +43,25 @@ export type SupportSubmit = (message: {
  * The bottom of the conversation: the questions it offers, what goes with
  * the next message, and the input.
  *
- * - A question is offered, never asked, until the user takes it: with a
- *   click, from the list that follows the text being typed, or with Tab
- *   where the empty input shows the one an answer leaves open.
+ * - A question is offered, never asked, until the user takes it. A click on
+ *   one over the input sends it. One from the list that follows the text
+ *   being typed, or the one the empty input shows with Tab, only becomes
+ *   the text of the input, to be changed or sent. A text that is one of the
+ *   questions, word for word, is sent as that question.
  * - That list is matched on the page. Nothing typed leaves it before the
  *   user sends it.
  * - While nothing is typed or chosen, what the wallet did last is shown
  *   over the input, to send with one click. It is read from the wallet
  *   itself, and stays on the page until that click.
  * - A text that seems to hold a seed phrase or a private key is not sent.
- * - A picture can be pasted into the input, one for a message. It is shown
- *   before anything is sent, and goes only when the user sends. What a
- *   picture shows cannot be checked as a text is, which the note beside it
- *   says. The other account's picture does not go with this one's message.
+ * - A picture can be pasted anywhere on the page while the conversation is
+ *   open, one for a message. It is shown before anything is sent, and goes
+ *   only when the user sends: with the text, or by itself where there is
+ *   none. While it waits, no question is offered over the input, since a
+ *   click on one would send the picture along; the input shows the one a
+ *   picture raises instead. What a picture shows cannot be checked as a
+ *   text is, which the note under it says. The other account's picture does
+ *   not go with this one's message.
  */
 export const SupportFooter = ({
   inputRef,
@@ -126,21 +136,23 @@ export const SupportFooter = ({
   ) {
     setContext(current);
   }
-  // What the last answer leaves open waits in the input, and not among the
-  // offered questions as well. It gives way to a pasted picture, which is
-  // what the next message is about.
-  const leftOpen = followUp({ covered, record, asked });
-  const next = image || leftOpen === dropped ? undefined : leftOpen;
-  const offers = [
-    // A picture is asked about first.
-    ...(image ? (['screenshotMeaning'] as const) : []),
-    ...offeredQuestions({
-      ...context,
-      clicked,
-      record,
-      asked,
-    }).filter((question) => question !== next),
-  ].slice(0, MAX_OFFERS);
+  // The empty input shows one question, to take with Tab: what a pasted
+  // picture raises, since that is what the next message is about, or else
+  // what the last answer leaves open. It is not offered over the input too.
+  const raised: SupportQuestion | undefined = image
+    ? 'screenshotMeaning'
+    : followUp({ covered, record, asked });
+  const next = raised === dropped ? undefined : raised;
+  const nextText = next && t(`page.terminal.support.question.${next}`);
+  // None while a picture waits: a click on one would send it along.
+  const offers = image
+    ? []
+    : offeredQuestions({
+        ...context,
+        clicked,
+        record,
+        asked,
+      }).filter((question) => question !== next);
 
   // Not while something else is in hand: a text, a record, a picture, an
   // answer due.
@@ -175,15 +187,42 @@ export const SupportFooter = ({
     return taken;
   };
 
-  const paste = async (file: File) => {
-    const turn = ++pastesRef.current;
-    setImageRefused(null);
-    const result = await prepareImage(file);
-    // A later paste replaces this one.
-    if (turn !== pastesRef.current) return;
-    if ('refused' in result) setImageRefused(result.refused);
-    else setPasted({ blob: result.blob, address });
-  };
+  // A picture pasted anywhere on the page is for the conversation while it
+  // is open: the input need not hold the caret. The paste is left alone
+  // where it is meant for another field, or where something lies over the
+  // conversation, a dialog or the list a record is picked from.
+  useEffect(() => {
+    if (!open || !supportSendsImages) return;
+    const take = async (file: File) => {
+      const turn = ++pastesRef.current;
+      setImageRefused(null);
+      const result = await prepareImage(file);
+      // A later paste replaces this one.
+      if (turn !== pastesRef.current) return;
+      if ('refused' in result) setImageRefused(result.refused);
+      else setPasted({ blob: result.blob, address });
+    };
+    const onPaste = (event: ClipboardEvent) => {
+      const input = inputRef.current;
+      const file = pastedImage(event.clipboardData);
+      if (!file || !input) return;
+      const field =
+        event.target instanceof Element && event.target.closest(OTHER_FIELDS);
+      if (
+        (field && field !== input) ||
+        document.querySelector('dialog[open]') ||
+        input.closest('[inert]')
+      ) {
+        return;
+      }
+      event.preventDefault();
+      void take(file);
+      // What is typed next is about the picture.
+      input.focus({ preventScroll: true });
+    };
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+  }, [open, address, inputRef]);
 
   /** One of the offered questions, in its own words. */
   const ask = (question: SupportQuestion) =>
@@ -193,16 +232,18 @@ export const SupportFooter = ({
     });
 
   const send = (content: string) => {
-    // A picture sent without a word asks what it shows.
-    if (!content) {
-      if (ask('screenshotMeaning')) setDraft('');
-      return;
-    }
     if (looksLikeSecret(content)) {
       setRefused(true);
       return;
     }
-    if (submit({ content })) setDraft('');
+    // Word for word one of the questions, as when it was taken with Tab and
+    // left as it was: it is sent as that question. An empty text is no
+    // question: there a picture goes by itself.
+    const question =
+      content === nextText
+        ? next
+        : candidates.find(({ text }) => text === content)?.question;
+    if (submit({ content, question })) setDraft('');
   };
 
   return (
@@ -269,24 +310,30 @@ export const SupportFooter = ({
         </p>
       )}
       {image && (
-        <div className="flex items-start gap-8 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small p-8">
-          <SupportImage
-            blob={image}
-            alt={t('page.terminal.support.image.alt')}
-            className="h-[56px] w-[56px] shrink-0 rounded-[4px] object-cover"
-          />
-          <p className="m-0 min-w-0 flex-1 text-term-caption-1 font-normal text-term-orange-default">
+        <div className="flex flex-col items-start gap-4">
+          <div className="relative">
+            {/* Whole, and large enough to tell what it shows. */}
+            <SupportImage
+              blob={image}
+              alt={t('page.terminal.support.image.alt')}
+              className="block max-h-[96px] max-w-[220px] rounded-term-element border border-solid border-term-line-card-sm"
+            />
+            <button
+              type="button"
+              aria-label={t('page.terminal.support.image.remove')}
+              title={t('page.terminal.support.image.remove')}
+              className={cn(
+                iconButtonClassName,
+                'absolute -top-6 -right-6 h-20 w-20 rounded-full border border-solid border-term-line-card-sm bg-term-bg-1 hover:bg-term-bg-1'
+              )}
+              onClick={() => setPasted(null)}
+            >
+              <RcIconCloseCC className="h-12 w-12" />
+            </button>
+          </div>
+          <p className="m-0 text-term-caption-1 font-normal text-term-orange-default">
             {t('page.terminal.support.image.notice')}
           </p>
-          <button
-            type="button"
-            aria-label={t('page.terminal.support.image.remove')}
-            title={t('page.terminal.support.image.remove')}
-            className={cn(iconButtonClassName, 'h-20 w-20')}
-            onClick={() => setPasted(null)}
-          >
-            <RcIconCloseCC className="h-14 w-14" />
-          </button>
         </div>
       )}
       {pageLabel && (
@@ -316,9 +363,6 @@ export const SupportFooter = ({
               setImageRefused(null);
             }}
             allowEmpty={Boolean(image)}
-            onPasteImage={
-              supportSendsImages ? (file) => void paste(file) : undefined
-            }
             onSubmit={send}
             placeholder={t('page.terminal.support.placeholder')}
             sendLabel={t('page.terminal.support.send')}
@@ -330,16 +374,8 @@ export const SupportFooter = ({
               ranges,
             }))}
             completionsLabel={t('page.terminal.support.completions')}
-            // Taken, it is sent as the question it is, and not as typed.
-            onComplete={(key) => {
-              const taken = matches.find(
-                ({ question }) => question.question === key
-              );
-              if (taken && ask(taken.question.question)) setDraft('');
-            }}
-            hint={next && t(`page.terminal.support.question.${next}`)}
-            hintKeyLabel={t('page.terminal.support.tabToSend')}
-            onTakeHint={() => next && ask(next)}
+            hint={nextText}
+            hintKeyLabel={t('page.terminal.support.tabToFill')}
             onDropHint={() => setDropped(next ?? null)}
           />
         </div>

@@ -9,6 +9,7 @@ import {
 import {
   MAX_IMAGE_BYTES,
   fitWithin,
+  pastedImage,
   shrinkToFit,
 } from '@/ui/terminal/support/image';
 import { linkedPage, linkedPlace } from '@/ui/terminal/support/pages';
@@ -322,7 +323,15 @@ test('what the wallet did last is offered for three hours, a pending transaction
   ).toEqual([]);
 });
 
-test('a pasted picture is brought down in size, and not sent while still too heavy', async () => {
+test('a pasted picture is taken where it came alone, brought down in size, and not sent while still too heavy', async () => {
+  // Copied text that comes with a picture of itself stays text.
+  const image = new File(['x'], 'shot.png', { type: 'image/png' });
+  const pasted = (text: string) =>
+    pastedImage({ files: [image], getData: () => text } as any);
+  expect(pasted('cell')).toBeUndefined();
+  expect(pasted('')).toBe(image);
+  expect(pastedImage(null)).toBeUndefined();
+
   const size = { width: 3200, height: 1800 };
   expect(fitWithin(size, 1600)).toEqual({ width: 1600, height: 900 });
   // Never enlarged.

@@ -4974,7 +4974,7 @@
       "support": {
         "suggestions": "おすすめの質問",
         "completions": "関連する質問",
-        "tabToSend": "Tab キーで送信",
+        "tabToFill": "Tab キーで入力",
         "recent": {
           "transaction": "最近の取引",
           "signature": "最近の署名",
@@ -4983,7 +4983,7 @@
         "image": {
           "alt": "貼り付けた画像",
           "remove": "画像を削除",
-          "notice": "画像は送信前に確認されません。シードフレーズやプライベートキーが写っていないことを確認してください。",
+          "notice": "シードフレーズやプライベートキーが写っていないことを確認してください。",
           "tooLarge": "この画像は大きすぎて送信できません。画面の一部だけを切り取ってお試しください。",
           "unsupported": "この画像を読み込めませんでした。"
         },
@@ -5038,6 +5038,10 @@
         },
         "record": {
           "pick": "取引または承認を選択",
+          "pickShort": "取引を選択",
+          "choose": "選択",
+          "chosen": "選択済み",
+          "loadingMore": "さらに読み込み中…",
           "remove": "削除",
           "transactions": "取引",
           "approvals": "承認と署名",
@@ -5062,6 +5066,10 @@
             "warning": "要注意",
             "danger": "高リスク"
           }
+        },
+        "sound": {
+          "on": "通知音オン",
+          "off": "通知音オフ"
         },
         "dragHint": "ドラッグして移動",
         "newReply": "チームから新しい返信があります",

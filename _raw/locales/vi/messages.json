@@ -4971,7 +4971,7 @@
       "support": {
         "suggestions": "Câu hỏi gợi ý",
         "completions": "Câu hỏi liên quan",
-        "tabToSend": "Nhấn Tab để gửi",
+        "tabToFill": "Nhấn Tab để điền",
         "recent": {
           "transaction": "Giao dịch gần đây",
           "signature": "Chữ ký gần đây",
@@ -4980,7 +4980,7 @@
         "image": {
           "alt": "Ảnh đã dán",
           "remove": "Xóa ảnh",
-          "notice": "Ảnh không được kiểm tra trước khi gửi. Hãy chắc chắn ảnh này không chứa cụm từ khôi phục hoặc khóa riêng.",
+          "notice": "Hãy chắc chắn ảnh không chứa cụm từ khôi phục hoặc khóa riêng.",
           "tooLarge": "Ảnh này quá lớn để gửi. Hãy thử một phần nhỏ hơn của màn hình.",
           "unsupported": "Không thể đọc ảnh này."
         },
@@ -5035,6 +5035,10 @@
         },
         "record": {
           "pick": "Chọn giao dịch hoặc phê duyệt",
+          "pickShort": "Chọn giao dịch",
+          "choose": "Chọn",
+          "chosen": "Đã chọn",
+          "loadingMore": "Đang tải thêm bản ghi…",
           "remove": "Gỡ",
           "transactions": "Giao dịch",
           "approvals": "Phê duyệt và chữ ký",
@@ -5059,6 +5063,10 @@
             "warning": "Cẩn trọng",
             "danger": "Rủi ro cao"
           }
+        },
+        "sound": {
+          "on": "Âm báo tin nhắn đang bật",
+          "off": "Âm báo tin nhắn đang tắt"
         },
         "dragHint": "Kéo để di chuyển",
         "newReply": "Có phản hồi mới từ đội ngũ",

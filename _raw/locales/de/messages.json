@@ -4974,7 +4974,7 @@
       "support": {
         "suggestions": "Vorgeschlagene Fragen",
         "completions": "Passende Fragen",
-        "tabToSend": "Mit Tab senden",
+        "tabToFill": "Mit Tab einfügen",
         "recent": {
           "transaction": "Letzte Transaktion",
           "signature": "Letzte Signatur",
@@ -4983,7 +4983,7 @@
         "image": {
           "alt": "Eingefügtes Bild",
           "remove": "Bild entfernen",
-          "notice": "Bilder werden vor dem Senden nicht geprüft. Achte darauf, dass darauf weder eine Seed-Phrase noch ein privater Schlüssel zu sehen ist.",
+          "notice": "Achte darauf, dass weder eine Seed-Phrase noch ein privater Schlüssel zu sehen ist.",
           "tooLarge": "Dieses Bild ist zu groß zum Senden. Versuche es mit einem kleineren Ausschnitt.",
           "unsupported": "Dieses Bild konnte nicht gelesen werden."
         },
@@ -5038,6 +5038,10 @@
         },
         "record": {
           "pick": "Transaktion oder Freigabe auswählen",
+          "pickShort": "Transaktion auswählen",
+          "choose": "Auswählen",
+          "chosen": "Ausgewählt",
+          "loadingMore": "Weitere Einträge werden geladen…",
           "remove": "Entfernen",
           "transactions": "Transaktionen",
           "approvals": "Freigaben und Signaturen",
@@ -5062,6 +5066,10 @@
             "warning": "Vorsicht",
             "danger": "Hohes Risiko"
           }
+        },
+        "sound": {
+          "on": "Nachrichtentöne an",
+          "off": "Nachrichtentöne aus"
         },
         "dragHint": "Zum Verschieben ziehen",
         "newReply": "Neue Antwort vom Team",

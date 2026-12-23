@@ -4971,7 +4971,7 @@
       "support": {
         "suggestions": "추천 질문",
         "completions": "관련 질문",
-        "tabToSend": "Tab 키를 눌러 보내기",
+        "tabToFill": "Tab 키를 눌러 입력",
         "recent": {
           "transaction": "최근 거래",
           "signature": "최근 서명",
@@ -4980,7 +4980,7 @@
         "image": {
           "alt": "붙여넣은 이미지",
           "remove": "이미지 제거",
-          "notice": "이미지는 전송 전에 검사되지 않습니다. 시드 구문이나 개인 키가 보이지 않는지 확인하세요.",
+          "notice": "시드 구문이나 개인 키가 보이지 않는지 확인하세요.",
           "tooLarge": "이미지가 너무 커서 보낼 수 없습니다. 화면의 더 작은 부분으로 다시 시도해 보세요.",
           "unsupported": "이 이미지를 읽을 수 없습니다."
         },
@@ -5035,6 +5035,10 @@
         },
         "record": {
           "pick": "거래 또는 승인 선택",
+          "pickShort": "거래 선택",
+          "choose": "선택",
+          "chosen": "선택됨",
+          "loadingMore": "기록을 더 불러오는 중…",
           "remove": "제거",
           "transactions": "거래",
           "approvals": "승인 및 서명",
@@ -5059,6 +5063,10 @@
             "warning": "주의",
             "danger": "고위험"
           }
+        },
+        "sound": {
+          "on": "알림음 켜짐",
+          "off": "알림음 꺼짐"
         },
         "dragHint": "드래그하여 이동",
         "newReply": "팀의 새 답변이 있습니다",

@@ -5021,7 +5021,7 @@
       "support": {
         "suggestions": "推薦問題",
         "completions": "相關問題",
-        "tabToSend": "按 Tab 傳送",
+        "tabToFill": "按 Tab 填入",
         "recent": {
           "transaction": "最近的交易",
           "signature": "最近的簽名",
@@ -5030,7 +5030,7 @@
         "image": {
           "alt": "貼上的圖片",
           "remove": "移除圖片",
-          "notice": "圖片傳送前不會被檢查，請確認裡面沒有助記詞或私鑰。",
+          "notice": "請確認圖片裡沒有助記詞或私鑰",
           "tooLarge": "這張圖片太大，無法傳送。可以只截一部分再試。",
           "unsupported": "這張圖片無法讀取。"
         },
@@ -5085,6 +5085,10 @@
         },
         "record": {
           "pick": "選擇交易或授權",
+          "pickShort": "選擇交易",
+          "choose": "選擇",
+          "chosen": "已選",
+          "loadingMore": "正在載入更多記錄…",
           "remove": "移除",
           "transactions": "交易",
           "approvals": "授權與簽名",
@@ -5109,6 +5113,10 @@
             "warning": "需留意",
             "danger": "高風險"
           }
+        },
+        "sound": {
+          "on": "提示音已開啟",
+          "off": "提示音已關閉"
         },
         "dragHint": "可拖曳到別處",
         "newReply": "團隊有新回覆",

@@ -12,6 +12,17 @@ const QUALITY = 0.85;
 export type ImageSize = { width: number; height: number };
 export type ImageRefusal = 'unsupported' | 'tooLarge';
 
+/**
+ * The picture a paste carries, where a picture is all it is. Copied text
+ * can come with a picture of itself: there the text is what was meant.
+ */
+export const pastedImage = (
+  data: Pick<DataTransfer, 'files' | 'getData'> | null
+) => {
+  if (!data || data.getData('text/plain')) return undefined;
+  return Array.from(data.files).find(({ type }) => type.startsWith('image/'));
+};
+
 /** The size at which the long side fits. A picture is never enlarged. */
 export const fitWithin = (
   { width, height }: ImageSize,

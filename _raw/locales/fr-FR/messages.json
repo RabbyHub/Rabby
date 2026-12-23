@@ -5322,7 +5322,7 @@
       "support": {
         "suggestions": "Questions suggérées",
         "completions": "Questions correspondantes",
-        "tabToSend": "Appuyez sur Tab pour envoyer",
+        "tabToFill": "Appuyez sur Tab pour insérer",
         "recent": {
           "transaction": "Transaction récente",
           "signature": "Signature récente",
@@ -5331,7 +5331,7 @@
         "image": {
           "alt": "Image collée",
           "remove": "Retirer l’image",
-          "notice": "Les images ne sont pas vérifiées avant l’envoi. Assurez-vous que celle-ci ne montre ni phrase de récupération ni clé privée.",
+          "notice": "Assurez-vous qu’elle ne montre ni phrase de récupération ni clé privée.",
           "tooLarge": "Cette image est trop volumineuse pour être envoyée. Essayez avec une partie plus petite de l’écran.",
           "unsupported": "Impossible de lire cette image."
         },
@@ -5386,6 +5386,10 @@
         },
         "record": {
           "pick": "Choisir une transaction ou une autorisation",
+          "pickShort": "Choisir une transaction",
+          "choose": "Choisir",
+          "chosen": "Choisi",
+          "loadingMore": "Chargement d’autres éléments…",
           "remove": "Retirer",
           "transactions": "Transactions",
           "approvals": "Autorisations et signatures",
@@ -5410,6 +5414,10 @@
             "warning": "Prudence",
             "danger": "Risque élevé"
           }
+        },
+        "sound": {
+          "on": "Sons des messages activés",
+          "off": "Sons des messages désactivés"
         },
         "dragHint": "Faites glisser pour déplacer",
         "newReply": "Nouvelle réponse de l’équipe",

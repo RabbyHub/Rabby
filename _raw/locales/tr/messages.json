@@ -4977,7 +4977,7 @@
       "support": {
         "suggestions": "Önerilen sorular",
         "completions": "Eşleşen sorular",
-        "tabToSend": "Göndermek için Tab'a basın",
+        "tabToFill": "Doldurmak için Tab'a basın",
         "recent": {
           "transaction": "Son işlem",
           "signature": "Son imza",
@@ -4986,7 +4986,7 @@
         "image": {
           "alt": "Yapıştırılan görsel",
           "remove": "Görseli kaldır",
-          "notice": "Görseller gönderilmeden önce kontrol edilmez. Bu görselde kurtarma ifadesi veya özel anahtar olmadığından emin olun.",
+          "notice": "Görselde kurtarma ifadesi veya özel anahtar olmadığından emin olun.",
           "tooLarge": "Bu görsel gönderilemeyecek kadar büyük. Ekranın daha küçük bir bölümünü deneyin.",
           "unsupported": "Bu görsel okunamadı."
         },
@@ -5041,6 +5041,10 @@
         },
         "record": {
           "pick": "Bir işlem veya onay seçin",
+          "pickShort": "İşlem seç",
+          "choose": "Seç",
+          "chosen": "Seçildi",
+          "loadingMore": "Daha fazla kayıt yükleniyor…",
           "remove": "Kaldır",
           "transactions": "İşlemler",
           "approvals": "Onaylar ve imzalar",
@@ -5065,6 +5069,10 @@
             "warning": "Dikkat",
             "danger": "Yüksek risk"
           }
+        },
+        "sound": {
+          "on": "Mesaj sesleri açık",
+          "off": "Mesaj sesleri kapalı"
         },
         "dragHint": "Taşımak için sürükleyin",
         "newReply": "Ekipten yeni yanıt",

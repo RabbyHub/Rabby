@@ -36,17 +36,6 @@ const mount = () => {
           new KeyboardEvent('keydown', { key, bubbles: true, ...init })
         );
       }),
-    /** Whether the paste was taken from the input. */
-    paste: (clipboardData: { files: File[]; getData: () => string }) => {
-      const event = Object.assign(
-        new Event('paste', { bubbles: true, cancelable: true }),
-        { clipboardData }
-      );
-      act(() => {
-        inputRef.current!.dispatchEvent(event);
-      });
-      return event.defaultPrevented;
-    },
     unmount: () => {
       act(() => root.unmount());
       (globalThis as any).IS_REACT_ACT_ENVIRONMENT = previous;
@@ -74,15 +63,15 @@ test('the composer sends on Enter alone, and a bubble draws markup as text', () 
   }
 });
 
-test('a completion is taken with Tab or the arrow keys, and Escape leaves the text', () => {
+test('a completion is put in the input with Tab or the arrow keys, and Escape leaves the text', () => {
   const { container, render, press, unmount } = mount();
   const onSubmit = jest.fn();
-  const onComplete = jest.fn();
+  const onChange = jest.fn();
   try {
     render({
       value: 'gas',
       onSubmit,
-      onComplete,
+      onChange,
       completions: [
         { key: 'a', text: 'Gas A' },
         { key: 'b', text: 'Gas B' },
@@ -92,7 +81,8 @@ test('a completion is taken with Tab or the arrow keys, and Escape leaves the te
     press('ArrowDown');
     press('ArrowDown');
     press('Enter');
-    expect(onComplete.mock.calls).toEqual([['a'], ['b']]);
+    // Taken, not sent: the text is the user's to change.
+    expect(onChange.mock.calls).toEqual([['Gas A'], ['Gas B']]);
     expect(onSubmit).not.toHaveBeenCalled();
     press('Escape');
     expect(container.querySelector('[role="listbox"]')).toBeNull();
@@ -103,43 +93,39 @@ test('a completion is taken with Tab or the arrow keys, and Escape leaves the te
   }
 });
 
-test('a hint is taken with Tab, and only while the input is empty', () => {
+test('a hint is put in the input with Tab, and only while the input is empty', () => {
   const { container, render, press, unmount } = mount();
-  const onTakeHint = jest.fn();
+  const onChange = jest.fn();
+  const onSubmit = jest.fn();
   const onDropHint = jest.fn();
   try {
-    render({ hint: 'And then?', onTakeHint, onDropHint });
+    render({ hint: 'And then?', onChange, onSubmit, onDropHint });
     expect(container.textContent).toContain('And then?');
     // Shift+Tab still leaves the input.
     press('Tab', { shiftKey: true });
-    expect(onTakeHint).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
     press('Tab');
     press('Escape');
-    render({ value: 'x', hint: 'And then?', onTakeHint, onDropHint });
+    render({ value: 'x', hint: 'And then?', onChange, onSubmit, onDropHint });
     expect(container.textContent).not.toContain('And then?');
     press('Tab');
-    expect(onTakeHint).toHaveBeenCalledTimes(1);
+    // Taken once, and nothing was sent by it.
+    expect(onChange.mock.calls).toEqual([['And then?']]);
+    expect(onSubmit).not.toHaveBeenCalled();
     expect(onDropHint).toHaveBeenCalledTimes(1);
   } finally {
     unmount();
   }
 });
 
-test('a picture pasted alone is handed over, and can be sent without a text', () => {
-  const { render, press, paste, unmount } = mount();
-  const onPasteImage = jest.fn();
+test('a message that something else goes with can be sent without a text', () => {
+  const { render, press, unmount } = mount();
   const onSubmit = jest.fn();
-  const image = new File(['x'], 'shot.png', { type: 'image/png' });
   try {
-    render({ onPasteImage, onSubmit });
-    // Copied text that comes with a picture of itself stays text.
-    expect(paste({ files: [image], getData: () => 'cell' })).toBe(false);
-    expect(onPasteImage).not.toHaveBeenCalled();
-    expect(paste({ files: [image], getData: () => '' })).toBe(true);
-    expect(onPasteImage).toHaveBeenCalledWith(image);
+    render({ onSubmit });
     press('Enter');
     expect(onSubmit).not.toHaveBeenCalled();
-    render({ onPasteImage, onSubmit, allowEmpty: true });
+    render({ onSubmit, allowEmpty: true });
     press('Enter');
     expect(onSubmit).toHaveBeenCalledWith('');
   } finally {

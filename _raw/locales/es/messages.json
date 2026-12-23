@@ -4974,7 +4974,7 @@
       "support": {
         "suggestions": "Preguntas sugeridas",
         "completions": "Preguntas relacionadas",
-        "tabToSend": "Pulsa Tab para enviar",
+        "tabToFill": "Pulsa Tab para rellenar",
         "recent": {
           "transaction": "Transacción reciente",
           "signature": "Firma reciente",
@@ -4983,7 +4983,7 @@
         "image": {
           "alt": "Imagen pegada",
           "remove": "Quitar imagen",
-          "notice": "Las imágenes no se revisan antes de enviarse. Asegúrate de que esta no muestre una frase semilla ni una clave privada.",
+          "notice": "Asegúrate de que no muestre una frase semilla ni una clave privada.",
           "tooLarge": "Esta imagen es demasiado grande para enviarla. Prueba con una parte más pequeña de la pantalla.",
           "unsupported": "No se pudo leer esta imagen."
         },
@@ -5038,6 +5038,10 @@
         },
         "record": {
           "pick": "Elegir una transacción o aprobación",
+          "pickShort": "Elegir transacción",
+          "choose": "Elegir",
+          "chosen": "Elegido",
+          "loadingMore": "Cargando más registros…",
           "remove": "Quitar",
           "transactions": "Transacciones",
           "approvals": "Aprobaciones y firmas",
@@ -5062,6 +5066,10 @@
             "warning": "Precaución",
             "danger": "Riesgo alto"
           }
+        },
+        "sound": {
+          "on": "Sonidos de mensajes activados",
+          "off": "Sonidos de mensajes desactivados"
         },
         "dragHint": "Arrastra para mover",
         "newReply": "Nueva respuesta del equipo",
