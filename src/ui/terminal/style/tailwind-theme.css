@@ -61,6 +61,7 @@
 
   --color-term-page-bg: var(--term-page-bg);
   --color-term-mask: var(--term-mask);
+  --color-term-qr-surface: var(--term-qr-surface);
 
   --font-term: var(--term-font-family);
 

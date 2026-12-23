@@ -1,7 +1,12 @@
 import { createGasPayment } from './gasPayment';
-import { KEYRING_CLASS } from 'consts';
+import { KEYRING_CLASS, SUPPORT_1559_KEYRING_TYPE } from 'consts';
 import eventBus from '@/eventBus';
 import { findChain } from '@/utils/chain';
+import {
+  detectExtraFeeText,
+  detectExtraFeeTypedData,
+  isExtraFeeProtectionOn,
+} from '@/utils/extraFeeProtection';
 import { parseTypedDataJson } from '@/background/utils/typedDataTypes';
 import {
   RPCService,
@@ -58,11 +63,14 @@ interface Dependencies {
   selectSite?(origin: string): void;
   /** Gate live hardware execution until dedicated USB/QR waiting UI is built. */
   isHardwareExecutionEnabled?(): boolean;
+  isExtraFeeProtectionEnabled?(): boolean;
 }
 
 interface PopupRef {
   approvalId: string;
   approvalComponent: ApprovalKind;
+  /** Restrictive-only signal from popup security engine; never relaxes checks. */
+  securityBlocked?: boolean;
 }
 
 export function resolveTerminalTxNetwork(chainId: number): TxNetwork {
@@ -87,19 +95,36 @@ export function resolveTerminalTxNetwork(chainId: number): TxNetwork {
 // A sponsored DApp transaction only needs reads here. Some mainnets (including
 // Ethereum) have no direct RPC entry. Never send signed bytes through a retrying
 // read path, or switch a sponsored submission to a native transfer.
+function supports1559ForAccount(
+  chain: { eip: Record<string, boolean> },
+  keyringType?: string
+) {
+  if (!chain.eip['1559']) return false;
+  if (!keyringType) return true;
+  if (
+    !Array.isArray(SUPPORT_1559_KEYRING_TYPE) ||
+    SUPPORT_1559_KEYRING_TYPE.length === 0
+  ) {
+    return keyringType !== KEYRING_CLASS.HARDWARE.IMKEY;
+  }
+  return SUPPORT_1559_KEYRING_TYPE.includes(keyringType as any);
+}
+
 function resolveDappNetwork(
   chainId: number,
-  payment: ReturnType<typeof createGasPayment>
+  payment: ReturnType<typeof createGasPayment>,
+  keyringType?: string
 ): TxNetwork {
   const chain = findChain({ id: chainId });
   if (!chain || chain.id !== chainId) throw new Error('Unknown chain');
+  const supports1559 = supports1559ForAccount(chain, keyringType);
   if (chain.isTestnet || RPCService.hasCustomRPC(chain.enum)) {
-    return { ...resolveTerminalTxNetwork(chainId), payment };
+    return { ...resolveTerminalTxNetwork(chainId), supports1559, payment };
   }
   const url = RPCService.getDefaultRPC(chain.serverId)?.rpcUrl[0];
   return {
     payment,
-    supports1559: !!chain.eip['1559'],
+    supports1559,
     nativeSubmit: url ? undefined : payment.submitNative,
     requestETHRpc: (method, params) => {
       if (method === 'eth_sendRawTransaction') {
@@ -128,7 +153,8 @@ function resolveDappNetwork(
 
 function signingInput(
   { data }: Approval,
-  deps: Dependencies
+  deps: Dependencies,
+  popupSecurityBlocked = false
 ):
   | (TerminalSigningInput & { tx?: ReturnType<typeof parseTerminalTx> })
   | undefined {
@@ -169,20 +195,37 @@ function signingInput(
     scope: 'external',
     signerKind: hardware ? 'hardware' : 'software',
     approvalComponent: 'DappPopup',
+    ...(hardware
+      ? {
+          hardwareDevice: {
+            keyringType: account.type,
+            ...(account.brandName ? { brandName: account.brandName } : {}),
+          },
+        }
+      : {}),
   } as const;
+  const extraFeeProtection = deps.isExtraFeeProtectionEnabled?.() ?? true;
   const [first, second] = params.data;
   switch (approvalComponent) {
-    case 'SignText':
+    case 'SignText': {
       if (
         params.method !== 'personal_sign' ||
         second?.toLowerCase() !== accountRef
       )
         return;
+      const confirmBlockedReason =
+        extraFeeProtection && detectExtraFeeText(first, origin) !== null
+          ? ('extraFeeProtection' as const)
+          : popupSecurityBlocked
+          ? ('securityEngine' as const)
+          : undefined;
       return {
         ...context,
+        ...(confirmBlockedReason ? { confirmBlockedReason } : {}),
         signingKind: 'personal_sign',
         payload: { chainId, message: first },
       };
+    }
     case 'SignTx': {
       if (params.method !== 'eth_sendTransaction' || params.data.length !== 1)
         return;
@@ -190,6 +233,9 @@ function signingInput(
       if (tx.from !== accountRef) return;
       return {
         ...context,
+        ...(popupSecurityBlocked
+          ? { confirmBlockedReason: 'securityEngine' as const }
+          : {}),
         signingKind: 'eth_sendTransaction',
         payload: tx.payload,
         tx,
@@ -207,12 +253,23 @@ function signingInput(
       if (
         hasProtoKey ||
         !message ||
-        (domain.chainId != null && Number(domain.chainId) !== chainId)
+        (domain.chainId != null && Number(domain.chainId) !== chainId) ||
+        (hardware &&
+          (!['number', 'string'].includes(typeof domain.chainId) ||
+            Number(domain.chainId) !== chainId))
       )
         return;
+      const confirmBlockedReason =
+        extraFeeProtection && detectExtraFeeTypedData(second, origin) !== null
+          ? ('extraFeeProtection' as const)
+          : popupSecurityBlocked
+          ? ('securityEngine' as const)
+          : undefined;
       const actions = [primaryType, message.action, message.type, message.op];
+      if (hardware && actions.some((a) => /approve_?agent$/i.test(a))) return;
       return {
         ...context,
+        ...(confirmBlockedReason ? { confirmBlockedReason } : {}),
         signingKind: 'eth_signTypedData_v4',
         action: actions.some((a) => /approve_?agent$/i.test(a))
           ? 'approveAgent'
@@ -266,7 +323,7 @@ export function createPopupHandoffBridge(deps: Dependencies) {
     const keyringType = current.data.account?.type;
     const typedDataJson = current.data.params?.data?.[1];
     try {
-      const parsed = signingInput(current, deps);
+      const parsed = signingInput(current, deps, ref.securityBlocked === true);
       if (!parsed) return;
       ({ tx, ...input } = parsed);
       deps.selectSite?.(input.origin);
@@ -344,6 +401,17 @@ export function createPopupHandoffBridge(deps: Dependencies) {
         accountRef: source.accountRef,
         keyringType,
       };
+      const expectedBrandName = current.data.account?.brandName;
+      const verifyOriginPermission = () => {
+        const siteChain = deps.getSiteChainId(source.origin);
+        const siteAccount = deps.getCurrentAccount(source.origin);
+        return (
+          siteChain === source.chainId &&
+          siteAccount?.address?.toLowerCase() === source.accountRef &&
+          siteAccount?.type === keyringType &&
+          siteAccount?.brandName === expectedBrandName
+        );
+      };
       const { signingKind, payload } = input;
       if (signingKind === 'eth_sendTransaction' && tx) {
         const payment = createGasPayment(
@@ -367,7 +435,9 @@ export function createPopupHandoffBridge(deps: Dependencies) {
             ...binding,
             signingKind,
             ...tx,
-            resolveNetwork: (id: number) => resolveDappNetwork(id, payment),
+            verifyOriginPermission,
+            resolveNetwork: (id: number) =>
+              resolveDappNetwork(id, payment, keyringType),
           },
           keyringService,
           createHardwareKeyringExecutor
@@ -380,8 +450,14 @@ export function createPopupHandoffBridge(deps: Dependencies) {
           source,
           current,
           signingKind === 'personal_sign'
-            ? { ...binding, signingKind, payload }
-            : { ...binding, signingKind, payload, typedDataJson },
+            ? { ...binding, signingKind, payload, verifyOriginPermission }
+            : {
+                ...binding,
+                signingKind,
+                payload,
+                typedDataJson,
+                verifyOriginPermission,
+              },
           keyringService,
           createHardwareKeyringExecutor
         );
@@ -522,9 +598,9 @@ export function createPopupHandoffBridge(deps: Dependencies) {
   return { handoffCurrentApproval };
 }
 
-// Gate live hardware execution in production until dedicated USB/QR waiting UI
-// is implemented. Hardware adapter E2E tests opt in explicitly.
-let hardwareExecutionEnabled = false;
+// Live hardware execution is enabled for DApp handoffs backed by the Terminal
+// USB/wireless waiting UI and QR signing modal. Tests may toggle for dryRun checks.
+let hardwareExecutionEnabled = true;
 
 export function setTerminalHardwareExecutionEnabledForTesting(
   enabled: boolean
@@ -536,6 +612,10 @@ export const popupHandoffBridge = createPopupHandoffBridge({
   service: terminalSigningService,
   notificationService,
   isHardwareExecutionEnabled: () => hardwareExecutionEnabled,
+  isExtraFeeProtectionEnabled: () =>
+    isExtraFeeProtectionOn(
+      preferenceService.store?.isExtraFeeProtectionEnabled
+    ),
   getCurrentAccount(origin) {
     if (!keyringService.isUnlocked()) return;
     const current = preferenceService.getCurrentAccount();

@@ -24,11 +24,32 @@ jest.mock('@/ui/state/contactBook', () => ({
 jest.unmock(
   '@/ui/terminal/pages/Security/Signatures/actions/useParsedSigningAction'
 );
+jest.mock('qrcode.react', () => ({
+  __esModule: true,
+  default: ({ value }: { value: string }) =>
+    React.createElement('div', {
+      'data-testid': 'terminal-qr-code',
+      'data-value': value,
+    }),
+}));
+const mockDecodeFromVideoDevice = jest.fn();
+jest.mock('@zxing/browser', () => ({
+  BrowserQRCodeReader: class {
+    decodeFromVideoDevice(...args: unknown[]) {
+      return mockDecodeFromVideoDevice(...args);
+    }
+  },
+}));
 jest.mock('ui/assets/terminal', () => ({ RcIconCloseCC: () => null }));
 jest.mock('react-i18next', () => {
   const messages = jest.requireActual('../../_raw/locales/en/messages.json');
-  const t = (key: string) =>
-    key.split('.').reduce((obj, part) => obj[part], messages);
+  const t = (key: string, opts?: Record<string, unknown>) => {
+    const raw = key.split('.').reduce((obj, part) => obj[part], messages);
+    if (typeof raw !== 'string' || !opts) return raw;
+    return raw.replace(/\{\{(\w+)\}\}/g, (_, k) =>
+      opts[k] !== undefined ? String(opts[k]) : `{{${k}}}`
+    );
+  };
   return { useTranslation: () => ({ t }) };
 });
 jest.mock('@/constant', () => ({ ALIAS_ADDRESS: {} }));
@@ -54,11 +75,18 @@ jest.mock('@/i18n', () => ({}));
 const mockAliases: Record<string, string> = {};
 const mockWallet = {
   getTerminalSigningRequests: jest.fn(),
+  getTerminalSigningRequest: jest.fn(),
   getTerminalSigningDisplayPayload: jest.fn(),
   claimTerminalSigningHandoff: jest.fn(),
   decideTerminalSigningRequest: jest.fn(),
+  cancelTerminalSigningRequest: jest.fn(),
+  getTerminalQRSigningRequest: jest.fn(),
+  submitTerminalQRSignature: jest.fn(),
+  signTerminalKeystoneViaUSB: jest.fn(),
   getTerminalSigningAllowlist: jest.fn(),
   updateTerminalSigningAllowlist: jest.fn(),
+  requestKeyring: jest.fn(),
+  gridPlusIsConnect: jest.fn(),
 };
 const path = '/security/signatures';
 const container = document.createElement('div');
@@ -183,6 +211,37 @@ function expectNoDecision() {
   expect(labels).not.toContain('Reject');
 }
 
+test('shows later Supply above its Permit even within the same relative hour', async () => {
+  const start = Date.now() - 75 * 60_000;
+  const history = [0, 1, 2, 3].map<RequestView>((i) => {
+    const permit = i % 2 === 0;
+    const createdAt = start + i * 5000;
+    return {
+      ...request(i, permit ? 'signed' : 'rejected'),
+      actionLabel: permit ? 'Permit Token Approval' : 'Supply Token',
+      signingKind: permit ? 'eth_signTypedData_v4' : 'eth_sendTransaction',
+      createdAt,
+      updatedAt: createdAt + 1000,
+      settledAt: createdAt + 1000,
+    };
+  });
+  mockWallet.getTerminalSigningRequests.mockResolvedValue([
+    history[0],
+    history[2],
+    history[1],
+    history[3],
+  ]);
+  await openPage();
+  const times = Array.from(
+    container.querySelectorAll<HTMLSpanElement>('button span[title]')
+  );
+  expect(times).toHaveLength(4);
+  history.reverse().forEach(({ createdAt, actionLabel }, i) => {
+    expect(times[i].closest('button')?.textContent).toContain(actionLabel);
+    expect(times[i].title).toBe(new Date(createdAt).toISOString());
+  });
+});
+
 test('filters grouped status counts, paginates and returns to the selected list page', async () => {
   const statuses: RequestView['status'][] = [
     'signed',
@@ -217,21 +276,21 @@ test('filters grouped status counts, paginates and returns to the selected list 
     rows()
       .map((el) => el.textContent?.match(/Request #(\d+)/)?.[1])
       .map(Number);
-  expect(rowIds()).toEqual([9, 10, 11, 12, 1, 2, 3, 4, 5, 6]);
+  expect(rowIds()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   expect(button('Previous page').disabled).toBe(true);
   await click(button('Next page'));
   expect(container.textContent).toContain('2 / 2');
-  expect(rowIds()).toEqual([7, 8]);
+  expect(rowIds()).toEqual([11, 12]);
   expect(button('Next page').disabled).toBe(true);
   await click(rows()[0]);
-  expect(container.querySelector('h2')?.textContent).toBe('Request #7');
+  expect(container.querySelector('h2')?.textContent).toBe('Request #11');
   expect(container.querySelector('article')?.textContent).toContain(
-    'Sign message 7'
+    'Sign message 11'
   );
   expectNoDecision();
   await click(button('‹ Back to Signature Requests'));
   expect(container.querySelector('article')).toBeNull();
-  expect(rowIds()).toEqual([7, 8]);
+  expect(rowIds()).toEqual([11, 12]);
   await click(button('Previous page'));
   expect(container.textContent).toContain('1 / 2');
   await click(tabs()[1]);
@@ -664,4 +723,204 @@ test.each([
     delete wallet.requestETHRpc;
     jest.useRealTimers();
   }
+});
+
+test('renders Ledger hardware pre-sign guidance, live waiting modal while signing, and cancels without false error', async () => {
+  const ledgerReq: RequestView = {
+    ...request(20, 'awaitingApproval'),
+    signerKind: 'hardware',
+    executionMode: 'live',
+    hardwareDevice: { keyringType: 'Ledger Hardware', brandName: 'Ledger' },
+  };
+  let currentList: RequestView[] = [ledgerReq];
+  mockWallet.getTerminalSigningRequests.mockImplementation(async () =>
+    currentList.map((r) => ({ ...r }))
+  );
+
+  let resolveDecision!: (accepted: boolean) => void;
+  mockWallet.decideTerminalSigningRequest.mockImplementation(
+    () =>
+      new Promise<boolean>((resolve) => {
+        resolveDecision = resolve;
+      })
+  );
+  mockWallet.cancelTerminalSigningRequest.mockImplementation(async () => {
+    currentList = [
+      {
+        ...ledgerReq,
+        status: 'cancelled',
+        activeApproval: undefined,
+        hardwareStage: undefined,
+        settledAt: Date.now(),
+      },
+    ];
+    return true;
+  });
+
+  await openPage('?requestId=req-20');
+  expect(
+    container.querySelector('[data-testid="terminal-hardware-presign"]')
+      ?.textContent
+  ).toContain('Ledger');
+  expect(container.textContent).toContain('open the Ethereum app');
+
+  // Start signing; background immediately broadcasts status='signing' while decide RPC is in-flight.
+  await act(async () => {
+    button('Confirm').click();
+  });
+  currentList = [
+    {
+      ...ledgerReq,
+      status: 'signing',
+      activeApproval: undefined,
+      hardwareStage: 'confirming',
+    },
+  ];
+  await act(async () => {
+    eventBus.emit('terminalSigningUpdated');
+    await Promise.resolve();
+  });
+
+  const modal = container.querySelector(
+    '[data-testid="terminal-hardware-waiting"]'
+  );
+  expect(modal).toBeTruthy();
+  expect(modal?.textContent).toContain('Confirm on your Ledger');
+
+  // Cancel from the waiting modal before broadcast.
+  const cancelBtn = Array.from(container.querySelectorAll('button')).find(
+    (b) => b.textContent?.trim() === 'Cancel'
+  )!;
+  await click(cancelBtn);
+  expect(mockWallet.cancelTerminalSigningRequest).toHaveBeenCalledWith(
+    'req-20'
+  );
+
+  await act(async () => {
+    resolveDecision(false);
+    await Promise.resolve();
+  });
+  expect(container.querySelector('[role="alert"]')).toBeNull();
+  expect(container.textContent).toContain('Cancelled');
+});
+
+test('displays actionable Ledger lock recovery hint and Retry button on awaitingApproval retry state', async () => {
+  const retryLedger: RequestView = {
+    ...request(21, 'awaitingApproval'),
+    signerKind: 'hardware',
+    executionMode: 'live',
+    hardwareDevice: { keyringType: 'Ledger Hardware', brandName: 'Ledger' },
+    hardwareErrorCode: 'ledger_locked',
+  };
+  mockWallet.getTerminalSigningRequests.mockResolvedValue([retryLedger]);
+
+  await openPage('?requestId=req-21');
+  const notice = container.querySelector(
+    '[data-testid="terminal-hardware-retry-hint"]'
+  );
+  expect(notice).toBeTruthy();
+  expect(notice?.textContent).toContain(
+    'Your Ledger is locked or the Ethereum app is closed'
+  );
+  expect(button('Retry')).toBeTruthy();
+});
+
+test('runs Keystone background-bound QR display -> camera scan -> received -> Submit flow while signing', async () => {
+  const { ETHSignature } = jest.requireActual('@keystonehq/bc-ur-registry-eth');
+  const { UR, UREncoder } = jest.requireActual('@ngraveio/bc-ur');
+  const uuid = jest.requireActual('uuid');
+
+  const signRequestId = '11111111-2222-4333-8444-555555555555';
+  const signedEthSig = new ETHSignature(
+    Buffer.alloc(65, 0x1b),
+    Buffer.from(uuid.parse(signRequestId))
+  );
+  const signedCborHex = signedEthSig.toCBOR().toString('hex');
+  const scannedUr = new UREncoder(
+    new UR(Buffer.from(signedCborHex, 'hex'), 'eth-signature'),
+    200
+  )
+    .nextPart()
+    .toUpperCase();
+
+  let scanCallback: ((result: { getText(): string }) => void) | undefined;
+  mockDecodeFromVideoDevice.mockImplementation(
+    async (
+      _dev: unknown,
+      _el: unknown,
+      cb: (r: { getText(): string }) => void
+    ) => {
+      scanCallback = cb;
+      return { stop: jest.fn() };
+    }
+  );
+  mockWallet.getTerminalQRSigningRequest.mockResolvedValue({
+    terminalRequestId: 'req-22',
+    signRequestId,
+    payload: { type: 'eth-sign-request', cbor: 'a10101' },
+  });
+  mockWallet.submitTerminalQRSignature.mockResolvedValue(true);
+
+  const keystoneReq: RequestView = {
+    ...request(22, 'signing'),
+    signerKind: 'hardware',
+    executionMode: 'live',
+    hardwareStage: 'confirming',
+    hardwareDevice: {
+      keyringType: 'QR Hardware Wallet Device',
+      brandName: 'Keystone',
+    },
+  };
+  mockWallet.getTerminalSigningRequests.mockResolvedValue([keystoneReq]);
+
+  await openPage('?requestId=req-22');
+  expect(mockWallet.getTerminalQRSigningRequest).toHaveBeenCalledWith('req-22');
+
+  const qrEl = container.querySelector('[data-testid="terminal-qr-code"]');
+  expect(qrEl).toBeTruthy();
+  expect(qrEl?.getAttribute('data-value')).toMatch(/^UR:ETH-SIGN-REQUEST\//);
+
+  await click(button('Scan Signature'));
+  expect(mockDecodeFromVideoDevice).toHaveBeenCalledTimes(1);
+
+  await act(async () => {
+    scanCallback?.({ getText: () => scannedUr });
+    await Promise.resolve();
+  });
+
+  // Matches production QRHardWareWaiting: pauses in received state until user clicks Submit.
+  expect(mockWallet.submitTerminalQRSignature).not.toHaveBeenCalled();
+  expect(
+    container.querySelector('[data-testid="terminal-qr-received"]')
+  ).toBeTruthy();
+
+  await click(button('Submit'));
+  expect(mockWallet.submitTerminalQRSignature).toHaveBeenCalledWith(
+    'req-22',
+    signRequestId,
+    signedCborHex
+  );
+});
+
+test('shows block alert, disables Confirm, and keeps Reject enabled when confirmBlockedReason is set', async () => {
+  const blockedReq: RequestView = {
+    ...request(23, 'awaitingApproval'),
+    confirmBlockedReason: 'extraFeeProtection',
+  };
+  mockWallet.getTerminalSigningRequests.mockResolvedValue([blockedReq]);
+  mockWallet.decideTerminalSigningRequest.mockResolvedValue(true);
+
+  await openPage('?requestId=req-23');
+  const alert = container.querySelector(
+    '[data-testid="terminal-confirm-blocked"]'
+  );
+  expect(alert?.textContent).toContain('Extra Fee Protection');
+  expect(button('Confirm').disabled).toBe(true);
+  expect(button('Reject').disabled).toBe(false);
+
+  await click(button('Reject'));
+  expect(mockWallet.decideTerminalSigningRequest).toHaveBeenCalledWith(
+    blockedReq.activeApproval,
+    'reject'
+  );
 });

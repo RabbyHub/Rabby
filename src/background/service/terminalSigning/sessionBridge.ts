@@ -12,7 +12,10 @@ interface SessionAccount {
 }
 
 interface SessionBridgeDeps {
-  service: Pick<TerminalSigningService, 'subscribe' | 'onSessionBoundary'>;
+  service: Pick<TerminalSigningService, 'subscribe' | 'onSessionBoundary'> &
+    Partial<
+      Pick<TerminalSigningService, 'listRequests' | 'expireRequestsForOrigin'>
+    >;
   keyringService: Pick<EventEmitter, 'on' | 'removeListener'> & {
     isUnlocked(): boolean;
   };
@@ -54,23 +57,17 @@ export function attachTerminalSigningSessionBridge({
   let scheduled = false;
 
   let lastContext: string | undefined;
-  const invalidate = () => {
-    lastContext = undefined;
-    service.onSessionBoundary(locked);
-  };
-  const sync = (
-    expectedChainId?: number,
-    permissionUpdate = false,
-    preserveSameSession = false
-  ) => {
-    // Permission writes also include unrelated sites, visits and metadata.
-    // They may revoke an active context, never reopen a locked session.
-    if (permissionUpdate && !lastContext) return;
-    let next: TerminalSigningSession = locked;
-    let context: string | undefined;
+  // Track every concurrent external origin independently so disconnecting site A
+  // still revokes A's pending approvals after site B hands off in the same session.
+  const trackedOriginContexts = new Map<string, string>();
+
+  const readOriginContext = (
+    siteOrigin: string,
+    expectedChainId?: number
+  ): { session: TerminalSigningSession; context?: string } => {
     try {
-      if (origin && keyringService.isUnlocked() === true) {
-        const site = getSiteContext(origin);
+      if (siteOrigin && keyringService.isUnlocked() === true) {
+        const site = getSiteContext(siteOrigin);
         const current = preferenceService.getCurrentAccount();
         const account = site?.account ?? current;
         const accountRef = account?.address.trim().toLowerCase();
@@ -83,17 +80,69 @@ export function attachTerminalSigningSessionBridge({
           chainId > 0 &&
           (expectedChainId === undefined || expectedChainId === chainId)
         ) {
-          next = { locked: false, accountRef, chainId };
-          context = JSON.stringify([
-            accountRef,
-            account?.type,
-            account?.brandName,
-            chainId,
-          ]);
+          return {
+            session: { locked: false, accountRef, chainId },
+            context: JSON.stringify([
+              accountRef,
+              account?.type,
+              account?.brandName,
+              chainId,
+            ]),
+          };
         }
       }
     } catch {
       // A failed read must also invalidate the preceding session.
+    }
+    return { session: locked, context: undefined };
+  };
+
+  const invalidate = () => {
+    lastContext = undefined;
+    trackedOriginContexts.clear();
+    service.onSessionBoundary(locked);
+  };
+
+  const reconcileTrackedOrigins = () => {
+    const origins = new Set<string>(trackedOriginContexts.keys());
+    const unsettled = service.listRequests?.() ?? [];
+    for (const req of unsettled) {
+      if (req.scope === 'external' && req.settledAt === undefined) {
+        origins.add(req.origin);
+      }
+    }
+    for (const siteOrigin of origins) {
+      const expected = trackedOriginContexts.get(siteOrigin) ?? lastContext;
+      const { context } = readOriginContext(siteOrigin);
+      if (!context || (expected !== undefined && context !== expected)) {
+        trackedOriginContexts.delete(siteOrigin);
+        if (service.expireRequestsForOrigin) {
+          service.expireRequestsForOrigin(siteOrigin);
+        } else if (siteOrigin === origin) {
+          invalidate();
+          return;
+        }
+      }
+    }
+  };
+
+  const sync = (
+    expectedChainId?: number,
+    permissionUpdate = false,
+    preserveSameSession = false
+  ) => {
+    // Permission writes also include unrelated sites, visits and metadata.
+    // They may revoke an active context, never reopen a locked session.
+    if (permissionUpdate && !lastContext && trackedOriginContexts.size === 0)
+      return;
+    if (permissionUpdate) {
+      reconcileTrackedOrigins();
+    }
+    const { session: next, context } = origin
+      ? readOriginContext(origin, expectedChainId)
+      : { session: locked, context: undefined };
+    if (origin && context) {
+      trackedOriginContexts.set(origin, context);
     }
     if (
       (permissionUpdate ||
@@ -102,6 +151,9 @@ export function attachTerminalSigningSessionBridge({
     )
       return;
     lastContext = context;
+    if (!context) {
+      trackedOriginContexts.clear();
+    }
     service.onSessionBoundary(next);
   };
 

@@ -209,6 +209,10 @@ export const FooterBar: React.FC<Props> = ({
     useGasLess,
     disabledProcess: props.disabledProcess,
   });
+  // Allow opening Secure Terminal to inspect blocked requests, while forwarding
+  // the restrictive security block so Terminal also refuses to confirm them.
+  const popupSecurityBlocked =
+    securityBlocked || (!!securityLevel && !!hasUnProcessSecurityResult);
   const tooltipEnabled =
     payGasByGasAccount || useGasLess ? false : props.enableTooltip;
   // Keep the disabled reason tooltip open instead of showing it on hover.
@@ -237,7 +241,11 @@ export const FooterBar: React.FC<Props> = ({
               type="button"
               disabled={transferringTerminal}
               aria-busy={transferringTerminal}
-              onClick={() => void onOpenTerminal()}
+              onClick={() =>
+                void onOpenTerminal(
+                  popupSecurityBlocked ? { securityBlocked: true } : undefined
+                )
+              }
               className="flex min-h-[32px] w-full cursor-pointer items-center justify-center gap-6 rounded-[8px] px-8 py-6 text-13 font-medium leading-[18px] text-r-blue-default transition-colors enabled:hover:bg-r-blue-light-1 enabled:active:bg-r-blue-light-2 focus-visible:outline-2 focus-visible:outline-r-blue-default disabled:cursor-wait disabled:opacity-60"
             >
               <RcIconTerminal

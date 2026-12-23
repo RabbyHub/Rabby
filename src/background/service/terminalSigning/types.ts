@@ -84,12 +84,44 @@ type Presentation = Pick<
   'operation' | 'action' | 'summary'
 >;
 
+export interface TerminalHardwareDeviceInfo {
+  readonly keyringType: string;
+  readonly brandName?: string;
+}
+
+export type TerminalHardwareStage =
+  | 'connecting'
+  | 'confirming'
+  | 'broadcasting';
+
+export type TerminalHardwareErrorCode =
+  | 'device_rejected'
+  | 'ledger_locked'
+  | 'ledger_blind_signing'
+  | 'ledger_blind_signing_or_clear_signing'
+  | 'ledger_firmware'
+  | 'onekey_permission'
+  | 'keystone_locked'
+  | 'keystone_home_page'
+  | 'keystone_mismatched_wallet'
+  | 'keystone_password_error'
+  | 'device_disconnected'
+  | 'preparation_failed'
+  | 'timeout'
+  | 'unknown';
+
+export type TerminalConfirmBlockReason =
+  | 'extraFeeProtection'
+  | 'securityEngine';
+
 export type TerminalSigningContext = Omit<
   TerminalSigningIntent,
   keyof Presentation
 > & {
   readonly approvalComponent?: TerminalApprovalComponent;
   readonly agentSelfSigning?: boolean;
+  readonly hardwareDevice?: TerminalHardwareDeviceInfo;
+  readonly confirmBlockedReason?: TerminalConfirmBlockReason;
 };
 
 export type TypedTerminalSigningInput = TerminalSigningContext &
@@ -132,6 +164,11 @@ export interface TerminalSigningRequestView extends TerminalSigningIntent {
     | 'deviceRejected'
     | 'unknownResult';
   readonly executionMode?: 'dryRun' | 'live';
+  readonly hardwareDevice?: TerminalHardwareDeviceInfo;
+  readonly hardwareStage?: TerminalHardwareStage;
+  readonly hardwareErrorCode?: TerminalHardwareErrorCode;
+  readonly hardwareError?: string;
+  readonly confirmBlockedReason?: TerminalConfirmBlockReason;
 }
 
 export interface TerminalGasOverride {
@@ -170,6 +207,12 @@ export interface TerminalDecideOptions {
 export interface TerminalSignerExecutor {
   execute(
     request: TerminalSigningRequestView,
-    options?: TerminalDecideOptions & { approvalId?: string }
-  ): Promise<'signed' | 'dryRun' | 'rejected' | 'uncertain'>;
+    options?: TerminalDecideOptions & {
+      approvalId?: string;
+      onHardwareStage?: (stage: TerminalHardwareStage) => void;
+      onHardwareErrorCode?: (code: TerminalHardwareErrorCode) => void;
+      onHardwareError?: (message: string) => void;
+      onHardwareQRReady?: () => void;
+    }
+  ): Promise<'signed' | 'dryRun' | 'rejected' | 'retryable' | 'uncertain'>;
 }
