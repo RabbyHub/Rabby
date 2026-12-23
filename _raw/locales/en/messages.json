@@ -5058,6 +5058,7 @@
       },
       "support": {
         "suggestions": "Suggested questions",
+        "completions": "Matching questions",
         "askAbout": "Ask about this",
         "goTo": "Go to {{page}}",
         "question": {

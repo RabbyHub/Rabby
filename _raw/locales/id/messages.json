@@ -4970,6 +4970,7 @@
       },
       "support": {
         "suggestions": "Pertanyaan yang disarankan",
+        "completions": "Pertanyaan terkait",
         "askAbout": "Tanyakan hal ini",
         "goTo": "Buka {{page}}",
         "question": {

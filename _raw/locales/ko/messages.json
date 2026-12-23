@@ -4970,6 +4970,7 @@
       },
       "support": {
         "suggestions": "추천 질문",
+        "completions": "관련 질문",
         "askAbout": "이 내용 질문하기",
         "goTo": "{{page}}(으)로 이동",
         "question": {

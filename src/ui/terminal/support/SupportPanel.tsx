@@ -7,28 +7,24 @@ import {
 import type { InfiniteData } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import {
-  RcIconChevronRightCC,
-  RcIconCloseCC,
-  RcIconSwapCC,
-} from 'ui/assets/terminal';
+import { RcIconChevronRightCC, RcIconCloseCC } from 'ui/assets/terminal';
 import { cn } from '@/ui/utils/cn';
-import {
-  ChatBubble,
-  ChatComposer,
-  ChatLog,
-  ChatThinking,
-} from '../components/Chat';
-import { recentQuestions, useHintLog } from '../feedback/hintLog';
+import { ChatBubble, ChatLog, ChatThinking } from '../components/Chat';
 import { AntiPhishingMarkBadge } from '../layout/AntiPhishingMark';
+import {
+  iconButtonClassName,
+  noteClassName,
+  wordClassName,
+} from './classNames';
 import { LanguageMenu } from './LanguageMenu';
 import { linkedPage } from './pages';
-import { offeredQuestions, recordQuestions } from './questions';
+import { recordQuestions } from './questions';
 import type { SupportQuestion } from './questions';
-import type { RecordOption, SupportRecord } from './records';
+import type { RecordOption } from './records';
 import { RecordPicker } from './records/RecordPicker';
-import { RecordSummary } from './records/RecordSummary';
-import { looksLikeSecret } from './secret';
+import { RecordCard } from './records/RecordSummary';
+import { SupportFooter } from './SupportFooter';
+import type { SupportSubmit } from './SupportFooter';
 import {
   answerSupportAsk,
   collectSupportMessages,
@@ -49,7 +45,6 @@ import type {
 import type { DragHandlers } from './useDrag';
 
 const MESSAGES_POLL_MS = 5_000;
-const MAX_MESSAGE_LENGTH = 2000;
 const NO_MESSAGES: SupportMessage[] = [];
 
 /** A message of the user's that the loaded conversation does not hold yet. */
@@ -63,10 +58,6 @@ type Outgoing = {
 
 const selectMessages = (data: InfiniteData<SupportMessagesPage>) =>
   collectSupportMessages(data.pages);
-
-const noteClassName = 'text-term-caption-1 font-normal text-term-text-foot';
-const wordClassName =
-  'cursor-pointer border-0 bg-transparent p-0 font-term text-term-caption-1 font-medium text-term-blue-default outline-none hover:underline focus-visible:underline disabled:cursor-not-allowed disabled:opacity-50';
 
 /**
  * What the team asks to have attached, under its message. A message carries
@@ -119,20 +110,6 @@ const AskCard = ({
   );
 };
 
-/** A record on its own surface: by the input and in a message. */
-const RecordCard = ({
-  record,
-  children,
-}: {
-  record: SupportRecord;
-  children?: React.ReactNode;
-}) => (
-  <div className="flex items-start gap-8 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-10 py-8">
-    <RecordSummary record={record} />
-    {children}
-  </div>
-);
-
 /** The pages an answer leads to. The conversation stays open on the way. */
 const PageLinks = ({ pages }: { pages: string[] }) => {
   const { t } = useTranslation();
@@ -163,9 +140,6 @@ type Picked = RecordOption & {
   attached: boolean;
 };
 
-const iconButtonClassName =
-  'grid h-28 w-28 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent p-0 text-term-text-foot outline-none hover:bg-term-card-bg-medium hover:text-term-title-1 focus-visible:outline-2 focus-visible:outline-term-brand-default aria-expanded:bg-term-card-bg-medium aria-expanded:text-term-title-1';
-
 /**
  * The conversation with the team, opened from the quick entry or from an
  * error or a notice on a page.
@@ -175,9 +149,8 @@ const iconButtonClassName =
  *   nothing else.
  * - Everything is drawn as plain text. Pictures and videos the team attaches
  *   are not loaded, and an answer leads only to pages of the terminal.
- * - A message that seems to hold a seed phrase or a private key is not sent.
  * - Messages are read from the service only once the user has sent one.
- * - A question is offered, never asked, until the user clicks it.
+ * - What can be sent, and what is refused, is in ./SupportFooter.
  */
 export default function SupportPanel({
   pageId,
@@ -197,16 +170,11 @@ export default function SupportPanel({
   const queryClient = useQueryClient();
   const deviceId = useSupportDeviceId();
   const { open, openings, clicked } = useSupportStore();
-  const hints = recentQuestions(useHintLog((state) => state.hints));
-  const [draft, setDraft] = useState('');
   const [outgoing, setOutgoing] = useState<Outgoing[]>([]);
-  const [refused, setRefused] = useState(false);
   const [languagesOpen, setLanguagesOpen] = useState(false);
   const [picking, setPicking] = useState(false);
   const [lastPicked, setPicked] = useState<Picked | null>(null);
   const [asked, setAsked] = useState<SupportQuestion[]>([]);
-  // What the offered questions are drawn from.
-  const [context, setContext] = useState({ pageId, hints });
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const nextIdRef = useRef(0);
   const titleId = useId();
@@ -273,12 +241,8 @@ export default function SupportPanel({
   // Another account's record is not offered to this one.
   const picked = lastPicked?.address === address ? lastPicked : null;
 
-  const submit = (content: string, question?: SupportQuestion) => {
-    if (sending) return;
-    if (!question && looksLikeSecret(content)) {
-      setRefused(true);
-      return;
-    }
+  const submit: SupportSubmit = ({ content, question }) => {
+    if (sending) return false;
     // A further question about a record already sent takes it along again.
     const withRecord =
       picked &&
@@ -297,12 +261,11 @@ export default function SupportPanel({
     if (question) {
       setAsked((list) => [...list, question]);
       if (question === clicked) clearClicked();
-    } else {
-      setDraft('');
     }
     if (picked) setPicked({ ...picked, attached: false });
     setOutgoing((list) => [...list, item]);
     void deliver(item);
+    return true;
   };
 
   // A sent message leaves this list once the loaded conversation holds it.
@@ -315,24 +278,6 @@ export default function SupportPanel({
   const awaitingReply = lastPending
     ? lastPending.state === 'sent'
     : last?.sender === 'user';
-
-  // The offered questions follow the page and what it just said, but do not
-  // change under the user's hands: not while typing, nor before an answer.
-  const answering = sending || awaitingReply;
-  const latest = { pageId, hints };
-  if (
-    !draft &&
-    !answering &&
-    JSON.stringify(latest) !== JSON.stringify(context)
-  ) {
-    setContext(latest);
-  }
-  const offers = offeredQuestions({
-    ...context,
-    clicked,
-    record: picked?.record,
-    asked,
-  });
 
   const pick = (option: RecordOption) => {
     if (!address) return;
@@ -504,84 +449,20 @@ export default function SupportPanel({
         )}
       </ChatLog>
 
-      <footer className="flex shrink-0 flex-col gap-6 px-16 pb-16">
-        {refused && (
-          <p
-            role="alert"
-            className="m-0 text-term-caption-1 font-normal text-term-red-default"
-          >
-            {t('page.terminal.support.secretRefused')}
-          </p>
-        )}
-        {offers.length > 0 && (
-          <div
-            role="group"
-            aria-label={t('page.terminal.support.suggestions')}
-            className="mb-4 flex flex-wrap gap-8"
-          >
-            {offers.map((question) => {
-              const text = t(`page.terminal.support.question.${question}`);
-              return (
-                <button
-                  key={question}
-                  type="button"
-                  disabled={answering}
-                  className="cursor-pointer rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-10 py-6 text-left font-term text-term-caption-1 font-medium text-term-text-body outline-none hover:border-term-brand-disable hover:text-term-title-1 focus-visible:outline-2 focus-visible:outline-term-brand-default disabled:cursor-not-allowed disabled:opacity-50"
-                  onClick={() => submit(text, question)}
-                >
-                  {text}
-                </button>
-              );
-            })}
-          </div>
-        )}
-        {picked?.attached && (
-          <RecordCard record={picked.record}>
-            <button
-              type="button"
-              aria-label={t('page.terminal.support.record.remove')}
-              title={t('page.terminal.support.record.remove')}
-              className={cn(iconButtonClassName, 'h-20 w-20')}
-              onClick={() => setPicked(null)}
-            >
-              <RcIconCloseCC className="h-14 w-14" />
-            </button>
-          </RecordCard>
-        )}
-        {pageLabel && (
-          <p className={cn(noteClassName, 'm-0')}>
-            {t('page.terminal.support.carry', { page: pageLabel })}
-          </p>
-        )}
-        <div className="flex items-end gap-8">
-          <button
-            type="button"
-            disabled={!address}
-            aria-haspopup="dialog"
-            aria-label={t('page.terminal.support.record.pick')}
-            title={t('page.terminal.support.record.pick')}
-            className="grid h-[40px] w-[40px] shrink-0 cursor-pointer place-items-center rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small p-0 text-term-text-body outline-none hover:border-term-brand-disable hover:text-term-title-1 focus-visible:outline-2 focus-visible:outline-term-brand-default disabled:cursor-not-allowed disabled:opacity-50"
-            onClick={() => setPicking(true)}
-          >
-            <RcIconSwapCC className="h-16 w-16" />
-          </button>
-          <div className="min-w-0 flex-1">
-            <ChatComposer
-              inputRef={inputRef}
-              value={draft}
-              onChange={(value) => {
-                setDraft(value);
-                setRefused(false);
-              }}
-              onSubmit={submit}
-              placeholder={t('page.terminal.support.placeholder')}
-              sendLabel={t('page.terminal.support.send')}
-              busy={sending}
-              maxLength={MAX_MESSAGE_LENGTH}
-            />
-          </div>
-        </div>
-      </footer>
+      <SupportFooter
+        inputRef={inputRef}
+        pageId={pageId}
+        pageLabel={pageLabel}
+        record={picked?.record}
+        attached={Boolean(picked?.attached)}
+        asked={asked}
+        sending={sending}
+        answering={sending || awaitingReply}
+        canPick={Boolean(address)}
+        onSubmit={submit}
+        onPick={() => setPicking(true)}
+        onDetach={() => setPicked(null)}
+      />
     </section>
   );
 

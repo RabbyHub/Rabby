@@ -4976,6 +4976,7 @@
       },
       "support": {
         "suggestions": "Önerilen sorular",
+        "completions": "Eşleşen sorular",
         "askAbout": "Bunun hakkında sorun",
         "goTo": "{{page}} sayfasına git",
         "question": {

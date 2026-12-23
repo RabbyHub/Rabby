@@ -6,7 +6,11 @@ import {
   placeByEntry,
 } from '@/ui/terminal/support/dockPlace';
 import { linkedPage } from '@/ui/terminal/support/pages';
-import { offeredQuestions } from '@/ui/terminal/support/questions';
+import { matchQuestions } from '@/ui/terminal/support/questionMatch';
+import {
+  offeredQuestions,
+  typedQuestions,
+} from '@/ui/terminal/support/questions';
 import {
   approvalOptions,
   transactionOptions,
@@ -86,6 +90,50 @@ test('questions follow what was clicked, the record, the hints, then the page', 
   expect(
     offeredQuestions({ ...base, clicked: 'noQuote', asked: ['noQuote'] })
   ).toEqual(['noQuote', 'slippage']);
+});
+
+test('a typed text brings up the questions it is heading for', () => {
+  const questions = [
+    {
+      id: 'slippage',
+      text: 'How much slippage should I set?',
+      keywords: ['slippage', '滑点'],
+    },
+    {
+      id: 'topUp',
+      text: 'How do I top up Gas Account?',
+      keywords: ['top up', '充值'],
+    },
+    { id: 'missing', text: '充值没到账怎么办？', keywords: ['没到账'] },
+  ];
+  const found = (input: string) =>
+    matchQuestions(input, questions).map(({ question, ranges }) => [
+      question.id,
+      ranges,
+    ]);
+
+  // Too short, and the beginning that every question shares.
+  expect(found('to')).toEqual([]);
+  expect(found('how do i')).toEqual([]);
+  // The word being typed stands for the keyword it begins.
+  expect(found('how much sli')).toEqual([['slippage', [[0, 12]]]]);
+  // A keyword finds a question in whatever language the question is shown.
+  expect(found('充值没到')).toEqual([
+    ['missing', [[0, 4]]],
+    ['topUp', []],
+  ]);
+
+  // A question about a record is completed only for such a record.
+  const pending = {
+    kind: 'transaction' as const,
+    status: 'pending' as const,
+    title: 'Send',
+    amounts: [],
+  };
+  expect(typedQuestions(undefined)).not.toContain('txPending');
+  expect(typedQuestions(pending)).toContain('txSpeedUp');
+  expect(typedQuestions(pending)).not.toContain('txFailed');
+  expect(typedQuestions(pending)).not.toContain('unknownError');
 });
 
 test('an answer leads only to pages of the terminal that are built', () => {

@@ -2,51 +2,92 @@ import { act, createElement, createRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ChatBubble, ChatComposer } from '@/ui/terminal/components/Chat';
 
-test('the composer sends on Enter alone, and a bubble draws markup as text', () => {
+/** A composer over a bubble, drawn until `unmount`. */
+const mount = () => {
   const container = document.createElement('div');
   const root = createRoot(container);
   const inputRef = createRef<HTMLTextAreaElement>();
-  const onSubmit = jest.fn();
   const previous = (globalThis as any).IS_REACT_ACT_ENVIRONMENT;
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
-  const render = (value: string) =>
-    act(() =>
-      root.render(
-        createElement(
-          'div',
-          null,
-          createElement(ChatComposer, {
-            inputRef,
-            value,
-            onChange: jest.fn(),
-            onSubmit,
-            placeholder: 'Message',
-            sendLabel: 'Send',
-          }),
-          createElement(ChatBubble, { text: '<a href="https://x.io">x</a>' })
+  return {
+    container,
+    render: (props: Partial<Parameters<typeof ChatComposer>[0]>) =>
+      act(() =>
+        root.render(
+          createElement(
+            'div',
+            null,
+            createElement(ChatComposer, {
+              inputRef,
+              value: '',
+              onChange: jest.fn(),
+              onSubmit: jest.fn(),
+              placeholder: 'Message',
+              sendLabel: 'Send',
+              ...props,
+            }),
+            createElement(ChatBubble, { text: '<a href="https://x.io">x</a>' })
+          )
         )
-      )
-    );
-  const pressEnter = (init: KeyboardEventInit = {}) =>
-    act(() => {
-      inputRef.current!.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, ...init })
-      );
-    });
+      ),
+    press: (key: string, init: KeyboardEventInit = {}) =>
+      act(() => {
+        inputRef.current!.dispatchEvent(
+          new KeyboardEvent('keydown', { key, bubbles: true, ...init })
+        );
+      }),
+    unmount: () => {
+      act(() => root.unmount());
+      (globalThis as any).IS_REACT_ACT_ENVIRONMENT = previous;
+    },
+  };
+};
+
+test('the composer sends on Enter alone, and a bubble draws markup as text', () => {
+  const { container, render, press, unmount } = mount();
+  const onSubmit = jest.fn();
   try {
-    render('   ');
+    render({ value: '   ', onSubmit });
     expect(container.querySelector('button')!.disabled).toBe(true);
-    pressEnter();
-    render(' hello ');
-    pressEnter({ shiftKey: true });
-    pressEnter({ isComposing: true });
+    press('Enter');
+    render({ value: ' hello ', onSubmit });
+    press('Enter', { shiftKey: true });
+    press('Enter', { isComposing: true });
     expect(onSubmit).not.toHaveBeenCalled();
-    pressEnter();
+    press('Enter');
     expect(onSubmit).toHaveBeenCalledWith('hello');
     expect(container.querySelector('a')).toBeNull();
     expect(container.textContent).toContain('<a href="https://x.io">x</a>');
   } finally {
-    act(() => root.unmount());
-    (globalThis as any).IS_REACT_ACT_ENVIRONMENT = previous;
+    unmount();
+  }
+});
+
+test('a completion is taken with Tab or the arrow keys, and Escape leaves the text', () => {
+  const { container, render, press, unmount } = mount();
+  const onSubmit = jest.fn();
+  const onComplete = jest.fn();
+  try {
+    render({
+      value: 'gas',
+      onSubmit,
+      onComplete,
+      completions: [
+        { key: 'a', text: 'Gas A' },
+        { key: 'b', text: 'Gas B' },
+      ],
+    });
+    press('Tab');
+    press('ArrowDown');
+    press('ArrowDown');
+    press('Enter');
+    expect(onComplete.mock.calls).toEqual([['a'], ['b']]);
+    expect(onSubmit).not.toHaveBeenCalled();
+    press('Escape');
+    expect(container.querySelector('[role="listbox"]')).toBeNull();
+    press('Enter');
+    expect(onSubmit).toHaveBeenCalledWith('gas');
+  } finally {
+    unmount();
   }
 });

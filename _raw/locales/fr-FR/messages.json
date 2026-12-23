@@ -5321,6 +5321,7 @@
       },
       "support": {
         "suggestions": "Questions suggérées",
+        "completions": "Questions correspondantes",
         "askAbout": "Poser une question à ce sujet",
         "goTo": "Aller à {{page}}",
         "question": {

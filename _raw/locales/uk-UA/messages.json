@@ -4985,6 +4985,7 @@
       },
       "support": {
         "suggestions": "Запропоновані запитання",
+        "completions": "Схожі запитання",
         "askAbout": "Запитати про це",
         "goTo": "Перейти: {{page}}",
         "question": {

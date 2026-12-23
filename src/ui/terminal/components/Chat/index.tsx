@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '@/ui/utils/cn';
 
 /** How far from the end still counts as reading the latest message. */
@@ -122,9 +122,42 @@ export const ChatThinking = ({ label }: { label: string }) => (
   </p>
 );
 
+/** A question the text being typed may be heading for. */
+export type ChatCompletion = {
+  key: string;
+  text: string;
+  /** The parts of the text that were typed, drawn stronger. */
+  ranges?: [number, number][];
+};
+
+const NO_COMPLETIONS: ChatCompletion[] = [];
+
+const keyClassName =
+  'shrink-0 rounded-[4px] border border-solid border-term-line-card-sm px-4 font-term text-term-tag-label font-medium text-term-text-foot';
+
+const Marked = ({ text, ranges = [] }: Omit<ChatCompletion, 'key'>) => {
+  const parts: React.ReactNode[] = [];
+  let at = 0;
+  for (const [start, end] of ranges) {
+    if (start > at) parts.push(text.slice(at, start));
+    parts.push(
+      <span key={start} className="font-medium text-term-title-1">
+        {text.slice(start, end)}
+      </span>
+    );
+    at = end;
+  }
+  if (at < text.length) parts.push(text.slice(at));
+  return <>{parts}</>;
+};
+
 /**
  * The input of a conversation, growing with its text up to five lines.
  * Enter sends and Shift+Enter breaks the line.
+ *
+ * Given completions, it lists them over itself. One is taken with a click,
+ * with Tab, or with the arrow keys and Enter; Escape puts the list away
+ * until the text changes. Enter alone still sends what was typed.
  */
 export const ChatComposer = ({
   inputRef,
@@ -135,6 +168,9 @@ export const ChatComposer = ({
   sendLabel,
   busy,
   maxLength,
+  completions = NO_COMPLETIONS,
+  completionsLabel,
+  onComplete,
 }: {
   inputRef: React.RefObject<HTMLTextAreaElement>;
   value: string;
@@ -146,9 +182,32 @@ export const ChatComposer = ({
   /** Nothing can be sent for now; the text can still be edited. */
   busy?: boolean;
   maxLength?: number;
+  completions?: ChatCompletion[];
+  completionsLabel?: string;
+  /** Called with the key of the completion that was taken. */
+  onComplete?: (key: string) => void;
 }) => {
   const text = value.trim();
   const canSend = !busy && text.length > 0;
+  const listId = useId();
+  // What an input method is composing is not the text yet.
+  const [composing, setComposing] = useState(false);
+  const [closedAt, setClosedAt] = useState<string | null>(null);
+  const [cursor, setCursor] = useState({ list: '', index: -1 });
+
+  const listed =
+    onComplete && !composing && closedAt !== value
+      ? completions
+      : NO_COMPLETIONS;
+  // The arrow keys start over when the list changes.
+  const listKey = listed.map((item) => item.key).join('\n');
+  const active = cursor.list === listKey ? cursor.index : -1;
+  /** The one Tab takes. */
+  const first = Math.max(active, 0);
+
+  const complete = (index: number) => {
+    if (!busy && listed[index]) onComplete?.(listed[index].key);
+  };
 
   useLayoutEffect(() => {
     const input = inputRef.current;
@@ -168,12 +227,45 @@ export const ChatComposer = ({
   return (
     <form
       // 40px high on one line, as the design system's input.
-      className="flex items-end gap-8 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input py-[5px] pr-[5px] pl-12 focus-within:border-term-brand-default"
+      className="relative flex items-end gap-8 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input py-[5px] pr-[5px] pl-12 focus-within:border-term-brand-default"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
       }}
     >
+      {listed.length > 0 && (
+        <div
+          id={listId}
+          role="listbox"
+          aria-label={completionsLabel}
+          className="absolute -inset-x-px bottom-full z-10 mb-6 flex flex-col gap-2 rounded-term-element border border-solid border-term-line-card-sm bg-term-bg-1 p-4"
+        >
+          {listed.map((item, index) => (
+            <button
+              key={item.key}
+              id={`${listId}-${index}`}
+              type="button"
+              role="option"
+              aria-selected={index === active}
+              tabIndex={-1}
+              disabled={busy}
+              className="flex min-h-[32px] w-full cursor-pointer items-center gap-8 rounded-[4px] border-0 bg-transparent px-8 py-6 text-left font-term text-term-caption-1 font-normal text-term-text-body outline-none hover:bg-term-card-bg-medium disabled:cursor-not-allowed disabled:opacity-50 aria-selected:bg-term-card-bg-medium"
+              // The caret stays in the input.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => complete(index)}
+            >
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                <Marked text={item.text} ranges={item.ranges} />
+              </span>
+              {index === first && (
+                <kbd aria-hidden="true" className={keyClassName}>
+                  Tab
+                </kbd>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
       <textarea
         ref={inputRef}
         rows={1}
@@ -181,19 +273,50 @@ export const ChatComposer = ({
         maxLength={maxLength}
         placeholder={placeholder}
         aria-label={placeholder}
+        aria-autocomplete={onComplete ? 'list' : undefined}
+        aria-controls={listed.length > 0 ? listId : undefined}
+        aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
         className="h-(--chat-input-h) min-h-[28px] min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent px-0 py-[5px] font-term text-term-body-14 font-normal text-term-title-1 outline-none placeholder:text-term-text-sec"
         onChange={(event) => onChange(event.target.value)}
+        onCompositionStart={() => setComposing(true)}
+        onCompositionEnd={() => setComposing(false)}
         onKeyDown={(event) => {
-          // While an input method composes, Enter picks a candidate. Some
-          // browsers report that only through the key code 229.
-          if (
-            event.key !== 'Enter' ||
-            event.shiftKey ||
-            event.nativeEvent.isComposing ||
-            event.keyCode === 229
-          ) {
-            return;
+          // While an input method composes, the keys are its own: Enter
+          // picks a candidate. Some browsers report that only through the
+          // key code 229.
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+          const plain = !event.altKey && !event.ctrlKey && !event.metaKey;
+          if (listed.length > 0 && plain && !event.shiftKey) {
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+              event.preventDefault();
+              // Past either end is the input again, where Enter sends the
+              // text as it was typed.
+              const next = active + (event.key === 'ArrowDown' ? 1 : -1);
+              setCursor({
+                list: listKey,
+                index:
+                  next < -1
+                    ? listed.length - 1
+                    : next >= listed.length
+                    ? -1
+                    : next,
+              });
+              return;
+            }
+            if (event.key === 'Escape') {
+              // Closes the list, and nothing around the input.
+              event.preventDefault();
+              event.stopPropagation();
+              setClosedAt(value);
+              return;
+            }
+            if (event.key === 'Tab' || (event.key === 'Enter' && active >= 0)) {
+              event.preventDefault();
+              complete(event.key === 'Tab' ? first : active);
+              return;
+            }
           }
+          if (event.key !== 'Enter' || event.shiftKey) return;
           event.preventDefault();
           submit();
         }}

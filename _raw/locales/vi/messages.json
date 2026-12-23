@@ -4970,6 +4970,7 @@
       },
       "support": {
         "suggestions": "Câu hỏi gợi ý",
+        "completions": "Câu hỏi liên quan",
         "askAbout": "Hỏi về điều này",
         "goTo": "Đến {{page}}",
         "question": {

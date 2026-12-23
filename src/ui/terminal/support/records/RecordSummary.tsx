@@ -20,6 +20,20 @@ const RISK_TONE = {
 const tagClassName =
   'shrink-0 rounded-[4px] px-6 py-2 text-term-tag-label font-bold';
 
+/** A record on its own surface: by the input and in a message. */
+export const RecordCard = ({
+  record,
+  children,
+}: {
+  record: SupportRecord;
+  children?: React.ReactNode;
+}) => (
+  <div className="flex items-start gap-8 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-10 py-8">
+    <RecordSummary record={record} />
+    {children}
+  </div>
+);
+
 /** A record in a few words: in the list, by the input and in a message. */
 export const RecordSummary = ({ record }: { record: SupportRecord }) => {
   const { t } = useTranslation();

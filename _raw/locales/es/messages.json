@@ -4973,6 +4973,7 @@
       },
       "support": {
         "suggestions": "Preguntas sugeridas",
+        "completions": "Preguntas relacionadas",
         "askAbout": "Preguntar sobre esto",
         "goTo": "Ir a {{page}}",
         "question": {

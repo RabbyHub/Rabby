@@ -6,54 +6,57 @@ import type { SupportRecord } from './records';
  * a page is known here by the question it raises, and by nothing else: what
  * it said is not kept.
  */
-export type SupportQuestion =
+export const SUPPORT_QUESTIONS = [
   // Pages
-  | 'totalDiffers'
-  | 'tokenMissing'
-  | 'noQuote'
-  | 'slippage'
-  | 'perpsDeposit'
-  | 'perpsFees'
-  | 'signatureMeaning'
-  | 'revokeApproval'
-  | 'dappConnect'
-  | 'disconnectDapp'
-  | 'gasTopUp'
-  | 'gasTopUpMissing'
-  | 'autoLock'
-  | 'changeLanguage'
+  'totalDiffers',
+  'tokenMissing',
+  'noQuote',
+  'slippage',
+  'perpsDeposit',
+  'perpsFees',
+  'signatureMeaning',
+  'revokeApproval',
+  'dappConnect',
+  'disconnectDapp',
+  'gasTopUp',
+  'gasTopUpMissing',
+  'autoLock',
+  'changeLanguage',
   // Errors, notices and question marks
-  | 'rpcUnavailable'
-  | 'settingNotSaved'
-  | 'settingsNotLoaded'
-  | 'dappChangeFailed'
-  | 'independentAddress'
-  | 'gasLoginFailed'
-  | 'gasAccountFailed'
-  | 'gasDepositFailed'
-  | 'gasQuoteFailed'
-  | 'gasWithdrawFailed'
-  | 'gasWithdrawLimit'
-  | 'gasVaultShort'
-  | 'gasTooLow'
-  | 'signaturesNotLoaded'
-  | 'handoffExpired'
-  | 'decisionUnknown'
-  | 'simulationFailed'
-  | 'actionUnknown'
-  | 'gasEstimateFailed'
-  | 'gasShort'
-  | 'watchReceive'
-  | 'safeReceive'
-  | 'unknownHint'
-  | 'unknownError'
+  'rpcUnavailable',
+  'settingNotSaved',
+  'settingsNotLoaded',
+  'dappChangeFailed',
+  'independentAddress',
+  'gasLoginFailed',
+  'gasAccountFailed',
+  'gasDepositFailed',
+  'gasQuoteFailed',
+  'gasWithdrawFailed',
+  'gasWithdrawLimit',
+  'gasVaultShort',
+  'gasTooLow',
+  'signaturesNotLoaded',
+  'handoffExpired',
+  'decisionUnknown',
+  'simulationFailed',
+  'actionUnknown',
+  'gasEstimateFailed',
+  'gasShort',
+  'watchReceive',
+  'safeReceive',
+  'unknownHint',
+  'unknownError',
   // A chosen record
-  | 'txPending'
-  | 'txSpeedUp'
-  | 'txFailed'
-  | 'txFailedGas'
-  | 'txDone'
-  | 'approvalSafe';
+  'txPending',
+  'txSpeedUp',
+  'txFailed',
+  'txFailedGas',
+  'txDone',
+  'approvalSafe',
+] as const;
+
+export type SupportQuestion = typeof SUPPORT_QUESTIONS[number];
 
 const MAX_OFFERED = 3;
 
@@ -79,6 +82,31 @@ const RECORD_QUESTIONS: Record<SupportRecord['status'], SupportQuestion[]> = {
 
 export const recordQuestions = (record: SupportRecord | undefined) =>
   record ? RECORD_QUESTIONS[record.status] : [];
+
+/** They are about what a page just said, which no typed text can name. */
+const ABOUT_THE_MOMENT: SupportQuestion[] = ['unknownHint', 'unknownError'];
+/** They are about a record, and mean nothing without one. */
+const ABOUT_A_RECORD: SupportQuestion[] = [
+  'txPending',
+  'txSpeedUp',
+  'txFailed',
+  'txFailedGas',
+  'txDone',
+  'approvalSafe',
+];
+
+/**
+ * The questions a typed text can be completed to: those that stand by
+ * themselves, and those of the chosen record.
+ */
+export const typedQuestions = (record: SupportRecord | undefined) => {
+  const ofRecord = recordQuestions(record);
+  return SUPPORT_QUESTIONS.filter(
+    (question) =>
+      !ABOUT_THE_MOMENT.includes(question) &&
+      (!ABOUT_A_RECORD.includes(question) || ofRecord.includes(question))
+  );
+};
 
 /**
  * What to offer now, the most telling first: what the user clicked to get

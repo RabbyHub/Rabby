@@ -4975,6 +4975,7 @@
       },
       "support": {
         "suggestions": "Предлагаемые вопросы",
+        "completions": "Похожие вопросы",
         "askAbout": "Спросить об этом",
         "goTo": "Перейти: {{page}}",
         "question": {
