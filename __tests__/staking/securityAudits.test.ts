@@ -33,28 +33,20 @@ const createPool = (overrides: Partial<StakingPool>): StakingPool =>
   } as StakingPool);
 
 describe('staking security audits', () => {
-  it('uses company-hosted audit firm logos', () => {
+  it('bundles audit firm logos with the extension', () => {
     expect(getStakingAuditFirmLogoUrl('Trail of Bits')).toBe(
-      'https://static-assets.debank.com/files/6521a907-4f7f-413f-b50c-fc9de004ec37.png'
+      'audit-trailofbits.png'
     );
-    expect(getStakingAuditFirmLogoUrl('SlowMist')).toBe(
-      'https://static-assets.debank.com/files/e9722bb9-0d62-46c4-b3e8-9802f88bf1dd.ico'
-    );
+    expect(getStakingAuditFirmLogoUrl('SlowMist')).toBe('audit-slowmist.png');
     expect(getStakingAuditFirmLogoUrl('ChainSecurity')).toBe(
-      'https://static-assets.debank.com/files/40bc446a-9adb-4961-ab52-f10e4704e93e.png'
+      'audit-chainsecurity.png'
     );
     expect(getStakingAuditFirmLogoUrl('PeckShield')).toBe(
-      'https://static-assets.debank.com/files/7230e220-babd-43fb-bde3-8a5a6c7e255c.jpeg'
+      'audit-peckshield.jpg'
     );
-    expect(getStakingAuditFirmLogoUrl('Cantina')).toBe(
-      'https://static-assets.debank.com/files/7d0e43c5-053d-44c6-827f-19e0b60ae9ea.svg'
-    );
-    expect(getStakingAuditFirmLogoUrl('ABDK')).toBe(
-      'https://static-assets.debank.com/files/b5e205ae-2916-4a2b-ae97-557756d340a5.png'
-    );
-    expect(getStakingAuditFirmLogoUrl('DappOrg')).toBe(
-      'https://static-assets.debank.com/files/90a4ae32-c7d8-40a4-9839-7317eb4835c9.png'
-    );
+    expect(getStakingAuditFirmLogoUrl('Cantina')).toBe('audit-cantina.svg');
+    expect(getStakingAuditFirmLogoUrl('ABDK')).toBe('audit-abdk.png');
+    expect(getStakingAuditFirmLogoUrl('DappOrg')).toBe('audit-dapporg.png');
     expect(getStakingAuditFirmLogoUrl('Unknown')).toBe('');
   });
 
