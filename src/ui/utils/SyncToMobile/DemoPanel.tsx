@@ -2,10 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { ReactComponent as PhoneSVG } from '@/ui/assets/sync-to-mobile/phone.svg';
 import { useWallet } from '@/ui/utils/WalletContext';
 
-const NEW_VIDEO_SRC =
-  'https://static-assets.debank.com/files/9d8010a4-c458-4626-bccd-f0ebda3e4d2f.mp4';
-const FALLBACK_VIDEO_SRC =
-  'https://static-assets.debank.com/files/31fdc403-add6-4c45-8eca-24177b327f3e.mp4';
+const NEW_VIDEO_SRC = '/videos/sync-to-mobile-20260403.mp4';
+const FALLBACK_VIDEO_SRC = '/videos/sync-to-mobile.mp4';
 
 export const DemoPanel: React.FC = () => {
   const wallet = useWallet();
