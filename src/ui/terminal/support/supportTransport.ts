@@ -24,6 +24,11 @@ export type SupportMessage = {
    * the only links in a conversation.
    */
   pages?: string[];
+  /**
+   * The question an answer was about, where the service tells. The next one
+   * worth asking follows from it (see `followUp` in ./questions).
+   */
+  covers?: SupportQuestion;
 };
 
 export type SupportMessagesPage = {

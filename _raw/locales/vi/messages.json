@@ -4971,6 +4971,7 @@
       "support": {
         "suggestions": "Câu hỏi gợi ý",
         "completions": "Câu hỏi liên quan",
+        "tabToSend": "Nhấn Tab để gửi",
         "askAbout": "Hỏi về điều này",
         "goTo": "Đến {{page}}",
         "question": {

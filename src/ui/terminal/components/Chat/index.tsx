@@ -158,6 +158,9 @@ const Marked = ({ text, ranges = [] }: Omit<ChatCompletion, 'key'>) => {
  * Given completions, it lists them over itself. One is taken with a click,
  * with Tab, or with the arrow keys and Enter; Escape puts the list away
  * until the text changes. Enter alone still sends what was typed.
+ *
+ * Given a hint, it shows it while empty, where the placeholder was. Tab, or
+ * a click on the key drawn after it, takes the hint; Escape drops it.
  */
 export const ChatComposer = ({
   inputRef,
@@ -171,6 +174,10 @@ export const ChatComposer = ({
   completions = NO_COMPLETIONS,
   completionsLabel,
   onComplete,
+  hint,
+  hintKeyLabel,
+  onTakeHint,
+  onDropHint,
 }: {
   inputRef: React.RefObject<HTMLTextAreaElement>;
   value: string;
@@ -186,10 +193,18 @@ export const ChatComposer = ({
   completionsLabel?: string;
   /** Called with the key of the completion that was taken. */
   onComplete?: (key: string) => void;
+  /** What could be said next. */
+  hint?: string;
+  /** What Tab does with the hint, in words. */
+  hintKeyLabel?: string;
+  onTakeHint?: () => void;
+  onDropHint?: () => void;
 }) => {
   const text = value.trim();
   const canSend = !busy && text.length > 0;
   const listId = useId();
+  const hintId = useId();
+  const hinted = Boolean(hint && onTakeHint) && value.length === 0;
   // What an input method is composing is not the text yet.
   const [composing, setComposing] = useState(false);
   const [closedAt, setClosedAt] = useState<string | null>(null);
@@ -266,61 +281,113 @@ export const ChatComposer = ({
           ))}
         </div>
       )}
-      <textarea
-        ref={inputRef}
-        rows={1}
-        value={value}
-        maxLength={maxLength}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        aria-autocomplete={onComplete ? 'list' : undefined}
-        aria-controls={listed.length > 0 ? listId : undefined}
-        aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-        className="h-(--chat-input-h) min-h-[28px] min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent px-0 py-[5px] font-term text-term-body-14 font-normal text-term-title-1 outline-none placeholder:text-term-text-sec"
-        onChange={(event) => onChange(event.target.value)}
-        onCompositionStart={() => setComposing(true)}
-        onCompositionEnd={() => setComposing(false)}
-        onKeyDown={(event) => {
-          // While an input method composes, the keys are its own: Enter
-          // picks a candidate. Some browsers report that only through the
-          // key code 229.
-          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-          const plain = !event.altKey && !event.ctrlKey && !event.metaKey;
-          if (listed.length > 0 && plain && !event.shiftKey) {
-            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-              event.preventDefault();
-              // Past either end is the input again, where Enter sends the
-              // text as it was typed.
-              const next = active + (event.key === 'ArrowDown' ? 1 : -1);
-              setCursor({
-                list: listKey,
-                index:
-                  next < -1
-                    ? listed.length - 1
-                    : next >= listed.length
-                    ? -1
-                    : next,
-              });
-              return;
-            }
-            if (event.key === 'Escape') {
-              // Closes the list, and nothing around the input.
-              event.preventDefault();
-              event.stopPropagation();
-              setClosedAt(value);
-              return;
-            }
-            if (event.key === 'Tab' || (event.key === 'Enter' && active >= 0)) {
-              event.preventDefault();
-              complete(event.key === 'Tab' ? first : active);
-              return;
-            }
+      <div className="relative flex min-w-0 flex-1">
+        {hinted && (
+          <span className="pointer-events-none absolute inset-0 flex items-center gap-6">
+            <span
+              id={hintId}
+              className="truncate font-term text-term-body-14 font-normal text-term-text-sec"
+            >
+              {hint}
+            </span>
+            <button
+              type="button"
+              tabIndex={-1}
+              disabled={busy}
+              aria-label={hintKeyLabel}
+              title={hintKeyLabel}
+              className={cn(
+                keyClassName,
+                'pointer-events-auto cursor-pointer bg-transparent outline-none hover:border-term-brand-disable hover:text-term-title-1 disabled:cursor-not-allowed'
+              )}
+              // The caret stays in the input.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={onTakeHint}
+            >
+              Tab
+            </button>
+          </span>
+        )}
+        <textarea
+          ref={inputRef}
+          rows={1}
+          value={value}
+          maxLength={maxLength}
+          placeholder={hinted ? undefined : placeholder}
+          aria-label={placeholder}
+          aria-describedby={hinted ? hintId : undefined}
+          aria-autocomplete={onComplete ? 'list' : undefined}
+          aria-controls={listed.length > 0 ? listId : undefined}
+          aria-activedescendant={
+            active >= 0 ? `${listId}-${active}` : undefined
           }
-          if (event.key !== 'Enter' || event.shiftKey) return;
-          event.preventDefault();
-          submit();
-        }}
-      />
+          className="h-(--chat-input-h) min-h-[28px] min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent px-0 py-[5px] font-term text-term-body-14 font-normal text-term-title-1 outline-none placeholder:text-term-text-sec"
+          onChange={(event) => onChange(event.target.value)}
+          onCompositionStart={() => setComposing(true)}
+          onCompositionEnd={() => setComposing(false)}
+          onKeyDown={(event) => {
+            // While an input method composes, the keys are its own: Enter
+            // picks a candidate. Some browsers report that only through the
+            // key code 229.
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+            const plain =
+              !event.altKey &&
+              !event.ctrlKey &&
+              !event.metaKey &&
+              !event.shiftKey;
+            if (listed.length > 0 && plain) {
+              if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                // Past either end is the input again, where Enter sends the
+                // text as it was typed.
+                const next = active + (event.key === 'ArrowDown' ? 1 : -1);
+                setCursor({
+                  list: listKey,
+                  index:
+                    next < -1
+                      ? listed.length - 1
+                      : next >= listed.length
+                      ? -1
+                      : next,
+                });
+                return;
+              }
+              if (event.key === 'Escape') {
+                // Closes the list, and nothing around the input.
+                event.preventDefault();
+                event.stopPropagation();
+                setClosedAt(value);
+                return;
+              }
+              if (
+                event.key === 'Tab' ||
+                (event.key === 'Enter' && active >= 0)
+              ) {
+                event.preventDefault();
+                complete(event.key === 'Tab' ? first : active);
+                return;
+              }
+            }
+            if (hinted && plain) {
+              if (event.key === 'Tab') {
+                event.preventDefault();
+                if (!busy) onTakeHint?.();
+                return;
+              }
+              if (event.key === 'Escape' && onDropHint) {
+                // Drops the hint, and closes nothing around the input.
+                event.preventDefault();
+                event.stopPropagation();
+                onDropHint();
+                return;
+              }
+            }
+            if (event.key !== 'Enter' || event.shiftKey) return;
+            event.preventDefault();
+            submit();
+          }}
+        />
+      </div>
       <button
         type="submit"
         disabled={!canSend}

@@ -4977,6 +4977,7 @@
       "support": {
         "suggestions": "Önerilen sorular",
         "completions": "Eşleşen sorular",
+        "tabToSend": "Göndermek için Tab'a basın",
         "askAbout": "Bunun hakkında sorun",
         "goTo": "{{page}} sayfasına git",
         "question": {

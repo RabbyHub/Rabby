@@ -5322,6 +5322,7 @@
       "support": {
         "suggestions": "Questions suggérées",
         "completions": "Questions correspondantes",
+        "tabToSend": "Appuyez sur Tab pour envoyer",
         "askAbout": "Poser une question à ce sujet",
         "goTo": "Aller à {{page}}",
         "question": {

@@ -7,7 +7,7 @@ import { recentQuestions, useHintLog } from '../feedback/hintLog';
 import { iconButtonClassName, noteClassName } from './classNames';
 import { QUESTION_KEYWORDS } from './questionKeywords';
 import { matchQuestions } from './questionMatch';
-import { offeredQuestions, typedQuestions } from './questions';
+import { followUp, offeredQuestions, typedQuestions } from './questions';
 import type { SupportQuestion } from './questions';
 import type { SupportRecord } from './records';
 import { RecordCard } from './records/RecordSummary';
@@ -29,7 +29,8 @@ export type SupportSubmit = (message: {
  * the next message, and the input.
  *
  * - A question is offered, never asked, until the user takes it: with a
- *   click, or from the list that follows the text being typed.
+ *   click, from the list that follows the text being typed, or with Tab
+ *   where the empty input shows the one an answer leaves open.
  * - That list is matched on the page. Nothing typed leaves it before the
  *   user sends it.
  * - A text that seems to hold a seed phrase or a private key is not sent.
@@ -41,6 +42,7 @@ export const SupportFooter = ({
   record,
   attached,
   asked,
+  covered,
   sending,
   answering,
   canPick,
@@ -58,6 +60,8 @@ export const SupportFooter = ({
   attached: boolean;
   /** Not offered again, unless the user clicks for it again. */
   asked: SupportQuestion[];
+  /** What the answer at the end of the conversation was about. */
+  covered?: SupportQuestion | null;
   /** A message is on its way: one at a time. */
   sending: boolean;
   /** Sending, or waiting for the answer. */
@@ -73,6 +77,7 @@ export const SupportFooter = ({
   const hints = recentQuestions(useHintLog((state) => state.hints));
   const [draft, setDraft] = useState('');
   const [refused, setRefused] = useState(false);
+  const [dropped, setDropped] = useState<SupportQuestion | null>(null);
   // What the offered questions are drawn from.
   const [context, setContext] = useState({ pageId, hints });
 
@@ -86,7 +91,16 @@ export const SupportFooter = ({
   ) {
     setContext(latest);
   }
-  const offers = offeredQuestions({ ...context, clicked, record, asked });
+  // What the last answer leaves open waits in the input, and not among the
+  // offered questions as well.
+  const open = followUp({ covered, record, asked });
+  const next = open === dropped ? undefined : open;
+  const offers = offeredQuestions({
+    ...context,
+    clicked,
+    record,
+    asked,
+  }).filter((question) => question !== next);
 
   const candidates = useMemo(
     () =>
@@ -99,9 +113,16 @@ export const SupportFooter = ({
   );
   const matches = matchQuestions(draft, candidates, MAX_COMPLETIONS);
 
+  const submit: SupportSubmit = (message) => {
+    const taken = onSubmit(message);
+    // What was dropped can be offered again after another answer.
+    if (taken) setDropped(null);
+    return taken;
+  };
+
   /** One of the offered questions, in its own words. */
   const ask = (question: SupportQuestion) =>
-    onSubmit({
+    submit({
       content: t(`page.terminal.support.question.${question}`),
       question,
     });
@@ -111,7 +132,7 @@ export const SupportFooter = ({
       setRefused(true);
       return;
     }
-    if (onSubmit({ content })) setDraft('');
+    if (submit({ content })) setDraft('');
   };
 
   return (
@@ -199,6 +220,10 @@ export const SupportFooter = ({
               );
               if (taken && ask(taken.question.question)) setDraft('');
             }}
+            hint={next && t(`page.terminal.support.question.${next}`)}
+            hintKeyLabel={t('page.terminal.support.tabToSend')}
+            onTakeHint={() => next && ask(next)}
+            onDropHint={() => setDropped(next ?? null)}
           />
         </div>
       </div>

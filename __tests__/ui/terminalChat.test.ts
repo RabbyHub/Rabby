@@ -91,3 +91,25 @@ test('a completion is taken with Tab or the arrow keys, and Escape leaves the te
     unmount();
   }
 });
+
+test('a hint is taken with Tab, and only while the input is empty', () => {
+  const { container, render, press, unmount } = mount();
+  const onTakeHint = jest.fn();
+  const onDropHint = jest.fn();
+  try {
+    render({ hint: 'And then?', onTakeHint, onDropHint });
+    expect(container.textContent).toContain('And then?');
+    // Shift+Tab still leaves the input.
+    press('Tab', { shiftKey: true });
+    expect(onTakeHint).not.toHaveBeenCalled();
+    press('Tab');
+    press('Escape');
+    render({ value: 'x', hint: 'And then?', onTakeHint, onDropHint });
+    expect(container.textContent).not.toContain('And then?');
+    press('Tab');
+    expect(onTakeHint).toHaveBeenCalledTimes(1);
+    expect(onDropHint).toHaveBeenCalledTimes(1);
+  } finally {
+    unmount();
+  }
+});

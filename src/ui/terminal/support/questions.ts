@@ -108,6 +108,60 @@ export const typedQuestions = (record: SupportRecord | undefined) => {
   );
 };
 
+/** What an answer leaves open, by the question it was about. */
+const FOLLOW_UPS: Partial<Record<SupportQuestion, SupportQuestion[]>> = {
+  totalDiffers: ['tokenMissing'],
+  tokenMissing: ['totalDiffers'],
+  noQuote: ['slippage'],
+  slippage: ['noQuote'],
+  perpsDeposit: ['perpsFees'],
+  perpsFees: ['perpsDeposit'],
+  signatureMeaning: ['revokeApproval'],
+  revokeApproval: ['disconnectDapp'],
+  approvalSafe: ['revokeApproval'],
+  dappConnect: ['disconnectDapp'],
+  disconnectDapp: ['revokeApproval'],
+  dappChangeFailed: ['dappConnect'],
+  gasTopUp: ['gasTopUpMissing'],
+  gasLoginFailed: ['gasAccountFailed'],
+  gasAccountFailed: ['gasTopUp'],
+  gasDepositFailed: ['gasTopUpMissing'],
+  gasQuoteFailed: ['gasTopUp'],
+  gasWithdrawFailed: ['gasWithdrawLimit'],
+  gasWithdrawLimit: ['gasVaultShort'],
+  gasVaultShort: ['gasWithdrawLimit'],
+  gasTooLow: ['gasWithdrawLimit'],
+  gasShort: ['gasTopUp'],
+  gasEstimateFailed: ['gasShort'],
+  simulationFailed: ['gasEstimateFailed'],
+  actionUnknown: ['signatureMeaning'],
+  txPending: ['txSpeedUp', 'gasShort'],
+  txSpeedUp: ['gasShort'],
+  txFailed: ['txFailedGas', 'gasShort'],
+  txFailedGas: ['gasShort'],
+};
+
+/**
+ * The question worth asking next, once one was answered: the first it leaves
+ * open that was not asked yet and can be asked of what is chosen.
+ */
+export const followUp = ({
+  covered,
+  record,
+  asked,
+}: {
+  /** What the last answer was about. */
+  covered?: SupportQuestion | null;
+  record?: SupportRecord;
+  asked: SupportQuestion[];
+}) => {
+  if (!covered) return undefined;
+  const open = typedQuestions(record);
+  return FOLLOW_UPS[covered]?.find(
+    (question) => !asked.includes(question) && open.includes(question)
+  );
+};
+
 /**
  * What to offer now, the most telling first: what the user clicked to get
  * here, the chosen record, what the pages just said, then the open page.

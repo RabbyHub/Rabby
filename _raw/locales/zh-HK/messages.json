@@ -5021,6 +5021,7 @@
       "support": {
         "suggestions": "推薦問題",
         "completions": "相關問題",
+        "tabToSend": "按 Tab 傳送",
         "askAbout": "問問這是怎麼回事",
         "goTo": "前往{{page}}",
         "question": {

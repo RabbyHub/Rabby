@@ -4971,6 +4971,7 @@
       "support": {
         "suggestions": "Pertanyaan yang disarankan",
         "completions": "Pertanyaan terkait",
+        "tabToSend": "Tekan Tab untuk mengirim",
         "askAbout": "Tanyakan hal ini",
         "goTo": "Buka {{page}}",
         "question": {

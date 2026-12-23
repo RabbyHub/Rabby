@@ -175,6 +175,8 @@ export default function SupportPanel({
   const [picking, setPicking] = useState(false);
   const [lastPicked, setPicked] = useState<Picked | null>(null);
   const [asked, setAsked] = useState<SupportQuestion[]>([]);
+  // The offered question the last message was, if it was one.
+  const [topic, setTopic] = useState<SupportQuestion | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const nextIdRef = useRef(0);
   const titleId = useId();
@@ -262,6 +264,7 @@ export default function SupportPanel({
       setAsked((list) => [...list, question]);
       if (question === clicked) clearClicked();
     }
+    setTopic(question ?? null);
     if (picked) setPicked({ ...picked, attached: false });
     setOutgoing((list) => [...list, item]);
     void deliver(item);
@@ -278,6 +281,10 @@ export default function SupportPanel({
   const awaitingReply = lastPending
     ? lastPending.state === 'sent'
     : last?.sender === 'user';
+  // What the answer at the end was about: as the service tells, or else the
+  // question it was asked.
+  const covered =
+    !pending.length && last?.sender === 'team' ? last.covers ?? topic : null;
 
   const pick = (option: RecordOption) => {
     if (!address) return;
@@ -456,6 +463,7 @@ export default function SupportPanel({
         record={picked?.record}
         attached={Boolean(picked?.attached)}
         asked={asked}
+        covered={covered}
         sending={sending}
         answering={sending || awaitingReply}
         canPick={Boolean(address)}

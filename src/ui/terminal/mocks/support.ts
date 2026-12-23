@@ -6,6 +6,7 @@ import type {
 import { say as sayIn } from './shared';
 import type { Text } from './shared';
 import { answerSupport } from './supportAnswers';
+import type { SupportReply } from './supportAnswers';
 
 // A stand-in for the team, to try the conversation before the real service
 // is connected. It answers by itself, from the texts in ./supportAnswers, and
@@ -59,10 +60,7 @@ const add = (
   return added;
 };
 
-const replyLater = (
-  deviceId: string,
-  reply: Pick<SupportMessage, 'content' | 'ask' | 'pages'>
-) => {
+const replyLater = (deviceId: string, reply: SupportReply) => {
   setTimeout(() => {
     add(deviceId, { sender: 'team', ...reply });
     listeners.forEach((listener) => listener());

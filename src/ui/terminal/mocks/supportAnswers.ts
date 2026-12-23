@@ -370,14 +370,17 @@ const RECORD_LABEL: Text = {
   zh: '你说的那笔交易',
 };
 
-type Reply = Pick<SupportMessage, 'content' | 'ask' | 'pages'>;
+export type SupportReply = Pick<
+  SupportMessage,
+  'content' | 'ask' | 'pages' | 'covers'
+>;
 
 const replyWith = (
   text: Text,
   pages: string[] | undefined,
   language: string,
   record?: SupportRecord
-): Reply => {
+): SupportReply => {
   const missing = pages?.some((id) => !linkedPage(id));
   return {
     content: [
@@ -388,6 +391,19 @@ const replyWith = (
       .filter(Boolean)
       .join('\n'),
     pages,
+  };
+};
+
+/** The answer to one of the questions, which it says it covers. */
+const answerTo = (
+  topic: SupportQuestion,
+  language: string,
+  record?: SupportRecord
+): SupportReply => {
+  const answer = ANSWERS[topic];
+  return {
+    ...replyWith(answer, answer.pages, language, record),
+    covers: topic,
   };
 };
 
@@ -402,7 +418,7 @@ export const answerSupport = ({
   question?: SupportQuestion;
   record?: SupportRecord;
   language: string;
-}): Reply => {
+}): SupportReply => {
   if (!question && WHERE.test(content)) {
     const place = PLACES.find(([, pattern]) => pattern.test(content));
     if (place) {
@@ -419,9 +435,8 @@ export const answerSupport = ({
         ask: { label: say(RECORD_LABEL, language) },
       };
     }
-    return replyWith(
-      ANSWERS[record.status === 'pending' ? 'txPending' : 'txFailed'],
-      undefined,
+    return answerTo(
+      record.status === 'pending' ? 'txPending' : 'txFailed',
       language,
       record
     );
@@ -429,6 +444,5 @@ export const answerSupport = ({
   const topic =
     question ?? TOPICS.find(([, pattern]) => pattern.test(content))?.[0];
   if (!topic) return { content: say(NO_ANSWER, language) };
-  const answer = ANSWERS[topic];
-  return replyWith(answer, answer.pages, language, record);
+  return answerTo(topic, language, record);
 };

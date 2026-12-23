@@ -4976,6 +4976,7 @@
       "support": {
         "suggestions": "Предлагаемые вопросы",
         "completions": "Похожие вопросы",
+        "tabToSend": "Нажмите Tab, чтобы отправить",
         "askAbout": "Спросить об этом",
         "goTo": "Перейти: {{page}}",
         "question": {

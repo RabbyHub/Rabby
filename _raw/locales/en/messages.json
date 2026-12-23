@@ -5059,6 +5059,7 @@
       "support": {
         "suggestions": "Suggested questions",
         "completions": "Matching questions",
+        "tabToSend": "Press Tab to send",
         "askAbout": "Ask about this",
         "goTo": "Go to {{page}}",
         "question": {

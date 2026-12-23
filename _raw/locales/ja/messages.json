@@ -4974,6 +4974,7 @@
       "support": {
         "suggestions": "おすすめの質問",
         "completions": "関連する質問",
+        "tabToSend": "Tab キーで送信",
         "askAbout": "これについて質問する",
         "goTo": "{{page}}へ移動",
         "question": {

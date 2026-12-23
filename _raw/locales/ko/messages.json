@@ -4971,6 +4971,7 @@
       "support": {
         "suggestions": "추천 질문",
         "completions": "관련 질문",
+        "tabToSend": "Tab 키를 눌러 보내기",
         "askAbout": "이 내용 질문하기",
         "goTo": "{{page}}(으)로 이동",
         "question": {

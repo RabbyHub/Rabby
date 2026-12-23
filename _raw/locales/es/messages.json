@@ -4974,6 +4974,7 @@
       "support": {
         "suggestions": "Preguntas sugeridas",
         "completions": "Preguntas relacionadas",
+        "tabToSend": "Pulsa Tab para enviar",
         "askAbout": "Preguntar sobre esto",
         "goTo": "Ir a {{page}}",
         "question": {

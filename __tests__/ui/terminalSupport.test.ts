@@ -8,6 +8,7 @@ import {
 import { linkedPage } from '@/ui/terminal/support/pages';
 import { matchQuestions } from '@/ui/terminal/support/questionMatch';
 import {
+  followUp,
   offeredQuestions,
   typedQuestions,
 } from '@/ui/terminal/support/questions';
@@ -134,6 +135,15 @@ test('a typed text brings up the questions it is heading for', () => {
   expect(typedQuestions(pending)).toContain('txSpeedUp');
   expect(typedQuestions(pending)).not.toContain('txFailed');
   expect(typedQuestions(pending)).not.toContain('unknownError');
+
+  // The same holds for the question an answer leaves open, asked once.
+  expect(followUp({ covered: 'txPending', asked: [] })).toBe('gasShort');
+  expect(followUp({ covered: 'txPending', record: pending, asked: [] })).toBe(
+    'txSpeedUp'
+  );
+  expect(
+    followUp({ covered: 'gasTopUp', asked: ['gasTopUpMissing'] })
+  ).toBeUndefined();
 });
 
 test('an answer leads only to pages of the terminal that are built', () => {
@@ -298,6 +308,9 @@ test('the stand-in answers, leads to a page, and asks for a record only when it 
     const where = await ask('Where is the language setting?');
     expect(where.pages).toEqual(['more/language']);
     expect(where.ask).toBeUndefined();
+    // An answer to a question says which, for the next one to follow.
+    expect(where.covers).toBeUndefined();
+    expect((await ask('How much slippage?')).covers).toBe('slippage');
 
     await mockSupportTransport.sendMessage({
       deviceId,
