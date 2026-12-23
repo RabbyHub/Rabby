@@ -184,6 +184,8 @@ type Picked = RecordOption & {
  * - What can be sent, and what is refused, is in ./SupportFooter.
  * - It stands over the page without dimming it, so it is told from the page
  *   by its own ground, a brand-coloured edge and a shadow.
+ * - It grows out of its entry and shrinks back into it, by the measures the
+ *   dock sets (see ./SupportDock), unless the system asks for less motion.
  * - A sound tells of a message that was accepted and of an answer that came
  *   while it is open, unless the user turned the sounds off (see ./sound).
  */
@@ -620,8 +622,12 @@ export default function SupportPanel({
       role="dialog"
       aria-labelledby={titleId}
       className={cn(
-        'fixed right-(--dock-panel-x) bottom-(--dock-panel-y) z-[60] h-(--dock-panel-h) w-(--dock-panel-w) flex-col overflow-hidden rounded-[16px] border border-solid border-term-brand-disable bg-term-bg-1 font-term text-term-title-1 shadow-[0_18px_48px_var(--term-mask)]',
-        open ? 'flex' : 'hidden'
+        'fixed right-(--dock-panel-x) bottom-(--dock-panel-y) z-[60] h-(--dock-panel-h) w-(--dock-panel-w) origin-(--dock-fold-origin) flex-col overflow-hidden rounded-[16px] border border-solid border-term-brand-disable bg-term-bg-1 font-term text-term-title-1 shadow-[0_18px_48px_var(--term-mask)] transition-[scale,opacity,display] transition-discrete motion-reduce:transition-none',
+        // Out of its entry and back into it. Each way takes the pace of
+        // where it is going, and the closed one is gone once it got there.
+        open
+          ? 'flex duration-[260ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] starting:scale-(--dock-fold-scale) starting:opacity-0'
+          : 'pointer-events-none hidden scale-(--dock-fold-scale) opacity-0 duration-200 ease-in'
       )}
       onKeyDown={(event) => {
         if (event.key !== 'Escape' || event.nativeEvent.isComposing) return;

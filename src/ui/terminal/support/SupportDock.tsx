@@ -16,6 +16,7 @@ import {
   ENTRY_PLACE_KEY,
   PANEL_PLACE_KEY,
   fitPlace,
+  foldToEntry,
   panelSize,
   placeByEntry,
   useSavedPlace,
@@ -78,6 +79,7 @@ const Dock = () => {
     viewport,
     onMoved: savePanelPlace,
   });
+  const fold = foldToEntry(entry.place, panel.place, size);
 
   const page = pageAt(location.pathname);
   // A signing request has a conversation of its own beside it.
@@ -154,6 +156,8 @@ const Dock = () => {
           '--dock-panel-y': `${panel.place.bottom}px`,
           '--dock-panel-w': `${size.width}px`,
           '--dock-panel-h': `${size.height}px`,
+          '--dock-fold-scale': fold.scale,
+          '--dock-fold-origin': `${fold.x}px ${fold.y}px`,
         } as React.CSSProperties
       }
     >
@@ -180,7 +184,8 @@ const Dock = () => {
           aria-haspopup="dialog"
           title={`${label} · ${t('page.terminal.support.dragHint')}`}
           className={cn(
-            'fixed right-(--dock-x) bottom-(--dock-y) z-[60] grid h-[44px] w-[44px] touch-none place-items-center rounded-term-card border-0 bg-term-brand-default p-0 text-term-title-1 outline-none select-none hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-term-brand-default',
+            // It comes up as the conversation, folding into it, arrives.
+            'fixed right-(--dock-x) bottom-(--dock-y) z-[60] grid h-[44px] w-[44px] touch-none place-items-center rounded-term-card border-0 bg-term-brand-default p-0 text-term-title-1 outline-none transition-[scale,opacity] delay-100 duration-150 ease-out select-none hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-term-brand-default motion-reduce:transition-none starting:scale-50 starting:opacity-0',
             entry.dragging ? 'cursor-grabbing' : 'cursor-pointer'
           )}
           {...entry.handlers}
@@ -208,6 +213,9 @@ const Dock = () => {
  * - The entry and the conversation can each be dragged anywhere in the window
  *   and stay where they were left. Until it is moved, the conversation opens
  *   over the entry.
+ * - The conversation opens out of the entry and closes into it, as a window
+ *   does with its icon: scaled as a whole towards where the entry stands
+ *   (see foldToEntry). The entry is not drawn while the conversation is open.
  * - The conversation is not modal: the page behind it stays in use.
  * - A page can open it too, from an error or a notice (see ../feedback).
  * - Locking the wallet is a session boundary. The entry goes, and with it the

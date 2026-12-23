@@ -76,6 +76,30 @@ export const placeByEntry = (
   );
 };
 
+/**
+ * How the conversation folds into its entry, as a window into its icon: the
+ * scale that brings its longer side down to the entry's, and the point of
+ * the conversation that stays still on the way, measured from its top left
+ * corner. Scaled about that point, its middle ends on the entry's middle,
+ * wherever the two were left.
+ */
+export const foldToEntry = (
+  entry: DockPlace,
+  panel: DockPlace,
+  size: DockSize
+) => {
+  const scale = ENTRY_LENGTH / Math.max(size.width, size.height);
+  const half = ENTRY_LENGTH / 2;
+  /** From where the entry's middle is, along one side of the conversation. */
+  const still = (middle: number, length: number) =>
+    (middle - (scale * length) / 2) / (1 - scale);
+  return {
+    scale,
+    x: still(size.width + panel.right - entry.right - half, size.width),
+    y: still(size.height + panel.bottom - entry.bottom - half, size.height),
+  };
+};
+
 const readPlace = (key: string): DockPlace | null => {
   try {
     const saved = JSON.parse(localStorage.getItem(key) || 'null');

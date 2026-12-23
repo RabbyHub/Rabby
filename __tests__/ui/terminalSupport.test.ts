@@ -3,6 +3,7 @@ import { clientFeedbackTransport } from '@/ui/terminal/support/clientFeedbackTra
 import {
   DOCK_ENTRY_SIZE,
   fitPlace,
+  foldToEntry,
   panelSize,
   placeByEntry,
 } from '@/ui/terminal/support/dockPlace';
@@ -92,6 +93,21 @@ test('the dock stays inside the window and opens away from the nearest corner', 
     width: 372,
     height: 452,
   });
+
+  // Folded into its entry, the conversation is no longer than the entry,
+  // and its middle is on the entry's, wherever the two were left.
+  const entry = { right: 44, bottom: 44 };
+  const place = { right: 300, bottom: 200 };
+  const fold = foldToEntry(entry, place, panel);
+  const middleAfter = (still: number, length: number) =>
+    still + fold.scale * (length / 2 - still);
+  expect(fold.scale * panel.height).toBeCloseTo(44);
+  expect(middleAfter(fold.x, panel.width)).toBeCloseTo(
+    panel.width + place.right - entry.right - 22
+  );
+  expect(middleAfter(fold.y, panel.height)).toBeCloseTo(
+    panel.height + place.bottom - entry.bottom - 22
+  );
 });
 
 test('questions follow what was clicked, the record, the hints, then the page', () => {
