@@ -51,13 +51,15 @@ export function canKeepGasLimit(
   );
 }
 
-// Never forward a stale gas cap to the independent estimate.
-export async function getTransferEstimate(
-  tx: Transfer,
-  simulation: number,
-  request: (data: { method: string; params: unknown[] }) => Promise<string>
-) {
-  const fallback = isUsableGas(simulation) ? gasLimitFloor(tx, simulation) : 0;
+type TransferRpc = (data: {
+  method: string;
+  params: unknown[];
+}) => Promise<string>;
+
+// Start alongside pre-execution. Settle even if the simulation is abandoned
+// before the caller consumes the estimate. Never forward an old gas cap.
+export async function prepareTransferGas(tx: Transfer, request: TransferRpc) {
+  if (!isEthTransfer(tx)) return 0;
   try {
     const gas = Number(
       await request({
@@ -73,17 +75,36 @@ export async function getTransferEstimate(
         ],
       })
     );
-    if (isUsableGas(gas)) {
-      // A legacy simulator may still quote 21,000 for a zero-value or self transfer.
-      return gasLimitFloor(
-        tx,
-        fallback > 21000 ? Math.max(fallback, gas) : gas
-      );
-    }
+    return isUsableGas(gas) ? gas : 0;
   } catch {
-    // A successful pre-execution can still supply the limit.
+    return 0;
   }
-  return fallback;
+}
+
+export function resolveTransferGas(
+  tx: Transfer,
+  simulation: number,
+  rpcGas: number
+) {
+  const fallback = isUsableGas(simulation) ? gasLimitFloor(tx, simulation) : 0;
+  if (!isUsableGas(rpcGas)) return fallback;
+  // A legacy simulator may still quote 21,000 for a zero-value or self transfer.
+  return gasLimitFloor(
+    tx,
+    fallback > 21000 ? Math.max(fallback, rpcGas) : rpcGas
+  );
+}
+
+export async function getTransferEstimate(
+  tx: Transfer,
+  simulation: number,
+  request: TransferRpc
+) {
+  return resolveTransferGas(
+    tx,
+    simulation,
+    await prepareTransferGas(tx, request)
+  );
 }
 
 export function transferKey(tx: Transfer) {
@@ -104,21 +125,25 @@ export async function estimateMaxTransfer({
   balance,
   gasPrice,
   estimate,
-  buffer,
+  shouldBuffer,
 }: {
   balance: string;
   gasPrice: number;
   estimate: Estimate;
-  buffer: boolean;
+  shouldBuffer: () => Promise<boolean>;
 }) {
   const rawBalance = new BigNumber(balance);
   const price = new BigNumber(gasPrice).integerValue(BigNumber.ROUND_CEIL);
   if (!rawBalance.gt(0) || !price.isFinite() || price.lt(0)) return;
   let value = '0x1';
+  const [buffer, firstEstimate] = await Promise.all([
+    shouldBuffer(),
+    estimate(value),
+  ]);
   let limit = 0;
   // A value-sensitive recipient may cost more than the initial probe.
   for (let i = 0; i < 3; i++) {
-    const gas = Number(await estimate(value));
+    const gas = Number(i === 0 ? firstEstimate : await estimate(value));
     if (!isUsableGas(gas)) return;
     if (gas <= limit) return { gasLimit: limit, value };
     limit = buffer ? Math.ceil(gas * 1.5) : gas;

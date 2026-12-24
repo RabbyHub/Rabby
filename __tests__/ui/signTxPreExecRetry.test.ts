@@ -1,4 +1,4 @@
-import { canKeepGasLimit } from '@/utils/transferGas';
+import { canKeepGasLimit, prepareTransferGas } from '@/utils/transferGas';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { runInNewContext } from 'vm';
@@ -113,6 +113,7 @@ function fixture() {
   const context: Record<string, any> = {
     BigNumber,
     canKeepGasLimit,
+    prepareTransferGas,
     isEqual,
     intToHex: (n: number) => `0x${n.toString(16)}`,
     tx,
@@ -149,6 +150,7 @@ function fixture() {
     findMaxGasTx,
     wallet: {
       openapi: { preExecTx },
+      requestETHRpc: jest.fn().mockResolvedValue('0x5208'),
       getTransactionHistory: jest.fn().mockResolvedValue({ pendings: [] }),
       getRecommendGas: jest
         .fn()
@@ -229,6 +231,7 @@ test('drops a completed transaction on the next retry even when the signing nonc
   preExecTx.mockResolvedValueOnce({ pre_exec: { success: false } });
 
   expect(await run()).toBe(false);
+  expect(context.wallet.requestETHRpc).not.toHaveBeenCalled();
   expect(preExecTx.mock.calls[0][0]).toMatchObject({
     tx: { nonce: '0x4' },
     pending_tx_list: [{ nonce: '0x3' }],
@@ -236,6 +239,7 @@ test('drops a completed transaction on the next retry even when the signing nonc
 
   // The background watcher has since marked nonce 3 as completed.
   expect(await run()).toBe(true);
+  expect(context.wallet.requestETHRpc).toHaveBeenCalledTimes(1);
   expect(preExecTx.mock.calls[1][0]).toMatchObject({
     tx: { nonce: '0x4' },
     pending_tx_list: [],

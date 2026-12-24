@@ -2462,14 +2462,16 @@ const SendToken = () => {
             to: toAddress,
             gasPrice: '0x0',
           };
-          const code = await wallet.requestETHRpc<string>(
-            { method: 'eth_getCode', params: [tx.to, 'latest'] },
-            chainItem.serverId
-          );
           const result = await estimateMaxTransfer({
             balance: currentToken.raw_amount_hex_str || '0',
             gasPrice: gasLevel.price,
-            buffer: code !== '0x' && code !== '0x0',
+            shouldBuffer: async () => {
+              const code = await wallet.requestETHRpc<string>(
+                { method: 'eth_getCode', params: [tx.to, 'latest'] },
+                chainItem.serverId
+              );
+              return code !== '0x' && code !== '0x0';
+            },
             estimate: (value) =>
               wallet.requestETHRpc<string>(
                 { method: 'eth_estimateGas', params: [{ ...tx, value }] },
