@@ -6,3 +6,4 @@ export * from './fixtures';
 export * from './moduleRegistry';
 export * from './policy';
 export * from './registry';
+export * from './perpsTypedData';

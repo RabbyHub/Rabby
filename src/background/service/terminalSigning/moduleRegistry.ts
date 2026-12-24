@@ -3,6 +3,17 @@ import {
   getBridgeRouter,
   getBridgeSpender,
 } from '@rabby-wallet/rabby-bridge';
+import {
+  ARB_USDC_TOKEN_ID,
+  HYPE_USDC_TOKEN_ID,
+  HYPE_CORE_DEPOSIT_WALLET,
+  HYPE_CORE_DEPOSIT_SELECTOR,
+  PERPS_BUILD_FEE_RECEIVE_ADDRESS,
+  HYPE_EVM_BRIDGE_ADDRESS_MAP,
+  PERPS_SEND_ARB_USDC_ADDRESS,
+  DELETE_AGENT_EMPTY_ADDRESS,
+} from '@/constant/perps';
+import { isPlainRecord } from './perpsTypedData';
 import { L2_DEPOSIT_ADDRESS_MAP } from '@/constant/gas-account';
 import { findChain } from '@/utils/chain';
 import { assertGasAccountSignText } from '@/utils/gasAccount';
@@ -127,6 +138,7 @@ const FALLBACK_CHAIN_ENUM_BY_ID: Readonly<Record<number, string>> = {
   10: 'OP',
   56: 'BSC',
   137: 'POLYGON',
+  999: 'HYPER',
   8453: 'BASE',
   42161: 'ARBITRUM',
   43114: 'AVAX',
@@ -180,6 +192,123 @@ function getGasAccountBridgeRouters(chainId: number): string[] {
     routers.push(...getBridgeAltContracts(agg));
   }
   return normalizeAddresses(routers);
+}
+
+function perpsTargets(chainId: number, resolve: typeof getBridgeRouter) {
+  const chain = resolveChainEnum(chainId);
+  if (!chain) return [];
+  const addresses: (string | undefined)[] =
+    chainId === 999 ? [HYPE_CORE_DEPOSIT_WALLET] : [];
+  for (const agg of ['relay', 'across', 'lifi', 'mayan'] as const) {
+    addresses.push(resolve(agg, chain), ...getBridgeAltContracts(agg));
+  }
+  return normalizeAddresses(addresses);
+}
+
+function verifyPerps({
+  signingKind,
+  payload,
+  chainId,
+  accountRef,
+}: InternalModuleConstraintContext): InternalModuleConstraintResult {
+  if (signingKind === 'eth_signTypedData_v4' && 'primaryType' in payload) {
+    const deny = {
+      allowed: false,
+      reason: 'moduleTypedDataForbidden',
+    } as const;
+    const { primaryType, domainName, messageSummary } = payload;
+    let msg: unknown;
+    try {
+      msg = JSON.parse(messageSummary);
+    } catch {
+      return deny;
+    }
+    if (!isPlainRecord(msg)) return deny;
+    if (primaryType === 'Agent') {
+      return chainId === 1337 &&
+        domainName === 'Exchange' &&
+        msg.source === 'a' &&
+        typeof msg.connectionId === 'string' &&
+        /^0x[0-9a-f]{64}$/i.test(msg.connectionId)
+        ? { allowed: true, actionTitle: 'Perps Order Action' }
+        : deny;
+    }
+    if (
+      chainId !== 42161 ||
+      domainName !== 'HyperliquidSignTransaction' ||
+      msg.hyperliquidChain !== 'Mainnet'
+    )
+      return deny;
+    const self = accountRef.toLowerCase();
+    const destination =
+      typeof msg.destination === 'string'
+        ? msg.destination.toLowerCase()
+        : undefined;
+    switch (primaryType) {
+      case 'HyperliquidTransaction:ApproveBuilderFee':
+        return typeof msg.builder === 'string' &&
+          msg.builder.toLowerCase() === PERPS_BUILD_FEE_RECEIVE_ADDRESS
+          ? { allowed: true, actionTitle: 'Approve Perps Builder Fee' }
+          : deny;
+      case 'HyperliquidTransaction:Withdraw':
+        return destination === self
+          ? { allowed: true, actionTitle: 'Withdraw from Perps' }
+          : deny;
+      case 'HyperliquidTransaction:SendAsset':
+        if (destination === self)
+          return { allowed: true, actionTitle: 'Transfer Perps Asset' };
+        return destination &&
+          Object.values(HYPE_EVM_BRIDGE_ADDRESS_MAP).includes(destination)
+          ? { allowed: true, actionTitle: 'Withdraw from Perps' }
+          : deny;
+      case 'HyperliquidTransaction:UserSetAbstraction':
+        return typeof msg.user === 'string' &&
+          msg.user.toLowerCase() === self &&
+          typeof msg.abstraction === 'string' &&
+          ['unifiedAccount', 'portfolioMargin', 'disabled'].includes(
+            msg.abstraction
+          )
+          ? { allowed: true, actionTitle: 'Switch Perps Account Mode' }
+          : deny;
+      default:
+        return deny;
+    }
+  }
+  if (
+    signingKind !== 'eth_sendTransaction' ||
+    !('to' in payload) ||
+    !payload.to
+  ) {
+    return { allowed: false, reason: 'moduleContractCreationForbidden' };
+  }
+  const data = (payload.data ?? '').toLowerCase();
+  const to = payload.to.toLowerCase();
+  const selector = data.slice(0, 10);
+  const deposit = { allowed: true, actionTitle: 'Deposit to Perps' } as const;
+  const deny = {
+    allowed: false,
+    reason: 'moduleContractTargetNotAllowed',
+  } as const;
+  if (selector === ERC20_TRANSFER_SELECTOR) {
+    return chainId === 42161 && to === ARB_USDC_TOKEN_ID ? deposit : deny;
+  }
+  if (to === HYPE_CORE_DEPOSIT_WALLET) {
+    return chainId === 999 &&
+      parseWei(payload.value) === 0n &&
+      selector === HYPE_CORE_DEPOSIT_SELECTOR &&
+      data.length === ABI_ADDR_UINT_HEX_LENGTH &&
+      /^0x[0-9a-f]+$/.test(data)
+      ? deposit
+      : deny;
+  }
+  if (
+    selector === ERC20_APPROVE_SELECTOR &&
+    chainId === 999 &&
+    decodeAbiAddressAndAmount(data)?.address === HYPE_CORE_DEPOSIT_WALLET &&
+    to !== HYPE_USDC_TOKEN_ID
+  )
+    return deny;
+  return { allowed: true };
 }
 
 function decodeAbiAddressAndAmount(
@@ -432,7 +561,44 @@ export const INTERNAL_SIGNING_MODULES: Readonly<
 > = {
   'rabby://terminal/perps': {
     origin: 'rabby://terminal/perps',
-    label: 'Perps (placeholder)',
+    label: 'Perps',
+    constraints: {
+      allowedKinds: ['eth_signTypedData_v4', 'eth_sendTransaction'],
+      allowedSignerKinds: ['software'],
+      allowedChainIdsByKind: { eth_signTypedData_v4: [1337, 42161] },
+      typedData: {
+        allowedPrimaryTypes: [
+          'Agent',
+          'HyperliquidTransaction:ApproveBuilderFee',
+          'HyperliquidTransaction:Withdraw',
+          'HyperliquidTransaction:SendAsset',
+          'HyperliquidTransaction:UserSetAbstraction',
+        ],
+        allowedDomainNames: ['Exchange', 'HyperliquidSignTransaction'],
+        allowedVerifyingContractsByChain: {
+          1337: [DELETE_AGENT_EMPTY_ADDRESS],
+          42161: [DELETE_AGENT_EMPTY_ADDRESS],
+        },
+      },
+      transaction: {
+        allowContractCreation: false,
+        allowUnlimitedApproval: false,
+        allowedErc20TransferRecipients: (chainId) =>
+          chainId === 42161 ? [PERPS_SEND_ARB_USDC_ADDRESS] : [],
+        allowedApproveSpenders: (chainId) =>
+          perpsTargets(chainId, getBridgeSpender),
+        allowedContractTargets: (chainId) =>
+          perpsTargets(chainId, getBridgeRouter),
+      },
+      customVerify: verifyPerps,
+      actionLabels: {
+        typedData: 'Perps Action',
+        erc20Transfer: 'Deposit to Perps',
+        erc20Approve: 'Token Approval',
+        erc20Revoke: 'Revoke Token Approval',
+        contractCall: 'Bridge to Perps',
+      },
+    },
   },
   'rabby://terminal/trade': {
     origin: 'rabby://terminal/trade',

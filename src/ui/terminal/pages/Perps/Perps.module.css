@@ -1,0 +1,66 @@
+.scroll {
+  scrollbar-width: none;
+}
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+.surface {
+  background: linear-gradient(
+      var(--term-card-bg-medium),
+      var(--term-card-bg-medium)
+    ),
+    var(--term-bg-1);
+}
+.cardHeader {
+  background: linear-gradient(
+      var(--term-card-bg-large),
+      var(--term-card-bg-large)
+    ),
+    linear-gradient(var(--term-card-bg-input), var(--term-card-bg-input)),
+    var(--term-bg-1);
+}
+.slider {
+  appearance: none;
+  height: 16px;
+  width: 100%;
+  cursor: pointer;
+  background: linear-gradient(
+      to right,
+      var(--term-brand-default) var(--term-progress),
+      var(--term-text-info) var(--term-progress)
+    )
+    center / 100% 2px no-repeat;
+}
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid var(--term-title-1);
+  background: var(--term-brand-default);
+}
+.tick {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--term-text-foot);
+}
+.tooltip {
+  --tooltip-arrow-zone: 0px;
+  filter: drop-shadow(0 0 1px var(--term-line-card-sm))
+    drop-shadow(0 4px 16px rgb(0 0 0 / 0.36));
+}
+.tooltipSurface {
+  background: var(--term-text-info);
+}
+.arrow {
+  --ant-tooltip-arrow-background-color: var(--term-text-info);
+}
+.tooltip:global(.ant-tooltip-placement-topLeft) > .arrow,
+.tooltip:global(.ant-tooltip-placement-bottomLeft) > .arrow {
+  left: calc(14px - var(--ant-size-popup-arrow, 16px) / 2);
+}
+.tooltip:global(.ant-tooltip-placement-topRight) > .arrow,
+.tooltip:global(.ant-tooltip-placement-bottomRight) > .arrow {
+  right: calc(14px - var(--ant-size-popup-arrow, 16px) / 2);
+}

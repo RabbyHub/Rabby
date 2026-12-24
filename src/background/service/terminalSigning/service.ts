@@ -211,6 +211,21 @@ export class TerminalSigningService {
   >();
   private active?: Entry;
   private sessionEpoch = 0;
+  // Internal requests bind a signing chain for each execution. Only a wallet
+  // boundary or policy change invalidates work waiting outside the coordinator.
+  private walletEpoch = 0;
+  captureWalletSession() {
+    const epoch = this.walletEpoch;
+    const version = this.allowlist.policyVersion;
+    return () => {
+      if (
+        epoch !== this.walletEpoch ||
+        version !== this.allowlist.policyVersion
+      ) {
+        throw new Error('Terminal signing session changed');
+      }
+    };
+  }
   // Before the first boundary this service runs in a synthetic session.
   private session?: TerminalSigningSession | null;
 
@@ -951,11 +966,22 @@ export class TerminalSigningService {
     return false;
   }
 
+  onPerpsAccountChange() {
+    // Perps selects accounts independently of the wallet preference. Invalidate
+    // both not-yet-submitted FIFO work and any live Perps execution.
+    ++this.walletEpoch;
+    this.expireOrigin('rabby://terminal/perps', 'internal');
+  }
+
   expireRequestsForOrigin(targetOrigin: string) {
+    return this.expireOrigin(targetOrigin, 'external');
+  }
+
+  private expireOrigin(targetOrigin: string, scope: 'external' | 'internal') {
     let changed = false;
     for (const entry of this.entries.values()) {
       if (
-        entry.view.scope === 'external' &&
+        entry.view.scope === scope &&
         entry.view.origin === targetOrigin &&
         entry.view.settledAt === undefined
       ) {
@@ -971,7 +997,11 @@ export class TerminalSigningService {
     return changed;
   }
 
-  onSessionBoundary(nextSession: TerminalSigningSession) {
+  onSessionBoundary(
+    nextSession: TerminalSigningSession,
+    internalBinding = false
+  ) {
+    if (!internalBinding) ++this.walletEpoch;
     ++this.sessionEpoch;
     // Detach the queue first so expiring its head cannot promote an old request.
     this.active = undefined;
