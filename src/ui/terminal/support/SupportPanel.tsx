@@ -483,8 +483,10 @@ export default function SupportPanel({
       )}
 
       <ChatLog
-        // Another session is read from its end, as on opening.
-        key={turns}
+        // Another session is read from its end, as on opening. The footer
+        // starts over with the session too: each has a key of its own, or
+        // React takes one for the other and leaves the old log behind.
+        key={`log:${turns}`}
         active={open}
         followKey={`${items.length}:${lastItem?.id ?? ''}:${awaited}`}
         label={t('page.terminal.support.title')}
@@ -621,7 +623,7 @@ export default function SupportPanel({
       {/* Kept while something stands in its place: going on with the
           session finds what was typed. Another session starts it over. */}
       <SupportFooter
-        key={turns}
+        key={`footer:${turns}`}
         inputRef={inputRef}
         pageId={pageId}
         address={address}
