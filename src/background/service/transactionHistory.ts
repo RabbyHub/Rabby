@@ -16,8 +16,9 @@ import permissionService, { ConnectedSite } from './permission';
 import { nanoid } from 'nanoid';
 import { findChain, findChainByID } from '@/utils/chain';
 import { makeTransactionId } from '@/utils/transaction';
+import { isTempoChain } from '@/utils/tempo';
 import { getGasDepositTxKey } from '@/utils/history';
-import { getNextLocalNonce } from '@/utils/preExecScope';
+import { getNextLocalNonce, omitKeyedNonceTxs } from '@/utils/preExecScope';
 import type { PendingTxScope } from '@/utils/preExecScope';
 import { sortBy } from 'lodash';
 import {
@@ -1651,8 +1652,12 @@ class TxHistory {
     address: string,
     params: { chainId: number; chainNonce: number; scope: PendingTxScope }
   ) {
+    const groups = Object.values(
+      this.store.transactions[address.toLowerCase()] || {}
+    );
+    const isTempo = isTempoChain(findChain({ id: params.chainId })?.serverId);
     return getNextLocalNonce(
-      Object.values(this.store.transactions[address.toLowerCase()] || {}),
+      isTempo ? omitKeyedNonceTxs(groups) : groups,
       params
     );
   }

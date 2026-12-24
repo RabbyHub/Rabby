@@ -4,6 +4,7 @@ import {
   RECENT_PENDING_TX_MS,
   getNextLocalNonce,
   isTxGroupInScope,
+  omitKeyedNonceTxs,
   resolveInternalPendingScope,
   resolvePreExecScope,
   resolveSignTxPendingScope,
@@ -250,5 +251,70 @@ describe('getNextLocalNonce', () => {
         localGroup(6, { isWithdrawed: true }),
       ])
     ).toBe(5);
+  });
+});
+
+describe('omitKeyedNonceTxs', () => {
+  const next = (groups: ReturnType<typeof localGroup>[], scope: any = null) =>
+    getNextLocalNonce(omitKeyedNonceTxs(groups), {
+      chainId: 1,
+      chainNonce: 0,
+      scope,
+      now: NOW,
+    });
+  const keyed = (
+    group: ReturnType<typeof localGroup>,
+    nonceKey: unknown = '0x1'
+  ) => {
+    group.txs.forEach((tx: any) => (tx.rawTx.nonceKey = nonceKey));
+    return group;
+  };
+
+  test('keyed txs do not move the account nonce, pending or completed', () => {
+    expect(next([keyed(localGroup(0))])).toBe(0);
+    const completed = localGroup(0, { isPending: false, createdAt: OLD });
+    completed.txs[0].isCompleted = true;
+    expect(next([keyed(completed, 2)])).toBe(0);
+  });
+
+  test('key 0 is the account sequence', () => {
+    expect(next([localGroup(0)])).toBe(1);
+    [null, 0, '0x0', '0x', ''].forEach((key) => {
+      expect(next([keyed(localGroup(0), key)])).toBe(1);
+    });
+  });
+
+  test('a mixed group follows its ordinary txs only', () => {
+    // The keyed tx completed, the ordinary one with the same nonce did not.
+    const mixed = (createdAt: number) => {
+      const group = keyed(localGroup(0, { isPending: false }));
+      group.txs[0].isCompleted = true;
+      group.txs.push(localGroup(0, { createdAt }).txs[0]);
+      return group;
+    };
+    expect(next([mixed(RECENT)])).toBe(1);
+    expect(next([mixed(OLD)])).toBe(0);
+
+    const landed = mixed(OLD);
+    landed.txs[1].isCompleted = true;
+    expect(next([landed])).toBe(1);
+
+    const failed = mixed(RECENT);
+    failed.txs[1].isSubmitFailed = true;
+    expect(next([failed])).toBe(0);
+  });
+
+  test('a mixed group belongs to the feature of its ordinary tx', () => {
+    const group = localGroup(0, {
+      origin: INTERNAL_ORIGIN,
+      source: 'swap',
+      createdAt: OLD,
+    });
+    group.txs[0].$ctx = group.$ctx;
+    group.$ctx = undefined;
+    const dappTx = keyed(localGroup(0)).txs[0];
+    group.txs.push({ ...dappTx, isReplacement: true, $ctx: null });
+    expect(next([group], 'swap')).toBe(1);
+    expect(next([group], 'sendToken')).toBe(0);
   });
 });

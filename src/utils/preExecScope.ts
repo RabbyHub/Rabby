@@ -1,5 +1,6 @@
 import { INTERNAL_REQUEST_ORIGIN } from '@/constant';
 import type { TransactionGroup } from '@/background/service/transactionHistory';
+import { hasTempoNonceKey } from './tempo';
 import { findMaxGasTx, findOriginTx } from './tx';
 
 /**
@@ -191,6 +192,38 @@ const isRecentTxGroup = (group: Pick<TransactionGroup, 'txs'>, now: number) =>
       now - tx.createdAt < RECENT_PENDING_TX_MS
   );
 
+type NonceTxGroup = Pick<
+  TransactionGroup,
+  'chainId' | 'nonce' | 'txs' | '$ctx' | 'isPending' | 'isSubmitFailed'
+>;
+
+/**
+ * Drops the Tempo txs with a nonce key, which keep a nonce sequence of their
+ * own. History groups txs by nonce alone, so a group can mix them with
+ * ordinary txs: it then stands for the ordinary ones only, and its state is
+ * worked out from them again.
+ */
+export const omitKeyedNonceTxs = <T extends NonceTxGroup>(groups: T[]): T[] =>
+  groups.flatMap((group) => {
+    const txs = group.txs.filter((tx) => !hasTempoNonceKey(tx.rawTx));
+    if (txs.length === group.txs.length) {
+      return [group];
+    }
+    if (!txs.length) {
+      return [];
+    }
+    const owner = findOriginTx(txs);
+    return [
+      {
+        ...group,
+        txs,
+        isPending: !txs.some((tx) => tx.isCompleted),
+        isSubmitFailed: txs.every((tx) => tx.isSubmitFailed),
+        $ctx: owner?.$ctx === undefined ? group.$ctx : owner.$ctx,
+      },
+    ];
+  });
+
 /**
  * The nonce for a new tx of `scope`, at least `chainNonce`. It goes after:
  * - every completed local tx: right after a receipt the RPC may still report
@@ -203,10 +236,7 @@ const isRecentTxGroup = (group: Pick<TransactionGroup, 'txs'>, now: number) =>
  * Txs that never went out (submit failed, withdrawn) are ignored.
  */
 export const getNextLocalNonce = (
-  groups: Pick<
-    TransactionGroup,
-    'chainId' | 'nonce' | 'txs' | '$ctx' | 'isPending' | 'isSubmitFailed'
-  >[],
+  groups: NonceTxGroup[],
   {
     chainId,
     chainNonce,
