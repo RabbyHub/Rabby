@@ -1,4 +1,8 @@
-import { canKeepGasLimit, isEthTransfer } from '@/utils/transferGas';
+import {
+  canKeepGasLimit,
+  isEthTransfer,
+  prepareTransferGas,
+} from '@/utils/transferGas';
 import { isOneKeyDisconnectError } from '@/ui/utils/onekey';
 import BigNumber from 'bignumber.js';
 import { intToHex } from '@/ui/utils/number';
@@ -664,6 +668,9 @@ export class SignatureSteps {
             user_addr: buildTx.from,
           });
 
+      const transferGas = prepareTransferGas(buildTx, (data) =>
+        wallet.requestETHRpc<string>(data, chain.serverId)
+      );
       const preExecResult = await wallet.openapi.preExecTx({
         tx: buildTx,
         origin: INTERNAL_REQUEST_ORIGIN,
@@ -682,6 +689,7 @@ export class SignatureSteps {
       }
 
       const { gas: gasRaw, needRatio, gasUsed } = await wallet.getRecommendGas({
+        transferGas: await transferGas,
         gasUsed: preExecResult.gas.gas_used,
         gas: estimateGas,
         tx: buildTx,

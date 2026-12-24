@@ -3,6 +3,7 @@ import {
   canKeepGasLimit,
   isEthTransfer,
   getTransferEstimate,
+  prepareTransferGas,
 } from '@/utils/transferGas';
 import {
   ALIAS_ADDRESS,
@@ -206,6 +207,9 @@ export const sendTransaction = async ({
   const signingTxId = await wallet.addSigningTx(tx);
 
   // pre exec tx
+  const transferGas = prepareTransferGas(tx, (data) =>
+    wallet.requestETHRpc<string>(data, chain.serverId)
+  );
   const preExecResult =
     extra?.preExecResult ||
     (await wallet.openapi.preExecTx({
@@ -251,6 +255,7 @@ export const sendTransaction = async ({
     estimateGas = preExecResult.gas.gas_limit || preExecResult.gas.gas_used;
   }
   const { gas: gasRaw, needRatio, gasUsed } = await wallet.getRecommendGas({
+    transferGas: await transferGas,
     gasUsed: preExecResult.gas.gas_used,
     gas: estimateGas,
     tx,
