@@ -1,16 +1,15 @@
-import React, { useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { useId, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RcIconCloseCC } from 'ui/assets/terminal';
 import { cn } from '@/ui/utils/cn';
 import {
   SelectorLoading,
   SelectorStatus,
 } from '../../components/SelectorDialog';
-import { iconButtonClassName, noteClassName } from '../classNames';
+import { noteClassName } from '../classNames';
+import { PanelSheet } from '../PanelSheet';
 import type { RecordOption } from '.';
 import { RecordSummary } from './RecordSummary';
 import { useApprovalRecords, useRecentRecords } from './useRecords';
-import styles from './RecordPicker.module.css';
 
 const key = 'page.terminal.support.record';
 const TABS = ['transactions', 'approvals'] as const;
@@ -142,10 +141,9 @@ const ApprovalsTab = ({
 };
 
 /**
- * Where the user picks what a question is about: a sheet that rises from
- * the foot of the conversation and covers only it. Nothing is sent from
- * here. A record is picked with its button or with a click on its row;
- * Escape, the close button and a click beside the sheet put it away.
+ * Where the user picks what a question is about, on a sheet over the
+ * conversation (see ../PanelSheet). Nothing is sent from here. A record is
+ * picked with its button or with a click on its row.
  */
 export const RecordPicker = ({
   address,
@@ -161,77 +159,16 @@ export const RecordPicker = ({
   const [tab, setTab] = useState<typeof TABS[number]>('transactions');
   const recent = useRecentRecords(address);
   const id = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
   const title = t(`${key}.pick`);
 
   useLayoutEffect(() => {
     document.getElementById(`${id}-${TABS[0]}`)?.focus({ preventScroll: true });
   }, [id]);
 
-  /** Lets the sheet go down before it is taken away. */
-  const close = async (picked?: RecordOption) => {
-    const root = rootRef.current;
-    if (!root || root.dataset.closing) return;
-    root.dataset.closing = 'true';
-    // With reduced motion there is nothing to wait for.
-    await Promise.allSettled(
-      root
-        .getAnimations({ subtree: true })
-        .map((animation) => animation.finished)
-    );
-    // Taken away meanwhile, as when the wallet locks: nothing is picked.
-    if (rootRef.current !== root) return;
-    onClose(picked);
-  };
-
-  const list = {
-    selectedKey,
-    onPick: (option: RecordOption) => void close(option),
-  };
-
   return (
-    <div
-      ref={rootRef}
-      className={cn(
-        styles.root,
-        'absolute inset-0 z-20 flex flex-col justify-end'
-      )}
-      onKeyDown={(event) => {
-        if (event.key !== 'Escape' || event.nativeEvent.isComposing) return;
-        // Puts the sheet away, and not the conversation around it.
-        event.stopPropagation();
-        void close();
-      }}
-    >
-      <div
-        aria-hidden="true"
-        className={cn(styles.scrim, 'absolute inset-0 bg-term-mask')}
-        onClick={() => void close()}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className={cn(
-          styles.sheet,
-          'relative flex h-[78%] flex-col overflow-hidden rounded-t-[16px] border-0 border-t border-solid border-term-line-card-sm bg-term-bg-1'
-        )}
-      >
-        <div className="flex min-h-0 flex-1 flex-col bg-term-card-bg-medium">
-          <header className="flex h-[48px] shrink-0 items-center justify-between gap-12 pr-12 pl-16">
-            <h3 className="m-0 text-term-body-16 font-bold text-term-title-1">
-              {title}
-            </h3>
-            <button
-              type="button"
-              aria-label={t('page.terminal.support.close')}
-              title={t('page.terminal.support.close')}
-              className={iconButtonClassName}
-              onClick={() => void close()}
-            >
-              <RcIconCloseCC className="h-16 w-16" />
-            </button>
-          </header>
+    <PanelSheet<RecordOption> title={title} onClose={onClose}>
+      {(close) => (
+        <>
           <div
             role="tablist"
             aria-label={title}
@@ -269,7 +206,8 @@ export const RecordPicker = ({
           >
             {tab === 'transactions' ? (
               <RecordList
-                {...list}
+                selectedKey={selectedKey}
+                onPick={close}
                 options={recent.transactions}
                 empty={t(`${key}.noTransactions`)}
                 // What the wallet sent itself shows at once. The rest is
@@ -280,11 +218,16 @@ export const RecordPicker = ({
                 onRetry={recent.retry}
               />
             ) : (
-              <ApprovalsTab {...list} address={address} recent={recent} />
+              <ApprovalsTab
+                selectedKey={selectedKey}
+                onPick={close}
+                address={address}
+                recent={recent}
+              />
             )}
           </div>
-        </div>
-      </div>
-    </div>
+        </>
+      )}
+    </PanelSheet>
   );
 };
