@@ -2,7 +2,11 @@ import { nanoid } from 'nanoid';
 import { z } from 'zod';
 import { cloneTerminalAllowlist } from './allowlist';
 import type { TerminalAllowlistConfig } from './allowlist';
-import { buildFixtureInput, TERMINAL_SIGNING_FIXTURES } from './fixtures';
+import {
+  buildFixtureInput,
+  TERMINAL_FIXTURE_ALLOWLIST,
+  TERMINAL_SIGNING_FIXTURES,
+} from './fixtures';
 import type { TerminalFixtureOverrides } from './fixtures';
 import { evaluateSigningPolicy } from './policy';
 import { isSigningKind, SIGNING_REGISTRY, signingOperation } from './registry';
@@ -40,6 +44,7 @@ const intentSchema = z.strictObject({
     .max(256)
     .refine((value) => value === value.trim()),
   scope: z.enum(['external', 'internal']),
+  callerSurface: z.enum(['terminalWebsite', 'browserDapp']).optional(),
   operation: label,
   action: label.optional(),
   signerKind: z.enum(['software', 'hardware']),
@@ -91,8 +96,13 @@ type Outcome = Extract<
   | 'uncertain'
 >;
 
-function prepare(raw: unknown, allowlist: TerminalAllowlistConfig) {
+function prepare(
+  raw: unknown,
+  allowlist: TerminalAllowlistConfig,
+  fixture: boolean
+) {
   const input = inputSchema.parse(raw);
+  if (input.scope === 'external') input.callerSurface ??= 'browserDapp';
   const {
     approvalComponent,
     agentSelfSigning,
@@ -126,7 +136,24 @@ function prepare(raw: unknown, allowlist: TerminalAllowlistConfig) {
     if (payload !== undefined) throw new Error('Missing signing kind');
     intent = intentSchema.parse(context);
   }
-  const policy = evaluateSigningPolicy(input, allowlist);
+  // Only dry-run entries see the synthetic targets, including on re-evaluation.
+  const policy = evaluateSigningPolicy(
+    input,
+    fixture
+      ? {
+          ...allowlist,
+          trustedDappOrigins: TERMINAL_FIXTURE_ALLOWLIST.trustedDappOrigins,
+          contractsByChain: {
+            ...TERMINAL_FIXTURE_ALLOWLIST.contractsByChain,
+            ...allowlist.contractsByChain,
+          },
+          blockedAddresses: [
+            ...TERMINAL_FIXTURE_ALLOWLIST.blockedAddresses,
+            ...allowlist.blockedAddresses,
+          ],
+        }
+      : allowlist
+  );
   return {
     input,
     fields: {
@@ -244,6 +271,7 @@ export class TerminalSigningService {
         input: {
           origin: view.origin,
           scope: view.scope,
+          callerSurface: view.callerSurface,
           operation: view.operation,
           action: view.action,
           accountRef: view.accountRef,
@@ -409,7 +437,7 @@ export class TerminalSigningService {
   }
 
   private submit(input: TerminalSigningInput, fixture: boolean) {
-    const prepared = prepare(input, this.allowlist);
+    const prepared = prepare(input, this.allowlist, fixture);
     const now = Date.now();
     const entry: Entry = {
       input: prepared.input,
@@ -579,7 +607,14 @@ export class TerminalSigningService {
   ) {
     const entry = ref?.requestId ? this.entries.get(ref.requestId) : undefined;
     if (!entry || !this.matches(entry, ref)) return false;
-    if (decision === 'confirm' && entry.view.confirmBlockedReason) return false;
+    // Eligibility is a classification, never consent from a website or popup.
+    if (
+      decision === 'confirm' &&
+      (entry.view.confirmBlockedReason ||
+        (entry.view.scope === 'external' &&
+          ref.approvalComponent !== 'TerminalReview'))
+    )
+      return false;
     if (decision === 'confirm' && this.hasSigningEntry()) return false;
     let validatedOptions:
       | (TerminalDecideOptions & { approvalId?: string })
@@ -845,19 +880,20 @@ export class TerminalSigningService {
 
   reviseRequest(
     requestId: string,
-    patch: Partial<TerminalSigningIntent> & {
+    patch: Partial<Omit<TerminalSigningIntent, 'callerSurface'>> & {
       payload?: TerminalSigningData['payload'];
     }
   ) {
     const entry = this.entries.get(requestId);
     if (!entry || !this.canRevise(entry)) return;
     const changes = intentSchema
+      .omit({ callerSurface: true })
       .partial()
       .extend({ payload: z.unknown().optional() })
       .parse(patch);
     this.replacePending(
       entry,
-      prepare({ ...entry.input, ...changes }, this.allowlist)
+      prepare({ ...entry.input, ...changes }, this.allowlist, entry.fixture)
     );
     this.notify();
     return this.viewOf(entry);
@@ -879,7 +915,10 @@ export class TerminalSigningService {
     // retains its slot and cannot be retried by a policy change.
     const pending = Array.from(this.entries.values())
       .filter((entry) => this.canRevise(entry))
-      .map((entry) => ({ entry, prepared: prepare(entry.input, allowlist) }));
+      .map((entry) => ({
+        entry,
+        prepared: prepare(entry.input, allowlist, entry.fixture),
+      }));
     this.allowlist = allowlist;
     if (this.active && this.canRevise(this.active)) this.active = undefined;
     for (const { entry, prepared } of pending)

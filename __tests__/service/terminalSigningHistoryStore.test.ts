@@ -90,6 +90,7 @@ describe('terminalSigning historyStore', () => {
 
     // 2. Rejected request with eth_sendTransaction display payload
     const rejectedReq = service1.submitRequest({
+      callerSurface: 'terminalWebsite',
       origin: ORIGIN,
       scope: 'external',
       accountRef: ACCOUNT,
@@ -136,6 +137,11 @@ describe('terminalSigning historyStore', () => {
     await persistence1.flush();
     persistence1.dispose();
 
+    expect(
+      (await loadTerminalSigningHistory(storage)).find(
+        (record) => record.view.requestId === rejectedReq.requestId
+      )?.view.callerSurface
+    ).toBe('terminalWebsite');
     // Simulate MV3 Service Worker restart with a brand new service + display map
     const displayMap2 = new Map<string, TerminalDisplayPayload>();
     const service2 = new TerminalSigningService(liveExecutor);
@@ -282,6 +288,7 @@ describe('terminalSigning historyStore', () => {
     const loaded = await loadTerminalSigningHistory(storage);
     expect(loaded).toHaveLength(1);
     expect(loaded[0].view.requestId).toBe('req-valid');
+    expect(loaded[0].view.callerSurface).toBe('browserDapp');
 
     const service = new TerminalSigningService();
     const persistence = await attachTerminalSigningHistoryPersistence({

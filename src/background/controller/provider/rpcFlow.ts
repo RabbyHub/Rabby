@@ -47,6 +47,10 @@ import {
   consumeTerminalSignedReceipt,
   takeTerminalHandoff,
 } from '@/background/service/terminalSigning/signedReceiptVault';
+import {
+  bindApprovalCallerSurface,
+  enforceTerminalPrePopupGuard,
+} from '@/background/service/terminalSigning/websiteGuard';
 
 const isSignApproval = (type: string) => {
   const SIGN_APPROVALS = ['SignText', 'SignTypedData', 'SignTx'];
@@ -380,6 +384,36 @@ const flowContext = flow
             'please request after current approval resolve'
           );
         }
+        const callerSurface =
+          ctx.request.terminalCallerSurface ?? 'browserDapp';
+        if (
+          isSignApproval(approvalType) &&
+          !isFromRabby &&
+          origin !== INTERNAL_REQUEST_ORIGIN
+        ) {
+          const connectedSite =
+            permissionService.getConnectedSite?.(origin) ??
+            permissionService.getWithoutUpdate?.(origin);
+          const siteChainId = connectedSite?.chain
+            ? findChain({ enum: connectedSite.chain })?.id
+            : undefined;
+          const guardResult = enforceTerminalPrePopupGuard({
+            approvalType,
+            method,
+            params,
+            origin,
+            account: ctx.request.account,
+            chainId: siteChainId,
+            callerSurface,
+          });
+          if (guardResult.blocked) {
+            throw ethErrors.provider.userRejectedRequest(
+              `Blocked by Rabby Secure Terminal policy${
+                guardResult.reason ? `: ${guardResult.reason}` : ''
+              }`
+            );
+          }
+        }
         const approvalData = {
           approvalComponent: approvalType,
           params: {
@@ -396,6 +430,13 @@ const flowContext = flow
           account: ctx.request.account,
           origin,
         };
+        if (
+          isSignApproval(approvalType) &&
+          !isFromRabby &&
+          origin !== INTERNAL_REQUEST_ORIGIN
+        ) {
+          bindApprovalCallerSurface(approvalData, callerSurface);
+        }
         const approvalPromise = notificationService.requestApproval(
           approvalData,
           { height: windowHeight },

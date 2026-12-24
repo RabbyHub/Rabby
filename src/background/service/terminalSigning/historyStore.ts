@@ -47,9 +47,10 @@ const HARDWARE_ERROR_CODES = [
   'unknown',
 ] as const;
 
-const settledViewSchema = z.strictObject({
+const storedView = z.strictObject({
   origin: z.string().min(1).max(256),
   scope: z.enum(['external', 'internal']),
+  callerSurface: z.enum(['terminalWebsite', 'browserDapp']).optional(),
   operation: z.string().min(1).max(256),
   action: z.string().min(1).max(256).optional(),
   accountRef: z.string().min(1).max(256),
@@ -96,6 +97,11 @@ const settledViewSchema = z.strictObject({
     .enum(['extraFeeProtection', 'securityEngine'])
     .optional(),
 });
+const settledViewSchema = storedView.transform((view) =>
+  view.scope === 'external' && !view.callerSurface
+    ? { ...view, callerSurface: 'browserDapp' as const }
+    : view
+);
 
 const displayPayloadSchema = z.discriminatedUnion('kind', [
   z.strictObject({
