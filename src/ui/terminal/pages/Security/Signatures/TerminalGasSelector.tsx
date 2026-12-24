@@ -11,6 +11,7 @@ import type {
 import { findChainByID, getEthChain } from '@/utils/chain';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
+import { AskHint } from '../../../feedback/AskHint';
 
 type GasLevelKey = 'slow' | 'normal' | 'fast' | 'custom';
 
@@ -716,6 +717,7 @@ export const TerminalGasSelector: React.FC<TerminalGasSelectorProps> = ({
     return available ? (
       <p role="alert" className="text-term-caption-1 text-term-red-default">
         Gas estimate unavailable. Reload to retry.
+        <AskHint question="gasEstimateFailed" />
       </p>
     ) : null;
   }
@@ -951,6 +953,7 @@ export const TerminalGasSelector: React.FC<TerminalGasSelectorProps> = ({
                   : quote?.reason
                   ? quoteErrors[quote.reason]
                   : 'Gas quote expired. Refresh to check again.'}
+                <AskHint question="gasAccountFailed" />
               </span>
             )}
             <button
@@ -993,6 +996,7 @@ export const TerminalGasSelector: React.FC<TerminalGasSelectorProps> = ({
       {insufficientGas && !pending && (
         <p role="alert" className="text-term-caption-1 text-term-red-default">
           Insufficient {nativeSymbol} for gas
+          <AskHint question="gasShort" />
         </p>
       )}
 

@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { BalanceChange } from '@rabby-wallet/rabby-api/dist/types';
+import i18n from '@/i18n';
 import { findChainByID, findChainByServerID } from '@/utils/chain';
 import { formatAmount, formatUsdValue } from '@/ui/utils/number';
 import { cn } from '@/ui/utils/cn';
+import { AskHint } from '../../../../feedback/AskHint';
+import { ACTION_LABELS, DETAILS_KEY } from './labels';
 
 export function shortAddress(address?: string | null): string {
   if (!address) return '-';
@@ -27,14 +31,13 @@ export function formatExpireTime(expireAt?: number | null): string | undefined {
   if (!expireAt || !Number.isFinite(expireAt)) return undefined;
   const nowSec = Math.floor(Date.now() / 1000);
   const diff = expireAt - nowSec;
-  if (diff <= 0) return 'Expired';
-  if (diff < 60) return `${diff} seconds`;
-  const mins = Math.round(diff / 60);
-  if (mins < 60) return `${mins} minutes`;
+  if (diff <= 0) return i18n.t(`${DETAILS_KEY}.expired`);
+  const mins = Math.max(1, Math.round(diff / 60));
+  if (mins < 60) return i18n.t(`${DETAILS_KEY}.minutes`, { count: mins });
   const hours = Math.round(mins / 60);
-  if (hours < 48) return `${hours} hours`;
+  if (hours < 48) return i18n.t(`${DETAILS_KEY}.hours`, { count: hours });
   const days = Math.round(hours / 24);
-  return `${days} days`;
+  return i18n.t(`${DETAILS_KEY}.days`, { count: days });
 }
 
 export function resolveChainInfo(chainId?: number | string | null) {
@@ -55,6 +58,7 @@ export const ActionCard: React.FC<{
   children: React.ReactNode;
   className?: string;
 }> = ({ title, rawContent, children, className }) => {
+  const { t } = useTranslation();
   const [showRaw, setShowRaw] = useState(false);
 
   return (
@@ -71,10 +75,13 @@ export const ActionCard: React.FC<{
         {rawContent && (
           <button
             type="button"
+            aria-expanded={showRaw}
             onClick={() => setShowRaw((v) => !v)}
             className="shrink-0 cursor-pointer text-term-caption-1 font-medium text-term-text-foot hover:text-term-title-1"
           >
-            {showRaw ? 'Hide Raw' : 'View Raw ›'}
+            {showRaw
+              ? t(`${DETAILS_KEY}.hideRaw`)
+              : `${t('page.signTx.viewRaw')} ›`}
           </button>
         )}
       </header>
@@ -90,23 +97,41 @@ export const ActionCard: React.FC<{
   );
 };
 
+/** A label with a translation in `ACTION_LABELS` is shown translated. */
 export const ActionRow: React.FC<{
-  label: React.ReactNode;
+  label: string;
   value: React.ReactNode;
   className?: string;
-}> = ({ label, value, className }) => (
-  <div
-    className={cn(
-      'flex items-center justify-between gap-12 text-term-body-14',
-      className
-    )}
-  >
-    <span className="shrink-0 text-term-text-foot">{label}</span>
-    <div className="min-w-0 text-right font-medium text-term-title-1">
-      {value}
+}> = ({ label, value, className }) => {
+  const { t } = useTranslation();
+  const labelKey = ACTION_LABELS[label];
+  return (
+    <div
+      className={cn(
+        'flex items-center justify-between gap-12 text-term-body-14',
+        className
+      )}
+    >
+      <span className="max-w-[50%] shrink-0 break-words text-term-text-foot">
+        {labelKey ? t(labelKey) : label}
+      </span>
+      <div className="min-w-0 text-right font-medium text-term-title-1">
+        {value}
+      </div>
     </div>
-  </div>
-);
+  );
+};
+
+/** Said where the wallet cannot tell what a request does. */
+export const UnrecognizedNote = () => {
+  const { t } = useTranslation();
+  return (
+    <p className="m-0 text-term-caption-2 font-normal text-term-orange-default">
+      {t(`${DETAILS_KEY}.unrecognized`)}
+      <AskHint question="actionUnknown" />
+    </p>
+  );
+};
 
 export const ActionSubCard: React.FC<{
   children: React.ReactNode;
@@ -152,36 +177,41 @@ export const TokenChip: React.FC<{
   amountText?: string;
   isUnlimited?: boolean;
   tone?: 'default' | 'positive' | 'negative';
-}> = ({ logo, symbol, amountText, isUnlimited, tone = 'default' }) => (
-  <span
-    className={cn(
-      'inline-flex items-center gap-6 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-8 py-4 text-term-body-14 font-bold',
-      tone === 'positive'
-        ? 'text-term-green-default'
-        : tone === 'negative'
-        ? 'text-term-red-default'
-        : 'text-term-title-1'
-    )}
-  >
-    {logo && (
-      <img
-        src={logo}
-        alt={symbol || ''}
-        className="h-16 w-16 shrink-0 rounded-full"
-      />
-    )}
-    <span className="truncate">
-      {isUnlimited
-        ? `Unlimited${symbol ? ` ${symbol}` : ''}`
-        : `${amountText ?? ''}${symbol ? ` ${symbol}` : ''}`.trim()}
+}> = ({ logo, symbol, amountText, isUnlimited, tone = 'default' }) => {
+  const { t } = useTranslation();
+  const amount = isUnlimited
+    ? t('page.terminal.security.signaturesPage.typedData.unlimited')
+    : amountText;
+  return (
+    <span
+      className={cn(
+        'inline-flex max-w-full items-center gap-6 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-8 py-4 text-term-body-14 font-bold',
+        tone === 'positive'
+          ? 'text-term-green-default'
+          : tone === 'negative'
+          ? 'text-term-red-default'
+          : 'text-term-title-1'
+      )}
+    >
+      {logo && (
+        <img
+          src={logo}
+          alt={symbol || ''}
+          className="h-16 w-16 shrink-0 rounded-full"
+        />
+      )}
+      <span className="truncate">
+        {[amount, symbol].filter(Boolean).join(' ')}
+      </span>
     </span>
-  </span>
-);
+  );
+};
 
 export const AddressChip: React.FC<{
   address?: string | null;
   label?: string;
 }> = ({ address, label }) => {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   if (!address) return <span className="text-term-text-foot">-</span>;
   return (
@@ -196,7 +226,7 @@ export const AddressChip: React.FC<{
       className="inline-flex max-w-full cursor-pointer items-center gap-6 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-8 py-4 font-mono text-term-caption-1 font-medium text-term-title-1 hover:border-term-brand-default"
     >
       <span className="truncate">
-        {copied ? 'Copied' : label || shortAddress(address)}
+        {copied ? t('global.copied') : label || shortAddress(address)}
       </span>
     </button>
   );
@@ -210,6 +240,7 @@ export const ProtocolSubCard: React.FC<{
   isDanger?: boolean;
   extraRows?: Array<{ label: string; value: React.ReactNode }>;
 }> = ({ protocol, interacted, bornAt, rank, isDanger, extraRows }) => {
+  const { t } = useTranslation();
   const hasContent =
     Boolean(protocol?.name) ||
     interacted !== undefined ||
@@ -251,7 +282,7 @@ export const ProtocolSubCard: React.FC<{
                   : 'text-term-orange-default'
               )}
             >
-              {interacted ? 'Yes' : 'No'}
+              {t(`page.signTx.${interacted ? 'yes' : 'no'}`)}
             </span>
           }
         />
@@ -273,6 +304,7 @@ export const ProtocolSubCard: React.FC<{
 export const BalanceChangePanel: React.FC<{
   balanceChange?: BalanceChange | null;
 }> = ({ balanceChange }) => {
+  const { t } = useTranslation();
   if (!balanceChange) return null;
   const sends = [
     ...(balanceChange.send_token_list || []).map((t) => ({
@@ -313,7 +345,10 @@ export const BalanceChangePanel: React.FC<{
   if (!balanceChange.success && balanceChange.error?.msg) {
     return (
       <section className="flex flex-col gap-6 rounded-term-element border border-solid border-term-line-card-lg bg-term-red-bg-1 px-12 py-10 text-term-caption-2 text-term-red-default">
-        <span className="font-bold">Simulation failed</span>
+        <span className="font-bold">
+          {t('page.signTx.balanceChange.failedTitle')}
+          <AskHint question="simulationFailed" />
+        </span>
         <span>{balanceChange.error.msg}</span>
       </section>
     );
@@ -342,7 +377,7 @@ export const BalanceChangePanel: React.FC<{
     <section className="flex flex-col gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-12">
       <div className="flex items-center justify-between gap-8">
         <h3 className="text-term-caption-1 font-medium text-term-text-foot">
-          Simulation Results
+          {t('page.signTx.balanceChange.successTitle')}
         </h3>
         {netUsdText && (
           <span className="text-term-caption-1 font-medium text-term-title-1">

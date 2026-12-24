@@ -16,6 +16,7 @@ import type {
 } from '@rabby-wallet/rabby-api/dist/types';
 import { ALIAS_ADDRESS } from '@/constant';
 import type { TerminalSigningRequestView } from '@/background/service/terminalSigning';
+import type { TerminalDisplayPayload } from '@/background/service/terminalSigning/displayPayloadStore';
 import {
   extractTitleFromActionData,
   inferTxTitleFromCalldata,
@@ -62,7 +63,22 @@ export type ParsedSigningState =
     }
   | {
       status: 'fallback';
+      /** What was asked to be signed, when it is known but could not be read. */
+      payload?: TerminalDisplayPayload;
     };
+
+/**
+ * The extension's history keeps some numbers of a transaction as decimals.
+ * The API is given hex for all of them, as the approval window does.
+ */
+function toQuantity(value?: string): string | undefined {
+  if (!value || value === '0x') return undefined;
+  try {
+    return `0x${BigInt(value).toString(16)}`;
+  } catch {
+    return value;
+  }
+}
 
 const MAX_CACHE = 50;
 const MAX_TITLE_CACHE = 200;
@@ -272,9 +288,9 @@ export function useResolvedActionTitles(
             chainId: req.chainId,
             from: display.tx.from,
             to: display.tx.to || '',
-            value: display.tx.value || '0x0',
+            value: toQuantity(display.tx.value) ?? '0x0',
             data: display.tx.data || '0x',
-            nonce: display.tx.nonce || '0x0',
+            nonce: toQuantity(display.tx.nonce) ?? '0x0',
             gas: '0x0',
           };
           const parseTxRes = await apiProvider
@@ -348,15 +364,20 @@ export function useParsedSigningAction(
     setState({ status: 'loading' });
 
     const run = async () => {
+      let payload: TerminalDisplayPayload | undefined;
+      const fallBack = () => {
+        if (active) setState({ status: 'fallback', payload });
+      };
       try {
         const display = await wallet.getTerminalSigningDisplayPayload(
           request.requestId
         );
         if (!active) return;
         if (!display) {
-          setState({ status: 'fallback' });
+          fallBack();
           return;
         }
+        payload = display;
 
         const chain = findChainByID(request.chainId) || getEthChain();
         const walletProvider = {
@@ -378,7 +399,7 @@ export function useParsedSigningAction(
           try {
             typedDataObj = JSON.parse(display.typedDataJson);
           } catch {
-            setState({ status: 'fallback' });
+            fallBack();
             return;
           }
           const { typedData: normalizedTypedData } = normalizeTypeData(
@@ -391,7 +412,11 @@ export function useParsedSigningAction(
             user_addr: request.accountRef,
             origin: request.origin,
           });
-          if (!active || !response) return;
+          if (!active) return;
+          if (!response) {
+            fallBack();
+            return;
+          }
 
           const multi = response.action?.type === 'multi_actions';
           const actionItems: TypeDataActionItem[] = multi
@@ -401,7 +426,7 @@ export function useParsedSigningAction(
             : [];
 
           if (actionItems.length === 0) {
-            setState({ status: 'fallback' });
+            fallBack();
             return;
           }
 
@@ -488,21 +513,22 @@ export function useParsedSigningAction(
         }
 
         if (display.kind === 'eth_sendTransaction') {
+          const gasPrice = toQuantity(display.tx.gasPrice);
+          const maxFeePerGas = toQuantity(display.tx.maxFeePerGas);
+          const maxPriorityFeePerGas = toQuantity(
+            display.tx.maxPriorityFeePerGas
+          );
           const baseTx = {
             chainId: request.chainId,
             from: display.tx.from,
             to: display.tx.to || '',
-            value: display.tx.value || '0x0',
+            value: toQuantity(display.tx.value) ?? '0x0',
             data: display.tx.data || '0x',
-            nonce: display.tx.nonce || '0x0',
-            gas: display.tx.gas || '',
-            ...(display.tx.gasPrice ? { gasPrice: display.tx.gasPrice } : {}),
-            ...(display.tx.maxFeePerGas
-              ? { maxFeePerGas: display.tx.maxFeePerGas }
-              : {}),
-            ...(display.tx.maxPriorityFeePerGas
-              ? { maxPriorityFeePerGas: display.tx.maxPriorityFeePerGas }
-              : {}),
+            nonce: toQuantity(display.tx.nonce) ?? '0x0',
+            gas: toQuantity(display.tx.gas) ?? '',
+            ...(gasPrice ? { gasPrice } : {}),
+            ...(maxFeePerGas ? { maxFeePerGas } : {}),
+            ...(maxPriorityFeePerGas ? { maxPriorityFeePerGas } : {}),
           };
           const prettyRaw = JSON.stringify(baseTx, null, 2);
           const isSettled = request.settledAt !== undefined;
@@ -529,7 +555,7 @@ export function useParsedSigningAction(
           ]);
           if (!active) return;
           if (!preExec && !parseTxRes) {
-            setState({ status: 'fallback' });
+            fallBack();
             return;
           }
 
@@ -577,7 +603,7 @@ export function useParsedSigningAction(
           setState(nextState);
         }
       } catch {
-        if (active) setState({ status: 'fallback' });
+        fallBack();
       }
     };
 

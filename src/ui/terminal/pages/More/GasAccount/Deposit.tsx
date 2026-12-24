@@ -34,6 +34,7 @@ import {
 } from '../../../components/TokenPicker';
 import { PickerPlaceholder } from './PickerPlaceholder';
 import { ValuePlaceholder } from '../../../components/ValuePlaceholder';
+import { AskHint } from '../../../feedback/AskHint';
 import { submitDeposit, quoteKey } from './transactions';
 
 export function Deposit({
@@ -299,6 +300,8 @@ export function Deposit({
         {error ? (
           <p role="alert" className="text-term-red-default">
             {error}
+            {/* An amount out of range says all there is to say. */}
+            {!validation.errorMessage && <AskHint question="gasQuoteFailed" />}
           </p>
         ) : (
           <p

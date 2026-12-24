@@ -1,14 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router';
+import { useHref, useLocation, useNavigate } from 'react-router';
 import type {
   TerminalDecideOptions,
   TerminalSigningRequestView as RequestView,
 } from '@/background/service/terminalSigning';
 import eventBus from '@/eventBus';
 import { useContactAlias } from '@/ui/state/contactBook';
+import { ReviewChat } from '@/ui/terminal/review/ReviewChat';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
+import { AskHint } from '../../../feedback/AskHint';
+import { resolveChainInfo } from './actions/ActionPrimitives';
+import { DETAILS_KEY } from './actions/labels';
 import { SigningPolicyNotice } from './SigningPolicyNotice';
 import {
   classifyStatus,
@@ -18,7 +22,10 @@ import {
 } from './RequestDisplay';
 import type { FilterTab } from './RequestDisplay';
 import { ParsedActionPanel } from './actions/ParsedActionPanel';
-import { useResolvedActionTitles } from './actions/useParsedSigningAction';
+import {
+  useParsedSigningAction,
+  useResolvedActionTitles,
+} from './actions/useParsedSigningAction';
 import {
   describeHardwareDevice,
   HardwareSigningModal,
@@ -32,7 +39,24 @@ import {
 const key = 'page.terminal.security.signaturesPage';
 const card =
   'min-w-0 rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large';
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 20;
+const ERROR_QUESTIONS = {
+  handoffFailed: 'handoffExpired',
+  loadFailed: 'signaturesNotLoaded',
+  decisionFailed: 'decisionUnknown',
+} as const;
+
+/**
+ * A transaction that was turned down before it was signed never went on
+ * chain, so there is nothing to review. One whose result is not known, or
+ * that was blocked, can still be opened: its page says why.
+ */
+function isClosedUnsigned({ signingKind, status }: RequestView): boolean {
+  return (
+    signingKind === 'eth_sendTransaction' &&
+    (status === 'cancelled' || status === 'rejected' || status === 'expired')
+  );
+}
 
 function formatModuleName(slug: string): string {
   return slug
@@ -134,7 +158,6 @@ const Review = ({
   busy,
   anotherSigning,
   pendingDecision,
-  onBack,
   onDecision,
   onCancelSigning,
 }: {
@@ -142,7 +165,6 @@ const Review = ({
   busy: boolean;
   anotherSigning: boolean;
   pendingDecision?: 'confirm' | 'reject';
-  onBack: () => void;
   onDecision: (
     decision: 'confirm' | 'reject',
     options?: TerminalDecideOptions
@@ -150,6 +172,8 @@ const Review = ({
   onCancelSigning: () => void;
 }) => {
   const { t } = useTranslation();
+  // Read once, for the details on the left and the review on the right.
+  const parsed = useParsedSigningAction(request);
   const resolvedTitles = useResolvedActionTitles([request]);
   const displayTitle =
     request.actionLabel ??
@@ -193,6 +217,13 @@ const Review = ({
           request.status === 'uncertain')));
   const gasState = useTerminalGasState(request, showGasSelector);
 
+  // A text is signed for no chain in particular.
+  const chainName =
+    request.signingKind === 'personal_sign'
+      ? undefined
+      : resolveChainInfo(request.chainId)?.name ??
+        `${t(`${key}.chain`)} ${request.chainId}`;
+
   const submitDecision = (decision: 'confirm' | 'reject') => {
     if (decision === 'confirm' && gasState.valid) gasState.rememberLevel();
     if (decision === 'confirm' && isLiveHardware) {
@@ -221,8 +252,8 @@ const Review = ({
   };
 
   return (
-    <div className="flex flex-col gap-20 text-term-body-14 text-term-text-body">
-      <header className="flex flex-wrap items-center justify-between gap-12">
+    <div className="flex min-h-0 flex-1 flex-col gap-20 text-term-body-14 text-term-text-body">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-12">
         <div className="flex min-w-0 items-center gap-12">
           <KindIcon kind={request.signingKind} />
           <div className="min-w-0">
@@ -230,8 +261,8 @@ const Review = ({
               {displayTitle}
             </h2>
             <p className="text-term-caption-1 font-normal text-term-text-foot">
-              {formatHost(request.origin, request.scope)} · {t(`${key}.chain`)}{' '}
-              {request.chainId} ·{' '}
+              {formatHost(request.origin, request.scope)} ·{' '}
+              {chainName && `${chainName} · `}
               <AccountDisplayName
                 address={request.accountRef}
                 signerKind={request.signerKind}
@@ -241,25 +272,19 @@ const Review = ({
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={onBack}
-          className="cursor-pointer rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-12 py-6 text-term-body-14 font-medium text-term-text-body hover:text-term-title-1 disabled:opacity-50"
-        >
-          ‹ {t(`${key}.backToList`)}
-        </button>
       </header>
 
-      <div className="grid grid-cols-12 items-start gap-20 sm:grid-cols-1">
+      {/* Two columns as high as the window leaves room for. Each scrolls
+          inside itself, so the buttons stay in view. */}
+      <div className="grid min-h-0 flex-1 grid-cols-12 grid-rows-[minmax(0,1fr)] gap-20 sm:flex-none sm:grid-cols-1 sm:grid-rows-none">
         <article
           className={cn(
             card,
-            'col-span-4 flex flex-col overflow-hidden wrap-anywhere sm:col-span-1'
+            'col-span-4 flex min-h-0 flex-col overflow-hidden wrap-anywhere sm:col-span-1'
           )}
         >
-          <div className="flex flex-col gap-12 p-16">
-            <div className="flex items-center justify-center rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-12">
+          <div className="flex min-h-0 flex-1 flex-col gap-12 overflow-y-auto p-16">
+            <div className="flex shrink-0 items-center justify-center rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-12">
               <span className="truncate text-term-body-16 font-bold text-term-title-1">
                 {request.scope === 'internal'
                   ? formatHost(request.origin, request.scope)
@@ -267,11 +292,12 @@ const Review = ({
               </span>
             </div>
 
-            <ParsedActionPanel request={request} />
+            <ParsedActionPanel request={request} parsed={parsed} />
             <SigningPolicyNotice request={request} />
           </div>
 
-          <footer className="flex flex-col gap-12 border-t border-solid border-term-line bg-term-card-bg-large p-16">
+          {/* With the gas options open it can outgrow a low window. */}
+          <footer className="flex max-h-[75%] shrink-0 flex-col gap-12 overflow-y-auto border-t border-solid border-term-line bg-term-card-bg-large p-16 sm:max-h-none">
             {showGasSelector && (
               <TerminalGasSelector
                 key={request.requestId}
@@ -436,7 +462,7 @@ const Review = ({
         <aside
           className={cn(
             card,
-            'col-span-8 flex min-h-[520px] flex-col p-16 sm:col-span-1 sm:min-h-[240px]'
+            'col-span-8 flex min-h-0 flex-col p-16 sm:col-span-1 sm:h-[600px]'
           )}
         >
           <header className="flex items-center gap-8 border-b border-solid border-term-line pb-12">
@@ -455,11 +481,7 @@ const Review = ({
               {t(`${key}.ai`)}
             </h3>
           </header>
-          <div className="flex flex-1 items-center justify-center p-24 text-center text-term-caption-1 text-term-text-foot">
-            {request.aiReview.status === 'ready' && request.aiReview.summary
-              ? request.aiReview.summary
-              : t(`${key}.aiPlaceholder`)}
-          </div>
+          <ReviewChat request={request} parsed={parsed} />
         </aside>
       </div>
     </div>
@@ -486,6 +508,18 @@ const RequestBrowser = ({ search }: { search: string }) => {
     'confirm' | 'reject'
   >();
   const [refresh, setRefresh] = useState(0);
+  // A request opens in a tab of its own, which carries only its ID: never a
+  // handoff token, and nothing a decision could be read from.
+  const listHref = useHref({ search: '' });
+  const [openedId, setOpenedId] = useState<string>();
+  const openRequest = (requestId: string) => {
+    setOpenedId(requestId);
+    window.open(
+      `${listHref}?requestId=${encodeURIComponent(requestId)}`,
+      '_blank',
+      'noopener'
+    );
+  };
   const cancelledRequestIdRef = useRef<string>();
 
   useEffect(() => {
@@ -645,6 +679,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
           role="status"
         >
           {t(`${key}.${error}`)}
+          <AskHint question={ERROR_QUESTIONS[error]} />
           <button
             type="button"
             className="ml-12 cursor-pointer text-term-blue-default"
@@ -682,10 +717,11 @@ const RequestBrowser = ({ search }: { search: string }) => {
 
   if (selectedId !== null) {
     return (
-      <div className="flex flex-col gap-12">
+      <div className="flex min-h-0 flex-1 flex-col gap-12">
         {error && (
           <p role="alert" className="text-term-body-14 text-term-red-default">
             {t(`${key}.${error}`)}
+            <AskHint question={ERROR_QUESTIONS[error]} />
           </p>
         )}
         {selected ? (
@@ -700,11 +736,6 @@ const RequestBrowser = ({ search }: { search: string }) => {
               )
             )}
             pendingDecision={pendingDecision}
-            onBack={() => {
-              setSelectedId(null);
-              setError(undefined);
-              if (search) navigate({ search: '' }, { replace: true });
-            }}
             onDecision={decide}
             onCancelSigning={() => void cancelSigning()}
           />
@@ -804,11 +835,15 @@ const RequestBrowser = ({ search }: { search: string }) => {
             <button
               key={request.requestId}
               type="button"
-              onClick={() => {
-                setSelectedId(request.requestId);
-                setError(undefined);
-              }}
-              className="grid w-full cursor-pointer grid-cols-[minmax(0,2.2fr)_minmax(0,1.5fr)_minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-12 border-t border-solid border-term-line px-16 py-12 text-left transition-colors hover:bg-term-card-bg-small sm:grid-cols-1"
+              aria-pressed={request.requestId === openedId}
+              disabled={isClosedUnsigned(request)}
+              title={
+                isClosedUnsigned(request)
+                  ? t(`${DETAILS_KEY}.cancelledTx`)
+                  : undefined
+              }
+              onClick={() => openRequest(request.requestId)}
+              className="grid w-full cursor-pointer grid-cols-[minmax(0,2.2fr)_minmax(0,1.5fr)_minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-12 border-t border-solid border-term-line px-16 py-12 text-left transition-colors enabled:hover:bg-term-card-bg-small disabled:cursor-default aria-pressed:bg-term-card-bg-small sm:grid-cols-1"
             >
               <div className="flex min-w-0 items-center gap-12">
                 <KindIcon kind={request.signingKind} />
@@ -844,9 +879,11 @@ const RequestBrowser = ({ search }: { search: string }) => {
                 <span title={new Date(request.createdAt).toISOString()}>
                   {formatRelativeTime(request.createdAt, t)}
                 </span>
-                <span aria-hidden="true" className="text-term-text-sec">
-                  ›
-                </span>
+                {!isClosedUnsigned(request) && (
+                  <span aria-hidden="true" className="text-term-text-sec">
+                    ›
+                  </span>
+                )}
               </div>
             </button>
           ))}

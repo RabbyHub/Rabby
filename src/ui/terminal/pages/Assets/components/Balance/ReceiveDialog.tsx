@@ -6,6 +6,7 @@ import { KEYRING_CLASS } from '@/constant';
 import type { Chain } from '@/types/chain';
 import { useWallet } from '@/ui/utils';
 import { findChain, waitForLocalMainnetList } from '@/utils/chain';
+import { AskHint } from '../../../../feedback/AskHint';
 
 const CautionTriangleIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
@@ -183,6 +184,7 @@ export const ReceiveDialog = ({
                   </p>
                   <p className="m-0 text-term-caption-2 text-term-text-body">
                     {t('page.receive.watchModeAlert2')}
+                    <AskHint question="watchReceive" />
                   </p>
                 </div>
               </div>
@@ -209,7 +211,10 @@ export const ReceiveDialog = ({
               {isWatch ? (
                 <div className="flex items-start gap-8 rounded-term-element border border-solid border-term-orange-disable bg-term-orange-bg-1 px-12 py-10 text-term-caption-2 text-term-orange-default">
                   <CautionTriangleIcon className="mt-2 h-16 w-16 shrink-0" />
-                  <span>{t('page.terminal.assets.receiveWatchBanner')}</span>
+                  <span>
+                    {t('page.terminal.assets.receiveWatchBanner')}
+                    <AskHint question="watchReceive" />
+                  </span>
                 </div>
               ) : null}
 
@@ -217,7 +222,10 @@ export const ReceiveDialog = ({
                 <div className="flex flex-col gap-8 rounded-term-element border border-solid border-term-orange-disable bg-term-orange-bg-1 px-12 py-10">
                   <div className="flex items-start gap-8 text-term-caption-2 font-medium text-term-orange-default">
                     <CautionTriangleIcon className="mt-2 h-16 w-16 shrink-0" />
-                    <span>{t('page.terminal.assets.receiveSafeWarning')}</span>
+                    <span>
+                      {t('page.terminal.assets.receiveSafeWarning')}
+                      <AskHint question="safeReceive" />
+                    </span>
                   </div>
                   {safeChainsLoading ? (
                     <div className="h-24 rounded-[6px] bg-gradient-to-r from-[rgba(232,235,248,0.05)] to-[rgba(232,235,248,0.01)] motion-safe:animate-pulse" />

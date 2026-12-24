@@ -6,6 +6,7 @@ import { useCurrency } from '@/ui/hooks/useCurrency';
 import { useCurrencyOptions } from '@/ui/hooks/useCurrencyOptions';
 import { useCurrencyStore } from '@/ui/state/currency';
 import { ValuePlaceholder } from '../../../components/ValuePlaceholder';
+import { asking } from '../../../feedback/asking';
 import { RcIconSearchCC } from 'ui/assets/terminal';
 import {
   SettingsCard,
@@ -58,7 +59,7 @@ export default function Currency() {
       await useCurrencyStore.persist.flush();
     } catch {
       // The store restores its background snapshot on a failed write.
-      message.error(t('global.failed'));
+      message.error(asking('settingNotSaved', t('global.failed')));
     } finally {
       setSaving(false);
     }

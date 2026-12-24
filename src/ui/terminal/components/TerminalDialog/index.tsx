@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RcIconCloseCC } from 'ui/assets/terminal';
 import { cn } from '@/ui/utils/cn';
+import { AskingContext } from '../../feedback/AskingContext';
 import styles from './TerminalDialog.module.css';
 
 type Close = (afterClose?: () => void) => void;
@@ -93,7 +94,9 @@ export function TerminalDialog({
             <RcIconCloseCC className="h-18 w-18" />
           </button>
         </header>
-        {typeof children === 'function' ? children(close) : children}
+        <AskingContext.Provider value={false}>
+          {typeof children === 'function' ? children(close) : children}
+        </AskingContext.Provider>
       </div>
     </dialog>
   );

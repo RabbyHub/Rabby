@@ -5,6 +5,7 @@ import type { TxHistoryItemRow } from '@/db/schema/history';
 import { cn } from '@/ui/utils/cn';
 import { NetworkDialog } from '../../components/NetworkDialog';
 import { MORE_PATH } from '../../routes';
+import { useSpot } from '../../support/spot';
 import { ActivityCard } from './components/Activity/ActivityCard';
 import { PendingTxsDialog } from './components/Activity/PendingTxsDialog';
 import { BalanceCard } from './components/Balance/BalanceCard';
@@ -68,6 +69,11 @@ const AssetsPage = () => {
     setPendingOpen(false);
     setSelectedTx(null);
   }, [ctrl.unlocked, ctrl.sessionKey]);
+
+  // An answer in the conversation with the team can lead to these dialogs.
+  const hasAccount = Boolean(ctrl.unlocked && ctrl.account);
+  useSpot('assets#pending', handleOpenPending, hasAccount);
+  useSpot('assets#receive', handleOpenReceive, hasAccount);
 
   // Strict session gate: never render cached assets or keep modals open while locked/unbooted.
   if (!ctrl.unlocked) {

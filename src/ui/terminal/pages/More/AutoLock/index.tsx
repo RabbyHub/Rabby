@@ -4,6 +4,7 @@ import { message } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useAutoLockOptions } from '@/ui/hooks/useAutoLockOptions';
 import { preferenceActions, usePreferenceStore } from '@/ui/state/preference';
+import { asking } from '../../../feedback/asking';
 import {
   SettingsCard,
   SettingsGrid,
@@ -39,7 +40,7 @@ function LockOptions() {
       await preferenceActions.setAutoLockTime(time);
     } catch {
       preferenceActions.setField({ autoLockTime: value });
-      message.error(t('global.failed'));
+      message.error(asking('settingNotSaved', t('global.failed')));
       refresh();
     } finally {
       setSaving(false);

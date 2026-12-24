@@ -1,5 +1,6 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   MemoryRouter,
   Route,
@@ -45,6 +46,8 @@ jest.mock('@zxing/browser', () => ({
 }));
 jest.mock('ui/assets/terminal', () => ({
   RcIconCloseCC: () => null,
+  RcIconChatCC: () => null,
+  RcIconSendCC: () => null,
   RcIconExternalCC: () => null,
   RcIconSignatureCC: () => null,
   RcIconSignatureHistoryCC: () => null,
@@ -188,12 +191,14 @@ function LocationProbe() {
 async function openPage(search = '') {
   await act(async () => {
     root.render(
-      <MemoryRouter initialEntries={[path + search]}>
-        <LocationProbe />
-        <Routes>
-          <Route path={path} element={<SignaturesPage />} />
-        </Routes>
-      </MemoryRouter>
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={[path + search]}>
+          <LocationProbe />
+          <Routes>
+            <Route path={path} element={<SignaturesPage />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
     );
   });
 }
@@ -474,7 +479,7 @@ test('shows later Supply above its Permit even within the same relative hour', a
   });
 });
 
-test('filters grouped status counts, paginates and returns to the selected list page', async () => {
+test('filters grouped status counts, paginates and opens a request in a new tab', async () => {
   const statuses: RequestView['status'][] = [
     'signed',
     'cancelled',
@@ -488,9 +493,15 @@ test('filters grouped status counts, paginates and returns to the selected list 
     'awaitingApproval',
     'signing',
     'transferring',
+    ...Array<RequestView['status']>(10).fill('signed'),
   ];
+  const olderSigned = Array.from({ length: 10 }, (_, i) => 13 + i);
   mockWallet.getTerminalSigningRequests.mockResolvedValue(
-    statuses.map((status, i) => request(i + 1, status))
+    statuses.map((status, i) => ({
+      ...request(i + 1, status),
+      // A transaction turned down unsigned leaves nothing to open.
+      ...(i === 1 ? { signingKind: 'eth_sendTransaction' } : {}),
+    }))
   );
   await openPage();
   const tabs = () =>
@@ -498,9 +509,9 @@ test('filters grouped status counts, paginates and returns to the selected list 
   expect(
     tabs().map((tab) => Array.from(tab.children, (el) => el.textContent))
   ).toEqual([
-    ['All', '12'],
+    ['All', '22'],
     ['Awaiting signature', '4'],
-    ['Signed', '3'],
+    ['Signed', '13'],
     ['Cancelled', '5'],
   ]);
   expect(tabs()[0].getAttribute('aria-selected')).toBe('true');
@@ -508,32 +519,36 @@ test('filters grouped status counts, paginates and returns to the selected list 
     rows()
       .map((el) => el.textContent?.match(/Request #(\d+)/)?.[1])
       .map(Number);
-  expect(rowIds()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  expect(rowIds()).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+  expect(
+    rows().flatMap((row, i) => (row.disabled ? rowIds()[i] : []))
+  ).toEqual([2]);
   expect(button('Previous page').disabled).toBe(true);
   await click(button('Next page'));
   expect(container.textContent).toContain('2 / 2');
-  expect(rowIds()).toEqual([11, 12]);
+  expect(rowIds()).toEqual([21, 22]);
   expect(button('Next page').disabled).toBe(true);
+  const open = jest.spyOn(window, 'open').mockReturnValue(null);
   await click(rows()[0]);
-  expect(container.querySelector('h2')?.textContent).toBe('Request #11');
-  expect(container.querySelector('article')?.textContent).toContain(
-    'Sign message 11'
-  );
-  expectNoDecision();
-  await click(button('‹ Back to Signature Requests'));
+  // A request opens in a tab of its own, by its ID alone.
+  expect(open.mock.calls).toEqual([
+    [path + '?requestId=req-21', '_blank', 'noopener'],
+  ]);
+  open.mockRestore();
   expect(container.querySelector('article')).toBeNull();
-  expect(rowIds()).toEqual([11, 12]);
+  expect(rows()[0].getAttribute('aria-pressed')).toBe('true');
+  expect(rowIds()).toEqual([21, 22]);
   await click(button('Previous page'));
   expect(container.textContent).toContain('1 / 2');
   await click(tabs()[1]);
   expect(rowIds()).toEqual([9, 10, 11, 12]);
   await click(tabs()[2]);
-  expect(rowIds()).toEqual([1, 3, 6]);
+  expect(rowIds()).toEqual([1, 3, 6, ...olderSigned]);
   await click(tabs()[3]);
   expect(rowIds()).toEqual([2, 4, 5, 7, 8]);
   expect(tabs()[3].getAttribute('aria-selected')).toBe('true');
   await click(tabs()[0]);
-  expect(rows()).toHaveLength(10);
+  expect(rows()).toHaveLength(20);
 });
 
 test.each(['confirm', 'reject'] as const)(
@@ -556,7 +571,7 @@ test.each(['confirm', 'reject'] as const)(
     );
     expect(article.classList.contains('col-span-4')).toBe(true);
     expect(aside.classList.contains('col-span-8')).toBe(true);
-    expect(aside.textContent).toContain('AI Security Review');
+    expect(aside.textContent).toContain('Security review');
     expect(article.textContent).toContain(
       'Simulation only. Confirming will not create a signature.'
     );
@@ -609,9 +624,6 @@ test.each(['confirm', 'reject'] as const)(
         'Simulation complete. No signature was created.'
       );
     expectNoDecision();
-    await click(button('‹ Back to Signature Requests'));
-    expectLocation('');
-    expect(rows()).toHaveLength(1);
     expect(mockWallet.claimTerminalSigningHandoff.mock.calls).toEqual([
       ['tok-1'],
     ]);
@@ -905,7 +917,9 @@ test.each([
       expect(button('Confirm').disabled).toBe(true);
       await click(tab('gasAccount'));
       await click(
-        container.querySelector<HTMLButtonElement>('button[aria-expanded]')!
+        container.querySelector<HTMLButtonElement>(
+          '[data-testid="terminal-gas-selector"] button[aria-expanded]'
+        )!
       );
       await click(
         Array.from(container.querySelectorAll('button')).find(

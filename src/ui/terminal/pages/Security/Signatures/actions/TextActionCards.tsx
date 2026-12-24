@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react';
+import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
 import type {
   ActionRequireData,
   ContractCallRequireData,
@@ -17,12 +19,14 @@ import {
   ChainRow,
   ProtocolSubCard,
 } from './ActionPrimitives';
+import { DETAILS_KEY } from './labels';
+import { parseSignInMessage } from './signInMessage';
+import type { SignInMessage } from './signInMessage';
 
 export interface TextActionCardsProps {
   data: ParsedTextActionData | null;
   requireData: ActionRequireData | null;
   message: string;
-  chainId: number;
 }
 
 function decodeHexMessage(
@@ -59,8 +63,8 @@ const ProtocolSiteActionCard: React.FC<{
   title: string;
   action: VerifyAddressAction | CreateKeyAction;
   message: string;
-  chainId: number;
-}> = ({ title, action, message, chainId }) => {
+}> = ({ title, action, message }) => {
+  const { t } = useTranslation();
   const hasProtocol = Boolean(action.protocol?.name);
   const origins = action.allow_origins?.filter(Boolean) || [];
 
@@ -81,7 +85,9 @@ const ProtocolSiteActionCard: React.FC<{
               <span className="truncate">{action.protocol?.name}</span>
             </span>
           ) : (
-            <span className="text-term-text-foot">Unknown</span>
+            <span className="text-term-text-foot">
+              {t('page.activities.signedTx.common.unknown')}
+            </span>
           )
         }
       />
@@ -116,8 +122,6 @@ const ProtocolSiteActionCard: React.FC<{
           }
         />
       )}
-
-      <ChainRow chainId={chainId} />
     </ActionCard>
   );
 };
@@ -126,15 +130,18 @@ const CommonTextActionCard: React.FC<{
   common: NonNullable<ParsedTextActionData['common']>;
   requireData: ActionRequireData | null;
   message: string;
-  chainId: number;
-}> = ({ common, requireData, message, chainId }) => {
+}> = ({ common, requireData, message }) => {
+  const { t } = useTranslation();
   const req =
     requireData && typeof requireData === 'object'
       ? (requireData as Partial<ContractRequireData & ContractCallRequireData>)
       : null;
 
   return (
-    <ActionCard title={common.title || 'Sign Text'} rawContent={message}>
+    <ActionCard
+      title={common.title || t('page.signText.title')}
+      rawContent={message}
+    >
       {req?.id && (
         <ActionRow
           label="Interact Contract"
@@ -165,31 +172,93 @@ const CommonTextActionCard: React.FC<{
       )}
 
       {common.is_asset_changed && (
-        <ActionRow
-          label="Asset Impact"
-          value={
-            <span className="text-term-orange-default">May affect assets</span>
-          }
-        />
+        <p className="m-0 text-term-caption-2 text-term-orange-default">
+          {t('page.signTx.common.descTipWarningAssets')}
+        </p>
       )}
 
       {common.is_involving_privacy && (
+        <p className="m-0 text-term-caption-2 text-term-orange-default">
+          {t('page.signTx.common.descTipWarningPrivacy')}
+        </p>
+      )}
+    </ActionCard>
+  );
+};
+
+const SignInTime: React.FC<{ value: string }> = ({ value }) => {
+  const time = dayjs(value);
+  return (
+    <span title={value}>
+      {time.isValid() ? time.format('YYYY-MM-DD HH:mm:ss') : value}
+    </span>
+  );
+};
+
+/** A "Sign-In with Ethereum" text, field by field. */
+const SignInCard: React.FC<{ fields: SignInMessage; text: string }> = ({
+  fields,
+  text,
+}) => {
+  const { t } = useTranslation();
+  const plain = (value: string) => <span className="break-all">{value}</span>;
+  return (
+    <ActionCard title={t(`${DETAILS_KEY}.signIn`)} rawContent={text}>
+      <ActionRow label="Site" value={plain(fields.domain)} />
+      <ActionRow
+        label="Address"
+        value={<AddressChip address={fields.address} />}
+      />
+      {fields.statement && (
+        <div className="flex flex-col gap-4 text-term-body-14">
+          <span className="text-term-text-foot">
+            {t(`${DETAILS_KEY}.statement`)}
+          </span>
+          <p className="m-0 break-words text-term-title-1">
+            {fields.statement}
+          </p>
+        </div>
+      )}
+      <ChainRow chainId={fields.chainId} />
+      <ActionRow label="URI" value={plain(fields.uri)} />
+      <ActionRow label="Version" value={plain(fields.version)} />
+      <ActionRow label="Nonce" value={plain(fields.nonce)} />
+      <ActionRow
+        label="Issued at"
+        value={<SignInTime value={fields.issuedAt} />}
+      />
+      {fields.expirationTime && (
         <ActionRow
-          label="Privacy"
-          value={
-            <span className="text-term-orange-default">
-              Involves privacy data
-            </span>
-          }
+          label="Expires at"
+          value={<SignInTime value={fields.expirationTime} />}
         />
       )}
-
-      <ChainRow chainId={chainId} />
+      {fields.notBefore && (
+        <ActionRow
+          label="Valid from"
+          value={<SignInTime value={fields.notBefore} />}
+        />
+      )}
+      {fields.requestId && (
+        <ActionRow label="Request ID" value={plain(fields.requestId)} />
+      )}
+      {fields.resources.length > 0 && (
+        <ActionRow
+          className="items-start"
+          label="Resources"
+          value={fields.resources.map((resource, index) => (
+            <div key={index} className="break-all">
+              {resource}
+            </div>
+          ))}
+        />
+      )}
     </ActionCard>
   );
 };
 
 const SignMessageCard: React.FC<{ message: string }> = ({ message }) => {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const [showRawHex, setShowRawHex] = useState(false);
 
@@ -197,7 +266,8 @@ const SignMessageCard: React.FC<{ message: string }> = ({ message }) => {
     message,
   ]);
   const hasDecodedPreview = isHex && decoded !== null;
-  const displayText = hasDecodedPreview ? decoded : message;
+  const displayText = decoded ?? message;
+  const signIn = useMemo(() => parseSignInMessage(displayText), [displayText]);
 
   const handleCopy = () => {
     void navigator.clipboard?.writeText(displayText);
@@ -205,12 +275,14 @@ const SignMessageCard: React.FC<{ message: string }> = ({ message }) => {
     window.setTimeout(() => setCopied(false), 1200);
   };
 
+  if (signIn) return <SignInCard fields={signIn} text={displayText} />;
+
   return (
     <section className="flex flex-col gap-12 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-12">
       <header className="flex items-center justify-between gap-8 border-b border-solid border-term-line pb-10">
         <div className="flex min-w-0 items-center gap-8">
           <h3 className="truncate text-term-body-16 font-bold text-term-title-1">
-            Sign Message
+            {t(`${DETAILS_KEY}.signMessage`)}
           </h3>
           {hasDecodedPreview && (
             <span className="shrink-0 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-6 py-2 text-term-tag-label font-medium text-term-text-foot">
@@ -225,7 +297,9 @@ const SignMessageCard: React.FC<{ message: string }> = ({ message }) => {
               onClick={() => setShowRawHex((v) => !v)}
               className="cursor-pointer text-term-caption-1 font-medium text-term-text-foot hover:text-term-title-1"
             >
-              {showRawHex ? 'Hide Raw' : 'View Raw ›'}
+              {showRawHex
+                ? t(`${DETAILS_KEY}.hideRaw`)
+                : `${t('page.signTx.viewRaw')} ›`}
             </button>
           )}
           <button
@@ -233,7 +307,7 @@ const SignMessageCard: React.FC<{ message: string }> = ({ message }) => {
             onClick={handleCopy}
             className="cursor-pointer rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-8 py-4 text-term-caption-1 font-medium text-term-title-1 hover:border-term-brand-default"
           >
-            {copied ? 'Copied' : 'Copy'}
+            {copied ? t('global.copied') : t(`${DETAILS_KEY}.copy`)}
           </button>
         </div>
       </header>
@@ -244,7 +318,7 @@ const SignMessageCard: React.FC<{ message: string }> = ({ message }) => {
           isHex && !hasDecodedPreview ? 'font-mono break-all' : 'break-words'
         )}
       >
-        {displayText || '(Empty message)'}
+        {displayText || t(`${DETAILS_KEY}.emptyMessage`)}
       </pre>
 
       {hasDecodedPreview && showRawHex && (
@@ -260,25 +334,23 @@ export const TextActionCards: React.FC<TextActionCardsProps> = ({
   data,
   requireData,
   message,
-  chainId,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-12">
       {data?.verifyAddress && (
         <ProtocolSiteActionCard
-          title="Verify Address"
+          title={t('page.signTypedData.verifyAddress.title')}
           action={data.verifyAddress}
           message={message}
-          chainId={chainId}
         />
       )}
 
       {data?.createKey && (
         <ProtocolSiteActionCard
-          title="Create Key"
+          title={t('page.signTypedData.createKey.title')}
           action={data.createKey}
           message={message}
-          chainId={chainId}
         />
       )}
 
@@ -287,7 +359,6 @@ export const TextActionCards: React.FC<TextActionCardsProps> = ({
           common={data.common}
           requireData={requireData}
           message={message}
-          chainId={chainId}
         />
       )}
 

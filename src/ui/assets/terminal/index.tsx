@@ -22,6 +22,11 @@ export { ReactComponent as RcIconCloseCC } from './close-cc.svg';
 export { ReactComponent as RcIconExternalCC } from './external-cc.svg';
 export { ReactComponent as RcIconChevronRightCC } from './chevron-right-cc.svg';
 export { ReactComponent as RcIconCheckCC } from './check-cc.svg';
+export { ReactComponent as RcIconChatCC } from './chat-cc.svg';
+export { ReactComponent as RcIconSendCC } from './send-cc.svg';
+export { ReactComponent as RcIconSoundOnCC } from './sound-on-cc.svg';
+export { ReactComponent as RcIconSoundOffCC } from './sound-off-cc.svg';
+export { ReactComponent as RcIconHistoryCC } from './history-cc.svg';
 
 export { ReactComponent as RcIconSwapCC } from './swap-cc.svg';
 export { ReactComponent as RcIconBridgeCC } from './bridge-cc.svg';

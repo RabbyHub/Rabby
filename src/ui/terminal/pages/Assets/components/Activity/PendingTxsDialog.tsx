@@ -1,17 +1,14 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RcIconCloseCC } from 'ui/assets/terminal';
-import type {
-  TransactionGroup,
-  TransactionHistoryItem,
-} from '@/background/service/transactionHistory';
+import type { TransactionGroup } from '@/background/service/transactionHistory';
 import { resolvePopupTxTitle } from '@/background/service/terminalSigning/txTitle';
 import { useContactBookStore } from '@/ui/state/contactBook';
 import { openInTab } from '@/ui/utils';
 import { ellipsis } from '@/ui/utils/address';
-import { formatTokenAmount } from '@/ui/utils/number';
 import { getTxScanLink } from '@/utils';
 import { findChainByID } from '@/utils/chain';
+import { formatPendingValue, pickLatestTx } from './pendingTx';
 
 const ClockIcon = () => (
   <svg viewBox="0 0 20 20" fill="none" className="h-18 w-18" aria-hidden="true">
@@ -37,69 +34,6 @@ const ExternalLinkIcon = () => (
     />
   </svg>
 );
-
-const pickLatestTx = (
-  group: TransactionGroup
-): TransactionHistoryItem | undefined => {
-  if (!group.txs?.length) return undefined;
-  return group.txs.reduce((latest, current) =>
-    (current.createdAt || 0) >= (latest.createdAt || 0) ? current : latest
-  );
-};
-
-const formatPendingValue = (
-  tx: TransactionHistoryItem,
-  group: TransactionGroup,
-  nativeSymbol?: string
-): string => {
-  const actionData = ((tx.action?.actionData ?? group.action?.actionData) ||
-    undefined) as Record<string, any> | undefined;
-
-  const tokenCandidate =
-    actionData?.send?.token ||
-    actionData?.swap?.payToken ||
-    actionData?.multiSwap?.payTokenList?.[0] ||
-    actionData?.crossToken?.payToken ||
-    actionData?.crossSwapToken?.payToken ||
-    actionData?.wrapToken?.payToken ||
-    actionData?.unWrapToken?.payToken ||
-    actionData?.approveToken?.token;
-
-  if (tokenCandidate?.symbol) {
-    const amount = Number(tokenCandidate.amount ?? 0);
-    if (Number.isFinite(amount) && amount > 0) {
-      return `${formatTokenAmount(amount)} ${tokenCandidate.symbol}`;
-    }
-    return String(tokenCandidate.symbol);
-  }
-
-  const explain = tx.explain ?? group.explain;
-  const sendToken = explain?.balance_change?.send_token_list?.[0];
-  if (sendToken?.symbol && Number(sendToken.amount) > 0) {
-    return `${formatTokenAmount(Number(sendToken.amount))} ${sendToken.symbol}`;
-  }
-  const recvToken = explain?.balance_change?.receive_token_list?.[0];
-  if (recvToken?.symbol && Number(recvToken.amount) > 0) {
-    return `${formatTokenAmount(Number(recvToken.amount))} ${recvToken.symbol}`;
-  }
-
-  const rawValue = tx.rawTx?.value;
-  if (rawValue && rawValue !== '0x' && rawValue !== '0x0' && rawValue !== '0') {
-    try {
-      const wei = BigInt(rawValue);
-      if (wei > 0n) {
-        const amount = Number(wei) / 1e18;
-        if (Number.isFinite(amount) && amount > 0) {
-          return `${formatTokenAmount(amount)} ${nativeSymbol || 'ETH'}`;
-        }
-      }
-    } catch {
-      // Ignore malformed rawTx.value.
-    }
-  }
-
-  return '';
-};
 
 export const PendingTxsDialog = ({
   address,

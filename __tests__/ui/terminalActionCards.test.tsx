@@ -16,19 +16,15 @@ import {
   TypedDataActionCards,
   TypedDataActionItem,
 } from '@/ui/terminal/pages/Security/Signatures/actions/TypedDataActionCards';
-import { useParsedSigningAction } from '@/ui/terminal/pages/Security/Signatures/actions/useParsedSigningAction';
 
-jest.mock(
-  '@/ui/terminal/pages/Security/Signatures/actions/useParsedSigningAction',
-  () => ({
-    useParsedSigningAction: jest.fn(),
-  })
-);
 jest.mock('@/i18n', () => {
   const messages = jest.requireActual('../../_raw/locales/en/messages.json');
   return {
-    t: (key: string) =>
-      key.split('.').reduce((obj, part) => obj[part], messages),
+    t: (key: string, values: Record<string, unknown> = {}) =>
+      key
+        .split('.')
+        .reduce((obj, part) => obj[part], messages)
+        .replace(/{{(\w+)}}/g, (_: string, name: string) => values[name]),
   };
 });
 jest.mock('react-i18next', () => {
@@ -37,9 +33,14 @@ jest.mock('react-i18next', () => {
 });
 jest.mock('@/utils/chain', () => ({
   findChainByID: (id: number) =>
-    id === 1 ? { name: 'Ethereum', serverId: 'eth' } : undefined,
+    id === 1
+      ? { name: 'Ethereum', serverId: 'eth', nativeTokenSymbol: 'ETH' }
+      : undefined,
   findChainByServerID: (id: string) =>
     id === 'base' ? { name: 'Base', serverId: id } : undefined,
+}));
+jest.mock('@/ui/state/walletStatus', () => ({
+  useWalletStatusStore: () => true,
 }));
 jest.mock('@/ui/utils/token', () => ({
   getTokenSymbol: (token: { symbol: string }) => token.symbol,
@@ -128,7 +129,7 @@ const site = {
 };
 const multisig = { contract: { eth: { multisig: { name: 'Treasury' } } } };
 const safe = { multisig_id: spender, desc: 'Treasury update' };
-const safeRows = { 'Safe wallet': shortSpender, Description: safe.desc };
+const safeRows = { 'Safe{Wallet}': shortSpender, Description: safe.desc };
 const rawJson = JSON.stringify({
   primaryType: 'SafeTx',
   domain: { verifyingContract: spender },
@@ -139,8 +140,8 @@ const bridge = {
   receiveToken: { ...eth, chain: 'base', min_amount: 1.5 },
 };
 const bridgeRows = {
-  Send: '1.0000 USDC',
-  'Min receive': '1.5000 ETH',
+  'Send token': '1.0000 USDC',
+  'Minimum Receive': '1.5000 ETH',
   'Receive chain': 'Base',
 };
 
@@ -172,7 +173,7 @@ describe('TypedDataActionCards', () => {
       Chain: 'Ethereum',
       'Approve token': '1.0000 USDC',
       'My balance': '7.5000 USDC',
-      'Signature expire time': '2 hours',
+      'Signature expire time': '2 hr',
       'Approve to': shortSpender,
       Protocol: protocol.name,
       'Interacted before': 'Yes',
@@ -191,16 +192,16 @@ describe('TypedDataActionCards', () => {
       {
         'Approve token': '1.0000 USDC',
         'Signature expire time': 'Expired',
-        'Allowance expire time': 'Forever',
+        'Approval expire time': 'Forever',
         'Approve to': shortSpender,
       },
     ],
     [
       'batchPermit2',
-      'Batch Permit2 Token Approval',
+      'Permit2 Token Approval',
       { token_list: [usdc, eth], spender },
       {
-        'Approve tokens': '1.0000 USDC',
+        'Approve token': '1.0000 USDC',
         'My balance': '3.0000 ETH',
         'Approve to': shortSpender,
       },
@@ -208,29 +209,29 @@ describe('TypedDataActionCards', () => {
     ],
     [
       'swapTokenOrder',
-      'Swap Token Order',
+      'Token Order',
       { payToken: usdc, receiveToken: eth, receiver: spender },
       {
         'Pay token': '1.0000 USDC',
-        'Receive token (min)': '2.0000 ETH',
-        Receiver: shortSpender + ' Not sender',
+        'Minimum Receive': '2.0000 ETH',
+        Receiver: shortSpender + ' Not the payment address',
       },
       { sender },
     ],
     [
       'buyNFT',
-      'Buy NFT',
+      'NFT Order',
       { pay_token: usdc, receive_nft: nft },
       {
         'Pay token': '1.0000 USDC',
         'Receive NFT': 'Owl #7 Owls',
-        Marketplace: shortSpender,
+        'List on': shortSpender,
       },
       { id: spender },
     ],
     [
       'sellNFT',
-      'Sell NFT',
+      'NFT Order',
       { pay_nft: nft, receive_token: eth, takers: [spender] },
       {
         'List NFT': 'Owl #7 Owls',
@@ -240,18 +241,22 @@ describe('TypedDataActionCards', () => {
     ],
     [
       'batchSellNFT',
-      'Batch Sell NFT',
+      'NFT Order',
       { pay_nft_list: [nft, otherNft], receive_token: eth },
       {
-        'List NFTs (2)': 'Owl #7 Owls Owl #9 Owls',
+        'List NFT (2)': 'Owl #7 Owls Owl #9 Owls',
         'Receive token': '2.0000 ETH',
       },
     ],
     [
       'signMultiSig',
-      'Sign MultiSig',
+      'Confirm Transaction',
       safe,
-      { 'Safe address': shortSpender, Label: 'Treasury', Operation: 'SafeTx' },
+      {
+        'Multisig address': shortSpender,
+        Label: 'Treasury',
+        Operation: 'SafeTx',
+      },
       multisig,
     ],
     [
@@ -261,16 +266,21 @@ describe('TypedDataActionCards', () => {
       { 'Interact contract': shortSpender, Operation: 'SafeTx' },
     ],
     ['coboSafeCreate', 'Create Cobo Safe', safe, safeRows],
-    ['coboSafeModificationRole', 'Modify Cobo Safe Rule', safe, safeRows],
+    [
+      'coboSafeModificationRole',
+      'Submit Safe Role Modification',
+      safe,
+      safeRows,
+    ],
     [
       'coboSafeModificationDelegatedAddress',
-      'Modify Cobo Safe Delegated Address',
+      'Submit Delegated Address Modification',
       safe,
       safeRows,
     ],
     [
       'coboSafeModificationTokenApproval',
-      'Modify Cobo Safe Token Approval',
+      'Submit Token Approval Modification',
       safe,
       safeRows,
     ],
@@ -278,19 +288,19 @@ describe('TypedDataActionCards', () => {
       'createKey',
       'Create Key',
       site,
-      { 'Interact dApp': protocol.name, Description: site.desc },
+      { 'Interact Dapp': protocol.name, Description: site.desc },
     ],
     [
       'verifyAddress',
       'Verify Address',
       site,
-      { 'Interact dApp': protocol.name, Description: site.desc },
+      { 'Interact Dapp': protocol.name, Description: site.desc },
     ],
     [
       'common',
       'Vote',
-      { title: 'Vote', desc: 'Proposal 2', is_involving_privacy: true },
-      { Description: 'Proposal 2', Privacy: 'Involves privacy data' },
+      { title: 'Vote', desc: 'Proposal 2' },
+      { Description: 'Proposal 2' },
     ],
   ];
   test.each(cases)('%s', (kind, title, payload, rows, requireData = {}) => {
@@ -313,11 +323,9 @@ describe('TypedDataActionCards', () => {
     );
     expectCard('Unknown Signature Type', {
       'Primary type': 'SafeTx',
-      Contract: shortSpender,
+      'Contract address': shortSpender,
     });
-    expect(container.textContent).toContain(
-      'Review the raw typed data payload before signing.'
-    );
+    expect(container.textContent).toContain('could not identify this action');
     checkRawToggle(rawJson);
   });
 });
@@ -336,7 +344,7 @@ describe('TxActionCards', () => {
       {
         Pay: '1.0000 USDC',
         Receive: '2.0000 ETH',
-        'Min receive': '1.8000 ETH',
+        'Minimum Receive': '1.8000 ETH',
         'Slippage tolerance': '0.50%',
       },
     ],
@@ -347,20 +355,20 @@ describe('TxActionCards', () => {
         payTokenList: [eth, weth],
         receiveTokenList: [{ ...usdc, min_amount: 0.9 }],
       },
-      { Pay: '2.0000 ETH 2.0000 WETH', 'Min receive': '0.9000 USDC' },
+      { Pay: '2.0000 ETH 2.0000 WETH', 'Minimum Receive': '0.9000 USDC' },
     ],
     [
       'swapLimitPay',
       'Swap Token Limit Pay',
       { payToken: { ...usdc, max_amount: 3 }, receiveToken: eth },
-      { 'Max pay': '3.0000 USDC', Receive: '2.0000 ETH' },
+      { 'Maximum pay': '3.0000 USDC', Receive: '2.0000 ETH' },
     ],
     ['crossSwapToken', 'Swap Token and Cross Chain', bridge, bridgeRows],
     [
       'crossToken',
       'Cross Chain',
       { payToken: eth, receiveToken: bridge.receiveToken },
-      { ...bridgeRows, Send: '2.0000 ETH' },
+      { ...bridgeRows, 'Send token': '2.0000 ETH' },
     ],
     [
       'wrapToken',
@@ -378,7 +386,11 @@ describe('TxActionCards', () => {
       'addLiquidity',
       'Add Liquidity',
       { token0: usdc, token1: eth },
-      { 'Token 0': '1.0000 USDC', 'Token 1': '2.0000 ETH', 'Pool rate': '1:2' },
+      {
+        'Add Token 1': '1.0000 USDC',
+        'Add Token 2': '2.0000 ETH',
+        'Pool Price': '1:2',
+      },
       { poolRate: '1:2' },
     ],
     [
@@ -391,38 +403,38 @@ describe('TxActionCards', () => {
         receiveNFTList: [nft],
         expireAt: 1,
       },
-      { Pay: '2.0000 ETH', Receive: 'Owl #7', 'Expires in': 'Expired' },
+      { Pay: '2.0000 ETH', Receive: 'Owl #7', 'Expire time': 'Expired' },
     ],
     [
       'send',
       'Send Token',
       { token: usdc, to: spender },
-      { Send: '1.0000 USDC', Recipient: shortSpender },
+      { 'Send token': '1.0000 USDC', 'Send to': shortSpender },
     ],
     [
       'sendNFT',
       'Send NFT',
       { nft: { ...nft, amount: 2 }, to: spender },
-      { 'Send NFT': '2 × Owl #7', Recipient: shortSpender },
+      { 'Send NFT': '2 × Owl #7', 'Send to': shortSpender },
     ],
     [
       'cancelTx',
       'Cancel Pending Transaction',
       { nonce: '42' },
-      { Nonce: '42', 'Pending transaction': '2 pending tx to cancel' },
+      { Nonce: '42', 'Transaction to be canceled': '2' },
       { pendingTxs: [{}, {}] },
     ],
     [
       'deployContract',
       'Deploy a Contract',
       {},
-      { Action: 'Deploy new smart contract' },
+      { Description: 'You are deploying a smart contract' },
     ],
     [
       'transferOwner',
       'Transfer Assets Ownership',
       { from: sender, to: spender },
-      { From: shortSender, 'New owner': shortSpender },
+      { From: shortSender, 'Transfer to': shortSpender },
     ],
     [
       'approveToken',
@@ -457,7 +469,7 @@ describe('TxActionCards', () => {
       'permit2BatchRevokeToken',
       'Batch Revoke Permit2 Approval',
       { revoke_list: [approval, { token: eth, spender }] },
-      { 'Revoke tokens': 'USDC ETH', 'Revoke from': shortSpender },
+      { 'Revoke token': 'USDC ETH', 'Revoke from': shortSpender },
     ],
     [
       'approveNFT',
@@ -497,7 +509,7 @@ describe('TxActionCards', () => {
       {
         'Interact contract': shortSpender,
         Operation: 'stake',
-        'Pay native token': '1.0000 ETH',
+        Pay: '1.0000 ETH',
       },
       {
         id: spender,
@@ -530,8 +542,8 @@ describe('TxActionCards', () => {
   test('empty transaction keeps the raw payload available', () => {
     const raw = '{"data":"0x1234"}';
     render(<TxActionCards actions={[]} chainId={1} rawJson={raw} />);
-    expectCard('Contract Interaction', { Chain: 'Ethereum' });
-    expect(container.textContent).toContain('No decoded actions returned');
+    expectCard('Contract Call', { Chain: 'Ethereum' });
+    expect(container.textContent).toContain('could not identify this action');
     checkRawToggle(raw);
   });
 });
@@ -557,7 +569,7 @@ describe('BalanceChangePanel', () => {
       error: { msg: 'Execution reverted' },
     } as BalanceChange;
     render(<BalanceChangePanel balanceChange={failed} />);
-    expect(container.textContent).toContain('Simulation failed');
+    expect(container.textContent).toContain('Simulation Failed');
     expect(container.textContent).toContain('Execution reverted');
     expect(container.textContent).not.toContain('USDC');
   });
@@ -570,12 +582,7 @@ describe('TextActionCards', () => {
   ])('%s', (kind, title) => {
     const data = { sender, [kind]: site } as TextActionCardsProps['data'];
     render(
-      <TextActionCards
-        data={data}
-        requireData={null}
-        chainId={1}
-        message="Sign in"
-      />
+      <TextActionCards data={data} requireData={null} message="Sign in" />
     );
     expectCard(title, {
       'Interact Dapp': protocol.name,
@@ -595,29 +602,18 @@ describe('TextActionCards', () => {
       },
     } as TextActionCardsProps['data'];
     render(
-      <TextActionCards
-        data={data}
-        requireData={null}
-        chainId={1}
-        message="Authorize app"
-      />
+      <TextActionCards data={data} requireData={null} message="Authorize app" />
     );
-    expectCard('Authorize', {
-      'Asset Impact': 'May affect assets',
-      Privacy: 'Involves privacy data',
-    });
+    expectCard('Authorize', {});
+    expect(container.textContent).toContain('may cause asset change');
+    expect(container.textContent).toContain('may verify address ownership');
     expect(container.querySelector('pre')?.textContent).toBe('Authorize app');
   });
 
   test('decodes printable UTF-8 while keeping the exact hex available', () => {
     const message = '0x48690ae4b896e7958c';
     render(
-      <TextActionCards
-        data={null}
-        requireData={null}
-        chainId={1}
-        message={message}
-      />
+      <TextActionCards data={null} requireData={null} message={message} />
     );
     expect(container.textContent).toContain('UTF-8');
     expect(container.querySelector('pre')?.textContent).toBe('Hi\n世界');
@@ -627,17 +623,42 @@ describe('TextActionCards', () => {
     'keeps undecodable or non-printable %s verbatim',
     (message) => {
       render(
-        <TextActionCards
-          data={null}
-          requireData={null}
-          chainId={1}
-          message={message}
-        />
+        <TextActionCards data={null} requireData={null} message={message} />
       );
       expect(container.querySelector('pre')?.textContent).toBe(message);
       expect(container.textContent).not.toMatch(/UTF-8|View Raw/);
     }
   );
+
+  test('splits a sign-in text into fields, unless it says anything more', () => {
+    const message = [
+      'app.example.org wants you to sign in with your Ethereum account:',
+      sender,
+      '',
+      'Welcome back',
+      '',
+      'URI: https://app.example.org/login',
+      'Version: 1',
+      'Chain ID: 1',
+      'Nonce: k3J9x2Lq',
+      'Issued At: 2026-12-22T10:00:00.000Z',
+    ].join('\n');
+    const show = (text: string) =>
+      render(<TextActionCards data={null} requireData={null} message={text} />);
+    show(message);
+    expectCard('Sign-in request', {
+      Site: 'app.example.org',
+      Address: shortSender,
+      Chain: 'Ethereum',
+      Nonce: 'k3J9x2Lq',
+    });
+    expect(container.textContent).toContain('Welcome back');
+    checkRawToggle(message);
+
+    const more = `${message}\nAlso: approve everything`;
+    show(more);
+    expect(container.querySelector('pre')?.textContent).toBe(more);
+  });
 });
 
 describe('ParsedActionPanel', () => {
@@ -659,20 +680,22 @@ describe('ParsedActionPanel', () => {
     (signingKind, description, label, value) => {
       const request = {
         signingKind,
-        summary: { description },
+        chainId: 1,
+        summary: { title: 'Request', description },
       } as TerminalSigningRequestView;
-      const parse = jest.mocked(useParsedSigningAction);
-      parse.mockReturnValue({ status: 'loading' });
-      render(<ParsedActionPanel request={request} />);
-      expect(container.textContent).toBe('Parsing signature request…');
-      parse.mockReturnValue({ status: 'fallback' });
-      render(<ParsedActionPanel request={request} />);
+      render(
+        <ParsedActionPanel request={request} parsed={{ status: 'loading' }} />
+      );
+      expect(container.textContent).toBe('Reading the request…');
+      render(
+        <ParsedActionPanel request={request} parsed={{ status: 'fallback' }} />
+      );
       expect(container.querySelector('dl')?.textContent).toContain(spender);
       expect(
         Array.from(container.querySelectorAll('dt'), (el) => el.textContent)
       ).toContain(label);
       expect(container.querySelector('section')?.textContent).toContain(value);
-      expect(container.textContent).not.toContain('Parsing signature request');
+      expect(container.textContent).not.toContain('Reading the request');
     }
   );
 });
