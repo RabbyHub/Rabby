@@ -5075,15 +5075,38 @@
         "close": "Tutup",
         "safety": "Tim tidak pernah meminta frasa pemulihan, kunci pribadi, atau kata sandi Anda",
         "greeting": "Halo, ini tim Rabby. Ada yang bisa kami bantu?",
-        "earlier": "Pesan sebelumnya",
+        "history": {
+          "title": "Percakapan",
+          "new": "Percakapan baru",
+          "current": "Saat ini",
+          "withTeam": "Ditangani petugas",
+          "ended": "Selesai",
+          "empty": "Belum ada percakapan"
+        },
+        "resume": {
+          "ask": "Lanjutkan percakapan terakhir atau mulai yang baru?",
+          "continue": "Lanjutkan"
+        },
+        "desk": {
+          "active": "Sedang ditangani petugas dukungan",
+          "end": "Akhiri percakapan",
+          "endAsk": "Akhiri percakapan ini? Setelah itu tidak dapat dilanjutkan.",
+          "endConfirm": "Akhiri",
+          "endCancel": "Batal",
+          "ended": "Percakapan ini telah berakhir",
+          "handoffFailed": "Tidak dapat menghubungi petugas dukungan",
+          "event": {
+            "handoff": "Dialihkan ke petugas dukungan. Balasan akan muncul di sini.",
+            "endedByTeam": "Petugas dukungan mengakhiri percakapan ini",
+            "endedByUser": "Anda mengakhiri percakapan ini"
+          }
+        },
         "attachmentHidden": "Lampiran tidak ditampilkan di sini",
         "sending": "Mengirim…",
         "notSent": "Tidak terkirim",
         "retry": "Coba lagi",
         "remove": "Hapus",
         "awaiting": "Terkirim. Tim akan membalas di sini.",
-        "loadFailed": "Gagal memuat percakapan",
-        "reload": "Coba lagi",
         "secretRefused": "Ini tampak seperti frasa pemulihan atau kunci pribadi, jadi tidak dikirim. Jangan bagikan kepada siapa pun, termasuk tim.",
         "placeholder": "Jelaskan masalahnya",
         "send": "Kirim",

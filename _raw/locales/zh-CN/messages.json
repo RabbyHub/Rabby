@@ -5125,15 +5125,38 @@
         "close": "关闭",
         "safety": "团队不会索要助记词、私钥或密码",
         "greeting": "你好，这里是 Rabby 团队。遇到什么问题，直接说就行。",
-        "earlier": "更早的消息",
+        "history": {
+          "title": "会话记录",
+          "new": "新会话",
+          "current": "当前",
+          "withTeam": "客服处理中",
+          "ended": "已结束",
+          "empty": "还没有会话"
+        },
+        "resume": {
+          "ask": "继续上次的会话，还是开启新会话？",
+          "continue": "继续"
+        },
+        "desk": {
+          "active": "人工客服处理中",
+          "end": "结束会话",
+          "endAsk": "结束这次会话？结束后不能再继续。",
+          "endConfirm": "结束",
+          "endCancel": "取消",
+          "ended": "会话已结束",
+          "handoffFailed": "转接人工客服失败",
+          "event": {
+            "handoff": "已转接人工客服，客服会在这里回复",
+            "endedByTeam": "客服已结束会话",
+            "endedByUser": "你已结束会话"
+          }
+        },
         "attachmentHidden": "附件未在此处显示",
         "sending": "发送中…",
         "notSent": "未发送",
         "retry": "重试",
         "remove": "移除",
         "awaiting": "已发送，团队会在这里回复。",
-        "loadFailed": "对话加载失败",
-        "reload": "重试",
         "secretRefused": "这段内容看起来像助记词或私钥，未发送。不要把它发给任何人，包括团队。",
         "placeholder": "描述你遇到的问题",
         "send": "发送",

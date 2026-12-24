@@ -5075,15 +5075,38 @@
         "close": "Đóng",
         "safety": "Đội ngũ không bao giờ hỏi cụm từ khôi phục, khóa riêng hay mật khẩu của bạn",
         "greeting": "Xin chào, đây là đội ngũ Rabby. Chúng tôi có thể giúp gì cho bạn?",
-        "earlier": "Tin nhắn trước đó",
+        "history": {
+          "title": "Cuộc trò chuyện",
+          "new": "Cuộc trò chuyện mới",
+          "current": "Hiện tại",
+          "withTeam": "Nhân viên đang xử lý",
+          "ended": "Đã kết thúc",
+          "empty": "Chưa có cuộc trò chuyện nào"
+        },
+        "resume": {
+          "ask": "Tiếp tục cuộc trò chuyện trước hay bắt đầu cuộc trò chuyện mới?",
+          "continue": "Tiếp tục"
+        },
+        "desk": {
+          "active": "Nhân viên hỗ trợ đang xử lý",
+          "end": "Kết thúc trò chuyện",
+          "endAsk": "Kết thúc cuộc trò chuyện này? Sau đó bạn không thể tiếp tục.",
+          "endConfirm": "Kết thúc",
+          "endCancel": "Hủy",
+          "ended": "Cuộc trò chuyện này đã kết thúc",
+          "handoffFailed": "Không kết nối được với nhân viên hỗ trợ",
+          "event": {
+            "handoff": "Đã chuyển cho nhân viên hỗ trợ. Họ sẽ trả lời tại đây.",
+            "endedByTeam": "Nhân viên hỗ trợ đã kết thúc cuộc trò chuyện",
+            "endedByUser": "Bạn đã kết thúc cuộc trò chuyện"
+          }
+        },
         "attachmentHidden": "Tệp đính kèm không được hiển thị ở đây",
         "sending": "Đang gửi…",
         "notSent": "Chưa gửi được",
         "retry": "Thử lại",
         "remove": "Xóa",
         "awaiting": "Đã gửi. Đội ngũ sẽ trả lời tại đây.",
-        "loadFailed": "Không tải được cuộc trò chuyện",
-        "reload": "Thử lại",
         "secretRefused": "Nội dung này trông giống cụm từ khôi phục hoặc khóa riêng nên chưa được gửi. Đừng chia sẻ với bất kỳ ai, kể cả đội ngũ.",
         "placeholder": "Mô tả vấn đề",
         "send": "Gửi",

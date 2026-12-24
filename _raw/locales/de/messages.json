@@ -5078,15 +5078,38 @@
         "close": "Schließen",
         "safety": "Das Team fragt nie nach deiner Seed-Phrase, deinem privaten Schlüssel oder deinem Passwort",
         "greeting": "Hallo, hier ist das Rabby-Team. Wobei können wir helfen?",
-        "earlier": "Frühere Nachrichten",
+        "history": {
+          "title": "Unterhaltungen",
+          "new": "Neue Unterhaltung",
+          "current": "Aktuell",
+          "withTeam": "Beim Support",
+          "ended": "Beendet",
+          "empty": "Noch keine Unterhaltungen"
+        },
+        "resume": {
+          "ask": "Letzte Unterhaltung fortsetzen oder eine neue beginnen?",
+          "continue": "Fortsetzen"
+        },
+        "desk": {
+          "active": "Ein Mitarbeiter des Supports antwortet",
+          "end": "Unterhaltung beenden",
+          "endAsk": "Diese Unterhaltung beenden? Danach kannst du sie nicht fortsetzen.",
+          "endConfirm": "Beenden",
+          "endCancel": "Abbrechen",
+          "ended": "Diese Unterhaltung ist beendet",
+          "handoffFailed": "Der Support konnte nicht erreicht werden",
+          "event": {
+            "handoff": "An den Support übergeben. Die Antwort kommt hier.",
+            "endedByTeam": "Der Support hat die Unterhaltung beendet",
+            "endedByUser": "Du hast die Unterhaltung beendet"
+          }
+        },
         "attachmentHidden": "Anhang wird hier nicht angezeigt",
         "sending": "Wird gesendet…",
         "notSent": "Nicht gesendet",
         "retry": "Erneut versuchen",
         "remove": "Entfernen",
         "awaiting": "Gesendet. Das Team antwortet hier.",
-        "loadFailed": "Unterhaltung konnte nicht geladen werden",
-        "reload": "Erneut versuchen",
         "secretRefused": "Das sieht nach einer Seed-Phrase oder einem privaten Schlüssel aus und wurde nicht gesendet. Teile so etwas mit niemandem, auch nicht mit dem Team.",
         "placeholder": "Beschreibe das Problem",
         "send": "Senden",

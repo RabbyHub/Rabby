@@ -5075,15 +5075,38 @@
         "close": "닫기",
         "safety": "팀은 시드 구문, 개인 키, 비밀번호를 절대 요구하지 않습니다",
         "greeting": "안녕하세요, Rabby 팀입니다. 무엇을 도와드릴까요?",
-        "earlier": "이전 메시지",
+        "history": {
+          "title": "대화 기록",
+          "new": "새 대화",
+          "current": "현재",
+          "withTeam": "상담원 응대 중",
+          "ended": "종료됨",
+          "empty": "아직 대화가 없습니다"
+        },
+        "resume": {
+          "ask": "지난 대화를 계속할까요, 새 대화를 시작할까요?",
+          "continue": "계속하기"
+        },
+        "desk": {
+          "active": "상담원이 응대하고 있습니다",
+          "end": "대화 종료",
+          "endAsk": "이 대화를 종료할까요? 종료 후에는 이어갈 수 없습니다.",
+          "endConfirm": "종료",
+          "endCancel": "취소",
+          "ended": "이 대화는 종료되었습니다",
+          "handoffFailed": "상담원에게 연결하지 못했습니다",
+          "event": {
+            "handoff": "상담원에게 연결되었습니다. 답변은 여기에서 받습니다.",
+            "endedByTeam": "상담원이 대화를 종료했습니다",
+            "endedByUser": "대화를 종료했습니다"
+          }
+        },
         "attachmentHidden": "첨부 파일은 여기에 표시되지 않습니다",
         "sending": "전송 중…",
         "notSent": "전송되지 않음",
         "retry": "다시 시도",
         "remove": "삭제",
         "awaiting": "전송되었습니다. 팀이 여기에서 답변합니다.",
-        "loadFailed": "대화를 불러오지 못했습니다",
-        "reload": "다시 시도",
         "secretRefused": "시드 구문이나 개인 키로 보여 전송하지 않았습니다. 팀을 포함해 누구에게도 공유하지 마세요.",
         "placeholder": "문제를 설명해 주세요",
         "send": "보내기",

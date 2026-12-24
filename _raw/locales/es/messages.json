@@ -5078,15 +5078,38 @@
         "close": "Cerrar",
         "safety": "El equipo nunca te pedirá tu frase semilla, tu clave privada ni tu contraseña",
         "greeting": "Hola, somos el equipo de Rabby. ¿En qué podemos ayudarte?",
-        "earlier": "Mensajes anteriores",
+        "history": {
+          "title": "Conversaciones",
+          "new": "Nueva conversación",
+          "current": "Actual",
+          "withTeam": "Con soporte",
+          "ended": "Finalizada",
+          "empty": "Aún no hay conversaciones"
+        },
+        "resume": {
+          "ask": "¿Continuar la última conversación o empezar una nueva?",
+          "continue": "Continuar"
+        },
+        "desk": {
+          "active": "Un agente de soporte te está atendiendo",
+          "end": "Finalizar conversación",
+          "endAsk": "¿Finalizar esta conversación? Después no podrás continuarla.",
+          "endConfirm": "Finalizar",
+          "endCancel": "Cancelar",
+          "ended": "Esta conversación ha finalizado",
+          "handoffFailed": "No se pudo contactar con soporte",
+          "event": {
+            "handoff": "Transferida a un agente de soporte. Te responderá aquí.",
+            "endedByTeam": "Soporte finalizó esta conversación",
+            "endedByUser": "Finalizaste esta conversación"
+          }
+        },
         "attachmentHidden": "El archivo adjunto no se muestra aquí",
         "sending": "Enviando…",
         "notSent": "No enviado",
         "retry": "Reintentar",
         "remove": "Quitar",
         "awaiting": "Enviado. El equipo responderá aquí.",
-        "loadFailed": "No se pudo cargar la conversación",
-        "reload": "Reintentar",
         "secretRefused": "Esto parece una frase semilla o una clave privada, así que no se envió. No la compartas con nadie, ni siquiera con el equipo.",
         "placeholder": "Describe el problema",
         "send": "Enviar",

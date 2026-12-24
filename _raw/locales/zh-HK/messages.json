@@ -5125,15 +5125,38 @@
         "close": "關閉",
         "safety": "團隊不會索取助記詞、私鑰或密碼",
         "greeting": "你好，這裡是 Rabby 團隊。遇到甚麼問題，直接說就可以。",
-        "earlier": "更早的訊息",
+        "history": {
+          "title": "對話記錄",
+          "new": "新對話",
+          "current": "目前",
+          "withTeam": "客服處理中",
+          "ended": "已結束",
+          "empty": "尚無對話"
+        },
+        "resume": {
+          "ask": "繼續上次的對話，還是開始新對話？",
+          "continue": "繼續"
+        },
+        "desk": {
+          "active": "真人客服處理中",
+          "end": "結束對話",
+          "endAsk": "結束這次對話？結束後無法再繼續。",
+          "endConfirm": "結束",
+          "endCancel": "取消",
+          "ended": "對話已結束",
+          "handoffFailed": "無法轉接真人客服",
+          "event": {
+            "handoff": "已轉接真人客服，客服會在這裡回覆",
+            "endedByTeam": "客服已結束對話",
+            "endedByUser": "你已結束對話"
+          }
+        },
         "attachmentHidden": "附件未在此處顯示",
         "sending": "傳送中…",
         "notSent": "未傳送",
         "retry": "重試",
         "remove": "移除",
         "awaiting": "已傳送，團隊會在這裡回覆。",
-        "loadFailed": "無法載入對話",
-        "reload": "重試",
         "secretRefused": "這段內容看起來像助記詞或私鑰，未傳送。請勿把它傳給任何人，包括團隊。",
         "placeholder": "描述你遇到的問題",
         "send": "傳送",

@@ -5081,15 +5081,38 @@
         "close": "Kapat",
         "safety": "Ekip sizden asla kurtarma ifadenizi, özel anahtarınızı veya parolanızı istemez",
         "greeting": "Merhaba, biz Rabby ekibiyiz. Size nasıl yardımcı olabiliriz?",
-        "earlier": "Önceki mesajlar",
+        "history": {
+          "title": "Görüşmeler",
+          "new": "Yeni görüşme",
+          "current": "Geçerli",
+          "withTeam": "Destek ekibinde",
+          "ended": "Sona erdi",
+          "empty": "Henüz görüşme yok"
+        },
+        "resume": {
+          "ask": "Son görüşmeye devam etmek mi, yeni bir görüşme başlatmak mı istersiniz?",
+          "continue": "Devam et"
+        },
+        "desk": {
+          "active": "Bir destek temsilcisi ilgileniyor",
+          "end": "Görüşmeyi sonlandır",
+          "endAsk": "Bu görüşme sonlandırılsın mı? Sonrasında devam edemezsiniz.",
+          "endConfirm": "Sonlandır",
+          "endCancel": "İptal",
+          "ended": "Bu görüşme sona erdi",
+          "handoffFailed": "Destek temsilcisine ulaşılamadı",
+          "event": {
+            "handoff": "Destek temsilcisine aktarıldı. Yanıt buraya gelecek.",
+            "endedByTeam": "Destek temsilcisi görüşmeyi sonlandırdı",
+            "endedByUser": "Görüşmeyi sonlandırdınız"
+          }
+        },
         "attachmentHidden": "Ek burada gösterilmiyor",
         "sending": "Gönderiliyor…",
         "notSent": "Gönderilmedi",
         "retry": "Tekrar dene",
         "remove": "Kaldır",
         "awaiting": "Gönderildi. Ekip buradan yanıt verecek.",
-        "loadFailed": "Görüşme yüklenemedi",
-        "reload": "Tekrar dene",
         "secretRefused": "Bu bir kurtarma ifadesine veya özel anahtara benziyor, bu yüzden gönderilmedi. Ekip dahil hiç kimseyle paylaşmayın.",
         "placeholder": "Sorunu açıklayın",
         "send": "Gönder",

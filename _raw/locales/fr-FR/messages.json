@@ -5426,15 +5426,38 @@
         "close": "Fermer",
         "safety": "L’équipe ne vous demandera jamais votre phrase de récupération, votre clé privée ni votre mot de passe",
         "greeting": "Bonjour, ici l’équipe Rabby. Comment pouvons-nous vous aider ?",
-        "earlier": "Messages précédents",
+        "history": {
+          "title": "Conversations",
+          "new": "Nouvelle conversation",
+          "current": "En cours",
+          "withTeam": "Avec le support",
+          "ended": "Terminée",
+          "empty": "Aucune conversation pour l’instant"
+        },
+        "resume": {
+          "ask": "Poursuivre la dernière conversation ou en commencer une nouvelle ?",
+          "continue": "Poursuivre"
+        },
+        "desk": {
+          "active": "Un conseiller du support vous répond",
+          "end": "Terminer la conversation",
+          "endAsk": "Terminer cette conversation ? Vous ne pourrez plus la poursuivre.",
+          "endConfirm": "Terminer",
+          "endCancel": "Annuler",
+          "ended": "Cette conversation est terminée",
+          "handoffFailed": "Impossible de joindre le support",
+          "event": {
+            "handoff": "Transférée au support. Un conseiller vous répondra ici.",
+            "endedByTeam": "Le support a terminé cette conversation",
+            "endedByUser": "Vous avez terminé cette conversation"
+          }
+        },
         "attachmentHidden": "La pièce jointe n’est pas affichée ici",
         "sending": "Envoi…",
         "notSent": "Non envoyé",
         "retry": "Réessayer",
         "remove": "Retirer",
         "awaiting": "Envoyé. L’équipe répondra ici.",
-        "loadFailed": "Impossible de charger la conversation",
-        "reload": "Réessayer",
         "secretRefused": "Ce texte ressemble à une phrase de récupération ou à une clé privée ; il n’a donc pas été envoyé. Ne le partagez avec personne, pas même avec l’équipe.",
         "placeholder": "Décrivez le problème",
         "send": "Envoyer",

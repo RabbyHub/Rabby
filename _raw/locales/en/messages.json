@@ -5305,15 +5305,38 @@
         "close": "Close",
         "safety": "The team never asks for your seed phrase, private key or password",
         "greeting": "Hi, this is the Rabby team. What can we help with?",
-        "earlier": "Earlier messages",
+        "history": {
+          "title": "Conversations",
+          "new": "New conversation",
+          "current": "Current",
+          "withTeam": "With support",
+          "ended": "Ended",
+          "empty": "No conversations yet"
+        },
+        "resume": {
+          "ask": "Continue your last conversation or start a new one?",
+          "continue": "Continue"
+        },
+        "desk": {
+          "active": "Human support is handling this",
+          "end": "End conversation",
+          "endAsk": "End this conversation? You can't continue it afterwards.",
+          "endConfirm": "End",
+          "endCancel": "Cancel",
+          "ended": "This conversation has ended",
+          "handoffFailed": "Couldn't reach human support",
+          "event": {
+            "handoff": "Transferred to human support. They will reply here.",
+            "endedByTeam": "Support ended this conversation",
+            "endedByUser": "You ended this conversation"
+          }
+        },
         "attachmentHidden": "Attachment not shown here",
         "sending": "Sending…",
         "notSent": "Not sent",
         "retry": "Retry",
         "remove": "Remove",
         "awaiting": "Sent. The team will reply here.",
-        "loadFailed": "Couldn't load the conversation",
-        "reload": "Try again",
         "secretRefused": "This looks like a seed phrase or private key, so it was not sent. Never share it with anyone, including the team.",
         "placeholder": "Describe the problem",
         "send": "Send",

@@ -5080,15 +5080,38 @@
         "close": "Fechar",
         "safety": "A equipe nunca pede sua frase de recuperação, chave privada ou senha",
         "greeting": "Olá, aqui é a equipe Rabby. Como podemos ajudar?",
-        "earlier": "Mensagens anteriores",
+        "history": {
+          "title": "Conversas",
+          "new": "Nova conversa",
+          "current": "Atual",
+          "withTeam": "Com o suporte",
+          "ended": "Encerrada",
+          "empty": "Ainda não há conversas"
+        },
+        "resume": {
+          "ask": "Continuar a última conversa ou começar uma nova?",
+          "continue": "Continuar"
+        },
+        "desk": {
+          "active": "Um atendente do suporte está cuidando disso",
+          "end": "Encerrar conversa",
+          "endAsk": "Encerrar esta conversa? Depois não será possível continuá-la.",
+          "endConfirm": "Encerrar",
+          "endCancel": "Cancelar",
+          "ended": "Esta conversa foi encerrada",
+          "handoffFailed": "Não foi possível contatar o suporte",
+          "event": {
+            "handoff": "Transferida para um atendente do suporte. A resposta chegará aqui.",
+            "endedByTeam": "O suporte encerrou esta conversa",
+            "endedByUser": "Você encerrou esta conversa"
+          }
+        },
         "attachmentHidden": "O anexo não é exibido aqui",
         "sending": "Enviando…",
         "notSent": "Não enviada",
         "retry": "Tentar novamente",
         "remove": "Remover",
         "awaiting": "Enviada. A equipe responderá aqui.",
-        "loadFailed": "Não foi possível carregar a conversa",
-        "reload": "Tentar novamente",
         "secretRefused": "Isto parece uma frase de recuperação ou uma chave privada, por isso não foi enviado. Não compartilhe com ninguém, nem com a equipe.",
         "placeholder": "Descreva o problema",
         "send": "Enviar",
