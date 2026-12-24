@@ -223,7 +223,6 @@ import {
   verifyAcceptOfferTx,
 } from '@/utils/nftVerify';
 import { buildCreateListingTypedData } from '@/utils/nft';
-import { http } from '../utils/http';
 import { getPerpsSDK } from '@/ui/views/Perps/sdkManager';
 import { GNOSIS_SUPPORT_CHAINS } from '@rabby-wallet/gnosis-sdk/dist/api';
 import { syncDbService } from '@/db/services/syncDbService';
@@ -7214,18 +7213,6 @@ export class WalletController extends BaseController {
 
   resetPerpsStore = perpsService.resetStore;
 
-  fetchRemoteConfig = async (): Promise<{
-    switches?: {
-      isPerpsInviteDisabled?: boolean;
-      rabbySyncTour20260403?: boolean;
-    };
-  }> => {
-    const url = appIsProd
-      ? 'https://download.rabby.io/downloads/wallet-config/rabby-extension.json'
-      : 'https://download.rabby.io/downloads/wallet-config-reg/rabby-extension.json';
-
-    return http.get(url).then((res) => res.data);
-  };
   updateDashboardPanelOrder = preferenceService.updateDashboardPanelOrder;
 }
 
