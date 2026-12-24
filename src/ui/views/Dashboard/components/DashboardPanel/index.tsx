@@ -230,7 +230,9 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
         account?.address &&
         (account.type !== KEYRING_TYPE.WatchAddressKeyring || appIsDev)
       ) {
-        return wallet.openapi.approvalStatus(account.address);
+        const result = await wallet.openapi.approvalStatus(account.address);
+        // A proxy or login page can answer 200 with a body that is not a list.
+        return Array.isArray(result) ? result : undefined;
       }
       return;
     },
