@@ -199,7 +199,7 @@ describe('AddChain approval submit', () => {
     expect(mockResolveApproval).toHaveBeenCalledTimes(1);
   });
 
-  it('still rejects on a real failure and never resolves the approval', async () => {
+  it('shows an RPC error in the form and leaves the approval pending', async () => {
     mockWallet.addCustomTestnetFromApproval.mockResolvedValue({
       error: { key: 'rpcUrl', message: 'RPC unreachable' },
     });
@@ -207,10 +207,25 @@ describe('AddChain approval submit', () => {
 
     const click = await clickAdd();
 
-    const result = await click.settled;
-    expect(result.status).toBe('rejected');
-    expect((result as any).reason).toBeInstanceOf(Error);
-    expect((result as any).reason.message).toBe('RPC unreachable');
+    expect(await click.settled).toEqual({
+      status: 'fulfilled',
+      value: undefined,
+    });
+    expect(mockForm.setFields).toHaveBeenCalledWith([
+      { name: 'rpcUrl', errors: ['RPC unreachable'] },
+    ]);
+    expect(mockResolveApproval).not.toHaveBeenCalled();
+    expect(mockRejectApproval).not.toHaveBeenCalled();
+  });
+
+  it('still rejects on a real failure and never resolves the approval', async () => {
+    const error = new Error('wallet unavailable');
+    mockWallet.addCustomTestnetFromApproval.mockRejectedValue(error);
+    mount();
+
+    const click = await clickAdd();
+
+    expect(await click.settled).toEqual({ status: 'rejected', reason: error });
     expect(mockResolveApproval).not.toHaveBeenCalled();
   });
 });
