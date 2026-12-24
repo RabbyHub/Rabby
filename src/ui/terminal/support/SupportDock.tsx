@@ -23,33 +23,59 @@ import {
 } from './dockPlace';
 import type { DockSize } from './dockPlace';
 import { pageAt, pageIdOf } from './pages';
-import { playSupportSound } from './sound';
+import { resetSupportDelivery } from './supportDelivery';
 import {
   clearSupportQueries,
   subscribeSupportUpdates,
-  supportUnreadQueryOptions,
+  supportDeskQueryOptions,
 } from './supportQueries';
-import { useSupportDeviceId } from './supportSession';
-import { openSupport, resetSupport, useSupportStore } from './supportStore';
+import { isLiveDeskSession, useSupportSessions } from './supportSessions';
+import {
+  openSupportEntry,
+  resetSupport,
+  useSupportStore,
+} from './supportStore';
 import { useDrag } from './useDrag';
 
 // The conversation is loaded when it is first opened.
 const SupportPanel = lazy(() => import('./SupportPanel'));
 
-const UNREAD_POLL_MS = 60_000;
+const DESK_POLL_SHOWN_MS = 5_000;
+const DESK_POLL_MS = 60_000;
 
 const readViewport = (): DockSize => ({
   width: window.innerWidth,
   height: window.innerHeight,
 });
 
+/**
+ * Reads what the team says in a session it took over, for as long as the
+ * session lasts: often while it is shown, and now and then otherwise, for
+ * the dot on the entry. What is read goes into the session (see
+ * `syncSupportDesk`).
+ */
+const DeskSync = ({
+  sessionId,
+  shown,
+}: {
+  sessionId: string;
+  shown: boolean;
+}) => {
+  useQuery({
+    ...supportDeskQueryOptions(sessionId),
+    // The browser pauses this while the tab is hidden.
+    refetchInterval: shown ? DESK_POLL_SHOWN_MS : DESK_POLL_MS,
+  });
+  return null;
+};
+
 const Dock = () => {
   const { t } = useTranslation();
   const location = useLocation();
   const queryClient = useQueryClient();
   const dispatch = useRabbyDispatch();
-  const deviceId = useSupportDeviceId();
-  const { open, openings } = useSupportStore();
+  const sessions = useSupportSessions();
+  const { open, openings, sessionId } = useSupportStore();
   const address = useCurrentAccount()?.address;
   const [viewport, setViewport] = useState(readViewport);
   const [entryPlace, saveEntryPlace] = useSavedPlace(ENTRY_PLACE_KEY);
@@ -57,8 +83,6 @@ const Dock = () => {
   const entryRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
   const lastAddressRef = useRef(address);
-  /** Whether the dot showed, once that is known. */
-  const knownUnreadRef = useRef<boolean>();
 
   const entry = useDrag({
     place: fitPlace(
@@ -85,24 +109,11 @@ const Dock = () => {
   // A signing request has a conversation of its own beside it.
   const entryShown = !open && !isSigningRequest(location);
 
-  // Asked only once a conversation exists, and only while its entry shows.
-  const { data: unread } = useQuery({
-    ...supportUnreadQueryOptions(deviceId),
-    enabled: Boolean(deviceId) && entryShown,
-    refetchInterval: UNREAD_POLL_MS,
-    select: (count) => count > 0,
-  });
-  const hasUnread = unread ?? false;
-
-  // A reply that comes while the conversation is closed is heard, as the
-  // dot is seen. One that was already waiting when the page opened is not.
-  useEffect(() => {
-    if (unread === undefined) return;
-    if (unread && knownUnreadRef.current === false) {
-      playSupportSound('received');
-    }
-    knownUnreadRef.current = unread;
-  }, [unread]);
+  // Some session has something the user has not read. It is heard as it
+  // comes (see ./supportDelivery), as the dot is seen.
+  const hasUnread = sessions.some(({ unread }) => unread > 0);
+  // Only a session the team is in is read from a service.
+  const withTeam = sessions.filter(isLiveDeskSession);
 
   // Not every page has the address switcher, which reads the account too.
   useSyncCurrentAccount();
@@ -126,11 +137,13 @@ const Dock = () => {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // The dock unmounts when the wallet locks: what was loaded of the
-  // conversation leaves memory with it.
+  // The dock unmounts when the wallet locks: what was loaded for the
+  // conversation leaves memory with it, and what is still on its way is
+  // dropped when it comes.
   useEffect(
     () => () => {
       clearSupportQueries(queryClient);
+      resetSupportDelivery();
       resetSupport();
       clearHints();
     },
@@ -161,6 +174,10 @@ const Dock = () => {
         } as React.CSSProperties
       }
     >
+      {withTeam.map(({ id }) => (
+        <DeskSync key={id} sessionId={id} shown={open && id === sessionId} />
+      ))}
+
       {openings > 0 && (
         <Suspense fallback={null}>
           <SupportPanel
@@ -189,7 +206,7 @@ const Dock = () => {
           )}
           {...entry.handlers}
           onClick={() => {
-            if (!entry.endsDrag()) openSupport();
+            if (!entry.endsDrag()) openSupportEntry();
           }}
         >
           <RcIconChatCC className="h-24 w-24" />
@@ -216,9 +233,12 @@ const Dock = () => {
  *   does with its icon: scaled as a whole towards where the entry stands
  *   (see foldToEntry). The entry is not drawn while the conversation is open.
  * - The conversation is not modal: the page behind it stays in use.
- * - A page can open it too, from an error or a notice (see ../feedback).
+ * - A page can open it too, from an error or a notice (see ../feedback):
+ *   that is a new session. The entry leads to where the user left off (see
+ *   `entryTarget`), and shows a dot while a session has something unread.
  * - Locking the wallet is a session boundary. The entry goes, and with it the
- *   conversation, its draft and what was loaded of it.
+ *   conversation, its draft, the pictures and what was on its way. The
+ *   sessions themselves are kept on this device (see ./supportSessions).
  */
 export const SupportDock = () => {
   const unlocked = useWalletStatusStore(

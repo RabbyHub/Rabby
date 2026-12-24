@@ -1,5 +1,5 @@
-import { mockSupportTransport } from '@/ui/terminal/mocks';
-import { clientFeedbackTransport } from '@/ui/terminal/support/clientFeedbackTransport';
+import { mockSupportAgent } from '@/ui/terminal/mocks';
+import { clientFeedbackDesk } from '@/ui/terminal/support/clientFeedbackDesk';
 import {
   DOCK_ENTRY_SIZE,
   fitPlace,
@@ -27,20 +27,66 @@ import {
 } from '@/ui/terminal/support/records';
 import { fetchRecentHistory } from '@/ui/terminal/support/records/recentHistory';
 import { looksLikeSecret } from '@/ui/terminal/support/secret';
-import { sendSupportMessage } from '@/ui/terminal/support/supportQueries';
-import { readSupportDeviceId } from '@/ui/terminal/support/supportSession';
-import { supportTransport } from '@/ui/terminal/support/supportTransport';
+import {
+  endSupportSession,
+  sendSupportMessage,
+  syncSupportDesk,
+} from '@/ui/terminal/support/supportDelivery';
+import {
+  MAX_SESSIONS,
+  MAX_SESSION_ITEMS,
+  entryTarget,
+  findSupportSession,
+  fitSupportSessions,
+  isSessionEvent,
+} from '@/ui/terminal/support/supportSessions';
+import type { SupportSession } from '@/ui/terminal/support/supportSessions';
+import {
+  supportAgent,
+  supportDesk,
+} from '@/ui/terminal/support/supportTransport';
 import { wallet } from '@/ui/wallet';
 
 jest.mock('@/ui/wallet', () => ({
   wallet: { openapi: { postClientFeedbackMessage: jest.fn() } },
 }));
+jest.mock('@/ui/state/walletStatus', () => ({
+  useWalletStatusStore: jest.requireActual('zustand').create(() => ({
+    isInitialized: true,
+    isBooted: true,
+    isUnlocked: true,
+  })),
+}));
 jest.mock('@/ui/terminal/support/supportTransport', () => ({
-  supportTransport: { sendMessage: jest.fn() },
+  supportAgent: { answer: jest.fn() },
+  supportDesk: {
+    open: jest.fn(),
+    send: jest.fn(),
+    read: jest.fn(),
+    end: jest.fn(),
+  },
 }));
 
 const post = wallet.openapi.postClientFeedbackMessage as jest.Mock;
-const send = supportTransport.sendMessage as jest.Mock;
+const agent = supportAgent as jest.Mocked<typeof supportAgent>;
+const desk = supportDesk as jest.Mocked<Required<typeof supportDesk>>;
+
+const session = (
+  id: string,
+  updatedAt: number,
+  more: Partial<SupportSession> = {}
+): SupportSession => ({
+  id,
+  startedAt: updatedAt,
+  updatedAt,
+  handler: 'agent',
+  unread: 0,
+  items: [],
+  ...more,
+});
+
+/** Lets what was sent come back. */
+const settled = () => new Promise((resolve) => setTimeout(resolve));
 
 test('a seed phrase or a bare private key is refused, a transaction hash is not', () => {
   const phrase =
@@ -388,57 +434,172 @@ test('a pasted picture is taken where it came alone, brought down in size, and n
   await expect(shrinkToFit(size, async () => heavy)).resolves.toBeNull();
 });
 
-test('a conversation id exists only once a first message was accepted', async () => {
-  const id = '123e4567-e89b-42d3-a456-426614174000';
-  // jsdom lacks crypto.randomUUID; extension pages have it.
-  Object.assign(crypto, { randomUUID: () => id });
+test('the entry leads to what is unread, to the team, to a new session, or to a choice', () => {
+  const over = { by: 'team' as const, at: 2 };
 
-  send.mockRejectedValueOnce(new Error('offline'));
-  await expect(
-    sendSupportMessage({ content: 'hello', page: 'assets' })
-  ).rejects.toThrow('offline');
-  expect(readSupportDeviceId()).toBeNull();
-
-  send.mockResolvedValueOnce({ id: 'm1' });
-  await sendSupportMessage({ content: 'hello', page: 'assets' });
-  expect(send).toHaveBeenLastCalledWith({
-    deviceId: id,
-    content: 'hello',
-    page: 'assets',
+  expect(entryTarget([])).toEqual({ sessionId: null, choosing: false });
+  // The agent answered last: the user says whether the matter is the same.
+  expect(entryTarget([session('a', 1), session('b', 2)])).toEqual({
+    sessionId: 'b',
+    choosing: true,
   });
-  expect(readSupportDeviceId()).toBe(id);
+  // The team is in it: it goes on until it is ended.
+  expect(
+    entryTarget([session('a', 1), session('b', 2, { handler: 'desk' })])
+  ).toEqual({ sessionId: 'b', choosing: false });
+  expect(
+    entryTarget([
+      session('a', 1),
+      session('b', 2, { handler: 'desk', ended: over }),
+    ])
+  ).toEqual({ sessionId: null, choosing: false });
+  // Something to read comes first, whichever session it is in.
+  expect(
+    entryTarget([
+      session('a', 1, { handler: 'desk', unread: 1 }),
+      session('b', 2),
+    ])
+  ).toEqual({ sessionId: 'a', choosing: false });
 });
 
-test('the real service is sent the text and the page, nothing else', async () => {
-  post.mockResolvedValueOnce({
-    message: { id: 'm1', sender: 'user', content: 'hello', create_at: 1 },
-  });
-  await expect(
-    clientFeedbackTransport.sendMessage({
-      deviceId: 'device',
-      content: 'hello',
-      page: 'assets',
+test('the kept sessions stay within their limits, and one the team is in is never dropped', () => {
+  const items = Array.from({ length: MAX_SESSION_ITEMS + 5 }, (_, index) => ({
+    id: `m${index}`,
+    sender: 'user' as const,
+    content: 'hello',
+    createdAt: index,
+    hasAttachment: false,
+  }));
+  const sessions = [
+    session('team', 0, { handler: 'desk', items }),
+    ...Array.from({ length: MAX_SESSIONS + 2 }, (_, index) =>
+      session(`s${index}`, index + 1)
+    ),
+  ];
+  const { kept } = fitSupportSessions(sessions);
+  const ids = kept.map(({ id }) => id);
+
+  expect(kept).toHaveLength(MAX_SESSIONS);
+  // The least lately used go first, but not the one the team is in.
+  expect(ids).toContain('team');
+  expect(ids).not.toContain('s0');
+  expect(ids).not.toContain('s2');
+  expect(ids).toContain('s3');
+  // Of what was said in a session, the last is kept.
+  expect(kept[0].items).toHaveLength(MAX_SESSION_ITEMS);
+  expect(kept[0].items[0].id).toBe('m5');
+});
+
+test('a session goes from the agent to the team, and takes nothing more once it is ended', async () => {
+  let ids = 0;
+  // jsdom lacks crypto.randomUUID; extension pages have it.
+  Object.assign(crypto, { randomUUID: () => `id-${ids++}` });
+  const said = (id: string) =>
+    findSupportSession(id)?.items.map((item) =>
+      isSessionEvent(item) ? item.event : `${item.sender}: ${item.content}`
+    );
+
+  // The agent is given what was said before in this session, and no more.
+  agent.answer.mockResolvedValueOnce({ content: 'Like this.' });
+  const id = sendSupportMessage(null, { content: 'How?', page: 'assets' });
+  if (!id) throw new Error('A new session takes its first message');
+  await settled();
+  expect(agent.answer).toHaveBeenLastCalledWith(
+    expect.objectContaining({ sessionId: id, context: [] })
+  );
+
+  // Where it has no answer, the session goes to the team as it stands.
+  agent.answer.mockResolvedValueOnce({ content: 'Passing on.', handoff: true });
+  desk.open.mockResolvedValueOnce(undefined);
+  sendSupportMessage(id, { content: 'And this?', page: 'assets' });
+  await settled();
+  expect(agent.answer).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      context: [
+        { sender: 'user', content: 'How?' },
+        { sender: 'team', content: 'Like this.' },
+      ],
     })
-  ).resolves.toMatchObject({ id: 'm1', sender: 'user', hasAttachment: false });
+  );
+  expect(desk.open).toHaveBeenCalledWith(
+    expect.objectContaining({ sessionId: id, page: 'assets' })
+  );
+  expect(findSupportSession(id)?.handler).toBe('desk');
+
+  // From then on the team is asked, and the agent is not.
+  desk.send.mockResolvedValueOnce(undefined);
+  sendSupportMessage(id, { content: 'Hello?', page: 'assets' });
+  await settled();
+  expect(agent.answer).toHaveBeenCalledTimes(2);
+  expect(desk.send).toHaveBeenCalledWith({
+    sessionId: id,
+    message: expect.objectContaining({ content: 'Hello?' }),
+  });
+
+  // What the team says is read once. Like the agent's two answers, it is
+  // unread while the conversation is not shown.
+  const reply = {
+    id: 'd1',
+    sender: 'team' as const,
+    content: 'Looking.',
+    createdAt: 1,
+    hasAttachment: false,
+  };
+  desk.read.mockResolvedValue({ messages: [reply], ended: false });
+  await syncSupportDesk(id);
+  await syncSupportDesk(id);
+  expect(desk.read).toHaveBeenLastCalledWith({ sessionId: id, after: 'd1' });
+  expect(findSupportSession(id)?.unread).toBe(3);
+  expect(said(id)).toEqual([
+    'user: How?',
+    'team: Like this.',
+    'user: And this?',
+    'team: Passing on.',
+    'handoff',
+    'user: Hello?',
+    'team: Looking.',
+  ]);
+
+  // The user ends it: the team is told, and nothing more goes or is read.
+  await endSupportSession(id);
+  expect(desk.end).toHaveBeenCalledWith({ sessionId: id });
+  const ended = findSupportSession(id);
+  expect(ended?.ended?.by).toBe('user');
+  expect(
+    sendSupportMessage(id, { content: 'More', page: 'assets' })
+  ).toBeNull();
+  expect(await syncSupportDesk(id)).toBeNull();
+  expect(said(id)?.slice(-1)).toEqual(['endedByUser']);
+  // The entry then begins a new session, without asking.
+  expect(entryTarget(ended ? [ended] : [])).toEqual({
+    sessionId: null,
+    choosing: false,
+  });
+});
+
+test('the real desk is sent the text and the page, under the session', async () => {
+  post.mockResolvedValueOnce({});
+  await clientFeedbackDesk.send({
+    sessionId: 'session',
+    message: { content: 'hello', page: 'assets' },
+  });
   expect(post).toHaveBeenCalledWith({
-    device_id: 'device',
+    device_id: 'session',
     content: 'hello',
     extra: { page: 'assets' },
   });
 });
 
-test('the stand-in answers, leads to a page, and asks for a record only when it needs one', async () => {
-  const deviceId = 'device';
-  const load = () =>
-    mockSupportTransport.getMessages({ deviceId, start: 0, limit: 10 });
-  const ask = async (content: string) => {
-    await mockSupportTransport.sendMessage({
-      deviceId,
-      content,
-      page: 'trade/swap',
+test('the stand-in agent answers, leads to a page, and hands over what it cannot answer', async () => {
+  const ask = async (content: string, image?: Blob) => {
+    const answer = mockSupportAgent.answer({
+      sessionId: 'session',
+      context: [],
+      message: { content, page: 'trade/swap', image },
+      language: 'en',
     });
     jest.runAllTimers();
-    return (await load()).messages[0];
+    return answer;
   };
   jest.useFakeTimers();
   try {
@@ -448,44 +609,18 @@ test('the stand-in answers, leads to a page, and asks for a record only when it 
     // An answer to a question says which, for the next one to follow.
     expect(where.covers).toBeUndefined();
     expect((await ask('How much slippage?')).covers).toBe('slippage');
-
-    await mockSupportTransport.sendMessage({
-      deviceId,
-      content: 'My swap failed',
-      page: 'trade/swap',
+    // It asks for a record only when it needs one.
+    expect((await ask('My swap failed')).ask).toEqual({
+      label: 'The transaction in question',
     });
-    jest.runAllTimers();
-    expect(await mockSupportTransport.getUnreadCount(deviceId)).toBe(1);
-    const [asked] = (await load()).messages;
-    expect(asked.ask).toEqual({ label: 'The transaction in question' });
-    // Loading the conversation reads it.
-    expect(await mockSupportTransport.getUnreadCount(deviceId)).toBe(0);
-
-    await mockSupportTransport.answerAsk!({
-      deviceId,
-      messageId: asked.id,
-      allow: false,
-    });
-    jest.runAllTimers();
-    const { messages } = await load();
-    expect(messages.slice(0, 3).map(({ sender }) => sender)).toEqual([
-      'team',
-      'team',
-      'user',
-    ]);
-    expect(messages[1].ask?.answer).toBe('declined');
-
-    // A picture comes as an attachment, and is answered as one.
-    await mockSupportTransport.sendMessage({
-      deviceId,
-      content: 'Look',
-      page: 'assets',
-      image: new Blob(['x']),
-    });
-    jest.runAllTimers();
-    const [reply, pictured] = (await load()).messages;
-    expect(pictured.hasAttachment).toBe(true);
-    expect(reply.covers).toBe('screenshotMeaning');
+    // A picture is answered as one.
+    expect((await ask('Look', new Blob(['x']))).covers).toBe(
+      'screenshotMeaning'
+    );
+    // Without an answer, or asked for a person, it hands the session over.
+    expect((await ask('zzz')).handoff).toBe(true);
+    expect((await ask('I want to talk to a human')).handoff).toBe(true);
+    expect(where.handoff).toBeUndefined();
   } finally {
     jest.useRealTimers();
   }

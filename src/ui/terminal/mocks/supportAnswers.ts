@@ -1,7 +1,7 @@
 import { linkedPage, linkedPlace } from '../support/pages';
 import type { SupportQuestion } from '../support/questions';
 import type { SupportRecord } from '../support/records';
-import type { SupportMessage } from '../support/supportTransport';
+import type { SupportReply } from '../support/supportTransport';
 import { say } from './shared';
 import type { Text } from './shared';
 
@@ -373,10 +373,12 @@ const NOT_BUILT: Text = {
   en: 'This page is not in the terminal yet. For now, use the Rabby extension.',
   zh: '安全终端里还没有这个页面，先在 Rabby 插件里操作。',
 };
-const NO_ANSWER: Text = {
+/** Asked for by name, a person takes over. */
+const WANTS_PERSON = /\bhuman\b|real person|live (agent|support)|人工|真人|客服/i;
+const HANDOFF: Text = {
   en:
-    'I cannot answer this one yet. Try to put it another way, or attach the transaction it is about.',
-  zh: '这个问题我暂时答不上来。可以换个说法，或者附上相关的交易再问。',
+    'I cannot answer this one, so I am passing the conversation on to human support.',
+  zh: '这个问题我答不上来，现在为你转接人工客服。',
 };
 const NEED_RECORD: Text = {
   en: 'To find the cause I need to know which transaction it is:',
@@ -386,11 +388,6 @@ const RECORD_LABEL: Text = {
   en: 'The transaction in question',
   zh: '你说的那笔交易',
 };
-
-export type SupportReply = Pick<
-  SupportMessage,
-  'content' | 'ask' | 'pages' | 'covers'
->;
 
 const replyWith = (
   text: Text,
@@ -424,7 +421,10 @@ const answerTo = (
   };
 };
 
-/** The whole answer at once, or a plain statement that there is none. */
+/**
+ * The whole answer at once. Where there is none, or where the user asks for
+ * a person, it says so and hands the session over.
+ */
 export const answerSupport = ({
   content,
   question,
@@ -439,6 +439,8 @@ export const answerSupport = ({
   pictured?: boolean;
   language: string;
 }): SupportReply => {
+  const handoff = { content: say(HANDOFF, language), handoff: true };
+  if (!question && WANTS_PERSON.test(content)) return handoff;
   if (!question && WHERE.test(content)) {
     const place = PLACES.find(([, pattern]) => pattern.test(content));
     if (place) {
@@ -465,6 +467,6 @@ export const answerSupport = ({
     question ??
     TOPICS.find(([, pattern]) => pattern.test(content))?.[0] ??
     (pictured ? 'screenshotMeaning' : undefined);
-  if (!topic) return { content: say(NO_ANSWER, language) };
+  if (!topic) return handoff;
   return answerTo(topic, language, record);
 };

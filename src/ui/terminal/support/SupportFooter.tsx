@@ -23,7 +23,6 @@ import { RecordCard } from './records/RecordSummary';
 import { useLatestRecords } from './records/useRecords';
 import { looksLikeSecret } from './secret';
 import { SupportImage } from './SupportImage';
-import { supportSendsImages } from './supportQueries';
 import { useSupportStore } from './supportStore';
 
 const MAX_MESSAGE_LENGTH = 2000;
@@ -61,6 +60,8 @@ export type SupportSubmit = (message: {
  *   later. They show while the input is empty and holds no question of its
  *   own, and those on offer when a message goes do not come back by
  *   themselves, so the conversation stays clear (see offeredQuestions).
+ * - The questions are the agent's to answer. Once a person of the team
+ *   answers, none is offered: over the input, in it, or under what is typed.
  * - Picking a record is an action beside the input, in its row.
  * - While nothing is typed or chosen, what the wallet did last is shown
  *   over the input, to send with one click. It is read from the wallet
@@ -87,6 +88,9 @@ export const SupportFooter = ({
   sending,
   answering,
   canPick,
+  assisted,
+  sendsImages,
+  hidden,
   onSubmit,
   onPick,
   onPickIntent,
@@ -112,6 +116,15 @@ export const SupportFooter = ({
   answering: boolean;
   /** False while there is no account to pick records of. */
   canPick: boolean;
+  /** The agent answers: its questions are offered. */
+  assisted: boolean;
+  /** Whether a picture can go to the one who answers. */
+  sendsImages: boolean;
+  /**
+   * Something else stands in its place for now. It keeps what it holds,
+   * and takes nothing meanwhile.
+   */
+  hidden: boolean;
   onSubmit: SupportSubmit;
   onPick: () => void;
   /** The pointer or the focus is on the way to picking. */
@@ -119,7 +132,7 @@ export const SupportFooter = ({
   onDetach: () => void;
 }) => {
   const { t } = useTranslation();
-  const open = useSupportStore((state) => state.open);
+  const open = useSupportStore((state) => state.open) && !hidden;
   const clicked = useSupportStore((state) => state.clicked);
   const hints = recentQuestions(useHintLog((state) => state.hints));
   const latestRecords = useLatestRecords(address, open);
@@ -165,15 +178,11 @@ export const SupportFooter = ({
   const raised: SupportQuestion | undefined = image
     ? 'screenshotMeaning'
     : followUp({ covered, record, asked });
-  const next = raised === dropped ? undefined : raised;
+  const next = !assisted || raised === dropped ? undefined : raised;
   const nextText = next && t(`page.terminal.support.question.${next}`);
-  const onOffer = offeredQuestions({
-    ...context,
-    clicked,
-    record,
-    asked,
-    passed,
-  });
+  const onOffer = assisted
+    ? offeredQuestions({ ...context, clicked, record, asked, passed })
+    : [];
   // They show while nothing else is in hand: no text, no question in the
   // input, and no picture, which a click on one would send along.
   const offers = draft || next || image ? [] : onOffer.slice(0, MAX_OFFERED);
@@ -181,7 +190,7 @@ export const SupportFooter = ({
   // Not while something else is in hand: a text, a record, a picture, an
   // answer due.
   const recent =
-    draft || answering || attached || image
+    !assisted || draft || answering || attached || image
       ? []
       : latestRecords.filter(
           ({ key }) => key !== recordKey && !dismissed.includes(key)
@@ -198,7 +207,9 @@ export const SupportFooter = ({
       })),
     [record, t]
   );
-  const matches = matchQuestions(draft, candidates, MAX_COMPLETIONS);
+  const matches = assisted
+    ? matchQuestions(draft, candidates, MAX_COMPLETIONS)
+    : [];
 
   const submit: SupportSubmit = (message) => {
     // The pasted picture goes with whatever is sent next.
@@ -218,7 +229,7 @@ export const SupportFooter = ({
   // where it is meant for another field, or where something lies over the
   // conversation, a dialog or the list a record is picked from.
   useEffect(() => {
-    if (!open || !supportSendsImages) return;
+    if (!open || !sendsImages) return;
     const take = async (file: File) => {
       const turn = ++pastesRef.current;
       setImageRefused(null);
@@ -248,7 +259,7 @@ export const SupportFooter = ({
     };
     document.addEventListener('paste', onPaste);
     return () => document.removeEventListener('paste', onPaste);
-  }, [open, address, inputRef]);
+  }, [open, sendsImages, address, inputRef]);
 
   /** One of the offered questions, in its own words. */
   const ask = (question: SupportQuestion) =>
@@ -264,16 +275,23 @@ export const SupportFooter = ({
     }
     // Word for word one of the questions, as when it was taken with Tab and
     // left as it was: it is sent as that question. An empty text is no
-    // question: there a picture goes by itself.
-    const question =
-      content === nextText
-        ? next
-        : candidates.find(({ text }) => text === content)?.question;
+    // question: there a picture goes by itself. A person is asked in the
+    // user's own words, whatever they are.
+    const question = !assisted
+      ? undefined
+      : content === nextText
+      ? next
+      : candidates.find(({ text }) => text === content)?.question;
     if (submit({ content, question })) setDraft('');
   };
 
   return (
-    <footer className="flex shrink-0 flex-col gap-6 px-16 pb-16">
+    <footer
+      className={cn(
+        'shrink-0 flex-col gap-6 px-16 pb-16',
+        hidden ? 'hidden' : 'flex'
+      )}
+    >
       {refused && (
         <p
           role="alert"

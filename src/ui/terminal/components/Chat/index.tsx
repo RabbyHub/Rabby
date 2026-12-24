@@ -99,6 +99,16 @@ export const ChatBubble = ({
   </div>
 );
 
+/**
+ * What happened to a conversation, said between its messages: it is nobody's
+ * message, and is drawn as a line across.
+ */
+export const ChatEvent = ({ children }: { children: React.ReactNode }) => (
+  <p className="m-0 self-center px-16 text-center text-term-caption-1 font-normal text-term-text-foot">
+    {children}
+  </p>
+);
+
 /** One after the other. The delay is part of the value, which resets it. */
 const DOTS = [
   'motion-safe:animate-[pulse_1.2s_ease-in-out_0ms_infinite]',

@@ -1,4 +1,4 @@
-import { mockSupportTransport } from '../mocks';
+import { mockSupportAgent, mockSupportDesk } from '../mocks';
 import type { SupportQuestion } from './questions';
 import type { SupportRecord } from './records';
 
@@ -31,54 +31,108 @@ export type SupportMessage = {
   covers?: SupportQuestion;
 };
 
-export type SupportMessagesPage = {
-  messages: SupportMessage[];
-  total: number;
+/**
+ * What the user sends. Besides its text it carries the page it was sent from
+ * and what the user attached to it.
+ */
+export type SupportOutgoing = {
+  /** Empty where a picture goes by itself. */
+  content: string;
+  /** The page behind the conversation, by its id. */
+  page: string;
+  /** Set when it is one of the offered questions. */
+  question?: SupportQuestion;
+  record?: SupportRecord;
+  /** A picture the user pasted, already drawn anew (see ./image). */
+  image?: Blob;
 };
 
-/** The service behind the conversation with the team. */
-export type SupportTransport = {
-  /** Counted from the newest message: the first page is the latest. */
-  getMessages(params: {
-    deviceId: string;
-    start: number;
-    limit: number;
-  }): Promise<SupportMessagesPage>;
-  /** How many replies the user has not read yet. */
-  getUnreadCount(deviceId: string): Promise<number>;
-  /**
-   * Besides its text a message carries the page it was sent from and what the
-   * user attached to it.
-   */
-  sendMessage(params: {
-    deviceId: string;
-    content: string;
-    page: string;
-    /** Set when it is one of the offered questions. */
-    question?: SupportQuestion;
-    record?: SupportRecord;
-    /** A picture the user pasted, already drawn anew (see ./image). */
-    image?: Blob;
-  }): Promise<SupportMessage>;
+/**
+ * One thing said in a session, as the page hands it to the other side. A
+ * session lives on this page (see ./supportSessions): the other side knows
+ * of it what the page gives, each time.
+ */
+export type SupportTurn = Pick<SupportMessage, 'sender' | 'content'> & {
+  question?: SupportQuestion;
+  record?: SupportRecord;
+  /** A picture went with it. The picture itself is not given again. */
+  pictured?: boolean;
+};
+
+export type SupportReply = Pick<
+  SupportMessage,
+  'content' | 'ask' | 'pages' | 'covers'
+> & {
+  /** It has no answer: the session goes to the people of the team. */
+  handoff?: boolean;
+};
+
+/**
+ * What answers first. It keeps nothing between two questions: where a
+ * session begins and ends, and what of it comes along as `context`, the page
+ * decides.
+ */
+export type SupportAgent = {
+  answer(params: {
+    /** Tied to no address. Nothing is kept by it. */
+    sessionId: string;
+    /** What was said before in this session, the oldest first. */
+    context: SupportTurn[];
+    message: SupportOutgoing;
+    language: string;
+  }): Promise<SupportReply>;
   /**
    * Whether a message can carry a picture. Where it cannot, none can be
    * pasted: a picture is never dropped on the way.
    */
   sendsImages?: boolean;
-  /** Answers what a message asks to attach, where the service can ask. */
+  /**
+   * Goes on once the user allowed or declined what an answer asked to
+   * attach, where it can ask.
+   */
   answerAsk?(params: {
-    deviceId: string;
-    messageId: string;
+    sessionId: string;
+    context: SupportTurn[];
     allow: boolean;
+    language: string;
+  }): Promise<SupportReply>;
+};
+
+/**
+ * The people of the team. They take a session over where the agent has no
+ * answer, answer in their own time, and end it when it is done.
+ */
+export type SupportDesk = {
+  /** Takes a session over, with what was said in it. */
+  open(params: {
+    sessionId: string;
+    context: SupportTurn[];
+    page: string;
   }): Promise<void>;
+  send(params: { sessionId: string; message: SupportOutgoing }): Promise<void>;
+  /**
+   * What the team said after the message `after`, the oldest first, and
+   * whether it ended the session.
+   */
+  read(params: {
+    sessionId: string;
+    after?: string;
+  }): Promise<{ messages: SupportMessage[]; ended: boolean }>;
+  /** The user ends the session, where the service can be told. */
+  end?(params: { sessionId: string }): Promise<void>;
+  sendsImages?: boolean;
   /** Tells of a change at once, where the service can. It is polled too. */
   subscribe?(listener: () => void): () => void;
 };
 
-// Integration with the real service is on hold: for now the conversation
-// runs on a stand-in that answers by itself and stays in this tab, in every
-// build, and the page does not say so. It has to go before a release. To go
-// live, put `clientFeedbackTransport` (./clientFeedbackTransport) here; what
-// it should send of `question` and `record`, and where an answer's `pages`
-// come from, is still to be agreed with the service.
-export const supportTransport: SupportTransport = mockSupportTransport;
+// Integration with the real services is on hold: for now both sides are
+// stand-ins that answer by themselves and stay in this tab, in every build,
+// and the page does not say so. They have to go before a release.
+//
+// - The agent has no service yet: its contract is `SupportAgent`.
+// - For the desk, put `clientFeedbackDesk` (./clientFeedbackDesk) here. What
+//   it should send of `question`, `record` and a session's `context`, how
+//   the user ends a session, and where an answer's `pages` come from, is
+//   still to be agreed with the service.
+export const supportAgent: SupportAgent = mockSupportAgent;
+export const supportDesk: SupportDesk = mockSupportDesk;
