@@ -163,7 +163,8 @@ const Marked = ({ text, ranges = [] }: Omit<ChatCompletion, 'key'>) => {
  * Taking a completion or the hint sends nothing: its text becomes the text
  * of the input, to be changed or sent as any other.
  *
- * What is given as `leading` stands in the input's own row, before the text.
+ * What is given as `leading` stands beside the input, before it, in the same
+ * row: it is no part of the text, so it is not drawn inside the input.
  */
 export const ChatComposer = ({
   inputRef,
@@ -205,7 +206,10 @@ export const ChatComposer = ({
   onDropHint?: () => void;
   /** Something else goes with the message, which can do without a text. */
   allowEmpty?: boolean;
-  /** An action of the conversation's, such as attaching something. */
+  /**
+   * An action of the conversation's, such as attaching something. It is as
+   * high as the input on one line, and stays at its foot as the input grows.
+   */
   leading?: React.ReactNode;
 }) => {
   const text = value.trim();
@@ -255,12 +259,7 @@ export const ChatComposer = ({
 
   return (
     <form
-      // 40px high on one line, as the design system's input.
-      className={cn(
-        'relative flex items-end gap-8 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input py-[5px] pr-[5px] focus-within:border-term-brand-default',
-        // What leads stands as far from the edge as the send button does.
-        leading ? 'pl-[5px]' : 'pl-12'
-      )}
+      className="relative flex items-end gap-8"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -271,7 +270,7 @@ export const ChatComposer = ({
           id={listId}
           role="listbox"
           aria-label={completionsLabel}
-          className="absolute -inset-x-px bottom-full z-10 mb-6 flex flex-col gap-2 rounded-term-element border border-solid border-term-line-card-sm bg-term-bg-1 p-4"
+          className="absolute inset-x-0 bottom-full z-10 mb-6 flex flex-col gap-2 rounded-term-element border border-solid border-term-line-card-sm bg-term-bg-1 p-4"
         >
           {listed.map((item, index) => (
             <button
@@ -299,121 +298,126 @@ export const ChatComposer = ({
         </div>
       )}
       {leading}
-      <div className="relative flex min-w-0 flex-1">
-        {hinted && (
-          <span className="pointer-events-none absolute inset-0 flex items-center gap-6">
-            <span
-              id={hintId}
-              className="truncate font-term text-term-body-14 font-normal text-term-text-sec"
-            >
-              {hint}
+      {/* 40px high on one line, as the design system's input. */}
+      <div className="flex min-w-0 flex-1 items-end gap-8 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input py-[5px] pr-[5px] pl-12 focus-within:border-term-brand-default">
+        <div className="relative flex min-w-0 flex-1">
+          {hinted && (
+            <span className="pointer-events-none absolute inset-0 flex items-center gap-6">
+              <span
+                id={hintId}
+                className="truncate font-term text-term-body-14 font-normal text-term-text-sec"
+              >
+                {hint}
+              </span>
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-label={hintKeyLabel}
+                title={hintKeyLabel}
+                className={cn(
+                  keyClassName,
+                  'pointer-events-auto cursor-pointer bg-transparent outline-none hover:border-term-brand-disable hover:text-term-title-1'
+                )}
+                // The caret stays in the input.
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => hint && fill(hint)}
+              >
+                Tab
+              </button>
             </span>
-            <button
-              type="button"
-              tabIndex={-1}
-              aria-label={hintKeyLabel}
-              title={hintKeyLabel}
-              className={cn(
-                keyClassName,
-                'pointer-events-auto cursor-pointer bg-transparent outline-none hover:border-term-brand-disable hover:text-term-title-1'
-              )}
-              // The caret stays in the input.
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => hint && fill(hint)}
-            >
-              Tab
-            </button>
-          </span>
-        )}
-        <textarea
-          ref={inputRef}
-          rows={1}
-          value={value}
-          maxLength={maxLength}
-          placeholder={hinted ? undefined : placeholder}
-          aria-label={placeholder}
-          aria-describedby={hinted ? hintId : undefined}
-          aria-autocomplete={listed.length > 0 ? 'list' : undefined}
-          aria-controls={listed.length > 0 ? listId : undefined}
-          aria-activedescendant={
-            active >= 0 ? `${listId}-${active}` : undefined
-          }
-          className="h-(--chat-input-h) min-h-[28px] min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent px-0 py-[5px] font-term text-term-body-14 font-normal text-term-title-1 outline-none placeholder:text-term-text-sec"
-          onChange={(event) => onChange(event.target.value)}
-          onCompositionStart={() => setComposing(true)}
-          onCompositionEnd={() => setComposing(false)}
-          onKeyDown={(event) => {
-            // While an input method composes, the keys are its own: Enter
-            // picks a candidate. Some browsers report that only through the
-            // key code 229.
-            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-            const plain =
-              !event.altKey &&
-              !event.ctrlKey &&
-              !event.metaKey &&
-              !event.shiftKey;
-            if (listed.length > 0 && plain) {
-              if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                event.preventDefault();
-                // Past either end is the input again, where Enter sends the
-                // text as it was typed.
-                const next = active + (event.key === 'ArrowDown' ? 1 : -1);
-                setCursor({
-                  list: listKey,
-                  index:
-                    next < -1
-                      ? listed.length - 1
-                      : next >= listed.length
-                      ? -1
-                      : next,
-                });
-                return;
-              }
-              if (event.key === 'Escape') {
-                // Closes the list, and nothing around the input.
-                event.preventDefault();
-                event.stopPropagation();
-                setClosedAt(value);
-                return;
-              }
-              if (
-                event.key === 'Tab' ||
-                (event.key === 'Enter' && active >= 0)
-              ) {
-                event.preventDefault();
-                complete(event.key === 'Tab' ? first : active);
-                return;
-              }
+          )}
+          <textarea
+            ref={inputRef}
+            rows={1}
+            value={value}
+            maxLength={maxLength}
+            placeholder={hinted ? undefined : placeholder}
+            aria-label={placeholder}
+            aria-describedby={hinted ? hintId : undefined}
+            aria-autocomplete={listed.length > 0 ? 'list' : undefined}
+            aria-controls={listed.length > 0 ? listId : undefined}
+            aria-activedescendant={
+              active >= 0 ? `${listId}-${active}` : undefined
             }
-            if (hint && hinted && plain) {
-              if (event.key === 'Tab') {
-                event.preventDefault();
-                fill(hint);
+            className="h-(--chat-input-h) min-h-[28px] min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent px-0 py-[5px] font-term text-term-body-14 font-normal text-term-title-1 outline-none placeholder:text-term-text-sec"
+            onChange={(event) => onChange(event.target.value)}
+            onCompositionStart={() => setComposing(true)}
+            onCompositionEnd={() => setComposing(false)}
+            onKeyDown={(event) => {
+              // While an input method composes, the keys are its own: Enter
+              // picks a candidate. Some browsers report that only through
+              // the key code 229.
+              if (event.nativeEvent.isComposing || event.keyCode === 229) {
                 return;
               }
-              if (event.key === 'Escape' && onDropHint) {
-                // Drops the hint, and closes nothing around the input.
-                event.preventDefault();
-                event.stopPropagation();
-                onDropHint();
-                return;
+              const plain =
+                !event.altKey &&
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.shiftKey;
+              if (listed.length > 0 && plain) {
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                  event.preventDefault();
+                  // Past either end is the input again, where Enter sends
+                  // the text as it was typed.
+                  const next = active + (event.key === 'ArrowDown' ? 1 : -1);
+                  setCursor({
+                    list: listKey,
+                    index:
+                      next < -1
+                        ? listed.length - 1
+                        : next >= listed.length
+                        ? -1
+                        : next,
+                  });
+                  return;
+                }
+                if (event.key === 'Escape') {
+                  // Closes the list, and nothing around the input.
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setClosedAt(value);
+                  return;
+                }
+                if (
+                  event.key === 'Tab' ||
+                  (event.key === 'Enter' && active >= 0)
+                ) {
+                  event.preventDefault();
+                  complete(event.key === 'Tab' ? first : active);
+                  return;
+                }
               }
-            }
-            if (event.key !== 'Enter' || event.shiftKey) return;
-            event.preventDefault();
-            submit();
-          }}
-        />
+              if (hint && hinted && plain) {
+                if (event.key === 'Tab') {
+                  event.preventDefault();
+                  fill(hint);
+                  return;
+                }
+                if (event.key === 'Escape' && onDropHint) {
+                  // Drops the hint, and closes nothing around the input.
+                  event.preventDefault();
+                  event.stopPropagation();
+                  onDropHint();
+                  return;
+                }
+              }
+              if (event.key !== 'Enter' || event.shiftKey) return;
+              event.preventDefault();
+              submit();
+            }}
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={!canSend}
+          aria-label={sendLabel}
+          title={sendLabel}
+          className="grid h-28 w-28 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-term-brand-default p-0 text-term-title-1 outline-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-term-brand-default disabled:cursor-not-allowed disabled:bg-term-brand-disable disabled:text-term-title-1/40 disabled:hover:opacity-100"
+        >
+          <RcIconSendCC className="h-16 w-16" />
+        </button>
       </div>
-      <button
-        type="submit"
-        disabled={!canSend}
-        aria-label={sendLabel}
-        title={sendLabel}
-        className="grid h-28 w-28 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-term-brand-default p-0 text-term-title-1 outline-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-term-brand-default disabled:cursor-not-allowed disabled:bg-term-brand-disable disabled:text-term-title-1/40 disabled:hover:opacity-100"
-      >
-        <RcIconSendCC className="h-16 w-16" />
-      </button>
     </form>
   );
 };
