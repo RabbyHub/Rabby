@@ -13,8 +13,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useAsync, useAsyncFn } from 'react-use';
-import { useDebounceEffect, useDebounceFn } from 'ahooks';
+import { useDebounceEffect, useDebounceFn, useRequest } from 'ahooks';
 import {
   isSwapWrapToken,
   QuoteProvider,
@@ -106,22 +105,27 @@ const useTokenInfo = ({
   const wallet = useWallet();
   const [token, setToken] = useState<TokenItem | undefined>(defaultToken);
 
-  const { value, loading, error } = useAsync(async () => {
-    if (userAddress && token?.id && chain) {
-      const data = await wallet.openapi.getToken(
+  const { data: value, loading, error } = useRequest(
+    async () => {
+      if (userAddress && token?.id && chain) {
+        const data = await wallet.openapi.getToken(
+          userAddress,
+          findChainByEnum(chain)!.serverId,
+          token.id
+        );
+        return data;
+      }
+    },
+    {
+      refreshDeps: [
         userAddress,
-        findChainByEnum(chain)!.serverId,
-        token.id
-      );
-      return data;
+        token?.id,
+        token?.raw_amount_hex_str,
+        chain,
+        refreshTokenId,
+      ],
     }
-  }, [
-    userAddress,
-    token?.id,
-    token?.raw_amount_hex_str,
-    chain,
-    refreshTokenId,
-  ]);
+  );
 
   useDebounceEffect(
     () => {
@@ -454,19 +458,25 @@ export const useTokenPair = (userAddress: string) => {
   );
 
   const {
-    value: tempoGasTokenInfo,
+    data: tempoGasTokenData,
+    error: tempoGasTokenError,
     loading: isTempoGasTokenLoading,
-  } = useAsync(async () => {
-    if (!userAddress || !isTempoSwapChain) {
-      return null;
-    }
+  } = useRequest(
+    async () => {
+      if (!userAddress || !isTempoSwapChain) {
+        return null;
+      }
 
-    return getGasTokenBalance({
-      wallet,
-      address: userAddress,
-      chainId: findChainByEnum(chain)!.id,
-    });
-  }, [wallet, userAddress, chain, refreshId, isTempoSwapChain]);
+      return getGasTokenBalance({
+        wallet,
+        address: userAddress,
+        chainId: findChainByEnum(chain)!.id,
+      });
+    },
+    { refreshDeps: [wallet, userAddress, chain, refreshId, isTempoSwapChain] }
+  );
+  // Not the previous chain's gas token after a failed fetch.
+  const tempoGasTokenInfo = tempoGasTokenError ? undefined : tempoGasTokenData;
 
   const payTokenIsTempoFeeToken = useMemo(() => {
     if (
@@ -784,94 +794,83 @@ export const useTokenPair = (userAddress: string) => {
   });
 
   const { getAllQuotes, validSlippage } = useQuoteMethods();
-  const [
-    { loading: quoteLoading, error: quotesError },
-    getQuotes,
-  ] = useAsyncFn(async () => {
-    if (expiredTimer.current) {
-      clearTimeout(expiredTimer.current);
-      expiredTimer.current = undefined;
-    }
-    if (depositFlowActiveRef.current || quoteRefreshLockedRef.current) {
-      setPending(false);
-      return;
-    }
-
-    fetchIdRef.current += 1;
-    const currentFetchId = fetchIdRef.current;
-    setQuoteRequestId(currentFetchId);
-    if (canRunQuoteRequest && receiveToken && !isDraggingSlider) {
-      refreshTokensInfo();
-
-      setQuotesList((e) =>
-        e.map((q) => ({ ...q, loading: true, isBest: false }))
-      );
-      let slippage = slippageObj.slippage;
-      if (slippageObj.autoSlippage) {
-        try {
-          const suggestSlippage = await wallet.openapi.suggestSlippage({
-            chain_id: findChainByEnum(chain)!.serverId,
-            slippage: new BigNumber(slippageObj.slippage || '0.1')
-              .div(100)
-              .toFixed(),
-            from_token_id: payToken.id,
-            to_token_id: receiveToken.id,
-            from_token_amount: inputAmount,
-          });
-
-          slippage = suggestSlippage.suggest_slippage
-            ? new BigNumber(suggestSlippage.suggest_slippage)
-                .times(100)
-                .toFixed()
-            : slippageObj.slippage || '0.1';
-          if (currentFetchId === fetchIdRef.current) {
-            setAutoSuggestSlippage(slippage);
-          }
-        } catch (error) {
-          console.log('suggest_slippage error', error);
-        }
+  const {
+    loading: quoteLoading,
+    error: quotesError,
+    run: getQuotes,
+  } = useRequest(
+    async () => {
+      if (expiredTimer.current) {
+        clearTimeout(expiredTimer.current);
+        expiredTimer.current = undefined;
       }
-
-      if (currentFetchId !== fetchIdRef.current) {
+      if (depositFlowActiveRef.current || quoteRefreshLockedRef.current) {
+        setPending(false);
         return;
       }
 
-      return getAllQuotes({
-        userAddress,
-        payToken,
-        receiveToken,
-        slippage: slippage,
-        chain,
-        payAmount: inputAmount,
-        fee: feeRate,
-        setQuote: setQuote(currentFetchId),
-        inSufficient,
-      }).finally(() => {
+      fetchIdRef.current += 1;
+      const currentFetchId = fetchIdRef.current;
+      setQuoteRequestId(currentFetchId);
+      if (canRunQuoteRequest && receiveToken && !isDraggingSlider) {
+        refreshTokensInfo();
+
+        setQuotesList((e) =>
+          e.map((q) => ({ ...q, loading: true, isBest: false }))
+        );
+        let slippage = slippageObj.slippage;
+        if (slippageObj.autoSlippage) {
+          try {
+            const suggestSlippage = await wallet.openapi.suggestSlippage({
+              chain_id: findChainByEnum(chain)!.serverId,
+              slippage: new BigNumber(slippageObj.slippage || '0.1')
+                .div(100)
+                .toFixed(),
+              from_token_id: payToken.id,
+              to_token_id: receiveToken.id,
+              from_token_amount: inputAmount,
+            });
+
+            slippage = suggestSlippage.suggest_slippage
+              ? new BigNumber(suggestSlippage.suggest_slippage)
+                  .times(100)
+                  .toFixed()
+              : slippageObj.slippage || '0.1';
+            if (currentFetchId === fetchIdRef.current) {
+              setAutoSuggestSlippage(slippage);
+            }
+          } catch (error) {
+            console.log('suggest_slippage error', error);
+          }
+        }
+
         if (currentFetchId !== fetchIdRef.current) {
           return;
         }
-        setPending(false);
-        setShowMoreVisible(true);
-      });
-    } else {
-      setActiveProvider(undefined);
-    }
-  }, [
-    setActiveProvider,
-    canRunQuoteRequest,
-    setQuotesList,
-    setQuote,
-    refreshId,
-    userAddress,
-    payToken?.id,
-    receiveToken?.id,
-    chain,
-    inputAmount,
-    feeRate,
-    slippageObj.slippage,
-    slippageObj.autoSlippage,
-    isDraggingSlider,
-  ]);
+
+        return getAllQuotes({
+          userAddress,
+          payToken,
+          receiveToken,
+          slippage: slippage,
+          chain,
+          payAmount: inputAmount,
+          fee: feeRate,
+          setQuote: setQuote(currentFetchId),
+          inSufficient,
+        }).finally(() => {
+          if (currentFetchId !== fetchIdRef.current) {
+            return;
+          }
+          setPending(false);
+          setShowMoreVisible(true);
+        });
+      } else {
+        setActiveProvider(undefined);
+      }
+    },
+    { manual: true }
+  );
 
   useEffect(() => {
     if (canRunQuoteRequest && !quoteRefreshLockedRef.current) {
@@ -900,9 +899,26 @@ export const useTokenPair = (userAddress: string) => {
     { wait: 1000 }
   );
 
+  // Quote again whenever an input of the quote changes.
   useEffect(() => {
     debouncedGetQuotes();
-  }, [getQuotes, debouncedGetQuotes]);
+  }, [
+    debouncedGetQuotes,
+    setActiveProvider,
+    canRunQuoteRequest,
+    setQuotesList,
+    setQuote,
+    refreshId,
+    userAddress,
+    payToken?.id,
+    receiveToken?.id,
+    chain,
+    inputAmount,
+    feeRate,
+    slippageObj.slippage,
+    slippageObj.autoSlippage,
+    isDraggingSlider,
+  ]);
 
   const setQuoteRefreshLocked = useCallback(
     (locked: boolean) => {
@@ -1096,12 +1112,14 @@ export const useTokenPair = (userAddress: string) => {
   );
 
   const {
-    value: slippageValidInfo,
+    data: slippageValidData,
     error: slippageValidError,
     loading: slippageValidLoading,
-  } = useAsync(async () => {
-    return validateSlippage(slippageObj.slippage);
-  }, [slippageObj.slippage, validateSlippage, refreshId]);
+  } = useRequest(() => validateSlippage(slippageObj.slippage), {
+    refreshDeps: [slippageObj.slippage, validateSlippage, refreshId],
+  });
+  // No tip for the previous slippage after a failed check.
+  const slippageValidInfo = slippageValidError ? undefined : slippageValidData;
   const openQuote = useSetQuoteVisible();
 
   const openQuotesList = useCallback(() => {

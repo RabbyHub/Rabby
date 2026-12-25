@@ -60,6 +60,10 @@ import { PendingTxItem } from './PendingTxItem';
 import { useTwoStepSwap } from '../hooks/twoStepSwap';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
 import {
+  ignoreCancelledError,
+  isCancelledError,
+} from '@/ui/utils/cancelledRequest';
+import {
   FormAmountMode,
   FormValuesOnSubmit,
   createAmountComparer,
@@ -488,12 +492,16 @@ export const Main = () => {
     const buildPromise = runBuildSwapTxs(buildKey);
     runBuildSwapTxsRef.current = buildPromise;
     runBuildSwapTxsKeyRef.current = buildKey;
-    buildPromise.finally(() => {
-      if (runBuildSwapTxsRef.current === buildPromise) {
-        runBuildSwapTxsRef.current = undefined;
-        runBuildSwapTxsKeyRef.current = '';
-      }
-    });
+    // A newer build or leaving the page drops this one; whoever awaits
+    // `buildPromise` sees that, this bookkeeping chain must not.
+    buildPromise
+      .finally(() => {
+        if (runBuildSwapTxsRef.current === buildPromise) {
+          runBuildSwapTxsRef.current = undefined;
+          runBuildSwapTxsKeyRef.current = '';
+        }
+      })
+      .catch(ignoreCancelledError);
     return buildPromise;
   });
 
@@ -907,6 +915,11 @@ export const Main = () => {
         });
         miniSignNextStep(hashes[hashes.length - 1]);
       } catch (error) {
+        // The tx build was dropped (the page unmounted): stop here. Falling
+        // through would open the full sign page for a swap nobody is on.
+        if (isCancelledError(error)) {
+          return;
+        }
         console.log('swap mini sign error', error);
 
         if (error === MINI_SIGN_ERROR.USER_CANCELLED) {
@@ -919,7 +932,7 @@ export const Main = () => {
             refresh((e) => e + 1);
           }, 10 * 1000);
         } else {
-          gotoSwap();
+          gotoSwap().catch(ignoreCancelledError);
         }
       } finally {
         setMiniSignLoading(false);
@@ -929,7 +942,7 @@ export const Main = () => {
       return;
     } else {
       try {
-        await gotoSwap();
+        await gotoSwap().catch(ignoreCancelledError);
       } finally {
         submitTxRef.current = false;
         setQuoteRefreshLocked(false);

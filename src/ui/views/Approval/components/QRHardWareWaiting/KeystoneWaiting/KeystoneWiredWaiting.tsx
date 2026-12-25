@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAsyncRetry } from 'react-use';
-import { useMemoizedFn } from 'ahooks';
+import { useMemoizedFn, useRequest } from 'ahooks';
 import { useWallet, openInternalPageInTab, useCommonPopupView } from 'ui/utils';
 import { HARDWARE_KEYRING_TYPES } from '@/constant';
 import * as uuid from 'uuid';
@@ -83,15 +82,20 @@ export const KeystoneWiredWaiting: React.FC<IKeystoneWaitingProps> = ({
     setHeight('fit-content');
   }, []);
 
-  const { value, error, retry, loading } = useAsyncRetry(async () => {
-    if (!(payload?.cbor && payload?.type)) return null;
-    return await wallet.requestKeyring(
-      KEYSTONE_TYPE,
-      'signTransactionUrViaUSB',
-      null,
-      buildKeystoneSignPayload(payload)
-    );
-  }, [payload, requestId]);
+  const { data, error, refresh: retry, loading } = useRequest(
+    async () => {
+      if (!(payload?.cbor && payload?.type)) return null;
+      return await wallet.requestKeyring(
+        KEYSTONE_TYPE,
+        'signTransactionUrViaUSB',
+        null,
+        buildKeystoneSignPayload(payload)
+      );
+    },
+    { refreshDeps: [payload, requestId] }
+  );
+  // No device response survives a failed attempt.
+  const value = error ? undefined : data;
 
   const handleRetry = useMemoizedFn(async () => {
     setErrorMessage('');

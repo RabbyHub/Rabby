@@ -96,7 +96,8 @@ export const OrderConfirmProvider: React.FC<{ children: React.ReactNode }> = ({
       // with `undefined`. The rest still reject, and nothing awaits the return
       // value of an onClick handler, so swallow them here rather than leaking
       // an unhandled rejection — the submitter reports its own failure either
-      // way.
+      // way. A `CancelledError` (the submitting panel unmounted mid-order)
+      // lands here too and is not a failure at all.
       return Promise.resolve(params.submit()).catch(() => undefined);
     }
 
@@ -131,7 +132,8 @@ export const OrderConfirmProvider: React.FC<{ children: React.ReactNode }> = ({
       await pending.submit();
     } catch (e) {
       // Swallowed on purpose: every submitter reports its own failure (toast,
-      // or an inline field error on the panel behind us).
+      // or an inline field error on the panel behind us), and a
+      // `CancelledError` from a submitter that unmounted is no failure.
     } finally {
       // Close on rejection too: the dialog has no error surface of its own —
       // the explanation is always *behind* it, under a blurred mask the user

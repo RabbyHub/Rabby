@@ -21,6 +21,7 @@ import { ConnectedSite } from '@/background/service/permission';
 import { useReloadPageOnCurrentAccountChanged } from '@/ui/hooks/backgroundState/useAccount';
 import { ChainSelectorButton } from '../DesktopProfile/components/ApprovalsTabPane/components/ChainSelectorButton';
 import styles from './index.module.css';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 const { Search } = Input;
 
 export const DappSearchPage = () => {
@@ -122,7 +123,7 @@ export const DappSearchPage = () => {
         isFavorite: v,
       });
     }
-    runGetSites();
+    runGetSites().catch(ignoreCancelledError);
   };
 
   const { t } = useTranslation();
@@ -172,7 +173,7 @@ export const DappSearchPage = () => {
                 }
                 onSearch={(v) => {
                   if (v === debouncedSearchValue) {
-                    reloadAsync();
+                    reloadAsync().catch(ignoreCancelledError);
                   }
                 }}
                 classNames={{

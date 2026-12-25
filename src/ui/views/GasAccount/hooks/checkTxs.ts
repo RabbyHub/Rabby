@@ -3,7 +3,8 @@ import { useGasAccountSign } from './index';
 import { useWallet } from '@/ui/utils';
 import { Tx } from '@rabby-wallet/rabby-api/dist/types';
 import { Account } from '@/background/service/preference';
-import { useRequest } from 'ahooks';
+import { useMemoizedFn, useRequest } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 import { getGasAccountDecision } from '@/ui/views/Approval/components/FooterBar/gasAccountDecision';
 import { KEYRING_CLASS } from '@/constant';
 
@@ -33,7 +34,7 @@ export const useGasAccountTxsCheck = ({
   const [isFirstGasCostLoading, setIsFirstGasCostLoading] = useState(true);
   const gasAccountAddress = accountId || currentAccount.address;
 
-  const { data: gasAccountCost, runAsync: gasAccountCostFn } = useRequest(
+  const { data: gasAccountCost, runAsync: runGasAccountCost } = useRequest(
     async () => {
       if (!isReady) {
         return;
@@ -59,6 +60,14 @@ export const useGasAccountTxsCheck = ({
       },
     }
   );
+
+  // Refreshes `gasAccountCost`. Being superseded is routine here: a login or
+  // a nonce bump changes `refreshDeps` right after a caller asks for a
+  // refresh, and the debounce drops the older call. The newer run updates
+  // the cost, so a superseded call is done, not failed.
+  const gasAccountCostFn = useMemoizedFn(async () => {
+    await runGasAccountCost().catch(ignoreCancelledError);
+  });
 
   const gasDecision = getGasAccountDecision({
     gasAccountCost: gasAccountCost as typeof gasAccountCost & {

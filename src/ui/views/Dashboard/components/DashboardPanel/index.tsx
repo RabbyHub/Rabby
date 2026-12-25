@@ -23,7 +23,6 @@ import { cn } from '@/ui/utils/cn';
 import React, { createContext, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { useAsync } from 'react-use';
 import IconAlertRed from 'ui/assets/alert-red.svg';
 import { ReactComponent as RcIconEco } from 'ui/assets/dashboard/icon-eco.svg';
 import { RcIconJumpCC } from '@/ui/assets/dashboard';
@@ -48,7 +47,7 @@ import {
 
 import { useThemeMode } from '@/ui/hooks/usePreference';
 import { usePerpsDefaultAccount } from '@/ui/views/Perps/hooks/usePerpsDefaultAccount';
-import { useMemoizedFn, useMount, useScroll } from 'ahooks';
+import { useMemoizedFn, useMount, useScroll, useRequest } from 'ahooks';
 import { isEqual } from 'lodash';
 import { openInTab, openInternalPageInTab, useWallet } from 'ui/utils';
 import { EcologyPopup } from '../EcologyPopup';
@@ -225,17 +224,22 @@ export const DashboardPanel: React.FC<{ onSettingClick?(): void }> = ({
 
   const dispatch = useRabbyDispatch();
 
-  const { value: approvalState } = useAsync(async () => {
-    if (
-      account?.address &&
-      (account.type !== KEYRING_TYPE.WatchAddressKeyring || appIsDev)
-    ) {
-      const data = await wallet.openapi.approvalStatus(account.address);
-      // A proxy or login page can answer 200 with a body that is not a list.
-      return Array.isArray(data) ? data : undefined;
-    }
-    return;
-  }, [account?.address]);
+  const { data, error } = useRequest(
+    async () => {
+      if (
+        account?.address &&
+        (account.type !== KEYRING_TYPE.WatchAddressKeyring || appIsDev)
+      ) {
+        const data = await wallet.openapi.approvalStatus(account.address);
+        // A proxy or login page can answer 200 with a body that is not a list.
+        return Array.isArray(data) ? data : undefined;
+      }
+      return;
+    },
+    { refreshDeps: [account?.address] }
+  );
+  // Not the previous account's approvals after a failed fetch.
+  const approvalState = error ? undefined : data;
 
   // const isGnosis = useMemo(() => {
   //   return account?.type === KEYRING_TYPE.GnosisKeyring;

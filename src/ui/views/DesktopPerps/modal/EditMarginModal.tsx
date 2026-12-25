@@ -6,6 +6,7 @@ import clsx from 'clsx';
 import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
 import { ReactComponent as RcIconManageMarginAlarmCC } from '@/ui/assets/perps/icon-alarm-manage-margin-cc.svg';
 import { useRequest } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 import { MarketData } from '@/ui/state/perps';
 import {
   calculateDistanceToLiquidation,
@@ -385,7 +386,9 @@ export const EditMarginModal: React.FC<EditMarginPopupProps> = ({
               loading={loading}
               className="h-[48px] text-15 font-medium rounded-[6px]"
               disabled={!marginValidation.isValid || noChangeMargin}
-              onClick={handleConfirm}
+              onClick={() => {
+                handleConfirm().catch(ignoreCancelledError);
+              }}
             >
               {t('global.confirm')}
             </Button>

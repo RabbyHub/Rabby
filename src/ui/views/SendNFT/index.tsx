@@ -27,6 +27,7 @@ import { ReactComponent as RcIconExternal } from 'ui/assets/icon-share-currentco
 import { RcIconJumpBoldCC } from '@/ui/assets/dashboard';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 import { findChain, findChainByEnum } from '@/utils/chain';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
@@ -617,7 +618,9 @@ const SendNFT = () => {
         </PageHeader>
         <Form
           form={form}
-          onFinish={(values) => handleSubmit(values)}
+          onFinish={(values) =>
+            handleSubmit(values).catch(ignoreCancelledError)
+          }
           initialValues={{
             to: toAddress,
             amount: getInitialAmount(),
@@ -765,7 +768,7 @@ const SendNFT = () => {
             onConfirm={() => {
               handleSubmit({
                 amount: form.getFieldValue('amount'),
-              });
+              }).catch(ignoreCancelledError);
               setAgreeRequiredChecks((prev) => ({
                 ...prev,
                 forToAddress: false,
