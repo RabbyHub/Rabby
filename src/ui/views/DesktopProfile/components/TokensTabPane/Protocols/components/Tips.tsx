@@ -8,7 +8,7 @@ import HelperTooltip from './HelperTooltip';
 import styles from './Tips.module.css';
 
 type Props = {
-  title: string | JSX.Element;
+  title: string | React.JSX.Element;
   className?: string;
   iconClassName?: string;
   overlayClassName?: string;

@@ -46,6 +46,9 @@ export const usePerpsAccount = () => {
 
   const isSpotStateReady = useRabbySelector((s) => s.perps.isSpotStateReady);
   const isUserDataReady = useRabbySelector((s) => s.perps.isUserDataReady);
+  const userAbstractionStatus = useRabbySelector(
+    (s) => s.perps.userAbstractionStatus
+  );
 
   const isUnifiedAccount = useMemo(() => {
     return userAbstraction === UserAbstractionResp.unifiedAccount;
@@ -119,10 +122,22 @@ export const usePerpsAccount = () => {
   // read the spot side, manual reads only the perps side. Showing a value
   // before the needed slice lands would flash a too-small balance.
   const isAvailableBalanceReady = useMemo<boolean>(() => {
+    if (
+      userAbstractionStatus === 'idle' ||
+      userAbstractionStatus === 'loading'
+    ) {
+      return false;
+    }
     if (isPortfolioMargin) return isSpotStateReady;
     if (isUnifiedAccount) return isSpotStateReady && isUserDataReady;
     return isUserDataReady;
-  }, [isPortfolioMargin, isUnifiedAccount, isSpotStateReady, isUserDataReady]);
+  }, [
+    userAbstractionStatus,
+    isPortfolioMargin,
+    isUnifiedAccount,
+    isSpotStateReady,
+    isUserDataReady,
+  ]);
 
   const getSpotBalance = useCallback(
     (coin: PerpsQuoteAsset) => {

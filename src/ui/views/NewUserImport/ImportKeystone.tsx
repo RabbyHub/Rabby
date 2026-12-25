@@ -21,6 +21,7 @@ import QRCodeReader from 'ui/component/QRCodeReader';
 import QRCodeCheckerDetail from 'ui/views/QRCodeCheckerDetail';
 import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
 import { useMount, useRequest } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 const KEYSTONE_TYPE = HARDWARE_KEYRING_TYPES.Keystone.type;
 
@@ -137,8 +138,10 @@ export const NewUserImportKeystone = () => {
       wallet
         .requestKeyring(KEYSTONE_TYPE, 'isReady', stashKeyringId)
         .then((res) => {
-          if (res) {
+          // goToSelectAddress does nothing without a stash keyring id.
+          if (res && stashKeyringId) {
             goToSelectAddress(stashKeyringId);
+            return;
           }
           setScan(true);
         });
@@ -320,7 +323,9 @@ export const NewUserImportKeystone = () => {
                 className="w-[240px] mx-auto"
               />
               <Button
-                onClick={runHandleConnect}
+                onClick={() => {
+                  runHandleConnect().catch(ignoreCancelledError);
+                }}
                 loading={loading}
                 block
                 type="primary"

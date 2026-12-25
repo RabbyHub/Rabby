@@ -6,6 +6,7 @@ import { getPerpsSDK } from '@/ui/views/Perps/sdkManager';
 import {
   fetchAllDexsRaw,
   formatAllDexsClearinghouseState,
+  formatSpotState,
 } from '@/ui/views/DesktopPerps/utils';
 import { UserAbstractionResp } from '@rabby-wallet/hyperliquid-sdk';
 
@@ -706,15 +707,52 @@ describe('perps store', () => {
   });
 
   describe('setCurrentPerpsAccount dexClearinghouseStates reset', () => {
-    test('clears dexClearinghouseStates when switching to a different address', () => {
+    test('clears per-account slices when switching to a different address while keeping clearinghouseStateMap', () => {
       usePerpsStore.setState({
         currentPerpsAccount: accountA,
-        dexClearinghouseStates: { '': { time: 1 } as any },
+        userAbstraction: UserAbstractionResp.unifiedAccount,
+        userAbstractionStatus: 'ready',
+        isSpotStateReady: true,
+        isUserDataReady: true,
+        clearinghouseState: { withdrawable: '26.17', time: 100 } as any,
+        dexClearinghouseStates: { '': { time: 100 } as any },
+        spotState: {
+          ...getDefaultPerpsState().spotState,
+          balancesMap: {
+            USDC: {
+              coin: 'USDC',
+              token: 0,
+              total: '26.17',
+              hold: '0',
+              available: '26.17',
+            },
+          },
+        },
+        clearinghouseStateMap: {
+          [accountA.address.toLowerCase()]: {
+            withdrawable: '26.17',
+            time: 100,
+          } as any,
+          [accountB.address.toLowerCase()]: {
+            withdrawable: '198.96',
+            time: 100,
+          } as any,
+        },
       });
 
       usePerpsStore.getState().setCurrentPerpsAccount(accountB);
 
-      expect(usePerpsStore.getState().dexClearinghouseStates).toEqual({});
+      const next = usePerpsStore.getState();
+      expect(next.dexClearinghouseStates).toEqual({});
+      expect(next.clearinghouseState).toBeNull();
+      expect(next.spotState.balancesMap).toEqual({});
+      expect(next.userAbstraction).toBe(UserAbstractionResp.default);
+      expect(next.userAbstractionStatus).toBe('idle');
+      expect(next.isSpotStateReady).toBe(false);
+      expect(next.isUserDataReady).toBe(false);
+      expect(
+        next.clearinghouseStateMap[accountB.address.toLowerCase()]?.withdrawable
+      ).toBe('198.96');
     });
 
     test('keeps dexClearinghouseStates when the address is unchanged (case-insensitive)', () => {
@@ -730,6 +768,264 @@ describe('perps store', () => {
       });
 
       expect(usePerpsStore.getState().dexClearinghouseStates).toBe(seeded);
+    });
+  });
+
+  describe('account switch clearinghouseStateMap consistency', () => {
+    const createWsMock = () => {
+      let onClearinghouse: ((data: any) => void) | null = null;
+      let onSpot: ((data: any) => void) | null = null;
+      const noopSub = jest.fn(() => ({ unsubscribe: jest.fn() }));
+      const ws = {
+        subscribeToAllDexsAssetCtxs: noopSub,
+        subscribeToFastAssetCtxs: noopSub,
+        subscribeToAllDexsClearinghouseState: jest.fn((_addr, cb) => {
+          onClearinghouse = cb;
+          return { unsubscribe: jest.fn() };
+        }),
+        subscribeToSpotState: jest.fn((cb) => {
+          onSpot = cb;
+          return { unsubscribe: jest.fn() };
+        }),
+        subscribeToOpenOrders: noopSub,
+        subscribeToUserFunding: noopSub,
+        subscribeToUserHistoricalOrders: noopSub,
+        subscribeToTwapStates: noopSub,
+        subscribeToUserTwapHistory: noopSub,
+        subscribeToUserTwapSliceFills: noopSub,
+        subscribeToUserNonFundingLedgerUpdates: noopSub,
+        subscribeToUserFills: noopSub,
+      };
+      return {
+        ws,
+        emitClearinghouse: (data: any) => onClearinghouse?.(data),
+        emitSpot: (data: any) => onSpot?.(data),
+      };
+    };
+
+    test('does not overwrite account B balance with account A spot USDC or $0 before userAbstraction and spotState arrive', async () => {
+      const { ws, emitClearinghouse, emitSpot } = createWsMock();
+      const getUserAbstraction = jest
+        .fn()
+        .mockResolvedValue(UserAbstractionResp.unifiedAccount);
+      (getPerpsSDK as jest.Mock).mockReturnValue({
+        ws,
+        info: { getUserAbstraction },
+      });
+      (formatAllDexsClearinghouseState as jest.Mock).mockImplementation(
+        (entries: [string, any][]) => ({
+          withdrawable: entries[0]?.[1]?.withdrawable ?? '0',
+          time: entries[0]?.[1]?.time ?? 0,
+        })
+      );
+      (formatSpotState as jest.Mock).mockImplementation((raw: any) => raw);
+
+      usePerpsStore.setState({
+        currentPerpsAccount: accountA,
+        userAbstraction: UserAbstractionResp.unifiedAccount,
+        userAbstractionStatus: 'ready',
+        isSpotStateReady: true,
+        isUserDataReady: true,
+        spotState: {
+          ...getDefaultPerpsState().spotState,
+          balancesMap: {
+            USDC: {
+              coin: 'USDC',
+              token: 0,
+              total: '26.17',
+              hold: '0',
+              available: '26.17',
+            },
+          },
+        },
+        clearinghouseStateMap: {
+          [accountA.address.toLowerCase()]: {
+            withdrawable: '26.17',
+            time: 1000,
+          } as any,
+          [accountB.address.toLowerCase()]: {
+            withdrawable: '198.96',
+            time: 1000,
+          } as any,
+        },
+      });
+
+      usePerpsStore.getState().setCurrentPerpsAccount(accountB);
+      usePerpsStore.getState().subscribeToUserData({
+        address: accountB.address,
+        type: accountB.type,
+        isPro: true,
+      });
+
+      // 1) B's perps WS frame lands before userAbstraction and spotState.
+      emitClearinghouse({
+        user: accountB.address,
+        clearinghouseStates: [['', { withdrawable: '0', time: 2000 }]],
+      });
+      expect(
+        usePerpsStore.getState().clearinghouseStateMap[
+          accountB.address.toLowerCase()
+        ]?.withdrawable
+      ).toBe('198.96');
+
+      // 2) B's userAbstraction resolves (unifiedAccount), still before spotState.
+      await usePerpsStore.getState().fetchUserAbstraction(accountB.address);
+      expect(
+        usePerpsStore.getState().clearinghouseStateMap[
+          accountB.address.toLowerCase()
+        ]?.withdrawable
+      ).toBe('198.96');
+
+      // 3) B's spotState lands with its real USDC balance ($210.50).
+      emitSpot({
+        user: accountB.address,
+        spotState: {
+          ...getDefaultPerpsState().spotState,
+          balancesMap: {
+            USDC: {
+              coin: 'USDC',
+              token: 0,
+              total: '210.50',
+              hold: '0',
+              available: '210.50',
+            },
+          },
+        },
+      });
+
+      expect(usePerpsStore.getState().clearinghouseState?.withdrawable).toBe(
+        '210.5'
+      );
+      expect(
+        usePerpsStore.getState().clearinghouseStateMap[
+          accountB.address.toLowerCase()
+        ]?.withdrawable
+      ).toBe('210.5');
+
+      // 4) Subsequent spot USDC update refreshes both immediately.
+      emitSpot({
+        user: accountB.address,
+        spotState: {
+          ...getDefaultPerpsState().spotState,
+          balancesMap: {
+            USDC: {
+              coin: 'USDC',
+              token: 0,
+              total: '250',
+              hold: '0',
+              available: '250',
+            },
+          },
+        },
+      });
+
+      expect(usePerpsStore.getState().clearinghouseState?.withdrawable).toBe(
+        '250'
+      );
+      expect(
+        usePerpsStore.getState().clearinghouseStateMap[
+          accountB.address.toLowerCase()
+        ]?.withdrawable
+      ).toBe('250');
+    });
+
+    test('updates clearinghouseStateMap for a non-unified account once userAbstraction resolves without waiting for spotState', async () => {
+      const { ws, emitClearinghouse } = createWsMock();
+      const getUserAbstraction = jest
+        .fn()
+        .mockResolvedValue(UserAbstractionResp.default);
+      (getPerpsSDK as jest.Mock).mockReturnValue({
+        ws,
+        info: { getUserAbstraction },
+      });
+      (formatAllDexsClearinghouseState as jest.Mock).mockImplementation(
+        (entries: [string, any][]) => ({
+          withdrawable: entries[0]?.[1]?.withdrawable ?? '0',
+          time: entries[0]?.[1]?.time ?? 0,
+        })
+      );
+
+      usePerpsStore.setState({
+        currentPerpsAccount: accountA,
+        userAbstraction: UserAbstractionResp.unifiedAccount,
+        userAbstractionStatus: 'ready',
+        clearinghouseStateMap: {
+          [accountB.address.toLowerCase()]: {
+            withdrawable: '50',
+            time: 1000,
+          } as any,
+        },
+      });
+
+      usePerpsStore.getState().setCurrentPerpsAccount(accountB);
+      usePerpsStore.getState().subscribeToUserData({
+        address: accountB.address,
+        type: accountB.type,
+        isPro: true,
+      });
+
+      emitClearinghouse({
+        user: accountB.address,
+        clearinghouseStates: [['', { withdrawable: '62.5', time: 2000 }]],
+      });
+      expect(
+        usePerpsStore.getState().clearinghouseStateMap[
+          accountB.address.toLowerCase()
+        ]?.withdrawable
+      ).toBe('50');
+
+      await usePerpsStore.getState().fetchUserAbstraction(accountB.address);
+      expect(
+        usePerpsStore.getState().clearinghouseStateMap[
+          accountB.address.toLowerCase()
+        ]?.withdrawable
+      ).toBe('62.5');
+    });
+
+    test('does not clobber cached unified balance when fetchUserAbstraction fails', async () => {
+      const { ws, emitClearinghouse } = createWsMock();
+      const getUserAbstraction = jest
+        .fn()
+        .mockRejectedValue(new Error('network'));
+      (getPerpsSDK as jest.Mock).mockReturnValue({
+        ws,
+        info: { getUserAbstraction },
+      });
+      (formatAllDexsClearinghouseState as jest.Mock).mockImplementation(
+        (entries: [string, any][]) => ({
+          withdrawable: entries[0]?.[1]?.withdrawable ?? '0',
+          time: entries[0]?.[1]?.time ?? 0,
+        })
+      );
+
+      usePerpsStore.setState({
+        currentPerpsAccount: accountA,
+        clearinghouseStateMap: {
+          [accountB.address.toLowerCase()]: {
+            withdrawable: '198.96',
+            time: 1000,
+          } as any,
+        },
+      });
+
+      usePerpsStore.getState().setCurrentPerpsAccount(accountB);
+      usePerpsStore.getState().subscribeToUserData({
+        address: accountB.address,
+        type: accountB.type,
+        isPro: true,
+      });
+
+      emitClearinghouse({
+        user: accountB.address,
+        clearinghouseStates: [['', { withdrawable: '0', time: 2000 }]],
+      });
+      await usePerpsStore.getState().fetchUserAbstraction(accountB.address);
+
+      expect(
+        usePerpsStore.getState().clearinghouseStateMap[
+          accountB.address.toLowerCase()
+        ]?.withdrawable
+      ).toBe('198.96');
     });
   });
 

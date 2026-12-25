@@ -17,6 +17,7 @@ import { EditCustomTestnetModal } from '@/ui/views/CustomTestnet/components/Edit
 import { useThemeMode } from '@/ui/hooks/usePreference';
 import { isSameTesnetToken } from '@/utils/chain';
 import { useShallow } from 'zustand/react/shallow';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 interface Props {
   className?: string;
@@ -204,7 +205,7 @@ export const CustomTestnetAssetListContainer: React.FC<Props> = ({
         }}
         onConfirm={() => {
           setIsShowAddModal(false);
-          refreshAsync();
+          refreshAsync().catch(ignoreCancelledError);
         }}
       />
       <EditCustomTestnetModal
@@ -214,7 +215,7 @@ export const CustomTestnetAssetListContainer: React.FC<Props> = ({
         }}
         onConfirm={() => {
           setIsShowAddTestnetModal(false);
-          refreshAsync();
+          refreshAsync().catch(ignoreCancelledError);
         }}
         height={500}
         maskStyle={

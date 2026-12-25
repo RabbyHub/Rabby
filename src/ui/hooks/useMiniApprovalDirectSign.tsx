@@ -5,11 +5,11 @@ import {
   KEYRING_TYPE,
   WALLETCONNECT_STATUS_MAP,
 } from '@/constant';
-import useAsync from 'react-use/lib/useAsync';
 import type { RetryUpdateType } from '@/background/utils/errorTxRetry';
 import { useApproval, useWallet } from '../utils';
 import { create } from 'zustand';
 import { resolveSignTxPendingScope } from '@/utils/preExecScope';
+import { useRequest } from 'ahooks';
 
 const useDirectSigningStore = create<{ directSigning: boolean }>()(() => ({
   directSigning: false,
@@ -124,46 +124,59 @@ export const useGetTxFailedResultInWaiting = ({
   const wallet = useWallet();
   const [getApproval] = useApproval(null);
 
-  return useAsync<() => Promise<[string, RetryUpdateType]>>(async () => {
-    const originDesc = showOriginDesc?.();
-    if (originDesc) {
-      return [originDesc, 'origin'];
-    }
-
-    if (
-      ![
-        WALLETCONNECT_STATUS_MAP.FAILED,
-        WALLETCONNECT_STATUS_MAP.REJECTED,
-      ].includes(status)
-    ) {
-      return [description || '', 'origin'];
-    }
-
-    const approval = await getApproval();
-
-    if (approval?.data?.approvalType === 'SignTx' && nonce && chainId && from) {
-      const txFailedResult = await wallet.getTxFailedResult(description || '');
-
-      if (txFailedResult?.[1] === 'nonce') {
-        const recommendNonce = await wallet.setRetryTxRecommendNonce({
-          from: from,
-          chainId: chainId,
-          nonce: nonce,
-          // as SignTx resolves it for the failed tx's own nonce
-          scope: resolveSignTxPendingScope({
-            origin: approval.data.origin,
-            ga: (approval.data.params as any)?.$ctx?.ga,
-          }),
-        });
-
-        return wallet.getTxFailedResult(description || '', {
-          nonce: recommendNonce,
-        });
+  const { data, error } = useRequest(
+    async (): Promise<[string, RetryUpdateType]> => {
+      const originDesc = showOriginDesc?.();
+      if (originDesc) {
+        return [originDesc, 'origin'];
       }
 
-      return txFailedResult;
-    }
+      if (
+        ![
+          WALLETCONNECT_STATUS_MAP.FAILED,
+          WALLETCONNECT_STATUS_MAP.REJECTED,
+        ].includes(status)
+      ) {
+        return [description || '', 'origin'];
+      }
 
-    return [description, 'origin'] as [string, RetryUpdateType];
-  }, [nonce, chainId, status, from, description]);
+      const approval = await getApproval();
+
+      if (
+        approval?.data?.approvalType === 'SignTx' &&
+        nonce &&
+        chainId &&
+        from
+      ) {
+        const txFailedResult = await wallet.getTxFailedResult(
+          description || ''
+        );
+
+        if (txFailedResult?.[1] === 'nonce') {
+          const recommendNonce = await wallet.setRetryTxRecommendNonce({
+            from: from,
+            chainId: chainId,
+            nonce: nonce,
+            // as SignTx resolves it for the failed tx's own nonce
+            scope: resolveSignTxPendingScope({
+              origin: approval.data.origin,
+              ga: (approval.data.params as any)?.$ctx?.ga,
+            }),
+          });
+
+          return wallet.getTxFailedResult(description || '', {
+            nonce: recommendNonce,
+          });
+        }
+
+        return txFailedResult;
+      }
+
+      return [description, 'origin'] as [string, RetryUpdateType];
+    },
+    { refreshDeps: [nonce, chainId, status, from, description] }
+  );
+
+  // Not the message for an earlier status after a failed lookup.
+  return { value: error ? undefined : data };
 };

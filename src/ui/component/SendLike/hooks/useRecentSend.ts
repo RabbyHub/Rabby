@@ -21,6 +21,7 @@ import { isValidAddress } from '@ethereumjs/util';
 import eventBus from '@/eventBus';
 import { EVENTS } from '@/constant';
 import { useShallow } from 'zustand/react/shallow';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 interface DisplayHistoryItem {
   isDateStart?: boolean;
@@ -261,9 +262,9 @@ export function useToAddressPositiveTips({
 
   useEffect(() => {
     const handler = (txDetail) => {
-      reFetch();
+      reFetch().catch(ignoreCancelledError);
       setTimeout(() => {
-        reFetch();
+        reFetch().catch(ignoreCancelledError);
       }, 5000);
     };
     eventBus.addEventListener(EVENTS.RELOAD_TX, handler);

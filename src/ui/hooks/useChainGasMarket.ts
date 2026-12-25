@@ -1,6 +1,6 @@
 import { GasLevel } from '@rabby-wallet/rabby-api/dist/types';
 import { useMemo, useRef } from 'react';
-import { useAsync } from 'react-use';
+import { useRequest } from 'ahooks';
 
 export interface UseChainGasMarketParams {
   chainServerId?: string;
@@ -17,17 +17,22 @@ export const useChainGasMarket = ({
   const loadGasMarketRef = useRef(loadGasMarket);
   loadGasMarketRef.current = loadGasMarket;
 
-  const { value: gasMarketState, loading } = useAsync(async () => {
-    if (!enabled || !chainServerId) {
-      return undefined;
-    }
+  const { data, error, loading } = useRequest(
+    async () => {
+      if (!enabled || !chainServerId) {
+        return undefined;
+      }
 
-    const list = await loadGasMarketRef.current(chainServerId);
-    return {
-      chainServerId,
-      list,
-    };
-  }, [chainServerId, enabled]);
+      const list = await loadGasMarketRef.current(chainServerId);
+      return {
+        chainServerId,
+        list,
+      };
+    },
+    { refreshDeps: [chainServerId, enabled] }
+  );
+  // A failed request exposes no list, not the last one it loaded.
+  const gasMarketState = error ? undefined : data;
 
   const gasList = useMemo(
     () =>

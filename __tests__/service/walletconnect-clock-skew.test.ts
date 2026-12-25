@@ -1,25 +1,35 @@
 import { EventEmitter } from 'events';
+import path from 'path';
 
 const mockSignClientInit = jest.fn();
 
-jest.mock('@walletconnect/sign-client', () => ({
+// V1 is outside the relay listener under test.
+jest.mock('@rabby-wallet/eth-walletconnect-keyring/dist/v1sdk', () => ({
+  V1SDK: class extends require('events').EventEmitter {},
+}));
+
+// Mock the WalletConnect modules the keyring itself loads, wherever yarn
+// installs them. The keyring requires keyvaluestorage and utils without
+// declaring them, so they are not ours to name directly.
+const keyringDir = path.dirname(
+  require.resolve('@rabby-wallet/eth-walletconnect-keyring')
+);
+const fromKeyring = (name: string) =>
+  require.resolve(name, { paths: [keyringDir] });
+
+jest.doMock(fromKeyring('@walletconnect/sign-client'), () => ({
   __esModule: true,
   default: { init: (...args: unknown[]) => mockSignClientInit(...args) },
 }));
-
-jest.mock('@walletconnect/keyvaluestorage', () => ({
+jest.doMock(fromKeyring('@walletconnect/keyvaluestorage'), () => ({
   __esModule: true,
   default: class {
     getItem = async () => undefined;
     setItem = async () => undefined;
   },
 }));
-
-// V1 and these V2 utilities are outside the relay listener under test.
-jest.mock('@rabby-wallet/eth-walletconnect-keyring/dist/v1sdk', () => ({
-  V1SDK: class extends require('events').EventEmitter {},
-}));
-jest.mock('@walletconnect/utils', () => ({}));
+// These V2 utilities are outside the relay listener under test.
+jest.doMock(fromKeyring('@walletconnect/utils'), () => ({}));
 
 const {
   WalletConnectKeyring,

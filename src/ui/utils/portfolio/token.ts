@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useMemoizedFn } from 'ahooks';
-
-import { useAsync } from 'react-use';
+import { useMemoizedFn, useRequest } from 'ahooks';
 
 import { isFullVersionAccountType } from '@/utils/account';
 import { syncDbService } from '@/db/services/syncDbService';
@@ -78,7 +76,7 @@ export const useTokens = (
   const userAddrRef = useRef('');
   const chainIdRef = useRef<string | undefined>(undefined);
 
-  const abortProcess = useRef<AbortController>();
+  const abortProcess = useRef<AbortController>(undefined);
   const callCountRef = useRef(0);
 
   const isTestnet = useMemo(() => {
@@ -354,19 +352,27 @@ export const useTokens = (
   ]);
 
   const {
-    value: recommendedTokens,
+    data: recommendedTokensData,
+    error: recommendedTokensError,
     loading: loadingRecommendedTokens,
-  } = useAsync(async () => {
-    if (!shouldLoadRecommended || !userAddr) {
-      return [];
-    }
-    const list = await wallet.openapi.getSwapTokenList(
-      userAddr,
-      chainServerId || ''
-    );
+  } = useRequest(
+    async () => {
+      if (!shouldLoadRecommended || !userAddr) {
+        return [];
+      }
+      const list = await wallet.openapi.getSwapTokenList(
+        userAddr,
+        chainServerId || ''
+      );
 
-    return list.map(parseTokenItem);
-  }, [shouldLoadRecommended, userAddr, chainServerId]);
+      return list.map(parseTokenItem);
+    },
+    { refreshDeps: [shouldLoadRecommended, userAddr, chainServerId] }
+  );
+  // Not the previous chain's tokens after a failed fetch.
+  const recommendedTokens = recommendedTokensError
+    ? undefined
+    : recommendedTokensData;
 
   const tokens = useMemo(() => {
     const list = isTestnet

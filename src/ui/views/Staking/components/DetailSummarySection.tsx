@@ -66,8 +66,8 @@ const CurveTooltip = ({
   metricLabel,
 }: {
   active?: boolean;
-  payload?: Array<{ value?: unknown; payload?: { label?: string } }>;
-  label?: string;
+  payload?: ReadonlyArray<{ value?: unknown; payload?: { label?: string } }>;
+  label?: string | number;
   metric: StakingPoolCurveMetric;
   metricLabel: string;
 }) => {
@@ -148,6 +148,7 @@ const PoolCurve = ({
     <div className="h-[96px] w-[360px]">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart
+          accessibilityLayer={false}
           data={chartData}
           margin={{ top: 0, right: 0, bottom: 8, left: 0 }}
         >

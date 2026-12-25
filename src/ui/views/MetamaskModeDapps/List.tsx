@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Empty, FallbackSiteLogo, PageHeader } from 'ui/component';
 import { useWallet } from 'ui/utils';
 import './style.css';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 const DappCard = (props: {
   data: ConnectedSite;
@@ -47,7 +48,7 @@ export const MetamaskModeDappsList = () => {
   );
   const handleRemoveMetamaskMode = async (site: ConnectedSite) => {
     await wallet.removeMetamaskModeSite(site);
-    runAsync();
+    runAsync().catch(ignoreCancelledError);
     message.success(t('global.Deleted'));
   };
 

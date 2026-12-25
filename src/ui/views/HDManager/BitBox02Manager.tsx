@@ -9,11 +9,12 @@ import {
 import { HDPathType } from './HDPathTypeButton';
 import { MainContainer } from './MainContainer';
 import { HDManagerStateContext } from './utils';
+import { isBitBox02OpenError } from './importErrors';
 import { ReactComponent as RcSettingSVG } from 'ui/assets/setting-outline-cc.svg';
-import { useAsyncRetry } from 'react-use';
 import * as Sentry from '@sentry/browser';
 import { useTranslation } from 'react-i18next';
 import { Modal as CustomModal } from '@/ui/component';
+import { useRequest } from 'ahooks';
 
 export const BitBox02Manager: React.FC = () => {
   const [loading, setLoading] = React.useState(true);
@@ -42,7 +43,7 @@ export const BitBox02Manager: React.FC = () => {
     });
     setLoading(false);
   }, [getCurrentAccounts, setting]);
-  const fetchCurrentAccountsRetry = useAsyncRetry(fetchCurrentAccounts);
+  const fetchCurrentAccountsRetry = useRequest(fetchCurrentAccounts);
   const [preventLoading, setPreventLoading] = React.useState(false);
 
   const onConfirmAdvanced = React.useCallback(
@@ -71,7 +72,9 @@ export const BitBox02Manager: React.FC = () => {
 
     setPreventLoading(true);
     console.log(errMessage);
-    Sentry.captureException(fetchCurrentAccountsRetry.error);
+    if (!isBitBox02OpenError(fetchCurrentAccountsRetry.error)) {
+      Sentry.captureException(fetchCurrentAccountsRetry.error);
+    }
 
     Modal.error({
       content: t('page.newAddress.hd.bitbox02.disconnected', [errMessage]),

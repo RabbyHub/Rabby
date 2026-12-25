@@ -37,7 +37,7 @@ export const formatAppChain = (app: AppChain): DisplayChainWithWhiteLogo => {
   };
 };
 export const useAppChain = (userAddr: string | undefined, visible = true) => {
-  const abortProcess = useRef<AbortController>();
+  const abortProcess = useRef<AbortController>(undefined);
   const [appChains, setAppChains] = useSafeState<AppChainItem[]>([]);
   const [data, setData] = useSafeState<DisplayedProject[]>([]);
   const [netWorth, setNetWorth] = useSafeState(0);

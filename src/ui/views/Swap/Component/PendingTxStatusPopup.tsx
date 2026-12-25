@@ -14,6 +14,7 @@ import { findChainByID } from '@/utils/chain';
 import { Account } from '@/background/service/preference';
 import { minBy } from 'lodash';
 import { TransactionItem } from '../../TransactionHistory/components/TransactionItem';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 export const PendingTxStatusPopup = ({
   visible,
@@ -87,7 +88,7 @@ export const PendingTxStatusPopup = ({
       })
     ) {
       init();
-      reloadTxRequests();
+      reloadTxRequests().catch(ignoreCancelledError);
     }
   });
 

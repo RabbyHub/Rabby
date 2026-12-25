@@ -12,10 +12,10 @@ import {
 } from '@/ui/utils/approvals/eip7702';
 
 import { useMemo, useState } from 'react';
-import { useAsyncRetry } from 'react-use';
 import { Modal } from 'antd';
 import { useTranslation } from 'react-i18next';
 import eventBus from '@/eventBus';
+import { useRequest } from 'ahooks';
 
 export const useEIP7702ApprovalsQuery = ({
   chain,
@@ -32,16 +32,19 @@ export const useEIP7702ApprovalsQuery = ({
 
   const [selectedRows, setSelectedRows] = useState<EIP7702Delegated[]>([]);
 
-  const { value, loading, error, retry } = useAsyncRetry(async () => {
-    if (!accountAddress || !wallet.requestETHRpc) {
-      return [];
-    }
-    return await checkEIP7702Delegation(
-      accountAddress,
-      getEIP7702RevokeSupportedChains(),
-      wallet.requestETHRpc
-    );
-  }, [accountAddress]);
+  const { data: value, loading, error, refresh: retry } = useRequest(
+    async () => {
+      if (!accountAddress || !wallet.requestETHRpc) {
+        return [];
+      }
+      return await checkEIP7702Delegation(
+        accountAddress,
+        getEIP7702RevokeSupportedChains(),
+        wallet.requestETHRpc
+      );
+    },
+    { refreshDeps: [accountAddress] }
+  );
 
   const delegationAddresses = useMemo(
     () =>

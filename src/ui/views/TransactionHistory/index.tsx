@@ -14,6 +14,7 @@ import { TransactionItem } from './components/TransactionItem';
 import { useLoadTxRequests } from './hooks';
 import './style.css';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 const TransactionHistory = () => {
   const wallet = useWallet();
@@ -66,7 +67,7 @@ const TransactionHistory = () => {
       })
     ) {
       init();
-      reloadTxRequests();
+      reloadTxRequests().catch(ignoreCancelledError);
     }
   });
 

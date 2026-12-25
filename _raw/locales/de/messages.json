@@ -15,7 +15,8 @@
       "explain": {
         "approve": "{{amount}} {{symbol}} für {{project}} genehmigen",
         "unknown": "Smart Contract-Interaktion",
-        "cancel": "Eine ausstehende Transaktion wurde abgebrochen"
+        "cancel": "Eine ausstehende Transaktion wurde abgebrochen",
+        "depositedGas": "Gas eingezahlt"
       },
       "txHistory": {
         "tipInputData": "Die Transaktion enthält eine Nachricht",
@@ -46,9 +47,9 @@
     },
     "signTx": {
       "nftIn": "NFT eingehend",
-      "gasLimitNotEnough": "Das Gas Limit ist kleiner als 21000. Transaktion kann nicht gesendet werden",
-      "gasLimitLessThanExpect": "Das Gas Limit ist niedrig. Es besteht eine 1%ige Chance, dass die Transaktion fehlschlägt.",
-      "gasLimitLessThanGasUsed": "Das Gas Limit ist zu niedrig. Es besteht eine 95%ige Chance, dass die Transaktion fehlschlägt.",
+      "gasLimitNotEnough": "Das Gas Limit muss mindestens {{min}} betragen.",
+      "gasLimitLessThanExpect": "Das Gas Limit liegt unter dem empfohlenen Wert.",
+      "gasLimitLessThanGasUsed": "Das Gas Limit liegt unter dem geschätzten Verbrauch. Die Transaktion kann fehlschlagen.",
       "nativeTokenNotEngouthForGas": "Sie haben nicht genügend Gas in Ihrer Wallet",
       "nonceLowerThanExpect": "Nonce ist zu niedrig, das Minimum sollte {{0}} sein",
       "canOnlyUseImportedAddress": "Mit einer Watch-only-Adresse können Sie keine Transaktionen signieren",
@@ -72,7 +73,7 @@
       "gasPriceMedian": "Median der letzten 100 On-Chain-Transaktionen: ",
       "myNativeTokenBalance": "Mein Gas-Guthaben: ",
       "gasLimitEmptyAlert": "Bitte geben Sie das Gas Limit ein",
-      "gasLimitMinValueAlert": "Das Gas Limit sollte mehr als 21000 betragen",
+      "gasLimitMinValueAlert": "Das Gas Limit muss mindestens {{min}} betragen.",
       "balanceChange": {
         "successTitle": "Transaktionssimulations-Ergebnisse",
         "failedTitle": "Transaktionssimulation fehlgeschlagen",
@@ -366,7 +367,7 @@
       "errorRetry": {
         "InvalidTx": "Ungültige Transaktion.",
         "gasLimitTooLow": "Gas Limit zu niedrig",
-        "gasExceedsBlockGasLimit": "Gas überschreitet das Blockgaslimit. Bitte anpassen und erneut versuchen.",
+        "gasExceedsBlockGasLimit": "Gas überschreitet das Gas Limit des Blocks. Bitte anpassen und erneut versuchen.",
         "alreadySubmitted": "Transaktion bereits eingereicht. Doppelte Transaktion erkannt.",
         "nonceTooLow": "Die Nonce ist zu niedrig. Wir aktualisieren sie auf {{nonce}}. Klicken Sie auf „Erneut versuchen“, um die Änderung zu bestätigen und es erneut zu versuchen.",
         "gasPriceTooLow": "Der Gaspreis ist zu niedrig. Wir erhöhen ihn um 30 %, damit Ihre Transaktion bestätigt werden kann. Klicken Sie auf „Erneut versuchen“, um die Änderung zu bestätigen und es erneut zu versuchen.",
@@ -3855,7 +3856,8 @@
           "perpMarginRejected": "Aufgrund der Perp-Margin abgelehnt",
           "minTradeNtlRejected": "Abgelehnt aufgrund des minimalen Handels NTL",
           "reduceOnlyCanceled": "Wegen „Reduce Only“ storniert ",
-          "siblingFilledCanceled": "Storniert, da die verknüpfte Order ausgeführt wurde"
+          "siblingFilledCanceled": "Storniert, da die verknüpfte Order ausgeführt wurde",
+          "partiallyFilledTip": "Order teilweise ausgeführt"
         },
         "assets": {
           "columnAsset": "Vermögen",
@@ -4884,6 +4886,7 @@
     "Done": "Erledigt",
     "Nonce": "Nonce",
     "tryAgain": "Erneut versuchen",
+    "reopenRabbyAfterContextLoss": "Dieses Fenster hat die Verbindung zu Rabby verloren. Schließe es und öffne Rabby erneut.",
     "notSupportTesntnet": "Für benutzerdefiniertes Netzwerk nicht unterstützt",
     "appDescription": "Ihr bevorzugtes Wallet für Ethereum und EVM",
     "collapse": "Einklappen",
@@ -4909,7 +4912,8 @@
       "txPushFailed": "Transaktionsübertragung fehlgeschlagen",
       "unlock": "Sie müssen zuerst die Wallet entsperren",
       "duplicateAccount": "Das Konto, das Sie importieren möchten, ist bereits vorhanden",
-      "canNotUnlock": "Ohne vorhandenen Vault kann die Wallet nicht entsperrt werden"
+      "canNotUnlock": "Ohne vorhandenen Vault kann die Wallet nicht entsperrt werden",
+      "invalidRevokeParams": "Ungültige Widerrufsparameter"
     },
     "transactionWatcher": {
       "submitted": "Transaktion eingereicht",

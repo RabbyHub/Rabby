@@ -160,8 +160,16 @@ describe('Safe reviewed transaction binding', () => {
 
   const sign = () => load(signTxPath, 'handleGnosisSign', context)();
 
+  test('only new Safe transactions expose an action editor', () => {
+    expect(load(signTxPath, 'handleTxChange', context)).toBeUndefined();
+    context.isViewGnosisSafe = false;
+    expect(typeof load(signTxPath, 'handleTxChange', context)).toBe('function');
+  });
+
   test('signs the reviewed proposal when its hash and nonce still match', async () => {
+    context.tx.data = '0xAB';
     await sign();
+    expect(context.wallet.buildGnosisTransaction).not.toHaveBeenCalled();
     expect(context.wallet.signTypedDataWithUI).toHaveBeenCalledWith(
       'software',
       SAFE_B,
@@ -169,6 +177,17 @@ describe('Safe reviewed transaction binding', () => {
       expect.objectContaining({ sourceApprovalId: 'approval-A' })
     );
   });
+
+  test.each(['0x00ab', undefined])(
+    'rejects queued signing if only the preview calldata changes to %p',
+    async (data) => {
+      context.tx.data = data;
+      await expect(sign()).rejects.toThrow('Safe proposal changed');
+      expect(context.wallet.buildGnosisTransaction).not.toHaveBeenCalled();
+      expect(context.wallet.signTypedDataWithUI).not.toHaveBeenCalled();
+      expect(context.resolveApproval).not.toHaveBeenCalled();
+    }
+  );
 
   test.each([
     'proposal',
@@ -295,7 +314,15 @@ describe('Safe reviewed transaction binding', () => {
       }
     )();
     expect(wallet.sendRequest).toHaveBeenCalledWith(
-      expect.objectContaining({ $ctx: { safeTxHash: 'proposal-A' } })
+      expect.objectContaining({
+        params: [
+          expect.objectContaining({
+            isViewGnosisSafe: true,
+            safeTxHash: 'proposal-A',
+          }),
+        ],
+        $ctx: { safeTxHash: 'proposal-A' },
+      })
     );
   });
 });

@@ -44,6 +44,10 @@ import { supportedDirectSign } from '@/ui/hooks/useMiniApprovalDirectSign';
 import { DbkButton } from '../../Ecology/dbk-chain/components/DbkButton';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
+import {
+  ignoreCancelledError,
+  isCancelledError,
+} from '@/ui/utils/cancelledRequest';
 import { BridgePendingTxItem } from './PendingTxItem';
 import {
   FormAmountMode,
@@ -368,7 +372,9 @@ export const BridgeContent = () => {
   } = useRequest(buildTxs, {
     manual: true,
   });
-  const runBuildBridgeTxsRef = useRef<ReturnType<typeof runBuildBridgeTxs>>();
+  const runBuildBridgeTxsRef = useRef<ReturnType<typeof runBuildBridgeTxs>>(
+    undefined
+  );
   const runBuildBridgeTxsKeyRef = useRef('');
 
   const currentAccount = useCurrentAccount();
@@ -430,12 +436,16 @@ export const BridgeContent = () => {
     const buildPromise = runBuildBridgeTxs(buildKey);
     runBuildBridgeTxsRef.current = buildPromise;
     runBuildBridgeTxsKeyRef.current = buildKey;
-    buildPromise.finally(() => {
-      if (runBuildBridgeTxsRef.current === buildPromise) {
-        runBuildBridgeTxsRef.current = undefined;
-        runBuildBridgeTxsKeyRef.current = '';
-      }
-    });
+    // A newer build or leaving the page drops this one; whoever awaits
+    // `buildPromise` sees that, this bookkeeping chain must not.
+    buildPromise
+      .finally(() => {
+        if (runBuildBridgeTxsRef.current === buildPromise) {
+          runBuildBridgeTxsRef.current = undefined;
+          runBuildBridgeTxsKeyRef.current = '';
+        }
+      })
+      .catch(ignoreCancelledError);
     return buildPromise;
   });
 
@@ -638,6 +648,11 @@ export const BridgeContent = () => {
         handleAmountChange('');
       } catch (error) {
         setFetchingBridgeQuote(false);
+        // The tx build was dropped (the page unmounted): stop here. Falling
+        // through would open the full sign page for a bridge nobody is on.
+        if (isCancelledError(error)) {
+          return;
+        }
         if (error == MINI_SIGN_ERROR.USER_CANCELLED) {
           refresh((e) => e + 1);
           builtBridgeTxsKeyRef.current = '';

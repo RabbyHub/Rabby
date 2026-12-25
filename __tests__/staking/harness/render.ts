@@ -55,6 +55,18 @@ class NoopObserver {
 let mounted: Array<{ root: Root; container: HTMLElement }> = [];
 let consoleSpies: jest.SpyInstance[] = [];
 
+// recharts measures its box with getComputedStyle. jsdom's selector engine
+// throws there when an antd `:has(...)` rule meets a Tailwind class such as
+// `h-[106px]`; the element's inline style stands in.
+const { getComputedStyle } = window;
+const safeComputedStyle: typeof getComputedStyle = (element, pseudo) => {
+  try {
+    return getComputedStyle.call(window, element, pseudo);
+  } catch {
+    return (element as HTMLElement).style;
+  }
+};
+
 export const setupPageTest = () => {
   beforeEach(() => {
     reactActEnvironment.IS_REACT_ACT_ENVIRONMENT = true;
@@ -62,6 +74,7 @@ export const setupPageTest = () => {
     (globalThis as any).ResizeObserver = NoopObserver;
     // jsdom has no layout; the detail page's sticky bar border never shows.
     (globalThis as any).IntersectionObserver = NoopObserver;
+    window.getComputedStyle = safeComputedStyle;
     // jsdom has no matchMedia; the theme and antd's responsive hooks read it.
     window.matchMedia = ((query: string) => ({
       matches: false,

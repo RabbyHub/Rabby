@@ -338,3 +338,39 @@ it('updates AppChain cache while rethrowing EVM missing-chain error (code 2)', a
   expect(wallet.isInMemoryAddressBalanceExpired('0xab')).toBe(true);
   expect(setUpdatedAt).toHaveBeenCalledTimes(1);
 });
+
+// RABBY-413/414: a cached balance without `chain_list` crashed every reader
+// that builds the chain breakdown.
+describe('normalizeBalanceCacheData chain list', () => {
+  it.each([undefined, null])(
+    'gives a cached balance with a %s chain list an empty one',
+    (chain_list) => {
+      expect(
+        normalizeBalanceCacheData({
+          total_usd_value: 12,
+          chain_list: chain_list as any,
+        })
+      ).toMatchObject({ total_usd_value: 12, chain_list: [] });
+    }
+  );
+
+  it('keeps a cached chain list', () => {
+    const chain_list = [{ id: 'eth', usd_value: 12 }] as any;
+    expect(
+      normalizeBalanceCacheData({ total_usd_value: 12, chain_list }).chain_list
+    ).toBe(chain_list);
+  });
+
+  it('serves an empty chain list for an EVM response stored without one', async () => {
+    const { wallet, getAppChainList, getTotalBalance } = createWallet();
+    getTotalBalance.mockResolvedValueOnce({ total_usd_value: 10 });
+    getAppChainList.mockResolvedValueOnce({ apps: [], error_apps: [] });
+    await expect(
+      wallet.getInMemoryAddressBalance('0xab')
+    ).resolves.toMatchObject({ total_usd_value: 10, chain_list: [] });
+    await expect(wallet.getAddressCacheBalance('0xab')).resolves.toMatchObject({
+      total_usd_value: 10,
+      chain_list: [],
+    });
+  });
+});
