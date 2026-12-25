@@ -1079,4 +1079,26 @@ describe('terminalSigning moduleRegistry (binary internal allow/deny + 7-dimensi
 
     expect(violations).toEqual([]);
   });
+
+  it('fails closed on wallet Perps Terminal signing methods for unsupported accounts', () => {
+    const walletSource = fs.readFileSync(
+      path.resolve(__dirname, '../../src/background/controller/wallet.ts'),
+      'utf8'
+    );
+    const typedDataBlock = walletSource.slice(
+      walletSource.indexOf('signPerpsTypedData = async'),
+      walletSource.indexOf('submitPerpsDepositTxs = async')
+    );
+    const depositBlock = walletSource.slice(
+      walletSource.indexOf('submitPerpsDepositTxs = async'),
+      walletSource.indexOf('createPerpsAgentWallet = async')
+    );
+    expect(typedDataBlock).toContain(
+      'if (!internalSigningBridge.canUseInternalTerminalSigning(account))'
+    );
+    expect(depositBlock).toContain(
+      'useTerminalSigning &&\n      !internalSigningBridge.canUseInternalTerminalSigning(account)'
+    );
+    expect(depositBlock).not.toContain('const routeThroughTerminal =');
+  });
 });

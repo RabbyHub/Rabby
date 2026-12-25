@@ -6741,15 +6741,18 @@ export class WalletController extends BaseController {
     txs: Record<string, any>[];
     useTerminalSigning?: boolean;
   }): Promise<string[]> => {
-    const routeThroughTerminal =
+    if (
       useTerminalSigning &&
-      internalSigningBridge.canUseInternalTerminalSigning(account);
+      !internalSigningBridge.canUseInternalTerminalSigning(account)
+    ) {
+      throw new Error('Terminal Perps signing requires a software wallet');
+    }
     const checkSession = terminalSigningService.captureWalletSession();
     const hashes: string[] = [];
     for (const tx of txs) {
       checkSession();
       let hash: string;
-      if (routeThroughTerminal) {
+      if (useTerminalSigning) {
         const chainId = Number(tx.chainId);
         if (!Number.isSafeInteger(chainId) || chainId <= 0)
           throw new Error('Invalid Perps deposit chain');

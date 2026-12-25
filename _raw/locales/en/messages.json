@@ -4673,6 +4673,13 @@
         "addAddress": "Add address",
         "deposit": "Deposit"
       },
+      "perps": {
+        "depositSubmitted": "Deposit submitted",
+        "withdrawalSubmitted": "Withdrawal submitted",
+        "transferSubmitted": "Transfer submitted",
+        "unsupportedDepositToken": "Not supported token, try another token",
+        "spotTradingUnavailable": "Spot trading is unavailable"
+      },
       "mark": {
         "title": "Anti-phishing mark",
         "description": "Fake websites can't show this mark. If it's missing or different, leave the page.",

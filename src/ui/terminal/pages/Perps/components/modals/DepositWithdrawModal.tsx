@@ -670,7 +670,7 @@ export function DepositWithdrawModal({
       if (type === 'deposit') {
         if (!preparedDeposit) throw new Error('Refresh the deposit quote');
         await submitPreparedDeposit(preparedDeposit, tokenInfo);
-        toast.success('Deposit submitted');
+        toast.success(t('page.terminal.perps.depositSubmitted'));
       } else {
         await withdraw(
           usdValue,
@@ -678,7 +678,7 @@ export function DepositWithdrawModal({
           withdrawTargetAsset,
           isHypeWithdraw ? hypeGasFeeUsd : undefined
         );
-        toast.success('Withdrawal submitted');
+        toast.success(t('page.terminal.perps.withdrawalSubmitted'));
       }
       setAmountMode({ type: 'manual', raw: '' });
       closePerpsPopup();
@@ -702,6 +702,7 @@ export function DepositWithdrawModal({
     withdrawTargetAsset,
     hypeGasFeeUsd,
     closePerpsPopup,
+    t,
   ]);
 
   const pendingCount = localLoadingHistory.length;

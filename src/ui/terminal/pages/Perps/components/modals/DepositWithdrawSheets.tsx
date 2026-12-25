@@ -108,7 +108,7 @@ export function TokenSelectSheet({
           chain_id: token.chain,
         });
         if (!res?.success) {
-          toast.error('not supported token, try other token');
+          toast.error(t('page.terminal.perps.unsupportedDepositToken'));
           return;
         }
       }

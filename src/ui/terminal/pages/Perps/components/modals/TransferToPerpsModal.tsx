@@ -59,7 +59,7 @@ export function TransferToPerpsModal() {
     lock?.(true);
     try {
       await transferToPerps(amountBN.toFixed());
-      toast.success('Transfer submitted');
+      toast.success(t('page.terminal.perps.transferSubmitted'));
       closePerpsPopup();
     } catch (error) {
       toast.error(error);

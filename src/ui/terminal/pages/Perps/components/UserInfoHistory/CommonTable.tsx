@@ -67,6 +67,7 @@ export function useRefresh(load: () => Promise<void>) {
 }
 
 export const Coin = React.memo(function Coin({ coin }: { coin: string }) {
+  const { t } = useTranslation();
   const logoUrl = store((s) => s.marketDataMap[coin]?.logoUrl);
   const displayName = store((s) => s.marketDataMap[coin]?.displayName);
   const quoteAsset = store((s) => s.marketDataMap[coin]?.quoteAsset);
@@ -82,7 +83,8 @@ export const Coin = React.memo(function Coin({ coin }: { coin: string }) {
     <button
       className="hover:underline"
       onClick={() => {
-        if (coin.startsWith('@')) toast.error('Spot trading is unavailable');
+        if (coin.startsWith('@'))
+          toast.error(t('page.terminal.perps.spotTradingUnavailable'));
         else store.getState().selectCoin(coin);
       }}
     >
