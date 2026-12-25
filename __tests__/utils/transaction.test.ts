@@ -728,6 +728,30 @@ describe('buildSignTx', () => {
   });
 });
 
+describe('calcGasLimit on Ink', () => {
+  test.each([
+    [20_710_296, 0, 16_777_216],
+    [21_000, 16_777_217, 21_000],
+    [21_000, 16_777_216, 16_777_216],
+  ])(
+    'caps estimate %i with dapp gas %i at %i',
+    async (gas, txGas, expected) => {
+      const result = await calcGasLimit({
+        chain: { id: 57073, enum: 'INK', serverId: 'ink' } as any,
+        tx: { gas: intToHex(txGas) } as any,
+        gas: new BigNumber(gas),
+        selectedGas: null,
+        nativeTokenBalance: '0',
+        explainTx: { gas: { gas_ratio: 1 } } as any,
+        needRatio: false,
+        wallet: {} as any,
+        preparedBlock: { gasLimit: intToHex(30_000_000) } as any,
+      });
+      expect(Number(result.gasLimit)).toBe(expected);
+    }
+  );
+});
+
 describe('calcGasLimit dapp tx.gas cap', () => {
   const run = (enumName: string, blockGasLimit: number, txGas: string) =>
     calcGasLimit({
