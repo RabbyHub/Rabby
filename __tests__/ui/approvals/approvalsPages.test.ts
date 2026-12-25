@@ -1,7 +1,8 @@
 /**
  * Pins what both approvals pages show and what they hand to the wallet or the
  * router, on one deterministic account. Every row is rendered (the virtuoso
- * viewport is taller than any list), so the snapshots cover full orderings.
+ * viewport is taller than any list, and the tables' list does not virtualize),
+ * so the snapshots cover full orderings.
  */
 import React from 'react';
 import { act } from 'react';
@@ -20,6 +21,20 @@ import {
 } from './harness';
 
 const fixture = makeApprovalsFixture(2);
+
+// antd's virtual tables draw only the rows that fit their height.
+jest.mock('@rc-component/virtual-list', () => {
+  const actual = jest.requireActual('@rc-component/virtual-list');
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const { createElement, forwardRef } = require('react');
+  return {
+    ...actual,
+    __esModule: true,
+    default: forwardRef((props: object, ref: unknown) =>
+      createElement(actual.default, { ...props, virtual: false, ref })
+    ),
+  };
+});
 
 // Rows show relative times ("3 years ago"); fake only the clock so they hold still.
 // @types/jest 27 predates Jest 29's options object.
@@ -247,12 +262,12 @@ test('popup batch revoke page renders the handed-off list', async () => {
 /* -------------------------------------------------------------------- web */
 
 const webRows = (root: ParentNode, table: string) =>
-  Array.from(root.querySelectorAll(`.${table} [data-index]`)).map(text);
+  Array.from(root.querySelectorAll(`.${table} [data-row-key]`)).map(text);
 
 const webCheckboxes = (root: ParentNode, table: string) =>
   Array.from(
     root.querySelectorAll<HTMLElement>(
-      `.${table} [data-index] .column-cell-J_key-selection .am-virtual-table-cell-inner > div`
+      `.${table} [data-row-key] .column-cell-J_key-selection .am-virtual-table-cell-inner > div`
     )
   );
 
@@ -270,7 +285,7 @@ function mountWeb(accountType: string, calls: WalletCall[]) {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
   } = require('@/ui/views/DesktopManageApprovals');
   return mountPage(
-    renderAll(React.createElement(DesktopManageApprovals)),
+    React.createElement(DesktopManageApprovals),
     fixture,
     '/desktop/manage-approvals',
     { accountType, calls }
@@ -314,7 +329,7 @@ test('web page: tables, modal, selection and revoke', async () => {
 
   await clickAndSettle(
     page.el.querySelectorAll(
-      '.J_table_by_contracts [data-index] .column-cell-J_key-contract'
+      '.J_table_by_contracts [data-row-key] .column-cell-J_key-contract'
     )[5]
   );
   out.contractModal = text(webModal());
@@ -334,7 +349,7 @@ test('web page: tables, modal, selection and revoke', async () => {
   );
   await webTab(page.el, /^By Assets$/);
   const assetCells = page.el.querySelectorAll(
-    '.J_table_by_assets [data-index] .column-cell-J_key-asset'
+    '.J_table_by_assets [data-row-key] .column-cell-J_key-asset'
   );
   await act(async () => click(assetCells[0]));
   await act(async () => click(assetCells[2]));

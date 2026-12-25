@@ -14,7 +14,8 @@
       "explain": {
         "unknown": "Interaksi kontrak",
         "cancel": "Transaksi menunggu dibatalkan",
-        "approve": "Setujui {{amount}} {{symbol}} untuk {{project}}"
+        "approve": "Setujui {{amount}} {{symbol}} untuk {{project}}",
+        "depositedGas": "Gas Disetor"
       },
       "txHistory": {
         "scamToolTip": "Transaksi ini dilakukan oleh penipu untuk mengirim token dan NFT penipuan. Mohon hindari berinteraksi dengannya.",
@@ -275,7 +276,7 @@
       },
       "manuallySetGasLimitAlert": "Anda telah menyetel Gas Limit secara manual ke",
       "nonceLowerThanExpect": "Nonce terlalu rendah, nilai minimal harus {{0}}",
-      "gasLimitLessThanExpect": "Gas limit rendah. Ada 1% kemungkinan transaksi ini gagal.",
+      "gasLimitLessThanExpect": "Gas Limit di bawah nilai yang disarankan.",
       "canOnlyUseImportedAddress": "Anda tidak dapat menandatangani transaksi dengan alamat hanya-pantau.",
       "gasMoreButton": "Lainnya",
       "nativeTokenNotEngouthForGas": "Saldo Gas tidak cukup untuk transaksi",
@@ -289,15 +290,15 @@
       "gasLimitTitle": "Gas Limit",
       "gasLimitEmptyAlert": "Silakan masukkan Gas Limit",
       "recommendGasLimitTip": "Est. {{est}}. Saat ini {{current}}x, rekomendasikan ",
-      "gasLimitMinValueAlert": "Gas Limit harus lebih dari 21000",
+      "gasLimitMinValueAlert": "Gas Limit harus minimal {{min}}.",
       "gasPriceMedian": "Median dari 100 transaksi on-chain terakhir: ",
       "multiSigChainNotMatch": "Alamat multi-tanda tangan tidak ada di rantai ini dan tidak dapat memulai transaksi.",
       "maxPriorityFee": "Biaya Prioritas Maksimum (Gwei)",
       "gasNotRequireForSafeTransaction": "Biaya gas tidak diperlukan untuk transaksi Safe",
       "nativeTokenForGas": "Gunakan token {{tokenName}} di {{chainName}} untuk membayar gas",
-      "gasLimitLessThanGasUsed": "Gas Limit terlalu rendah. Ada 95% kemungkinan transaksi ini mungkin gagal.",
+      "gasLimitLessThanGasUsed": "Gas Limit di bawah perkiraan penggunaan gas. Transaksi mungkin gagal.",
       "noGasRequired": "Tidak ada gas yang diperlukan",
-      "gasLimitNotEnough": "Gas Limit kurang dari 21000. Transaksi tidak dapat diajukan.",
+      "gasLimitNotEnough": "Gas Limit harus minimal {{min}}.",
       "myNativeTokenBalance": "Saldo Gas saya: ",
       "failToFetchGasCost": "Gagal memperkirakan gas",
       "hardwareSupport1559Alert": "Pastikan firmware dompet perangkat keras Anda telah diperbarui ke versi yang mendukung EIP 1559.",
@@ -3852,7 +3853,8 @@
           "iocCancelRejected": "Ditolak karena pembatalan IOC",
           "reduceOnlyCanceled": "Dibatalkan karena hanya pengurangan ",
           "minTradeNtlRejected": "Ditolak karena min perdagangan NTL",
-          "siblingFilledCanceled": "Dibatalkan karena order terkait telah dieksekusi"
+          "siblingFilledCanceled": "Dibatalkan karena order terkait telah dieksekusi",
+          "partiallyFilledTip": "Order terisi sebagian"
         },
         "assets": {
           "columnAsset": "Aset",
@@ -4880,6 +4882,7 @@
     "failed": "Gagal",
     "notSupportTesntnet": "Tidak didukung untuk jaringan kustom",
     "tryAgain": "Coba Lagi",
+    "reopenRabbyAfterContextLoss": "Jendela ini kehilangan koneksi ke Rabby. Tutup jendela ini, lalu buka Rabby lagi.",
     "Nonce": "Nonce",
     "backButton": "Kembali",
     "appDescription": "Dompet andalan Anda untuk Ethereum dan EVM",
@@ -4906,7 +4909,8 @@
       "invalidJson": "file input tidak valid",
       "emptyAccount": "akun saat ini kosong",
       "unknownAbi": "kontrak abi tidak diketahui",
-      "invalidAddress": "Alamat tidak valid"
+      "invalidAddress": "Alamat tidak valid",
+      "invalidRevokeParams": "Parameter pencabutan tidak valid"
     },
     "transactionWatcher": {
       "completed": "Transaksi selesai",

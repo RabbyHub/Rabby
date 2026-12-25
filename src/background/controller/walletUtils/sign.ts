@@ -1,3 +1,4 @@
+import { resolveTransferGas, isEthTransfer } from '@/utils/transferGas';
 import { findChain } from '@/utils/chain';
 import { isTempoChain } from '@/utils/tempo';
 import { Tx } from 'background/service/openapi';
@@ -18,15 +19,27 @@ export const getRecommendGas = async ({
   tx,
   gasUsed,
   preparedHistoryGasUsed,
+  transferGas,
 }: {
   gasUsed: number;
   gas: number;
   tx: Tx;
   chainId: number;
+  transferGas: number;
   preparedHistoryGasUsed?:
     | ReturnType<typeof openapiService.historyGasUsed>
     | Awaited<ReturnType<typeof openapiService.historyGasUsed>>;
 }) => {
+  if (isEthTransfer(tx)) {
+    const estimate = resolveTransferGas(tx, gas, transferGas);
+    // Do not use the old tx.gas or historical gas for a different recipient state.
+    return {
+      needRatio: true,
+      gas: new BigNumber(estimate),
+      gasUsed:
+        estimate !== gas || !gasUsed || gasUsed > estimate ? estimate : gasUsed,
+    };
+  }
   if (gas > 0) {
     return {
       needRatio: true,
@@ -89,7 +102,8 @@ export const getRecommendNonce = async ({
   /**
    * Which local txs the nonce follows besides the chain's count (see
    * `PendingTxScope`): the sending feature's own txs, `null` for dapp txs
-   * (chain only), or `'all'` for account-wide nonces.
+   * (no feature), or `'all'` for account-wide nonces. Completed and recent
+   * pending txs always count.
    */
   scope: PendingTxScope;
 }) => {
@@ -156,9 +170,15 @@ export const getRecommendNonce = async ({
     },
     chain.serverId
   );
-  // A pending tx of another feature or of a dapp no longer holds the nonce
-  // up, so a dropped one only blocks its own feature.
+  if (scope !== 'all') {
+    const nonce = transactionHistoryService.getNextNonce(from, {
+      chainId,
+      chainNonce: new BigNumber(onChainNonce).toNumber(),
+      scope,
+    });
+    return `0x${nonce.toString(16)}`;
+  }
   const localNonce =
-    transactionHistoryService.getNonceByChain(from, chainId, scope) || 0;
+    transactionHistoryService.getNonceByChain(from, chainId) || 0;
   return `0x${BigNumber.max(onChainNonce, localNonce).toString(16)}`;
 };

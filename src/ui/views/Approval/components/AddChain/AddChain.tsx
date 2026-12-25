@@ -60,8 +60,9 @@ const AddChain = ({
             errors: [res.error.message],
           },
         ]);
-        throw new Error(res.error.message);
+        return false;
       }
+      return true;
     },
     {
       manual: true,
@@ -75,12 +76,15 @@ const AddChain = ({
       // The form shows the error; the approval stays pending.
       return;
     }
+    let added: boolean;
     try {
-      await runAddChain();
+      added = await runAddChain();
     } catch (error) {
       if (error?.code === 4001) return;
       throw error;
     }
+    // The form shows the RPC error; the approval stays pending.
+    if (!added) return;
     resolveApproval();
   };
 

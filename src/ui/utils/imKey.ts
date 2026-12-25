@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { hasConnectedImKeyDevice } from '@/ui/utils';
 import browser from 'webextension-polyfill';
 import { imKeyUSBVendorId } from '@/constant';
+import { t } from 'i18next';
 
 const navigator = window.navigator as any;
 
@@ -49,13 +50,19 @@ const imKeyDevices = [
 ];
 
 async function requestImKeyDevice(): Promise<any> {
-  const device = await navigator.usb?.requestDevice({
+  // Without WebUSB there is no device to pick; fail instead of handing the
+  // caller `undefined` as if one had been chosen.
+  if (!navigator.usb) {
+    throw new Error(t('background.keyring.onekey.webUSBUnavailable'));
+  }
+  return navigator.usb.requestDevice({
     filters: imKeyDevices,
   });
-  return device;
 }
-export async function getImKeyDevices(): Promise<any> {
-  const devices = await navigator.usb?.getDevices();
+export async function getImKeyDevices(): Promise<any[]> {
+  // Browsers without WebUSB (RABBY-49C) have no `navigator.usb`.
+  if (!navigator.usb) return [];
+  const devices = await navigator.usb.getDevices();
   return devices.filter((d) => d.vendorId === imKeyUSBVendorId);
 }
 

@@ -137,8 +137,10 @@ export const NewUserImportKeystone = () => {
       wallet
         .requestKeyring(KEYSTONE_TYPE, 'isReady', stashKeyringId)
         .then((res) => {
-          if (res) {
+          // goToSelectAddress does nothing without a stash keyring id.
+          if (res && stashKeyringId) {
             goToSelectAddress(stashKeyringId);
+            return;
           }
           setScan(true);
         });

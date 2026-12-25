@@ -14,7 +14,8 @@
       "explain": {
         "unknown": "계약 상호작용",
         "cancel": "보류 중인 거래가 취소되었습니다.",
-        "approve": "{{project}}에 {{amount}} {{symbol}} 승인"
+        "approve": "{{project}}에 {{amount}} {{symbol}} 승인",
+        "depositedGas": "Gas 입금 완료"
       },
       "txHistory": {
         "parseInputDataError": "메시지 파싱 실패",
@@ -278,14 +279,14 @@
       "gasMoreButton": "더보기",
       "nftIn": "NFT에",
       "gasSelectorTitle": "가스",
-      "gasLimitLessThanGasUsed": "Gas Limit가 너무 낮습니다. 거래가 실패할 확률은 95%입니다.",
+      "gasLimitLessThanGasUsed": "Gas Limit가 예상 사용량보다 낮아 거래가 실패할 수 있습니다.",
       "nativeTokenNotEngouthForGas": "거래를 위한 Gas 잔고가 충분하지 않습니다.",
-      "gasLimitNotEnough": "Gas Limit가 21000보다 작습니다. 거래를 제출할 수 없습니다.",
+      "gasLimitNotEnough": "Gas Limit는 {{min}} 이상이어야 합니다.",
       "multiSigChainNotMatch": "멀티 서명 주소는 이 체인에 없으며 거래를 시작할 수 없습니다.",
-      "manuallySetGasLimitAlert": "Gas 한도를 수동으로 설정했습니다.",
+      "manuallySetGasLimitAlert": "Gas Limit를 수동으로 설정했습니다.",
       "canOnlyUseImportedAddress": "보기 전용 주소로는 거래에 서명할 수 없습니다.",
       "nonceLowerThanExpect": "Nonce가 너무 낮습니다. 최소값은 {{0}}이어야 합니다.",
-      "gasLimitLessThanExpect": "Gas Limit가 낮습니다. 거래가 실패할 확률은 1%입니다.",
+      "gasLimitLessThanExpect": "Gas Limit가 권장값보다 낮습니다.",
       "safeAddressNotSupportChain": "현재 Safe 주소는 {{0}} 체인에서 지원되지 않습니다.",
       "gasNotRequireForSafeTransaction": "Safe 거래에는 가스비가 필요하지 않습니다.",
       "gasLimitEmptyAlert": "Gas Limit를 입력하세요",
@@ -299,7 +300,7 @@
       "myNativeTokenBalance": "내 가스 잔액: ",
       "gasPriceMedian": "최근 100개의 온체인 거래의 중간값: ",
       "hardwareSupport1559Alert": "하드웨어 지갑 펌웨어가 EIP 1559를 지원하는 버전으로 업그레이드되었는지 확인하세요.",
-      "gasLimitMinValueAlert": "Gas Limit는 21000보다 커야 합니다.",
+      "gasLimitMinValueAlert": "Gas Limit는 {{min}} 이상이어야 합니다.",
       "safeAdminSigned": "서명됨",
       "wrapToken": "토큰 래핑",
       "moreSafeSigNeeded": "추가로 {{0}}개의 서명이 필요합니다.",
@@ -3852,7 +3853,8 @@
           "triggered": "트리거됨",
           "reduceOnlyCanceled": "단순 축소로 인해 취소됨 ",
           "minTradeNtlRejected": "최소 거래 NTL로 인해 거부되었습니다.",
-          "siblingFilledCanceled": "연결된 주문이 체결되어 취소됨"
+          "siblingFilledCanceled": "연결된 주문이 체결되어 취소됨",
+          "partiallyFilledTip": "주문이 부분 체결되었습니다"
         },
         "assets": {
           "columnAsset": "자산",
@@ -4875,6 +4877,7 @@
     "watchModeAddress": "보기 전용 주소",
     "copyAddress": "주소 복사",
     "tryAgain": "다시 시도하세요",
+    "reopenRabbyAfterContextLoss": "이 창은 Rabby와의 연결이 끊어졌습니다. 창을 닫고 Rabby를 다시 여세요.",
     "backButton": "뒤로",
     "notSupportTesntnet": "사용자 정의 네트워크에 대해 지원되지 않음",
     "confirmButton": "확인",
@@ -4906,7 +4909,8 @@
       "notFoundKeyringByAddress": "주소로 keyring을 찾을 수 없습니다.",
       "addKeyring404": "keyring을 추가하는 데 실패했습니다. keyring은 정의되지 않았습니다.",
       "invalidMnemonic": "시드 구문가 유효하지 않습니다. 확인해 주세요!",
-      "emptyAccount": "현재 계좌가 비어 있습니다."
+      "emptyAccount": "현재 계좌가 비어 있습니다.",
+      "invalidRevokeParams": "잘못된 취소 매개변수"
     },
     "transactionWatcher": {
       "failed": "거래 실패",
