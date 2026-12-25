@@ -20,12 +20,13 @@ import {
 import { findChain } from './chain';
 import { getEIP7702MiniGasLimit } from '@/background/utils/7702';
 import type { WalletControllerType } from '@/ui/utils';
-import { Chain } from '@/types/chain';
+import { Chain, CHAINS_ENUM } from '@/types/chain';
 import i18n from '@/i18n';
 import { Account } from 'background/service/preference';
 import type { ChainGas } from 'background/service/preference';
 import { AuthorizationList, AuthorizationListBytes } from '@ethereumjs/common';
 import { TX_GAS_LIMIT_CHAIN_MAPPING } from '@/constant/txGasLimit';
+import { TEMPO_MAX_AMOUNT_RESERVE_GAS_LIMIT } from '@/constant/tempo';
 import { toHexQuantity } from '@/utils/hexQuantity';
 import {
   getHyperEvmGasLimit,
@@ -640,6 +641,55 @@ export const convert18RawToTokenRaw = (
   }
   return rawAmountIn18.div(pow10(GAS_PRICE_DECIMALS - tokenDecimals));
 };
+
+/**
+ * Gas limits to reserve for fees when the user clicks Max on the gas token,
+ * largest first. A Tempo fee token falls back to the default reserve when the
+ * balance cannot cover the Tempo one, so Max never reserves less than before.
+ */
+export const getMaxAmountReserveGasLimits = ({
+  chain,
+  isTempoFeeToken,
+}: {
+  chain?: CHAINS_ENUM;
+  isTempoFeeToken?: boolean;
+}) => {
+  const defaultLimit = chain === CHAINS_ENUM.ETH ? 1_000_000 : 2_000_000;
+  if (isTempoFeeToken) {
+    return [TEMPO_MAX_AMOUNT_RESERVE_GAS_LIMIT, defaultLimit];
+  }
+  return [defaultLimit];
+};
+
+/**
+ * Raw token amount to reserve for `gasLimit` at `gasPrice` (in 18 decimals),
+ * rounded up to the token's smallest unit so the reserve never falls short.
+ */
+export const calcGasReserveTokenRaw = (
+  gasLimit: number,
+  gasPrice: number | string,
+  tokenDecimals: number
+) =>
+  convert18RawToTokenRaw(
+    new BigNumber(gasLimit).times(gasPrice),
+    tokenDecimals
+  ).integerValue(BigNumber.ROUND_CEIL);
+
+/**
+ * The first reserve in `gasLimits` that `balanceRaw` can cover, in raw token
+ * units, or undefined when none fits.
+ */
+export const pickGasReserveTokenRaw = (
+  balanceRaw: BigNumber,
+  gasLimits: number[],
+  gasPrice: number | string,
+  tokenDecimals: number
+) =>
+  gasLimits
+    .map((gasLimit) =>
+      calcGasReserveTokenRaw(gasLimit, gasPrice, tokenDecimals)
+    )
+    .find((reserve) => balanceRaw.gte(reserve));
 
 const convertRawToTokenAmount = (
   rawAmount: string | number | BigNumber,
