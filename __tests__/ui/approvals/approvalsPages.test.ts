@@ -4,6 +4,7 @@
  * viewport is taller than any list, and the tables' list does not virtualize),
  * so the snapshots cover full orderings.
  */
+import path from 'path';
 import React from 'react';
 import { act } from 'react';
 import { useLocation } from 'react-router';
@@ -22,9 +23,20 @@ import {
 
 const fixture = makeApprovalsFixture(2);
 
-// antd's virtual tables draw only the rows that fit their height.
-jest.mock('@rc-component/virtual-list', () => {
-  const actual = jest.requireActual('@rc-component/virtual-list');
+// antd's virtual tables draw only the rows that fit their height. Mock the
+// virtual list antd's rc-table itself loads, wherever yarn installs it:
+// neither package is ours to name directly.
+const virtualListPath = require.resolve('@rc-component/virtual-list', {
+  paths: [
+    path.dirname(
+      require.resolve('@rc-component/table', {
+        paths: [path.dirname(require.resolve('antd'))],
+      })
+    ),
+  ],
+});
+jest.doMock(virtualListPath, () => {
+  const actual = jest.requireActual(virtualListPath);
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const { createElement, forwardRef } = require('react');
   return {
