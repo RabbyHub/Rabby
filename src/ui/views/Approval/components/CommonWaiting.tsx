@@ -28,6 +28,7 @@ import {
   isSignFinishedFor,
 } from '@/utils/signEvent';
 import type { SigningOperation } from '@/utils/signEvent';
+import { useScrollBehindMask } from './Popup/useScrollBehindMask';
 import { useGetTxFailedResultInWaiting } from '@/ui/hooks/useMiniApprovalDirectSign';
 
 interface ApprovalParams {
@@ -245,8 +246,15 @@ export const CommonWaiting = ({
   }, [approvalId]);
 
   React.useEffect(() => {
-    setPopupProps(params?.extra?.popupProps);
+    // No dimming: the details behind are compared with the device screen.
+    setPopupProps({
+      styles: { mask: { backgroundColor: 'transparent' } },
+      ...params?.extra?.popupProps,
+    });
+    return () => setPopupProps(undefined);
   }, [params?.extra?.popupProps]);
+
+  useScrollBehindMask();
 
   const { stay = false } = params || {};
   React.useEffect(() => {
@@ -328,6 +336,7 @@ export const CommonWaiting = ({
   return (
     <ApprovalPopupContainer
       showAnimation
+      compact
       hdType={hdType}
       status={statusProp}
       onRetry={handleRetry}
