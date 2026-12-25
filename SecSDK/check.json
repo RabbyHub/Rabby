@@ -452,10 +452,10 @@
     "^micro-ftch$",
     "^multiformats$",
     "^nofilter$",
+    "^ox$",
     "^react-router$",
     "^uint8arrays > multiformats$",
     "^uint8arrays$",
-    "^viem > ox$",
     "^viem$"
   ],
   "TextEncoder": [
@@ -526,11 +526,12 @@
     "^gridplus-sdk > @scure/base$",
     "^gridplus-sdk > ethers > @noble/hashes$",
     "^multiformats$",
+    "^ox > @noble/curves$",
+    "^ox$",
     "^react-router$",
     "^uint8arrays > multiformats$",
     "^uint8arrays$",
     "^viem > @noble/curves$",
-    "^viem > ox$",
     "^viem$",
     "^web3-utils > @ethereumjs/rlp$"
   ],
@@ -595,7 +596,6 @@
   "WebSocket": [
     "^@bitboxswiss/bitbox-api$",
     "^@coinbase/wallet-sdk$",
-    "^@ethersproject/providers$",
     "^@rabby-wallet/hyperliquid-sdk$",
     "^@rabby-wallet/wc-socket-transport$",
     "^@trezor/websocket-client$",
@@ -1047,14 +1047,14 @@
     "^gridplus-sdk > ethers$",
     "^gridplus-sdk > uuid$",
     "^nanoid$",
+    "^ox$",
     "^pbkdf2$",
     "^randombytes$",
     "^randomfill$",
     "^reflect-metadata$",
     "^tweetnacl$",
     "^uint8arrays > multiformats$",
-    "^uuid$",
-    "^viem > ox$"
+    "^uuid$"
   ],
   "dcodeIO": [
     "^@onekeyfe/hd-web-sdk$",
@@ -1166,6 +1166,7 @@
     "^lightweight-charts$",
     "^lottie-react$",
     "^lottie-web$",
+    "^ox$",
     "^react-countup$",
     "^react-dom$",
     "^react-idle-timer$",
@@ -1176,8 +1177,7 @@
     "^resize-observer-polyfill$",
     "^scroll-into-view-if-needed$",
     "^style-loader$",
-    "^use-sync-external-store$",
-    "^viem > ox$"
+    "^use-sync-external-store$"
   ],
   "downloadLogsBlobInBrowser": ["^@walletconnect/core$"],
   "enqueueNativeMicroTask": ["^dexie$"],
@@ -1343,8 +1343,8 @@
     "^dexie$",
     "^lightweight-charts$",
     "^lottie-web$",
-    "^react-router$",
-    "^viem > ox$"
+    "^ox$",
+    "^react-router$"
   ],
   "matchMedia": ["^@zumer/snapdom$", "^antd$", "^react-router$"],
   "msCrypto": [
@@ -1402,11 +1402,11 @@
     "^is-mobile$",
     "^lightweight-charts$",
     "^lottie-web$",
+    "^ox$",
     "^react-router$",
     "^react-virtuoso$",
     "^scheduler$",
     "^ua-parser-js$",
-    "^viem > ox$",
     "^zod$"
   ],
   "nodeName": ["^react-dom$"],
