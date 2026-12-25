@@ -1,0 +1,21 @@
+.skeleton {
+  background-image: linear-gradient(
+    90deg,
+    var(--term-card-bg-small),
+    color-mix(in srgb, var(--term-card-bg-small) 20%, transparent),
+    var(--term-card-bg-small)
+  );
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    animation: flow 1.6s linear infinite;
+  }
+}
+
+@keyframes flow {
+  to {
+    background-position: -200% 0;
+  }
+}

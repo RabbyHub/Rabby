@@ -43,6 +43,14 @@ import {
 import { v4 as uuidv4 } from 'uuid';
 import { isSigningCarrierReported, takeSigningCarrier } from '@/utils/sentry';
 import { isUserCancelledSigningError } from '@/background/utils/signingCancellation';
+import {
+  consumeTerminalSignedReceipt,
+  takeTerminalHandoff,
+} from '@/background/service/terminalSigning/signedReceiptVault';
+import {
+  bindApprovalCallerSurface,
+  enforceTerminalPrePopupGuard,
+} from '@/background/service/terminalSigning/websiteGuard';
 
 const isSignApproval = (type: string) => {
   const SIGN_APPROVALS = ['SignText', 'SignTypedData', 'SignTx'];
@@ -386,17 +394,62 @@ const flowContext = flow
             'please request after current approval resolve'
           );
         }
+        const callerSurface =
+          ctx.request.terminalCallerSurface ?? 'browserDapp';
+        if (
+          isSignApproval(approvalType) &&
+          !isFromRabby &&
+          origin !== INTERNAL_REQUEST_ORIGIN
+        ) {
+          const connectedSite =
+            permissionService.getConnectedSite?.(origin) ??
+            permissionService.getWithoutUpdate?.(origin);
+          const siteChainId = connectedSite?.chain
+            ? findChain({ enum: connectedSite.chain })?.id
+            : undefined;
+          const guardResult = enforceTerminalPrePopupGuard({
+            approvalType,
+            method,
+            params,
+            origin,
+            account: ctx.request.account,
+            chainId: siteChainId,
+            callerSurface,
+          });
+          if (guardResult.blocked) {
+            throw ethErrors.provider.userRejectedRequest(
+              `Blocked by Rabby Secure Terminal policy${
+                guardResult.reason ? `: ${guardResult.reason}` : ''
+              }`
+            );
+          }
+        }
         const approvalData = {
           approvalComponent: approvalType,
           params: {
             $ctx: approvalCtx,
             method,
-            data: ctx.request.data.params,
+            data:
+              (method === 'personal_sign' ||
+                method === 'eth_signTypedData' ||
+                method === 'eth_signTypedData_v1' ||
+                method === 'eth_signTypedData_v3' ||
+                method === 'eth_signTypedData_v4') &&
+              Array.isArray(params)
+                ? [...params]
+                : ctx.request.data.params,
             session: { origin, name, icon, isFromRabby },
           },
           account: ctx.request.account,
           origin,
         };
+        if (
+          isSignApproval(approvalType) &&
+          !isFromRabby &&
+          origin !== INTERNAL_REQUEST_ORIGIN
+        ) {
+          bindApprovalCallerSurface(approvalData, callerSurface);
+        }
         const approvalPromise = notificationService.requestApproval(
           approvalData,
           { height: windowHeight },
@@ -448,11 +501,71 @@ const flowContext = flow
 
         ctx.approvalRes = await approvalPromise;
         const account = ctx.request.account;
+        const approved = ctx.approvalRes;
+        const handoff = takeTerminalHandoff(approvalData);
+        const terminalMarker =
+          approved &&
+          typeof approved === 'object' &&
+          ('terminalSignedRequestId' in approved ||
+            'terminalApprovalId' in approved ||
+            (approved.status === 'signed' && 'requestId' in approved));
+        if (handoff || terminalMarker) {
+          // Consume only this RPC's receipt, even if a forged marker names
+          // another live request. Never install a retry or invoke the controller.
+          const receipt =
+            handoff &&
+            consumeTerminalSignedReceipt({
+              requestId: handoff.requestId,
+              approvalId: approved?.terminalApprovalId,
+              origin,
+              accountRef: account?.address?.toLowerCase(),
+              method,
+            });
+          const matchesComponent =
+            (method === 'eth_sendTransaction' && approvalType === 'SignTx') ||
+            (method === 'personal_sign' && approvalType === 'SignText') ||
+            ((method === 'eth_signTypedData' ||
+              method === 'eth_signTypedData_v1' ||
+              method === 'eth_signTypedData_v3' ||
+              method === 'eth_signTypedData_v4') &&
+              approvalType === 'SignTypedData');
+          if (
+            !account ||
+            !matchesComponent ||
+            !receipt ||
+            approved?.terminalSignedRequestId !== handoff.requestId ||
+            approved?.terminalApprovalId !== handoff.approvalId
+          ) {
+            throw ethErrors.provider.userRejectedRequest(
+              'Invalid terminal signature receipt'
+            );
+          }
+          permissionService.updateConnectSite(origin, { isSigned: true }, true);
+          eventBus.emit(EVENTS.broadcastToUI, {
+            method: EVENTS.SIGN_FINISHED,
+            params: {
+              success: true,
+              data: receipt,
+              signingOperation: createSigningOperation({
+                id: handoff.requestId,
+                origin,
+                account,
+                method,
+                params,
+              }),
+            },
+          });
+          return receipt;
+        }
+        if (isSignApproval(approvalType) && approved == null) {
+          throw ethErrors.provider.userRejectedRequest(
+            'Missing signing approval'
+          );
+        }
         if (
           isSignApproval(approvalType) &&
           account?.type === KEYRING_CLASS.HARDWARE.ONEKEY
         ) {
-          const approved = ctx.approvalRes;
           const address = account.address.toLowerCase();
           if (
             approved?.uiRequestComponent !== 'CommonWaiting' ||

@@ -723,7 +723,7 @@ export const useGasAccountHistory = () => {
   };
 
   const [txList, setTxList] = useState<HistoryTxList>();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(!!(sig && accountId));
   const [loadingMore, setLoadingMore] = useState(false);
   const requestVersionRef = useRef(0);
   const pendingPollCountRef = useRef(0);

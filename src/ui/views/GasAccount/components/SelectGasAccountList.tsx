@@ -1,9 +1,6 @@
 import { Account } from '@/background/service/preference';
-import { KEYRING_CLASS } from '@/constant';
-import { useRabbySelector } from '@/ui/store';
 import { formatUsdValue, useAlias } from '@/ui/utils';
-import { sortAccountsByBalance } from '@/ui/utils/account';
-import React, { ReactNode, useMemo } from 'react';
+import React, { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBrandIcon } from '@/ui/hooks/useBrandIcon';
 import { AddressViewer, Item } from '@/ui/component';
@@ -11,27 +8,7 @@ import { Virtuoso } from 'react-virtuoso';
 import { IDisplayedAccountWithBalance } from '@/ui/state/accountToDisplay';
 import { CopyChecked } from '@/ui/component/CopyChecked';
 import clsx from 'clsx';
-import { useGasAccountSign } from '../hooks';
-
-const getGasAccountListItemKey = (account: {
-  address: string;
-  type: string;
-  brandName: string;
-}) =>
-  `${account.address.toLowerCase()}-${account.type}-${(
-    account.brandName || ''
-  ).toLowerCase()}`;
-
-const getGasAccountListFallbackKey = (account: {
-  address: string;
-  type: string;
-}) => `${account.address.toLowerCase()}-${account.type}`;
-
-type GasAccountListRow = {
-  account: IDisplayedAccountWithBalance;
-  /** undefined outside gas account mode, where no balance column is shown */
-  gasBalance?: number;
-};
+import { useGasAccountList } from '../hooks/useGasAccountList';
 
 export const SelectGasAccountList = ({
   onChange,
@@ -49,61 +26,7 @@ export const SelectGasAccountList = ({
   isGasAccount?: boolean;
 }) => {
   const { t } = useTranslation();
-  const { accountsWithGasAccountBalance } = useGasAccountSign();
-
-  const accounts = useRabbySelector((s) => s.accountToDisplay.accountsList);
-
-  const _list = React.useMemo(
-    () =>
-      sortAccountsByBalance(
-        [...accounts].filter(
-          (a) =>
-            a.type !== KEYRING_CLASS.WATCH && a.type !== KEYRING_CLASS.GNOSIS
-        )
-      ),
-    [accounts]
-  );
-
-  const gasAccountListItemMap = useMemo(
-    () => new Map(_list.map((item) => [getGasAccountListItemKey(item), item])),
-    [_list]
-  );
-  const gasAccountListFallbackMap = useMemo(() => {
-    const map = new Map<string, IDisplayedAccountWithBalance>();
-
-    _list.forEach((item) => {
-      const key = getGasAccountListFallbackKey(item);
-
-      if (!map.has(key)) {
-        map.set(key, item);
-      }
-    });
-
-    return map;
-  }, [_list]);
-
-  const list = useMemo<GasAccountListRow[]>(() => {
-    if (!isGasAccount) {
-      return _list.map((account) => ({ account }));
-    }
-    return accountsWithGasAccountBalance
-      .map((item): GasAccountListRow | undefined => {
-        const account =
-          gasAccountListItemMap.get(getGasAccountListItemKey(item)) ??
-          gasAccountListFallbackMap.get(getGasAccountListFallbackKey(item));
-
-        // discovery already fetched this balance; reusing it saves one request
-        // per row every time the picker opens
-        return account ? { account, gasBalance: item.balance } : undefined;
-      })
-      .filter((row): row is GasAccountListRow => !!row);
-  }, [
-    _list,
-    accountsWithGasAccountBalance,
-    gasAccountListFallbackMap,
-    gasAccountListItemMap,
-    isGasAccount,
-  ]);
+  const list = useGasAccountList(!!isGasAccount);
 
   return (
     <>
@@ -118,7 +41,7 @@ export const SelectGasAccountList = ({
           totalCount={list.length}
           fixedItemHeight={56 + 12}
           itemContent={React.useCallback(
-            (_, row: GasAccountListRow) => {
+            (_, row: typeof list[number]) => {
               // The row is exactly fixedItemHeight (68) tall: the 12px gap is
               // bottom padding, which stays inside the box Virtuoso positions.
               return (

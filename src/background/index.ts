@@ -39,6 +39,7 @@ import browser from 'webextension-polyfill';
 import BigNumber from 'bignumber.js';
 import { providerController, walletController } from './controller';
 import createSubscription from './controller/provider/subscriptionManager';
+import { isTerminalWebsiteSender } from './service/terminalSigning/websiteGuard';
 import getOwnMethod from './utils/getOwnMethod';
 import {
   bridgeService,
@@ -98,6 +99,11 @@ import { ALARMS_SYNC_DEFAULT_RPC, ALARMS_USER_ENABLE } from './utils/alarms';
 import { subscribeTxCompleted } from './subscriptions/rateGuidance';
 import extensionUpdateService from './service/extensionUpdate';
 import { createReadyGate, holdPortRequests } from './utils/readyGate';
+import { findChain } from '@/utils/chain';
+import { terminalSigningService } from './service/terminalSigning';
+import { loadTerminalAllowlist } from './service/terminalSigning/allowlistStore';
+import { attachTerminalSigningHistoryPersistence } from './service/terminalSigning/historyStore';
+import { attachTerminalSigningSessionBridge } from './service/terminalSigning/sessionBridge';
 
 // Register synchronously so update events can wake the MV3 service worker.
 void extensionUpdateService.init().catch((error) => {
@@ -114,6 +120,26 @@ dayjs.extend(utc);
 const { PortMessage } = Message;
 
 const backgroundReadyGate = createReadyGate();
+
+const terminalSessionDeps = {
+  service: terminalSigningService,
+  keyringService,
+  preferenceService,
+  eventBus,
+  getSiteContext(origin: string) {
+    // Rabby tracks networks per site. Never infer one from an unrelated tab.
+    const site = permissionService.getWithoutUpdate(origin);
+    if (!site?.isConnected || !site.chain) return;
+    const chainId = findChain({ enum: site.chain })?.id;
+    if (!chainId) return;
+    return {
+      chainId,
+      account: preferenceService.store.isEnabledDappAccount
+        ? site.account
+        : undefined,
+    };
+  },
+};
 
 Sentry.init(getSentryConfig());
 
@@ -170,7 +196,30 @@ async function restoreAppState() {
 
   rpcCache.start();
 
+  try {
+    const config = await loadTerminalAllowlist();
+    if (
+      config.policyVersion > terminalSigningService.getAllowlist().policyVersion
+    ) {
+      terminalSigningService.updateAllowlist(config);
+    }
+  } catch {
+    console.error('[terminalSigning] failed to load allowlist');
+  }
+  try {
+    await attachTerminalSigningHistoryPersistence({
+      service: terminalSigningService,
+    });
+  } catch {
+    console.error('[terminalSigning] failed to restore signing history');
+  }
+
   backgroundReadyGate.open();
+  try {
+    attachTerminalSigningSessionBridge(terminalSessionDeps);
+  } catch {
+    console.error('[terminalSigning] failed to attach session bridge');
+  }
   eventBus.emit(BACKGROUND_READY_EVENT);
 
   syncChainService.roll();
@@ -356,7 +405,8 @@ browser.runtime.onConnect.addListener((port) => {
     port.name === 'popup' ||
     port.name === 'notification' ||
     port.name === 'tab' ||
-    port.name === 'desktop'
+    port.name === 'desktop' ||
+    port.name === 'terminal'
   ) {
     const ownUrl = browser.runtime.getURL('/'); // chrome-extension://<id>/
     const senderUrl = port.sender?.url ?? '';
@@ -397,6 +447,17 @@ browser.runtime.onConnect.addListener((port) => {
             default:
               if (data.method) {
                 const controllerMethod = walletController[data.method];
+                if (
+                  controllerMethod === walletController.submitTerminalSwapTxs &&
+                  (port.name !== 'terminal' ||
+                    port.sender?.frameId !== 0 ||
+                    senderUrl.split(/[?#]/)[0] !==
+                      browser.runtime.getURL('terminal.html'))
+                ) {
+                  throw new Error(
+                    'Terminal Swap requires the main terminal frame'
+                  );
+                }
                 if (typeof controllerMethod !== 'function') {
                   throw new Error(
                     `Unknown wallet controller method: ${String(data.method)}`
@@ -515,11 +576,19 @@ browser.runtime.onConnect.addListener((port) => {
       }
     }
 
+    const terminalCallerSurface = isTerminalWebsiteSender(
+      port.sender,
+      browser.runtime.getURL('terminal.html')
+    )
+      ? ('terminalWebsite' as const)
+      : ('browserDapp' as const);
+
     const req = {
       data,
       session,
       origin,
       sourceFrameId: port.sender.frameId,
+      terminalCallerSurface,
     };
     if (!session?.origin) {
       const tabInfo = await browser.tabs.get(sessionId);

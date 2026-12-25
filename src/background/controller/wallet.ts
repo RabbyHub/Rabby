@@ -40,6 +40,37 @@ import {
 import type { GasAccountServiceStore } from 'background/service/gasAccount';
 import extensionUpdateService from 'background/service/extensionUpdate';
 import {
+  terminalSigningService,
+  canonicalizePerpsTypedData,
+  createSerialAsyncQueue,
+} from 'background/service/terminalSigning';
+import type { TerminalAllowlistConfig } from 'background/service/terminalSigning/allowlist';
+import {
+  prepareTerminalAllowlistUpdate,
+  saveTerminalAllowlist,
+} from 'background/service/terminalSigning/allowlistStore';
+import { getTerminalDisplayPayload } from 'background/service/terminalSigning/displayPayloadStore';
+import { internalSigningBridge } from 'background/service/terminalSigning/internalSigningBridge';
+import {
+  submitSwap,
+  terminalSwapContext,
+} from 'background/service/terminalSigning/submitSwap';
+import type { TerminalSwap } from 'background/service/terminalSigning/swap';
+import {
+  findPopupSignedEntry,
+  mergeTerminalAndPopupRequests,
+} from 'background/service/terminalSigning/popupHistoryAdapter';
+import {
+  getTerminalQRSigningRequest,
+  signTerminalKeystoneViaUSB,
+  submitTerminalQRSignature,
+} from 'background/service/terminalSigning/qrSession';
+import { popupHandoffBridge } from 'background/service/terminalSigning/popupHandoffBridge';
+import type {
+  TerminalApprovalRef,
+  TerminalDecideOptions,
+} from 'background/service/terminalSigning';
+import {
   clearWalletConnectTransportError,
   getWalletConnectTransportErrorCode,
   reportWalletConnectTransportError,
@@ -239,7 +270,11 @@ import {
 } from '@/db/schema/perpsHomeBalance';
 import { nftDbService } from '@/db/services/nftDbService';
 import { BALANCE_SYNC_SCENE, CACHE_VALID_DURATION } from '@/db/constants';
-import { assertGasAccountSignText } from '@/utils/gasAccount';
+import {
+  assertGasAccountDepositSession,
+  assertGasAccountSignText,
+} from '@/utils/gasAccount';
+import type { AntiPhishingMark } from '@/utils/antiPhishingMark';
 import {
   BalanceCacheData,
   normalizeBalanceCacheData,
@@ -588,6 +623,7 @@ export class WalletController extends BaseController {
   };
 
   getApproval = notificationService.getApproval;
+  handoffApprovalToTerminal = popupHandoffBridge.handoffCurrentApproval;
   closeNotificationWindow = notificationService.closeNotificationWindow;
   resolveApprovalFor = notificationService.resolveApprovalFor;
   rejectApprovalFor = notificationService.rejectApprovalFor;
@@ -602,9 +638,10 @@ export class WalletController extends BaseController {
   getERC20Allowance = async (
     chainServerId,
     erc20Address: string,
-    contractAddress: string
+    contractAddress: string,
+    owner?: Account
   ): Promise<string> => {
-    const account = await preferenceService.getCurrentAccount();
+    const account = owner ?? (await preferenceService.getCurrentAccount());
     if (!account) throw new Error(t('background.error.noCurrentAccount'));
     const chainId = findChain({
       serverId: chainServerId,
@@ -1066,6 +1103,10 @@ export class WalletController extends BaseController {
 
     return txs;
   };
+
+  getTerminalSwapContext = terminalSwapContext;
+  submitTerminalSwapTxs = (request: TerminalSwap) =>
+    submitSwap(request, this.getERC20Allowance);
 
   buildDexSwap = async (
     {
@@ -6046,32 +6087,45 @@ export class WalletController extends BaseController {
     account: Account,
     options?: {
       closeWindowBeforeSign?: boolean;
+      useTerminalSigning?: boolean;
     }
   ): Promise<{
     signature: string;
     success: boolean;
     result?: any;
   }> {
-    const { closeWindowBeforeSign = true } = options || {};
+    const { closeWindowBeforeSign = true, useTerminalSigning = false } =
+      options || {};
     const { text: rawText } = await wallet.openapi.getGasAccountSignText(
       account.address
     );
     const text = assertGasAccountSignText(rawText, account.address);
 
-    if (closeWindowBeforeSign) {
+    const routeThroughTerminal =
+      useTerminalSigning &&
+      internalSigningBridge.canUseInternalTerminalSigning(account);
+
+    if (closeWindowBeforeSign && !routeThroughTerminal) {
       eventBus.emit(EVENTS.broadcastToUI, {
         method: EVENTS.GAS_ACCOUNT.CLOSE_WINDOW,
       });
     }
-    const signature = await this.sendRequest<string>(
-      {
-        method: 'personal_sign',
-        params: [text, account.address],
-      },
-      {
-        account,
-      }
-    );
+    const signature = routeThroughTerminal
+      ? await internalSigningBridge.requestInternalPersonalSign({
+          moduleOrigin: 'rabby://terminal/gas-account',
+          account,
+          chainId: 1,
+          message: text,
+        })
+      : await this.sendRequest<string>(
+          {
+            method: 'personal_sign',
+            params: [text, account.address],
+          },
+          {
+            account,
+          }
+        );
 
     if (!signature) {
       return { signature: '', success: false };
@@ -6094,9 +6148,18 @@ export class WalletController extends BaseController {
     account: Account,
     options?: {
       closeWindowBeforeSign?: boolean;
+      expectedGasAccountId?: string | null;
+      useTerminalSigning?: boolean;
     }
   ) => {
     const currentSession = this.getGasAccountSig();
+    if (options?.expectedGasAccountId !== undefined) {
+      if (!this.isUnlocked()) throw new Error('Wallet locked');
+      assertGasAccountDepositSession(
+        currentSession,
+        options.expectedGasAccountId
+      );
+    }
 
     if (currentSession?.sig && currentSession?.accountId) {
       return {
@@ -6113,6 +6176,11 @@ export class WalletController extends BaseController {
       throw new Error('GasAccount login failed');
     }
 
+    if (options?.expectedGasAccountId === null) {
+      // A concurrent login must not be replaced while the payer is signing.
+      if (!this.isUnlocked()) throw new Error('Wallet locked');
+      assertGasAccountDepositSession(this.getGasAccountSig(), null);
+    }
     await this.handleGasAccountLoginSuccess(signature, account);
 
     const nextSession = this.getGasAccountSig();
@@ -6163,8 +6231,15 @@ export class WalletController extends BaseController {
     });
   };
 
-  signGasAccount = async (account: Account, isClaimGift: boolean = false) => {
-    const { signature, success } = await this.executeGasAccountLogin(account);
+  signGasAccount = async (
+    account: Account,
+    isClaimGift: boolean = false,
+    options?: { useTerminalSigning?: boolean }
+  ) => {
+    const { signature, success } = await this.executeGasAccountLogin(
+      account,
+      options
+    );
     if (!success || !signature) {
       return '';
     }
@@ -6179,6 +6254,7 @@ export class WalletController extends BaseController {
 
   submitGasAccountDepositTxs = async ({
     account,
+    expectedGasAccountId,
     txs,
     amount,
     chainServerId,
@@ -6186,8 +6262,11 @@ export class WalletController extends BaseController {
     tokenId,
     tokenAmount,
     scene = 'recharge',
+    useTerminalSigning = false,
   }: {
     account: Account;
+    /** Omitted by legacy callers. null explicitly requests first-time login. */
+    expectedGasAccountId?: string | null;
     txs: Tx[];
     amount: number;
     chainServerId: string;
@@ -6195,9 +6274,12 @@ export class WalletController extends BaseController {
     tokenId?: string;
     tokenAmount?: number;
     scene?: 'in_tx_flow' | 'recharge';
+    useTerminalSigning?: boolean;
   }) => {
     const gasAccountSession = await this.ensureGasAccountSession(account, {
       closeWindowBeforeSign: false,
+      expectedGasAccountId,
+      useTerminalSigning,
     });
 
     if (depositType === 'direct') {
@@ -6207,23 +6289,50 @@ export class WalletController extends BaseController {
     }
 
     const hashes: string[] = [];
+    const routeThroughTerminal =
+      useTerminalSigning &&
+      internalSigningBridge.canUseInternalTerminalSigning(account);
+    const depositChainId = routeThroughTerminal
+      ? findChainByServerID(chainServerId)?.id
+      : undefined;
 
     for (const tx of txs) {
-      const hash = await this.sendRequest<string>(
-        {
-          method: 'eth_sendTransaction',
-          params: [tx],
-          $ctx: {
-            ga: {
-              category: 'GasAccount',
-              action: 'deposit',
-            },
-          },
-        },
-        {
-          account,
+      if (expectedGasAccountId !== undefined) {
+        // A bridge can require an approval before the payment. Do not start
+        // the next transaction after a lock, logout or Gas Account switch.
+        const current = this.getGasAccountSig();
+        assertGasAccountDepositSession(
+          current,
+          expectedGasAccountId ?? account.address
+        );
+        if (!this.isUnlocked() || current.sig !== gasAccountSession.sig) {
+          throw new Error('GasAccount changed');
         }
-      );
+      }
+      const txChainId = depositChainId ?? Number(tx.chainId);
+      const hash =
+        routeThroughTerminal && Number.isSafeInteger(txChainId) && txChainId > 0
+          ? await internalSigningBridge.requestInternalSendTransaction({
+              moduleOrigin: 'rabby://terminal/gas-account',
+              account,
+              chainId: txChainId,
+              tx,
+            })
+          : await this.sendRequest<string>(
+              {
+                method: 'eth_sendTransaction',
+                params: [tx],
+                $ctx: {
+                  ga: {
+                    category: 'GasAccount',
+                    action: 'deposit',
+                  },
+                },
+              },
+              {
+                account,
+              }
+            );
       hashes.push(hash);
     }
 
@@ -6590,10 +6699,103 @@ export class WalletController extends BaseController {
     gasAccountService.setHasAnyAccountClaimedGift(hasClaimed);
   };
 
+  private readonly _perpsTerminalSignQueue = createSerialAsyncQueue();
+
+  signPerpsTypedData = async ({
+    account,
+    typedData,
+    useTerminalSigning = false,
+  }: {
+    account: Account;
+    typedData: Record<string, any>;
+    useTerminalSigning?: boolean;
+  }): Promise<string> => {
+    if (useTerminalSigning) {
+      if (!internalSigningBridge.canUseInternalTerminalSigning(account)) {
+        throw new Error('Terminal Perps signing requires a software wallet');
+      }
+      const { canonical, chainId } = canonicalizePerpsTypedData(typedData);
+      const typedDataJson = JSON.stringify(canonical);
+      const checkSession = terminalSigningService.captureWalletSession();
+      return this._perpsTerminalSignQueue(() => {
+        checkSession();
+        return internalSigningBridge.requestInternalTypedDataV4({
+          moduleOrigin: 'rabby://terminal/perps',
+          account,
+          chainId,
+          typedDataJson,
+          silent: true,
+        });
+      });
+    }
+    return this.sendRequest<string>(
+      {
+        method: 'eth_signTypedDataV4',
+        params: [account.address, JSON.stringify(typedData)],
+      },
+      { account }
+    );
+  };
+
+  submitPerpsDepositTxs = async ({
+    account,
+    txs,
+    useTerminalSigning = false,
+  }: {
+    account: Account;
+    txs: Record<string, any>[];
+    useTerminalSigning?: boolean;
+  }): Promise<string[]> => {
+    if (
+      useTerminalSigning &&
+      !internalSigningBridge.canUseInternalTerminalSigning(account)
+    ) {
+      throw new Error('Terminal Perps signing requires a software wallet');
+    }
+    const checkSession = terminalSigningService.captureWalletSession();
+    const hashes: string[] = [];
+    for (const tx of txs) {
+      checkSession();
+      let hash: string;
+      if (useTerminalSigning) {
+        const chainId = Number(tx.chainId);
+        if (!Number.isSafeInteger(chainId) || chainId <= 0)
+          throw new Error('Invalid Perps deposit chain');
+        hash = await this._perpsTerminalSignQueue(() => {
+          checkSession();
+          return internalSigningBridge.requestInternalSendTransaction({
+            moduleOrigin: 'rabby://terminal/perps',
+            account,
+            chainId,
+            tx,
+            silent: true,
+          });
+        });
+      } else {
+        hash = await this.sendRequest<string>(
+          {
+            method: 'eth_sendTransaction',
+            params: [tx],
+            $ctx: {
+              ga: { category: 'Perps', source: 'Perps', trigger: 'Perps' },
+            },
+          },
+          { account }
+        );
+      }
+      if (!hash) throw new Error('Missing Perps deposit hash');
+      hashes.push(hash);
+    }
+    return hashes;
+  };
+
   createPerpsAgentWallet = async (masterWallet: string) => {
     return perpsService.createAgentWallet(masterWallet);
   };
-  setPerpsCurrentAccount = perpsService.setCurrentAccount;
+  setPerpsCurrentAccount = (account: Account | null, terminal = false) => {
+    if (terminal) terminalSigningService.onPerpsAccountChange();
+    return perpsService.setCurrentAccount(account);
+  };
   switchDesktopPerpsAccount = (account: Account) => {
     eventBus.emit(EVENTS.broadcastToUI, {
       method: EVENTS.DESKTOP.SWITCH_PERPS_ACCOUNT,
@@ -6675,6 +6877,73 @@ export class WalletController extends BaseController {
   };
   getPerpsInviteConfig = perpsService.getInviteConfig;
   setPerpsInviteConfig = perpsService.setInviteConfig;
+
+  getAntiPhishingMark = () => preferenceService.getAntiPhishingMark();
+  setAntiPhishingMark = (mark: AntiPhishingMark) =>
+    preferenceService.setAntiPhishingMark(mark);
+
+  #getPopupHistorySources = () => ({
+    terminalRequests: terminalSigningService.listRequests(),
+    getTerminalDisplayPayload,
+    signTextHistory: signTextHistoryService.store?.history,
+    transactions: transactionHistoryService.store?.transactions,
+    resolveChainId: (chainEnum?: string) =>
+      chainEnum ? findChainByEnum(chainEnum)?.id : undefined,
+  });
+
+  getTerminalSigningRequests = () =>
+    mergeTerminalAndPopupRequests(this.#getPopupHistorySources());
+  getTerminalSigningRequest = (requestId: string) =>
+    terminalSigningService.getRequest(requestId) ??
+    findPopupSignedEntry(requestId, this.#getPopupHistorySources())?.view;
+  getTerminalSigningDisplayPayload = (requestId: string) =>
+    getTerminalDisplayPayload(requestId) ??
+    findPopupSignedEntry(requestId, this.#getPopupHistorySources())
+      ?.displayPayload;
+  quoteTerminalGas = (ref: TerminalApprovalRef, gas: unknown) =>
+    terminalSigningService.quoteGas(ref, gas);
+  decideTerminalSigningRequest = (
+    ref: TerminalApprovalRef,
+    decision: 'confirm' | 'reject',
+    options?: TerminalDecideOptions
+  ) => terminalSigningService.decideApproval(ref, decision, options);
+  claimTerminalSigningHandoff = (handoffId: string) =>
+    terminalSigningService.claimHandoff(handoffId);
+  cancelTerminalSigningRequest = (requestId: string) =>
+    terminalSigningService.cancelRequest(requestId);
+  getTerminalQRSigningRequest = (requestId: string) =>
+    getTerminalQRSigningRequest(requestId);
+  submitTerminalQRSignature = (
+    requestId: string,
+    signRequestId: string,
+    cborHex: string
+  ) => submitTerminalQRSignature(requestId, signRequestId, cborHex);
+  signTerminalKeystoneViaUSB = (requestId: string, signRequestId: string) =>
+    signTerminalKeystoneViaUSB(requestId, signRequestId);
+  getTerminalSigningAllowlist = () => terminalSigningService.getAllowlist();
+  updateTerminalSigningAllowlist = async (next: TerminalAllowlistConfig) => {
+    const validated = prepareTerminalAllowlistUpdate(
+      terminalSigningService.getAllowlist(),
+      next
+    );
+    await saveTerminalAllowlist(validated);
+    terminalSigningService.updateAllowlist(validated);
+    return terminalSigningService.getAllowlist();
+  };
+
+  // Each simulation entry point rejects non-DEV builds and non-dry-run executors.
+  listTerminalSigningFixtures =
+    terminalSigningService.listTerminalSigningFixtures;
+  submitTerminalSigningFixture =
+    terminalSigningService.submitTerminalSigningFixture;
+  simulateTerminalSigningHandoff =
+    terminalSigningService.simulateTerminalSigningHandoff;
+  simulateTerminalSigningSessionBoundary =
+    terminalSigningService.simulateTerminalSigningSessionBoundary;
+  bumpTerminalSigningPolicyVersion =
+    terminalSigningService.bumpTerminalSigningPolicyVersion;
+  resetTerminalSigningHarness =
+    terminalSigningService.resetTerminalSigningHarness;
 
   /* Perps float widget RPC */
   getPerpsWidgetEnabled = () => preferenceService.getPerpsWidgetEnabled();

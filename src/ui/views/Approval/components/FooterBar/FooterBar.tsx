@@ -24,6 +24,9 @@ import { GasAccountCheckResult } from '@/background/service/openapi';
 import { shouldShowGasLessNotEnough } from './gasAccountDecision';
 import { isApprovalProcessDisabled } from './securityGate';
 import { cn } from '@/ui/utils/cn';
+import { ReactComponent as RcIconTerminal } from '@/ui/assets/dashboard/panel/terminal-cc.svg';
+import { ReactComponent as RcIconExternal } from '@/ui/assets/open-external-cc.svg';
+import { useApprovalUtils } from '../../hooks/useApprovalUtils';
 import styles from './FooterBar.module.css';
 
 interface Props extends Omit<ActionGroupProps, 'account'> {
@@ -124,6 +127,8 @@ export const FooterBar: React.FC<Props> = ({
   const account = gnosisAccount || currentAccount;
   const wallet = useWallet();
   const { t } = useTranslation();
+  const { onOpenTerminal, transferringTerminal } = useApprovalUtils() || {};
+  const showTerminal = !gnosisAccount && !!onOpenTerminal;
 
   const { rules, processedRules, openRuleDrawer } = useSecurityEngineStore(
     useShallow((s) => ({
@@ -204,6 +209,10 @@ export const FooterBar: React.FC<Props> = ({
     useGasLess,
     disabledProcess: props.disabledProcess,
   });
+  // Allow opening Secure Terminal to inspect blocked requests, while forwarding
+  // the restrictive security block so Terminal also refuses to confirm them.
+  const popupSecurityBlocked =
+    securityBlocked || (!!securityLevel && !!hasUnProcessSecurityResult);
   const tooltipEnabled =
     payGasByGasAccount || useGasLess ? false : props.enableTooltip;
   // Keep the disabled reason tooltip open instead of showing it on hover.
@@ -222,9 +231,45 @@ export const FooterBar: React.FC<Props> = ({
       <section
         className={cn(styles.wrapper, {
           'is-darkmode': hasShadow,
-          'pt-[20px]': !Header,
+          'pt-[20px]': !Header && !showTerminal,
+          'pt-6': showTerminal,
         })}
       >
+        {showTerminal && (
+          <div className="mb-12 border-b border-solid border-r-neutral-line pb-6">
+            <button
+              type="button"
+              disabled={transferringTerminal}
+              aria-busy={transferringTerminal}
+              onClick={() =>
+                void onOpenTerminal(
+                  popupSecurityBlocked ? { securityBlocked: true } : undefined
+                )
+              }
+              className="flex min-h-[32px] w-full cursor-pointer items-center justify-center gap-6 rounded-[8px] px-8 py-6 text-13 font-medium leading-[18px] text-r-blue-default transition-colors enabled:hover:bg-r-blue-light-1 enabled:active:bg-r-blue-light-2 focus-visible:outline-2 focus-visible:outline-r-blue-default disabled:cursor-wait disabled:opacity-60"
+            >
+              <RcIconTerminal
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="h-18 w-18 shrink-0"
+              />
+              <span className="min-w-0 text-center">
+                {t('page.terminal.openInTerminal')}
+              </span>
+              {transferringTerminal ? (
+                <span
+                  aria-hidden="true"
+                  className="h-12 w-12 shrink-0 rounded-full border-2 border-solid border-current border-t-transparent motion-safe:animate-spin"
+                />
+              ) : (
+                <RcIconExternal
+                  aria-hidden="true"
+                  className="h-12 w-12 shrink-0"
+                />
+              )}
+            </button>
+          </div>
+        )}
         {Header}
         <AccountInfo
           chain={props.chain}

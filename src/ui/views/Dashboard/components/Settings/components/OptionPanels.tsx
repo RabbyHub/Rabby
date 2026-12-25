@@ -4,7 +4,7 @@ import { LANGS, ThemeModes } from 'consts';
 import IconCheck from 'ui/assets/check-2.svg';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { cn } from '@/ui/utils/cn';
-import { appIsDebugPkg, appIsDev } from '@/utils/env';
+import { useAutoLockOptions } from '@/ui/hooks/useAutoLockOptions';
 import { SlidePanel, useSlideIn } from './SlidePanel';
 
 const OPTION_CLASS_NAME = cn(
@@ -57,19 +57,6 @@ const OptionListPanel = <T extends React.Key>({
       </div>
     </SlidePanel>
   );
-};
-
-export const useAutoLockOptions = () => {
-  const { t } = useTranslation();
-  return [
-    { value: 0, label: t('page.dashboard.settings.lock.never') },
-    { value: 7 * 24 * 60, label: t('page.dashboard.settings.7Days') },
-    { value: 24 * 60, label: t('page.dashboard.settings.1Day') },
-    { value: 4 * 60, label: t('page.dashboard.settings.4Hours') },
-    { value: 60, label: t('page.dashboard.settings.1Hour') },
-    { value: 10, label: t('page.dashboard.settings.10Minutes') },
-    ...(appIsDebugPkg || appIsDev ? [{ value: 1, label: '1 minute' }] : []),
-  ];
 };
 
 type PanelProps = { onClose(): void };

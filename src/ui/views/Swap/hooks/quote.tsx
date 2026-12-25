@@ -596,8 +596,17 @@ export const useQuoteMethods = () => {
       params: Omit<getDexQuoteParams, 'dexId'> & {
         setQuote?: (quote: TDexQuoteData) => void;
         dexId?: DEX_ENUM;
+        dexIds?: DEX_ENUM[];
+        gasSelection?: ChainGas;
       }
     ) => {
+      const wrap = isSwapWrapToken(
+        params.payToken.id,
+        params.receiveToken.id,
+        params.chain
+      );
+      if (!wrap && params.dexIds?.length === 0) return [];
+
       recommendNonceTaskCache.current = undefined;
       gasMarketTaskCache.current = undefined;
       nativeTokenPriceCache.current = undefined;
@@ -619,7 +628,9 @@ export const useQuoteMethods = () => {
             chainId: chainObj.id,
           });
       const sharedPreFetched: PreEstimatePrefetched = {
-        lastTimeGas: walletController.getLastTimeGasSelection(chainObj.id),
+        lastTimeGas:
+          params.gasSelection ??
+          walletController.getLastTimeGasSelection(chainObj.id),
         nativeToken: nativeTokenPriceCache.current!,
       };
 
@@ -630,13 +641,7 @@ export const useQuoteMethods = () => {
         });
       }
 
-      if (
-        isSwapWrapToken(
-          params.payToken.id,
-          params.receiveToken.id,
-          params.chain
-        )
-      ) {
+      if (wrap) {
         return getDexQuote({
           ...params,
           dexId: DEX_ENUM.WRAPTOKEN,
@@ -649,7 +654,9 @@ export const useQuoteMethods = () => {
 
       const dexList = params.dexId
         ? ([params.dexId] as DEX_ENUM[])
-        : (supportedDEXList.filter((e) => DEX[e]) as DEX_ENUM[]);
+        : ((params.dexIds ?? supportedDEXList).filter(
+            (e) => DEX[e]
+          ) as DEX_ENUM[]);
 
       return Promise.all([
         ...dexList.map((dexId) =>
@@ -677,6 +684,8 @@ export const useQuoteMethods = () => {
   const getAllQuotes = React.useCallback(
     async (
       params: Omit<getDexQuoteParams, 'dexId'> & {
+        dexIds?: DEX_ENUM[];
+        gasSelection?: ChainGas;
         setQuote: (quote: TDexQuoteData) => void;
       }
     ) => {
