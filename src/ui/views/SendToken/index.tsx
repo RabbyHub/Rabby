@@ -12,7 +12,6 @@ import clsx from 'clsx';
 import BigNumber from 'bignumber.js';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router';
-import { useAsyncFn } from 'react-use';
 import { usePreviousRender } from '@/ui/hooks/usePreviousRender';
 import { Form, message, Modal } from 'antd';
 import abiCoderInst, { AbiCoder } from 'web3-eth-abi';
@@ -72,7 +71,10 @@ import { useAddressInfo } from '@/ui/hooks/useAddressInfo';
 import { useInitCheck } from './useInitCheck';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
-import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
+import {
+  ignoreCancelledError,
+  isCancelledError,
+} from '@/ui/utils/cancelledRequest';
 import {
   DirectSubmitProvider,
   supportedDirectSign,
@@ -827,12 +829,27 @@ const SendToken = () => {
     return list;
   }, [chainItem, form, getParams, wallet]);
 
-  const [
-    { value: gasList, loading: loadingGasList },
-    loadGasList,
-  ] = useAsyncFn(() => {
-    return fetchGasList();
-  }, [fetchGasList]);
+  const {
+    data: gasListData,
+    error: gasListError,
+    loading: loadingGasList,
+    runAsync: runLoadGasList,
+  } = useRequest(fetchGasList, { manual: true });
+  const gasList = gasListError ? undefined : gasListData;
+  // Each caller needs a gas list of its own (the L1 fee estimate, Max's gas
+  // reserve), so a load that a newer one replaced fetches again instead of
+  // resolving with nothing. Depending on `fetchGasList` also reloads the list
+  // when the chain changes (see the effect below).
+  const loadGasList = useCallback(async () => {
+    try {
+      return await runLoadGasList();
+    } catch (error) {
+      if (isCancelledError(error)) {
+        return fetchGasList();
+      }
+      throw error;
+    }
+  }, [fetchGasList, runLoadGasList]);
 
   const loadGasListAndResolve = useCallback(async () => {
     const result = {
