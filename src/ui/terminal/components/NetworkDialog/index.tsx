@@ -41,6 +41,7 @@ export const NetworkDialog = ({
   allowAll = false,
   defaultSortMode = 'popularity',
   balancesMap,
+  allowedChains,
   onSelect,
   onSelectAll,
   onClose,
@@ -55,6 +56,7 @@ export const NetworkDialog = ({
   defaultSortMode?: SortMode;
   /** Optional pre-loaded balance map keyed by `chain.serverId`; skips internal RPC fetch when provided. */
   balancesMap?: Map<string, number>;
+  allowedChains?: readonly Chain['enum'][];
   /** Called once the dialog has closed, so focus can move outside it. */
   onSelect: (chain: Chain) => void;
   /** Called once the dialog has closed after selecting "All Networks". */
@@ -103,7 +105,10 @@ export const NetworkDialog = ({
       chain.name.toLowerCase().includes(keyword) ||
       chain.nativeTokenSymbol.toLowerCase().includes(keyword) ||
       String(chain.id).startsWith(keyword);
-    const popular = chains.filter(matches).sort(byPopularity);
+    const popular = chains
+      .filter((chain) => !allowedChains || allowedChains.includes(chain.enum))
+      .filter(matches)
+      .sort(byPopularity);
     if (mode === 'balance') {
       return popular.sort(
         (a, b) =>
@@ -116,7 +121,7 @@ export const NetworkDialog = ({
     return pinnedFirst.concat(
       popular.filter((chain) => !pinned.includes(chain.enum))
     );
-  }, [chains, search, mode, pinned, balances]);
+  }, [chains, search, mode, pinned, balances, allowedChains]);
 
   const showAllRow =
     allowAll &&

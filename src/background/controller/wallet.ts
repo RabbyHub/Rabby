@@ -52,6 +52,11 @@ import {
 import { getTerminalDisplayPayload } from 'background/service/terminalSigning/displayPayloadStore';
 import { internalSigningBridge } from 'background/service/terminalSigning/internalSigningBridge';
 import {
+  submitSwap,
+  terminalSwapContext,
+} from 'background/service/terminalSigning/submitSwap';
+import type { TerminalSwap } from 'background/service/terminalSigning/swap';
+import {
   findPopupSignedEntry,
   mergeTerminalAndPopupRequests,
 } from 'background/service/terminalSigning/popupHistoryAdapter';
@@ -1099,6 +1104,10 @@ export class WalletController extends BaseController {
 
     return txs;
   };
+
+  getTerminalSwapContext = terminalSwapContext;
+  submitTerminalSwapTxs = (request: TerminalSwap) =>
+    submitSwap(request, this.getERC20Allowance);
 
   buildDexSwap = async (
     {

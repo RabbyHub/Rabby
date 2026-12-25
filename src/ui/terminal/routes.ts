@@ -97,6 +97,7 @@ const TRADE_TABS: TerminalPage[] = [
     path: '/trade/swap',
     labelKey: 'page.terminal.trade.swap',
     Icon: RcIconSwapCC,
+    component: lazy(() => import('./pages/Trade/Swap')),
   },
   {
     path: '/trade/bridge',

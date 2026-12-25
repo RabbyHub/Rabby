@@ -447,6 +447,17 @@ browser.runtime.onConnect.addListener((port) => {
             default:
               if (data.method) {
                 const controllerMethod = walletController[data.method];
+                if (
+                  controllerMethod === walletController.submitTerminalSwapTxs &&
+                  (port.name !== 'terminal' ||
+                    port.sender?.frameId !== 0 ||
+                    senderUrl.split(/[?#]/)[0] !==
+                      browser.runtime.getURL('terminal.html'))
+                ) {
+                  throw new Error(
+                    'Terminal Swap requires the main terminal frame'
+                  );
+                }
                 if (typeof controllerMethod !== 'function') {
                   throw new Error(
                     `Unknown wallet controller method: ${String(data.method)}`

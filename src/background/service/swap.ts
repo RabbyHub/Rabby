@@ -134,14 +134,15 @@ class SwapService {
   postSwap = (
     chain: CHAINS_ENUM,
     hash: string,
-    tx: Parameters<OpenApiService['postSwap']>[0]['tx']
+    tx: Parameters<OpenApiService['postSwap']>[0]['tx'],
+    submittedQuote?: SwapQuoteInfo
   ) => {
     const { postSwap } = openapiService;
     const { txQuotes } = this;
     const key = `${chain}-${getTxMatchData(tx as any)}`;
-    const quoteInfo = txQuotes[key];
+    const quoteInfo = submittedQuote ?? txQuotes[key];
     if (quoteInfo) {
-      delete txQuotes[key];
+      if (!submittedQuote) delete txQuotes[key];
       return postSwap({
         ...quoteInfo,
         tx,

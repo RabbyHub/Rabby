@@ -21,6 +21,7 @@ type PrepareParams = {
   config: SignerConfig;
   enableSecurityEngine?: boolean;
   gasSelection?: GasSelectionOptions;
+  autoSwitchGasAccount?: boolean;
 };
 
 type OpenParams = PrepareParams & {
@@ -52,8 +53,10 @@ export const signatureService = {
     config,
     enableSecurityEngine,
     gasSelection,
+    autoSwitchGasAccount,
   }: PrepareParams) =>
     SignatureSteps.prefetchCore({
+      autoSwitchGasAccount,
       wallet,
       account: config.account,
       txs,

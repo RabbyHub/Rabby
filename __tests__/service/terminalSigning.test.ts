@@ -511,7 +511,7 @@ describe('Guard Mode', () => {
 
   it('ships empty default websiteRules with no synthetic targets or active site blocks', () => {
     expect(DEFAULT_TERMINAL_ALLOWLIST).toMatchObject({
-      policyVersion: 5,
+      policyVersion: 6,
       trustedDappOrigins: [],
       contractsByChain: {},
       blockedAddresses: [],
@@ -813,7 +813,7 @@ describe('Terminal signing registry and policy', () => {
       ];
       for (const context of [
         { scope: 'external', origin: 'https://app.uniswap.org' },
-        { scope: 'internal', origin: 'rabby://terminal/trade' },
+        { scope: 'internal', origin: 'rabby://terminal/deposit' },
       ] as const) {
         for (const id of ['approve-agent', 'delegation']) {
           expect(

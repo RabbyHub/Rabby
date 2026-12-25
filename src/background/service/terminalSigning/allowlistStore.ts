@@ -127,27 +127,38 @@ export async function loadTerminalAllowlist(
 ): Promise<TerminalAllowlistConfig> {
   try {
     const items = await (storage ?? chrome.storage.local).get(STORAGE_KEY);
-    // Preserve user blocks and narrowed trust when migrating v3/v4 manifests.
+    // Preserve user blocks and narrowed trust when migrating v3–v5 manifests.
     const stored = items[STORAGE_KEY];
     const config = validateTerminalAllowlistConfig(
       stored &&
         typeof stored === 'object' &&
         'policyVersion' in stored &&
-        (stored.policyVersion === 3 || stored.policyVersion === 4)
+        (stored.policyVersion === 3 ||
+          stored.policyVersion === 4 ||
+          stored.policyVersion === 5)
         ? { ...stored, policyVersion: DEFAULT_TERMINAL_ALLOWLIST.policyVersion }
         : stored
     );
     if (
+      stored &&
+      typeof stored === 'object' &&
+      'policyVersion' in stored &&
+      stored.policyVersion === 3 &&
       config.internalModules.length ===
         LEGACY_DEFAULT_INTERNAL_MODULES.length &&
       LEGACY_DEFAULT_INTERNAL_MODULES.every((mod) =>
         config.internalModules.includes(mod)
       )
     ) {
-      return {
-        ...config,
-        internalModules: [...DEFAULT_TERMINAL_ALLOWLIST.internalModules],
-      };
+      config.internalModules = [...DEFAULT_TERMINAL_ALLOWLIST.internalModules];
+    }
+    // Startup only applies newer versions. A user edit can have the same
+    // revision as the new compiled default, including after migration.
+    if (
+      config.policyVersion === DEFAULT_TERMINAL_ALLOWLIST.policyVersion &&
+      !isEqual(config, DEFAULT_TERMINAL_ALLOWLIST)
+    ) {
+      return nextConfig(config);
     }
     return config;
   } catch {

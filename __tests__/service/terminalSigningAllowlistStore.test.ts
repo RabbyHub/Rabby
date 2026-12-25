@@ -39,6 +39,26 @@ function memoryStorage(value?: unknown) {
 }
 
 describe('terminal allowlist storage', () => {
+  it.each([3, 4, 5, 6])(
+    'preserves v%s blocks and narrowed modules on startup',
+    async (policyVersion) => {
+      const service = new TerminalSigningService();
+      const stored = await loadTerminalAllowlist(
+        memoryStorage({
+          ...cloneTerminalAllowlist(),
+          policyVersion,
+          internalModules: [],
+          blockedAddresses: [spender],
+        })
+      );
+      if (stored.policyVersion > service.getAllowlist().policyVersion)
+        service.updateAllowlist(stored);
+      expect(service.getAllowlist()).toMatchObject({
+        internalModules: [],
+        blockedAddresses: [spender],
+      });
+    }
+  );
   it('versions a block edit once before persistence and prevents removing a site via the wallet', async () => {
     const storage = memoryStorage();
     const service = new TerminalSigningService();

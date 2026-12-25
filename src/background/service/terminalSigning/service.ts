@@ -214,6 +214,10 @@ export class TerminalSigningService {
   // Internal requests bind a signing chain for each execution. Only a wallet
   // boundary or policy change invalidates work waiting outside the coordinator.
   private walletEpoch = 0;
+  private readonly instanceId = nanoid();
+  get walletRevision() {
+    return `${this.instanceId}:${this.walletEpoch}:${this.allowlist.policyVersion}`;
+  }
   captureWalletSession() {
     const epoch = this.walletEpoch;
     const version = this.allowlist.policyVersion;

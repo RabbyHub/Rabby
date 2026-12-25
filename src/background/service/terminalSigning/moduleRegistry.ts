@@ -14,6 +14,7 @@ import {
   PERPS_SEND_ARB_USDC_ADDRESS,
   DELETE_AGENT_EMPTY_ADDRESS,
 } from '@/constant/perps';
+import { swapChains, swapSpenders, swapTargets, verifySwap } from './swap';
 import { isPlainRecord } from './perpsTypedData';
 import { L2_DEPOSIT_ADDRESS_MAP } from '@/constant/gas-account';
 import { findChain } from '@/utils/chain';
@@ -622,7 +623,24 @@ export const INTERNAL_SIGNING_MODULES: Readonly<
   },
   'rabby://terminal/trade': {
     origin: 'rabby://terminal/trade',
-    label: 'Trade / Swap / Bridge (placeholder)',
+    label: 'Swap',
+    constraints: {
+      allowedKinds: ['eth_sendTransaction'],
+      allowedSignerKinds: ['software'],
+      allowedChainIds: swapChains,
+      transaction: {
+        allowContractCreation: false,
+        allowUnlimitedApproval: false,
+        allowedApproveSpenders: swapSpenders,
+        allowedContractTargets: swapTargets,
+      },
+      customVerify: verifySwap,
+      actionLabels: {
+        erc20Approve: 'Swap Token Approval',
+        erc20Revoke: 'Reset Swap Approval',
+        contractCall: 'Swap',
+      },
+    },
   },
   'rabby://terminal/deposit': {
     origin: 'rabby://terminal/deposit',
