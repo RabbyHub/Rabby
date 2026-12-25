@@ -968,6 +968,12 @@
       "Select-payment-token": "Selecionar token de pagamento"
     },
     "swap": {
+      "priceDetail": "Detalhes do preço",
+      "retryQuote": "Tentar novamente",
+      "lowSlippage": "Slippage baixo",
+      "highSlippage": "Slippage elevado",
+      "checkGas": "Verificar definições de gas",
+      "acknowledgeAlert": "Compreendo o aviso e quero continuar",
       "rabbyFee": {
         "title": "Taxa Rabby",
         "wallet": "Carteira",

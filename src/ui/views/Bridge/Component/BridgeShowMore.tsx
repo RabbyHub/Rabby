@@ -1,4 +1,4 @@
-import { getTokenSymbol, abstractTokenToTokenItem } from '@/ui/utils/token';
+import { abstractTokenToTokenItem } from '@/ui/utils/token';
 import {
   GasAccountCheckResult,
   TokenItem,
@@ -10,15 +10,16 @@ import React, {
   PropsWithChildren,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ReactComponent as RcIconInfo } from 'ui/assets/info-cc.svg';
+import { QuoteReview, QuoteReviewProps } from './QuoteReview';
 import { ReactComponent as RcInfoRowArrowRight } from '@/ui/assets/swap/info-row-arrow-right.svg';
 import { BridgeSlippage, SlippageValidationResult } from './BridgeSlippage';
-import { tokenPriceImpact } from '../hooks';
+import { tokenPriceImpact } from '@/ui/utils/quote';
 import {
   BRIDGE_DURATION_FAST_COLOR,
   formatBridgeDuration,
@@ -30,8 +31,8 @@ import type { RabbyFeeTier } from '../../Swap/hooks/fee';
 import { findChainByServerID } from '@/utils/chain';
 import BigNumber from 'bignumber.js';
 import { CHAINS_ENUM } from '@/types/chain';
-import { intToHex, useWallet } from '@/ui/utils';
-import _, { noop } from 'lodash';
+import { formatUsdValue, intToHex, useWallet } from '@/ui/utils';
+import _ from 'lodash';
 import {
   shallowEqual,
   useSignatureStoreOf,
@@ -85,7 +86,10 @@ export const BridgeShowMore = ({
   toToken,
   amount,
   toAmount,
-  quoteLoading,
+  review,
+  fallbackGas,
+  isSlippageHigh,
+  isSlippageLow,
   gasFeeLoading,
   autoSlippage,
   isCustomSlippage,
@@ -101,7 +105,6 @@ export const BridgeShowMore = ({
   openFeePopup,
   supportDirectSign = false,
   autoSuggestSlippage,
-  insufficient = false,
   signatureInstance,
   feeTier = 'default',
   getContainer,
@@ -117,16 +120,17 @@ export const BridgeShowMore = ({
   slippage: string;
   displaySlippage: string;
   onSlippageChange: (n: string) => void;
-  showLoss?: boolean;
+  review: Omit<QuoteReviewProps, 'getContainer'>;
+  fallbackGas?: string;
+  isSlippageHigh: boolean;
+  isSlippageLow: boolean;
   fromToken?: TokenItem;
   toToken?: TokenItem;
   amount?: string | number;
   toAmount?: string | number;
-  quoteLoading?: boolean;
   gasFeeLoading?: boolean;
   autoSlippage: boolean;
   isCustomSlippage: boolean;
-  insufficient?: boolean;
   setAutoSlippage: (boolean: boolean) => void;
   setIsCustomSlippage: (boolean: boolean) => void;
   type: 'swap' | 'bridge';
@@ -154,26 +158,31 @@ export const BridgeShowMore = ({
 }) => {
   const { t } = useTranslation();
 
-  const data = useMemo(() => {
-    if (quoteLoading || (!sourceLogo && !sourceName)) {
-      return {
-        showLoss: false,
-        diff: '',
-        fromUsd: '',
-        toUsd: '',
-        lossUsd: '',
-      };
-    }
-    return tokenPriceImpact(fromToken, toToken, amount, toAmount);
-  }, [
-    fromToken,
-    toToken,
-    amount,
-    toAmount,
-    quoteLoading,
-    sourceLogo,
-    sourceName,
-  ]);
+  const { loading: quoteLoading, insufficient, ready } = review;
+  const impact = ready
+    ? tokenPriceImpact(fromToken, toToken, amount, toAmount)
+    : undefined;
+  const [gasWarning, setGasWarning] = useState<'blocked' | 'high'>();
+  const showGas =
+    review.active && supportDirectSign && !insufficient && !!fromToken;
+  const blocked = showGas && gasWarning === 'blocked';
+  const highGas = showGas && gasWarning === 'high';
+  const slippageWarning = isSlippageLow
+    ? t('page.swap.lowSlippage')
+    : isSlippageHigh
+    ? t('page.swap.highSlippage')
+    : recommendValue && !isWrapToken
+    ? t('page.swap.slippage-tolerance')
+    : undefined;
+  const warning = blocked
+    ? t('page.swap.checkGas')
+    : impact?.showLoss
+    ? t('page.bridge.price-impact') + ' ' + impact.displayDiff
+    : highGas
+    ? t('page.swap.Gas-fee-too-high')
+    : slippageWarning
+    ? slippageWarning + ' ' + displaySlippage + '%'
+    : undefined;
 
   const bestQuoteStyle = useMemo(() => {
     if (isBestQuote) {
@@ -186,8 +195,6 @@ export const BridgeShowMore = ({
     return undefined;
   }, [isBestQuote]);
 
-  const showSourceFallback = insufficient || !fromToken || !supportDirectSign;
-
   const durationText = useMemo(() => formatBridgeDuration(duration, t), [
     duration,
     t,
@@ -198,7 +205,7 @@ export const BridgeShowMore = ({
     [duration]
   );
 
-  const sourceSelectorRender = useMemoizedFn((clickable = true) => {
+  const sourceSelectorRender = useMemoizedFn(() => {
     return (
       <>
         {quoteLoading ? (
@@ -211,57 +218,58 @@ export const BridgeShowMore = ({
             }}
           />
         ) : (
-          <div
-            className="flex items-center gap-4  cursor-pointer"
-            onClick={clickable ? openQuotesList : undefined}
+          <button
+            type="button"
+            className="flex min-w-0 items-center gap-4 cursor-pointer"
+            disabled={!ready}
+            onClick={openQuotesList}
           >
-            <div
+            <span
               className={clsx(
-                'flex items-center gap-4 cursor-pointer',
+                'flex min-w-0 items-center gap-4',
                 isBestQuote &&
                   'border-[0.5px] border-solid border-rabby-blue-default rounded-[4px] pr-[5px]'
               )}
               style={bestQuoteStyle}
-              // onClick={openQuotesList}
             >
               {isBestQuote ? (
-                <span className="text-r-neutral-title2 text-[12px] font-medium italic py-1 pl-6 pr-8">
+                <span className="text-r-neutral-title-2 text-12 font-medium italic py-1 pl-6 pr-8">
                   {t('page.swap.best')}
                 </span>
               ) : null}
               {sourceLogo && (
                 <img
-                  className="w-12 h-12 rounded-full"
+                  className="h-12 w-12 shrink-0 rounded-full"
                   src={sourceLogo}
                   alt={sourceName}
                 />
               )}
-              <span className="text-12 text-rabby-blue-default font-medium">
+              <span
+                className="truncate text-12 text-r-blue-default font-medium"
+                title={sourceName}
+              >
                 {sourceName}
               </span>
               {!sourceLogo && !sourceName ? (
                 <span className="text-12 text-r-neutral-foot">-</span>
               ) : null}
-            </div>
+            </span>
             {type === 'bridge' && (
-              <>
-                <span
-                  className={clsx(
-                    'text-12',
-                    sourceLogo || sourceName
-                      ? durationColor
-                      : 'text-r-neutral-foot'
-                  )}
-                >
-                  {' · '}
-                  {sourceLogo || sourceName ? durationText : '-'}
-                </span>
-                {Boolean(sourceLogo || sourceName) && (
-                  <RcInfoRowArrowRight className="h-14 w-14 text-r-neutral-foot" />
+              <span
+                className={clsx(
+                  'text-12',
+                  sourceLogo || sourceName
+                    ? durationColor
+                    : 'text-r-neutral-foot'
                 )}
-              </>
+              >
+                {sourceLogo || sourceName ? durationText : '-'}
+              </span>
             )}
-          </div>
+            {Boolean(sourceLogo || sourceName) && (
+              <RcInfoRowArrowRight className="h-14 w-14 shrink-0 text-r-neutral-foot" />
+            )}
+          </button>
         )}
       </>
     );
@@ -275,109 +283,79 @@ export const BridgeShowMore = ({
             ? t('page.bridge.showMore.source')
             : t('page.swap.source')
         }
-        className="h-18"
+        className="min-h-16"
       >
         {sourceSelectorRender()}
       </ListItem>
     );
   });
 
-  const lostValueContentRender = useCallback(() => {
-    return (
-      <>
-        {data?.showLoss && !quoteLoading && (
-          <div className="price-impact-warning leading-4 text-12 text-r-neutral-foot">
-            <div className="flex justify-between">
-              <span>{t('page.bridge.price-impact')}</span>
-              <span
-                className={clsx(
-                  'font-medium  inline-flex items-center',
-                  'text-r-red-default'
-                )}
-              >
-                -{data.diff}%
-                <Tooltip
-                  align={{
-                    offset: [10, -8],
-                  }}
-                  placement={'topRight'}
-                  title={
-                    <div className="flex flex-col gap-4 py-[5px] text-13">
-                      <div>
-                        {t('page.bridge.est-payment')} {amount}
-                        {getTokenSymbol(fromToken)} ≈ {data.fromUsd}
-                      </div>
-                      <div>
-                        {t('page.bridge.est-receiving')} {toAmount}
-                        {getTokenSymbol(toToken)} ≈ {data.toUsd}
-                      </div>
-                      <div>
-                        {t('page.bridge.est-difference')} {data.lossUsd}
-                      </div>
-                    </div>
-                  }
-                >
-                  <RcIconInfo className="ml-4 text-rabby-neutral-foot w-14 h-14 " />
-                </Tooltip>
-              </span>
-            </div>
-            <div className="mt-8 flex min-h-[32px] items-center rounded-[4px] border-[0.5px] border-rabby-red-default bg-r-red-light px-12 py-7 text-12 font-normal leading-normal text-r-red-default">
+  return (
+    <QuoteReview
+      {...review}
+      reviewKey={[
+        review.reviewKey,
+        highGas,
+        slippageWarning,
+        recommendValue,
+        impact?.displayDiff,
+      ].join('|')}
+      getContainer={getContainer}
+      warning={warning}
+      blocked={blocked}
+    >
+      <div className="flex flex-col gap-12">
+        {sourceContentRender()}
+        <div>
+          <ListItem name={t('page.bridge.price-impact')}>
+            <span
+              className={
+                impact?.showLoss
+                  ? 'font-medium text-r-orange-default'
+                  : 'text-r-neutral-title-1'
+              }
+            >
+              {impact?.displayDiff ?? '-'}
+            </span>
+          </ListItem>
+          {impact?.showLoss && (
+            <div className="mt-8 rounded-[4px] bg-r-orange-light px-8 py-6 text-12 text-r-orange-default">
               {t('page.bridge.loss-tips', {
-                usd: data?.lossUsd,
+                usd: formatUsdValue(impact.lossUsd),
               })}
             </div>
-          </div>
-        )}
-      </>
-    );
-  }, [data, quoteLoading, toToken, fromToken, amount, t, toAmount]);
-
-  const rabbyFeeContentRender = () => (
-    <ListItem name={t('page.swap.rabbyFee.title')} className="mt-12 h-18">
-      <RabbyFeeTag type={type} feeTier={feeTier} onOpenCompare={openFeePopup} />
-    </ListItem>
-  );
-
-  return (
-    <div
-      className={clsx(
-        styles.infoCardWrapper,
-        'no-scrollbar overflow-y-auto rounded-t-[8px] bg-r-neutral-card-1 px-16 py-12'
-      )}
-    >
-      <div className="space-y-12">
-        {lostValueContentRender()}
-
-        {type === 'bridge' && sourceContentRender()}
-
-        {!showSourceFallback && fromToken ? (
+          )}
+        </div>
+        {showGas && fromToken ? (
           <DirectSignGasInfo
             supportDirectSign={supportDirectSign}
             loading={!!quoteLoading || !!gasFeeLoading}
-            openShowMore={noop}
+            onGasWarningChange={setGasWarning}
             noQuote={!sourceLogo && !sourceName}
             type={type}
             chainServeId={fromToken?.chain}
             signatureInstance={signatureInstance}
-            sourceSelector={
-              type === 'swap' && (quoteLoading || sourceLogo || sourceName)
-                ? sourceSelectorRender(false)
-                : undefined
-            }
-            fallbackSourceSelector={
-              type === 'swap' && (quoteLoading || sourceLogo || sourceName)
-                ? sourceSelectorRender()
-                : undefined
-            }
             showTopMargin={false}
             useInfoCardStyle
             renderSwapQuotes={renderSwapQuotes}
             onRefreshSwapQuotes={onRefreshSwapQuotes}
             swapQuotesLoading={swapQuotesLoading}
           />
-        ) : type === 'swap' ? (
-          sourceContentRender()
-        ) : null}
+        ) : (
+          <ListItem name={t('page.gasAccount.gasFee')}>
+            <span className="text-r-neutral-title-1">
+              {ready ? fallbackGas || '-' : '-'}
+            </span>
+          </ListItem>
+        )}
+        {highGas && (
+          <span className="text-r-orange-default">
+            {t('page.swap.Gas-fee-too-high')}
+          </span>
+        )}
+        {blocked && (
+          <span className="text-r-red-default">{t('page.swap.checkGas')}</span>
+        )}
 
         <BridgeSlippage
           autoSuggestSlippage={autoSuggestSlippage}
@@ -394,10 +372,24 @@ export const BridgeShowMore = ({
           getContainer={getContainer}
           validateSlippage={validateSlippage}
         />
-      </div>
-
-      <div>
-        {rabbyFeeContentRender()}
+        {(isSlippageLow || isSlippageHigh) && (
+          <span className="text-r-orange-default">
+            {isSlippageLow
+              ? t(
+                  'page.swap.low-slippage-may-cause-failed-transactions-due-to-high-volatility'
+                )
+              : t(
+                  'page.swap.transaction-might-be-frontrun-because-of-high-slippage-tolerance'
+                )}
+          </span>
+        )}
+        <ListItem name={t('page.swap.rabbyFee.title')}>
+          <RabbyFeeTag
+            type={type}
+            feeTier={feeTier}
+            onOpenCompare={openFeePopup}
+          />
+        </ListItem>
 
         {showMEVGuardedSwitch && type === 'swap' ? (
           <ListItem
@@ -409,12 +401,10 @@ export const BridgeShowMore = ({
                 <span>{t('page.swap.preferMEV')}</span>
               </Tooltip>
             }
-            className="mt-12"
           >
             <Tooltip
               placement={'topRight'}
               arrow={{ pointAtCenter: true }}
-              // Arrow center: 13px right inset + half its 22px container.
               align={{ offset: [24, -12] }}
               title={t('page.swap.preferMEVTip')}
             >
@@ -428,7 +418,7 @@ export const BridgeShowMore = ({
           </ListItem>
         ) : null}
       </div>
-    </div>
+    </QuoteReview>
   );
 };
 
@@ -464,12 +454,11 @@ export const DirectSignGasInfo = ({
   supportDirectSign,
   loading,
   openShowMore,
+  onGasWarningChange,
   noQuote,
   type = 'bridge',
   chainServeId,
   signatureInstance,
-  sourceSelector,
-  fallbackSourceSelector,
   showTopMargin = true,
   useInfoCardStyle = false,
   renderSwapQuotes,
@@ -478,19 +467,19 @@ export const DirectSignGasInfo = ({
 }: {
   supportDirectSign: boolean;
   loading: boolean;
-  openShowMore: (v: boolean) => void;
+  openShowMore?: (v: boolean) => void;
+  onGasWarningChange?: (warning?: 'blocked' | 'high') => void;
   noQuote?: boolean;
   type?: 'send' | 'swap' | 'bridge';
   chainServeId: string;
   signatureInstance: SignatureManager;
-  sourceSelector?: React.ReactNode;
-  fallbackSourceSelector?: React.ReactNode;
   showTopMargin?: boolean;
   useInfoCardStyle?: boolean;
   renderSwapQuotes?: (onSelect: () => void) => React.ReactNode;
   onRefreshSwapQuotes?: () => void;
   swapQuotesLoading?: boolean;
 }) => {
+  const { t } = useTranslation();
   const wallet = useWallet();
   const [swapGasQuoteVisible, setSwapGasQuoteVisible] = useState(false);
   const { cachedTokenList } = useRabbySelector(
@@ -1012,29 +1001,26 @@ export const DirectSignGasInfo = ({
     showGasLess,
   ]);
 
+  const gasWarning = !showGasContent
+    ? undefined
+    : disabledProcess
+    ? 'blocked'
+    : totalGasCost.gasCostUsd.gt(chainEnum === CHAINS_ENUM.ETH ? 10 : 1)
+    ? 'high'
+    : undefined;
+
+  useLayoutEffect(() => {
+    onGasWarningChange?.(gasWarning);
+  }, [gasWarning, onGasWarningChange]);
+
   useEffect(() => {
-    if (loading || noQuote) {
-      return;
-    }
-    const showGasLevelPopup = !!showGasContent && !!disabledProcess;
-    const gasTooHigh =
-      !!showGasContent &&
-      totalGasCost.gasCostUsd.gt(chainEnum === CHAINS_ENUM.ETH ? 10 : 1);
-    if (showGasLevelPopup || gasTooHigh) {
+    if (loading || noQuote || !openShowMore) return;
+    if (gasWarning) {
       openShowMore(true);
     } else {
       openShowMore(false);
     }
-  }, [
-    chainEnum,
-    disabledProcess,
-    isReady,
-    openShowMore,
-    showGasContent,
-    totalGasCost.gasCostUsd,
-    loading,
-    noQuote,
-  ]);
+  }, [openShowMore, gasWarning, loading, noQuote]);
 
   if (!supportDirectSign) {
     return null;
@@ -1043,7 +1029,7 @@ export const DirectSignGasInfo = ({
     <div
       className={clsx(
         styles.gasTipsWrapper,
-        useInfoCardStyle && 'info-card-style'
+        useInfoCardStyle && 'info-card-style empty:hidden'
       )}
     >
       {showGasLessToSign ? (
@@ -1172,7 +1158,6 @@ export const DirectSignGasInfo = ({
         onSelectTempoGasToken: handleSelectTempoGasToken,
         tempoGasTokenLoading,
         getContainer,
-        rightPrefix: sourceSelector,
         summaryClassName: useInfoCardStyle ? 'font-normal' : undefined,
         summaryTextClassName: useInfoCardStyle
           ? 'text-r-neutral-title-1'
@@ -1208,18 +1193,16 @@ export const DirectSignGasInfo = ({
         />
       ) : !loading && noQuote ? (
         <ListItem
-          name={<>{'Gas fee'}</>}
+          name={t('page.gasAccount.gasFee')}
           className={clsx(showTopMargin && type !== 'send' && 'mt-12')}
         >
-          {fallbackSourceSelector ?? sourceSelector}
           <div>-</div>
         </ListItem>
       ) : (
         <ListItem
-          name={<>{'Gas fee'}</>}
+          name={t('page.gasAccount.gasFee')}
           className={clsx(showTopMargin && type !== 'send' && 'mt-12')}
         >
-          {fallbackSourceSelector ?? sourceSelector}
           <Skeleton.Input
             active
             classNames={{ root: 'rounded', content: 'rounded' }}
@@ -1255,13 +1238,13 @@ function ListItem({
   return (
     <div
       className={clsx(
-        'flex items-center justify-between',
+        'flex items-center justify-between gap-8',
         'text-12 text-r-neutral-foot',
         className
       )}
     >
       <span>{name}</span>
-      <div className="flex items-center gap-8">{children}</div>
+      <div className="flex min-w-0 items-center gap-8">{children}</div>
     </div>
   );
 }

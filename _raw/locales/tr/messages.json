@@ -968,6 +968,12 @@
       "Balance": "Bakiye"
     },
     "swap": {
+      "priceDetail": "Fiyat ayrıntıları",
+      "retryQuote": "Tekrar dene",
+      "lowSlippage": "Düşük kayma",
+      "highSlippage": "Yüksek kayma",
+      "checkGas": "Gas ayarlarını kontrol et",
+      "acknowledgeAlert": "Uyarıyı anladım ve devam etmek istiyorum",
       "title": "Takas",
       "pendingTip": "Tx gönderildi. Eğer tx uzun saatler boyunca beklemede kalırsa, ayarlar sekmesinden beklemedeki işlemleri temizlemeyi deneyebilirsiniz.",
       "Pending": "Beklemede",

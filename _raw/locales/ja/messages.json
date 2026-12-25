@@ -968,6 +968,12 @@
       "Balance": "残高"
     },
     "swap": {
+      "priceDetail": "価格の詳細",
+      "retryQuote": "再試行",
+      "lowSlippage": "スリッページが低すぎます",
+      "highSlippage": "スリッページが高すぎます",
+      "checkGas": "ガス設定を確認してください",
+      "acknowledgeAlert": "警告を理解し、続行します",
       "title": "スワップ",
       "pendingTip": "トランザクションが送信されました。トランザクションが長時間保留されている場合、設定で保留をクリアしようと試すことができます。",
       "Pending": "保留中",

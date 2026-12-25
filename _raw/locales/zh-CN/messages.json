@@ -1991,6 +1991,12 @@
       "safeCantSignTypedData": "这是一个 Safe 地址，仅支持签署 EIP-712 类型化数据或字符串。"
     },
     "swap": {
+      "priceDetail": "价格详情",
+      "retryQuote": "重试",
+      "lowSlippage": "滑点过低",
+      "highSlippage": "滑点过高",
+      "checkGas": "请检查 Gas 设置",
+      "acknowledgeAlert": "我已了解该警告，仍要继续",
       "Completed": "已完成",
       "InSufficientTip": "余额不足，无法进行交易模拟和 Gas 估算。\n将显示原始报价",
       "Pending": "待完成",

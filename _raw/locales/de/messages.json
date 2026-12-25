@@ -968,6 +968,12 @@
       "Balance": "Guthaben"
     },
     "swap": {
+      "priceDetail": "Preisdetails",
+      "retryQuote": "Erneut versuchen",
+      "lowSlippage": "Niedrige Slippage",
+      "highSlippage": "Hohe Slippage",
+      "checkGas": "Gas-Einstellungen prüfen",
+      "acknowledgeAlert": "Ich verstehe die Warnung und möchte fortfahren",
       "title": "Tauschen",
       "pendingTip": "Transaktion eingereicht. Wenn die Transaktion lange ausstehend bleibt, können Sie versuchen, ausstehende Transaktionen in den Einstellungen zu löschen.",
       "Pending": "Ausstehend",

@@ -968,6 +968,12 @@
       "Balance": "Saldo"
     },
     "swap": {
+      "priceDetail": "Detalles del precio",
+      "retryQuote": "Reintentar",
+      "lowSlippage": "Deslizamiento bajo",
+      "highSlippage": "Deslizamiento alto",
+      "checkGas": "Revisa los ajustes de gas",
+      "acknowledgeAlert": "Entiendo la advertencia y quiero continuar",
       "title": "Intercambiar",
       "pendingTip": "Tx enviada. Si la tx está pendiente durante muchas horas, puedes intentar eliminarla en la configuración.",
       "Pending": "Pendiente",

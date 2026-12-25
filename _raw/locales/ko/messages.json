@@ -968,6 +968,12 @@
       "service-fee-tip": "가스 충전을 위한 서비스를 제공함으로써, Rabby는 토큰 변동과 충전을 위한 가스 요금을 부담해야 합니다. 따라서 20%의 서비스 요금이 부과됩니다."
     },
     "swap": {
+      "priceDetail": "가격 상세 정보",
+      "retryQuote": "다시 시도",
+      "lowSlippage": "낮은 슬리피지",
+      "highSlippage": "높은 슬리피지",
+      "checkGas": "가스 설정 확인",
+      "acknowledgeAlert": "경고를 이해했으며 계속 진행하겠습니다",
       "rabbyFee": {
         "title": "Rabby 수수료",
         "button": "알겠어요",
