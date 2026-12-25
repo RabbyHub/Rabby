@@ -46,12 +46,20 @@ export const TerminalPerpsSlider: React.FC<
     };
     document.addEventListener('mousemove', onMouseMove);
     document.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('blur', onMouseUp);
     return () => {
       document.body.style.userSelect = '';
       document.removeEventListener('mousemove', onMouseMove);
       document.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('blur', onMouseUp);
     };
   }, [dragging]);
+
+  useEffect(() => {
+    return () => {
+      document.body.style.userSelect = '';
+    };
+  }, []);
 
   return (
     <div
@@ -60,7 +68,8 @@ export const TerminalPerpsSlider: React.FC<
       onMouseLeave={() => {
         if (!dragging) setHovered(false);
       }}
-      onMouseDown={() => {
+      onMouseDown={(e) => {
+        if (e.button !== 0) return;
         document.body.style.userSelect = 'none';
         setDragging(true);
       }}

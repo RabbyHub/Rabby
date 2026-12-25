@@ -7,6 +7,7 @@ import {
   ARB_USDC_TOKEN_ID,
   HYPE_USDC_TOKEN_ID,
   HYPE_CORE_DEPOSIT_WALLET,
+  HYPE_CORE_DEPOSIT_PERPS_DEX,
   HYPE_CORE_DEPOSIT_SELECTOR,
   PERPS_BUILD_FEE_RECEIVE_ADDRESS,
   HYPE_EVM_BRIDGE_ADDRESS_MAP,
@@ -293,11 +294,19 @@ function verifyPerps({
     return chainId === 42161 && to === ARB_USDC_TOKEN_ID ? deposit : deny;
   }
   if (to === HYPE_CORE_DEPOSIT_WALLET) {
-    return chainId === 999 &&
-      parseWei(payload.value) === 0n &&
-      selector === HYPE_CORE_DEPOSIT_SELECTOR &&
-      data.length === ABI_ADDR_UINT_HEX_LENGTH &&
-      /^0x[0-9a-f]+$/.test(data)
+    if (
+      chainId !== 999 ||
+      parseWei(payload.value) !== 0n ||
+      selector !== HYPE_CORE_DEPOSIT_SELECTOR ||
+      data.length !== ABI_ADDR_UINT_HEX_LENGTH ||
+      !/^0x[0-9a-f]+$/.test(data)
+    ) {
+      return deny;
+    }
+    const depositAmount = BigInt(`0x${data.slice(10, 74)}`);
+    const destinationDex = BigInt(`0x${data.slice(74, 138)}`);
+    return depositAmount > 0n &&
+      destinationDex === BigInt(HYPE_CORE_DEPOSIT_PERPS_DEX)
       ? deposit
       : deny;
   }

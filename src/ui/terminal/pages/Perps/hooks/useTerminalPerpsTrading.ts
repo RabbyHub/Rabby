@@ -495,22 +495,41 @@ export function useTerminalPerpsOrders(onError?: (message: string) => void) {
         builder,
       })
     );
-  const openLimit = (p: Open<LimitOrderParams>) =>
-    entry('limit', p, (ex) => ex.limitOrderOpen({ ...p, builder }), {
-      limitPx: p.limitPx,
-      conditional: false,
-    });
-  const openTpSlMarket = (p: Open<PlaceTPSlMarketOrderParams>) =>
-    entry('conditionalMarket', p, (ex) =>
-      ex.placeTPSlMarketOrder({ ...p, builder })
+  const openLimit = (p: Open<LimitOrderParams>) => {
+    const limitPx = positive(p.limitPx).toFixed();
+    return entry(
+      'limit',
+      { ...p, limitPx },
+      (ex) =>
+        ex.limitOrderOpen({
+          ...p,
+          limitPx,
+          tpTriggerPx: formatTriggerPx(p.tpTriggerPx),
+          slTriggerPx: formatTriggerPx(p.slTriggerPx),
+          builder,
+        }),
+      {
+        limitPx,
+        conditional: false,
+      }
     );
-  const openTpSlLimit = (p: Open<PlaceTPSlLimitOrderParams>) =>
-    entry(
+  };
+  const openTpSlMarket = (p: Open<PlaceTPSlMarketOrderParams>) => {
+    const triggerPx = positive(p.triggerPx).toFixed();
+    return entry('conditionalMarket', { ...p, triggerPx }, (ex) =>
+      ex.placeTPSlMarketOrder({ ...p, triggerPx, builder })
+    );
+  };
+  const openTpSlLimit = (p: Open<PlaceTPSlLimitOrderParams>) => {
+    const triggerPx = positive(p.triggerPx).toFixed();
+    const limitPx = positive(p.limitPx).toFixed();
+    return entry(
       'conditionalLimit',
-      p,
-      (ex) => ex.placeTPSlLimitOrder({ ...p, builder }),
-      { limitPx: p.limitPx, conditional: true }
+      { ...p, triggerPx, limitPx },
+      (ex) => ex.placeTPSlLimitOrder({ ...p, triggerPx, limitPx, builder }),
+      { limitPx, conditional: true }
     );
+  };
   const openScale = (p: ScaleParams) =>
     entry(
       'scale',

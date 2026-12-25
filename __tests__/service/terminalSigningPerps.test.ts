@@ -284,6 +284,10 @@ describe('terminal Perps policy v4', () => {
       core + '00',
       core.slice(0, -2),
       '0xeeeeeeee' + core.slice(10),
+      HYPE_CORE_DEPOSIT_SELECTOR + '0'.repeat(64) + '0'.repeat(64),
+      HYPE_CORE_DEPOSIT_SELECTOR +
+        '2a'.padStart(64, '0') +
+        '1'.padStart(64, '0'),
     ])
       expect(tx(999, HYPE_CORE_DEPOSIT_WALLET, data)).toMatchObject(deny);
   });
