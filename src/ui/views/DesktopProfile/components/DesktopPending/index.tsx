@@ -8,6 +8,7 @@ import { useEventBusListener } from '@/ui/hooks/useEventBusListener';
 import { RcIconSpinCC } from '@/ui/assets/desktop/profile';
 import React from 'react';
 import { useTransactionsStore } from '@/ui/state/transactions';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 export const DesktopPending = ({ className }: { className?: string }) => {
   const { t } = useTranslation();
@@ -35,10 +36,12 @@ export const DesktopPending = ({ className }: { className?: string }) => {
 
   useEventBusListener(EVENTS.TX_SUBMITTING, () => {
     setTimeout(() => {
-      runAsync();
+      runAsync().catch(ignoreCancelledError);
     }, 800);
   });
-  useEventBusListener(EVENTS.RELOAD_TX, runAsync);
+  useEventBusListener(EVENTS.RELOAD_TX, () => {
+    runAsync().catch(ignoreCancelledError);
+  });
 
   if (isGnosis || !pendingTxCount) {
     return null;

@@ -48,7 +48,7 @@ export const usePortfolios = (userAddr: string | undefined, visible = true) => {
   const [data, setData] = useSafeState<DisplayedProject[]>([]);
   const [netWorth, setNetWorth] = useSafeState(0);
   const [hasValue, setHasValue] = useSafeState(false);
-  const abortProcess = useRef<AbortController>();
+  const abortProcess = useRef<AbortController>(undefined);
   const [isLoading, setLoading] = useSafeState(true);
   const projectDict = useRef<Record<string, DisplayedProject> | null>({});
   const realtimeIds = useRef<string[]>([]);

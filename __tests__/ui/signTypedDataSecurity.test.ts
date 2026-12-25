@@ -9,7 +9,7 @@ import {
 } from '@tanstack/react-query';
 import { createQueryClient } from '@/ui/query/queryClient';
 import { createQueryKey } from '@/ui/query/queryKey';
-import useAsyncRetry from 'react-use/lib/useAsyncRetry';
+import { useRequest } from 'ahooks';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { runInNewContext } from 'vm';
@@ -157,12 +157,12 @@ describe('SignTypedData security lifecycle', () => {
       react: React,
       '@tanstack/react-query': { useQuery },
       '@/ui/query/queryKey': { createQueryKey },
-      'react-use': { useAsyncRetry },
       'react-i18next': { useTranslation: () => ({ t: (key: string) => key }) },
       ahooks: {
         useSize: () => undefined,
         useScroll: () => undefined,
         useDebounceFn: (fn: any) => ({ run: fn }),
+        useRequest,
       },
       antd: {
         Button: (value: any) => {

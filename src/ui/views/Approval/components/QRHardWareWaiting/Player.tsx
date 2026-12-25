@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import QRCode from 'qrcode.react';
+import { QRCodeCanvas } from 'qrcode.react';
 import { UR, UREncoder } from '@ngraveio/bc-ur';
 import { useTranslation, Trans } from 'react-i18next';
 import { Button } from 'antd';
@@ -41,7 +41,10 @@ const Player = ({
   return (
     <div className="flex flex-col items-center">
       <div className="p-[5px] border border-r-neutral-line rounded-[8px] bg-white">
-        <QRCode value={currentQRCode.toUpperCase()} size={playerSize ?? 260} />
+        <QRCodeCanvas
+          value={currentQRCode.toUpperCase()}
+          size={playerSize ?? 260}
+        />
       </div>
       <p
         className={clsx(

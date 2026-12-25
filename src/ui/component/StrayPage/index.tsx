@@ -1,4 +1,4 @@
-import React, { ReactNode, FunctionComponent, useEffect, useMemo } from 'react';
+import React, { ReactNode, useEffect, useMemo } from 'react';
 import cx from 'clsx';
 import { Form, FormInstance, FormProps } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +16,6 @@ interface StrayPageProps {
   header?: StrayHeaderProps;
   headerClassName?: string;
   children?: ReactNode;
-  footerRender?: FunctionComponent;
   className?: string;
   backgroundClassName?: `bg-r-${keyof AppColorsVariants}`;
   spinning?: boolean;
@@ -28,7 +27,6 @@ const StrayPage = ({
   header,
   headerClassName,
   children,
-  footerRender,
   className,
   backgroundClassName = 'bg-r-neutral-bg-2',
   spinning = false,
@@ -57,7 +55,6 @@ const StrayPage = ({
           </div>
         )}
       </div>
-      {footerRender && footerRender({})}
     </Spin>
   </div>
 );

@@ -55,6 +55,7 @@ import {
   useMemoizedFn,
   useScroll,
 } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 import IconGnosis from 'ui/assets/walletlogo/safe.svg';
 import {
   bindApproval,
@@ -409,7 +410,7 @@ const SignTx = ({
   const securityEngineCtx = useRef<any>(null);
   const logId = useRef('');
   const explainEpochRef = useRef(0);
-  const refreshedPreExecEpochRef = useRef<number>();
+  const refreshedPreExecEpochRef = useRef<number>(undefined);
   const hasRefreshedPreExec =
     refreshedPreExecEpochRef.current === explainEpochRef.current;
   const txRevisionRef = useRef(0);
@@ -724,7 +725,9 @@ const SignTx = ({
   const [tempoCurrentFeeTokenId, setTempoCurrentFeeTokenId] = useState('');
   // Kept with tempoCurrentFeeTokenId: a stored pathUSD preference looks the same
   // as the no-preference default, and only the latter falls back to OUSD.
-  const tempoHasUserFeeTokenPreferenceRef = useRef<boolean | undefined>();
+  const tempoHasUserFeeTokenPreferenceRef = useRef<boolean | undefined>(
+    undefined
+  );
   const [tempoPreferredFeeTokenId, setTempoPreferredFeeTokenId] = useState('');
   const checkTxValueInBalance = useMemo(() => !isTempoChain(chain?.serverId), [
     chain?.serverId,
@@ -1745,6 +1748,10 @@ const SignTx = ({
         className: 'modal-support-darkmode',
       });
     },
+  });
+  // The footer drops the promise; a real failure still rejects unhandled.
+  const handleGnosisSubmit = useMemoizedFn(() => {
+    runHandleGnosisSign().catch(ignoreCancelledError);
   });
 
   const handleCoboArugsConfirm = async (account: Account) => {
@@ -2984,7 +2991,7 @@ const SignTx = ({
               securityLevel={securityLevel}
               hasUnProcessSecurityResult={hasUnProcessSecurityResult}
               securityBlocked={securityBlocked}
-              onSubmit={runHandleGnosisSign}
+              onSubmit={handleGnosisSubmit}
               // the tooltip is forced open while disabled; hide it with the drawer
               enableTooltip={
                 gnosisFooterBarVisible &&

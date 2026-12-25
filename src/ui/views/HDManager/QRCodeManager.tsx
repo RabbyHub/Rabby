@@ -11,13 +11,13 @@ import { MainContainer } from './MainContainer';
 import { HDManagerStateContext } from './utils';
 import { ReactComponent as RcSettingSVG } from 'ui/assets/setting-outline-cc.svg';
 import { ReactComponent as RcHardwareSVG } from 'ui/assets/import/hardware-cc.svg';
-import { useAsyncRetry } from 'react-use';
 import { useWallet } from '@/ui/utils';
 import { HARDWARE_KEYRING_TYPES, WALLET_BRAND_TYPES } from '@/constant';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Modal as CustomModal } from '@/ui/component';
 import { useKeystoneUSBErrorCatcher } from '@/ui/utils/keystone';
+import { useRequest } from 'ahooks';
 
 interface Props {
   brand?: string;
@@ -86,7 +86,7 @@ export const QRCodeManager: React.FC<Props> = ({ brand }) => {
     },
     [fetchInitCurrentPathType, getCurrentAccounts]
   );
-  const fetchCurrentAccountsRetry = useAsyncRetry(fetchCurrentAccounts);
+  const fetchCurrentAccountsRetry = useRequest(fetchCurrentAccounts);
 
   const removeAddressAndForgetDevice = React.useCallback(
     async (removeEmptyKeyrings?: boolean) => {

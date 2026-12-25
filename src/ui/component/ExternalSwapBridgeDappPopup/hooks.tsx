@@ -4,7 +4,7 @@ import { findChainByEnum } from '@/utils/chain';
 import { CHAINS_ENUM } from '@/types/chain';
 import pRetry from 'p-retry';
 import { useMemo } from 'react';
-import { useAsync } from 'react-use';
+import { useRequest } from 'ahooks';
 
 type SwapBridgeDapps = {
   chain_ids: string[];
@@ -42,9 +42,11 @@ export const useExternalSwapBridgeDapps = (
     (s) => s.bridge.supportedChains
   );
 
-  const { value, loading } = useAsync(() => {
-    return type === 'swap' ? swapDapps : bridgeDapps;
-  }, [type]);
+  const { data: dapps, error, loading } = useRequest(
+    () => (type === 'swap' ? swapDapps : bridgeDapps),
+    { refreshDeps: [type] }
+  );
+  const value = error ? undefined : dapps;
 
   const isSupportedChain = useMemo(() => {
     const supportedChains =

@@ -4,7 +4,7 @@ import { ellipsisAddress } from '@/ui/utils/address';
 import { copyAddress } from '@/ui/utils/clipboard';
 import { CurveChartData } from '@/ui/views/Dashboard/components/BalanceView/useCurve';
 import { Popover } from 'antd';
-import QRCode from 'qrcode.react';
+import { QRCodeCanvas } from 'qrcode.react';
 import React from 'react';
 import { useDocumentClass } from '@/ui/hooks/useDocumentClass';
 import { BalanceView } from './BalanceView';
@@ -58,7 +58,10 @@ export const ProfileHeader: React.FC<{
               trigger={'click'}
               content={
                 <div>
-                  <QRCode value={currentAccount.address || ''} size={250} />
+                  <QRCodeCanvas
+                    value={currentAccount.address || ''}
+                    size={250}
+                  />
                 </div>
               }
             >

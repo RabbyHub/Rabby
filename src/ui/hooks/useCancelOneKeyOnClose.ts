@@ -8,7 +8,7 @@ export function useCancelOneKeyOnClose(
   signing: boolean
 ) {
   const wallet = useWallet();
-  const pending = useRef<string>();
+  const pending = useRef<string>(undefined);
 
   useLayoutEffect(() => {
     pending.current =

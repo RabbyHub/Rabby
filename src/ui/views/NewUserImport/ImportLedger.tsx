@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
 import { requestLedgerHIDPermission } from '@/ui/utils/ledger-dmk';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 const RcLogo = NEXT_KEYRING_ICONS[HARDWARE_KEYRING_TYPES.Ledger.type].rcLight;
 
@@ -117,7 +118,9 @@ export const NewUserImportLedger = () => {
       </div>
 
       <Button
-        onClick={runHandleSubmit}
+        onClick={() => {
+          runHandleSubmit().catch(ignoreCancelledError);
+        }}
         block
         loading={loading}
         type="primary"

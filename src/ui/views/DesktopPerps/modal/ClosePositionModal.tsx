@@ -179,9 +179,9 @@ const ClosePositionModalContent: React.FC<Omit<Props, 'visible'>> = ({
    *
    * Deliberately not `useRequest`: ahooks cancels an in-flight `runAsync` when
    * this content unmounts (a WS position update can remove the position — and
-   * with it this modal — before the order response returns), and a cancelled
-   * `runAsync` returns a promise that never settles, deadlocking the confirm
-   * dialog in its submitting state.
+   * with it this modal — before the order response returns). The order still
+   * goes through, but the cancelled call rejects with `CancelledError` and
+   * would skip the history refresh and `onConfirm` below.
    *
    * The ref matters because the dialog is not always there to block a second
    * click: when the user has opted out of the confirmation for this order
