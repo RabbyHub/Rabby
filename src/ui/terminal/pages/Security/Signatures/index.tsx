@@ -522,7 +522,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
       'noopener'
     );
   };
-  const cancelledRequestIdRef = useRef<string>();
+  const cancelledRequestIdRef = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     // Never let a broadcast trigger or replay a single-use handoff claim.

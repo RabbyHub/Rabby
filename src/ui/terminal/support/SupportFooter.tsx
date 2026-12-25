@@ -96,7 +96,10 @@ export const SupportFooter = ({
   onPickIntent,
   onDetach,
 }: {
-  inputRef: React.RefObject<HTMLTextAreaElement>;
+  inputRef: Extract<
+    React.ComponentPropsWithRef<'textarea'>['ref'],
+    { readonly current: HTMLTextAreaElement | null }
+  >;
   /** The page behind the conversation. */
   pageId: string;
   /** The current account's. Unset while it is being read. */

@@ -8,7 +8,7 @@ import React, {
 import { BrowserQRCodeReader } from '@zxing/browser';
 import { ETHSignature } from '@keystonehq/bc-ur-registry-eth';
 import { UR, URDecoder, UREncoder } from '@ngraveio/bc-ur';
-import QRCode from 'qrcode.react';
+import { QRCodeSVG } from 'qrcode.react';
 import { useTranslation } from 'react-i18next';
 import * as uuid from 'uuid';
 import type {
@@ -105,7 +105,7 @@ const QRCodeAnimatedDisplay = ({
       className="rounded-term-element border border-solid border-term-line-card-sm bg-term-qr-surface p-6"
       aria-label={brandName}
     >
-      <QRCode value={part.toUpperCase()} size={size} />
+      <QRCodeSVG value={part.toUpperCase()} size={size} />
     </div>
   );
 };
@@ -322,7 +322,7 @@ export const HardwareQRSigner = ({
     needsPermission: boolean;
   }>();
   const [usbAttempt, setUsbAttempt] = useState(0);
-  const autoRetriedSignIdRef = useRef<string>();
+  const autoRetriedSignIdRef = useRef<string | undefined>(undefined);
   const submittedRef = useRef(false);
 
   // Fetch QR signing payload strictly from the background session bound to this

@@ -193,7 +193,10 @@ export const ChatComposer = ({
   allowEmpty,
   leading,
 }: {
-  inputRef: React.RefObject<HTMLTextAreaElement>;
+  inputRef: Extract<
+    React.ComponentPropsWithRef<'textarea'>['ref'],
+    { readonly current: HTMLTextAreaElement | null }
+  >;
   value: string;
   onChange: (value: string) => void;
   /**

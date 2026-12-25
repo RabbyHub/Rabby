@@ -207,7 +207,7 @@ export const AntiPhishingMarkButton = () => {
   const [showNote, setShowNote] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const closeTimerRef = useRef<number>();
+  const closeTimerRef = useRef<number | undefined>(undefined);
   // Set by working in the popover: leaving it with the pointer no longer
   // closes it.
   const heldRef = useRef(false);

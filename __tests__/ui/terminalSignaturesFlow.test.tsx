@@ -28,14 +28,18 @@ jest.mock('@/ui/state/contactBook', () => ({
 jest.unmock(
   '@/ui/terminal/pages/Security/Signatures/actions/useParsedSigningAction'
 );
-jest.mock('qrcode.react', () => ({
-  __esModule: true,
-  default: ({ value }: { value: string }) =>
+jest.mock('qrcode.react', () => {
+  const QRCode = ({ value }: { value: string }) =>
     React.createElement('div', {
       'data-testid': 'terminal-qr-code',
       'data-value': value,
-    }),
-}));
+    });
+  return {
+    __esModule: true,
+    default: QRCode,
+    QRCodeSVG: QRCode,
+  };
+});
 const mockDecodeFromVideoDevice = jest.fn();
 jest.mock('@zxing/browser', () => ({
   BrowserQRCodeReader: class {
