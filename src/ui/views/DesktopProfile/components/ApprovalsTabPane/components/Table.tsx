@@ -1,33 +1,16 @@
-import React, {
-  useMemo,
-  useCallback,
-  useRef,
-  useState,
-  useLayoutEffect,
-} from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { ConfigProvider, Empty, Table } from 'antd';
 import { mergeSlotClassNames, SLOT_CLASS_NAMES } from '@/ui/style/antdTheme';
 import type { TableProps } from 'antd';
-import type { ColumnGroupType, ColumnType } from 'antd/es/table';
+import type { ColumnType } from 'antd/es/table';
+import type { SorterResult } from 'antd/es/table/interface';
 
-import clsx from 'clsx';
-import ResizeObserver from '@rc-component/resize-observer';
-import { Virtuoso } from 'react-virtuoso';
-import { ROW_HEIGHT, SCROLLBAR_WIDTH } from '../constant';
+import { cn } from '@/ui/utils/cn';
+import { ROW_HEIGHT } from '../constant';
 
 import { ReactComponent as RcIconNoMatchCC } from '../icons/no-match-cc.svg';
-import { SorterResult } from 'antd/es/table/interface';
 import { useTranslation } from 'react-i18next';
-// import { useMutationObserver, useSize } from 'ahooks';
 
-// The non-node value a column's render may return: rc-table's RenderedCell,
-// which antd does not export.
-type RenderedCell<T extends object> = Exclude<
-  ReturnType<NonNullable<ColumnType<T>['render']>>,
-  React.ReactNode
->;
-
-const DEFAULT_SCROLL = { y: 300, x: '100vw' };
 // Module-level so ConfigProvider's context keeps its identity across renders.
 const SPIN_CONFIG = {
   classNames: mergeSlotClassNames(SLOT_CLASS_NAMES.spin, {
@@ -61,380 +44,141 @@ function TableBodyEmpty({
   );
 }
 
-function TableHeadCell({
+/**
+ * antd's body cell with its content in an inner div, which draws the row:
+ * its background and borders, and on the web page the card that the cell's
+ * top padding sets apart from the row above.
+ */
+function BodyCell({
   children,
   ...props
-}: React.PropsWithChildren<{
-  className?: string;
-}>) {
+}: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <th
-      {...props}
-      className={clsx('am-virtual-table-head-cell', props.className)}
-    >
-      {children}
-    </th>
-  );
-}
-
-type GetRowHeight<RecordType> = (
-  row: RecordType,
-  idx: number,
-  rows: readonly RecordType[]
-) => number | void;
-
-type IVirtualTableContext<RecordType> = {
-  columns: (ColumnGroupType<RecordType> | ColumnType<RecordType>)[];
-  columnWidths: number[];
-  rowList: readonly RecordType[];
-  getRowHeight?: GetRowHeight<RecordType>;
-  sortingKey?: SorterResult<RecordType>['columnKey'];
-  onClickRow?: HandleClickTableRow<RecordType>;
-  getCellClassName?: (
-    ctx: IVirtualTableCellPayload<RecordType>
-  ) => string | undefined;
-};
-
-export type IVirtualTableCellPayload<RecordType> = {
-  columnIndex: number;
-  rowIndex: number;
-  record: RecordType;
-};
-
-const isRenderedCell = <T extends object>(
-  value: unknown
-): value is RenderedCell<T> => {
-  return (
-    !!value &&
-    typeof value === 'object' &&
-    'children' in value &&
-    'props' in value &&
-    !React.isValidElement(value)
-  );
-};
-
-function TableCell<RecordType extends object = any>({
-  columnIndex,
-  rowIndex,
-  record,
-  context,
-}: IVirtualTableCellPayload<RecordType> & {
-  context: IVirtualTableContext<RecordType>;
-}) {
-  const {
-    rowList,
-    columns,
-    columnWidths,
-    getCellClassName,
-    onClickRow,
-    sortingKey,
-  } = context;
-
-  const columnConfig = columns[columnIndex];
-
-  const colConfig = columnConfig as ColumnType<RecordType>;
-
-  const cellClassName = getCellClassName?.({
-    columnIndex,
-    rowIndex,
-    record,
-  });
-
-  let cellNode: React.ReactNode = null;
-  let cellValue: any = null;
-  if (colConfig.dataIndex) {
-    cellValue = record[colConfig.dataIndex as string];
-    cellNode = cellValue;
-  }
-
-  if (typeof colConfig.render === 'function') {
-    const renderedCell = colConfig.render(cellValue, record, rowIndex);
-
-    if (isRenderedCell<RecordType>(renderedCell)) {
-      cellNode = renderedCell.children ?? null;
-    } else {
-      cellNode = renderedCell as React.ReactNode;
-    }
-  }
-
-  return (
-    <div
-      className={clsx(
-        'am-virtual-table-cell relative shrink-0 w-(--am-cell-width)',
-        columnConfig.className,
-        cellClassName,
-        `column-cell-J_key-${columnConfig.key}`,
-        {
-          'is-first-row': rowIndex === 0,
-          'is-last-row': rowIndex === rowList.length - 1,
-          'is-first-cell': columnIndex === 0,
-          'is-last-cell': columnIndex === columns.length - 1,
-          'is-sorting-cell': columnConfig.key === sortingKey,
-        }
-      )}
-      style={
-        {
-          '--am-cell-width': `${columnWidths[columnIndex]}px`,
-        } as React.CSSProperties
-      }
-      onClick={(event) =>
-        onClickRow?.({
-          event,
-          record,
-          rowIndex,
-          columnIndex,
-          columnKey: columnConfig.key,
-        })
-      }
-    >
-      <div className={clsx('am-virtual-table-cell-inner')}>{cellNode}</div>
+    <div {...props}>
+      <div className="am-virtual-table-cell-inner">{children}</div>
     </div>
   );
 }
 
-// Each row is exactly getRowHeight tall and its cells stretch to fill it.
-// Taller cell content spills into the cells' vertical padding instead of
-// growing the row. Virtuoso measures the rows itself.
-const renderTableRow = <RecordType extends object>(
-  rowIndex: number,
-  record: RecordType,
-  context: IVirtualTableContext<RecordType>
-) => (
-  <div
-    className="flex h-(--am-row-height)"
-    style={
-      {
-        '--am-row-height': `${
-          context.getRowHeight?.(record, rowIndex, context.rowList) ??
-          ROW_HEIGHT
-        }px`,
-      } as React.CSSProperties
-    }
-  >
-    {context.columns.map((column, columnIndex) => (
-      <TableCell<RecordType>
-        key={String(column.key ?? columnIndex)}
-        columnIndex={columnIndex}
-        rowIndex={rowIndex}
-        record={record}
-        context={context}
-      />
-    ))}
-  </div>
-);
+const COMPONENTS = { body: { cell: BodyCell } };
+
+/** The widths are shares of the table's width, which the columns fill. */
+export type VirtualTableColumn<RecordType> = ColumnType<RecordType> & {
+  width: number;
+};
 
 export type HandleClickTableRow<T> = (ctx: {
   event: React.MouseEvent;
   record: T;
   rowIndex: number;
-  columnIndex: number;
-  columnKey: ColumnType<T>['key'];
-}) => any;
+}) => void;
 
 export function VirtualTable<RecordType extends object>({
+  columns,
+  dataSource,
+  loading,
+  className,
+  onChange,
+  scrollY,
+  sortedInfo,
+  emptyText = 'No Data',
   onClickRow,
   getRowHeight,
-  getRowKey,
-  getCellClassName,
-  showScrollbar = true,
-  emptyText = 'No Data',
-  sortedInfo,
-  overlayClassName,
-  isDesktop,
-  ...props
-}: TableProps<RecordType> & {
+  rowClassName,
+}: {
+  columns: VirtualTableColumn<RecordType>[];
+  dataSource: RecordType[];
+  loading?: boolean;
+  className?: string;
+  onChange?: TableProps<RecordType>['onChange'];
+  /** The body grows with its rows up to this height, then scrolls. */
+  scrollY: number;
+  sortedInfo?: SorterResult<RecordType>;
+  emptyText?: string;
   onClickRow?: HandleClickTableRow<RecordType>;
   /** Height of a row, ROW_HEIGHT by default */
-  getRowHeight?: GetRowHeight<RecordType>;
-  getRowKey?: (record: RecordType, rowIndex: number) => React.Key;
-  getCellClassName?: IVirtualTableContext<RecordType>['getCellClassName'];
-  showScrollbar?: boolean;
-  emptyText?: string;
-  sortedInfo?: SorterResult<RecordType>;
-  overlayClassName?: string;
-  isDesktop?: boolean;
+  getRowHeight?: (record: RecordType) => number;
+  rowClassName?: (record: RecordType) => string | false | undefined;
 }) {
-  const { columns, scroll = { ...DEFAULT_SCROLL } } = props;
-  const [tableWidth, setTableWidth] = useState(0);
-
-  const widthColumnCount = useMemo(
-    () => (columns || []).filter(({ width }) => !width).length,
-    [columns]
-  );
-  const mergedColumns = useMemo(() => {
-    return (columns || []).map((column) => {
-      if (column.width) {
-        if (isDesktop) {
-          return {
-            ...column,
-            width: (Number(column.width) / 1160) * tableWidth,
-          };
-        }
-
-        return column;
-      }
-
-      return {
-        ...column,
-        width: Math.floor(tableWidth / widthColumnCount),
-      };
-    });
-  }, [columns, tableWidth, widthColumnCount, isDesktop]);
-
-  const scrollerRef = useRef<HTMLElement | null>(null);
-  // rc-table keeps the header's scrollLeft in sync through this object. It is
-  // not the scroller element itself: given an element, rc-table would measure
-  // its scrollbar and narrow the header's last column. rc-table reads
-  // scrollLeft on mount, before the scroller exists, and needs a number.
-  const [connectObject] = useState(() => ({
-    get scrollLeft() {
-      return scrollerRef.current?.scrollLeft ?? 0;
-    },
-    set scrollLeft(scrollLeft: number) {
-      if (scrollerRef.current) {
-        scrollerRef.current.scrollLeft = scrollLeft;
-      }
-    },
-  }));
-
-  const isLoading = useMemo(() => {
-    return typeof props.loading === 'object'
-      ? props.loading?.spinning
-      : props.loading;
-  }, [props.loading]);
-
-  const totalHeight = useMemo(() => {
-    const rows = props.dataSource || [];
-    return rows.reduce(
-      (sum, row, index) =>
-        sum + (getRowHeight?.(row, index, rows) ?? ROW_HEIGHT),
-      0
-    );
-  }, [getRowHeight, props.dataSource]);
-
   const { t } = useTranslation();
+  const sortingKey = sortedInfo?.columnKey;
 
-  const tableHeight = isDesktop
-    ? Math.min(totalHeight, 556)
-    : (scroll!.y as number);
+  // antd's virtual table reads a percent width against scroll.x. With
+  // scroll.x at 1px, the columns add up to 1px and antd scales them up to the
+  // table's width, so they keep their shares at any width.
+  const mergedColumns = useMemo(() => {
+    const totalWidth = columns.reduce((sum, column) => sum + column.width, 0);
+    return columns.map(
+      (column): ColumnType<RecordType> => ({
+        ...column,
+        width: `${(column.width / totalWidth) * 100}%`,
+        onCell: () => ({
+          className: cn(
+            `column-cell-J_key-${column.key}`,
+            column.key === sortingKey && 'is-sorting-cell'
+          ),
+        }),
+      })
+    );
+  }, [columns, sortingKey]);
 
-  // When the rows overflow, the last column gives up the scrollbar's width so
-  // the body still fits under the header.
-  const columnWidths = mergedColumns.map((column, index) => {
-    const width = column.width as number;
-    return showScrollbar &&
-      totalHeight > (scroll!.y as number) &&
-      index === mergedColumns.length - 1
-      ? width - SCROLLBAR_WIDTH - 1
-      : width;
-  });
+  // Rows are keyed by position, as before antd drew them.
+  const rowIndexes = useMemo(
+    () => new Map(dataSource.map((record, index) => [record, index])),
+    [dataSource]
+  );
+  const rowKey = useCallback((record: RecordType) => rowIndexes.get(record)!, [
+    rowIndexes,
+  ]);
 
-  const renderVirtualList = (
-    rowList: readonly RecordType[],
-    { ref, onScroll }: any
-  ) => {
-    ref.current = connectObject;
+  // Each row is exactly getRowHeight tall and its cells stretch to fill it.
+  // Taller cell content spills into the cells' vertical padding instead of
+  // growing the row.
+  const onRow = useCallback(
+    (record: RecordType, rowIndex?: number) => ({
+      className: cn('h-(--am-row-height)', rowClassName?.(record)),
+      style: {
+        '--am-row-height': `${getRowHeight?.(record) ?? ROW_HEIGHT}px`,
+      } as React.CSSProperties,
+      onClick: (event: React.MouseEvent) =>
+        onClickRow?.({ event, record, rowIndex: rowIndex! }),
+    }),
+    [getRowHeight, onClickRow, rowClassName]
+  );
 
-    if (!rowList.length) {
-      return (
+  const locale = useMemo(
+    () => ({
+      emptyText: (
         <TableBodyEmpty
-          isLoading={isLoading}
+          isLoading={loading}
           loadingText={t(
             'page.approvals.component.table.bodyEmpty.loadingText'
           )}
           emptyText={emptyText}
         />
-      );
-    }
-
-    return (
-      <Virtuoso<RecordType, IVirtualTableContext<RecordType>>
-        scrollerRef={(element) => {
-          scrollerRef.current = element as HTMLElement | null;
-        }}
-        className="am-virtual-grid"
-        style={{ height: tableHeight, width: tableWidth }}
-        data={rowList}
-        context={{
-          columns: mergedColumns,
-          columnWidths,
-          rowList,
-          getRowHeight,
-          sortingKey: sortedInfo?.columnKey,
-          onClickRow,
-          getCellClassName,
-        }}
-        computeItemKey={(rowIndex, record) =>
-          getRowKey?.(record, rowIndex) ?? rowIndex
-        }
-        defaultItemHeight={ROW_HEIGHT}
-        itemContent={renderTableRow}
-        onScroll={(event) => {
-          onScroll({ scrollLeft: event.currentTarget.scrollLeft });
-        }}
-      />
-    );
-  };
-
-  const renderEmpty = useCallback(
-    () => <TableBodyEmpty isLoading={isLoading} />,
-    [isLoading]
+      ),
+    }),
+    [loading, t, emptyText]
   );
 
-  const onResize = useRef(true);
-
-  useLayoutEffect(() => {
-    if (isDesktop) {
-      const resize = () => {
-        onResize.current = true;
-      };
-      window.addEventListener('resize', resize);
-      return () => {
-        window.removeEventListener('resize', resize);
-      };
-    }
-  }, [isDesktop]);
-
   return (
-    <ConfigProvider renderEmpty={renderEmpty} spin={SPIN_CONFIG}>
-      <ResizeObserver
-        onResize={({ width }) => {
-          if (!isDesktop) {
-            setTableWidth(width);
-            return;
-          }
-          const forceResize = onResize.current;
-          onResize.current = false;
-          setTableWidth((e) => (e && !forceResize ? e : width));
-        }}
-      >
-        <Table<RecordType>
-          key={isDesktop ? tableWidth : undefined}
-          {...props}
-          className={
-            overlayClassName
-              ? overlayClassName
-              : clsx(
-                  'am-virtual-table',
-                  isDesktop && 'is-desktop',
-                  props.className
-                )
-          }
-          classNames={{
-            section: 'am-virtual-table-section',
-            header: { wrapper: 'am-virtual-table-thead' },
-          }}
-          columns={mergedColumns}
-          pagination={false}
-          showHeader={!!props?.dataSource?.length}
-          components={{
-            header: {
-              cell: TableHeadCell,
-            },
-            body: renderVirtualList,
-          }}
-        />
-      </ResizeObserver>
+    <ConfigProvider spin={SPIN_CONFIG}>
+      <Table<RecordType>
+        virtual
+        className={cn('am-virtual-table', className)}
+        columns={mergedColumns}
+        dataSource={dataSource}
+        loading={loading}
+        onChange={onChange}
+        scroll={{ x: 1, y: scrollY }}
+        rowKey={rowKey}
+        onRow={onRow}
+        rowHoverable={false}
+        components={COMPONENTS}
+        locale={locale}
+        pagination={false}
+        showHeader={!!dataSource.length}
+      />
     </ConfigProvider>
   );
 }

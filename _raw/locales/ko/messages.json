@@ -4877,6 +4877,7 @@
     "watchModeAddress": "보기 전용 주소",
     "copyAddress": "주소 복사",
     "tryAgain": "다시 시도하세요",
+    "reopenRabbyAfterContextLoss": "이 창은 Rabby와의 연결이 끊어졌습니다. 창을 닫고 Rabby를 다시 여세요.",
     "backButton": "뒤로",
     "notSupportTesntnet": "사용자 정의 네트워크에 대해 지원되지 않음",
     "confirmButton": "확인",

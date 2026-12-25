@@ -4890,6 +4890,7 @@
     "Nonce": "Nonce",
     "notSupportTesntnet": "Özel ağ için desteklenmiyor",
     "tryAgain": "Tekrar Dene",
+    "reopenRabbyAfterContextLoss": "Bu pencerenin Rabby ile bağlantısı kesildi. Pencereyi kapatın ve Rabby'yi yeniden açın.",
     "appDescription": "Ethereum ve EVM için vazgeçilmez cüzdanınız",
     "collapse": "Daralt",
     "Yes": "Evet",

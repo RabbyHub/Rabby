@@ -176,17 +176,31 @@ describe.each([
     expect(mockResolve).not.toHaveBeenCalled();
   });
 
-  test('keeps RPC validation errors visible without resolving the approval', async () => {
+  // RABBY-3YE: the form already shows the RPC error, so rethrowing it only
+  // produced an unhandled rejection.
+  test('keeps RPC validation errors in the form without rejecting or resolving the approval', async () => {
     mockWallet.addCustomTestnetFromApproval.mockResolvedValueOnce({
-      error: { key: 'rpcUrl', message: 'RPC does not match the chainID' },
+      error: { key: 'rpcUrl', message: 'RPC invalid or currently unavailable' },
     });
     await render();
     await act(async () => {
-      await expect(start()).rejects.toThrow('RPC does not match the chainID');
+      await expect(start()).resolves.toBeUndefined();
     });
     expect(mockForm.setFields).toHaveBeenCalledWith([
-      { name: 'rpcUrl', errors: ['RPC does not match the chainID'] },
+      { name: 'rpcUrl', errors: ['RPC invalid or currently unavailable'] },
     ]);
+    expect(mockResolve).not.toHaveBeenCalled();
+    expect(mockReject).not.toHaveBeenCalled();
+  });
+
+  test('still surfaces unexpected failures of the network write', async () => {
+    mockWallet.addCustomTestnetFromApproval.mockRejectedValueOnce(
+      new Error('storage failed')
+    );
+    await render();
+    await act(async () => {
+      await expect(start()).rejects.toThrow('storage failed');
+    });
     expect(mockResolve).not.toHaveBeenCalled();
   });
 });
