@@ -1096,8 +1096,8 @@ describe('terminalSigning moduleRegistry (binary internal allow/deny + 7-dimensi
     expect(typedDataBlock).toContain(
       'if (!internalSigningBridge.canUseInternalTerminalSigning(account))'
     );
-    expect(depositBlock).toContain(
-      'useTerminalSigning &&\n      !internalSigningBridge.canUseInternalTerminalSigning(account)'
+    expect(depositBlock).toMatch(
+      /useTerminalSigning\s*&&\s*!internalSigningBridge\.canUseInternalTerminalSigning\(account\)/
     );
     expect(depositBlock).not.toContain('const routeThroughTerminal =');
   });
