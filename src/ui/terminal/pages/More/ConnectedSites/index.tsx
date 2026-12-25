@@ -25,6 +25,7 @@ import { ellipsis } from '@/ui/utils/address';
 import { cn } from '@/ui/utils/cn';
 import { ValuePlaceholder } from '../../../components/ValuePlaceholder';
 import { InfoTooltip } from '../../../components/InfoTooltip';
+import { asking } from '../../../feedback/asking';
 import { AccountLabel } from '../../../components/AccountLabel';
 import IconChevron from 'ui/assets/terminal/nav-chevron.svg';
 import { WalletAddressPicker } from '../../../components/AddressPicker/WalletAddressPicker';
@@ -201,7 +202,7 @@ function Connections({ title }: { title: string }) {
         message.success(t('page.dashboard.recentConnection.disconnected'));
       }
     } catch {
-      message.error(t('global.failed'));
+      message.error(asking('dappChangeFailed', t('global.failed')));
       refresh();
     } finally {
       setBusy(false);
@@ -392,7 +393,7 @@ function AccountModeSwitch({
     <div className="mr-12 ml-auto flex min-w-0 items-center gap-10 text-term-caption-2 text-term-text-body">
       <span className="flex min-w-0 items-center gap-4">
         {label}
-        <InfoTooltip hint={hint} />
+        <InfoTooltip hint={hint} question="independentAddress" />
       </span>
       {enabled == null ? (
         <ValuePlaceholder className="h-20 w-[36px] rounded-full" />
@@ -530,7 +531,7 @@ function SiteDetails({
           !account ||
           !isSameAccount(effective, account)
         ) {
-          message.error(t('global.failed'));
+          message.error(asking('dappChangeFailed', t('global.failed')));
           return;
         }
         return latest;

@@ -12,7 +12,7 @@ describe('parseTxDescription', () => {
     const parsed = parseTxDescription(description);
     expect(parsed).not.toBeNull();
     expect(parsed?.to).toBe('0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2');
-    expect(parsed?.formattedEth).toBe('0 ETH');
+    expect(parsed?.formattedValue).toBe('0');
     expect(parsed?.selector).toBe('0x69328dec');
     expect(parsed?.dataBytes).toBe(100);
     expect(parsed?.words).toEqual([
@@ -52,7 +52,7 @@ describe('parseTxDescription', () => {
     expect(parsed).toEqual({
       to: '0x1111111111111111111111111111111111111111',
       rawValueWei: '0xde0b6b3a7640000',
-      formattedEth: '1 ETH',
+      formattedValue: '1',
       nonce: '7',
       rawMaxFeeWei: '0x6fc23ac00',
       formattedMaxFeeGwei: '30 Gwei',

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/ui/utils/cn';
+import { DETAILS_KEY } from './actions/labels';
 
 const key = 'page.terminal.security.signaturesPage.txData';
 
@@ -19,9 +20,11 @@ export interface ParsedCalldataWord {
 }
 
 export interface ParsedTxDescription {
-  to: string;
+  /** Unset when the transaction creates a contract. */
+  to?: string;
   rawValueWei: string;
-  formattedEth: string;
+  /** In the chain's own token, without its symbol. */
+  formattedValue: string;
   nonce?: string;
   rawMaxFeeWei?: string;
   formattedMaxFeeGwei?: string;
@@ -92,11 +95,47 @@ export function parseTxDescription(
   const match = TX_DESCRIPTION_RE.exec(description);
   if (!match) return null;
   const [, rawValueWei, to, nonce, rawMaxFeeWei, rawData] = match;
+  return describeTx({ to, rawValueWei, nonce, rawMaxFeeWei, rawData });
+}
 
+type RawTx = Partial<
+  Record<'to' | 'value' | 'data' | 'nonce' | 'maxFeePerGas', string>
+>;
+
+/** A number of a transaction, given in hex or as a decimal, as a decimal. */
+function toDecimal(quantity?: string): string | undefined {
+  if (!quantity || quantity === '0x') return undefined;
+  try {
+    return BigInt(quantity).toString();
+  } catch {
+    return quantity;
+  }
+}
+
+function readTx(tx: RawTx): ParsedTxDescription {
+  return describeTx({
+    to: tx.to || undefined,
+    rawValueWei: toDecimal(tx.value) ?? '0',
+    nonce: toDecimal(tx.nonce),
+    rawMaxFeeWei: toDecimal(tx.maxFeePerGas),
+    rawData: tx.data,
+  });
+}
+
+function describeTx({
+  to,
+  rawValueWei,
+  nonce,
+  rawMaxFeeWei,
+  rawData,
+}: Pick<
+  ParsedTxDescription,
+  'to' | 'rawValueWei' | 'nonce' | 'rawMaxFeeWei' | 'rawData'
+>): ParsedTxDescription {
   const result: ParsedTxDescription = {
     to,
     rawValueWei,
-    formattedEth: `${formatUnits(rawValueWei, 18)} ETH`,
+    formattedValue: formatUnits(rawValueWei, 18),
     nonce,
     rawMaxFeeWei,
     formattedMaxFeeGwei: rawMaxFeeWei
@@ -129,30 +168,47 @@ export function parseTxDescription(
   return result;
 }
 
-export const TxSummary = ({ description }: { description?: string }) => {
+/** A transaction nothing more is known about, field by field. */
+export const TxSummary = ({
+  tx,
+  description,
+  symbol,
+}: {
+  tx?: RawTx;
+  /** The request's own summary, for when the transaction is not at hand. */
+  description?: string;
+  /** The chain's own token. */
+  symbol?: string;
+}) => {
   const { t } = useTranslation();
-  if (!description) return null;
 
-  const parsed = parseTxDescription(description);
+  const parsed = tx ? readTx(tx) : parseTxDescription(description ?? '');
   if (!parsed) {
-    return <p>{description}</p>;
+    return description ? (
+      <p className="m-0 break-words whitespace-pre-wrap">{description}</p>
+    ) : null;
   }
 
   return (
-    <section className="flex flex-col gap-12 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-12">
+    <>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-16 gap-y-8">
         <dt className="whitespace-nowrap font-medium text-term-text-foot">
           {t(`${key}.to`)}
         </dt>
-        <dd className="min-w-0 text-right font-mono text-term-caption-1 font-medium text-term-title-1 break-all">
-          {parsed.to}
+        <dd
+          className={cn(
+            'min-w-0 text-right font-medium text-term-title-1 break-all',
+            parsed.to && 'font-mono text-term-caption-1'
+          )}
+        >
+          {parsed.to ?? t(`${DETAILS_KEY}.contractCreation`)}
         </dd>
         <dt className="whitespace-nowrap font-medium text-term-text-foot">
           {t(`${key}.value`)}
         </dt>
         <dd className="flex min-w-0 flex-col items-end gap-2 text-right">
           <span className="font-medium text-term-title-1">
-            {parsed.formattedEth}
+            {[parsed.formattedValue, symbol].filter(Boolean).join(' ')}
           </span>
           <span className="font-mono text-term-caption-1 font-normal text-term-text-foot">
             {parsed.rawValueWei} wei
@@ -244,6 +300,6 @@ export const TxSummary = ({ description }: { description?: string }) => {
           </details>
         </div>
       )}
-    </section>
+    </>
   );
 };

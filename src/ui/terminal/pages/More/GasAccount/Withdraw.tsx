@@ -20,6 +20,8 @@ import { AccountLabel } from '../../../components/AccountLabel';
 import { AddressPicker } from '../../../components/AddressPicker';
 import { PickerPlaceholder } from './PickerPlaceholder';
 import { ValuePlaceholder } from '../../../components/ValuePlaceholder';
+import { AskHint } from '../../../feedback/AskHint';
+import { asking } from '../../../feedback/asking';
 import { submitWithdrawal, withdrawal } from './transactions';
 
 const usd = (value: number) => formatUsdValue(value, BigNumber.ROUND_DOWN);
@@ -112,21 +114,35 @@ export function Withdraw({
       });
       onSuccess();
     } catch {
-      message.error(t('global.failed'));
+      message.error(asking('gasWithdrawFailed', t('global.failed')));
     } finally {
       setBusy(false);
     }
   };
-  if (session.sig !== sig) return <div>{t('global.failed')}</div>;
+  if (session.sig !== sig)
+    return (
+      <div>
+        {t('global.failed')}
+        <AskHint question="gasAccountFailed" />
+      </div>
+    );
   const pending = limits.isPending;
   if (limits.isError)
     return (
-      <button type="button" onClick={() => limits.refetch()}>
-        {t('global.tryAgain')}
-      </button>
+      <div className="flex items-center justify-center">
+        <button type="button" onClick={() => limits.refetch()}>
+          {t('global.tryAgain')}
+        </button>
+        <AskHint question="gasAccountFailed" />
+      </div>
     );
   if (!pending && !destinations.length)
-    return <div>{t('page.gasAccount.withdrawPopup.noEligibleAddr')}</div>;
+    return (
+      <div>
+        {t('page.gasAccount.withdrawPopup.noEligibleAddr')}
+        <AskHint question="gasWithdrawLimit" />
+      </div>
+    );
   return (
     <>
       <PickerField
@@ -168,7 +184,10 @@ export function Withdraw({
       <div className="flex flex-col gap-10">
         <PickerField
           label={t('page.terminal.gas.receiveNetwork')}
-          hint={t('page.gasAccount.withdrawPopup.riskMessageFromChain')}
+          hint={{
+            hint: t('page.gasAccount.withdrawPopup.riskMessageFromChain'),
+            question: 'gasWithdrawLimit',
+          }}
           canChoose={!!defaultNetwork && (networks.length > 1 || !selected)}
           open={picker === 'network'}
           busy={busy}
@@ -195,6 +214,11 @@ export function Withdraw({
                 ? 'page.gasAccount.withdrawPopup.noEnoughValueBalance'
                 : 'page.gasAccount.withdrawPopup.noEnoughGas'
             )}
+            <AskHint
+              question={
+                result.amount > chain.l1_balance ? 'gasVaultShort' : 'gasTooLow'
+              }
+            />
           </p>
         )}
         {(pending || balance == null || result?.valid) && (

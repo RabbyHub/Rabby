@@ -333,11 +333,33 @@ describe('useParsedSigningAction', () => {
     });
   });
 
+  test('gives the API hex numbers and keeps the data it cannot read', async () => {
+    const payload = {
+      kind: 'eth_sendTransaction',
+      tx: { from: '0x1', to: '0x2', value: '0x0', data: '0x', nonce: '27' },
+    };
+    mockWallet.getTerminalSigningDisplayPayload.mockResolvedValue(payload);
+    mockWallet.openapi.parseTx.mockRejectedValue(new Error('offline'));
+
+    const probe = mountHook(
+      baseRequest({
+        requestId: 'tx-unread',
+        status: 'signed',
+        settledAt: 1700000050000,
+      })
+    );
+    await flush();
+
+    expect(mockWallet.openapi.parseTx.mock.calls[0][0].tx.nonce).toBe('0x1b');
+    expect(probe.state).toEqual({ status: 'fallback', payload });
+  });
+
   test('falls back cleanly when display payload is missing or APIs fail', async () => {
-    mockWallet.getTerminalSigningDisplayPayload.mockResolvedValue({
+    const payload = {
       kind: 'eth_signTypedData_v4',
       typedDataJson: '{not-json',
-    });
+    };
+    mockWallet.getTerminalSigningDisplayPayload.mockResolvedValue(payload);
 
     const probe = mountHook(
       baseRequest({
@@ -348,7 +370,7 @@ describe('useParsedSigningAction', () => {
     );
     await flush();
 
-    expect(probe.state).toEqual({ status: 'fallback' });
+    expect(probe.state).toEqual({ status: 'fallback', payload });
   });
 
   test('useResolvedActionTitles enriches generic Send transaction rows via parseTx without preExecTx and skips rows with actionLabel', async () => {

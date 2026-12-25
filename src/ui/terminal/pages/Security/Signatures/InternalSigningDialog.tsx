@@ -8,9 +8,11 @@ import { useWalletStatusStore } from '@/ui/state/walletStatus';
 import { useWallet } from '@/ui/utils/WalletContext';
 import { cn } from '@/ui/utils/cn';
 import { TerminalDialog } from '../../../components/TerminalDialog';
+import { AskHint } from '../../../feedback/AskHint';
 import { ParsedActionPanel } from './actions/ParsedActionPanel';
+import { useParsedSigningAction } from './actions/useParsedSigningAction';
 
-const key = 'page.terminal.signatures';
+const key = 'page.terminal.security.signaturesPage';
 
 const formatShortAddress = (address: string) =>
   address.length > 12 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address;
@@ -66,6 +68,17 @@ const ButtonSpinner = () => (
       strokeLinecap="round"
     />
   </svg>
+);
+
+const RequestDetails = ({
+  request,
+}: {
+  request: TerminalSigningRequestView;
+}) => (
+  <ParsedActionPanel
+    request={request}
+    parsed={useParsedSigningAction(request)}
+  />
 );
 
 export function InternalSigningDialog() {
@@ -167,7 +180,7 @@ export function InternalSigningDialog() {
             </span>
           </div>
 
-          <ParsedActionPanel key={request.requestId} request={request} />
+          <RequestDetails key={request.requestId} request={request} />
 
           {error && (
             <p
@@ -175,6 +188,8 @@ export function InternalSigningDialog() {
               className="text-term-caption-2 text-term-red-default"
             >
               {t(`${key}.decisionFailed`)}
+              {/* No button here: closing this dialog rejects the request. */}
+              <AskHint question="decisionUnknown" />
             </p>
           )}
         </div>

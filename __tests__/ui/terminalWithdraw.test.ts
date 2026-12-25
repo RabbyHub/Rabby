@@ -71,6 +71,7 @@ jest.mock('ui/assets/terminal', () => ({
   RcIconCloseCC: () => null,
   RcIconSearchCC: () => null,
   RcIconCheckCC: () => null,
+  RcIconChatCC: () => null,
 }));
 jest.mock('@/utils/account', () => ({
   isSameAccount: (a: { address: string }, b: { address: string }) =>
@@ -375,7 +376,10 @@ test('the form mounts before limits arrive and fills the same fields without all
       resolve = done;
     })
   );
-  const fields = Array.from(container.querySelectorAll('button'));
+  // The hint beside a label is a button too, and stays usable.
+  const fields = Array.from(
+    container.querySelectorAll<HTMLButtonElement>('button:not([aria-label])')
+  );
   expect(fields).toHaveLength(3);
   expect(fields.every((button) => button.disabled)).toBe(true);
   expect(container.textContent).toContain(

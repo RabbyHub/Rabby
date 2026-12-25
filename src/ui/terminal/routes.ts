@@ -74,6 +74,23 @@ export type MorePageGroup = {
 export const DEFAULT_PATH = '/assets';
 export const MORE_PATH = '/more';
 export const GAS_ACCOUNT_PATH = '/more/gas-account';
+export const LANGUAGE_PATH = '/more/language';
+export const SIGNATURES_PATH = '/security/signatures';
+
+/** Whether one signing request is open, in a browser tab of its own. */
+export const isSigningRequest = ({
+  pathname,
+  search,
+}: {
+  pathname: string;
+  search: string;
+}) => {
+  const params = new URLSearchParams(search);
+  return (
+    pathname === SIGNATURES_PATH &&
+    (params.has('requestId') || params.has('handoffId'))
+  );
+};
 
 const TRADE_TABS: TerminalPage[] = [
   {
@@ -100,7 +117,7 @@ const TRADE_TABS: TerminalPage[] = [
 
 const SECURITY_TABS: TerminalPage[] = [
   {
-    path: '/security/signatures',
+    path: SIGNATURES_PATH,
     labelKey: 'page.terminal.security.signatures',
     Icon: RcIconSignatureCC,
     component: lazy(() => import('./pages/Security/Signatures')),
@@ -210,7 +227,7 @@ export const MORE_GROUPS: MorePageGroup[] = [
         tone: 'orange',
       },
       {
-        path: '/more/language',
+        path: LANGUAGE_PATH,
         labelKey: 'page.terminal.more.language',
         component: lazy(() => import('./pages/More/Language')),
         Icon: RcIconLanguageCC,
