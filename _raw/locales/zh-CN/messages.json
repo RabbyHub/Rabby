@@ -54,7 +54,8 @@
       "explain": {
         "approve": "授权 {{project}} 使用 {{amount}} {{symbol}}",
         "cancel": "取消了待处理交易",
-        "unknown": "合约交互"
+        "unknown": "合约交互",
+        "depositedGas": "已充值 Gas"
       },
       "modalViewMessage": {
         "title": "查看留言"
@@ -1652,11 +1653,11 @@
       "firstOnChain": "首次链上交易",
       "floorPrice": "地板价",
       "gasLimitEmptyAlert": "请输入 Gas Limit",
-      "gasLimitLessThanExpect": "Gas Limit 较低，交易有 1% 的概率失败",
-      "gasLimitLessThanGasUsed": "Gas Limit 过低，交易有 95% 的概率失败",
-      "gasLimitMinValueAlert": "Gas Limit 应大于 21000",
+      "gasLimitLessThanExpect": "Gas Limit 低于建议值。",
+      "gasLimitLessThanGasUsed": "Gas Limit 低于预估用量，交易可能失败。",
+      "gasLimitMinValueAlert": "Gas Limit 不能低于 {{min}}。",
       "gasLimitModifyOnlyNecessaryAlert": "仅在必要时修改",
-      "gasLimitNotEnough": "Gas Limit 小于 21000，交易无法提交",
+      "gasLimitNotEnough": "Gas Limit 不能低于 {{min}}。",
       "gasLimitTitle": "Gas Limit",
       "gasMoreButton": "更多",
       "gasNotRequireForSafeTransaction": "Safe 交易无需 Gas 费",
@@ -3902,7 +3903,8 @@
           "minTradeNtlRejected": "由于最低交易 NTL 被拒绝",
           "perpMarginRejected": "永续合约保证金被拒绝",
           "rejected": "已拒绝",
-          "siblingFilledCanceled": "因关联订单已成交而取消"
+          "siblingFilledCanceled": "因关联订单已成交而取消",
+          "partiallyFilledTip": "订单部分成交"
         },
         "assets": {
           "columnAsset": "资产",
@@ -4917,7 +4919,8 @@
       "txPushFailed": "交易推送失败",
       "unlock": "你需要先解锁钱包",
       "canNotUnlock": "没有先前的钱包数据，无法解锁",
-      "duplicateAccount": "该账户已导入"
+      "duplicateAccount": "该账户已导入",
+      "invalidRevokeParams": "无效的撤销授权参数"
     },
     "transactionWatcher": {
       "submitted": "交易已提交",

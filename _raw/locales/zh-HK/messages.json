@@ -54,7 +54,8 @@
       "explain": {
         "approve": "授權 {{project}} 使用 {{amount}} {{symbol}}",
         "cancel": "取消了待處理交易",
-        "unknown": "合約互動"
+        "unknown": "合約互動",
+        "depositedGas": "已充值 Gas"
       },
       "modalViewMessage": {
         "title": "查看留言"
@@ -1652,11 +1653,11 @@
       "firstOnChain": "首次鏈上交易",
       "floorPrice": "地板價",
       "gasLimitEmptyAlert": "請輸入 Gas Limit",
-      "gasLimitLessThanExpect": "Gas Limit 較低，交易有 1% 的機率失敗",
-      "gasLimitLessThanGasUsed": "Gas Limit 過低，交易有 95% 的機率失敗",
-      "gasLimitMinValueAlert": "Gas Limit 應大於 21000",
+      "gasLimitLessThanExpect": "Gas Limit 低於建議值。",
+      "gasLimitLessThanGasUsed": "Gas Limit 低於預估用量，交易可能失敗。",
+      "gasLimitMinValueAlert": "Gas Limit 不能低於 {{min}}。",
       "gasLimitModifyOnlyNecessaryAlert": "僅在必要時修改",
-      "gasLimitNotEnough": "Gas Limit 小於 21000，交易無法提交",
+      "gasLimitNotEnough": "Gas Limit 不能低於 {{min}}。",
       "gasLimitTitle": "Gas Limit",
       "gasMoreButton": "更多",
       "gasNotRequireForSafeTransaction": "Safe 交易無需 Gas 費用",
@@ -3902,7 +3903,8 @@
           "perpMarginRejected": "永續合約保證金被拒絕",
           "reduceOnlyCanceled": "因僅減倉而取消",
           "badAloPxRejected": "ALO 價格異常，已拒絕",
-          "siblingFilledCanceled": "因關聯訂單已成交而取消"
+          "siblingFilledCanceled": "因關聯訂單已成交而取消",
+          "partiallyFilledTip": "訂單部分成交"
         },
         "assets": {
           "columnAsset": "資產",
@@ -4917,7 +4919,8 @@
       "txPushFailed": "交易推送失敗",
       "unlock": "你需要先解鎖錢包",
       "canNotUnlock": "沒有先前的錢包資料，無法解鎖",
-      "duplicateAccount": "該帳戶已匯入"
+      "duplicateAccount": "該帳戶已匯入",
+      "invalidRevokeParams": "無效的撤銷授權參數"
     },
     "transactionWatcher": {
       "submitted": "交易已提交",

@@ -1,3 +1,4 @@
+import { canKeepGasLimit, prepareTransferGas } from '@/utils/transferGas';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { runInNewContext } from 'vm';
@@ -111,6 +112,8 @@ function fixture() {
   const nextRender: Record<string, unknown> = {};
   const context: Record<string, any> = {
     BigNumber,
+    canKeepGasLimit,
+    prepareTransferGas,
     isEqual,
     intToHex: (n: number) => `0x${n.toString(16)}`,
     tx,
@@ -146,6 +149,7 @@ function fixture() {
     findMaxGasTx,
     wallet: {
       openapi: { preExecTx },
+      requestETHRpc: jest.fn().mockResolvedValue('0x5208'),
       getTransactionHistory: jest.fn().mockResolvedValue({ pendings: [] }),
       getRecommendGas: jest
         .fn()
@@ -226,6 +230,7 @@ test('drops a completed transaction on the next retry even when the signing nonc
   preExecTx.mockResolvedValueOnce({ pre_exec: { success: false } });
 
   expect(await run()).toBe(false);
+  expect(context.wallet.requestETHRpc).not.toHaveBeenCalled();
   expect(preExecTx.mock.calls[0][0]).toMatchObject({
     tx: { nonce: '0x4' },
     pending_tx_list: [{ nonce: '0x3' }],
@@ -233,6 +238,7 @@ test('drops a completed transaction on the next retry even when the signing nonc
 
   // The background watcher has since marked nonce 3 as completed.
   expect(await run()).toBe(true);
+  expect(context.wallet.requestETHRpc).toHaveBeenCalledTimes(1);
   expect(preExecTx.mock.calls[1][0]).toMatchObject({
     tx: { nonce: '0x4' },
     pending_tx_list: [],
@@ -430,4 +436,22 @@ test('a retry of a tx without a feature replays no pending tx', async () => {
   expect(await run()).toBe(true);
   expect(preExecTx.mock.calls[0][0].pending_tx_list).toEqual([]);
   expect(context.wallet.getTransactionHistory).not.toHaveBeenCalled();
+});
+
+it('replaces a stale internal gas preset when the transfer now creates an account', async () => {
+  const { context, run } = fixture();
+  context.origin = context.INTERNAL_REQUEST_ORIGIN;
+  context.wallet.getRecommendGas.mockResolvedValue({
+    gas: 204600,
+    gasUsed: 204600,
+    needRatio: true,
+  });
+  context.calcGasLimit.mockResolvedValue({
+    gasLimit: '0x' + (204600).toString(16),
+    recommendGasLimitRatio: 1,
+  });
+  await run();
+  expect(context.setGasLimit).toHaveBeenCalledWith(
+    '0x' + (204600).toString(16)
+  );
 });

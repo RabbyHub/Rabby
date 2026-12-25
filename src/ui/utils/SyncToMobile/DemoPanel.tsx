@@ -1,8 +1,7 @@
 import React from 'react';
 import { ReactComponent as PhoneSVG } from '@/ui/assets/sync-to-mobile/phone.svg';
 
-const VIDEO_SRC =
-  'https://static-assets.debank.com/files/9d8010a4-c458-4626-bccd-f0ebda3e4d2f.mp4';
+const VIDEO_SRC = '/videos/sync-to-mobile-20260403.mp4';
 
 export const DemoPanel: React.FC = () => {
   return (
