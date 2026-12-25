@@ -1,0 +1,91 @@
+{
+  "pool": {
+    "id": "eth:0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8",
+    "pool_address": "0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8",
+    "chain_id": "eth",
+    "type": "univ3",
+    "metric_label": "APR",
+    "create_at": 1620169800,
+    "name": "USDC-WETH:3000",
+    "display_name": "USDC-WETH",
+    "tags": [
+      {
+        "id": "lp",
+        "name": "LP"
+      },
+      {
+        "id": "v3",
+        "name": "V3"
+      },
+      {
+        "id": "fee-rate",
+        "name": "0.3%"
+      }
+    ],
+    "tvl": 65151473.93232863,
+    "apr": 0.7581976787566133,
+    "is_holding": false,
+    "user_position_indexes": [],
+    "actions": {
+      "deposit": {
+        "is_supported": true,
+        "reason": ""
+      },
+      "withdraw": {
+        "is_supported": true,
+        "reason": ""
+      },
+      "claim": {
+        "is_supported": true,
+        "reason": ""
+      }
+    },
+    "protocol": {
+      "id": "uniswap3",
+      "name": "Uniswap V3",
+      "logo_url": "https://static.debank.com/image/project/logo_url/uniswap3/87a541b3b83b041c8d12119e5a0d19f0.png",
+      "about": {
+        "description": "Uniswap V3 introduces Concentrated Liquidity on top of V2 — LPs can specify a price range for their market making, achieving capital efficiency dozens of times higher than V2.\n\nThe yield in this pool comes from swap fees, with the fee tier set by pool configuration (commonly 0.01% / 0.05% / 0.30% / 1.00%). However, fees are only earned while the current price falls inside your specified range; once the price moves out-of-range, all of your assets are held as a single token and no fees accrue during that period.\n\nLP positions are represented as NFTs — managed by the NonfungiblePositionManager contract. Each position is an indivisible ERC-721 token recording its price range, liquidity, and uncollected fees. Fees do not auto-compound; you must call collect() to claim them.\n\nRisk: Beyond Impermanent Loss (which is amplified in V3 because out-of-range positions hold a single token), there is the opportunity cost of earning no fees while out-of-range. Monitor the price vs. range offset and rebalance when needed.",
+        "links": [
+          {
+            "name": "Official Website",
+            "url": "https://app.uniswap.org/",
+            "logo_url": "https://static.debank.com/image/project/logo_url/uniswap3/87a541b3b83b041c8d12119e5a0d19f0.png"
+          },
+          {
+            "name": "X(Twitter)",
+            "url": "https://twitter.com/Uniswap",
+            "logo_url": "https://static.debank.com/image/project/logo_url/uniswap3/87a541b3b83b041c8d12119e5a0d19f0.png"
+          }
+        ]
+      }
+    },
+    "tokens": {
+      "supplys": [
+        {
+          "id": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+          "chain": "eth",
+          "name": "USD Coin",
+          "symbol": "USDC",
+          "display_symbol": null,
+          "optimized_symbol": "USDC",
+          "decimals": 6,
+          "logo_url": "https://static.debank.com/image/eth_token/logo_url/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48/fffcd27b9efff5a86ab942084c05924d.png",
+          "price": 1.0011012113324658
+        },
+        {
+          "id": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "chain": "eth",
+          "name": "Wrapped Ether",
+          "symbol": "WETH",
+          "display_symbol": null,
+          "optimized_symbol": "WETH",
+          "decimals": 18,
+          "logo_url": "https://static.debank.com/image/eth_token/logo_url/0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2/61844453e63cf81301f845d7864236f6.png",
+          "price": 1409.43
+        }
+      ],
+      "rewards": []
+    }
+  }
+}

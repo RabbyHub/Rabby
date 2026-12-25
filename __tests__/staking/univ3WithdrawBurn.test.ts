@@ -14,7 +14,6 @@ import { isFullUniv3Withdraw } from '@/ui/views/Staking/utils/univ3Withdraw';
 import {
   getBurnedUniv3TokenId,
   getMintedUniv3TokenId,
-  hasBurnedUniv3TokenId,
   isUniv3OwnerQueryForNonexistentTokenError,
 } from '@/ui/views/Staking/utils/univ3NftReceipt';
 import { shouldShowStakingPortfolio } from '@/ui/views/Staking/utils/portfolioVisibility';
@@ -257,7 +256,6 @@ describe('Univ3 withdraw burn handling', () => {
       {
         supplied: [],
         rewards: [],
-        positionsCount: 0,
         positions: [],
       }
     );
@@ -288,33 +286,14 @@ describe('Univ3 withdraw burn handling', () => {
         tokenId: TOKEN_ID,
       })
     ).toBe('');
+    // A burn by another owner does not count.
     expect(
-      hasBurnedUniv3TokenId({
-        receipt,
-        accountAddress: USER,
-        tokenId: BURNED_TOKEN_ID,
-      })
-    ).toBe(true);
-    expect(
-      hasBurnedUniv3TokenId({
-        receipt,
-        accountAddress: USER,
-        tokenId: TOKEN_ID,
-      })
-    ).toBe(false);
-    expect(
-      hasBurnedUniv3TokenId({
+      getBurnedUniv3TokenId({
         receipt,
         accountAddress: OTHER_USER,
         tokenId: BURNED_TOKEN_ID,
       })
-    ).toBe(false);
-    expect(
-      hasBurnedUniv3TokenId({
-        receipt,
-        accountAddress: USER,
-      })
-    ).toBe(false);
+    ).toBe('');
   });
 
   it('detects a V3 burn receipt even when pending has no tokenId', () => {
@@ -380,18 +359,20 @@ describe('Univ3 withdraw burn handling', () => {
       })
     ).toBe('');
     expect(
-      hasBurnedUniv3TokenId({
+      getBurnedUniv3TokenId({
         receipt,
         accountAddress: USER,
         tokenId: TOKEN_ID,
       })
-    ).toBe(false);
+    ).toBe('');
   });
 
   it('recognizes the strict ownerOf nonexistent-token revert', () => {
     expect(
       isUniv3OwnerQueryForNonexistentTokenError(
-        new Error('execution reverted: ERC721: owner query for nonexistent token')
+        new Error(
+          'execution reverted: ERC721: owner query for nonexistent token'
+        )
       )
     ).toBe(true);
     expect(

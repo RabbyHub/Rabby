@@ -1,0 +1,61 @@
+{
+  "protocols": [
+    {
+      "id": "sky",
+      "name": "Sky",
+      "logo_url": "https://static.debank.com/image/project/logo_url/sky/6ee24b04e01abbd4f2ace465a430fad4.png"
+    },
+    {
+      "id": "spark",
+      "name": "Spark",
+      "logo_url": "https://static.debank.com/image/project/logo_url/spark/0b95814b57b65a74890992aa2ff915cf.png"
+    },
+    {
+      "id": "uniswap3",
+      "name": "Uniswap V3",
+      "logo_url": "https://static.debank.com/image/project/logo_url/uniswap3/87a541b3b83b041c8d12119e5a0d19f0.png"
+    },
+    {
+      "id": "pancakeswap3",
+      "name": "PancakeSwap V3",
+      "logo_url": "https://static.debank.com/image/project/logo_url/bsc_pancakeswap3/d575f1697e05d43c237e3986dae3e8bb.png"
+    },
+    {
+      "id": "uniswap2",
+      "name": "Uniswap V2",
+      "logo_url": "https://static.debank.com/image/project/logo_url/uniswap2/87a541b3b83b041c8d12119e5a0d19f0.png"
+    },
+    {
+      "id": "pancakeswap",
+      "name": "PancakeSwap",
+      "logo_url": "https://static.debank.com/image/project/logo_url/pancakeswap/4ddba002351354882a69dd463376e9d6.png"
+    }
+  ],
+  "chains": [
+    {
+      "id": "eth",
+      "name": "Ethereum",
+      "logo_url": "https://static.debank.com/image/chain/logo_url/eth/42ba589cd077e7bdd97db6480b0ff61d.png"
+    },
+    {
+      "id": "bsc",
+      "name": "BNB Chain",
+      "logo_url": "https://static.debank.com/image/chain/logo_url/bsc/bc73fa84b7fc5337905e527dadcbc854.png"
+    },
+    {
+      "id": "base",
+      "name": "Base",
+      "logo_url": "https://static.debank.com/image/chain/logo_url/base/ccc1513e4f390542c4fb2f4b88ce9579.png"
+    },
+    {
+      "id": "arb",
+      "name": "Arbitrum",
+      "logo_url": "https://static.debank.com/image/chain/logo_url/arb/854f629937ce94bebeb2cd38fb336de7.png"
+    },
+    {
+      "id": "avax",
+      "name": "Avalanche",
+      "logo_url": "https://static.debank.com/image/chain/logo_url/avax/4d1649e8a0c7dec9de3491b81807d402.png"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Input } from 'antd';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
@@ -7,12 +7,7 @@ import { useNavigate } from 'react-router';
 import { Popup } from '@/ui/component';
 import { findChainByServerID } from '@/utils/chain';
 
-import {
-  PoolTypeTag,
-  ProtocolIconChip,
-  ProtocolLogo,
-  TokenLogos,
-} from './PoolVisuals';
+import { PoolTags, ProtocolLogo, TokenLogos } from './PoolVisuals';
 import {
   CloseIcon,
   DownIcon,
@@ -99,33 +94,47 @@ export const StakingFilterTrigger = ({
   return (
     <span
       className={clsx(
-        'staking-filter-trigger',
-        `is-${variant}`,
-        selected && 'is-selected',
-        active && 'is-active',
-        disabled && 'is-disabled'
+        'group box-border inline-flex h-32 flex-initial items-center justify-center overflow-hidden rounded-[8px] border text-12 font-medium whitespace-nowrap',
+        active && !selected
+          ? 'border-r-blue-default bg-r-blue-light1 text-r-blue-default'
+          : 'border-transparent bg-r-neutral-card1 text-r-neutral-body',
+        disabled
+          ? 'opacity-60'
+          : 'hover:border-r-blue-default hover:text-r-blue-default',
+        !selected &&
+          !disabled &&
+          'active:border-r-blue-default active:bg-r-blue-light1 active:text-r-blue-default',
+        selected && (variant === 'protocol' ? 'max-w-[106px]' : 'max-w-[114px]')
       )}
     >
       <button
         type="button"
-        className="staking-filter-trigger-main"
+        className={clsx(
+          'inline-flex h-32 min-w-0 flex-auto items-center justify-center gap-2 border-0 bg-transparent pl-12 text-inherit [font:inherit] disabled:cursor-default',
+          selected ? 'pr-4' : 'pr-12'
+        )}
         disabled={disabled}
         onClick={selected ? onClear : onClick}
       >
         {selected ? icon : null}
-        <span className="staking-filter-trigger-label">
+        <span
+          className={clsx(
+            'block truncate',
+            selected ? 'max-w-none min-w-0' : 'max-w-[136px]'
+          )}
+        >
           {selected ? label : placeholder}
         </span>
         {!selected ? (
-          <span className="staking-filter-trigger-icon">
-            <DownIcon />
+          <span className="flex h-[14px] w-[14px] flex-[0_0_14px] items-center justify-center leading-[0] text-current">
+            <DownIcon className="h-[13px] w-[13px] -translate-y-px" />
           </span>
         ) : null}
       </button>
       {selected ? (
         <button
           type="button"
-          className="staking-filter-trigger-clear"
+          className="flex h-32 w-24 flex-[0_0_24px] items-center justify-center border-0 bg-transparent p-0 text-r-neutral-foot group-hover:text-r-blue-default"
           aria-label={t('page.staking.filter.clearFilter', {
             filter: placeholder,
           })}
@@ -141,6 +150,17 @@ export const StakingFilterTrigger = ({
   );
 };
 
+const HoldingRibbon = () => {
+  const { t } = useTranslation();
+  return (
+    <span className="absolute top-0 right-0 inline-flex h-14 items-center justify-center rounded-[0_8px_0_8px] bg-r-blue-light1 px-8 pb-2 text-[10px] leading-[12px] font-semibold text-r-blue-default">
+      {t('page.staking.holding')}
+    </span>
+  );
+};
+
+export const STAKING_LIST = 'mx-auto mt-12 w-[360px]';
+
 export const StakingPoolCard = ({
   pool,
   protocol,
@@ -150,22 +170,11 @@ export const StakingPoolCard = ({
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const feeTag = pool.tags?.find((tag) => /\d+(\.\d+)?%/.test(tag.name));
-  const builtInTagNames = new Set([
-    'yield',
-    'lp',
-    'v2',
-    'v3',
-    feeTag?.name?.toLowerCase() || '',
-  ]);
-  const extraTags = (pool.tags || [])
-    .filter((tag) => !builtInTagNames.has(tag.name.toLowerCase()))
-    .slice(0, 2);
 
   return (
     <button
       type="button"
-      className="staking-pool-card group"
+      className="staking-pool-card group relative box-border flex h-[64px] w-full items-center justify-between rounded-[8px] border border-transparent bg-r-neutral-card1 px-[11px] py-[13px] text-left hover:border-r-blue-default"
       onClick={() =>
         navigate(`/staking/detail?pool_id=${encodeURIComponent(pool.id)}`)
       }
@@ -180,18 +189,7 @@ export const StakingPoolCard = ({
           <div className="truncate text-[15px] leading-[18px] font-medium text-r-neutral-title1">
             {pool.display_name || pool.name || pool.id}
           </div>
-          <div className="mt-[2px] flex min-w-0 items-center gap-[2px] overflow-hidden">
-            <ProtocolIconChip protocol={protocol} />
-            <PoolTypeTag pool={pool} />
-            {feeTag ? (
-              <span className="staking-chip">{feeTag.name}</span>
-            ) : null}
-            {extraTags.map((tag) => (
-              <span key={tag.id || tag.name} className="staking-chip">
-                {tag.name}
-              </span>
-            ))}
-          </div>
+          <PoolTags pool={pool} protocol={protocol} />
         </div>
       </div>
 
@@ -204,31 +202,32 @@ export const StakingPoolCard = ({
         </div>
       </div>
 
-      {pool.is_holding ? (
-        <span className="staking-holding-ribbon">
-          {t('page.staking.holding')}
-        </span>
-      ) : null}
+      {pool.is_holding ? <HoldingRibbon /> : null}
     </button>
   );
 };
 
+const SKELETON = 'rounded-full bg-(--staking-skeleton-bg)';
+
 export const StakingSkeleton = () => (
-  <div className="staking-list">
+  <div className={clsx(STAKING_LIST, 'flex flex-col gap-[6px]')}>
     {Array.from({ length: 7 }).map((_, index) => (
-      <div key={index} className="staking-skeleton-row">
-        <div className="staking-skeleton-avatar" />
-        <div className="staking-skeleton-main">
-          <div className="staking-skeleton-title" />
-          <div className="staking-skeleton-tags">
-            <span />
-            <span />
-            <span />
+      <div
+        key={index}
+        className="staking-skeleton-row flex h-[64px] items-center rounded-[8px] bg-r-neutral-card1 px-12 py-14"
+      >
+        <div className={clsx(SKELETON, 'h-[34px] w-[34px]')} />
+        <div className="ml-8 flex min-w-0 flex-auto flex-col gap-6">
+          <div className={clsx(SKELETON, 'h-16 w-[78px]')} />
+          <div className="flex gap-4">
+            {[0, 1, 2].map((tag) => (
+              <span key={tag} className={clsx(SKELETON, 'h-14 w-[32px]')} />
+            ))}
           </div>
         </div>
-        <div className="staking-skeleton-metrics">
-          <div />
-          <span />
+        <div className="flex flex-[0_0_100px] flex-col items-end gap-6">
+          <div className={clsx(SKELETON, 'h-16 w-[92px]')} />
+          <span className={clsx(SKELETON, 'h-14 w-[72px]')} />
         </div>
       </div>
     ))}
@@ -259,54 +258,57 @@ export const StakingEmpty = ({
       : t('page.staking.empty.noStakingPoolsFound'));
 
   return (
-    <div className={clsx('staking-empty', compact && 'is-compact')}>
+    <div
+      className={clsx(
+        'mx-auto flex w-[362px] flex-col items-center justify-center text-r-neutral-foot',
+        compact ? 'h-[220px]' : 'mt-12 h-[416px]'
+      )}
+    >
       <NoHoldingIcon />
-      <div className="staking-empty-text">{text}</div>
+      <div className="mt-16 text-14 leading-[17px] font-normal text-r-neutral-foot">
+        {text}
+      </div>
     </div>
   );
 };
 
-export const ProtocolSelectorPopup = ({
+export interface StakingSelectorItem {
+  id: string;
+  name: string;
+  logo: React.ReactNode;
+  holding?: boolean;
+}
+
+export const StakingSelectorPopup = ({
   visible,
-  protocols,
-  selectedProtocolId,
-  protocolHoldingMap,
+  placeholder,
+  emptyText,
+  items,
+  selectedId,
   onClose,
   onSelect,
 }: {
   visible: boolean;
-  protocols: StakingProtocol[];
-  selectedProtocolId?: string;
-  protocolHoldingMap: Record<string, boolean>;
+  placeholder: string;
+  emptyText: string;
+  items: StakingSelectorItem[];
+  selectedId?: string;
   onClose: () => void;
-  onSelect: (protocolId?: string) => void;
+  onSelect: (id: string) => void;
 }) => {
-  const { t } = useTranslation();
   const [search, setSearch] = useState('');
-
-  const filteredProtocols = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
-
-    if (!keyword) {
-      return protocols;
-    }
-
-    return protocols.filter((protocol) => {
-      const name = protocol.name || protocol.id;
-      return (
-        name.toLowerCase().includes(keyword) ||
-        protocol.id.toLowerCase().includes(keyword)
-      );
-    });
-  }, [protocols, search]);
-
-  const handleSelect = (protocolId?: string) => {
-    onSelect(protocolId);
+  const keyword = search.trim().toLowerCase();
+  const filtered = keyword
+    ? items.filter(
+        (item) =>
+          item.name.toLowerCase().includes(keyword) ||
+          item.id.toLowerCase().includes(keyword)
+      )
+    : items;
+  const close = (id?: string) => {
     setSearch('');
-  };
-  const handleClose = () => {
-    setSearch('');
-    onClose();
+    if (id) onSelect(id);
+    else onClose();
   };
 
   return (
@@ -320,9 +322,9 @@ export const ProtocolSelectorPopup = ({
         section: 'staking-selector-popup-section',
         body: 'staking-selector-popup-drawer-body',
       }}
-      onCancel={handleClose}
+      onCancel={() => close()}
     >
-      <div className="staking-selector-popup-body">
+      <div className="flex h-full flex-col gap-12">
         <Input
           className="staking-selector-search h-[44px]"
           classNames={{
@@ -335,149 +337,36 @@ export const ProtocolSelectorPopup = ({
               <SearchIcon />
             </span>
           }
-          placeholder={t('page.staking.filter.searchProtocol')}
+          placeholder={placeholder}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
 
-        <div className="staking-selector-list">
-          {filteredProtocols.map((protocol) => {
-            const hasHolding =
-              protocol.is_holding || protocolHoldingMap[protocol.id];
+        <div className="flex min-h-0 flex-auto flex-col gap-8 overflow-y-auto">
+          {filtered.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={clsx(
+                'relative box-border flex min-h-[60px] w-full items-center gap-8 rounded-[8px] border px-[11px] py-[13px] text-left',
+                selectedId === item.id
+                  ? 'border-r-blue-default bg-r-blue-light1'
+                  : 'border-transparent bg-r-neutral-card1 hover:border-r-blue-default active:border-r-blue-default active:bg-r-blue-light1'
+              )}
+              onClick={() => close(item.id)}
+            >
+              {item.logo}
+              <span className="min-w-0 truncate text-[15px] leading-[18px] font-medium text-r-neutral-title1">
+                {item.name}
+              </span>
+              {item.holding ? <HoldingRibbon /> : null}
+            </button>
+          ))}
 
-            return (
-              <button
-                key={protocol.id}
-                type="button"
-                className={clsx(
-                  'staking-selector-row',
-                  selectedProtocolId === protocol.id && 'is-selected'
-                )}
-                onClick={() => handleSelect(protocol.id)}
-              >
-                <ProtocolLogo protocol={protocol} size={32} />
-                <span className="min-w-0 truncate text-[15px] leading-[18px] font-medium text-r-neutral-title1">
-                  {protocol.name || protocol.id}
-                </span>
-                {hasHolding ? (
-                  <span className="staking-holding-ribbon">
-                    {t('page.staking.holding')}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-
-          {!filteredProtocols.length ? (
-            <div className="staking-selector-empty">
+          {!filtered.length ? (
+            <div className="flex min-h-[220px] flex-auto flex-col items-center justify-center gap-12 text-15 font-medium text-r-neutral-foot">
               <EmptyPoolsIcon />
-              <div>{t('page.staking.empty.noProtocols')}</div>
-            </div>
-          ) : null}
-        </div>
-      </div>
-    </Popup>
-  );
-};
-
-export const ChainSelectorPopup = ({
-  visible,
-  chains,
-  selectedChainId,
-  onClose,
-  onSelect,
-}: {
-  visible: boolean;
-  chains: StakingFilterItem[];
-  selectedChainId?: string;
-  onClose: () => void;
-  onSelect: (chainId?: string) => void;
-}) => {
-  const { t } = useTranslation();
-  const [search, setSearch] = useState('');
-
-  const filteredChains = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
-
-    if (!keyword) {
-      return chains;
-    }
-
-    return chains.filter((filterChain) => {
-      const chain = getDisplayChain(filterChain);
-      return (
-        chain.name.toLowerCase().includes(keyword) ||
-        chain.id.toLowerCase().includes(keyword)
-      );
-    });
-  }, [chains, search]);
-
-  const handleSelect = (nextChainId?: string) => {
-    onSelect(nextChainId);
-    setSearch('');
-  };
-  const handleClose = () => {
-    setSearch('');
-    onClose();
-  };
-
-  return (
-    <Popup
-      open={visible}
-      size={540}
-      isNew
-      isSupportDarkMode
-      className="staking-selector-popup"
-      classNames={{
-        section: 'staking-selector-popup-section',
-        body: 'staking-selector-popup-drawer-body',
-      }}
-      onCancel={handleClose}
-    >
-      <div className="staking-selector-popup-body">
-        <Input
-          className="staking-selector-search h-[44px]"
-          classNames={{
-            root: 'staking-selector-search-root',
-            input: 'staking-selector-search-input',
-            prefix: 'text-r-neutral-foot',
-          }}
-          prefix={
-            <span className="flex text-r-neutral-foot">
-              <SearchIcon />
-            </span>
-          }
-          placeholder={t('page.staking.filter.searchChain')}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-
-        <div className="staking-selector-list">
-          {filteredChains.map((filterChain) => {
-            const chain = getDisplayChain(filterChain);
-
-            return (
-              <button
-                key={filterChain.id}
-                type="button"
-                className={clsx(
-                  'staking-selector-row',
-                  selectedChainId === filterChain.id && 'is-selected'
-                )}
-                onClick={() => handleSelect(filterChain.id)}
-              >
-                <ChainLogo chain={chain} size={32} />
-                <span className="min-w-0 truncate text-[15px] leading-[18px] font-medium text-r-neutral-title1">
-                  {chain.name}
-                </span>
-              </button>
-            );
-          })}
-
-          {!filteredChains.length ? (
-            <div className="staking-selector-empty">
-              <EmptyPoolsIcon />
-              <div>{t('page.staking.empty.noChains')}</div>
+              <div>{emptyText}</div>
             </div>
           ) : null}
         </div>

@@ -1,6 +1,10 @@
-import type { StakingPool } from '../types';
-import type { StakingPositionSummary } from '../hooks/useStakingPositionSummary';
+import type { StakingPool, StakingToken } from '../types';
+import type {
+  StakingPositionAsset,
+  StakingPositionSummary,
+} from '../hooks/useStakingPositionSummary';
 
+/** What a pending action compares against. Stored in localStorage. */
 export interface StakingPositionSnapshot {
   positionsCount: number;
   positionIds: string[];
@@ -20,7 +24,6 @@ interface PendingActionLike {
   action: 'deposit' | 'withdraw' | 'claim';
   poolType: StakingPool['type'];
   positionId?: string;
-  claimPositionIds?: string[];
   baseline: StakingPositionSnapshot;
 }
 
@@ -32,171 +35,157 @@ const safeBigInt = (value?: string | number | bigint | null) => {
   }
 };
 
-const addRecordValue = (
-  record: Record<string, string>,
-  key: string,
-  value?: string | bigint
-) => {
-  if (!key) {
-    return;
-  }
-  record[key] = (safeBigInt(record[key]) + safeBigInt(value)).toString();
-};
+export const getStakingAssetKey = (token: StakingToken) =>
+  `${token.chain_id || ''}-${token.id}`.toLowerCase();
 
-const getAssetKey = (asset: { token: { chain_id?: string; id: string } }) =>
-  `${asset.token.chain_id || ''}-${asset.token.id}`.toLowerCase();
+export const getPositiveAssets = (assets: StakingPositionAsset[]) =>
+  assets.filter((asset) => safeBigInt(asset.rawAmount) > 0n);
+
+const sumByToken = (assets: StakingPositionAsset[]) => {
+  const record: Record<string, string> = {};
+  assets.forEach((asset) => {
+    const key = getStakingAssetKey(asset.token);
+    record[key] = (
+      safeBigInt(record[key]) + safeBigInt(asset.rawAmount)
+    ).toString();
+  });
+  return record;
+};
 
 export const createStakingPositionSnapshot = (
   summary?: StakingPositionSummary
 ): StakingPositionSnapshot => {
-  const suppliedByToken: Record<string, string> = {};
-  const rewardsByToken: Record<string, string> = {};
   const univ3Positions: StakingPositionSnapshot['univ3Positions'] = {};
-
-  (summary?.supplied || []).forEach((asset) => {
-    addRecordValue(suppliedByToken, getAssetKey(asset), asset.rawAmount);
-  });
-  (summary?.rewards || []).forEach((asset) => {
-    addRecordValue(rewardsByToken, getAssetKey(asset), asset.rawAmount);
-  });
-  (summary?.positions || []).forEach((position) => {
+  summary?.positions.forEach((position) => {
     const raw = position.raw?.univ3;
-    if (!raw) {
-      return;
+    if (raw) {
+      univ3Positions[position.id] = {
+        liquidity: raw.liquidity,
+        tokensOwed0: raw.claimable0,
+        tokensOwed1: raw.claimable1,
+      };
     }
-    univ3Positions[position.id] = {
-      liquidity: raw.liquidity,
-      tokensOwed0: raw.claimable0,
-      tokensOwed1: raw.claimable1,
-    };
   });
 
   return {
-    positionsCount: summary?.positionsCount || 0,
+    positionsCount: summary?.positions.length || 0,
     positionIds: (summary?.positions || []).map((position) => position.id),
-    suppliedByToken,
-    rewardsByToken,
+    suppliedByToken: sumByToken(summary?.supplied || []),
+    rewardsByToken: sumByToken(summary?.rewards || []),
     univ3Positions,
   };
 };
 
-const hasAnyGreaterValue = (
+/** Whether some token's amount moved in `direction` (1 up, -1 down). */
+const hasAnyMoved = (
   next: Record<string, string>,
-  baseline: Record<string, string>
+  baseline: Record<string, string>,
+  direction: 1 | -1
 ) =>
-  Array.from(new Set([...Object.keys(next), ...Object.keys(baseline)])).some(
-    (key) => safeBigInt(next[key]) > safeBigInt(baseline[key])
-  );
-
-const hasAnyLowerValue = (
-  next: Record<string, string>,
-  baseline: Record<string, string>
-) =>
-  Array.from(new Set([...Object.keys(next), ...Object.keys(baseline)])).some(
-    (key) => safeBigInt(next[key]) < safeBigInt(baseline[key])
-  );
-
-const getPendingClaimPositionIds = (pending: PendingActionLike) =>
-  pending.claimPositionIds?.length
-    ? pending.claimPositionIds
-    : pending.positionId
-    ? [pending.positionId]
-    : [];
-
-const hasClaimTargetsUpdated = (
-  pending: PendingActionLike,
-  next: StakingPositionSnapshot
-) => {
-  const targetIds = getPendingClaimPositionIds(pending);
-  if (!targetIds.length) {
-    return hasAnyLowerValue(
-      next.rewardsByToken,
-      pending.baseline.rewardsByToken
-    );
-  }
-
-  return targetIds.some((id) => {
-    const baseline = pending.baseline.univ3Positions[id];
-    if (!baseline) {
-      return false;
-    }
-    const current = next.univ3Positions[id];
-    if (!current) {
-      return true;
-    }
-    const baselineOwed =
-      safeBigInt(baseline.tokensOwed0) + safeBigInt(baseline.tokensOwed1);
-    const currentOwed =
-      safeBigInt(current.tokensOwed0) + safeBigInt(current.tokensOwed1);
-    return currentOwed < baselineOwed;
+  [...Object.keys(next), ...Object.keys(baseline)].some((key) => {
+    const delta = safeBigInt(next[key]) - safeBigInt(baseline[key]);
+    return direction > 0 ? delta > 0n : delta < 0n;
   });
-};
+
+const getOwed = (position?: { tokensOwed0: string; tokensOwed1: string }) =>
+  safeBigInt(position?.tokensOwed0) + safeBigInt(position?.tokensOwed1);
 
 export const hasStakingPendingResolved = (
   pending: PendingActionLike,
   summary?: StakingPositionSummary
 ) => {
   const next = createStakingPositionSnapshot(summary);
+  const { baseline, positionId } = pending;
+  const baselinePosition = positionId
+    ? baseline.univ3Positions[positionId]
+    : undefined;
+  const nextPosition = positionId ? next.univ3Positions[positionId] : undefined;
 
   if (pending.action === 'deposit') {
-    if (pending.poolType === 'univ3') {
-      if (pending.positionId) {
-        const baseline = pending.baseline.univ3Positions[pending.positionId];
-        const current = next.univ3Positions[pending.positionId];
-        return (
-          !!baseline &&
-          !!current &&
-          safeBigInt(current.liquidity) > safeBigInt(baseline.liquidity)
-        );
-      }
-
-      const hasNewPosition = next.positionIds.some(
-        (id) =>
-          !pending.baseline.positionIds.includes(id) &&
-          safeBigInt(next.univ3Positions[id]?.liquidity) > 0n
-      );
+    if (pending.poolType === 'univ3' && positionId) {
       return (
-        hasNewPosition ||
-        hasAnyGreaterValue(
-          next.suppliedByToken,
-          pending.baseline.suppliedByToken
-        )
+        !!baselinePosition &&
+        !!nextPosition &&
+        safeBigInt(nextPosition.liquidity) >
+          safeBigInt(baselinePosition.liquidity)
       );
     }
 
-    return hasAnyGreaterValue(
-      next.suppliedByToken,
-      pending.baseline.suppliedByToken
+    const hasNewPosition =
+      pending.poolType === 'univ3' &&
+      next.positionIds.some(
+        (id) =>
+          !baseline.positionIds.includes(id) &&
+          safeBigInt(next.univ3Positions[id]?.liquidity) > 0n
+      );
+    return (
+      hasNewPosition ||
+      hasAnyMoved(next.suppliedByToken, baseline.suppliedByToken, 1)
     );
   }
 
   if (pending.action === 'withdraw') {
-    if (pending.poolType === 'univ3' && pending.positionId) {
-      const baseline = pending.baseline.univ3Positions[pending.positionId];
-      const current = next.univ3Positions[pending.positionId];
-      if (baseline) {
-        return (
-          !current ||
-          safeBigInt(current.liquidity) < safeBigInt(baseline.liquidity) ||
-          next.positionsCount < pending.baseline.positionsCount ||
-          hasAnyLowerValue(
-            next.suppliedByToken,
-            pending.baseline.suppliedByToken
-          )
-        );
-      }
-
+    const shrank =
+      next.positionsCount < baseline.positionsCount ||
+      hasAnyMoved(next.suppliedByToken, baseline.suppliedByToken, -1);
+    if (pending.poolType === 'univ3' && baselinePosition) {
       return (
-        next.positionsCount < pending.baseline.positionsCount ||
-        hasAnyLowerValue(next.suppliedByToken, pending.baseline.suppliedByToken)
+        !nextPosition ||
+        safeBigInt(nextPosition.liquidity) <
+          safeBigInt(baselinePosition.liquidity) ||
+        shrank
       );
     }
-
-    return (
-      next.positionsCount < pending.baseline.positionsCount ||
-      hasAnyLowerValue(next.suppliedByToken, pending.baseline.suppliedByToken)
-    );
+    return shrank;
   }
 
-  return hasClaimTargetsUpdated(pending, next);
+  if (!positionId) {
+    return hasAnyMoved(next.rewardsByToken, baseline.rewardsByToken, -1);
+  }
+  // A claim resolves once the position's owed fees drop, or it is gone.
+  return (
+    !!baselinePosition &&
+    (!nextPosition || getOwed(nextPosition) < getOwed(baselinePosition))
+  );
+};
+
+/** The tokens a pending action's card shows, picked when it is added. */
+export const getPendingActionDisplayTokens = ({
+  action,
+  pool,
+  positionId,
+  summary,
+}: {
+  action: PendingActionLike['action'];
+  pool: StakingPool;
+  positionId?: string;
+  summary?: StakingPositionSummary;
+}) => {
+  const position = positionId
+    ? summary?.positions.find((item) => item.id === positionId)
+    : undefined;
+
+  if (action === 'claim') {
+    const rewardTokens = getPositiveAssets(
+      positionId
+        ? position?.rewards || []
+        : (summary?.positions || []).flatMap((item) => item.rewards)
+    ).map((asset) => asset.token);
+
+    return rewardTokens.length
+      ? rewardTokens
+      : pool.tokens.rewards.length
+      ? pool.tokens.rewards
+      : pool.tokens.supplies;
+  }
+
+  if (action === 'withdraw') {
+    const suppliedTokens = getPositiveAssets(
+      position?.supplied || summary?.supplied || []
+    ).map((asset) => asset.token);
+
+    return suppliedTokens.length ? suppliedTokens : pool.tokens.supplies;
+  }
+
+  return pool.tokens.supplies;
 };
