@@ -557,8 +557,20 @@ const HistoryList = () => {
         ))}
       {((loading && !txList) || loadingMore) && (
         <>
-          <SkeletonInput className="w-full h-[168px] rounded-[6px]" active />
-          <SkeletonInput className="w-full h-[168px] rounded-[6px]" active />
+          <SkeletonInput
+            classNames={{
+              root: 'w-full h-[168px] rounded-[6px]',
+              content: 'w-full h-[168px] rounded-[6px]',
+            }}
+            active
+          />
+          <SkeletonInput
+            classNames={{
+              root: 'w-full h-[168px] rounded-[6px]',
+              content: 'w-full h-[168px] rounded-[6px]',
+            }}
+            active
+          />
         </>
       )}
     </div>

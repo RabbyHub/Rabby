@@ -226,7 +226,13 @@ const Transaction = forwardRef<HTMLDivElement, TransactionProps>(
           <div className="flex items-center">
             <span>{t('page.swap.actual-slippage')} </span>
             {loading ? (
-              <SkeletonInput className="w-[52px] h-[18px]" active />
+              <SkeletonInput
+                classNames={{
+                  root: 'w-[52px] h-[18px]',
+                  content: 'w-[52px] h-[18px]',
+                }}
+                active
+              />
             ) : (
               <span>{actualSlippagePercent}</span>
             )}
@@ -299,8 +305,20 @@ const HistoryList = () => {
         ))}
       {((loading && !txList) || loadingMore) && (
         <>
-          <SkeletonInput className="w-full h-[168px] rounded-[6px]" active />
-          <SkeletonInput className="w-full h-[168px] rounded-[6px]" active />
+          <SkeletonInput
+            classNames={{
+              root: 'w-full h-[168px] rounded-[6px]',
+              content: 'w-full h-[168px] rounded-[6px]',
+            }}
+            active
+          />
+          <SkeletonInput
+            classNames={{
+              root: 'w-full h-[168px] rounded-[6px]',
+              content: 'w-full h-[168px] rounded-[6px]',
+            }}
+            active
+          />
         </>
       )}
     </div>
