@@ -1,7 +1,6 @@
-import { useInViewport, useInfiniteScroll } from 'ahooks';
+import { useInViewport, useInfiniteScroll, useRequest } from 'ahooks';
 import React, { useEffect, useRef, useState } from 'react';
 import { useRabbySelector } from '@/ui/store';
-import { useAsync } from 'react-use';
 import { uniqBy } from 'lodash';
 import type { BridgeHistory } from '@rabby-wallet/rabby-api/dist/types';
 import { useWallet } from '@/ui/utils';
@@ -91,11 +90,14 @@ export const useBridgeHistory = () => {
     }
   );
 
-  const { value } = useAsync(async () => {
-    if (addr) {
-      return getBridgeHistoryList(addr, 0, TOP_HISTORY_LIMIT);
-    }
-  }, [addr, refreshTxListCount]);
+  const { data: value } = useRequest(
+    async () => {
+      if (addr) {
+        return getBridgeHistoryList(addr, 0, TOP_HISTORY_LIMIT);
+      }
+    },
+    { refreshDeps: [addr, refreshTxListCount] }
+  );
 
   useEffect(() => {
     if (value?.list) {

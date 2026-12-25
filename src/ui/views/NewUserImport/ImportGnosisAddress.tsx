@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router';
 import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
 import { GnosisChainList } from './GnosisChainList';
 import styles from './ImportGnosisAddress.module.css';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 export const NewUserImportGnosisAddress = () => {
   const { t } = useTranslation();
@@ -64,7 +65,7 @@ export const NewUserImportGnosisAddress = () => {
 
   useMount(() => {
     if (store.gnosis?.address) {
-      runAsync(store.gnosis?.address);
+      runAsync(store.gnosis?.address).catch(ignoreCancelledError);
     }
   });
 
@@ -106,7 +107,7 @@ export const NewUserImportGnosisAddress = () => {
                   );
                   return;
                 }
-                runAsync(value);
+                runAsync(value).catch(ignoreCancelledError);
               }}
             >
               <Form.Item

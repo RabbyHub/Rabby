@@ -19,6 +19,7 @@ import { PERPS_MARGIN_SIGNIFICANT_DIGITS } from '../constants';
 import { MarginEditInput } from '../components/MarginEditInput';
 import { ReactComponent as RcIconAlarmCC } from '@/ui/assets/perps/icon-alarm-cc.svg';
 import { useRequest } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 import { PerpsDisplayCoinName } from '../components/PerpsDisplayCoinName';
 
 export interface EditMarginPopupProps {
@@ -334,7 +335,9 @@ export const EditMarginPopup: React.FC<EditMarginPopupProps> = ({
             loading={loading}
             className="h-[48px] text-15 font-medium"
             disabled={!marginValidation.isValid || noChangeMargin}
-            onClick={handleConfirm}
+            onClick={() => {
+              handleConfirm().catch(ignoreCancelledError);
+            }}
           >
             {t('global.confirm')}
           </Button>

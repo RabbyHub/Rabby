@@ -15,8 +15,10 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
+import type { MouseHandlerDataParam } from 'recharts';
 import BigNumber from 'bignumber.js';
 import { formatUsdValue } from '@/ui/utils';
+import { getActiveChartEntry } from '@/ui/utils/chart';
 import {
   toChartPoints,
   formatPortfolioTooltipTime,
@@ -111,31 +113,28 @@ export const PerpsPortfolioChart: React.FC<{
     containerW: number;
   } | null>(null);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleMouseMove = (state: any) => {
+  const handleMouseMove = (state: MouseHandlerDataParam) => {
     if (!showInteraction) return;
-    const coord = state?.activeCoordinate;
-    const point = state?.activePayload?.[0]?.payload as
-      | PortfolioChartPoint
-      | undefined;
-    // Only coord.x is usable: coord.y is the MOUSE y (recharts passes
-    // rangeObj.y through for horizontal layouts, not the point's position on
-    // the curve). The curve y arrives via activeDotYRef and is picked up by
-    // the layout effect below, before paint.
+    const coord = state.activeCoordinate;
+    const point = getActiveChartEntry(state, points);
+    // Only coord.x is usable: coord.y is the MOUSE y (recharts reports the
+    // pointer's y for horizontal layouts, not the point's position on the
+    // curve). The curve y arrives via activeDotYRef and is picked up by the
+    // layout effect below, before paint.
     //
-    // recharts also calls this with `isTooltipActive: false` (no coord, no
-    // payload) when the pointer is inside the SVG but outside the plot area.
-    // It hides its own cursor and active dot then, so drop the bubble too —
-    // otherwise it lingers at the previous point with a stale y.
+    // recharts also calls this with `isTooltipActive: false` when the pointer
+    // is inside the SVG but outside the plot area. It hides its own cursor
+    // and active dot then, so drop the bubble too — otherwise it lingers at
+    // the previous point with a stale y.
     if (coord && point) setHover({ x: coord.x, point });
     else setHover(null);
   };
   const handleMouseLeave = () => setHover(null);
 
-  // recharts batches its own active-index state with our setHover (both run
-  // inside its mouse handler), so by the time this runs the activeDot for
-  // this hover has rendered and written its cy. Measure everything the bubble
-  // needs here, before paint, so the first painted frame is already right.
+  // recharts renders the active dot for a hover before it calls onMouseMove,
+  // so by the time this runs the activeDot for this hover has written its
+  // cy. Measure everything the bubble needs here, before paint, so the first
+  // painted frame is already right.
   useLayoutEffect(() => {
     if (!hover) {
       setBubbleLayout(null);
@@ -240,6 +239,7 @@ export const PerpsPortfolioChart: React.FC<{
       {expanded ? (
         <ResponsiveContainer width="100%" height={EXPANDED_H}>
           <AreaChart
+            accessibilityLayer={false}
             key={period}
             data={points}
             margin={{ top: 2, right: 0, left: 0, bottom: 0 }}
@@ -251,6 +251,7 @@ export const PerpsPortfolioChart: React.FC<{
         </ResponsiveContainer>
       ) : (
         <AreaChart
+          accessibilityLayer={false}
           data={points}
           width={SPARKLINE_W}
           height={SPARKLINE_H}

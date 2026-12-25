@@ -19,9 +19,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useAsyncFn } from 'react-use';
-import { useDebounceEffect, useDebounceFn } from 'ahooks';
-import useAsync from 'react-use/lib/useAsync';
+import { useDebounceEffect, useDebounceFn, useRequest } from 'ahooks';
 import { useRefreshId, useSetQuoteVisible, useSetRefreshId } from './context';
 import { getChainDefaultToken, tokenAmountBn } from '@/ui/utils/token';
 import BigNumber from 'bignumber.js';
@@ -137,22 +135,27 @@ const useToken = (type: 'from' | 'to', refreshTokenId: number) => {
     [type]
   );
 
-  const { value, loading, error } = useAsync(async () => {
-    if (userAddress && token?.id && chain) {
-      const data = await wallet.openapi.getToken(
+  const { data: value, loading, error } = useRequest(
+    async () => {
+      if (userAddress && token?.id && chain) {
+        const data = await wallet.openapi.getToken(
+          userAddress,
+          findChainByEnum(chain)!.serverId,
+          token.id
+        );
+        return data;
+      }
+    },
+    {
+      refreshDeps: [
+        refreshTokenId,
         userAddress,
-        findChainByEnum(chain)!.serverId,
-        token.id
-      );
-      return data;
+        token?.id,
+        token?.raw_amount_hex_str,
+        chain,
+      ],
     }
-  }, [
-    refreshTokenId,
-    userAddress,
-    token?.id,
-    token?.raw_amount_hex_str,
-    chain,
-  ]);
+  );
 
   useDebounceEffect(
     () => {
@@ -286,25 +289,25 @@ export const useBridge = () => {
     }
   };
 
-  const {
-    value: isSameToken,
-    loading: isSameTokenLoading,
-  } = useAsync(async () => {
-    if (fromChain && fromToken?.id && toChain && toToken?.id) {
-      try {
-        const data = await wallet.openapi.isSameBridgeToken({
-          from_chain_id: findChainByEnum(fromChain)!.serverId,
-          from_token_id: fromToken?.id,
-          to_chain_id: findChainByEnum(toChain)!.serverId,
-          to_token_id: toToken?.id,
-        });
-        return data?.every((e) => e.is_same);
-      } catch (error) {
-        return false;
+  const { data: isSameToken, loading: isSameTokenLoading } = useRequest(
+    async () => {
+      if (fromChain && fromToken?.id && toChain && toToken?.id) {
+        try {
+          const data = await wallet.openapi.isSameBridgeToken({
+            from_chain_id: findChainByEnum(fromChain)!.serverId,
+            from_token_id: fromToken?.id,
+            to_chain_id: findChainByEnum(toChain)!.serverId,
+            to_token_id: toToken?.id,
+          });
+          return data?.every((e) => e.is_same);
+        } catch (error) {
+          return false;
+        }
       }
-    }
-    return false;
-  }, [fromChain, fromToken?.id, toChain, toToken?.id]);
+      return false;
+    },
+    { refreshDeps: [fromChain, fromToken?.id, toChain, toToken?.id] }
+  );
 
   const { autoSlippage, setSlippage } = slippageObj;
   useEffect(() => {
@@ -482,144 +485,136 @@ export const useBridge = () => {
     setPending(canRunQuoteRequest);
   }, [canRunQuoteRequest, quoteFormKey, slippageObj.slippage]);
 
-  const [
-    { loading: quoteLoading, error: quotesError },
-    getQuoteList,
-  ] = useAsyncFn(async () => {
-    if (expiredTimer.current) {
-      clearTimeout(expiredTimer.current);
-      expiredTimer.current = undefined;
-    }
-    if (depositFlowActiveRef.current || quoteRefreshLockedRef.current) {
-      setPending(false);
-      return;
-    }
+  const {
+    loading: quoteLoading,
+    error: quotesError,
+    run: getQuoteList,
+  } = useRequest(
+    async () => {
+      if (expiredTimer.current) {
+        clearTimeout(expiredTimer.current);
+        expiredTimer.current = undefined;
+      }
+      if (depositFlowActiveRef.current || quoteRefreshLockedRef.current) {
+        setPending(false);
+        return;
+      }
 
-    fetchIdRef.current += 1;
-    if (canRunQuoteRequest && toToken) {
-      refreshTokensInfo();
-      const currentFetchId = fetchIdRef.current;
-      setQuoteRequestId(currentFetchId);
+      fetchIdRef.current += 1;
+      if (canRunQuoteRequest && toToken) {
+        refreshTokensInfo();
+        const currentFetchId = fetchIdRef.current;
+        setQuoteRequestId(currentFetchId);
 
-      const isCurrentRequest = () => currentFetchId === fetchIdRef.current;
-      const originData: Omit<BridgeQuote, 'tx'>[] = [];
+        const isCurrentRequest = () => currentFetchId === fetchIdRef.current;
+        const originData: Omit<BridgeQuote, 'tx'>[] = [];
 
-      setQuotesList((e) => e?.map((item) => ({ ...item, loading: true })));
+        setQuotesList((e) => e?.map((item) => ({ ...item, loading: true })));
 
-      const upsertQuote = async (quote: Omit<BridgeQuote, 'tx'>) => {
-        if (!isCurrentRequest()) {
-          return;
-        }
+        const upsertQuote = async (quote: Omit<BridgeQuote, 'tx'>) => {
+          if (!isCurrentRequest()) {
+            return;
+          }
 
-        let tokenApproved = false;
-        let allowance = '0';
-        const fromChain = findChain({ serverId: fromToken?.chain });
-        if (fromToken?.id === fromChain?.nativeTokenAddress) {
-          tokenApproved = true;
-        } else if (!quote.approve_contract_id) {
-          tokenApproved = true;
-        } else {
-          allowance = await wallet.getERC20Allowance(
-            fromToken.chain,
-            fromToken.id,
-            quote.approve_contract_id
-          );
-          tokenApproved = new BigNumber(allowance).gte(
-            new BigNumber(amount).times(10 ** fromToken.decimals)
-          );
-        }
+          let tokenApproved = false;
+          let allowance = '0';
+          const fromChain = findChain({ serverId: fromToken?.chain });
+          if (fromToken?.id === fromChain?.nativeTokenAddress) {
+            tokenApproved = true;
+          } else if (!quote.approve_contract_id) {
+            tokenApproved = true;
+          } else {
+            allowance = await wallet.getERC20Allowance(
+              fromToken.chain,
+              fromToken.id,
+              quote.approve_contract_id
+            );
+            tokenApproved = new BigNumber(allowance).gte(
+              new BigNumber(amount).times(10 ** fromToken.decimals)
+            );
+          }
 
-        let shouldTwoStepApprove = false;
-        if (
-          fromChain?.enum === CHAINS_ENUM.ETH &&
-          isSameAddress(fromToken.id, ETH_USDT_CONTRACT) &&
-          Number(allowance) !== 0 &&
-          !tokenApproved
-        ) {
-          shouldTwoStepApprove = true;
-        }
+          let shouldTwoStepApprove = false;
+          if (
+            fromChain?.enum === CHAINS_ENUM.ETH &&
+            isSameAddress(fromToken.id, ETH_USDT_CONTRACT) &&
+            Number(allowance) !== 0 &&
+            !tokenApproved
+          ) {
+            shouldTwoStepApprove = true;
+          }
 
-        if (!isCurrentRequest()) {
-          return;
-        }
+          if (!isCurrentRequest()) {
+            return;
+          }
 
-        const quoteWithApproval: SelectedBridgeQuote = {
-          ...quote,
-          loading: false,
-          shouldTwoStepApprove,
-          shouldApproveToken: !tokenApproved,
+          const quoteWithApproval: SelectedBridgeQuote = {
+            ...quote,
+            loading: false,
+            shouldTwoStepApprove,
+            shouldApproveToken: !tokenApproved,
+          };
+
+          setQuotesList((e) => {
+            const filteredArr = e.filter(
+              (item) => !isSameBridgeQuote(item, quoteWithApproval)
+            );
+            return [...filteredArr, quoteWithApproval];
+          });
         };
 
-        setQuotesList((e) => {
-          const filteredArr = e.filter(
-            (item) => !isSameBridgeQuote(item, quoteWithApproval)
+        const getQUoteV2 = async () =>
+          await Promise.allSettled(
+            aggregatorsList.map(async (bridgeAggregator) => {
+              const data = await getBridgeQuoteList(
+                bridgeAggregator.id,
+                {
+                  userAddress,
+                  fromChainId: fromToken.chain,
+                  fromTokenId: fromToken.id,
+                  fromTokenRawAmount: getBridgePayTokenRawAmount(
+                    amount,
+                    fromToken.decimals
+                  ),
+                  toChainId: toToken.chain,
+                  toTokenId: toToken.id,
+                  slippage: formatBridgeSlippageRatio(slippageObj.slippage),
+                  feeRate: Number(feeRate),
+                  onError: reportBridgeSdkError,
+                },
+                wallet.openapi
+              ).catch((e) => {
+                reportBridgeSdkException(e);
+                console.error(e);
+              });
+
+              const validQuotes = (data || []).filter(isValidBridgeQuote);
+              if (validQuotes.length && isCurrentRequest()) {
+                originData.push(...validQuotes);
+                await Promise.allSettled(validQuotes.map(upsertQuote));
+              }
+
+              return data;
+            })
           );
-          return [...filteredArr, quoteWithApproval];
-        });
-      };
 
-      const getQUoteV2 = async () =>
-        await Promise.allSettled(
-          aggregatorsList.map(async (bridgeAggregator) => {
-            const data = await getBridgeQuoteList(
-              bridgeAggregator.id,
-              {
-                userAddress,
-                fromChainId: fromToken.chain,
-                fromTokenId: fromToken.id,
-                fromTokenRawAmount: getBridgePayTokenRawAmount(
-                  amount,
-                  fromToken.decimals
-                ),
-                toChainId: toToken.chain,
-                toTokenId: toToken.id,
-                slippage: formatBridgeSlippageRatio(slippageObj.slippage),
-                feeRate: Number(feeRate),
-                onError: reportBridgeSdkError,
-              },
-              wallet.openapi
-            ).catch((e) => {
-              reportBridgeSdkException(e);
-              console.error(e);
-            });
+        await getQUoteV2();
 
-            const validQuotes = (data || []).filter(isValidBridgeQuote);
-            if (validQuotes.length && isCurrentRequest()) {
-              originData.push(...validQuotes);
-              await Promise.allSettled(validQuotes.map(upsertQuote));
-            }
+        const data = originData.filter(isValidBridgeQuote);
 
-            return data;
-          })
-        );
+        if (currentFetchId === fetchIdRef.current) {
+          setPending(false);
 
-      await getQUoteV2();
+          if (data.length < 1) {
+            setSelectedBridgeQuote(undefined);
+          }
 
-      const data = originData.filter(isValidBridgeQuote);
-
-      if (currentFetchId === fetchIdRef.current) {
-        setPending(false);
-
-        if (data.length < 1) {
-          setSelectedBridgeQuote(undefined);
+          setQuotesList((e) => e.filter((item) => !item.loading));
         }
-
-        setQuotesList((e) => e.filter((item) => !item.loading));
       }
-    }
-  }, [
-    canRunQuoteRequest,
-    aggregatorsList,
-    refreshId,
-    userAddress,
-    fromToken?.id,
-    toToken?.id,
-    fromChain,
-    toChain,
-    amount,
-    feeRate,
-    slippageObj.slippage,
-  ]);
+    },
+    { manual: true }
+  );
 
   useEffect(() => {
     if (canRunQuoteRequest && !quoteRefreshLockedRef.current) {
@@ -640,9 +635,23 @@ export const useBridge = () => {
     { wait: 300 }
   );
 
+  // Quote again whenever an input of the quote changes.
   useEffect(() => {
     debouncedGetQuoteList();
-  }, [getQuoteList, debouncedGetQuoteList]);
+  }, [
+    debouncedGetQuoteList,
+    canRunQuoteRequest,
+    aggregatorsList,
+    refreshId,
+    userAddress,
+    fromToken?.id,
+    toToken?.id,
+    fromChain,
+    toChain,
+    amount,
+    feeRate,
+    slippageObj.slippage,
+  ]);
 
   const setQuoteRefreshLocked = useCallback(
     (locked: boolean) => {

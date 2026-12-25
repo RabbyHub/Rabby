@@ -14,6 +14,7 @@ import { ActivityPopup } from './components/ActivityPopup';
 import { WithdrawConfirmPopup } from './components/WithdrawConfirmPopup';
 import { useDbkChainBridge } from './hooks/useDbkChainBridge';
 import { useInterval, useMemoizedFn } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 import { InfoCircleFilled } from '@ant-design/icons';
 import { useCreateViemClient } from './hooks/useCreateViemClient';
 import { useQueryDbkBridgeHistory } from './hooks/useQueryDbkBridgeHistory';
@@ -66,7 +67,7 @@ export const DbkChainBridge = () => {
 
   useInterval(
     () => {
-      runCheckBridgeStatus();
+      runCheckBridgeStatus().catch(ignoreCancelledError);
     },
     30 * 1000,
     { immediate: false }
@@ -106,7 +107,7 @@ export const DbkChainBridge = () => {
 
   const handleSubmit = useMemoizedFn(() => {
     if (activeTab === 'deposit') {
-      handleDeposit();
+      handleDeposit().catch(ignoreCancelledError);
     } else {
       setIsShowWithdrawConfirmPopup(true);
     }
@@ -377,7 +378,7 @@ export const DbkChainBridge = () => {
         }}
         onSubmit={() => {
           setIsShowWithdrawConfirmPopup(false);
-          handleWithdraw();
+          handleWithdraw().catch(ignoreCancelledError);
         }}
       />
     </div>

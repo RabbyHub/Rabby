@@ -24,6 +24,7 @@ import { GroupedVirtuoso, TopItemListProps } from 'react-virtuoso';
 import { ReactComponent as RcIconLoginLoading } from 'ui/assets/perps/IconLoginLoading.svg';
 import { Skeleton } from 'antd';
 import { getCustomClearinghouseState } from '@/ui/views/DesktopPerps/utils';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 // Debug-only toggle: when truthy in localStorage, the WATCH-only filter below
 // is bypassed so QA can pick watch-mode addresses inside Perps for testing.
@@ -215,7 +216,7 @@ export const SelectAddressList = ({
 
   useEffect(() => {
     if (visible) {
-      runFetchPerpsInfo();
+      runFetchPerpsInfo().catch(ignoreCancelledError);
     }
   }, [visible, runFetchPerpsInfo]);
 

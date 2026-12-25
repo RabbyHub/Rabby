@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-import QRCode from 'qrcode.react';
+import { QRCodeCanvas } from 'qrcode.react';
 import { ConfigProvider, Input, message } from 'antd';
 import { NO_SLOT_CLASSES } from '@/ui/style/antdTheme';
 import IconSuccess from 'ui/assets/success.svg';
@@ -107,7 +107,7 @@ const ScanCopyQRCode: React.FC<Props> = ({
               <Spin />
             </div>
           ) : (
-            <QRCode value={qrcodeURL} size={170} />
+            <QRCodeCanvas value={qrcodeURL} size={170} />
           )}
           {isHovering && (
             <div className={styles.refreshContainer}>
