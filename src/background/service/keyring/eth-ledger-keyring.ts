@@ -939,12 +939,19 @@ class LedgerBridgeKeyring {
         throw new Error('Ledger: Multiple Ledger devices detected');
       }
 
-      const nextSessionId = await kit.connect({
-        device: devices[0],
-        sessionRefresherOptions: {
-          isRefresherDisabled: false,
-        },
-      });
+      let nextSessionId: DeviceSessionId;
+      try {
+        nextSessionId = await kit.connect({
+          device: devices[0],
+          sessionRefresherOptions: {
+            isRefresherDisabled: false,
+          },
+        });
+      } catch (e) {
+        // DMK rejects with a plain object that can lack a message, such as
+        // ConnectionOpeningError. Callers and the UI read e.message.
+        throw toLedgerError(e, 'Ledger: Unable to connect to the device');
+      }
       sessionId = nextSessionId;
       this.buildSigner();
       await this.ensureDeviceReady();

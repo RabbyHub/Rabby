@@ -1,6 +1,5 @@
 import { MetaMaskKeyring } from '@keystonehq/metamask-airgapped-keyring';
 import { toChecksumAddress } from '@ethereumjs/util';
-import { StoredKeyring } from '@keystonehq/base-eth-keyring';
 import { Eth, default as EthLegacy } from '@keystonehq/hw-app-eth';
 import { TransportWebUSB } from '@keystonehq/hw-transport-webusb';
 import type { SigningAttempt } from '../signing-diagnostics';
@@ -31,6 +30,10 @@ const wiredInteractions = new WeakSet<object>();
 type PagedAccount = { address: string; balance: any; index: number };
 
 type GetDeviceReturnType<T extends boolean> = T extends true ? EthLegacy : Eth;
+
+// The serialized shape of the keyring this class extends; base-eth-keyring
+// comes with metamask-airgapped-keyring.
+type StoredKeyring = Awaited<ReturnType<MetaMaskKeyring['serialize']>>;
 
 interface IStoredKeyring extends StoredKeyring {
   brandsMap: Record<string, string>;

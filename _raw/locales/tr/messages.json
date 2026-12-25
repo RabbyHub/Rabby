@@ -15,7 +15,8 @@
       "explain": {
         "approve": "{{project}} için {{amount}} {{symbol}} onayla",
         "unknown": "Sözleşme Etkileşimi",
-        "cancel": "Bekleyen işlem iptal edildi"
+        "cancel": "Bekleyen işlem iptal edildi",
+        "depositedGas": "Gas yatırıldı"
       },
       "txHistory": {
         "parseInputDataError": "Mesajı ayrıştırma başarısız oldu",
@@ -46,9 +47,9 @@
     },
     "signTx": {
       "nftIn": "NFT girişi",
-      "gasLimitNotEnough": "Gas limiti 21000'den düşük. İşlem gönderilemez",
-      "gasLimitLessThanExpect": "Gas limiti düşük. İşlemin başarısız olma olasılığı %1.",
-      "gasLimitLessThanGasUsed": "Gas limiti çok düşük. İşlemin başarısız olma olasılığı %95.",
+      "gasLimitNotEnough": "Gas Limit en az {{min}} olmalıdır.",
+      "gasLimitLessThanExpect": "Gas Limit önerilen değerin altında.",
+      "gasLimitLessThanGasUsed": "Gas Limit tahmini tüketimin altında. İşlem başarısız olabilir.",
       "nativeTokenNotEngouthForGas": "Cüzdanınızda yeterli gas yok",
       "nonceLowerThanExpect": "Nonce çok düşük, minimum olması gereken {{0}}",
       "canOnlyUseImportedAddress": "Salt izleme adresiyle işlem imzalanamaz",
@@ -58,21 +59,21 @@
       "gasSelectorTitle": "Gas",
       "failToFetchGasCost": "Gas maliyeti alınamadı",
       "gasMoreButton": "Daha fazla",
-      "manuallySetGasLimitAlert": "Gas limitini manuel olarak şu değere ayarladınız:",
+      "manuallySetGasLimitAlert": "Gas Limit değerini manuel olarak şu değere ayarladınız:",
       "gasNotRequireForSafeTransaction": "Safe işlemleri için gas ücreti gerekli değil",
       "gasPriceTitle": "Gas fiyatı (Gwei)",
       "maxPriorityFee": "Maksimum öncelik ücreti (Gwei)",
       "eip1559Desc1": "EIP-1559'u destekleyen ağlarda öncelik ücreti, işleminizi gerçekleştirmeleri için madencilere verilen bahşiştir. Bu ücreti düşürmek toplam gas maliyetini azaltabilir, ancak işlem daha uzun sürebilir.",
       "eip1559Desc2": "Rabby'de öncelik ücreti (bahşiş) = maksimum ücret − temel ücret. Maksimum öncelik ücretini ayarladıktan sonra temel ücret bu tutardan düşülür ve kalan tutar madencilere bahşiş olarak verilir.",
       "hardwareSupport1559Alert": "Donanım cüzdanı yazılımının EIP 1559'u destekleyen bir sürüme yükseltildiğinden emin olun",
-      "gasLimitTitle": "Gas limiti",
+      "gasLimitTitle": "Gas Limit",
       "recommendGasLimitTip": "Tahmini {{est}}. Mevcut {{current}}x, önerilen ",
       "nonceTitle": "Nonce",
       "gasLimitModifyOnlyNecessaryAlert": "Sadece gerekli olduğunda değiştirin",
       "gasPriceMedian": "Son 100 on-chain işlemin medyanı: ",
       "myNativeTokenBalance": "Gas bakiyem: ",
-      "gasLimitEmptyAlert": "Lütfen gas limitini girin",
-      "gasLimitMinValueAlert": "Gas limiti 21000'den yüksek olmalı",
+      "gasLimitEmptyAlert": "Lütfen Gas Limit değerini girin",
+      "gasLimitMinValueAlert": "Gas Limit en az {{min}} olmalıdır.",
       "balanceChange": {
         "successTitle": "İşlem Simülasyon Sonuçları",
         "failedTitle": "İşlem Simülasyonu Başarısız",
@@ -364,9 +365,9 @@
         }
       },
       "errorRetry": {
-        "gasLimitTooLow": "Gas limiti çok düşük",
+        "gasLimitTooLow": "Gas Limit çok düşük",
         "alreadySubmitted": "İşlem zaten gönderildi. Davet edilen işlem tespit edildi.",
-        "gasExceedsBlockGasLimit": "Gaz, blok gaz limitini aşıyor. Lütfen ayarlayın ve tekrar deneyin.",
+        "gasExceedsBlockGasLimit": "Gaz, blok Gas Limit değerini aşıyor. Lütfen ayarlayın ve tekrar deneyin.",
         "insufficient": "Gaz bakiyeniz, ağ gaz ücretini karşılamak için yeterli değil. Gaz için fon ekleyin ve tekrar deneyin.",
         "nonceTooHigh": "Nonce çok yüksek. Lütfen nonce'u ayarlayın ve tekrar deneyin.",
         "nonceTooLow": "Nonce çok düşük. Bunu {{nonce}} olarak güncelleyacağız. Onaylamak ve tekrar denemek için \"Yeniden Dene\"ye tıklayın.",
@@ -3858,7 +3859,8 @@
           "badAloPxRejected": "Kötü ALO PX nedeniyle reddedildi",
           "perpMarginRejected": "Reddedilen Perp Marjı Reddedildi",
           "minTradeNtlRejected": "Min tic NTL nedeniyle reddedildi",
-          "siblingFilledCanceled": "Bağlantılı emir gerçekleştiği için iptal edildi."
+          "siblingFilledCanceled": "Bağlantılı emir gerçekleştiği için iptal edildi.",
+          "partiallyFilledTip": "Emir kısmen gerçekleşti"
         },
         "assets": {
           "columnAsset": "Varlıklar",
@@ -4408,7 +4410,7 @@
       "done": "Tamamlandı",
       "conversionProgress": "Dönüştürme ilerlemesi",
       "slippageTolerance": "Kayma toleransı",
-      "singleTransactionGasLimit": "Tek işlem için gas limiti",
+      "singleTransactionGasLimit": "Tek işlem için Gas Limit",
       "startConvert": "Dönüştürmeyi başlat",
       "unsupportedWalletType": "Bu adres türü desteklenmiyor",
       "stop": "Durdur",
@@ -4888,6 +4890,7 @@
     "Nonce": "Nonce",
     "notSupportTesntnet": "Özel ağ için desteklenmiyor",
     "tryAgain": "Tekrar Dene",
+    "reopenRabbyAfterContextLoss": "Bu pencerenin Rabby ile bağlantısı kesildi. Pencereyi kapatın ve Rabby'yi yeniden açın.",
     "appDescription": "Ethereum ve EVM için vazgeçilmez cüzdanınız",
     "collapse": "Daralt",
     "Yes": "Evet",
@@ -4912,7 +4915,8 @@
       "txPushFailed": "İşlem gönderme başarısız",
       "unlock": "önce cüzdan kilidini açmalısınız",
       "duplicateAccount": "İçe aktarmaya çalıştığınız hesap zaten var",
-      "canNotUnlock": "Önceki vault olmadan kilit açılamaz"
+      "canNotUnlock": "Önceki vault olmadan kilit açılamaz",
+      "invalidRevokeParams": "Geçersiz iptal parametreleri"
     },
     "transactionWatcher": {
       "submitted": "İşlem gönderildi",

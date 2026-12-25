@@ -5,7 +5,17 @@ declare module 'csstype' {
   }
 }
 
-declare module '*.md';
+interface NodeRequire {
+  context(
+    directory: string,
+    useSubdirectories: boolean,
+    regExp: RegExp
+  ): {
+    keys(): string[];
+    (id: string): unknown;
+  };
+}
+
 declare module '*.module.css' {
   const classes: Record<string, string>;
   export default classes;

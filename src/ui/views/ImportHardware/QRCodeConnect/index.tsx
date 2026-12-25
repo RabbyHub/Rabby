@@ -114,6 +114,7 @@ const QRCodeConnectContent = ({ brand }: { brand: string }) => {
         .then((res) => {
           if (res) {
             goToSelectAddress(stashKeyringId);
+            return;
           }
           setScan(true);
         });
