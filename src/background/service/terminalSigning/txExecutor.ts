@@ -146,6 +146,7 @@ export async function preparePayment(
   return submit;
 }
 export interface TxNetwork {
+  beforeBroadcast?(): void;
   nativeSubmit?: BackendSubmit;
   payment?: ReturnType<typeof createGasPayment>;
   supports1559: boolean;
@@ -328,6 +329,7 @@ export async function broadcastVerifiedTransaction(
   )
     return;
   const expected = bytesToHex(signed.hash());
+  network.beforeBroadcast?.();
   const hash = submit
     ? await submit(signed)
     : await network.requestETHRpc('eth_sendRawTransaction', [bytesToHex(raw)]);
@@ -382,7 +384,11 @@ export function createKeyringTxExecutor({
         const tx = await buildTransaction(input, network, options?.gasOverride);
         if (!active()) return 'rejected';
         if (options?.payment && request.scope !== 'external') return 'rejected';
-        const submit = await preparePayment(network, tx, options);
+        const submit =
+          request.scope === 'internal' &&
+          request.origin === 'rabby://terminal/trade'
+            ? network.nativeSubmit
+            : await preparePayment(network, tx, options);
         if (!active()) return 'rejected';
         const keyring = await service.getKeyringForAccount(
           accountRef,

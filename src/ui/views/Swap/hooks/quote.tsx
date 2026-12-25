@@ -597,6 +597,7 @@ export const useQuoteMethods = () => {
         setQuote?: (quote: TDexQuoteData) => void;
         dexId?: DEX_ENUM;
         dexIds?: DEX_ENUM[];
+        gasSelection?: ChainGas;
       }
     ) => {
       const wrap = isSwapWrapToken(
@@ -627,7 +628,9 @@ export const useQuoteMethods = () => {
             chainId: chainObj.id,
           });
       const sharedPreFetched: PreEstimatePrefetched = {
-        lastTimeGas: walletController.getLastTimeGasSelection(chainObj.id),
+        lastTimeGas:
+          params.gasSelection ??
+          walletController.getLastTimeGasSelection(chainObj.id),
         nativeToken: nativeTokenPriceCache.current!,
       };
 
@@ -682,6 +685,7 @@ export const useQuoteMethods = () => {
     async (
       params: Omit<getDexQuoteParams, 'dexId'> & {
         dexIds?: DEX_ENUM[];
+        gasSelection?: ChainGas;
         setQuote: (quote: TDexQuoteData) => void;
       }
     ) => {

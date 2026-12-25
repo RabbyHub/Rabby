@@ -4884,7 +4884,6 @@
         "same": "相同錨定資產",
         "different": "不同錨定資產",
         "verified": "已驗證",
-        "mevUsePopup": "MEV 保護已開啟，請在擴充功能彈出視窗中兌換",
         "noRpc": "直連 RPC 不可用",
         "label": "交易工具",
         "swap": "兌換",

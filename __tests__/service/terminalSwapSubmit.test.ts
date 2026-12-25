@@ -18,13 +18,14 @@ const mockReport = jest.fn();
 const mockRpc = jest.fn();
 const mockAllowance = jest.fn();
 const mockMev = jest.fn();
+const mockCustomRpc = jest.fn();
 let mockRevision = 'session';
 const mockAddress = '0x1111111111111111111111111111111111111111';
 const mockAccount = { address: mockAddress, type: 'HD Key Tree' } as const;
 jest.mock('@/utils/chain', () => ({
-  findChain: () => ({
-    id: 1,
-    enum: 'ETH',
+  findChain: ({ id }: { id: number }) => ({
+    id,
+    enum: id === 56 ? 'BSC' : id === 8453 ? 'BASE' : 'ETH',
     serverId: 'eth',
     nativeTokenAddress: 'eth',
   }),
@@ -60,10 +61,10 @@ jest.mock('@/background/service/terminalSigning/internalSigningBridge', () => ({
   },
 }));
 jest.mock('@/background/service/terminalSigning/popupHandoffBridge', () => ({
-  resolveTerminalTxNetwork: () => ({
-    requestETHRpc: mockRpc,
-    supports1559: true,
-  }),
+  resolveTerminalTxNetwork: (_chainId: number, mev: boolean) => {
+    if (mev && mockCustomRpc()) throw new Error('Custom RPC');
+    return { requestETHRpc: mockRpc, supports1559: true };
+  },
 }));
 jest.mock('@/background/service/terminalSigning/service', () => ({
   terminalSigningService: {
@@ -102,6 +103,7 @@ function request(): TerminalSwap {
     accountType: mockAccount.type,
     address: mockAddress,
     revision: 'session',
+    mev: false,
     expires: Date.now() + 15000,
     pay,
     receive,
@@ -183,13 +185,52 @@ it('never retries an ambiguous result or reports a partial batch', async () => {
   expect(mockHistory).not.toHaveBeenCalled();
   expect(mockReport).not.toHaveBeenCalled();
 });
-it('blocks expired quotes and never falls back from protected to public RPC', async () => {
+it('rejects expired quotes, changed MEV preferences and custom RPC conflicts before approval', async () => {
   await expect(
     submitSwap({ ...request(), expires: Date.now() - 1 }, mockAllowance)
   ).rejects.toThrow();
   mockMev.mockReturnValue(true);
-  expect(terminalSwapContext(1).available).toBe(false);
+  expect(terminalSwapContext(1)).toMatchObject({ available: true, mev: true });
+  expect(terminalSwapContext(56)).toMatchObject({ available: true, mev: true });
+  expect(terminalSwapContext(8453)).toMatchObject({
+    available: true,
+    mev: false,
+  });
   await expect(submitSwap(request(), mockAllowance)).rejects.toThrow();
+  mockCustomRpc.mockReturnValue(true);
+  expect(terminalSwapContext(1).available).toBe(false);
+  await expect(
+    submitSwap({ ...request(), mev: true }, mockAllowance)
+  ).rejects.toThrow();
+  mockMev.mockReturnValue(false);
+  await expect(
+    submitSwap({ ...request(), mev: true }, mockAllowance)
+  ).rejects.toThrow();
   expect(mockBridge).not.toHaveBeenCalled();
   expect(mockRpc).not.toHaveBeenCalled();
+});
+
+it('binds reset, approval and swap to the same protected route and checks it before broadcast', async () => {
+  mockMev.mockReturnValue(true);
+  const result = await submitSwap({ ...request(), mev: true }, mockAllowance);
+  expect(result.hash).toBe(hash(3));
+  const network = mockBridge.mock.calls[0][0].swapNetwork;
+  expect(network.nativeSubmit).toEqual(expect.any(Function));
+  for (const [input] of mockBridge.mock.calls)
+    expect(input.swapNetwork).toBe(network);
+  mockMev.mockReturnValue(false);
+  expect(network.beforeBroadcast).toThrow();
+});
+
+it('stops the batch if MEV is enabled after a direct approval', async () => {
+  mockBridge.mockImplementationOnce(async ({ swapNetwork }) => {
+    expect(swapNetwork.nativeSubmit).toBeUndefined();
+    mockMev.mockReturnValue(true);
+    return hash(1);
+  });
+  expect(await submitSwap(request(), mockAllowance)).toMatchObject({
+    hashes: [hash(1)],
+    uncertain: false,
+  });
+  expect(mockBridge).toHaveBeenCalledTimes(1);
 });

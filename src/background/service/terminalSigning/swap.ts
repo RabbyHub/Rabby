@@ -41,6 +41,7 @@ export const swapSchema = z.strictObject({
   accountType: z.enum(['Simple Key Pair', 'HD Key Tree']),
   address,
   revision: z.string().min(1),
+  mev: z.boolean(),
   expires: z.int().positive(),
   dexId: z.enum(DEX_ENUM),
   pay: token,

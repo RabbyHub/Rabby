@@ -4837,7 +4837,6 @@
         "same": "Gleiche Bindung",
         "different": "Andere Bindung",
         "verified": "Verifiziert",
-        "mevUsePopup": "MEV-Schutz aktiv. Bitte im Erweiterungs-Popup tauschen.",
         "noRpc": "Direkte RPC-Verbindung nicht verfügbar",
         "label": "Handelswerkzeuge",
         "swap": "Swap",

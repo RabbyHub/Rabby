@@ -13,6 +13,7 @@ import {
 } from '../index';
 import { hasBlockedAddress } from '../blockedAddress';
 import type { Account } from '../preference';
+import { submitTerminalTx } from './gasPayment';
 import { internalSigningBridge } from './internalSigningBridge';
 import { evaluateSigningPolicy } from './policy';
 import { resolveTerminalTxNetwork } from './popupHandoffBridge';
@@ -34,10 +35,10 @@ export function terminalSwapContext(chainId: number) {
     !swapChains.includes(chainId) ||
     getChainById(chainId)?.enum !== chain.enum
   )
-    return { revision, mev, available: false };
+    return { revision, mev: false, available: false };
   try {
-    resolveTerminalTxNetwork(chainId);
-    return { revision, mev, available: !mev };
+    resolveTerminalTxNetwork(chainId, mev);
+    return { revision, mev, available: true };
   } catch {
     return { revision, mev, available: false };
   }
@@ -59,6 +60,7 @@ export async function submitSwap(
     address,
     accountType,
     revision,
+    mev,
     expires,
     pay,
     receive,
@@ -83,6 +85,7 @@ export async function submitSwap(
     const context = terminalSwapContext(chainId);
     if (
       !context.available ||
+      context.mev !== mev ||
       context.revision !== revision ||
       !current ||
       !isSameAccount(account, current) ||
@@ -131,7 +134,18 @@ export async function submitSwap(
       BigInt(fromToken.raw_amount_hex_str || '0') < BigInt(amount)
     )
       throw new Error('Invalid swap assets');
-    const network = resolveTerminalTxNetwork(chainId);
+    const network = resolveTerminalTxNetwork(chainId, mev);
+    // Bind the entire sequence to the reviewed route. Recheck it after signing.
+    network.beforeBroadcast = check;
+    if (mev) {
+      network.nativeSubmit = (signed) =>
+        submitTerminalTx(openapiService, signed, {
+          from: address,
+          origin,
+          gasType: null,
+          pushType: 'mev',
+        });
+    }
     // Validate the entire batch before signing even a reset approval.
     for (const tx of txs) {
       const { payload } = parseTerminalTx(tx, chainId);
@@ -166,6 +180,7 @@ export async function submitSwap(
       attempting = true;
       const hash = await internalSigningBridge.requestInternalSendTransaction({
         moduleOrigin: origin,
+        swapNetwork: network,
         account,
         chainId,
         tx,

@@ -4874,7 +4874,6 @@
         "same": "Same peg",
         "different": "Different peg",
         "verified": "Verified",
-        "mevUsePopup": "MEV protection is on. Swap in the extension popup.",
         "noRpc": "Direct RPC unavailable",
         "label": "Trading tools",
         "swap": "Swap",

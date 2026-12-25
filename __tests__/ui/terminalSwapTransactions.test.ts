@@ -4,6 +4,7 @@ import {
   assertSwapSequence,
   approvalData,
   matchesWrap,
+  swapPlan,
   preparationError,
 } from '@/ui/terminal/pages/Trade/Swap/transactions';
 
@@ -35,6 +36,33 @@ describe('Terminal swap, validation only', () => {
       { value: '0x0' },
     ])
       expect(matchesWrap({ ...tx, ...patch }, 'ETH', true, 1n)).toBe(false);
+  });
+  it('binds only a positive integer quote gas price to the build', () => {
+    const plan = (gasPrice: number) =>
+      swapPlan(
+        {
+          pay: { id: 'eth', decimals: 0 },
+          receive: { id: tx.to },
+          address: from,
+          amount: '1',
+          chain: { id: 1, enum: 'ETH', nativeTokenAddress: 'eth' },
+        } as Parameters<typeof swapPlan>[0],
+        {
+          selected: {
+            name: 'WrapToken',
+            data: { tx, fromTokenAmount: '1' },
+            preExecResult: { gasPrice, isSdkPass: true },
+          },
+          valid: true,
+          wrap: true,
+          output: '1',
+          tolerance: '0',
+        } as Parameters<typeof swapPlan>[1]
+      );
+    expect(plan(10).params.gasPrice).toBe(10);
+    for (const price of [0, -1, 1.1, NaN, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(() => plan(price)).toThrow('Invalid swap');
+    }
   });
   it('blocks incomplete, stale or sponsored simulations', () => {
     const step = {

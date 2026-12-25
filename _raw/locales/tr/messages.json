@@ -4840,7 +4840,6 @@
         "same": "Aynı sabit değer",
         "different": "Farklı sabit değer",
         "verified": "Doğrulandı",
-        "mevUsePopup": "MEV koruması açık. Takası uzantının açılır penceresinde yapın.",
         "noRpc": "Doğrudan RPC kullanılamıyor",
         "label": "Alım satım araçları",
         "swap": "Takas",

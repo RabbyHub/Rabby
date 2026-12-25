@@ -81,9 +81,41 @@ interface PopupRef {
   securityBlocked?: boolean;
 }
 
-export function resolveTerminalTxNetwork(chainId: number): TxNetwork {
+function requestDefaultTxRead(
+  chainServerId: string,
+  method: string,
+  params: unknown[]
+) {
+  if (
+    ![
+      'eth_getTransactionCount',
+      'eth_estimateGas',
+      'eth_gasPrice',
+      'eth_maxPriorityFeePerGas',
+      'eth_getBlockByNumber',
+    ].includes(method)
+  )
+    throw new Error('Unsupported transaction read');
+  return RPCService.requestDefaultRPC({ chainServerId, method, params });
+}
+
+export function resolveTerminalTxNetwork(
+  chainId: number,
+  mev = false
+): TxNetwork {
   const chain = findChain({ id: chainId });
   if (!chain || chain.id !== chainId) throw new Error('Unknown chain');
+  if (mev) {
+    if (chain.isTestnet || RPCService.hasCustomRPC(chain.enum))
+      throw new Error('MEV protection requires the default network');
+    // Never expose a public broadcast path for a protected transaction.
+    return {
+      supports1559: !!chain.eip['1559'],
+      requestETHRpc: (method, params) =>
+        requestDefaultTxRead(chain.serverId, method, params),
+      isBlocked: (tx) => hasBlockedAddress(getTxAddressesToCheck(tx)),
+    };
+  }
   // Pin one endpoint for the entire execution. The default RPC fallback
   // loop would resubmit after an ambiguous broadcast error.
   const url = RPCService.hasCustomRPC(chain.enum)
@@ -139,21 +171,7 @@ function resolveDappNetwork(
         if (!url) throw new Error('Missing RPC endpoint');
         return RPCService.defaultRPCRequest(url, method, params);
       }
-      if (
-        ![
-          'eth_getTransactionCount',
-          'eth_estimateGas',
-          'eth_gasPrice',
-          'eth_maxPriorityFeePerGas',
-          'eth_getBlockByNumber',
-        ].includes(method)
-      )
-        throw new Error('Unsupported transaction read');
-      return RPCService.requestDefaultRPC({
-        chainServerId: chain.serverId,
-        method,
-        params,
-      });
+      return requestDefaultTxRead(chain.serverId, method, params);
     },
     isBlocked: (tx) => hasBlockedAddress(getTxAddressesToCheck(tx)),
   };

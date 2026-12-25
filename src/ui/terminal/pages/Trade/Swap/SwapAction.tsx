@@ -1,89 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useClickAway } from 'ahooks';
-import BigNumber from 'bignumber.js';
 import { RcIconCloseCC } from '@/ui/assets/terminal';
 import { cn } from '@/ui/utils/cn';
-import { formatUsdValue } from '@/ui/utils/number';
 import type { SwapForm } from './useSwapForm';
 import type { SwapQuotes } from './useSwapQuotes';
 import type { useSwapExecution } from './useSwapExecution';
-
-function GasSpeed({
-  form,
-  custom,
-  setCustom,
-}: {
-  form: SwapForm;
-  custom?: string;
-  setCustom: (value?: string) => void;
-}) {
-  const { t } = useTranslation();
-  const price = new BigNumber(custom || 0).shiftedBy(9);
-  const valid =
-    price.isInteger() && price.gt(0) && price.lte(Number.MAX_SAFE_INTEGER);
-  return (
-    <div className="flex items-center gap-8">
-      <select
-        className="rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input p-6 [color-scheme:dark]"
-        aria-label={t('global.gas')}
-        disabled={form.savingGas}
-        value={custom !== undefined ? 'custom' : form.gasLevel}
-        onChange={(e) => {
-          const gasLevel = e.target.value;
-          if (gasLevel === 'custom') setCustom('');
-          else {
-            setCustom(undefined);
-            form.changeGas({ lastTimeSelect: 'gasLevel', gasLevel });
-          }
-        }}
-      >
-        {['slow', 'normal', 'fast', 'custom'].map((level) => (
-          <option
-            key={level}
-            className="bg-term-bg-1 text-term-text-body"
-            value={level}
-          >
-            {t(`page.sendToken.GasSelector.level.${level}`)}
-          </option>
-        ))}
-      </select>
-      {custom !== undefined || form.gasLevel === 'custom' ? (
-        <>
-          <input
-            className="w-80 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input p-6"
-            inputMode="decimal"
-            aria-label="Gwei"
-            value={
-              custom ??
-              new BigNumber(form.gasPrice || 0).shiftedBy(-9).toFixed()
-            }
-            onChange={(e) => {
-              if (/^\d*(\.\d{0,9})?$/.test(e.target.value))
-                setCustom(e.target.value);
-            }}
-          />{' '}
-          Gwei
-          {custom !== undefined && (
-            <button
-              className="text-term-brand-default disabled:opacity-40"
-              disabled={!valid || form.savingGas}
-              onClick={() => {
-                form.changeGas({
-                  lastTimeSelect: 'gasPrice',
-                  gasPrice: price.toNumber(),
-                });
-                setCustom(undefined);
-              }}
-            >
-              {t('global.Save')}
-            </button>
-          )}
-        </>
-      ) : null}
-    </div>
-  );
-}
 
 export function SwapAction({
   form,
@@ -98,12 +20,13 @@ export function SwapAction({
 }) {
   const { t } = useTranslation();
   const { selected, impact, tolerance, wrap } = quotes;
-  const { supported, preparing, prepared, frozen, submitting } = execution;
-  const [custom, setCustom] = useState<string>();
+  const { supported, phase, prepared, action, submitting } = execution;
+  const frozen = phase === 'confirming';
+  const refreshing = phase === 'refreshing';
   const [accepted, setAccepted] = useState<typeof prepared>();
   const buttons = useRef<HTMLDivElement>(null);
   const cancel = () => {
-    quotes.cancel();
+    execution.cancel();
     setAccepted(undefined);
   };
   useClickAway(
@@ -138,42 +61,24 @@ export function SwapAction({
     ? 'page.swap.insufficient-balance'
     : !supported
     ? 'page.swap.not-supported'
-    : quotes.loading || quotes.checking || preparing
+    : phase === 'loading' || phase === 'preparing'
     ? 'global.Loading'
+    : refreshing
+    ? undefined
     : !selected
     ? 'page.swap.No-available-quote'
     : !quotes.valid
     ? 'page.swap.slippage-tolerance'
-    : form.gasError
-    ? 'global.failed'
     : prepared?.error;
-  const estimate = selected?.preExecResult;
-  const waiting = !submitting && reason === 'global.Loading';
-  const label = prepared?.mev
-    ? t('page.terminal.trade.mevUsePopup')
-    : t(reason || 'page.swap.title');
+  const showSpinner = submitting || reason === 'global.Loading';
+  const label =
+    reason === 'page.signTx.BroadcastMode.tips.customRPC'
+      ? `${t('page.swap.preferMEV')}: ${t(reason)}`
+      : t(reason || action);
+  const disabled =
+    !!reason || !prepared?.request || (!!risks.length && accepted !== prepared);
   return (
     <div className="mt-auto flex w-full flex-col items-center gap-12 pt-28 text-center">
-      {selected && (
-        <div className="flex w-full flex-wrap items-center justify-between gap-8 text-term-caption-2 text-term-text-body">
-          <span>
-            {t('global.gas')}{' '}
-            {prepared?.cost
-              ? formatUsdValue(prepared.cost)
-              : form.insufficient
-              ? '—'
-              : estimate?.gasUsd}
-          </span>
-          <GasSpeed
-            form={form}
-            custom={custom}
-            setCustom={(value) => {
-              quotes.cancel();
-              setCustom(value);
-            }}
-          />
-        </div>
-      )}
       {selected && !!risks.length && (
         <div className="w-full text-left text-term-caption-2 text-term-orange-default">
           {risks.map((r) => (
@@ -187,22 +92,12 @@ export function SwapAction({
               disabled={!prepared?.request}
               checked={!!prepared?.request && accepted === prepared}
               onChange={(e) => {
-                if (!e.target.checked) quotes.cancel();
+                if (!e.target.checked) execution.cancel();
                 setAccepted(e.target.checked ? prepared : undefined);
               }}
             />{' '}
             {t('page.swap.understandRisks')}
           </label>
-        </div>
-      )}
-      {frozen && (
-        <div className="w-full text-term-caption-1 text-term-text-foot">
-          {estimate?.shouldTwoStepApprove &&
-            `${t('page.swap.two-step-approve')} · `}
-          {estimate?.shouldApproveToken
-            ? t('page.swap.approve-tips')
-            : t('page.swap.title')}{' '}
-          · {selected?.name} · {t('page.swap.slippage-tolerance')} {tolerance}%
         </div>
       )}
       <div
@@ -217,29 +112,19 @@ export function SwapAction({
       >
         <button
           type="button"
-          aria-busy={waiting || submitting}
-          aria-label={waiting ? t('global.Loading') : undefined}
-          disabled={
-            custom !== undefined ||
-            !!reason ||
-            !prepared?.request ||
-            (!!risks.length && accepted !== prepared)
-          }
+          aria-busy={showSpinner || refreshing}
+          disabled={disabled}
           className={cn(
             'flex min-w-0 flex-1 items-center justify-center gap-8 break-words px-16 py-8 focus-visible:-outline-offset-2',
             frozen
               ? 'hover:bg-term-brand-default/10'
+              : refreshing
+              ? 'cursor-wait bg-term-brand-default'
               : 'bg-term-brand-default disabled:bg-term-brand-disable disabled:text-term-title-1/40'
           )}
-          onClick={() => {
-            if (!prepared?.request) return;
-            if (frozen) execution.confirm(onSubmit);
-            else if (Date.now() < quotes.expires)
-              quotes.freeze(prepared.request);
-            else quotes.refresh();
-          }}
+          onClick={() => execution.advance(onSubmit)}
         >
-          {(waiting || submitting) && (
+          {showSpinner && (
             <span
               aria-hidden="true"
               className="size-16 shrink-0 animate-spin rounded-full border-2 border-solid border-current border-t-transparent"

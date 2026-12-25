@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useMemoizedFn } from 'ahooks';
+import { useMemoizedFn, usePrevious } from 'ahooks';
 import type { Account } from '@/background/service/preference';
 import type { TerminalSwap } from '@/background/service/terminalSigning/swap';
 import type { DEX_ENUM } from '@rabby-wallet/rabby-swap';
@@ -9,13 +9,13 @@ import { signatureService } from '@/ui/component/MiniSignV2/services/SignatureSe
 import { wallet } from '@/ui/wallet';
 import type { SwapForm } from './useSwapForm';
 import type { SwapQuotes } from './useSwapQuotes';
+import { SWAP_GAS } from './quotes';
 import { preparationError, swapPlan } from './transactions';
 
 type Prepared = {
   quote: SwapQuotes['selected'];
   error?: string;
   cost?: string;
-  mev?: boolean;
   request?: TerminalSwap;
 };
 
@@ -41,13 +41,15 @@ async function prepare(
     return {
       quote,
       error: context.mev
-        ? 'page.swap.not-supported'
+        ? 'page.signTx.BroadcastMode.tips.customRPC'
         : 'page.terminal.trade.noRpc',
-      mev: context.mev,
     };
   if (params.needApprove && form.chain.enum === 'RSK')
     return { quote, error: 'page.swap.not-supported' };
-  const txs = await wallet.buildDexSwap(params);
+  const txs = await wallet.buildDexSwap({
+    ...params,
+    swapPreferMEVGuarded: context.mev,
+  });
   if (signal.aborted) return;
   plan.validate(txs);
   const fingerprint = signatureService.fingerprint(txs);
@@ -58,22 +60,14 @@ async function prepare(
     autoSwitchGasAccount: false,
     gasSelection: {
       flags: { isSwap: true },
-      lastSelection: {
-        lastTimeSelect: form.gas?.lastTimeSelect,
-        gasLevel: form.gasLevel,
-        gasPrice: form.gas?.gasPrice ?? undefined,
-      },
+      lastSelection: SWAP_GAS,
     },
   });
   if (signal.aborted) return;
   if (fingerprint !== signatureService.fingerprint(ctx.txs))
     throw new Error('Swap preparation mismatch');
   plan.validate(ctx.txsCalc.map((item) => item.tx));
-  const error = preparationError(
-    ctx,
-    txs.length,
-    quote!.preExecResult!.gasPrice
-  );
+  const error = preparationError(ctx, txs.length, params.gasPrice);
   const cost = ctx.selectedGasCost?.gasCostUsd.toFixed();
   if (error) return { quote, error, cost };
   const request: TerminalSwap = {
@@ -81,6 +75,7 @@ async function prepare(
     accountType: account.type as TerminalSwap['accountType'],
     chainId,
     revision: context.revision,
+    mev: context.mev,
     expires,
     dexId: quote!.name as DEX_ENUM,
     pay: params.pay_token_id,
@@ -110,34 +105,33 @@ export function useSwapExecution(
   form: SwapForm,
   quotes: SwapQuotes
 ) {
-  const { selected, loading, valid, checking, expires } = quotes;
-  const { gas, gasError, failed, insufficient, chain } = form;
+  const { selected, loading, valid, expires, quoteKey } = quotes;
+  const { failed, insufficient, chain } = form;
   const [progress, setProgress] = useState<SwapProgress>();
   const submitting = progress?.status === 'submitting';
   const supported =
     (account.type === KEYRING_TYPE.SimpleKeyring ||
       account.type === KEYRING_TYPE.HdKeyring) &&
     !isTempoChain(chain.serverId);
-  const ready = !!(
+  const canPrepare = !!(
     supported &&
-    gas &&
-    !gasError &&
     !failed &&
     !insufficient &&
     selected &&
     !loading &&
-    !checking &&
     valid &&
     !submitting
   );
   const [result, setResult] = useState<Prepared>();
+  const [review, setReview] = useState<TerminalSwap>();
   const consumed = useRef<TerminalSwap>();
   const prepareCurrent = useMemoizedFn((signal: AbortSignal) =>
     prepare(account, form, quotes, signal)
   );
   useEffect(() => {
     setResult(undefined);
-    if (!ready || Date.now() >= expires) return;
+    setReview(undefined);
+    if (!canPrepare || Date.now() >= expires) return;
     const controller = new AbortController();
     prepareCurrent(controller.signal)
       .then((prepared) => {
@@ -151,23 +145,55 @@ export function useSwapExecution(
           });
       });
     return () => controller.abort();
-  }, [ready, selected, expires, prepareCurrent]);
+  }, [canPrepare, selected, expires, prepareCurrent]);
   const prepared =
-    ready &&
+    canPrepare &&
     result?.quote === selected &&
     (!result?.request || result.request.expires === expires)
       ? result
       : undefined;
-  const frozen = !!prepared?.request && quotes.frozen === prepared.request;
-  async function confirm(onSubmit: () => void) {
-    const request = prepared?.request;
-    if (!request || !frozen || submitting || consumed.current === request)
+  const request = prepared?.request;
+  const preparing = canPrepare && !prepared;
+  const waiting = loading || preparing;
+  const action = selected?.preExecResult?.shouldApproveToken
+    ? 'page.swap.approve-swap'
+    : 'page.swap.title';
+  // Preserve only a completed action's label, never its confirmation or request.
+  const previous = usePrevious(
+    waiting ? undefined : request ? { quoteKey, action } : null
+  );
+  const refreshing =
+    waiting && previous?.quoteKey === quoteKey ? previous : undefined;
+  const phase = submitting
+    ? 'submitting'
+    : refreshing
+    ? 'refreshing'
+    : loading
+    ? 'loading'
+    : preparing
+    ? 'preparing'
+    : !request
+    ? 'idle'
+    : review === request
+    ? 'confirming'
+    : 'ready';
+  const cancel = () => setReview(undefined);
+  async function advance(onSubmit: () => void) {
+    if (
+      !request ||
+      (phase !== 'ready' && phase !== 'confirming') ||
+      consumed.current === request
+    )
       return;
-    if (Date.now() >= request.expires) return quotes.refresh();
+    if (Date.now() >= request.expires) {
+      cancel();
+      return quotes.refresh();
+    }
+    if (phase === 'ready') return setReview(request);
     consumed.current = request;
     setProgress({ status: 'submitting', hashes: [] });
     setResult(undefined);
-    quotes.cancel();
+    cancel();
     onSubmit();
     form.setAmount('');
     try {
@@ -188,11 +214,12 @@ export function useSwapExecution(
   }
   return {
     supported,
-    preparing: ready && !prepared,
+    phase,
+    action: refreshing?.action ?? action,
     prepared,
     progress,
     submitting,
-    frozen,
-    confirm,
-  };
+    cancel,
+    advance,
+  } as const;
 }

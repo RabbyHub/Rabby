@@ -1,0 +1,196 @@
+/** @jest-environment node */
+import { TransactionFactory } from '@ethereumjs/tx';
+import { bytesToHex } from '@ethereumjs/util';
+import { DEX_ENUM, WrapTokenAddressMap } from '@rabby-wallet/rabby-swap';
+import { mockKeyrings, mockRpc, service } from './terminalSigningE2EHarness';
+import {
+  submitSwap,
+  terminalSwapContext,
+} from '@/background/service/terminalSigning/submitSwap';
+import { resolveTerminalTxNetwork } from '@/background/service/terminalSigning/popupHandoffBridge';
+
+jest.mock('@/utils/account', () => ({ isSameAccount: (a, b) => a === b }));
+
+// Exercise the real bridge and executor with fixed signature components and mocked transports.
+function setup(mev = true) {
+  const services = jest.requireMock('background/service');
+  jest.spyOn(jest.requireMock('@/utils/chain'), 'findChain').mockReturnValue({
+    id: 1,
+    enum: 'ETH',
+    serverId: 'eth',
+    nativeTokenAddress: 'eth',
+    eip: { 1559: true },
+  });
+  const tx = {
+    chainId: 1,
+    nonce: '0x1',
+    to: WrapTokenAddressMap.ETH as `0x${string}`,
+    data: '0xd0e30db0',
+    value: '0x1',
+    gas: '0x10000',
+    maxFeePerGas: '0x66',
+    maxPriorityFeePerGas: '0x2',
+  } as const;
+  const signed = TransactionFactory.fromTxData({
+    ...tx,
+    gasLimit: tx.gas,
+    type: 2,
+  }).addSignature(1n, 1n, 2n);
+  const address = signed.getSenderAddress().toString();
+  const hash = bytesToHex(signed.hash());
+  mockKeyrings.signTransaction.mockResolvedValue(signed);
+  const accountType = 'Simple Key Pair' as const;
+  services.preferenceService.getCurrentAccount.mockReturnValue({
+    address,
+    type: accountType,
+  });
+  const prefer = jest.fn(() => mev);
+  services.transactionHistoryService.addTx = jest.fn();
+  services.swapService = {
+    getSwapPreferMEVGuarded: prefer,
+    postSwap: jest.fn(),
+  };
+  const submit = jest.fn().mockResolvedValue({ tx_id: hash });
+  services.openapiService = {
+    submitTxV2: submit,
+    getToken: async (_, chain, id) => ({
+      chain,
+      id,
+      decimals: 18,
+      raw_amount_hex_str: '0x1000',
+    }),
+  };
+  const read = jest.fn().mockResolvedValue('0x1');
+  services.RPCService.requestDefaultRPC = read;
+  services.RPCService.hasCustomRPC = () => false;
+  services.RPCService.getDefaultRPC = () =>
+    mev ? undefined : { rpcUrl: ['https://rpc.example.org'] };
+  mockRpc.mockImplementation(async (_, method) =>
+    method === 'eth_getTransactionCount' ? '0x1' : hash
+  );
+  const input = {
+    address,
+    accountType,
+    chainId: 1,
+    revision: service.walletRevision,
+    mev,
+    expires: Date.now() + 15000,
+    dexId: DEX_ENUM.WRAPTOKEN,
+    pay: 'eth',
+    receive: tx.to,
+    amount: '1',
+    output: '1',
+    slippage: '0',
+    feeRate: '0' as const,
+    txs: [{ ...tx, from: address }],
+  };
+  return {
+    run: () => submitSwap(input, jest.fn()),
+    submit,
+    read,
+    prefer,
+    signed,
+    hash,
+    services,
+  };
+}
+
+it('submits verified signed bytes once through Rabby MEV without a direct RPC', async () => {
+  const { run, submit, read, hash, signed, services } = setup();
+  expect(await run()).toMatchObject({ hash, uncertain: false });
+  expect(services.transactionHistoryService.addTx).toHaveBeenCalledWith(
+    expect.objectContaining({
+      tx: expect.objectContaining({ hash, pushType: 'mev' }),
+    })
+  );
+  expect(read).toHaveBeenCalledWith(
+    expect.objectContaining({ method: 'eth_getTransactionCount' })
+  );
+  expect(submit).toHaveBeenCalledTimes(1);
+  const [params] = submit.mock.calls[0];
+  expect(params).toMatchObject({
+    mev_share_model: 'rabby',
+    backend_push_require: { gas_type: null },
+    context: { origin: 'rabby://terminal/trade' },
+  });
+  const { tx } = params.context;
+  expect(
+    TransactionFactory.fromTxData({
+      ...tx,
+      gasLimit: tx.gas,
+      type: 2,
+    }).serialize()
+  ).toEqual(signed.serialize());
+  expect(mockRpc).not.toHaveBeenCalled();
+  expect(() =>
+    resolveTerminalTxNetwork(1, true).requestETHRpc(
+      'eth_sendRawTransaction',
+      []
+    )
+  ).toThrow();
+});
+
+it.each(['timeout', 'wrong hash', 'backend error'])(
+  'never retries or broadcasts publicly on %s',
+  async (failure) => {
+    const { run, submit, hash, services } = setup();
+    services.RPCService.getDefaultRPC = () => ({
+      rpcUrl: ['https://rpc.example.org'],
+      txPushToRPC: true,
+    });
+    if (failure === 'timeout') submit.mockRejectedValue(new Error('timeout'));
+    else
+      submit.mockResolvedValue(
+        failure === 'wrong hash'
+          ? { tx_id: '0x' + 'f'.repeat(64) }
+          : { tx_id: hash, err: 'failed' }
+      );
+    expect(await run()).toEqual({
+      hash: undefined,
+      hashes: [],
+      uncertain: true,
+    });
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(mockRpc).not.toHaveBeenCalled();
+  }
+);
+
+it('keeps native RPC submission when protection is disabled', async () => {
+  const { run, submit, hash, signed } = setup(false);
+  expect(await run()).toMatchObject({ hash, uncertain: false });
+  expect(submit).not.toHaveBeenCalled();
+  expect(mockRpc).toHaveBeenCalledWith(
+    'https://rpc.example.org',
+    'eth_sendRawTransaction',
+    [bytesToHex(signed.serialize())]
+  );
+});
+
+it.each([true, false])(
+  'does not switch routes if MEV changes during signing (initially %s)',
+  async (mev) => {
+    const { run, submit, prefer, signed } = setup(mev);
+    mockKeyrings.signTransaction.mockImplementationOnce(async () => {
+      prefer.mockReturnValue(!mev);
+      return signed;
+    });
+    expect(await run()).toMatchObject({ hashes: [], uncertain: true });
+    expect(mockKeyrings.signTransaction).toHaveBeenCalledTimes(1);
+    expect(submit).not.toHaveBeenCalled();
+    expect(mockRpc).not.toHaveBeenCalledWith(
+      expect.anything(),
+      'eth_sendRawTransaction',
+      expect.anything()
+    );
+  }
+);
+
+it('never overrides a custom RPC with a protected broadcast', async () => {
+  const { run, services, submit } = setup();
+  services.RPCService.hasCustomRPC = () => true;
+  expect(terminalSwapContext(1)).toMatchObject({ available: false, mev: true });
+  await expect(run()).rejects.toThrow();
+  expect(mockKeyrings.signTransaction).not.toHaveBeenCalled();
+  expect(submit).not.toHaveBeenCalled();
+  expect(mockRpc).not.toHaveBeenCalled();
+});

@@ -49,6 +49,8 @@ export interface InternalSendTransactionRequest {
   readonly account: Account;
   readonly chainId: number;
   readonly tx: unknown;
+  /** Background-only network pinned by submitSwap for the validated batch. */
+  readonly swapNetwork?: TxNetwork;
   /** Default true for trusted internal modules (mirrors popup direct-sign UX). */
   readonly silent?: boolean;
 }
@@ -79,6 +81,7 @@ interface InternalBridgeDependencies {
     rawTx: unknown;
     hash: string;
     origin: string;
+    pushType?: 'mev';
   }): void;
 }
 
@@ -109,6 +112,7 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
     input: TerminalSigningInput;
     silent: boolean;
     tx?: ReturnType<typeof parseTerminalTx>;
+    swapNetwork?: TxNetwork;
     typedDataJson?: string;
     rawMessage?: string;
   }): Promise<string> {
@@ -119,6 +123,7 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
       input,
       silent,
       tx,
+      swapNetwork,
       typedDataJson,
     } = params;
     if (!deps.isUnlocked()) throw new Error('Wallet locked');
@@ -236,7 +241,9 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
               ...binding,
               signingKind: 'eth_sendTransaction',
               ...tx,
-              resolveNetwork: deps.resolveNetwork ?? resolveTerminalTxNetwork,
+              resolveNetwork: swapNetwork
+                ? () => swapNetwork
+                : deps.resolveNetwork ?? resolveTerminalTxNetwork,
             },
             keyringService,
             createHardwareKeyringExecutor
@@ -324,6 +331,7 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
               rawTx: settled.submittedRawTx,
               hash: settled.result,
               origin: moduleOrigin,
+              ...(swapNetwork?.nativeSubmit && { pushType: 'mev' }),
             });
           } else if (input.signingKind === 'personal_sign') {
             deps.recordTextHistory?.({
@@ -453,8 +461,11 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
     account,
     chainId,
     tx: rawTx,
+    swapNetwork,
     silent = true,
   }: InternalSendTransactionRequest): Promise<string> {
+    if ((moduleOrigin === 'rabby://terminal/trade') !== !!swapNetwork)
+      throw new Error('Invalid swap network binding');
     const accountRef = account.address.toLowerCase();
     const parsed = parseTerminalTx(rawTx, chainId);
     if (parsed.from !== accountRef) {
@@ -470,6 +481,7 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
       chainId,
       silent: allowInline,
       tx: parsed,
+      swapNetwork,
       input: {
         origin: moduleOrigin,
         scope: 'internal',
@@ -515,7 +527,7 @@ export const internalSigningBridge = createInternalSigningBridge({
       });
     }
   },
-  recordTxHistory({ rawTx, hash }) {
+  recordTxHistory({ rawTx, hash, pushType }) {
     if (typeof transactionHistoryService?.addTx === 'function') {
       transactionHistoryService.addTx({
         tx: {
@@ -524,6 +536,7 @@ export const internalSigningBridge = createInternalSigningBridge({
           isCompleted: false,
           hash,
           failed: false,
+          ...(pushType && { pushType }),
         },
         explain: undefined as any,
         actionData: undefined as any,

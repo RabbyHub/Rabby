@@ -41,6 +41,7 @@ const submission = {
   accountType: 'HD Key Tree',
   address: from,
   revision: '1',
+  mev: false,
   expires: Date.now() + 10000,
   dexId: DEX_ENUM.WRAPTOKEN,
   pay: 'eth',
@@ -77,6 +78,7 @@ describe('Terminal Swap binary policy (dry run)', () => {
   it('binds the exact sequence and amounts before any approval', () => {
     expect(validateSwap(submission, 0n).txs).toHaveLength(1);
     for (const patch of [
+      { mev: undefined },
       { txs: [] },
       { amount: '2' },
       { output: '2' },

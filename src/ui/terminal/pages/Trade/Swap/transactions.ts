@@ -67,6 +67,8 @@ export function swapPlan(form: SwapForm, quotes: SwapQuotes) {
     !amount ||
     !quote ||
     !estimate?.isSdkPass ||
+    !Number.isSafeInteger(estimate.gasPrice) ||
+    estimate.gasPrice <= 0 ||
     form.insufficient ||
     !quotes.valid
   )
@@ -100,8 +102,9 @@ export function swapPlan(form: SwapForm, quotes: SwapQuotes) {
       spender,
       pay_token_id: pay.id,
       unlimited: false,
+      // Pin this round's normal price for every approval and the swap in MiniSign.
+      gasPrice: estimate.gasPrice,
       shouldTwoStepApprove,
-      swapPreferMEVGuarded: false,
       // buildDexSwap only caches history if postSwapParams is also present.
       addHistoryData: {
         address,

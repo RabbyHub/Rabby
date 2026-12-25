@@ -31,6 +31,10 @@ import {
 } from 'background/service';
 import { Session } from 'background/service/session';
 import { Tx, TxPushType } from 'background/service/openapi';
+import {
+  submitSignedTx,
+  SignedTxSubmission,
+} from 'background/utils/submitSignedTx';
 import RpcCache from 'background/utils/rpcCache';
 import Wallet from '../wallet';
 import {
@@ -1201,7 +1205,7 @@ class ProviderController extends BaseController {
                   v: convertToHex(signedTx.v),
                 }) as any)
               : undefined;
-            const params: Parameters<typeof openapiService.submitTxV2>[0] = {
+            const params: SignedTxSubmission = {
               context: {
                 tx: (tempoSubmitTx || {
                   ...approvalRes,
@@ -1213,15 +1217,13 @@ class ProviderController extends BaseController {
                 origin,
                 log_id: logId,
               },
-              backend_push_require: {
-                gas_type: isGasAccount
-                  ? 'gas_account'
-                  : isGasLess
-                  ? 'gasless'
-                  : null,
-              },
+              gasType: isGasAccount
+                ? 'gas_account'
+                : isGasLess
+                ? 'gasless'
+                : null,
               sig,
-              mev_share_model: pushType === 'mev' ? 'rabby' : '',
+              pushType,
             };
 
             const adoptBE7702Params = () => {
@@ -1278,7 +1280,7 @@ class ProviderController extends BaseController {
                   return_tx_id: fePushedHash!,
                 };
 
-                openapiService.submitTxV2(params).catch((error) => {
+                submitSignedTx(openapiService, params).catch((error) => {
                   console.log('ignore BE error', error);
                 });
               } catch (fePushError) {
@@ -1303,7 +1305,7 @@ class ProviderController extends BaseController {
                 assertSigningActive();
                 adoptBE7702Params();
                 try {
-                  const res = await openapiService.submitTxV2(params);
+                  const res = await submitSignedTx(openapiService, params);
                   hash = res.tx_id;
                 } catch (bePushError) {
                   // both pushes failed: surface the RPC error, it's closer to the node
@@ -1315,7 +1317,7 @@ class ProviderController extends BaseController {
               }
             } else {
               adoptBE7702Params();
-              const res = await openapiService.submitTxV2(params);
+              const res = await submitSignedTx(openapiService, params);
               if (res.access_token) {
                 void handleGasAccountLoginSuccess(
                   res.access_token,

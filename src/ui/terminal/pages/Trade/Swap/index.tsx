@@ -277,7 +277,7 @@ function SwapPage({
           />
         ) : showRoutes ? (
           <QuoteList
-            key={quotes.quoteKey}
+            confirming={execution.phase === 'confirming'}
             form={form}
             quotes={quotes}
             choose={() => setPanel('sources')}

@@ -4837,7 +4837,6 @@
         "same": "Misma paridad",
         "different": "Distinta paridad",
         "verified": "Verificado",
-        "mevUsePopup": "Protección MEV activa. Intercambia en la ventana emergente de la extensión.",
         "noRpc": "RPC directo no disponible",
         "label": "Herramientas de trading",
         "swap": "Intercambio",

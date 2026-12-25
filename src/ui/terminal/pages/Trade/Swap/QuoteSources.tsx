@@ -1,7 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { DEX } from '@/constant';
-import { Skeleton } from './Skeleton';
 import type { useSwapSources } from './useSwapSources';
 
 export function QuoteSources({
@@ -10,23 +9,11 @@ export function QuoteSources({
   sources: ReturnType<typeof useSwapSources>;
 }) {
   const { t } = useTranslation();
-  if (sources.query.isPending)
+  if (!sources.enabled.length && !sources.disabled.length)
     return (
-      <div aria-busy="true" className="flex flex-col gap-2">
-        {Array.from({ length: 3 }, (_, i) => (
-          <Skeleton key={i} className="h-[50px] w-full" />
-        ))}
-      </div>
-    );
-  if (sources.query.isError)
-    return (
-      <button
-        type="button"
-        className="text-term-brand-default hover:underline"
-        onClick={() => sources.query.refetch()}
-      >
-        {t('global.tryAgain')}
-      </button>
+      <p role="status" className="m-0">
+        {t('page.swap.not-supported')}
+      </p>
     );
   return (
     <>

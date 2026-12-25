@@ -115,6 +115,68 @@ it('distinguishes fallback slippage, range errors and server validation', async 
   expect(latest.valid).toBe(false);
 });
 
+it('only enables execution after the current round finishes, including after timed refresh', async () => {
+  const partial = {
+    name: '1inch',
+    data: { toTokenAmount: '2000000' },
+    preExecResult: { isSdkPass: true },
+  };
+  let finish!: () => void;
+  mockQuotes
+    .mockImplementationOnce(({ setQuote }) => {
+      setQuote(partial);
+      return new Promise((resolve) => {
+        finish = () => resolve([partial]);
+      });
+    })
+    .mockImplementationOnce(() => new Promise(() => {}));
+  await show('alice');
+  expect(latest.output).toBe('2');
+  expect(latest.selected).toBeUndefined();
+  await act(async () => finish());
+  await act(async () => {
+    jest.advanceTimersByTime(5);
+  });
+  expect(latest.selected?.name).toBe('1inch');
+  await act(async () => {
+    jest.advanceTimersByTime(20000);
+  });
+  expect(latest.loading).toBe(true);
+  expect(latest.selected).toBeUndefined();
+  expect(latest.rows[0].stale).toBe(true);
+});
+
+it('keeps display values, not executable quotes, during refresh and clears them on input change', async () => {
+  const quote = {
+    name: '1inch',
+    data: { toTokenAmount: '1000000' },
+    preExecResult: { isSdkPass: true },
+  };
+  mockQuotes
+    .mockResolvedValueOnce([quote])
+    .mockImplementationOnce(() => new Promise(() => {}));
+  await show('alice');
+  expect(latest.selected?.name).toBe('1inch');
+  act(() => latest.refresh());
+  await act(async () => {
+    jest.advanceTimersByTime(5);
+  });
+  expect(latest.loading).toBe(true);
+  expect(latest.selected).toBeUndefined();
+  expect(latest.output).toBe('1');
+  expect(latest.rows[0]).toMatchObject({
+    name: '1inch',
+    output: '1',
+    stale: true,
+  });
+  expect(latest.rows[0]).not.toHaveProperty('data');
+  mockQuotes.mockImplementation(() => new Promise(() => {}));
+  await show('bob');
+  expect(latest.loading).toBe(true);
+  expect(latest.output).toBe('');
+  expect(latest.rows).toEqual([]);
+});
+
 it('drops late quotes across addresses and does not request disabled sources', async () => {
   let finish!: (quotes: TDexQuoteData[]) => void;
   const quote = (name: string) =>
@@ -138,6 +200,7 @@ it('drops late quotes across addresses and does not request disabled sources', a
     userAddress: 'bob',
     slippage: '0.5',
     dexIds: ['1inch'],
+    gasSelection: { lastTimeSelect: 'gasLevel', gasLevel: 'normal' },
   });
   await act(async () => {
     finish([quote('old')]);

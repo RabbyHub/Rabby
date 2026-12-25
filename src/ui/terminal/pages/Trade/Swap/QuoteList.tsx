@@ -1,13 +1,11 @@
 import React from 'react';
-import { usePrevious } from 'ahooks';
-import BigNumber from 'bignumber.js';
 import { useTranslation } from 'react-i18next';
 import { DEX_WITH_WRAP } from '@/constant';
 import { ReactComponent as GasIcon } from 'ui/assets/swap/gas-cc.svg';
 import { ReactComponent as RefreshIcon } from 'ui/assets/swap/quote-refresh-cc.svg';
 import { formatUsdValue } from '@/ui/utils/number';
 import { getTokenSymbol } from '@/ui/utils/token';
-import { formatSwapAmount, outputAmount } from './quotes';
+import { formatSwapAmount } from './quotes';
 import type { SwapForm } from './useSwapForm';
 import type { SwapQuotes } from './useSwapQuotes';
 import { Skeleton } from './Skeleton';
@@ -15,51 +13,25 @@ import { Skeleton } from './Skeleton';
 export function QuoteList({
   form,
   quotes,
+  confirming,
   choose,
   sources,
 }: {
   form: SwapForm;
   quotes: SwapQuotes;
+  confirming: boolean;
   choose: () => void;
   sources: string[];
 }) {
   const { t } = useTranslation();
   const { receive } = form;
-  const price = receive?.price || 0;
-  const current = quotes.routes.map((quote) => {
-    const output = receive ? outputAmount(quote, receive) : '';
-    const gas = new BigNumber(quote.preExecResult?.gasUsdValue || 0);
-    const gasUsd = gas.isFinite() && gas.gt(0) ? gas : undefined;
-    const netUsd =
-      gasUsd && price > 0
-        ? new BigNumber(output).times(price).minus(gasUsd)
-        : undefined;
-    const error = !quote.preExecResult
-      ? 'page.swap.fail-to-simulate-transaction'
-      : !quote.preExecResult.isSdkPass
-      ? 'page.swap.security-verification-failed'
-      : undefined;
-    return {
-      name: quote.name,
-      output,
-      gasUsd,
-      netUsd: netUsd?.isFinite() ? netUsd : undefined,
-      error,
-    };
-  });
-  // The parent keys this list by quote inputs. Keep only display values, never a signing request.
-  const previous = usePrevious(quotes.loading ? undefined : current);
-  const rows = new Map(
-    (quotes.loading ? previous : [])?.map((row) => [row.name, row])
-  );
-  for (const row of current) rows.set(row.name, row);
-  const offers = Array.from(rows.values()).filter((row) => !row.error);
-  const failed = current.filter((row) => row.error);
-  const best = quotes.loading ? undefined : current.find((row) => !row.error);
-  const refreshing = quotes.loading || quotes.checking;
+  const { rows, loading: refreshing } = quotes;
+  const offers = rows.filter((row) => !row.error);
+  const failed = rows.filter((row) => !row.stale && row.error);
+  const best = refreshing ? undefined : offers[0];
   const empty = !refreshing && !offers.length;
   const placeholders = quotes.loading
-    ? (quotes.wrap ? 1 : sources.length) - rows.size
+    ? (quotes.wrap ? 1 : sources.length) - rows.length
     : 0;
   if (!receive) return null;
   return (
@@ -80,7 +52,7 @@ export function QuoteList({
         <button
           type="button"
           aria-label={t('global.refresh')}
-          disabled={refreshing || !!quotes.frozen}
+          disabled={refreshing || confirming}
           onClick={quotes.refresh}
           className="grid size-24 place-items-center text-term-brand-default disabled:opacity-60"
         >
@@ -98,7 +70,7 @@ export function QuoteList({
       >
         {offers.map((row) => {
           const { name, output, gasUsd, netUsd } = row;
-          const waiting = !current.includes(row);
+          const waiting = row.stale;
           const dex = DEX_WITH_WRAP[name as keyof typeof DEX_WITH_WRAP];
           const diff =
             !waiting && best?.netUsd && netUsd && !best.netUsd.isZero()
@@ -108,9 +80,9 @@ export function QuoteList({
             <button
               type="button"
               key={name}
-              disabled={waiting || !!quotes.frozen}
+              disabled={waiting || confirming}
               aria-busy={waiting}
-              aria-pressed={quotes.selected?.name === name}
+              aria-pressed={quotes.displayName === name}
               onClick={() => quotes.select(name)}
               className="flex shrink-0 flex-col gap-12 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-16 py-[15px] text-left hover:bg-term-card-bg-small focus-visible:-outline-offset-2 aria-pressed:border-term-brand-disable aria-pressed:bg-term-brand-1"
             >

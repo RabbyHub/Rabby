@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { usePrevious } from 'ahooks';
 import { useQuery } from '@tanstack/react-query';
 import BigNumber from 'bignumber.js';
 import type { DEX_ENUM } from '@rabby-wallet/rabby-swap';
@@ -14,22 +15,11 @@ import {
   TDexQuoteData,
   useQuoteMethods,
 } from '@/ui/views/Swap/hooks/quote';
-import { outputAmount, priceImpact } from './quotes';
-import type { TerminalSwap } from '@/background/service/terminalSigning/swap';
+import { outputAmount, priceImpact, quoteRow, SWAP_GAS } from './quotes';
 import type { SwapForm } from './useSwapForm';
 
 export function useSwapQuotes(form: SwapForm, dexIds: DEX_ENUM[]) {
-  const {
-    address,
-    chain,
-    pay,
-    receive,
-    amount,
-    insufficient,
-    slippage,
-    gas,
-    savingGas,
-  } = form;
+  const { address, chain, pay, receive, amount, insufficient, slippage } = form;
   const { getAllQuotes } = useQuoteMethods();
   const [manual, setManual] = useState<{ pair: string; id: string }>();
   const [round, setRound] = useState(0);
@@ -37,7 +27,6 @@ export function useSwapQuotes(form: SwapForm, dexIds: DEX_ENUM[]) {
     key: string;
     list: TDexQuoteData[];
   }>();
-  const [frozen, setFrozen] = useState<TerminalSwap>();
   const wrap = !!(
     pay &&
     receive &&
@@ -64,13 +53,13 @@ export function useSwapQuotes(form: SwapForm, dexIds: DEX_ENUM[]) {
   const pair = `${chain.id}:${pay?.id}:${receive?.id}`;
   const scope = { address, chainId: chain.serverId };
   const request = JSON.stringify([
+    address,
     pair,
     amount,
     dexIds,
     slippage,
     feeRate,
     insufficient,
-    gas,
     fallback,
     pay?.decimals,
     receive?.decimals,
@@ -82,7 +71,6 @@ export function useSwapQuotes(form: SwapForm, dexIds: DEX_ENUM[]) {
     amount &&
     pay &&
     receive &&
-    !savingGas &&
     (wrap || (valid && dexIds.length))
   );
   const ready = enabled && request === debounced;
@@ -138,14 +126,14 @@ export function useSwapQuotes(form: SwapForm, dexIds: DEX_ENUM[]) {
           slippage: tolerance,
           fee: feeRate,
           dexIds,
+          gasSelection: SWAP_GAS,
           inSufficient: insufficient,
         }
       : undefined;
-  const key = JSON.stringify([params, gas, round]);
+  const key = JSON.stringify([params, round]);
   const query = useQuery({
     queryKey: createQueryKey('terminalSwapQuotes', scope, {
       params,
-      gas,
       round,
     }),
     enabled: ready && !suggestion.isFetching,
@@ -157,7 +145,6 @@ export function useSwapQuotes(form: SwapForm, dexIds: DEX_ENUM[]) {
         ...params,
         setQuote(quote) {
           if (!signal.aborted && quote.data) {
-            const key = JSON.stringify([params, gas, round]);
             setPartial((prev) => ({
               key,
               list: [...(prev?.key === key ? prev.list : []), quote],
@@ -168,8 +155,14 @@ export function useSwapQuotes(form: SwapForm, dexIds: DEX_ENUM[]) {
       return Array.isArray(result) ? result : [result];
     },
   });
+  const checking = !wrap && check.isFetching;
   const loading =
-    enabled && (!ready || query.isPending || suggestion.isFetching);
+    enabled &&
+    (!ready ||
+      query.isPending ||
+      query.isFetching ||
+      suggestion.isFetching ||
+      checking);
   const raw =
     query.data ??
     (query.isFetching && partial?.key === key ? partial.list : []);
@@ -195,11 +188,30 @@ export function useSwapQuotes(form: SwapForm, dexIds: DEX_ENUM[]) {
           )
           .sort((a, b) => score(b).comparedTo(score(a)) || 0)
       : [];
-  const verified = routes.filter((quote) => quote.preExecResult?.isSdkPass);
-  const selected =
-    verified.find((q) => manual?.pair === pair && q.name === manual.id) ??
-    verified[0];
-  const output = selected && receive ? outputAmount(selected, receive) : '';
+  const quoteKey = `${request}:${tolerance}`;
+  const current = routes.map((quote) => quoteRow(quote, receive!));
+  const previous = usePrevious(
+    loading ? undefined : { quoteKey, rows: current }
+  );
+  const retained =
+    loading && previous?.quoteKey === quoteKey ? previous.rows : [];
+  const merged = new Map(
+    retained.map((row) => [row.name, { ...row, stale: true }])
+  );
+  for (const row of current) merged.set(row.name, row);
+  const rows = Array.from(merged.values());
+  const preferred = manual?.pair === pair ? manual.id : undefined;
+  const display =
+    rows.find((row) => !row.error && row.name === preferred) ??
+    rows.find((row) => !row.error);
+  // Only a completed round can supply a transaction, never a retained or partial row.
+  const selected = loading
+    ? undefined
+    : routes.find(
+        (quote) =>
+          quote.name === display?.name && quote.preExecResult?.isSdkPass
+      );
+  const output = display?.output ?? '';
   const impact = priceImpact(
     amount || '',
     pay?.price || 0,
@@ -210,7 +222,6 @@ export function useSwapQuotes(form: SwapForm, dexIds: DEX_ENUM[]) {
   const { refetch: updateSuggestion } = suggestion;
   const { refetch: validateTolerance } = check;
   const refresh = useCallback(() => {
-    setFrozen(undefined);
     if (!wrap) {
       updateSuggestion();
       validateTolerance();
@@ -224,8 +235,9 @@ export function useSwapQuotes(form: SwapForm, dexIds: DEX_ENUM[]) {
     return () => clearTimeout(timer);
   }, [ready, loading, query.dataUpdatedAt, query.errorUpdatedAt, refresh]);
   return {
-    quoteKey: `${request}:${tolerance}`,
-    routes,
+    quoteKey,
+    rows,
+    displayName: display?.name,
     selected,
     output,
     impact,
@@ -233,20 +245,16 @@ export function useSwapQuotes(form: SwapForm, dexIds: DEX_ENUM[]) {
     loading,
     expires,
     refresh,
-    frozen: frozen?.expires === expires && !loading ? frozen : undefined,
     wrap,
     recommended:
       ready && suggestion.isSuccess && hasSuggestion ? recommended : undefined,
     tolerance,
     slippageError,
     valid: wrap || (valid && !check.isError && !!check.data?.is_valid),
-    checking: !wrap && check.isFetching,
+    checking,
     select(id: string) {
-      setFrozen(undefined);
       setManual({ pair, id });
     },
-    freeze: (request: TerminalSwap) => setFrozen(request),
-    cancel: () => setFrozen(undefined),
   };
 }
 export type SwapQuotes = ReturnType<typeof useSwapQuotes>;

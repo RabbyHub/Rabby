@@ -413,7 +413,6 @@ export function History({
     year: 'numeric',
   });
   const groups = groupBy(items, (item) => date.format(item.createAt));
-  const approvals = (progress?.hashes ?? []).filter((h) => h !== hash);
   return (
     <div className="flex flex-col gap-12">
       {progress && (
@@ -426,11 +425,6 @@ export function History({
           {progress.status === 'uncertain' &&
             t('page.terminal.security.signaturesPage.status.uncertain')}
           {progress.status === 'failed' && t('global.failed')}
-          {approvals.map((h) => (
-            <span key={h}>
-              {t('page.swap.approve')}: {h}
-            </span>
-          ))}
           {hash && !indexed && (
             <span>
               {t(

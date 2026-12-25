@@ -4834,7 +4834,6 @@
         "same": "동일한 페깅 대상",
         "different": "다른 페깅 대상",
         "verified": "검증됨",
-        "mevUsePopup": "MEV 보호가 켜져 있습니다. 확장 프로그램 팝업에서 스왑하세요.",
         "noRpc": "직접 RPC 연결 불가",
         "label": "거래 도구",
         "swap": "스왑",

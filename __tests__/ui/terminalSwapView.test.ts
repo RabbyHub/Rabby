@@ -1,5 +1,6 @@
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
+import { quoteRow as mockQuoteRow } from '@/ui/terminal/pages/Trade/Swap/quotes';
 import Swap from '@/ui/terminal/pages/Trade/Swap';
 
 const mockChain = { id: 1, enum: 'ETH', serverId: 'eth', name: 'Ethereum' };
@@ -33,9 +34,11 @@ const mockQuotes = {
   feeRate: '0.25',
   valid: true,
   loading: false,
+  stale: false,
   wrap: false,
 };
-const mockSources = { enabled: ['dex'], disabled: [], query: {} };
+const mockSourceQuery = jest.fn();
+const mockQuoteRequest = jest.fn();
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, opts?: { usd: string }) => opts?.usd || key,
@@ -44,7 +47,11 @@ jest.mock('react-i18next', () => ({
 jest.mock('@/constant', () => ({
   SWAP_SUPPORT_CHAINS: ['ETH'],
   DEX_WITH_WRAP: { dex: { name: 'Dex' } },
-  DEX: { dex: { name: 'Dex' } },
+  DEX: {
+    dex: { name: 'Dex', chains: ['ETH'] },
+    other: { name: 'Other', chains: ['ETH'] },
+    bsc: { name: 'BSC only', chains: ['BSC'] },
+  },
 }));
 jest.mock('@/ui/state/walletStatus', () => ({
   useWalletStatusStore: () => true,
@@ -77,10 +84,25 @@ jest.mock('@/ui/terminal/pages/Trade/Swap/useSwapForm', () => ({
   useSwapForm: () => mockForm,
 }));
 jest.mock('@/ui/terminal/pages/Trade/Swap/useSwapQuotes', () => ({
-  useSwapQuotes: () => mockQuotes,
+  useSwapQuotes: (_form: unknown, ids: string[]) => {
+    mockQuoteRequest(ids);
+    return {
+      ...mockQuotes,
+      rows: mockQuotes.routes.map((q) => ({
+        ...mockQuoteRow(
+          q as Parameters<typeof mockQuoteRow>[0],
+          mockForm.receive as Parameters<typeof mockQuoteRow>[1]
+        ),
+        stale: mockQuotes.stale,
+      })),
+    };
+  },
 }));
-jest.mock('@/ui/terminal/pages/Trade/Swap/useSwapSources', () => ({
-  useSwapSources: () => mockSources,
+jest.mock('@tanstack/react-query', () => ({
+  useQuery: () => mockSourceQuery(),
+}));
+jest.mock('@/ui/query/openapiQuery', () => ({
+  openapiQueryOptions: () => ({}),
 }));
 jest.mock('@/ui/terminal/pages/Trade/Swap/useSwapExecution', () => ({
   useSwapExecution: () => ({}),
@@ -108,19 +130,52 @@ const previous = (globalThis as any).IS_REACT_ACT_ENVIRONMENT;
 beforeEach(() => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   root = createRoot(el);
-  mockSources.enabled = ['dex'];
+  mockSourceQuery.mockReturnValue({ data: { dex_list: ['dex'] } });
   Object.assign(mockQuotes, {
     quoteKey: 'initial',
     tolerance: '0.5',
     slippageError: undefined,
     routes: [route('0.25')],
+    stale: false,
     loading: false,
     wrap: false,
   });
 });
 afterEach(() => {
   act(() => root.unmount());
+  localStorage.removeItem('rabby:terminal:swap:disabledDexIds');
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = previous;
+});
+
+it.each(['isPending', 'isError'])(
+  'uses local sources while the DEX list %s, then respects the server list',
+  async (state) => {
+    localStorage.setItem('rabby:terminal:swap:disabledDexIds', '["other"]');
+    mockSourceQuery.mockReturnValue({ [state]: true });
+    await render();
+    expect(mockQuoteRequest).toHaveBeenLastCalledWith(['dex']);
+    click('page.terminal.trade.choose');
+    expect(el.querySelector('[title="Dex"]')).not.toBeNull();
+    expect(
+      el
+        .querySelector('[title="Other"]')
+        ?.closest('button')
+        ?.getAttribute('aria-pressed')
+    ).toBe('false');
+    expect(el.textContent).not.toContain('BSC only');
+    mockSourceQuery.mockReturnValue({ data: { dex_list: ['other'] } });
+    await render();
+    expect(mockQuoteRequest).toHaveBeenLastCalledWith([]);
+    expect(el.querySelector('[title="Dex"]')).toBeNull();
+    expect(el.querySelector('[title="Other"]')).not.toBeNull();
+  }
+);
+
+it('does not override an explicitly empty server list with local sources', async () => {
+  mockSourceQuery.mockReturnValue({ data: { dex_list: [] } });
+  await render();
+  expect(mockQuoteRequest).toHaveBeenLastCalledWith([]);
+  expect(el.textContent).toContain('page.swap.not-supported');
 });
 
 it('limits the network dialog to supported swap chains', async () => {
@@ -175,7 +230,7 @@ it('distinguishes simulation failures from unverified quotes and offers neither'
 it('shows wrap even with all exchanges off and omits Best without a gas estimate', async () => {
   mockQuotes.routes = [route('0')];
   mockQuotes.wrap = true;
-  mockSources.enabled = [];
+  mockSourceQuery.mockReturnValue({ data: { dex_list: [] } });
   await render();
   expect(el.textContent).toContain('10 USD');
   expect(el.textContent).not.toContain('page.swap.best');
@@ -186,12 +241,12 @@ it('retains only disabled display rows during refresh of the same quote', async 
   expect(el.textContent).toContain('$9.75');
   expect(el.textContent).toContain('page.swap.best');
   mockQuotes.loading = true;
-  mockQuotes.routes = [];
+  mockQuotes.stale = true;
   await render();
   expect(
     el.querySelector('button[aria-pressed]:disabled')?.textContent
   ).toContain('10 USD');
-  mockQuotes.quoteKey = 'new amount';
+  mockQuotes.routes = [];
   await render();
   expect(el.textContent).not.toContain('10 USD');
   mockQuotes.loading = false;

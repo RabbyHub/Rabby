@@ -30,9 +30,8 @@ export function useSwapSources(chain: CHAINS_ENUM) {
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
   }, []);
-  const ids = swapSources(query.data?.dex_list ?? [], DEX, chain);
+  const ids = swapSources(query.data?.dex_list ?? Object.keys(DEX), DEX, chain);
   return {
-    query,
     enabled: ids.filter((id) => !disabled.includes(id)),
     disabled: ids.filter((id) => disabled.includes(id)),
     toggle(id: keyof typeof DEX) {

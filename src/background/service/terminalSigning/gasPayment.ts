@@ -3,6 +3,7 @@ import type { TypedTransaction } from '@ethereumjs/tx';
 import type { Tx, TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { nanoid } from 'nanoid';
 import type openapi from '../openapi';
+import { submitSignedTx } from '../../utils/submitSignedTx';
 import type { TerminalGasQuote, TerminalDecideOptions } from './types';
 
 type Api = Pick<
@@ -37,6 +38,44 @@ export function toTerminalTx(tx: TypedTransaction, from: string) {
           maxPriorityFeePerGas: hex(tx.maxPriorityFeePerGas),
         }),
   };
+}
+
+// Only called after the executor has verified the sender and exact signed bytes.
+export async function submitTerminalTx(
+  api: Pick<Api, 'submitTxV2'>,
+  signed: TypedTransaction,
+  {
+    from,
+    origin,
+    gasType,
+    pushType,
+    logId = '',
+    sig,
+  }: {
+    from: string;
+    origin: string;
+    gasType: 'gas_account' | 'gasless' | null;
+    pushType: 'default' | 'mev';
+    logId?: string;
+    sig?: string;
+  }
+) {
+  const result = await submitSignedTx(api, {
+    context: {
+      origin,
+      log_id: logId,
+      tx: {
+        ...toTerminalTx(signed, from),
+        r: hex(signed.r!),
+        s: hex(signed.s!),
+        v: hex(signed.v!),
+      },
+    },
+    gasType,
+    ...(sig ? { sig } : {}),
+    pushType,
+  });
+  return result.err ? undefined : result.tx_id;
 }
 
 // Quotes belong to one external handoff. Login credentials stay in the background.
@@ -142,34 +181,15 @@ export function createGasPayment(
       logId: pre?.trace_id || '',
     };
   }
-  // Only called after the executor has verified the sender and exact signed bytes.
-  async function submit(
-    signed: TypedTransaction,
-    gasType: 'gas_account' | 'gasless' | null,
-    logId: string,
-    sig?: string
-  ) {
-    const result = await api.submitTxV2({
-      context: {
-        origin,
-        log_id: logId,
-        tx: {
-          ...toTerminalTx(signed, from),
-          r: hex(signed.r!),
-          s: hex(signed.s!),
-          v: hex(signed.v!),
-        },
-      },
-      backend_push_require: { gas_type: gasType },
-      ...(sig ? { sig } : {}),
-      mev_share_model: '',
-    });
-    return result.err ? undefined : result.tx_id;
-  }
   return {
     async submitNative(signed: TypedTransaction) {
       if (!supported()) throw new Error('Network changed');
-      return submit(signed, null, '');
+      return submitTerminalTx(api, signed, {
+        from,
+        origin,
+        gasType: null,
+        pushType: 'default',
+      });
     },
     async quote(
       tx: TypedTransaction,
@@ -228,12 +248,14 @@ export function createGasPayment(
           bytesToHex(signed.getHashedMessageToSign()) !== saved.digest
         )
           throw new Error('Gas session changed');
-        return submit(
-          signed,
-          account ? 'gas_account' : 'gasless',
-          next.logId,
-          account ? auth.sig : undefined
-        );
+        return submitTerminalTx(api, signed, {
+          from,
+          origin,
+          gasType: account ? 'gas_account' : 'gasless',
+          pushType: 'default',
+          logId: next.logId,
+          sig: account ? auth.sig : undefined,
+        });
       };
     },
   };
