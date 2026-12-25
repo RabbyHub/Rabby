@@ -731,6 +731,30 @@ describe('buildSignTx', () => {
   });
 });
 
+describe('calcGasLimit on Ink', () => {
+  test.each([
+    [20_710_296, 0, 16_777_216],
+    [21_000, 16_777_217, 21_000],
+    [21_000, 16_777_216, 16_777_216],
+  ])(
+    'caps estimate %i with dapp gas %i at %i',
+    async (gas, txGas, expected) => {
+      const result = await calcGasLimit({
+        chain: { id: 57073, enum: 'INK', serverId: 'ink' } as any,
+        tx: { gas: intToHex(txGas) } as any,
+        gas: new BigNumber(gas),
+        selectedGas: null,
+        nativeTokenBalance: '0',
+        explainTx: { gas: { gas_ratio: 1 } } as any,
+        needRatio: false,
+        wallet: {} as any,
+        preparedBlock: { gasLimit: intToHex(30_000_000) } as any,
+      });
+      expect(Number(result.gasLimit)).toBe(expected);
+    }
+  );
+});
+
 describe('calcGasLimit dapp tx.gas cap', () => {
   const run = (enumName: string, blockGasLimit: number, txGas: string) =>
     calcGasLimit({
@@ -965,4 +989,29 @@ describe('Max amount gas reserve', () => {
       '21000000000000'
     );
   });
+});
+
+describe('Ethereum transfer gas validation', () => {
+  test.each([
+    ['0xsender', '0x0', 12000, 18000, false],
+    ['0xrecipient', '0x0', 15000, 15000, false],
+    ['0xrecipient', '0x1', 204600, 21000, true],
+    ['0xrecipient', '0x1', 204600, 204600, false],
+    ['0xrecipient', '0x1', 0, 21000, true],
+    ['0xrecipient', '0x1', 21000, 21000, false],
+  ])(
+    'checks %s value %s, estimate %i and final limit %i',
+    (to, value, recommendGasLimit, gasLimit, blocked) => {
+      const errors = checkGasAndNonce(
+        createCheckParams({
+          recommendGasLimit,
+          gasLimit,
+          tx: { chainId: 1, from: '0xsender', to, value, data: '0x' },
+        }) as Parameters<typeof checkGasAndNonce>[0]
+      );
+      expect(
+        errors.some((e) => e.code === 3006 && e.level === 'forbidden')
+      ).toBe(blocked);
+    }
+  );
 });

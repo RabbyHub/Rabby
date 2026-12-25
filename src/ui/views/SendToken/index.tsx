@@ -1,3 +1,8 @@
+import {
+  isEthereumNetwork,
+  estimateMaxTransfer,
+  transferKey,
+} from '@/utils/transferGas';
 /* eslint "react-hooks/exhaustive-deps": ["error"] */
 /* eslint-enable react-hooks/exhaustive-deps */
 import React, {
@@ -452,6 +457,7 @@ const SendToken = () => {
     }));
   }, []);
   const cancelClickedMax = useCallback(() => {
+    reservedTransfer.current = undefined;
     setSendMaxInfo((prev) => ({ ...prev, clickedMax: false }));
   }, []);
 
@@ -527,11 +533,16 @@ const SendToken = () => {
   const [selectedGasLevel, setSelectedGasLevel] = useState<GasLevel | null>(
     null
   );
+  const reservedTransfer = useRef<{
+    key: string;
+    gas: string;
+    gasPrice: number;
+  }>();
   const [chainTokenGasFees, setChainTokenGasFees] = useState<{
     gasLimit: number;
     maybeL1Fee: BigNumber | null;
   }>({
-    gasLimit: MINIMUM_GAS_LIMIT,
+    gasLimit: 0,
     maybeL1Fee: null,
   });
 
@@ -731,7 +742,8 @@ const SendToken = () => {
     isGnosisReplaceContextReady &&
     !balanceError &&
     new BigNumber(form.getFieldValue('amount')).gte(0) &&
-    !isLoading;
+    !isLoading &&
+    !isEstimatingGas;
 
   const canSubmit = canSubmitBasic && risksConfirmed;
 
@@ -796,7 +808,16 @@ const SendToken = () => {
         params.to = toAddress;
         delete params.data;
 
-        params.value = `0x${sendValue.toString(16)}`;
+        params.value = '0x' + sendValue.toString(16);
+        const reserved = reservedTransfer.current;
+        if (
+          isEthereumNetwork(chain.id) &&
+          reserved &&
+          reserved.key === transferKey(params)
+        ) {
+          params.gas = reserved.gas;
+          params.gasPrice = reserved.gasPrice;
+        }
       }
 
       return params;
@@ -1052,7 +1073,7 @@ const SendToken = () => {
         serverId: currentToken.chain,
       })!;
 
-      if (isNativeToken) {
+      if (isNativeToken && !isEthereumNetwork(chain.id)) {
         // L2 has extra validation fee so we can not set gasLimit as 21000 when send native token
         const couldSpecifyIntrinsicGas = !CAN_NOT_SPECIFY_INTRINSIC_GAS_CHAINS.includes(
           chain.enum
@@ -1587,7 +1608,7 @@ const SendToken = () => {
           amount: form.getFieldValue('amount'),
         });
 
-        if (isNativeToken) {
+        if (isNativeToken && !isEthereumNetwork(chain.id)) {
           // L2 has extra validation fee so we can not set gasLimit as 21000 when send native token
           const couldSpecifyIntrinsicGas = !CAN_NOT_SPECIFY_INTRINSIC_GAS_CHAINS.includes(
             chain.enum
@@ -2000,6 +2021,9 @@ const SendToken = () => {
         currentAddress = currentAccount?.address,
       } = input || {};
 
+      // Ethereum's normal transfer is estimated with the actual signing
+      // payload. A token refresh must not write a placeholder over MAX.
+      if (isEthereumNetwork(lastestChainItem?.id)) return result;
       if (!lastestChainItem?.needEstimateGas) return doReturn(DEFAULT_GAS_USED);
 
       if (!currentAddress) return doReturn();
@@ -2365,6 +2389,16 @@ const SendToken = () => {
     isGnosisSafe,
     isNativeToken,
   ]);
+  const getMaxContext = useMemoizedFn(() =>
+    JSON.stringify([
+      chainItem?.id,
+      currentAccount?.address,
+      currentToken?.id,
+      currentToken?.raw_amount_hex_str,
+      toAddress,
+      form.getFieldValue('amount'),
+    ])
+  );
   const handleMaxInfoChanged = useCallback(
     async (
       input?: { gasLevel?: GasLevel },
@@ -2377,6 +2411,7 @@ const SendToken = () => {
       if (!currentToken) return;
 
       const { updateSliderValue = false } = options || {};
+      const context = getMaxContext();
 
       const tokenBalance = new BigNumber(
         currentToken.raw_amount_hex_str || 0
@@ -2391,7 +2426,71 @@ const SendToken = () => {
       } = input || {};
       const needReserveGasOnSendToken = !!gasLevel && gasLevel?.price > 0;
 
-      if (couldReserveGas && needReserveGasOnSendToken) {
+      if (getMaxContext() !== context) return;
+      if (couldReserveGas && chainItem && isEthereumNetwork(chainItem.id)) {
+        reservedTransfer.current = undefined;
+        setSendMaxInfo((prev) => ({
+          ...prev,
+          showGasReserved: false,
+          isEstimatingGas: true,
+        }));
+        try {
+          if (!gasLevel || !isValidAddress(toAddress)) {
+            message.error(t('page.signTx.failToFetchGasCost'));
+            return;
+          }
+          const tx = {
+            from: currentAccount.address,
+            to: toAddress,
+            gasPrice: '0x0',
+          };
+          const result = await estimateMaxTransfer({
+            balance: currentToken.raw_amount_hex_str || '0',
+            gasPrice: gasLevel.price,
+            shouldBuffer: async () => {
+              const code = await wallet.requestETHRpc<string>(
+                { method: 'eth_getCode', params: [tx.to, 'latest'] },
+                chainItem.serverId
+              );
+              return code !== '0x' && code !== '0x0';
+            },
+            estimate: (value) =>
+              wallet.requestETHRpc<string>(
+                { method: 'eth_estimateGas', params: [{ ...tx, value }] },
+                chainItem.serverId
+              ),
+          });
+          if (getMaxContext() !== context) return;
+          if (!result) {
+            message.error(t('page.signTx.failToFetchGasCost'));
+            return;
+          }
+          amount = new BigNumber(result.value)
+            .shiftedBy(-currentToken.decimals)
+            .toFixed();
+          reservedTransfer.current = {
+            key: transferKey({
+              ...tx,
+              chainId: chainItem.id,
+              value: result.value,
+            }),
+            gas: intToHex(result.gasLimit),
+            gasPrice: gasLevel.price,
+          };
+          setSelectedGasLevel(gasLevel);
+          setChainTokenGasFees((prev) => ({
+            ...prev,
+            gasLimit: result.gasLimit,
+          }));
+          setShowGasReserved(result.value !== '0x0');
+        } catch {
+          if (getMaxContext() === context)
+            message.error(t('page.signTx.failToFetchGasCost'));
+          return;
+        } finally {
+          setSendMaxInfo((prev) => ({ ...prev, isEstimatingGas: false }));
+        }
+      } else if (couldReserveGas && needReserveGasOnSendToken) {
         setShowGasReserved(true);
         setSendMaxInfo((prev) => ({ ...prev, isEstimatingGas: true }));
         try {
@@ -2457,6 +2556,10 @@ const SendToken = () => {
     [
       isLoading,
       isEstimatingGas,
+      getMaxContext,
+      t,
+      toAddress,
+      wallet,
       currentToken,
       selectedGasLevel,
       loadGasListAndResolve,
@@ -2505,6 +2608,12 @@ const SendToken = () => {
 
   const handleSlider100 = useCallback(async () => {
     if (currentToken && couldReserveGas) {
+      if (isEthereumNetwork(chainItem?.id)) {
+        await handleMaxInfoChanged({
+          gasLevel: gasList?.find((e) => e.level === 'fast'),
+        });
+        return;
+      }
       if (gasList) {
         const gasLevel = gasList.find((e) => e.level === 'fast');
         if (gasLevel) {
@@ -2527,6 +2636,7 @@ const SendToken = () => {
     }
   }, [
     currentToken,
+    chainItem?.id,
     couldReserveGas,
     updateAmountValue,
 
@@ -2990,10 +3100,10 @@ const SendToken = () => {
         );
 
   useEffect(() => {
-    if (currentToken && gasList && gasList.length > 0) {
+    if (currentToken && gasList && gasList.length > 0 && !clickedMax) {
       const result = checkIfTokenBalanceEnough(currentToken, {
         gasList,
-        gasLimit: MINIMUM_GAS_LIMIT,
+        gasLimit: chainTokenGasFees.gasLimit || MINIMUM_GAS_LIMIT,
       });
 
       if (result.isNormalEnough && result.normalLevel) {
@@ -3004,7 +3114,7 @@ const SendToken = () => {
         setSelectedGasLevel(result.customLevel);
       }
     }
-  }, [currentToken, gasList]);
+  }, [currentToken, gasList, chainTokenGasFees.gasLimit, clickedMax]);
 
   // const [gasFeeOpen, setGasFeeOpen] = useState(false);
   const pendingTxRef = useRef<{ fetchHistory: () => void }>(null);
@@ -3309,7 +3419,7 @@ const SendToken = () => {
         <SendReserveGasPopup
           selectedItem={selectedGasLevel?.level as GasLevelType}
           chain={chain}
-          limit={Math.max(chainTokenGasFees.gasLimit, MINIMUM_GAS_LIMIT)}
+          limit={chainTokenGasFees.gasLimit || MINIMUM_GAS_LIMIT}
           onGasChange={(gasLevel) => {
             handleGasLevelChanged(gasLevel);
           }}
