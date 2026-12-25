@@ -10,10 +10,9 @@ import {
   ParsedTransactionActionData,
 } from '@rabby-wallet/rabby-action';
 import { ellipsisTokenSymbol, getTokenSymbol } from 'ui/utils/token';
-import { ellipsisOverflowedText, useHover } from '@/ui/utils';
+import { ellipsisOverflowedText } from '@/ui/utils';
 import { getCustomTxParamsData } from 'ui/utils/transaction';
 import { formatAmount, formatUsdValue } from '@/ui/utils/number';
-import { useRabbyDispatch } from '@/ui/store';
 import { Popup } from 'ui/component';
 import { Table, Col, Row } from './components/Table';
 import * as Values from './components/Values';
@@ -179,11 +178,10 @@ const TokenApprove = ({
   chain: Chain;
   raw: Record<string, string | number>;
   engineResults: Result[];
-  onChange(tx: Record<string, any>): void;
+  onChange?(tx: Record<string, any>): void;
 }) => {
   const actionData = data!;
   const [editApproveModalVisible, setEditApproveModalVisible] = useState(false);
-  const dispatch = useRabbyDispatch();
   const { t } = useTranslation();
   const isTestnet = chain.isTestnet;
 
@@ -206,13 +204,11 @@ const TokenApprove = ({
       .toFixed();
   }, [actionData]);
 
-  const handleClickTokenBalance = () => {
-    if (new BigNumber(approveAmount).gt(tokenBalance)) {
-      handleApproveAmountChange(tokenBalance);
-    }
-  };
+  const canUseBalance =
+    !!onChange && new BigNumber(approveAmount).gt(tokenBalance);
 
   const handleApproveAmountChange = (value: string) => {
+    if (!onChange) return;
     const result = new BigNumber(value).isGreaterThan(Number.MAX_SAFE_INTEGER)
       ? String(Number.MAX_SAFE_INTEGER)
       : value;
@@ -225,8 +221,6 @@ const TokenApprove = ({
     });
   };
 
-  const [isHoverEdit, editHoverProps] = useHover();
-
   return (
     <div className={styles.wrapper}>
       <Table>
@@ -238,7 +232,9 @@ const TokenApprove = ({
             <TokenAmountItem
               amount={approveAmount}
               logoUrl={actionData.token.logo_url}
-              onEdit={() => setEditApproveModalVisible(true)}
+              onEdit={
+                onChange ? () => setEditApproveModalVisible(true) : undefined
+              }
               balance={tokenBalance}
             />
           </Row>
@@ -250,11 +246,14 @@ const TokenApprove = ({
             <SubRow>
               <span
                 className={clsx(
-                  new BigNumber(approveAmount).gt(tokenBalance)
-                    ? 'underline cursor-pointer text-r-blue-default font-medium'
-                    : ''
+                  canUseBalance &&
+                    'underline cursor-pointer text-r-blue-default font-medium'
                 )}
-                onClick={handleClickTokenBalance}
+                onClick={
+                  canUseBalance
+                    ? () => handleApproveAmountChange(tokenBalance)
+                    : undefined
+                }
               >
                 {formatAmount(tokenBalance)}{' '}
                 {ellipsisTokenSymbol(getTokenSymbol(actionData.token))}
@@ -359,30 +358,32 @@ const TokenApprove = ({
           </SubTable>
         )}
       </Table>
-      <Popup
-        open={editApproveModalVisible}
-        className="edit-approve-amount-modal"
-        size={262}
-        title={t('page.signTx.tokenApprove.amountPopupTitle')}
-        onCancel={() => setEditApproveModalVisible(false)}
-        destroyOnHidden
-        isSupportDarkMode
-        isNew
-        styles={{
-          body: {
-            padding: '0 20px',
-          },
-        }}
-      >
-        <ApproveAmountModal
-          balance={tokenBalance}
-          amount={approveAmount}
-          token={actionData.token}
-          onChange={handleApproveAmountChange}
-          visible={editApproveModalVisible}
+      {onChange && (
+        <Popup
+          open={editApproveModalVisible}
+          className="edit-approve-amount-modal"
+          size={262}
+          title={t('page.signTx.tokenApprove.amountPopupTitle')}
           onCancel={() => setEditApproveModalVisible(false)}
-        />
-      </Popup>
+          destroyOnHidden
+          isSupportDarkMode
+          isNew
+          styles={{
+            body: {
+              padding: '0 20px',
+            },
+          }}
+        >
+          <ApproveAmountModal
+            balance={tokenBalance}
+            amount={approveAmount}
+            token={actionData.token}
+            onChange={handleApproveAmountChange}
+            visible={editApproveModalVisible}
+            onCancel={() => setEditApproveModalVisible(false)}
+          />
+        </Popup>
+      )}
     </div>
   );
 };

@@ -45,7 +45,7 @@ export const TestnetActions = ({
   requireData: ActionRequireData;
   chain: Chain;
   raw: Record<string, string | number>;
-  onChange(tx: Record<string, any>): void;
+  onChange?(tx: Record<string, any>): void;
   isSpeedUp: boolean;
   isReady?: boolean;
   originLogo?: string;

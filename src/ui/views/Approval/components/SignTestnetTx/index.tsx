@@ -918,10 +918,10 @@ export const SignTestnetTx = ({
           isSpeedUp={isSpeedUp}
           originLogo={params.session.icon}
           origin={params.session.origin}
-          onChange={handleTxChange}
+          onChange={isViewGnosisSafe ? undefined : handleTxChange}
         />
 
-        {isReady && (
+        {isReady && !isViewGnosisSafe && (
           <SignAdvancedSettings
             minimumGasLimit={gasLimitFloor(tx, gasUsed)}
             isReady={isReady}
@@ -955,7 +955,7 @@ export const SignTestnetTx = ({
         Header={
           <GasSelectorHeader
             tx={tx}
-            disabled={false}
+            disabled={isViewGnosisSafe}
             isReady={isReady}
             gasLimit={gasLimit}
             noUpdate={isCancel || isSpeedUp}
