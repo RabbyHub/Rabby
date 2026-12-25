@@ -137,7 +137,10 @@ export const usePerpsActions = () => {
         }
 
         if (userAbsRes.status === 'fulfilled') {
-          dispatch.perps.patchState({ userAbstraction: userAbsRes.value });
+          dispatch.perps.patchState({
+            userAbstraction: userAbsRes.value,
+            userAbstractionStatus: 'ready',
+          });
         } else {
           console.error(
             'fetch userAbstraction after enable failed',
@@ -151,6 +154,15 @@ export const usePerpsActions = () => {
           });
         } else {
           console.error('fetch spotState after enable failed', spotRes.reason);
+        }
+        if (
+          userAbsRes.status === 'fulfilled' ||
+          spotRes.status === 'fulfilled'
+        ) {
+          dispatch.perps.rebuildAggregatedClearinghouseState({
+            address: targetAddress,
+            allowSameTime: true,
+          });
         }
 
         const successText = t(
