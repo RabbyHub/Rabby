@@ -35,7 +35,6 @@ jest.mock('@/background/utils/password', () => ({
 }));
 
 import { KeyringService } from 'background/service/keyring';
-import sinon from 'sinon';
 import contactBook from '@/background/service/contactBook';
 import { normalizeAddress } from '@/background/utils';
 import { Wallet } from '@ethereumjs/wallet';
@@ -52,10 +51,6 @@ describe('KeyringService setup', () => {
 
   beforeAll(() => {
     keyringService = new KeyringService();
-  });
-
-  afterEach(() => {
-    sinon.restore();
   });
 
   describe('boot', () => {
@@ -79,10 +74,10 @@ describe('KeyringService setup', () => {
     });
 
     it('emits "lock" event', async () => {
-      const spy = sinon.spy();
+      const spy = jest.fn();
       keyringService.on('lock', spy);
       await keyringService.setLocked();
-      expect(spy.calledOnce).toBe(true);
+      expect(spy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -119,18 +114,14 @@ describe('keyringService', () => {
     await keyringService.clearKeyrings();
   });
 
-  afterEach(() => {
-    sinon.restore();
-  });
-
   describe('submitPassword', () => {
     it('emits "unlock" event', async () => {
       await keyringService.setLocked();
-      const spy = sinon.spy();
+      const spy = jest.fn();
       keyringService.on('unlock', spy);
 
       await keyringService.submitPassword(password);
-      expect(spy.calledOnce).toBe(true);
+      expect(spy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -306,19 +297,19 @@ describe('keyringService', () => {
       const keyring = await keyringService.addNewKeyring('Simple Key Pair', [
         privateKey,
       ]);
-      keyring.getAppKeyAddress = sinon.spy();
-      const getKeyringForAccount = (keyringService.getKeyringForAccount = sinon
-        .stub()
-        .returns(Promise.resolve(keyring)));
+      const getAppKeyAddress = jest.fn();
+      keyring.getAppKeyAddress = getAppKeyAddress;
+      const getKeyringForAccount = jest.fn().mockResolvedValue(keyring);
+      keyringService.getKeyringForAccount = getKeyringForAccount;
 
       await keyringService.getAppKeyAddress(address, 'someapp.origin.io');
 
-      expect(getKeyringForAccount.calledOnce).toBe(true);
-      expect(getKeyringForAccount.getCall(0).args[0]).toBe(
+      expect(getKeyringForAccount).toHaveBeenCalledTimes(1);
+      expect(getKeyringForAccount.mock.calls[0][0]).toBe(
         normalizeAddress(address)
       );
-      expect(keyring.getAppKeyAddress.calledOnce).toBe(true);
-      expect(keyring.getAppKeyAddress.getCall(0).args).toStrictEqual([
+      expect(getAppKeyAddress).toHaveBeenCalledTimes(1);
+      expect(getAppKeyAddress.mock.calls[0]).toStrictEqual([
         normalizeAddress(address),
         'someapp.origin.io',
       ]);
