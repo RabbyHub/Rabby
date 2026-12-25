@@ -14,7 +14,8 @@
       "explain": {
         "unknown": "계약 상호작용",
         "cancel": "보류 중인 거래가 취소되었습니다.",
-        "approve": "{{project}}에 {{amount}} {{symbol}} 승인"
+        "approve": "{{project}}에 {{amount}} {{symbol}} 승인",
+        "depositedGas": "Gas 입금 완료"
       },
       "txHistory": {
         "parseInputDataError": "메시지 파싱 실패",
@@ -3852,7 +3853,8 @@
           "triggered": "트리거됨",
           "reduceOnlyCanceled": "단순 축소로 인해 취소됨 ",
           "minTradeNtlRejected": "최소 거래 NTL로 인해 거부되었습니다.",
-          "siblingFilledCanceled": "연결된 주문이 체결되어 취소됨"
+          "siblingFilledCanceled": "연결된 주문이 체결되어 취소됨",
+          "partiallyFilledTip": "주문이 부분 체결되었습니다"
         },
         "assets": {
           "columnAsset": "자산",
@@ -4906,7 +4908,8 @@
       "notFoundKeyringByAddress": "주소로 keyring을 찾을 수 없습니다.",
       "addKeyring404": "keyring을 추가하는 데 실패했습니다. keyring은 정의되지 않았습니다.",
       "invalidMnemonic": "시드 구문가 유효하지 않습니다. 확인해 주세요!",
-      "emptyAccount": "현재 계좌가 비어 있습니다."
+      "emptyAccount": "현재 계좌가 비어 있습니다.",
+      "invalidRevokeParams": "잘못된 취소 매개변수"
     },
     "transactionWatcher": {
       "failed": "거래 실패",

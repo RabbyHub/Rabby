@@ -14,7 +14,8 @@
       "explain": {
         "unknown": "Interaksi kontrak",
         "cancel": "Transaksi menunggu dibatalkan",
-        "approve": "Setujui {{amount}} {{symbol}} untuk {{project}}"
+        "approve": "Setujui {{amount}} {{symbol}} untuk {{project}}",
+        "depositedGas": "Gas Disetor"
       },
       "txHistory": {
         "scamToolTip": "Transaksi ini dilakukan oleh penipu untuk mengirim token dan NFT penipuan. Mohon hindari berinteraksi dengannya.",
@@ -3852,7 +3853,8 @@
           "iocCancelRejected": "Ditolak karena pembatalan IOC",
           "reduceOnlyCanceled": "Dibatalkan karena hanya pengurangan ",
           "minTradeNtlRejected": "Ditolak karena min perdagangan NTL",
-          "siblingFilledCanceled": "Dibatalkan karena order terkait telah dieksekusi"
+          "siblingFilledCanceled": "Dibatalkan karena order terkait telah dieksekusi",
+          "partiallyFilledTip": "Order terisi sebagian"
         },
         "assets": {
           "columnAsset": "Aset",
@@ -4906,7 +4908,8 @@
       "invalidJson": "file input tidak valid",
       "emptyAccount": "akun saat ini kosong",
       "unknownAbi": "kontrak abi tidak diketahui",
-      "invalidAddress": "Alamat tidak valid"
+      "invalidAddress": "Alamat tidak valid",
+      "invalidRevokeParams": "Parameter pencabutan tidak valid"
     },
     "transactionWatcher": {
       "completed": "Transaksi selesai",

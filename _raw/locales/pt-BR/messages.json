@@ -15,7 +15,8 @@
       "explain": {
         "approve": "Aprovar {{amount}} {{symbol}} para {{project}}",
         "unknown": "Interação com Contrato",
-        "cancel": "Transações pendentes canceladas"
+        "cancel": "Transações pendentes canceladas",
+        "depositedGas": "Gás depositado"
       },
       "txHistory": {
         "tipInputData": "A transação inclui uma mensagem",
@@ -3857,7 +3858,8 @@
           "badAloPxRejected": "Rejeitado devido a ALO PX ruim",
           "minTradeNtlRejected": "Rejeitado devido ao min trade NTL",
           "open": "Abrir",
-          "siblingFilledCanceled": "Cancelada porque a ordem vinculada foi executada"
+          "siblingFilledCanceled": "Cancelada porque a ordem vinculada foi executada",
+          "partiallyFilledTip": "Ordem parcialmente preenchida"
         },
         "assets": {
           "columnAsset": "Ativos",
@@ -4912,7 +4914,8 @@
       "txPushFailed": "Falha ao enviar a transação",
       "unlock": "Você precisa desbloquear a carteira primeiro",
       "duplicateAccount": "A conta que você está tentando importar é duplicada",
-      "canNotUnlock": "Não é possível desbloquear sem uma carteira anterior"
+      "canNotUnlock": "Não é possível desbloquear sem uma carteira anterior",
+      "invalidRevokeParams": "Parâmetros de revogação inválidos"
     },
     "transactionWatcher": {
       "submitted": "Transação enviada",

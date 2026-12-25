@@ -15,7 +15,8 @@
       "explain": {
         "approve": "{{project}}用に{{amount}} {{symbol}}を承認",
         "unknown": "コントラクト操作",
-        "cancel": "保留中の取引をキャンセル"
+        "cancel": "保留中の取引をキャンセル",
+        "depositedGas": "ガスを入金しました"
       },
       "txHistory": {
         "tipInputData": "取引にはメッセージが含まれています",
@@ -3855,7 +3856,8 @@
           "minTradeNtlRejected": "最小取引NTLのため拒否されました",
           "perpMarginRejected": "拒否されたパーペッツマージン",
           "iocCancelRejected": "IOCキャンセルのため拒否されました",
-          "siblingFilledCanceled": "関連注文が約定したためキャンセルされました"
+          "siblingFilledCanceled": "関連注文が約定したためキャンセルされました",
+          "partiallyFilledTip": "注文は部分約定しました"
         },
         "assets": {
           "columnAsset": "資産",
@@ -4909,7 +4911,8 @@
       "txPushFailed": "トランザクションプッシュに失敗しました",
       "unlock": "ウォレットをアンロックする必要があります",
       "duplicateAccount": "インポートしようとしているアカウントは重複しています",
-      "canNotUnlock": "前のボールトなしにはアンロックできません"
+      "canNotUnlock": "前のボールトなしにはアンロックできません",
+      "invalidRevokeParams": "無効な取り消しパラメータ"
     },
     "transactionWatcher": {
       "submitted": "トランザクションが提出されました",
