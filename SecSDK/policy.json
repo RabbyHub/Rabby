@@ -3396,6 +3396,33 @@
       "setTimeout": "r"
     }
   },
+  "@reduxjs/toolkit": {
+    "enable": true,
+    "require": [
+      "@reduxjs/toolkit > immer",
+      "process",
+      "redux",
+      "redux-thunk"
+    ],
+    "global": {
+      "AbortController": "r",
+      "__REDUX_DEVTOOLS_EXTENSION_COMPOSE__": "r",
+      "__REDUX_DEVTOOLS_EXTENSION__": "r",
+      "cancelAnimationFrame": "r",
+      "clearTimeout": "r",
+      "console": "r",
+      "process": "r",
+      "queueMicrotask": "r",
+      "requestAnimationFrame": "r",
+      "setTimeout": "r"
+    }
+  },
+  "@reduxjs/toolkit > immer": {
+    "enable": true,
+    "global": {
+      "process": "r"
+    }
+  },
   "@safe-global/api-kit": {
     "enable": true,
     "require": [
@@ -4762,13 +4789,6 @@
       "to-buffer"
     ]
   },
-  "classnames": {
-    "enable": true,
-    "global": {
-      "classNames": "rw",
-      "define": "r"
-    }
-  },
   "coinstring": {
     "enable": true,
     "require": [
@@ -5052,12 +5072,6 @@
     "global": {
       "Buffer": "r"
     }
-  },
-  "dom-helpers": {
-    "enable": true,
-    "require": [
-      "@babel/runtime"
-    ]
   },
   "dunder-proto": {
     "enable": true,
@@ -6425,12 +6439,6 @@
       "process": "r"
     }
   },
-  "prop-types": {
-    "enable": true,
-    "global": {
-      "process": "r"
-    }
-  },
   "protobufjs": {
     "enable": true,
     "require": [
@@ -6661,18 +6669,26 @@
       "vfile"
     ]
   },
-  "react-resize-detector": {
+  "react-redux": {
     "enable": true,
     "require": [
-      "lodash",
       "react",
-      "react-dom"
+      "react-redux > use-sync-external-store"
     ],
     "global": {
-      "Element": "r",
-      "HTMLDocument": "r",
-      "ResizeObserver": "r",
-      "document": "r"
+      "console": "r",
+      "document": "r",
+      "navigator": "r",
+      "process": "r"
+    }
+  },
+  "react-redux > use-sync-external-store": {
+    "enable": true,
+    "require": [
+      "react"
+    ],
+    "global": {
+      "process": "r"
     }
   },
   "react-router": {
@@ -6720,35 +6736,6 @@
       "scrollTo": "r",
       "scrollY": "r",
       "sessionStorage": "r",
-      "setTimeout": "r"
-    }
-  },
-  "react-smooth": {
-    "enable": true,
-    "require": [
-      "fast-equals",
-      "prop-types",
-      "react",
-      "react-transition-group"
-    ],
-    "global": {
-      "cancelAnimationFrame": "r",
-      "console": "r",
-      "process": "r",
-      "requestAnimationFrame": "r"
-    }
-  },
-  "react-transition-group": {
-    "enable": true,
-    "require": [
-      "dom-helpers",
-      "prop-types",
-      "react",
-      "react-dom",
-      "react-lifecycles-compat"
-    ],
-    "global": {
-      "process": "r",
       "setTimeout": "r"
     }
   },
@@ -6802,50 +6789,75 @@
   "recharts": {
     "enable": true,
     "require": [
-      "classnames",
-      "d3-scale",
+      "@reduxjs/toolkit",
+      "@reduxjs/toolkit > immer",
       "d3-shape",
-      "lodash",
+      "decimal.js-light",
+      "eventemitter3",
       "react",
-      "react-is",
-      "react-resize-detector",
-      "react-smooth",
-      "recharts > eventemitter3",
-      "recharts-scale",
-      "reduce-css-calc",
+      "react-dom",
+      "react-redux",
+      "recharts > es-toolkit",
+      "recharts > immer",
+      "recharts > reselect",
+      "recharts > use-sync-external-store",
+      "redux",
       "victory-vendor"
     ],
     "global": {
-      "addEventListener": "r",
+      "AbortController": "r",
+      "Element": "r",
+      "HTMLElement": "r",
+      "ResizeObserver": "r",
       "cancelAnimationFrame": "r",
-      "clearImmediate": "r",
       "clearTimeout": "r",
       "console": "r",
       "document": "r",
       "getComputedStyle": "r",
-      "pageXOffset": "r",
-      "pageYOffset": "r",
-      "process": "r",
-      "removeEventListener": "r",
+      "matchMedia": "r",
+      "performance": "r",
       "requestAnimationFrame": "r",
-      "setImmediate": "r",
       "setTimeout": "r"
     }
   },
-  "recharts-scale": {
+  "recharts > es-toolkit": {
     "enable": true,
-    "require": [
-      "decimal.js-light"
-    ]
+    "global": {
+      "Blob": "r",
+      "File": "r",
+      "clearTimeout": "r",
+      "global": "r",
+      "setTimeout": "r"
+    }
   },
-  "reduce-css-calc": {
+  "recharts > immer": {
+    "enable": true,
+    "global": {
+      "process": "r"
+    }
+  },
+  "recharts > reselect": {
+    "enable": true,
+    "global": {
+      "console": "r",
+      "process": "r"
+    }
+  },
+  "recharts > use-sync-external-store": {
     "enable": true,
     "require": [
-      "css-unit-converter",
-      "reduce-css-calc > postcss-value-parser"
+      "react"
     ],
     "global": {
-      "assert": "r"
+      "document": "r",
+      "process": "r"
+    }
+  },
+  "redux": {
+    "enable": true,
+    "global": {
+      "console": "r",
+      "process": "r"
     }
   },
   "reflect-metadata": {
@@ -7408,8 +7420,8 @@
     "require": [
       "@adraffy/ens-normalize",
       "@noble/hashes",
-      "eventemitter3",
       "viem > @noble/curves",
+      "viem > eventemitter3",
       "viem > ox > abitype"
     ],
     "global": {
