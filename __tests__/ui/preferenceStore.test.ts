@@ -66,7 +66,7 @@ describe('preference store', () => {
       locale: 'en',
       pinnedChain: [],
       hiddenBalance: false,
-      themeMode: DARK_MODE_TYPE.system,
+      themeMode: DARK_MODE_TYPE.light,
       reserveGasOnSendToken: false,
     });
     expect(selectIsReserveGasOnSendToken(state)).toBe(false);

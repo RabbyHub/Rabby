@@ -240,12 +240,6 @@
       "setInterval": "r"
     }
   },
-  "@eth-optimism/contracts": {
-    "enable": true,
-    "require": [
-      "ethers"
-    ]
-  },
   "@ethereumjs/common": {
     "enable": true,
     "require": [
@@ -499,7 +493,6 @@
       "@ethersproject/logger",
       "@ethersproject/networks",
       "@ethersproject/properties",
-      "@ethersproject/random",
       "@ethersproject/sha2",
       "@ethersproject/strings",
       "@ethersproject/transactions",
@@ -507,7 +500,6 @@
       "bech32"
     ],
     "global": {
-      "WebSocket": "r",
       "clearInterval": "r",
       "clearTimeout": "r",
       "console": "r",
@@ -1916,7 +1908,7 @@
   "@opensea/seaport-js > ethers": {
     "enable": true,
     "require": [
-      "@opensea/seaport-js > @adraffy/ens-normalize",
+      "@adraffy/ens-normalize",
       "@opensea/seaport-js > @noble/curves",
       "@opensea/seaport-js > @noble/hashes",
       "@opensea/seaport-js > tslib",
@@ -4949,12 +4941,6 @@
       "define": "r"
     }
   },
-  "decode-named-character-reference": {
-    "enable": true,
-    "global": {
-      "document": "r"
-    }
-  },
   "define-data-property": {
     "enable": true,
     "require": [
@@ -5322,20 +5308,16 @@
     "enable": true,
     "require": [
       "@ethersproject/abi",
-      "@ethersproject/abstract-signer",
       "@ethersproject/address",
       "@ethersproject/base64",
       "@ethersproject/basex",
-      "@ethersproject/bignumber",
       "@ethersproject/bytes",
-      "@ethersproject/constants",
       "@ethersproject/hash",
       "@ethersproject/hdnode",
       "@ethersproject/json-wallets",
       "@ethersproject/keccak256",
       "@ethersproject/logger",
       "@ethersproject/properties",
-      "@ethersproject/providers",
       "@ethersproject/random",
       "@ethersproject/rlp",
       "@ethersproject/sha2",
@@ -5345,9 +5327,7 @@
       "@ethersproject/transactions",
       "@ethersproject/units",
       "@ethersproject/wallet",
-      "@ethersproject/web",
-      "@ethersproject/wordlists",
-      "ethers > @ethersproject/contracts"
+      "@ethersproject/web"
     ],
     "global": {
       "_ethers": "rw"
@@ -5631,7 +5611,7 @@
   "gridplus-sdk > ethers": {
     "enable": true,
     "require": [
-      "gridplus-sdk > @adraffy/ens-normalize",
+      "@adraffy/ens-normalize",
       "gridplus-sdk > @noble/curves",
       "gridplus-sdk > ethers > @noble/hashes",
       "gridplus-sdk > ethers > aes-js",
@@ -5783,20 +5763,6 @@
     "enable": true,
     "require": [
       "function-bind"
-    ]
-  },
-  "hast-util-to-jsx-runtime": {
-    "enable": true,
-    "require": [
-      "comma-separated-tokens",
-      "devlop",
-      "estree-util-is-identifier-name",
-      "hast-util-whitespace",
-      "property-information",
-      "space-separated-tokens",
-      "style-to-object",
-      "unist-util-position",
-      "vfile-message"
     ]
   },
   "hdkey": {
@@ -6128,35 +6094,6 @@
       "safe-buffer"
     ]
   },
-  "mdast-util-from-markdown": {
-    "enable": true,
-    "require": [
-      "decode-named-character-reference",
-      "mdast-util-to-string",
-      "micromark",
-      "micromark-util-decode-numeric-character-reference",
-      "micromark-util-decode-string",
-      "micromark-util-normalize-identifier",
-      "unist-util-stringify-position"
-    ]
-  },
-  "mdast-util-to-hast": {
-    "enable": true,
-    "require": [
-      "devlop",
-      "mdast-util-to-hast > @ungap/structured-clone",
-      "micromark-util-sanitize-uri",
-      "trim-lines",
-      "unist-util-position",
-      "unist-util-visit"
-    ]
-  },
-  "mdast-util-to-hast > @ungap/structured-clone": {
-    "enable": true,
-    "global": {
-      "structuredClone": "r"
-    }
-  },
   "micro-ftch": {
     "enable": true,
     "require": [
@@ -6177,104 +6114,6 @@
       "fetch": "r",
       "process": "r"
     }
-  },
-  "micromark": {
-    "enable": true,
-    "require": [
-      "micromark-core-commonmark",
-      "micromark-factory-space",
-      "micromark-util-character",
-      "micromark-util-chunked",
-      "micromark-util-combine-extensions",
-      "micromark-util-edit-map",
-      "micromark-util-resolve-all",
-      "micromark-util-subtokenize"
-    ],
-    "global": {
-      "TextDecoder": "r"
-    }
-  },
-  "micromark-core-commonmark": {
-    "enable": true,
-    "require": [
-      "decode-named-character-reference",
-      "micromark-factory-destination",
-      "micromark-factory-label",
-      "micromark-factory-space",
-      "micromark-factory-title",
-      "micromark-factory-whitespace",
-      "micromark-util-character",
-      "micromark-util-chunked",
-      "micromark-util-classify-character",
-      "micromark-util-edit-map",
-      "micromark-util-html-tag-name",
-      "micromark-util-normalize-identifier",
-      "micromark-util-resolve-all",
-      "micromark-util-subtokenize"
-    ]
-  },
-  "micromark-factory-destination": {
-    "enable": true,
-    "require": [
-      "micromark-util-character"
-    ]
-  },
-  "micromark-factory-label": {
-    "enable": true,
-    "require": [
-      "micromark-util-character"
-    ]
-  },
-  "micromark-factory-space": {
-    "enable": true,
-    "require": [
-      "micromark-util-character"
-    ]
-  },
-  "micromark-factory-title": {
-    "enable": true,
-    "require": [
-      "micromark-factory-space",
-      "micromark-util-character"
-    ]
-  },
-  "micromark-factory-whitespace": {
-    "enable": true,
-    "require": [
-      "micromark-factory-space",
-      "micromark-util-character"
-    ]
-  },
-  "micromark-util-classify-character": {
-    "enable": true,
-    "require": [
-      "micromark-util-character"
-    ]
-  },
-  "micromark-util-combine-extensions": {
-    "enable": true,
-    "require": [
-      "micromark-util-chunked"
-    ]
-  },
-  "micromark-util-decode-string": {
-    "enable": true,
-    "require": [
-      "decode-named-character-reference",
-      "micromark-util-decode-numeric-character-reference"
-    ]
-  },
-  "micromark-util-sanitize-uri": {
-    "enable": true,
-    "require": [
-      "micromark-util-character"
-    ]
-  },
-  "micromark-util-subtokenize": {
-    "enable": true,
-    "require": [
-      "micromark-util-chunked"
-    ]
   },
   "miller-rabin": {
     "enable": true,
@@ -6351,6 +6190,33 @@
       "has-symbols",
       "object-keys"
     ]
+  },
+  "ox": {
+    "enable": true,
+    "require": [
+      "@noble/hashes",
+      "abitype",
+      "ox > @adraffy/ens-normalize",
+      "ox > @noble/curves",
+      "ox > eventemitter3"
+    ],
+    "global": {
+      "TextDecoder": "r",
+      "TextEncoder": "r",
+      "crypto": "r",
+      "document": "r",
+      "location": "r",
+      "navigator": "r"
+    }
+  },
+  "ox > @noble/curves": {
+    "enable": true,
+    "require": [
+      "@noble/hashes"
+    ],
+    "global": {
+      "TextEncoder": "r"
+    }
   },
   "p-queue": {
     "enable": true,
@@ -6554,7 +6420,7 @@
     "require": [
       "process",
       "react",
-      "react-dom > scheduler"
+      "scheduler"
     ],
     "global": {
       "AbortController": "r",
@@ -6598,18 +6464,6 @@
       "setTimeout": "r"
     }
   },
-  "react-dom > scheduler": {
-    "enable": true,
-    "global": {
-      "MessageChannel": "r",
-      "clearTimeout": "r",
-      "console": "r",
-      "performance": "r",
-      "process": "r",
-      "setImmediate": "r",
-      "setTimeout": "r"
-    }
-  },
   "react-i18next": {
     "enable": true,
     "require": [
@@ -6644,20 +6498,6 @@
       "setInterval": "r",
       "setTimeout": "r"
     }
-  },
-  "react-markdown": {
-    "enable": true,
-    "require": [
-      "devlop",
-      "hast-util-to-jsx-runtime",
-      "html-url-attributes",
-      "react",
-      "remark-parse",
-      "remark-rehype",
-      "unified",
-      "unist-util-visit",
-      "vfile"
-    ]
   },
   "react-resize-detector": {
     "enable": true,
@@ -6864,18 +6704,6 @@
       "regeneratorRuntime": "rw"
     }
   },
-  "remark-parse": {
-    "enable": true,
-    "require": [
-      "mdast-util-from-markdown"
-    ]
-  },
-  "remark-rehype": {
-    "enable": true,
-    "require": [
-      "mdast-util-to-hast"
-    ]
-  },
   "resize-observer-polyfill": {
     "enable": true,
     "global": {
@@ -6949,6 +6777,18 @@
       "es-errors",
       "is-regex"
     ]
+  },
+  "scheduler": {
+    "enable": true,
+    "global": {
+      "MessageChannel": "r",
+      "clearTimeout": "r",
+      "console": "r",
+      "performance": "r",
+      "process": "r",
+      "setImmediate": "r",
+      "setTimeout": "r"
+    }
   },
   "scroll-into-view-if-needed": {
     "enable": true,
@@ -7090,12 +6930,6 @@
       "document": "r"
     }
   },
-  "style-to-object": {
-    "enable": true,
-    "require": [
-      "inline-style-parser"
-    ]
-  },
   "throttle-debounce": {
     "enable": true,
     "global": {
@@ -7235,29 +7069,6 @@
       "crypto": "r"
     }
   },
-  "unified": {
-    "enable": true,
-    "require": [
-      "bail",
-      "devlop",
-      "extend",
-      "is-plain-obj",
-      "trough",
-      "vfile"
-    ]
-  },
-  "unist-util-visit": {
-    "enable": true,
-    "require": [
-      "unist-util-visit-parents"
-    ]
-  },
-  "unist-util-visit-parents": {
-    "enable": true,
-    "require": [
-      "unist-util-is"
-    ]
-  },
   "unstorage": {
     "enable": true,
     "require": [
@@ -7326,22 +7137,6 @@
       "crypto": "r"
     }
   },
-  "vfile": {
-    "enable": true,
-    "require": [
-      "vfile-message"
-    ],
-    "global": {
-      "TextDecoder": "r",
-      "URL": "r"
-    }
-  },
-  "vfile-message": {
-    "enable": true,
-    "require": [
-      "unist-util-stringify-position"
-    ]
-  },
   "victory-vendor": {
     "enable": true,
     "require": [
@@ -7353,11 +7148,11 @@
     "require": [
       "@noble/hashes",
       "@scure/bip32",
+      "ox",
       "viem > @noble/curves",
       "viem > @scure/bip39",
       "viem > abitype",
-      "viem > isows",
-      "viem > ox"
+      "viem > isows"
     ],
     "global": {
       "AbortController": "r",
@@ -7399,24 +7194,6 @@
     "global": {
       "WebSocket": "r",
       "global": "r"
-    }
-  },
-  "viem > ox": {
-    "enable": true,
-    "require": [
-      "@adraffy/ens-normalize",
-      "@noble/hashes",
-      "eventemitter3",
-      "viem > @noble/curves",
-      "viem > ox > abitype"
-    ],
-    "global": {
-      "TextDecoder": "r",
-      "TextEncoder": "r",
-      "crypto": "r",
-      "document": "r",
-      "location": "r",
-      "navigator": "r"
     }
   },
   "web3-eth-abi": {

@@ -187,6 +187,7 @@ const OneKeyConnect = () => {
             );
             if (qrcodeAccounts.length > 0 && allowed) {
               goToSelectAddress(stashKeyringId);
+              return;
             }
           }
           setScan(true);

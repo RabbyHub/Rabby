@@ -16,6 +16,7 @@ export interface GasSelectorResponse {
 }
 
 interface GasSelectorProps {
+  minimumGasLimit?: number;
   gasLimit: string | undefined;
   onChange(gas: GasSelectorResponse): void;
   isReady: boolean;
@@ -28,6 +29,7 @@ interface GasSelectorProps {
 }
 
 export const SignAdvancedSettings = ({
+  minimumGasLimit = MINIMUM_GAS_LIMIT,
   gasLimit,
   onChange,
   isReady,
@@ -44,6 +46,9 @@ export const SignAdvancedSettings = ({
   const [gasLimitDraft, setGasLimitDraft] = useState<string>();
   const [nonceDraft, setNonceDraft] = useState<number>();
   const afterGasLimit = gasLimitDraft ?? Number(gasLimit);
+  const validGasLimit =
+    Number.isSafeInteger(Number(afterGasLimit)) &&
+    Number(afterGasLimit) >= minimumGasLimit;
   const customNonce = nonceDraft ?? Number(nonce);
   const [isFirstTimeLoad, setIsFirstTimeLoad] = useState(true);
   const [validateStatus, setValidateStatus] = useState<
@@ -83,10 +88,12 @@ export const SignAdvancedSettings = ({
         status: 'error',
         message: t('page.signTx.gasLimitEmptyAlert'),
       };
-    } else if (Number(afterGasLimit) < MINIMUM_GAS_LIMIT) {
+    } else if (!validGasLimit) {
       newValue.gasLimit = {
         status: 'error',
-        message: t('page.signTx.gasLimitMinValueAlert'),
+        message: t('page.signTx.gasLimitMinValueAlert', {
+          min: minimumGasLimit,
+        }),
       };
     }
     if (new BigNumber(customNonce).lt(recommendNonce) && !disableNonce) {
@@ -128,13 +135,21 @@ export const SignAdvancedSettings = ({
   };
 
   const handleModalConfirmGas = () => {
+    if (!validGasLimit) return;
     handleConfirmGas();
     closeSettings();
   };
 
   useEffect(() => {
     formValidator();
-  }, [afterGasLimit, customNonce, recommendNonce, disableNonce]);
+  }, [
+    minimumGasLimit,
+    validGasLimit,
+    afterGasLimit,
+    customNonce,
+    recommendNonce,
+    disableNonce,
+  ]);
 
   useEffect(() => {
     if (isReady && isFirstTimeLoad) {
@@ -272,7 +287,7 @@ export const SignAdvancedSettings = ({
             className="w-full mx-20"
             size="large"
             onClick={handleModalConfirmGas}
-            disabled={!isReady}
+            disabled={!isReady || !validGasLimit}
           >
             {t('global.confirm')}
           </Button>

@@ -15,7 +15,8 @@
       "explain": {
         "approve": "{{project}}用に{{amount}} {{symbol}}を承認",
         "unknown": "コントラクト操作",
-        "cancel": "保留中の取引をキャンセル"
+        "cancel": "保留中の取引をキャンセル",
+        "depositedGas": "ガスを入金しました"
       },
       "txHistory": {
         "tipInputData": "取引にはメッセージが含まれています",
@@ -46,9 +47,9 @@
     },
     "signTx": {
       "nftIn": "NFT入力",
-      "gasLimitNotEnough": "Gas Limitが21000未満です。取引を提出できません",
-      "gasLimitLessThanExpect": "Gas Limitが低い。取引が失敗する可能性が1%です",
-      "gasLimitLessThanGasUsed": "Gas Limitが非常に低い。取引が失敗する可能性が95%です",
+      "gasLimitNotEnough": "Gas Limitは {{min}} 以上に設定してください。",
+      "gasLimitLessThanExpect": "Gas Limitが推奨値を下回っています。",
+      "gasLimitLessThanGasUsed": "Gas Limitが推定使用量を下回っています。取引が失敗する可能性があります。",
       "nativeTokenNotEngouthForGas": "ウォレットに十分なガスがありません",
       "nonceLowerThanExpect": "Nonceが低すぎます、最低は{{0}}です",
       "canOnlyUseImportedAddress": "閲覧専用アドレスではトランザクションに署名できません",
@@ -72,7 +73,7 @@
       "gasPriceMedian": "過去100回のオンチェーン取引の中央値： ",
       "myNativeTokenBalance": "私のガス残高： ",
       "gasLimitEmptyAlert": "Gas Limitを入力してください",
-      "gasLimitMinValueAlert": "Gas Limitは21000以上である必要があります",
+      "gasLimitMinValueAlert": "Gas Limitは {{min}} 以上に設定してください。",
       "balanceChange": {
         "successTitle": "取引シミュレーションの結果",
         "failedTitle": "取引シミュレーションに失敗",
@@ -367,8 +368,8 @@
         "InvalidTx": "無効なトランザクション。",
         "defaultTips": "何か問題が発生しました。後でもう一度お試しください。",
         "nonceTooHigh": "Nonceが高すぎます。nonceを調整して再試行してください。",
-        "gasLimitTooLow": "ガス制限が低すぎます",
-        "gasExceedsBlockGasLimit": "ガスがブロックのガス制限を超えています。調整して再試行してください。",
+        "gasLimitTooLow": "Gas Limitが低すぎます",
+        "gasExceedsBlockGasLimit": "ガスがブロックのGas Limitを超えています。調整して再試行してください。",
         "nonceTooLow": "Nonceが低すぎます。{{nonce}}に更新します。「再試行」をクリックして確認し、もう一度お試しください。",
         "insufficient": "あなたのガス残高は、ネットワークガス料金をカバーするには不十分です。ガスのために資金を追加して、もう一度お試しください。",
         "gasPriceTooLow": "Gas Priceが低すぎます。取引が確認できるように30％調整します。「再試行」をクリックして確認し、再度お試しください。",
@@ -3855,7 +3856,8 @@
           "minTradeNtlRejected": "最小取引NTLのため拒否されました",
           "perpMarginRejected": "拒否されたパーペッツマージン",
           "iocCancelRejected": "IOCキャンセルのため拒否されました",
-          "siblingFilledCanceled": "関連注文が約定したためキャンセルされました"
+          "siblingFilledCanceled": "関連注文が約定したためキャンセルされました",
+          "partiallyFilledTip": "注文は部分約定しました"
         },
         "assets": {
           "columnAsset": "資産",
@@ -4909,7 +4911,8 @@
       "txPushFailed": "トランザクションプッシュに失敗しました",
       "unlock": "ウォレットをアンロックする必要があります",
       "duplicateAccount": "インポートしようとしているアカウントは重複しています",
-      "canNotUnlock": "前のボールトなしにはアンロックできません"
+      "canNotUnlock": "前のボールトなしにはアンロックできません",
+      "invalidRevokeParams": "無効な取り消しパラメータ"
     },
     "transactionWatcher": {
       "submitted": "トランザクションが提出されました",

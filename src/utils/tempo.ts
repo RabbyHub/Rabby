@@ -139,6 +139,21 @@ export const isTempoChain = (chainServerId?: string | null) => {
   return normalized === base;
 };
 
+/**
+ * Whether a Tempo tx takes its nonce from a nonce key's own sequence rather
+ * than from the account's. Key 0 is the account's sequence. Only meaningful on
+ * a Tempo chain: elsewhere the field is ignored.
+ */
+export const hasTempoNonceKey = (tx?: object | null) => {
+  const nonceKey = (tx as { nonceKey?: unknown } | null | undefined)?.nonceKey;
+  if (nonceKey === undefined || nonceKey === null) return false;
+  try {
+    return BigInt(nonceKey as string | number | bigint) > 0n;
+  } catch {
+    return false;
+  }
+};
+
 export const calcTempoMaxGasCostRawAmountIn18 = (
   txs: Array<
     Partial<{

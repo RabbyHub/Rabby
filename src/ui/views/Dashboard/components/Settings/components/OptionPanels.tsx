@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { DARK_MODE_TYPE, LANGS, ThemeModes } from 'consts';
+import { LANGS, ThemeModes } from 'consts';
 import IconCheck from 'ui/assets/check-2.svg';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { cn } from '@/ui/utils/cn';
@@ -115,9 +115,10 @@ export const ThemeModePanel = ({ onClose }: PanelProps) => {
   return (
     <OptionListPanel
       title={t('page.dashboard.settings.settings.themeMode')}
-      options={ThemeModes.filter(
-        (x) => x.code !== DARK_MODE_TYPE.system || !!process.env.DEBUG
-      ).map((item) => ({ value: item.code, label: item.name }))}
+      options={ThemeModes.map((item) => ({
+        value: item.code,
+        label: item.name,
+      }))}
       value={value}
       onSelect={(v) => dispatch.preference.switchThemeMode(v)}
       onClose={onClose}

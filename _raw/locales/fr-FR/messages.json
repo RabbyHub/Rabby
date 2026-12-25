@@ -40,7 +40,8 @@
       "notFoundTxGnosisKeyring": "Aucune transaction trouvée dans le trousseau de clés Gnosis",
       "txPushFailed": "Échec de la transmission de la transaction",
       "unknownAbi": "ABI inconnu pour ce contrat",
-      "unlock": "Vous devez d'abord déverrouiller le wallet"
+      "unlock": "Vous devez d'abord déverrouiller le wallet",
+      "invalidRevokeParams": "Paramètres de révocation invalides"
     },
     "transactionWatcher": {
       "completed": "Transaction finalisée",
@@ -2077,11 +2078,11 @@
       "firstOnChain": "Première apparition on-chain",
       "floorPrice": "Prix plancher",
       "gasLimitEmptyAlert": "Veuillez saisir la Gas Limit",
-      "gasLimitLessThanExpect": "La Gas Limit est faible. Il y a 1 % de probabilité que la transaction échoue.",
-      "gasLimitLessThanGasUsed": "La Gas Limit est trop basse. Il y a 95% de chances que la transaction échoue.",
-      "gasLimitMinValueAlert": "La Gas Limit doit être supérieure à 21 000",
+      "gasLimitLessThanExpect": "La Gas Limit est inférieure à la valeur recommandée.",
+      "gasLimitLessThanGasUsed": "La Gas Limit est inférieure à la consommation estimée. La transaction risque d’échouer.",
+      "gasLimitMinValueAlert": "La Gas Limit doit être d’au moins {{min}}.",
       "gasLimitModifyOnlyNecessaryAlert": "Modifier seulement lorsque cela est nécessaire",
-      "gasLimitNotEnough": "La Gas Limit est inférieure à 21 000. La transaction ne peut pas être soumise",
+      "gasLimitNotEnough": "La Gas Limit doit être d’au moins {{min}}.",
       "gasLimitTitle": "Gas Limit",
       "gasMoreButton": "Plus",
       "gasNotRequireForSafeTransaction": "Les frais de gas ne sont pas requis pour les transactions Safe",
@@ -2560,7 +2561,8 @@
       "explain": {
         "approve": "Approuver {{amount}} {{symbol}} pour {{project}}",
         "cancel": "A annulé une transaction en attente",
-        "unknown": "Interaction avec un contrat"
+        "unknown": "Interaction avec un contrat",
+        "depositedGas": "Gas déposé"
       },
       "title": "Transactions",
       "filterScam": {
@@ -4203,7 +4205,8 @@
           "minTradeNtlRejected": "Rejeté, car la valeur notionnelle minimale (NTL) n’est pas atteinte",
           "reduceOnlyCanceled": "Annulé en raison de l’option « Réduire uniquement » ",
           "iocCancelRejected": "Rejeté en raison de l'annulation IOC",
-          "siblingFilledCanceled": "Annulé, car l’ordre associé a été exécuté"
+          "siblingFilledCanceled": "Annulé, car l’ordre associé a été exécuté",
+          "partiallyFilledTip": "Ordre partiellement exécuté"
         },
         "assets": {
           "columnAsset": "Actifs",

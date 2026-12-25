@@ -1,3 +1,8 @@
+import {
+  canKeepGasLimit,
+  isEthTransfer,
+  prepareTransferGas,
+} from '@/utils/transferGas';
 import { isOneKeyDisconnectError } from '@/ui/utils/onekey';
 import BigNumber from 'bignumber.js';
 import { intToHex } from '@/ui/utils/number';
@@ -287,7 +292,7 @@ function aggregateCheckErrors(params: {
   for (const item of txsCalc) {
     const errs = checkGasAndNonce({
       recommendGasLimitRatio: item.recommendGasLimitRatio,
-      recommendGasLimit: item.gasLimit,
+      recommendGasLimit: item.recommendGasLimit ?? item.gasLimit,
       recommendNonce: item.tx.nonce!,
       tx: item.tx,
       gasLimit: item.gasLimit,
@@ -656,11 +661,16 @@ export class SignatureSteps {
     const preExecProcess = async (index: number) => {
       const buildTx = tempTxs[index];
 
-      const preparedHistoryGasUsed = wallet.openapi.historyGasUsed({
-        tx: buildHistoryGasUsedTx(buildTx as TxWithTempoExtras<Tx>),
-        user_addr: buildTx.from,
-      });
+      const preparedHistoryGasUsed = isEthTransfer(buildTx)
+        ? undefined
+        : wallet.openapi.historyGasUsed({
+            tx: buildHistoryGasUsedTx(buildTx as TxWithTempoExtras<Tx>),
+            user_addr: buildTx.from,
+          });
 
+      const transferGas = prepareTransferGas(buildTx, (data) =>
+        wallet.requestETHRpc<string>(data, chain.serverId)
+      );
       const preExecResult = await wallet.openapi.preExecTx({
         tx: buildTx,
         origin: INTERNAL_REQUEST_ORIGIN,
@@ -679,6 +689,7 @@ export class SignatureSteps {
       }
 
       const { gas: gasRaw, needRatio, gasUsed } = await wallet.getRecommendGas({
+        transferGas: await transferGas,
         gasUsed: preExecResult.gas.gas_used,
         gas: estimateGas,
         tx: buildTx,
@@ -686,10 +697,13 @@ export class SignatureSteps {
         preparedHistoryGasUsed,
       });
       const gas = new BigNumber(gasRaw);
+      if (isEthTransfer(buildTx) && !gas.gt(0)) {
+        throw new Error(t('page.signTx.failToFetchGasCost'));
+      }
 
       let gasLimit = (buildTx as any).gas || (buildTx as any).gasLimit;
       let recommendGasLimitRatio = 1;
-      if (!gasLimit) {
+      if (!canKeepGasLimit(buildTx, gasLimit, gas)) {
         const {
           gasLimit: _gl,
           recommendGasLimitRatio: _ratio,
@@ -739,6 +753,7 @@ export class SignatureSteps {
         tx: finalTx,
         gasUsed,
         gasLimit: gasLimit!,
+        recommendGasLimit: gas.toNumber(),
         recommendGasLimitRatio,
         gasCost,
         preExecResult,

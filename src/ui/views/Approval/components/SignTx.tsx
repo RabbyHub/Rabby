@@ -1,4 +1,9 @@
 import {
+  gasLimitFloor,
+  canKeepGasLimit,
+  prepareTransferGas,
+} from '@/utils/transferGas';
+import {
   BlockInfo,
   calcGasLimit,
   buildParseTxRequest,
@@ -189,7 +194,7 @@ export const TxTypeComponent = ({
   keepActionEditors?: boolean;
   txDetail: ExplainTxResponse;
   raw: Record<string, string | number>;
-  onChange(data: Record<string, any>): void;
+  onChange?(data: Record<string, any>): void;
   isSpeedUp: boolean;
   engineResults: Result[];
   origin?: string;
@@ -1137,6 +1142,7 @@ const SignTx = ({
     res: ExplainTxResponse,
     tx: Tx,
     shouldCalculateGasLimit: boolean,
+    transferGas: Promise<number>,
     preparedBlock?: Promise<BlockInfo | null>
   ) => {
     let estimateGas = 0;
@@ -1144,6 +1150,7 @@ const SignTx = ({
       estimateGas = res.gas.gas_limit || res.gas.gas_used;
     }
     const { gas: gasRaw, needRatio, gasUsed } = await wallet.getRecommendGas({
+      transferGas: await transferGas,
       gasUsed: res.gas.gas_used,
       gas: estimateGas,
       tx,
@@ -1155,7 +1162,8 @@ const SignTx = ({
     if (
       shouldCalculateGasLimit &&
       tx.gas &&
-      origin === INTERNAL_REQUEST_ORIGIN
+      origin === INTERNAL_REQUEST_ORIGIN &&
+      canKeepGasLimit(tx, tx.gas, gas)
     ) {
       nextGasLimit = intToHex(Number(tx.gas)); // use origin gas as gasLimit when tx is an internal tx with gasLimit(i.e. for SendMax native token)
     } else if (shouldCalculateGasLimit) {
@@ -1209,6 +1217,9 @@ const SignTx = ({
         : undefined;
     preparedBlockPromiseRef.current = null;
     let recommendNonce = updateNonce ? '0x0' : tx.nonce || '0x0';
+    const transferGas = prepareTransferGas(tx, (data) =>
+      wallet.requestETHRpc<string>(data, chain.serverId)
+    );
     // Don't block explain on requests whose results canUsePreparation is
     // already guaranteed to discard - getSignTxPreparation awaits every
     // prepared request, including ones the fallback path has raced past.
@@ -1439,6 +1450,7 @@ const SignTx = ({
         res,
         tx,
         !gasLimit || !!(tx.gas && origin === INTERNAL_REQUEST_ORIGIN),
+        transferGas,
         preparedBlock
       ),
     ]);
@@ -1542,7 +1554,15 @@ const SignTx = ({
       if (!res.pre_exec.success || !isCurrent()) return false;
       const [actions, simulationGas] = await Promise.all([
         retry.prepareActions(res, { ...nextRequest.tx, gas: '0x0' }),
-        getSimulationGas(res, nextRequest.tx, !manuallyChangeGasLimit),
+        // A failed retry should not start another RPC on every timer tick.
+        getSimulationGas(
+          res,
+          nextRequest.tx,
+          !manuallyChangeGasLimit,
+          prepareTransferGas(nextRequest.tx, (data) =>
+            wallet.requestETHRpc<string>(data, chain.serverId)
+          )
+        ),
       ]);
       if (!(await isActiveApproval()) || explainEpochRef.current !== epoch)
         return true;
@@ -1657,6 +1677,15 @@ const SignTx = ({
     );
     if (!typedData) {
       throw new Error('Failed to generate typed data');
+    }
+    // The stored proposal hash alone cannot detect a change to the preview.
+    if (
+      isViewGnosisSafe &&
+      (typeof tx.data !== 'string' ||
+        typeof typedData.message?.data !== 'string' ||
+        tx.data.toLowerCase() !== typedData.message.data.toLowerCase())
+    ) {
+      throw new Error('The Safe proposal changed. Please review it again.');
     }
 
     if (!(await canSubmitCurrentApproval())) return;
@@ -2063,19 +2092,22 @@ const SignTx = ({
     setDrawerVisible(false);
   };
 
-  const handleTxChange = (obj: Record<string, any>) => {
-    // The background preparation describes the original calldata.
-    preparationGasReadyRef.current = false;
-    explainEpochRef.current += 1;
-    invalidateSecurity();
-    setIsReady(false);
-    setTx({
-      ...tx,
-      ...obj,
-    });
-    // trigger explain
-    setUpdateId((id) => id + 1);
-  };
+  // A queued Safe proposal already has a fixed hash. Its actions are read-only.
+  const handleTxChange = isViewGnosisSafe
+    ? undefined
+    : (obj: Record<string, any>) => {
+        // The background preparation describes the original calldata.
+        preparationGasReadyRef.current = false;
+        explainEpochRef.current += 1;
+        invalidateSecurity();
+        setIsReady(false);
+        setTx({
+          ...tx,
+          ...obj,
+        });
+        // trigger explain
+        setUpdateId((id) => id + 1);
+      };
 
   const loadGasMarket = async (
     chain: Chain,
@@ -2898,6 +2930,7 @@ const SignTx = ({
 
         {!isGnosisAccount && !isCoboArugsAccount && txDetail && isReady ? (
           <SignAdvancedSettings
+            minimumGasLimit={gasLimitFloor(tx, recommendGasLimit)}
             disabled={isGnosisAccount || isCoboArugsAccount}
             isReady={isReady}
             gasLimit={gasLimit}

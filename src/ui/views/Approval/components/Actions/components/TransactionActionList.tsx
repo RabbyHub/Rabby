@@ -53,7 +53,7 @@ const SingleAction: React.FC<{
   chain: Chain;
   raw: Record<string, string | number>;
   isTypedData?: boolean;
-  onChange(tx: Record<string, any>): void;
+  onChange?(tx: Record<string, any>): void;
 }> = ({
   data,
   requireData,
@@ -287,7 +287,7 @@ export const TransactionActionList: React.FC<{
   chain: Chain;
   raw: Record<string, string | number>;
   isTypedData?: boolean;
-  onChange(tx: Record<string, any>): void;
+  onChange?(tx: Record<string, any>): void;
 }> = ({
   data,
   requireData,
