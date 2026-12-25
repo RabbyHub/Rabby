@@ -240,12 +240,6 @@
       "setInterval": "r"
     }
   },
-  "@eth-optimism/contracts": {
-    "enable": true,
-    "require": [
-      "ethers"
-    ]
-  },
   "@ethereumjs/common": {
     "enable": true,
     "require": [
@@ -499,7 +493,6 @@
       "@ethersproject/logger",
       "@ethersproject/networks",
       "@ethersproject/properties",
-      "@ethersproject/random",
       "@ethersproject/sha2",
       "@ethersproject/strings",
       "@ethersproject/transactions",
@@ -507,7 +500,6 @@
       "bech32"
     ],
     "global": {
-      "WebSocket": "r",
       "clearInterval": "r",
       "clearTimeout": "r",
       "console": "r",
@@ -1916,7 +1908,7 @@
   "@opensea/seaport-js > ethers": {
     "enable": true,
     "require": [
-      "@opensea/seaport-js > @adraffy/ens-normalize",
+      "@adraffy/ens-normalize",
       "@opensea/seaport-js > @noble/curves",
       "@opensea/seaport-js > @noble/hashes",
       "@opensea/seaport-js > tslib",
@@ -5322,20 +5314,16 @@
     "enable": true,
     "require": [
       "@ethersproject/abi",
-      "@ethersproject/abstract-signer",
       "@ethersproject/address",
       "@ethersproject/base64",
       "@ethersproject/basex",
-      "@ethersproject/bignumber",
       "@ethersproject/bytes",
-      "@ethersproject/constants",
       "@ethersproject/hash",
       "@ethersproject/hdnode",
       "@ethersproject/json-wallets",
       "@ethersproject/keccak256",
       "@ethersproject/logger",
       "@ethersproject/properties",
-      "@ethersproject/providers",
       "@ethersproject/random",
       "@ethersproject/rlp",
       "@ethersproject/sha2",
@@ -5345,9 +5333,7 @@
       "@ethersproject/transactions",
       "@ethersproject/units",
       "@ethersproject/wallet",
-      "@ethersproject/web",
-      "@ethersproject/wordlists",
-      "ethers > @ethersproject/contracts"
+      "@ethersproject/web"
     ],
     "global": {
       "_ethers": "rw"
@@ -5631,7 +5617,7 @@
   "gridplus-sdk > ethers": {
     "enable": true,
     "require": [
-      "gridplus-sdk > @adraffy/ens-normalize",
+      "@adraffy/ens-normalize",
       "gridplus-sdk > @noble/curves",
       "gridplus-sdk > ethers > @noble/hashes",
       "gridplus-sdk > ethers > aes-js",
@@ -6326,6 +6312,33 @@
       "has-symbols",
       "object-keys"
     ]
+  },
+  "ox": {
+    "enable": true,
+    "require": [
+      "@noble/hashes",
+      "abitype",
+      "ox > @adraffy/ens-normalize",
+      "ox > @noble/curves",
+      "ox > eventemitter3"
+    ],
+    "global": {
+      "TextDecoder": "r",
+      "TextEncoder": "r",
+      "crypto": "r",
+      "document": "r",
+      "location": "r",
+      "navigator": "r"
+    }
+  },
+  "ox > @noble/curves": {
+    "enable": true,
+    "require": [
+      "@noble/hashes"
+    ],
+    "global": {
+      "TextEncoder": "r"
+    }
   },
   "p-queue": {
     "enable": true,
@@ -7320,11 +7333,11 @@
     "require": [
       "@noble/hashes",
       "@scure/bip32",
+      "ox",
       "viem > @noble/curves",
       "viem > @scure/bip39",
       "viem > abitype",
-      "viem > isows",
-      "viem > ox"
+      "viem > isows"
     ],
     "global": {
       "AbortController": "r",
@@ -7366,24 +7379,6 @@
     "global": {
       "WebSocket": "r",
       "global": "r"
-    }
-  },
-  "viem > ox": {
-    "enable": true,
-    "require": [
-      "@adraffy/ens-normalize",
-      "@noble/hashes",
-      "eventemitter3",
-      "viem > @noble/curves",
-      "viem > ox > abitype"
-    ],
-    "global": {
-      "TextDecoder": "r",
-      "TextEncoder": "r",
-      "crypto": "r",
-      "document": "r",
-      "location": "r",
-      "navigator": "r"
     }
   },
   "web3-eth-abi": {

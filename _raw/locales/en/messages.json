@@ -15,7 +15,8 @@
       "explain": {
         "approve": "Approve {{amount}} {{symbol}} for {{project}}",
         "unknown": "Contract Interaction",
-        "cancel": "Canceled a pending transaction"
+        "cancel": "Canceled a pending transaction",
+        "depositedGas": "Deposited Gas"
       },
       "txHistory": {
         "tipInputData": "The transaction includes a message",
@@ -1547,7 +1548,8 @@
           "siblingFilledCanceled": "Canceled due to sibling ordering being filled",
           "minTradeNtlRejected": "Rejected due to min trade NTL",
           "iocCancelRejected": "Rejected due to IOC cancel",
-          "badAloPxRejected": "Rejected due to bad ALO PX"
+          "badAloPxRejected": "Rejected due to bad ALO PX",
+          "partiallyFilledTip": "Order partially filled"
         },
         "distanceRiskTag": {
           "goingDown": "Going down {{percent}} will trigger liquidation",
@@ -4927,7 +4929,8 @@
       "txPushFailed": "Transaction push failed",
       "unlock": "you need to unlock wallet first",
       "duplicateAccount": "The account you're are trying to import is duplicate",
-      "canNotUnlock": "Cannot unlock without a previous vault"
+      "canNotUnlock": "Cannot unlock without a previous vault",
+      "invalidRevokeParams": "Invalid revoke parameters"
     },
     "transactionWatcher": {
       "submitted": "Transaction submitted",

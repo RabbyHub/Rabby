@@ -40,7 +40,8 @@
       "notFoundTxGnosisKeyring": "Aucune transaction trouvée dans le trousseau de clés Gnosis",
       "txPushFailed": "Échec de la transmission de la transaction",
       "unknownAbi": "ABI inconnu pour ce contrat",
-      "unlock": "Vous devez d'abord déverrouiller le wallet"
+      "unlock": "Vous devez d'abord déverrouiller le wallet",
+      "invalidRevokeParams": "Paramètres de révocation invalides"
     },
     "transactionWatcher": {
       "completed": "Transaction finalisée",
@@ -2560,7 +2561,8 @@
       "explain": {
         "approve": "Approuver {{amount}} {{symbol}} pour {{project}}",
         "cancel": "A annulé une transaction en attente",
-        "unknown": "Interaction avec un contrat"
+        "unknown": "Interaction avec un contrat",
+        "depositedGas": "Gas déposé"
       },
       "title": "Transactions",
       "filterScam": {
@@ -4203,7 +4205,8 @@
           "minTradeNtlRejected": "Rejeté, car la valeur notionnelle minimale (NTL) n’est pas atteinte",
           "reduceOnlyCanceled": "Annulé en raison de l’option « Réduire uniquement » ",
           "iocCancelRejected": "Rejeté en raison de l'annulation IOC",
-          "siblingFilledCanceled": "Annulé, car l’ordre associé a été exécuté"
+          "siblingFilledCanceled": "Annulé, car l’ordre associé a été exécuté",
+          "partiallyFilledTip": "Ordre partiellement exécuté"
         },
         "assets": {
           "columnAsset": "Actifs",

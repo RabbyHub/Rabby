@@ -194,7 +194,7 @@ export const TxTypeComponent = ({
   keepActionEditors?: boolean;
   txDetail: ExplainTxResponse;
   raw: Record<string, string | number>;
-  onChange(data: Record<string, any>): void;
+  onChange?(data: Record<string, any>): void;
   isSpeedUp: boolean;
   engineResults: Result[];
   origin?: string;
@@ -1676,6 +1676,15 @@ const SignTx = ({
     if (!typedData) {
       throw new Error('Failed to generate typed data');
     }
+    // The stored proposal hash alone cannot detect a change to the preview.
+    if (
+      isViewGnosisSafe &&
+      (typeof tx.data !== 'string' ||
+        typeof typedData.message?.data !== 'string' ||
+        tx.data.toLowerCase() !== typedData.message.data.toLowerCase())
+    ) {
+      throw new Error('The Safe proposal changed. Please review it again.');
+    }
 
     if (!(await canSubmitCurrentApproval())) return;
     const signingOperation = createSigningOperation({
@@ -2081,19 +2090,22 @@ const SignTx = ({
     setDrawerVisible(false);
   };
 
-  const handleTxChange = (obj: Record<string, any>) => {
-    // The background preparation describes the original calldata.
-    preparationGasReadyRef.current = false;
-    explainEpochRef.current += 1;
-    invalidateSecurity();
-    setIsReady(false);
-    setTx({
-      ...tx,
-      ...obj,
-    });
-    // trigger explain
-    setUpdateId((id) => id + 1);
-  };
+  // A queued Safe proposal already has a fixed hash. Its actions are read-only.
+  const handleTxChange = isViewGnosisSafe
+    ? undefined
+    : (obj: Record<string, any>) => {
+        // The background preparation describes the original calldata.
+        preparationGasReadyRef.current = false;
+        explainEpochRef.current += 1;
+        invalidateSecurity();
+        setIsReady(false);
+        setTx({
+          ...tx,
+          ...obj,
+        });
+        // trigger explain
+        setUpdateId((id) => id + 1);
+      };
 
   const loadGasMarket = async (
     chain: Chain,
