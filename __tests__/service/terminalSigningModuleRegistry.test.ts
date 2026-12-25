@@ -934,6 +934,16 @@ describe('terminalSigning moduleRegistry (binary internal allow/deny + 7-dimensi
         amount: '1',
       },
       personal_sign: { chainId: 1, message: 'probe' },
+      eth_signTypedData_v1: {
+        chainId: 1,
+        messageSummary: '[{"type":"string","name":"Message","value":"probe"}]',
+      },
+      eth_signTypedData_v3: {
+        chainId: 1,
+        primaryType: 'Probe',
+        domainName: 'Probe',
+        messageSummary: '{}',
+      },
       eth_signTypedData_v4: {
         chainId: 1,
         primaryType: 'Probe',

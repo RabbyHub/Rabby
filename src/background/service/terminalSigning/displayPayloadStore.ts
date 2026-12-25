@@ -1,6 +1,9 @@
 export type TerminalDisplayPayload =
   | {
-      readonly kind: 'eth_signTypedData_v4';
+      readonly kind:
+        | 'eth_signTypedData_v1'
+        | 'eth_signTypedData_v3'
+        | 'eth_signTypedData_v4';
       readonly typedDataJson: string;
     }
   | {

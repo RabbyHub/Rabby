@@ -140,7 +140,7 @@ describe('terminal Perps policy v4', () => {
       set: async () => undefined,
     });
     expect(config).toMatchObject({
-      policyVersion: 4,
+      policyVersion: 5,
       blockedAddresses: [other],
     });
   });

@@ -127,14 +127,14 @@ export async function loadTerminalAllowlist(
 ): Promise<TerminalAllowlistConfig> {
   try {
     const items = await (storage ?? chrome.storage.local).get(STORAGE_KEY);
-    // Preserve user blocks and narrowed trust when migrating the v3 manifest.
+    // Preserve user blocks and narrowed trust when migrating v3/v4 manifests.
     const stored = items[STORAGE_KEY];
     const config = validateTerminalAllowlistConfig(
       stored &&
         typeof stored === 'object' &&
         'policyVersion' in stored &&
-        stored.policyVersion === 3
-        ? { ...stored, policyVersion: 4 }
+        (stored.policyVersion === 3 || stored.policyVersion === 4)
+        ? { ...stored, policyVersion: DEFAULT_TERMINAL_ALLOWLIST.policyVersion }
         : stored
     );
     if (

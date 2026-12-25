@@ -52,8 +52,25 @@ const UnreadCard = ({
     );
   }
 
-  if (request.signingKind === 'eth_signTypedData_v4') {
+  if (request.signingKind === 'eth_signTypedData_v1') {
     const json =
+      payload?.kind === 'eth_signTypedData_v1'
+        ? payload.typedDataJson
+        : undefined;
+    return (
+      <ActionCard title={title} rawContent={json}>
+        <TypedDataSummary json={json} description={description} />
+        <UnrecognizedNote />
+      </ActionCard>
+    );
+  }
+
+  if (
+    request.signingKind === 'eth_signTypedData_v3' ||
+    request.signingKind === 'eth_signTypedData_v4'
+  ) {
+    const json =
+      payload?.kind === 'eth_signTypedData_v3' ||
       payload?.kind === 'eth_signTypedData_v4'
         ? payload.typedDataJson
         : undefined;

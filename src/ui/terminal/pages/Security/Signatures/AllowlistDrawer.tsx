@@ -24,6 +24,7 @@ interface AllowlistDrawerProps {
 const contractKinds: readonly TerminalSigningKind[] = [
   'eth_sendTransaction',
   'erc20_approve',
+  'eth_signTypedData_v3',
   'eth_signTypedData_v4',
   'perps_withdraw',
 ];

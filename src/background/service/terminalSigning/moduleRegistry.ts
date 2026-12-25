@@ -404,8 +404,18 @@ export function evaluateInternalModuleConstraints(
     matchedTitle = constraints.actionLabels?.personalSign;
   }
 
-  // 5. eth_signTypedData_v4 constraints
-  if (signingKind === 'eth_signTypedData_v4' && 'primaryType' in payload) {
+  // 5. eth_signTypedData_v1 / v3 / v4 constraints
+  if (signingKind === 'eth_signTypedData_v1') {
+    if (!constraints.customVerify) {
+      return { allowed: false, reason: 'moduleConstraintIncomplete' };
+    }
+    matchedTitle = constraints.actionLabels?.typedData;
+  }
+  if (
+    (signingKind === 'eth_signTypedData_v3' ||
+      signingKind === 'eth_signTypedData_v4') &&
+    'primaryType' in payload
+  ) {
     const td = constraints.typedData;
     if (!td) {
       return { allowed: false, reason: 'moduleConstraintIncomplete' };
@@ -418,7 +428,8 @@ export function evaluateInternalModuleConstraints(
     }
     if (
       td.allowedDomainNames &&
-      !td.allowedDomainNames.includes(payload.domainName)
+      (!payload.domainName ||
+        !td.allowedDomainNames.includes(payload.domainName))
     ) {
       return { allowed: false, reason: 'moduleTypedDataForbidden' };
     }

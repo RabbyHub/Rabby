@@ -46,7 +46,7 @@ export const EXAMPLE_TERMINAL_WEBSITE_RULES: Record<
 };
 
 export const DEFAULT_TERMINAL_ALLOWLIST: TerminalAllowlistConfig = {
-  policyVersion: 4,
+  policyVersion: 5,
   internalModules: [...REGISTERED_INTERNAL_MODULE_ORIGINS],
   trustedDappOrigins: [],
   contractsByChain: {},

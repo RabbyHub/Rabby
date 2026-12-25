@@ -15,7 +15,13 @@ type Keyrings = Parameters<
 >[0]['keyringService'];
 type MessagePayload = Extract<
   KeyringSigningPayload,
-  { signingKind: 'personal_sign' | 'eth_signTypedData_v4' }
+  {
+    signingKind:
+      | 'personal_sign'
+      | 'eth_signTypedData_v1'
+      | 'eth_signTypedData_v3'
+      | 'eth_signTypedData_v4';
+  }
 >;
 
 interface ReceiptRef {
@@ -60,7 +66,8 @@ export function bindTerminalPayload(
   approval: { id: string; data: object },
   payload: SoftwarePayload | HardwarePayload,
   keyrings: Keyrings,
-  hardwareFactory?: typeof createHardwareKeyringExecutor
+  hardwareFactory?: typeof createHardwareKeyringExecutor,
+  rpcMethod?: string
 ) {
   const { requestId, stepId, origin, accountRef } = source;
   const approvalId = approval.id;
@@ -76,12 +83,12 @@ export function bindTerminalPayload(
       approvalId,
       origin,
       accountRef,
-      method: payload.signingKind,
+      method: rpcMethod ?? payload.signingKind,
       scope: 'external',
     },
   };
   if (source.signerKind === 'hardware') {
-    if (!hardwareFactory) return;
+    if (!hardwareFactory || !isHardwarePayload(payload)) return;
     entry.hardware = hardwareFactory(
       payload,
       keyrings,
@@ -121,7 +128,7 @@ export function bindInternalTerminalPayload(
     },
   };
   if (source.signerKind === 'hardware') {
-    if (!hardwareFactory) return;
+    if (!hardwareFactory || !isHardwarePayload(payload)) return;
     entry.hardware = hardwareFactory(
       payload,
       keyrings,
@@ -147,6 +154,12 @@ function isSoftwarePayload(
     payload.keyringType === 'Simple Key Pair' ||
     payload.keyringType === 'HD Key Tree'
   );
+}
+
+function isHardwarePayload(
+  payload: Pending['payload']
+): payload is HardwarePayload {
+  return !isSoftwarePayload(payload);
 }
 
 export async function quoteTerminalGas(
@@ -189,7 +202,7 @@ export function terminalPayloadExecutor(request: TerminalSigningRequestView) {
     entry.ref.accountRef !== request.accountRef ||
     request.scope !== (entry.ref.scope ?? 'external') ||
     request.signerKind !== entry.signerKind ||
-    request.signingKind !== entry.ref.method
+    request.signingKind !== entry.payload.signingKind
   )
     return;
   if (entry.signerKind === 'hardware') return entry.hardware;

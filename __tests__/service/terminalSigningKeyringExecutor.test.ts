@@ -447,4 +447,109 @@ describe('terminal software keyring execution', () => {
     });
     expect(keyringService.signPersonalMessage).toHaveBeenCalledTimes(1);
   });
+
+  it('signs and verifies eth_signTypedData_v1 with strict V1 field validation', async () => {
+    const v1Fields = [
+      { type: 'string', name: 'Message', value: 'Hi, Alice!' },
+      { type: 'uint32', name: 'A number', value: '1337' },
+    ];
+    const v1Address = recoverTypedSignature({
+      data: v1Fields as any,
+      signature,
+      version: SignTypedDataVersion.V1,
+    });
+    const v1Json = JSON.stringify(v1Fields);
+    const { confirm, read, keyringService } = setup(
+      {
+        signingKind: 'eth_signTypedData_v1',
+        payload: { chainId: 1, messageSummary: v1Json },
+      },
+      v1Address,
+      { typedDataJson: v1Json }
+    );
+    expect(await confirm()).toBe(true);
+    expect(read().status).toBe('signed');
+    expect(keyringService.signTypedMessage).toHaveBeenCalledWith(
+      expect.anything(),
+      { from: v1Address, data: v1Fields },
+      { version: SignTypedDataVersion.V1 }
+    );
+
+    // Rejects extra unsigned keys or agent grant smuggling in V1
+    for (const badFields of [
+      [{ type: 'string', name: 'Message', value: 'Hi', extra: 'hidden' }],
+      [{ type: 'string', name: 'action', value: 'approveAgent' }],
+    ]) {
+      const badJson = JSON.stringify(badFields);
+      const bad = setup(
+        {
+          signingKind: 'eth_signTypedData_v1',
+          payload: { chainId: 1, messageSummary: badJson },
+        },
+        v1Address,
+        { typedDataJson: badJson }
+      );
+      expect(await bad.confirm()).toBe(false);
+      bad.expectNoSigning();
+    }
+  });
+
+  it('signs and verifies eth_signTypedData_v3 including domainless chainId/name and rejects extra fields', async () => {
+    const v3Data = {
+      types: {
+        EIP712Domain: [{ name: 'verifyingContract', type: 'address' }],
+        Mail: [
+          { name: 'contents', type: 'string' },
+          { name: 'note', type: 'string' },
+        ],
+      },
+      primaryType: 'Mail' as const,
+      domain: { verifyingContract: token },
+      message: { contents: 'Hello V3' },
+    };
+    const v3Address = recoverTypedSignature({
+      data: v3Data,
+      signature,
+      version: SignTypedDataVersion.V3,
+    });
+    const v3Json = JSON.stringify(v3Data);
+    const { confirm, read, keyringService } = setup(
+      {
+        signingKind: 'eth_signTypedData_v3',
+        payload: {
+          chainId: 1,
+          primaryType: 'Mail',
+          verifyingContract: token,
+          messageSummary: JSON.stringify(v3Data.message),
+        },
+      },
+      v3Address,
+      { typedDataJson: v3Json }
+    );
+    expect(await confirm()).toBe(true);
+    expect(read().status).toBe('signed');
+    expect(keyringService.signTypedMessage).toHaveBeenCalledWith(
+      expect.anything(),
+      { from: v3Address, data: v3Data },
+      { version: SignTypedDataVersion.V3 }
+    );
+
+    // Undeclared extra key in V3 message must be rejected fail-closed
+    const extraMsg = { contents: 'Hello V3', unsigned: 'spoofed' };
+    const bad = setup(
+      {
+        signingKind: 'eth_signTypedData_v3',
+        payload: {
+          chainId: 1,
+          primaryType: 'Mail',
+          verifyingContract: token,
+          messageSummary: JSON.stringify(extraMsg),
+        },
+      },
+      v3Address,
+      { typedDataJson: JSON.stringify({ ...v3Data, message: extraMsg }) }
+    );
+    expect(await bad.confirm()).toBe(false);
+    bad.expectNoSigning();
+  });
 });

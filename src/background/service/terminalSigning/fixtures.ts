@@ -50,7 +50,7 @@ export const TERMINAL_FIXTURE_ALLOWLIST: TerminalAllowlistConfig = {
       },
       [verifier]: {
         label: 'Synthetic verifier',
-        allowedKinds: ['eth_signTypedData_v4'],
+        allowedKinds: ['eth_signTypedData_v3', 'eth_signTypedData_v4'],
       },
     },
   },
@@ -135,6 +135,41 @@ export const TERMINAL_SIGNING_FIXTURES: readonly TerminalSigningFixture[] = [
       ...external,
       signingKind: 'personal_sign',
       payload: { chainId: 1, message: 'Synthetic login request #1' },
+    },
+  },
+  {
+    id: 'typed-data-v1',
+    label: 'Legacy typed data (V1)',
+    category: 'message',
+    expectedDecision: 'review',
+    expectedRiskLevel: 'medium',
+    input: {
+      ...external,
+      signingKind: 'eth_signTypedData_v1',
+      payload: {
+        chainId: 1,
+        messageSummary: JSON.stringify([
+          { type: 'string', name: 'Message', value: 'Synthetic V1 login #1' },
+        ]),
+      },
+    },
+  },
+  {
+    id: 'typed-data-v3',
+    label: 'Allowlisted verifier (V3) with manual review',
+    category: 'message',
+    expectedDecision: 'review',
+    expectedRiskLevel: 'medium',
+    input: {
+      ...external,
+      signingKind: 'eth_signTypedData_v3',
+      payload: {
+        chainId: 1,
+        primaryType: 'Login',
+        domainName: 'Terminal Demo',
+        verifyingContract: verifier,
+        messageSummary: 'Authenticate session #1',
+      },
     },
   },
   {

@@ -34,7 +34,8 @@ export interface ParsedTypedDataField {
 }
 
 export interface ParsedTypedDataDescription {
-  domainName: string;
+  isV1?: boolean;
+  domainName: string | null;
   verifyingContract: string | null;
   version?: string;
   primaryType?: string;
@@ -105,12 +106,51 @@ function flattenFields(
   return result;
 }
 
+function readTypedDataV1Array(raw: string): ParsedTypedDataDescription | null {
+  try {
+    const data: unknown = JSON.parse(raw);
+    if (!Array.isArray(data) || data.length === 0) return null;
+    const fields: ParsedTypedDataField[] = [];
+    for (const item of data) {
+      if (!isPlainObject(item) || typeof item.name !== 'string') return null;
+      const v = item.value;
+      const rawValue =
+        typeof v === 'string'
+          ? v
+          : typeof v === 'number' || typeof v === 'boolean'
+          ? String(v)
+          : v === null || v === undefined
+          ? String(v)
+          : JSON.stringify(v);
+      fields.push({
+        key: item.name,
+        rawValue,
+        isHex: HEX_VALUE_RE.test(rawValue),
+        isUnlimited: isUnlimitedValue(item.name, rawValue),
+        formattedUtc: formatUtcTimestamp(item.name, rawValue),
+      });
+    }
+    return {
+      isV1: true,
+      domainName: null,
+      verifyingContract: null,
+      rawMessage: raw,
+      fields,
+      prettyJson: JSON.stringify(data, null, 2),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function parseTypedDataDescription(
   description: string
 ): ParsedTypedDataDescription | null {
   const match = DESCRIPTION_RE.exec(description);
-  if (!match) return null;
-  const [, domainName, rawContract, rawMessage] = match;
+  if (!match) return readTypedDataV1Array(description);
+  const [, rawDomainName, rawContract, rawMessage] = match;
+  const domainName =
+    rawDomainName && rawDomainName !== 'unspecified' ? rawDomainName : null;
   const verifyingContract =
     rawContract && rawContract !== 'unspecified' ? rawContract : null;
 
@@ -144,12 +184,14 @@ const textOf = (value: unknown): string | undefined =>
     : undefined;
 
 function readTypedData(json: string): ParsedTypedDataDescription | null {
+  const v1 = readTypedDataV1Array(json);
+  if (v1) return { ...v1, prettyJson: null };
   try {
     const data: unknown = JSON.parse(json);
     if (!isPlainObject(data) || !isPlainObject(data.message)) return null;
     const domain = isPlainObject(data.domain) ? data.domain : {};
     return {
-      domainName: textOf(domain.name) ?? '-',
+      domainName: textOf(domain.name) ?? null,
       verifyingContract: textOf(domain.verifyingContract) ?? null,
       version: textOf(domain.version),
       primaryType: textOf(data.primaryType),
@@ -184,50 +226,62 @@ export const TypedDataSummary = ({
 
   return (
     <>
-      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-16 gap-y-8">
-        <dt className="whitespace-nowrap font-medium text-term-text-foot">
-          {t(`${key}.domain`)}
-        </dt>
-        <dd className="min-w-0 text-right font-medium text-term-title-1">
-          {parsed.domainName}
-        </dd>
-        {parsed.version && (
-          <>
-            <dt className="whitespace-nowrap font-medium text-term-text-foot">
-              {t(`${DETAILS_KEY}.version`)}
-            </dt>
-            <dd className="min-w-0 text-right font-medium text-term-title-1">
-              {parsed.version}
-            </dd>
-          </>
-        )}
-        {parsed.primaryType && (
-          <>
-            <dt className="whitespace-nowrap font-medium text-term-text-foot">
-              {t('page.signTx.primaryType')}
-            </dt>
-            <dd className="min-w-0 text-right font-medium text-term-title-1 break-all">
-              {parsed.primaryType}
-            </dd>
-          </>
-        )}
-        <dt className="whitespace-nowrap font-medium text-term-text-foot">
-          {t(`${key}.verifyingContract`)}
-        </dt>
-        <dd
-          className={cn(
-            'min-w-0 text-right font-medium',
-            parsed.verifyingContract
-              ? 'font-mono text-term-caption-1 text-term-title-1 break-all'
-              : 'text-term-text-foot'
+      {!parsed.isV1 && (
+        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-16 gap-y-8">
+          <dt className="whitespace-nowrap font-medium text-term-text-foot">
+            {t(`${key}.domain`)}
+          </dt>
+          <dd
+            className={cn(
+              'min-w-0 text-right font-medium',
+              parsed.domainName ? 'text-term-title-1' : 'text-term-text-foot'
+            )}
+          >
+            {parsed.domainName ?? t(`${key}.unspecified`)}
+          </dd>
+          {parsed.version && (
+            <>
+              <dt className="whitespace-nowrap font-medium text-term-text-foot">
+                {t(`${DETAILS_KEY}.version`)}
+              </dt>
+              <dd className="min-w-0 text-right font-medium text-term-title-1">
+                {parsed.version}
+              </dd>
+            </>
           )}
-        >
-          {parsed.verifyingContract ?? t(`${key}.unspecified`)}
-        </dd>
-      </dl>
+          {parsed.primaryType && (
+            <>
+              <dt className="whitespace-nowrap font-medium text-term-text-foot">
+                {t('page.signTx.primaryType')}
+              </dt>
+              <dd className="min-w-0 text-right font-medium text-term-title-1 break-all">
+                {parsed.primaryType}
+              </dd>
+            </>
+          )}
+          <dt className="whitespace-nowrap font-medium text-term-text-foot">
+            {t(`${key}.verifyingContract`)}
+          </dt>
+          <dd
+            className={cn(
+              'min-w-0 text-right font-medium',
+              parsed.verifyingContract
+                ? 'font-mono text-term-caption-1 text-term-title-1 break-all'
+                : 'text-term-text-foot'
+            )}
+          >
+            {parsed.verifyingContract ?? t(`${key}.unspecified`)}
+          </dd>
+        </dl>
+      )}
 
       {parsed.fields && parsed.fields.length > 0 ? (
-        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-16 gap-y-8 border-t border-solid border-term-line pt-12">
+        <dl
+          className={cn(
+            'grid grid-cols-[auto_minmax(0,1fr)] gap-x-16 gap-y-8',
+            !parsed.isV1 && 'border-t border-solid border-term-line pt-12'
+          )}
+        >
           {parsed.fields.map((field) => (
             <React.Fragment key={field.key}>
               <dt className="whitespace-nowrap font-medium text-term-text-foot">

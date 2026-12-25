@@ -621,4 +621,99 @@ describe('terminalSigning popupHistoryAdapter', () => {
       'Revoke Token Approval',
     ]);
   });
+
+  it('maps and deduplicates popup eth_signTypedData V1 and V3 entries', () => {
+    const v1Json = JSON.stringify([
+      { type: 'string', name: 'Message', value: 'Hello V1' },
+    ]);
+    const v3Json = JSON.stringify({
+      primaryType: 'Mail',
+      domain: { name: 'Legacy Mail', chainId: 1 },
+      types: {
+        EIP712Domain: [
+          { name: 'name', type: 'string' },
+          { name: 'chainId', type: 'uint256' },
+        ],
+        Mail: [{ name: 'contents', type: 'string' }],
+      },
+      message: { contents: 'Hello V3' },
+    });
+    const site = {
+      origin: ORIGIN,
+      name: 'Aave',
+      icon: '',
+      chain: CHAINS_ENUM.ETH,
+      isSigned: true,
+      isTop: false,
+      isConnected: true,
+    };
+    const terminalPayloads = new Map<string, TerminalDisplayPayload>([
+      ['term-v1', { kind: 'eth_signTypedData_v1', typedDataJson: v1Json }],
+      ['term-v3', { kind: 'eth_signTypedData_v3', typedDataJson: v3Json }],
+    ]);
+    const terminalRequests: TerminalSigningRequestView[] = [
+      makeTerminalView({
+        requestId: 'term-v1',
+        signingKind: 'eth_signTypedData_v1',
+        operation: 'eth_signTypedData_v1',
+        settledAt: 700_000,
+      }),
+      makeTerminalView({
+        requestId: 'term-v3',
+        signingKind: 'eth_signTypedData_v3',
+        operation: 'eth_signTypedData_v3',
+        settledAt: 800_000,
+      }),
+    ];
+
+    const distinctV1 = JSON.stringify([
+      { type: 'string', name: 'Message', value: 'Popup V1' },
+    ]);
+    const merged = mergeTerminalAndPopupRequests({
+      terminalRequests,
+      getTerminalDisplayPayload: (id) => terminalPayloads.get(id),
+      signTextHistory: {
+        [ACCOUNT]: [
+          // Duplicate of term-v1 via unversioned ethSignTypedData -> skipped
+          { site, createAt: 701_000, text: v1Json, type: 'ethSignTypedData' },
+          // Duplicate of term-v3 -> skipped
+          { site, createAt: 801_000, text: v3Json, type: 'ethSignTypedDataV3' },
+          // Distinct V1 signed directly in popup -> kept with display payload
+          {
+            site,
+            createAt: 900_000,
+            text: distinctV1,
+            type: 'ethSignTypedDataV1',
+          },
+        ],
+      },
+    });
+
+    expect(merged).toHaveLength(3);
+    const popupV1 = merged.find((r) =>
+      r.requestId.startsWith(POPUP_HISTORY_ID_PREFIX)
+    )!;
+    expect(popupV1).toMatchObject({
+      signingKind: 'eth_signTypedData_v1',
+      summary: { title: 'Sign typed data (V1)' },
+    });
+    const entry = findPopupSignedEntry(popupV1.requestId, {
+      terminalRequests,
+      getTerminalDisplayPayload: (id) => terminalPayloads.get(id),
+      signTextHistory: {
+        [ACCOUNT]: [
+          {
+            site,
+            createAt: 900_000,
+            text: distinctV1,
+            type: 'ethSignTypedDataV1',
+          },
+        ],
+      },
+    });
+    expect(entry?.displayPayload).toEqual({
+      kind: 'eth_signTypedData_v1',
+      typedDataJson: distinctV1,
+    });
+  });
 });

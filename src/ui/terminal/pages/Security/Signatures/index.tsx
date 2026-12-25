@@ -102,7 +102,9 @@ const KindIcon = ({ kind }: { kind: RequestView['signingKind'] }) => {
   const glyph =
     kind === 'personal_sign' ? (
       <span className="font-mono text-term-body-14 font-bold">T</span>
-    ) : kind === 'eth_signTypedData_v4' ? (
+    ) : kind === 'eth_signTypedData_v1' ||
+      kind === 'eth_signTypedData_v3' ||
+      kind === 'eth_signTypedData_v4' ? (
       <span className="font-mono text-term-caption-2 font-bold">{'{}'}</span>
     ) : (
       <svg

@@ -14,7 +14,15 @@ jest.mock('background/webapi', () => ({
 }));
 jest.mock('consts', () => ({
   KEYRING_CLASS: {
-    HARDWARE: { LEDGER: 'Ledger' },
+    HARDWARE: {
+      LEDGER: 'Ledger',
+      TREZOR: 'Trezor Hardware',
+      ONEKEY: 'Onekey Hardware',
+      GRIDPLUS: 'GridPlus Hardware',
+      BITBOX02: 'BitBox02 Hardware',
+      IMKEY: 'imKey Hardware',
+      KEYSTONE: 'QR Hardware Wallet Device',
+    },
     PRIVATE_KEY: 'Simple Key Pair',
     MNEMONIC: 'HD Key Tree',
   },
@@ -713,5 +721,166 @@ describe('websiteGuard runtime detection and pre-popup enforcement', () => {
     });
     await service.decideApproval(claimed.activeApproval!, 'reject');
     await expect(pendingApproval).rejects.toBeDefined();
+  });
+
+  it('hands off eth_signTypedData, eth_signTypedData_v1 and eth_signTypedData_v3, enforces hardware limits, and blocks Guard Mode downgrades', async () => {
+    const service = new TerminalSigningService(undefined, {
+      ...cloneTerminalAllowlist(),
+      websiteRules: {
+        'https://app.aave.com': {
+          label: 'Aave',
+          allowedKinds: ['eth_sendTransaction', 'eth_signTypedData_v4'],
+          allowFastSign: false,
+        },
+      },
+    });
+    const saveDisplayPayload = jest.fn();
+    const v1Fields = [
+      { type: 'string', name: 'Message', value: 'Legacy V1 login' },
+    ];
+    const v3Json = JSON.stringify({
+      types: {
+        EIP712Domain: [
+          { name: 'name', type: 'string' },
+          { name: 'chainId', type: 'uint256' },
+        ],
+        Mail: [{ name: 'contents', type: 'string' }],
+      },
+      primaryType: 'Mail',
+      domain: { name: 'Legacy Mail', chainId: 1 },
+      message: { contents: 'Legacy V3 message' },
+    });
+
+    // Guard Mode blocks V1 and V3 downgrade attempts on a V4-only site pre-popup
+    for (const [method, params, expectedKind, expectedJson] of [
+      [
+        'eth_signTypedData',
+        [v1Fields, address],
+        'eth_signTypedData_v1',
+        JSON.stringify(v1Fields),
+      ],
+      [
+        'eth_signTypedData_v1',
+        [v1Fields, address],
+        'eth_signTypedData_v1',
+        JSON.stringify(v1Fields),
+      ],
+      [
+        'eth_signTypedData_v3',
+        [address, v3Json],
+        'eth_signTypedData_v3',
+        v3Json,
+      ],
+    ] as const) {
+      const blocked = enforceTerminalPrePopupGuard(
+        {
+          approvalType: 'SignTypedData',
+          method,
+          params: [...params],
+          origin: 'https://app.aave.com',
+          account,
+          chainId: 1,
+          callerSurface: 'terminalWebsite',
+        },
+        { service, saveDisplayPayload }
+      );
+      expect(blocked.blocked).toBe(true);
+      expect(blocked.reason).toBe('websiteKindForbidden');
+      expect(blocked.request?.signingKind).toBe(expectedKind);
+      expect(saveDisplayPayload).toHaveBeenCalledWith(
+        blocked.request!.requestId,
+        { kind: expectedKind, typedDataJson: expectedJson }
+      );
+    }
+
+    // Software handoff succeeds for eth_signTypedData (unversioned V1), V1, and V3
+    for (const [method, params, expectedKind] of [
+      ['eth_signTypedData', [v1Fields, address], 'eth_signTypedData_v1'],
+      ['eth_signTypedData_v1', [v1Fields, address], 'eth_signTypedData_v1'],
+      ['eth_signTypedData_v3', [address, v3Json], 'eth_signTypedData_v3'],
+    ] as const) {
+      const pending = notificationService.requestApproval({
+        approvalComponent: 'SignTypedData',
+        origin: 'https://legacy.example',
+        account,
+        params: {
+          method,
+          data: [...params],
+          session: { origin: 'https://legacy.example', isFromRabby: false },
+        },
+      });
+      await Promise.resolve();
+      const current = notificationService.getApproval()!;
+      const bridge = createPopupHandoffBridge({
+        service,
+        notificationService,
+        getCurrentAccount: () => account,
+        getSiteChainId: () => 1,
+      });
+      const handoff = bridge.handoffCurrentApproval({
+        approvalId: current.id,
+        approvalComponent: 'SignTypedData',
+      });
+      expect(handoff).toBeDefined();
+      const claimed = service.claimHandoff(handoff!.handoffId)!;
+      expect(claimed.signingKind).toBe(expectedKind);
+      expect(claimed.operation).toBe(expectedKind);
+      await service.decideApproval(claimed.activeApproval!, 'reject');
+      await expect(pending).rejects.toBeDefined();
+    }
+
+    // Hardware wallet: Ledger rejects V3 and V1; Trezor accepts V3 and rejects V1
+    const ledgerAccount = {
+      address,
+      type: 'Ledger',
+      brandName: 'Ledger',
+    };
+    const trezorAccount = {
+      address,
+      type: 'Trezor Hardware',
+      brandName: 'Trezor',
+    };
+    for (const [hwAccount, method, params, shouldHandoff] of [
+      [ledgerAccount, 'eth_signTypedData_v1', [v1Fields, address], false],
+      [ledgerAccount, 'eth_signTypedData_v3', [address, v3Json], false],
+      [trezorAccount, 'eth_signTypedData_v1', [v1Fields, address], false],
+      [trezorAccount, 'eth_signTypedData_v3', [address, v3Json], true],
+    ] as const) {
+      const pending = notificationService.requestApproval({
+        approvalComponent: 'SignTypedData',
+        origin: 'https://legacy.example',
+        account: hwAccount,
+        params: {
+          method,
+          data: [...params],
+          session: { origin: 'https://legacy.example', isFromRabby: false },
+        },
+      });
+      await Promise.resolve();
+      const current = notificationService.getApproval()!;
+      const bridge = createPopupHandoffBridge({
+        service,
+        notificationService,
+        getCurrentAccount: () => hwAccount,
+        getSiteChainId: () => 1,
+      });
+      const handoff = bridge.handoffCurrentApproval({
+        approvalId: current.id,
+        approvalComponent: 'SignTypedData',
+      });
+      if (!shouldHandoff) {
+        expect(handoff).toBeUndefined();
+        void notificationService.rejectApprovalFor({
+          approval: { id: current.id, component: 'SignTypedData' },
+          error: 'cleanup',
+        });
+      } else {
+        expect(handoff).toBeDefined();
+        const claimed = service.claimHandoff(handoff!.handoffId)!;
+        expect(claimed.signingKind).toBe('eth_signTypedData_v3');
+        await service.decideApproval(claimed.activeApproval!, 'reject');
+      }
+      await expect(pending).rejects.toBeDefined();
+    }
   });
 });

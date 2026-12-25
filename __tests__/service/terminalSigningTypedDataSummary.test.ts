@@ -96,6 +96,47 @@ describe('parseTypedDataDescription', () => {
     });
   });
 
+  it('parses legacy EIP-712 V1 field arrays without fake domain rows', () => {
+    const v1Json = JSON.stringify([
+      { type: 'string', name: 'Message', value: 'Hi, Alice!' },
+      { type: 'uint32', name: 'deadline', value: '1797839575' },
+      {
+        type: 'address',
+        name: 'recipient',
+        value: '0x341a1fbd51825e5a107db54ccb3166deba145479',
+      },
+    ]);
+    const parsed = parseTypedDataDescription(v1Json);
+    expect(parsed).toMatchObject({
+      isV1: true,
+      domainName: null,
+      verifyingContract: null,
+      fields: [
+        {
+          key: 'Message',
+          rawValue: 'Hi, Alice!',
+          isHex: false,
+          isUnlimited: false,
+          formattedUtc: undefined,
+        },
+        {
+          key: 'deadline',
+          rawValue: '1797839575',
+          isHex: false,
+          isUnlimited: false,
+          formattedUtc: '2026-12-21 07:52:55 UTC',
+        },
+        {
+          key: 'recipient',
+          rawValue: '0x341a1fbd51825e5a107db54ccb3166deba145479',
+          isHex: true,
+          isUnlimited: false,
+          formattedUtc: undefined,
+        },
+      ],
+    });
+  });
+
   it('returns null when description does not match the expected format', () => {
     expect(parseTypedDataDescription('Unstructured summary')).toBeNull();
   });

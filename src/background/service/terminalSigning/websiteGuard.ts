@@ -6,6 +6,10 @@ import { evaluateSigningPolicy } from './policy';
 import { terminalSigningService } from './service';
 import type { TerminalSigningService } from './service';
 import { parseTerminalTx } from './txExecutor';
+import {
+  hasTypedDataV1AgentGrant,
+  parseTypedDataV1Fields,
+} from './typedDataV1';
 import type {
   TerminalCallerSurface,
   TerminalSigningInput,
@@ -166,7 +170,31 @@ function buildPrePopupCandidate(
     }
   }
 
-  if (approvalType === 'SignTypedData' && method === 'eth_signTypedData_v4') {
+  if (
+    approvalType === 'SignTypedData' &&
+    (method === 'eth_signTypedData' || method === 'eth_signTypedData_v1')
+  ) {
+    const [first] = params;
+    const fields = parseTypedDataV1Fields(first);
+    if (!fields) return;
+    const serialized = JSON.stringify(fields);
+    return {
+      ...context,
+      chainId: baseChainId,
+      signingKind: 'eth_signTypedData_v1',
+      action: hasTypedDataV1AgentGrant(fields) ? 'approveAgent' : undefined,
+      payload: {
+        chainId: baseChainId,
+        messageSummary: serialized,
+      },
+      typedDataJson: serialized,
+    };
+  }
+
+  if (
+    approvalType === 'SignTypedData' &&
+    (method === 'eth_signTypedData_v3' || method === 'eth_signTypedData_v4')
+  ) {
     const [, second] = params;
     if (typeof second !== 'string') return;
     try {
@@ -190,13 +218,33 @@ function buildPrePopupCandidate(
       const domainName =
         typeof domain?.name === 'string' && domain.name.trim()
           ? domain.name.trim()
-          : origin;
+          : undefined;
       const verifyingContract =
         typeof domain?.verifyingContract === 'string' &&
         /^0x[0-9a-fA-F]{40}$/.test(domain.verifyingContract)
           ? domain.verifyingContract.toLowerCase()
           : undefined;
       const actions = [primaryType, message.action, message.type, message.op];
+      if (method === 'eth_signTypedData_v3') {
+        return {
+          ...context,
+          chainId: resolvedChainId,
+          signingKind: 'eth_signTypedData_v3',
+          action: actions.some(
+            (a) => typeof a === 'string' && /approve_?agent$/i.test(a)
+          )
+            ? 'approveAgent'
+            : undefined,
+          payload: {
+            chainId: resolvedChainId,
+            primaryType,
+            ...(domainName ? { domainName } : {}),
+            ...(verifyingContract ? { verifyingContract } : {}),
+            messageSummary: JSON.stringify(message),
+          },
+          typedDataJson: second,
+        };
+      }
       return {
         ...context,
         chainId: resolvedChainId,
@@ -209,7 +257,7 @@ function buildPrePopupCandidate(
         payload: {
           chainId: resolvedChainId,
           primaryType,
-          domainName,
+          domainName: domainName ?? origin,
           ...(verifyingContract ? { verifyingContract } : {}),
           messageSummary: JSON.stringify(message),
         },
@@ -251,11 +299,13 @@ export function enforceTerminalPrePopupGuard(
   // without activating them or disturbing any active/queued approval.
   const recorded = service.submitRequest(signingInput);
   if (
-    signingInput.signingKind === 'eth_signTypedData_v4' &&
+    (signingInput.signingKind === 'eth_signTypedData_v1' ||
+      signingInput.signingKind === 'eth_signTypedData_v3' ||
+      signingInput.signingKind === 'eth_signTypedData_v4') &&
     typeof typedDataJson === 'string'
   ) {
     persistPayload(recorded.requestId, {
-      kind: 'eth_signTypedData_v4',
+      kind: signingInput.signingKind,
       typedDataJson,
     });
   } else if (signingInput.signingKind === 'personal_sign') {

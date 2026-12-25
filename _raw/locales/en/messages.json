@@ -5151,6 +5151,8 @@
               "kind": {
                 "eth_sendTransaction": "Transactions",
                 "erc20_approve": "Token approvals",
+                "eth_signTypedData_v1": "Typed data (V1)",
+                "eth_signTypedData_v3": "Typed data (V3)",
                 "eth_signTypedData_v4": "Typed data",
                 "personal_sign": "Personal messages",
                 "eip7702_authorization": "Account delegation",

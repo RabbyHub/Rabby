@@ -21,9 +21,16 @@ import {
   transactionWatchService,
 } from '../index';
 import { getTxAddressesToCheck, hasBlockedAddress } from '../blockedAddress';
-import { SUPPORTED_HARDWARE_KEYRINGS } from './hardwareExecutor';
+import {
+  HARDWARE_TYPED_DATA_V3_KEYRINGS,
+  SUPPORTED_HARDWARE_KEYRINGS,
+} from './hardwareExecutor';
 import { createHardwareKeyringExecutor } from './hardwareKeyring';
 import { parseTerminalTx } from './txExecutor';
+import {
+  hasTypedDataV1AgentGrant,
+  parseTypedDataV1Fields,
+} from './typedDataV1';
 import type { TxNetwork } from './txExecutor';
 import type { Approval, ApprovalKind, ApprovalRef } from '../notification';
 import type { Account } from '../preference';
@@ -157,7 +164,11 @@ function signingInput(
   deps: Dependencies,
   popupSecurityBlocked = false
 ):
-  | (TerminalSigningInput & { tx?: ReturnType<typeof parseTerminalTx> })
+  | (TerminalSigningInput & {
+      tx?: ReturnType<typeof parseTerminalTx>;
+      typedDataJson?: string;
+      rpcMethod?: string;
+    })
   | undefined {
   const { origin, account, params, approvalComponent } = data;
   if (
@@ -246,9 +257,39 @@ function signingInput(
     }
     case 'SignTypedData': {
       if (
-        params.method !== 'eth_signTypedData_v4' ||
+        params.method === 'eth_signTypedData' ||
+        params.method === 'eth_signTypedData_v1'
+      ) {
+        if (hardware || second?.toLowerCase() !== accountRef) return;
+        const fields = parseTypedDataV1Fields(first);
+        if (!fields) return;
+        const serialized = JSON.stringify(fields);
+        return {
+          ...context,
+          ...(popupSecurityBlocked
+            ? { confirmBlockedReason: 'securityEngine' as const }
+            : {}),
+          signingKind: 'eth_signTypedData_v1',
+          action: hasTypedDataV1AgentGrant(fields) ? 'approveAgent' : undefined,
+          payload: {
+            chainId,
+            messageSummary: serialized,
+          },
+          typedDataJson: serialized,
+          rpcMethod: params.method,
+        };
+      }
+      if (
+        (params.method !== 'eth_signTypedData_v3' &&
+          params.method !== 'eth_signTypedData_v4') ||
         typeof second !== 'string' ||
         first?.toLowerCase() !== accountRef
+      )
+        return;
+      if (
+        params.method === 'eth_signTypedData_v3' &&
+        hardware &&
+        !HARDWARE_TYPED_DATA_V3_KEYRINGS.some((type) => type === account.type)
       )
         return;
       const { json, hasProtoKey } = parseTypedDataJson(second);
@@ -270,6 +311,25 @@ function signingInput(
           : undefined;
       const actions = [primaryType, message.action, message.type, message.op];
       if (hardware && actions.some((a) => /approve_?agent$/i.test(a))) return;
+      if (params.method === 'eth_signTypedData_v3') {
+        return {
+          ...context,
+          ...(confirmBlockedReason ? { confirmBlockedReason } : {}),
+          signingKind: 'eth_signTypedData_v3',
+          action: actions.some((a) => /approve_?agent$/i.test(a))
+            ? 'approveAgent'
+            : undefined,
+          payload: {
+            chainId,
+            primaryType,
+            ...(domain.name !== undefined ? { domainName: domain.name } : {}),
+            verifyingContract: domain.verifyingContract,
+            messageSummary: JSON.stringify(message),
+          },
+          typedDataJson: second,
+          rpcMethod: params.method,
+        };
+      }
       return {
         ...context,
         ...(confirmBlockedReason ? { confirmBlockedReason } : {}),
@@ -284,6 +344,8 @@ function signingInput(
           verifyingContract: domain.verifyingContract,
           messageSummary: JSON.stringify(message),
         },
+        typedDataJson: second,
+        rpcMethod: params.method,
       };
     }
   }
@@ -323,12 +385,13 @@ export function createPopupHandoffBridge(deps: Dependencies) {
     let source: TerminalSigningRequestView;
     let input: TerminalSigningInput;
     let tx: ReturnType<typeof parseTerminalTx> | undefined;
+    let typedDataJson: string | undefined;
+    let rpcMethod: string | undefined;
     const keyringType = current.data.account?.type;
-    const typedDataJson = current.data.params?.data?.[1];
     try {
       const parsed = signingInput(current, deps, ref.securityBlocked === true);
       if (!parsed) return;
-      ({ tx, ...input } = parsed);
+      ({ tx, typedDataJson, rpcMethod, ...input } = parsed);
       deps.selectSite?.(input.origin);
       source = service.submitRequest(input);
     } catch {
@@ -359,11 +422,13 @@ export function createPopupHandoffBridge(deps: Dependencies) {
     const live = service === terminalSigningService;
     if (live && token) {
       if (
-        input.signingKind === 'eth_signTypedData_v4' &&
+        (input.signingKind === 'eth_signTypedData_v1' ||
+          input.signingKind === 'eth_signTypedData_v3' ||
+          input.signingKind === 'eth_signTypedData_v4') &&
         typeof typedDataJson === 'string'
       ) {
         saveTerminalDisplayPayload(requestId, {
-          kind: 'eth_signTypedData_v4',
+          kind: input.signingKind,
           typedDataJson,
         });
       } else if (input.signingKind === 'personal_sign') {
@@ -445,24 +510,78 @@ export function createPopupHandoffBridge(deps: Dependencies) {
           keyringService,
           createHardwareKeyringExecutor
         );
+      } else if (signingKind === 'personal_sign') {
+        bindTerminalPayload(
+          source,
+          current,
+          { ...binding, signingKind, payload, verifyOriginPermission },
+          keyringService,
+          createHardwareKeyringExecutor,
+          rpcMethod
+        );
       } else if (
-        signingKind === 'personal_sign' ||
-        signingKind === 'eth_signTypedData_v4'
+        signingKind === 'eth_signTypedData_v1' &&
+        typeof typedDataJson === 'string' &&
+        (keyringType === KEYRING_CLASS.PRIVATE_KEY ||
+          keyringType === KEYRING_CLASS.MNEMONIC)
       ) {
         bindTerminalPayload(
           source,
           current,
-          signingKind === 'personal_sign'
-            ? { ...binding, signingKind, payload, verifyOriginPermission }
-            : {
-                ...binding,
-                signingKind,
-                payload,
-                typedDataJson,
-                verifyOriginPermission,
-              },
+          {
+            requestId,
+            revision,
+            accountRef: source.accountRef,
+            keyringType,
+            signingKind,
+            payload,
+            typedDataJson,
+            verifyOriginPermission,
+          },
           keyringService,
-          createHardwareKeyringExecutor
+          createHardwareKeyringExecutor,
+          rpcMethod
+        );
+      } else if (
+        signingKind === 'eth_signTypedData_v3' &&
+        typeof typedDataJson === 'string' &&
+        (source.signerKind === 'software' ||
+          HARDWARE_TYPED_DATA_V3_KEYRINGS.includes(keyringType as any))
+      ) {
+        bindTerminalPayload(
+          source,
+          current,
+          {
+            requestId,
+            revision,
+            accountRef: source.accountRef,
+            keyringType: keyringType as any,
+            signingKind,
+            payload,
+            typedDataJson,
+            verifyOriginPermission,
+          },
+          keyringService,
+          createHardwareKeyringExecutor,
+          rpcMethod
+        );
+      } else if (
+        signingKind === 'eth_signTypedData_v4' &&
+        typeof typedDataJson === 'string'
+      ) {
+        bindTerminalPayload(
+          source,
+          current,
+          {
+            ...binding,
+            signingKind,
+            payload,
+            typedDataJson,
+            verifyOriginPermission,
+          },
+          keyringService,
+          createHardwareKeyringExecutor,
+          rpcMethod
         );
       }
     }
@@ -561,6 +680,29 @@ export function createPopupHandoffBridge(deps: Dependencies) {
                 origin: source.origin,
                 text: input.payload.message,
                 type: 'personalSign',
+              });
+            } else if (
+              input.signingKind === 'eth_signTypedData_v1' &&
+              typeof typedDataJson === 'string'
+            ) {
+              signTextHistoryService.createHistory({
+                address: source.accountRef,
+                origin: source.origin,
+                text: typedDataJson,
+                type:
+                  rpcMethod === 'eth_signTypedData'
+                    ? 'ethSignTypedData'
+                    : 'ethSignTypedDataV1',
+              });
+            } else if (
+              input.signingKind === 'eth_signTypedData_v3' &&
+              typeof typedDataJson === 'string'
+            ) {
+              signTextHistoryService.createHistory({
+                address: source.accountRef,
+                origin: source.origin,
+                text: typedDataJson,
+                type: 'ethSignTypedDataV3',
               });
             } else if (
               input.signingKind === 'eth_signTypedData_v4' &&

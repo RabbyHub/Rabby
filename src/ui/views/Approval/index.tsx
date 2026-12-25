@@ -10,7 +10,7 @@ import * as ApprovalComponent from './components';
 import './style.css';
 import clsx from 'clsx';
 import { useEventBusListener } from '@/ui/hooks/useEventBusListener';
-import { EVENTS } from '@/constant';
+import { EVENTS, KEYRING_CLASS } from '@/constant';
 
 const Approval: React.FC<{
   className?: string;
@@ -77,10 +77,22 @@ const Approval: React.FC<{
   const { data } = approval;
   const { approvalComponent, params, origin, account } = data;
   const CurrentApprovalComponent = ApprovalComponent[approvalComponent];
+  const typedDataMethod =
+    approvalComponent === 'SignTypedData' ? params?.method : undefined;
+  const unsupportedHardwareTypedData =
+    typedDataMethod === 'eth_signTypedData' ||
+    typedDataMethod === 'eth_signTypedData_v1'
+      ? account?.type !== KEYRING_CLASS.PRIVATE_KEY &&
+        account?.type !== KEYRING_CLASS.MNEMONIC
+      : typedDataMethod === 'eth_signTypedData_v3'
+      ? account?.type === KEYRING_CLASS.HARDWARE.LEDGER ||
+        account?.type === KEYRING_CLASS.HARDWARE.BITBOX02
+      : false;
   const canHandoff =
     approval.id &&
     origin &&
     !params?.session?.isFromRabby &&
+    !unsupportedHardwareTypedData &&
     (approvalComponent === 'SignText' ||
       approvalComponent === 'SignTypedData' ||
       approvalComponent === 'SignTx');

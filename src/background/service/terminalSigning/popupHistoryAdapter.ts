@@ -137,7 +137,12 @@ function truncateText(text: string, max = 200): string {
 function isDuplicateText(
   accountRef: string,
   origin: string,
-  signingKind: 'personal_sign' | 'eth_signTypedData_v4' | undefined,
+  signingKind:
+    | 'personal_sign'
+    | 'eth_signTypedData_v1'
+    | 'eth_signTypedData_v3'
+    | 'eth_signTypedData_v4'
+    | undefined,
   text: string,
   createAt: number,
   terminalRequests: readonly TerminalSigningRequestView[],
@@ -164,8 +169,10 @@ function isDuplicateText(
       return true;
     }
     if (
-      signingKind === 'eth_signTypedData_v4' &&
-      payload?.kind === 'eth_signTypedData_v4' &&
+      (signingKind === 'eth_signTypedData_v1' ||
+        signingKind === 'eth_signTypedData_v3' ||
+        signingKind === 'eth_signTypedData_v4') &&
+      payload?.kind === signingKind &&
       payload.typedDataJson === text
     ) {
       return true;
@@ -233,9 +240,16 @@ function buildPopupTextEntries(
       const { origin, scope } = normalizePopupOrigin(item.site?.origin);
       const text = typeof item.text === 'string' ? item.text : '';
       const isPersonal = item.type === 'personalSign';
+      const isV1 =
+        item.type === 'ethSignTypedData' || item.type === 'ethSignTypedDataV1';
+      const isV3 = item.type === 'ethSignTypedDataV3';
       const isV4 = item.type === 'ethSignTypedDataV4';
       const signingKind = isPersonal
         ? 'personal_sign'
+        : isV1
+        ? 'eth_signTypedData_v1'
+        : isV3
+        ? 'eth_signTypedData_v3'
         : isV4
         ? 'eth_signTypedData_v4'
         : undefined;
@@ -254,18 +268,22 @@ function buildPopupTextEntries(
         continue;
       }
 
-      const typedMeta = isPersonal ? undefined : parseTypedDataSummary(text);
+      const typedMeta =
+        isPersonal || isV1 ? undefined : parseTypedDataSummary(text);
       const chainId =
         typedMeta?.chainId ?? sources.resolveChainId?.(item.site?.chain) ?? 1;
 
       const title = isPersonal
         ? 'Sign message'
+        : isV1
+        ? 'Sign typed data (V1)'
         : typedMeta?.primaryType
         ? `Sign ${typedMeta.primaryType}`
         : 'Sign typed data';
-      const description = isPersonal
-        ? truncateText(text) || undefined
-        : typedMeta?.domainName || truncateText(text) || undefined;
+      const description =
+        isPersonal || isV1
+          ? truncateText(text) || undefined
+          : typedMeta?.domainName || truncateText(text) || undefined;
 
       const requestId = `${POPUP_HISTORY_ID_PREFIX}text:${accountRef}:${
         item.createAt
@@ -273,6 +291,10 @@ function buildPopupTextEntries(
 
       const displayPayload: TerminalDisplayPayload | undefined = isPersonal
         ? { kind: 'personal_sign', message: text }
+        : isV1 && text
+        ? { kind: 'eth_signTypedData_v1', typedDataJson: text }
+        : isV3
+        ? { kind: 'eth_signTypedData_v3', typedDataJson: text }
         : isV4 || typedMeta?.validEip712
         ? { kind: 'eth_signTypedData_v4', typedDataJson: text }
         : undefined;

@@ -6,6 +6,8 @@ export type TerminalSigningKind =
   | 'eth_sendTransaction'
   | 'erc20_approve'
   | 'personal_sign'
+  | 'eth_signTypedData_v1'
+  | 'eth_signTypedData_v3'
   | 'eth_signTypedData_v4'
   | 'eip7702_authorization'
   | 'perps_order'
@@ -138,6 +140,50 @@ export const SIGNING_REGISTRY = {
     }),
     extractTarget: () => ({}),
   }),
+  eth_signTypedData_v1: defineKind(
+    z.strictObject({
+      chainId,
+      messageSummary: message,
+    }),
+    {
+      scopeConstraint: 'any',
+      defaultRiskLevel: 'medium',
+      fastSignCapable: false,
+      formatSummary: ({ messageSummary }) => ({
+        title: 'Sign typed data (V1)',
+        description: messageSummary,
+      }),
+      extractTarget: () => ({}),
+    }
+  ),
+  eth_signTypedData_v3: defineKind(
+    z.strictObject({
+      chainId,
+      primaryType: label,
+      domainName: label.optional(),
+      verifyingContract: address.optional(),
+      messageSummary: message,
+    }),
+    {
+      scopeConstraint: 'any',
+      defaultRiskLevel: 'medium',
+      fastSignCapable: true,
+      formatSummary: ({
+        primaryType,
+        domainName,
+        verifyingContract,
+        messageSummary,
+      }) => ({
+        title: `Sign typed data · ${primaryType}`,
+        description: `Domain ${domainName ?? 'unspecified'} · contract ${
+          verifyingContract ?? 'unspecified'
+        } · ${messageSummary}`,
+      }),
+      extractTarget: ({ verifyingContract }) => ({
+        contractAddress: verifyingContract,
+      }),
+    }
+  ),
   eth_signTypedData_v4: defineKind(
     z.strictObject({
       chainId,
@@ -276,6 +322,8 @@ export function signingOperation(kind: keyof typeof SIGNING_REGISTRY) {
     case 'erc20_approve':
       return 'eth_sendTransaction';
     case 'personal_sign':
+    case 'eth_signTypedData_v1':
+    case 'eth_signTypedData_v3':
     case 'eip7702_authorization':
       return kind;
     case 'eth_signTypedData_v4':

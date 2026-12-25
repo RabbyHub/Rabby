@@ -82,6 +82,16 @@ export function createHardwareKeyringExecutor(
           signingKind: input.signingKind,
           payload: input.payload,
         }
+      : input.signingKind === 'eth_signTypedData_v3'
+      ? {
+          requestId,
+          revision,
+          accountRef,
+          keyringType: input.keyringType,
+          signingKind: input.signingKind,
+          payload: input.payload,
+          typedDataJson: input.typedDataJson,
+        }
       : input.signingKind === 'eth_signTypedData_v4'
       ? {
           requestId,

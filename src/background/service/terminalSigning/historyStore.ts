@@ -105,6 +105,14 @@ const settledViewSchema = storedView.transform((view) =>
 
 const displayPayloadSchema = z.discriminatedUnion('kind', [
   z.strictObject({
+    kind: z.literal('eth_signTypedData_v1'),
+    typedDataJson: z.string(),
+  }),
+  z.strictObject({
+    kind: z.literal('eth_signTypedData_v3'),
+    typedDataJson: z.string(),
+  }),
+  z.strictObject({
     kind: z.literal('eth_signTypedData_v4'),
     typedDataJson: z.string(),
   }),

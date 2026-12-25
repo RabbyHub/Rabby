@@ -14,11 +14,17 @@ import {
 const mockWindows = new EventEmitter();
 const mockController = {
   personalSign: jest.fn(),
+  ethSignTypedData: jest.fn(),
+  ethSignTypedDataV1: jest.fn(),
+  ethSignTypedDataV3: jest.fn(),
   ethSignTypedDataV4: jest.fn(),
   ethSendTransaction: jest.fn(),
 };
 for (const [method, component] of Object.entries({
   personalSign: 'SignText',
+  ethSignTypedData: 'SignTypedData',
+  ethSignTypedDataV1: 'SignTypedData',
+  ethSignTypedDataV3: 'SignTypedData',
   ethSignTypedDataV4: 'SignTypedData',
   ethSendTransaction: 'SignTx',
 })) {

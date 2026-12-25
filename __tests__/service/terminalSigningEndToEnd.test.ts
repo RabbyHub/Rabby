@@ -2,6 +2,10 @@
 import { LegacyTransaction } from '@ethereumjs/tx';
 import { bytesToHex } from '@ethereumjs/util';
 import {
+  recoverTypedSignature,
+  SignTypedDataVersion,
+} from '@metamask/eth-sig-util';
+import {
   mockKeyrings,
   mockRpc,
   mockSignTextHistory,
@@ -304,4 +308,72 @@ it('revokes even a verified receipt on lock before the RPC continuation', async 
     message: 'Invalid terminal signature receipt',
   });
   expect(consumeTerminalSignedReceipt(receipt)).toBeUndefined();
+});
+
+it.each([
+  ['eth_signTypedData', 'ethSignTypedData'],
+  ['eth_signTypedData_v1', 'ethSignTypedDataV1'],
+] as const)(
+  'signs %s end-to-end through rpcFlow with single-use receipt short-circuit',
+  async (method, historyType) => {
+    const v1Fields = [
+      { type: 'string', name: 'Message', value: 'Legacy V1 E2E' },
+    ];
+    const v1Address = recoverTypedSignature({
+      data: v1Fields as any,
+      signature,
+      version: SignTypedDataVersion.V1,
+    });
+    const { response, current, receipt, claim } = await start(
+      { method, params: [v1Fields, v1Address] },
+      { ...account, address: v1Address }
+    );
+    current.data.params!.data[0] = [];
+    await service.decideApproval(claim(), 'confirm');
+    await expect(response).resolves.toBe(signature);
+    expect(mockKeyrings.signTypedMessage).toHaveBeenCalledTimes(1);
+    expect(mockKeyrings.signTypedMessage).toHaveBeenCalledWith(
+      { type: account.type },
+      { from: v1Address, data: v1Fields },
+      { version: 'V1' }
+    );
+    expect(consumeTerminalSignedReceipt(receipt)).toBeUndefined();
+    expect(mockSignTextHistory.createHistory).toHaveBeenCalledWith({
+      address: v1Address,
+      origin: session.origin,
+      text: JSON.stringify(v1Fields),
+      type: historyType,
+    });
+  }
+);
+
+it('signs eth_signTypedData_v3 end-to-end through rpcFlow with single-use receipt short-circuit', async () => {
+  const v3Address = recoverTypedSignature({
+    data: typed,
+    signature,
+    version: SignTypedDataVersion.V3,
+  });
+  const { response, current, receipt, claim } = await start(
+    {
+      method: 'eth_signTypedData_v3',
+      params: [v3Address, JSON.stringify(typed)],
+    },
+    { ...account, address: v3Address }
+  );
+  current.data.params!.data[1] = '{}';
+  await service.decideApproval(claim(), 'confirm');
+  await expect(response).resolves.toBe(signature);
+  expect(mockKeyrings.signTypedMessage).toHaveBeenCalledTimes(1);
+  expect(mockKeyrings.signTypedMessage).toHaveBeenCalledWith(
+    { type: account.type },
+    { from: v3Address, data: typed },
+    { version: 'V3' }
+  );
+  expect(consumeTerminalSignedReceipt(receipt)).toBeUndefined();
+  expect(mockSignTextHistory.createHistory).toHaveBeenCalledWith({
+    address: v3Address,
+    origin: session.origin,
+    text: JSON.stringify(typed),
+    type: 'ethSignTypedDataV3',
+  });
 });

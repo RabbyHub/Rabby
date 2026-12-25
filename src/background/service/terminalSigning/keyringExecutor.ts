@@ -7,6 +7,7 @@ import {
   recoverTypedSignature,
   SignTypedDataVersion,
   TypedDataUtils,
+  typedSignatureHash,
 } from '@metamask/eth-sig-util';
 import { stringToHex } from 'viem';
 import { z } from 'zod';
@@ -19,6 +20,10 @@ import {
 import type keyringService from '../keyring';
 import { createSoftwareSignerExecutor } from './executors';
 import { SIGNING_REGISTRY, signingOperation } from './registry';
+import {
+  hasTypedDataV1AgentGrant,
+  parseTypedDataV1Fields,
+} from './typedDataV1';
 import type { TerminalSignerExecutor } from './types';
 
 type Keyrings = Pick<
@@ -42,6 +47,18 @@ const boundPayload = z.discriminatedUnion('signingKind', [
     ...binding,
     signingKind: z.literal('personal_sign'),
     payload: SIGNING_REGISTRY.personal_sign.schema,
+  }),
+  z.strictObject({
+    ...binding,
+    signingKind: z.literal('eth_signTypedData_v1'),
+    payload: SIGNING_REGISTRY.eth_signTypedData_v1.schema,
+    typedDataJson: z.string(),
+  }),
+  z.strictObject({
+    ...binding,
+    signingKind: z.literal('eth_signTypedData_v3'),
+    payload: SIGNING_REGISTRY.eth_signTypedData_v3.schema,
+    typedDataJson: z.string(),
   }),
   z.strictObject({
     ...binding,
@@ -72,11 +89,13 @@ interface Dependencies {
   onVerifiedSignature?(signature: string): void;
 }
 
+const v1 = SignTypedDataVersion.V1;
+const v3 = SignTypedDataVersion.V3;
 const v4 = SignTypedDataVersion.V4;
 const signatureHex = /^0x[0-9a-fA-F]{128}1[bBcC]$/;
 
 // A field shown in the review but absent from the type would not be signed.
-function matchesFields(fields: unknown, value: unknown) {
+function matchesFields(fields: unknown, value: unknown, allowMissing = false) {
   if (
     !Array.isArray(fields) ||
     !value ||
@@ -88,7 +107,7 @@ function matchesFields(fields: unknown, value: unknown) {
   const keys = Object.keys(value);
   return (
     names.size === fields.length &&
-    names.size === keys.length &&
+    (allowMissing ? keys.length <= names.size : names.size === keys.length) &&
     keys.every((key) => names.has(key))
   );
 }
@@ -113,7 +132,40 @@ function prepareSignature(input: KeyringSigningPayload, service: Keyrings) {
     };
   }
 
-  if (input.signingKind === 'eth_signTypedData_v4') {
+  if (input.signingKind === 'eth_signTypedData_v1') {
+    const fields = parseTypedDataV1Fields(input.typedDataJson);
+    if (
+      !fields ||
+      JSON.stringify(fields) !== input.payload.messageSummary ||
+      hasTypedDataV1AgentGrant(fields)
+    )
+      return;
+    typedSignatureHash(fields as any);
+    return async (keyring: unknown) => {
+      const signature = await service.signTypedMessage(
+        keyring,
+        { from, data: fields },
+        { version: v1 }
+      );
+      if (
+        typeof signature === 'string' &&
+        signatureHex.test(signature) &&
+        recoverTypedSignature({
+          data: fields as any,
+          signature,
+          version: v1,
+        }) === from
+      )
+        return { signature };
+    };
+  }
+
+  if (
+    input.signingKind === 'eth_signTypedData_v3' ||
+    input.signingKind === 'eth_signTypedData_v4'
+  ) {
+    const isV3 = input.signingKind === 'eth_signTypedData_v3';
+    const version = isV3 ? v3 : v4;
     const { json: data, hasProtoKey } = parseTypedDataJson(input.typedDataJson);
     const {
       primaryType,
@@ -121,16 +173,20 @@ function prepareSignature(input: KeyringSigningPayload, service: Keyrings) {
       verifyingContract,
       messageSummary,
     } = input.payload;
+    const domainChainInvalid =
+      data.domain.chainId === undefined
+        ? !isV3
+        : (typeof data.domain.chainId !== 'number' &&
+            typeof data.domain.chainId !== 'string') ||
+          Number(data.domain.chainId) !== input.payload.chainId;
     if (
       hasProtoKey ||
       data.primaryType !== primaryType ||
       primaryType === 'EIP712Domain' ||
-      !matchesFields(data.types[primaryType], data.message) ||
-      !matchesFields(data.types.EIP712Domain, data.domain) ||
+      !matchesFields(data.types[primaryType], data.message, isV3) ||
+      !matchesFields(data.types.EIP712Domain, data.domain, isV3) ||
       data.domain.name !== domainName ||
-      (typeof data.domain.chainId !== 'number' &&
-        typeof data.domain.chainId !== 'string') ||
-      Number(data.domain.chainId) !== input.payload.chainId ||
+      domainChainInvalid ||
       data.domain.verifyingContract?.toLowerCase() !== verifyingContract ||
       JSON.stringify(data.message) !== messageSummary ||
       findShadowedBuiltinType(data.types) ||
@@ -139,7 +195,7 @@ function prepareSignature(input: KeyringSigningPayload, service: Keyrings) {
       findInvalidTypedDataValue(data)
     )
       return;
-    // A generic V4 envelope must not bypass the agent policy.
+    // A generic typed-data envelope must not bypass the agent policy.
     const actions = [
       primaryType,
       data.message.action,
@@ -154,17 +210,17 @@ function prepareSignature(input: KeyringSigningPayload, service: Keyrings) {
       )
     )
       return;
-    TypedDataUtils.eip712Hash(data, v4);
+    TypedDataUtils.eip712Hash(data, version);
     return async (keyring: unknown) => {
       const signature = await service.signTypedMessage(
         keyring,
         { from, data },
-        { version: v4 }
+        { version }
       );
       if (
         typeof signature === 'string' &&
         signatureHex.test(signature) &&
-        recoverTypedSignature({ data, signature, version: v4 }) === from
+        recoverTypedSignature({ data, signature, version }) === from
       )
         return { signature };
     };
@@ -249,6 +305,8 @@ export function createKeyringSoftwareExecutor({
       (request.policyDecision !== 'review' &&
         request.policyDecision !== 'eligible') ||
       (signingKind !== 'personal_sign' &&
+        signingKind !== 'eth_signTypedData_v1' &&
+        signingKind !== 'eth_signTypedData_v3' &&
         signingKind !== 'eth_signTypedData_v4' &&
         signingKind !== 'eth_sendTransaction' &&
         signingKind !== 'erc20_approve')

@@ -400,6 +400,6 @@ describe('terminalSigning internalSigningBridge & moduleRegistry', () => {
       set: async () => undefined,
     });
     expect(loaded.internalModules).toContain('rabby://terminal/gas-account');
-    expect(loaded.policyVersion).toBe(4);
+    expect(loaded.policyVersion).toBe(5);
   });
 });

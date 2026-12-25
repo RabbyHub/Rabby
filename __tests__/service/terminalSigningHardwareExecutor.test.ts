@@ -48,6 +48,21 @@ const typedAccount = recoverTypedSignature({
   signature,
   version: SignTypedDataVersion.V4,
 });
+const typedV3Account = recoverTypedSignature({
+  data,
+  signature,
+  version: SignTypedDataVersion.V3,
+});
+const typedV3 = {
+  signingKind: 'eth_signTypedData_v3',
+  payload: {
+    chainId: 1,
+    primaryType: data.primaryType,
+    domainName: data.domain.name,
+    verifyingContract: contract,
+    messageSummary: JSON.stringify(data.message),
+  },
+} as const;
 const typed = {
   signingKind: 'eth_signTypedData_v4',
   payload: {
@@ -71,7 +86,7 @@ const tx = {
 } as const;
 
 function setup(
-  input: typeof personal | typeof typed | typeof tx = personal,
+  input: typeof personal | typeof typedV3 | typeof typed | typeof tx = personal,
   accountRef: string = account,
   keyringType = hardware.LEDGER
 ) {
@@ -109,15 +124,16 @@ function setup(
     signerKind: 'hardware',
   });
   const { requestId, revision } = request;
-  const record: HardwareSigningPayload = {
+  const record = ({
     accountRef,
     requestId,
     revision,
     keyringType,
-    ...(input.signingKind === 'eth_signTypedData_v4'
+    ...(input.signingKind === 'eth_signTypedData_v4' ||
+    input.signingKind === 'eth_signTypedData_v3'
       ? { ...input, typedDataJson: JSON.stringify(data) }
       : input),
-  };
+  } as unknown) as HardwareSigningPayload;
   const confirm = () =>
     service.decideApproval(request.activeApproval!, 'confirm');
   const read = () => service.getRequest(requestId)!;
@@ -464,4 +480,25 @@ describe('terminal hardware signing', () => {
       expect(test.onVerifiedResult).not.toHaveBeenCalled();
     }
   );
+
+  it('signs eth_signTypedData_v3 on supported hardware devices and fails closed on Ledger/BitBox02', async () => {
+    const ok = setup(typedV3, typedV3Account, hardware.TREZOR);
+    expect(await ok.confirm()).toBe(true);
+    expect(ok.read().status).toBe('signed');
+    expect(ok.device.signTypedData).toHaveBeenCalledWith(
+      typedV3Account,
+      data,
+      SignTypedDataVersion.V3,
+      expect.any(AbortSignal)
+    );
+    expect(ok.onVerifiedResult).toHaveBeenCalledWith({ signature });
+
+    for (const unsupported of [hardware.LEDGER, hardware.BITBOX02]) {
+      const blocked = setup(typedV3, typedV3Account, unsupported);
+      expect(await blocked.confirm()).toBe(false);
+      expect(blocked.read().status).toBe('uncertain');
+      expect(blocked.device.signTypedData).not.toHaveBeenCalled();
+      expect(blocked.onVerifiedResult).not.toHaveBeenCalled();
+    }
+  });
 });

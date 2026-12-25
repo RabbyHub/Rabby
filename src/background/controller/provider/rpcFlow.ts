@@ -421,6 +421,9 @@ const flowContext = flow
             method,
             data:
               (method === 'personal_sign' ||
+                method === 'eth_signTypedData' ||
+                method === 'eth_signTypedData_v1' ||
+                method === 'eth_signTypedData_v3' ||
                 method === 'eth_signTypedData_v4') &&
               Array.isArray(params)
                 ? [...params]
@@ -511,7 +514,10 @@ const flowContext = flow
           const matchesComponent =
             (method === 'eth_sendTransaction' && approvalType === 'SignTx') ||
             (method === 'personal_sign' && approvalType === 'SignText') ||
-            (method === 'eth_signTypedData_v4' &&
+            ((method === 'eth_signTypedData' ||
+              method === 'eth_signTypedData_v1' ||
+              method === 'eth_signTypedData_v3' ||
+              method === 'eth_signTypedData_v4') &&
               approvalType === 'SignTypedData');
           if (
             !account ||

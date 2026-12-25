@@ -36,6 +36,14 @@ export const SUPPORTED_HARDWARE_KEYRINGS = Object.freeze([
   hardware.IMKEY,
   hardware.KEYSTONE, // Also the QR keyring used by NGRAVEZERO.
 ]);
+// Ledger and BitBox02 reject EIP-712 V3 in their keyrings; no hardware device supports V1.
+export const HARDWARE_TYPED_DATA_V3_KEYRINGS = Object.freeze([
+  hardware.TREZOR,
+  hardware.ONEKEY,
+  hardware.GRIDPLUS,
+  hardware.IMKEY,
+  hardware.KEYSTONE,
+]);
 
 const binding = {
   requestId: z.string().min(1),
@@ -48,6 +56,13 @@ const boundPayload = z.discriminatedUnion('signingKind', [
     ...binding,
     signingKind: z.literal('personal_sign'),
     payload: SIGNING_REGISTRY.personal_sign.schema,
+  }),
+  z.strictObject({
+    ...binding,
+    keyringType: z.enum(HARDWARE_TYPED_DATA_V3_KEYRINGS),
+    signingKind: z.literal('eth_signTypedData_v3'),
+    payload: SIGNING_REGISTRY.eth_signTypedData_v3.schema,
+    typedDataJson: z.string(),
   }),
   z.strictObject({
     ...binding,
@@ -76,7 +91,7 @@ export interface TerminalHardwareKeyring {
   signTypedData(
     from: string,
     data: Parameters<typeof TypedDataUtils.eip712Hash>[0],
-    version: SignTypedDataVersion.V4,
+    version: SignTypedDataVersion.V3 | SignTypedDataVersion.V4,
     signal: AbortSignal
   ): Promise<unknown>;
   signAndBroadcastTransaction(
@@ -124,7 +139,7 @@ function matchesReview(
   );
 }
 
-function matchesFields(fields: unknown, value: unknown) {
+function matchesFields(fields: unknown, value: unknown, allowMissing = false) {
   if (
     !Array.isArray(fields) ||
     !value ||
@@ -136,11 +151,12 @@ function matchesFields(fields: unknown, value: unknown) {
   const keys = Object.keys(value);
   return (
     names.size === fields.length &&
-    keys.length === names.size &&
+    (allowMissing ? keys.length <= names.size : keys.length === names.size) &&
     keys.every((key) => names.has(key))
   );
 }
 
+const v3 = SignTypedDataVersion.V3;
 const v4 = SignTypedDataVersion.V4;
 const signatureHex = /^0x[0-9a-fA-F]{128}(?:1[bBcC]|0[01])$/;
 
@@ -205,6 +221,8 @@ function prepare(
     };
   }
 
+  const isV3 = input.signingKind === 'eth_signTypedData_v3';
+  const version = isV3 ? v3 : v4;
   const { json: data, hasProtoKey } = parseTypedDataJson(input.typedDataJson);
   const {
     primaryType,
@@ -217,8 +235,8 @@ function prepare(
     hasProtoKey ||
     data.primaryType !== primaryType ||
     primaryType === 'EIP712Domain' ||
-    !matchesFields(data.types[primaryType], data.message) ||
-    !matchesFields(data.types.EIP712Domain, data.domain) ||
+    !matchesFields(data.types[primaryType], data.message, isV3) ||
+    !matchesFields(data.types.EIP712Domain, data.domain, isV3) ||
     data.domain.name !== domainName ||
     !['number', 'string'].includes(typeof data.domain.chainId) ||
     Number(data.domain.chainId) !== chainId ||
@@ -235,16 +253,20 @@ function prepare(
     )
   )
     return;
-  TypedDataUtils.eip712Hash(data, v4);
+  TypedDataUtils.eip712Hash(data, version);
   return {
     // Keep the verified data independent of any SDK normalization.
     sign: (device: TerminalHardwareKeyring) =>
-      device.signTypedData(from, JSON.parse(input.typedDataJson), v4, signal),
+      device.signTypedData(
+        from,
+        JSON.parse(input.typedDataJson),
+        version,
+        signal
+      ),
     verify: (signature: string) => {
       const normalized = normalizeSignatureV(signature);
       return normalized &&
-        recoverTypedSignature({ data, signature: normalized, version: v4 }) ===
-          from
+        recoverTypedSignature({ data, signature: normalized, version }) === from
         ? { signature: normalized }
         : undefined;
     },

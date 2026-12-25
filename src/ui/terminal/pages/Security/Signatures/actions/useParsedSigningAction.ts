@@ -394,7 +394,15 @@ export function useParsedSigningAction(
           ? (wallet.fakeTestnetOpenapi as any)
           : wallet.openapi;
 
-        if (display.kind === 'eth_signTypedData_v4') {
+        if (display.kind === 'eth_signTypedData_v1') {
+          fallBack();
+          return;
+        }
+
+        if (
+          display.kind === 'eth_signTypedData_v3' ||
+          display.kind === 'eth_signTypedData_v4'
+        ) {
           let typedDataObj: Record<string, any>;
           try {
             typedDataObj = JSON.parse(display.typedDataJson);
