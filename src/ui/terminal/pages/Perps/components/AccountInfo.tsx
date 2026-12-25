@@ -283,7 +283,7 @@ export function AccountInfo() {
   return (
     <section
       aria-label="Account summary"
-      className="flex w-full shrink-0 flex-col gap-12 rounded-[6px] border border-solid border-term-line-card-lg bg-term-card-bg-large p-12 text-term-caption-1 tabular-nums"
+      className="flex w-full grow shrink-0 basis-auto flex-col gap-12 rounded-[6px] border border-solid border-term-line-card-lg bg-term-card-bg-large p-12 text-term-caption-1 tabular-nums"
     >
       <h3 className="m-0 font-medium text-term-title-1">{summary.title}</h3>
       <div className="flex flex-col gap-10">

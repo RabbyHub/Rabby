@@ -31,7 +31,7 @@ function Workspace() {
           style={{ '--term-top': height + 'px' } as React.CSSProperties}
         >
           <TopBar />
-          <div className="flex min-h-[780px] min-w-[1200px] flex-1 gap-6">
+          <div className="flex min-h-[970px] min-w-[1200px] flex-1 gap-6">
             <div className="flex min-w-0 flex-1 flex-col">
               <ResizableSplit
                 height={height}
@@ -45,7 +45,7 @@ function Workspace() {
                 bottom={<UserInfoHistory />}
               />
             </div>
-            <div className="flex w-[clamp(280px,20vw,336px)] shrink-0 flex-col gap-6">
+            <div className="flex w-[clamp(276px,20vw,336px)] shrink-0 flex-col gap-6">
               <TradingPanel key={coin} />
               <AccountInfo />
             </div>

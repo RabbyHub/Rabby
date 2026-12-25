@@ -8,14 +8,18 @@ import { cn } from '@/ui/utils/cn';
  */
 export const PageContainer = ({
   className,
+  fullWidth,
   children,
 }: {
   className?: string;
+  fullWidth?: boolean;
   children: React.ReactNode;
 }) => (
   <div
     className={cn(
-      'mx-auto w-[min(100%-40px,var(--term-content-width))]',
+      fullWidth
+        ? 'w-full px-6'
+        : 'mx-auto w-[min(100%-40px,var(--term-content-width))]',
       className
     )}
   >

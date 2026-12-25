@@ -16,14 +16,18 @@ export const TerminalHeader = () => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   // More pages belong to no section, so they show no tools.
-  const tools =
-    PRIMARY_NAV.find((section) =>
-      matchPath({ path: section.path, end: false }, pathname)
-    )?.headerTools ?? [];
+  const section = PRIMARY_NAV.find((item) =>
+    matchPath({ path: item.path, end: false }, pathname)
+  );
+  const tools = section?.headerTools ?? [];
+  const fullWidth = Boolean(section?.fullWidth);
 
   return (
     <header className="shrink-0 font-term">
-      <PageContainer className="grid h-[60px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-12">
+      <PageContainer
+        fullWidth={fullWidth}
+        className="grid h-[60px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-12"
+      >
         <div className="flex max-w-full min-w-0 items-center gap-12 justify-self-start">
           <Link
             to={DEFAULT_PATH}

@@ -41,7 +41,7 @@ export const TradingPanel: React.FC = () => {
   return (
     <section
       aria-label="Trading panel"
-      className="flex h-(--term-top) min-h-0 shrink-0 flex-col overflow-hidden rounded-[6px] border border-solid border-term-line-card-lg bg-term-card-bg-large font-term text-term-caption-1 text-term-text-body"
+      className="flex h-[663px] min-h-0 shrink-0 flex-col overflow-hidden rounded-[6px] border border-solid border-term-line-card-lg bg-term-card-bg-large font-term text-term-caption-1 text-term-text-body"
     >
       <div
         className={cn(
