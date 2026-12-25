@@ -57,8 +57,12 @@ const createTx = (gas?: number, chainId = 999) => ({
   data: '0x',
   ...(gas ? { gas: intToHex(gas) } : {}),
 });
-const createWallet = (usingBigBlocks: boolean | null = true) => ({
+const createWallet = (
+  usingBigBlocks: boolean | null = true,
+  estimateGas = async () => intToHex(21_000)
+) => ({
   requestETHRpc: jest.fn(async ({ method }) => {
+    if (method === 'eth_estimateGas') return estimateGas();
     if (method === 'eth_usingBigBlocks') return usingBigBlocks;
     if (method === 'eth_getBlockByNumber')
       return { gasLimit: intToHex(3_000_000) };
@@ -163,6 +167,11 @@ describe('MiniSign HyperEVM gas calculation', () => {
 
   test('preserves preset gas on an ordinary chain without querying HyperEVM mode', async () => {
     const wallet = createWallet();
+    wallet.getRecommendGas.mockResolvedValueOnce({
+      gas: 21_000,
+      gasUsed: 21_000,
+      needRatio: true,
+    });
     const prepared = await prepare(wallet, createTx(21_000, 1));
     expect(prepared.txsCalc[0].gasLimit).toBe(intToHex(21_000));
     expect(
@@ -170,5 +179,58 @@ describe('MiniSign HyperEVM gas calculation', () => {
         ([request]) => request.method === 'eth_usingBigBlocks'
       )
     ).toBe(false);
+  });
+
+  test('runs ETH estimation and pre-execution concurrently and forwards the result once', async () => {
+    let finishEstimate!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      finishEstimate = resolve;
+    });
+    const estimate = jest.fn(async () => {
+      await gate;
+      return intToHex(204_600);
+    });
+    const wallet = createWallet(true, estimate);
+    const pending = prepare(wallet, createTx(undefined, 1));
+    // Let both requests start, keeping the RPC pending across the turn.
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    expect(estimate).toHaveBeenCalledTimes(1);
+    expect(wallet.openapi.preExecTx).toHaveBeenCalledTimes(1);
+    expect(wallet.getRecommendGas).not.toHaveBeenCalled();
+    finishEstimate();
+    await pending;
+    expect(estimate).toHaveBeenCalledTimes(1);
+    expect(wallet.getRecommendGas).toHaveBeenCalledWith(
+      expect.objectContaining({ transferGas: 204_600 })
+    );
+  });
+
+  test('replaces an insufficient Ethereum preset in the transaction to sign', async () => {
+    const wallet = createWallet();
+    wallet.getRecommendGas.mockResolvedValueOnce({
+      gas: 204_600,
+      gasUsed: 204_600,
+      needRatio: true,
+    });
+    const prepared = await prepare(wallet, {
+      ...createTx(21_000, 1),
+      value: '0x1',
+    });
+    expect(prepared.txsCalc[0]).toMatchObject({
+      gasLimit: intToHex(306_900),
+      recommendGasLimit: 204_600,
+      tx: { gas: intToHex(306_900), value: '0x1' },
+    });
+    expect(wallet.openapi.historyGasUsed).not.toHaveBeenCalled();
+  });
+
+  test('does not prepare an Ethereum preset when estimation fails', async () => {
+    const wallet = createWallet();
+    wallet.getRecommendGas.mockResolvedValueOnce({
+      gas: 0,
+      gasUsed: 0,
+      needRatio: true,
+    });
+    await expect(prepare(wallet, createTx(21_000, 1))).rejects.toThrow();
   });
 });
