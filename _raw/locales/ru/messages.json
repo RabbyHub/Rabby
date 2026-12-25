@@ -4888,6 +4888,7 @@
     "Done": "Готово",
     "Nonce": "Нонс",
     "tryAgain": "Попробовать снова",
+    "reopenRabbyAfterContextLoss": "Это окно потеряло связь с Rabby. Закройте его и снова откройте Rabby.",
     "notSupportTesntnet": "Эта своя сеть поддерживается",
     "appDescription": "Ваш кошелек для Ethereum и EVM",
     "collapse": "Свернуть",

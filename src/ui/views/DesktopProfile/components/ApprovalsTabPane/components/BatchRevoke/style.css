@@ -13,11 +13,7 @@
     display: none;
   }
 
-  .ant-table-cell-scrollbar {
-    box-shadow: none;
-  }
-
-  .ant-table-cell {
+  .rabby-table-header-cell {
     color: var(--r-neutral-foot, #6a7587);
     background: transparent;
     font-size: 13px;
@@ -27,6 +23,10 @@
     padding: 0;
     &::before {
       display: none;
+    }
+    /* The last title stays clear of the scrollbar's 4px track below it. */
+    &:last-child {
+      padding-right: 4px;
     }
   }
 
@@ -48,7 +48,7 @@
     }
   }
 
-  .am-virtual-table-cell {
+  .rabby-table-body-cell {
     display: flex;
     align-items: center;
   }
@@ -87,7 +87,7 @@
     padding-right: 16px;
   }
 
-  .is-last-cell {
+  .rabby-table-body-cell:last-child {
     justify-content: end;
     .am-virtual-table-cell-inner {
       padding-right: 0;
@@ -112,27 +112,26 @@
     display: none;
   }
 
-  .am-virtual-grid {
-    overflow-y: overlay !important;
-    overflow-x: hidden !important;
-    width: 920px !important;
-    &::-webkit-scrollbar {
-      width: 4px;
-      /* background-color: #fafafa; */
-      background-color: var(--r-neutral-line, rgba(255, 255, 255, 0.1));
-      padding-left: 1px;
-      padding-right: 1px;
-    }
-    &::-webkit-scrollbar-thumb {
-      /* background-color: rgba(193, 193, 193, 0.7); */
-      background-color: rgba(var(--r-neutral-foot-rgb), 0.5);
-      border-radius: 4px;
-    }
-  }
-
   .batch-revoke-table {
+    --rc-virtual-list-scrollbar-bg: rgba(var(--r-neutral-foot-rgb), 0.5);
     width: 900px;
+    /* antd caps a table at its container, 2px narrower than the columns. */
+    max-width: none;
     margin: auto;
+
+    /* At least 260px tall, however few the rows (RevokeTable.tsx). */
+    .ant-table-tbody-virtual-holder {
+      min-height: 260px;
+    }
+
+    /* The scrollbar sits 20px out from the rows; its `right: 0` is inline. */
+    .ant-table-tbody-virtual-scrollbar-vertical {
+      translate: 20px 0;
+
+      &::before {
+        background-color: var(--r-neutral-line, rgba(255, 255, 255, 0.1));
+      }
+    }
   }
 
   .rabby-modal-title {

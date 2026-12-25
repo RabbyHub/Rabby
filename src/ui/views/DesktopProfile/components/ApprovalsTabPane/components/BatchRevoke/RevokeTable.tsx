@@ -28,8 +28,8 @@ export interface RevokeTableProps {
 }
 
 const ROW_HEIGHT = 52;
+// The body is at least 260px tall (style.css).
 const TABLE_MAX_HEIGHT = 416;
-const TABLE_MIN_HEIGHT = 260;
 
 export const RevokeTable: React.FC<RevokeTableProps> = ({
   revokeList,
@@ -49,11 +49,6 @@ export const RevokeTable: React.FC<RevokeTableProps> = ({
   React.useEffect(() => {
     init(dataSource, revokeList);
   }, [dataSource, revokeList, init]);
-
-  const scrollHeight = React.useMemo(() => {
-    const height = task.list.length * ROW_HEIGHT;
-    return Math.min(TABLE_MAX_HEIGHT, Math.max(TABLE_MIN_HEIGHT, height));
-  }, [task.list]);
 
   const handleWindowBlur = React.useCallback(() => {
     if (status === 'active') {
@@ -99,8 +94,8 @@ export const RevokeTable: React.FC<RevokeTableProps> = ({
 
       <VirtualTable<AssetApprovalSpenderWithStatus>
         dataSource={task.list}
-        scroll={{ y: scrollHeight }}
-        overlayClassName="batch-revoke-table mt-[20px]"
+        scrollY={TABLE_MAX_HEIGHT}
+        className="batch-revoke-table mt-[20px]"
         getRowHeight={() => ROW_HEIGHT}
         columns={[
           {

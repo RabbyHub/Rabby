@@ -218,8 +218,16 @@ export const SLOT_CLASS_NAMES = {
   table: {
     root: 'rabby-table-root',
     section: 'rabby-table-section',
-    header: { wrapper: 'rabby-table-header-wrapper' },
-    body: { wrapper: 'rabby-table-body-wrapper' },
+    header: {
+      wrapper: 'rabby-table-header-wrapper',
+      row: 'rabby-table-header-row',
+      cell: 'rabby-table-header-cell',
+    },
+    body: {
+      wrapper: 'rabby-table-body-wrapper',
+      row: 'rabby-table-body-row',
+      cell: 'rabby-table-body-cell',
+    },
   },
   tabs: {
     root: 'rabby-tabs-root',

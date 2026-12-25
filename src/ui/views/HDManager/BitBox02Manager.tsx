@@ -9,6 +9,7 @@ import {
 import { HDPathType } from './HDPathTypeButton';
 import { MainContainer } from './MainContainer';
 import { HDManagerStateContext } from './utils';
+import { isBitBox02OpenError } from './importErrors';
 import { ReactComponent as RcSettingSVG } from 'ui/assets/setting-outline-cc.svg';
 import { useAsyncRetry } from 'react-use';
 import * as Sentry from '@sentry/browser';
@@ -71,7 +72,9 @@ export const BitBox02Manager: React.FC = () => {
 
     setPreventLoading(true);
     console.log(errMessage);
-    Sentry.captureException(fetchCurrentAccountsRetry.error);
+    if (!isBitBox02OpenError(fetchCurrentAccountsRetry.error)) {
+      Sentry.captureException(fetchCurrentAccountsRetry.error);
+    }
 
     Modal.error({
       content: t('page.newAddress.hd.bitbox02.disconnected', [errMessage]),
