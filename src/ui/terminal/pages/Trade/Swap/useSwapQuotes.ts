@@ -109,8 +109,8 @@ export function useSwapQuotes(form: SwapForm, dexIds: DEX_ENUM[]) {
   const suggested = new BigNumber(suggestion.data?.suggest_slippage || 0).times(
     100
   );
-  const recommended =
-    suggested.gt(0) && suggested.lt(100) ? suggested.toFixed() : fallback;
+  const hasSuggestion = suggested.gt(0) && suggested.lt(100);
+  const recommended = hasSuggestion ? suggested.toFixed() : fallback;
   const tolerance = wrap ? '0' : slippage ?? recommended;
   const check = useQuery({
     ...openapiQueryOptions(
@@ -121,6 +121,12 @@ export function useSwapQuotes(form: SwapForm, dexIds: DEX_ENUM[]) {
     enabled: ready && !wrap && !suggestion.isFetching,
     staleTime: 20_000,
   });
+  let slippageError: 'range' | 'invalid' | 'unavailable' | undefined;
+  if (!wrap && !valid) slippageError = 'range';
+  else if (ready && !wrap && !check.isFetching && !suggestion.isFetching) {
+    if (check.isError) slippageError = 'unavailable';
+    else if (check.data?.is_valid === false) slippageError = 'invalid';
+  }
   const params =
     ready && pay && receive && amount
       ? {
@@ -218,6 +224,7 @@ export function useSwapQuotes(form: SwapForm, dexIds: DEX_ENUM[]) {
     return () => clearTimeout(timer);
   }, [ready, loading, query.dataUpdatedAt, query.errorUpdatedAt, refresh]);
   return {
+    quoteKey: `${request}:${tolerance}`,
     routes,
     selected,
     output,
@@ -228,8 +235,10 @@ export function useSwapQuotes(form: SwapForm, dexIds: DEX_ENUM[]) {
     refresh,
     frozen: frozen?.expires === expires && !loading ? frozen : undefined,
     wrap,
-    recommended,
+    recommended:
+      ready && suggestion.isSuccess && hasSuggestion ? recommended : undefined,
     tolerance,
+    slippageError,
     valid: wrap || (valid && !check.isError && !!check.data?.is_valid),
     checking: !wrap && check.isFetching,
     select(id: string) {

@@ -23,6 +23,8 @@ export function tokenBalance(token?: TokenItem) {
     : '0';
 }
 
+const SWAP_DECIMALS = 4;
+
 export function amountAtPercent(
   balance: string,
   percent: number,
@@ -30,9 +32,29 @@ export function amountAtPercent(
   reserve: string
 ) {
   const amount = new BigNumber(balance).times(percent).shiftedBy(-2);
+  const precision =
+    percent === 100 ? decimals : Math.min(decimals, SWAP_DECIMALS);
   return BigNumber.max(0, percent === 100 ? amount.minus(reserve) : amount)
-    .decimalPlaces(decimals, BigNumber.ROUND_DOWN)
+    .decimalPlaces(precision, BigNumber.ROUND_DOWN)
     .toFixed();
+}
+
+export function formatSwapAmount(value: BigNumber.Value, prefix = '') {
+  const amount = new BigNumber(value);
+  const rounded = amount.decimalPlaces(SWAP_DECIMALS, BigNumber.ROUND_DOWN);
+  if (amount.gt(0) && rounded.isZero()) return `<${prefix}0.0001`;
+  return prefix + rounded.toFormat();
+}
+
+export function balanceOf(token: TokenItem) {
+  if (!Number.isInteger(token.decimals)) return new BigNumber(token.amount);
+  if (token.raw_amount_hex_str) return new BigNumber(tokenBalance(token));
+  return token.raw_amount
+    ? new BigNumber(token.raw_amount).shiftedBy(-token.decimals)
+    : new BigNumber(token.amount).decimalPlaces(
+        token.decimals,
+        BigNumber.ROUND_DOWN
+      );
 }
 
 export function priceImpact(

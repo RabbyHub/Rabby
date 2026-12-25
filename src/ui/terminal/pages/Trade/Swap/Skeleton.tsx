@@ -1,15 +1,11 @@
 import React from 'react';
-import { ValuePlaceholder } from '@/ui/terminal/components/ValuePlaceholder';
+import styles from './Skeleton.module.css';
 
-export function Skeleton({ rows = 4 }: { rows?: number }) {
+export function Skeleton({ className }: { className: string }) {
   return (
-    <div aria-busy="true" className="grid gap-12 py-16">
-      {Array.from({ length: rows }, (_, i) => (
-        <ValuePlaceholder
-          key={i}
-          className="h-[52px] w-full rounded-term-element"
-        />
-      ))}
-    </div>
+    <span
+      aria-hidden="true"
+      className={`${styles.skeleton} inline-block shrink-0 rounded-[6px] align-middle ${className}`}
+    />
   );
 }

@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useClickAway } from 'ahooks';
 import BigNumber from 'bignumber.js';
 import { RcIconCloseCC } from '@/ui/assets/terminal';
+import { cn } from '@/ui/utils/cn';
 import { formatUsdValue } from '@/ui/utils/number';
 import type { SwapForm } from './useSwapForm';
 import type { SwapQuotes } from './useSwapQuotes';
@@ -96,9 +98,21 @@ export function SwapAction({
 }) {
   const { t } = useTranslation();
   const { selected, impact, tolerance, wrap } = quotes;
-  const { supported, preparing, prepared, frozen } = execution;
+  const { supported, preparing, prepared, frozen, submitting } = execution;
   const [custom, setCustom] = useState<string>();
   const [accepted, setAccepted] = useState<typeof prepared>();
+  const buttons = useRef<HTMLDivElement>(null);
+  const cancel = () => {
+    quotes.cancel();
+    setAccepted(undefined);
+  };
+  useClickAway(
+    () => {
+      if (frozen) cancel();
+    },
+    buttons,
+    ['mousedown', 'touchstart']
+  );
   const risks = [
     !wrap &&
       +tolerance < 0.1 &&
@@ -134,13 +148,14 @@ export function SwapAction({
     ? 'global.failed'
     : prepared?.error;
   const estimate = selected?.preExecResult;
+  const waiting = !submitting && reason === 'global.Loading';
+  const label = prepared?.mev
+    ? t('page.terminal.trade.mevUsePopup')
+    : t(reason || 'page.swap.title');
   return (
-    <div className="mt-20">
+    <div className="mt-auto flex w-full flex-col items-center gap-12 pt-28 text-center">
       {selected && (
-        <div className="flex flex-wrap items-center justify-between gap-8 text-term-caption-2 text-term-text-body">
-          <span>
-            {t('page.swap.rabby-fee')} {quotes.feeRate}%
-          </span>
+        <div className="flex w-full flex-wrap items-center justify-between gap-8 text-term-caption-2 text-term-text-body">
           <span>
             {t('global.gas')}{' '}
             {prepared?.cost
@@ -160,9 +175,11 @@ export function SwapAction({
         </div>
       )}
       {selected && !!risks.length && (
-        <div className="my-12 text-term-orange-default">
+        <div className="w-full text-left text-term-caption-2 text-term-orange-default">
           {risks.map((r) => (
-            <p key={r}>{t(r)}</p>
+            <p key={r} className="m-0">
+              {t(r)}
+            </p>
           ))}
           <label>
             <input
@@ -178,13 +195,8 @@ export function SwapAction({
           </label>
         </div>
       )}
-      {prepared?.mev && (
-        <p className="mt-12 text-term-orange-default">
-          {t('page.swap.preferMEV')}: {t('page.swap.not-supported')}
-        </p>
-      )}
       {frozen && (
-        <div className="mt-12 text-center text-term-text-body">
+        <div className="w-full text-term-caption-1 text-term-text-foot">
           {estimate?.shouldTwoStepApprove &&
             `${t('page.swap.two-step-approve')} · `}
           {estimate?.shouldApproveToken
@@ -193,15 +205,32 @@ export function SwapAction({
           · {selected?.name} · {t('page.swap.slippage-tolerance')} {tolerance}%
         </div>
       )}
-      <div className="mx-auto mt-20 flex max-w-[460px] gap-8">
+      <div
+        ref={buttons}
+        className={cn(
+          'flex min-h-[52px] w-full max-w-[461px] overflow-hidden rounded-term-card text-term-body-16 font-bold text-term-title-1',
+          frozen && 'bg-term-brand-default'
+        )}
+        onKeyDown={(e) => {
+          if (frozen && e.key === 'Escape') cancel();
+        }}
+      >
         <button
-          className="h-[52px] flex-1 rounded-term-card bg-term-brand-default text-term-body-16 font-bold disabled:bg-term-brand-disable disabled:text-term-title-1/40"
+          type="button"
+          aria-busy={waiting || submitting}
+          aria-label={waiting ? t('global.Loading') : undefined}
           disabled={
             custom !== undefined ||
             !!reason ||
             !prepared?.request ||
             (!!risks.length && accepted !== prepared)
           }
+          className={cn(
+            'flex min-w-0 flex-1 items-center justify-center gap-8 break-words px-16 py-8 focus-visible:-outline-offset-2',
+            frozen
+              ? 'hover:bg-term-brand-default/10'
+              : 'bg-term-brand-default disabled:bg-term-brand-disable disabled:text-term-title-1/40'
+          )}
           onClick={() => {
             if (!prepared?.request) return;
             if (frozen) execution.confirm(onSubmit);
@@ -210,19 +239,29 @@ export function SwapAction({
             else quotes.refresh();
           }}
         >
-          {t(reason || (frozen ? 'page.swap.confirm' : 'page.swap.title'))}
+          {(waiting || submitting) && (
+            <span
+              aria-hidden="true"
+              className="size-16 shrink-0 animate-spin rounded-full border-2 border-solid border-current border-t-transparent"
+            />
+          )}
+          {frozen ? t('page.swap.confirm') : label}
         </button>
         {frozen && (
-          <button
-            className="grid w-[52px] place-items-center rounded-term-card bg-term-brand-2 text-term-brand-default"
-            aria-label={t('global.Cancel')}
-            onClick={() => {
-              quotes.cancel();
-              setAccepted(undefined);
-            }}
-          >
-            <RcIconCloseCC className="h-20 w-20" />
-          </button>
+          <>
+            <span
+              aria-hidden="true"
+              className="h-28 w-px self-center bg-term-title-1/20"
+            />
+            <button
+              type="button"
+              aria-label={t('global.Cancel')}
+              className="grid w-[56px] shrink-0 place-items-center rounded-term-element text-term-title-1 hover:bg-term-bg-1/10 focus-visible:-outline-offset-2"
+              onClick={cancel}
+            >
+              <RcIconCloseCC className="size-16" />
+            </button>
+          </>
         )}
       </div>
     </div>

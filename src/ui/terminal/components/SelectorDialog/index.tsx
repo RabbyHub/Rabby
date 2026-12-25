@@ -12,6 +12,7 @@ type SelectorDialogProps<T> = {
   title: string;
   header?: React.ReactNode;
   closeLabel?: string;
+  className?: string;
   placeholder: string;
   search: string;
   onSearch: (value: string) => void;
@@ -82,6 +83,7 @@ export function SelectorDialog<T>({
   search,
   onSearch,
   onSelect,
+  className = 'h-[540px]',
   children,
   ...dialog
 }: SelectorDialogProps<T>) {
@@ -128,7 +130,7 @@ export function SelectorDialog<T>({
   };
 
   return (
-    <TerminalDialog {...dialog} className="h-[540px]">
+    <TerminalDialog {...dialog} className={className}>
       {(close) => (
         <div className="flex min-h-0 flex-1 flex-col" onKeyDown={navigate}>
           <div

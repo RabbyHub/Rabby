@@ -24,8 +24,12 @@ describe('Terminal Swap input and route boundaries', () => {
     expect(amountAtPercent('1.000000000000000001', 100, 18, '0.01')).toBe(
       '0.990000000000000001'
     );
-    expect(amountAtPercent('1.01', 50, 2, '0')).toBe('0.5');
     expect(amountAtPercent('0.001', 100, 18, '0.002')).toBe('0');
+  });
+  it('truncates partial slider amounts to four decimals or the token precision', () => {
+    expect(amountAtPercent('1.234599', 50, 6, '0')).toBe('0.6172');
+    expect(amountAtPercent('1.01', 50, 2, '0')).toBe('0.5');
+    expect(amountAtPercent('0.0001', 50, 18, '0')).toBe('0');
   });
   it('does not fabricate a loss when prices are unavailable', () => {
     expect(priceImpact('10', 1, '9.5', 1)?.toNumber()).toBe(-5);

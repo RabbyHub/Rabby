@@ -11,6 +11,8 @@ export function NetworkSwitcher({
   address,
   disabled,
   size = 'default',
+  className,
+  allowedChains,
   onSelect,
 }: {
   chainEnum: Chain['enum'];
@@ -18,6 +20,8 @@ export function NetworkSwitcher({
   disabled?: boolean;
   /** `small` is the 28px button of a toolbar, such as a website's tab row. */
   size?: 'default' | 'small';
+  className?: string;
+  allowedChains?: readonly Chain['enum'][];
   onSelect: (chain: Chain) => void;
 }) {
   const { t } = useTranslation();
@@ -49,7 +53,8 @@ export function NetworkSwitcher({
           'group flex max-w-[min(180px,100%)] min-w-0 shrink-0 items-center border border-solid bg-term-card-bg-small disabled:opacity-50',
           small
             ? 'h-28 gap-4 rounded-[6px] border-term-line-card-sm px-[5px] enabled:hover:border-term-brand-disable aria-expanded:border-term-brand-disable'
-            : 'h-[36px] gap-6 rounded-term-element border-term-card-bg-small px-8 enabled:hover:border-term-line-card-sm aria-expanded:border-term-line-card-sm'
+            : 'h-[36px] gap-6 rounded-term-element border-term-card-bg-small px-8 enabled:hover:border-term-line-card-sm aria-expanded:border-term-line-card-sm',
+          className
         )}
       >
         {chain?.logo && failedLogo !== chain.logo ? (
@@ -82,6 +87,7 @@ export function NetworkSwitcher({
       {networkOpen ? (
         <NetworkDialog
           value={chainEnum}
+          allowedChains={allowedChains}
           address={address}
           onSelect={onSelect}
           onClose={closeNetwork}
