@@ -4690,6 +4690,13 @@
         "addAddress": "添加地址",
         "deposit": "充值"
       },
+      "perps": {
+        "depositSubmitted": "充值已提交",
+        "withdrawalSubmitted": "提现已提交",
+        "transferSubmitted": "划转已提交",
+        "unsupportedDepositToken": "不支持该代币，请尝试其他代币",
+        "spotTradingUnavailable": "暂不支持现货交易"
+      },
       "mark": {
         "title": "防伪标识",
         "description": "仿冒网站无法显示此标识。如果标识缺失或不一致，请离开此页面。",

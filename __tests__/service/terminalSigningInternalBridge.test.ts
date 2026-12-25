@@ -236,7 +236,7 @@ describe('terminalSigning internalSigningBridge & moduleRegistry', () => {
         chainId: 1,
         typedDataJson,
       })
-    ).rejects.toThrow('blocked');
+    ).rejects.toThrow('blocked (moduleCapabilityExceeded)');
     expect(terminalSigningService.listRequests()[0]).toMatchObject({
       status: 'blocked',
       riskLevel: 'critical',
@@ -266,7 +266,7 @@ describe('terminalSigning internalSigningBridge & moduleRegistry', () => {
 
     // 1. Placeholder module without matchAllowlist never silently executes
     const pReview = bridge.requestInternalPersonalSign({
-      moduleOrigin: 'rabby://terminal/perps',
+      moduleOrigin: 'rabby://terminal/trade',
       account: softwareAccount,
       chainId: 1,
       message: 'Unallowlisted internal sign',
@@ -297,7 +297,7 @@ describe('terminalSigning internalSigningBridge & moduleRegistry', () => {
       },
     });
     const pendingAgent = bridge.requestInternalTypedDataV4({
-      moduleOrigin: 'rabby://terminal/perps',
+      moduleOrigin: 'rabby://terminal/trade',
       account: softwareAccount,
       chainId: 1,
       typedDataJson: approveAgentJson,
@@ -400,6 +400,6 @@ describe('terminalSigning internalSigningBridge & moduleRegistry', () => {
       set: async () => undefined,
     });
     expect(loaded.internalModules).toContain('rabby://terminal/gas-account');
-    expect(loaded.policyVersion).toBe(3);
+    expect(loaded.policyVersion).toBe(4);
   });
 });

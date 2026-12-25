@@ -47,6 +47,7 @@ export type HeaderTool = 'addWallet' | 'perpsDeposit' | 'addressSwitcher';
 
 /** A primary section: one page, or a row of tabs with a page each. */
 export type TerminalSection = TerminalPage & {
+  fullWidth?: boolean;
   tabs?: {
     labelKey: string;
     pages: TerminalPage[];
@@ -143,7 +144,9 @@ export const PRIMARY_NAV: TerminalSection[] = [
   {
     path: '/perps',
     labelKey: 'page.terminal.nav.perps',
-    headerTools: ['perpsDeposit', 'addressSwitcher'],
+    component: lazy(() => import('./pages/Perps')),
+    headerTools: ['addWallet', 'addressSwitcher'],
+    fullWidth: true,
   },
   {
     path: '/security',

@@ -5,7 +5,7 @@ description: Implement or review Rabby Terminal pages, components, layouts and t
 
 # Rabby Terminal UI Design System
 
-- **Last synced**: `2026-12-22`
+- **Last synced**: `2026-12-24`
 - **Figma source**: [Rabby-web2026 · 108:588](https://www.figma.com/design/ofXmnCk1BKbZYzlZ27GvEJ/Rabby-web2026?node-id=108-588) (`fileKey: ofXmnCk1BKbZYzlZ27GvEJ`, `nodeId: 108:588`)
 - **Spec status**: Living specification (actively updated in Figma)
 
@@ -119,6 +119,10 @@ Width and height are context-dependent (specimen uses `h-[52px] rounded-term-car
 ### Input and select · 152:50626 · 284:4969
 
 Any control involving information entry or selection (text inputs, search boxes, dropdowns, chain/token selectors) uses `bg-term-card-bg-input border border-solid border-term-line-card-sm` with `rounded-term-element` (8px; token pill selectors may use `rounded-[28px]`). Standard single-line height is `h-[40px] px-8 py-6 text-term-body-14 font-normal` (form inputs may scale to `h-[52px] px-16`). For a native `<select>`, add `[color-scheme:dark]` and explicitly style each `<option>` with `bg-term-bg-1 text-term-text-body`.
+
+### Popover · 416:6886
+
+Floating cards / popovers sit on `#202025` (the opaque flattened surface of `card-bg-medium` over `bg-1`, matching `ELEVATED_BG` in `TerminalAntdProvider`), with `border border-solid border-term-line-card-sm rounded-term-card p-16 gap-20` and `shadow-[0px_4px_24px_0px_rgba(0,0,0,0.24)]`. Popover containers do not include the `#18181C` page background.
 
 ### Loading · 284:5229
 

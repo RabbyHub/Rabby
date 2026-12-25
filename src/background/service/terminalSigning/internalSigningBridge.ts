@@ -125,19 +125,27 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
     if (!canUseInternalTerminalSigning(account)) {
       throw new Error('Account type is not supported for terminal signing');
     }
+    const checkSession =
+      service === terminalSigningService
+        ? terminalSigningService.captureWalletSession()
+        : undefined;
     if (!(await deps.hasAccount(account))) {
       throw new Error('Account not found in keyring');
     }
+    checkSession?.();
     if (service.listRequests().some((req) => req.settledAt === undefined)) {
       throw new Error('Another signing request is already active');
     }
 
     const accountRef = account.address.toLowerCase();
-    service.onSessionBoundary({
-      locked: false,
-      accountRef,
-      chainId,
-    });
+    service.onSessionBoundary(
+      {
+        locked: false,
+        accountRef,
+        chainId,
+      },
+      true
+    );
 
     const preview = evaluateSigningPolicy(input, service.getAllowlist());
     const preferInline =
@@ -153,9 +161,13 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
     });
     const { requestId, revision } = source;
     if (!source.activeApproval) {
-      throw new Error(
-        source.outcomeReason ?? source.status ?? 'Signing request denied'
-      );
+      const baseReason =
+        source.outcomeReason ?? source.status ?? 'Signing request denied';
+      const detail =
+        source.status === 'blocked' && source.policyReasons.length
+          ? `${baseReason} (${source.policyReasons.join(', ')})`
+          : baseReason;
+      throw new Error(detail);
     }
 
     const canSilentExecute =
@@ -180,80 +192,85 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
 
     const live = service === terminalSigningService;
     if (live) {
-      if (
-        input.signingKind === 'eth_signTypedData_v4' &&
-        typeof typedDataJson === 'string'
-      ) {
-        saveTerminalDisplayPayload(requestId, {
-          kind: 'eth_signTypedData_v4',
-          typedDataJson,
-        });
-      } else if (input.signingKind === 'personal_sign') {
-        saveTerminalDisplayPayload(requestId, {
-          kind: 'personal_sign',
-          message: input.payload.message,
-        });
-      } else if (tx) {
-        saveTerminalDisplayPayload(requestId, {
-          kind: 'eth_sendTransaction',
-          tx: {
-            from: tx.from,
-            to: tx.payload.to,
-            value: tx.payload.value,
-            data: tx.payload.data,
-            nonce: tx.payload.nonce?.toString(),
-            gas: tx.gas,
-            gasPrice: tx.gasPrice,
-            maxFeePerGas: tx.payload.maxFeePerGas,
-            maxPriorityFeePerGas: tx.maxPriorityFeePerGas,
-          },
-        });
-      }
-
-      const binding = {
-        requestId,
-        revision,
-        accountRef,
-        keyringType: account.type,
-      };
-      if (input.signingKind === 'eth_sendTransaction' && tx) {
-        bindInternalTerminalPayload(
-          source,
-          {
-            ...binding,
-            signingKind: 'eth_sendTransaction',
-            ...tx,
-            resolveNetwork: deps.resolveNetwork ?? resolveTerminalTxNetwork,
-          },
-          keyringService,
-          createHardwareKeyringExecutor
-        );
-      } else if (input.signingKind === 'personal_sign') {
-        bindInternalTerminalPayload(
-          source,
-          {
-            ...binding,
-            signingKind: 'personal_sign',
-            payload: input.payload,
-          },
-          keyringService,
-          createHardwareKeyringExecutor
-        );
-      } else if (
-        input.signingKind === 'eth_signTypedData_v4' &&
-        typeof typedDataJson === 'string'
-      ) {
-        bindInternalTerminalPayload(
-          source,
-          {
-            ...binding,
-            signingKind: 'eth_signTypedData_v4',
-            payload: input.payload,
+      try {
+        if (
+          input.signingKind === 'eth_signTypedData_v4' &&
+          typeof typedDataJson === 'string'
+        ) {
+          saveTerminalDisplayPayload(requestId, {
+            kind: 'eth_signTypedData_v4',
             typedDataJson,
-          },
-          keyringService,
-          createHardwareKeyringExecutor
-        );
+          });
+        } else if (input.signingKind === 'personal_sign') {
+          saveTerminalDisplayPayload(requestId, {
+            kind: 'personal_sign',
+            message: input.payload.message,
+          });
+        } else if (tx) {
+          saveTerminalDisplayPayload(requestId, {
+            kind: 'eth_sendTransaction',
+            tx: {
+              from: tx.from,
+              to: tx.payload.to,
+              value: tx.payload.value,
+              data: tx.payload.data,
+              nonce: tx.payload.nonce?.toString(),
+              gas: tx.gas,
+              gasPrice: tx.gasPrice,
+              maxFeePerGas: tx.payload.maxFeePerGas,
+              maxPriorityFeePerGas: tx.maxPriorityFeePerGas,
+            },
+          });
+        }
+
+        const binding = {
+          requestId,
+          revision,
+          accountRef,
+          keyringType: account.type,
+        };
+        if (input.signingKind === 'eth_sendTransaction' && tx) {
+          bindInternalTerminalPayload(
+            source,
+            {
+              ...binding,
+              signingKind: 'eth_sendTransaction',
+              ...tx,
+              resolveNetwork: deps.resolveNetwork ?? resolveTerminalTxNetwork,
+            },
+            keyringService,
+            createHardwareKeyringExecutor
+          );
+        } else if (input.signingKind === 'personal_sign') {
+          bindInternalTerminalPayload(
+            source,
+            {
+              ...binding,
+              signingKind: 'personal_sign',
+              payload: input.payload,
+            },
+            keyringService,
+            createHardwareKeyringExecutor
+          );
+        } else if (
+          input.signingKind === 'eth_signTypedData_v4' &&
+          typeof typedDataJson === 'string'
+        ) {
+          bindInternalTerminalPayload(
+            source,
+            {
+              ...binding,
+              signingKind: 'eth_signTypedData_v4',
+              payload: input.payload,
+              typedDataJson,
+            },
+            keyringService,
+            createHardwareKeyringExecutor
+          );
+        }
+      } catch (err) {
+        service.cancelRequest(requestId);
+        throw err;
       }
     }
 

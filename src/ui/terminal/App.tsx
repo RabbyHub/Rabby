@@ -110,9 +110,15 @@ export const App = () => (
                     element={
                       // A single page fills the window's height, so its rows
                       // can size to it.
-                      <PageContainer className="flex min-h-full flex-col py-20">
-                        <RoutePage page={section} />
-                      </PageContainer>
+                      section.fullWidth ? (
+                        <div className="flex min-h-full flex-col">
+                          <RoutePage page={section} />
+                        </div>
+                      ) : (
+                        <PageContainer className="flex min-h-full flex-col py-20">
+                          <RoutePage page={section} />
+                        </PageContainer>
+                      )
                     }
                   />
                 )

@@ -1043,8 +1043,26 @@ describe('terminalSigning moduleRegistry (binary internal allow/deny + 7-dimensi
         }
       });
 
-      // Gas Account calls in terminal MUST opt into useTerminalSigning: true
-      for (const method of ['signGasAccount', 'submitGasAccountDepositTxs']) {
+      if (
+        rel
+          .split(path.sep)
+          .join('/')
+          .startsWith('src/ui/terminal/pages/Perps/') &&
+        /(?:views\/(?:DesktopPerps|Perps)|state\/perps|\bgetOrCreatePerpsAgentWallet\b)/.test(
+          code
+        )
+      ) {
+        violations.push(
+          rel + ' imports legacy Perps state or uses an agent key'
+        );
+      }
+      // Terminal wallet signing calls must explicitly opt in.
+      for (const method of [
+        'signGasAccount',
+        'submitGasAccountDepositTxs',
+        'signPerpsTypedData',
+        'submitPerpsDepositTxs',
+      ]) {
         const callRegex = new RegExp(`\\bwallet\\.${method}\\s*\\(`, 'g');
         let match: RegExpExecArray | null;
         while ((match = callRegex.exec(code)) !== null) {
@@ -1060,5 +1078,27 @@ describe('terminalSigning moduleRegistry (binary internal allow/deny + 7-dimensi
     }
 
     expect(violations).toEqual([]);
+  });
+
+  it('fails closed on wallet Perps Terminal signing methods for unsupported accounts', () => {
+    const walletSource = fs.readFileSync(
+      path.resolve(__dirname, '../../src/background/controller/wallet.ts'),
+      'utf8'
+    );
+    const typedDataBlock = walletSource.slice(
+      walletSource.indexOf('signPerpsTypedData = async'),
+      walletSource.indexOf('submitPerpsDepositTxs = async')
+    );
+    const depositBlock = walletSource.slice(
+      walletSource.indexOf('submitPerpsDepositTxs = async'),
+      walletSource.indexOf('createPerpsAgentWallet = async')
+    );
+    expect(typedDataBlock).toContain(
+      'if (!internalSigningBridge.canUseInternalTerminalSigning(account))'
+    );
+    expect(depositBlock).toContain(
+      'useTerminalSigning &&\n      !internalSigningBridge.canUseInternalTerminalSigning(account)'
+    );
+    expect(depositBlock).not.toContain('const routeThroughTerminal =');
   });
 });

@@ -511,7 +511,7 @@ describe('Guard Mode', () => {
 
   it('ships empty default websiteRules with no synthetic targets or active site blocks', () => {
     expect(DEFAULT_TERMINAL_ALLOWLIST).toMatchObject({
-      policyVersion: 3,
+      policyVersion: 4,
       trustedDappOrigins: [],
       contractsByChain: {},
       blockedAddresses: [],

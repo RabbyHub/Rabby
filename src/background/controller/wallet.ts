@@ -39,7 +39,11 @@ import {
 } from 'background/service';
 import type { GasAccountServiceStore } from 'background/service/gasAccount';
 import extensionUpdateService from 'background/service/extensionUpdate';
-import { terminalSigningService } from 'background/service/terminalSigning';
+import {
+  terminalSigningService,
+  canonicalizePerpsTypedData,
+  createSerialAsyncQueue,
+} from 'background/service/terminalSigning';
 import type { TerminalAllowlistConfig } from 'background/service/terminalSigning/allowlist';
 import {
   prepareTerminalAllowlistUpdate,
@@ -630,9 +634,10 @@ export class WalletController extends BaseController {
   getERC20Allowance = async (
     chainServerId,
     erc20Address: string,
-    contractAddress: string
+    contractAddress: string,
+    owner?: Account
   ): Promise<string> => {
-    const account = await preferenceService.getCurrentAccount();
+    const account = owner ?? (await preferenceService.getCurrentAccount());
     if (!account) throw new Error(t('background.error.noCurrentAccount'));
     const chainId = findChain({
       serverId: chainServerId,
@@ -6689,10 +6694,103 @@ export class WalletController extends BaseController {
     gasAccountService.setHasAnyAccountClaimedGift(hasClaimed);
   };
 
+  private readonly _perpsTerminalSignQueue = createSerialAsyncQueue();
+
+  signPerpsTypedData = async ({
+    account,
+    typedData,
+    useTerminalSigning = false,
+  }: {
+    account: Account;
+    typedData: Record<string, any>;
+    useTerminalSigning?: boolean;
+  }): Promise<string> => {
+    if (useTerminalSigning) {
+      if (!internalSigningBridge.canUseInternalTerminalSigning(account)) {
+        throw new Error('Terminal Perps signing requires a software wallet');
+      }
+      const { canonical, chainId } = canonicalizePerpsTypedData(typedData);
+      const typedDataJson = JSON.stringify(canonical);
+      const checkSession = terminalSigningService.captureWalletSession();
+      return this._perpsTerminalSignQueue(() => {
+        checkSession();
+        return internalSigningBridge.requestInternalTypedDataV4({
+          moduleOrigin: 'rabby://terminal/perps',
+          account,
+          chainId,
+          typedDataJson,
+          silent: true,
+        });
+      });
+    }
+    return this.sendRequest<string>(
+      {
+        method: 'eth_signTypedDataV4',
+        params: [account.address, JSON.stringify(typedData)],
+      },
+      { account }
+    );
+  };
+
+  submitPerpsDepositTxs = async ({
+    account,
+    txs,
+    useTerminalSigning = false,
+  }: {
+    account: Account;
+    txs: Record<string, any>[];
+    useTerminalSigning?: boolean;
+  }): Promise<string[]> => {
+    if (
+      useTerminalSigning &&
+      !internalSigningBridge.canUseInternalTerminalSigning(account)
+    ) {
+      throw new Error('Terminal Perps signing requires a software wallet');
+    }
+    const checkSession = terminalSigningService.captureWalletSession();
+    const hashes: string[] = [];
+    for (const tx of txs) {
+      checkSession();
+      let hash: string;
+      if (useTerminalSigning) {
+        const chainId = Number(tx.chainId);
+        if (!Number.isSafeInteger(chainId) || chainId <= 0)
+          throw new Error('Invalid Perps deposit chain');
+        hash = await this._perpsTerminalSignQueue(() => {
+          checkSession();
+          return internalSigningBridge.requestInternalSendTransaction({
+            moduleOrigin: 'rabby://terminal/perps',
+            account,
+            chainId,
+            tx,
+            silent: true,
+          });
+        });
+      } else {
+        hash = await this.sendRequest<string>(
+          {
+            method: 'eth_sendTransaction',
+            params: [tx],
+            $ctx: {
+              ga: { category: 'Perps', source: 'Perps', trigger: 'Perps' },
+            },
+          },
+          { account }
+        );
+      }
+      if (!hash) throw new Error('Missing Perps deposit hash');
+      hashes.push(hash);
+    }
+    return hashes;
+  };
+
   createPerpsAgentWallet = async (masterWallet: string) => {
     return perpsService.createAgentWallet(masterWallet);
   };
-  setPerpsCurrentAccount = perpsService.setCurrentAccount;
+  setPerpsCurrentAccount = (account: Account | null, terminal = false) => {
+    if (terminal) terminalSigningService.onPerpsAccountChange();
+    return perpsService.setCurrentAccount(account);
+  };
   switchDesktopPerpsAccount = (account: Account) => {
     eventBus.emit(EVENTS.broadcastToUI, {
       method: EVENTS.DESKTOP.SWITCH_PERPS_ACCOUNT,
