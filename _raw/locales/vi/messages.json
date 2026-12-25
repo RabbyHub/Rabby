@@ -4871,6 +4871,7 @@
     "Save": "Lưu",
     "nonce": "nonce",
     "tryAgain": "Thử lại",
+    "reopenRabbyAfterContextLoss": "Cửa sổ này đã mất kết nối với Rabby. Hãy đóng cửa sổ và mở lại Rabby.",
     "closeButton": "Đóng",
     "backButton": "Quay lại",
     "Nonce": "Nonce",

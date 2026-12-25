@@ -342,6 +342,7 @@
     "watchModeAddress": "Adresse en lecture seule",
     "Nonce": "Nonce",
     "tryAgain": "Essayer à nouveau",
+    "reopenRabbyAfterContextLoss": "Cette fenêtre a perdu la connexion à Rabby. Fermez-la et rouvrez Rabby.",
     "notSupportTesntnet": "Non pris en charge pour le réseau personnalisé",
     "appDescription": "Votre wallet de référence pour Ethereum et EVM",
     "collapse": "Réduire",

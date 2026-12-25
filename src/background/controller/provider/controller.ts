@@ -428,6 +428,11 @@ const signTypedDataVlidation = ({
     throw ethErrors.rpc.invalidParams('from should be same as current address');
 };
 
+// Node wording for a sender that cannot pay: "insufficient funds for gas
+// * price + value", the OP-stack "insufficient funds for l1fee + ...", and
+// "insufficient funds for transfer".
+const INSUFFICIENT_FUNDS_PATTERN = /\binsufficient funds for (?:gas|l1fee|transfer)\b/i;
+
 class ProviderController extends BaseController {
   @Reflect.metadata('PRIVATE', true)
   ethRpc = (req, forceChainServerId?: string) => {
@@ -693,15 +698,26 @@ class ProviderController extends BaseController {
     }
     const keyring = await this._checkAddress(txParams.from, options);
     const assertSigningActive = () => {
+      const unlocked = keyringService.isUnlocked();
+      const keyringPresent = keyringService.keyrings.includes(keyring);
       if (
         transactionHistoryService.getSigningTx(signingTxId!) !== approvingTx ||
-        !keyringService.isUnlocked() ||
-        !keyringService.keyrings.includes(keyring)
+        !unlocked ||
+        !keyringPresent
       ) {
         const error = ethErrors.provider.userRejectedRequest(
           'The transaction signing request is no longer active.'
         );
-        if (transactionHistoryService.wasSigningTxUserCancelled(approvingTx)) {
+        // Not reported when the request ended for a known reason: the user
+        // cancelled it, the wallet locked, the keyring went away, or the
+        // transaction was already signed (another attempt submitted it).
+        // (RABBY-3XT)
+        if (
+          transactionHistoryService.wasSigningTxUserCancelled(approvingTx) ||
+          approvingTx.isSubmitted ||
+          !unlocked ||
+          !keyringPresent
+        ) {
           markUserCancelledSigningError(error);
         }
         throw error;
@@ -1129,9 +1145,19 @@ class ProviderController extends BaseController {
             origin,
           });
         }
-        const errMsg = e.details || e.message || JSON.stringify(e);
+        // Callers pass either the error or its message, already prefixed
+        // with the RPC origin; stringifying that message again wrapped it in
+        // quotes.
+        const errMsg =
+          typeof e === 'string'
+            ? e
+            : e.details || e.message || JSON.stringify(e);
         const error = new Error(errMsg);
-        if (userCancelled) markUserCancelledSigningError(error);
+        // A node refusing the transaction for lack of balance is the
+        // account's state, not a Rabby failure: not reported (RABBY-65C).
+        if (userCancelled || INSUFFICIENT_FUNDS_PATTERN.test(errMsg)) {
+          markUserCancelledSigningError(error);
+        }
         throw error;
       };
 
