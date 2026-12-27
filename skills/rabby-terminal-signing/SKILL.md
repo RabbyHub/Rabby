@@ -7,6 +7,8 @@ metadata:
 
 # Rabby Terminal Signing
 
+Status baseline 2026-12-27, `feat/terminal@530e4503a`. For Terminal Perps work, read the [Perps implementation and QA checklist](references/perps.md). For terminal UI changes, also load [Terminal UI](../rabby-terminal-ui/SKILL.md).
+
 Read [Wallet Security Invariants](../../AGENTS.md#wallet-security-invariants) first. For audits, also load [rabby-security-review](../rabby-security-review/SKILL.md). Keep Terminal Signing self-contained inside `terminal.html` and `src/background/service/terminalSigning/` so disabling or removing it never breaks the legacy popup or desktop clients.
 
 ## Architecture and scope
@@ -39,6 +41,15 @@ Update this section whenever a batch lands so parallel agents immediately know w
   - Real software-wallet and hardware-wallet execution for `personal_sign`, `eth_signTypedData_v1` (software only), `eth_signTypedData_v3` (software + Trezor/OneKey/GridPlus/ImKey/Keystone), `eth_signTypedData_v4`, and `eth_sendTransaction` (`keyringExecutor.ts`, `txExecutor.ts` with 1.5x estimated gas buffer and `transactionHistoryService.addTx`, `signedReceiptVault.ts`, `rpcFlow.ts` single-use receipt short-circuit preventing double-signing / double-broadcast). Hardware adapter (`hardwareExecutor.ts`, `hardwareKeyring.ts`) is live for DApp handoffs (`hardwareExecutionEnabled = true` in `popupHandoffBridge.ts`) with session-boundary and pre-broadcast user `cancelPending()`, backed by Terminal USB/wireless status & waiting UI (`HardwareSigningPanel.tsx`) and QR + Keystone USB signing modal (`HardwareQRSigner.tsx`). `entry.fixture` provenance keeps synthetic fixtures strictly on `dryRun`.
   - Signatures review UI (`src/ui/terminal/pages/Security/Signatures/`): `index.tsx` places `SigningPolicyNotice.tsx` under the parsed action in the left card. `RequestDisplay.tsx` shares status, address and time presentation with `WebsiteSigningPanels.tsx`. The Websites viewer (`src/ui/terminal/pages/Dapps/DappViewer.tsx`) displays the configured policy and a read-only, origin-filtered list linking to request details. Updates refresh the list only.
 
+### Scheduling and history
+
+- Multiple claimed `TerminalReview` requests may coexist. Users can select any valid one. Only execution holds the service-wide slot. Preserve popup ownership and handoff guards. An idle review must not block eligible internal work or lose its approval when a module binds a different target chain.
+- Use `submitBoundInternal` for internal context. Keep actual wallet session boundaries separate. On cancellation or sealing, hold the execution slot until the executor drains.
+- Use `decideTerminalSigningWithStatus` for busy-aware UI. Omit the third argument when options are absent. Chrome converts undefined array entries to null. Keep mock arguments intact. Busy leaves a valid approval unconsumed and requires a fresh click. Never enqueue an automatic retry.
+- Reserve one batch for Swap or Perps deposit. Each step needs its own policy check and verified broadcast hash. Perps deposits enter the Perps FIFO once per batch. A hash indicates submission only. Stop on ambiguous execution and keep previous hashes.
+- Keep Signature Requests sorted by creation time descending. Show only the selected transaction. Persist optional `batchStep` metadata (batch ID, zero-based index, total, verified hash) on individual settled records. Keep aggregate results and recovery in the business module. Do not add a parent plan UI or restore execution rights.
+- See [scheduler design and rollback](../../docs/terminal-signing-scheduler-v1.md). Disabling the build-time `allowConcurrentReviews` switch restores conservative admission.
+
 ### Remaining TODOs & Manual QA
 
 Track open V1/V2 work here and check items off as they land.
@@ -48,11 +59,17 @@ Track open V1/V2 work here and check items off as they land.
 - [x] **Hardware wallet interaction UI + enable flag** (`popupHandoffBridge.ts` `hardwareExecutionEnabled = true`, `HardwareSigningPanel.tsx`, `HardwareQRSigner.tsx`, `Signatures/index.tsx`): pre-sign device status & USB/GridPlus connect guidance (Ledger / Trezor / OneKey / GridPlus / BitBox02 / ImKey), live stage waiting modal with pre-broadcast cancel, Keystone/NGRAVE QR animated UR display & camera scanner + Keystone USB toggle, and actionable Ledger/USB error recovery notices.
 - [x] **Pre-sign Gas UI for `eth_sendTransaction`** (`TerminalGasSelector.tsx`, `Signatures/index.tsx`, `txExecutor.ts`, `service.ts`, `wallet.ts`): displays estimated USD & native gas cost, Slow / Normal / Fast / Custom speed selector, EIP-1559 priority fee & Gas Limit editing, insufficient-gas alert, and fail-closed `gasOverride` forwarding on Confirm.
 - [x] **DApp Gas Account and free Gas** (live TerminalReview only): bind quotes to the approval and transaction digest, recheck before signing, and submit through `submitTxV2` once. Use Rabby default RPC reads even on mainnets with no direct endpoint. Never retry a sponsored submission as native. Only an explicit native choice on a default mainnet without a direct endpoint can use `submitTxV2` with `gas_type: null`. See `gasPayment.ts` and `terminalSigningTxEndToEnd.test.ts`.
-- [ ] **Right-column Security Review panel** (`Signatures/index.tsx`, `service.ts` `aiReview: placeholder`): integrate security-engine rule results and AI security review discussion (parallel teammate track).
-- [ ] **Manual QA — Physical hardware devices**: test real WebHID/USB permission prompts, locked device / closed ETH app recovery, QR scan round-trip, and physical reject on Ledger / Trezor / OneKey / Keystone before flipping `hardwareExecutionEnabled = true`.
+- [x] **Security Review surface** — `ReviewChat` is mounted in Signatures and displays policy results.
+- [ ] **Security Review integration** — Coordinate with the review team. `reviewChecks.ts` and `reviewTransport.ts` select mocks in DEV and null otherwise. Verify redacted context, stale response discard and read-only behavior when real services are available.
+- [ ] **Physical hardware QA** — DApp handoffs already have `hardwareExecutionEnabled = true`. Verify WebHID/USB permission, locked device, closed ETH app, QR round-trip, rejection and cancellation on Ledger, Trezor, OneKey and Keystone. Record model and firmware. Internal Perps remains software-only.
+- [ ] **Popup parity** — Compare identical requests for simulation, risk, typed-data versions, native / Gas Account / free Gas, custom RPC and default networks without direct RPC. Check handoff, refresh, rejection and DApp result delivery.
 - [x] **Manual QA — Live `eth_sendTransaction` broadcast smoke check**: verified live on-chain broadcast through Secure Terminal (gas buffer, `transactionHistoryService` + `transactionWatchService` tracking, and DApp `txHash` receipt).
 
 **P1 — Reliability & UX polish**
+
+- [x] **Scheduling and batch execution** — Shared executor, request-scoped internal binding, busy feedback, Swap and Perps deposit batches, single-transaction history.
+- [x] **Perps main-account integration** — Trading actions use SDK external signing through V4 TypedData. Deposits use the transaction bridge. See [Perps follow-ups](references/perps.md) for the outstanding token-detail entry and funding QA.
+- [ ] **Multi-window QA** — Keep a DApp review open during Swap, Perps and Gas Account actions. Race distinct confirmations, interrupt between approval and execution, switch accounts and restart the worker. Verify no automatic replay or restoration of pending consent.
 
 - [x] **MV3 Service Worker persistence** (`historyStore.ts`, `service.ts`, `displayPayloadStore.ts`, `src/background/index.ts`): persist settled non-fixture request history & display payloads in `chrome.storage.local` (100-entry cap, hydrated before `backgroundReadyGate.open()`) and sync signed text/typed-data entries to `signTextHistoryService`.
 - [x] **Chain confirmation watcher** (`popupHandoffBridge.ts`, `internalSigningBridge.ts`): registers broadcasted terminal transactions with `transactionWatchService.addTx` alongside `transactionHistoryService.addTx`.
@@ -64,7 +81,7 @@ Track open V1/V2 work here and check items off as they land.
 
 - [x] **Legacy typed-data versions (`eth_signTypedData` / `v1` / `v3`)**: registered `eth_signTypedData_v1` (software wallets, strict Solidity ABI validation) and `eth_signTypedData_v3` (software + V3-capable hardware wallets: Trezor/OneKey/GridPlus/ImKey/Keystone; Ledger/BitBox02 fail closed) across registry, policy v5, Guard Mode pre-popup blocking, popup handoff, `rpcFlow.ts` receipt short-circuit, history persistence/adapter, and Signatures UI.
 - [ ] **Additional signing & account types** (`popupHandoffBridge.ts`): EIP-5792 `wallet_sendCalls`, EIP-7702 `authorizationList`, Gnosis Safe multisig, and Watch addresses (currently fail-closed in legacy popup).
-- [ ] **Internal Perps migration & V2 Agent delegated signing**: connect `perps_order` / `perps_cancel` / `perps_withdraw` and implement a dedicated scoped Agent-key executor (never falling back to the main wallet key).
+- [ ] **Agent authorization research** — Investigate recognition of additional third-party grants separately. Keep recognized external grants under high-risk review. Internal Perps grants and Agent self-signing stay unavailable in V1. No new Rabby Agent or fallback.
 
 ## Hard system invariants (non-negotiable)
 
@@ -88,7 +105,7 @@ Complete all five steps. Module paths below are relative to `src/background/serv
    ```sh
    yarn test:terminal
    yarn typecheck
-   # Optional after building dist/: runs 6 headless Chrome MV3 extension smoke checks in an isolated temp profile
+   # After building a current DEV Chrome MV3 dist/: 8 checks in an isolated English profile
    yarn test:terminal:e2e
    ```
 
