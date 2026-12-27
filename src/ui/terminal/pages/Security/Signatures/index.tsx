@@ -503,7 +503,7 @@ const RequestBrowser = ({ search }: { search: string }) => {
   const [page, setPage] = useState(1);
   const [requests, setRequests] = useState<RequestView[]>();
   const [error, setError] = useState<
-    'handoffFailed' | 'loadFailed' | 'decisionFailed'
+    'handoffFailed' | 'loadFailed' | 'decisionFailed' | 'signingBusy'
   >();
   const [busy, setBusy] = useState(false);
   const [pendingDecision, setPendingDecision] = useState<
@@ -606,9 +606,19 @@ const RequestBrowser = ({ search }: { search: string }) => {
     setError(undefined);
     cancelledRequestIdRef.current = undefined;
     try {
-      const accepted = options
-        ? await wallet.decideTerminalSigningRequest(ref, decision, options)
-        : await wallet.decideTerminalSigningRequest(ref, decision);
+      // Chrome serializes undefined array entries as null across the RPC boundary.
+      const { accepted, busy: occupied } =
+        options === undefined
+          ? await wallet.decideTerminalSigningWithStatus(ref, decision)
+          : await wallet.decideTerminalSigningWithStatus(
+              ref,
+              decision,
+              options
+            );
+      if (occupied) {
+        setError('signingBusy');
+        return;
+      }
       if (!accepted && cancelledRequestIdRef.current !== selected.requestId) {
         const latest =
           typeof wallet.getTerminalSigningRequest === 'function'
@@ -681,7 +691,9 @@ const RequestBrowser = ({ search }: { search: string }) => {
           role="status"
         >
           {t(`${key}.${error}`)}
-          <AskHint question={ERROR_QUESTIONS[error]} />
+          {error !== 'signingBusy' && (
+            <AskHint question={ERROR_QUESTIONS[error]} />
+          )}
           <button
             type="button"
             className="ml-12 cursor-pointer text-term-blue-default"
@@ -723,7 +735,9 @@ const RequestBrowser = ({ search }: { search: string }) => {
         {error && (
           <p role="alert" className="text-term-body-14 text-term-red-default">
             {t(`${key}.${error}`)}
-            <AskHint question={ERROR_QUESTIONS[error]} />
+            {error !== 'signingBusy' && (
+              <AskHint question={ERROR_QUESTIONS[error]} />
+            )}
           </p>
         )}
         {selected ? (

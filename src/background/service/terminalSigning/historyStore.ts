@@ -48,6 +48,18 @@ const HARDWARE_ERROR_CODES = [
 ] as const;
 
 const storedView = z.strictObject({
+  batchStep: z
+    .strictObject({
+      batchId: z.string().min(1).max(64),
+      index: z.int().nonnegative(),
+      total: z.int().positive(),
+      hash: z
+        .string()
+        .regex(/^0x[0-9a-f]{64}$/i)
+        .optional(),
+    })
+    .refine((step) => step.index < step.total)
+    .optional(),
   origin: z.string().min(1).max(256),
   scope: z.enum(['external', 'internal']),
   callerSurface: z.enum(['terminalWebsite', 'browserDapp']).optional(),
@@ -97,11 +109,27 @@ const storedView = z.strictObject({
     .enum(['extraFeeProtection', 'securityEngine'])
     .optional(),
 });
-const settledViewSchema = storedView.transform((view) =>
-  view.scope === 'external' && !view.callerSurface
-    ? { ...view, callerSurface: 'browserDapp' as const }
-    : view
-);
+// Accept records written by the earlier plan preview without restoring any authority.
+const settledViewSchema = z
+  .preprocess((value) => {
+    if (
+      !value ||
+      typeof value !== 'object' ||
+      !('planStep' in value) ||
+      'batchStep' in value
+    )
+      return value;
+    const { planStep, ...rest } = value;
+    if (!planStep || typeof planStep !== 'object' || !('planId' in planStep))
+      return value;
+    const { planId, ...step } = planStep;
+    return { ...rest, batchStep: { ...step, batchId: planId } };
+  }, storedView)
+  .transform((view) =>
+    view.scope === 'external' && !view.callerSurface
+      ? { ...view, callerSurface: 'browserDapp' as const }
+      : view
+  );
 
 const displayPayloadSchema = z.discriminatedUnion('kind', [
   z.strictObject({

@@ -101,6 +101,14 @@ const mockWallet = {
   getTerminalSigningDisplayPayload: jest.fn(),
   claimTerminalSigningHandoff: jest.fn(),
   decideTerminalSigningRequest: jest.fn(),
+  async decideTerminalSigningWithStatus(
+    ...args: unknown[]
+  ): Promise<{ accepted: boolean; busy: boolean }> {
+    return {
+      accepted: await mockWallet.decideTerminalSigningRequest(...args),
+      busy: false,
+    };
+  },
   cancelTerminalSigningRequest: jest.fn(),
   getTerminalQRSigningRequest: jest.fn(),
   submitTerminalQRSignature: jest.fn(),
@@ -595,6 +603,15 @@ test.each(['confirm', 'reject'] as const)(
     await act(async () => eventBus.emit('terminalSigningUpdated'));
     expect(mockWallet.decideTerminalSigningRequest).not.toHaveBeenCalled();
 
+    if (decision === 'confirm') {
+      const attempt = jest
+        .spyOn(mockWallet, 'decideTerminalSigningWithStatus')
+        .mockResolvedValueOnce({ accepted: false, busy: true });
+      await click(button('Confirm'));
+      expect(document.body.textContent).toContain('Another signing operation');
+      expect(mockWallet.decideTerminalSigningRequest).not.toHaveBeenCalled();
+      attempt.mockRestore();
+    }
     const closed: RequestView = {
       ...refreshed,
       activeApproval: undefined,
@@ -1217,4 +1234,28 @@ test('shows block alert, disables Confirm, and keeps Reject enabled when confirm
     blockedReq.activeApproval,
     'reject'
   );
+});
+
+test('shows only the selected transaction even when it belongs to a batch', async () => {
+  const step = (index: number): RequestView => ({
+    ...request(index + 1, 'signed'),
+    origin: 'rabby://terminal/trade',
+    scope: 'internal',
+    operation: 'eth_sendTransaction',
+    signingKind: 'eth_sendTransaction',
+    batchStep: {
+      batchId: 'test-plan',
+      index,
+      total: 2,
+      hash: '0x' + String(index).repeat(64),
+    },
+    actionLabel: index === 0 ? 'Approve' : 'Swap',
+  });
+  mockWallet.getTerminalSigningRequests.mockResolvedValue([step(1), step(0)]);
+  await openPage('?requestId=req-2');
+  expect(container.querySelector('article')).toBeTruthy();
+  expect(container.querySelector('[aria-current="step"]')).toBeNull();
+  expect(container.textContent).not.toContain(step(0).batchStep!.hash!);
+  expect(container.textContent).not.toContain('1. Approve');
+  expect(mockWallet.decideTerminalSigningRequest).not.toHaveBeenCalled();
 });

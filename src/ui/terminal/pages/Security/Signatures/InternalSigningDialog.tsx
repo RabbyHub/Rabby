@@ -92,7 +92,7 @@ export function InternalSigningDialog() {
   const [pendingDecision, setPendingDecision] = useState<
     'confirm' | 'reject'
   >();
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<boolean | 'signingBusy'>(false);
 
   const onSignaturesPage = pathname === '/security/signatures';
 
@@ -142,9 +142,12 @@ export function InternalSigningDialog() {
     setPendingDecision(decision);
     setError(false);
     try {
-      const accepted = await wallet.decideTerminalSigningRequest(ref, decision);
+      const {
+        accepted,
+        busy: occupied,
+      } = await wallet.decideTerminalSigningWithStatus(ref, decision);
       if (!accepted) {
-        setError(true);
+        setError(occupied ? 'signingBusy' : true);
       } else {
         setRequest(undefined);
       }
@@ -187,7 +190,9 @@ export function InternalSigningDialog() {
               role="alert"
               className="text-term-caption-2 text-term-red-default"
             >
-              {t(`${key}.decisionFailed`)}
+              {t(
+                `${key}.${error === 'signingBusy' ? error : 'decisionFailed'}`
+              )}
               {/* No button here: closing this dialog rejects the request. */}
               <AskHint question="decisionUnknown" />
             </p>

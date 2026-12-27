@@ -1,3 +1,9 @@
+import {
+  Batch,
+  SigningBusy,
+  SigningNotStarted,
+  schedulerFor,
+} from './scheduler';
 import BigNumber from 'bignumber.js';
 import { DEX_ENUM, getSpender } from '@rabby-wallet/rabby-swap';
 import { getChainById } from '@rabby-wallet/rabby-swap/dist/chain';
@@ -53,7 +59,13 @@ export async function submitSwap(
     owner: Account
   ) => Promise<string>
 ) {
-  if (busy) throw new Error('Swap already in progress');
+  if (busy)
+    return {
+      hash: undefined,
+      hashes: [] as string[],
+      uncertain: false,
+      busy: true,
+    };
   const request = swapSchema.parse(input);
   const {
     chainId,
@@ -99,6 +111,8 @@ export async function submitSwap(
   busy = true;
   const hashes: string[] = [];
   let attempting = false;
+  const scheduler = schedulerFor(terminalSigningService);
+  let batch: Batch | undefined;
   try {
     const spender = getSpender(dexId, chain.enum);
     const native = pay === chain.nativeTokenAddress;
@@ -136,6 +150,7 @@ export async function submitSwap(
       throw new Error('Invalid swap assets');
     const network = resolveTerminalTxNetwork(chainId, mev);
     // Bind the entire sequence to the reviewed route. Recheck it after signing.
+    network.beforeSign = check;
     network.beforeBroadcast = check;
     if (mev) {
       network.nativeSubmit = (signed) =>
@@ -169,6 +184,8 @@ export async function submitSwap(
       )
         throw new Error('Swap policy denied');
     }
+    check();
+    batch = scheduler.reserve(txs.length);
     const pending = await network.requestETHRpc('eth_getTransactionCount', [
       address,
       'pending',
@@ -181,6 +198,8 @@ export async function submitSwap(
       const hash = await internalSigningBridge.requestInternalSendTransaction({
         moduleOrigin: origin,
         swapNetwork: network,
+        batch,
+        index: hashes.length,
         account,
         chainId,
         tx,
@@ -232,9 +251,21 @@ export async function submitSwap(
       /* Do not reinterpret an observer error as a failed broadcast. */
     }
     return { hash, hashes, uncertain: false };
-  } catch {
-    return { hash: undefined, hashes, uncertain: attempting };
+  } catch (error) {
+    if (error instanceof SigningBusy)
+      return {
+        hash: undefined,
+        hashes,
+        uncertain: false,
+        busy: !hashes.length,
+      };
+    return {
+      hash: undefined,
+      hashes,
+      uncertain: attempting && !(error instanceof SigningNotStarted),
+    };
   } finally {
+    if (batch) scheduler.release(batch);
     busy = false;
   }
 }

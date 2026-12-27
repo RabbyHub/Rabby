@@ -1,4 +1,6 @@
 /** @jest-environment node */
+import { schedulerFor } from '@/background/service/terminalSigning/scheduler';
+import { terminalSigningService } from '@/background/service/terminalSigning/service';
 import { Interface } from '@ethersproject/abi';
 import { DEX_ENUM, getRouter, getSpender } from '@rabby-wallet/rabby-swap';
 import { DEFAULT_TERMINAL_ALLOWLIST } from '@/background/service/terminalSigning/allowlist';
@@ -133,9 +135,11 @@ it('serializes reset, finite approval and swap; records only the swap hash even 
   });
   const input = request();
   const pending = submitSwap(input, mockAllowance);
-  await expect(submitSwap(input, mockAllowance)).rejects.toThrow(
-    'already in progress'
-  );
+  await expect(submitSwap(input, mockAllowance)).resolves.toMatchObject({
+    busy: true,
+    uncertain: false,
+    hashes: [],
+  });
   expect(await pending).toEqual({
     hash: hash(3),
     hashes: [hash(1), hash(2), hash(3)],
@@ -233,4 +237,18 @@ it('stops the batch if MEV is enabled after a direct approval', async () => {
     uncertain: false,
   });
   expect(mockBridge).toHaveBeenCalledTimes(1);
+});
+
+it('returns busy before the first approval and never schedules a delayed retry', async () => {
+  const release = schedulerFor(terminalSigningService).enter();
+  try {
+    expect(await submitSwap(request(), mockAllowance)).toMatchObject({
+      busy: true,
+      hashes: [],
+      uncertain: false,
+    });
+  } finally {
+    release();
+  }
+  expect(mockBridge).not.toHaveBeenCalled();
 });

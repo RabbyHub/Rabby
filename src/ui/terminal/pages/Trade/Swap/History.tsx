@@ -420,6 +420,16 @@ export function History({
           role="status"
           className="grid gap-4 break-all text-term-caption-1 text-term-text-foot"
         >
+          {progress.status === 'busy' &&
+            t('page.terminal.security.signaturesPage.signingBusy')}
+          {!hash && progress.hashes.length > 0 && (
+            <>
+              {t('page.terminal.trade.partialSwap')}
+              {progress.hashes.map((id) => (
+                <span key={id}>{id}</span>
+              ))}
+            </>
+          )}
           {progress.status === 'submitting' &&
             t('page.terminal.security.signaturesPage.status.signing')}
           {progress.status === 'uncertain' &&

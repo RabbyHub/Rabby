@@ -146,6 +146,7 @@ export async function preparePayment(
   return submit;
 }
 export interface TxNetwork {
+  beforeSign?(): void;
   beforeBroadcast?(): void;
   nativeSubmit?: BackendSubmit;
   payment?: ReturnType<typeof createGasPayment>;
@@ -397,6 +398,7 @@ export function createKeyringTxExecutor({
         if (keyring?.type !== input.keyringType || !active()) return 'rejected';
 
         const digest = bytesToHex(tx.getHashedMessageToSign());
+        network.beforeSign?.();
         signing = true;
         const result: TypedTransaction = await service.signTransaction(
           keyring,
@@ -414,6 +416,7 @@ export function createKeyringTxExecutor({
         );
         if (!hash || !active()) return 'uncertain';
         onVerifiedTxHash(hash, toTerminalTx(tx, accountRef));
+        options?.onBatchHash?.(hash);
         return 'signed';
       } catch {
         return signing ? 'uncertain' : 'rejected';

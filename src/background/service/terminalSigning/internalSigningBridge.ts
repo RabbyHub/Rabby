@@ -1,3 +1,10 @@
+import {
+  allowConcurrentReviews,
+  schedulerFor,
+  Batch,
+  SigningBusy,
+  SigningNotStarted,
+} from './scheduler';
 import { INTERNAL_REQUEST_ORIGIN, KEYRING_CLASS } from 'consts';
 import { parseTypedDataJson } from '@/background/utils/typedDataTypes';
 import { findChain } from '@/utils/chain';
@@ -49,6 +56,8 @@ export interface InternalSendTransactionRequest {
   readonly account: Account;
   readonly chainId: number;
   readonly tx: unknown;
+  readonly batch?: Batch;
+  readonly index?: number;
   /** Background-only network pinned by submitSwap for the validated batch. */
   readonly swapNetwork?: TxNetwork;
   /** Default true for trusted internal modules (mirrors popup direct-sign UX). */
@@ -58,14 +67,13 @@ export interface InternalSendTransactionRequest {
 interface InternalBridgeDependencies {
   service: Pick<
     TerminalSigningService,
-    | 'submitRequest'
+    | 'submitBoundInternal'
     | 'decideApproval'
     | 'getAllowlist'
     | 'getRequest'
     | 'cancelRequest'
     | 'subscribe'
     | 'listRequests'
-    | 'onSessionBoundary'
   >;
   isUnlocked(): boolean;
   hasAccount(account: Account): Promise<boolean>;
@@ -112,6 +120,8 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
     input: TerminalSigningInput;
     silent: boolean;
     tx?: ReturnType<typeof parseTerminalTx>;
+    batch?: Batch;
+    index?: number;
     swapNetwork?: TxNetwork;
     typedDataJson?: string;
     rawMessage?: string;
@@ -138,20 +148,8 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
       throw new Error('Account not found in keyring');
     }
     checkSession?.();
-    if (service.listRequests().some((req) => req.settledAt === undefined)) {
-      throw new Error('Another signing request is already active');
-    }
-
+    if (!deps.isUnlocked()) throw new Error('Wallet locked');
     const accountRef = account.address.toLowerCase();
-    service.onSessionBoundary(
-      {
-        locked: false,
-        accountRef,
-        chainId,
-      },
-      true
-    );
-
     const preview = evaluateSigningPolicy(input, service.getAllowlist());
     const preferInline =
       silent &&
@@ -160,12 +158,31 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
       preview.riskLevel === 'none' &&
       preview.allowlistMatch === 'matched';
 
-    const source: TerminalSigningRequestView = service.submitRequest({
-      ...input,
-      approvalComponent: preferInline ? 'Inline' : 'TerminalReview',
-    });
+    if (params.batch && !preferInline)
+      throw new Error('Batch requires inline eligibility');
+    if (
+      service
+        .listRequests()
+        .some(
+          (r) =>
+            (!allowConcurrentReviews() && r.settledAt === undefined) ||
+            r.status === 'transferring' ||
+            r.activeApproval?.approvalComponent === 'DappPopup'
+        ) ||
+      (preferInline && !params.batch && schedulerFor(service).busy)
+    )
+      throw new SigningBusy();
+    const source: TerminalSigningRequestView = service.submitBoundInternal(
+      {
+        ...input,
+        approvalComponent: preferInline ? 'Inline' : 'TerminalReview',
+      },
+      params.batch,
+      params.index
+    );
     const { requestId, revision } = source;
     if (!source.activeApproval) {
+      if (source.status === 'queued') service.cancelRequest(requestId);
       const baseReason =
         source.outcomeReason ?? source.status ?? 'Signing request denied';
       const detail =
@@ -243,7 +260,23 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
               ...tx,
               resolveNetwork: swapNetwork
                 ? () => swapNetwork
-                : deps.resolveNetwork ?? resolveTerminalTxNetwork,
+                : (id) => {
+                    const network = (
+                      deps.resolveNetwork ?? resolveTerminalTxNetwork
+                    )(id);
+                    if (!params.batch) return network;
+                    return {
+                      ...network,
+                      beforeSign: () => {
+                        checkSession?.();
+                        network.beforeSign?.();
+                      },
+                      beforeBroadcast: () => {
+                        checkSession?.();
+                        network.beforeBroadcast?.();
+                      },
+                    };
+                  },
             },
             keyringService,
             createHardwareKeyringExecutor
@@ -306,7 +339,13 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
         if (!signed) {
           if (live) settleInternalTerminalPayload(requestId, false);
           reject(
-            new Error(current?.outcomeReason ?? current?.status ?? 'cancelled')
+            current?.status === 'rejected' &&
+              tx &&
+              input.signerKind === 'software'
+              ? new SigningNotStarted('Transaction rejected before signing')
+              : new Error(
+                  current?.outcomeReason ?? current?.status ?? 'cancelled'
+                )
           );
           return;
         }
@@ -361,9 +400,13 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
       if (canSilentExecute && source.activeApproval) {
         void service.decideApproval(source.activeApproval, 'confirm').then(
           (accepted) => {
-            if (!accepted) check();
+            if (!accepted) {
+              if (!done) service.cancelRequest(requestId);
+              check();
+            }
           },
           () => {
+            if (!done) service.cancelRequest(requestId);
             check();
           }
         );
@@ -461,6 +504,8 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
     account,
     chainId,
     tx: rawTx,
+    batch,
+    index,
     swapNetwork,
     silent = true,
   }: InternalSendTransactionRequest): Promise<string> {
@@ -481,6 +526,8 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
       chainId,
       silent: allowInline,
       tx: parsed,
+      batch,
+      index,
       swapNetwork,
       input: {
         origin: moduleOrigin,

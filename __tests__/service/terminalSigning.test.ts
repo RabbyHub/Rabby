@@ -1,3 +1,4 @@
+import { schedulerFor } from '@/background/service/terminalSigning/scheduler';
 import {
   buildFixtureInput,
   cloneTerminalAllowlist,
@@ -1129,4 +1130,55 @@ describe('Terminal signing queue under policy and session changes', () => {
     expect(await pending).toBe(false);
     expect(service.listRequests()).toEqual([fresh]);
   });
+});
+
+it('keeps a review selectable during a batch and requires a fresh click after release', async () => {
+  const { service, ref, execute } = setup({
+    approvalComponent: 'TerminalReview',
+  });
+  const scheduler = schedulerFor(service);
+  const batch = scheduler.reserve(2);
+  const release = scheduler.enter(batch, 0);
+  release();
+  expect(await service.decideWithStatus(ref, 'confirm')).toEqual({
+    accepted: false,
+    busy: true,
+  });
+  expect(service.getRequest(ref.requestId)?.activeApproval).toEqual(ref);
+  expect(execute).not.toHaveBeenCalled();
+  scheduler.release(batch);
+  expect(execute).not.toHaveBeenCalled();
+  expect(await service.decideWithStatus(ref, 'confirm')).toEqual({
+    accepted: true,
+    busy: false,
+  });
+  expect(execute).toHaveBeenCalledTimes(1);
+});
+
+it('drains a sealed executor before accepting another confirmation and permits rejection', async () => {
+  const { service, ref, execute } = setup({
+    approvalComponent: 'TerminalReview',
+  });
+  let finish!: () => void;
+  execute.mockImplementationOnce(
+    () =>
+      new Promise<'signed'>((resolve) => {
+        finish = () => resolve('signed');
+      })
+  );
+  const first = service.decideApproval(ref, 'confirm');
+  service.onSessionBoundary(session);
+  const next = service.submitRequest({
+    ...input,
+    approvalComponent: 'TerminalReview',
+  }).activeApproval!;
+  expect(await service.decideWithStatus(next, 'confirm')).toEqual({
+    accepted: false,
+    busy: true,
+  });
+  expect(await service.decideApproval(next, 'reject')).toBe(true);
+  finish();
+  expect(await first).toBe(false);
+  expect(service.getRequest(ref.requestId)?.status).toBe('sealed');
+  expect(schedulerFor(service).busy).toBe(false);
 });

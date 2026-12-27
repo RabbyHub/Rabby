@@ -141,6 +141,12 @@ export type TerminalSigningInput =
       });
 
 export interface TerminalSigningRequestView extends TerminalSigningIntent {
+  readonly batchStep?: {
+    readonly batchId: string;
+    readonly index: number;
+    readonly total: number;
+    readonly hash?: string;
+  };
   readonly signingKind: TerminalSigningKind | undefined;
   readonly policyVersion: number;
   readonly allowlistMatch: TerminalAllowlistMatch;
@@ -213,6 +219,7 @@ export interface TerminalSignerExecutor {
     request: TerminalSigningRequestView,
     options?: TerminalDecideOptions & {
       approvalId?: string;
+      onBatchHash?: (hash: string) => void;
       onHardwareStage?: (stage: TerminalHardwareStage) => void;
       onHardwareErrorCode?: (code: TerminalHardwareErrorCode) => void;
       onHardwareError?: (message: string) => void;

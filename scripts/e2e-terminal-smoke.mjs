@@ -224,6 +224,9 @@ async function main() {
     chromeBin,
     [
       '--headless=new',
+      // The smoke assertions match English labels regardless of the host locale.
+      '--lang=en-US',
+      '--accept-lang=en-US',
       `--remote-debugging-port=${port}`,
       `--user-data-dir=${userDataDir}`,
       '--enable-unsafe-extension-debugging',

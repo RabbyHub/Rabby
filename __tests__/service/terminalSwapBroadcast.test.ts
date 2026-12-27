@@ -1,4 +1,9 @@
 /** @jest-environment node */
+import {
+  attachTerminalSigningHistoryPersistence,
+  loadTerminalSigningHistory,
+  TERMINAL_SIGNING_HISTORY_STORAGE_KEY,
+} from '@/background/service/terminalSigning/historyStore';
 import { TransactionFactory } from '@ethereumjs/tx';
 import { bytesToHex } from '@ethereumjs/util';
 import { DEX_ENUM, WrapTokenAddressMap } from '@rabby-wallet/rabby-swap';
@@ -193,4 +198,40 @@ it('never overrides a custom RPC with a protected broadcast', async () => {
   expect(mockKeyrings.signTransaction).not.toHaveBeenCalled();
   expect(submit).not.toHaveBeenCalled();
   expect(mockRpc).not.toHaveBeenCalled();
+});
+
+it('associates a verified hash with the settled step and restores only read-only metadata', async () => {
+  const { run, hash } = setup();
+  let data: Record<string, unknown> = {};
+  const storage = {
+    get: async () => data,
+    set: async (items: Record<string, unknown>) => {
+      data = items;
+    },
+  };
+  const store = await attachTerminalSigningHistoryPersistence({
+    service,
+    storage,
+  });
+  try {
+    await run();
+    await store.flush();
+    const [record] = await loadTerminalSigningHistory(storage);
+    expect(record.view.batchStep).toEqual({
+      batchId: expect.any(String),
+      index: 0,
+      total: 1,
+      hash,
+    });
+    const { batchStep, ...view } = record.view;
+    const { batchId, ...step } = batchStep!;
+    data[TERMINAL_SIGNING_HISTORY_STORAGE_KEY] = [
+      { view: { ...view, planStep: { planId: batchId, ...step } } },
+    ];
+    const [legacy] = await loadTerminalSigningHistory(storage);
+    expect(legacy.view.batchStep).toEqual(batchStep);
+    expect(legacy.view.activeApproval).toBeUndefined();
+  } finally {
+    store.dispose();
+  }
 });

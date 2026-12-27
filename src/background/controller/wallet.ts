@@ -1,3 +1,5 @@
+import { preparePerpsDepositBatch } from 'background/service/terminalSigning/perpsDepositBatch';
+import { schedulerFor } from 'background/service/terminalSigning/scheduler';
 import {
   stripHexPrefix,
   isValidPrivate,
@@ -6757,36 +6759,30 @@ export class WalletController extends BaseController {
       throw new Error('Terminal Perps signing requires a software wallet');
     }
     const checkSession = terminalSigningService.captureWalletSession();
+    if (useTerminalSigning) {
+      return this._perpsTerminalSignQueue(
+        preparePerpsDepositBatch(
+          schedulerFor(terminalSigningService),
+          account,
+          txs,
+          checkSession,
+          (input) => internalSigningBridge.requestInternalSendTransaction(input)
+        )
+      );
+    }
     const hashes: string[] = [];
     for (const tx of txs) {
       checkSession();
-      let hash: string;
-      if (useTerminalSigning) {
-        const chainId = Number(tx.chainId);
-        if (!Number.isSafeInteger(chainId) || chainId <= 0)
-          throw new Error('Invalid Perps deposit chain');
-        hash = await this._perpsTerminalSignQueue(() => {
-          checkSession();
-          return internalSigningBridge.requestInternalSendTransaction({
-            moduleOrigin: 'rabby://terminal/perps',
-            account,
-            chainId,
-            tx,
-            silent: true,
-          });
-        });
-      } else {
-        hash = await this.sendRequest<string>(
-          {
-            method: 'eth_sendTransaction',
-            params: [tx],
-            $ctx: {
-              ga: { category: 'Perps', source: 'Perps', trigger: 'Perps' },
-            },
+      const hash = await this.sendRequest<string>(
+        {
+          method: 'eth_sendTransaction',
+          params: [tx],
+          $ctx: {
+            ga: { category: 'Perps', source: 'Perps', trigger: 'Perps' },
           },
-          { account }
-        );
-      }
+        },
+        { account }
+      );
       if (!hash) throw new Error('Missing Perps deposit hash');
       hashes.push(hash);
     }
@@ -6906,6 +6902,11 @@ export class WalletController extends BaseController {
       ?.displayPayload;
   quoteTerminalGas = (ref: TerminalApprovalRef, gas: unknown) =>
     terminalSigningService.quoteGas(ref, gas);
+  decideTerminalSigningWithStatus = (
+    ref: TerminalApprovalRef,
+    decision: 'confirm' | 'reject',
+    options?: TerminalDecideOptions
+  ) => terminalSigningService.decideWithStatus(ref, decision, options);
   decideTerminalSigningRequest = (
     ref: TerminalApprovalRef,
     decision: 'confirm' | 'reject',

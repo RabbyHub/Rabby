@@ -20,7 +20,7 @@ type Prepared = {
 };
 
 export type SwapProgress = {
-  status: 'submitting' | 'submitted' | 'failed' | 'uncertain';
+  status: 'submitting' | 'submitted' | 'busy' | 'failed' | 'uncertain';
   hashes: string[];
   hash?: string;
 };
@@ -195,9 +195,14 @@ export function useSwapExecution(
     setResult(undefined);
     cancel();
     onSubmit();
-    form.setAmount('');
+    const clearSubmitted = () => form.setAmount('');
     try {
       const result = await wallet.submitTerminalSwapTxs(request);
+      if (result.busy) {
+        setProgress({ status: 'busy', hashes: [] });
+        return;
+      }
+      clearSubmitted();
       setProgress({
         ...result,
         status: result.hash
@@ -207,6 +212,7 @@ export function useSwapExecution(
           : 'failed',
       });
     } catch {
+      clearSubmitted();
       setProgress({ status: 'uncertain', hashes: [] });
     } finally {
       form.retry();

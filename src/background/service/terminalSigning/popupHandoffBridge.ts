@@ -1,3 +1,4 @@
+import { schedulerFor } from './scheduler';
 import { createGasPayment } from './gasPayment';
 import { KEYRING_CLASS, SUPPORT_1559_KEYRING_TYPE } from 'consts';
 import eventBus from '@/eventBus';
@@ -375,6 +376,7 @@ export function createPopupHandoffBridge(deps: Dependencies) {
   function handoffCurrentApproval(ref: PopupRef) {
     const current = notifications.getApproval();
     if (
+      schedulerFor(service).busy ||
       !ref?.approvalId ||
       !current ||
       current.id !== ref.approvalId ||

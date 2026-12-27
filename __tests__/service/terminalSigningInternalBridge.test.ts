@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import * as scheduling from '@/background/service/terminalSigning/scheduler';
 import { LegacyTransaction } from '@ethereumjs/tx';
 import { bytesToHex } from '@ethereumjs/util';
 import { personalSign, recoverPersonalSignature } from '@metamask/eth-sig-util';
@@ -402,4 +403,69 @@ describe('terminalSigning internalSigningBridge & moduleRegistry', () => {
     expect(loaded.internalModules).toContain('rabby://terminal/gas-account');
     expect(loaded.policyVersion).toBe(6);
   });
+});
+
+it('does not replace the external session or consume a pending review during internal login', async () => {
+  terminalSigningService.onSessionBoundary({
+    locked: false,
+    accountRef: 'account-1',
+    chainId: 10,
+  });
+  const review = terminalSigningService.submitRequest({
+    origin: 'https://app.example',
+    scope: 'external',
+    operation: 'signTypedData',
+    accountRef: 'account-1',
+    chainId: 10,
+    signerKind: 'software',
+    approvalComponent: 'TerminalReview',
+    summary: { title: 'Review' },
+  });
+  expect(review.activeApproval).toBeDefined();
+  await makeBridge().requestInternalPersonalSign({
+    moduleOrigin: 'rabby://terminal/gas-account',
+    account: softwareAccount,
+    chainId: 1,
+    message: VALID_GAS_ACCOUNT_LOGIN_TEXT,
+  });
+  expect(
+    terminalSigningService.getRequest(review.requestId)?.activeApproval
+  ).toEqual(review.activeApproval);
+  expect(
+    await terminalSigningService.decideApproval(
+      review.activeApproval!,
+      'reject'
+    )
+  ).toBe(true);
+});
+
+it('can restore conservative admission without wiping pending reviews', async () => {
+  const review = terminalSigningService.submitRequest({
+    origin: 'https://app.example',
+    scope: 'external',
+    operation: 'signTypedData',
+    accountRef: 'account-1',
+    chainId: 1,
+    signerKind: 'software',
+    approvalComponent: 'TerminalReview',
+    summary: { title: 'Review' },
+  });
+  const mode = jest
+    .spyOn(scheduling, 'allowConcurrentReviews')
+    .mockReturnValue(false);
+  try {
+    await expect(
+      makeBridge().requestInternalPersonalSign({
+        moduleOrigin: 'rabby://terminal/gas-account',
+        account: softwareAccount,
+        chainId: 1,
+        message: VALID_GAS_ACCOUNT_LOGIN_TEXT,
+      })
+    ).rejects.toThrow(scheduling.SigningBusy);
+    expect(
+      terminalSigningService.getRequest(review.requestId)?.activeApproval
+    ).toEqual(review.activeApproval);
+  } finally {
+    mode.mockRestore();
+  }
 });
