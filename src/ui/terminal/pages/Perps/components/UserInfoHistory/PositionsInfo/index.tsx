@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/ui/utils/cn';
-import { ReactComponent as Edit } from '@/ui/assets/perps/IconEditCC.svg';
+import { ReactComponent as Edit } from '@/ui/assets/desktop/common/edit-cc.svg';
 import { useTerminalPerpsStore as store } from '../../../store';
 import { snapshotPositions } from '../../../hooks/useTerminalPerpsTrading';
 import { usePerpsNav } from '../../../hooks/useTerminalPerpsModalNav';
@@ -76,7 +76,10 @@ function TriggerCell({
           {partial &&
             (takeProfit.length > 1 || stopLoss.length > 1) &&
             '(' + (takeProfit.length + stopLoss.length) + ')'}
-          <Edit className="h-16 w-16 text-term-text-foot" />
+          <Edit
+            viewBox="0 0 16 16"
+            className="shrink-0 h-16 w-16 text-term-text-foot"
+          />
         </>
       ) : (
         label('add')
@@ -146,7 +149,6 @@ export function PositionsInfo() {
       ? s.marketDataMap
       : EMPTY_MARKETS
   );
-  const icon = <Edit viewBox="0 0 16 16" className="h-16 w-16" />;
   return (
     <CommonTable
       rows={rows}
@@ -217,22 +219,24 @@ export function PositionsInfo() {
           title: label('margin'),
           sort: (p) => Number(p.marginUsed),
           render: (p) => (
-            <>
-              {usd(p.marginUsed)}
-              <div className="flex items-center gap-6 text-term-text-foot">
-                {t('page.perps.' + p.leverage.type)}
-                {p.leverage.type === 'isolated' && (
-                  <button
-                    title={t('page.perpsPro.editMargin.title')}
-                    onClick={() =>
-                      openModal({ type: 'editMargin', position: p })
-                    }
-                  >
-                    {icon}
-                  </button>
-                )}
+            <div className="flex items-center gap-6">
+              <div>
+                {usd(p.marginUsed)}
+                <div className="text-term-text-foot">
+                  {t('page.perps.' + p.leverage.type)}
+                </div>
               </div>
-            </>
+              {p.leverage.type === 'isolated' && (
+                <button
+                  type="button"
+                  className="inline-flex shrink-0 cursor-pointer items-center text-term-text-foot hover:text-term-brand-default"
+                  title={t('page.perpsPro.editMargin.title')}
+                  onClick={() => openModal({ type: 'editMargin', position: p })}
+                >
+                  <Edit viewBox="0 0 16 16" className="h-16 w-16" />
+                </button>
+              )}
+            </div>
           ),
         },
         {

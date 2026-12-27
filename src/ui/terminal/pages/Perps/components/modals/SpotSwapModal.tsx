@@ -91,7 +91,7 @@ function CoinSelectSheet({
             onClick={onCancel}
             className="absolute right-0 flex cursor-pointer items-center justify-center border-0 bg-transparent p-4 text-term-text-body hover:text-term-title-1"
           >
-            <RcIconCloseCC className="h-14 w-14" />
+            <RcIconCloseCC viewBox="0 0 20 20" className="shrink-0 h-16 w-16" />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto">
@@ -335,7 +335,10 @@ export function SpotSwapModal() {
             </span>
           </span>
           {!locked && (
-            <RcIconArrowDownCC className="h-14 w-14 text-term-text-foot" />
+            <RcIconArrowDownCC
+              viewBox="0 0 16 16"
+              className="shrink-0 h-14 w-14 text-term-text-foot"
+            />
           )}
         </button>
       );
@@ -358,7 +361,10 @@ export function SpotSwapModal() {
           {coin}
         </span>
         {!locked && (
-          <RcIconArrowDownCC className="h-16 w-16 text-term-text-foot" />
+          <RcIconArrowDownCC
+            viewBox="0 0 16 16"
+            className="shrink-0 h-16 w-16 text-term-text-foot"
+          />
         )}
       </button>
     );
@@ -377,7 +383,7 @@ export function SpotSwapModal() {
           onClick={closePerpsPopup}
           className="absolute right-16 flex cursor-pointer items-center justify-center border-0 bg-transparent p-4 text-term-text-body hover:text-term-title-1 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <RcIconCloseCC className="h-16 w-16" />
+          <RcIconCloseCC viewBox="0 0 20 20" className="shrink-0 h-16 w-16" />
         </button>
       </div>
 
@@ -409,7 +415,10 @@ export function SpotSwapModal() {
                   onClick={() => openPerpsPopup('deposit')}
                   className="inline-flex h-16 w-16 cursor-pointer items-center justify-center rounded-[4px] border-0 bg-transparent p-0 text-term-brand-default hover:opacity-80 disabled:opacity-40"
                 >
-                  <RcIconAddDeposit className="h-16 w-16" />
+                  <RcIconAddDeposit
+                    viewBox="0 0 14 14"
+                    className="shrink-0 h-16 w-16"
+                  />
                 </button>
               )}
             </div>
@@ -466,7 +475,10 @@ export function SpotSwapModal() {
                   title={t('page.perps.PerpsSpotSwap.estReceiveTooltip')}
                 >
                   <span className="inline-flex items-center">
-                    <RcIconInfo className="h-14 w-14 text-term-text-foot" />
+                    <RcIconInfo
+                      viewBox="0 0 14 14"
+                      className="shrink-0 h-14 w-14 text-term-text-foot"
+                    />
                   </span>
                 </PerpsTooltip>
               </span>

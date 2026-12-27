@@ -730,7 +730,10 @@ export function DepositWithdrawModal({
             {pendingCount > 0 ? (
               <DepositPendingBadge pendingCount={pendingCount} />
             ) : (
-              <RcIconHistory className="h-20 w-20" />
+              <RcIconHistory
+                viewBox="0 0 20 20"
+                className="shrink-0 h-20 w-20"
+              />
             )}
           </button>
           <h3 className="pointer-events-none absolute left-1/2 m-0 -translate-x-1/2 text-term-title-20 font-medium text-term-title-1">
@@ -744,7 +747,7 @@ export function DepositWithdrawModal({
             onClick={closePerpsPopup}
             className="-mr-4 flex cursor-pointer items-center justify-center border-0 bg-transparent p-4 text-term-text-body hover:text-term-title-1"
           >
-            <RcIconCloseCC className="h-14 w-14" />
+            <RcIconCloseCC viewBox="0 0 20 20" className="shrink-0 h-16 w-16" />
           </button>
         </div>
 
@@ -780,7 +783,10 @@ export function DepositWithdrawModal({
                   {findChainByServerID(selectChainId)?.name || selectChainId}
                 </span>
               </span>
-              <RcIconArrowDownCC className="h-16 w-16 text-term-text-foot" />
+              <RcIconArrowDownCC
+                viewBox="0 0 16 16"
+                className="shrink-0 h-16 w-16 text-term-text-foot"
+              />
             </button>
 
             <div className="mb-6 flex items-center justify-between">
@@ -797,12 +803,12 @@ export function DepositWithdrawModal({
                       { fee: formatUsdValue(hypeTransferFee) }
                     )}
                   >
-                    <span className="ml-4 inline-flex items-center">
+                    <span className="ml-4 inline-flex items-center align-middle">
                       <RcIconInfo
-                        viewBox="0 0 12 12"
+                        viewBox="0 0 13 12"
                         width={12}
                         height={12}
-                        className="text-term-text-foot"
+                        className="shrink-0 text-term-text-foot"
                       />
                     </span>
                   </PerpsTooltip>
@@ -847,7 +853,10 @@ export function DepositWithdrawModal({
                   <span className="text-term-body-14 font-medium text-term-title-1">
                     {getTokenSymbol(selectedToken || ARB_USDC_TOKEN_ITEM)}
                   </span>
-                  <RcIconArrowDownCC className="h-14 w-14 text-term-text-foot" />
+                  <RcIconArrowDownCC
+                    viewBox="0 0 16 16"
+                    className="shrink-0 h-14 w-14 text-term-text-foot"
+                  />
                 </button>
               </div>
             </div>
@@ -1053,7 +1062,10 @@ export function DepositWithdrawModal({
                 {tokenListLoading ? (
                   <Spinner />
                 ) : (
-                  <RcIconArrowRight className="h-14 w-14 text-term-title-1" />
+                  <RcIconArrowRight
+                    viewBox="0 0 20 20"
+                    className="shrink-0 h-14 w-14 text-term-title-1"
+                  />
                 )}
               </span>
             </button>

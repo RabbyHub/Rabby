@@ -44,8 +44,8 @@ export const LimitOrderTypeSelector: React.FC<LimitOrderTypeSelectorProps> = ({
         <button className={PERPS_DROPDOWN_TRIGGER_CLASS}>
           {OPTIONS.find((opt) => opt.value === value)?.label}
           <RcIconArrowDownCC
-            viewBox="0 0 16 16"
-            className="w-[14px] h-[14px] text-term-text-foot"
+            viewBox="0 0 12 12"
+            className="shrink-0 w-[14px] h-[14px] text-term-text-foot"
           />
         </button>
       </PerpsDropdown>

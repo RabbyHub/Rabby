@@ -1,3 +1,4 @@
+import { ReactComponent as RcIconCloseCC } from '@/ui/assets/component/close-cc.svg';
 import React, { useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/ui/utils/cn';
@@ -109,11 +110,14 @@ export function OrderConfirmModal({
         )}
         <button
           aria-label={t('global.closeButton')}
-          className="ml-auto h-24 w-24 text-term-subtitle-18 text-term-text-foot hover:text-term-title-1 disabled:opacity-40"
+          className="ml-auto grid h-24 w-24 place-items-center text-term-text-foot hover:text-term-title-1 disabled:opacity-40"
           disabled={loading}
           onClick={onCancel}
         >
-          ×
+          <RcIconCloseCC
+            viewBox="0 0 20 20"
+            className="block h-20 w-20 shrink-0"
+          />
         </button>
       </div>
       {children ??

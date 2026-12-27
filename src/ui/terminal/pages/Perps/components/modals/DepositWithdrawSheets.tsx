@@ -38,7 +38,10 @@ export function DepositPendingBadge({
 }) {
   return (
     <span className="relative inline-flex h-20 w-20 items-center justify-center">
-      <RcIconPending className="h-20 w-20 animate-spin text-term-orange-default" />
+      <RcIconPending
+        viewBox="0 0 32 32"
+        className="shrink-0 h-20 w-20 animate-spin text-term-orange-default"
+      />
       <span className="absolute text-term-tag-label font-bold text-term-orange-default">
         {pendingCount}
       </span>
@@ -145,7 +148,7 @@ export function TokenSelectSheet({
             onClick={onCancel}
             className="absolute right-0 flex cursor-pointer items-center justify-center border-0 bg-transparent p-4 text-term-text-body hover:text-term-title-1"
           >
-            <RcIconCloseCC className="h-14 w-14" />
+            <RcIconCloseCC viewBox="0 0 20 20" className="shrink-0 h-16 w-16" />
           </button>
         </div>
 
@@ -235,7 +238,10 @@ export function TokenSelectSheet({
                     <span className="shrink-0 tabular-nums text-term-title-1">
                       {!isWithdraw ? (
                         isRowLoading ? (
-                          <RcIconLoginLoading className="h-16 w-16 animate-spin text-term-brand-default" />
+                          <RcIconLoginLoading
+                            viewBox="0 0 16 16"
+                            className="shrink-0 h-16 w-16 animate-spin text-term-brand-default"
+                          />
                         ) : (
                           formatUsdValue(
                             direct ? item.amount : item.amount * item.price || 0
@@ -289,7 +295,7 @@ export function ChainSelectSheet({
             onClick={onCancel}
             className="absolute right-0 flex cursor-pointer items-center justify-center border-0 bg-transparent p-4 text-term-text-body hover:text-term-title-1"
           >
-            <RcIconCloseCC className="h-14 w-14" />
+            <RcIconCloseCC viewBox="0 0 20 20" className="shrink-0 h-16 w-16" />
           </button>
         </div>
         <div className="flex flex-col gap-6">
@@ -344,13 +350,25 @@ function HistoryRow({ data }: { data: AccountHistoryItem }) {
     <div className="mb-8 flex w-full items-center justify-between rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-10">
       <div className="flex items-center gap-10">
         {data.status === 'pending' ? (
-          <RcIconPending className="h-32 w-32 animate-spin rounded-full text-term-orange-default" />
+          <RcIconPending
+            viewBox="0 0 32 32"
+            className="shrink-0 h-32 w-32 animate-spin rounded-full text-term-orange-default"
+          />
         ) : isTransfer ? (
-          <RcIconTransfer className="h-32 w-32 text-term-text-body" />
+          <RcIconTransfer
+            viewBox="0 0 46 46"
+            className="shrink-0 h-32 w-32 text-term-text-body"
+          />
         ) : isRealDeposit ? (
-          <RcIconDeposit className="h-32 w-32 rounded-full" />
+          <RcIconDeposit
+            viewBox="0 0 32 32"
+            className="shrink-0 h-32 w-32 rounded-full"
+          />
         ) : (
-          <RcIconWithdraw className="h-32 w-32 rounded-full" />
+          <RcIconWithdraw
+            viewBox="0 0 32 32"
+            className="shrink-0 h-32 w-32 rounded-full"
+          />
         )}
         <div className="flex flex-col">
           <span className="text-term-body-14 font-medium text-term-title-1">
@@ -411,7 +429,10 @@ export function HistorySheet({
           onClick={onBack}
           className="-ml-4 flex cursor-pointer items-center justify-center border-0 bg-transparent p-4 text-term-title-1 hover:text-term-brand-default"
         >
-          <RcIconArrowRight className="h-20 w-20 rotate-180" />
+          <RcIconArrowRight
+            viewBox="0 0 20 20"
+            className="shrink-0 h-20 w-20 rotate-180"
+          />
         </button>
         <h3 className="m-0 text-term-title-20 font-medium text-term-title-1">
           {t('page.perps.history')}
@@ -422,7 +443,7 @@ export function HistorySheet({
           onClick={onClose}
           className="-mr-4 flex cursor-pointer items-center justify-center border-0 bg-transparent p-4 text-term-text-body hover:text-term-title-1"
         >
-          <RcIconCloseCC className="h-14 w-14" />
+          <RcIconCloseCC viewBox="0 0 20 20" className="shrink-0 h-16 w-16" />
         </button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-20 pb-20">
@@ -432,7 +453,10 @@ export function HistorySheet({
           ))
         ) : (
           <div className="flex h-[120px] flex-col items-center justify-center gap-8 rounded-term-element bg-term-card-bg-large p-20">
-            <RcIconNoSrc className="h-24 w-24 text-term-text-foot" />
+            <RcIconNoSrc
+              viewBox="0 0 25 24"
+              className="shrink-0 h-24 w-24 text-term-text-foot"
+            />
             <span className="text-term-caption-2 text-term-text-foot">
               {t('page.gasAccount.history.noHistory')}
             </span>

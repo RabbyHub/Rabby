@@ -383,7 +383,10 @@ export const TPSLSettings: React.FC<TPSLSettingsProps> = ({
                 >
                   <span className="text-term-body-14 text-term-title-1 flex items-center gap-[6px] cursor-pointer whitespace-nowrap">
                     {unitLabel}
-                    <RcIconArrowDownPerpsCC className="text-term-text-foot w-[12px] h-[12px]" />
+                    <RcIconArrowDownPerpsCC
+                      viewBox="0 0 12 12"
+                      className="shrink-0 text-term-text-foot w-[12px] h-[12px]"
+                    />
                   </span>
                 </PerpsDropdown>
               }

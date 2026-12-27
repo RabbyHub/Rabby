@@ -83,7 +83,7 @@ export function TransferToPerpsModal() {
             onClick={closePerpsPopup}
             className="absolute right-0 flex cursor-pointer items-center justify-center border-0 bg-transparent p-4 text-term-text-body hover:text-term-title-1 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <RcIconCloseCC className="h-16 w-16" />
+            <RcIconCloseCC viewBox="0 0 20 20" className="shrink-0 h-16 w-16" />
           </button>
         </div>
 

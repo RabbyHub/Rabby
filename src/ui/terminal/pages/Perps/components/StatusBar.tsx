@@ -214,7 +214,7 @@ export function StatusBar() {
           <button
             type="button"
             aria-label={t('page.perpsPro.statusBar.settings')}
-            className="cursor-pointer border-0 bg-transparent p-0 text-inherit hover:text-term-title-1"
+            className="inline-flex items-center justify-center cursor-pointer border-0 bg-transparent p-0 text-inherit hover:text-term-title-1"
             onClick={() => openModal({ type: 'settingsDrawer' })}
           >
             <Settings viewBox="0 0 16 16" />
@@ -225,7 +225,7 @@ export function StatusBar() {
           <button
             type="button"
             aria-label="Twitter"
-            className="cursor-pointer border-0 bg-transparent p-0 text-inherit hover:text-term-title-1"
+            className="inline-flex items-center justify-center cursor-pointer border-0 bg-transparent p-0 text-inherit hover:text-term-title-1"
             onClick={() => openInTab('https://twitter.com/Rabby_io', false)}
           >
             <Twitter viewBox="0 0 20 20" />
@@ -235,10 +235,10 @@ export function StatusBar() {
           <button
             type="button"
             aria-label="Hyperliquid Discord"
-            className="cursor-pointer border-0 bg-transparent p-0 text-inherit hover:text-term-title-1"
+            className="inline-flex items-center justify-center cursor-pointer border-0 bg-transparent p-0 text-inherit hover:text-term-title-1"
             onClick={() => openInTab('https://discord.gg/hyperliquid', false)}
           >
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
               <path
                 fillRule="evenodd"
                 d="M5 5 9 4l1 2h4l1-2 4 1q4 5 4 13l-5 3-2-3H8l-2 3-5-3Q1 10 5 5m3 5a2 2.5 0 1 0 .01 5A2 2.5 0 1 0 8 10m8 0a2 2.5 0 1 0 .01 5A2 2.5 0 1 0 16 10"
@@ -250,7 +250,7 @@ export function StatusBar() {
           <button
             type="button"
             aria-label="Docs"
-            className="cursor-pointer border-0 bg-transparent p-0 text-inherit hover:text-term-title-1"
+            className="inline-flex items-center justify-center cursor-pointer border-0 bg-transparent p-0 text-inherit hover:text-term-title-1"
             onClick={() => openInTab('https://support.rabby.io/', false)}
           >
             <Docs viewBox="0 0 20 20" />

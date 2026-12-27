@@ -1,3 +1,4 @@
+import { ReactComponent as Plus } from '@/ui/assets/desktop/common/plus-cc.svg';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { splitNumberByStep } from '@/ui/utils';
@@ -69,9 +70,9 @@ export const OrderSideAndFunds: React.FC<AvailableFundsProps> = ({
         ) : (
           <span
             aria-hidden="true"
-            className="grid h-14 w-14 place-items-center rounded-[3px] bg-term-card-bg-small text-term-title-1 group-hover:bg-term-brand-default"
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-[2px] bg-term-brand-default text-term-title-1 group-hover:brightness-110"
           >
-            +
+            <Plus viewBox="0 0 20 20" className="h-12 w-12" />
           </span>
         )}
       </button>

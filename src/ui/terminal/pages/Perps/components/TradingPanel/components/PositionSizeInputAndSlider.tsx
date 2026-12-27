@@ -357,7 +357,10 @@ export const PositionSizeInputAndSlider: React.FC<PositionSizeInputAndSliderProp
                 onClick={handleChangeUnit}
               >
                 {unitLabel}
-                <RcIconSwitchCC className="text-term-text-foot w-[12px] h-[12px]" />
+                <RcIconSwitchCC
+                  viewBox="0 0 14 14"
+                  className="shrink-0 text-term-text-foot w-[12px] h-[12px]"
+                />
               </button>
             }
           />

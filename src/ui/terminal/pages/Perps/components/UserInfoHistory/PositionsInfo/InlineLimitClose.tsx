@@ -157,7 +157,10 @@ export function InlineLimitClose({ position, market }: PositionProps) {
                     className={action}
                     onClick={() => run(() => cancelOrder({ coin, oid: o.oid }))}
                   >
-                    <Delete className="h-16 w-16" />
+                    <Delete
+                      viewBox="0 0 16 16"
+                      className="shrink-0 h-16 w-16"
+                    />
                   </button>
                 </div>
               ))}

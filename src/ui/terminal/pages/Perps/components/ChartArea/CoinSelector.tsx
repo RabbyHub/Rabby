@@ -1,3 +1,4 @@
+import { ReactComponent as RcIconCloseCC } from '@/ui/assets/component/close-cc.svg';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Popover } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -228,7 +229,10 @@ function CoinSelectorContent({
             onClick={() => setSearch('')}
             className="absolute right-8 top-1/2 -translate-y-1/2 cursor-pointer border-0 bg-transparent px-4 text-term-text-foot hover:text-term-title-1"
           >
-            ×
+            <RcIconCloseCC
+              viewBox="0 0 20 20"
+              className="block h-16 w-16 shrink-0"
+            />
           </button>
         )}
       </div>
@@ -280,11 +284,11 @@ function CoinSelectorContent({
                 aria-pressed={isFav}
                 onClick={(e) => toggleFavorite(m.name, e)}
                 className={cn(
-                  'cursor-pointer border-0 bg-transparent p-0',
+                  'inline-flex items-center justify-center cursor-pointer border-0 bg-transparent p-0',
                   isFav ? 'text-term-orange-default' : 'text-term-text-sec'
                 )}
               >
-                <Star viewBox="0 0 18 18" className="h-14 w-14" />
+                <Star viewBox="0 0 18 18" className="shrink-0 h-14 w-14" />
               </button>
               <button
                 type="button"
@@ -391,7 +395,7 @@ export const CoinSelector = React.memo(function CoinSelector() {
           isCurrentFav ? 'text-term-orange-default' : 'text-term-text-sec'
         )}
       >
-        <Star viewBox="0 0 18 18" className="h-14 w-14" />
+        <Star viewBox="0 0 18 18" className="shrink-0 h-14 w-14" />
       </button>
 
       <Popover
@@ -403,12 +407,10 @@ export const CoinSelector = React.memo(function CoinSelector() {
         destroyOnHidden
         classNames={{ container: surface }}
         content={
-          open ? (
-            <CoinSelectorContent
-              onSelect={handleSelect}
-              toggleFavorite={toggleFavorite}
-            />
-          ) : null
+          <CoinSelectorContent
+            onSelect={handleSelect}
+            toggleFavorite={toggleFavorite}
+          />
         }
       >
         <button

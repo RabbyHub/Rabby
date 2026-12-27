@@ -1,3 +1,4 @@
+import { ReactComponent as RcIconCloseCC } from '@/ui/assets/component/close-cc.svg';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/ui/utils/cn';
@@ -62,9 +63,12 @@ export function PerpsDialog({
               aria-label={t('global.closeButton')}
               disabled={disabled}
               onClick={onClose}
-              className="h-32 w-32 text-term-title-20 text-term-text-foot hover:text-term-title-1 disabled:opacity-40"
+              className="grid h-32 w-32 place-items-center text-term-text-foot hover:text-term-title-1 disabled:opacity-40"
             >
-              ×
+              <RcIconCloseCC
+                viewBox="0 0 20 20"
+                className="block h-20 w-20 shrink-0"
+              />
             </button>
           </header>
         )}

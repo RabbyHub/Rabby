@@ -1,3 +1,4 @@
+import { ReactComponent as SwitchUnit } from '@/ui/assets/perps/IconSwitchCC.svg';
 import { cn } from '@/ui/utils/cn';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -110,11 +111,13 @@ export const TpSlAmountInput: React.FC<TpSlAmountInputProps> = ({
         )}
         <span className="shrink-0 text-term-body-14 text-term-title-1">
           <button
+            className="inline-flex items-center gap-4 align-middle"
             aria-label="Switch amount unit"
             disabled={disabled}
             onClick={onSwitch}
           >
-            {unitLabel} ⇄
+            {unitLabel}{' '}
+            <SwitchUnit viewBox="0 0 12 12" className="h-12 w-12 shrink-0" />
           </button>
         </span>
       </div>

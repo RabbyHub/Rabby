@@ -26,7 +26,10 @@ export const PositionTpSlTitleBar: React.FC<{
         aria-label="Back"
         onClick={onBack}
       >
-        <RcIconBackCC className="h-[20px] w-[20px]" />
+        <RcIconBackCC
+          viewBox="0 0 20 20"
+          className="shrink-0 h-[20px] w-[20px]"
+        />
       </button>
     ) : (
       <span />
@@ -41,7 +44,10 @@ export const PositionTpSlTitleBar: React.FC<{
       aria-label="Close"
       onClick={onClose}
     >
-      <RcIconCloseCC className="h-[20px] w-[20px]" />
+      <RcIconCloseCC
+        viewBox="0 0 20 20"
+        className="shrink-0 h-[20px] w-[20px]"
+      />
     </button>
   </div>
 );

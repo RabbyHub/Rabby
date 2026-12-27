@@ -172,9 +172,12 @@ export function TopModeStatus({
           <button
             type="button"
             aria-label="Advanced orders"
-            className="-ml-12 h-full cursor-pointer"
+            className="-ml-12 flex h-full cursor-pointer items-center justify-center"
           >
-            <Chevron className="h-14 w-14 text-term-text-sec hover:text-term-title-1" />
+            <Chevron
+              viewBox="0 0 12 12"
+              className="shrink-0 h-14 w-14 text-term-text-sec hover:text-term-title-1"
+            />
           </button>
         </PerpsDropdown>
         <span
@@ -187,7 +190,7 @@ export function TopModeStatus({
         />
         <PerpsTooltip title={orderTypeTooltip} placement="bottomRight">
           <span className="ml-auto inline-flex cursor-default items-center text-term-text-sec hover:text-term-text-body">
-            <Info className="h-16 w-16" />
+            <Info viewBox="0 0 14 14" className="shrink-0 h-16 w-16" />
           </span>
         </PerpsTooltip>
       </div>

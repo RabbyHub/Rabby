@@ -218,7 +218,10 @@ function Reverse({ position: p, market }: PositionProps) {
       success=""
     >
       {summary(false)}
-      <Down className="mx-auto h-16 w-16 text-term-text-foot" />
+      <Down
+        viewBox="0 0 12 12"
+        className="shrink-0 mx-auto h-16 w-16 text-term-text-foot"
+      />
       {summary(true)}
       <Row label={t('page.perpsPro.positionTpSl.markPrice')}>
         {numberText(market.markPx, market.pxDecimals)} {market.quoteAsset}

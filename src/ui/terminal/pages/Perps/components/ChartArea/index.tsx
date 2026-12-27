@@ -1,3 +1,4 @@
+import { ReactComponent as ScrollArrow } from '@/ui/assets/arrow-right-cc.svg';
 import React, {
   useEffect,
   useLayoutEffect,
@@ -218,7 +219,10 @@ export function ChartArea() {
               }
               className="mr-4 shrink-0 cursor-pointer border-0 bg-transparent px-4 text-term-body-16 text-term-text-foot hover:text-term-title-1"
             >
-              ‹
+              <ScrollArrow
+                viewBox="0 0 20 20"
+                className="shrink-0 block h-16 w-16 rotate-180"
+              />
             </button>
           )}
           <div
@@ -308,7 +312,10 @@ export function ChartArea() {
               }
               className="ml-4 shrink-0 cursor-pointer border-0 bg-transparent px-4 text-term-body-16 text-term-text-foot hover:text-term-title-1"
             >
-              ›
+              <ScrollArrow
+                viewBox="0 0 20 20"
+                className="shrink-0 block h-16 w-16"
+              />
             </button>
           )}
         </div>

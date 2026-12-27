@@ -1,3 +1,4 @@
+import { ReactComponent as ScrollArrow } from '@/ui/assets/arrow-right-cc.svg';
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KEYRING_TYPE } from '@/constant';
@@ -127,7 +128,10 @@ function FavoritesStrip({ favorites }: { favorites: string[] }) {
         })
       }
     >
-      {right ? '›' : '‹'}
+      <ScrollArrow
+        viewBox="0 0 20 20"
+        className={cn('block h-16 w-16', !right && 'rotate-180')}
+      />
     </button>
   );
 

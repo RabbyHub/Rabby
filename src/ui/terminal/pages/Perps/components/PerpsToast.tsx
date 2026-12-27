@@ -1,3 +1,4 @@
+import { ReactComponent as RcIconCloseCC } from '@/ui/assets/component/close-cc.svg';
 import React, { useEffect, useState } from 'react';
 import { cn } from '@/ui/utils/cn';
 import { useTerminalPerpsStore } from '../store';
@@ -68,11 +69,38 @@ export function TerminalPerpsToastHost() {
                   : 'text-term-brand-default'
               }
             >
-              {kind === 'success' ? '✓' : kind === 'error' ? '⚠' : 'ⓘ'}
+              <svg
+                aria-hidden="true"
+                className="block h-16 w-16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="8" cy="8" r="6.5" />
+                <path
+                  d={
+                    kind === 'success'
+                      ? 'M5 8l2 2 4-4'
+                      : kind === 'error'
+                      ? 'M8 5v3.5M8 11h0'
+                      : 'M8 11V7.5M8 5h0'
+                  }
+                />
+              </svg>
             </span>
             <span className="flex-1 break-words">{message}</span>
-            <button aria-label="Close" onClick={() => dismiss(id)}>
-              ×
+            <button
+              className="grid h-20 w-20 shrink-0 place-items-center"
+              aria-label="Close"
+              onClick={() => dismiss(id)}
+            >
+              <RcIconCloseCC
+                viewBox="0 0 20 20"
+                className="block h-16 w-16 shrink-0"
+              />
             </button>
           </div>
         ))}

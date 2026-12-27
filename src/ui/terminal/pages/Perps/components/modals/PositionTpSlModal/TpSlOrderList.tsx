@@ -177,7 +177,10 @@ export const TpSlOrderList: React.FC<TpSlOrderListProps> = ({
               disabled={busy}
               onClick={onAdd}
             >
-              <RcIconPlusCC className="h-[16px] w-[16px]" />
+              <RcIconPlusCC
+                viewBox="0 0 20 20"
+                className="shrink-0 h-[16px] w-[16px]"
+              />
               {t('page.perpsPro.positionTpSl.addTpSl')}
             </button>
           ) : null}
@@ -187,7 +190,10 @@ export const TpSlOrderList: React.FC<TpSlOrderListProps> = ({
             disabled={busy}
             onClick={onCancelAll}
           >
-            <RcIconPerpsTpslDelete className="h-[16px] w-[16px]" />
+            <RcIconPerpsTpslDelete
+              viewBox="0 0 14 14"
+              className="shrink-0 h-[16px] w-[16px]"
+            />
             {cancelingOid === cancelAllKey
               ? `${t('page.perpsPro.positionTpSl.cancelAll')}...`
               : t('page.perpsPro.positionTpSl.cancelAll')}

@@ -131,11 +131,14 @@ export function PerpsTip({
         aria-label={typeof hint === 'string' ? hint : 'Info'}
         tabIndex={0}
         className={cn(
-          'inline-flex shrink-0 cursor-default items-center justify-center text-term-text-sec transition-colors hover:text-term-title-1 focus-visible:outline-2 focus-visible:outline-term-brand-default',
+          'inline-flex shrink-0 cursor-default items-center justify-center align-middle text-term-text-sec transition-colors hover:text-term-title-1 focus-visible:outline-2 focus-visible:outline-term-brand-default',
           className
         )}
       >
-        <RcIconInfo viewBox="0 0 14 14" className="block h-[14px] w-[14px]" />
+        <RcIconInfo
+          viewBox="0 0 14 14"
+          className="shrink-0 block h-[14px] w-[14px]"
+        />
       </span>
     </PerpsTooltip>
   );
@@ -328,11 +331,15 @@ export function SortIcon({ order }: { order: 'ascend' | 'descend' | null }) {
 }
 export function Pair({ coin, market }: { coin: string; market?: MarketData }) {
   return (
-    <span className="inline-flex items-center gap-6 whitespace-nowrap text-term-title-1">
+    <span className="inline-flex items-center gap-6 align-middle whitespace-nowrap text-term-title-1">
       {market?.logoUrl ? (
-        <img src={market.logoUrl} alt="" className="h-20 w-20 rounded-full" />
+        <img
+          src={market.logoUrl}
+          alt=""
+          className="h-20 w-20 shrink-0 rounded-full"
+        />
       ) : (
-        <span className="grid h-20 w-20 place-items-center rounded-full bg-term-card-bg-small text-term-caption-1">
+        <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-term-card-bg-small text-term-caption-1">
           {baseName(coin, market)[0]}
         </span>
       )}

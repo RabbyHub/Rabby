@@ -1,3 +1,4 @@
+import { ReactComponent as ScrollArrow } from '@/ui/assets/arrow-right-cc.svg';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BigNumber from 'bignumber.js';
@@ -117,12 +118,20 @@ function TwapRows({ active }: { active: boolean }) {
       render: (r) => (
         <div className="flex items-center gap-8">
           <button
+            className="inline-flex items-center justify-center align-middle"
             aria-expanded={expanded.includes(r.id)}
             aria-label={'Show slices ' + r.id}
             disabled={!r.fills.length}
             onClick={() => toggle(r)}
           >
-            {expanded.includes(r.id) ? '▾' : '▸'}
+            <ScrollArrow
+              viewBox="0 0 20 20"
+              className={
+                expanded.includes(r.id)
+                  ? 'block h-14 w-14 rotate-90'
+                  : 'block h-14 w-14'
+              }
+            />
           </button>
           <Coin coin={r.coin} />
           <span className={tone(r.side === 'B' ? 1 : -1)}>

@@ -166,7 +166,10 @@ function SettingsHome({
           <span className="text-term-caption-1 text-term-text-foot">
             {accountTypeLabel}
           </span>
-          <RcIconArrowRightCC className="h-16 w-16 text-term-text-foot group-hover:text-term-brand-default" />
+          <RcIconArrowRightCC
+            viewBox="0 0 20 20"
+            className="shrink-0 h-16 w-16 text-term-text-foot group-hover:text-term-brand-default"
+          />
         </span>
       </button>
 
@@ -180,7 +183,10 @@ function SettingsHome({
         <span className="text-term-caption-2 text-term-title-1">
           {t('page.perpsPro.settings.orderConfirmations')}
         </span>
-        <RcIconArrowRightCC className="h-16 w-16 text-term-text-foot group-hover:text-term-brand-default" />
+        <RcIconArrowRightCC
+          viewBox="0 0 20 20"
+          className="shrink-0 h-16 w-16 text-term-text-foot group-hover:text-term-brand-default"
+        />
       </button>
 
       <div
@@ -293,7 +299,10 @@ function AccountTypePanel() {
               <div className="flex items-start gap-8">
                 <div className="mt-2 flex h-16 w-16 shrink-0 items-center justify-center">
                   {pending ? (
-                    <RcIconLoginLoading className="h-16 w-16 animate-spin text-term-brand-default" />
+                    <RcIconLoginLoading
+                      viewBox="0 0 16 16"
+                      className="shrink-0 h-16 w-16 animate-spin text-term-brand-default"
+                    />
                   ) : (
                     <RadioCheck checked={selected} />
                   )}
@@ -409,7 +418,10 @@ export function PerpsSettingsDrawer({ onClose }: { onClose: () => void }) {
               onClick={() => setPage('home')}
               className="flex shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-term-title-1 hover:text-term-brand-default"
             >
-              <RcIconBackCC className="h-20 w-20" />
+              <RcIconBackCC
+                viewBox="0 0 20 20"
+                className="shrink-0 h-20 w-20"
+              />
             </button>
           )}
           <h2 className="m-0 truncate text-term-title-20 font-medium text-term-title-1">
@@ -421,7 +433,7 @@ export function PerpsSettingsDrawer({ onClose }: { onClose: () => void }) {
             onClick={onClose}
             className="ml-auto flex shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-term-text-body hover:text-term-brand-default"
           >
-            <RcIconCloseCC className="h-20 w-20" />
+            <RcIconCloseCC viewBox="0 0 20 20" className="shrink-0 h-20 w-20" />
           </button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto">
