@@ -1,4 +1,3 @@
-// import { customTestnetService } from '@/background/service/customTestnet';
 import {
   CustomTestnetToken,
   TestnetChain,
@@ -58,10 +57,6 @@ export const updateChainStore = (params: Partial<typeof store>) => {
 
 export const getTestnetChainList = () => {
   return store.testnetList;
-};
-
-export const getMainnetChainList = () => {
-  return store.mainnetList;
 };
 
 export const getChainList = (net?: 'mainnet' | 'testnet') => {
@@ -127,10 +122,6 @@ const BUNDLED_ETH_CHAIN = supportedChainToChain(
  */
 export function getEthChain(): Chain {
   return findChain({ enum: CHAINS_ENUM.ETH }) || BUNDLED_ETH_CHAIN;
-}
-
-export function filterChainEnum(chainEnum: CHAINS_ENUM) {
-  return findChainByEnum(chainEnum)?.enum || null;
 }
 
 export function ensureChainHashValid<
