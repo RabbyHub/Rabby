@@ -13,6 +13,17 @@ import { VirtuosoMockContext } from 'react-virtuoso';
 
 import { makeFakeWallet, settle, WalletCall } from './harness';
 
+// swc defines a module's exports as read-only getters, which jest.spyOn cannot
+// replace, so mount() wraps the hook through this mock.
+jest.mock('@/ui/views/ManageBatchApprovals/hooks/useBatchRevokeTask', () => {
+  const actual = jest.requireActual(
+    '@/ui/views/ManageBatchApprovals/hooks/useBatchRevokeTask'
+  );
+  return {
+    ...actual,
+    useBatchRevokeTask: jest.fn(actual.useBatchRevokeTask),
+  };
+});
 jest.mock('@/ui/utils/sendTransaction', () => ({
   ...jest.requireActual('@/ui/utils/sendTransaction'),
   sendTransaction: jest.fn(),
@@ -448,9 +459,11 @@ async function mount(
   /* eslint-enable @typescript-eslint/no-var-requires */
 
   let current: any;
-  const useBatchRevokeTask = taskModule.useBatchRevokeTask;
+  const { useBatchRevokeTask } = jest.requireActual(
+    '@/ui/views/ManageBatchApprovals/hooks/useBatchRevokeTask'
+  );
   jest
-    .spyOn(taskModule, 'useBatchRevokeTask')
+    .mocked(taskModule.useBatchRevokeTask)
     .mockImplementation((...args: unknown[]) => {
       current = useBatchRevokeTask(...args);
       return current;

@@ -19,7 +19,9 @@ const { swcOptions } = require('./build/swc-options');
 // module order: all of them run before the test file's own statements. So a
 // jest.mock factory may read a `const mockX` of the file only lazily, in a
 // function or getter, and a mock that the code under test uses while it
-// loads has to be created inside the factory.
+// loads has to be created inside the factory. Exports are read-only getters,
+// so jest.spyOn cannot replace one: mock the module with the rest of
+// jest.requireActual and wrap the function there.
 const swcJest = (ext) => ['@swc/jest', swcOptions(ext)];
 
 /*
