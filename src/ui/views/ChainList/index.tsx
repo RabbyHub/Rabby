@@ -1,5 +1,5 @@
 import { Tooltip } from 'antd';
-import { getChainList } from '@/utils/chain';
+import { useChainsStore } from '@/ui/state/chains';
 import { Chain } from '@/types/chain';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -36,7 +36,7 @@ const List = ({ list }: { list: readonly Chain[] }) => {
 const ChainList = () => {
   const { t } = useTranslation();
 
-  const list = getChainList('mainnet');
+  const list = useChainsStore((s) => s.mainnetList);
 
   return (
     <div className="page-chain-list">

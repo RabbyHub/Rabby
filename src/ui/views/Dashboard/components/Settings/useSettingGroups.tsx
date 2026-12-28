@@ -7,6 +7,7 @@ import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { CUSTOM_RPC_ENABLED, LANGS, ThemeModes } from 'consts';
+import { useChainsStore } from '@/ui/state/chains';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import IconTwitterHover from 'ui/assets/twitter-hover.svg';
 import { ReactComponent as RcIconTwitter } from 'ui/assets/twitter.svg';
@@ -48,7 +49,6 @@ import {
   openInternalPageInTab,
   useWallet,
 } from 'ui/utils';
-import { getChainList } from '@/utils/chain';
 import { isExtraFeeProtectionOn } from '@/utils/extraFeeProtection';
 import { useCurrency } from '@/ui/hooks/useCurrency';
 import { sendPersonalMessage } from '@/ui/utils/sendPersonalMessage';
@@ -119,6 +119,7 @@ export const useSettingGroups = ({
       .catch(() => {});
   }, [wallet]);
 
+  const chainCount = useChainsStore((state) => state.mainnetList.length);
   const preference = useRabbySelector((state) => state.preference);
   const autoLockTime = preference.autoLockTime || 0;
   const isLedgerClearSigningEnabled = !!preference.isLedgerClearSigningEnabled;
@@ -603,9 +604,7 @@ export const useSettingGroups = ({
         leftIcon: RcIconSettingsAboutSupporetedChains,
         content: t('page.dashboard.settings.supportedChains'),
         onClick: () => navigate('/settings/chain-list'),
-        rightIcon: (
-          <SettingValueWithArrow value={getChainList('mainnet').length} />
-        ),
+        rightIcon: <SettingValueWithArrow value={chainCount} />,
       },
       {
         leftIcon: RcIconSettingsAboutFollowUs,
