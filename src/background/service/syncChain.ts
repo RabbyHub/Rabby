@@ -1,10 +1,11 @@
 import { getEthChain, toMainnetList } from '@/utils/chain';
 import { isManifestV3 } from '@/utils/env';
-import { CHAINS_ENUM } from 'consts';
+import bundledChains from '@/constant/default-support-chains.json';
 import browser from 'webextension-polyfill';
 import { ALARMS_SYNC_CHAINS } from '../utils/alarms';
 import { setChainLists } from '../utils/chainLists';
 import { http } from '../utils/http';
+import { parseSupportedChains } from '../utils/supportedChains';
 import { SupportedChain } from './openapi';
 import { openapiService, permissionService, sessionService } from '.';
 import { createPersistStore, patchPersistStore, withTimeout } from '../utils';
@@ -57,23 +58,20 @@ class SyncChainService {
 
   private fetchMainnetChainList = async () => {
     try {
-      const list = await withTimeout(
+      const response = await withTimeout<unknown>(
         process.env.DEBUG
           ? openapiService.getSupportedChains()
           : http
-              .get<SupportedChain[]>(
-                'https://static.debank.com/supported_chains.json'
-              )
+              .get('https://static.debank.com/supported_chains.json')
               .then((res) => res.data),
         REQUEST_TIMEOUT
       );
-      const mainnetList = toMainnetList(list);
-      // ETH is the fallback chain everywhere, a list without it is broken
-      if (!mainnetList.some((item) => item.enum === CHAINS_ENUM.ETH)) {
-        throw new Error('invalid mainnet chain list');
-      }
+      const list = parseSupportedChains(
+        response,
+        this.store.list.length ? this.store.list : bundledChains
+      );
       patchPersistStore(this.store, { list, updatedAt: Date.now() });
-      setChainLists({ mainnetList });
+      setChainLists({ mainnetList: toMainnetList(list) });
       this.disconnectSitesWithUnsupportedChain();
     } catch (e) {
       console.error('fetch chain list error: ', e);

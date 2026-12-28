@@ -188,6 +188,10 @@ describe('mainnet chain list', () => {
       'has Ethereum disabled',
       () => respondWith([bsc, { ...eth, is_disabled: true }]),
     ],
+    [
+      'has a broken chain without an id',
+      () => respondWith([eth, { ...bsc, id: undefined }]),
+    ],
     ['is not a list', () => respondWith({ error: 'maintenance' })],
     ['fails', () => mockHttpGet.mockRejectedValue(new Error('offline'))],
   ])('changes nothing when the response %s', async (_, respond) => {
@@ -206,6 +210,50 @@ describe('mainnet chain list', () => {
     // Not counted as a sync: the next one asks again.
     await background.syncChainService.syncMainnetChainList();
     expect(mockHttpGet).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the last good version of a chain the server sends broken', async () => {
+    await seedSites(connectedSite('https://a.com', 'ARC'));
+    await seedStorage({ supported_chains: { list: [eth, arc], updatedAt: 0 } });
+    const background = await startBackground();
+    const brokenArc = { ...arc, name: 'Arc 2', community_id: null };
+    const brokenNew = { ...arc, id: 'new', native_token: null };
+    respondWith([eth, brokenArc, bsc, brokenNew]);
+
+    await background.syncChainService.syncMainnetChainList();
+
+    expect(
+      background.getChainList('mainnet').map((item) => item.serverId)
+    ).toEqual(['eth', 'arc', 'bsc']);
+    expect(background.findChain({ serverId: 'arc' })).toEqual(arcChain);
+    expect(background.permissionService.hasPermission('https://a.com')).toBe(
+      true
+    );
+  });
+
+  it('keeps the bundled version when the first sync has a broken chain', async () => {
+    const background = await startBackground();
+    const before = background.findChain({ enum: 'BSC' });
+    respondWith([eth, { ...bsc, explorer_host: undefined }]);
+
+    await background.syncChainService.syncMainnetChainList();
+
+    expect(background.getChainList('mainnet')).toHaveLength(2);
+    expect(background.findChain({ enum: 'BSC' })).toEqual(before);
+  });
+
+  it('accepts a chain whose optional fields are missing or broken', async () => {
+    const background = await startBackground();
+    const { need_estimate_gas, ...rest } = arc;
+    respondWith([eth, { ...rest, white_logo_url: null }]);
+
+    await background.syncChainService.syncMainnetChainList();
+
+    expect(background.findChain({ serverId: 'arc' })).toEqual({
+      ...arcChain,
+      needEstimateGas: undefined,
+      whiteLogo: undefined,
+    });
   });
 
   it('asks the server at most every 55 minutes, unless forced', async () => {
