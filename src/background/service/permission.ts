@@ -2,7 +2,7 @@ import LRU from 'lru-cache';
 import { createPersistStore } from 'background/utils';
 import { CHAINS_ENUM, INTERNAL_REQUEST_ORIGIN } from 'consts';
 import { max } from 'lodash';
-import { findChain, waitForLocalMainnetList } from '@/utils/chain';
+import { findChain } from '@/utils/chain';
 import { BasicDappInfo } from './openapi';
 import { Account } from './preference';
 
@@ -46,10 +46,6 @@ class PermissionService {
       name: 'permission',
     });
     this.store = storage || this.store;
-
-    // site chains are checked against the store, which only holds the bundled
-    // chain list until the cached one is loaded
-    await waitForLocalMainnetList();
 
     this.lruCache = new LRU();
 

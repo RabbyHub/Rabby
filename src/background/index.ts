@@ -130,6 +130,8 @@ async function restoreAppState() {
   // Init keyring and openapi before migrations that depend on them.
   await migrateData();
 
+  // permissionService disconnects the dapps whose chain is in neither list.
+  await syncChainService.init();
   await customTestnetService.init();
   await permissionService.init();
   await preferenceService.init();
@@ -158,7 +160,6 @@ async function restoreAppState() {
   await uninstalledService.init();
   await metamaskModeService.init();
   await OfflineChainsService.init();
-  await syncChainService.init();
   await perpsService.init();
   await transactionsService.init();
   await feedbackService.init();

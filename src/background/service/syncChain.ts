@@ -1,6 +1,5 @@
-import { supportedChainToChain, getEthChain } from '@/utils/chain';
+import { getEthChain, toMainnetList } from '@/utils/chain';
 import { isManifestV3 } from '@/utils/env';
-import { Chain } from '@/types/chain';
 import { CHAINS_ENUM } from 'consts';
 import browser from 'webextension-polyfill';
 import { ALARMS_SYNC_CHAINS } from '../utils/alarms';
@@ -8,28 +7,34 @@ import { setChainLists } from '../utils/chainLists';
 import { http } from '../utils/http';
 import { SupportedChain } from './openapi';
 import { openapiService, permissionService, sessionService } from '.';
-import { createPersistStore } from '../utils';
+import { createPersistStore, patchPersistStore } from '../utils';
 import dayjs from 'dayjs';
+import { z } from 'zod';
 
-interface SyncChainServiceStore {
-  updatedAt: number;
-}
+const supportedChainsSchema = z.object({
+  // As the server sent it. Empty until the first sync: the bundled list, which
+  // a new version can update, is in use until then.
+  list: z.array(z.custom<SupportedChain>()).default(() => []),
+  updatedAt: z.number().default(0),
+});
+
+type SupportedChainsStore = z.output<typeof supportedChainsSchema>;
 
 class SyncChainService {
   timer: ReturnType<typeof setInterval> | null = null;
-  store: SyncChainServiceStore = {
-    updatedAt: 0,
-  };
+  store: SupportedChainsStore = supportedChainsSchema.parse({});
 
   init = async () => {
-    const storage = await createPersistStore<SyncChainServiceStore>({
+    this.store = await createPersistStore<SupportedChainsStore>({
       name: 'supported_chains',
-      template: {
-        updatedAt: 0,
-      },
+      template: supportedChainsSchema.parse({}),
+      schema: supportedChainsSchema,
+      // UI windows get the mapped list from `setChainLists`.
+      broadcastKeys: [],
     });
-    this.store = storage || this.store;
-    this.store.updatedAt = this.store.updatedAt || 0;
+    if (this.store.list.length) {
+      setChainLists({ mainnetList: toMainnetList(this.store.list) });
+    }
   };
 
   syncMainnetChainList = async (options?: { force?: boolean }) => {
@@ -41,30 +46,20 @@ class SyncChainService {
       return;
     }
     try {
-      const chains = process.env.DEBUG
+      const list = process.env.DEBUG
         ? await openapiService.getSupportedChains()
         : await http
             .get('https://static.debank.com/supported_chains.json')
             .then((res) => {
               return res.data as SupportedChain[];
             });
-      const list: Chain[] = chains
-        .filter((item) => !item.is_disabled)
-        .map((item) => {
-          const chain: Chain = supportedChainToChain(item);
-          return chain;
-        });
+      const mainnetList = toMainnetList(list);
       // ETH is the fallback chain everywhere, a list without it is broken
-      if (!list.some((item) => item.enum === CHAINS_ENUM.ETH)) {
+      if (!mainnetList.some((item) => item.enum === CHAINS_ENUM.ETH)) {
         throw new Error('invalid mainnet chain list');
       }
-      setChainLists({
-        mainnetList: list,
-      });
-      browser.storage.local.set({
-        rabbyMainnetChainList: list,
-      });
-      this.store.updatedAt = Date.now();
+      patchPersistStore(this.store, { list, updatedAt: Date.now() });
+      setChainLists({ mainnetList });
       this.disconnectSitesWithUnsupportedChain();
     } catch (e) {
       console.error('fetch chain list error: ', e);

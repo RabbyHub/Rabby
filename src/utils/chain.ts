@@ -11,30 +11,6 @@ import {
   TokenItem,
 } from '@rabby-wallet/rabby-api/dist/types';
 import { toHex } from 'viem';
-import browser from 'webextension-polyfill';
-
-export const getMainnetListFromLocal = () => {
-  return browser.storage.local.get('rabbyMainnetChainList').then((res) => {
-    return res?.rabbyMainnetChainList || [];
-  });
-};
-
-const localMainnetListLoaded = getMainnetListFromLocal()
-  .then((list) => {
-    if (list.length) {
-      updateChainStore({
-        mainnetList: list,
-      });
-    }
-  })
-  .catch((e) => {
-    console.error('load local mainnet chain list error: ', e);
-  });
-
-/**
- * @description resolves once the cached mainnet list, if any, is in the store
- */
-export const waitForLocalMainnetList = () => localMainnetListLoaded;
 
 export type ChainLists = {
   mainnetList: Chain[];
@@ -42,11 +18,7 @@ export type ChainLists = {
 };
 
 const store: ChainLists = {
-  mainnetList: defaultSuppordChain
-    .filter((item) => !item.is_disabled)
-    .map((item) => {
-      return supportedChainToChain(item);
-    }),
+  mainnetList: toMainnetList(defaultSuppordChain),
   testnetList: [],
 };
 
@@ -414,6 +386,10 @@ export function supportedChainToChain(item: SupportedChain): Chain {
     //@ts-expect-error type annotation
     severity: item.severity,
   };
+}
+
+export function toMainnetList(list: SupportedChain[]): Chain[] {
+  return list.filter((item) => !item.is_disabled).map(supportedChainToChain);
 }
 
 export const isSameTesnetToken = <
