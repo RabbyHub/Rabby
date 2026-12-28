@@ -4,7 +4,9 @@ import { HYPE_CORE_DEPOSIT_WALLET } from '@/constant/perps';
 import { CHAINS_ENUM } from '@/constant';
 import { findChain } from '@/utils/chain';
 import { isSameAccount } from '@/utils/account';
+import { validateDepositQuote } from '@/utils/deposit-bridge';
 import { isSameAddress } from '@/ui/utils';
+import { ellipsis } from '@/ui/utils/address';
 import type { WalletControllerType } from '@/ui/utils/WalletContext';
 import type { Account } from './types';
 import { isSelfSignAccount } from './utils';
@@ -62,10 +64,16 @@ export async function loadFunding(
   if (selected && !isSameAccount(selected, account))
     throw new FundingError('mismatch');
   if (!supported) throw new FundingError('unsupported');
-  const [token, gasToken, market] = await Promise.all([
+  const [token, gasToken, market, aliasName, homeBalance] = await Promise.all([
     wallet.openapi.getToken(account.address, chainId, tokenId),
     native ? null : wallet.openapi.getToken(account.address, chainId, nativeId),
     wallet.gasMarketV2({ chainId }),
+    account.alianName
+      ? Promise.resolve(account.alianName)
+      : wallet.getAlianName?.(account.address).catch(() => undefined) ??
+        Promise.resolve(undefined),
+    wallet.getPerpsHomeBalance?.(account).catch(() => null) ??
+      Promise.resolve(null),
   ]);
   const available = balance(token, tokenId, chainId);
   const gasBalance = balance(gasToken ?? token, nativeId, chainId);
@@ -89,6 +97,11 @@ export async function loadFunding(
     : available;
   if (revision !== (await wallet.getTerminalFundingRevision()))
     throw new FundingError('expired');
+  const perpsBalance =
+    homeBalance?.kind === 'availableBalance' &&
+    Number.isFinite(homeBalance.value)
+      ? homeBalance.value
+      : null;
   return {
     revision,
     chain,
@@ -101,6 +114,8 @@ export async function loadFunding(
     price,
     native,
     direct,
+    accountName: aliasName || ellipsis(account.address),
+    perpsBalance,
   };
 }
 export type Funding = Awaited<ReturnType<typeof loadFunding>>;
@@ -132,7 +147,60 @@ function checkedGas(f: Funding, prepared: PreparedPerpsDeposit) {
     gas.times(f.nativePrice).gt(fundingGasLimit(f.chain.enum))
   )
     throw new FundingError('highGas');
-  return gas;
+  const remaining = f.gasBalance.minus(spend);
+  const safetyNative =
+    f.nativePrice > 0
+      ? new BigNumber(fundingGasLimit(f.chain.enum)).div(f.nativePrice)
+      : remaining;
+  const maxGasNative = BigNumber.minimum(remaining, safetyNative, gas.times(2));
+  const maxGasWei = maxGasNative
+    .shiftedBy(f.chain.nativeTokenDecimals || 18)
+    .integerValue(BigNumber.ROUND_FLOOR)
+    .toFixed(0);
+  return { gas, maxGasWei };
+}
+
+export function formatDepositRoute(
+  f: Pick<Funding, 'chain' | 'token' | 'direct'>,
+  bridgeId?: string
+) {
+  const base = f.direct
+    ? `${f.chain.name} ${f.token.symbol} → Perps`
+    : `${f.chain.name} ${f.token.symbol} → Arbitrum USDC → Perps`;
+  if (!bridgeId || f.direct) return base;
+  const provider = bridgeId.charAt(0).toUpperCase() + bridgeId.slice(1);
+  return `${base} (${provider})`;
+}
+
+export async function previewFundingReceive(
+  wallet: WalletControllerType,
+  account: Account,
+  f: Funding,
+  amount: string
+): Promise<{ usdc: string; bridgeId?: string } | null> {
+  if (amountIssue(f, amount)) return null;
+  const value = new BigNumber(amount);
+  if (f.direct) {
+    return { usdc: value.toFixed() };
+  }
+  const raw = value
+    .shiftedBy(f.token.decimals)
+    .toFixed(0, BigNumber.ROUND_DOWN);
+  const request = {
+    user_addr: account.address,
+    from_chain_id: f.token.chain,
+    from_token_id: f.token.id,
+    from_token_raw_amount: raw,
+  };
+  const quote = await wallet.openapi.getPerpBridgeQuote(request);
+  const validation = validateDepositQuote(quote, request, 'perps_deposit');
+  if (validation?.pass !== true || !(quote.to_token_amount > 0)) {
+    return null;
+  }
+  return {
+    usdc: String(quote.to_token_amount),
+    bridgeId: quote.bridge_id,
+  };
 }
 
 export async function reviewFunding(
@@ -151,7 +219,7 @@ export async function reviewFunding(
     amount,
     f.native && f.max.eq(amount) ? { gasPrice: f.price } : undefined
   );
-  const gas = checkedGas(f, prepared);
+  const { gas, maxGasWei } = checkedGas(f, prepared);
   if (
     (await wallet.getTerminalFundingRevision()) !== f.revision ||
     Date.now() >= expires
@@ -161,6 +229,7 @@ export async function reviewFunding(
     prepared,
     amount,
     gas,
+    maxGasWei,
     decimals: f.token.decimals,
     revision: f.revision,
     expires,

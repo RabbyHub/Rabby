@@ -7,6 +7,7 @@ description: Implement or review Rabby Terminal pages, components, layouts and t
 
 - **Last synced**: `2026-12-28`
 - **Figma source**: [Rabby-web2026 · 108:588](https://www.figma.com/design/ofXmnCk1BKbZYzlZ27GvEJ/Rabby-web2026?node-id=108-588) (`fileKey: ofXmnCk1BKbZYzlZ27GvEJ`, `nodeId: 108:588`)
+- **Interactive prototype**: [Rabby Workspace Nav Prototype](https://rabby-workspace-nav.proud-cream-7994.chatgpt.site/) — check this interactive prototype for layout, action-tab flows (Assets token detail: Sell / Bridge / Send / Perps / Gas, review & two-step confirmation states) alongside the `term-*` design tokens below.
 - **Spec status**: Living specification (actively updated in Figma)
 
 > **Sync check (required on load):** Because `108:588` is still evolving, whenever you load this skill for a Terminal UI task, briefly inform the user of the `Last synced` date above and ask whether to sync the latest spec from Figma before implementing or reviewing. When syncing updates from Figma, update the affected sections below, refresh **Specification gaps**, and bump `Last synced` to the current date.

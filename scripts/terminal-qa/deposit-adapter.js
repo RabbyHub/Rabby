@@ -29,6 +29,7 @@ export const account = {
   address: '0x' + 'ab'.repeat(20),
   type: KEYRING_CLASS.PRIVATE_KEY,
   brandName: 'test',
+  alianName: 'Main Wallet',
 };
 const state = window.fixture;
 const chain = state.chain;
@@ -57,6 +58,11 @@ const hash = '0x' + '01'.repeat(32);
 // Synthetic bridge response. Protocol validation is covered separately in service tests.
 export const validateDepositQuote = () => ({ pass: true });
 const wallet = {
+  getAlianName: async () => 'Main Wallet',
+  getPerpsHomeBalance: async () => ({
+    kind: 'availableBalance',
+    value: 1750,
+  }),
   getTerminalFundingRevision: async () => state.revision,
   getPerpsCurrentAccount: async () =>
     state.mismatch ? { ...account, address: '0x' + 'cd'.repeat(20) } : null,

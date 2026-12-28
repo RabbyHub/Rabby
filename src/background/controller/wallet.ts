@@ -6760,7 +6760,7 @@ export class WalletController extends BaseController {
   }: {
     account: Account;
     txs: Record<string, any>[];
-    assetContext?: { revision: string; expires: number };
+    assetContext?: { revision: string; expires: number; maxGasWei?: string };
     useTerminalSigning?: boolean;
   }): Promise<string[]> => {
     if (
@@ -6786,11 +6786,21 @@ export class WalletController extends BaseController {
           throw new Error('Deposit quote expired');
       };
       if (assetContext) {
+        if (
+          assetContext.maxGasWei !== undefined &&
+          (!/^\d+$/.test(assetContext.maxGasWei) ||
+            BigInt(assetContext.maxGasWei) <= 0n)
+        )
+          throw new Error('Invalid deposit gas budget');
         const selected = await perpsService.getCurrentAccount();
         if (selected && !isSameAccount(selected, account))
           throw new Error('Perps account changed');
         checkFunding();
       }
+      const maxTotalGasWei =
+        assetContext?.maxGasWei !== undefined
+          ? BigInt(assetContext.maxGasWei)
+          : undefined;
       return this._perpsTerminalSignQueue(
         preparePerpsDepositBatch(
           schedulerFor(terminalSigningService),
@@ -6811,6 +6821,7 @@ export class WalletController extends BaseController {
               checkSession: checkFunding,
               origin: 'rabby://terminal/perps',
               policy: terminalSigningService.getAllowlist(),
+              maxTotalGasWei,
               nextNonce: (chainNonce) =>
                 transactionHistoryService.getNextNonce(address, {
                   chainId,

@@ -320,3 +320,14 @@ it('refuses a nonce below the one the chain reports', async () => {
   );
   expect(input.simulate).not.toHaveBeenCalled();
 });
+
+it('rejects a batch before signing when simulated total gas exceeds the reviewed budget', async () => {
+  const input = setup();
+  // Each step has gas_limit 90000 and maxFeePerGas 0xc (12 wei) => 2 * 90000 * 12 = 2160000 wei.
+  await expect(
+    preExecBatch({ ...input, maxTotalGasWei: 2159999n })
+  ).rejects.toThrow('reviewed budget');
+  await expect(
+    preExecBatch({ ...input, maxTotalGasWei: 2160000n })
+  ).resolves.toHaveLength(2);
+});

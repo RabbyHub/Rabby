@@ -11,6 +11,7 @@ interface BatchInput {
   network: TxNetwork;
   origin: 'rabby://terminal/perps' | 'rabby://terminal/trade';
   policy: Parameters<typeof evaluateSigningPolicy>[1];
+  maxTotalGasWei?: bigint;
   checkSession(): void;
   /** The nonce for the first step, at least `chainNonce`. */
   nextNonce(chainNonce: number): number;
@@ -61,6 +62,7 @@ async function prepare(
     network,
     origin,
     policy,
+    maxTotalGasWei,
     nextNonce,
     pendingTxs,
     simulate,
@@ -178,6 +180,15 @@ async function prepare(
     check();
     prepared.push(step);
     prefix.push({ ...step });
+  }
+  if (maxTotalGasWei !== undefined) {
+    const totalGasWei = prepared.reduce((sum, step) => {
+      const fee = BigInt(step.maxFeePerGas ?? step.gasPrice ?? '0x0');
+      return sum + BigInt(step.gas) * fee;
+    }, 0n);
+    if (totalGasWei > maxTotalGasWei) {
+      throw new Error('Batch gas exceeds reviewed budget');
+    }
   }
   if ((await nonce()) !== base) throw new Error('Batch nonce changed');
   return prepared;

@@ -203,7 +203,7 @@ export async function submitPerpsFunding(
   wallet: WalletControllerType,
   account: Account,
   prepared: PreparedPerpsDeposit,
-  assetContext?: { revision: string; expires: number }
+  assetContext?: { revision: string; expires: number; maxGasWei?: string }
 ) {
   if (!isSameAddress(account.address, prepared.accountAddress))
     throw new Error('Deposit account changed');
