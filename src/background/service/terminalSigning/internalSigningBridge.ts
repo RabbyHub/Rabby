@@ -6,6 +6,8 @@ import {
   SigningNotStarted,
 } from './scheduler';
 import { INTERNAL_REQUEST_ORIGIN, KEYRING_CLASS } from 'consts';
+import { PRE_EXEC_SCOPE } from '@/utils/preExecScope';
+import type { PreExecScope } from '@/utils/preExecScope';
 import { parseTypedDataJson } from '@/background/utils/typedDataTypes';
 import { findChain } from '@/utils/chain';
 import {
@@ -60,6 +62,9 @@ export interface InternalSendTransactionRequest {
   readonly index?: number;
   /** Background-only network pinned by submitSwap for the validated batch. */
   readonly swapNetwork?: TxNetwork;
+  perpsNetwork?: TxNetwork;
+  /** Optional background guard for time-limited funding quotes. */
+  readonly checkFunding?: () => void;
   /** Default true for trusted internal modules (mirrors popup direct-sign UX). */
   readonly silent?: boolean;
 }
@@ -123,6 +128,8 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
     batch?: Batch;
     index?: number;
     swapNetwork?: TxNetwork;
+    perpsNetwork?: TxNetwork;
+    checkFunding?: () => void;
     typedDataJson?: string;
     rawMessage?: string;
   }): Promise<string> {
@@ -261,18 +268,20 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
               resolveNetwork: swapNetwork
                 ? () => swapNetwork
                 : (id) => {
-                    const network = (
-                      deps.resolveNetwork ?? resolveTerminalTxNetwork
-                    )(id);
+                    const network =
+                      params.perpsNetwork ??
+                      (deps.resolveNetwork ?? resolveTerminalTxNetwork)(id);
                     if (!params.batch) return network;
                     return {
                       ...network,
                       beforeSign: () => {
                         checkSession?.();
+                        params.checkFunding?.();
                         network.beforeSign?.();
                       },
                       beforeBroadcast: () => {
                         checkSession?.();
+                        params.checkFunding?.();
                         network.beforeBroadcast?.();
                       },
                     };
@@ -507,8 +516,12 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
     batch,
     index,
     swapNetwork,
+    perpsNetwork,
+    checkFunding,
     silent = true,
   }: InternalSendTransactionRequest): Promise<string> {
+    if (perpsNetwork && (!batch || moduleOrigin !== 'rabby://terminal/perps'))
+      throw new Error('Invalid Perps network binding');
     if ((moduleOrigin === 'rabby://terminal/trade') !== !!swapNetwork)
       throw new Error('Invalid swap network binding');
     const accountRef = account.address.toLowerCase();
@@ -529,6 +542,8 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
       batch,
       index,
       swapNetwork,
+      perpsNetwork,
+      checkFunding,
       input: {
         origin: moduleOrigin,
         scope: 'internal',
@@ -549,6 +564,14 @@ export function createInternalSigningBridge(deps: InternalBridgeDependencies) {
     requestInternalSendTransaction,
   };
 }
+
+const INTERNAL_MODULE_PRE_EXEC_SCOPE: Partial<
+  Record<InternalTerminalModuleOrigin, PreExecScope>
+> = {
+  'rabby://terminal/trade': PRE_EXEC_SCOPE.Swap,
+  'rabby://terminal/perps': PRE_EXEC_SCOPE.Perps,
+  'rabby://terminal/gas-account': PRE_EXEC_SCOPE.GasAccount,
+};
 
 export const internalSigningBridge = createInternalSigningBridge({
   service: terminalSigningService,
@@ -574,9 +597,14 @@ export const internalSigningBridge = createInternalSigningBridge({
       });
     }
   },
-  recordTxHistory({ rawTx, hash, pushType }) {
+  recordTxHistory({ rawTx, hash, pushType, origin }) {
     if (typeof transactionHistoryService?.addTx === 'function') {
+      // Keep the wallet site origin. Only the trusted module determines which
+      // pending transactions a later batch may replay.
+      const preExecScope =
+        INTERNAL_MODULE_PRE_EXEC_SCOPE[origin as InternalTerminalModuleOrigin];
       transactionHistoryService.addTx({
+        ...(preExecScope && { $ctx: { ga: { preExecScope } } }),
         tx: {
           rawTx: rawTx as any,
           createdAt: Date.now(),

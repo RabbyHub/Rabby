@@ -173,6 +173,9 @@ const AssetsPage = () => {
 
         {ctrl.selectedToken ? (
           <TokenDetailPane
+            key={ctrl.sessionKey || ''}
+            account={ctrl.account ?? undefined}
+            onRefresh={ctrl.manualFullRefresh}
             token={ctrl.selectedToken}
             hiddenBalance={ctrl.hiddenBalance}
           />

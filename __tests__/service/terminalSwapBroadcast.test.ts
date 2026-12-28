@@ -13,6 +13,13 @@ import {
   terminalSwapContext,
 } from '@/background/service/terminalSigning/submitSwap';
 import { resolveTerminalTxNetwork } from '@/background/service/terminalSigning/popupHandoffBridge';
+import { internalSigningBridge } from '@/background/service/terminalSigning/internalSigningBridge';
+import { getNextNonceOfScope, isTxGroupInScope } from '@/utils/preExecScope';
+import { L2_DEPOSIT_ADDRESS_MAP } from '@/constant/gas-account';
+import {
+  ARB_USDC_TOKEN_ID,
+  PERPS_SEND_ARB_USDC_ADDRESS,
+} from '@/constant/perps';
 
 jest.mock('@/utils/account', () => ({ isSameAccount: (a, b) => a === b }));
 
@@ -100,9 +107,132 @@ function setup(mev = true) {
   };
 }
 
+// Mirror addTx's projection of the wallet site and group context. Use the actual
+// bridge output and the same selectors as the next pre-execution.
+function checkPending(
+  entry: Parameters<
+    typeof import('@/background/service/transactionHistory').default.addTx
+  >[0],
+  scope: 'swap' | 'perps' | 'gasAccount'
+) {
+  const { tx, origin, $ctx } = entry;
+  expect(origin).toBe('chrome-extension://rabby');
+  const group = {
+    chainId: tx.rawTx.chainId,
+    nonce: Number(tx.rawTx.nonce),
+    $ctx,
+    txs: [{ ...tx, site: { origin } as typeof tx.site }],
+  };
+  const others = (['swap', 'perps', 'gasAccount'] as const).filter(
+    (item) => item !== scope
+  );
+  expect(isTxGroupInScope(group, scope)).toBe(true);
+  expect(getNextNonceOfScope([group], group.chainId, scope)).toBe(
+    group.nonce + 1
+  );
+  for (const other of others) {
+    expect(getNextNonceOfScope([group], group.chainId, other)).toBeNull();
+    expect(isTxGroupInScope(group, other)).toBe(false);
+  }
+}
+
+it('includes a pending Perps deposit only in the next Perps batch', async () => {
+  const { services } = setup(false);
+  jest.requireMock('@/utils/chain').findChain.mockReturnValue({
+    id: 42161,
+    enum: 'ARB',
+    serverId: 'arb',
+    eip: { 1559: true },
+  });
+  const tx = {
+    chainId: 42161,
+    nonce: '0x1',
+    to: ARB_USDC_TOKEN_ID as `0x${string}`,
+    data: ('0xa9059cbb' +
+      PERPS_SEND_ARB_USDC_ADDRESS.slice(2).padStart(64, '0') +
+      '500000'.padStart(64, '0')) as `0x${string}`,
+    value: '0x0',
+    gas: '0x20000',
+    maxFeePerGas: '0x10',
+    maxPriorityFeePerGas: '0x2',
+  } as const;
+  const signed = TransactionFactory.fromTxData({
+    ...tx,
+    gasLimit: tx.gas,
+    type: 2,
+  }).addSignature(1n, 1n, 2n);
+  const address = signed.getSenderAddress().toString();
+  const account = {
+    address,
+    type: 'Simple Key Pair',
+    brandName: 'Private Key',
+  };
+  services.preferenceService.getCurrentAccount.mockReturnValue(account);
+  mockKeyrings.signTransaction.mockResolvedValue(signed);
+  mockRpc.mockResolvedValue(bytesToHex(signed.hash()));
+  await internalSigningBridge.requestInternalSendTransaction({
+    account,
+    chainId: tx.chainId,
+    moduleOrigin: 'rabby://terminal/perps',
+    tx: { ...tx, from: address },
+  });
+  checkPending(
+    services.transactionHistoryService.addTx.mock.calls[0][0],
+    'perps'
+  );
+});
+
+it('scopes Gas Account pending history away from Swap and Perps batches', async () => {
+  const { services } = setup(false);
+  jest.requireMock('@/utils/chain').findChain.mockReturnValue({
+    id: 10,
+    enum: 'OP',
+    serverId: 'op',
+    eip: { 1559: true },
+  });
+  const tx = {
+    chainId: 10,
+    nonce: '0x2',
+    to: L2_DEPOSIT_ADDRESS_MAP.OP as `0x${string}`,
+    data: '0x',
+    value: '0xde0b6b3a7640000',
+    gas: '0x5208',
+    maxFeePerGas: '0x10',
+    maxPriorityFeePerGas: '0x2',
+  } as const;
+  const signed = TransactionFactory.fromTxData({
+    ...tx,
+    gasLimit: tx.gas,
+    type: 2,
+  }).addSignature(1n, 1n, 2n);
+  const address = signed.getSenderAddress().toString();
+  const account = {
+    address,
+    type: 'Simple Key Pair',
+    brandName: 'Private Key',
+  };
+  services.preferenceService.getCurrentAccount.mockReturnValue(account);
+  mockKeyrings.signTransaction.mockResolvedValue(signed);
+  mockRpc.mockResolvedValue(bytesToHex(signed.hash()));
+  await internalSigningBridge.requestInternalSendTransaction({
+    account,
+    chainId: tx.chainId,
+    moduleOrigin: 'rabby://terminal/gas-account',
+    tx: { ...tx, from: address },
+  });
+  checkPending(
+    services.transactionHistoryService.addTx.mock.calls[0][0],
+    'gasAccount'
+  );
+});
+
 it('submits verified signed bytes once through Rabby MEV without a direct RPC', async () => {
   const { run, submit, read, hash, signed, services } = setup();
   expect(await run()).toMatchObject({ hash, uncertain: false });
+  checkPending(
+    services.transactionHistoryService.addTx.mock.calls[0][0],
+    'swap'
+  );
   expect(services.transactionHistoryService.addTx).toHaveBeenCalledWith(
     expect.objectContaining({
       tx: expect.objectContaining({ hash, pushType: 'mev' }),

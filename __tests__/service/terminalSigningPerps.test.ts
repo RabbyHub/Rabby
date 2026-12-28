@@ -53,6 +53,13 @@ import {
   getTerminalPerpsSDK,
   getTerminalBboSDK,
 } from '@/ui/terminal/pages/Perps/sdk';
+import {
+  loadFunding,
+  reviewFunding,
+  recheckFunding,
+  amountIssue,
+} from '@/ui/terminal/pages/Perps/tokenDeposit';
+import { submitPerpsFunding } from '@/ui/terminal/pages/Perps/funding';
 import { buildPerpsDepositTxs } from '@/ui/terminal/pages/Perps/hooks/useTerminalPerpsDepositWithdraw';
 import { deriveTradingState } from '@/ui/terminal/pages/Perps/hooks/useTerminalPerpsTrading';
 import type { WalletControllerType } from '@/ui/utils/WalletContext';
@@ -63,14 +70,23 @@ jest.mock('@/ui/utils', () => ({
 }));
 jest.mock('@/utils/chain', () => ({
   findChain: ({ serverId }: { serverId: string }) =>
-    ({ arb: { id: 42161 }, hyper: { id: 999 }, eth: { id: 1 } }[serverId]),
+    ({
+      arb: { id: 42161, nativeTokenAddress: 'arb' },
+      hyper: { id: 999, nativeTokenAddress: 'hyper' },
+      eth: { id: 1, enum: 'ETH', nativeTokenAddress: 'eth' },
+    }[serverId]),
 }));
 jest.mock('@/utils/deposit-bridge', () => ({
   validateDepositQuote: jest.fn(),
 }));
 jest.mock('@/constant', () => ({
+  CHAINS_ENUM: { ETH: 'ETH' },
   ETH_USDT_CONTRACT: '0xdac17f958d2ee523a2206206994597c13d831ec7',
-  KEYRING_CLASS: { PRIVATE_KEY: 'Simple Key Pair', MNEMONIC: 'HD Key Tree' },
+  KEYRING_CLASS: {
+    HARDWARE: {},
+    PRIVATE_KEY: 'Simple Key Pair',
+    MNEMONIC: 'HD Key Tree',
+  },
 }));
 const self = '0x' + 'ab'.repeat(20);
 const other = '0x' + 'de'.repeat(20);
@@ -729,5 +745,95 @@ describe('terminal Perps integration without live signers', () => {
       encodeErc20ApproveData(spender, '20000000'),
       quote.tx.data,
     ]);
+  });
+});
+
+describe('asset token Perps deposit without a trading session', () => {
+  const account = { address: self, type: 'Simple Key Pair', brandName: 'test' };
+  function fixture() {
+    const revision = jest.fn().mockResolvedValue('boot:1');
+    const selected = jest.fn().mockResolvedValue(null);
+    const allowance = jest.fn().mockResolvedValue('0');
+    const submit = jest.fn().mockResolvedValue(['hash']);
+    const support = jest.fn().mockResolvedValue({ success: true });
+    const wallet = ({
+      getTerminalFundingRevision: revision,
+      getPerpsCurrentAccount: selected,
+      getERC20Allowance: allowance,
+      submitPerpsDepositTxs: submit,
+      gasMarketV2: async () => [{ level: 'normal', price: 1000000000 }],
+      openapi: {
+        getPerpsBridgeIsSupportToken: support,
+        getToken: async (_: string, chain: string, id: string) => ({
+          chain,
+          id,
+          decimals: id === chain ? 18 : 6,
+          price: 1,
+          raw_amount_hex_str: id === chain ? '0xde0b6b3a7640000' : '0x989680',
+        }),
+      },
+    } as unknown) as WalletControllerType;
+    return { wallet, revision, selected, allowance, submit, support };
+  }
+  it('loads exact balances and binds direct USDC to one terminal batch', async () => {
+    const { wallet, submit, support } = fixture();
+    const f = await loadFunding(wallet, account, 'arb', ARB_USDC_TOKEN_ID);
+    expect(f.max.toFixed()).toBe('10');
+    expect(amountIssue(f, '4.999999')).toBe('minimumUSDC');
+    expect(amountIssue(f, '5.0000001')).toBe('invalid');
+    expect(amountIssue(f, '11')).toBe('insufficient');
+    expect(amountIssue({ ...f, gasBalance: f.gas.minus(0.00001) }, '6')).toBe(
+      'gas'
+    );
+    await expect(
+      reviewFunding(wallet, account, { ...f, nativePrice: 20000 }, '6')
+    ).rejects.toThrow('highGas');
+    const r = await reviewFunding(wallet, account, f, '6');
+    await recheckFunding(wallet, account, r);
+    const ctx = { revision: r.revision, expires: r.expires };
+    await submitPerpsFunding(wallet, account, r.prepared, ctx);
+    expect(submit).toHaveBeenCalledWith({
+      account,
+      txs: r.prepared.txs,
+      assetContext: ctx,
+      useTerminalSigning: true,
+    });
+    expect(support).not.toHaveBeenCalled();
+  });
+  it('reserves native gas and rejects unsupported routes and account mismatches', async () => {
+    const { wallet, support, selected } = fixture();
+    const f = await loadFunding(wallet, account, 'eth', 'eth');
+    expect(f.max.toFixed()).toBe('0.999');
+    expect(amountIssue(f, '1')).toBe('gas');
+    support.mockResolvedValueOnce({ success: false });
+    await expect(loadFunding(wallet, account, 'eth', 'eth')).rejects.toThrow(
+      'unsupported'
+    );
+    selected.mockResolvedValueOnce({ ...account, address: other });
+    await expect(
+      loadFunding(wallet, account, 'arb', ARB_USDC_TOKEN_ID)
+    ).rejects.toThrow('mismatch');
+    await expect(
+      loadFunding(
+        wallet,
+        { ...account, type: 'Watch Address' },
+        'arb',
+        ARB_USDC_TOKEN_ID
+      )
+    ).rejects.toThrow('account');
+  });
+  it('expires on allowance changes, elapsed time or a wallet revision change', async () => {
+    const { wallet, revision, allowance, submit } = fixture();
+    const f = await loadFunding(wallet, account, 'hyper', HYPE_USDC_TOKEN_ID);
+    const r = await reviewFunding(wallet, account, f, '5');
+    expect(r.prepared.txs).toHaveLength(2);
+    allowance.mockResolvedValueOnce('5000000');
+    await expect(recheckFunding(wallet, account, r)).rejects.toThrow('expired');
+    await expect(
+      recheckFunding(wallet, account, { ...r, expires: Date.now() })
+    ).rejects.toThrow('expired');
+    revision.mockResolvedValue('boot:2');
+    await expect(recheckFunding(wallet, account, r)).rejects.toThrow('expired');
+    expect(submit).not.toHaveBeenCalled();
   });
 });

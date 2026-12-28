@@ -88,6 +88,7 @@ jest.mock('background/webapi', () => ({
   },
 }));
 jest.mock('consts', () => ({
+  INTERNAL_REQUEST_ORIGIN: 'chrome-extension://rabby',
   EVENTS: { broadcastToUI: 'broadcastToUI', SIGN_FINISHED: 'SIGN_FINISHED' },
   KEYRING_CLASS: jest.requireActual('consts').KEYRING_CLASS,
   KEYRING_TYPE: {},

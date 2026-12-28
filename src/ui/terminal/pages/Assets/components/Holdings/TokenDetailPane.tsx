@@ -86,10 +86,14 @@ export const TokenDetailPane = memo(
   ({
     token,
     hiddenBalance,
+    account,
+    onRefresh,
     actionTabs = DEFAULT_TOKEN_ACTION_TABS,
   }: {
     token: AbstractPortfolioToken;
     hiddenBalance: boolean;
+    account?: import('../../../Perps/types').Account;
+    onRefresh?: () => Promise<void>;
     actionTabs?: readonly TokenActionTabDefinition[];
   }) => {
     const { t } = useTranslation();
@@ -182,7 +186,7 @@ export const TokenDetailPane = memo(
     };
 
     return (
-      <section className="flex min-h-0 min-w-0 flex-col p-20">
+      <section className="@container/detail flex min-h-0 min-w-0 flex-col p-20">
         {/* Token summary header */}
         <header className="grid shrink-0 grid-cols-[42px_minmax(0,1fr)_auto] items-center gap-12">
           {token.logo_url ? (
@@ -253,7 +257,7 @@ export const TokenDetailPane = memo(
           </div>
 
           <div className="shrink-0 text-right tabular-nums">
-            <div className="flex items-baseline justify-end gap-6">
+            <div className="flex flex-col items-end justify-end @[400px]/detail:flex-row @[400px]/detail:items-baseline @[400px]/detail:gap-6">
               <span className="text-term-caption-1 text-term-text-foot">
                 {t('page.terminal.assets.availableBalance')}
               </span>
@@ -273,7 +277,7 @@ export const TokenDetailPane = memo(
             <div
               role="tablist"
               aria-label="Token actions"
-              className="flex shrink-0 items-center gap-0 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small p-4"
+              className="@container/actions flex shrink-0 items-center gap-0 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small p-4"
             >
               {visibleTabs.map((tab) => {
                 const isSelected = tab.key === activeTab.key;
@@ -289,13 +293,15 @@ export const TokenDetailPane = memo(
                       setTabSelection({ tokenIdentity, key: tab.key })
                     }
                     className={cn(
-                      'inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-6 rounded-[5px] border-0 px-10 py-4 text-term-body-14 transition-colors',
+                      'inline-flex min-w-0 flex-auto cursor-pointer items-center justify-center gap-4 rounded-[5px] border-0 px-2 py-4 text-term-caption-1 transition-colors @[300px]/actions:text-term-body-14 @[420px]/actions:gap-6',
                       isSelected
                         ? 'bg-term-tab-active font-bold text-term-bg-1'
                         : 'bg-transparent font-medium text-term-text-foot hover:text-term-text-body'
                     )}
                   >
-                    <span className="shrink-0">{tab.icon}</span>
+                    <span className="hidden shrink-0 @[344px]/actions:inline-flex">
+                      {tab.icon}
+                    </span>
                     <span className="truncate">{tab.label}</span>
                   </button>
                 );
@@ -306,10 +312,16 @@ export const TokenDetailPane = memo(
               role="tabpanel"
               id={`token-action-panel-${activeTab.key}`}
               aria-labelledby={`token-action-tab-${activeTab.key}`}
-              className="mt-12 grid min-h-0 flex-1 place-items-center text-term-body-14 text-term-text-foot"
+              className="mt-12 grid min-h-0 min-w-0 flex-1 place-items-center overflow-y-auto text-term-body-14 text-term-text-foot"
             >
               {activeTab.renderPanel ? (
-                activeTab.renderPanel({ token, tab: activeTab })
+                activeTab.renderPanel({
+                  token,
+                  tab: activeTab,
+                  account,
+                  hiddenBalance,
+                  onRefresh,
+                })
               ) : (
                 <span>{activeTab.label}</span>
               )}

@@ -1,3 +1,7 @@
+import { INTERNAL_REQUEST_ORIGIN } from 'consts';
+import { buildPendingTxList } from '@/utils/transaction';
+import { PRE_EXEC_SCOPE, getNextNonceOfScope } from '@/utils/preExecScope';
+import { preExecBatch } from './batchPreExec';
 import {
   Batch,
   SigningBusy,
@@ -161,8 +165,53 @@ export async function submitSwap(
           pushType: 'mev',
         });
     }
-    // Validate the entire batch before signing even a reset approval.
-    for (const tx of txs) {
+    check();
+    batch = scheduler.reserve(txs.length);
+    const swapHistory = () => {
+      const list = transactionHistoryService.getList?.(address);
+      return {
+        pendings: (list?.pendings ?? []).filter(
+          (group) => group.chainId === chainId
+        ),
+        completeds: (list?.completeds ?? []).filter(
+          (group) => group.chainId === chainId
+        ),
+      };
+    };
+    const localSwapNonce = () => {
+      const { pendings, completeds } = swapHistory();
+      return getNextNonceOfScope(
+        [...pendings, ...completeds],
+        chainId,
+        PRE_EXEC_SCOPE.Swap
+      );
+    };
+    if (txs.length > 1) {
+      // Simulate the reviewed sequence, then submit the original validated envelopes.
+      // Neither the simulator nor a changed nonce may rewrite the quote.
+      await preExecBatch({
+        address,
+        chainId,
+        steps: txs,
+        network,
+        origin,
+        policy,
+        checkSession: check,
+        localNonce: localSwapNonce,
+        pendingTxs: (nonce) =>
+          buildPendingTxList(
+            swapHistory().pendings,
+            nonce,
+            PRE_EXEC_SCOPE.Swap
+          ),
+        simulate: (input) =>
+          openapiService.preExecTx({
+            ...input,
+            origin: INTERNAL_REQUEST_ORIGIN,
+          }),
+      });
+    } else {
+      const tx = txs[0];
       const { payload } = parseTerminalTx(tx, chainId);
       const result = evaluateSigningPolicy(
         {
@@ -183,15 +232,19 @@ export async function submitSwap(
         (tx.maxFeePerGas && !network.supports1559)
       )
         throw new Error('Swap policy denied');
+      const pending = await network.requestETHRpc('eth_getTransactionCount', [
+        address,
+        'pending',
+      ]);
+      if (typeof pending !== 'string' || !/^0x[0-9a-f]+$/i.test(pending))
+        throw new Error('Stale swap nonce');
+      const expected = Math.max(Number(pending), localSwapNonce() ?? 0);
+      if (
+        !Number.isSafeInteger(expected) ||
+        BigInt(expected) !== BigInt(txs[0].nonce)
+      )
+        throw new Error('Stale swap nonce');
     }
-    check();
-    batch = scheduler.reserve(txs.length);
-    const pending = await network.requestETHRpc('eth_getTransactionCount', [
-      address,
-      'pending',
-    ]);
-    if (typeof pending !== 'string' || BigInt(pending) !== BigInt(txs[0].nonce))
-      throw new Error('Stale swap nonce');
     for (const tx of txs) {
       check();
       attempting = true;

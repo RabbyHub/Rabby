@@ -7,7 +7,15 @@ export function preparePerpsDepositBatch(
   account: InternalSendTransactionRequest['account'],
   txs: readonly Record<string, unknown>[],
   checkSession: () => void,
-  submit: (input: InternalSendTransactionRequest) => Promise<string>
+  submit: (input: InternalSendTransactionRequest) => Promise<string>,
+  prepare: (
+    address: string,
+    chainId: number,
+    txs: readonly Record<string, unknown>[]
+  ) => Promise<{
+    txs: readonly Record<string, unknown>[];
+    network: NonNullable<InternalSendTransactionRequest['perpsNetwork']>;
+  }>
 ) {
   const owner = Object.freeze({ ...account });
   const plan = txs.map((tx) => {
@@ -21,13 +29,24 @@ export function preparePerpsDepositBatch(
     const batch = scheduler.reserve(plan.length);
     const hashes: string[] = [];
     try {
+      if (plan.some((step) => step.chainId !== plan[0].chainId))
+        throw new Error('Mixed Perps deposit chains');
+      const prepared =
+        plan.length > 1
+          ? await prepare(
+              owner.address.toLowerCase(),
+              plan[0].chainId,
+              plan.map((step) => step.tx)
+            )
+          : undefined;
       for (const [index, { chainId, tx }] of plan.entries()) {
         checkSession();
         const hash = await submit({
           moduleOrigin: 'rabby://terminal/perps',
           account: owner,
           chainId,
-          tx,
+          tx: prepared ? prepared.txs[index] : tx,
+          perpsNetwork: prepared?.network,
           silent: true,
           batch,
           index,

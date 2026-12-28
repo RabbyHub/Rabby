@@ -1,3 +1,6 @@
+import { preExecBatch } from 'background/service/terminalSigning/batchPreExec';
+import { buildPendingTxList } from '@/utils/transaction';
+import { PRE_EXEC_SCOPE, getNextNonceOfScope } from '@/utils/preExecScope';
 import { preparePerpsDepositBatch } from 'background/service/terminalSigning/perpsDepositBatch';
 import { schedulerFor } from 'background/service/terminalSigning/scheduler';
 import {
@@ -67,7 +70,10 @@ import {
   signTerminalKeystoneViaUSB,
   submitTerminalQRSignature,
 } from 'background/service/terminalSigning/qrSession';
-import { popupHandoffBridge } from 'background/service/terminalSigning/popupHandoffBridge';
+import {
+  popupHandoffBridge,
+  resolveTerminalTxNetwork,
+} from 'background/service/terminalSigning/popupHandoffBridge';
 import type {
   TerminalApprovalRef,
   TerminalDecideOptions,
@@ -91,6 +97,7 @@ import {
   WALLET_BRAND_CONTENT,
   CHAINS_ENUM,
   KEYRING_TYPE,
+  INTERNAL_REQUEST_ORIGIN,
   INTERNAL_REQUEST_SESSION,
   DARK_MODE_TYPE,
   KEYRING_CLASS,
@@ -6743,13 +6750,21 @@ export class WalletController extends BaseController {
     );
   };
 
+  // Popup can change the shared Perps selection without switching the wallet.
+  // Fence only asset funding quotes, leaving existing trading sessions intact.
+  private _fundingSelectionEpoch = 0;
+  getTerminalFundingRevision = () =>
+    terminalSigningService.walletRevision + ':' + this._fundingSelectionEpoch;
+
   submitPerpsDepositTxs = async ({
     account,
     txs,
+    assetContext,
     useTerminalSigning = false,
   }: {
     account: Account;
     txs: Record<string, any>[];
+    assetContext?: { revision: string; expires: number };
     useTerminalSigning?: boolean;
   }): Promise<string[]> => {
     if (
@@ -6760,13 +6775,79 @@ export class WalletController extends BaseController {
     }
     const checkSession = terminalSigningService.captureWalletSession();
     if (useTerminalSigning) {
+      const checkFunding = () => {
+        checkSession();
+        if (!assetContext) return;
+        const current = preferenceService.getCurrentAccount();
+        if (
+          !current ||
+          !isSameAccount(current, account) ||
+          assetContext.revision !== this.getTerminalFundingRevision() ||
+          !Number.isSafeInteger(assetContext.expires) ||
+          assetContext.expires <= Date.now() ||
+          assetContext.expires > Date.now() + 30000
+        )
+          throw new Error('Deposit quote expired');
+      };
+      if (assetContext) {
+        const selected = await perpsService.getCurrentAccount();
+        if (selected && !isSameAccount(selected, account))
+          throw new Error('Perps account changed');
+        checkFunding();
+      }
       return this._perpsTerminalSignQueue(
         preparePerpsDepositBatch(
           schedulerFor(terminalSigningService),
           account,
           txs,
-          checkSession,
-          (input) => internalSigningBridge.requestInternalSendTransaction(input)
+          checkFunding,
+          (input) =>
+            internalSigningBridge.requestInternalSendTransaction(
+              assetContext ? { ...input, checkFunding } : input
+            ),
+          async (address, chainId, steps) => {
+            const network = resolveTerminalTxNetwork(chainId);
+            const history = () => {
+              const list = transactionHistoryService.getList?.(address);
+              return {
+                pendings: (list?.pendings ?? []).filter(
+                  (group) => group.chainId === chainId
+                ),
+                completeds: (list?.completeds ?? []).filter(
+                  (group) => group.chainId === chainId
+                ),
+              };
+            };
+            const txs = await preExecBatch({
+              address,
+              chainId,
+              steps,
+              network,
+              checkSession: checkFunding,
+              origin: 'rabby://terminal/perps',
+              policy: terminalSigningService.getAllowlist(),
+              localNonce: () => {
+                const { pendings, completeds } = history();
+                return getNextNonceOfScope(
+                  [...pendings, ...completeds],
+                  chainId,
+                  PRE_EXEC_SCOPE.Perps
+                );
+              },
+              pendingTxs: (nonce) =>
+                buildPendingTxList(
+                  history().pendings,
+                  nonce,
+                  PRE_EXEC_SCOPE.Perps
+                ),
+              simulate: (input) =>
+                openapiService.preExecTx({
+                  ...input,
+                  origin: INTERNAL_REQUEST_ORIGIN,
+                }),
+            });
+            return { network, txs };
+          }
         )
       );
     }
@@ -6793,6 +6874,7 @@ export class WalletController extends BaseController {
     return perpsService.createAgentWallet(masterWallet);
   };
   setPerpsCurrentAccount = (account: Account | null, terminal = false) => {
+    ++this._fundingSelectionEpoch;
     if (terminal) terminalSigningService.onPerpsAccountChange();
     return perpsService.setCurrentAccount(account);
   };

@@ -1,0 +1,9 @@
+{
+  "name": "rabby-terminal-qa",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "esbuild": "0.27.2",
+    "playwright-core": "1.57.0"
+  }
+}

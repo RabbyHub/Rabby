@@ -6,11 +6,18 @@ import {
 } from 'ui/assets/terminal';
 import type { AbstractPortfolioToken } from '@/ui/utils/portfolio/types';
 
+const PerpsDepositPanel = React.lazy(
+  () => import('../../../Perps/components/TokenDepositPanel')
+);
+
 export type TokenActionTabKey = string;
 
 export type TokenActionTabRenderProps = {
   token: AbstractPortfolioToken;
   tab: TokenActionTabDefinition;
+  account?: import('../../../Perps/types').Account;
+  hiddenBalance?: boolean;
+  onRefresh?: () => Promise<void>;
 };
 
 /**
@@ -72,6 +79,25 @@ export const DEFAULT_TOKEN_ACTION_TABS: readonly TokenActionTabDefinition[] = [
     key: 'perps',
     label: 'Perps',
     icon: <PerpsGamepadIcon />,
+    renderPanel: ({ token, account, hiddenBalance, onRefresh }) =>
+      account && (
+        <React.Suspense fallback={<span role="status">…</span>}>
+          <PerpsDepositPanel
+            key={[
+              account.address,
+              account.type,
+              account.brandName,
+              token.chain,
+              token._tokenId,
+            ].join(':')}
+            account={account}
+            chainId={token.chain}
+            tokenId={token._tokenId}
+            hiddenBalance={hiddenBalance}
+            onRefresh={onRefresh}
+          />
+        </React.Suspense>
+      ),
   },
   {
     key: 'gas',

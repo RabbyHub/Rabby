@@ -28,6 +28,7 @@
     "check": "npm run lint && npm run typecheck",
     "test": "jest",
     "test:terminal": "jest --runInBand __tests__/terminal/ __tests__/service/terminal __tests__/ui/terminal __tests__/background/blockedAddressSigning.test.ts",
+    "test:terminal:qa": "node scripts/terminal-qa/deposit.mjs",
     "test:terminal:e2e": "node scripts/e2e-terminal-smoke.mjs",
     "pub": "node build/release.js",
     "postinstall": "patch-package"

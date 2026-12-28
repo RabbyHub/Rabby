@@ -1,6 +1,6 @@
 # Terminal Perps implementation and QA
 
-Baseline 2026-12-27, `feat/terminal@530e4503a`. Checked items describe implemented paths. Record physical or live QA separately with the build, environment and outcome. Follow the [signing rules and integration gate](../SKILL.md) and [Terminal UI rules](../../rabby-terminal-ui/SKILL.md).
+Baseline 2026-12-28, `feat/terminal@b647f5583`. Checked items describe implemented paths. Record physical or live QA separately with the build, environment and outcome. Follow the [signing rules and integration gate](../SKILL.md) and [Terminal UI rules](../../rabby-terminal-ui/SKILL.md).
 
 ## Implemented
 
@@ -12,13 +12,13 @@ Baseline 2026-12-27, `feat/terminal@530e4503a`. Checked items describe implement
 
 ## P0 — Token-detail deposit
 
-The [Perps tab](../../../src/ui/terminal/pages/Assets/components/Holdings/tokenActionTabs.tsx) currently has no `renderPanel`. [TokenDetailPane](../../../src/ui/terminal/pages/Assets/components/Holdings/TokenDetailPane.tsx) falls back to its label. This is separate from the working deposit modal on the Perps page.
-
-- [ ] Implement the panel with the Assets owner. Open it from a fresh terminal session without first mounting the Perps page. Reuse terminal funding logic without starting a second trading session.
-- [ ] Bind token, chain, available balance, funding address and Perps destination. Make account mismatches explicit. Invalidate stale quotes and confirmation on account or chain change.
-- [ ] Show supported routes, amount limits, fees and estimated credit. Verify insufficient Gas, unsupported tokens and stale quotes before signing.
-- [ ] Verify sufficient allowance, finite approval and required reset cases. Preserve earlier hashes on interruption. Never automatically replay a partially submitted batch.
-- [ ] Reconcile wallet debit and Perps credit separately. Refresh both balances. A broadcast hash or on-chain success alone cannot prove exchange credit.
+- [x] The [Perps tab](../../../src/ui/terminal/pages/Assets/components/Holdings/tokenActionTabs.tsx) lazy-loads the [token deposit panel](../../../src/ui/terminal/pages/Perps/components/TokenDepositPanel.tsx). It shares [funding preparation](../../../src/ui/terminal/pages/Perps/funding.ts) with the Perps page and needs no trading SDK session.
+- [x] [Check the selected token, network, balance and wallet](../../../src/ui/terminal/pages/Perps/tokenDeposit.ts) on entry and confirmation. The funding address receives the Perps credit. Block a conflicting saved Perps account. Bind each review to a 30-second expiry and wallet revision through queueing, signing and broadcast.
+- [x] Display the selected route, minimum, estimated gas reserve, bridge fees and expected USDC. Recheck finite approvals, including USDT resets. Preserve submitted hashes on interruption and never automatically replay a partial batch.
+- [x] [Pre-execute multi-step deposits](../../../src/background/service/terminalSigning/batchPreExec.ts) inside the scheduler reservation before the first signature. Tag internal transaction history with `$ctx.ga.preExecScope` (`perps`), compute the starting nonce from RPC pending and same-scope local pending/completed history, and replay earlier same-chain Perps pending transactions plus preceding steps in each simulation. Recheck the starting nonce, keep the network and fees fixed, and submit each step separately. Simulation cannot guarantee on-chain success. Single-step deposits retain their normal gas estimation.
+- [x] Poll wallet history for the final hash on the source chain while the panel is open. Refresh Assets on settlement and link to Perps for credit verification.
+- [x] Run [headless component QA](../../../scripts/terminal-qa/README.md) for the Assets detail pane. Check responsive labels, allowance branches, gas, expiry and interrupted batches with synthetic wallet responses. Report this separately from live extension QA.
+- [ ] Verify a fresh session and real route behavior in the browser. Automatic Perps reconciliation still needs an exchange-side reference that reliably identifies this deposit. Never infer credit from a broadcast hash, chain receipt or aggregate balance change.
 
 ## P1 — Manual regression
 

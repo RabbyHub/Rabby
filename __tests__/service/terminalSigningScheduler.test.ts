@@ -42,7 +42,15 @@ it('reserves Perps as one FIFO job and stops after a boundary without replaying 
     () => {
       if (changed) throw new Error('changed');
     },
-    submit
+    submit,
+    async (_, __, txs) => ({
+      txs,
+      network: {
+        supports1559: false,
+        isBlocked: async () => false,
+        requestETHRpc: async () => undefined,
+      },
+    })
   );
   expect(scheduler.busy).toBe(false);
   await expect(job()).rejects.toThrow('approval-hash');
