@@ -13,8 +13,8 @@ import {
 import { toHex } from 'viem';
 
 export type ChainLists = {
-  mainnetList: Chain[];
-  testnetList: TestnetChain[];
+  mainnetList: readonly Chain[];
+  testnetList: readonly TestnetChain[];
 };
 
 const store: ChainLists = {
@@ -241,8 +241,8 @@ export function varyAndSortChainItems(deps: {
     [x: string]: DisplayChainWithWhiteLogo | undefined;
   };
   netTabKey?: import('@/ui/component/PillsSwitch/NetSwitchTabs').NetSwitchTabsKey;
-  mainnetList?: Chain[];
-  testnetList?: Chain[];
+  mainnetList?: readonly Chain[];
+  testnetList?: readonly Chain[];
 }) {
   const {
     supportChains,
@@ -265,9 +265,9 @@ export function varyAndSortChainItems(deps: {
     disabled: [] as Chain[],
   };
 
-  const _all = ((netTabKey === 'testnet' ? testnetList : mainnetList) || [])
+  const _all = [...(netTabKey === 'testnet' ? testnetList : mainnetList)]
     .sort((a, b) => a.name.localeCompare(b.name))
-    .sort((a, b) => a.severity - b.severity);
+    .sort((a, b) => (a.severity ?? 0) - (b.severity ?? 0));
 
   _all.forEach((item) => {
     const inPinned = pinned.find((pinnedEnum) => pinnedEnum === item.enum);
@@ -383,7 +383,6 @@ export function supportedChainToChain(item: SupportedChain): Chain {
       '1559': item.eip_1559,
     },
     blockInterval: item.block_interval,
-    //@ts-expect-error type annotation
     severity: item.severity,
   };
 }

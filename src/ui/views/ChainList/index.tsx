@@ -7,7 +7,7 @@ import { PageHeader } from 'ui/component';
 import './style.css';
 import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
-const List = ({ list }: { list: Chain[] }) => {
+const List = ({ list }: { list: readonly Chain[] }) => {
   return (
     <div className="overflow-auto max-h-full">
       <div className="chain-list">

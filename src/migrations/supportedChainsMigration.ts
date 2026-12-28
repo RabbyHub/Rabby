@@ -1,10 +1,8 @@
 import type { SupportedChain } from '@/background/service/openapi';
 import type { Chain } from '@/types/chain';
 
-type MappedChain = Chain & { severity?: number };
-
 /** The inverse of `supportedChainToChain`. */
-const chainToSupportedChain = (chain: MappedChain): SupportedChain => ({
+const chainToSupportedChain = (chain: Chain): SupportedChain => ({
   id: chain.serverId,
   community_id: chain.id,
   name: chain.name,
@@ -33,7 +31,7 @@ const chainToSupportedChain = (chain: MappedChain): SupportedChain => ({
 export default {
   version: 14,
   async migrator(data: {
-    rabbyMainnetChainList?: MappedChain[];
+    rabbyMainnetChainList?: Chain[];
     supported_chains?: { updatedAt?: number };
   }) {
     if (!data.rabbyMainnetChainList?.length) return undefined;

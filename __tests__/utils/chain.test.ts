@@ -89,6 +89,22 @@ describe('varyAndSortChainItems', () => {
   });
 });
 
+describe('chain list order', () => {
+  it('stays in server order after a selector sorted the list', () => {
+    const before = getChainList('mainnet').map((item) => item.serverId);
+
+    const { unmatteredList } = varyAndSortChainItems({
+      pinned: [],
+      matteredChainBalances: {},
+    });
+
+    expect(unmatteredList.map((item) => item.serverId)).not.toEqual(before);
+    expect(getChainList('mainnet').map((item) => item.serverId)).toEqual(
+      before
+    );
+  });
+});
+
 describe('getAllChainIds', () => {
   it('includes a chain that was synced after the module loaded', () => {
     const before = getChainList('mainnet');
