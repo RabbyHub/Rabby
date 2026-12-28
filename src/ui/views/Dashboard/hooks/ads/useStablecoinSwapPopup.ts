@@ -3,7 +3,7 @@ import { DEFAULT_SWAP_TO_TOKEN_ITEM_BY_CHAIN_SERVER_ID } from '@/constant/dex-sw
 import { useCommonPopupView } from '@/ui/utils';
 import { useDocumentVisibility, useMemoizedFn } from 'ahooks';
 import { useEffect, useRef, useState } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 
 const SUPPORTED_STABLECOINS = [
   {
@@ -16,7 +16,7 @@ const SUPPORTED_STABLECOINS = [
   },
   {
     symbol: 'USD1',
-    src: 'https://static-assets.rabby.io/files/6a499840-3f0d-4640-9a30-aec184311cb0.png',
+    src: 'https://static.debank.com/image/eth_token/logo_url/0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d/20466428407a585c38e7141a7bf5e100.png',
   },
   {
     symbol: 'USDe',
@@ -57,7 +57,7 @@ const STABLECOIN_SWAP_POPUP_DISMISSED_KEY =
 export const useStablecoinSwapPopup = ({
   paused = false,
 }: { paused?: boolean } = {}) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const [visible, setVisible] = useState(
     () =>
       window.localStorage.getItem(STABLECOIN_SWAP_POPUP_DISMISSED_KEY) !== '1'
@@ -124,7 +124,7 @@ export const useStablecoinSwapPopup = ({
   });
 
   const onSwap = useMemoizedFn(() => {
-    history.push(STABLECOIN_SWAP_ROUTE);
+    navigate(STABLECOIN_SWAP_ROUTE);
   });
 
   const onPayTokenAnimationEnd = useMemoizedFn(() => {

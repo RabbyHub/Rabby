@@ -89,7 +89,7 @@ export const useThousandsCore = (
 };
 
 export interface ThousandsInputBinding {
-  ref: RefObject<InputRef>;
+  ref: RefObject<InputRef | null>;
   value: string | undefined;
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
 }

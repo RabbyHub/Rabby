@@ -19,9 +19,11 @@ const isKeystoneDevice = (
   device?.vendorId === keystoneUSBVendorId &&
   device?.productId === keystoneUSBProductId;
 
+// Browsers without WebUSB have no `navigator.usb`, so no device is connected.
 export const hasConnectedKeystoneDevice = async () => {
-  const devices = await navigator.usb?.getDevices();
-  return devices.filter((device) => isKeystoneDevice(device)).length > 0;
+  if (!navigator.usb) return false;
+  const devices = await navigator.usb.getDevices();
+  return devices.some((device) => isKeystoneDevice(device));
 };
 
 export const useKeystoneDeviceConnected = () => {

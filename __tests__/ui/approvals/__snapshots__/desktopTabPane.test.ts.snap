@@ -1,0 +1,215 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`desktop profile tab (isDesktop true): toolbar and footer DOM 1`] = `
+{
+  "assetsTab": "<div class="desktop-approvals-manager approvals-manager-desktop">
+  <main class="relative w-full max-w-full">
+    <div class="approvals-manager__table-tools">
+      <div class="inline-flex items-center justify-center bg-rb-neutral-bg-0 rounded-[10px] p-[2px] h-[30px]">
+        <div class="flex items-center justify-center h-full cursor-pointer text-center not-italic text-[12px] leading-[14px] font-medium px-[12px] py-[6px] w-auto rounded-[8px] text-rb-neutral-foot">
+          "By Contracts"
+        <div class="flex items-center justify-center h-full cursor-pointer text-center not-italic text-[12px] leading-[14px] font-medium px-[12px] py-[6px] w-auto rounded-[8px] text-rb-neutral-InvertHighlight bg-rb-neutral-foot dark:bg-rb-neutral-bg-4">
+          "By Assets"
+        <div class="flex items-center justify-center h-full cursor-pointer text-center not-italic text-[12px] leading-[14px] font-medium px-[12px] py-[6px] w-auto rounded-[8px] text-rb-neutral-foot">
+          "EIP-7702 (2)"
+      <div class="flex items-center gap-x-12">
+        <div class="search-input-wrapper">
+          <span class="ant-input-affix-wrapper css-dev-only-do-not-override-pbsm9t ant-input-outlined search-input css-var-root ant-input-css-var am-search-input-root">
+            <span class="ant-input-prefix am-search-input-prefix">
+              <img src="search.svg">
+            <input class="ant-input am-search-input-field css-dev-only-do-not-override-pbsm9t" placeholder="Search assets by name/address" type="text" value="">
+            <span class="ant-input-suffix">
+              <span>
+    <div class="approvals-manager__table-wrapper"> (tables omitted)
+    <div class="sticky-footer-container is-sticky">
+      <div class="sticky-footer-inner py-[16px] text-center">
+        <button class="ant-btn css-dev-only-do-not-override-pbsm9t css-var-root ant-btn-primary ant-btn-color-primary ant-btn-variant-solid ant-btn-lg w-[280px] h-[56px] text-[15px] leading-[18px] rounded-[16px] am-revoke-btn am-revoke-btn-root" disabled="" type="button">
+          <span>
+            "Revoke"",
+  "eip7702Tab": "<div class="desktop-approvals-manager approvals-manager-desktop">
+  <main class="relative w-full max-w-full">
+    <div class="approvals-manager__table-tools">
+      <div class="inline-flex items-center justify-center bg-rb-neutral-bg-0 rounded-[10px] p-[2px] h-[30px]">
+        <div class="flex items-center justify-center h-full cursor-pointer text-center not-italic text-[12px] leading-[14px] font-medium px-[12px] py-[6px] w-auto rounded-[8px] text-rb-neutral-foot">
+          "By Contracts"
+        <div class="flex items-center justify-center h-full cursor-pointer text-center not-italic text-[12px] leading-[14px] font-medium px-[12px] py-[6px] w-auto rounded-[8px] text-rb-neutral-foot">
+          "By Assets"
+        <div class="flex items-center justify-center h-full cursor-pointer text-center not-italic text-[12px] leading-[14px] font-medium px-[12px] py-[6px] w-auto rounded-[8px] text-rb-neutral-InvertHighlight bg-rb-neutral-foot dark:bg-rb-neutral-bg-4">
+          "EIP-7702 (2)"
+      <div class="flex items-center gap-x-12">
+        <div class="search-input-wrapper">
+          <span class="ant-input-affix-wrapper css-dev-only-do-not-override-pbsm9t ant-input-outlined search-input css-var-root ant-input-css-var am-search-input-root">
+            <span class="ant-input-prefix am-search-input-prefix">
+              <img src="search.svg">
+            <input class="ant-input am-search-input-field css-dev-only-do-not-override-pbsm9t" placeholder="Search contract by name/address" type="text" value="">
+            <span class="ant-input-suffix">
+              <span>
+    <div class="approvals-manager__table-wrapper"> (tables omitted)
+    <div class="sticky-footer-container is-sticky">
+      <div class="sticky-footer-inner py-[16px] text-center">
+        <button class="ant-btn css-dev-only-do-not-override-pbsm9t css-var-root ant-btn-primary ant-btn-color-primary ant-btn-variant-solid ant-btn-lg w-[280px] h-[56px] text-[15px] leading-[18px] rounded-[16px] am-revoke-btn am-revoke-btn-root" disabled="" type="button">
+          <span>
+            "Revoke"",
+  "initial": "<div class="desktop-approvals-manager approvals-manager-desktop">
+  <main class="relative w-full max-w-full">
+    <div class="approvals-manager__table-tools">
+      <div class="inline-flex items-center justify-center bg-rb-neutral-bg-0 rounded-[10px] p-[2px] h-[30px]">
+        <div class="flex items-center justify-center h-full cursor-pointer text-center not-italic text-[12px] leading-[14px] font-medium px-[12px] py-[6px] w-auto rounded-[8px] text-rb-neutral-InvertHighlight bg-rb-neutral-foot dark:bg-rb-neutral-bg-4">
+          "By Contracts"
+        <div class="flex items-center justify-center h-full cursor-pointer text-center not-italic text-[12px] leading-[14px] font-medium px-[12px] py-[6px] w-auto rounded-[8px] text-rb-neutral-foot">
+          "By Assets"
+        <div class="flex items-center justify-center h-full cursor-pointer text-center not-italic text-[12px] leading-[14px] font-medium px-[12px] py-[6px] w-auto rounded-[8px] text-rb-neutral-foot">
+          "EIP-7702 (2)"
+      <div class="flex items-center gap-x-12">
+        <div class="search-input-wrapper">
+          <span class="ant-input-affix-wrapper css-dev-only-do-not-override-pbsm9t ant-input-outlined search-input css-var-root ant-input-css-var am-search-input-root">
+            <span class="ant-input-prefix am-search-input-prefix">
+              <img src="search.svg">
+            <input class="ant-input am-search-input-field css-dev-only-do-not-override-pbsm9t" placeholder="Search contract by name/address" type="text" value="">
+            <span class="ant-input-suffix">
+              <span>
+    <div class="approvals-manager__table-wrapper"> (tables omitted)
+    <div class="sticky-footer-container is-sticky">
+      <div class="sticky-footer-inner py-[16px] text-center">
+        <button class="ant-btn css-dev-only-do-not-override-pbsm9t css-var-root ant-btn-primary ant-btn-color-primary ant-btn-variant-solid ant-btn-lg w-[280px] h-[56px] text-[15px] leading-[18px] rounded-[16px] am-revoke-btn am-revoke-btn-root" disabled="" type="button">
+          <span>
+            "Revoke"",
+  "twoContractsSelected": "<div class="desktop-approvals-manager approvals-manager-desktop">
+  <main class="relative w-full max-w-full">
+    <div class="approvals-manager__table-tools">
+      <div class="inline-flex items-center justify-center bg-rb-neutral-bg-0 rounded-[10px] p-[2px] h-[30px]">
+        <div class="flex items-center justify-center h-full cursor-pointer text-center not-italic text-[12px] leading-[14px] font-medium px-[12px] py-[6px] w-auto rounded-[8px] text-rb-neutral-InvertHighlight bg-rb-neutral-foot dark:bg-rb-neutral-bg-4">
+          "By Contracts"
+        <div class="flex items-center justify-center h-full cursor-pointer text-center not-italic text-[12px] leading-[14px] font-medium px-[12px] py-[6px] w-auto rounded-[8px] text-rb-neutral-foot">
+          "By Assets"
+        <div class="flex items-center justify-center h-full cursor-pointer text-center not-italic text-[12px] leading-[14px] font-medium px-[12px] py-[6px] w-auto rounded-[8px] text-rb-neutral-foot">
+          "EIP-7702 (2)"
+      <div class="flex items-center gap-x-12">
+        <div class="search-input-wrapper">
+          <span class="ant-input-affix-wrapper css-dev-only-do-not-override-pbsm9t ant-input-outlined search-input css-var-root ant-input-css-var am-search-input-root">
+            <span class="ant-input-prefix am-search-input-prefix">
+              <img src="search.svg">
+            <input class="ant-input am-search-input-field css-dev-only-do-not-override-pbsm9t" placeholder="Search contract by name/address" type="text" value="">
+            <span class="ant-input-suffix">
+              <span>
+    <div class="approvals-manager__table-wrapper"> (tables omitted)
+    <div class="sticky-footer-container is-sticky">
+      <div class="sticky-footer-inner py-[16px] text-center">
+        <button class="ant-btn css-dev-only-do-not-override-pbsm9t css-var-root ant-btn-primary ant-btn-color-primary ant-btn-variant-solid ant-btn-lg w-[280px] h-[56px] text-[15px] leading-[18px] rounded-[16px] am-revoke-btn am-revoke-btn-root" type="button">
+          <span>
+            "Revoke (11)"",
+}
+`;
+
+exports[`web page (isDesktop false): toolbar and footer DOM 1`] = `
+{
+  "assetsTab": "<div class="approvals-manager">
+  <main class="relative w-full max-w-full">
+    <div class="approvals-manager__table-tools">
+      <div class="inline-flex items-center justify-center h-full p-4 rounded-[6px] bg-r-neutral-line">
+        <div class="flex items-center justify-center cursor-pointer text-center font-medium not-italic text-[15px] w-[128px] h-[40px] text-r-neutral-body hover:text-r-blue-default leading-[normal]">
+          "By Contracts"
+        <div class="flex items-center justify-center cursor-pointer text-center font-medium not-italic rounded-[4px] text-r-blue-default text-[15px] w-[128px] h-[40px] bg-r-neutral-bg-1 leading-[normal]">
+          "By Assets"
+        <div class="flex items-center justify-center cursor-pointer text-center font-medium not-italic text-[15px] w-[128px] h-[40px] text-r-neutral-body hover:text-r-blue-default leading-[normal]">
+          "EIP-7702 (2)"
+      <div class="flex items-center gap-x-12">
+        <div class="search-input-wrapper">
+          <span class="ant-input-affix-wrapper css-dev-only-do-not-override-pbsm9t ant-input-outlined search-input css-var-root ant-input-css-var am-search-input-root">
+            <span class="ant-input-prefix am-search-input-prefix">
+              <img src="search.svg">
+            <input class="ant-input am-search-input-field css-dev-only-do-not-override-pbsm9t" placeholder="Search assets by name/address" type="text" value="">
+            <span class="ant-input-suffix">
+              <span>
+        <div>
+          <div class="flex items-center gap-[2px] cursor-pointer text-r-neutral-body font-medium text-[15px] leading-[18px] border border-solid border-transparent rounded-[6px] bg-r-neutral-card1 h-[48px] px-[10px] hover:border-rabby-blue-default hover:bg-r-blue-light1">
+            "Select Chain"
+            <svg class="text-r-neutral-foot" data-file="cc-dropdown.svg">
+    <div class="approvals-manager__table-wrapper"> (tables omitted)
+  <div class="sticky-footer">
+    <button class="ant-btn css-dev-only-do-not-override-pbsm9t css-var-root ant-btn-primary ant-btn-color-primary ant-btn-variant-solid ant-btn-lg w-[280px] h-[56px] text-[15px] leading-[18px] rounded-[16px] am-revoke-btn am-revoke-btn-root" disabled="" type="button">
+      <span>
+        "Revoke"",
+  "eip7702Tab": "<div class="approvals-manager">
+  <main class="relative w-full max-w-full">
+    <div class="approvals-manager__table-tools">
+      <div class="inline-flex items-center justify-center h-full p-4 rounded-[6px] bg-r-neutral-line">
+        <div class="flex items-center justify-center cursor-pointer text-center font-medium not-italic text-[15px] w-[128px] h-[40px] text-r-neutral-body hover:text-r-blue-default leading-[normal]">
+          "By Contracts"
+        <div class="flex items-center justify-center cursor-pointer text-center font-medium not-italic text-[15px] w-[128px] h-[40px] text-r-neutral-body hover:text-r-blue-default leading-[normal]">
+          "By Assets"
+        <div class="flex items-center justify-center cursor-pointer text-center font-medium not-italic rounded-[4px] text-r-blue-default text-[15px] w-[128px] h-[40px] bg-r-neutral-bg-1 leading-[normal]">
+          "EIP-7702 (2)"
+      <div class="flex items-center gap-x-12">
+        <div class="search-input-wrapper">
+          <span class="ant-input-affix-wrapper css-dev-only-do-not-override-pbsm9t ant-input-outlined search-input css-var-root ant-input-css-var am-search-input-root">
+            <span class="ant-input-prefix am-search-input-prefix">
+              <img src="search.svg">
+            <input class="ant-input am-search-input-field css-dev-only-do-not-override-pbsm9t" placeholder="Search contract by name/address" type="text" value="">
+            <span class="ant-input-suffix">
+              <span>
+        <div>
+          <div class="flex items-center gap-[2px] cursor-pointer text-r-neutral-body font-medium text-[15px] leading-[18px] border border-solid border-transparent rounded-[6px] bg-r-neutral-card1 h-[48px] px-[10px] hover:border-rabby-blue-default hover:bg-r-blue-light1">
+            "Select Chain"
+            <svg class="text-r-neutral-foot" data-file="cc-dropdown.svg">
+    <div class="approvals-manager__table-wrapper"> (tables omitted)
+  <div class="sticky-footer">
+    <button class="ant-btn css-dev-only-do-not-override-pbsm9t css-var-root ant-btn-primary ant-btn-color-primary ant-btn-variant-solid ant-btn-lg w-[280px] h-[56px] text-[15px] leading-[18px] rounded-[16px] am-revoke-btn am-revoke-btn-root" disabled="" type="button">
+      <span>
+        "Revoke"",
+  "initial": "<div class="approvals-manager">
+  <main class="relative w-full max-w-full">
+    <div class="approvals-manager__table-tools">
+      <div class="inline-flex items-center justify-center h-full p-4 rounded-[6px] bg-r-neutral-line">
+        <div class="flex items-center justify-center cursor-pointer text-center font-medium not-italic rounded-[4px] text-r-blue-default text-[15px] w-[128px] h-[40px] bg-r-neutral-bg-1 leading-[normal]">
+          "By Contracts"
+        <div class="flex items-center justify-center cursor-pointer text-center font-medium not-italic text-[15px] w-[128px] h-[40px] text-r-neutral-body hover:text-r-blue-default leading-[normal]">
+          "By Assets"
+        <div class="flex items-center justify-center cursor-pointer text-center font-medium not-italic text-[15px] w-[128px] h-[40px] text-r-neutral-body hover:text-r-blue-default leading-[normal]">
+          "EIP-7702 (2)"
+      <div class="flex items-center gap-x-12">
+        <div class="search-input-wrapper">
+          <span class="ant-input-affix-wrapper css-dev-only-do-not-override-pbsm9t ant-input-outlined search-input css-var-root ant-input-css-var am-search-input-root">
+            <span class="ant-input-prefix am-search-input-prefix">
+              <img src="search.svg">
+            <input class="ant-input am-search-input-field css-dev-only-do-not-override-pbsm9t" placeholder="Search contract by name/address" type="text" value="">
+            <span class="ant-input-suffix">
+              <span>
+        <div>
+          <div class="flex items-center gap-[2px] cursor-pointer text-r-neutral-body font-medium text-[15px] leading-[18px] border border-solid border-transparent rounded-[6px] bg-r-neutral-card1 h-[48px] px-[10px] hover:border-rabby-blue-default hover:bg-r-blue-light1">
+            "Select Chain"
+            <svg class="text-r-neutral-foot" data-file="cc-dropdown.svg">
+    <div class="approvals-manager__table-wrapper"> (tables omitted)
+  <div class="sticky-footer">
+    <button class="ant-btn css-dev-only-do-not-override-pbsm9t css-var-root ant-btn-primary ant-btn-color-primary ant-btn-variant-solid ant-btn-lg w-[280px] h-[56px] text-[15px] leading-[18px] rounded-[16px] am-revoke-btn am-revoke-btn-root" disabled="" type="button">
+      <span>
+        "Revoke"",
+  "twoContractsSelected": "<div class="approvals-manager">
+  <main class="relative w-full max-w-full">
+    <div class="approvals-manager__table-tools">
+      <div class="inline-flex items-center justify-center h-full p-4 rounded-[6px] bg-r-neutral-line">
+        <div class="flex items-center justify-center cursor-pointer text-center font-medium not-italic rounded-[4px] text-r-blue-default text-[15px] w-[128px] h-[40px] bg-r-neutral-bg-1 leading-[normal]">
+          "By Contracts"
+        <div class="flex items-center justify-center cursor-pointer text-center font-medium not-italic text-[15px] w-[128px] h-[40px] text-r-neutral-body hover:text-r-blue-default leading-[normal]">
+          "By Assets"
+        <div class="flex items-center justify-center cursor-pointer text-center font-medium not-italic text-[15px] w-[128px] h-[40px] text-r-neutral-body hover:text-r-blue-default leading-[normal]">
+          "EIP-7702 (2)"
+      <div class="flex items-center gap-x-12">
+        <div class="search-input-wrapper">
+          <span class="ant-input-affix-wrapper css-dev-only-do-not-override-pbsm9t ant-input-outlined search-input css-var-root ant-input-css-var am-search-input-root">
+            <span class="ant-input-prefix am-search-input-prefix">
+              <img src="search.svg">
+            <input class="ant-input am-search-input-field css-dev-only-do-not-override-pbsm9t" placeholder="Search contract by name/address" type="text" value="">
+            <span class="ant-input-suffix">
+              <span>
+        <div>
+          <div class="flex items-center gap-[2px] cursor-pointer text-r-neutral-body font-medium text-[15px] leading-[18px] border border-solid border-transparent rounded-[6px] bg-r-neutral-card1 h-[48px] px-[10px] hover:border-rabby-blue-default hover:bg-r-blue-light1">
+            "Select Chain"
+            <svg class="text-r-neutral-foot" data-file="cc-dropdown.svg">
+    <div class="approvals-manager__table-wrapper"> (tables omitted)
+  <div class="sticky-footer">
+    <button class="ant-btn css-dev-only-do-not-override-pbsm9t css-var-root ant-btn-primary ant-btn-color-primary ant-btn-variant-solid ant-btn-lg w-[280px] h-[56px] text-[15px] leading-[18px] rounded-[16px] am-revoke-btn am-revoke-btn-root" type="button">
+      <span>
+        "Revoke (11)"",
+}
+`;

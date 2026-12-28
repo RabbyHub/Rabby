@@ -12,7 +12,7 @@ import { Item } from '@/ui/component';
 import { Card } from '@/ui/component/NewUserImport';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 
 const otherWallets = [
   {
@@ -39,7 +39,7 @@ const otherWallets = [
 
 export const ImportWalletType = () => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const hardwareWallets = React.useMemo(
     () => [
@@ -90,10 +90,10 @@ export const ImportWalletType = () => {
     <Card
       className="relative"
       onBack={() => {
-        if (history.length) {
-          history.goBack();
+        if (window.history.length) {
+          navigate(-1);
         } else {
-          history.replace('/new-user/guide');
+          navigate('/new-user/guide', { replace: true });
         }
       }}
       title={t('page.newUserImport.importList.title')}
@@ -105,9 +105,7 @@ export const ImportWalletType = () => {
           py={20}
           leftIconClassName="w-24 h-24 mr-12"
           onClick={() => {
-            history.push({
-              pathname: '/new-user/import/seed-or-key',
-            });
+            navigate('/new-user/import/seed-or-key');
           }}
           className="pl-[18px] rounded-[8px] text-[20px] leading-[24px] py-[21px] font-medium text-r-neutral-title1"
         >
@@ -133,9 +131,7 @@ export const ImportWalletType = () => {
           py={20}
           leftIconClassName="w-24 h-24 mr-12"
           onClick={() => {
-            history.push({
-              pathname: '/new-user/import-hardware-list',
-            });
+            navigate('/new-user/import-hardware-list');
           }}
           className="pl-[18px] rounded-[8px] text-[20px] leading-[24px] py-[21px] font-medium text-r-neutral-title1"
         >

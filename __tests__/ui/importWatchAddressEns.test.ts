@@ -1,6 +1,6 @@
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import { Simulate } from 'react-dom/test-utils';
+import { fireEvent } from '@testing-library/react';
 import Form from 'antd/lib/form';
 import type { FormInstance } from 'antd/lib/form';
 import { isValidAddress } from '@ethereumjs/util';
@@ -26,12 +26,8 @@ const wallet = {
   clearPageStateCache: jest.fn(),
   setPageStateCache: jest.fn(),
 };
-const history = {
-  location: { pathname: '/import/watch-address' },
-  length: 1,
-  goBack: jest.fn(),
-  replace: jest.fn(),
-};
+const navigate = jest.fn();
+const location = { pathname: '/import/watch-address' };
 const scanListeners = new Set<(data: { address: string }) => void>();
 let formInstance: FormInstance;
 
@@ -77,7 +73,10 @@ function loadImportWatchAddress() {
       },
       Spin: () => React.createElement('span', { role: 'status' }),
     },
-    'react-router-dom': { useHistory: () => history },
+    'react-router': {
+      useNavigate: () => navigate,
+      useLocation: () => location,
+    },
     'react-i18next': { useTranslation: () => ({ t: (key: string) => key }) },
     'ui/component/QRCodeReader': Empty,
     '@ethereumjs/util': { isValidAddress },
@@ -186,8 +185,7 @@ describe('watch address ENS input', () => {
   async function typeAddress(value: string) {
     await act(async () => {
       const input = container.querySelector('textarea')!;
-      input.value = value;
-      Simulate.change(input);
+      fireEvent.change(input, { target: { value } });
     });
     await flushFormWatch();
   }

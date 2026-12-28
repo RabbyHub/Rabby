@@ -13,6 +13,7 @@ import { stringToHex } from 'viem';
 import { GnosisMessageExplain } from './GnosisMessageExplain';
 import { GnosisMessageQueueConfirmations } from './GnosisMessageQueueConfirmations';
 import { UI_TYPE } from '@/constant/ui';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 export const GnosisMessageQueueItem = ({
   data,
@@ -111,7 +112,9 @@ export const GnosisMessageQueueItem = ({
         <div className="queue-item__info">
           <GnosisMessageExplain
             data={data}
-            onView={handleView}
+            onView={() => {
+              handleView().catch(ignoreCancelledError);
+            }}
             isViewLoading={loading}
           />
         </div>

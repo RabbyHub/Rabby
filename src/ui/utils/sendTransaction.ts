@@ -1,3 +1,10 @@
+import { t } from 'i18next';
+import {
+  canKeepGasLimit,
+  isEthTransfer,
+  getTransferEstimate,
+  prepareTransferGas,
+} from '@/utils/transferGas';
 import {
   ALIAS_ADDRESS,
   CHAINS_ENUM,
@@ -44,6 +51,7 @@ import {
   TxWithTempoExtras,
   toTempoCallsTx,
 } from '@/utils/tempo';
+import { resolveInternalPendingScope } from '@/utils/preExecScope';
 
 // fail code
 export enum FailedCode {
@@ -167,6 +175,12 @@ export const sendTransaction = async ({
   const support1559 = chain.eip['1559'];
   const account = _account || (await wallet.getCurrentAccount())!;
   const { address, ...currentAccount } = account;
+  // The local txs the nonce and the pre-exec pending list follow.
+  const pendingTxScope = resolveInternalPendingScope({
+    ga,
+    isSpeedUp: (tx as any)?.isSpeedUp,
+    isCancel: (tx as any)?.isCancel,
+  });
   const recommendNonce =
     tx.nonce ||
     (await wallet.getRecommendNonce({
@@ -177,6 +191,7 @@ export const sendTransaction = async ({
         | number
         | bigint
         | undefined,
+      scope: pendingTxScope,
     }));
 
   // get gas
@@ -192,6 +207,9 @@ export const sendTransaction = async ({
   const signingTxId = await wallet.addSigningTx(tx);
 
   // pre exec tx
+  const transferGas = prepareTransferGas(tx, (data) =>
+    wallet.requestETHRpc<string>(data, chain.serverId)
+  );
   const preExecResult =
     extra?.preExecResult ||
     (await wallet.openapi.preExecTx({
@@ -221,6 +239,7 @@ export const sendTransaction = async ({
         wallet,
         address,
         chainId: tx.chainId,
+        scope: pendingTxScope,
       }),
     }));
 
@@ -240,6 +259,7 @@ export const sendTransaction = async ({
     needRatio,
     gasUsed,
   } = await wallet.getRecommendGas({
+    transferGas: await transferGas,
     gasUsed: preExecResult.gas.gas_used,
     gas: estimateGas,
     tx,
@@ -249,7 +269,7 @@ export const sendTransaction = async ({
   let gasLimit = tx.gas || tx.gasLimit;
   let recommendGasLimitRatio = 1;
 
-  if (!gasLimit) {
+  if (!canKeepGasLimit(tx, gasLimit, gas)) {
     const {
       gasLimit: _gasLimit,
       recommendGasLimitRatio: _recommendGasLimitRatio,
@@ -267,6 +287,9 @@ export const sendTransaction = async ({
     });
     gasLimit = _gasLimit;
     recommendGasLimitRatio = _recommendGasLimitRatio;
+  }
+  if (isEthTransfer(tx) && !canKeepGasLimit(tx, gasLimit, gas)) {
+    throw new Error(t('page.signTx.failToFetchGasCost'));
   }
 
   // calc gasCost
@@ -718,6 +741,20 @@ export const sendTransactionByMiniSignV2 = async ({
     isGasAccount: shouldUseTempoCallsForGasAccount,
     accountType: currentAccount.type,
   });
+
+  // A prefetched transaction may be stale. Never raise its approved limit at submission.
+  if (isEthTransfer(tx)) {
+    const estimate = await getTransferEstimate(tx, 0, (data) =>
+      wallet.requestETHRpc<string>(data, chainServerId)
+    );
+    if (!canKeepGasLimit(tx, tx.gas, estimate)) {
+      throw new Error(
+        estimate
+          ? t('page.signTx.gasLimitNotEnough', { min: estimate })
+          : t('page.signTx.failToFetchGasCost')
+      );
+    }
+  }
 
   const signingTxId = await wallet.addSigningTx(tx);
 

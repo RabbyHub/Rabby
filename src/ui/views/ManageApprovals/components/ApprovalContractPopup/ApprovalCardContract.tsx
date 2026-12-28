@@ -1,17 +1,16 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { ContractApprovalItem } from '../../hooks/useManageApprovalsPage';
+import type { ContractApprovalItem } from '@/utils/approval';
 import { ellipsisAddress } from '@/ui/utils/address';
 import { AssetAvatar } from '../AssetAvatar';
 import { RcIconExternal1CC } from '@/ui/assets/dashboard';
-import { openNFTLinkFromChainItem } from '../../utils';
+import { openNFTLinkFromChainItem } from '@/ui/utils/approvals/scanLink';
 import { findChain } from '@/utils/chain';
 import { RiskBanner } from '../RiskBanner';
 import clsx from 'clsx';
 import styles from './ApprovalCardContract.module.css';
 
-const dangerBg = 'var(--r-red-light1, #fff1f0)';
 const dangerBorder = 'var(--r-red-light2, #ffd7d2)';
 
 type ApprovalCardContractProps = {
@@ -77,7 +76,7 @@ export const ApprovalCardContract: React.FC<ApprovalCardContractProps> = ({
         </div>
         <div
           className="flex min-w-0 items-center gap-[4px] cursor-pointer"
-          onClick={() => openNFTLinkFromChainItem(chainItem, contract.id)}
+          onClick={() => openNFTLinkFromChainItem(chainItem, contract.id, true)}
         >
           <div className="text-[13px] leading-[16px] font-medium text-r-neutral-title1">
             {ellipsisAddress(contract.id)}

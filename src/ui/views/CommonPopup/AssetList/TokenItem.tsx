@@ -8,7 +8,7 @@ import { isNumber } from 'lodash';
 import { findChain } from '@/utils/chain';
 import { isLpToken, isUnknownToken } from '@/ui/utils/portfolio/lpToken';
 import { LpTokenTag } from '../../DesktopProfile/components/TokensTabPane/components/LpTokenTag';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useCommonPopupView } from '@/ui/utils';
 import {
@@ -53,7 +53,7 @@ const TokenItemAsset: React.FC<TokenItemAssetProps> = ({
   showButtons,
 }) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { isDarkTheme } = useThemeMode();
   const chain = findChain({
     serverId: item.chain,
@@ -66,22 +66,22 @@ const TokenItemAsset: React.FC<TokenItemAssetProps> = ({
     (e: React.MouseEvent) => {
       e.stopPropagation();
       setVisible(false);
-      history.push(
+      navigate(
         `/dex-swap?rbisource=assetlist&chain=${item.chain}&payTokenId=${tokenId}`
       );
     },
-    [history, item.chain, tokenId, setVisible]
+    [navigate, item.chain, tokenId, setVisible]
   );
 
   const gotoSend = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation();
       setVisible(false);
-      history.push(
+      navigate(
         `/send-token?rbisource=assetlist&token=${item.chain}:${tokenId}`
       );
     },
-    [history, item.chain, tokenId, setVisible]
+    [navigate, item.chain, tokenId, setVisible]
   );
 
   return (

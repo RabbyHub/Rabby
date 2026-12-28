@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ReactComponent as RcIconBack } from 'ui/assets/icon-back-cc.svg';
 import { EcoChains } from 'ui/views/Ecology/constants';
 
@@ -17,7 +17,7 @@ const findChain = (id: number) => {
 
 export const EcologyNavBar = ({ className, style, chainId }: Props) => {
   const chain = useMemo(() => findChain(chainId), [chainId]);
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const { t } = useTranslation();
 
@@ -35,10 +35,10 @@ export const EcologyNavBar = ({ className, style, chainId }: Props) => {
         <RcIconBack
           className="cursor-pointer text-r-neutral-title1"
           onClick={() => {
-            if (history.length > 1) {
-              history.goBack();
+            if (window.history.length > 1) {
+              navigate(-1);
             } else {
-              history.replace('/');
+              navigate('/', { replace: true });
             }
           }}
         ></RcIconBack>

@@ -1,25 +1,24 @@
 import React from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { StrayPageWithButton } from 'ui/component';
 import { hasConnectedLedgerDevice } from '@/ui/utils';
 import { HARDWARE_KEYRING_TYPES } from 'consts';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { withHardwareImportSelectAddressSource } from '@/ui/views/SelectAddress/route';
 import { isLedgerWebHIDSupported } from '@/ui/utils/ledger-dmk';
 
 const LedgerConnect = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const { t } = useTranslation();
-  const qs = useSearchParams();
-  const isReconnect = !!qs.reconnect;
+  const [searchParams] = useSearchParams();
+  const isReconnect = !!searchParams.get('reconnect');
 
   const onSubmit = async () => {
     const supportWebHID = isLedgerWebHIDSupported();
     const hasConnectedLedger = await hasConnectedLedgerDevice();
 
     if (isReconnect) {
-      history.push({
+      navigate({
         pathname: '/request-permission',
         search: '?type=ledger&reconnect=1',
       });
@@ -27,35 +26,40 @@ const LedgerConnect = () => {
     }
 
     if (!supportWebHID) {
-      history.push({
-        pathname: '/import/select-address',
-        state: {
-          keyring: HARDWARE_KEYRING_TYPES.Ledger.type,
-          isWebHID: false,
-          ledgerLive: true,
-        },
-        search: withHardwareImportSelectAddressSource(
-          `?hd=${HARDWARE_KEYRING_TYPES.Ledger.type}`
-        ),
-      });
-    } else {
-      if (hasConnectedLedger) {
-        history.push({
+      navigate(
+        {
           pathname: '/import/select-address',
-          state: {
-            keyring: HARDWARE_KEYRING_TYPES.Ledger.type,
-            isWebHID: true,
-            ledgerLive: false,
-          },
           search: withHardwareImportSelectAddressSource(
             `?hd=${HARDWARE_KEYRING_TYPES.Ledger.type}`
           ),
-        });
+        },
+        {
+          state: {
+            keyring: HARDWARE_KEYRING_TYPES.Ledger.type,
+            isWebHID: false,
+            ledgerLive: true,
+          },
+        }
+      );
+    } else {
+      if (hasConnectedLedger) {
+        navigate(
+          {
+            pathname: '/import/select-address',
+            search: withHardwareImportSelectAddressSource(
+              `?hd=${HARDWARE_KEYRING_TYPES.Ledger.type}`
+            ),
+          },
+          {
+            state: {
+              keyring: HARDWARE_KEYRING_TYPES.Ledger.type,
+              isWebHID: true,
+              ledgerLive: false,
+            },
+          }
+        );
       } else {
-        history.push({
-          pathname: '/request-permission',
-          search: '?type=ledger',
-        });
+        navigate({ pathname: '/request-permission', search: '?type=ledger' });
       }
     }
   };

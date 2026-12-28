@@ -14,6 +14,7 @@ import { useTokenInfo } from '@/ui/hooks/useTokenInfo';
 import BigNumber from 'bignumber.js';
 import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.svg';
 import { useRequest } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
 import { findChain } from '@/utils/chain';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
@@ -21,6 +22,7 @@ import { IconOpenSea } from '@/ui/assets';
 import { last } from 'lodash';
 import { waitForTxCompleted } from '@/ui/utils/transaction';
 import { useTranslation } from 'react-i18next';
+import { NFT_TRADE_GA } from '@/utils/preExecScope';
 
 type Props = ModalProps & {
   nftDetail?: NFTDetail;
@@ -95,6 +97,7 @@ const Content: React.FC<Props> = (props) => {
           const hash = await wallet.sendRequest<string>({
             method: 'eth_sendTransaction',
             params: [tx],
+            $ctx: { ga: NFT_TRADE_GA },
           });
           res.push(hash);
         }
@@ -124,7 +127,7 @@ const Content: React.FC<Props> = (props) => {
           showSimulateChange: true,
           disableSignBtn: false,
           onRedirectToDeposit: () => {},
-          ga: {},
+          ga: NFT_TRADE_GA,
         } as const;
         try {
           return await openUI(signerConfig);
@@ -266,7 +269,9 @@ const Content: React.FC<Props> = (props) => {
             type="primary"
             block
             size="large"
-            onClick={handleSubmit}
+            onClick={() => {
+              handleSubmit().catch(ignoreCancelledError);
+            }}
             loading={isSubmitting}
           >
             {t('page.desktopProfile.nft.cancelModal.cancelListing')}

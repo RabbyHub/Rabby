@@ -1,4 +1,9 @@
 import {
+  gasLimitFloor,
+  canKeepGasLimit,
+  prepareTransferGas,
+} from '@/utils/transferGas';
+import {
   BlockInfo,
   calcGasLimit,
   buildParseTxRequest,
@@ -17,6 +22,7 @@ import {
   shouldUpdateNonce,
   validateGasPriceRange,
 } from '@/utils/transaction';
+import { resolveSignTxPendingScope } from '@/utils/preExecScope';
 import { BasicSafeInfo } from '@rabby-wallet/gnosis-sdk';
 import * as Sentry from '@sentry/browser';
 import { Drawer, message, Modal } from 'antd';
@@ -49,6 +55,7 @@ import {
   useMemoizedFn,
   useScroll,
 } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 import IconGnosis from 'ui/assets/walletlogo/safe.svg';
 import {
   bindApproval,
@@ -188,7 +195,7 @@ export const TxTypeComponent = ({
   keepActionEditors?: boolean;
   txDetail: ExplainTxResponse;
   raw: Record<string, string | number>;
-  onChange(data: Record<string, any>): void;
+  onChange?(data: Record<string, any>): void;
   isSpeedUp: boolean;
   engineResults: Result[];
   origin?: string;
@@ -403,7 +410,7 @@ const SignTx = ({
   const securityEngineCtx = useRef<any>(null);
   const logId = useRef('');
   const explainEpochRef = useRef(0);
-  const refreshedPreExecEpochRef = useRef<number>();
+  const refreshedPreExecEpochRef = useRef<number>(undefined);
   const hasRefreshedPreExec =
     refreshedPreExecEpochRef.current === explainEpochRef.current;
   const txRevisionRef = useRef(0);
@@ -656,6 +663,14 @@ const SignTx = ({
   // EIP-7702 requests that must not be signed never reach this component:
   // SignTxWrap renders EIP7702Warning for them instead (see shouldBlockEIP7702Tx).
   const enable7702 = (is7702 && isSpeedUp) || params?.$ctx?.eip7702Revoke;
+  // The local txs the nonce and the pre-exec pending list follow; must match
+  // the scope the background preparation resolves in startSignTxPreparation.
+  const pendingTxScope = resolveSignTxPendingScope({
+    origin,
+    ga: params?.$ctx?.ga,
+    isSpeedUp,
+    isCancel,
+  });
 
   const [pushInfo, setPushInfo] = useState<{
     type: TxPushType;
@@ -705,7 +720,9 @@ const SignTx = ({
   const [tempoCurrentFeeTokenId, setTempoCurrentFeeTokenId] = useState('');
   // Kept with tempoCurrentFeeTokenId: a stored pathUSD preference looks the same
   // as the no-preference default, and only the latter falls back to OUSD.
-  const tempoHasUserFeeTokenPreferenceRef = useRef<boolean | undefined>();
+  const tempoHasUserFeeTokenPreferenceRef = useRef<boolean | undefined>(
+    undefined
+  );
   const [tempoPreferredFeeTokenId, setTempoPreferredFeeTokenId] = useState('');
   const checkTxValueInBalance = useMemo(
     () => !isTempoChain(chain?.serverId),
@@ -892,8 +909,6 @@ const SignTx = ({
   useEffect(() => {
     setManualGasMethod(undefined);
   }, [gasMethodScopeKey]);
-  const _currentAccount = useRabbySelector((s) => s.account.currentAccount!);
-
   const {
     gasAccountCost,
     gasMethod,
@@ -912,7 +927,10 @@ const SignTx = ({
     txs,
     noCustomRPC,
     isSupportedAddr,
-    currentAccount: _currentAccount,
+    // The signing account, as in MiniSignTx. The store's current account can
+    // still be null in the notification window (RABBY-40P/3Z4), and differs
+    // from the signing account when dapp accounts are on.
+    currentAccount,
   });
   const effectiveGasMethod = manualGasMethod ?? gasMethod;
   const effectiveGasAccountCanPay =
@@ -921,8 +939,8 @@ const SignTx = ({
     () =>
       isTempoChain(chain?.serverId) &&
       effectiveGasMethod !== 'gasAccount' &&
-      isTempoBatchSupportedAccountType(_currentAccount?.type),
-    [chain?.serverId, effectiveGasMethod, _currentAccount?.type]
+      isTempoBatchSupportedAccountType(currentAccount.type),
+    [chain?.serverId, effectiveGasMethod, currentAccount.type]
   );
 
   const handleAutoChangeGasMethod = useMemoizedFn(
@@ -1122,6 +1140,7 @@ const SignTx = ({
     res: ExplainTxResponse,
     tx: Tx,
     shouldCalculateGasLimit: boolean,
+    transferGas: Promise<number>,
     preparedBlock?: Promise<BlockInfo | null>
   ) => {
     let estimateGas = 0;
@@ -1133,6 +1152,7 @@ const SignTx = ({
       needRatio,
       gasUsed,
     } = await wallet.getRecommendGas({
+      transferGas: await transferGas,
       gasUsed: res.gas.gas_used,
       gas: estimateGas,
       tx,
@@ -1144,7 +1164,8 @@ const SignTx = ({
     if (
       shouldCalculateGasLimit &&
       tx.gas &&
-      origin === INTERNAL_REQUEST_ORIGIN
+      origin === INTERNAL_REQUEST_ORIGIN &&
+      canKeepGasLimit(tx, tx.gas, gas)
     ) {
       nextGasLimit = intToHex(Number(tx.gas)); // use origin gas as gasLimit when tx is an internal tx with gasLimit(i.e. for SendMax native token)
     } else if (shouldCalculateGasLimit) {
@@ -1198,6 +1219,9 @@ const SignTx = ({
         : undefined;
     preparedBlockPromiseRef.current = null;
     let recommendNonce = updateNonce ? '0x0' : tx.nonce || '0x0';
+    const transferGas = prepareTransferGas(tx, (data) =>
+      wallet.requestETHRpc<string>(data, chain.serverId)
+    );
     // Don't block explain on requests whose results canUsePreparation is
     // already guaranteed to discard - getSignTxPreparation awaits every
     // prepared request, including ones the fallback path has raced past.
@@ -1242,6 +1266,7 @@ const SignTx = ({
                 | number
                 | bigint
                 | undefined,
+              scope: pendingTxScope,
             });
           }
         }
@@ -1315,6 +1340,7 @@ const SignTx = ({
             wallet,
             address,
             chainId: tx.chainId,
+            scope: pendingTxScope,
           })),
         delegateCall,
       });
@@ -1329,9 +1355,8 @@ const SignTx = ({
     if (explainEpochRef.current !== detailEpoch) {
       return;
     }
-    // The prepared path's request was built in the background from the same
-    // tx (SignTx adopted the prepared one), nonce and pending list, so
-    // rebuilding it here retries the same pre-exec.
+    // Recover the original request for the prepared path. Retries use the
+    // current edits and pending history when building the next request.
     const preExecRetryRequest = res.pre_exec.success
       ? undefined
       : (preExecRequest ?? (await buildPreExecRequest()));
@@ -1427,6 +1452,7 @@ const SignTx = ({
         res,
         tx,
         !gasLimit || !!(tx.gas && origin === INTERNAL_REQUEST_ORIGIN),
+        transferGas,
         preparedBlock
       ),
     ]);
@@ -1507,15 +1533,15 @@ const SignTx = ({
         ...tx,
         gas: manuallyChangeGasLimit ? gasLimit : request.tx.gas,
       };
-      const pendingTxList =
-        nonce === request.tx.nonce
-          ? request.pending_tx_list
-          : await getPendingTxs({
-              recommendNonce: nonce,
-              wallet,
-              address: request.address,
-              chainId,
-            });
+      // Earlier transactions can confirm without changing the selected nonce.
+      // Use it only as the upper bound for the latest local pending history.
+      const pendingTxList = await getPendingTxs({
+        recommendNonce: nonce,
+        wallet,
+        address: request.address,
+        chainId,
+        scope: pendingTxScope,
+      });
       if (!isCurrent()) return false;
       const nextRequest = buildPreExecTxRequest({
         tx: retryTx,
@@ -1530,7 +1556,15 @@ const SignTx = ({
       if (!res.pre_exec.success || !isCurrent()) return false;
       const [actions, simulationGas] = await Promise.all([
         retry.prepareActions(res, { ...nextRequest.tx, gas: '0x0' }),
-        getSimulationGas(res, nextRequest.tx, !manuallyChangeGasLimit),
+        // A failed retry should not start another RPC on every timer tick.
+        getSimulationGas(
+          res,
+          nextRequest.tx,
+          !manuallyChangeGasLimit,
+          prepareTransferGas(nextRequest.tx, (data) =>
+            wallet.requestETHRpc<string>(data, chain.serverId)
+          )
+        ),
       ]);
       if (!(await isActiveApproval()) || explainEpochRef.current !== epoch)
         return true;
@@ -1646,6 +1680,15 @@ const SignTx = ({
     if (!typedData) {
       throw new Error('Failed to generate typed data');
     }
+    // The stored proposal hash alone cannot detect a change to the preview.
+    if (
+      isViewGnosisSafe &&
+      (typeof tx.data !== 'string' ||
+        typeof typedData.message?.data !== 'string' ||
+        tx.data.toLowerCase() !== typedData.message.data.toLowerCase())
+    ) {
+      throw new Error('The Safe proposal changed. Please review it again.');
+    }
 
     if (!(await canSubmitCurrentApproval())) return;
     const signingOperation = createSigningOperation({
@@ -1704,6 +1747,10 @@ const SignTx = ({
         });
       },
     });
+  // The footer drops the promise; a real failure still rejects unhandled.
+  const handleGnosisSubmit = useMemoizedFn(() => {
+    runHandleGnosisSign().catch(ignoreCancelledError);
+  });
 
   const handleCoboArugsConfirm = async (account: Account) => {
     if (!coboArgusInfo || !(await canSubmitCurrentApproval())) return;
@@ -2049,19 +2096,22 @@ const SignTx = ({
     setDrawerVisible(false);
   };
 
-  const handleTxChange = (obj: Record<string, any>) => {
-    // The background preparation describes the original calldata.
-    preparationGasReadyRef.current = false;
-    explainEpochRef.current += 1;
-    invalidateSecurity();
-    setIsReady(false);
-    setTx({
-      ...tx,
-      ...obj,
-    });
-    // trigger explain
-    setUpdateId((id) => id + 1);
-  };
+  // A queued Safe proposal already has a fixed hash. Its actions are read-only.
+  const handleTxChange = isViewGnosisSafe
+    ? undefined
+    : (obj: Record<string, any>) => {
+        // The background preparation describes the original calldata.
+        preparationGasReadyRef.current = false;
+        explainEpochRef.current += 1;
+        invalidateSecurity();
+        setIsReady(false);
+        setTx({
+          ...tx,
+          ...obj,
+        });
+        // trigger explain
+        setUpdateId((id) => id + 1);
+      };
 
   const loadGasMarket = async (
     chain: Chain,
@@ -2391,6 +2441,7 @@ const SignTx = ({
           | number
           | bigint
           | undefined,
+        scope: pendingTxScope,
       });
     }
     const is1559 =
@@ -2882,6 +2933,7 @@ const SignTx = ({
 
         {!isGnosisAccount && !isCoboArugsAccount && txDetail && isReady ? (
           <SignAdvancedSettings
+            minimumGasLimit={gasLimitFloor(tx, recommendGasLimit)}
             disabled={isGnosisAccount || isCoboArugsAccount}
             isReady={isReady}
             gasLimit={gasLimit}
@@ -2936,7 +2988,7 @@ const SignTx = ({
               securityLevel={securityLevel}
               hasUnProcessSecurityResult={hasUnProcessSecurityResult}
               securityBlocked={securityBlocked}
-              onSubmit={runHandleGnosisSign}
+              onSubmit={handleGnosisSubmit}
               // the tooltip is forced open while disabled; hide it with the drawer
               enableTooltip={
                 gnosisFooterBarVisible &&

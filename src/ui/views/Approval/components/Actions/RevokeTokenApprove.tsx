@@ -25,7 +25,7 @@ const TokenApprove = ({
   chain: Chain;
   raw: Record<string, string | number>;
   engineResults: Result[];
-  onChange(tx: Record<string, any>): void;
+  onChange?(tx: Record<string, any>): void;
 }) => {
   const actionData = data!;
   const dispatch = useRabbyDispatch();

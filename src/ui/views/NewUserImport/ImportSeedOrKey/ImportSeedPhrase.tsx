@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Link, useHistory } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router';
 import { Button, Form, Input } from 'antd';
 import WordsMatrix from '@/ui/component/WordsMatrix';
 import clsx from 'clsx';
@@ -17,7 +17,8 @@ type IFormStates = {
 };
 
 const ImportSeedPhraseContent = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
   const { store, setStore } = useNewUserGuideStore();
 
   const wallet = useWallet();
@@ -58,7 +59,7 @@ const ImportSeedPhraseContent = () => {
     (async () => {
       if (await wallet.hasPageStateCache()) {
         const cache = await wallet.getPageStateCache();
-        if (cache && cache.path === history.location.pathname) {
+        if (cache && cache.path === location.pathname) {
           form.setFieldsValue({
             ...cache.states,
             mnemonics: '',
@@ -142,7 +143,7 @@ const ImportSeedPhraseContent = () => {
         }
 
         setStore({ seedPhrase: mnemonics, passphrase });
-        history.push('/new-user/import/seed-phrase/set-password');
+        navigate('/new-user/import/seed-phrase/set-password');
       } catch (err) {
         form.setFields([
           {
@@ -156,7 +157,7 @@ const ImportSeedPhraseContent = () => {
         ]);
       }
     },
-    [validateMnemonic, checkSubmitSlip39Mnemonics, setStore, form, t, history]
+    [validateMnemonic, checkSubmitSlip39Mnemonics, setStore, form, t, navigate]
   );
 
   return (
@@ -239,14 +240,14 @@ const ImportSeedPhraseContent = () => {
 // The popup check lives here so it does not sit in front of the content
 // component's hooks (rules of hooks). In the popup, redirect to the dashboard.
 export const ImportSeedPhrase = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const isPop = getUiType().isPop;
 
   useEffect(() => {
     if (isPop) {
-      history.replace('/dashboard');
+      navigate('/dashboard', { replace: true });
     }
-  }, [isPop, history]);
+  }, [isPop, navigate]);
 
   return isPop ? null : <ImportSeedPhraseContent />;
 };

@@ -184,7 +184,7 @@ type SignatureHolder = {
 /**
  * Adds `signature` to `holder` for the duration of `submit` and removes it
  * again if `submit` fails, so in-memory signatures only ever mirror what the
- * Safe Transaction Service accepted.
+ * Safe service accepted.
  *
  * Callers choose between "create" and "append a signature" by whether any
  * signature is already present. A signature left behind by a failed create
@@ -209,6 +209,28 @@ export const submitWithSignature = async <T>(
     }
     throw e;
   }
+};
+
+/**
+ * The message of a Safe service error response. The Safe Queue Service
+ * answers {"detail": "..."}, or {"detail": [{"loc", "msg", "type"}]} for
+ * malformed fields; the Safe Transaction Service answered {"field": ["..."]}.
+ */
+export const getSafeServiceErrorMessage = (
+  data: unknown
+): string | undefined => {
+  if (!data || typeof data !== 'object') return undefined;
+  const { detail } = data as { detail?: unknown };
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) {
+    const messages = detail
+      .map((item) => item?.msg)
+      .filter((msg): msg is string => typeof msg === 'string');
+    return messages.length ? messages.join('; ') : undefined;
+  }
+  const [first] = Object.values(data);
+  if (Array.isArray(first) && typeof first[0] === 'string') return first[0];
+  return undefined;
 };
 
 class GnosisKeyring extends EventEmitter {
@@ -535,10 +557,7 @@ class GnosisKeyring extends EventEmitter {
       safeTransaction.signatures.clear();
       let errMsg = 'Post transaction to Gnosis Server failed';
       if (e?.response?.data) {
-        const keys = Object.keys(e.response.data);
-        if (Array.isArray(e.response.data[keys[0]])) {
-          errMsg = e.response.data[keys[0]][0];
-        }
+        errMsg = getSafeServiceErrorMessage(e.response.data) ?? errMsg;
       } else {
         errMsg = e.message;
       }

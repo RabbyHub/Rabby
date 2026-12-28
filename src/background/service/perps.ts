@@ -1,7 +1,10 @@
 import { createPersistStore } from 'background/utils';
-import { getRandomBytesSync } from 'ethereum-cryptography/random.js';
-import { secp256k1 } from 'ethereum-cryptography/secp256k1.js';
-import { bytesToHex, publicToAddress, hexToBytes } from '@ethereumjs/util';
+import {
+  bytesToHex,
+  hexToBytes,
+  privateToAddress,
+  randomBytes,
+} from '@ethereumjs/util';
 import { keyringService } from '.';
 import { SendApproveParams } from '@rabby-wallet/hyperliquid-sdk';
 import { Account } from '@/background/service/preference';
@@ -214,8 +217,7 @@ class PerpsService {
     const privateKey = hexToBytes(
       vault.startsWith('0x') ? vault : `0x${vault}`
     );
-    const publicKey = secp256k1.getPublicKey(privateKey, false);
-    return bytesToHex(publicToAddress(publicKey, true)).toLowerCase();
+    return bytesToHex(privateToAddress(privateKey)).toLowerCase();
   };
 
   // Agent vaults aren't re-encrypted on password change, so old ciphertext can
@@ -302,7 +304,7 @@ class PerpsService {
     if (!this.store) {
       throw new Error('PerpsService not initialized');
     }
-    const vault = bytesToHex(getRandomBytesSync(32));
+    const vault = bytesToHex(randomBytes(32));
     const agentAddress = this.deriveAgentAddress(vault);
     await this.addAgentWallet(masterAddress, vault, {
       agentAddress,

@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { useAsync } from 'react-use';
 import { Chain } from 'background/service/openapi';
 import { KEYRING_TYPE } from 'consts';
 import { useWallet } from '@/ui/utils';
@@ -11,6 +10,7 @@ import {
   SignMessageAddressDataProvider,
   SignMessageAddressDataMap,
 } from './signMessageAddressData';
+import { useRequest } from 'ahooks';
 
 const EMPTY_ADDRESS_DATA: SignMessageAddressDataMap = {};
 
@@ -60,20 +60,24 @@ export const useSignMessageAddressData = ({
       ),
     [accountAddress, chain?.serverId, tokens]
   );
-  const { value: request } = useAsync(async () => {
-    if (!chain || !requestKey) {
-      return { key: requestKey, data: EMPTY_ADDRESS_DATA };
-    }
+  const { data, error } = useRequest(
+    async () => {
+      if (!chain || !requestKey) {
+        return { key: requestKey, data: EMPTY_ADDRESS_DATA };
+      }
 
-    return {
-      key: requestKey,
-      data: await resolveSignMessageAddressData({
-        tokens,
-        chain,
-        accountAddress,
-        provider,
-      }),
-    };
-  }, [provider, requestKey]);
+      return {
+        key: requestKey,
+        data: await resolveSignMessageAddressData({
+          tokens,
+          chain,
+          accountAddress,
+          provider,
+        }),
+      };
+    },
+    { refreshDeps: [provider, requestKey] }
+  );
+  const request = error ? undefined : data;
   return request?.key === requestKey ? request.data : EMPTY_ADDRESS_DATA;
 };

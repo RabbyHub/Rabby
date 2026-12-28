@@ -20,6 +20,7 @@ import {
   isSwapWrapToken,
 } from '../utils';
 import { verifyAndReportSwapSdk } from './swapReport';
+import { PRE_EXEC_SCOPE } from '@/utils/preExecScope';
 
 export interface validSlippageParams {
   chain: CHAINS_ENUM;
@@ -32,9 +33,9 @@ export const useQuoteMethods = () => {
   const walletController = useWallet();
   const walletOpenapi = walletController.openapi;
 
-  const nativeTokenPriceCache = useRef<Promise<TokenItem>>();
-  const recommendNonceTaskCache = useRef<Promise<string>>();
-  const gasMarketTaskCache = useRef<Promise<GasLevel[]>>();
+  const nativeTokenPriceCache = useRef<Promise<TokenItem>>(undefined);
+  const recommendNonceTaskCache = useRef<Promise<string>>(undefined);
+  const gasMarketTaskCache = useRef<Promise<GasLevel[]>>(undefined);
 
   const validSlippage = React.useCallback(
     async ({
@@ -204,7 +205,12 @@ export const useQuoteMethods = () => {
       if (recommendNonceTaskCache.current) {
         return recommendNonceTaskCache.current;
       }
-      const task = walletController.getRecommendNonce({ from, chainId });
+      const task = walletController.getRecommendNonce({
+        from,
+        chainId,
+        // the nonce the swap itself will get
+        scope: PRE_EXEC_SCOPE.Swap,
+      });
       recommendNonceTaskCache.current = task;
       return task;
     },

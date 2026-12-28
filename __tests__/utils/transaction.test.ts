@@ -7,6 +7,9 @@ import {
   buildPreExecTxRequest,
   buildSignTx,
   calcGasLimit,
+  calcGasReserveTokenRaw,
+  getMaxAmountReserveGasLimits,
+  pickGasReserveTokenRaw,
   normalizeTxParams,
   checkGasAndNonce,
   explainGas,
@@ -31,7 +34,10 @@ jest.mock('consts', () => ({
   MINIMUM_GAS_LIMIT: 21000,
   SAFE_GAS_LIMIT_BUFFER: 0,
   SAFE_GAS_LIMIT_RATIO: 1,
+  INTERNAL_REQUEST_ORIGIN: 'chrome-extension://rabby',
 }));
+
+const INTERNAL_ORIGIN = 'chrome-extension://rabby';
 
 describe('shouldUpdateNonce', () => {
   const tx = { from: '0xfrom', to: '0xto' } as any;
@@ -161,40 +167,92 @@ describe('checkGasAndNonce tempo fee token', () => {
 });
 
 describe('getPendingTxs', () => {
-  test('returns same-chain pending txs sorted by nonce for pre-exec', async () => {
-    const pending = (chainId: number, nonce: number) => ({
-      chainId,
-      nonce,
-      createdAt: nonce * 1000,
-      txs: [
-        {
-          rawTx: {
-            from: '0xfrom',
-            to: `0xto${nonce}`,
-            chainId,
-            data: `0x${nonce}`,
-            nonce: `0x${nonce}`,
-            value: '0x0',
-            gasPrice: `0x${nonce}`,
-            gas: '0x5208',
-          },
-        },
-      ],
-    });
-    const wallet = {
-      getTransactionHistory: jest.fn().mockResolvedValue({
-        pendings: [pending(1, 3), pending(1, 1), pending(2, 2), pending(1, 2)],
-      }),
-    };
-
-    const txs = await getPendingTxs({
-      recommendNonce: '0x4',
-      wallet: wallet as any,
+  const rawTx = (chainId: number, nonce: number, gasPrice: number) => ({
+    from: '0xfrom',
+    to: `0xto${nonce}`,
+    chainId,
+    data: `0x${nonce}`,
+    nonce: `0x${nonce}`,
+    value: '0x0',
+    gasPrice: `0x${gasPrice.toString(16)}`,
+    gas: '0x5208',
+  });
+  const pending = (
+    chainId: number,
+    nonce: number,
+    {
+      origin = INTERNAL_ORIGIN,
+      ga,
+      gasPrices = [nonce],
+    }: {
+      origin?: string;
+      ga?: Record<string, unknown>;
+      gasPrices?: number[];
+    } = {}
+  ) => ({
+    chainId,
+    nonce,
+    createdAt: nonce * 1000,
+    $ctx: ga ? { ga } : undefined,
+    txs: gasPrices.map((gasPrice) => ({
+      rawTx: rawTx(chainId, nonce, gasPrice),
+      site: { origin },
+    })),
+  });
+  const walletWith = (pendings: any[]) => ({
+    getTransactionHistory: jest.fn().mockResolvedValue({ pendings }),
+  });
+  const run = (wallet: any, scope: any) =>
+    getPendingTxs({
+      recommendNonce: '0x9',
+      wallet,
       address: '0xfrom',
       chainId: 1,
+      scope,
     });
 
+  test("returns every same-chain pending tx sorted by nonce for 'all'", async () => {
+    const wallet = walletWith([
+      pending(1, 3, { origin: 'https://dapp.example' }),
+      pending(1, 1),
+      pending(2, 2),
+      pending(1, 2, { ga: { source: 'sendToken' } }),
+    ]);
+
+    const txs = await run(wallet, 'all');
+
     expect(txs.map((tx) => tx.nonce)).toEqual(['0x1', '0x2', '0x3']);
+  });
+
+  test('returns nothing without a scope and skips reading history', async () => {
+    const wallet = walletWith([pending(1, 1, { ga: { source: 'swap' } })]);
+
+    expect(await run(wallet, null)).toEqual([]);
+    expect(wallet.getTransactionHistory).not.toHaveBeenCalled();
+  });
+
+  test('keeps only internal pending txs of the same feature', async () => {
+    const wallet = walletWith([
+      pending(1, 1, { ga: { source: 'approvalAndSwap|tokenApproval' } }),
+      pending(1, 2, { ga: { source: 'sendToken' } }),
+      // a dapp cannot claim a feature through its own $ctx
+      pending(1, 3, { origin: 'https://dapp.example', ga: { source: 'swap' } }),
+      pending(1, 4, { ga: { category: 'Swap', source: 'swap' } }),
+      pending(1, 5),
+    ]);
+
+    const txs = await run(wallet, 'swap');
+
+    expect(txs.map((tx) => tx.nonce)).toEqual(['0x1', '0x4']);
+  });
+
+  test('replays only the max-gas tx of each nonce', async () => {
+    const wallet = walletWith([pending(1, 1, { gasPrices: [5, 20, 10] })]);
+
+    const txs = await run(wallet, 'all');
+
+    expect(txs).toHaveLength(1);
+    expect(txs[0].gasPrice).toBe('0x14');
   });
 });
 
@@ -673,6 +731,30 @@ describe('buildSignTx', () => {
   });
 });
 
+describe('calcGasLimit on Ink', () => {
+  test.each([
+    [20_710_296, 0, 16_777_216],
+    [21_000, 16_777_217, 21_000],
+    [21_000, 16_777_216, 16_777_216],
+  ])(
+    'caps estimate %i with dapp gas %i at %i',
+    async (gas, txGas, expected) => {
+      const result = await calcGasLimit({
+        chain: { id: 57073, enum: 'INK', serverId: 'ink' } as any,
+        tx: { gas: intToHex(txGas) } as any,
+        gas: new BigNumber(gas),
+        selectedGas: null,
+        nativeTokenBalance: '0',
+        explainTx: { gas: { gas_ratio: 1 } } as any,
+        needRatio: false,
+        wallet: {} as any,
+        preparedBlock: { gasLimit: intToHex(30_000_000) } as any,
+      });
+      expect(Number(result.gasLimit)).toBe(expected);
+    }
+  );
+});
+
 describe('calcGasLimit dapp tx.gas cap', () => {
   const run = (enumName: string, blockGasLimit: number, txGas: string) =>
     calcGasLimit({
@@ -850,6 +932,86 @@ describe('HyperEVM sender gas limit', () => {
     async (gas, txGas, expected) => {
       const { result } = await run(null, 3_000_000, gas, txGas);
       expect(Number(result.gasLimit)).toBe(expected);
+    }
+  );
+});
+
+describe('Max amount gas reserve', () => {
+  // 2.872e-8 pathUSD per gas, in 18 decimals; pathUSD has 6 decimals
+  const TEMPO_PRICE = 28_720_000_000;
+  const tempoLimits = getMaxAmountReserveGasLimits({
+    chain: 'TEMPO',
+    isTempoFeeToken: true,
+  });
+
+  test('reserves more gas for a Tempo fee token, then the default', () => {
+    expect(getMaxAmountReserveGasLimits({ chain: 'ETH' })).toEqual([1_000_000]);
+    expect(getMaxAmountReserveGasLimits({ chain: 'BSC' })).toEqual([2_000_000]);
+    // a 0x76 approve + bridge batch is signed with up to ~3.5M gas
+    expect(tempoLimits).toEqual([5_000_000, 2_000_000]);
+  });
+
+  test('covers the fee frozen for the failed Tempo bridge tx', () => {
+    // 0x78b8e06f…: signed gasLimit 2,792,372, 0.080197 pathUSD frozen
+    // before execution, balance 4.754109 pathUSD.
+    const reserve = pickGasReserveTokenRaw(
+      new BigNumber(4_754_109),
+      tempoLimits,
+      TEMPO_PRICE,
+      6
+    );
+    expect(reserve?.toString(10)).toBe('143600');
+    expect(reserve?.gte(80_197)).toBe(true);
+  });
+
+  test('falls back to the default reserve when the balance cannot cover 5M', () => {
+    // 0.1 pathUSD: 5M reserve (0.1436) does not fit, 2M (0.05744) does
+    expect(
+      pickGasReserveTokenRaw(
+        new BigNumber(100_000),
+        tempoLimits,
+        TEMPO_PRICE,
+        6
+      )?.toString(10)
+    ).toBe('57440');
+    // 0.05 pathUSD: nothing fits, the caller uses the whole balance as before
+    expect(
+      pickGasReserveTokenRaw(new BigNumber(50_000), tempoLimits, TEMPO_PRICE, 6)
+    ).toBeUndefined();
+  });
+
+  test('rounds the reserve up to the smallest token unit', () => {
+    // 2,000,001 * 2.872e-8 = 0.05744002872 pathUSD -> 57441 raw
+    expect(calcGasReserveTokenRaw(2_000_001, TEMPO_PRICE, 6).toString(10)).toBe(
+      '57441'
+    );
+    expect(calcGasReserveTokenRaw(21_000, 1e9, 18).toString(10)).toBe(
+      '21000000000000'
+    );
+  });
+});
+
+describe('Ethereum transfer gas validation', () => {
+  test.each([
+    ['0xsender', '0x0', 12000, 18000, false],
+    ['0xrecipient', '0x0', 15000, 15000, false],
+    ['0xrecipient', '0x1', 204600, 21000, true],
+    ['0xrecipient', '0x1', 204600, 204600, false],
+    ['0xrecipient', '0x1', 0, 21000, true],
+    ['0xrecipient', '0x1', 21000, 21000, false],
+  ])(
+    'checks %s value %s, estimate %i and final limit %i',
+    (to, value, recommendGasLimit, gasLimit, blocked) => {
+      const errors = checkGasAndNonce(
+        createCheckParams({
+          recommendGasLimit,
+          gasLimit,
+          tx: { chainId: 1, from: '0xsender', to, value, data: '0x' },
+        }) as Parameters<typeof checkGasAndNonce>[0]
+      );
+      expect(
+        errors.some((e) => e.code === 3006 && e.level === 'forbidden')
+      ).toBe(blocked);
     }
   );
 });

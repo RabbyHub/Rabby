@@ -25,6 +25,7 @@ import { sortBy } from 'lodash';
 import { useRPCData } from '../hooks/useRPCData';
 import styles from './AddFromChainList.module.css';
 import { getParentPopupContainer } from '@/ui/utils/popupContainer';
+import { isCancelledError } from '@/ui/utils/cancelledRequest';
 
 export const AddFromChainList = ({
   visible,
@@ -235,9 +236,14 @@ const CustomTestnetList = ({
         chainId: testnetChain.id,
       };
       setLoadingChainId(testnetChain.id);
-      const sortedRpcList = await runAsync(testnetChain.rpcList || []).catch(
-        () => null
-      );
+      let sortedRpcList: Awaited<ReturnType<typeof runAsync>> | null = null;
+      try {
+        sortedRpcList = await runAsync(testnetChain.rpcList || []);
+      } catch (e) {
+        // A newer click took over the RPC check (or the list unmounted):
+        // leave the selection to it rather than pick the unsorted default.
+        if (isCancelledError(e)) return;
+      }
       if (loadingItemRef.current.chainId === testnetChain.id) {
         loadingItemRef.current = {
           chainId: null,

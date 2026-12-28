@@ -1032,18 +1032,6 @@
 .pointer {
   cursor: pointer;
 }
-.no-data {
-  display: flex;
-  justify-content: center;
-  margin: 135px auto;
-  flex-direction: column;
-  align-items: center;
-  .loading-text {
-    color: #ffffff;
-    font-size: 14px;
-    opacity: 0.8;
-  }
-}
 .max-143 {
   max-width: 143px;
 }

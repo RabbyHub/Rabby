@@ -5,6 +5,7 @@ import { findChainByServerID, DisplayChainWithWhiteLogo } from '@/utils/chain';
 import { filterChainWithBalance, normalizeChainList } from '@/utils/account';
 import { useRabbyDispatch } from '../store';
 import { useLatest, useMemoizedFn, useRequest } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 /** @deprecated import from '@/utils/chain' directly  */
 export type { DisplayChainWithWhiteLogo };
@@ -151,7 +152,7 @@ export default function useCurrentBalance(
   });
 
   const refresh = useCallback(async () => {
-    await getCurrentBalance(true);
+    await getCurrentBalance(true).catch(ignoreCancelledError);
   }, [getCurrentBalance]);
 
   const isCurrentBalanceExpired = useCallback(async () => {
@@ -167,7 +168,7 @@ export default function useCurrentBalance(
   useEffect(() => {
     if (nonce < 0) return;
 
-    getCurrentBalance();
+    getCurrentBalance().catch(ignoreCancelledError);
     if (!noNeedBalance) {
       wallet.getAddressCacheBalance(account).then((cache) => {
         if (account !== latestAccount.current) return;

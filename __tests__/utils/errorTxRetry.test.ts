@@ -11,11 +11,33 @@ jest.mock('@/background/service/i18n', () => ({
   },
 }));
 
+const mockGetRecommendNonce = jest.fn();
+
 jest.mock('@/background/controller/walletUtils/sign', () => ({
-  getRecommendNonce: jest.fn(),
+  getRecommendNonce: (...args: any[]) => mockGetRecommendNonce(...args),
 }));
 
 import { bgRetryTxMethods } from '@/background/utils/errorTxRetry';
+
+describe('setRetryTxRecommendNonce', () => {
+  test('recommends with the failed tx scope, past the failed nonce', async () => {
+    mockGetRecommendNonce.mockResolvedValueOnce('0x3');
+
+    const nonce = await bgRetryTxMethods.setRetryTxRecommendNonce({
+      from: '0xfrom',
+      chainId: 1,
+      nonce: '0x3',
+      scope: 'swap',
+    });
+
+    expect(mockGetRecommendNonce).toHaveBeenCalledWith({
+      from: '0xfrom',
+      chainId: 1,
+      scope: 'swap',
+    });
+    expect(nonce).toBe('0x4');
+  });
+});
 
 describe('error tx retry i18n', () => {
   beforeEach(() => {

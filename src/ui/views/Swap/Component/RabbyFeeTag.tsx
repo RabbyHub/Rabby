@@ -8,6 +8,7 @@ import {
   SWAP_FEE_RATE,
 } from '../hooks/fee';
 import type { RabbyFeeTier } from '../hooks/fee';
+import { ReactComponent as RcInfoRowArrowRight } from '@/ui/assets/swap/info-row-arrow-right.svg';
 import feeRabby from '@/ui/assets/swap/fee-rabby.svg';
 import { ReactComponent as RcFeeQuestion } from '@/ui/assets/swap/fee-question.svg';
 import { useDocumentClass } from '@/ui/hooks/useDocumentClass';
@@ -34,10 +35,11 @@ export const RabbyFeeTag = ({
     return (
       <button
         type="button"
-        className="text-12 font-medium text-r-blue-default cursor-pointer"
+        className="flex items-center text-12 text-r-neutral-title-1 cursor-pointer"
         onClick={onOpenCompare}
       >
         {SWAP_FEE_RATE.DEFAULT}%
+        <RcInfoRowArrowRight className="w-14 h-14 text-r-neutral-foot" />
       </button>
     );
   }
@@ -47,6 +49,7 @@ export const RabbyFeeTag = ({
       {!isFree && (
         <span className="font-normal text-r-neutral-foot line-through">
           {SWAP_FEE_RATE.DEFAULT}%
+          <RcInfoRowArrowRight className="w-14 h-14 text-r-neutral-foot" />
         </span>
       )}
       <Popover

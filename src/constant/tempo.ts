@@ -19,3 +19,9 @@ export const TEMPO_PROTOCOL_FALLBACK_FEE_TOKENS = [
 
 // TIP-20 tokens on Tempo are 6 decimals.
 export const TEMPO_FEE_TOKEN_DECIMALS = 6;
+
+// Gas reserved for fees when the user clicks Max with a Tempo fee token. Tempo
+// charges gasLimit x maxFeePerGas up front, and a 0x76 batch (approve + bridge
+// or swap) is usually signed with a 2.7M ~ 3.5M gas limit, more than the 2M
+// reserved on other chains.
+export const TEMPO_MAX_AMOUNT_RESERVE_GAS_LIMIT = 5_000_000;

@@ -9,11 +9,12 @@ import IconMetamaskMode from 'ui/assets/metamask-mode-dapps/icon-metamask-mode.s
 import { ReactComponent as RcIconDown } from 'ui/assets/metamask-mode-dapps/arrow-down-2-cc.svg';
 import { FallbackSiteLogo, PageHeader } from 'ui/component';
 import { getCurrentTab, useWallet } from 'ui/utils';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import './style.css';
 import { getOriginFromUrl } from '@/utils';
 import clsx from 'clsx';
 import IconDapps from 'ui/assets/dapps.svg';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 export const MetamaskModeDappsGuide = () => {
   const wallet = useWallet();
@@ -62,7 +63,7 @@ export const MetamaskModeDappsGuide = () => {
         isMetamaskMode: v,
       };
     });
-    runAsync();
+    runAsync().catch(ignoreCancelledError);
   });
 
   return (

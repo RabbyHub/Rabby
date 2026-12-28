@@ -4,6 +4,7 @@ yalc.lock
 dist
 dist-*
 .yarn/*
+!.yarn/patches/
 !.yarn/releases/
 !.yarn/releases/*
 .DS_Store

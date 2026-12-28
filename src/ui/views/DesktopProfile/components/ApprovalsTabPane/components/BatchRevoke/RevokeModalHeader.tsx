@@ -1,5 +1,5 @@
 import React from 'react';
-import { BatchRevokeTaskType } from './useBatchRevokeTask';
+import { BatchRevokeTaskType } from '@/ui/views/ManageBatchApprovals/hooks/useBatchRevokeTask';
 import { ReactComponent as LoadingSVG } from '@/ui/assets/address/loading.svg';
 import { useTranslation } from 'react-i18next';
 import { ReactComponent as RcIconCloseCC } from '@/ui/assets/component/close-cc.svg';

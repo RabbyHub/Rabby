@@ -1,10 +1,10 @@
 import { EcologyNavBar } from '@/ui/component/Ecology/EcologyNavBar';
 import React, { useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import { EcoChainMap } from './constants';
 
 export const Ecology = () => {
-  const { chainId } = useParams<{ chainId: string }>();
+  const { chainId } = useParams() as { chainId: string };
 
   const chain = useMemo(() => EcoChainMap[chainId], [chainId]);
 

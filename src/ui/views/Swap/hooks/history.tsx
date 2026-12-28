@@ -1,8 +1,7 @@
-import { useInViewport, useInfiniteScroll } from 'ahooks';
+import { useInViewport, useInfiniteScroll, useRequest } from 'ahooks';
 import React, { useEffect, useRef, useState } from 'react';
 import { useQuoteMethods } from './quote';
 import { useRabbySelector } from '@/ui/store';
-import { useAsync } from 'react-use';
 import { uniqBy } from 'lodash';
 import { SwapItem } from '@rabby-wallet/rabby-api/dist/types';
 
@@ -58,11 +57,14 @@ export const useSwapHistory = () => {
     }
   );
 
-  const { value } = useAsync(async () => {
-    if (addr) {
-      return getSwapList(addr, 0, SWAP_HISTORY_PAGE_SIZE);
-    }
-  }, [addr, refreshSwapTxListCount]);
+  const { data: value } = useRequest(
+    async () => {
+      if (addr) {
+        return getSwapList(addr, 0, SWAP_HISTORY_PAGE_SIZE);
+      }
+    },
+    { refreshDeps: [addr, refreshSwapTxListCount] }
+  );
 
   useEffect(() => {
     if (value?.list) {

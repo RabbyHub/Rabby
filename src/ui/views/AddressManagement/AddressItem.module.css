@@ -1,0 +1,115 @@
+.item {
+  border-radius: 8px;
+  background-color: var(--r-neutral-card-1, #fff);
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.container :global(.icon-delete-container) {
+  display: flex;
+  opacity: 0;
+  color: var(--r-neutral-foot, #6a7587);
+}
+
+.container:hover :global(.icon-delete-container) {
+  opacity: 1;
+}
+
+.container :global(.icon-delete):hover {
+  color: var(--r-red-default, #ec5151);
+}
+
+.container :global(.icon-delete):active {
+  color: var(--r-red-default, #ec5151);
+}
+
+.item:global(.is-detail):hover {
+  border-color: var(--r-blue-default, #7084ff);
+  background: var(--r-neutral-card-1, #fff);
+}
+
+.item:global(.is-detail):active {
+  border-color: var(--r-blue-default, #7084ff);
+  background: var(--r-blue-light-2, #dbe0ff);
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  width: 316px;
+  padding: 10px 16px;
+}
+
+.arrow {
+  display: flex;
+  width: 44px;
+  height: 100%;
+}
+
+.content {
+  flex: 1;
+  margin-right: auto;
+  overflow: hidden;
+}
+
+.title {
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 18px;
+  color: var(--r-neutral-title-1, #192945);
+  margin-bottom: 2px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.alias {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 180px;
+}
+
+.item:global(.is-switch) {
+  border: none;
+}
+
+.item:global(.is-switch) .left {
+  padding-right: 0;
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+  border: 1px solid transparent;
+}
+
+.item:global(.is-switch) .left:hover {
+  border-color: var(--r-blue-default, #7084ff);
+  background: var(--r-neutral-card-1, #fff);
+}
+
+.item:global(.is-switch) .left:active {
+  border-color: var(--r-blue-default, #7084ff);
+  background: var(--r-blue-light-2, #dbe0ff);
+}
+
+.item:global(.is-switch) .arrow {
+  border: 1px solid transparent;
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+.item:global(.is-switch) .arrow:hover {
+  border-color: var(--r-blue-default, #7084ff);
+  background: var(--r-neutral-card-1, #fff);
+}
+
+.item:global(.is-switch) .arrow:active {
+  border-color: var(--r-blue-default, #7084ff);
+  background: var(--r-blue-light-2, #dbe0ff);
+}
+
+.item:global(.is-switch):hover {
+  border: none;
+}

@@ -10,19 +10,19 @@ import { MainContainer } from './MainContainer';
 import { HDManagerStateContext, sleep } from './utils';
 import { ReactComponent as RcSettingSVG } from 'ui/assets/setting-outline-cc.svg';
 import { ReactComponent as RcHardwareSVG } from 'ui/assets/import/hardware-cc.svg';
-import { useAsyncRetry } from 'react-use';
 import useModal from 'antd/es/modal/useModal';
 import * as Sentry from '@sentry/browser';
 import { useTranslation } from 'react-i18next';
 import { Modal as CustomModal } from '@/ui/component';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useWallet } from '@/ui/utils';
 import { HARDWARE_KEYRING_TYPES } from '@/constant';
+import { useRequest } from 'ahooks';
 
 const ONEKEY_TYPE = HARDWARE_KEYRING_TYPES.Onekey.type;
 
 export const OneKeyManager: React.FC = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
 
   const [loading, setLoading] = React.useState(true);
@@ -50,7 +50,7 @@ export const OneKeyManager: React.FC = () => {
       setLoading(false);
     }
   }, [getCurrentAccounts]);
-  const fetchCurrentAccountsRetry = useAsyncRetry(fetchCurrentAccounts);
+  const fetchCurrentAccountsRetry = useRequest(fetchCurrentAccounts);
 
   const onConfirmAdvanced = React.useCallback(
     async (data: SettingData) => {
@@ -80,7 +80,7 @@ export const OneKeyManager: React.FC = () => {
 
     // connect failed because previous connect is not closed
     if (/Manifest not set/.test(errMessage)) {
-      sleep(1000).then(fetchCurrentAccountsRetry.retry);
+      sleep(1000).then(fetchCurrentAccountsRetry.refresh);
     } else {
       setPreventLoading(true);
       console.log(errMessage);
@@ -103,8 +103,8 @@ export const OneKeyManager: React.FC = () => {
 
   const openSwitchHD = React.useCallback(async () => {
     await cleanUpDeviceState();
-    history.push('/import/hardware/onekey');
-  }, [cleanUpDeviceState, history]);
+    navigate('/import/hardware/onekey');
+  }, [cleanUpDeviceState, navigate]);
 
   return (
     <>

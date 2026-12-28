@@ -3,6 +3,7 @@ import { MarketData } from '@/ui/state/perps';
 import { formatUsdValue, splitNumberByStep } from '@/ui/utils';
 import { WsActiveAssetCtx } from '@rabby-wallet/hyperliquid-sdk';
 import { useRequest } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 import { Button, Tooltip } from 'antd';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
@@ -398,7 +399,9 @@ export const AddPositionPopup: React.FC<AddPositionPopupProps> = ({
             loading={loading}
             className="h-[48px] text-15 font-medium"
             disabled={!marginValidation.isValid}
-            onClick={handleConfirm}
+            onClick={() => {
+              handleConfirm().catch(ignoreCancelledError);
+            }}
           >
             {t('global.confirm')}
           </Button>

@@ -126,7 +126,6 @@ export interface PreferenceStore {
   initAlianNames: boolean;
   gasCache: GasCache;
   currentVersion: string;
-  prevVersion?: string;
   firstOpen: boolean;
   pinnedChain: string[];
   /**
@@ -243,7 +242,6 @@ class PreferenceService {
         initAlianNames: false,
         gasCache: {},
         currentVersion: '0',
-        prevVersion: '0',
         firstOpen: false,
         pinnedChain: [],
         addedToken: {},
@@ -400,10 +398,6 @@ class PreferenceService {
       compareVersions(version, this.store.currentVersion) > 0
     ) {
       this.store.firstOpen = true;
-    }
-
-    if (this.store.currentVersion !== version) {
-      this.store.prevVersion = this.store.currentVersion;
     }
 
     this.store.currentVersion = version;
@@ -874,10 +868,6 @@ class PreferenceService {
   };
   getIsFirstOpen = () => {
     return this.store.firstOpen;
-  };
-
-  getIsNewUser = () => {
-    return !this.store.prevVersion || this.store.prevVersion === '0';
   };
 
   updateIsFirstOpen = () => {

@@ -22,8 +22,8 @@ jest.mock('ui/utils', () => ({
 jest.mock('ui/component', () => ({
   Spin: ({ children }: { children: React.ReactNode }) => children,
 }));
-jest.mock('react-router-dom', () => ({
-  Redirect: ({ to }: { to: string }) =>
+jest.mock('react-router', () => ({
+  Navigate: ({ to }: { to: string }) =>
     React.createElement('div', { 'data-route': to }, to),
 }));
 jest.mock('webextension-polyfill', () => ({

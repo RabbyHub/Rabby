@@ -52,7 +52,7 @@ const ActionItem = ({
   engineResults: Result[];
   txDetail: ExplainTxResponse;
   raw: Record<string, string | number>;
-  onChange(tx: Record<string, any>): void;
+  onChange?(tx: Record<string, any>): void;
   isSpeedUp: boolean;
   account: Account;
   showNativeValueNotice?: boolean;
@@ -195,7 +195,7 @@ const Actions = ({
   engineResults: Result[];
   txDetail: ExplainTxResponse;
   raw: Record<string, string | number>;
-  onChange(tx: Record<string, any>): void;
+  onChange?(tx: Record<string, any>): void;
   isSpeedUp: boolean;
   origin?: string;
   originLogo?: string;

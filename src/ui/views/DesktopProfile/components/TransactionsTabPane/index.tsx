@@ -10,7 +10,7 @@ import { DesktopHistoryItem } from './DesktopHistoryItem';
 import { DesktopLoading } from './DesktopLoading';
 
 interface TransactionsTabPaneProps {
-  scrollContainerRef?: React.RefObject<HTMLElement>;
+  scrollContainerRef?: React.RefObject<HTMLElement | null>;
   selectChainId?: string;
 }
 

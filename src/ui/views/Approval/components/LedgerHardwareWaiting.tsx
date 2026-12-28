@@ -152,7 +152,8 @@ const LedgerHardwareWaiting = ({
       }
     }
     addScopedListener(EVENTS.COMMON_HARDWARE.REJECTED, async (data) => {
-      setErrorMessage(data);
+      // The sender forwards e.message, which a device error may not have.
+      setErrorMessage(data || '');
       if (/DisconnectedDeviceDuringOperation/i.test(data)) {
         await rejectApproval('User rejected the request.');
         openInternalPageInTab('request-permission?type=ledger&from=approval');
@@ -209,7 +210,7 @@ const LedgerHardwareWaiting = ({
         });
       } else {
         setConnectStatus(WALLETCONNECT_STATUS_MAP.FAILED);
-        setErrorMessage(data.errorMsg);
+        setErrorMessage(data.errorMsg || '');
       }
     });
 

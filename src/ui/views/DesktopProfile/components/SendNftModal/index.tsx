@@ -1,13 +1,14 @@
+import { useSearchParams } from 'react-router';
 import { Modal, ModalProps } from 'antd';
 import React, { useMemo } from 'react';
 import SendToken from '../../../SendToken';
 import WhitelistInput from '../../../WhitelistInput';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import SendNFT from '@/ui/views/SendNFT';
 import { ReactComponent as RcIconClose } from '@/ui/assets/dapp-search/cc-close.svg';
 
 export const SendNftModal: React.FC<ModalProps> = (props) => {
-  const sendPageType = useSearchParams().sendPageType || 'sendNft';
+  const [searchParams] = useSearchParams();
+  const sendPageType = searchParams.get('sendPageType') || 'sendNft';
 
   const SendPage = useMemo(() => {
     if (sendPageType === 'sendNft') {

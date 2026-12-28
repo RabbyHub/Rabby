@@ -1,6 +1,5 @@
 import React, { useRef } from 'react';
-import { useLocation } from 'react-router-dom';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
+import { useLocation, useSearchParams } from 'react-router';
 import { KEYRING_CLASS } from 'consts';
 import { HDManager } from '../HDManager/HDManager';
 import { useImportMnemonicsStore } from '@/ui/state/importMnemonics';
@@ -17,21 +16,15 @@ type State = {
 };
 
 const SelectAddress = () => {
-  const { state = {} as State } = useLocation<{
-    keyring: string;
-    isMnemonics?: boolean;
-    isWebHID?: boolean;
-    path?: string;
-    keyringId?: number | null;
-    ledgerLive?: boolean;
-    brand?: string;
-  }>();
-  const query = useSearchParams();
+  const state = (useLocation().state ?? {}) as State;
+  const [searchParams] = useSearchParams();
+  const keyringIdParam = searchParams.get('keyringId');
 
-  state.keyring = state?.keyring || (query.hd as string);
-  state.brand = state?.brand || query.brand;
-  if (query.keyringId && !state.keyringId) {
-    state.keyringId = Number(query.keyringId);
+  state.keyring =
+    state?.keyring || ((searchParams.get('hd') ?? undefined) as string);
+  state.brand = state?.brand || (searchParams.get('brand') ?? undefined);
+  if (keyringIdParam && !state.keyringId) {
+    state.keyringId = Number(keyringIdParam);
   }
 
   const [isMounted, setIsMounted] = React.useState(false);
@@ -45,9 +38,9 @@ const SelectAddress = () => {
     setIsMounted(true);
   };
   // Run once per mount: `switchKeyring` resets the import store, including the
-  // queried-account cache the address toggles read from. `query` is rebuilt on
-  // every render, so keying the effect on it wiped that cache whenever an
-  // ancestor re-rendered, and the next toggle threw on the missing account.
+  // queried-account cache the address toggles read from. Keying the effect on
+  // the query once wiped that cache whenever an ancestor re-rendered, and the
+  // next toggle threw on the missing account.
   // `keyringId` is a ref fixed at mount, so there is nothing to re-sync.
   useMount(() => {
     initMnemonics();

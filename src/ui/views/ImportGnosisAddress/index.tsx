@@ -6,7 +6,7 @@ import { KEYRING_CLASS, KEYRING_TYPE, WALLET_BRAND_CATEGORY } from 'consts';
 import { isValidAddress } from '@ethereumjs/util';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import IconBack from 'ui/assets/icon-back.svg';
 import IconGnosis from 'ui/assets/walletlogo/safe.svg';
 import { useWallet } from 'ui/utils';
@@ -15,6 +15,7 @@ import './style.css';
 import { safeJSONParse } from '@/utils';
 import { UI_TYPE } from '@/constant/ui';
 import { twMerge } from 'tailwind-merge';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 const ImportGnosisAddress: React.FC<{
   isInModal?: boolean;
@@ -22,7 +23,7 @@ const ImportGnosisAddress: React.FC<{
   onBack?(): void;
 }> = ({ isInModal, onNavigate, onBack }) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   // Set when entered from a pending ImportAddress approval; forwarded to the success screen so it can complete it.
   const { approvalId } = (useLocation().state as { approvalId?: string }) || {};
@@ -81,8 +82,8 @@ const ImportGnosisAddress: React.FC<{
           approvalId,
         });
       } else {
-        history.replace({
-          pathname: '/popup/import/success',
+        navigate('/popup/import/success', {
+          replace: true,
           state: {
             accounts,
             title: successTitle,
@@ -129,7 +130,7 @@ const ImportGnosisAddress: React.FC<{
                   onBack();
                   return;
                 }
-                history.goBack();
+                navigate(-1);
                 sessionStorage.setItem(
                   'SELECTED_WALLET_TYPE',
                   WALLET_BRAND_CATEGORY.INSTITUTIONAL
@@ -160,7 +161,7 @@ const ImportGnosisAddress: React.FC<{
                 setErrorMessage(t('page.importSafe.error.invalid'));
                 return;
               }
-              runAsync(value);
+              runAsync(value).catch(ignoreCancelledError);
             }}
           >
             <Form.Item
@@ -233,12 +234,12 @@ const ImportGnosisAddress: React.FC<{
           size="large"
           className="w-full h-[44px]"
           disabled={loading || !!errorMessage || !chainList?.length}
-          onClick={() =>
+          onClick={() => {
             handleNext(
               form.getFieldValue('address'),
               (chainList || []).map((chain) => chain.network)
-            )
-          }
+            ).catch(ignoreCancelledError);
+          }}
         >
           {t('global.next')}
         </Button>

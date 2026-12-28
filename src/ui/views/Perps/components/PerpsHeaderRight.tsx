@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ReactComponent as RcIconHistory } from '@/ui/assets/swap/history-cc.svg';
 import { RcIconJumpBoldCC } from '@/ui/assets/dashboard';
 import { ReactComponent as RcIconPending } from '@/ui/assets/perps/IconSpin.svg';
@@ -17,7 +17,7 @@ export const PerpsHeaderRight: React.FC<PerpsHeaderRightProps> = ({
   localLoadingHistory,
 }) => {
   const wallet = useWallet();
-  const history = useHistory();
+  const navigate = useNavigate();
   const loadingNumber = useMemo(
     () =>
       localLoadingHistory.filter((item) => item.status === 'pending').length,
@@ -40,7 +40,7 @@ export const PerpsHeaderRight: React.FC<PerpsHeaderRightProps> = ({
           <div
             className="flex justify-center items-center cursor-pointer rounded-full px-4 py-6 bg-rb-orange-light-1 border border-rb-orange-light-2"
             onClick={() => {
-              history.push(`/perps/history/${coin}`);
+              navigate(`/perps/history/${coin}`);
             }}
           >
             <RcIconPending className="ml-4 w-16 h-16 rounded-full mr-4 animate-spin" />
@@ -53,7 +53,7 @@ export const PerpsHeaderRight: React.FC<PerpsHeaderRightProps> = ({
           <div
             className="flex items-center gap-[16px] cursor-pointer relative hit-slop-8 text-r-neutral-title1 hover:text-r-blue-default"
             onClick={() => {
-              history.push(`/perps/history/${coin}`);
+              navigate(`/perps/history/${coin}`);
             }}
           >
             <RcIconHistory />

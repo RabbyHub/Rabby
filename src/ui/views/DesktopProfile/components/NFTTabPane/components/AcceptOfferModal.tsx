@@ -12,6 +12,7 @@ import { findChain } from '@/utils/chain';
 import { calcBestOfferPrice } from '@/utils/nft';
 import { NFTDetail, Tx } from '@rabby-wallet/rabby-api/dist/types';
 import { useRequest, useSetState } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 import { Button, Modal, ModalProps, Switch, Tooltip } from 'antd';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
@@ -21,6 +22,7 @@ import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.sv
 import { useNFTTradingConfig } from '../hooks/useNFTTradingConfig';
 import { OPENSEA_CONDUIT_ADDRESS } from '@opensea/seaport-js/lib/constants';
 import { useTranslation } from 'react-i18next';
+import { NFT_TRADE_GA } from '@/utils/preExecScope';
 
 type Props = ModalProps & {
   nftDetail?: NFTDetail;
@@ -257,6 +259,7 @@ const Content: React.FC<Props> = (props) => {
           const hash = await wallet.sendRequest<string>({
             method: 'eth_sendTransaction',
             params: [tx],
+            $ctx: { ga: NFT_TRADE_GA },
           });
           res.push(hash);
         }
@@ -286,7 +289,7 @@ const Content: React.FC<Props> = (props) => {
           showSimulateChange: true,
           disableSignBtn: false,
           onRedirectToDeposit: () => {},
-          ga: {},
+          ga: NFT_TRADE_GA,
         } as const;
         try {
           return await openUI(signerConfig);
@@ -630,7 +633,7 @@ const Content: React.FC<Props> = (props) => {
               loading={isSubmitting}
               disabled={isBuildingTx || !txs?.length}
               onClick={() => {
-                handleSubmit(txs);
+                handleSubmit(txs).catch(ignoreCancelledError);
               }}
             >
               {t('page.desktopProfile.nft.acceptModal.acceptOffer')}
