@@ -39,7 +39,12 @@ export const gasMarketV2 = async (params: GasMarketParams) => {
       nonce:
         sourceTx.nonce ??
         (await (params.recommendNonce ||
-          getRecommendNonce({ from: sourceTx.from, chainId: chain.id }))),
+          getRecommendNonce({
+            from: sourceTx.from,
+            chainId: chain.id,
+            // only fills the tx Linea estimates gas for
+            scope: null,
+          }))),
       to: sourceTx.to,
       value: sourceTx.value,
       gasPrice: sourceTx.gasPrice || '0x0',

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { UI_TYPE } from '@/constant/ui';
@@ -72,7 +72,7 @@ const AddAddressRow = ({
 const AddAddressOptions: React.FC<{
   onNavigate?(type: string, state?: Record<string, any>): void;
 }> = ({ onNavigate }) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
   const { connectRouter } = useAddAddressWalletOptions({ onNavigate });
@@ -131,7 +131,7 @@ const AddAddressOptions: React.FC<{
             if (UI_TYPE.isDesktop) {
               onNavigate?.('add-new-address');
             } else {
-              history.push('/add-address/new-address');
+              navigate('/add-address/new-address');
             }
           } else {
             try {
@@ -157,7 +157,7 @@ const AddAddressOptions: React.FC<{
           if (UI_TYPE.isDesktop) {
             onNavigate?.('import-key-or-seed', { tab: 'seedPhrase' });
           } else {
-            history.push('/add-address/import?tab=seedPhrase');
+            navigate('/add-address/import?tab=seedPhrase');
           }
         },
       },
@@ -169,7 +169,7 @@ const AddAddressOptions: React.FC<{
           if (UI_TYPE.isDesktop) {
             onNavigate?.('import-key-or-seed', { tab: 'privateKey' });
           } else {
-            history.push('/add-address/import?tab=privateKey');
+            navigate('/add-address/import?tab=privateKey');
           }
         },
       },
@@ -181,8 +181,7 @@ const AddAddressOptions: React.FC<{
           if (UI_TYPE.isDesktop) {
             onNavigate?.('hardware-wallets', { approvalId });
           } else {
-            history.push({
-              pathname: '/add-address/hardware-wallets',
+            navigate('/add-address/hardware-wallets', {
               state: { approvalId },
             });
           }
@@ -196,13 +195,13 @@ const AddAddressOptions: React.FC<{
           if (UI_TYPE.isDesktop) {
             onNavigate?.('watch-address');
           } else {
-            history.push('/import/watch-address');
+            navigate('/import/watch-address');
           }
         },
       },
     ],
     [
-      history,
+      navigate,
       onNavigate,
       t,
       createNewSeedPhrase,
@@ -236,8 +235,7 @@ const AddAddressOptions: React.FC<{
           if (UI_TYPE.isDesktop) {
             onNavigate?.('institutional-wallets', { approvalId });
           } else {
-            history.push({
-              pathname: '/add-address/institutional-wallets',
+            navigate('/add-address/institutional-wallets', {
               state: { approvalId },
             });
           }

@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import BigNumber from 'bignumber.js';
-import { useAsync } from 'react-use';
 import { GasLevel } from '@rabby-wallet/rabby-api/dist/types';
 import { useWallet } from '@/ui/utils';
 import {
@@ -9,6 +8,7 @@ import {
   HYPE_GAS_RESERVE_BUFFER,
   HYPE_GAS_FEE_IN_HYPE,
 } from '../constants';
+import { useRequest } from 'ahooks';
 
 const HYPE_DECIMALS = 18;
 
@@ -26,10 +26,15 @@ export const useHypeWithdrawGasReserve = ({
 }) => {
   const wallet = useWallet();
 
-  const { value: gasList } = useAsync(async () => {
-    if (!enabled) return [] as GasLevel[];
-    return wallet.gasMarketV2({ chainId: HYPE_USDC_TOKEN_SERVER_CHAIN });
-  }, [enabled]);
+  const { data, error } = useRequest(
+    async () => {
+      if (!enabled) return [] as GasLevel[];
+      return wallet.gasMarketV2({ chainId: HYPE_USDC_TOKEN_SERVER_CHAIN });
+    },
+    { refreshDeps: [enabled] }
+  );
+  // A failed fetch falls back to the fixed reserve below, as before.
+  const gasList = error ? undefined : data;
 
   return useMemo(() => {
     // The transfer is charged at the base gas price (no priority tip).

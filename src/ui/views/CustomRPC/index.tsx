@@ -13,7 +13,7 @@ import { PageHeader } from 'ui/component';
 import ChainIcon from 'ui/component/ChainIcon';
 import ChainSelectorModal from 'ui/component/ChainSelector/Modal';
 import EditRPCModal from './components/EditRPCModal';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { useMemoizedFn } from 'ahooks';
 import styles from './index.module.css';
 
@@ -117,7 +117,7 @@ const CustomRPC = () => {
   } | null>(null);
   const [nonce, setNonce] = useState(0);
 
-  const history = useHistory();
+  const navigate = useNavigate();
   const location = useLocation();
 
   const rpcList = useMemo(() => {
@@ -219,10 +219,10 @@ const CustomRPC = () => {
         canBack={false}
         closeable
         onClose={() => {
-          if (history.length > 1) {
-            history.goBack();
+          if (window.history.length > 1) {
+            navigate(-1);
           } else {
-            history.replace('/');
+            navigate('/', { replace: true });
           }
         }}
       >

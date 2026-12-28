@@ -7,7 +7,7 @@ import { SwapTxHistory } from './History';
 import { useTranslation } from 'react-i18next';
 import { useSwapStore } from '@/ui/state/swap';
 import { RabbyFeePopup } from './RabbyFeePopup';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { getUiType } from '@/ui/utils';
 import { RcIconJumpBoldCC } from '@/ui/assets/dashboard';
 const isTab = getUiType().isTab;
@@ -35,10 +35,10 @@ export const Header = ({
   const openHistory = useCallback(() => {
     setHistoryVisible(true);
   }, []);
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const gotoDashboard = () => {
-    history.push('/dashboard');
+    navigate('/dashboard');
   };
 
   const getSwapSupportedDEXList = useSwapStore(

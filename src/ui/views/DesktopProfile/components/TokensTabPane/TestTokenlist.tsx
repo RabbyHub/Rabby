@@ -21,11 +21,12 @@ import {
   TokenItemAmount,
 } from '@/ui/views/CommonPopup/AssetList/CustomTestnetAssetList/CustomTestnetTokenItem';
 import { TestnetTokenItemAsset } from './TokenItem';
-import { useHistory } from 'react-router-dom';
+
 import { AddCustomTokenModal } from '../AddCustomTokenModal';
 import { AddCustomNetworkModal } from '../AddCustomNetworkModal';
 import styles from './TestTokenlist.module.css';
 import { useShallow } from 'zustand/react/shallow';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 interface Props {
   className?: string;
@@ -113,7 +114,6 @@ export const CustomTestnetAssetList: React.FC<Props> = ({
       currentAccount: s.account.currentAccount,
     }))
   );
-  const history = useHistory();
   const [isFetched, setIsFetched] = React.useState<boolean>(false);
   const [isShowAddNetworkModal, setIsShowAddNetworkModal] = useState(false);
   const [isShowAddTokenModal, setIsShowAddTokenModal] = useState(false);
@@ -235,7 +235,7 @@ export const CustomTestnetAssetList: React.FC<Props> = ({
           setIsShowAddNetworkModal(false);
         }}
         onChange={() => {
-          refreshAsync();
+          refreshAsync().catch(ignoreCancelledError);
         }}
         destroyOnHidden
       />
@@ -246,7 +246,7 @@ export const CustomTestnetAssetList: React.FC<Props> = ({
         }}
         onOk={() => {
           setIsShowAddTokenModal(false);
-          refreshAsync();
+          refreshAsync().catch(ignoreCancelledError);
         }}
         destroyOnHidden
       />

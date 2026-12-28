@@ -27,4 +27,10 @@ export const SENTRY_IGNORED_SAMPLES = [
   'RPC Request failed. URL: https://sepolia.drpc.org Request body: {"method":"eth_getTransactionReceipt","params":["0xhash"]} Details: Unknown block Version: viem@2.47.6',
   'The request took too long to respond. URL: https://maculatus-rpc.x1eco.com/ Request body: {"method":"eth_getTransactionReceipt","params":["0xhash"]} Details: The request timed out. Version: viem@2.47.6',
   'Request exceeds defined limit. URL: https://1rpc.io/sepolia Request body: {"method":"eth_getTransactionReceipt","params":["0xhash"]} Details: Rate limit exceeded on Nodies public endpoints.',
+  'MessageDisconnectedError: Message channel disconnected',
+  'signal is aborted without reason',
+  'The user aborted a request.',
+  'AbortError: The operation was aborted.',
+  'UnknownError: The user denied permission to access the database.',
+  'timeout of 10000ms exceeded',
 ];

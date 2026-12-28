@@ -2,7 +2,11 @@ const fs = require('fs');
 const path = require('path');
 const readdir = require('fs-readdir-recursive');
 const archiver = require('archiver');
-const chalk = require('chalk');
+const { styleText } = require('util');
+const {
+  logBuildArtifacts,
+  logBuildEnvironment,
+} = require('../build/reproducibility');
 
 /**
  * 
@@ -73,7 +77,7 @@ async function createConsistentZip(
         zipPath: itemZipPath,
         // filePath: itemPath,
       });
-      // console.log(`\twill add ${chalk.green(itemZipPath)} \t\t ${chalk.yellow`(atime|mtime: ${gitUTC0Time})`}`);
+      // console.log(`\twill add ${styleText('green', itemZipPath)} \t\t ${styleText('yellow', `(atime|mtime: ${gitUTC0Time})`)}`);
       archive.append(fileStream, { name: itemZipPath, date: gitUTC0Time });
     }
   }
@@ -88,10 +92,16 @@ async function createConsistentZip(
 }
 
 const [, , srcDir, destZip, gitUTC0Time, isMV3] = process.argv;
+const packageVersion = require('../package.json').version;
+const buildEnvOverrides = {
+  MANIFEST_TYPE: (isMV3 ?? true) ? 'chrome-mv3' : 'chrome-mv2',
+  VERSION: packageVersion,
+};
 
 console.log(
   `[fns] will pack ${srcDir} to ${destZip} with gitUTC0Time ${gitUTC0Time}`
 );
+logBuildEnvironment(buildEnvOverrides);
 
 function get_md5(buf) {
   return require('crypto').createHash('md5').update(buf, 'utf8').digest('hex');
@@ -115,5 +125,10 @@ async function get_md5_file(filepath) {
 createConsistentZip(srcDir, destZip, gitUTC0Time, isMV3)
   .then(async (result) => {
     const md5Value = await get_md5_file(destZip);
-    console.log(`[fns] ZIP file created at ${destZip} (md5: ${chalk.yellow(md5Value)}, size: ${chalk.yellow(result.totalBytes)} bytes)`);
+    console.log(`[fns] ZIP file created at ${destZip} (md5: ${styleText('yellow', md5Value)}, size: ${styleText('yellow', String(result.totalBytes))} bytes)`);
+    logBuildArtifacts({
+      distDir: srcDir,
+      zipFile: destZip,
+      overrides: buildEnvOverrides,
+    });
   });

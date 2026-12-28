@@ -9,6 +9,7 @@ import { findChain } from '@/utils/chain';
 import type { TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import type { BridgeTxHistoryItem } from '@/background/service/transactionHistory';
 import type { BridgeRecord } from '@/background/service/bridge';
+import { SWAP_BRIDGE_TAG } from '@/constant/swapBridgeTag';
 import type { SelectedBridgeQuote } from '../hooks';
 import {
   formatBridgeSlippageRatio,
@@ -136,6 +137,7 @@ export const buildBridgeTokenSideParams = ({
       fee_rate: Number(feeRate),
       duration: quote.duration,
       slippage: slippageValue,
+      tag: SWAP_BRIDGE_TAG.Bridge,
     } as BridgeRecord,
     addHistoryData: {
       address: userAddress,

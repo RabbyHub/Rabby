@@ -13,7 +13,7 @@
  *              reloading the plain way.
  *   pro        release build: SWC minifier, Warden
  *   debug      production build that keeps DEBUG on: webpack's default
- *              minifier, Warden without forceCheck
+ *              minifier, Warden
  *   sourcemap  production build with hidden source maps, uploaded and then
  *              deleted by the Sentry plugin
  */
@@ -24,7 +24,7 @@ const webpack = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const CopyPlugin = require('copy-webpack-plugin');
 const MinimizerPlugin = require('minimizer-webpack-plugin');
-const { WardenPlugin } = require('warden-for-js');
+const { WardenPlugin } = require('@rabby-wallet/warden-for-js');
 
 const paths = require('./paths');
 const { getTarget } = require('./targets');
@@ -360,7 +360,7 @@ const swcMinimizer = () =>
 const modePluginsFor = (mode, { outputPath, appVersion }) =>
   ({
     pro: [new WardenPlugin({ dev: false })],
-    debug: [new WardenPlugin({ dev: false, forceCheck: false })],
+    debug: [new WardenPlugin({ dev: false })],
     sourcemap: [createSentryWebpackPlugin({ outputPath, release: appVersion })],
   }[mode] || []);
 
@@ -492,6 +492,10 @@ function createConfig({ target: targetName, mode } = {}) {
     stats: 'minimal',
     optimization: {
       splitChunks: splitChunksFor(target),
+      // Keep third-party JSON in separate module factories for Warden's package policies.
+      ...((mode === 'pro' || mode === 'debug') && {
+        concatenateModules: false,
+      }),
       ...(mode === 'pro' && { minimize: true, minimizer: [swcMinimizer()] }),
     },
     ...(!isDev && {

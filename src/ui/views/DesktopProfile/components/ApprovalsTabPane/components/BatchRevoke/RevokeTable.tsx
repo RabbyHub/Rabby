@@ -5,8 +5,9 @@ import { SpenderRow } from '../SpenderRow';
 import {
   AssetApprovalSpenderWithStatus,
   BatchRevokeTaskType,
+  FailedCode,
   useBatchRevokeTask,
-} from './useBatchRevokeTask';
+} from '@/ui/views/ManageBatchApprovals/hooks/useBatchRevokeTask';
 import { StatusRow } from './StatusRow';
 import { GasRow } from './GasRow';
 import { HashRow } from './HashRow';
@@ -27,8 +28,8 @@ export interface RevokeTableProps {
 }
 
 const ROW_HEIGHT = 52;
+// The body is at least 260px tall (style.css).
 const TABLE_MAX_HEIGHT = 416;
-const TABLE_MIN_HEIGHT = 260;
 
 export const RevokeTable: React.FC<RevokeTableProps> = ({
   revokeList,
@@ -38,17 +39,16 @@ export const RevokeTable: React.FC<RevokeTableProps> = ({
   onTaskStatus,
   accountType,
 }) => {
-  const task = useBatchRevokeTask();
+  const task = useBatchRevokeTask({
+    defaultPriority: 0,
+    unknownErrorCode: FailedCode.DefaultFailed,
+    pauseOnBackdrop: false,
+  });
   const { totalApprovals, revokedApprovals, init, status, pause } = task;
 
   React.useEffect(() => {
     init(dataSource, revokeList);
   }, [dataSource, revokeList, init]);
-
-  const scrollHeight = React.useMemo(() => {
-    const height = task.list.length * ROW_HEIGHT;
-    return Math.min(TABLE_MAX_HEIGHT, Math.max(TABLE_MIN_HEIGHT, height));
-  }, [task.list]);
 
   const handleWindowBlur = React.useCallback(() => {
     if (status === 'active') {
@@ -94,9 +94,8 @@ export const RevokeTable: React.FC<RevokeTableProps> = ({
 
       <VirtualTable<AssetApprovalSpenderWithStatus>
         dataSource={task.list}
-        markHoverRow={false}
-        scroll={{ y: scrollHeight }}
-        overlayClassName="batch-revoke-table mt-[20px]"
+        scrollY={TABLE_MAX_HEIGHT}
+        className="batch-revoke-table mt-[20px]"
         getRowHeight={() => ROW_HEIGHT}
         columns={[
           {

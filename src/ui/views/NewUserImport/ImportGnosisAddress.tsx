@@ -7,16 +7,17 @@ import clsx from 'clsx';
 import { isValidAddress } from '@ethereumjs/util';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
 import { GnosisChainList } from './GnosisChainList';
 import styles from './ImportGnosisAddress.module.css';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 export const NewUserImportGnosisAddress = () => {
   const { t } = useTranslation();
   const { store, setStore, clearStore } = useNewUserGuideStore();
 
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
 
   const [errorMessage, setErrorMessage] = useState('');
@@ -63,12 +64,12 @@ export const NewUserImportGnosisAddress = () => {
         chainList: chainList || [],
       },
     });
-    history.push('/new-user/import/gnosis-address/set-password');
+    navigate('/new-user/import/gnosis-address/set-password');
   });
 
   useMount(() => {
     if (store.gnosis?.address) {
-      runAsync(store.gnosis?.address);
+      runAsync(store.gnosis?.address).catch(ignoreCancelledError);
     }
   });
 
@@ -76,10 +77,10 @@ export const NewUserImportGnosisAddress = () => {
     <div className={styles.container}>
       <Card
         onBack={() => {
-          if (history.length) {
-            history.goBack();
+          if (window.history.length) {
+            navigate(-1);
           } else {
-            history.replace('/new-user/import-list');
+            navigate('/new-user/import-list', { replace: true });
           }
           clearStore();
         }}
@@ -110,7 +111,7 @@ export const NewUserImportGnosisAddress = () => {
                   );
                   return;
                 }
-                runAsync(value);
+                runAsync(value).catch(ignoreCancelledError);
               }}
             >
               <Form.Item

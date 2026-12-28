@@ -2,7 +2,7 @@ import { isSameAddress, useWallet, WalletControllerType } from '@/ui/utils';
 import { message } from 'antd';
 import PQueue from 'p-queue';
 import React from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Account } from './AccountList';
 import * as Sentry from '@sentry/browser';
 import { KEYRING_CLASS } from '@/constant';
@@ -10,6 +10,7 @@ import { useImportMnemonicsStore } from '@/ui/state/importMnemonics';
 import { useTranslation } from 'react-i18next';
 import { useMemoizedFn } from 'ahooks';
 import { getAccountInfoLoader } from './accountInfo';
+import { isExpectedDeviceImportError } from './importErrors';
 
 export const sleep = (ms: number) =>
   new Promise((resolve) => setTimeout(resolve, ms));
@@ -141,7 +142,7 @@ const useSelectedAccounts = () => {
 const useTaskQueue = ({ keyring }) => {
   const queueRef = React.useRef(new PQueue({ concurrency: 1 }));
   const disposedRef = React.useRef(false);
-  const history = useHistory();
+  const navigate = useNavigate();
   const { t } = useTranslation();
 
   const createTask = React.useCallback(async (task: () => Promise<any>) => {
@@ -155,7 +156,9 @@ const useTaskQueue = ({ keyring }) => {
         return;
       }
       console.error(e);
-      Sentry.captureException(e);
+      if (!isExpectedDeviceImportError(e)) {
+        Sentry.captureException(e);
+      }
       // A seed phrase has no device to reconnect, so the hardware wording
       // misleads; surface the real reason (e.g. an expired import session).
       const content =
@@ -168,7 +171,7 @@ const useTaskQueue = ({ keyring }) => {
         key: 'ledger-error',
       });
       if (keyring !== KEYRING_CLASS.HARDWARE.GRIDPLUS) {
-        history.goBack();
+        navigate(-1);
       }
     };
     queueRef.current.on('error', handleError);

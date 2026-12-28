@@ -1,18 +1,10 @@
 import { act, createElement } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { Modal } from 'antd';
-import ReactMarkdown from 'react-markdown';
 import { FirstNoticeDialog } from '@/ui/views/Dashboard/components/FirstNoticeDialog';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key.split('.').pop() }),
-}));
-
-jest.mock('react-markdown', () => ({
-  __esModule: true,
-  default: jest.fn(({ className, children }) =>
-    require('react').createElement('div', { className }, children)
-  ),
 }));
 
 jest.mock('antd', () => ({
@@ -59,7 +51,8 @@ describe('first notice dialog', () => {
     (globalThis as any).IS_REACT_ACT_ENVIRONMENT = previousActEnvironment;
   });
 
-  const updateContent = '- **New feature**\n- ~~Old behavior~~';
+  const updateContent =
+    '## Feature:\n- Supports removing scam tokens\n- Improved bridge progress display\n\nThanks for using Rabby';
   const render = (visible = true) =>
     act(() => {
       root.render(
@@ -72,7 +65,7 @@ describe('first notice dialog', () => {
       );
     });
 
-  it('shows the installed version and passes the original changelog to Markdown', () => {
+  it('shows the installed version and the release notes', () => {
     render();
     expect(container.querySelector('.first-notice-title')?.textContent).toBe(
       'title'
@@ -80,11 +73,20 @@ describe('first notice dialog', () => {
     expect(container.querySelector('.first-notice-version')?.textContent).toBe(
       'V 0.94.7'
     );
+    const notes = container.querySelector('.first-notice-notes');
+    expect(notes?.querySelector('h2')?.textContent).toBe('Feature:');
     expect(
-      ((ReactMarkdown as unknown) as jest.Mock).mock.calls[0][0]
-    ).toMatchObject({
-      children: updateContent,
-    });
+      Array.from(
+        notes?.querySelectorAll('ul > li') ?? [],
+        (li) => li.textContent
+      )
+    ).toEqual([
+      'Supports removing scam tokens',
+      'Improved bridge progress display',
+    ]);
+    expect(notes?.querySelector('p')?.textContent).toBe(
+      'Thanks for using Rabby'
+    );
     expect(((Modal as unknown) as jest.Mock).mock.calls[0][0]).toMatchObject({
       width: 360,
       centered: true,

@@ -172,6 +172,37 @@ describe('GnosisKeyring Safe message retry', () => {
   });
 });
 
+describe('GnosisKeyring Safe service error messages', () => {
+  it.each([
+    // Safe Queue Service
+    [{ detail: 'Nonce too low' }, 'Nonce too low'],
+    [
+      {
+        detail: [
+          { loc: ['body', 'signatures'], msg: 'Too short', type: 'too_short' },
+          { loc: ['body', 'nonce'], msg: 'Not an integer', type: 'int_type' },
+        ],
+      },
+      'Too short; Not an integer',
+    ],
+    // Safe Transaction Service
+    [{ nonce: ['Nonce too low'] }, 'Nonce too low'],
+    [{}, 'Post transaction to Gnosis Server failed'],
+    [{ detail: [{}] }, 'Post transaction to Gnosis Server failed'],
+  ])(
+    'shows the reason from %j when creating the transaction fails',
+    async (data, message) => {
+      const { keyring, safe } = createTransactionKeyring();
+      safe.postTransaction.mockRejectedValueOnce({
+        response: { status: 422, data },
+      });
+
+      await keyring.addSignature(OWNER_A, SIG_A);
+      await expect(keyring.postTransaction()).rejects.toThrow(message);
+    }
+  );
+});
+
 describe('GnosisKeyring Safe transaction retry', () => {
   it('drops collected signatures when creating the transaction fails, so the retry creates it again', async () => {
     const { keyring, safe } = createTransactionKeyring();

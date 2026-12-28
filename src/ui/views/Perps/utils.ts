@@ -35,6 +35,26 @@ export const checkSelfSignBuilderFee = async () => {
   }
 };
 
+// Hyperliquid rejects approveAgent / approveBuilderFee with
+// "Must deposit before performing actions" for accounts that have never
+// deposited (userRole === 'missing'). Skip RPCs when perp or spot balance > 0.
+export const checkNeedDepositBeforeApprove = async (
+  address: string,
+  accountValue?: string | number,
+  spotAccountValue?: string | number
+): Promise<boolean> => {
+  if ((Number(accountValue) || 0) > 0 || (Number(spotAccountValue) || 0) > 0) {
+    return false;
+  }
+  const sdk = getPerpsSDK();
+  const info = await sdk.info.getClearingHouseState(address);
+  if ((Number(info?.marginSummary.accountValue) || 0) > 0) {
+    return false;
+  }
+  const { role } = await sdk.info.getUserRole(address);
+  return role === 'missing';
+};
+
 /**
  * Wait until both the user clearinghouseState and the global asset ticker
  * have arrived via WS for the current account. Resolves immediately if both

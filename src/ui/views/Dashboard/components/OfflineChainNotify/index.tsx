@@ -6,7 +6,6 @@ import dayjs from 'dayjs';
 import React from 'react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAsync } from 'react-use';
 import { ReactComponent as RcIconInfoCC } from '@/ui/assets/dashboard/info-cc.svg';
 import { ReactComponent as RcIconCloseCC } from '@/ui/assets/component/close-cc.svg';
 import { Tooltip } from 'antd';
@@ -18,9 +17,8 @@ import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 const useOfflineChains = () => {
   const wallet = useWallet();
 
-  const { value: closedTipsChains } = useAsync(
-    () => wallet.getCloseTipsChains(),
-    []
+  const { data: closedTipsChains } = useRequest(() =>
+    wallet.getCloseTipsChains()
   );
 
   const account = useCurrentAccount();
@@ -49,7 +47,9 @@ const useOfflineChains = () => {
     (s) => s.account.balanceAboutCacheMap.balanceMap
   );
 
-  const { value } = useAsync(() => wallet.openapi.getOfflineChainList(), []);
+  const { data: value } = useRequest(() =>
+    wallet.openapi.getOfflineChainList()
+  );
 
   const accountsValues = useMemo(() => {
     const notWatchAccountList = accountsList

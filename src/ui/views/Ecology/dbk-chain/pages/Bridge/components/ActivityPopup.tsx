@@ -18,6 +18,7 @@ import { DbkButton } from '../../../components/DbkButton';
 import ImgEmpty from 'ui/assets/swap/empty.svg';
 import { useTranslation } from 'react-i18next';
 import { useRequest } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 const ActivityBridgeStatus = ({
   item,
@@ -184,7 +185,9 @@ const ActivityBridgeStatus = ({
             className="h-[28px]"
             size="small"
             loading={isSubmittingProve}
-            onClick={runProve}
+            onClick={() => {
+              runProve().catch(ignoreCancelledError);
+            }}
           >
             {t('page.ecology.dbk.bridge.ActivityPopup.proveBtn')}
           </DbkButton>
@@ -286,7 +289,9 @@ const ActivityBridgeStatus = ({
             className="h-[28px]"
             size="small"
             loading={isSubmittingClaim}
-            onClick={runClaim}
+            onClick={() => {
+              runClaim().catch(ignoreCancelledError);
+            }}
           >
             {t('page.ecology.dbk.bridge.ActivityPopup.claimBtn')}
           </DbkButton>

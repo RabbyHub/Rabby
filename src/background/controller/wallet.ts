@@ -151,7 +151,6 @@ import {
 } from '@/utils/chain';
 import { cached } from '../utils/cache';
 import { createSafeService } from '../utils/safe';
-import { OpenApiService } from '@rabby-wallet/rabby-api';
 import { autoLockService } from '../service/autoLock';
 import { t } from 'i18next';
 import { broadcastChainChanged, getWeb3Provider, web3AbiCoder } from './utils';
@@ -171,6 +170,7 @@ import { BALANCE_LOADING_CONFS } from '@/constant/timeout';
 import { IExtractFromPromise } from '@/ui/utils/type';
 import { Wallet, thirdparty } from '@ethereumjs/wallet';
 import { BridgeRecord } from '../service/bridge';
+import type { SwapQuoteInfo } from '../service/swap';
 import { TokenSpenderPair } from '@/types/permit2';
 import {
   summarizeRevoke,
@@ -223,7 +223,6 @@ import {
   verifyAcceptOfferTx,
 } from '@/utils/nftVerify';
 import { buildCreateListingTypedData } from '@/utils/nft';
-import { http } from '../utils/http';
 import { getPerpsSDK } from '@/ui/views/Perps/sdkManager';
 import { GNOSIS_SUPPORT_CHAINS } from '@rabby-wallet/gnosis-sdk/dist/api';
 import { syncDbService } from '@/db/services/syncDbService';
@@ -811,10 +810,7 @@ export class WalletController extends BaseController {
       shouldTwoStepApprove: boolean;
       swapPreferMEVGuarded: boolean;
 
-      postSwapParams?: Omit<
-        Parameters<OpenApiService['postSwap']>[0],
-        'tx_id' | 'tx'
-      >;
+      postSwapParams?: SwapQuoteInfo;
       addHistoryData: Omit<SwapTxHistoryItem, 'hash'>;
     },
     $ctx?: any
@@ -1096,10 +1092,7 @@ export class WalletController extends BaseController {
       shouldTwoStepApprove: boolean;
       swapPreferMEVGuarded: boolean;
 
-      postSwapParams?: Omit<
-        Parameters<OpenApiService['postSwap']>[0],
-        'tx_id' | 'tx'
-      >;
+      postSwapParams?: SwapQuoteInfo;
       addHistoryData: Omit<SwapTxHistoryItem, 'hash'>;
     },
     $ctx?: any
@@ -5368,9 +5361,6 @@ export class WalletController extends BaseController {
       preferenceService.getIsFirstOpen()
     );
   };
-  getIsNewUser = () => {
-    return preferenceService.getIsNewUser();
-  };
   updateIsFirstOpen = () => {
     return preferenceService.updateIsFirstOpen();
   };
@@ -5518,9 +5508,12 @@ export class WalletController extends BaseController {
           })?.id;
           if (!chainId) throw new Error(t('background.error.invalidChainId'));
 
+          // The authorization nonce is bound to this tx's nonce, so it
+          // queues behind every local tx of the account.
           const _nonce = await this.getRecommendNonce({
             from: account.address,
             chainId,
+            scope: 'all',
           });
 
           const nonce = fromHex(_nonce as `0x${string}`, 'number') + 1;
@@ -5585,9 +5578,12 @@ export class WalletController extends BaseController {
           })?.id;
           if (!chainId) throw new Error(t('background.error.invalidChainId'));
 
+          // The authorization nonce is bound to this tx's nonce, so it
+          // queues behind every local tx of the account.
           const _nonce = await this.getRecommendNonce({
             from: account.address,
             chainId,
+            scope: 'all',
           });
 
           const nonce = fromHex(_nonce as `0x${string}`, 'number') + 1;
@@ -7204,18 +7200,6 @@ export class WalletController extends BaseController {
 
   resetPerpsStore = perpsService.resetStore;
 
-  fetchRemoteConfig = async (): Promise<{
-    switches?: {
-      isPerpsInviteDisabled?: boolean;
-      rabbySyncTour20260403?: boolean;
-    };
-  }> => {
-    const url = appIsProd
-      ? 'https://download.rabby.io/downloads/wallet-config/rabby-extension.json'
-      : 'https://download.rabby.io/downloads/wallet-config-reg/rabby-extension.json';
-
-    return http.get(url).then((res) => res.data);
-  };
   updateDashboardPanelOrder = preferenceService.updateDashboardPanelOrder;
 }
 

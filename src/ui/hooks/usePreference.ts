@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { useRabbyDispatch, useRabbySelector } from '../store';
 import { DARK_MODE_TYPE } from '@/constant';
 import { getUiType } from '../utils';
@@ -51,19 +51,19 @@ function isFinalDarkMode(themeMode: DARK_MODE_TYPE, isDarkOnSystem: boolean) {
     return true;
   }
 
-  const userSelectedDark = themeMode === DARK_MODE_TYPE.dark;
-  const useSystemAndOnDark =
-    themeMode === DARK_MODE_TYPE.system && isDarkOnSystem;
+  const isDark =
+    themeMode === DARK_MODE_TYPE.dark ||
+    (themeMode === DARK_MODE_TYPE.system && isDarkOnSystem);
 
   if (process.env.DEBUG) {
-    return userSelectedDark || useSystemAndOnDark;
+    return isDark;
   }
 
   if (uiTypes.isTab) {
     const hashValue = window.location.hash?.split('?')?.[0];
 
     return (
-      userSelectedDark &&
+      isDark &&
       [
         '#/import/select-address',
 
@@ -82,7 +82,7 @@ function isFinalDarkMode(themeMode: DARK_MODE_TYPE, isDarkOnSystem: boolean) {
     );
   }
 
-  return userSelectedDark;
+  return isDark;
 }
 
 export function useThemeModeOnMain() {

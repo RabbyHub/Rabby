@@ -1,0 +1,540 @@
+.sendToken,
+.transferNft {
+  min-height: 100vh;
+  background-color: var(--r-neutral-bg-2, #f5f6fa);
+  padding-left: 20px;
+  padding-right: 20px;
+  padding: 0 20px 20px 20px;
+  position: relative;
+}
+
+.sendToken :global(.chain-tag-selector),
+.transferNft :global(.chain-tag-selector) {
+  margin-bottom: -10px;
+}
+
+.sendToken :global(.section),
+.transferNft :global(.section) {
+  margin-bottom: 20px;
+}
+
+.sendToken :global(.section) :global(.section-title),
+.transferNft :global(.section) :global(.section-title) {
+  display: flex;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--r-neutral-title-1);
+  margin-bottom: 12px;
+}
+
+.sendToken :global(.section) :global(.section-title) :global(.token-balance),
+.transferNft :global(.section) :global(.section-title) :global(.token-balance) {
+  display: flex;
+  align-items: center;
+}
+
+.sendToken :global(.section) :global(.token-amount-input),
+.transferNft :global(.section) :global(.token-amount-input) {
+  margin-bottom: 0;
+  padding: 20px;
+  height: 106px;
+  gap: 12px;
+}
+
+.sendToken
+  :global(.section)
+  :global(.token-amount-input)
+  :global(.token-amount-input__main-row),
+.transferNft
+  :global(.section)
+  :global(.token-amount-input)
+  :global(.token-amount-input__main-row) {
+  gap: 12px;
+}
+
+.sendToken
+  :global(.section)
+  :global(.token-amount-input)
+  :global(.token-amount-input__bottom-row),
+.transferNft
+  :global(.section)
+  :global(.token-amount-input)
+  :global(.token-amount-input__bottom-row) {
+  height: 18px;
+  min-height: 18px;
+}
+
+.sendToken :global(.section) :global(.token-amount-input) :global(.left),
+.transferNft :global(.section) :global(.token-amount-input) :global(.left) {
+  min-width: 96px;
+  width: fit-content;
+  max-width: 136px;
+  height: 34px;
+  padding: 4px;
+  border-radius: 100px;
+  border-left: none;
+  background: var(--r-neutral-card-2, #f2f4f7);
+  overflow: hidden;
+}
+
+.sendToken :global(.section) :global(.token-amount-input) :global(.left):hover,
+.transferNft
+  :global(.section)
+  :global(.token-amount-input)
+  :global(.left):hover {
+  background: var(--r-blue-light2, #eef1ff);
+}
+
+.sendToken
+  :global(.section)
+  :global(.token-amount-input)
+  :global(.left)
+  :global(.token-input__symbol),
+.transferNft
+  :global(.section)
+  :global(.token-amount-input)
+  :global(.left)
+  :global(.token-input__symbol) {
+  max-width: 50px;
+  margin-left: 6px;
+  color: var(--r-neutral-title1, #192945);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.sendToken
+  :global(.section)
+  :global(.token-amount-input)
+  :global(.left)
+  > :global(.text-r-neutral-foot),
+.transferNft
+  :global(.section)
+  :global(.token-amount-input)
+  :global(.left)
+  > :global(.text-r-neutral-foot) {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sendToken
+  :global(.section)
+  :global(.token-amount-input)
+  :global(.right)
+  :global(.token-amount-input__input),
+.transferNft
+  :global(.section)
+  :global(.token-amount-input)
+  :global(.right)
+  :global(.token-amount-input__input) {
+  font-weight: 700;
+  font-size: 28px;
+}
+
+.sendToken :global(.section) :global(.token-price),
+.transferNft :global(.section) :global(.token-price) {
+  padding: 8px 0;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 14px;
+  text-align: right;
+  color: var(--r-neutral-title-1, #192945);
+}
+
+.sendToken :global(.account-card),
+.transferNft :global(.account-card) {
+  height: 36px;
+  padding: 0;
+  background: var(--r-blue-light-1, #eef1ff);
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+
+.sendToken :global(.account-card) :global(.title),
+.transferNft :global(.account-card) :global(.title) {
+  display: none;
+}
+
+.sendToken :global(.account-card) :global(.icon-account),
+.transferNft :global(.account-card) :global(.icon-account) {
+  width: 20px;
+  height: 20px;
+}
+
+.sendToken :global(.account-card) :global(.icon-account) path,
+.transferNft :global(.account-card) :global(.icon-account) path {
+  fill: var(--r-blue-default, #7084ff);
+}
+
+.sendToken :global(.account-card) :global(.account-detail),
+.transferNft :global(.account-card) :global(.account-detail) {
+  height: 36px;
+  width: 100%;
+  padding: 10px 12px;
+  background-color: var(--r-blue-light-1, #eef1ff);
+}
+
+.sendToken :global(.account-card) :global(.account-detail) :global(.send-text),
+.transferNft
+  :global(.account-card)
+  :global(.account-detail)
+  :global(.send-text) {
+  color: var(--r-blue-default, #7084ff);
+}
+
+.sendToken :global(.account-card) :global(.account-detail) :global(.amount),
+.transferNft :global(.account-card) :global(.account-detail) :global(.amount) {
+  color: var(--r-blue-default, #7084ff) !important;
+  font-size: 13px;
+  line-height: 15px;
+  font-weight: 500;
+}
+
+.sendToken :global(.rabby-input-input),
+.transferNft :global(.rabby-input-input) {
+  border: 1px solid var(--r-neutral-line, #d3d8e0);
+  background: transparent;
+  border-radius: 4px;
+  padding: 10px 12px;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 15px;
+  color: var(--r-neutral-title-1, #192945);
+}
+
+.sendToken :global(.rabby-input-input)::placeholder,
+.transferNft :global(.rabby-input-input)::placeholder {
+  color: var(--r-neutral-foot);
+  font-weight: 400;
+}
+
+.sendToken :global(.ant-form-item),
+.transferNft :global(.ant-form-item) {
+  margin: 0;
+}
+
+.sendToken
+  :global(.ant-form-item):global(.ant-form-item-has-error)
+  :global(.rabby-input-input),
+.transferNft
+  :global(.ant-form-item):global(.ant-form-item-has-error)
+  :global(.rabby-input-input) {
+  border-color: #f24822 !important;
+}
+
+.sendToken
+  :global(.ant-form-item):global(.ant-form-item-has-error)
+  :global(.rabby-input-input):hover,
+.transferNft
+  :global(.ant-form-item):global(.ant-form-item-has-error)
+  :global(.rabby-input-input):hover {
+  border: 1px solid #f24822;
+}
+
+.sendToken :global(.ant-form-item-has-error) :global(.rabby-input-input):hover,
+.transferNft
+  :global(.ant-form-item-has-error)
+  :global(.rabby-input-input):hover {
+  background: var(--r-neutral-card-1, #fff);
+}
+
+.sendToken :global(.rabby-form-help),
+.sendToken :global(.rabby-form-extra),
+.transferNft :global(.rabby-form-help),
+.transferNft :global(.rabby-form-extra) {
+  min-height: auto;
+}
+
+.sendToken :global(.section-title__to),
+.transferNft :global(.section-title__to) {
+  line-height: 20px;
+}
+
+.sendToken :global(.contact-info),
+.transferNft :global(.contact-info) {
+  display: flex;
+  align-items: center;
+  padding: 3px 6px;
+  border: 0.5px solid rgba(134, 151, 255, 0.5);
+  border-radius: 2px;
+  color: var(--r-blue-default, #7084ff);
+  font-size: 12px;
+  line-height: 14px;
+  cursor: pointer;
+  background-color: transparent;
+  transition: background-color 0.3s;
+}
+
+.sendToken :global(.contact-info) :global(.icon),
+.transferNft :global(.contact-info) :global(.icon) {
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+}
+
+.sendToken :global(.contact-info):hover,
+.transferNft :global(.contact-info):hover {
+  background-color: var(--r-blue-light-1, #eef1ff);
+}
+
+.sendToken :global(.contact-info):global(.disabled),
+.transferNft :global(.contact-info):global(.disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sendToken :global(.contact-info):global(.disabled):hover,
+.transferNft :global(.contact-info):global(.disabled):hover {
+  background-color: transparent;
+}
+
+.sendToken :global(.icon-contact),
+.transferNft :global(.icon-contact) {
+  width: 20px;
+  height: 20px;
+  margin-left: 12px;
+  cursor: pointer;
+}
+
+.sendToken :global(.token-input),
+.transferNft :global(.token-input) {
+  padding: 14px 12px;
+  background: var(--r-neutral-bg-2);
+  border-radius: 4px;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 18px;
+  color: #161819;
+  display: flex;
+  margin-bottom: 6px;
+  width: fit-content;
+}
+
+.sendToken :global(.token-input) :global(.left),
+.transferNft :global(.token-input) :global(.left) {
+  display: flex;
+  align-items: center;
+  position: relative;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.sendToken :global(.token-input) :global(.left) :global(.token-input__symbol),
+.transferNft
+  :global(.token-input)
+  :global(.left)
+  :global(.token-input__symbol) {
+  max-width: 50px;
+  margin-left: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sendToken :global(.token-input) :global(.left) :global(.icon-arrow-down),
+.transferNft :global(.token-input) :global(.left) :global(.icon-arrow-down) {
+  width: 12px;
+  height: 12px;
+}
+
+.sendToken :global(.token-input) :global(.left)::after,
+.transferNft :global(.token-input) :global(.left)::after {
+  content: '';
+  background-color: var(--r-neutral-line);
+  width: 0.5px;
+  height: 32px;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  margin-top: -16px;
+}
+
+.sendToken :global(.token-input) :global(.right),
+.transferNft :global(.token-input) :global(.right) {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.sendToken :global(.token-input) :global(.right) :global(.rabby-input-input),
+.transferNft :global(.token-input) :global(.right) :global(.rabby-input-input) {
+  padding: 0;
+  text-align: right;
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 23px;
+  border-radius: 0;
+}
+
+.sendToken :global(.token-info),
+.transferNft :global(.token-info) {
+  margin-top: 15px;
+  background: var(--r-neutral-card-2, rgba(255, 255, 255, 0.06));
+  border-radius: 4px;
+  padding: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.sendToken :global(.token-info) :global(.section-field),
+.transferNft :global(.token-info) :global(.section-field) {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  line-height: 14px;
+  color: var(--r-neutral-foot, #6a7587);
+  margin-bottom: 8px;
+}
+
+.sendToken :global(.token-info) :global(.section-field) :global(.icon-copy),
+.transferNft :global(.token-info) :global(.section-field) :global(.icon-copy) {
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+  cursor: pointer;
+}
+
+.sendToken :global(.token-info) :global(.section-field):nth-last-child(1),
+.transferNft :global(.token-info) :global(.section-field):nth-last-child(1) {
+  margin-bottom: 0;
+}
+
+.sendToken :global(.token-info)::after,
+.transferNft :global(.token-info)::after {
+  content: ' ';
+  display: block;
+  position: absolute;
+  left: 16px;
+  top: -16px;
+  border: 6px solid transparent;
+  border-bottom: 10px solid var(--r-neutral-card-2, rgba(255, 255, 255, 0.06));
+  z-index: 0;
+}
+
+.sendToken :global(.whitelist-alert),
+.transferNft :global(.whitelist-alert) {
+  display: flex;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--r-red-dark, #ae2a19);
+  margin-top: 16px;
+  margin-bottom: 16px;
+  justify-content: center;
+}
+
+.sendToken :global(.whitelist-alert) :global(.icon-check),
+.transferNft :global(.whitelist-alert) :global(.icon-check) {
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+}
+
+.sendToken :global(.whitelist-alert__content),
+.transferNft :global(.whitelist-alert__content) {
+  max-width: 312px;
+  margin-bottom: 0;
+}
+
+.sendToken :global(.whitelist-alert):global(.granted),
+.transferNft :global(.whitelist-alert):global(.granted) {
+  color: var(--r-neutral-foot, #babec5);
+}
+
+.sendToken :global(.token-validation),
+.transferNft :global(.token-validation) {
+  font-size: 12px;
+  line-height: 14px;
+  color: #ffb020;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.sendToken :global(.token-validation) :global(.icon),
+.transferNft :global(.token-validation) :global(.icon) {
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+}
+
+.sendToken :global(.token-validation) :global(.icon):global(.icon-loading),
+.transferNft :global(.token-validation) :global(.icon):global(.icon-loading) {
+  animation: global(spining) 1.5s infinite linear;
+}
+
+.sendToken :global(.token-validation) :global(.icon):global(.icon-loading) path,
+.transferNft
+  :global(.token-validation)
+  :global(.icon):global(.icon-loading)
+  path {
+  fill: #ffb020;
+}
+
+.sendToken :global(.token-validation) :global(.icon):global(.icon-alert) path,
+.transferNft
+  :global(.token-validation)
+  :global(.icon):global(.icon-alert)
+  path {
+  stroke: #ec5151;
+}
+
+.sendToken
+  :global(.token-validation)
+  :global(.icon):global(.icon-alert)
+  path:nth-child(1),
+.transferNft
+  :global(.token-validation)
+  :global(.icon):global(.icon-alert)
+  path:nth-child(1) {
+  stroke: transparent;
+}
+
+.sendToken :global(.token-validation):global(.faild),
+.transferNft :global(.token-validation):global(.faild) {
+  color: #ec5151;
+}
+
+.sendToken :global(.balance-error),
+.transferNft :global(.balance-error) {
+  font-size: 12px;
+  line-height: 14px;
+  color: #f24822;
+  text-align: right;
+}
+
+.sendToken {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+
+.sendToken :global(.send-token-form) {
+  margin-left: -20px;
+  margin-right: -20px;
+  padding: 0 20px;
+  position: relative;
+  overflow: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.sendToken :global(.footer) {
+  padding: 16px 0;
+  margin-left: -20px;
+  margin-right: -20px;
+  background: var(--r-neutral-bg2, #f2f4f7);
+  border-top: 0.5px solid var(--r-neutral-line, #d3d8e0);
+}
+
+.sendToken :global(.footer) :global(.whitelist-alert) {
+  margin-top: 0;
+  margin-bottom: 16px;
+}

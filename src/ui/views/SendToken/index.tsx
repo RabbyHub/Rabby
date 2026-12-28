@@ -1,17 +1,22 @@
+import {
+  isEthereumNetwork,
+  estimateMaxTransfer,
+  transferKey,
+} from '@/utils/transferGas';
 /* eslint "react-hooks/exhaustive-deps": ["error"] */
 /* eslint-enable react-hooks/exhaustive-deps */
 import React, {
   useState,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
 } from 'react';
 import clsx from 'clsx';
 import BigNumber from 'bignumber.js';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
-import { useAsyncFn } from 'react-use';
+import { useNavigate, useLocation } from 'react-router';
 import { usePreviousRender } from '@/ui/hooks/usePreviousRender';
 import { Form, message, Modal } from 'antd';
 import abiCoderInst, { AbiCoder } from 'web3-eth-abi';
@@ -48,7 +53,7 @@ import {
 } from 'background/service/openapi';
 import { PageHeader } from 'ui/component';
 
-import './style.css';
+import sendPageStyles from '@/ui/component/SendLike/sendPage.module.css';
 import { filterRbiSource, useRbiSource } from '@/ui/utils/ga-event';
 import { findChain, findChainByEnum, findChainByID } from '@/utils/chain';
 import { Chain } from '@/types/chain';
@@ -72,6 +77,10 @@ import { useInitCheck } from './useInitCheck';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
 import {
+  ignoreCancelledError,
+  isCancelledError,
+} from '@/ui/utils/cancelledRequest';
+import {
   DirectSubmitProvider,
   supportedDirectSign,
 } from '@/ui/hooks/useMiniApprovalDirectSign';
@@ -82,17 +91,12 @@ import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
 import { TDisableCheckChainFn } from '@/ui/component/ChainSelector/components/SelectChainItem';
 import { AddressInfoTo } from '@/ui/component/SendLike/AddressInfoTo';
 import BottomArea from './components/BottomArea';
-import {
-  RiskType,
-  sortRisksDesc,
-  useAddressRisks,
-} from '@/ui/hooks/useAddressRisk';
+import { useSendTokenRisks } from './useSendTokenRisks';
 import {
   isGasAccountDepositFlowActive,
   useGasAccountDepositFlowActive,
 } from '@/ui/views/GasAccount/hooks/runtime';
 // import { SendSlider } from '@/ui/component/SendLike/Slider';
-import { appIsDebugPkg } from '@/utils/env';
 import useSyncStaleValue from '@/ui/hooks/useDebounceValue';
 import { useToAddressPositiveTips } from '@/ui/component/SendLike/hooks/useRecentSend';
 import { getCexIds } from '@/ui/utils/portfolio/tokenUtils';
@@ -309,9 +313,14 @@ function normalizeSearchString(search = '') {
 const SendToken = () => {
   const { useForm } = Form;
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
   const rbisource = useRbiSource();
-  const { search } = useLocation();
+  const { search } = location;
+  const currentSearchRef = useRef(location.search);
+  useLayoutEffect(() => {
+    currentSearchRef.current = location.search;
+  }, [location.search]);
   const wallet = useWallet();
 
   // UI States
@@ -414,7 +423,7 @@ const SendToken = () => {
           wallet.setPageStateCache({
             path: '/send-token',
             search: normalizeSearchString(
-              options?.search ?? history.location.search
+              options?.search ?? currentSearchRef.current
             ),
             params: {},
             states: {
@@ -429,7 +438,7 @@ const SendToken = () => {
       persistPageStateCacheQueueRef.current = nextTask.catch(() => undefined);
       return nextTask;
     },
-    [wallet, history, form, currentToken]
+    [wallet, form, currentToken]
   );
 
   const [{ showGasReserved, clickedMax, isEstimatingGas }, setSendMaxInfo] =
@@ -447,6 +456,7 @@ const SendToken = () => {
     }));
   }, []);
   const cancelClickedMax = useCallback(() => {
+    reservedTransfer.current = undefined;
     setSendMaxInfo((prev) => ({ ...prev, clickedMax: false }));
   }, []);
 
@@ -527,11 +537,16 @@ const SendToken = () => {
   const [selectedGasLevel, setSelectedGasLevel] = useState<GasLevel | null>(
     null
   );
+  const reservedTransfer = useRef<{
+    key: string;
+    gas: string;
+    gasPrice: number;
+  }>(undefined);
   const [chainTokenGasFees, setChainTokenGasFees] = useState<{
     gasLimit: number;
     maybeL1Fee: BigNumber | null;
   }>({
-    gasLimit: MINIMUM_GAS_LIMIT,
+    gasLimit: 0,
     maybeL1Fee: null,
   });
 
@@ -545,7 +560,7 @@ const SendToken = () => {
       ...values,
       to: toAddress,
     });
-  }, [toAddress, history, search, form]);
+  }, [toAddress, search, form]);
 
   const {
     targetAccount,
@@ -688,94 +703,26 @@ const SendToken = () => {
     [addressDesc, t]
   );
 
-  const [agreeRequiredChecks, setAgreeRequiredChecks] = useState({
-    forToAddress: false,
-    forToken: false,
-  });
-  const { loading: loadingRisks, risks } = useAddressRisks({
-    toAddress: toAddress || '',
-    fromAddress: currentAccount?.address,
-    forbiddenCheck: useMemo(() => {
-      return {
-        user_addr: currentAccount?.address || '',
-        to_addr: toAddress || '',
-        chain_id: chainItem?.serverId,
-        id: currentToken?.id || '',
-      };
-    }, [
-      currentAccount?.address,
-      toAddress,
-      chainItem?.serverId,
-      currentToken?.id,
-    ]),
-    onLoadFinished: useCallback(() => {
-      setAgreeRequiredChecks((prev) => ({ ...prev, forToAddress: false }));
-    }, []),
-    scene: 'send-token',
-  });
-
   const toAddressPositiveTips = useToAddressPositiveTips({
     toAddress,
     isMyImported,
   });
-
-  const { mostImportantRisks, hasRiskForToAddress, hasRiskForToken } =
-    React.useMemo(() => {
-      const ret = {
-        risksForToAddress: [] as { value: string }[],
-        risksForToken: [] as { value: string }[],
-        mostImportantRisks: [] as { value: string }[],
-      };
-      if (risks.length) {
-        const sorted = (
-          !toAddressPositiveTips.hasPositiveTips
-            ? [...risks]
-            : [...risks].filter((item) => item.type !== RiskType.NEVER_SEND)
-        ).sort(sortRisksDesc);
-
-        ret.risksForToAddress = sorted
-          .slice(0, 1)
-          .map((item) => ({ value: item.value }));
-      }
-
-      if (!ret.risksForToAddress.length) {
-        const disableCheck = currentToken
-          ? disableItemCheck(currentToken)
-          : null;
-
-        if (disableCheck?.disable) {
-          ret.risksForToken.push({ value: disableCheck.shortReason });
-        }
-      }
-
-      if (appIsDebugPkg) {
-        if (ret.risksForToAddress.length && ret.risksForToken.length) {
-          throw new Error(
-            'Address risk and Token risk should not appear at the same time'
-          );
-        }
-      }
-
-      ret.mostImportantRisks = [
-        ...ret.risksForToAddress,
-        ...ret.risksForToken,
-      ].slice(0, 1);
-
-      return {
-        mostImportantRisks: ret.mostImportantRisks,
-        hasRiskForToAddress: !!ret.risksForToAddress.length,
-        hasRiskForToken: !!ret.risksForToken.length,
-      };
-    }, [
-      toAddressPositiveTips.hasPositiveTips,
-      currentToken,
-      risks,
-      disableItemCheck,
-    ]);
-
-  const agreeRequiredChecked =
-    (hasRiskForToAddress && agreeRequiredChecks.forToAddress) ||
-    (hasRiskForToken && agreeRequiredChecks.forToken);
+  const tokenCheck = currentToken && disableItemCheck(currentToken);
+  const {
+    mostImportantRisks,
+    checked: agreeRequiredChecked,
+    setChecked: setRiskChecked,
+    canSubmit: risksConfirmed,
+    spoofingCheckFailed,
+  } = useSendTokenRisks({
+    fromAddress: currentAccountAddress,
+    accountType: currentAccount?.type,
+    toAddress,
+    chainId: chainItem?.serverId,
+    tokenId: currentToken?.id,
+    hasPositiveTips: toAddressPositiveTips.hasPositiveTips,
+    tokenRisk: tokenCheck?.disable ? tokenCheck.shortReason : undefined,
+  });
 
   const currentTokenChainId = useMemo(
     () =>
@@ -799,13 +746,10 @@ const SendToken = () => {
     isGnosisReplaceContextReady &&
     !balanceError &&
     new BigNumber(form.getFieldValue('amount')).gte(0) &&
-    !isLoading;
+    !isLoading &&
+    !isEstimatingGas;
 
-  const canSubmit =
-    canSubmitBasic &&
-    !loadingRisks &&
-    (!hasRiskForToAddress || agreeRequiredChecked) &&
-    (!hasRiskForToken || agreeRequiredChecked);
+  const canSubmit = canSubmitBasic && risksConfirmed;
 
   const isNativeToken =
     !!chainItem && currentToken?.id === chainItem.nativeTokenAddress;
@@ -868,7 +812,16 @@ const SendToken = () => {
         params.to = toAddress;
         delete params.data;
 
-        params.value = `0x${sendValue.toString(16)}`;
+        params.value = '0x' + sendValue.toString(16);
+        const reserved = reservedTransfer.current;
+        if (
+          isEthereumNetwork(chain.id) &&
+          reserved &&
+          reserved.key === transferKey(params)
+        ) {
+          params.gas = reserved.gas;
+          params.gasPrice = reserved.gasPrice;
+        }
       }
 
       return params;
@@ -898,10 +851,27 @@ const SendToken = () => {
     return list;
   }, [chainItem, form, getParams, wallet]);
 
-  const [{ value: gasList, loading: loadingGasList }, loadGasList] =
-    useAsyncFn(() => {
-      return fetchGasList();
-    }, [fetchGasList]);
+  const {
+    data: gasListData,
+    error: gasListError,
+    loading: loadingGasList,
+    runAsync: runLoadGasList,
+  } = useRequest(fetchGasList, { manual: true });
+  const gasList = gasListError ? undefined : gasListData;
+  // Each caller needs a gas list of its own (the L1 fee estimate, Max's gas
+  // reserve), so a load that a newer one replaced fetches again instead of
+  // resolving with nothing. Depending on `fetchGasList` also reloads the list
+  // when the chain changes (see the effect below).
+  const loadGasList = useCallback(async () => {
+    try {
+      return await runLoadGasList();
+    } catch (error) {
+      if (isCancelledError(error)) {
+        return fetchGasList();
+      }
+      throw error;
+    }
+  }, [fetchGasList, runLoadGasList]);
 
   const loadGasListAndResolve = useCallback(async () => {
     const result = {
@@ -1023,11 +993,19 @@ const SendToken = () => {
     }
     return (
       canSubmitBasic &&
+      // Full signing runs its own spoofing check if the form check failed.
+      !spoofingCheckFailed &&
       supportedDirectSign(currentAccount?.type || '') &&
       !chainItem?.isTestnet &&
       !sendToOtherChainContract
     );
-  }, [canSubmitBasic, chainItem, currentAccount?.type, addressDesc]);
+  }, [
+    canSubmitBasic,
+    chainItem,
+    currentAccount?.type,
+    addressDesc,
+    spoofingCheckFailed,
+  ]);
 
   const { runAsync: handleSubmit, loading: isSubmitLoading } = useRequest(
     async ({
@@ -1041,6 +1019,8 @@ const SendToken = () => {
         message.error(t('page.signTx.errorRetry.InvalidTx'));
         return;
       }
+      if (!canSubmit) return;
+      setRiskChecked(false);
       const params = getParams({
         to: toAddress,
         amount,
@@ -1113,7 +1093,7 @@ const SendToken = () => {
         serverId: currentToken.chain,
       })!;
 
-      if (isNativeToken) {
+      if (isNativeToken && !isEthereumNetwork(chain.id)) {
         // L2 has extra validation fee so we can not set gasLimit as 21000 when send native token
         const couldSpecifyIntrinsicGas =
           !CAN_NOT_SPECIFY_INTRINSIC_GAS_CHAINS.includes(chain.enum);
@@ -1216,7 +1196,7 @@ const SendToken = () => {
       clearGnosisReplaceContext?: boolean;
     }) => {
       const { token, amount } = input;
-      const searchParams = new URLSearchParams(history.location.search);
+      const searchParams = new URLSearchParams(currentSearchRef.current);
       if (input.clearGnosisReplaceContext) {
         searchParams.delete(GNOSIS_REPLACE_QUERY_KEY);
       }
@@ -1244,7 +1224,7 @@ const SendToken = () => {
 
       return normalizeSearchString(searchParams.toString());
     },
-    [history]
+    []
   );
 
   const replaceHistorySearch = useCallback(
@@ -1256,20 +1236,18 @@ const SendToken = () => {
       clearGnosisReplaceContext?: boolean;
     }) => {
       const search = buildHistorySearch(input);
-      history.replace({
-        pathname: history.location.pathname,
-        search,
-      });
+      currentSearchRef.current = search;
+      navigate({ pathname: location.pathname, search }, { replace: true });
       return search;
     },
-    [buildHistorySearch, history]
+    [buildHistorySearch, navigate, location.pathname]
   );
 
   const clearGnosisReplaceContext = useCallback(
     async (expectedContext?: GnosisSendReplaceContext) => {
       if (expectedContext) {
         const currentContextResult = parseGnosisSendReplaceContext(
-          history.location.search
+          currentSearchRef.current
         );
         if (
           currentContextResult.status !== 'valid' ||
@@ -1299,7 +1277,7 @@ const SendToken = () => {
 
       return true;
     },
-    [history, persistPageStateCache, replaceHistorySearch, wallet]
+    [persistPageStateCache, replaceHistorySearch, wallet]
   );
 
   const paramFormAmount = useMemo(
@@ -1650,7 +1628,7 @@ const SendToken = () => {
           amount: form.getFieldValue('amount'),
         });
 
-        if (isNativeToken) {
+        if (isNativeToken && !isEthereumNetwork(chain.id)) {
           // L2 has extra validation fee so we can not set gasLimit as 21000 when send native token
           const couldSpecifyIntrinsicGas =
             !CAN_NOT_SPECIFY_INTRINSIC_GAS_CHAINS.includes(chain.enum);
@@ -2064,6 +2042,9 @@ const SendToken = () => {
         currentAddress = currentAccount?.address,
       } = input || {};
 
+      // Ethereum's normal transfer is estimated with the actual signing
+      // payload. A token refresh must not write a placeholder over MAX.
+      if (isEthereumNetwork(lastestChainItem?.id)) return result;
       if (!lastestChainItem?.needEstimateGas) return doReturn(DEFAULT_GAS_USED);
 
       if (!currentAddress) return doReturn();
@@ -2168,13 +2149,9 @@ const SendToken = () => {
       }
       setIsLoading(false);
 
-      if (result && disableItemCheck(result).disable) {
-        setAgreeRequiredChecks((prev) => ({ ...prev, forToken: false }));
-      }
-
       return result;
     },
-    [wallet, estimateGasOnChain, disableItemCheck, form, t]
+    [wallet, estimateGasOnChain, form, t]
   );
 
   const handleAmountChange = useCallback(() => {
@@ -2433,6 +2410,16 @@ const SendToken = () => {
     () => isNativeToken && !isGnosisSafe,
     [isGnosisSafe, isNativeToken]
   );
+  const getMaxContext = useMemoizedFn(() =>
+    JSON.stringify([
+      chainItem?.id,
+      currentAccount?.address,
+      currentToken?.id,
+      currentToken?.raw_amount_hex_str,
+      toAddress,
+      form.getFieldValue('amount'),
+    ])
+  );
   const handleMaxInfoChanged = useCallback(
     async (
       input?: { gasLevel?: GasLevel },
@@ -2445,6 +2432,7 @@ const SendToken = () => {
       if (!currentToken) return;
 
       const { updateSliderValue = false } = options || {};
+      const context = getMaxContext();
 
       const tokenBalance = new BigNumber(
         currentToken.raw_amount_hex_str || 0
@@ -2459,7 +2447,71 @@ const SendToken = () => {
       } = input || {};
       const needReserveGasOnSendToken = !!gasLevel && gasLevel?.price > 0;
 
-      if (couldReserveGas && needReserveGasOnSendToken) {
+      if (getMaxContext() !== context) return;
+      if (couldReserveGas && chainItem && isEthereumNetwork(chainItem.id)) {
+        reservedTransfer.current = undefined;
+        setSendMaxInfo((prev) => ({
+          ...prev,
+          showGasReserved: false,
+          isEstimatingGas: true,
+        }));
+        try {
+          if (!gasLevel || !isValidAddress(toAddress)) {
+            message.error(t('page.signTx.failToFetchGasCost'));
+            return;
+          }
+          const tx = {
+            from: currentAccount.address,
+            to: toAddress,
+            gasPrice: '0x0',
+          };
+          const result = await estimateMaxTransfer({
+            balance: currentToken.raw_amount_hex_str || '0',
+            gasPrice: gasLevel.price,
+            shouldBuffer: async () => {
+              const code = await wallet.requestETHRpc<string>(
+                { method: 'eth_getCode', params: [tx.to, 'latest'] },
+                chainItem.serverId
+              );
+              return code !== '0x' && code !== '0x0';
+            },
+            estimate: (value) =>
+              wallet.requestETHRpc<string>(
+                { method: 'eth_estimateGas', params: [{ ...tx, value }] },
+                chainItem.serverId
+              ),
+          });
+          if (getMaxContext() !== context) return;
+          if (!result) {
+            message.error(t('page.signTx.failToFetchGasCost'));
+            return;
+          }
+          amount = new BigNumber(result.value)
+            .shiftedBy(-currentToken.decimals)
+            .toFixed();
+          reservedTransfer.current = {
+            key: transferKey({
+              ...tx,
+              chainId: chainItem.id,
+              value: result.value,
+            }),
+            gas: intToHex(result.gasLimit),
+            gasPrice: gasLevel.price,
+          };
+          setSelectedGasLevel(gasLevel);
+          setChainTokenGasFees((prev) => ({
+            ...prev,
+            gasLimit: result.gasLimit,
+          }));
+          setShowGasReserved(result.value !== '0x0');
+        } catch {
+          if (getMaxContext() === context)
+            message.error(t('page.signTx.failToFetchGasCost'));
+          return;
+        } finally {
+          setSendMaxInfo((prev) => ({ ...prev, isEstimatingGas: false }));
+        }
+      } else if (couldReserveGas && needReserveGasOnSendToken) {
         setShowGasReserved(true);
         setSendMaxInfo((prev) => ({ ...prev, isEstimatingGas: true }));
         try {
@@ -2525,6 +2577,10 @@ const SendToken = () => {
     [
       isLoading,
       isEstimatingGas,
+      getMaxContext,
+      t,
+      toAddress,
+      wallet,
       currentToken,
       selectedGasLevel,
       loadGasListAndResolve,
@@ -2573,6 +2629,12 @@ const SendToken = () => {
 
   const handleSlider100 = useCallback(async () => {
     if (currentToken && couldReserveGas) {
+      if (isEthereumNetwork(chainItem?.id)) {
+        await handleMaxInfoChanged({
+          gasLevel: gasList?.find((e) => e.level === 'fast'),
+        });
+        return;
+      }
       if (gasList) {
         const gasLevel = gasList.find((e) => e.level === 'fast');
         if (gasLevel) {
@@ -2595,6 +2657,7 @@ const SendToken = () => {
     }
   }, [
     currentToken,
+    chainItem?.id,
     couldReserveGas,
     updateAmountValue,
 
@@ -2630,12 +2693,12 @@ const SendToken = () => {
   ]);
 
   const handleClickBack = () => {
-    const from = (history.location.state as any)?.from;
+    const from = (location.state as any)?.from;
 
     if (from) {
-      history.replace(from);
+      navigate(from, { replace: true });
     } else {
-      history.replace('/dashboard');
+      navigate('/dashboard', { replace: true });
     }
   };
 
@@ -2752,7 +2815,7 @@ const SendToken = () => {
   const initByCache = async () => {
     try {
       const account = (await wallet.syncGetCurrentAccount())!;
-      const qs = query2obj(history.location.search);
+      const qs = query2obj(currentSearchRef.current);
       if (gnosisReplaceContextResult.status === 'invalid') {
         message.error(t('page.signTx.errorRetry.InvalidTx'));
         return;
@@ -2776,10 +2839,10 @@ const SendToken = () => {
         shouldClearAmountForAccountChangeRef.current = false;
       }
       const isMatchedSendTokenCache =
-        cache?.path === history.location.pathname &&
+        cache?.path === location.pathname &&
         (!cache.search ||
           normalizeSearchString(cache.search) ===
-            normalizeSearchString(history.location.search));
+            normalizeSearchString(currentSearchRef.current));
       const sendTokenCache = isMatchedSendTokenCache ? cache : null;
       const rawCachedFormValues = sendTokenCache?.states?.values as
         | FormSendToken
@@ -2953,7 +3016,7 @@ const SendToken = () => {
   const init = async () => {
     const account = await wallet.syncGetCurrentAccount();
     if (!account) {
-      history.replace('/');
+      navigate('/', { replace: true });
       return;
     }
 
@@ -3059,10 +3122,10 @@ const SendToken = () => {
         );
 
   useEffect(() => {
-    if (currentToken && gasList && gasList.length > 0) {
+    if (currentToken && gasList && gasList.length > 0 && !clickedMax) {
       const result = checkIfTokenBalanceEnough(currentToken, {
         gasList,
-        gasLimit: MINIMUM_GAS_LIMIT,
+        gasLimit: chainTokenGasFees.gasLimit || MINIMUM_GAS_LIMIT,
       });
 
       if (result.isNormalEnough && result.normalLevel) {
@@ -3073,7 +3136,7 @@ const SendToken = () => {
         setSelectedGasLevel(result.customLevel);
       }
     }
-  }, [currentToken, gasList]);
+  }, [currentToken, gasList, chainTokenGasFees.gasLimit, clickedMax]);
 
   // const [gasFeeOpen, setGasFeeOpen] = useState(false);
   const pendingTxRef = useRef<{ fetchHistory: () => void }>(null);
@@ -3089,7 +3152,7 @@ const SendToken = () => {
     <FullscreenContainer className={isDesktop ? 'h-[600px]' : 'h-[700px]'}>
       <div
         className={clsx(
-          'send-token',
+          sendPageStyles.sendToken,
           isTab || isDesktop
             ? 'w-full h-full overflow-auto min-h-0 rounded-[16px] shadow-[0px_40px_80px_0px_rgba(43,57,143,0.40)'
             : ''
@@ -3130,9 +3193,7 @@ const SendToken = () => {
                 onClick={() => {
                   // openInternalPageInTab(`send-token${history.location.search}`);
                   wallet.openInDesktop(
-                    `/desktop/profile?action=send&${history.location.search.slice(
-                      1
-                    )}`
+                    `/desktop/profile?action=send&${location.search.slice(1)}`
                   );
                   window.close();
                 }}
@@ -3147,7 +3208,9 @@ const SendToken = () => {
         <Form
           form={form}
           className="send-token-form pt-[4px]"
-          onFinish={handleSubmit}
+          onFinish={(values) =>
+            handleSubmit(values).catch(ignoreCancelledError)
+          }
           onValuesChange={handleFormValuesChange}
           initialValues={initialFormValues}
         >
@@ -3172,8 +3235,8 @@ const SendToken = () => {
                       }
                     : {};
                 if (isDesktop) {
-                  history.push(
-                    `${history.location.pathname}?${obj2query({
+                  navigate(
+                    `${location.pathname}?${obj2query({
                       action: 'send',
                       sendPageType: 'selectToAddress',
                       type: 'send-token',
@@ -3190,7 +3253,7 @@ const SendToken = () => {
                     })}`
                   );
                 } else {
-                  history.push(
+                  navigate(
                     `/select-to-address?${obj2query({
                       type: 'send-token',
                       rbisource:
@@ -3359,13 +3422,7 @@ const SendToken = () => {
           <BottomArea
             mostImportantRisks={mostImportantRisks}
             agreeRequiredChecked={agreeRequiredChecked}
-            onCheck={(newVal) => {
-              setAgreeRequiredChecks((prev) => ({
-                ...prev,
-                ...(hasRiskForToAddress && { forToAddress: newVal }),
-                ...(hasRiskForToken && { forToken: newVal }),
-              }));
-            }}
+            onCheck={setRiskChecked}
             currentAccount={currentAccount}
             isSubmitLoading={isSubmitLoading}
             canSubmit={canSubmit}
@@ -3376,19 +3433,14 @@ const SendToken = () => {
               await handleSubmit({
                 to: form.getFieldValue('to'),
                 amount: form.getFieldValue('amount'),
-              });
-              setAgreeRequiredChecks((prev) => ({
-                ...prev,
-                forToAddress: false,
-                forToken: false,
-              }));
+              }).catch(ignoreCancelledError);
             }}
           />
         </Form>
         <SendReserveGasPopup
           selectedItem={selectedGasLevel?.level as GasLevelType}
           chain={chain}
-          limit={Math.max(chainTokenGasFees.gasLimit, MINIMUM_GAS_LIMIT)}
+          limit={chainTokenGasFees.gasLimit || MINIMUM_GAS_LIMIT}
           onGasChange={(gasLevel) => {
             handleGasLevelChanged(gasLevel);
           }}

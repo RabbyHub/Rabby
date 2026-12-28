@@ -1,5 +1,6 @@
 import { Account } from '@/background/service/preference';
 import { DEX, KEYRING_TYPE } from '@/constant';
+import { SWAP_BRIDGE_TAG } from '@/constant/swapBridgeTag';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
 import { useSwapStore } from '@/ui/state/swap';
 import { useWallet, WalletControllerType } from '@/ui/utils';
@@ -29,6 +30,12 @@ import {
 import { twoStepChains } from '../../Swap/hooks/twoStepSwap';
 import { DEFAULT_MAX_GAS_COST, DEFAULT_PRICE_IMPACT } from '../constant';
 import { sendTransaction } from '@/ui/utils/sendTransaction';
+import { PRE_EXEC_SCOPE } from '@/utils/preExecScope';
+
+// Only declares the feature: each token's txs then follow the ones sent for
+// the token before it, for the nonce and the pre-exec pending list, even when
+// the RPC still reports the old count right after a receipt.
+const SMALL_SWAP_GA = { preExecScope: PRE_EXEC_SCOPE.SmallSwap };
 
 const TASK_CANCELLED_ERROR_NAME = 'BatchSwapTaskCancelled';
 
@@ -195,6 +202,7 @@ export const buildSwapTxs = async ({
           },
           dex_id: activeProvider.name || 'WrapToken',
           fee_rate: Number(feeRate),
+          tag: SWAP_BRIDGE_TAG.ConvertDust,
         },
         addHistoryData: {
           address: userAddress,
@@ -291,7 +299,7 @@ export const useBatchSwapTask = (options: {
     'idle'
   );
   const cancelTokenRef = React.useRef(0);
-  const currentApprovalRef = React.useRef<TokenItem>();
+  const currentApprovalRef = React.useRef<TokenItem>(undefined);
   const [currentToken, setCurrentToken] = React.useState<TokenItem | null>(
     null
   );
@@ -476,6 +484,7 @@ export const useBatchSwapTask = (options: {
               for (const txsGroup of txsArray) {
                 await prefetch({
                   txs: txsGroup,
+                  ga: SMALL_SWAP_GA,
                   onPreExecChange(p) {
                     console.log('preExec change', p);
                     result.preExecResult = p;
@@ -487,6 +496,7 @@ export const useBatchSwapTask = (options: {
                 });
                 const res = await openDirect({
                   txs: txsGroup,
+                  ga: SMALL_SWAP_GA,
                   onPreExecError() {
                     result.isSimulationFailed = true;
                   },
@@ -539,6 +549,7 @@ export const useBatchSwapTask = (options: {
                   //   category: 'Swap',
                   //   source: 'swap',
                   // },
+                  ga: SMALL_SWAP_GA,
                 });
                 result.txHash = res.txHash;
                 result.preExecResult = res.preExecResult;

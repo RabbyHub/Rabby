@@ -1,8 +1,10 @@
 import { SENTRY_IGNORED_SAMPLES } from '../fixtures/sentry-ignored-samples';
 import {
+  attachSigningContext,
   sanitizeSentryBreadcrumbUrl,
   shouldIgnoreSentryError,
 } from '@/utils/sentry';
+import { MessageDisconnectedError } from '@/utils/message/index';
 
 describe('Sentry ignored errors', () => {
   test.each(SENTRY_IGNORED_SAMPLES)('ignores %s', (message) => {
@@ -73,6 +75,58 @@ describe('Sentry ignored errors', () => {
     expect(
       shouldIgnoreSentryError(new Error('RPC request failed without URL'))
     ).toBe(false);
+  });
+});
+
+describe('Sentry ignored environment and lifecycle errors', () => {
+  test.each([
+    ['a closed message port (RABBY-4YS)', new MessageDisconnectedError()],
+    [
+      'an aborted fetch (RABBY-3Y0)',
+      new DOMException('signal is aborted without reason', 'AbortError'),
+    ],
+    // The Hyperliquid SDK rethrows the abort as a plain Error.
+    [
+      'an abort rethrown as a plain Error (RABBY-3Y0)',
+      new Error('signal is aborted without reason'),
+    ],
+    [
+      'an older abort message (RABBY-3Y0)',
+      new Error('The user aborted a request.'),
+    ],
+    [
+      'IndexedDB refused by blocked site data (RABBY-53B)',
+      new DOMException(
+        'The user denied permission to access the database.',
+        'UnknownError'
+      ),
+    ],
+    [
+      'an axios timeout forwarded over the port (RABBY-45D)',
+      { message: 'timeout of 10000ms exceeded', code: 'ECONNABORTED' },
+    ],
+  ])('ignores %s', (_name, error) => {
+    expect(shouldIgnoreSentryError(error)).toBe(true);
+  });
+
+  test.each([
+    // RABBY-C9 must stay reportable next to the database rule.
+    new DOMException('Internal error.', 'UnknownError'),
+    new Error('The request was aborted by the server'),
+    new Error('Swap aborted: signal is aborted without reason'),
+    new Error('Ledger timeout of 10000ms exceeded'),
+    new Error('Message channel disconnected while signing'),
+  ])('keeps a similar but real error reportable: %s', (error) => {
+    expect(shouldIgnoreSentryError(error)).toBe(false);
+  });
+
+  test.each([
+    new MessageDisconnectedError(),
+    new DOMException('signal is aborted without reason', 'AbortError'),
+    new Error('timeout of 10000ms exceeded'),
+  ])('still reports %s on the signing path', (error) => {
+    attachSigningContext(error, { error_category: 'unknown' } as any);
+    expect(shouldIgnoreSentryError(error)).toBe(false);
   });
 });
 

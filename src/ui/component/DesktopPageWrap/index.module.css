@@ -32,6 +32,12 @@
   & :global(.rabby-tabs-root > .rabby-tabs-header .ant-tabs-nav-wrap) {
     padding-left: 20px;
   }
+  /* antd transitions `all` here. The active tab is bolder, so animating its
+     weight keeps resizing the tab, and each resize restarts the indicator's
+     0.3s transition. */
+  & :global(.rabby-tabs-item .ant-tabs-tab-btn) {
+    transition: color 0.3s;
+  }
   & :global(.rabby-tabs-item.ant-tabs-tab-active .ant-tabs-tab-btn) {
     color: var(--r-blue-default, #4c65ff);
     font-weight: 700;

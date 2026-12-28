@@ -21,6 +21,8 @@ export const ToConfirmBtn = (props: {
   disabled?: boolean;
   htmlType?: 'button' | 'submit' | 'reset';
   isHardWallet?: boolean;
+  /** The user already opened a review dialog with an explicit Confirm action. */
+  isConfirmation?: boolean;
   onConfirmStart?: () => void;
   onCancel?: () => void;
   loading?: boolean;
@@ -35,7 +37,7 @@ export const ToConfirmBtn = (props: {
       return;
     }
 
-    if (props.isHardWallet) {
+    if (props.isHardWallet || props.isConfirmation) {
       props.onConfirm();
       return;
     }

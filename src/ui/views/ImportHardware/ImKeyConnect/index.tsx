@@ -1,23 +1,22 @@
 import React from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { StrayPageWithButton } from 'ui/component';
 import { hasConnectedImKeyDevice } from '@/ui/utils';
 import { HARDWARE_KEYRING_TYPES } from 'consts';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { withHardwareImportSelectAddressSource } from '@/ui/views/SelectAddress/route';
 
 export const ImKeyConnect = () => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const { t } = useTranslation();
-  const qs = useSearchParams();
-  const isReconnect = !!qs.reconnect;
+  const [searchParams] = useSearchParams();
+  const isReconnect = !!searchParams.get('reconnect');
 
   const onSubmit = async () => {
     const hasConnectedImKey = await hasConnectedImKeyDevice();
 
     if (isReconnect) {
-      history.push({
+      navigate({
         pathname: '/request-permission',
         search: '?type=imkey&reconnect=1',
       });
@@ -25,20 +24,21 @@ export const ImKeyConnect = () => {
     }
 
     if (hasConnectedImKey) {
-      history.push({
-        pathname: '/import/select-address',
-        state: {
-          keyring: HARDWARE_KEYRING_TYPES.ImKey.type,
+      navigate(
+        {
+          pathname: '/import/select-address',
+          search: withHardwareImportSelectAddressSource(
+            `?hd=${HARDWARE_KEYRING_TYPES.ImKey.type}`
+          ),
         },
-        search: withHardwareImportSelectAddressSource(
-          `?hd=${HARDWARE_KEYRING_TYPES.ImKey.type}`
-        ),
-      });
+        {
+          state: {
+            keyring: HARDWARE_KEYRING_TYPES.ImKey.type,
+          },
+        }
+      );
     } else {
-      history.push({
-        pathname: '/request-permission',
-        search: '?type=imkey',
-      });
+      navigate({ pathname: '/request-permission', search: '?type=imkey' });
     }
   };
 

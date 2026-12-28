@@ -8,7 +8,7 @@ import { GasLessAnimatedWrapper } from './GasLessComponents';
 import { LoadingOutlined } from '@ant-design/icons';
 import { cn } from '@/ui/utils/cn';
 import styles from './SubmitActions.module.css';
-import { SIGN_BUTTON_TOOLTIP_ALIGN } from '@/ui/views/Approval/components/tooltipAlign';
+import { getSignButtonTooltipProps } from '@/ui/views/Approval/components/tooltipAlign';
 
 export const SubmitActions: React.FC<Props> = ({
   disabledProcess,
@@ -90,10 +90,7 @@ export const SubmitActions: React.FC<Props> = ({
         </div>
       ) : (
         <Tooltip
-          classNames={{ root: 'sign-tx-forbidden-tooltip' }}
-          align={SIGN_BUTTON_TOOLTIP_ALIGN}
-          // below Popup / Modal (1000) so an open drawer covers the always-on tooltip
-          zIndex={999}
+          {...getSignButtonTooltipProps(tooltipVisible)}
           title={tooltipContent}
           open={
             tooltipVisible ||

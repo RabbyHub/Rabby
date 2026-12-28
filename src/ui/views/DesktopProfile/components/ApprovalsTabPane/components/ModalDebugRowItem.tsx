@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import { ContractApprovalItem, AssetApprovalSpender } from '@/utils/approval';
 import { HandleClickTableRow } from './Table';
 import { detectClientOS } from '@/ui/utils/os';
-import { EIP7702Delegated } from '../useEIP7702Approvals';
+import { EIP7702Delegated } from '@/ui/utils/approvals/eip7702';
 
 const IS_WINDOWS = detectClientOS() === 'win32';
 export function useInspectRowItem<

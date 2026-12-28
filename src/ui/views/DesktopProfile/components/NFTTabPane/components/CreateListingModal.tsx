@@ -28,6 +28,10 @@ import {
 } from '@rabby-wallet/rabby-api/dist/types';
 import { useMemoizedFn, useRequest, useSetState } from 'ahooks';
 import {
+  ignoreCancelledError,
+  isCancelledError,
+} from '@/ui/utils/cancelledRequest';
+import {
   Button,
   Input,
   message,
@@ -47,6 +51,7 @@ import { useListenTxReload } from '../../../hooks/useListenTxReload';
 import { useTranslation } from 'react-i18next';
 import { useNFTListingOrders } from '../hooks/useNFTListingOrders';
 import styles from './CreateListingModal.module.css';
+import { NFT_TRADE_GA } from '@/utils/preExecScope';
 
 const options = [
   {
@@ -335,7 +340,9 @@ export const Content: React.FC<Props> = (props) => {
     }
   );
 
-  useListenTxReload(runCheckIsApproved);
+  useListenTxReload(() => {
+    runCheckIsApproved().catch(ignoreCancelledError);
+  });
 
   const { currentIndex, isSigning, run } = useNFTListSigner({
     account: currentAccount!,
@@ -559,6 +566,7 @@ export const Content: React.FC<Props> = (props) => {
               const hash = await wallet.sendRequest<string>({
                 method: 'eth_sendTransaction',
                 params: [tx],
+                $ctx: { ga: NFT_TRADE_GA },
               });
               result.push(hash);
               await waitForTxCompleted({
@@ -632,6 +640,10 @@ export const Content: React.FC<Props> = (props) => {
     {
       manual: true,
       onError(e) {
+        // ahooks skips onError when this request is dropped, but not when
+        // `buildTxs` rethrows a drop of the listing-orders or approval check
+        // it awaits. Neither is a failed listing.
+        if (isCancelledError(e)) return;
         console.error(e);
         message.error(
           e instanceof NFTOrderVerifyError
@@ -1206,7 +1218,9 @@ export const Content: React.FC<Props> = (props) => {
               type="primary"
               size="large"
               className="ml-[16px] min-w-[180px]"
-              onClick={handleListing}
+              onClick={() => {
+                handleListing().catch(ignoreCancelledError);
+              }}
               loading={isSubmitting}
               disabled={
                 !formValues.amount ||

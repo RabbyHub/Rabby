@@ -1,5 +1,6 @@
 import { hexToNumber, isHex } from 'viem';
 import { getRecommendNonce } from '../controller/walletUtils/sign';
+import type { PendingTxScope } from '@/utils/preExecScope';
 import { intToHex } from '@ethereumjs/util';
 import i18n from '../service/i18n';
 
@@ -50,10 +51,13 @@ const setRetryTxRecommendNonce = async ({
   nonce,
   from,
   chainId,
+  scope,
 }: {
   nonce: string;
   from: string;
   chainId: number;
+  /** The failed tx's scope, as its own recommended nonce used. */
+  scope: PendingTxScope;
 }) => {
   let recommendNonce: string = nonce;
 
@@ -61,6 +65,7 @@ const setRetryTxRecommendNonce = async ({
     recommendNonce = await getRecommendNonce({
       from: from,
       chainId: chainId,
+      scope,
     });
     if (recommendNonce === nonce) {
       recommendNonce = intToHex(

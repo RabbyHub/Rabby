@@ -8,6 +8,7 @@ const IGNORE_MODULES = [
   'nanoid',
   'uuid',
   '@ethereumjs',
+  '@debank',
 ].join('|');
 
 // ts-jest only transpiles; `yarn typecheck` (whose tsconfig includes __tests__)
@@ -35,7 +36,7 @@ const tsJest = (compilerOptions = {}) => [
 module.exports = {
   // A map from regular expressions to module names or to arrays of module names that allow to stub out resources with a single module
   moduleNameMapper: {
-    '\\.module\\.css$': '<rootDir>/__tests__/styleModuleMock.js',
+    '\\.css$': '<rootDir>/__tests__/styleModuleMock.js',
     '^utils/(.*)$': '<rootDir>/src/utils/$1',
     '^utils': '<rootDir>/src/utils',
     '^consts/(.*)$': '<rootDir>/src/constant/$1',

@@ -24,13 +24,9 @@ jest.mock('react-i18next', () => ({
   }),
 }));
 
-jest.mock('react-router-dom', () => ({
-  useHistory: () => ({
-    location: {
-      pathname: '/mock-path',
-    },
-    push: jest.fn(),
-  }),
+jest.mock('react-router', () => ({
+  useNavigate: () => jest.fn(),
+  useLocation: () => ({ pathname: '/mock-path' }),
 }));
 
 import {

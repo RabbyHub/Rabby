@@ -49,6 +49,16 @@ const isSignApproval = (type: string) => {
   return SIGN_APPROVALS.includes(type);
 };
 
+// A node's JSON-RPC error arrives as the plain `error` object of its response
+// (RPCService and the Rabby API rethrow `data.error`). Errors Rabby raises
+// itself are Error instances.
+const isNodeRpcError = (e: unknown) =>
+  !!e &&
+  typeof e === 'object' &&
+  !(e instanceof Error) &&
+  Number.isInteger((e as { code?: unknown }).code) &&
+  typeof (e as { message?: unknown }).message === 'string';
+
 const lockedOrigins = new Set<string>();
 const connectOrigins = new Set<string>();
 
@@ -413,6 +423,7 @@ const flowContext = flow
                   gasLimit: normalizedSignTx.gasLimit,
                 }),
                 origin,
+                ga: approvalCtx?.ga,
                 address: preparationAddress,
                 chainId: Number(signTx.chainId),
                 support1559:
@@ -477,6 +488,8 @@ const flowContext = flow
     const {
       session: { origin },
     } = request;
+    const isDappRequest =
+      !request.session.isFromRabby && origin !== INTERNAL_REQUEST_ORIGIN;
     const signingOperation = isSignApproval(approvalType)
       ? approvalRes?.signingOperation ||
         createSigningOperation({
@@ -633,8 +646,11 @@ const flowContext = flow
                   }
                 } else if (
                   !isUserCancelledSigningError(e) &&
-                  (!isSignApproval(approvalType) ||
-                    (e && typeof e === 'object'))
+                  (isSignApproval(approvalType)
+                    ? e && typeof e === 'object'
+                    : // The node's answer to a dApp's own bad call goes back to
+                      // the dApp; it is not a Rabby failure (RABBY-3XT).
+                      !(isDappRequest && isNodeRpcError(e)))
                 ) {
                   Sentry.captureException(e);
                 }

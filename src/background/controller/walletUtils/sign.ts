@@ -1,3 +1,4 @@
+import { resolveTransferGas, isEthTransfer } from '@/utils/transferGas';
 import { findChain } from '@/utils/chain';
 import { isTempoChain } from '@/utils/tempo';
 import { Tx } from 'background/service/openapi';
@@ -11,21 +12,34 @@ import { t } from 'i18next';
 import { INTERNAL_REQUEST_SESSION } from '@/constant';
 import { decodeFunctionResult, encodeFunctionData } from 'viem';
 import { Abis as TempoAbis, Addresses as TempoAddresses } from 'viem/tempo';
+import type { PendingTxScope } from '@/utils/preExecScope';
 
 export const getRecommendGas = async ({
   gas,
   tx,
   gasUsed,
   preparedHistoryGasUsed,
+  transferGas,
 }: {
   gasUsed: number;
   gas: number;
   tx: Tx;
   chainId: number;
+  transferGas: number;
   preparedHistoryGasUsed?:
     | ReturnType<typeof openapiService.historyGasUsed>
     | Awaited<ReturnType<typeof openapiService.historyGasUsed>>;
 }) => {
+  if (isEthTransfer(tx)) {
+    const estimate = resolveTransferGas(tx, gas, transferGas);
+    // Do not use the old tx.gas or historical gas for a different recipient state.
+    return {
+      needRatio: true,
+      gas: new BigNumber(estimate),
+      gasUsed:
+        estimate !== gas || !gasUsed || gasUsed > estimate ? estimate : gasUsed,
+    };
+  }
   if (gas > 0) {
     return {
       needRatio: true,
@@ -80,10 +94,18 @@ export const getRecommendNonce = async ({
   from,
   chainId,
   nonceKey,
+  scope,
 }: {
   from: string;
   chainId: number;
   nonceKey?: string | number | bigint;
+  /**
+   * Which local txs the nonce follows besides the chain's count (see
+   * `PendingTxScope`): the sending feature's own txs, `null` for dapp txs
+   * (no feature), or `'all'` for account-wide nonces. Completed and recent
+   * pending txs always count.
+   */
+  scope: PendingTxScope;
 }) => {
   const chain = findChain({
     id: chainId,
@@ -148,7 +170,15 @@ export const getRecommendNonce = async ({
     },
     chain.serverId
   );
+  if (scope !== 'all') {
+    const nonce = transactionHistoryService.getNextNonce(from, {
+      chainId,
+      chainNonce: new BigNumber(onChainNonce).toNumber(),
+      scope,
+    });
+    return `0x${nonce.toString(16)}`;
+  }
   const localNonce =
-    (await transactionHistoryService.getNonceByChain(from, chainId)) || 0;
+    transactionHistoryService.getNonceByChain(from, chainId) || 0;
   return `0x${BigNumber.max(onChainNonce, localNonce).toString(16)}`;
 };

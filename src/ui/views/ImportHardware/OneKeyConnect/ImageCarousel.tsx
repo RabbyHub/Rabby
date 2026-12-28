@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
+import styles from './ImageCarousel.module.css';
 
 interface ImageCarouselProps {
   images?: string[];
@@ -104,7 +105,7 @@ export const ImageCarousel: React.FC<ImageCarouselProps> = ({
   };
 
   return (
-    <div className={clsx('onekey-carousel', className)}>
+    <div className={clsx(styles.carousel, className)}>
       <div className="absolute">
         <img src="images/onekey-usb-connect-background.svg" />
       </div>

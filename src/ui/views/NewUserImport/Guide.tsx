@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import rabbyLogo from '@/ui/assets/unlock/rabby.svg';
 import { Button } from 'antd';
 import clsx from 'clsx';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import BackgroundSVG from '@/ui/assets/new-user-import/guide-bg.svg';
 import { useThemeMode } from '@/ui/hooks/usePreference';
@@ -12,15 +12,15 @@ import { useUnmount } from 'ahooks';
 
 export const Guide = () => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const gotoCreate = React.useCallback(() => {
-    history.push('/new-user/create-seed-phrase');
-  }, [history]);
+    navigate('/new-user/create-seed-phrase');
+  }, [navigate]);
 
   const gotoImport = React.useCallback(() => {
-    history.push('/new-user/import-wallet-type');
-  }, [history]);
+    navigate('/new-user/import-wallet-type');
+  }, [navigate]);
 
   const { isDarkTheme } = useThemeMode();
   const UiType = getUiType();

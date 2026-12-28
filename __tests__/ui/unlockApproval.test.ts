@@ -20,11 +20,11 @@ const mockWallet = {
   savedUnencryptedKeyringData: jest.fn(() => new Promise(() => undefined)),
   isUnlocked: jest.fn(async () => true),
 };
-const history = { replace: jest.fn() };
+const mockNavigate = jest.fn();
 let currentApprovalRead: any = null;
 
-jest.mock('react-router-dom', () => ({
-  useHistory: () => history,
+jest.mock('react-router', () => ({
+  useNavigate: () => mockNavigate,
   useLocation: () => ({ search: '' }),
 }));
 jest.mock('@/ui/utils/WalletContext', () => ({ useWallet: () => mockWallet }));
@@ -97,9 +97,10 @@ describe('Unlock approval binding', () => {
         Modal: () => null,
       },
       'react-i18next': { useTranslation: () => ({ t: (key: string) => key }) },
-      'react-router-dom': {
-        useHistory: () => history,
+      'react-router': {
+        useNavigate: () => mockNavigate,
         useLocation: () => ({ search: '' }),
+        useSearchParams: () => [new URLSearchParams()],
       },
       'ui/utils': {
         ...approvalHooks,
@@ -138,8 +139,6 @@ describe('Unlock approval binding', () => {
           React.createElement('div', null, children),
       },
       clsx: () => '',
-      lodash: { isString: (value: unknown) => typeof value === 'string' },
-      '@/ui/hooks/useSearchParams': { useSearchParams: () => ({}) },
       './index.module.css': styleModuleMock,
       ahooks,
     };
@@ -186,7 +185,9 @@ describe('Unlock approval binding', () => {
         approval: { id: 'unlock-1', component: 'Unlock' },
       })
     );
-    expect(history.replace).not.toHaveBeenCalledWith('/approval');
+    expect(mockNavigate).not.toHaveBeenCalledWith('/approval', {
+      replace: true,
+    });
   });
 
   test('returns signing approvals to their own screen without resolving them', async () => {
@@ -199,7 +200,7 @@ describe('Unlock approval binding', () => {
       await Promise.resolve();
     });
     expect(mockWallet.resolveApprovalFor).not.toHaveBeenCalled();
-    expect(history.replace).toHaveBeenCalledWith('/approval');
+    expect(mockNavigate).toHaveBeenCalledWith('/approval', { replace: true });
   });
 
   test('does not settle twice when the unlock broadcast is duplicated', async () => {

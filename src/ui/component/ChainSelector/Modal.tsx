@@ -25,7 +25,7 @@ import {
   varyAndSortChainItems,
 } from '@/utils/chain';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import Empty from '../Empty';
 import NetSwitchTabs, {
   NetSwitchTabsKey,
@@ -196,7 +196,7 @@ const ChainSelectorModal = ({
 
   const { t } = useTranslation();
 
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const {
     matteredList: _matteredList,
@@ -333,7 +333,7 @@ const ChainSelectorModal = ({
                     <Button
                       type="primary"
                       onClick={() => {
-                        history.push('/custom-testnet');
+                        navigate('/custom-testnet');
                       }}
                       className="w-[200px] h-[44px]"
                     >

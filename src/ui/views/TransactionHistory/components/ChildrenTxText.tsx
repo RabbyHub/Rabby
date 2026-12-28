@@ -5,19 +5,17 @@ import { isSameAddress } from 'ui/utils';
 
 export const ChildrenTxText = ({
   tx,
-  originTx,
+  isInitial,
 }: {
   tx: TransactionHistoryItem;
-  originTx: TransactionHistoryItem;
+  /** Started by the user rather than a speed-up / cancel; see `isInitialTx`. */
+  isInitial: boolean;
 }) => {
-  const isOrigin =
-    (tx.hash && tx.hash === originTx.hash) ||
-    (tx.reqId && tx.reqId === originTx.reqId);
   const isCancel = isSameAddress(tx.rawTx.from, tx.rawTx.to);
   const { t } = useTranslation();
   let text = '';
 
-  if (isOrigin) {
+  if (isInitial) {
     text = t('page.activities.signedTx.txType.initial');
   } else if (isCancel) {
     text = t('page.activities.signedTx.txType.cancel');

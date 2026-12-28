@@ -1,4 +1,4 @@
-import QRCode from 'qrcode.react';
+import { QRCodeCanvas } from 'qrcode.react';
 import React from 'react';
 import { UR, UREncoder } from '@ngraveio/bc-ur';
 import { ReactComponent as IconMaskIcon } from '@/ui/assets/create-mnemonics/mask-lock.svg';
@@ -74,7 +74,7 @@ export const EncodeQRCode: React.FC<{
           {t('page.syncToMobile.clickToShowQr')}
         </p>
       </div>
-      <QRCode value={isHidden ? '' : data} size={310} />
+      <QRCodeCanvas value={isHidden ? '' : data} size={310} />
     </div>
   );
 };

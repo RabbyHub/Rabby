@@ -4,8 +4,7 @@ import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { ProfileHeader } from './components/ProfileHeader';
 import { Tabs } from 'antd';
-import { useHistory, useLocation } from 'react-router-dom';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
+import { useNavigate, useLocation, useSearchParams } from 'react-router';
 import { SendTokenModal } from './components/SendTokenModal';
 import { DesktopSelectAccountList } from '@/ui/component/DesktopSelectAccountList';
 import { SwapTokenModal } from './components/SwapTokenModal';
@@ -84,7 +83,7 @@ const DesktopProfileContent: React.FC<DesktopProfileProps> = ({
     [currentAccount?.type]
   );
 
-  const history = useHistory();
+  const navigate = useNavigate();
   const location = useLocation();
   const setActiveTab = useDesktopProfileStore((state) => state.setActiveTab);
   const activeTab = useMemo(() => {
@@ -94,7 +93,7 @@ const DesktopProfileContent: React.FC<DesktopProfileProps> = ({
 
   const handleTabChange = (key: string) => {
     setActiveTab(key);
-    history.replace(`/desktop/profile/${key}`);
+    navigate(`/desktop/profile/${key}`, { replace: true });
     const $scrollElement = scrollContainerRef.current;
     if (!$scrollElement) {
       return;
@@ -107,7 +106,9 @@ const DesktopProfileContent: React.FC<DesktopProfileProps> = ({
       });
     }
   };
-  const { action, sendPageType } = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const action = searchParams.get('action');
+  const sendPageType = searchParams.get('sendPageType');
   const chain = useDesktopProfileStore((state) => state.chain);
   const setChain = useDesktopProfileStore((state) => state.setChain);
   const chainInfo = useMemo(() => findChainByEnum(chain), [chain]);
@@ -197,10 +198,10 @@ const DesktopProfileContent: React.FC<DesktopProfileProps> = ({
         action === 'gnosis-queue' &&
         currentAccount?.type !== KEYRING_TYPE.GnosisKeyring
       ) {
-        history.replace(history.location.pathname);
+        navigate(location.pathname, { replace: true });
       }
       if (action === 'send' && sendPageType === 'sendNft') {
-        history.replace(history.location.pathname);
+        navigate(location.pathname, { replace: true });
       }
     }),
     [currentAccount?.type, currentAccount?.address]
@@ -280,8 +281,9 @@ const DesktopProfileContent: React.FC<DesktopProfileProps> = ({
                                   'hover:bg-r-blue-light-1'
                                 )}
                                 onClick={() => {
-                                  history.replace(
-                                    `${history.location.pathname}?action=gnosis-queue`
+                                  navigate(
+                                    `${location.pathname}?action=gnosis-queue`,
+                                    { replace: true }
                                   );
                                 }}
                               >
@@ -400,14 +402,14 @@ const DesktopProfileContent: React.FC<DesktopProfileProps> = ({
       <SendTokenModal
         open={action === 'send'}
         onCancel={() => {
-          history.replace(history.location.pathname);
+          navigate(location.pathname, { replace: true });
         }}
       />
       <SwapTokenModal
         open={action === 'swap' || action === 'bridge'}
         action={action as 'swap' | 'bridge'}
         onCancel={() => {
-          history.replace(history.location.pathname);
+          navigate(location.pathname, { replace: true });
         }}
       />
       {/* <NftTabModal
@@ -420,28 +422,28 @@ const DesktopProfileContent: React.FC<DesktopProfileProps> = ({
       <SendNftModal
         open={action === 'send-nft'}
         onCancel={() => {
-          history.replace(history.location.pathname);
+          navigate(location.pathname, { replace: true });
         }}
         destroyOnHidden
       />
       <ReceiveTokenModal
         open={action === 'receive'}
         onCancel={() => {
-          history.replace(history.location.pathname);
+          navigate(location.pathname, { replace: true });
         }}
         destroyOnHidden
       />
       <SignatureRecordModal
         open={action === 'activities'}
         onCancel={() => {
-          history.replace(history.location.pathname);
+          navigate(location.pathname, { replace: true });
         }}
         destroyOnHidden
       />
       <GnosisQueueModal
         open={action === 'gnosis-queue'}
         onCancel={() => {
-          history.replace(history.location.pathname);
+          navigate(location.pathname, { replace: true });
         }}
         destroyOnHidden
       />
@@ -449,14 +451,14 @@ const DesktopProfileContent: React.FC<DesktopProfileProps> = ({
       <AddressDetailModal
         open={action === 'address-detail'}
         onCancel={() => {
-          history.replace(history.location.pathname);
+          navigate(location.pathname, { replace: true });
         }}
         destroyOnHidden
       />
       <AddressBackupModal
         open={action === 'address-backup'}
         onCancel={() => {
-          history.replace(history.location.pathname);
+          navigate(location.pathname, { replace: true });
         }}
         destroyOnHidden
       />

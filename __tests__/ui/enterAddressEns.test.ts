@@ -1,6 +1,6 @@
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import { Simulate } from 'react-dom/test-utils';
+import { fireEvent } from '@testing-library/react';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { runInNewContext } from 'vm';
@@ -175,11 +175,11 @@ describe('send address ENS lookup', () => {
   const confirm = () =>
     container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   const changeInput = (value: string) => {
-    act(() => Simulate.change(input(), { target: { value } } as any));
+    act(() => fireEvent.change(input(), { target: { value } }));
   };
   const startLookup = () => act(() => jest.advanceTimersByTime(300));
   const submit = () => {
-    act(() => Simulate.submit(container.querySelector('form')!));
+    act(() => fireEvent.submit(container.querySelector('form')!));
   };
   const expectPending = () => {
     expect(container.querySelector('[role="status"]')?.textContent).toBe(

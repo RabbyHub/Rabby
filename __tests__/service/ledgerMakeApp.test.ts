@@ -638,6 +638,49 @@ describe('LedgerBridgeKeyring makeApp', () => {
     }
   });
 
+  it('gives a failed connection a readable message after one retry', async () => {
+    const keyring = new LedgerBridgeKeyring();
+    // What DMK rejects with: a plain object without a message.
+    const connectionOpeningError = {
+      _tag: 'ConnectionOpeningError',
+      originalError: new Error('Failed to open the device.'),
+    };
+    mockConnect.mockRejectedValue(connectionOpeningError);
+
+    try {
+      const error = await keyring.unlock("m/44'/60'/0'/0/0").catch((e) => e);
+
+      expect(error).toBeInstanceOf(Error);
+      expect(error.message).toBe(
+        'ConnectionOpeningError Failed to open the device.'
+      );
+      expect(error.cause).toBe(connectionOpeningError);
+      expect(mockConnect).toHaveBeenCalledTimes(2);
+      expect(keyring.getLedgerSigningDiagnostics(error)).toMatchObject({
+        provider_error_tag: 'ConnectionOpeningError',
+        provider_reason: 'connection_opening',
+      });
+    } finally {
+      await keyring.cleanUp();
+    }
+  });
+
+  it('recovers when the second connection attempt succeeds', async () => {
+    const keyring = new LedgerBridgeKeyring();
+    mockConnect
+      .mockRejectedValueOnce({ _tag: 'ConnectionOpeningError' })
+      .mockResolvedValueOnce('session-2');
+
+    try {
+      await expect(keyring.unlock("m/44'/60'/0'/0/0")).resolves.toBe(
+        '0x0000000000000000000000000000000000000001'
+      );
+      expect(mockConnect).toHaveBeenCalledTimes(2);
+    } finally {
+      await keyring.cleanUp();
+    }
+  });
+
   it('cancels a hanging device action on the offscreen Ledger disconnect event', async () => {
     const keyring = new LedgerBridgeKeyring();
     const cancel = jest.fn();

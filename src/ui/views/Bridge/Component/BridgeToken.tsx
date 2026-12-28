@@ -22,16 +22,17 @@ import { tokenAmountBn } from '@/ui/utils/token';
 import SkeletonInput from 'antd/es/skeleton/Input';
 import BridgeToTokenSelect from './BridgeToTokenSelect';
 import { useRabbySelector } from '@/ui/store';
-import { useAsync } from 'react-use';
 import { ReactComponent as RcIconWalletCC } from '@/ui/assets/swap/wallet-cc.svg';
 import {
-  convert18RawToTokenRaw,
   getGasTokenBalance,
+  getMaxAmountReserveGasLimits,
+  pickGasReserveTokenRaw,
 } from '@/utils/transaction';
 import { isTempoChain } from '@/utils/tempo';
 import { AutoSizeAmountInput } from '@/ui/component/AutoSizeAmountInput';
 import { useChainGasMarket } from '@/ui/hooks/useChainGasMarket';
 import styles from './BridgeToken.module.css';
+import { useRequest } from 'ahooks';
 
 export const BridgeToken = ({
   type = 'from',
@@ -46,7 +47,6 @@ export const BridgeToken = ({
   valueLoading,
   fromChainId,
   fromTokenId,
-  noQuote,
   inSufficient,
   handleSetGasPrice,
   getContainer,
@@ -68,7 +68,6 @@ export const BridgeToken = ({
   valueLoading?: boolean;
   fromChainId?: string;
   fromTokenId?: string;
-  noQuote?: boolean;
   getContainer?: DrawerProps['getContainer'];
   skeletonLoading?: boolean;
   disabled?: boolean;
@@ -109,8 +108,12 @@ export const BridgeToken = ({
     [chainObj?.serverId]
   );
 
-  const { value: tempoGasTokenInfo, loading: isTempoGasTokenLoading } =
-    useAsync(async () => {
+  const {
+    data: tempoGasTokenData,
+    error: tempoGasTokenError,
+    loading: isTempoGasTokenLoading,
+  } = useRequest(
+    async () => {
       if (
         !isFromToken ||
         !chainObj?.id ||
@@ -126,14 +129,20 @@ export const BridgeToken = ({
         address: userAddress,
         chainId: chainObj.id,
       });
-    }, [
-      wallet,
-      userAddress,
-      isFromToken,
-      chainObj?.id,
-      token?.id,
-      isTempoBridgeChain,
-    ]);
+    },
+    {
+      refreshDeps: [
+        wallet,
+        userAddress,
+        isFromToken,
+        chainObj?.id,
+        token?.id,
+        isTempoBridgeChain,
+      ],
+    }
+  );
+  // Not the previous chain's gas token after a failed fetch.
+  const tempoGasTokenInfo = tempoGasTokenError ? undefined : tempoGasTokenData;
 
   const fromTokenIsTempoFeeToken = useMemo(() => {
     if (
@@ -187,9 +196,13 @@ export const BridgeToken = ({
     }
   }, [fromTokenIsGasToken, handleSetGasPrice]);
 
-  const gasLimit = useMemo(
-    () => (chain === CHAINS_ENUM.ETH ? 1000000 : 2000000),
-    [chain]
+  const gasLimits = useMemo(
+    () =>
+      getMaxAmountReserveGasLimits({
+        chain,
+        isTempoFeeToken: fromTokenIsTempoFeeToken,
+      }),
+    [chain, fromTokenIsTempoFeeToken]
   );
 
   const chainServerId = chainObj?.serverId;
@@ -212,23 +225,17 @@ export const BridgeToken = ({
       gasList &&
       gasTokenDecimals !== undefined
     ) {
-      const checkGasIsEnough = (price: number) => {
-        return new BigNumber(token?.raw_amount_hex_str || 0, 16).gte(
-          convert18RawToTokenRaw(
-            new BigNumber(gasLimit).times(price),
-            gasTokenDecimals
-          )
-        );
-      };
       const normalPrice =
         gasList?.find((e) => e.level === 'normal')?.price || 0;
-      const isNormalEnough = checkGasIsEnough(normalPrice);
-      if (isNormalEnough) {
+      const reserve = pickGasReserveTokenRaw(
+        new BigNumber(token?.raw_amount_hex_str || 0, 16),
+        gasLimits,
+        normalPrice,
+        gasTokenDecimals
+      );
+      if (reserve) {
         const val = tokenAmountBn(token).minus(
-          convert18RawToTokenRaw(
-            new BigNumber(gasLimit).times(normalPrice),
-            gasTokenDecimals
-          ).div(new BigNumber(10).pow(gasTokenDecimals))
+          reserve.div(new BigNumber(10).pow(gasTokenDecimals))
         );
         onInputChange?.(val.toString(10));
         handleSetGasPrice?.(normalPrice);
@@ -245,7 +252,7 @@ export const BridgeToken = ({
     isGasMarketReady,
     gasList,
     gasTokenDecimals,
-    gasLimit,
+    gasLimits,
     onInputChange,
     handleSetGasPrice,
   ]);
@@ -299,11 +306,6 @@ export const BridgeToken = ({
       isMaxRef.current = false;
     }
   }, [value]);
-
-  const showNoQuote = useMemo(
-    () => isToToken && !!noQuote,
-    [noQuote, isToToken]
-  );
 
   const useValue = useMemo(() => {
     if (token && value) {
@@ -368,7 +370,7 @@ export const BridgeToken = ({
   ]);
 
   return (
-    <div className={clsx('h-[148px] bg-r-neutral-card1 rounded-[8px]')}>
+    <div className={clsx('h-[156px] bg-r-neutral-card1 rounded-[8px]')}>
       <div
         className={clsx(
           'flex items-center gap-8',
@@ -422,7 +424,7 @@ export const BridgeToken = ({
                     inSufficient && 'text-rabby-red-default',
                     valueLoading && 'opacity-50'
                   )}
-                  placeholder={showNoQuote ? t('page.bridge.no-quote') : '0'}
+                  placeholder="0"
                   value={value}
                   onChange={inputChange}
                   readOnly={disabled || !isFromToken}

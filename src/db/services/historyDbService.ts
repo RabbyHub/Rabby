@@ -170,6 +170,7 @@ class HistoryDbService {
     isFilterScam,
     trustedSigners,
     serverChainId,
+    tokenId,
     limit,
   }: {
     address: string;
@@ -177,14 +178,26 @@ class HistoryDbService {
     // Lowercase addresses whose small txs the scam filter keeps.
     trustedSigners?: ReadonlySet<string>;
     serverChainId?: string;
+    tokenId?: string;
     limit?: number;
   }) {
     const owner = address.toLowerCase();
+    const token = tokenId?.toLowerCase();
+    const matchesToken = (transfer: { token_id: string }) =>
+      transfer.token_id.toLowerCase() === token;
     const isShown = (item: TxHistoryItemRow) => {
+      if (serverChainId && item.chain !== serverChainId) {
+        return false;
+      }
       if (isFilterScam && isHiddenByScamFilter(item, trustedSigners)) {
         return false;
       }
-      return !serverChainId || item.chain === serverChainId;
+      return (
+        token === undefined ||
+        item.sends.some(matchesToken) ||
+        item.receives.some(matchesToken) ||
+        item.token_approve?.token_id.toLowerCase() === token
+      );
     };
     const collection = db.history
       .where('[owner_addr+time_at]')

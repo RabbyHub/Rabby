@@ -6,6 +6,7 @@ import { ReactComponent as RcIconInfoCC } from '@/ui/assets/tips-cc.svg';
 import { useTranslation } from 'react-i18next';
 import { getAppChainNames } from '@/ui/hooks/useAppChain';
 import { cn } from '@/ui/utils/cn';
+import { getActiveChartEntry } from '@/ui/utils/chart';
 import { useDocumentClass } from '@/ui/hooks/useDocumentClass';
 import styles from './CurveView.module.css';
 
@@ -120,14 +121,16 @@ export const CurveThumbnail = ({
     <div ref={divRef} className={cn('w-full h-full z-[1]', className)}>
       {isEmpty ? null : (
         <AreaChart
+          accessibilityLayer={false}
           data={data?.list}
           width={368}
           height={height}
           style={{ position: 'absolute', left: 0, cursor: 'pointer' }}
           margin={{ top: 5, right: 0, left: 0, bottom: 5 }}
           onMouseMove={(val, event) => {
-            if (val?.activePayload) {
-              onHover(val.activePayload[0].payload);
+            const point = getActiveChartEntry(val, data?.list);
+            if (point) {
+              onHover(point);
             }
             if (showAppChainTips) {
               handleMouseMove(event);
@@ -163,7 +166,7 @@ export const CurveThumbnail = ({
               content={({ label }) => {
                 return (
                   <div className="text-[13px] leading-[16px] font-medium text-r-neutral-title2">
-                    {dayjs(label * 1000).format('HH:mm')}
+                    {dayjs(Number(label) * 1000).format('HH:mm')}
                   </div>
                 );
               }}

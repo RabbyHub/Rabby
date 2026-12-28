@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useMemoizedFn } from 'ahooks';
-
-import { useAsync } from 'react-use';
+import { useMemoizedFn, useRequest } from 'ahooks';
 
 import { isFullVersionAccountType } from '@/utils/account';
 import { syncDbService } from '@/db/services/syncDbService';
@@ -78,7 +76,7 @@ export const useTokens = (
   const userAddrRef = useRef('');
   const chainIdRef = useRef<string | undefined>(undefined);
 
-  const abortProcess = useRef<AbortController>();
+  const abortProcess = useRef<AbortController>(undefined);
   const callCountRef = useRef(0);
 
   const isTestnet = useMemo(() => {
@@ -353,8 +351,12 @@ export const useTokens = (
     disableRecommended,
   ]);
 
-  const { value: recommendedTokens, loading: loadingRecommendedTokens } =
-    useAsync(async () => {
+  const {
+    data: recommendedTokensData,
+    error: recommendedTokensError,
+    loading: loadingRecommendedTokens,
+  } = useRequest(
+    async () => {
       if (!shouldLoadRecommended || !userAddr) {
         return [];
       }
@@ -364,7 +366,13 @@ export const useTokens = (
       );
 
       return list.map(parseTokenItem);
-    }, [shouldLoadRecommended, userAddr, chainServerId]);
+    },
+    { refreshDeps: [shouldLoadRecommended, userAddr, chainServerId] }
+  );
+  // Not the previous chain's tokens after a failed fetch.
+  const recommendedTokens = recommendedTokensError
+    ? undefined
+    : recommendedTokensData;
 
   const tokens = useMemo(() => {
     const list = isTestnet

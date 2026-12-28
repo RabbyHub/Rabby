@@ -10,7 +10,6 @@ import { getChain } from '@/utils';
 import { numberWithCommasIsLtOne } from 'ui/utils';
 import { TokenChange, TxId, TxInterAddressExplain } from '@/ui/component';
 import { useTranslation } from 'react-i18next';
-import { useAsync } from 'react-use';
 
 import IconInputData from '../icons/input-data.svg';
 import { useRabbySelector } from '@/ui/store';
@@ -25,6 +24,7 @@ import { formatTxInputDataOnERC20 } from '@/ui/utils/transaction';
 import { findChainByServerID } from '@/utils/chain';
 import { TxHistoryItemRow } from '@/db/schema/history';
 import { getParentPopupContainer } from '@/ui/utils/popupContainer';
+import { useAsyncEffect } from 'ahooks';
 
 export type HistoryItemActionContext = {
   parsedInputData: string;
@@ -202,7 +202,7 @@ function useClientParseTx({
     );
   }, [data, chainItem?.nativeTokenSymbol, tokenDict]);
 
-  useAsync(async () => {
+  useAsyncEffect(async () => {
     if (!isTxNeedInputData || !chainItem) {
       setTxInputData(null);
       return;

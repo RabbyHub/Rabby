@@ -9,7 +9,6 @@ import { useWallet } from '@/ui/utils';
 import { useKeystoneUSBErrorCatcher } from '@/ui/utils/keystone';
 import { LedgerHDPathType as HDPathType } from '@/ui/utils/ledger';
 import { obj2query } from '@/ui/utils/url';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { TransportWebUSB } from '@keystonehq/hw-transport-webusb';
 import { URDecoder } from '@ngraveio/bc-ur';
 import * as Sentry from '@sentry/browser';
@@ -17,11 +16,12 @@ import { Button } from 'antd';
 import clsx from 'clsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import QRCodeReader from 'ui/component/QRCodeReader';
 import QRCodeCheckerDetail from 'ui/views/QRCodeCheckerDetail';
 import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
 import { useMount, useRequest } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 const KEYSTONE_TYPE = HARDWARE_KEYRING_TYPES.Keystone.type;
 
@@ -41,7 +41,7 @@ export const NewUserImportKeystone = () => {
   const keystoneErrorCatcher = useKeystoneUSBErrorCatcher();
 
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   const decoder = useRef(new URDecoder());
   const [errorMessage, setErrorMessage] = useState('');
@@ -51,7 +51,8 @@ export const NewUserImportKeystone = () => {
   const [scan, setScan] = useState(false);
   const stashKeyringIdRef = useRef<number | null>(null);
   // The import list always links here with a brand for QR hardware.
-  const { brand } = useSearchParams<{ brand: string }>();
+  const [searchParams] = useSearchParams();
+  const brand = searchParams.get('brand') ?? '';
   const isKeystone = brand === WALLET_BRAND_TYPES.KEYSTONE;
 
   const [progress, setProgress] = useState(0);
@@ -114,17 +115,17 @@ export const NewUserImportKeystone = () => {
     );
     await wallet.boot(store.password);
     await wallet.unlockHardwareAccount(KEYSTONE_TYPE, [0], keyringId, brand);
-    history.push({
+    navigate({
       pathname: '/new-user/success',
       search: `?hd=${KEYSTONE_TYPE}&brand=${WALLET_BRAND_TYPES.KEYSTONE}&keyringId=${keyringId}`,
     });
   };
 
   const handleClickBack = () => {
-    if (history.length > 1) {
-      history.goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
     } else {
-      history.replace('/');
+      navigate('/', { replace: true });
     }
   };
 
@@ -138,8 +139,10 @@ export const NewUserImportKeystone = () => {
       wallet
         .requestKeyring(KEYSTONE_TYPE, 'isReady', stashKeyringId)
         .then((res) => {
-          if (res) {
+          // goToSelectAddress does nothing without a stash keyring id.
+          if (res && stashKeyringId) {
             goToSelectAddress(stashKeyringId);
+            return;
           }
           setScan(true);
         });
@@ -183,7 +186,7 @@ export const NewUserImportKeystone = () => {
         brand
       );
 
-      history.push({
+      navigate({
         pathname: '/new-user/success',
         search: obj2query({
           hd: KEYSTONE_TYPE,
@@ -210,14 +213,14 @@ export const NewUserImportKeystone = () => {
 
   useMount(async () => {
     if (!store.password) {
-      history.replace('/new-user/guide');
+      navigate('/new-user/guide', { replace: true });
     }
   });
 
   return (
     <Card
       onBack={() => {
-        history.goBack();
+        navigate(-1);
       }}
       className="flex flex-col"
     >
@@ -321,7 +324,9 @@ export const NewUserImportKeystone = () => {
                 className="w-[240px] mx-auto"
               />
               <Button
-                onClick={runHandleConnect}
+                onClick={() => {
+                  runHandleConnect().catch(ignoreCancelledError);
+                }}
                 loading={loading}
                 block
                 type="primary"

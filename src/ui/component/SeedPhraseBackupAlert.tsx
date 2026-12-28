@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useCurrentAccount } from '../hooks/backgroundState/useAccount';
 import { useCheckSeedPhraseBackup } from '../utils/useCheckSeedPhraseBackup';
 import { useEnterPassphraseModal } from '../hooks/useEnterPassphraseModal';
@@ -19,7 +19,7 @@ export const SeedPhraseBackupAlert: React.FC<{
   onBackupClick?: () => void;
 }> = ({ style, className, onBackupClick }) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const wallet = useWallet();
   const currentAccount = useCurrentAccount();
 
@@ -77,8 +77,7 @@ export const SeedPhraseBackupAlert: React.FC<{
           data = await wallet.getMnemonics(password, address);
         },
         onFinished() {
-          history.push({
-            pathname: '/settings/address-backup/mneonics',
+          navigate('/settings/address-backup/mneonics', {
             state: {
               data: data,
               goBack: true,

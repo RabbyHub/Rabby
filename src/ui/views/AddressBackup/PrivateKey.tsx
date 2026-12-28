@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Copy } from 'ui/component';
 import { useWallet } from 'ui/utils';
 import { InfoCircleOutlined } from '@ant-design/icons';
-import QRCode from 'qrcode.react';
+import { QRCodeCanvas } from 'qrcode.react';
 import { Button } from 'antd';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import IconCopy from 'ui/assets/component/icon-copy.svg';
 import IconMaskIcon from '@/ui/assets/create-mnemonics/mask-lock.svg';
 import { ReactComponent as IconRcMask } from '@/ui/assets/create-mnemonics/mask-lock.svg';
@@ -25,10 +25,10 @@ const AddressBackupPrivateKey: React.FC<{
 }> = ({ isInModal, onClose }) => {
   const wallet = useWallet();
   const { t } = useTranslation();
-  const history = useHistory();
-  const { state } = useLocation<{
-    data: string;
-  }>();
+  const navigate = useNavigate();
+  const state = useLocation().state as {
+    data?: string;
+  } | null;
 
   const data = state?.data;
   const [masked, setMasked] = useState(true);
@@ -40,10 +40,10 @@ const AddressBackupPrivateKey: React.FC<{
       if (isInModal) {
         onClose?.();
       } else {
-        history.goBack();
+        navigate(-1);
       }
     }
-  }, [data, history, isInModal]);
+  }, [data, navigate, isInModal]);
 
   if (!data) {
     return null;
@@ -75,11 +75,11 @@ const AddressBackupPrivateKey: React.FC<{
             {t('page.backupPrivateKey.clickToShowQr')}
           </p>
         </div>
-        <QRCode
+        <QRCodeCanvas
           value={data}
           size={180}
           style={masked ? { filter: 'blur(3px)' } : {}}
-        ></QRCode>
+        ></QRCodeCanvas>
       </div>
       <div className="private-key relative mb-[24px] h-[80px] p-12 overflow-auto break-words rounded-[6px] bg-r-neutral-card1 text-r-neutral-body font-normal text-14 leading-[20px]">
         {!isShowPrivateKey ? (
@@ -107,7 +107,7 @@ const AddressBackupPrivateKey: React.FC<{
           type="primary"
           size="large"
           className="w-full"
-          onClick={() => history.goBack()}
+          onClick={() => navigate(-1)}
         >
           {t('global.Done')}
         </Button>

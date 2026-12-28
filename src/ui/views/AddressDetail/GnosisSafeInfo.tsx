@@ -3,7 +3,6 @@ import { isSameAddress, useWallet } from 'ui/utils';
 import './style.css';
 import { useRabbySelector } from '@/ui/store';
 import { sortAccountsByBalance } from '@/ui/utils/account';
-import { useAsync } from 'react-use';
 import { BasicSafeInfo } from '@rabby-wallet/gnosis-sdk';
 import { SvgIconLoading } from 'ui/assets';
 import clsx from 'clsx';
@@ -14,6 +13,7 @@ import IconTagYou from 'ui/assets/tag-you.svg';
 import { Trans, useTranslation } from 'react-i18next';
 import { findChain } from '@/utils/chain';
 import { useShallow } from 'zustand/react/shallow';
+import { useRequest } from 'ahooks';
 
 const GnosisAdminItem = ({
   accounts,
@@ -62,31 +62,36 @@ export const GnonisSafeInfo = ({
     }))
   );
   const {
-    value: safeInfo,
+    data: safeInfoData,
     error,
     loading,
-  } = useAsync(async () => {
-    const networks = await wallet.getGnosisNetworkIds(address);
-    const res = await Promise.all(
-      networks.map(async (networkId) => {
-        const info = await wallet.getBasicSafeInfo({ address, networkId });
+  } = useRequest(
+    async () => {
+      const networks = await wallet.getGnosisNetworkIds(address);
+      const res = await Promise.all(
+        networks.map(async (networkId) => {
+          const info = await wallet.getBasicSafeInfo({ address, networkId });
 
-        return {
-          chain: findChain({
-            networkId: networkId,
-          }),
-          data: {
-            ...info,
-          },
-        };
-      })
-    );
-    const list = sortBy(res, (item) => {
-      return -(item?.data?.owners?.length || 0);
-    });
-    setActiveData(list[0]);
-    return list;
-  }, [address]);
+          return {
+            chain: findChain({
+              networkId: networkId,
+            }),
+            data: {
+              ...info,
+            },
+          };
+        })
+      );
+      const list = sortBy(res, (item) => {
+        return -(item?.data?.owners?.length || 0);
+      });
+      setActiveData(list[0]);
+      return list;
+    },
+    { refreshDeps: [address] }
+  );
+  // Not the previous address' safe after a failed fetch.
+  const safeInfo = error ? undefined : safeInfoData;
 
   const { sortedAccountsList } = React.useMemo(() => {
     const restAccounts = [...accountsList];

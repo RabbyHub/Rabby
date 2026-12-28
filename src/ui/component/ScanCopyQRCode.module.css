@@ -1,0 +1,100 @@
+.buttonContainer {
+  width: 148px;
+  height: 32px;
+  margin: 32px auto 24px;
+  background: var(--r-neutral-line, #d3d8e0);
+  display: flex;
+  border-radius: 6px;
+}
+
+.buttonContainer div {
+  width: 72px;
+  height: 28px;
+  margin: 2px;
+  padding: 3px;
+  border-radius: 4px;
+  color: var(--r-neutral-body, #3e495e);
+  text-align: center;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.buttonContainer .active {
+  background: var(--r-neutral-bg-1, #fff);
+  color: var(--r-blue-default, #7084ff);
+}
+
+.qrcode {
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--r-neutral-line);
+  position: relative;
+}
+
+.qrcode .refreshContainer {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  background: #ffffff;
+  opacity: 0.9;
+  z-index: 10;
+  border-radius: 12px;
+}
+
+.qrcode .refreshContainer .refreshWrapper {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  left: 60px;
+  top: 60px;
+  background: rgba(0, 0, 0, 0.8);
+  border-radius: 8px;
+}
+
+.qrcode .refreshContainer .refreshWrapper .qrcodeRefresh {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+}
+
+.urlContainer {
+  position: relative;
+  border-radius: 4px;
+}
+
+.iconCopyWallet {
+  width: 16px;
+  height: 16px;
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+}
+
+.iconRefreshWallet {
+  width: 16px;
+  height: 16px;
+  bottom: 16px;
+  position: absolute;
+  right: 46px;
+}
+
+.changeBridge {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--r-neutral-foot);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.changeBridge img {
+  margin-right: 4px;
+}

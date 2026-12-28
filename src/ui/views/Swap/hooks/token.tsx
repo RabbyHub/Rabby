@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router';
 import { useSwapStore } from '@/ui/state/swap';
 import { getUiType, isSameAddress, useWallet } from '@/ui/utils';
 import { CHAINS_ENUM } from '@/types/chain';
@@ -12,8 +13,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useAsync, useAsyncFn } from 'react-use';
-import { useDebounceEffect, useDebounceFn } from 'ahooks';
+import { useDebounceEffect, useDebounceFn, useRequest } from 'ahooks';
 import {
   isSwapWrapToken,
   QuoteProvider,
@@ -21,7 +21,6 @@ import {
   useQuoteMethods,
 } from './quote';
 import { useRefreshId, useSetQuoteVisible, useSetRefreshId } from './context';
-import { useSearchParams } from '@/ui/hooks/useSearchParams';
 import { useChainGasMarket } from '@/ui/hooks/useChainGasMarket';
 import { useAsyncInitializeChainList } from '@/ui/hooks/useChain';
 import { EVENTS, SWAP_SUPPORT_CHAINS } from '@/constant';
@@ -34,7 +33,8 @@ import { useAutoSlippageEffect } from './autoSlippageEffect';
 import { getChainDefaultToken } from '@/ui/utils/token';
 import {
   getGasTokenBalance,
-  convert18RawToTokenRaw,
+  getMaxAmountReserveGasLimits,
+  pickGasReserveTokenRaw,
 } from '@/utils/transaction';
 import { isTempoChain } from '@/utils/tempo';
 import { useGasAccountDepositFlowActive } from '@/ui/views/GasAccount/hooks/runtime';
@@ -105,22 +105,31 @@ const useTokenInfo = ({
   const wallet = useWallet();
   const [token, setToken] = useState<TokenItem | undefined>(defaultToken);
 
-  const { value, loading, error } = useAsync(async () => {
-    if (userAddress && token?.id && chain) {
-      const data = await wallet.openapi.getToken(
+  const {
+    data: value,
+    loading,
+    error,
+  } = useRequest(
+    async () => {
+      if (userAddress && token?.id && chain) {
+        const data = await wallet.openapi.getToken(
+          userAddress,
+          findChainByEnum(chain)!.serverId,
+          token.id
+        );
+        return data;
+      }
+    },
+    {
+      refreshDeps: [
         userAddress,
-        findChainByEnum(chain)!.serverId,
-        token.id
-      );
-      return data;
+        token?.id,
+        token?.raw_amount_hex_str,
+        chain,
+        refreshTokenId,
+      ],
     }
-  }, [
-    userAddress,
-    token?.id,
-    token?.raw_amount_hex_str,
-    chain,
-    refreshTokenId,
-  ]);
+  );
 
   useDebounceEffect(
     () => {
@@ -325,14 +334,14 @@ export const useTokenPair = (userAddress: string) => {
     [setPayToken, setReceiveToken, handleChain, setActiveProvider]
   );
 
-  const query = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [searchObj] = useState<{
     payTokenId?: string;
     chain?: string;
     inputAmount?: string;
     receiveTokenId?: string;
     isMax?: boolean;
-  }>(query);
+  }>(() => Object.fromEntries(searchParams));
   const [chainInitialized, setChainInitialized] = useState(
     !!initialSelectedChain ||
       !!searchObj?.chain ||
@@ -414,7 +423,7 @@ export const useTokenPair = (userAddress: string) => {
     QuoteProvider | undefined
   >();
 
-  const expiredTimer = useRef<NodeJS.Timeout>();
+  const expiredTimer = useRef<NodeJS.Timeout>(undefined);
   const quoteFetchingRef = useRef(false);
   const [quoteRefreshCountdown, setQuoteRefreshCountdown] = useState<{
     startedAt: number;
@@ -452,8 +461,12 @@ export const useTokenPair = (userAddress: string) => {
     [chain]
   );
 
-  const { value: tempoGasTokenInfo, loading: isTempoGasTokenLoading } =
-    useAsync(async () => {
+  const {
+    data: tempoGasTokenData,
+    error: tempoGasTokenError,
+    loading: isTempoGasTokenLoading,
+  } = useRequest(
+    async () => {
       if (!userAddress || !isTempoSwapChain) {
         return null;
       }
@@ -463,7 +476,11 @@ export const useTokenPair = (userAddress: string) => {
         address: userAddress,
         chainId: findChainByEnum(chain)!.id,
       });
-    }, [wallet, userAddress, chain, refreshId, isTempoSwapChain]);
+    },
+    { refreshDeps: [wallet, userAddress, chain, refreshId, isTempoSwapChain] }
+  );
+  // Not the previous chain's gas token after a failed fetch.
+  const tempoGasTokenInfo = tempoGasTokenError ? undefined : tempoGasTokenData;
 
   const payTokenIsTempoFeeToken = useMemo(() => {
     if (
@@ -511,7 +528,7 @@ export const useTokenPair = (userAddress: string) => {
   );
 
   const [gasLevel, setGasLevel] = useState<GasLevelType>('normal');
-  const gasPriceRef = useRef<number>();
+  const gasPriceRef = useRef<number>(undefined);
 
   const chainServerId = findChainByEnum(chain)?.serverId;
   const { gasList, ready: isGasMarketReady } = useChainGasMarket({
@@ -534,9 +551,13 @@ export const useTokenPair = (userAddress: string) => {
     [chain]
   );
 
-  const gasLimit = useMemo(
-    () => (chain === CHAINS_ENUM.ETH ? 1000000 : 2000000),
-    [chain]
+  const gasLimits = useMemo(
+    () =>
+      getMaxAmountReserveGasLimits({
+        chain,
+        isTempoFeeToken: payTokenIsTempoFeeToken,
+      }),
+    [chain, payTokenIsTempoFeeToken]
   );
 
   const gasTokenDecimals = useMemo(() => {
@@ -564,17 +585,14 @@ export const useTokenPair = (userAddress: string) => {
       gasList &&
       gasTokenDecimals !== undefined
     ) {
-      const checkGasIsEnough = (price: number) => {
-        return new BigNumber(payToken?.raw_amount_hex_str || 0, 16).gte(
-          convert18RawToTokenRaw(
-            new BigNumber(gasLimit).times(price),
-            gasTokenDecimals
-          )
-        );
-      };
       const normalPrice =
         gasList?.find((e) => e.level === 'normal')?.price || 0;
-      const isNormalEnough = checkGasIsEnough(normalPrice);
+      const isNormalEnough = !!pickGasReserveTokenRaw(
+        new BigNumber(payToken?.raw_amount_hex_str || 0, 16),
+        gasLimits,
+        normalPrice,
+        gasTokenDecimals
+      );
       if (isNormalEnough) {
         gasPriceRef.current = normalGasPrice;
       } else {
@@ -588,7 +606,7 @@ export const useTokenPair = (userAddress: string) => {
     payTokenIsGasToken,
     isGasMarketReady,
     gasList,
-    gasLimit,
+    gasLimits,
     gasTokenDecimals,
     normalGasPrice,
     payToken?.raw_amount_hex_str,
@@ -597,19 +615,19 @@ export const useTokenPair = (userAddress: string) => {
   const handleSlider100 = useCallback(() => {
     if (payTokenIsGasToken && payToken && gasPriceRef.current !== undefined) {
       const decimals = gasTokenDecimals || 18;
-      const val = tokenAmountBn(payToken).minus(
-        convert18RawToTokenRaw(
-          new BigNumber(gasLimit).times(gasPriceRef.current),
-          decimals
-        ).div(new BigNumber(10).pow(decimals))
+      const reserve = pickGasReserveTokenRaw(
+        new BigNumber(payToken.raw_amount_hex_str || 0, 16),
+        gasLimits,
+        gasPriceRef.current,
+        decimals
       );
-      if (!val.lt(0)) {
-        setUseGasPrice(true);
-      } else {
-        setUseGasPrice(false);
-      }
+      setUseGasPrice(!!reserve);
       setPayAmount(
-        val.lt(0) ? tokenAmountBn(payToken).toString(10) : val.toString(10)
+        reserve
+          ? tokenAmountBn(payToken)
+              .minus(reserve.div(new BigNumber(10).pow(decimals)))
+              .toString(10)
+          : tokenAmountBn(payToken).toString(10)
       );
     } else {
       setUseGasPrice(false);
@@ -617,7 +635,7 @@ export const useTokenPair = (userAddress: string) => {
         setPayAmount(tokenAmountBn(payToken).toString(10));
       }
     }
-  }, [payToken, gasTokenDecimals, gasLimit, payTokenIsGasToken]);
+  }, [payToken, gasTokenDecimals, gasLimits, payTokenIsGasToken]);
 
   useEffect(() => {
     if (
@@ -779,8 +797,12 @@ export const useTokenPair = (userAddress: string) => {
   });
 
   const { getAllQuotes, validSlippage } = useQuoteMethods();
-  const [{ loading: quoteLoading, error: quotesError }, getQuotes] =
-    useAsyncFn(async () => {
+  const {
+    loading: quoteLoading,
+    error: quotesError,
+    run: getQuotes,
+  } = useRequest(
+    async () => {
       if (expiredTimer.current) {
         clearTimeout(expiredTimer.current);
         expiredTimer.current = undefined;
@@ -849,22 +871,9 @@ export const useTokenPair = (userAddress: string) => {
       } else {
         setActiveProvider(undefined);
       }
-    }, [
-      setActiveProvider,
-      canRunQuoteRequest,
-      setQuotesList,
-      setQuote,
-      refreshId,
-      userAddress,
-      payToken?.id,
-      receiveToken?.id,
-      chain,
-      inputAmount,
-      feeRate,
-      slippageObj.slippage,
-      slippageObj.autoSlippage,
-      isDraggingSlider,
-    ]);
+    },
+    { manual: true }
+  );
 
   useEffect(() => {
     if (canRunQuoteRequest && !quoteRefreshLockedRef.current) {
@@ -891,9 +900,26 @@ export const useTokenPair = (userAddress: string) => {
       { wait: 1000 }
     );
 
+  // Quote again whenever an input of the quote changes.
   useEffect(() => {
     debouncedGetQuotes();
-  }, [getQuotes, debouncedGetQuotes]);
+  }, [
+    debouncedGetQuotes,
+    setActiveProvider,
+    canRunQuoteRequest,
+    setQuotesList,
+    setQuote,
+    refreshId,
+    userAddress,
+    payToken?.id,
+    receiveToken?.id,
+    chain,
+    inputAmount,
+    feeRate,
+    slippageObj.slippage,
+    slippageObj.autoSlippage,
+    isDraggingSlider,
+  ]);
 
   const setQuoteRefreshLocked = useCallback(
     (locked: boolean) => {
@@ -1087,12 +1113,14 @@ export const useTokenPair = (userAddress: string) => {
   );
 
   const {
-    value: slippageValidInfo,
+    data: slippageValidData,
     error: slippageValidError,
     loading: slippageValidLoading,
-  } = useAsync(async () => {
-    return validateSlippage(slippageObj.slippage);
-  }, [slippageObj.slippage, validateSlippage, refreshId]);
+  } = useRequest(() => validateSlippage(slippageObj.slippage), {
+    refreshDeps: [slippageObj.slippage, validateSlippage, refreshId],
+  });
+  // No tip for the previous slippage after a failed check.
+  const slippageValidInfo = slippageValidError ? undefined : slippageValidData;
   const openQuote = useSetQuoteVisible();
 
   const openQuotesList = useCallback(() => {
@@ -1279,7 +1307,6 @@ export const useTokenPair = (userAddress: string) => {
     bestQuoteDex,
     gasLevel,
 
-    gasLimit,
     gasList,
     passGasPrice,
 
@@ -1342,27 +1369,3 @@ function tokenAmountBn(token: TokenItem) {
     10 ** token.decimals
   );
 }
-
-export const useDetectLoss = ({
-  receiveRawAmount: receiveAmount,
-  payAmount,
-  payToken,
-  receiveToken,
-}: {
-  payAmount: string;
-  receiveRawAmount: string | number;
-  payToken?: TokenItem;
-  receiveToken?: TokenItem;
-}) => {
-  return useMemo(() => {
-    if (!payToken || !receiveToken) {
-      return false;
-    }
-    const pay = new BigNumber(payAmount).times(payToken.price || 0);
-    const receiveAll = new BigNumber(receiveAmount);
-    const receive = receiveAll.times(receiveToken.price || 0);
-    const cut = receive.minus(pay).div(pay).times(100);
-
-    return cut.lte(-5);
-  }, [payAmount, receiveAmount, payToken, receiveToken]);
-};

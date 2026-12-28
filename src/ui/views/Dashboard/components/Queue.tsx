@@ -1,5 +1,5 @@
 import React from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 
@@ -9,10 +9,10 @@ interface QueueProps {
 }
 
 const Queue = ({ count, className }: QueueProps) => {
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const handleClickPendingTxs = () => {
-    history.push('/gnosis-queue');
+    navigate('/gnosis-queue');
   };
   const { t } = useTranslation();
 

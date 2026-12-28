@@ -4,7 +4,7 @@ import { useWallet } from 'ui/utils';
 import './style.css';
 import { ReactComponent as IconArrowRight } from 'ui/assets/arrow-right-gray.svg';
 import { useForm } from 'antd/es/form/Form';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { KEYRING_TYPE } from '@/constant';
 import { useTranslation } from 'react-i18next';
 import { useEnterPassphraseModal } from '@/ui/hooks/useEnterPassphraseModal';
@@ -23,7 +23,8 @@ type Props = {
 export const AddressBackup = ({ address, type }: Props) => {
   const { t } = useTranslation();
   const wallet = useWallet();
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
   const { getContainer } = usePopupContainer();
 
   const [form] = useForm();
@@ -66,19 +67,22 @@ export const AddressBackup = ({ address, type }: Props) => {
       },
       onFinished() {
         if (UI_TYPE.isDesktop) {
-          history.push({
-            pathname: `${history.location.pathname}`,
-            search: `?${obj2query({
-              action: 'address-backup',
-              backupType: path,
-            })}`,
-            state: {
-              data: data,
+          navigate(
+            {
+              pathname: `${location.pathname}`,
+              search: `?${obj2query({
+                action: 'address-backup',
+                backupType: path,
+              })}`,
             },
-          });
+            {
+              state: {
+                data: data,
+              },
+            }
+          );
         } else {
-          history.push({
-            pathname: `/settings/address-backup/${path}`,
+          navigate(`/settings/address-backup/${path}`, {
             state: {
               data: data,
               goBack: true,

@@ -4,8 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Input, Drawer, Skeleton, Tooltip, DrawerProps, Button } from 'antd';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-import { useAsync } from 'react-use';
-import { useDebounceEffect } from 'ahooks';
+import { useDebounceEffect, useRequest } from 'ahooks';
 import TokenWithChain from '../TokenWithChain';
 import { TokenItem, TokenItemWithEntity } from 'background/service/openapi';
 import {
@@ -34,7 +33,7 @@ import NetSwitchTabs, {
   useSwitchNetTab,
 } from 'ui/component/PillsSwitch/NetSwitchTabs';
 import { useSearchTestnetToken } from '@/ui/hooks/useSearchTestnetToken';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ExchangeLogos } from './CexLogos';
 import { LpTokenSwitch } from '@/ui/views/DesktopProfile/components/TokensTabPane/components/LpTokenSwitch';
 import { isLpToken, isUnknownToken } from '@/ui/utils/portfolio/lpToken';
@@ -126,7 +125,7 @@ const TokenSelector = ({
   const tokenListRef = React.useRef<HTMLUListElement>(null);
   const [query, setQuery] = useState('');
   const [isInputActive, setIsInputActive] = useState(false);
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const { currentAccount } = useRabbySelector(
     useShallow((s) => ({
@@ -502,7 +501,7 @@ const TokenSelector = ({
                 type="primary"
                 onClick={() => {
                   onCancel?.();
-                  history.push('/custom-testnet');
+                  navigate('/custom-testnet');
                 }}
                 className="w-[200px] h-[44px]"
               >
@@ -700,21 +699,29 @@ function CommonTokenItem(props: {
     );
   }, [isSwapTo, isBridgeTo, supportChains, chainItem]);
 
-  const {
-    value: remoteValue,
-    loading,
-    error,
-  } = useAsync(async () => {
-    if (updateToken && currentAccount?.address) {
-      const data = await wallet.openapi.getToken(
+  const { data, loading, error } = useRequest(
+    async () => {
+      if (updateToken && currentAccount?.address) {
+        const data = await wallet.openapi.getToken(
+          currentAccount?.address,
+          token.chain,
+          token.id
+        );
+        return data;
+      }
+      return undefined;
+    },
+    {
+      refreshDeps: [
         currentAccount?.address,
-        token.chain,
-        token.id
-      );
-      return data;
+        updateToken,
+        token?.chain,
+        token?.id,
+      ],
     }
-    return undefined;
-  }, [currentAccount?.address, updateToken, token?.chain, token?.id]);
+  );
+  // After a failed fetch fall back to `token`, never to the token fetched before it.
+  const remoteValue = error ? undefined : data;
 
   const value = useMemo(() => {
     return remoteValue ? remoteValue : token;

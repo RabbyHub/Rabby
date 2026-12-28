@@ -29,20 +29,26 @@ import {
 import { openInTab } from '@/ui/utils';
 import { cn } from '@/ui/utils/cn';
 import styles from './index.module.css';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 const ManageApprovalsContent: React.FC = () => {
   const { t } = useTranslation();
   const { filterType, setFilterType } = useApprovalsPage();
   const { totalCount: eip7702TotalCount } = useEIP7702Approvals();
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const eip7702Label = `EIP-7702${
+    eip7702TotalCount ? ` (${eip7702TotalCount})` : ''
+  }`;
+  const [scrollParent, setScrollParent] = React.useState<HTMLElement | null>(
+    null
+  );
 
-  const scrollTabsToTop = React.useCallback(() => {
-    const tabsContentHolder = containerRef.current?.querySelector<HTMLElement>(
-      '.ant-tabs-body-holder'
+  React.useLayoutEffect(() => {
+    setScrollParent(
+      containerRef.current?.querySelector<HTMLElement>(
+        '.ant-tabs-body-holder'
+      ) ?? null
     );
-    if (tabsContentHolder) {
-      tabsContentHolder.scrollTop = 0;
-    }
   }, []);
 
   return (
@@ -72,12 +78,19 @@ const ManageApprovalsContent: React.FC = () => {
       <Tabs
         activeKey={filterType}
         onChange={(activeKey) => {
-          scrollTabsToTop();
+          if (scrollParent) {
+            scrollParent.scrollTop = 0;
+          }
           setFilterType(
             activeKey as (typeof FILTER_TYPES)[keyof typeof FILTER_TYPES]
           );
         }}
         centered
+        // The tab list is full width, so antd never sees it resize when a
+        // label grows; remounting the bar re-measures the underline.
+        renderTabBar={(props, DefaultTabBar) => (
+          <DefaultTabBar key={eip7702Label} {...props} />
+        )}
         className="flex-1 min-h-0 overflow-auto flex flex-col h-full"
         classNames={{
           root: styles.tabs,
@@ -89,18 +102,28 @@ const ManageApprovalsContent: React.FC = () => {
           {
             key: FILTER_TYPES.contract,
             label: t('page.manageApprovals.tabs.contracts'),
-            children: <ListByContracts />,
+            children: (
+              <ListByContracts
+                scrollParent={
+                  filterType === FILTER_TYPES.contract ? scrollParent : null
+                }
+              />
+            ),
           },
           {
             key: FILTER_TYPES.assets,
             label: t('page.manageApprovals.tabs.assets'),
-            children: <ListByAssets />,
+            children: (
+              <ListByAssets
+                scrollParent={
+                  filterType === FILTER_TYPES.assets ? scrollParent : null
+                }
+              />
+            ),
           },
           {
             key: FILTER_TYPES.EIP7702,
-            label: `EIP-7702${
-              eip7702TotalCount ? ` (${eip7702TotalCount})` : ''
-            }`,
+            label: eip7702Label,
             children: <EIP7702RevokeList />,
           },
         ]}
@@ -118,13 +141,12 @@ const ManageApprovalsPage: React.FC = () => {
   const { currentAccount } = useSceneAccountInfo();
   const approvalsPageCtx = useApprovalsPageOnTop({
     account: currentAccount,
-    isTestnet: false,
     batchRevokePath: '/revoke-approvals/batch-revoke',
   });
-  const { loadApprovals, filterType, searchKw } = approvalsPageCtx;
+  const { loadApprovals, filterType } = approvalsPageCtx;
 
   React.useEffect(() => {
-    loadApprovals();
+    loadApprovals().catch(ignoreCancelledError);
   }, [loadApprovals]);
 
   return (
@@ -133,7 +155,6 @@ const ManageApprovalsPage: React.FC = () => {
         account={currentAccount}
         isActive={filterType === FILTER_TYPES.EIP7702}
         prefetch
-        searchKeyword={searchKw}
       >
         <ManageApprovalsContent />
       </EIP7702ApprovalsProvider>

@@ -7,6 +7,10 @@
       "specifier": "@tanstack/eslint-plugin-query"
     },
     "eslint-plugin-react-you-might-not-need-an-effect",
+    {
+      "name": "import-js",
+      "specifier": "eslint-plugin-import"
+    },
     "./build/oxlint-plugin-rabby.mjs"
   ],
   "categories": {
@@ -26,6 +30,13 @@
   "rules": {
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
+    "import-js/no-extraneous-dependencies": [
+      "error",
+      {
+        "devDependencies": ["**/*.test.*", "**/*.spec.*"],
+        "includeTypes": true
+      }
+    ],
     "no-restricted-imports": [
       "error",
       {

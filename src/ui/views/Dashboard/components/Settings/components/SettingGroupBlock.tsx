@@ -34,7 +34,7 @@ export const SettingGroupBlock = ({ group }: { group: SettingGroup }) => {
               // One rounded group; a hovered row is rounded on its own.
               'rounded-none first:rounded-t-[6px] last:rounded-b-[6px] hover:rounded-[6px]',
               data.className,
-              data.description &&
+              !!data.description &&
                 'h-[64px] pt-12 items-start [&>.field-slot]:flex-wrap [&>.field-slot]:overflow-visible'
             )}
           >
