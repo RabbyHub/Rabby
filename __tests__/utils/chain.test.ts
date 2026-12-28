@@ -5,6 +5,7 @@ import {
   updateChainStore,
   varyAndSortChainItems,
 } from '@/utils/chain';
+import { getAllChainIds } from '@/utils/walletconnect';
 import type { TestnetChain } from '@/background/service/customTestnet';
 
 const { ETH, BSC, OP, BASE, GNOSIS } = CHAINS_ENUM;
@@ -30,15 +31,13 @@ describe('varyAndSortChainItems', () => {
   });
 
   it('orders by severity, then by name', () => {
-    const {
-      matteredList,
-      unmatteredList,
-      allSearched,
-    } = varyAndSortChainItems({
-      mainnetList,
-      pinned: [],
-      matteredChainBalances: {},
-    });
+    const { matteredList, unmatteredList, allSearched } = varyAndSortChainItems(
+      {
+        mainnetList,
+        pinned: [],
+        matteredChainBalances: {},
+      }
+    );
 
     expect(matteredList).toEqual([]);
     expect(enums(unmatteredList)).toEqual([BSC, ETH, GNOSIS, BASE, OP]);
@@ -87,6 +86,17 @@ describe('varyAndSortChainItems', () => {
     expect(search(' bnb ')).toEqual([BSC]);
     expect(search('gnosis')).toEqual([GNOSIS]);
     expect(search('ETH')).toEqual([ETH, BASE, OP]);
+  });
+});
+
+describe('getAllChainIds', () => {
+  it('includes a chain that was synced after the module loaded', () => {
+    const before = getChainList('mainnet');
+    updateChainStore({ mainnetList: [...before, { ...before[0], id: 5042 }] });
+
+    expect(getAllChainIds()).toContain(5042);
+
+    updateChainStore({ mainnetList: before });
   });
 });
 
