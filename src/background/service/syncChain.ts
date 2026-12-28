@@ -15,8 +15,6 @@ import { z } from 'zod';
 const REQUEST_TIMEOUT = 30_000;
 
 const supportedChainsSchema = z.object({
-  // As the server sent it. Empty until the first sync: the bundled list, which
-  // a new version can update, is in use until then.
   list: z.array(z.custom<SupportedChain>()).default(() => []),
   updatedAt: z.number().default(0),
 });
@@ -33,7 +31,6 @@ class SyncChainService {
       name: 'supported_chains',
       template: supportedChainsSchema.parse({}),
       schema: supportedChainsSchema,
-      // UI windows get the mapped list from `setChainLists`.
       broadcastKeys: [],
     });
     if (this.store.list.length) {
@@ -49,7 +46,6 @@ class SyncChainService {
     ) {
       return;
     }
-    // Startup and unlock both ask, and often overlap.
     this.syncing ??= this.fetchMainnetChainList().finally(() => {
       this.syncing = undefined;
     });

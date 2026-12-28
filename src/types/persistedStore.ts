@@ -11,7 +11,6 @@ import type { ChainLists } from '@/utils/chain';
 
 export type PersistedStoreMap = {
   bridge: BridgeServiceStore;
-  /** Read-only in the UI, and derived in the background rather than stored. */
   chains: ChainLists;
   contactBook: ContactBookStore;
   currency: CurrencyStore;

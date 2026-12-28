@@ -5,7 +5,6 @@ import { toMainnetList } from '@/utils/chain';
 
 const { migrator } = supportedChainsMigration;
 const bundled = bundledChains as SupportedChain[];
-// Its explorer uses /transaction/ where the others use /tx/.
 const heco = { ...bundled[0], id: 'heco', community_id: 128 };
 
 describe('supportedChainsMigration', () => {

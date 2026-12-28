@@ -1,7 +1,6 @@
 import type { SupportedChain } from '@/background/service/openapi';
 import type { Chain } from '@/types/chain';
 
-/** The inverse of `supportedChainToChain`. */
 const chainToSupportedChain = (chain: Chain): SupportedChain => ({
   id: chain.serverId,
   community_id: chain.id,
@@ -22,12 +21,6 @@ const chainToSupportedChain = (chain: Chain): SupportedChain => ({
   severity: chain.severity,
 });
 
-/**
- * Moves the cached chain list, which was stored as mapped `Chain`s under its
- * own key, into the `supported_chains` store. Without it a user would be back
- * on the bundled list until the next sync, which disconnects the dapps on
- * every chain that list lacks.
- */
 export default {
   version: 14,
   async migrator(data: {

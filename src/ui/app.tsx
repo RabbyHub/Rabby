@@ -171,7 +171,6 @@ const main = async () => {
     }
   );
   const chainsInitialization = initializeChainsStore().catch((e) => {
-    // The bundled chain list stays in use until the store re-hydrates itself.
     console.error('[main] chains store initialization failed', e);
     Sentry.captureException(e);
   });

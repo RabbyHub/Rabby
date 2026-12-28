@@ -22,11 +22,6 @@ const store: ChainLists = {
   testnetList: [],
 };
 
-/**
- * @description replaces the lists that the helpers in this file read, in this
- * context only. To change the chain lists, call `setChainLists` in the
- * background: UI windows follow it through `useChainsStore`.
- */
 export const updateChainStore = (lists: Partial<ChainLists>) => {
   Object.assign(store, lists);
 };

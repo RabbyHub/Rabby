@@ -21,7 +21,6 @@ const withSeverity = (severities: Record<string, number>) =>
 const balance = (usd_value: number) => ({ usd_value } as any);
 
 describe('varyAndSortChainItems', () => {
-  // Names in order: Base, BNB Chain, Ethereum, Gnosis, OP.
   const mainnetList = withSeverity({
     [OP]: 1,
     [GNOSIS]: 0,

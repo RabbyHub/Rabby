@@ -6,7 +6,6 @@ import { useSwapStore } from './swap';
 
 export type ChainsState = ChainLists;
 
-/** This window's read-only copy of the background's chain lists. */
 export const useChainsStore = createRabbyStore<ChainsState>(
   getChainLists,
   createExtensionStoreOptions<ChainsState, 'chains'>({
@@ -18,7 +17,6 @@ export const useChainsStore = createRabbyStore<ChainsState>(
   })
 );
 
-// First subscriber, so `findChain` is up to date before any component renders.
 useChainsStore.subscribe((lists) => updateChainStore(lists));
 
 export const initializeChainsStore = async () => {

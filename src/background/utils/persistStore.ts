@@ -148,10 +148,6 @@ export const getPersistStoreRevision = (name: string) =>
 
 export const getPersistStoreOrigin = () => persistStoreOrigin;
 
-/**
- * Sends changed keys of the background store `name` to every UI window, under
- * a new revision. A UI store ignores revisions older than the one it has.
- */
 export const broadcastStoreChange = <T extends object>(
   name: string,
   partials: Partial<T>
