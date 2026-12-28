@@ -117,13 +117,11 @@ export const useBatchSignPersonalMessageTask = ({
             },
           });
 
-          if (
-            !(
-              isLedgerLockError(msg) ||
-              isLedgerConnectionRecoverableError(msg) ||
-              isOneKeyDisconnectError(e)
-            )
-          ) {
+          if (!(
+            isLedgerLockError(msg) ||
+            isLedgerConnectionRecoverableError(msg) ||
+            isOneKeyDisconnectError(e)
+          )) {
             setError(msg);
           }
           throw e;

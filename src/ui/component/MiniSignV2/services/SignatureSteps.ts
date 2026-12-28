@@ -1174,13 +1174,11 @@ export class SignatureSteps {
       const msg = (e as any)?.message || (e as any)?.name || 'unknown error';
       retryTxReset();
       const tx = txsCalc?.[i]?.tx;
-      if (
-        !(
-          isLedgerLockError(msg) ||
-          isLedgerConnectionRecoverableError(msg) ||
-          isOneKeyDisconnectError(e)
-        )
-      ) {
+      if (!(
+        isLedgerLockError(msg) ||
+        isLedgerConnectionRecoverableError(msg) ||
+        isOneKeyDisconnectError(e)
+      )) {
         try {
           await setRetryTxRecommendNonce({
             from: tx.from,
