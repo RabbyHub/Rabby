@@ -209,7 +209,7 @@
     "swc-loader": "0.2.7",
     "tailwindcss": "4.3.0",
     "tinycolor2": "1.6.0",
-    "tsrs": "7.1.0-beta.tsrs6",
+    "tsrs": "7.1.0",
     "typescript": "5.3.3",
     "url-loader": "4.1.1",
     "webpack": "5.108.4",

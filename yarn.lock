@@ -8090,58 +8090,58 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tsrs/darwin-arm64@npm:7.1.0-beta.tsrs6":
-  version: 7.1.0-beta.tsrs6
-  resolution: "@tsrs/darwin-arm64@npm:7.1.0-beta.tsrs6"
+"@tsrs/darwin-arm64@npm:7.1.0":
+  version: 7.1.0
+  resolution: "@tsrs/darwin-arm64@npm:7.1.0"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"@tsrs/darwin-x64@npm:7.1.0-beta.tsrs6":
-  version: 7.1.0-beta.tsrs6
-  resolution: "@tsrs/darwin-x64@npm:7.1.0-beta.tsrs6"
+"@tsrs/darwin-x64@npm:7.1.0":
+  version: 7.1.0
+  resolution: "@tsrs/darwin-x64@npm:7.1.0"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"@tsrs/linux-arm64-gnu@npm:7.1.0-beta.tsrs6":
-  version: 7.1.0-beta.tsrs6
-  resolution: "@tsrs/linux-arm64-gnu@npm:7.1.0-beta.tsrs6"
+"@tsrs/linux-arm64-gnu@npm:7.1.0":
+  version: 7.1.0
+  resolution: "@tsrs/linux-arm64-gnu@npm:7.1.0"
   conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@tsrs/linux-arm64-musl@npm:7.1.0-beta.tsrs6":
-  version: 7.1.0-beta.tsrs6
-  resolution: "@tsrs/linux-arm64-musl@npm:7.1.0-beta.tsrs6"
+"@tsrs/linux-arm64-musl@npm:7.1.0":
+  version: 7.1.0
+  resolution: "@tsrs/linux-arm64-musl@npm:7.1.0"
   conditions: os=linux & cpu=arm64 & libc=musl
   languageName: node
   linkType: hard
 
-"@tsrs/linux-x64-gnu@npm:7.1.0-beta.tsrs6":
-  version: 7.1.0-beta.tsrs6
-  resolution: "@tsrs/linux-x64-gnu@npm:7.1.0-beta.tsrs6"
+"@tsrs/linux-x64-gnu@npm:7.1.0":
+  version: 7.1.0
+  resolution: "@tsrs/linux-x64-gnu@npm:7.1.0"
   conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@tsrs/linux-x64-musl@npm:7.1.0-beta.tsrs6":
-  version: 7.1.0-beta.tsrs6
-  resolution: "@tsrs/linux-x64-musl@npm:7.1.0-beta.tsrs6"
+"@tsrs/linux-x64-musl@npm:7.1.0":
+  version: 7.1.0
+  resolution: "@tsrs/linux-x64-musl@npm:7.1.0"
   conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
 
-"@tsrs/win32-arm64@npm:7.1.0-beta.tsrs6":
-  version: 7.1.0-beta.tsrs6
-  resolution: "@tsrs/win32-arm64@npm:7.1.0-beta.tsrs6"
+"@tsrs/win32-arm64@npm:7.1.0":
+  version: 7.1.0
+  resolution: "@tsrs/win32-arm64@npm:7.1.0"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
 
-"@tsrs/win32-x64@npm:7.1.0-beta.tsrs6":
-  version: 7.1.0-beta.tsrs6
-  resolution: "@tsrs/win32-x64@npm:7.1.0-beta.tsrs6"
+"@tsrs/win32-x64@npm:7.1.0":
+  version: 7.1.0
+  resolution: "@tsrs/win32-x64@npm:7.1.0"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
@@ -18888,7 +18888,7 @@ __metadata:
     tailwindcss: "npm:4.3.0"
     tinycolor2: "npm:1.6.0"
     ts-toolbelt: "npm:9.6.0"
-    tsrs: "npm:7.1.0-beta.tsrs6"
+    tsrs: "npm:7.1.0"
     typescript: "npm:5.3.3"
     url: "npm:0.11.3"
     url-loader: "npm:4.1.1"
@@ -21084,18 +21084,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tsrs@npm:7.1.0-beta.tsrs6":
-  version: 7.1.0-beta.tsrs6
-  resolution: "tsrs@npm:7.1.0-beta.tsrs6"
+"tsrs@npm:7.1.0":
+  version: 7.1.0
+  resolution: "tsrs@npm:7.1.0"
   dependencies:
-    "@tsrs/darwin-arm64": "npm:7.1.0-beta.tsrs6"
-    "@tsrs/darwin-x64": "npm:7.1.0-beta.tsrs6"
-    "@tsrs/linux-arm64-gnu": "npm:7.1.0-beta.tsrs6"
-    "@tsrs/linux-arm64-musl": "npm:7.1.0-beta.tsrs6"
-    "@tsrs/linux-x64-gnu": "npm:7.1.0-beta.tsrs6"
-    "@tsrs/linux-x64-musl": "npm:7.1.0-beta.tsrs6"
-    "@tsrs/win32-arm64": "npm:7.1.0-beta.tsrs6"
-    "@tsrs/win32-x64": "npm:7.1.0-beta.tsrs6"
+    "@tsrs/darwin-arm64": "npm:7.1.0"
+    "@tsrs/darwin-x64": "npm:7.1.0"
+    "@tsrs/linux-arm64-gnu": "npm:7.1.0"
+    "@tsrs/linux-arm64-musl": "npm:7.1.0"
+    "@tsrs/linux-x64-gnu": "npm:7.1.0"
+    "@tsrs/linux-x64-musl": "npm:7.1.0"
+    "@tsrs/win32-arm64": "npm:7.1.0"
+    "@tsrs/win32-x64": "npm:7.1.0"
   dependenciesMeta:
     "@tsrs/darwin-arm64":
       optional: true
@@ -21116,7 +21116,7 @@ __metadata:
   bin:
     tsrs: ./bin/tsrs
     tsrs-lint: ./bin/tsrs-lint
-  checksum: 10c0/5c8f23c16fa3e9619afa06cc1119da1919b7cdf3121e6f87ae83788e857921ab058ce81c501c4a90974a2c26a4763408f8dbd6041985d8a85b97b97e96ec9727
+  checksum: 10c0/4bef98bb9bd5fd7f286f3a9149dd6df32bdeb3bb333fa530e5307352def7e59abde49bd519a6b7e1f0920b334626350606d82743df203410fd4b0e499ba0f74b
   languageName: node
   linkType: hard
 
