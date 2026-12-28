@@ -1,6 +1,7 @@
 import type { SupportedChain } from '@/background/service/openapi';
 import type { ConnectedSite } from '@/background/service/permission';
 import bundledChains from '@/constant/default-support-chains.json';
+import supportedChainsMigration from '@/migrations/supportedChainsMigration';
 import type { Chain } from '@/types/chain';
 import browser from 'webextension-polyfill';
 import { resetMockExtensionStorage } from '../setupTests';
@@ -9,9 +10,16 @@ const mockHttpGet = jest.fn();
 const mockBroadcastEvent = jest.fn();
 
 jest.mock('@/background/utils/http', () => ({
-  http: { get: (...args: unknown[]) => mockHttpGet(...args) },
+  http: {
+    get: (url: string) =>
+      url.endsWith('/supported_chains.json')
+        ? mockHttpGet(url)
+        : Promise.resolve({ data: {} }),
+  },
 }));
-// The real index loads every service, including the keyrings.
+jest.mock('@/background/utils/ipfs', () => ({
+  getFormattedIpfsUrl: jest.fn(),
+}));
 jest.mock('@/background/service', () => ({
   openapiService: {},
   get permissionService() {
@@ -25,7 +33,6 @@ jest.mock('@/background/service', () => ({
 const bundled = bundledChains as SupportedChain[];
 const eth = bundled.find((item) => item.id === 'eth')!;
 const bsc = bundled.find((item) => item.id === 'bsc')!;
-// Not in the bundled list, so only a synced list can have it.
 const arc: SupportedChain = {
   ...eth,
   id: 'arc',
@@ -72,21 +79,19 @@ const seedSites = (...sites: ConnectedSite[]) =>
     permission: { dumpCache: sites.map((v) => ({ k: v.origin, v, e: 0 })) },
   });
 
-/**
- * A fresh service worker on the storage the last one left behind, started in
- * the order of `restoreAppState`.
- */
 const startBackground = async () => {
   jest.resetModules();
   const migrateData = (await import('@/migrations')).default;
+  const { restoreChainsThenConnectedSites } = await import(
+    '@/background/utils/restoreChains'
+  );
   const { syncChainService } = await import('@/background/service/syncChain');
   const permissionService = (await import('@/background/service/permission'))
     .default;
   const chain = await import('@/utils/chain');
 
   await migrateData();
-  await syncChainService.init();
-  await permissionService.init();
+  await restoreChainsThenConnectedSites();
 
   return { ...chain, permissionService, syncChainService };
 };
@@ -99,8 +104,9 @@ describe('mainnet chain list', () => {
     resetMockExtensionStorage();
     jest.clearAllMocks();
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
-    // Up to date, so that no test runs the older migrations.
-    await seedStorage({ dataVersion: 13 });
+    await seedStorage({
+      dataVersion: supportedChainsMigration.version - 1,
+    });
   });
 
   afterEach(() => {
@@ -207,7 +213,6 @@ describe('mainnet chain list', () => {
       true
     );
     expect(mockBroadcastEvent).not.toHaveBeenCalled();
-    // Not counted as a sync: the next one asks again.
     await background.syncChainService.syncMainnetChainList();
     expect(mockHttpGet).toHaveBeenCalledTimes(2);
   });
@@ -228,6 +233,22 @@ describe('mainnet chain list', () => {
     expect(background.findChain({ serverId: 'arc' })).toEqual(arcChain);
     expect(background.permissionService.hasPermission('https://a.com')).toBe(
       true
+    );
+  });
+
+  it('removes a chain the server disables, even if its entry is broken', async () => {
+    await seedSites(connectedSite('https://a.com', 'ARC'));
+    await seedStorage({ supported_chains: { list: [eth, arc], updatedAt: 0 } });
+    const background = await startBackground();
+    respondWith([eth, { ...arc, is_disabled: true, native_token: null }]);
+
+    await background.syncChainService.syncMainnetChainList();
+
+    expect(
+      background.getChainList('mainnet').map((item) => item.serverId)
+    ).toEqual(['eth']);
+    expect(background.permissionService.hasPermission('https://a.com')).toBe(
+      false
     );
   });
 
