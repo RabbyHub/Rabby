@@ -33,7 +33,7 @@ jest.mock('@/utils/tempo', () => ({
   isTempoChain: () => false,
   shouldUseTempoTransaction: () => false,
 }));
-jest.mock('@/ui/views/Approval/components/SignTx', () => ({
+jest.mock('@/ui/utils/normalizeTxParams', () => ({
   normalizeTxParams: jest.requireActual('@/utils/transaction')
     .normalizeTxParams,
 }));

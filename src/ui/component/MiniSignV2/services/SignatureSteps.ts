@@ -40,7 +40,7 @@ import {
   INTERNAL_REQUEST_ORIGIN,
   SUPPORT_1559_KEYRING_TYPE,
 } from 'consts';
-import { normalizeTxParams } from '@/ui/views/Approval/components/SignTx';
+import { normalizeTxParams } from '@/ui/utils/normalizeTxParams';
 import { getCexInfo } from '@/ui/state/exchange';
 
 import type { OpenApiService } from '@rabby-wallet/rabby-api';

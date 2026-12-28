@@ -16,13 +16,13 @@ import {
   getPendingTxs,
   applySelectedGasToTx,
   is7702Tx,
-  normalizeTxParams as normalizeTransactionParams,
   prepareInitialGasSelection,
   resolve1559MaxPriorityFee,
   shouldUpdateNonce,
   validateGasPriceRange,
 } from '@/utils/transaction';
 import { resolveSignTxPendingScope } from '@/utils/preExecScope';
+import { normalizeTxParams } from '@/ui/utils/normalizeTxParams';
 import { BasicSafeInfo } from '@rabby-wallet/gnosis-sdk';
 import * as Sentry from '@sentry/browser';
 import { Drawer, message, Modal } from 'antd';
@@ -167,16 +167,7 @@ const settle = <T,>(
     (error) => ({ error })
   );
 
-export const normalizeTxParams = (tx, isDapp?: boolean) => {
-  try {
-    return normalizeTransactionParams(tx, isDapp);
-  } catch (e) {
-    Sentry.captureException(
-      new Error(`normalizeTxParams failed, ${JSON.stringify(e)}`)
-    );
-    return tx;
-  }
-};
+export { normalizeTxParams };
 
 export const TxTypeComponent = ({
   actionRequireData: requireData,
