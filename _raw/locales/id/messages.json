@@ -4650,13 +4650,11 @@
       },
       "mark": {
         "title": "Tanda antipengelabuan",
-        "description": "Situs palsu tidak dapat menampilkan tanda ini. Jika tanda hilang atau berbeda, tinggalkan halaman ini.",
-        "close": "Tutup",
+        "description": "Situs palsu tidak dapat menampilkannya.",
         "phrase": "Frasa tanda",
         "phrasePlaceholder": "Opsional, hingga {{count}} karakter",
         "shape": "Bentuk tanda",
         "tone": "Warna tanda",
-        "save": "Simpan tanda",
         "saveFailed": "Gagal menyimpan tanda. Coba lagi.",
         "openFromToolbar": "Buka Rabby dari bilah alat browser untuk memeriksa tanda ini.",
         "shapes": {

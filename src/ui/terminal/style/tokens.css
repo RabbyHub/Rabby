@@ -10,7 +10,7 @@
    is --term-card-bg-large). The Tailwind classes for them are defined in
    ./tailwind-theme.css. */
 :root {
-  /* -------------------- Colors (39) -------------------- */
+  /* -------------------- Colors (40) -------------------- */
 
   /* Brand: one RGB, levels by opacity */
   --term-brand-1: #4c65ff1f; /* 12%, tag / card background */
@@ -30,6 +30,7 @@
      line-card-lg; card-bg-small and line-card-sm are only for cards, tags,
      inputs and small elements that must stand out. */
   --term-bg-1: #18181c; /* product background */
+  --term-bg-pop: #202025; /* popover, floating card */
   --term-card-bg-large: #e8ebf808; /* level-1 / large card */
   --term-card-bg-medium: #e8ebf80a; /* level-2 / medium card */
   --term-card-bg-small: #e8ebf80d; /* level-3 / small card */
@@ -131,6 +132,9 @@
   --term-card-padding-x: 16px;
   --term-card-gap: 12px; /* between cards in a group */
   --term-card-gap-compact: 8px;
+  /* Popover / floating card: background --term-bg-pop, border
+     --term-line-card-sm, radius --term-radius-card */
+  --term-shadow-pop: 0 4px 24px 0 #0000003d;
   /* Small elements inside a card (tab, tag, input) */
   --term-radius-element: 8px;
   --term-element-padding-x: 12px;

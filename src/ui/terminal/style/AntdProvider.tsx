@@ -17,6 +17,7 @@ const TERM = {
   textSec: '#525569',
   textInfo: '#353845',
   bg1: '#18181c',
+  bgPop: '#202025',
   cardBgLarge: '#e8ebf808',
   cardBgSmall: '#e8ebf80d',
   cardBgInput: '#0000001a',
@@ -30,14 +31,9 @@ const TERM = {
     "'SF Pro Rounded', ui-rounded, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Roboto, sans-serif",
 };
 
-// The terminal's own panels (the address switcher's list) put
-// --term-card-bg-medium over --term-bg-1. antd's popups need one opaque
-// color, so this is that pair flattened.
-const ELEVATED_BG = '#202025';
-
-// Those panels have a --term-line-card-sm border and no shadow. antd gives
-// popups and modals a shadow instead of a border, so the shadow draws the
-// border.
+// The terminal's own floating cards have a --term-line-card-sm border. antd
+// gives popups and modals a shadow instead of a border, so the shadow draws
+// the border.
 const PANEL_OUTLINE = `0 0 0 1px ${TERM.lineCardSm}`;
 
 // antd's dark algorithm also darkens the seed colors (#4c65ff becomes
@@ -75,8 +71,8 @@ const terminalAntdConfig: ConfigProviderProps = {
       colorBgLayout: TERM.bg1,
       // Inputs, selects, checkboxes: the spec's input background.
       colorBgContainer: TERM.cardBgInput,
-      colorBgElevated: ELEVATED_BG,
-      colorBgSpotlight: ELEVATED_BG,
+      colorBgElevated: TERM.bgPop,
+      colorBgSpotlight: TERM.bgPop,
 
       colorText: TERM.title1,
       colorTextHeading: TERM.title1,

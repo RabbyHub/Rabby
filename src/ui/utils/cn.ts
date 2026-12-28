@@ -13,6 +13,7 @@ const twMerge = extendTailwindMerge({
   extend: {
     theme: {
       radius: ['term-page', 'term-card', 'term-element'],
+      shadow: ['term-pop'],
     },
     classGroups: {
       'font-size': [

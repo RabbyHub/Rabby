@@ -4653,13 +4653,11 @@
       },
       "mark": {
         "title": "フィッシング防止マーク",
-        "description": "偽サイトはこのマークを表示できません。マークがない場合や異なる場合はページを離れてください。",
-        "close": "閉じる",
+        "description": "偽サイトには表示できません。",
         "phrase": "マークのフレーズ",
         "phrasePlaceholder": "任意、最大 {{count}} 文字",
         "shape": "マークの形",
         "tone": "マークの色",
-        "save": "マークを保存",
         "saveFailed": "保存できませんでした。もう一度お試しください。",
         "openFromToolbar": "ブラウザのツールバーから Rabby を開いてマークを確認してください。",
         "shapes": {

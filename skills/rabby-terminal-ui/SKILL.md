@@ -5,23 +5,23 @@ description: Implement or review Rabby Terminal pages, components, layouts and t
 
 # Rabby Terminal UI Design System
 
-- **Last synced**: `2026-12-24`
+- **Last synced**: `2026-12-28`
 - **Figma source**: [Rabby-web2026 · 108:588](https://www.figma.com/design/ofXmnCk1BKbZYzlZ27GvEJ/Rabby-web2026?node-id=108-588) (`fileKey: ofXmnCk1BKbZYzlZ27GvEJ`, `nodeId: 108:588`)
 - **Spec status**: Living specification (actively updated in Figma)
 
-> **Sync check (required on load):** Because `108:588` is still evolving, whenever you load this skill for a Terminal UI task, briefly inform the user of the `Last synced` date (`2026-12-22`) and ask whether to sync the latest spec from Figma before implementing or reviewing. When syncing updates from Figma, update the affected sections below, refresh **Specification gaps**, and bump `Last synced` to the current date.
+> **Sync check (required on load):** Because `108:588` is still evolving, whenever you load this skill for a Terminal UI task, briefly inform the user of the `Last synced` date above and ask whether to sync the latest spec from Figma before implementing or reviewing. When syncing updates from Figma, update the affected sections below, refresh **Specification gaps**, and bump `Last synced` to the current date.
 
 For any development under `src/ui/terminal/`, also load [Terminal Signing](../rabby-terminal-signing/SKILL.md).
 
 ## Theme and integration
 
 - `terminal.html` is always dark. Only its entry loads [tokens.css](../../src/ui/terminal/style/tokens.css). Use the `term-*` utilities in [tailwind-theme.css](../../src/ui/terminal/style/tailwind-theme.css) only inside `src/ui/terminal/`. Keep popup `--r-*` and `--rb-*` tokens out of Terminal.
-- Write complete Tailwind classes. Merge caller overrides with `cn()` from `@/ui/utils/cn`. When extending the theme, update [cn.ts](../../src/ui/utils/cn.ts) so it distinguishes font sizes, colors and radii. Add no global CSS or `!important`. In a scoped `.module.css`, use `var(--term-*)`.
+- Write complete Tailwind classes. Merge caller overrides with `cn()` from `@/ui/utils/cn`. When extending the theme, update [cn.ts](../../src/ui/utils/cn.ts) so it distinguishes font sizes, colors, radii and shadows. Add no global CSS or `!important`. In a scoped `.module.css`, use `var(--term-*)`.
 - [TerminalAntdProvider](../../src/ui/terminal/style/AntdProvider.tsx) supplies the dark theme without `rabby-*` slot classes. Use the component's `classNames` prop for individual parts. Keep the provider's literal colors synchronized with the tokens because antd derives colors in JavaScript.
 
 ## Colors
 
-The 38 base colors below use keys relative to `--term-`. For example, `title-1` maps to `--term-title-1` and `text-term-title-1`. Hex values are for comparison. Never hardcode `#18181C` in components.
+The 39 base colors below use keys relative to `--term-`. For example, `title-1` maps to `--term-title-1` and `text-term-title-1`. Hex values are for comparison. Never hardcode `#18181C` in components.
 
 | Key | Color and opacity | Use |
 | --- | --- | --- |
@@ -35,6 +35,7 @@ The 38 base colors below use keys relative to `--term-`. For example, `title-1` 
 | `text-sec` | #525569 | Supporting information and icons |
 | `text-info` | #353845 | Placeholders and extra information |
 | `bg-1` | #18181C | Product panel |
+| `bg-pop` | #202025 | Popovers and floating cards |
 | `card-bg-large`, `card-bg-medium`, `card-bg-small` | #E8EBF8 at 3%, 4%, 5% | Card surfaces |
 | `card-bg-input` | #000000 at 10% | Inputs, selects and dropdowns |
 | `line-card-lg`, `line-card-sm` | #8BA1FE at 5%, 10% | Card and control borders |
@@ -49,7 +50,7 @@ Each semantic family has five suffixes (`-bg-1`, `-bg-2`, `-disable`, `-4`, `-de
 | `green` | #58C669 | Positive |
 | `blue` | #0A84FF | Clickable or in progress |
 
-Keep two Figma instance colors local to their roles. The active tab uses `--term-tab-active` (#B2B8D3). The chain selector's `All` label uses #6A7587. Check the token and utility mappings before use. These colors sit outside the 38 base colors.
+Keep two Figma instance colors local to their roles. The active tab uses `--term-tab-active` (#B2B8D3). The chain selector's `All` label uses #6A7587. Check the token and utility mappings before use. These colors sit outside the 39 base colors.
 
 ## Typography
 
@@ -68,7 +69,7 @@ Use `font-term` (SF Pro Rounded with system fallbacks). The only weights are Reg
 
 - Place the `bg-term-bg-1 rounded-term-page` product panel (20px radius) on `bg-term-page-bg` (#F5F7FF), inset 20px on all sides.
 - Center content with [PageContainer](../../src/ui/terminal/layout/PageContainer.tsx). At viewport widths of 1366–1919px the target is 1316px. At 1920px and above use 70% of the panel width. The shared `--term-content-width` is `max(1316px, 70%)`. Perps is exempt from this width rule.
-- Use `grid grid-cols-12 gap-20 p-20` (20px gutters and padding). Recommended splits are 6+6, 4+8, 8+4, 3+9 and 9+3. Allow 60px for the header, 20px below navigation and 20px at the bottom.
+- Use `grid grid-cols-12 gap-20 p-20` (20px gutters and padding). Recommended splits are 6+6, 4+8, 8+4, 3+9 and 9+3. When a page's content comes close to one of these, adjust its sizes to use exactly that split: 1.1:2.9 or 0.9:3.1 becomes 1:3 (3+9). Allow 60px for the header, 20px below navigation and 20px at the bottom.
 
 ## Components
 
@@ -97,7 +98,7 @@ An icon and a label, for the pages of a section (Swap, Bridge, Dust Conversion, 
 | --- | --- |
 | Container | `flex gap-8` |
 | Every item | `relative flex items-center gap-4 px-6 py-8 text-term-caption-1`, with a 16px icon |
-| Active item | `font-bold text-term-text-body`, with a centered `h-2 w-40 rounded-[2px] bg-term-brand-default` line at the bottom |
+| Active item | `font-bold text-term-text-body`, with an `h-2 rounded-[2px] bg-term-brand-default` line at the bottom, as wide as the icon, gap and label together (`inset-x-6`) |
 | Inactive item | `font-medium text-term-text-sec` |
 
 Reserve the bold label's width in every item, so selecting one never moves the others.
@@ -122,7 +123,7 @@ Any control involving information entry or selection (text inputs, search boxes,
 
 ### Popover · 416:6886
 
-Floating cards / popovers sit on `#202025` (the opaque flattened surface of `card-bg-medium` over `bg-1`, matching `ELEVATED_BG` in `TerminalAntdProvider`), with `border border-solid border-term-line-card-sm rounded-term-card p-16 gap-20` and `shadow-[0px_4px_24px_0px_rgba(0,0,0,0.24)]`. Popover containers do not include the `#18181C` page background.
+Floating cards / popovers use `bg-term-bg-pop border border-solid border-term-line-card-sm rounded-term-card shadow-term-pop p-16 gap-20` (the shadow is 0 4px 24px, black at 24%). A menu of rows may use less padding, since its rows bring their own. `bg-pop` is opaque: never build it from `card-bg-medium` over `bg-1`. The spec's example is the header's [anti-phishing mark](../../src/ui/terminal/layout/AntiPhishingMark.tsx) (`416:4419`), whose controls use a 6px radius (`rounded-[6px]`). Popover containers do not include the `#18181C` page background.
 
 ### Loading · 284:5229
 

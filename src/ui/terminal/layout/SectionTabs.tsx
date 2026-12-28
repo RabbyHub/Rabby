@@ -27,7 +27,7 @@ export const SectionTabs = ({
         <NavLink
           key={path}
           to={path}
-          className="relative flex shrink-0 items-center gap-4 rounded-[4px] px-6 py-8 text-term-caption-1 font-medium whitespace-nowrap text-term-text-sec after:absolute after:bottom-0 after:left-1/2 after:h-2 after:w-40 after:-translate-x-1/2 after:rounded-[2px] hover:text-term-text-body focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-term-brand-default aria-[current=page]:font-bold aria-[current=page]:text-term-text-body aria-[current=page]:after:bg-term-brand-default"
+          className="relative flex shrink-0 items-center gap-4 rounded-[4px] px-6 py-8 text-term-caption-1 font-medium whitespace-nowrap text-term-text-sec after:absolute after:inset-x-6 after:bottom-0 after:h-2 after:rounded-[2px] hover:text-term-text-body focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-term-brand-default aria-[current=page]:font-bold aria-[current=page]:text-term-text-body aria-[current=page]:after:bg-term-brand-default"
         >
           {Icon ? <Icon className="h-16 w-16 shrink-0" /> : null}
           <span className="grid">

@@ -7,7 +7,6 @@ import React, {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import browser from 'webextension-polyfill';
-import { ReactComponent as RcIconClose } from 'ui/assets/close-16-cc.svg';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
 import {
@@ -17,79 +16,103 @@ import {
 } from '@/utils/antiPhishingMark';
 import { isManifestV3 } from '@/utils/env';
 
-const ROUNDED_CORNERS = {
-  stroke: 'currentColor',
-  strokeWidth: 1.2,
-  strokeLinejoin: 'round',
-} as const;
-
 /**
  * The shapes, in the order of the stored index
- * (ANTI_PHISHING_MARK_SHAPE_COUNT of them). Each is about 10px across in a
- * 16px box, like the design's pentagon, which comes first.
+ * (ANTI_PHISHING_MARK_SHAPE_COUNT of them): never reorder them, or saved marks
+ * change. SHAPE_ORDER is the order they are offered in.
+ *
+ * `draw` is the design's picker shape, centered in a 32px box. `mark` is the
+ * design's own drawing for the mark, in a 16px box; the shapes it has none for
+ * use `draw`, scaled down to the same size.
  */
-const SHAPES = [
+const SHAPES: {
+  labelKey: string;
+  draw: React.ReactElement;
+  mark?: React.ReactElement;
+}[] = [
   {
     labelKey: 'page.terminal.mark.shapes.pentagon',
-    draw: (
+    mark: (
       <path d="M8.31318 3.1128L12.8037 6.78104C12.977 6.92262 13.0442 7.16469 12.9703 7.38157L11.1772 12.6456C11.1048 12.8581 10.9127 13 10.6974 13H5.30261C5.08728 13 4.89523 12.8581 4.82284 12.6456L3.02968 7.38157C2.95581 7.16469 3.02296 6.92259 3.19627 6.78104L7.68681 3.1128C7.87094 2.9624 8.12906 2.9624 8.31318 3.1128Z" />
+    ),
+    draw: (
+      <path d="M15.4122 9.42705C15.7627 9.17241 16.2373 9.17241 16.5878 9.42705L22.0696 13.4098C22.4201 13.6645 22.5668 14.1158 22.4329 14.5279L20.339 20.9721C20.2051 21.3842 19.8212 21.6631 19.388 21.6631H12.612C12.1788 21.6631 11.7949 21.3842 11.661 20.9721L9.56712 14.5279C9.43324 14.1158 9.5799 13.6645 9.93039 13.4098L15.4122 9.42705Z" />
     ),
   },
   {
     labelKey: 'page.terminal.mark.shapes.diamond',
-    draw: <path d="M8 3.2 12.8 8 8 12.8 3.2 8Z" {...ROUNDED_CORNERS} />,
+    draw: (
+      <path d="M15.2929 9.70711C15.6834 9.31658 16.3166 9.31658 16.7071 9.70711L22.2929 15.2929C22.6834 15.6834 22.6834 16.3166 22.2929 16.7071L16.7071 22.2929C16.3166 22.6834 15.6834 22.6834 15.2929 22.2929L9.70711 16.7071C9.31658 16.3166 9.31658 15.6834 9.70711 15.2929L15.2929 9.70711Z" />
+    ),
   },
   {
     labelKey: 'page.terminal.mark.shapes.circle',
-    draw: <circle cx="8" cy="8" r="5" />,
+    draw: <circle cx="16" cy="16" r="6" />,
   },
   {
     labelKey: 'page.terminal.mark.shapes.triangle',
-    draw: <path d="M8 3.7 12.6 12.2H3.4Z" {...ROUNDED_CORNERS} />,
+    draw: (
+      <path d="M15.0762 11.6C15.4868 10.8889 16.5132 10.8889 16.9238 11.6L22.0044 20.4C22.415 21.1111 21.9018 22 21.0807 22H10.9193C10.0982 22 9.585 21.1111 9.99556 20.4L15.0762 11.6Z" />
+    ),
   },
   {
     labelKey: 'page.terminal.mark.shapes.square',
-    draw: <rect x="3.25" y="3.25" width="9.5" height="9.5" rx="2" />,
+    draw: <rect x="10" y="10" width="12" height="12" rx="2" />,
   },
   {
     labelKey: 'page.terminal.mark.shapes.star',
     draw: (
-      <path
-        d="M8 3.15 9.44 6.47 13.04 6.81 10.33 9.21 11.12 12.74 8 10.9 4.88 12.74 5.67 9.21 2.96 6.81 6.56 6.47Z"
-        {...ROUNDED_CORNERS}
-        strokeWidth={0.8}
-      />
+      <path d="M15.5245 9.46352C15.6741 9.00287 16.3259 9.00287 16.4755 9.46353L17.6839 13.1824C17.7508 13.3884 17.9428 13.5279 18.1594 13.5279H22.0696C22.554 13.5279 22.7554 14.1477 22.3635 14.4324L19.2001 16.7307C19.0248 16.8581 18.9515 17.0838 19.0184 17.2898L20.2268 21.0086C20.3764 21.4693 19.8492 21.8523 19.4573 21.5676L16.2939 19.2693C16.1186 19.1419 15.8814 19.1419 15.7061 19.2693L12.5427 21.5676C12.1508 21.8523 11.6236 21.4693 11.7732 21.0086L12.9816 17.2898C13.0485 17.0838 12.9752 16.8581 12.7999 16.7307L9.6365 14.4324C9.24464 14.1477 9.44603 13.5279 9.93039 13.5279H13.8406C14.0572 13.5279 14.2492 13.3884 14.3161 13.1824L15.5245 9.46352Z" />
     ),
   },
 ];
+const SHAPE_ORDER = [1, 3, 2, 0, 4, 5];
 
 /**
  * The colors, in the order of the stored index
- * (ANTI_PHISHING_MARK_TONE_COUNT of them). They are the user's choice, not
- * theme colors: the first is the design's mark, three are the design
- * system's status hues, and red is left out because it means an error.
+ * (ANTI_PHISHING_MARK_TONE_COUNT of them): never reorder them either. Red is
+ * left out because it means an error. `edge` is the border of the color's
+ * square in the picker.
  */
 const TONES = [
-  { labelKey: 'page.terminal.mark.tones.purple', color: '#997bf2' },
+  {
+    labelKey: 'page.terminal.mark.tones.purple',
+    color: '#997bf2',
+    edge: '#694ac7',
+  },
   {
     labelKey: 'page.terminal.mark.tones.blue',
-    color: 'var(--term-blue-default)',
+    color: '#389bff',
+    edge: '#1d5ea1',
   },
   {
     labelKey: 'page.terminal.mark.tones.green',
     color: 'var(--term-green-default)',
+    edge: '#258c35',
   },
   {
     labelKey: 'page.terminal.mark.tones.orange',
     color: 'var(--term-orange-default)',
+    edge: '#ae6c07',
   },
-  { labelKey: 'page.terminal.mark.tones.pink', color: '#ef6fae' },
-  { labelKey: 'page.terminal.mark.tones.teal', color: '#2ec4c4' },
+  {
+    labelKey: 'page.terminal.mark.tones.pink',
+    color: '#f27bd8',
+    edge: '#ac3d94',
+  },
+  {
+    labelKey: 'page.terminal.mark.tones.teal',
+    color: '#5adbd5',
+    edge: '#279a95',
+  },
 ];
 
-/** Sets --mark-tone, which the mark's classes read. */
+/** Sets --mark-tone and --mark-edge, which the classes below read. */
 const toneStyle = (tone: number) =>
-  ({ '--mark-tone': TONES[tone].color } as React.CSSProperties);
+  ({
+    '--mark-tone': TONES[tone].color,
+    '--mark-edge': TONES[tone].edge,
+  } as React.CSSProperties);
 
 /** Time to cross from the mark to the popover before it closes. */
 const HOVER_CLOSE_DELAY_MS = 180;
@@ -112,62 +135,40 @@ const openToolbarPopup = async () => {
   }
 };
 
-const MarkShape = ({
-  shape,
-  className,
-}: {
-  shape: number;
-  className?: string;
-}) => (
-  <svg
-    viewBox="0 0 16 16"
-    fill="currentColor"
-    aria-hidden="true"
-    className={className}
-  >
-    {SHAPES[shape].draw}
-  </svg>
-);
-
-const markClassName = (mark: Mark, size: 'sm' | 'lg') =>
+const markClassName = (mark: Mark) =>
   cn(
-    'inline-flex items-center border border-solid border-(--mark-tone)/40 bg-(--mark-tone)/12 font-medium whitespace-nowrap text-(--mark-tone)',
-    size === 'sm'
-      ? 'h-[26px] gap-4 rounded-[16px] text-term-caption-1'
-      : 'h-[36px] gap-6 rounded-[18px] text-term-body-16',
+    'inline-flex h-[26px] items-center gap-4 rounded-[16px] border border-solid border-(--mark-tone)/40 bg-(--mark-tone)/12 text-term-caption-1 font-medium whitespace-nowrap text-(--mark-tone)',
     // Without a phrase, the shape sits in a circle.
-    size === 'sm'
-      ? mark.phrase
-        ? 'px-8'
-        : 'px-4'
-      : mark.phrase
-      ? 'px-14'
-      : 'px-[7px]'
+    mark.phrase ? 'px-8' : 'px-4'
   );
 
-const MarkContent = ({ mark, size }: { mark: Mark; size: 'sm' | 'lg' }) => (
-  <>
-    <MarkShape
-      shape={mark.shape}
-      className={
-        size === 'sm'
-          ? 'h-[16px] w-[16px] shrink-0'
-          : 'h-[20px] w-[20px] shrink-0'
-      }
-    />
-    {mark.phrase && <span translate="no">{mark.phrase}</span>}
-  </>
-);
-
-const isSameMark = (a: Mark, b: Mark) =>
-  a.phrase === b.phrase && a.shape === b.shape && a.tone === b.tone;
+const MarkContent = ({ mark }: { mark: Mark }) => {
+  const shape = SHAPES[mark.shape];
+  return (
+    <>
+      <svg
+        viewBox={shape.mark ? '0 0 16 16' : '5.6 5.6 20.8 20.8'}
+        fill="currentColor"
+        aria-hidden="true"
+        className="h-[16px] w-[16px] shrink-0"
+      >
+        {shape.mark ?? shape.draw}
+      </svg>
+      {mark.phrase && (
+        <span translate="no" className="min-w-0 truncate">
+          {mark.phrase}
+        </span>
+      )}
+    </>
+  );
+};
 
 const choiceClassName = (pressed: boolean) =>
   cn(
-    'grid h-[40px] cursor-pointer place-items-center rounded-term-element border border-solid outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-term-brand-default',
+    'grid h-[32px] w-[32px] cursor-pointer place-items-center rounded-[6px] border border-solid p-0 outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-term-brand-default',
     pressed
-      ? 'border-term-brand-disable bg-term-brand-1'
-      : 'border-term-line-card-sm bg-term-card-bg-small hover:border-term-brand-disable'
+      ? 'border-term-brand-disable bg-term-brand-1 text-term-text-body'
+      : 'border-transparent bg-term-card-bg-large text-term-text-sec hover:bg-term-card-bg-small hover:text-term-text-foot'
   );
 
 // The mark as the header last read or saved it. Everything on the page that
@@ -192,9 +193,9 @@ const setMark = (mark: Mark) => {
  * - A click opens Rabby's own toolbar popup, which a website cannot
  *   imitate: a page whose mark does not open it is not Rabby.
  * - Hovering the mark, or reaching it with Tab, opens a popover that explains
- *   the mark and changes it. Each opening starts from the saved mark; a
- *   change is kept only when saved. Working in the popover holds it open
- *   until it is closed, saved or clicked away from.
+ *   the mark and changes it. Every change is saved at once, and the header
+ *   shows it once it is. The popover closes when the pointer leaves it, but
+ *   not while the user types in it or moves through it with the keyboard.
  */
 export const AntiPhishingMarkButton = () => {
   const { t } = useTranslation();
@@ -202,20 +203,18 @@ export const AntiPhishingMarkButton = () => {
   const mark = useSyncExternalStore(subscribeMark, readMark);
   const [draft, setDraft] = useState<Mark | null>(null);
   const [open, setOpen] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [showNote, setShowNote] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeTimerRef = useRef<number | undefined>(undefined);
-  // Set by working in the popover: leaving it with the pointer no longer
-  // closes it.
-  const heldRef = useRef(false);
+  const lastSaveRef = useRef(0);
   // Set when focus goes back to the mark on closing, so that focus does not
   // open the popover again.
   const refocusingRef = useRef(false);
   const panelId = useId();
   const titleId = useId();
+  const phraseId = useId();
   const shapeLabelId = useId();
   const toneLabelId = useId();
 
@@ -248,7 +247,8 @@ export const AntiPhishingMarkButton = () => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      // Escape first cancels an input method's composition.
+      if (event.key !== 'Escape' || event.isComposing) return;
       const focusInside = rootRef.current?.contains(document.activeElement);
       setOpen(false);
       if (focusInside) {
@@ -269,7 +269,6 @@ export const AntiPhishingMarkButton = () => {
   const openPopover = () => {
     window.clearTimeout(closeTimerRef.current);
     if (open) return;
-    heldRef.current = false;
     setDraft(mark);
     setSaveFailed(false);
     setShowNote(false);
@@ -281,35 +280,32 @@ export const AntiPhishingMarkButton = () => {
     setOpen(false);
   };
 
-  const closeAndRefocus = () => {
-    closePopover();
-    refocusingRef.current = true;
-    triggerRef.current?.focus();
-  };
-
-  const next = draft && { ...draft, phrase: draft.phrase.trim() };
-  const canSave =
-    !!next &&
-    isValidAntiPhishingMark(next) &&
-    !isSameMark(next, mark) &&
-    !saving;
-
-  const save = async () => {
-    if (!next || !canSave) return;
-    setSaving(true);
-    setSaveFailed(false);
+  /** Resolves to whether the mark was saved. */
+  const save = async (value: Mark) => {
+    const next = { ...value, phrase: value.phrase.trim() };
+    if (!isValidAntiPhishingMark(next)) return false;
+    lastSaveRef.current += 1;
+    const id = lastSaveRef.current;
+    let saved = false;
     try {
       await wallet.setAntiPhishingMark(next);
       setMark(next);
-      closeAndRefocus();
+      saved = true;
     } catch {
-      setSaveFailed(true);
-    } finally {
-      setSaving(false);
+      // The header keeps the mark that is stored.
     }
+    // Only the last change says whether what the popover shows is saved.
+    if (id === lastSaveRef.current) setSaveFailed(!saved);
+    return saved;
+  };
+
+  const change = (next: Mark) => {
+    setDraft(next);
+    save(next);
   };
 
   const title = t('page.terminal.mark.title');
+  const preview = draft && { ...draft, phrase: draft.phrase.trim() };
 
   return (
     <div
@@ -319,7 +315,10 @@ export const AntiPhishingMarkButton = () => {
         if (event.pointerType !== 'touch') openPopover();
       }}
       onPointerLeave={(event) => {
-        if (event.pointerType === 'touch' || heldRef.current) return;
+        if (event.pointerType === 'touch') return;
+        // A field being typed in and a control reached with the keyboard match
+        // :focus-visible; a button that was only clicked does not.
+        if (rootRef.current?.querySelector(':focus-visible')) return;
         window.clearTimeout(closeTimerRef.current);
         closeTimerRef.current = window.setTimeout(
           () => setOpen(false),
@@ -341,7 +340,7 @@ export const AntiPhishingMarkButton = () => {
         aria-controls={open ? panelId : undefined}
         style={toneStyle(mark.tone)}
         className={cn(
-          markClassName(mark, 'sm'),
+          markClassName(mark),
           'cursor-pointer outline-none hover:border-(--mark-tone)/70 hover:bg-(--mark-tone)/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--mark-tone) aria-expanded:border-(--mark-tone)/70 aria-expanded:bg-(--mark-tone)/20'
         )}
         onFocus={(event) => {
@@ -357,75 +356,72 @@ export const AntiPhishingMarkButton = () => {
           setShowNote(!(await openToolbarPopup()));
         }}
       >
-        <MarkContent mark={mark} size="sm" />
+        <MarkContent mark={mark} />
       </button>
 
       {showNote && !open && (
         <p
           role="status"
-          className="absolute top-[calc(100%+8px)] left-0 z-[80] m-0 w-[240px] rounded-term-element border border-solid border-term-line-card-sm bg-term-bg-1 px-12 py-8 text-term-caption-1 font-medium text-term-text-body"
+          className="absolute top-[calc(100%+4px)] left-0 z-[80] m-0 w-[240px] rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-pop px-12 py-8 text-term-caption-1 font-medium text-term-text-body shadow-term-pop"
         >
           {t('page.terminal.mark.openFromToolbar')}
         </p>
       )}
 
-      {open && draft && next && (
+      {open && draft && preview && (
         <section
           id={panelId}
           role="dialog"
           aria-labelledby={titleId}
-          style={toneStyle(draft.tone)}
-          // The 8px gap above is crossed within the close delay.
-          className="absolute top-[calc(100%+8px)] left-0 z-[80] w-[340px] max-w-[calc(100vw-16px)] overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-1"
-          onPointerDown={() => {
-            heldRef.current = true;
-          }}
-          onFocus={() => {
-            heldRef.current = true;
-            window.clearTimeout(closeTimerRef.current);
-          }}
+          // Takes the focus of a click between the controls, which would
+          // otherwise leave the popover and close it.
+          tabIndex={-1}
+          // The 4px gap above is crossed within the close delay.
+          className="absolute top-[calc(100%+4px)] left-0 z-[80] w-max max-w-[calc(100vw-16px)] rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-pop p-16 shadow-term-pop outline-none"
+          onFocus={() => window.clearTimeout(closeTimerRef.current)}
         >
           <form
-            className="flex flex-col gap-16 bg-term-card-bg-medium p-16"
-            onSubmit={(event) => {
+            className="flex flex-col gap-20"
+            onSubmit={async (event) => {
               event.preventDefault();
-              save();
+              if (!(await save(draft))) return;
+              closePopover();
+              refocusingRef.current = true;
+              triggerRef.current?.focus();
             }}
           >
-            <header className="flex items-start gap-8">
-              <div className="flex min-w-0 flex-1 flex-col gap-4">
+            <header className="flex items-center gap-20">
+              {/* Fonts and languages differ in width: the text takes what it
+                  needs up to 180px, or what the rows below leave, then wraps. */}
+              <div className="flex min-w-[139px] flex-1 flex-col gap-4 *:max-w-[180px]">
                 <h2
                   id={titleId}
-                  className="m-0 text-term-body-16 font-bold text-term-title-1"
+                  className="m-0 text-term-caption-2 font-bold text-term-title-1"
                 >
                   {title}
                 </h2>
-                <p className="m-0 text-term-caption-1 font-medium text-term-text-foot">
+                <p className="m-0 text-term-caption-1 font-normal text-term-text-body">
                   {t('page.terminal.mark.description')}
                 </p>
               </div>
-              <button
-                type="button"
-                aria-label={t('page.terminal.mark.close')}
-                className="-mt-2 -mr-4 grid h-[24px] w-[24px] shrink-0 cursor-pointer place-items-center rounded-term-element text-term-text-foot outline-none hover:bg-term-card-bg-small hover:text-term-text-body focus-visible:outline-2 focus-visible:outline-term-brand-default"
-                onClick={closeAndRefocus}
+              {/* The mark as it is being changed. */}
+              <div
+                aria-hidden="true"
+                style={toneStyle(draft.tone)}
+                className="box-border flex h-[44px] w-[128px] shrink-0 items-center justify-center rounded-[6px] border border-dashed border-term-line-card-sm bg-term-card-bg-large px-4"
               >
-                <RcIconClose className="h-[14px] w-[14px]" />
-              </button>
+                <span
+                  className={cn(markClassName(preview), 'box-border min-w-0')}
+                >
+                  <MarkContent mark={preview} />
+                </span>
+              </div>
             </header>
 
-            {/* The draft, as the header will show it once saved. */}
-            <div className="grid min-h-[76px] place-items-center rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large">
-              <span aria-hidden="true" className={markClassName(next, 'lg')}>
-                <MarkContent mark={next} size="lg" />
-              </span>
-            </div>
-
-            <label className="flex flex-col gap-8">
-              <span className="text-term-caption-1 font-medium text-term-text-foot">
-                {t('page.terminal.mark.phrase')}
-              </span>
+            <div className="grid grid-cols-[minmax(63px,auto)_212px] items-center gap-x-12 gap-y-8 text-term-caption-1 font-normal whitespace-nowrap text-term-text-foot">
+              <label htmlFor={phraseId}>{t('page.terminal.mark.phrase')}</label>
               <input
+                id={phraseId}
                 type="text"
                 name="phrase"
                 value={draft.phrase}
@@ -435,56 +431,56 @@ export const AntiPhishingMarkButton = () => {
                 placeholder={t('page.terminal.mark.phrasePlaceholder', {
                   count: ANTI_PHISHING_MARK_PHRASE_MAX_LENGTH,
                 })}
-                className="box-border h-[44px] w-full rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input px-12 font-term text-term-body-14 font-medium text-term-title-1 outline-none placeholder:text-term-text-info focus:border-term-brand-default"
-                onChange={(event) =>
-                  setDraft({ ...draft, phrase: event.target.value })
+                className="box-border h-[34px] w-full rounded-[6px] border border-solid border-term-line-card-sm bg-term-card-bg-input px-12 font-term text-term-caption-1 font-medium text-term-title-1 outline-none placeholder:text-term-text-info focus:border-term-brand-default"
+                onChange={(event) => {
+                  const next = { ...draft, phrase: event.target.value };
+                  // While an input method composes, the field holds what was
+                  // typed (pinyin, say), not the phrase yet.
+                  if ((event.nativeEvent as InputEvent).isComposing) {
+                    setDraft(next);
+                  } else {
+                    change(next);
+                  }
+                }}
+                onCompositionEnd={(event) =>
+                  change({ ...draft, phrase: event.currentTarget.value })
                 }
               />
-            </label>
 
-            <div
-              role="group"
-              aria-labelledby={shapeLabelId}
-              className="flex flex-col gap-8"
-            >
-              <span
-                id={shapeLabelId}
-                className="text-term-caption-1 font-medium text-term-text-foot"
+              <span id={shapeLabelId}>{t('page.terminal.mark.shape')}</span>
+              <div
+                role="group"
+                aria-labelledby={shapeLabelId}
+                className="flex gap-4"
               >
-                {t('page.terminal.mark.shape')}
-              </span>
-              <div className="grid grid-cols-6 gap-8">
-                {SHAPES.map((shape, index) => (
+                {SHAPE_ORDER.map((index) => (
                   <button
-                    key={shape.labelKey}
+                    key={index}
                     type="button"
                     aria-pressed={draft.shape === index}
-                    aria-label={t(shape.labelKey)}
-                    title={t(shape.labelKey)}
-                    className={cn(
-                      choiceClassName(draft.shape === index),
-                      'text-(--mark-tone)'
-                    )}
-                    onClick={() => setDraft({ ...draft, shape: index })}
+                    aria-label={t(SHAPES[index].labelKey)}
+                    title={t(SHAPES[index].labelKey)}
+                    className={choiceClassName(draft.shape === index)}
+                    onClick={() => change({ ...draft, shape: index })}
                   >
-                    <MarkShape shape={index} className="h-[18px] w-[18px]" />
+                    <svg
+                      viewBox="8 8 16 16"
+                      fill="currentColor"
+                      aria-hidden="true"
+                      className="h-[16px] w-[16px]"
+                    >
+                      {SHAPES[index].draw}
+                    </svg>
                   </button>
                 ))}
               </div>
-            </div>
 
-            <div
-              role="group"
-              aria-labelledby={toneLabelId}
-              className="flex flex-col gap-8"
-            >
-              <span
-                id={toneLabelId}
-                className="text-term-caption-1 font-medium text-term-text-foot"
+              <span id={toneLabelId}>{t('page.terminal.mark.tone')}</span>
+              <div
+                role="group"
+                aria-labelledby={toneLabelId}
+                className="flex gap-4"
               >
-                {t('page.terminal.mark.tone')}
-              </span>
-              <div className="grid grid-cols-6 gap-8">
                 {TONES.map((tone, index) => (
                   <button
                     key={tone.labelKey}
@@ -493,11 +489,11 @@ export const AntiPhishingMarkButton = () => {
                     aria-label={t(tone.labelKey)}
                     title={t(tone.labelKey)}
                     className={choiceClassName(draft.tone === index)}
-                    onClick={() => setDraft({ ...draft, tone: index })}
+                    onClick={() => change({ ...draft, tone: index })}
                   >
                     <span
                       style={toneStyle(index)}
-                      className="h-[16px] w-[16px] rounded-full bg-(--mark-tone)"
+                      className="box-border h-[16px] w-[16px] rounded-[3px] border border-solid border-(--mark-edge) bg-(--mark-tone)"
                     />
                   </button>
                 ))}
@@ -507,19 +503,11 @@ export const AntiPhishingMarkButton = () => {
             {saveFailed && (
               <p
                 role="alert"
-                className="m-0 text-term-caption-1 font-medium text-term-red-default"
+                className="m-0 w-0 min-w-full text-term-caption-1 font-medium text-term-red-default"
               >
                 {t('page.terminal.mark.saveFailed')}
               </p>
             )}
-
-            <button
-              type="submit"
-              disabled={!canSave}
-              className="h-[44px] cursor-pointer rounded-term-element border-0 bg-term-brand-default font-term text-term-body-16 font-bold text-term-title-1 outline-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-term-brand-default disabled:cursor-not-allowed disabled:bg-term-brand-disable disabled:text-term-text-body disabled:hover:opacity-100"
-            >
-              {t('page.terminal.mark.save')}
-            </button>
           </form>
         </section>
       )}
@@ -549,9 +537,9 @@ export const AntiPhishingMarkBadge = ({
       aria-label={mark.phrase ? `${title}: ${mark.phrase}` : title}
       title={title}
       style={toneStyle(mark.tone)}
-      className={cn(markClassName(mark, 'sm'), className)}
+      className={cn(markClassName(mark), className)}
     >
-      <MarkContent mark={mark} size="sm" />
+      <MarkContent mark={mark} />
     </span>
   );
 };

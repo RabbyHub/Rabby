@@ -5003,13 +5003,11 @@
       },
       "mark": {
         "title": "Marque anti-hameçonnage",
-        "description": "Les faux sites ne peuvent pas afficher cette marque. Si elle est absente ou différente, quittez la page.",
-        "close": "Fermer",
+        "description": "Les faux sites ne peuvent pas l’afficher.",
         "phrase": "Phrase de la marque",
         "phrasePlaceholder": "Facultatif, {{count}} caractères maximum",
         "shape": "Forme de la marque",
         "tone": "Couleur de la marque",
-        "save": "Enregistrer la marque",
         "saveFailed": "Échec de l’enregistrement. Réessayez.",
         "openFromToolbar": "Ouvrez Rabby depuis la barre d’outils du navigateur pour vérifier cette marque.",
         "shapes": {

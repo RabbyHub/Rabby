@@ -79,7 +79,7 @@ function TokenSecurityInfo({
     : 'ERC-20';
   const balance = balanceOf(token);
   return (
-    <section className="max-h-[calc(100dvh-32px)] w-[294px] max-w-[calc(100vw-32px)] overflow-y-auto break-words bg-term-card-bg-medium p-16 font-term text-term-caption-2 text-term-text-body">
+    <section className="max-h-[calc(100dvh-32px)] w-[294px] max-w-[calc(100vw-32px)] overflow-y-auto break-words p-16 font-term text-term-caption-2 text-term-text-body">
       <div className="mb-16 flex items-center gap-12">
         {token.logo_url && (
           <img
@@ -176,7 +176,7 @@ export function TokenSecurity({ token }: { token: TokenItemWithEntity }) {
       classNames={{
         root: 'filter-none',
         container:
-          'overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-1 p-0 shadow-none',
+          'overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-pop p-0 shadow-term-pop',
       }}
       content={
         <TokenSecurityInfo

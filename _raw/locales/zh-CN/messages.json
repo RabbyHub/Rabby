@@ -4744,13 +4744,11 @@
       },
       "mark": {
         "title": "防伪标识",
-        "description": "仿冒网站无法显示此标识。如果标识缺失或不一致，请离开此页面。",
-        "close": "关闭",
+        "description": "仿冒网站无法显示它。",
         "phrase": "防伪短语",
         "phrasePlaceholder": "选填，最多 {{count}} 个字符",
         "shape": "标识形状",
         "tone": "标识颜色",
-        "save": "保存标识",
         "saveFailed": "保存失败，请重试。",
         "openFromToolbar": "请从浏览器工具栏打开 Rabby 核对此标识。",
         "shapes": {

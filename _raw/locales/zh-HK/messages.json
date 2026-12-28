@@ -4737,13 +4737,11 @@
       },
       "mark": {
         "title": "防偽標記",
-        "description": "假冒網站無法顯示此標記。如標記缺失或不符，請離開此頁面。",
-        "close": "關閉",
+        "description": "假冒網站無法顯示它。",
         "phrase": "防偽短語",
         "phrasePlaceholder": "選填，最多 {{count}} 個字元",
         "shape": "標記形狀",
         "tone": "標記顏色",
-        "save": "儲存標記",
         "saveFailed": "無法儲存標記，請重試。",
         "openFromToolbar": "請從瀏覽器工具列開啟 Rabby 核對此標記。",
         "shapes": {

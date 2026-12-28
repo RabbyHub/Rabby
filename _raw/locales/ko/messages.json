@@ -4650,13 +4650,11 @@
       },
       "mark": {
         "title": "피싱 방지 표시",
-        "description": "가짜 사이트는 이 표시를 보여줄 수 없습니다. 표시가 없거나 다르면 페이지를 떠나세요.",
-        "close": "닫기",
+        "description": "가짜 사이트는 표시할 수 없습니다.",
         "phrase": "표시 문구",
         "phrasePlaceholder": "선택 사항, 최대 {{count}}자",
         "shape": "표시 모양",
         "tone": "표시 색상",
-        "save": "표시 저장",
         "saveFailed": "저장할 수 없습니다. 다시 시도하세요.",
         "openFromToolbar": "브라우저 도구 모음에서 Rabby를 열어 표시를 확인하세요.",
         "shapes": {

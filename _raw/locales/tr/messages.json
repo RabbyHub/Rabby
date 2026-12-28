@@ -4656,13 +4656,11 @@
       },
       "mark": {
         "title": "Kimlik avı önleme işareti",
-        "description": "Sahte siteler bu işareti gösteremez. İşaret yoksa veya farklıysa sayfadan ayrılın.",
-        "close": "Kapat",
+        "description": "Sahte siteler bunu gösteremez.",
         "phrase": "İşaret metni",
         "phrasePlaceholder": "İsteğe bağlı, en fazla {{count}} karakter",
         "shape": "İşaret şekli",
         "tone": "İşaret rengi",
-        "save": "İşareti kaydet",
         "saveFailed": "İşaret kaydedilemedi. Tekrar deneyin.",
         "openFromToolbar": "İşareti kontrol etmek için tarayıcı araç çubuğundan Rabby’yi açın.",
         "shapes": {

@@ -4653,13 +4653,11 @@
       },
       "mark": {
         "title": "Phishing-Schutzzeichen",
-        "description": "Gefälschte Websites können dieses Zeichen nicht anzeigen. Verlasse die Seite, wenn es fehlt oder anders aussieht.",
-        "close": "Schließen",
+        "description": "Gefälschte Websites können es nicht anzeigen.",
         "phrase": "Erkennungsphrase",
         "phrasePlaceholder": "Optional, bis zu {{count}} Zeichen",
         "shape": "Form des Zeichens",
         "tone": "Farbe des Zeichens",
-        "save": "Zeichen speichern",
         "saveFailed": "Speichern fehlgeschlagen. Versuche es erneut.",
         "openFromToolbar": "Öffne Rabby über die Browser-Symbolleiste, um das Zeichen zu prüfen.",
         "shapes": {

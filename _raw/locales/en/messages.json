@@ -4726,13 +4726,11 @@
       },
       "mark": {
         "title": "Anti-phishing mark",
-        "description": "Fake websites can't show this mark. If it's missing or different, leave the page.",
-        "close": "Close",
+        "description": "Fake websites can't show it.",
         "phrase": "Mark phrase",
         "phrasePlaceholder": "Optional, up to {{count}} characters",
         "shape": "Mark shape",
         "tone": "Mark color",
-        "save": "Save mark",
         "saveFailed": "Couldn't save the mark. Try again.",
         "openFromToolbar": "Open Rabby from your browser's toolbar to check this mark.",
         "shapes": {

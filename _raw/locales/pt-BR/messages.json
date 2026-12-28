@@ -4655,13 +4655,11 @@
       },
       "mark": {
         "title": "Marca antiphishing",
-        "description": "Sites falsos não conseguem exibir esta marca. Se ela não aparecer ou estiver diferente, saia da página.",
-        "close": "Fechar",
+        "description": "Sites falsos não conseguem exibi-la.",
         "phrase": "Frase da marca",
         "phrasePlaceholder": "Opcional, até {{count}} caracteres",
         "shape": "Forma da marca",
         "tone": "Cor da marca",
-        "save": "Salvar marca",
         "saveFailed": "Não foi possível salvar a marca. Tente novamente.",
         "openFromToolbar": "Abra a Rabby na barra de ferramentas do navegador para conferir esta marca.",
         "shapes": {

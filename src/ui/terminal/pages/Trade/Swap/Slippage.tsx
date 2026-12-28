@@ -240,34 +240,32 @@ export function SlippageDetails({
           </span>
         </button>
         {open && (
-          <div className="absolute inset-x-0 top-full z-10 mt-4 overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-1 max-[900px]:static">
-            <div className="bg-term-card-bg-medium p-10">
-              <table className="w-full table-fixed border-separate border-spacing-[3px] text-center [&_th]:font-medium [&_td]:rounded-[6px] [&_td]:bg-term-card-bg-small [&_td]:py-4">
-                <thead>
-                  <tr>
-                    <th className="w-[43%]" />
-                    <th>{samePeg}</th>
-                    <th>{differentPeg}</th>
+          <div className="absolute inset-x-0 top-full z-10 mt-4 rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-pop p-16 shadow-term-pop max-[900px]:static">
+            <table className="w-full table-fixed border-separate border-spacing-[3px] text-center [&_th]:font-medium [&_td]:rounded-[6px] [&_td]:bg-term-card-bg-small [&_td]:py-4">
+              <thead>
+                <tr>
+                  <th className="w-[43%]" />
+                  <th>{samePeg}</th>
+                  <th>{differentPeg}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  [major, major, '0.10%'],
+                  [major, other, '0.50%'],
+                  [other, other, '1.00%'],
+                ].map(([a, b, rate]) => (
+                  <tr key={rate}>
+                    <th scope="row" className="text-left">
+                      {a} ↔ {b}
+                    </th>
+                    <td>0.05%</td>
+                    <td>{rate}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {[
-                    [major, major, '0.10%'],
-                    [major, other, '0.50%'],
-                    [other, other, '1.00%'],
-                  ].map(([a, b, rate]) => (
-                    <tr key={rate}>
-                      <th scope="row" className="text-left">
-                        {a} ↔ {b}
-                      </th>
-                      <td>0.05%</td>
-                      <td>{rate}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="m-0 mt-6">{samePeg}: USDC ↔ USDT, ETH ↔ WETH</p>
-            </div>
+                ))}
+              </tbody>
+            </table>
+            <p className="m-0 mt-6">{samePeg}: USDC ↔ USDT, ETH ↔ WETH</p>
           </div>
         )}
       </div>

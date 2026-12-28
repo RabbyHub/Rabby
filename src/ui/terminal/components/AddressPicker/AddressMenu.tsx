@@ -188,39 +188,33 @@ export const AddressMenu = ({
           id={menuId}
           role="group"
           aria-label={label}
-          className="absolute top-[calc(100%+8px)] right-0 z-[80] w-[368px] max-w-[calc(100vw-16px)] overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-1"
+          className="absolute top-[calc(100%+8px)] right-0 z-[80] flex w-[368px] max-w-[calc(100vw-16px)] flex-col gap-2 rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-pop p-8 shadow-term-pop"
         >
-          {/* The spec's card colors are translucent: the panel's opaque
-              base keeps the page underneath from showing through. */}
-          <div className="flex flex-col gap-2 bg-term-card-bg-medium p-8">
-            <div className="flex justify-between gap-8 px-12 py-4 text-term-caption-1 font-medium text-term-text-sec">
-              {label}
-              {menu && <span>{menu.balanceLabel}</span>}
-            </div>
-            <ul
-              ref={listRef}
-              className="flex max-h-[55vh] flex-col gap-4 overflow-y-auto"
-            >
-              {(
-                menu?.rows ??
-                allSortedAccountList.map((account) => ({
-                  account,
-                  balance: walletBalance(account),
-                }))
-              ).map(({ account: item, balance }) => (
-                <AddressRow
-                  key={`${item.type}-${item.brandName}-${item.address}`}
-                  account={item}
-                  balance={balance}
-                  selected={!!account && isSameAccount(item, account)}
-                  pinned={
-                    menu ? undefined : isPinned(item, highlightedAddresses)
-                  }
-                  onSelect={pick}
-                />
-              ))}
-            </ul>
+          <div className="flex justify-between gap-8 px-12 py-4 text-term-caption-1 font-medium text-term-text-sec">
+            {label}
+            {menu && <span>{menu.balanceLabel}</span>}
           </div>
+          <ul
+            ref={listRef}
+            className="flex max-h-[55vh] flex-col gap-4 overflow-y-auto"
+          >
+            {(
+              menu?.rows ??
+              allSortedAccountList.map((account) => ({
+                account,
+                balance: walletBalance(account),
+              }))
+            ).map(({ account: item, balance }) => (
+              <AddressRow
+                key={`${item.type}-${item.brandName}-${item.address}`}
+                account={item}
+                balance={balance}
+                selected={!!account && isSameAccount(item, account)}
+                pinned={menu ? undefined : isPinned(item, highlightedAddresses)}
+                onSelect={pick}
+              />
+            ))}
+          </ul>
         </div>
       ) : null}
     </div>

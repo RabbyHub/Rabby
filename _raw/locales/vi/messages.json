@@ -4650,13 +4650,11 @@
       },
       "mark": {
         "title": "Dấu chống lừa đảo",
-        "description": "Trang giả mạo không thể hiển thị dấu này. Nếu thiếu dấu hoặc dấu khác đi, hãy rời khỏi trang.",
-        "close": "Đóng",
+        "description": "Trang giả mạo không thể hiển thị dấu này.",
         "phrase": "Cụm từ nhận diện",
         "phrasePlaceholder": "Không bắt buộc, tối đa {{count}} ký tự",
         "shape": "Hình dạng dấu",
         "tone": "Màu của dấu",
-        "save": "Lưu dấu",
         "saveFailed": "Không lưu được dấu. Vui lòng thử lại.",
         "openFromToolbar": "Mở Rabby từ thanh công cụ của trình duyệt để kiểm tra dấu này.",
         "shapes": {
