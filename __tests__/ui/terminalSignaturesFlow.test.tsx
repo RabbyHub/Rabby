@@ -75,7 +75,9 @@ jest.mock('react-i18next', () => {
   return { useTranslation: () => ({ t }) };
 });
 jest.mock('@/constant', () => ({ ALIAS_ADDRESS: {} }));
-jest.mock('@rabby-wallet/rabby-action', () => ({}));
+jest.mock('@rabby-wallet/rabby-action', () => ({
+  formatSecurityEngineContext: jest.fn(async (input) => input),
+}));
 jest.mock('@/utils/chain', () => {
   const eth = {
     id: 1,
@@ -92,7 +94,10 @@ jest.mock('@/utils/chain', () => {
 });
 jest.mock('@/ui/utils/token', () => ({}));
 jest.mock('@/ui/utils', () => ({}));
-jest.mock('@/i18n', () => ({}));
+jest.mock('@/i18n', () => ({
+  __esModule: true,
+  default: { t: (k: string) => k },
+}));
 
 const mockAliases: Record<string, string> = {};
 const mockWallet = {
@@ -1258,4 +1263,255 @@ test('shows only the selected transaction even when it belongs to a batch', asyn
   expect(container.textContent).not.toContain(step(0).batchStep!.hash!);
   expect(container.textContent).not.toContain('1. Approve');
   expect(mockWallet.decideTerminalSigningRequest).not.toHaveBeenCalled();
+});
+
+test('falls back to preExecTx gas when eth_estimateGas fails and shows simulation warning', async () => {
+  const txReq: RequestView = {
+    ...request(24),
+    operation: 'eth_sendTransaction',
+    signingKind: 'eth_sendTransaction',
+    action: 'eth_sendTransaction',
+    summary: { title: 'Contract Call', description: '0x0 wei' },
+    executionMode: 'live',
+  };
+  mockWallet.getTerminalSigningRequests.mockResolvedValue([txReq]);
+  mockWallet.getTerminalSigningDisplayPayload.mockResolvedValue({
+    kind: 'eth_sendTransaction',
+    tx: {
+      from: txReq.accountRef,
+      to: '0x' + '8'.repeat(40),
+      value: '0x0',
+      data: '0x69328dec',
+    },
+  });
+  (mockWallet as any).gasMarketV2 = jest
+    .fn()
+    .mockResolvedValue([
+      { level: 'normal', price: 2_000_000_000, priority_price: 1_000_000_000 },
+    ]);
+  (mockWallet as any).requestETHRpc = jest
+    .fn()
+    .mockImplementation(async ({ method }: { method: string }) => {
+      if (method === 'eth_estimateGas') {
+        throw new Error('execution reverted');
+      }
+      if (method === 'eth_getBalance') return '0xde0b6b3a7640000'; // 1 ETH
+      return '0x0';
+    });
+  (mockWallet as any).openapi = {
+    ...(mockWallet as any).openapi,
+    getToken: jest.fn().mockResolvedValue({ price: 2000 }),
+    preExecTx: jest.fn().mockResolvedValue({
+      pre_exec: { success: false },
+      gas: { success: false, gas_used: 200_000, gas_ratio: 1.5 },
+      balance_change: {
+        success: false,
+        send_token_list: [],
+        receive_token_list: [],
+      },
+    }),
+    parseTx: jest.fn().mockResolvedValue(null),
+  };
+  mockWallet.decideTerminalSigningRequest.mockResolvedValue(true);
+
+  try {
+    await openPage('?requestId=req-24');
+    expect(
+      container.querySelector('[data-testid="terminal-gas-selector"]')
+    ).not.toBeNull();
+    expect(
+      container.querySelector('[data-testid="terminal-gas-simulation-failed"]')
+    ).not.toBeNull();
+    expect(button('Confirm').disabled).toBe(false);
+
+    await click(button('Confirm'));
+    expect(mockWallet.decideTerminalSigningRequest).toHaveBeenCalledWith(
+      txReq.activeApproval,
+      'confirm',
+      expect.objectContaining({
+        gasOverride: expect.objectContaining({
+          gasLimit: '0x493e0', // 200,000 * 1.5 = 300,000
+        }),
+      })
+    );
+  } finally {
+    delete (mockWallet as any).gasMarketV2;
+  }
+});
+
+test('Security Engine gates Confirm fail-closed on error, WARNING acknowledgement, approvalId reset, and FORBIDDEN hard block', async () => {
+  const textReq: RequestView = {
+    ...request(25),
+    operation: 'personal_sign',
+    signingKind: 'personal_sign',
+    action: 'personal_sign',
+    summary: { title: 'Sign Message', description: 'Hello Rabby' },
+    executionMode: 'live',
+  };
+  mockWallet.getTerminalSigningRequests.mockResolvedValue([textReq]);
+  mockWallet.getTerminalSigningDisplayPayload.mockResolvedValue({
+    kind: 'personal_sign',
+    message: 'Hello Rabby',
+  });
+  (mockWallet as any).openapi = {
+    ...(mockWallet as any).openapi,
+    parseText: jest.fn().mockResolvedValue(null),
+  };
+  (mockWallet as any).hasAddress = jest.fn().mockResolvedValue(false);
+  (mockWallet as any).getSecurityEngineRules = jest.fn().mockResolvedValue([]);
+  mockWallet.decideTerminalSigningRequest.mockResolvedValue(true);
+
+  const executeSecurityEngine = jest.fn();
+  (mockWallet as any).executeSecurityEngine = executeSecurityEngine;
+
+  try {
+    // 1. Engine failure fails closed and offers Retry; Reject stays enabled.
+    executeSecurityEngine.mockRejectedValueOnce(new Error('engine down'));
+    await openPage('?requestId=req-25');
+    expect(
+      container.querySelector('[data-testid="terminal-security-engine-error"]')
+    ).not.toBeNull();
+    expect(button('Confirm').disabled).toBe(true);
+    expect(button('Reject').disabled).toBe(false);
+
+    // 2. Retry succeeds with a WARNING rule: Confirm stays disabled until user clicks Ignore.
+    executeSecurityEngine.mockResolvedValueOnce([
+      {
+        id: '1004',
+        level: 'warning',
+        value: true,
+        valueDescription: 'Unverified DApp origin',
+        valueDefine: { type: 'boolean' },
+        enable: true,
+        threshold: {},
+      },
+    ]);
+    await click(button('Retry'));
+    expect(
+      container.querySelector('[data-testid="terminal-security-engine-notice"]')
+        ?.textContent
+    ).toContain('The website has not been listed on any community platforms');
+    expect(button('Confirm').disabled).toBe(true);
+
+    await click(
+      container.querySelector<HTMLButtonElement>(
+        '[data-testid="terminal-security-rule-action-1004"]'
+      )!
+    );
+    expect(button('Confirm').disabled).toBe(false);
+
+    // 3. New approvalId (e.g. after session boundary / re-approval) resets acknowledgement.
+    const reissuedReq: RequestView = {
+      ...textReq,
+      activeApproval: {
+        ...textReq.activeApproval!,
+        approvalId: 'approval-25-reissued',
+      },
+    };
+    mockWallet.getTerminalSigningRequests.mockResolvedValue([reissuedReq]);
+    executeSecurityEngine.mockResolvedValueOnce([
+      {
+        id: '1004',
+        level: 'warning',
+        value: true,
+        valueDescription: 'Unverified DApp origin',
+        valueDefine: { type: 'boolean' },
+        enable: true,
+        threshold: {},
+      },
+    ]);
+    await act(async () => {
+      eventBus.emit('terminalSigningUpdated');
+      await Promise.resolve();
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(button('Confirm').disabled).toBe(true);
+  } finally {
+    delete (mockWallet as any).executeSecurityEngine;
+    delete (mockWallet as any).getSecurityEngineRules;
+    delete (mockWallet as any).hasAddress;
+  }
+});
+
+test('Security Engine FORBIDDEN hard-blocks Confirm with no Ignore button and keeps Reject enabled', async () => {
+  const forbiddenReq: RequestView = {
+    ...request(26),
+    operation: 'personal_sign',
+    signingKind: 'personal_sign',
+    action: 'personal_sign',
+    summary: { title: 'Sign Message', description: 'Hello Rabby' },
+    executionMode: 'live',
+  };
+  mockWallet.getTerminalSigningRequests.mockResolvedValue([forbiddenReq]);
+  mockWallet.getTerminalSigningDisplayPayload.mockResolvedValue({
+    kind: 'personal_sign',
+    message: 'Hello Rabby',
+  });
+  (mockWallet as any).openapi = {
+    ...(mockWallet as any).openapi,
+    parseText: jest.fn().mockResolvedValue(null),
+  };
+  (mockWallet as any).hasAddress = jest.fn().mockResolvedValue(false);
+  (mockWallet as any).getSecurityEngineRules = jest.fn().mockResolvedValue([]);
+  (mockWallet as any).executeSecurityEngine = jest.fn().mockResolvedValue([
+    {
+      id: '1001',
+      level: 'forbidden',
+      value: true,
+      valueDescription: 'Origin is blacklisted',
+      valueDefine: { type: 'boolean' },
+      enable: true,
+      threshold: {},
+    },
+  ]);
+
+  try {
+    await openPage('?requestId=req-26');
+    expect(
+      container.querySelector('[data-testid="terminal-security-rule-1001"]')
+        ?.textContent
+    ).toContain('Blocked');
+    expect(
+      container.querySelector(
+        '[data-testid="terminal-security-rule-action-1001"]'
+      )
+    ).toBeNull();
+    expect(
+      container.querySelector('[data-testid="terminal-security-ignore-all"]')
+    ).toBeNull();
+    expect(button('Confirm').disabled).toBe(true);
+    expect(button('Reject').disabled).toBe(false);
+  } finally {
+    delete (mockWallet as any).executeSecurityEngine;
+    delete (mockWallet as any).getSecurityEngineRules;
+    delete (mockWallet as any).hasAddress;
+  }
+});
+
+test('internal scope requests skip Security Engine evaluation', async () => {
+  const internalReq: RequestView = {
+    ...request(27),
+    scope: 'internal',
+    origin: 'rabby://terminal/perps',
+    operation: 'personal_sign',
+    signingKind: 'personal_sign',
+    action: 'personal_sign',
+    executionMode: 'live',
+  };
+  mockWallet.getTerminalSigningRequests.mockResolvedValue([internalReq]);
+  mockWallet.getTerminalSigningDisplayPayload.mockResolvedValue({
+    kind: 'personal_sign',
+    message: 'Internal auth',
+  });
+  const executeSecurityEngine = jest.fn().mockResolvedValue([]);
+  (mockWallet as any).executeSecurityEngine = executeSecurityEngine;
+  try {
+    await openPage('?requestId=req-27');
+    expect(executeSecurityEngine).not.toHaveBeenCalled();
+    expect(button('Confirm').disabled).toBe(false);
+  } finally {
+    delete (mockWallet as any).executeSecurityEngine;
+  }
 });

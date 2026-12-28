@@ -209,10 +209,12 @@ export const FooterBar: React.FC<Props> = ({
     useGasLess,
     disabledProcess: props.disabledProcess,
   });
-  // Allow opening Secure Terminal to inspect blocked requests, while forwarding
-  // the restrictive security block so Terminal also refuses to confirm them.
+  // Secure Terminal runs its own Security Engine for external requests (failing
+  // closed during loading/errors and requiring per-approval acknowledgement for
+  // DANGER/WARNING). Forward a hard background block only for unprocessed
+  // FORBIDDEN risks.
   const popupSecurityBlocked =
-    securityBlocked || (!!securityLevel && !!hasUnProcessSecurityResult);
+    securityLevel === Level.FORBIDDEN && !!hasUnProcessSecurityResult;
   const tooltipEnabled =
     payGasByGasAccount || useGasLess ? false : props.enableTooltip;
   // Keep the disabled reason tooltip open instead of showing it on hover.

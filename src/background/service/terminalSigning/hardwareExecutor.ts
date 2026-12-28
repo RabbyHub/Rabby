@@ -119,6 +119,20 @@ interface Dependencies {
   waitTimeoutMs?: number;
 }
 
+function isReviewedExternalAgentGrant(
+  request: TerminalSigningRequestView,
+  signingKind: HardwareSigningPayload['signingKind']
+) {
+  return (
+    (signingKind === 'eth_signTypedData_v3' ||
+      signingKind === 'eth_signTypedData_v4') &&
+    request.scope === 'external' &&
+    request.riskLevel === 'high' &&
+    request.policyDecision === 'review' &&
+    request.policyReasons.includes('agentGrant')
+  );
+}
+
 function matchesReview(
   request: TerminalSigningRequestView,
   input: HardwareSigningPayload
@@ -171,7 +185,8 @@ function normalizeSignatureV(signature: string): string | undefined {
 function prepare(
   input: HardwareSigningPayload,
   signal: AbortSignal,
-  options?: ExecutionOptions
+  options?: ExecutionOptions,
+  reviewedAgentGrant = false
 ) {
   const { accountRef: from } = input;
   if (input.signingKind === 'eth_sendTransaction') {
@@ -245,14 +260,26 @@ function prepare(
     findShadowedBuiltinType(data.types) ||
     isTypeGraphTooLarge(primaryType, data.types) ||
     isTypeGraphTooLarge('EIP712Domain', data.types) ||
-    findInvalidTypedDataValue(data) ||
-    [primaryType, data.message.action, data.message.type, data.message.op].some(
+    findInvalidTypedDataValue(data)
+  )
+    return;
+  const actions = [
+    primaryType,
+    data.message.action,
+    data.message.type,
+    data.message.op,
+  ];
+  if (
+    actions.some(
       (action) =>
-        typeof action === 'string' &&
-        /(?:approve_?agent|agentSelfSigning)$/i.test(action)
+        typeof action === 'string' && /agentSelfSigning$/i.test(action)
     )
   )
     return;
+  const isAgentGrant = actions.some(
+    (action) => typeof action === 'string' && /approve_?agent$/i.test(action)
+  );
+  if (isAgentGrant !== reviewedAgentGrant) return;
   TypedDataUtils.eip712Hash(data, version);
   return {
     // Keep the verified data independent of any SDK normalization.
@@ -501,7 +528,12 @@ export function createHardwareTerminalExecutor(
         const input = boundPayload.parse(record);
         if (!matchesReview(request, input) || deps.isUnlocked() !== true)
           return 'uncertain';
-        const operation = prepare(input, signal, options);
+        const operation = prepare(
+          input,
+          signal,
+          options,
+          isReviewedExternalAgentGrant(request, input.signingKind)
+        );
         if (!operation || signal.aborted) return 'uncertain';
         options?.onHardwareStage?.('connecting');
         const device = await Promise.race([

@@ -51,7 +51,8 @@ function setup(
   input: TerminalSigningData = personal,
   accountRef = address,
   extra: Record<string, unknown> = {},
-  signerKind: 'software' | 'hardware' = 'software'
+  signerKind: 'software' | 'hardware' = 'software',
+  requestExtra: Record<string, unknown> = {}
 ) {
   const keyring = { type: 'Simple Key Pair' };
   const keyringService = {
@@ -79,6 +80,7 @@ function setup(
     signerKind,
     accountRef,
     chainId: 1,
+    ...requestExtra,
   });
   const { requestId, revision } = request;
   const record = {
@@ -551,5 +553,95 @@ describe('terminal software keyring execution', () => {
     );
     expect(await bad.confirm()).toBe(false);
     bad.expectNoSigning();
+  });
+
+  it('signs eth_signTypedData_v4 when EIP712Domain omits chainId (matching Popup)', async () => {
+    const chainlessV4 = {
+      types: {
+        EIP712Domain: [
+          { name: 'name', type: 'string' },
+          { name: 'verifyingContract', type: 'address' },
+        ],
+        Login: [{ name: 'challenge', type: 'string' }],
+      },
+      primaryType: 'Login' as const,
+      domain: { name: 'Example', verifyingContract: token },
+      message: { challenge: 'sign in without chainId' },
+    };
+    const v4From = recoverTypedSignature({
+      data: chainlessV4,
+      signature,
+      version: SignTypedDataVersion.V4,
+    });
+    const { confirm, read, keyringService } = setup(
+      {
+        signingKind: 'eth_signTypedData_v4',
+        payload: {
+          chainId: 1,
+          primaryType: 'Login',
+          domainName: 'Example',
+          verifyingContract: token,
+          messageSummary: JSON.stringify(chainlessV4.message),
+        },
+      },
+      v4From,
+      { typedDataJson: JSON.stringify(chainlessV4) }
+    );
+    expect(await confirm()).toBe(true);
+    expect(read().status).toBe('signed');
+    expect(keyringService.signTypedMessage).toHaveBeenCalledWith(
+      expect.anything(),
+      { from: v4From, data: chainlessV4 },
+      { version: SignTypedDataVersion.V4 }
+    );
+  });
+
+  it('signs an explicitly reviewed high-risk external approveAgent V4 request', async () => {
+    const agentData = {
+      types: {
+        EIP712Domain: [
+          { name: 'name', type: 'string' },
+          { name: 'chainId', type: 'uint256' },
+          { name: 'verifyingContract', type: 'address' },
+        ],
+        ApproveAgent: [{ name: 'agent', type: 'address' }],
+      },
+      primaryType: 'ApproveAgent' as const,
+      domain: { name: 'Exchange', chainId: 1, verifyingContract: token },
+      message: { agent: spender },
+    };
+    const agentFrom = recoverTypedSignature({
+      data: agentData,
+      signature,
+      version: SignTypedDataVersion.V4,
+    });
+    const { confirm, read, keyringService } = setup(
+      {
+        signingKind: 'eth_signTypedData_v4',
+        payload: {
+          chainId: 1,
+          primaryType: 'ApproveAgent',
+          domainName: 'Exchange',
+          verifyingContract: token,
+          messageSummary: JSON.stringify(agentData.message),
+        },
+      },
+      agentFrom,
+      { typedDataJson: JSON.stringify(agentData) },
+      'software',
+      { action: 'approveAgent' }
+    );
+    expect(read()).toMatchObject({
+      riskLevel: 'high',
+      policyDecision: 'review',
+      policyReasons: ['agentGrant'],
+    });
+    expect(await confirm()).toBe(true);
+    expect(read().status).toBe('signed');
+    expect(keyringService.signTypedMessage).toHaveBeenCalledWith(
+      expect.anything(),
+      { from: agentFrom, data: agentData },
+      { version: SignTypedDataVersion.V4 }
+    );
   });
 });

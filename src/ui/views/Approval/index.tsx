@@ -79,23 +79,61 @@ const Approval: React.FC<{
   const CurrentApprovalComponent = ApprovalComponent[approvalComponent];
   const typedDataMethod =
     approvalComponent === 'SignTypedData' ? params?.method : undefined;
+  const supportedHardwareTypes: readonly string[] = [
+    KEYRING_CLASS.HARDWARE.LEDGER,
+    KEYRING_CLASS.HARDWARE.TREZOR,
+    KEYRING_CLASS.HARDWARE.ONEKEY,
+    KEYRING_CLASS.HARDWARE.GRIDPLUS,
+    KEYRING_CLASS.HARDWARE.BITBOX02,
+    KEYRING_CLASS.HARDWARE.IMKEY,
+    KEYRING_CLASS.HARDWARE.KEYSTONE,
+  ];
+  const isSoftwareAccount =
+    account?.type === KEYRING_CLASS.PRIVATE_KEY ||
+    account?.type === KEYRING_CLASS.MNEMONIC;
+  const isSupportedAccount =
+    isSoftwareAccount ||
+    (Boolean(account?.type) && supportedHardwareTypes.includes(account.type));
   const unsupportedHardwareTypedData =
     typedDataMethod === 'eth_signTypedData' ||
     typedDataMethod === 'eth_signTypedData_v1'
-      ? account?.type !== KEYRING_CLASS.PRIVATE_KEY &&
-        account?.type !== KEYRING_CLASS.MNEMONIC
+      ? !isSoftwareAccount
       : typedDataMethod === 'eth_signTypedData_v3'
       ? account?.type === KEYRING_CLASS.HARDWARE.LEDGER ||
         account?.type === KEYRING_CLASS.HARDWARE.BITBOX02
       : false;
+  const txParam =
+    approvalComponent === 'SignTx' && Array.isArray(params?.data)
+      ? params.data[0]
+      : undefined;
+  const txType =
+    txParam?.type !== undefined && txParam?.type !== null
+      ? Number(txParam.type)
+      : undefined;
+  const isSupportedRequest =
+    approvalComponent === 'SignText'
+      ? params?.method === 'personal_sign'
+      : approvalComponent === 'SignTypedData'
+      ? (typedDataMethod === 'eth_signTypedData' ||
+          typedDataMethod === 'eth_signTypedData_v1' ||
+          typedDataMethod === 'eth_signTypedData_v3' ||
+          typedDataMethod === 'eth_signTypedData_v4') &&
+        !unsupportedHardwareTypedData
+      : approvalComponent === 'SignTx'
+      ? params?.method === 'eth_sendTransaction' &&
+        Array.isArray(params?.data) &&
+        params.data.length === 1 &&
+        typeof txParam?.to === 'string' &&
+        /^0x[0-9a-fA-F]{40}$/.test(txParam.to) &&
+        !txParam?.authorizationList &&
+        (txType === undefined || txType === 0 || txType === 2)
+      : false;
   const canHandoff =
-    approval.id &&
-    origin &&
+    Boolean(approval.id) &&
+    Boolean(origin) &&
     !params?.session?.isFromRabby &&
-    !unsupportedHardwareTypedData &&
-    (approvalComponent === 'SignText' ||
-      approvalComponent === 'SignTypedData' ||
-      approvalComponent === 'SignTx');
+    isSupportedAccount &&
+    isSupportedRequest;
 
   const openTerminal = async (options?: { securityBlocked?: boolean }) => {
     const result = await wallet.handoffApprovalToTerminal({

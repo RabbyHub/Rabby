@@ -1,5 +1,5 @@
 import { useTerminalGasPayment } from './useTerminalGasPayment';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';
 import type { GasLevel } from '@rabby-wallet/rabby-api/dist/types';
@@ -8,10 +8,24 @@ import type {
   TerminalGasQuote,
   TerminalSigningRequestView,
 } from '@/background/service/terminalSigning';
+import {
+  DEFAULT_GAS_LIMIT_BUFFER,
+  DEFAULT_GAS_LIMIT_RATIO,
+  SAFE_GAS_LIMIT_BUFFER,
+  SAFE_GAS_LIMIT_RATIO,
+} from '@/constant';
+import { TX_GAS_LIMIT_CHAIN_MAPPING } from '@/constant/txGasLimit';
+import type { Chain } from '@/types/chain';
 import { findChainByID, getEthChain } from '@/utils/chain';
+import {
+  getHyperEvmGasLimit,
+  HYPER_EVM_SMALL_BLOCK_GAS_LIMIT,
+  isHyperEvmChain,
+} from '@/utils/hyperEvm';
 import { cn } from '@/ui/utils/cn';
 import { useWallet } from '@/ui/utils/WalletContext';
 import { AskHint } from '../../../feedback/AskHint';
+import type { TerminalPreExecGas } from './actions/useParsedSigningAction';
 
 type GasLevelKey = 'slow' | 'normal' | 'fast' | 'custom';
 
@@ -53,6 +67,142 @@ function parseBigIntSafe(value?: string): bigint | undefined {
   } catch {
     return undefined;
   }
+}
+
+function parsePositiveGasNumber(value?: number): bigint | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+    return undefined;
+  }
+  return BigInt(Math.ceil(value));
+}
+
+function scaleGasBigInt(base: bigint, ratio: number): bigint {
+  if (!Number.isFinite(ratio) || ratio <= 0) return base;
+  if (ratio === 1) return base;
+  if (ratio === 1.5) return (base * 3n) / 2n;
+  if (ratio === 2) return base * 2n;
+  return BigInt(Math.floor(Number(base) * ratio));
+}
+
+function minBigInt(a: bigint, b: bigint): bigint {
+  return a < b ? a : b;
+}
+
+export interface ComputeTerminalGasLimitInput {
+  readonly chain: Pick<Chain, 'id' | 'enum'>;
+  readonly baseEstimate: bigint;
+  readonly explicitGas?: bigint;
+  readonly blockGasLimit?: bigint;
+  readonly hyperEvmGasLimit?: bigint;
+  readonly preExecGasRatio?: number;
+  readonly nativeBalanceWei?: bigint;
+  readonly txValueWei?: bigint;
+  readonly gasPriceWei?: bigint;
+  readonly isNativeTransfer?: boolean;
+  readonly baseFromExplicitGas?: boolean;
+}
+
+/**
+ * Aligns Terminal gas limit calculation with Popup `calcGasLimit`:
+ * applies chain-specific gas ratios, balance-aware ratio relaxation,
+ * latest-block gas buffer, per-chain single-tx caps (`TX_GAS_LIMIT_CHAIN_MAPPING`),
+ * and HyperEVM small/big-block caps while rejecting unmineable dApp `tx.gas`.
+ */
+export function computeTerminalGasLimit({
+  chain,
+  baseEstimate,
+  explicitGas,
+  blockGasLimit,
+  hyperEvmGasLimit,
+  preExecGasRatio,
+  nativeBalanceWei,
+  txValueWei = 0n,
+  gasPriceWei,
+  isNativeTransfer = false,
+  baseFromExplicitGas = false,
+}: ComputeTerminalGasLimitInput): { gasLimit: bigint; maxGasLimit: bigint } {
+  const chainRatioMap = (SAFE_GAS_LIMIT_RATIO ?? {}) as Record<string, number>;
+  const chainBufferMap = (SAFE_GAS_LIMIT_BUFFER ?? {}) as Record<
+    string,
+    number
+  >;
+  const defaultRatio =
+    typeof DEFAULT_GAS_LIMIT_RATIO === 'number' && DEFAULT_GAS_LIMIT_RATIO > 0
+      ? DEFAULT_GAS_LIMIT_RATIO
+      : 1.5;
+  const defaultBuffer =
+    typeof DEFAULT_GAS_LIMIT_BUFFER === 'number' && DEFAULT_GAS_LIMIT_BUFFER > 0
+      ? DEFAULT_GAS_LIMIT_BUFFER
+      : 0.95;
+  let ratio = chainRatioMap[String(chain.id)] || defaultRatio;
+
+  if (
+    !baseFromExplicitGas &&
+    nativeBalanceWei !== undefined &&
+    gasPriceWei !== undefined &&
+    gasPriceWei > 0n &&
+    typeof preExecGasRatio === 'number' &&
+    Number.isFinite(preExecGasRatio) &&
+    preExecGasRatio > 0
+  ) {
+    const needed =
+      scaleGasBigInt(baseEstimate, ratio) * gasPriceWei + txValueWei;
+    if (needed > nativeBalanceWei) {
+      ratio = isNativeTransfer && !(preExecGasRatio >= 1) ? 1 : preExecGasRatio;
+    }
+  }
+
+  const skipRatio =
+    baseFromExplicitGas || (isNativeTransfer && baseEstimate <= MIN_GAS_LIMIT);
+  let recommended = skipRatio
+    ? baseEstimate
+    : scaleGasBigInt(baseEstimate, ratio);
+
+  if (blockGasLimit !== undefined && blockGasLimit > 0n) {
+    const blockGasRatio = chainBufferMap[String(chain.id)] || 1;
+    const blockThreshold = scaleGasBigInt(blockGasLimit, blockGasRatio);
+    if (recommended > blockThreshold) {
+      const buffer = chainBufferMap[String(chain.id)] || defaultBuffer;
+      recommended = scaleGasBigInt(blockGasLimit, buffer);
+    }
+  }
+
+  const mappedSingleTxCap = TX_GAS_LIMIT_CHAIN_MAPPING[chain.enum];
+  const singleTxGasLimit =
+    hyperEvmGasLimit ??
+    (mappedSingleTxCap ? BigInt(mappedSingleTxCap) : MAX_GAS_LIMIT);
+  const maxGasLimit =
+    minBigInt(MAX_GAS_LIMIT, singleTxGasLimit) < MIN_GAS_LIMIT
+      ? MIN_GAS_LIMIT
+      : minBigInt(MAX_GAS_LIMIT, singleTxGasLimit);
+
+  if (recommended > maxGasLimit) {
+    recommended = maxGasLimit;
+  }
+
+  const dappCap =
+    blockGasLimit !== undefined && blockGasLimit > 0n
+      ? minBigInt(blockGasLimit, maxGasLimit)
+      : maxGasLimit;
+  const usableExplicitGas =
+    explicitGas !== undefined &&
+    explicitGas >= MIN_GAS_LIMIT &&
+    explicitGas <= dappCap
+      ? explicitGas
+      : undefined;
+
+  let finalGas =
+    usableExplicitGas !== undefined && usableExplicitGas > recommended
+      ? usableExplicitGas
+      : recommended;
+
+  if (finalGas < MIN_GAS_LIMIT) finalGas = MIN_GAS_LIMIT;
+  if (finalGas > maxGasLimit) finalGas = maxGasLimit;
+
+  return {
+    gasLimit: finalGas,
+    maxGasLimit,
+  };
 }
 
 function weiToGweiString(wei: bigint): string {
@@ -111,6 +261,8 @@ export interface TerminalGasState {
   readonly nativeBalanceWei?: bigint;
   readonly txValueWei: bigint;
   readonly estimatedGasUsed: bigint;
+  readonly maxGasLimit: bigint;
+  readonly simulationFailed: boolean;
   readonly gasLevels: readonly GasLevel[];
   readonly selectedLevel: GasLevelKey;
   readonly customGwei: string;
@@ -129,7 +281,8 @@ export interface TerminalGasState {
 
 export function useTerminalGasState(
   request: TerminalSigningRequestView,
-  enabled: boolean
+  enabled: boolean,
+  preExecGas?: TerminalPreExecGas
 ): TerminalGasState {
   const wallet = useWallet();
 
@@ -144,22 +297,36 @@ export function useTerminalGasState(
   const [estimatedGasUsed, setEstimatedGasUsed] = useState<bigint>(
     FALLBACK_GAS_ESTIMATE
   );
+  const [maxGasLimit, setMaxGasLimit] = useState<bigint>(MAX_GAS_LIMIT);
+  const [simulationFailed, setSimulationFailed] = useState(false);
   const [gasLevels, setGasLevels] = useState<GasLevel[]>([]);
   const [selectedLevel, setSelectedLevel] = useState<GasLevelKey>('normal');
   const [customGwei, setCustomGwei] = useState('');
   const [customPriorityGwei, setCustomPriorityGwei] = useState('');
   const [customGasLimit, setCustomGasLimit] = useState('');
 
+  const preExecGasRef = useRef<TerminalPreExecGas | undefined>(preExecGas);
+  preExecGasRef.current = preExecGas;
+
+  useEffect(() => {
+    if (preExecGas?.preExecSuccess === false) {
+      setSimulationFailed(true);
+    }
+  }, [preExecGas?.preExecSuccess]);
+
   useEffect(() => {
     if (!enabled) {
       setLoading(false);
       setLoadFailed(false);
+      setSimulationFailed(false);
+      setMaxGasLimit(MAX_GAS_LIMIT);
       setGasLevels([]);
       return;
     }
     let active = true;
     setLoading(true);
     setLoadFailed(false);
+    setSimulationFailed(preExecGasRef.current?.preExecSuccess === false);
     setSelectedLevel('normal');
     setGasLevels([]);
 
@@ -181,10 +348,16 @@ export function useTerminalGasState(
         const is1559 =
           Boolean(chain?.eip?.['1559']) &&
           request.hardwareDevice?.keyringType !== 'imKey Hardware';
+        const parsedValueWei = parseBigIntSafe(display.tx.value) ?? 0n;
+        const explicitGas = parseBigIntSafe(display.tx.gas);
+        const isNativeTransfer =
+          !display.tx.data ||
+          display.tx.data === '0x' ||
+          display.tx.data === '0X';
         if (active) {
           setSupports1559(is1559);
           setNativeSymbol(chain?.nativeTokenSymbol || 'ETH');
-          setTxValueWei(parseBigIntSafe(display.tx.value) ?? 0n);
+          setTxValueWei(parsedValueWei);
         }
 
         const baseTx = {
@@ -194,10 +367,24 @@ export function useTerminalGasState(
           value: display.tx.value || '0x0',
           data: display.tx.data || '0x',
         };
+        const apiProvider = chain.isTestnet
+          ? (wallet.fakeTestnetOpenapi as any)
+          : wallet.openapi;
 
         const rpcEstimate = async (): Promise<bigint | undefined> => {
-          const explicit = parseBigIntSafe(display.tx.gas);
-          if (explicit && explicit >= MIN_GAS_LIMIT) return explicit;
+          const mappedCap = TX_GAS_LIMIT_CHAIN_MAPPING[chain.enum];
+          const prelimCap = isHyperEvmChain(chain.id)
+            ? BigInt(HYPER_EVM_SMALL_BLOCK_GAS_LIMIT)
+            : mappedCap
+            ? BigInt(mappedCap)
+            : MAX_GAS_LIMIT;
+          if (
+            explicitGas !== undefined &&
+            explicitGas >= MIN_GAS_LIMIT &&
+            explicitGas <= prelimCap
+          ) {
+            return explicitGas;
+          }
           if (typeof wallet.requestETHRpc !== 'function' || !chain?.serverId) {
             return undefined;
           }
@@ -220,7 +407,41 @@ export function useTerminalGasState(
               typeof est === 'string' ? parseBigIntSafe(est) : undefined;
             if (parsed && parsed > 0n) return parsed;
           } catch {
-            // Fall through to fallback estimate.
+            // Fall through to preExecTx / historyGasUsed fallback.
+          }
+          return undefined;
+        };
+
+        const loadLatestBlockGasLimit = async (): Promise<
+          bigint | undefined
+        > => {
+          if (
+            isHyperEvmChain(chain.id) ||
+            typeof wallet.requestETHRpc !== 'function' ||
+            !chain?.serverId
+          ) {
+            return undefined;
+          }
+          try {
+            const rawBlock = await wallet.requestETHRpc(
+              {
+                method: 'eth_getBlockByNumber',
+                params: ['latest', false],
+              },
+              chain.serverId
+            );
+            if (
+              rawBlock &&
+              typeof rawBlock === 'object' &&
+              typeof (rawBlock as { gasLimit?: unknown }).gasLimit === 'string'
+            ) {
+              const parsed = parseBigIntSafe(
+                (rawBlock as { gasLimit: string }).gasLimit
+              );
+              if (parsed && parsed > 0n) return parsed;
+            }
+          } catch {
+            // Optional block gas cap.
           }
           return undefined;
         };
@@ -325,12 +546,94 @@ export function useTerminalGasState(
           }
         };
 
-        const [est, levels, usdPrice, balance] = await Promise.all([
+        const [
+          estFromRpc,
+          levels,
+          usdPrice,
+          balance,
+          blockGasLimit,
+        ] = await Promise.all([
           rpcEstimate(),
           loadLevels(),
           loadNativeTokenPrice(),
           loadBalance(),
+          loadLatestBlockGasLimit(),
         ]);
+        if (!active) return;
+
+        const currentPreExec = preExecGasRef.current;
+        let est = estFromRpc;
+        let resolvedPreExecRatio = currentPreExec?.gasRatio;
+        let resolvedSimulationFailed = currentPreExec?.preExecSuccess === false;
+
+        if (est === undefined && currentPreExec) {
+          const fromParsedPreExec =
+            currentPreExec.gasSuccess !== false
+              ? parsePositiveGasNumber(currentPreExec.gasLimit) ??
+                parsePositiveGasNumber(currentPreExec.gasUsed)
+              : parsePositiveGasNumber(currentPreExec.gasUsed);
+          if (fromParsedPreExec !== undefined) {
+            est = fromParsedPreExec;
+          }
+        }
+
+        if (est === undefined && typeof apiProvider?.preExecTx === 'function') {
+          try {
+            const preExec = await apiProvider.preExecTx({
+              tx: {
+                ...baseTx,
+                value: '0x' + parsedValueWei.toString(16),
+                nonce: display.tx.nonce || '0x0',
+                gas: '',
+              },
+              origin: request.origin,
+              address: request.accountRef,
+              updateNonce: !display.tx.nonce,
+              pending_tx_list: [],
+            });
+            if (!active) return;
+            if (preExec?.pre_exec?.success === false) {
+              resolvedSimulationFailed = true;
+            }
+            if (typeof preExec?.gas?.gas_ratio === 'number') {
+              resolvedPreExecRatio = preExec.gas.gas_ratio;
+            }
+            const preExecEstimate = preExec?.gas?.success
+              ? parsePositiveGasNumber(preExec.gas.gas_limit) ??
+                parsePositiveGasNumber(preExec.gas.gas_used)
+              : parsePositiveGasNumber(preExec?.gas?.gas_used);
+            if (preExecEstimate !== undefined) {
+              est = preExecEstimate;
+            }
+          } catch {
+            // Continue to historyGasUsed fallback.
+          }
+        }
+
+        if (
+          est === undefined &&
+          typeof wallet.openapi?.historyGasUsed === 'function'
+        ) {
+          try {
+            const historyRes = await wallet.openapi.historyGasUsed({
+              tx: {
+                ...baseTx,
+                value: '0x' + parsedValueWei.toString(16),
+                nonce: display.tx.nonce || '0x0',
+                gas: '0x0',
+              },
+              user_addr: request.accountRef,
+            });
+            if (!active) return;
+            const historyEst = parsePositiveGasNumber(historyRes?.gas_used);
+            if (historyEst !== undefined) {
+              est = historyEst;
+            }
+          } catch {
+            // Handled below.
+          }
+        }
+
         if (!active) return;
 
         if (
@@ -341,21 +644,6 @@ export function useTerminalGasState(
           setLoadFailed(true);
           return;
         }
-        const baseEstimate = est ?? FALLBACK_GAS_ESTIMATE;
-        const bufferedLimit = display.tx.gas
-          ? baseEstimate
-          : (baseEstimate * 3n) / 2n;
-        const clampedLimit =
-          bufferedLimit < MIN_GAS_LIMIT
-            ? MIN_GAS_LIMIT
-            : bufferedLimit > MAX_GAS_LIMIT
-            ? MAX_GAS_LIMIT
-            : bufferedLimit;
-
-        setEstimatedGasUsed(baseEstimate);
-        setCustomGasLimit(clampedLimit.toString());
-        setNativePriceUsd(usdPrice);
-        setNativeBalanceWei(balance);
 
         const usableLevels = levels.filter(
           (g) =>
@@ -365,18 +653,89 @@ export function useTerminalGasState(
             typeof g.price === 'number' &&
             g.price > 0
         );
+        const preference =
+          request.scope === 'external' && request.executionMode === 'live'
+            ? preferredLevels.get(request.chainId)
+            : undefined;
+        const initialLevel =
+          usableLevels.find((g) => g.level === preference?.level) ??
+          usableLevels.find((g) => g.level === 'normal') ??
+          usableLevels[0];
+        const initialPriceWei = initialLevel
+          ? BigInt(Math.max(1, Math.round(initialLevel.price)))
+          : undefined;
+
+        const baseEstimate = est ?? FALLBACK_GAS_ESTIMATE;
+        let hyperEvmGasLimit: bigint | undefined;
+        if (isHyperEvmChain(chain.id)) {
+          const smallCap = BigInt(HYPER_EVM_SMALL_BLOCK_GAS_LIMIT);
+          hyperEvmGasLimit = smallCap;
+          const chainRatioMap = (SAFE_GAS_LIMIT_RATIO ?? {}) as Record<
+            string,
+            number
+          >;
+          const defaultRatio =
+            typeof DEFAULT_GAS_LIMIT_RATIO === 'number' &&
+            DEFAULT_GAS_LIMIT_RATIO > 0
+              ? DEFAULT_GAS_LIMIT_RATIO
+              : 1.5;
+          const tentative = scaleGasBigInt(
+            baseEstimate,
+            chainRatioMap[String(chain.id)] || defaultRatio
+          );
+          if (
+            tentative > smallCap ||
+            (explicitGas !== undefined && explicitGas > smallCap)
+          ) {
+            try {
+              const queried = await getHyperEvmGasLimit({
+                wallet: wallet as any,
+                chain,
+                from: display.tx.from,
+              });
+              if (!active) return;
+              if (typeof queried === 'number' && queried > 0) {
+                hyperEvmGasLimit = BigInt(queried);
+              }
+            } catch {
+              // Keep safe small-block cap on RPC error.
+            }
+          }
+        }
+
+        const baseFromExplicitGas =
+          explicitGas !== undefined &&
+          estFromRpc === explicitGas &&
+          explicitGas >= MIN_GAS_LIMIT;
+        const {
+          gasLimit: clampedLimit,
+          maxGasLimit: chainMaxGasLimit,
+        } = computeTerminalGasLimit({
+          chain,
+          baseEstimate,
+          explicitGas,
+          blockGasLimit,
+          hyperEvmGasLimit,
+          preExecGasRatio: resolvedPreExecRatio,
+          nativeBalanceWei: balance,
+          txValueWei: parsedValueWei,
+          gasPriceWei: initialPriceWei,
+          isNativeTransfer,
+          baseFromExplicitGas,
+        });
+
+        setEstimatedGasUsed(baseEstimate);
+        setMaxGasLimit(chainMaxGasLimit);
+        setSimulationFailed(resolvedSimulationFailed);
+        setCustomGasLimit(clampedLimit.toString());
+        setNativePriceUsd(usdPrice);
+        setNativeBalanceWei(balance);
+
         if (usableLevels.length === 0) {
           setLoadFailed(true);
         } else {
           setGasLevels(usableLevels);
-          const preference =
-            request.scope === 'external' && request.executionMode === 'live'
-              ? preferredLevels.get(request.chainId)
-              : undefined;
-          const normal =
-            usableLevels.find((g) => g.level === preference?.level) ??
-            usableLevels.find((g) => g.level === 'normal') ??
-            usableLevels[0];
+          const normal = initialLevel ?? usableLevels[0];
           const normalWei = BigInt(Math.max(1, Math.round(normal.price)));
           const priorityWei =
             typeof normal.priority_price === 'number' &&
@@ -412,6 +771,7 @@ export function useTerminalGasState(
     request.requestId,
     request.accountRef,
     request.chainId,
+    request.origin,
     request.scope,
     request.executionMode,
     request.hardwareDevice?.keyringType,
@@ -434,12 +794,12 @@ export function useTerminalGasState(
     if (
       gasLimitBig === undefined ||
       gasLimitBig < MIN_GAS_LIMIT ||
-      gasLimitBig > MAX_GAS_LIMIT
+      gasLimitBig > maxGasLimit
     ) {
       return {
         gasOverride: undefined,
         valid: false,
-        error: `Gas limit must be between ${MIN_GAS_LIMIT.toLocaleString()} and ${MAX_GAS_LIMIT.toLocaleString()}`,
+        error: `Gas limit must be between ${MIN_GAS_LIMIT.toLocaleString()} and ${maxGasLimit.toLocaleString()}`,
       };
     }
 
@@ -521,6 +881,7 @@ export function useTerminalGasState(
     customGasLimit,
     supports1559,
     estimatedGasUsed,
+    maxGasLimit,
   ]);
 
   const selectPreset = (level: GasLevelKey) => {
@@ -590,6 +951,8 @@ export function useTerminalGasState(
     nativeBalanceWei,
     txValueWei,
     estimatedGasUsed: measured ?? estimatedGasUsed,
+    maxGasLimit,
+    simulationFailed,
     gasLevels,
     selectedLevel,
     customGwei,
@@ -997,6 +1360,18 @@ export const TerminalGasSelector: React.FC<TerminalGasSelectorProps> = ({
         <p role="alert" className="text-term-caption-1 text-term-red-default">
           Insufficient {nativeSymbol} for gas
           <AskHint question="gasShort" />
+        </p>
+      )}
+      {state.simulationFailed && !loading && (
+        <p
+          role="status"
+          data-testid="terminal-gas-simulation-failed"
+          className="text-term-caption-1 text-term-orange-default"
+        >
+          {t('page.signTx.simulationFailed', {
+            defaultValue:
+              'Transaction simulation failed. Gas estimate may be inaccurate.',
+          })}
         </p>
       )}
 

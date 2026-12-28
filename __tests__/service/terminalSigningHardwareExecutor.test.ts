@@ -86,9 +86,25 @@ const tx = {
 } as const;
 
 function setup(
-  input: typeof personal | typeof typedV3 | typeof typed | typeof tx = personal,
+  input:
+    | typeof personal
+    | typeof typedV3
+    | typeof typed
+    | typeof tx
+    | {
+        readonly signingKind: 'eth_signTypedData_v4';
+        readonly payload: {
+          readonly chainId: number;
+          readonly primaryType: string;
+          readonly domainName: string;
+          readonly verifyingContract: string;
+          readonly messageSummary: string;
+        };
+      } = personal,
   accountRef: string = account,
-  keyringType = hardware.LEDGER
+  keyringType = hardware.LEDGER,
+  requestExtra: Record<string, unknown> = {},
+  typedDataOverride?: unknown
 ) {
   const device = {
     type: keyringType,
@@ -122,6 +138,7 @@ function setup(
     scope: 'external',
     approvalComponent: 'TerminalReview',
     signerKind: 'hardware',
+    ...requestExtra,
   });
   const { requestId, revision } = request;
   const record = ({
@@ -131,7 +148,10 @@ function setup(
     keyringType,
     ...(input.signingKind === 'eth_signTypedData_v4' ||
     input.signingKind === 'eth_signTypedData_v3'
-      ? { ...input, typedDataJson: JSON.stringify(data) }
+      ? {
+          ...input,
+          typedDataJson: JSON.stringify(typedDataOverride ?? data),
+        }
       : input),
   } as unknown) as HardwareSigningPayload;
   const confirm = () =>
@@ -500,5 +520,63 @@ describe('terminal hardware signing', () => {
       expect(blocked.device.signTypedData).not.toHaveBeenCalled();
       expect(blocked.onVerifiedResult).not.toHaveBeenCalled();
     }
+  });
+
+  it('signs an explicitly reviewed high-risk external approveAgent V4 request on hardware and blocks smuggled grants', async () => {
+    const agentData = {
+      types: {
+        EIP712Domain: [
+          { name: 'name', type: 'string' },
+          { name: 'chainId', type: 'uint256' },
+          { name: 'verifyingContract', type: 'address' },
+        ],
+        ApproveAgent: [{ name: 'agent', type: 'address' }],
+      },
+      primaryType: 'ApproveAgent' as const,
+      domain: { name: 'Exchange', chainId: 1, verifyingContract: contract },
+      message: { agent: contract },
+    };
+    const agentAccount = recoverTypedSignature({
+      data: agentData,
+      signature,
+      version: SignTypedDataVersion.V4,
+    });
+    const agentInput = {
+      signingKind: 'eth_signTypedData_v4',
+      payload: {
+        chainId: 1,
+        primaryType: 'ApproveAgent',
+        domainName: 'Exchange',
+        verifyingContract: contract,
+        messageSummary: JSON.stringify(agentData.message),
+      },
+    } as const;
+
+    const ok = setup(
+      agentInput,
+      agentAccount,
+      hardware.LEDGER,
+      { action: 'approveAgent' },
+      agentData
+    );
+    expect(ok.read()).toMatchObject({
+      riskLevel: 'high',
+      policyDecision: 'review',
+      policyReasons: ['agentGrant'],
+    });
+    expect(await ok.confirm()).toBe(true);
+    expect(ok.read().status).toBe('signed');
+    expect(ok.onVerifiedResult).toHaveBeenCalledWith({ signature });
+
+    // Unflagged generic V4 smuggling ApproveAgent must stay blocked fail-closed.
+    const smuggled = setup(
+      agentInput,
+      agentAccount,
+      hardware.LEDGER,
+      {},
+      agentData
+    );
+    expect(await smuggled.confirm()).toBe(false);
+    expect(smuggled.device.signTypedData).not.toHaveBeenCalled();
   });
 });

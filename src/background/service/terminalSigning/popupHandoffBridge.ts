@@ -329,7 +329,6 @@ function signingInput(
           ? ('securityEngine' as const)
           : undefined;
       const actions = [primaryType, message.action, message.type, message.op];
-      if (hardware && actions.some((a) => /approve_?agent$/i.test(a))) return;
       if (params.method === 'eth_signTypedData_v3') {
         return {
           ...context,

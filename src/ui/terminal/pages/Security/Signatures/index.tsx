@@ -35,6 +35,8 @@ import {
   TerminalGasSelector,
   useTerminalGasState,
 } from './TerminalGasSelector';
+import { TerminalSecurityEngineNotice } from './TerminalSecurityEngineNotice';
+import { useTerminalSecurityEngine } from './useTerminalSecurityEngine';
 
 const key = 'page.terminal.security.signaturesPage';
 const card =
@@ -174,8 +176,9 @@ const Review = ({
   onCancelSigning: () => void;
 }) => {
   const { t } = useTranslation();
+  const [parseRetryNonce, setParseRetryNonce] = useState(0);
   // Read once, for the details on the left and the review on the right.
-  const parsed = useParsedSigningAction(request);
+  const parsed = useParsedSigningAction(request, parseRetryNonce);
   const resolvedTitles = useResolvedActionTitles([request]);
   const displayTitle =
     request.actionLabel ??
@@ -217,7 +220,16 @@ const Review = ({
           Boolean(request.hardwareErrorCode || request.hardwareError)) ||
           request.status === 'rejected' ||
           request.status === 'uncertain')));
-  const gasState = useTerminalGasState(request, showGasSelector);
+  const gasState = useTerminalGasState(
+    request,
+    showGasSelector,
+    parsed.status === 'transaction' ? parsed.preExecGas : undefined
+  );
+  const securityEngine = useTerminalSecurityEngine(request, parsed, () =>
+    setParseRetryNonce((n) => n + 1)
+  );
+  const confirmBlocked =
+    Boolean(request.confirmBlockedReason) || securityEngine.blocked;
 
   // A text is signed for no chain in particular.
   const chainName =
@@ -227,6 +239,7 @@ const Review = ({
         `${t(`${key}.chain`)} ${request.chainId}`;
 
   const submitDecision = (decision: 'confirm' | 'reject') => {
+    if (decision === 'confirm' && confirmBlocked) return;
     if (decision === 'confirm' && gasState.valid) gasState.rememberLevel();
     if (decision === 'confirm' && isLiveHardware) {
       setHardwareModalOpen(true);
@@ -295,6 +308,10 @@ const Review = ({
             </div>
 
             <ParsedActionPanel request={request} parsed={parsed} />
+            <TerminalSecurityEngineNotice
+              state={securityEngine}
+              disabled={busy}
+            />
             <SigningPolicyNotice request={request} />
           </div>
 
@@ -367,7 +384,7 @@ const Review = ({
                         busy ||
                         anotherSigning ||
                         !gasState.valid ||
-                        Boolean(request.confirmBlockedReason)
+                        confirmBlocked
                       }
                       onClick={() => submitDecision('confirm')}
                       className="inline-flex flex-1 cursor-pointer items-center justify-center gap-8 rounded-term-element bg-term-brand-default px-12 py-10 font-bold text-term-title-1 hover:bg-term-brand-4 disabled:cursor-not-allowed disabled:bg-term-brand-disable disabled:text-term-title-1/40"
@@ -403,7 +420,7 @@ const Review = ({
                           (decision === 'confirm' &&
                             (anotherSigning ||
                               !gasState.valid ||
-                              Boolean(request.confirmBlockedReason)))
+                              confirmBlocked))
                         }
                         onClick={() => submitDecision(decision)}
                         className={cn(
