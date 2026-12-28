@@ -79,18 +79,22 @@ const Approval: React.FC<{
   const CurrentApprovalComponent = ApprovalComponent[approvalComponent];
   const typedDataMethod =
     approvalComponent === 'SignTypedData' ? params?.method : undefined;
-  const supportedHardwareTypes: readonly string[] = [
-    KEYRING_CLASS.HARDWARE.LEDGER,
-    KEYRING_CLASS.HARDWARE.TREZOR,
-    KEYRING_CLASS.HARDWARE.ONEKEY,
-    KEYRING_CLASS.HARDWARE.GRIDPLUS,
-    KEYRING_CLASS.HARDWARE.BITBOX02,
-    KEYRING_CLASS.HARDWARE.IMKEY,
-    KEYRING_CLASS.HARDWARE.KEYSTONE,
-  ];
+  const hardware = KEYRING_CLASS?.HARDWARE;
+  const supportedHardwareTypes: readonly string[] = hardware
+    ? [
+        hardware.LEDGER,
+        hardware.TREZOR,
+        hardware.ONEKEY,
+        hardware.GRIDPLUS,
+        hardware.BITBOX02,
+        hardware.IMKEY,
+        hardware.KEYSTONE,
+      ]
+    : [];
   const isSoftwareAccount =
-    account?.type === KEYRING_CLASS.PRIVATE_KEY ||
-    account?.type === KEYRING_CLASS.MNEMONIC;
+    Boolean(account?.type) &&
+    (account.type === KEYRING_CLASS?.PRIVATE_KEY ||
+      account.type === KEYRING_CLASS?.MNEMONIC);
   const isSupportedAccount =
     isSoftwareAccount ||
     (Boolean(account?.type) && supportedHardwareTypes.includes(account.type));
@@ -99,8 +103,8 @@ const Approval: React.FC<{
     typedDataMethod === 'eth_signTypedData_v1'
       ? !isSoftwareAccount
       : typedDataMethod === 'eth_signTypedData_v3'
-      ? account?.type === KEYRING_CLASS.HARDWARE.LEDGER ||
-        account?.type === KEYRING_CLASS.HARDWARE.BITBOX02
+      ? account?.type === hardware?.LEDGER ||
+        account?.type === hardware?.BITBOX02
       : false;
   const txParam =
     approvalComponent === 'SignTx' && Array.isArray(params?.data)
