@@ -1,13 +1,10 @@
-import {
-  supportedChainToChain,
-  updateChainStore,
-  getEthChain,
-} from '@/utils/chain';
+import { supportedChainToChain, getEthChain } from '@/utils/chain';
 import { isManifestV3 } from '@/utils/env';
 import { Chain } from '@/types/chain';
 import { CHAINS_ENUM } from 'consts';
 import browser from 'webextension-polyfill';
 import { ALARMS_SYNC_CHAINS } from '../utils/alarms';
+import { setChainLists } from '../utils/chainLists';
 import { http } from '../utils/http';
 import { SupportedChain } from './openapi';
 import { openapiService, permissionService, sessionService } from '.';
@@ -61,7 +58,7 @@ class SyncChainService {
       if (!list.some((item) => item.enum === CHAINS_ENUM.ETH)) {
         throw new Error('invalid mainnet chain list');
       }
-      updateChainStore({
+      setChainLists({
         mainnetList: list,
       });
       browser.storage.local.set({

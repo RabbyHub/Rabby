@@ -161,7 +161,8 @@ describe('mainnet chain list', () => {
   it('disconnects and notifies only the dapps on a removed chain', async () => {
     await seedSites(
       connectedSite('https://bsc.com', 'BSC'),
-      connectedSite('https://eth.com', 'ETH')
+      connectedSite('https://eth.com', 'ETH'),
+      { ...connectedSite('https://left.com', 'BSC'), isConnected: false }
     );
     const { permissionService, syncChainService } = await startBackground();
     respondWith([eth]);

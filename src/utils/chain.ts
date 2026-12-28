@@ -4,14 +4,12 @@ import {
 } from '@/background/service/customTestnet';
 import chainServerIdEnumDict from '@/constant/chain-server-id-enum.json';
 import defaultSuppordChain from '@/constant/default-support-chains.json';
-import eventBus from '@/eventBus';
 import { Chain, CHAINS_ENUM } from '@/types/chain';
 import {
   ChainWithBalance,
   SupportedChain,
   TokenItem,
 } from '@rabby-wallet/rabby-api/dist/types';
-import { EVENTS } from '@/constant/events';
 import { toHex } from 'viem';
 import browser from 'webextension-polyfill';
 
@@ -38,22 +36,30 @@ const localMainnetListLoaded = getMainnetListFromLocal()
  */
 export const waitForLocalMainnetList = () => localMainnetListLoaded;
 
-const store = {
+export type ChainLists = {
+  mainnetList: Chain[];
+  testnetList: TestnetChain[];
+};
+
+const store: ChainLists = {
   mainnetList: defaultSuppordChain
     .filter((item) => !item.is_disabled)
     .map((item) => {
       return supportedChainToChain(item);
     }),
-  testnetList: [] as TestnetChain[],
+  testnetList: [],
 };
 
-export const updateChainStore = (params: Partial<typeof store>) => {
-  Object.assign(store, params);
-  eventBus.emit(EVENTS.broadcastToUI, {
-    method: 'syncChainList',
-    params,
-  });
+/**
+ * @description replaces the lists that the helpers in this file read, in this
+ * context only. To change the chain lists, call `setChainLists` in the
+ * background: UI windows follow it through `useChainsStore`.
+ */
+export const updateChainStore = (lists: Partial<ChainLists>) => {
+  Object.assign(store, lists);
 };
+
+export const getChainLists = (): ChainLists => ({ ...store });
 
 export const getTestnetChainList = () => {
   return store.testnetList;

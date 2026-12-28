@@ -148,6 +148,7 @@ import {
   findChainByEnum,
   findChainByServerID,
   getChainList,
+  getChainLists,
 } from '@/utils/chain';
 import { cached } from '../utils/cache';
 import { createSafeService } from '../utils/safe';
@@ -2532,6 +2533,8 @@ export class WalletController extends BaseController {
     switch (key) {
       case 'bridge':
         return bridgeService.getBridgeData() as PersistedStoreMap[Key];
+      case 'chains':
+        return getChainLists() as PersistedStoreMap[Key];
       case 'contactBook':
         return contactBookService.getContactsByMap() as PersistedStoreMap[Key];
       case 'currency':
