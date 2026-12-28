@@ -10,6 +10,12 @@
     <style>
       /* Same layers as the bundled CSS (build/postcss-cascade-layer.js). */
       @layer properties, theme, base, antd, legacy, components, utilities;
+      /* Not inherited, so a scroll area inside a hovered one stays hidden. */
+      @property --term-scrollbar-thumb {
+        syntax: '<color>';
+        inherits: false;
+        initial-value: transparent;
+      }
       @layer legacy {
         ::-webkit-scrollbar {
           background-color: transparent;
@@ -17,8 +23,18 @@
           height: 4px;
         }
 
+        /* The thumb shows only while the pointer is over the area it scrolls,
+           or while it is being dragged. The color goes through a variable of
+           the area itself: Chrome does not repaint the thumb when only a
+           `:hover::-webkit-scrollbar-thumb` rule starts or stops matching. */
+        :hover,
+        :active {
+          --term-scrollbar-thumb: var(--term-line-card-sm);
+        }
+
         ::-webkit-scrollbar-thumb {
-          background-color: var(--rb-neutral-line, #e0e5ec);
+          --term-scrollbar-thumb: inherit;
+          background-color: var(--term-scrollbar-thumb);
           border-radius: 1000px;
         }
       }
