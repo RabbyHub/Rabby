@@ -229,4 +229,31 @@ describe('mainnet chain list', () => {
     await syncChainService.syncMainnetChainList();
     expect(mockHttpGet).toHaveBeenCalledTimes(3);
   });
+
+  it('shares one request between syncs that overlap', async () => {
+    const { findChain, syncChainService } = await startBackground();
+    respondWith([eth, arc]);
+
+    await Promise.all([
+      syncChainService.syncMainnetChainList(),
+      syncChainService.syncMainnetChainList({ force: true }),
+    ]);
+
+    expect(mockHttpGet).toHaveBeenCalledTimes(1);
+    expect(findChain({ serverId: 'arc' })).toEqual(arcChain);
+  });
+
+  it('gives up on a request that never answers', async () => {
+    const { findChain, syncChainService } = await startBackground();
+    jest.useFakeTimers('modern');
+    mockHttpGet.mockReturnValueOnce(new Promise(() => undefined));
+    const stuck = syncChainService.syncMainnetChainList();
+    jest.advanceTimersByTime(60_000);
+    await stuck;
+    respondWith([eth, arc]);
+
+    await syncChainService.syncMainnetChainList();
+
+    expect(findChain({ serverId: 'arc' })).toEqual(arcChain);
+  });
 });

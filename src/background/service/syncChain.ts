@@ -7,9 +7,11 @@ import { setChainLists } from '../utils/chainLists';
 import { http } from '../utils/http';
 import { SupportedChain } from './openapi';
 import { openapiService, permissionService, sessionService } from '.';
-import { createPersistStore, patchPersistStore } from '../utils';
+import { createPersistStore, patchPersistStore, withTimeout } from '../utils';
 import dayjs from 'dayjs';
 import { z } from 'zod';
+
+const REQUEST_TIMEOUT = 30_000;
 
 const supportedChainsSchema = z.object({
   // As the server sent it. Empty until the first sync: the bundled list, which
@@ -23,6 +25,7 @@ type SupportedChainsStore = z.output<typeof supportedChainsSchema>;
 class SyncChainService {
   timer: ReturnType<typeof setInterval> | null = null;
   store: SupportedChainsStore = supportedChainsSchema.parse({});
+  private syncing?: Promise<void>;
 
   init = async () => {
     this.store = await createPersistStore<SupportedChainsStore>({
@@ -45,14 +48,25 @@ class SyncChainService {
     ) {
       return;
     }
+    // Startup and unlock both ask, and often overlap.
+    this.syncing ??= this.fetchMainnetChainList().finally(() => {
+      this.syncing = undefined;
+    });
+    return this.syncing;
+  };
+
+  private fetchMainnetChainList = async () => {
     try {
-      const list = process.env.DEBUG
-        ? await openapiService.getSupportedChains()
-        : await http
-            .get('https://static.debank.com/supported_chains.json')
-            .then((res) => {
-              return res.data as SupportedChain[];
-            });
+      const list = await withTimeout(
+        process.env.DEBUG
+          ? openapiService.getSupportedChains()
+          : http
+              .get<SupportedChain[]>(
+                'https://static.debank.com/supported_chains.json'
+              )
+              .then((res) => res.data),
+        REQUEST_TIMEOUT
+      );
       const mainnetList = toMainnetList(list);
       // ETH is the fallback chain everywhere, a list without it is broken
       if (!mainnetList.some((item) => item.enum === CHAINS_ENUM.ETH)) {
