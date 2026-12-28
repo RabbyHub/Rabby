@@ -33,9 +33,9 @@ export const useQuoteMethods = () => {
   const walletController = useWallet();
   const walletOpenapi = walletController.openapi;
 
-  const nativeTokenPriceCache = useRef<Promise<TokenItem>>();
-  const recommendNonceTaskCache = useRef<Promise<string>>();
-  const gasMarketTaskCache = useRef<Promise<GasLevel[]>>();
+  const nativeTokenPriceCache = useRef<Promise<TokenItem>>(undefined);
+  const recommendNonceTaskCache = useRef<Promise<string>>(undefined);
+  const gasMarketTaskCache = useRef<Promise<GasLevel[]>>(undefined);
 
   const validSlippage = React.useCallback(
     async ({

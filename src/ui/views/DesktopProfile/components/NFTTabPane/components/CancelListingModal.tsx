@@ -14,6 +14,7 @@ import { useTokenInfo } from '@/ui/hooks/useTokenInfo';
 import BigNumber from 'bignumber.js';
 import { ReactComponent as RcIconCloseCC } from 'ui/assets/component/close-cc.svg';
 import { useRequest } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 import { useMiniSigner } from '@/ui/hooks/useSigner';
 import { findChain } from '@/utils/chain';
 import { MINI_SIGN_ERROR } from '@/ui/component/MiniSignV2/state/SignatureManager';
@@ -268,7 +269,9 @@ const Content: React.FC<Props> = (props) => {
             type="primary"
             block
             size="large"
-            onClick={handleSubmit}
+            onClick={() => {
+              handleSubmit().catch(ignoreCancelledError);
+            }}
             loading={isSubmitting}
           >
             {t('page.desktopProfile.nft.cancelModal.cancelListing')}

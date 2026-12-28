@@ -9,9 +9,7 @@ export const GET_WALLETCONNECT_CONFIG: () => ConstructorOptions = () => {
     clientMeta: {
       description: t('global.appDescription'),
       url: 'https://rabby.io',
-      icons: [
-        'https://static-assets.rabby.io/files/122da969-da58-42e9-ab39-0a8dd38d94b8.png',
-      ],
+      icons: ['https://rabby.io/assets/images/favicon.png'],
       name: 'Rabby',
     },
     projectId: 'ed21a1293590bdc995404dff7e033f04',

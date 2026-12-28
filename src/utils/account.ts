@@ -112,8 +112,10 @@ const formatChain = (item: ChainWithBalance): DisplayChainWithWhiteLogo => {
   };
 };
 
-export function normalizeChainList(chain_balances: ChainWithBalance[]) {
-  return chain_balances
+export function normalizeChainList(
+  chain_balances: ChainWithBalance[] | null | undefined
+) {
+  return (chain_balances ?? [])
     .filter((item) => item.born_at !== null)
     .map(formatChain);
 }

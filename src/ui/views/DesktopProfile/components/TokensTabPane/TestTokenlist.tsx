@@ -26,6 +26,7 @@ import { AddCustomTokenModal } from '../AddCustomTokenModal';
 import { AddCustomNetworkModal } from '../AddCustomNetworkModal';
 import styles from './TestTokenlist.module.css';
 import { useShallow } from 'zustand/react/shallow';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 interface Props {
   className?: string;
@@ -229,7 +230,7 @@ export const CustomTestnetAssetList: React.FC<Props> = ({
           setIsShowAddNetworkModal(false);
         }}
         onChange={() => {
-          refreshAsync();
+          refreshAsync().catch(ignoreCancelledError);
         }}
         destroyOnHidden
       />
@@ -240,7 +241,7 @@ export const CustomTestnetAssetList: React.FC<Props> = ({
         }}
         onOk={() => {
           setIsShowAddTokenModal(false);
-          refreshAsync();
+          refreshAsync().catch(ignoreCancelledError);
         }}
         destroyOnHidden
       />

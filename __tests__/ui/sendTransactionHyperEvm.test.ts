@@ -1,6 +1,9 @@
 import BigNumber from 'bignumber.js';
 import { intToHex } from '@ethereumjs/util';
-import { sendTransaction } from '@/ui/utils/sendTransaction';
+import {
+  sendTransaction,
+  sendTransactionByMiniSignV2,
+} from '@/ui/utils/sendTransaction';
 
 jest.mock('@/i18n', () => ({
   __esModule: true,
@@ -26,10 +29,10 @@ jest.mock('@/ui/utils', () => ({
   intToHex: (value: number) => `0x${value.toString(16)}`,
 }));
 jest.mock('@/utils/chain', () => ({
-  findChain: () => ({
-    id: 999,
-    enum: 'HYPER',
-    serverId: 'hyper',
+  findChain: ({ serverId }: { serverId?: string }) => ({
+    id: serverId === 'eth' ? 1 : 999,
+    enum: serverId === 'eth' ? 'ETH' : 'HYPER',
+    serverId: serverId || 'hyper',
     eip: { '1559': false },
   }),
   isTestnet: () => false,
@@ -110,6 +113,39 @@ const send = (
       actionData: { action: {}, log_id: 'log-id' } as any,
     },
   });
+
+describe('Ethereum MiniSign transfer submission', () => {
+  test.each([intToHex(204_600), '0x0'])(
+    'stops a stale preset before signing when the latest estimate is %s',
+    async (estimate) => {
+      const wallet = createWallet();
+      wallet.requestETHRpc.mockResolvedValue(estimate);
+      const tx = {
+        from: account.address,
+        to: '0xrecipient',
+        chainId: 1,
+        value: '0x1',
+        data: '0x',
+        gas: intToHex(21_000),
+      };
+      await expect(
+        sendTransactionByMiniSignV2({
+          wallet: wallet as any,
+          tx: tx as any,
+          account,
+          chainServerId: 'eth',
+        })
+      ).rejects.toThrow();
+      expect(wallet.requestETHRpc).toHaveBeenCalledWith(
+        expect.objectContaining({ method: 'eth_estimateGas' }),
+        'eth'
+      );
+      expect(tx.gas).toBe(intToHex(21_000));
+      expect(wallet.addSigningTx).not.toHaveBeenCalled();
+      expect(wallet.ethSendTransaction).not.toHaveBeenCalled();
+    }
+  );
+});
 
 describe('direct HyperEVM gas limit calculation', () => {
   test.each([

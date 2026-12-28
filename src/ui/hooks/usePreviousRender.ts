@@ -9,7 +9,7 @@ import { useEffect, useRef } from 'react';
  * a stale change again whenever it re-runs for another dependency.
  */
 export function usePreviousRender<T>(value: T): T | undefined {
-  const ref = useRef<T>();
+  const ref = useRef<T>(undefined);
 
   useEffect(() => {
     ref.current = value;

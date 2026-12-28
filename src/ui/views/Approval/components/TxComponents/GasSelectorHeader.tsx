@@ -1,3 +1,4 @@
+import { gasLimitFloor } from '@/utils/transferGas';
 import {
   Button,
   ConfigProvider,
@@ -17,7 +18,7 @@ import {
 } from 'background/service/openapi';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
-import { MINIMUM_GAS_LIMIT, CAN_ESTIMATE_L1_FEE_CHAINS } from 'consts';
+import { CAN_ESTIMATE_L1_FEE_CHAINS } from 'consts';
 import React, {
   useCallback,
   useEffect,
@@ -170,6 +171,7 @@ const GasSelectorHeader = ({
   gasAccountCost,
   onChangeGasMethod,
   tx,
+  recommendGasLimit,
   checkGasLevelIsNotEnough,
   directSubmit,
   gasToken,
@@ -269,6 +271,7 @@ const GasSelectorHeader = ({
     return map;
   }, [engineResults]);
 
+  const minimumGasLimit = gasLimitFloor(tx, recommendGasLimit);
   const formValidator = () => {
     if (!afterGasLimit) {
       setValidateStatus({
@@ -278,12 +281,17 @@ const GasSelectorHeader = ({
           message: t('page.signTx.gasLimitEmptyAlert'),
         },
       });
-    } else if (Number(afterGasLimit) < MINIMUM_GAS_LIMIT) {
+    } else if (
+      !Number.isSafeInteger(Number(afterGasLimit)) ||
+      Number(afterGasLimit) < minimumGasLimit
+    ) {
       setValidateStatus({
         ...validateStatus,
         gasLimit: {
           status: 'error',
-          message: t('page.signTx.gasLimitMinValueAlert'),
+          message: t('page.signTx.gasLimitMinValueAlert', {
+            min: minimumGasLimit,
+          }),
         },
       });
     } else if (new BigNumber(customNonce).lt(recommendNonce) && !disableNonce) {
@@ -672,7 +680,7 @@ const GasSelectorHeader = ({
 
   useEffect(() => {
     formValidator();
-  }, [afterGasLimit, selectedGas, gasList, customNonce]);
+  }, [minimumGasLimit, afterGasLimit, selectedGas, gasList, customNonce]);
 
   useEffect(() => {
     if (!rawSelectedGas) return;
@@ -1229,6 +1237,7 @@ const GasSelectorHeader = ({
             onClick={handleModalConfirmGas}
             disabled={
               !isReady ||
+              validateStatus.gasLimit.status === 'error' ||
               validateStatus.customGas.status === 'error' ||
               maxPriorityFee === undefined
             }

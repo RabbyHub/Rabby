@@ -1,4 +1,4 @@
-import { getUpdateContent } from 'changeLogs/index';
+import { getChangelog } from 'changeLogs/index';
 
 import { useAppVersionStore } from '@/ui/state/appVersion';
 import { wallet } from '@/ui/wallet';
@@ -19,7 +19,6 @@ jest.mock('webextension-polyfill', () => ({
 jest.mock('@/ui/wallet', () => ({
   wallet: {
     getIsFirstOpen: jest.fn(),
-    getIsNewUser: jest.fn(),
     updateIsFirstOpen: jest.fn(),
   },
 }));
@@ -27,28 +26,25 @@ jest.mock('@/ui/wallet', () => ({
 jest.mock(
   'changeLogs/index',
   () => ({
-    getUpdateContent: jest.fn(),
+    getChangelog: jest.fn(),
   }),
   { virtual: true }
 );
 
-const mockedGetUpdateContent = getUpdateContent as jest.Mock;
+const mockedGetChangelog = getChangelog as jest.Mock;
 const mockedGetIsFirstOpen = wallet.getIsFirstOpen as jest.Mock;
-const mockedGetIsNewUser = wallet.getIsNewUser as jest.Mock;
 const mockedUpdateIsFirstOpen = wallet.updateIsFirstOpen as jest.Mock;
 const originalRelease = process.env.release;
 
 describe('app version store', () => {
   beforeEach(() => {
-    mockedGetUpdateContent.mockReset();
+    mockedGetChangelog.mockReset();
     mockedGetIsFirstOpen.mockReset();
-    mockedGetIsNewUser.mockReset();
     mockedUpdateIsFirstOpen.mockReset();
     useAppVersionStore.setState({
       firstNotice: false,
       updateContent: '',
       version: '',
-      isNewUser: true,
     });
   });
 
@@ -65,30 +61,33 @@ describe('app version store', () => {
       firstNotice: false,
       updateContent: '',
       version: '',
-      isNewUser: true,
     });
   });
 
-  test('loads first-open state and falls back to the bundled changelog', async () => {
+  test('shows the installed version notes in the user locale on first open', async () => {
     process.env.release = '9.9.9';
     mockedGetIsFirstOpen.mockResolvedValue(true);
-    mockedGetIsNewUser.mockResolvedValue(false);
-    mockedGetUpdateContent.mockReturnValue('Fallback changelog');
-    const consoleError = jest
-      .spyOn(console, 'error')
-      .mockImplementation(() => undefined);
+    mockedGetChangelog.mockReturnValue('- Release notes');
 
     await useAppVersionStore.getState().checkIfFirstLoginAsync('zh-CN');
-    consoleError.mockRestore();
 
-    expect(mockedGetIsFirstOpen).toHaveBeenCalledTimes(1);
-    expect(mockedGetIsNewUser).toHaveBeenCalledTimes(1);
+    expect(mockedGetChangelog).toHaveBeenCalledWith('9.9.9', 'zh-CN');
     expect(useAppVersionStore.getState()).toMatchObject({
       firstNotice: true,
-      updateContent: 'Fallback changelog',
+      updateContent: '- Release notes',
       version: '9.9.9',
-      isNewUser: false,
     });
+  });
+
+  test('stays hidden on first open of a release without notes', async () => {
+    process.env.release = '9.9.9';
+    mockedGetIsFirstOpen.mockResolvedValue(true);
+    mockedGetChangelog.mockReturnValue('');
+
+    await useAppVersionStore.getState().checkIfFirstLoginAsync();
+
+    expect(mockedGetChangelog).toHaveBeenCalledWith('9.9.9', 'en');
+    expect(useAppVersionStore.getState().firstNotice).toBe(false);
   });
 
   test('dismisses the notice and updates the background preference', () => {
@@ -101,24 +100,13 @@ describe('app version store', () => {
   });
 
   test('hides even a stale visible notice when the background suppresses a manual upgrade', async () => {
-    process.env.release = '9.9.9';
     mockedGetIsFirstOpen.mockResolvedValue(false);
-    mockedGetIsNewUser.mockResolvedValue(false);
-    mockedGetUpdateContent.mockReturnValue('Release notes');
     useAppVersionStore.setState({ firstNotice: true });
-    const consoleError = jest
-      .spyOn(console, 'error')
-      .mockImplementation(() => undefined);
-    try {
-      await useAppVersionStore.getState().checkIfFirstLoginAsync();
-      expect(useAppVersionStore.getState()).toMatchObject({
-        firstNotice: false,
-        updateContent: 'Release notes',
-        version: '9.9.9',
-      });
-      expect(mockedUpdateIsFirstOpen).not.toHaveBeenCalled();
-    } finally {
-      consoleError.mockRestore();
-    }
+
+    await useAppVersionStore.getState().checkIfFirstLoginAsync();
+
+    expect(useAppVersionStore.getState().firstNotice).toBe(false);
+    expect(mockedGetChangelog).not.toHaveBeenCalled();
+    expect(mockedUpdateIsFirstOpen).not.toHaveBeenCalled();
   });
 });

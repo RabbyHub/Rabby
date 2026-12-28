@@ -4,12 +4,12 @@ import { TokenItem } from 'background/service/openapi';
 import { useRabbySelector } from '@/ui/store';
 import { uniqBy } from 'lodash';
 import useSortToken from '@/ui/hooks/useSortTokens';
-import { useAsync } from 'react-use';
 import { useWallet } from '@/ui/utils';
 
 import TokenSelector, {
   TokenSelectorProps,
 } from '@/ui/component/TokenSelector';
+import { useRequest } from 'ahooks';
 
 interface TokenSelectProps {
   fromChainId?: string;
@@ -85,19 +85,35 @@ const BridgeToTokenSelect = ({
     setTokenSelectorVisible(true);
   };
 
-  const { value: tokenList, loading: tokenListLoading } = useAsync(async () => {
-    if (fromChainId && chainId) {
-      const list = await wallet.openapi.getBridgeToTokenList({
-        from_chain_id: fromChainId,
-        from_token_id: fromTokenId,
-        to_chain_id: chainId,
-        q: queryConds.keyword,
-        user_addr: currentAccount?.address,
-      });
-      return list?.token_list;
+  const {
+    data: tokenListData,
+    error: tokenListError,
+    loading: tokenListLoading,
+  } = useRequest(
+    async () => {
+      if (fromChainId && chainId) {
+        const list = await wallet.openapi.getBridgeToTokenList({
+          from_chain_id: fromChainId,
+          from_token_id: fromTokenId,
+          to_chain_id: chainId,
+          q: queryConds.keyword,
+          user_addr: currentAccount?.address,
+        });
+        return list?.token_list;
+      }
+      return [];
+    },
+    {
+      refreshDeps: [
+        currentAccount,
+        chainId,
+        tokenSelectorVisible,
+        queryConds.keyword,
+      ],
     }
-    return [];
-  }, [currentAccount, chainId, tokenSelectorVisible, queryConds.keyword]);
+  );
+  // Not the previous chain's or keyword's list after a failed fetch.
+  const tokenList = tokenListError ? undefined : tokenListData;
 
   const allDisplayTokens = useMemo(() => {
     return tokenList;

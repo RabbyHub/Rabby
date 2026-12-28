@@ -4,7 +4,7 @@ import {
   replaceGroupOwner,
   restoreGroupOwner,
 } from '@/utils/tx';
-import { getNextNonceOfScope, isTxGroupInScope } from '@/utils/preExecScope';
+import { getNextLocalNonce, isTxGroupInScope } from '@/utils/preExecScope';
 
 jest.mock('@/constant', () => ({
   INTERNAL_REQUEST_ORIGIN: 'chrome-extension://rabby',
@@ -74,7 +74,7 @@ const swapTx = (gasPrice = '0x2') =>
   });
 
 // A Send is pending at nonce 5, then a Swap with a higher gas price takes the
-// same nonce (nonces are scoped per feature).
+// same nonce (it does not queue behind an old tx of another feature).
 const replaceSendWithSwap = () => {
   const { send, group } = sendGroup();
   const swap = swapTx();
@@ -97,9 +97,13 @@ describe('replaceGroupOwner', () => {
   test('the next Swap gets the nonce after it instead of the same one', () => {
     const { group } = replaceSendWithSwap();
 
-    expect(getNextNonceOfScope([group], 1, 'swap')).toBe(6);
+    // Late enough for both txs to be old: only the feature decides.
+    const params = { chainId: 1, chainNonce: 5, now: Date.now() };
+    expect(getNextLocalNonce([group], { ...params, scope: 'swap' })).toBe(6);
     // The Send no longer holds up the Send feature.
-    expect(getNextNonceOfScope([group], 1, 'sendToken')).toBeNull();
+    expect(getNextLocalNonce([group], { ...params, scope: 'sendToken' })).toBe(
+      5
+    );
   });
 
   test('both user-started txs are labelled as such, speed-ups are not', () => {

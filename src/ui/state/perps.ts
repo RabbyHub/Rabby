@@ -306,6 +306,35 @@ export interface PerpsState {
   portfolioMap: Record<string, PortfolioEntry>;
 }
 
+const getEmptySpotState = (): PerpsState['spotState'] => ({
+  accountValue: '0',
+  availableToTrade: '0',
+  balances: [],
+  balancesMap: {},
+  tokenToAvailableAfterMaintenance: null,
+  portfolioMarginEnabled: false,
+  portfolioMarginRatio: undefined,
+  tokenToPortfolioBorrowRatio: undefined,
+});
+
+// Account-selector balances (`clearinghouseStateMap`) depend on knowing the
+// account's abstraction mode — and, for unified accounts, having its own
+// `spotState` — before overwriting any cached entry for the address.
+const isClearinghouseMapReady = (
+  state: Pick<
+    PerpsState,
+    'userAbstractionStatus' | 'userAbstraction' | 'isSpotStateReady'
+  >
+) => {
+  if (state.userAbstractionStatus !== 'ready') {
+    return false;
+  }
+  if (state.userAbstraction === UserAbstractionResp.unifiedAccount) {
+    return state.isSpotStateReady;
+  }
+  return true;
+};
+
 let topAssetsCache: PerpTopTokenV3[] = [];
 let perpsCategoryCache: PerpTopTokenCategory[] = [];
 
@@ -452,18 +481,9 @@ export const getDefaultPerpsState = (): PerpsState =>
     dexClearinghouseStates: {},
     openOrders: [],
     historicalOrders: [],
-    userAbstraction: 'default',
+    userAbstraction: UserAbstractionResp.default,
     userAbstractionStatus: 'idle',
-    spotState: {
-      accountValue: '0',
-      availableToTrade: '0',
-      balances: [],
-      balancesMap: {},
-      tokenToAvailableAfterMaintenance: null,
-      portfolioMarginEnabled: false,
-      portfolioMarginRatio: undefined,
-      tokenToPortfolioBorrowRatio: undefined,
-    },
+    spotState: getEmptySpotState(),
     spotAssetCtxs: {},
     spotMeta: null,
     userFunding: [],
@@ -735,6 +755,7 @@ const perpsReducers = definePerpsReducers({
     payload: {
       address: string;
       clearinghouseState: AggregatedClearinghouseState;
+      allowSameTime?: boolean;
     }
   ) {
     if (!payload.address || !payload.clearinghouseState) {
@@ -742,9 +763,13 @@ const perpsReducers = definePerpsReducers({
     }
     const key = payload.address.toLowerCase();
     const existing = state.clearinghouseStateMap?.[key];
+    const nextTime = payload.clearinghouseState.time ?? 0;
+    const existingTime = existing?.time ?? 0;
     if (
       existing &&
-      (payload.clearinghouseState.time ?? 0) <= (existing.time ?? 0)
+      (payload.allowSameTime
+        ? nextTime < existingTime
+        : nextTime <= existingTime)
     ) {
       return state;
     }
@@ -757,9 +782,17 @@ const perpsReducers = definePerpsReducers({
     };
   },
 
-  patchClearinghouseState(state, payload: AggregatedClearinghouseState) {
+  patchClearinghouseState(
+    state,
+    payload: AggregatedClearinghouseState,
+    allowSameTime = false
+  ) {
     const currentStateTime = state.clearinghouseState?.time || 0;
-    if (payload.time <= currentStateTime) {
+    if (
+      allowSameTime
+        ? payload.time < currentStateTime
+        : payload.time <= currentStateTime
+    ) {
       return state;
     }
     return {
@@ -980,6 +1013,8 @@ const perpsReducers = definePerpsReducers({
             isSpotStateReady: false,
             isUserDataReady: false,
             clearinghouseState: null,
+            spotState: getEmptySpotState(),
+            userAbstraction: UserAbstractionResp.default,
             userAbstractionStatus: 'idle' as const,
             // Per-dex frames are keyed by dex, not address; leftovers from
             // the previous account would be re-aggregated into this one and
@@ -1026,6 +1061,12 @@ const perpsReducers = definePerpsReducers({
       positionAndOpenOrders: [],
       currentPerpsAccount: null,
       isLogin: false,
+      clearinghouseState: null,
+      dexClearinghouseStates: {},
+      spotState: getEmptySpotState(),
+      userAbstraction: UserAbstractionResp.default,
+      userAbstractionStatus: 'idle',
+      isUserDataReady: false,
       userAccountHistory: [],
       localLoadingHistory: [],
       userFills: [],
@@ -1051,8 +1092,12 @@ const perpsReducers = definePerpsReducers({
       currentPerpsAccount: null,
       isInitialized: false,
       userAbstraction: UserAbstractionResp.default,
+      userAbstractionStatus: 'idle',
       isLogin: false,
       clearinghouseState: null,
+      dexClearinghouseStates: {},
+      spotState: getEmptySpotState(),
+      isUserDataReady: false,
       openOrders: [],
       historicalOrders: [],
       userFunding: [],
@@ -1336,6 +1381,10 @@ const createPerpsEffects = (dispatch: PerpsDispatch) => ({
         userAbstraction,
         userAbstractionStatus: 'ready',
       });
+      await dispatch.perps.rebuildAggregatedClearinghouseState({
+        address: target,
+        allowSameTime: true,
+      });
     } catch (error) {
       console.error('Failed to fetch user abstraction:', error);
       // Same guard: a late failure for the previous account must not reset
@@ -1611,7 +1660,7 @@ const createPerpsEffects = (dispatch: PerpsDispatch) => ({
   },
 
   async rebuildAggregatedClearinghouseState(
-    payload: { address: string },
+    payload: { address: string; allowSameTime?: boolean },
     rootState: PerpsRootState
   ) {
     if (!payload.address) return;
@@ -1654,11 +1703,14 @@ const createPerpsEffects = (dispatch: PerpsDispatch) => ({
         .plus(usdcAvailable)
         .toString();
     }
-    dispatch.perps.patchClearinghouseState(aggregated);
-    dispatch.perps.setClearinghouseStateMapBySingle({
-      address: payload.address,
-      clearinghouseState: aggregated,
-    });
+    dispatch.perps.patchClearinghouseState(aggregated, payload.allowSameTime);
+    if (isClearinghouseMapReady(live)) {
+      dispatch.perps.setClearinghouseStateMapBySingle({
+        address: payload.address,
+        clearinghouseState: aggregated,
+        allowSameTime: payload.allowSameTime,
+      });
+    }
   },
 
   /* @deprecated use websocket subscription push */
@@ -1927,7 +1979,10 @@ const createPerpsEffects = (dispatch: PerpsDispatch) => ({
       if (!clearinghouseState) {
         return;
       }
-      if (latestState.userAbstraction === UserAbstractionResp.unifiedAccount) {
+      if (
+        latestState.userAbstraction === UserAbstractionResp.unifiedAccount &&
+        latestState.isSpotStateReady
+      ) {
         const perpsWithdrawable = new BigNumber(
           clearinghouseState.withdrawable || 0
         );
@@ -1941,10 +1996,12 @@ const createPerpsEffects = (dispatch: PerpsDispatch) => ({
       }
       dispatch.perps.patchState({ dexClearinghouseStates: nextMap });
       dispatch.perps.patchClearinghouseState(clearinghouseState);
-      dispatch.perps.setClearinghouseStateMapBySingle({
-        address,
-        clearinghouseState,
-      });
+      if (isClearinghouseMapReady(latestState)) {
+        dispatch.perps.setClearinghouseStateMapBySingle({
+          address,
+          clearinghouseState,
+        });
+      }
     });
     subscriptions.push(unsubscribeClearinghouseState);
 
@@ -1965,6 +2022,15 @@ const createPerpsEffects = (dispatch: PerpsDispatch) => ({
           spotState: formatSpotState(spotState),
           isSpotStateReady: true,
         });
+        if (
+          usePerpsStore.getState().userAbstraction ===
+          UserAbstractionResp.unifiedAccount
+        ) {
+          dispatch.perps.rebuildAggregatedClearinghouseState({
+            address,
+            allowSameTime: true,
+          });
+        }
       }
     );
     subscriptions.push(unsubscribeSpotState);

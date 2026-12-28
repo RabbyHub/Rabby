@@ -19,7 +19,7 @@ const SUPPORTED_STABLECOINS = [
   {
     symbol: 'USD1',
     src:
-      'https://static-assets.rabby.io/files/6a499840-3f0d-4640-9a30-aec184311cb0.png',
+      'https://static.debank.com/image/eth_token/logo_url/0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d/20466428407a585c38e7141a7bf5e100.png',
   },
   {
     symbol: 'USDe',

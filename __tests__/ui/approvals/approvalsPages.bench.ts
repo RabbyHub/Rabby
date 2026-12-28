@@ -134,11 +134,7 @@ test('web page', async () => {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
   } = require('@/ui/views/DesktopManageApprovals');
 
-  const element = React.createElement(
-    VirtuosoMockContext.Provider,
-    { value: { viewportHeight: 800, itemHeight: 70 } },
-    React.createElement(DesktopManageApprovals)
-  );
+  const element = React.createElement(DesktopManageApprovals);
 
   for (let run = 0; run < RUNS; run++) {
     let page!: Awaited<ReturnType<typeof mountPage>>;
@@ -152,7 +148,7 @@ test('web page', async () => {
     const visibleRowCheckboxes = () =>
       Array.from(
         page.el.querySelectorAll<HTMLElement>(
-          '.J_table_by_contracts [data-index] .J_selection .am-virtual-table-cell-inner > div'
+          '.J_table_by_contracts [data-row-key] .J_selection .am-virtual-table-cell-inner > div'
         )
       );
     expect(visibleRowCheckboxes().length).toBeGreaterThan(5);
@@ -168,7 +164,7 @@ test('web page', async () => {
 
     expect(
       page.el.querySelectorAll(
-        '.J_table_by_contracts [data-index] .J_selection .J_checked'
+        '.J_table_by_contracts [data-row-key] .J_selection .J_checked'
       ).length
     ).toBe(5);
 
@@ -191,7 +187,7 @@ test('web page', async () => {
         await act(async () =>
           click(
             page.el.querySelectorAll(
-              '.J_table_by_contracts [data-index] .column-cell-J_key-contract'
+              '.J_table_by_contracts [data-row-key] .column-cell-J_key-contract'
             )[0]
           )
         );
@@ -217,7 +213,9 @@ test('web page', async () => {
         await settle(300);
       })
     );
-    const rows = page.el.querySelectorAll('.J_table_by_contracts [data-index]');
+    const rows = page.el.querySelectorAll(
+      '.J_table_by_contracts [data-row-key]'
+    );
     expect(rows.length).toBeGreaterThan(0);
     rows.forEach((row) =>
       expect((row.textContent || '').toLowerCase()).toContain('protocol eth 1')

@@ -62,6 +62,12 @@ jest.mock('@/background/service/index', () => ({
   },
   transactionHistoryService: {
     getList: () => mockGetList(),
+    getNextNonce: (_: string, params: unknown) => {
+      const { pendings, completeds } = mockGetList();
+      return jest
+        .requireActual('@/utils/preExecScope')
+        .getNextLocalNonce([...pendings, ...completeds], params);
+    },
     addSwapTxHistory: (entry: unknown) => mockHistory(entry),
   },
 }));
@@ -346,20 +352,23 @@ it('keeps a swap with enough allowance on the single transaction path', async ()
   expect(mockSimulate).not.toHaveBeenCalled();
 });
 
-it('queues a second Swap batch behind pending Swap history when RPC lags and ignores other modules', async () => {
+it('queues a second Swap batch behind pending Swap history when RPC lags and ignores another module past a nonce gap', async () => {
   const first = request();
   const pendingSwapGroup = (tx: TerminalSwap['txs'][number]) => ({
     chainId: 1,
     nonce: Number(tx.nonce),
+    isPending: true,
     $ctx: { ga: { preExecScope: 'swap' } },
     txs: [{ rawTx: tx, site: { origin: 'chrome-extension://test' } }],
   });
   const pendingPerpsGroup = {
     chainId: 1,
     nonce: 9,
+    isPending: true,
     $ctx: { ga: { preExecScope: 'perps' } },
     txs: [
       {
+        createdAt: Date.now(),
         rawTx: { ...first.txs[0], nonce: '0x9' },
         site: { origin: 'chrome-extension://test' },
       },
@@ -425,4 +434,40 @@ it('queues a second Swap batch behind pending Swap history when RPC lags and ign
   const single = request();
   single.txs = [{ ...single.txs[2], nonce: '0x3' }];
   expect((await submitSwap(single, mockAllowance)).hash).toBe(hash(3));
+});
+
+it('accepts only the quote nonce that follows a recent dApp tx the RPC does not report yet', async () => {
+  mockAllowance.mockResolvedValue('100');
+  const swapAt = (nonce: string) => {
+    const input = request();
+    input.txs = [{ ...input.txs[2], nonce }];
+    return submitSwap(input, mockAllowance);
+  };
+  const dappTx = (createdAt: number) => ({
+    pendings: [
+      {
+        chainId: 1,
+        nonce: 1,
+        isPending: true,
+        txs: [
+          {
+            rawTx: { ...request().txs[0], nonce: '0x1' },
+            createdAt,
+            site: { origin: 'https://dapp.example.org' },
+          },
+        ],
+      },
+    ],
+    completeds: [],
+  });
+
+  mockGetList.mockReturnValue(dappTx(Date.now()));
+  // Reusing its nonce would replace the dApp tx.
+  expect(await swapAt('0x1')).toMatchObject({ hashes: [], uncertain: false });
+  expect(mockBridge).not.toHaveBeenCalled();
+  expect((await swapAt('0x2')).hash).toBe(hash(1));
+
+  // One pending for longer may have been dropped and no longer holds it up.
+  mockGetList.mockReturnValue(dappTx(Date.now() - 10 * 60 * 1000));
+  expect((await swapAt('0x1')).hash).toBe(hash(2));
 });

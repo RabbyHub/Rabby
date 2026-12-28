@@ -1,12 +1,11 @@
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { isSameAddress, useWallet } from '@/ui/utils';
-import { useInViewport } from 'ahooks';
+import { useInViewport, useRequest } from 'ahooks';
 import { message } from 'antd';
 import type { DrawerProps } from 'antd';
 import { uniqBy } from 'lodash';
 import { useRef } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useAsync } from 'react-use';
 import { useShallow } from 'zustand/react/shallow';
 import {
   useGasAccountRefreshId,
@@ -156,20 +155,23 @@ export const useGasAccountInfo = ({
     });
   }, [dispatch]);
 
-  const { value, loading, error } = useAsync(async () => {
-    if (!enabled || !sig || !accountId) return undefined;
+  const { data, loading, error } = useRequest(
+    async () => {
+      if (!enabled || !sig || !accountId) return undefined;
 
-    const response = await wallet.openapi.getGasAccountInfo({
-      sig,
-      id: accountId,
-    });
-    if (response.account.id) {
-      return response;
-    }
+      const response = await wallet.openapi.getGasAccountInfo({
+        sig,
+        id: accountId,
+      });
+      if (response.account.id) {
+        return response;
+      }
 
-    invalidateSession();
-    return undefined;
-  }, [accountId, enabled, invalidateSession, refreshId, sig]);
+      invalidateSession();
+      return undefined;
+    },
+    { refreshDeps: [accountId, enabled, invalidateSession, refreshId, sig] }
+  );
 
   useEffect(() => {
     if (!enabled) {
@@ -184,7 +186,7 @@ export const useGasAccountInfo = ({
     }
   }, [accountId, enabled, error?.message, invalidateSession, sig]);
 
-  return { loading, value };
+  return { loading, value: error ? undefined : data };
 };
 
 export const useGasAccountInfoV2 = ({
@@ -196,12 +198,15 @@ export const useGasAccountInfoV2 = ({
 }) => {
   const wallet = useWallet();
 
-  const { value, loading } = useAsync(async () => {
-    if (!enabled || !address) return undefined;
-    return fetchCachedGasAccountInfoV2(wallet, address);
-  }, [address, enabled, wallet]);
+  const { data, error, loading } = useRequest(
+    async () => {
+      if (!enabled || !address) return undefined;
+      return fetchCachedGasAccountInfoV2(wallet, address);
+    },
+    { refreshDeps: [address, enabled, wallet] }
+  );
 
-  return { value, loading };
+  return { value: error ? undefined : data, loading };
 };
 
 export const useGasAccountBalance = (gasAccountAddress?: string) => {
@@ -403,7 +408,7 @@ export const useGasAccountDiscovery = ({
         EMPTY_ACCOUNTS_WITH_BALANCE,
     }))
   );
-  const autoLoginAttemptedAddress = useRef<string>();
+  const autoLoginAttemptedAddress = useRef<string>(undefined);
   const { login } = useGasAccountMethods();
 
   const refreshDiscovery = useCallback(
@@ -722,8 +727,8 @@ export const useGasAccountHistory = () => {
   const [loadingMore, setLoadingMore] = useState(false);
   const requestVersionRef = useRef(0);
   const pendingPollCountRef = useRef(0);
-  const txListRef = useRef<HistoryTxList>();
-  const historyAccountIdRef = useRef<string>();
+  const txListRef = useRef<HistoryTxList>(undefined);
+  const historyAccountIdRef = useRef<string>(undefined);
 
   useEffect(() => {
     txListRef.current = txList;
@@ -970,14 +975,18 @@ export const useAml = () => {
   const { accountId } = useGasAccountSign();
   const wallet = useWallet();
 
-  const { value } = useAsync(async () => {
-    if (accountId) {
-      return wallet.openapi.getGasAccountAml(accountId);
-    }
-    return {
-      is_risk: false,
-    };
-  }, [accountId]);
+  const { data, error } = useRequest(
+    async () => {
+      if (accountId) {
+        return wallet.openapi.getGasAccountAml(accountId);
+      }
+      return {
+        is_risk: false,
+      };
+    },
+    { refreshDeps: [accountId] }
+  );
 
-  return value?.is_risk;
+  // Not the previous account's flag after a failed check.
+  return error ? undefined : data?.is_risk;
 };

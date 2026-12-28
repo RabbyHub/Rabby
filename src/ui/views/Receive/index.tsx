@@ -16,7 +16,7 @@ import {
   KEYRING_ICONS_WHITE,
   WALLET_BRAND_CONTENT,
 } from 'consts';
-import QRCode from 'qrcode.react';
+import { QRCodeCanvas } from 'qrcode.react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -279,7 +279,9 @@ const Receive = () => {
             </div>
           </div>
           <div className="qr-card-img">
-            {account?.address && <QRCode value={account.address} size={174} />}
+            {account?.address && (
+              <QRCodeCanvas value={account.address} size={174} />
+            )}
           </div>
           <div className="qr-card-address">{account?.address}</div>
           <button

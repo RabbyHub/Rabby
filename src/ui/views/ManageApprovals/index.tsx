@@ -29,6 +29,7 @@ import {
 import { openInTab } from '@/ui/utils';
 import { cn } from '@/ui/utils/cn';
 import styles from './index.module.css';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 const ManageApprovalsContent: React.FC = () => {
   const { t } = useTranslation();
@@ -145,7 +146,7 @@ const ManageApprovalsPage: React.FC = () => {
   const { loadApprovals, filterType } = approvalsPageCtx;
 
   React.useEffect(() => {
-    loadApprovals();
+    loadApprovals().catch(ignoreCancelledError);
   }, [loadApprovals]);
 
   return (

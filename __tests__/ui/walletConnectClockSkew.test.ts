@@ -65,8 +65,7 @@ jest.mock('@/ui/component/ThemeMode/ThemeIcon', () => ({
   default: () => null,
 }));
 jest.mock('qrcode.react', () => ({
-  __esModule: true,
-  default: ({ value }: { value: string }) =>
+  QRCodeCanvas: ({ value }: { value: string }) =>
     require('react').createElement('div', { 'data-qr': value }),
 }));
 jest.mock('antd', () => ({

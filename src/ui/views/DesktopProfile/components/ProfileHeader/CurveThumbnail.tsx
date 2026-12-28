@@ -3,6 +3,7 @@ import React from 'react';
 import { useMemo, useState, useRef, useEffect } from 'react';
 import { AreaChart, YAxis, Area, XAxis, Tooltip } from 'recharts';
 import { cn } from '@/ui/utils/cn';
+import { getActiveChartEntry } from '@/ui/utils/chart';
 import { useDocumentClass } from '@/ui/hooks/useDocumentClass';
 import { useTranslation } from 'react-i18next';
 import { getAppChainNames } from '@/ui/hooks/useAppChain';
@@ -117,14 +118,16 @@ export const CurveThumbnail = ({
     <div ref={divRef} className={cn('w-full h-full z-[1]', className)}>
       {isEmpty ? null : (
         <AreaChart
+          accessibilityLayer={false}
           data={data?.list}
           width={width}
           height={height}
           style={{ position: 'absolute', left: 0, cursor: 'pointer' }}
           margin={{ top: 5, right: 0, left: 0, bottom: 5 }}
           onMouseMove={(val, event) => {
-            if (val?.activePayload) {
-              onHover?.(val.activePayload[0].payload);
+            const point = getActiveChartEntry(val, data?.list);
+            if (point) {
+              onHover?.(point);
             }
             if (showAppChainTips) {
               handleMouseMove(event);
@@ -160,7 +163,7 @@ export const CurveThumbnail = ({
               content={({ label }) => {
                 return (
                   <div className="text-[12px] leading-[14px] text-rb-neutral-body">
-                    {dayjs(label * 1000).format('MMMD,HH:mm')}
+                    {dayjs(Number(label) * 1000).format('MMMD,HH:mm')}
                   </div>
                 );
               }}

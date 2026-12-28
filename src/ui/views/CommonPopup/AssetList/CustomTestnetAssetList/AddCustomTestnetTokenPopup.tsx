@@ -15,6 +15,7 @@ import clsx from 'clsx';
 import styles from './AddCustomTestnetTokenPopup.module.css';
 import { useThemeMode } from '@/ui/hooks/usePreference';
 import { usePopupContainer } from '@/ui/hooks/usePopupContainer';
+import { isCancelledError } from '@/ui/utils/cancelledRequest';
 interface Props {
   visible?: boolean;
   onClose?(): void;
@@ -101,6 +102,8 @@ export const AddCustomTestnetTokenContent = ({
       await runAddToken();
       onConfirm?.();
     } catch (e) {
+      // Closed or unmounted mid-add: not a failure to show.
+      if (isCancelledError(e)) return;
       message.error(e?.message);
     }
   };

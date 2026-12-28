@@ -1,3 +1,4 @@
+import { gasLimitFloor, isEthTransfer } from '@/utils/transferGas';
 import { intToHex, isHexString } from '@ethereumjs/util';
 import BigNumber from 'bignumber.js';
 import { omit } from 'lodash';
@@ -7,7 +8,6 @@ import {
   DEFAULT_GAS_LIMIT_RATIO,
   GASPRICE_RANGE,
   KEYRING_CATEGORY_MAP,
-  MINIMUM_GAS_LIMIT,
   SAFE_GAS_LIMIT_BUFFER,
   SAFE_GAS_LIMIT_RATIO,
 } from 'consts';
@@ -20,12 +20,13 @@ import {
 import { findChain } from './chain';
 import { getEIP7702MiniGasLimit } from '@/background/utils/7702';
 import type { WalletControllerType } from '@/ui/utils';
-import { Chain } from '@/types/chain';
+import { Chain, CHAINS_ENUM } from '@/types/chain';
 import i18n from '@/i18n';
 import { Account } from 'background/service/preference';
 import type { ChainGas } from 'background/service/preference';
 import { AuthorizationList, AuthorizationListBytes } from '@ethereumjs/common';
 import { TX_GAS_LIMIT_CHAIN_MAPPING } from '@/constant/txGasLimit';
+import { TEMPO_MAX_AMOUNT_RESERVE_GAS_LIMIT } from '@/constant/tempo';
 import { toHexQuantity } from '@/utils/hexQuantity';
 import {
   getHyperEvmGasLimit,
@@ -641,6 +642,55 @@ export const convert18RawToTokenRaw = (
   return rawAmountIn18.div(pow10(GAS_PRICE_DECIMALS - tokenDecimals));
 };
 
+/**
+ * Gas limits to reserve for fees when the user clicks Max on the gas token,
+ * largest first. A Tempo fee token falls back to the default reserve when the
+ * balance cannot cover the Tempo one, so Max never reserves less than before.
+ */
+export const getMaxAmountReserveGasLimits = ({
+  chain,
+  isTempoFeeToken,
+}: {
+  chain?: CHAINS_ENUM;
+  isTempoFeeToken?: boolean;
+}) => {
+  const defaultLimit = chain === CHAINS_ENUM.ETH ? 1_000_000 : 2_000_000;
+  if (isTempoFeeToken) {
+    return [TEMPO_MAX_AMOUNT_RESERVE_GAS_LIMIT, defaultLimit];
+  }
+  return [defaultLimit];
+};
+
+/**
+ * Raw token amount to reserve for `gasLimit` at `gasPrice` (in 18 decimals),
+ * rounded up to the token's smallest unit so the reserve never falls short.
+ */
+export const calcGasReserveTokenRaw = (
+  gasLimit: number,
+  gasPrice: number | string,
+  tokenDecimals: number
+) =>
+  convert18RawToTokenRaw(
+    new BigNumber(gasLimit).times(gasPrice),
+    tokenDecimals
+  ).integerValue(BigNumber.ROUND_CEIL);
+
+/**
+ * The first reserve in `gasLimits` that `balanceRaw` can cover, in raw token
+ * units, or undefined when none fits.
+ */
+export const pickGasReserveTokenRaw = (
+  balanceRaw: BigNumber,
+  gasLimits: number[],
+  gasPrice: number | string,
+  tokenDecimals: number
+) =>
+  gasLimits
+    .map((gasLimit) =>
+      calcGasReserveTokenRaw(gasLimit, gasPrice, tokenDecimals)
+    )
+    .find((reserve) => balanceRaw.gte(reserve));
+
 const convertRawToTokenAmount = (
   rawAmount: string | number | BigNumber,
   tokenDecimals: number
@@ -731,6 +781,7 @@ export async function calcGasLimit({
     .isGreaterThan(gasTokenBalanceAmount);
   if (gasNotEnough) {
     ratio = explainTx.gas.gas_ratio;
+    if (isEthTransfer(tx) && !(ratio >= 1)) ratio = 1;
   }
   const recommendGasLimitRatio = needRatio ? ratio : 1;
   let recommendGasLimit = needRatio
@@ -1123,10 +1174,17 @@ export const checkGasAndNonce = ({
     msg: string;
     level?: 'warn' | 'danger' | 'forbidden';
   }[] = [];
-  if (!isGnosisAccount && new BigNumber(gasLimit).lt(MINIMUM_GAS_LIMIT)) {
+  const minimum = gasLimitFloor(tx, recommendGasLimit);
+  if (!isGnosisAccount && isEthTransfer(tx) && !Number(recommendGasLimit)) {
     errors.push({
       code: 3006,
-      msg: i18n.t('page.signTx.gasLimitNotEnough'),
+      msg: i18n.t('page.signTx.failToFetchGasCost'),
+      level: 'forbidden',
+    });
+  } else if (!isGnosisAccount && new BigNumber(gasLimit).lt(minimum)) {
+    errors.push({
+      code: 3006,
+      msg: i18n.t('page.signTx.gasLimitNotEnough', { min: minimum }),
       level: 'forbidden',
     });
   }
@@ -1135,7 +1193,7 @@ export const checkGasAndNonce = ({
     new BigNumber(gasLimit).lt(
       new BigNumber(recommendGasLimit).times(recommendGasLimitRatio)
     ) &&
-    new BigNumber(gasLimit).gte(21000)
+    new BigNumber(gasLimit).gte(minimum)
   ) {
     if (recommendGasLimitRatio === DEFAULT_GAS_LIMIT_RATIO) {
       const realRatio = new BigNumber(gasLimit).div(recommendGasLimit);

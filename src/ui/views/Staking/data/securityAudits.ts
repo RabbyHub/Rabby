@@ -1,3 +1,10 @@
+import LogoABDK from '@/ui/assets/staking/audit-abdk.png';
+import LogoCantina from '@/ui/assets/staking/audit-cantina.svg';
+import LogoChainSecurity from '@/ui/assets/staking/audit-chainsecurity.png';
+import LogoDappOrg from '@/ui/assets/staking/audit-dapporg.png';
+import LogoPeckShield from '@/ui/assets/staking/audit-peckshield.jpg';
+import LogoSlowMist from '@/ui/assets/staking/audit-slowmist.png';
+import LogoTrailOfBits from '@/ui/assets/staking/audit-trailofbits.png';
 import type { StakingPool } from '../types';
 
 export type StakingAuditRiskLevel = 'low' | 'medium' | 'high';
@@ -12,20 +19,13 @@ export interface StakingSecurityAudit {
 }
 
 const AUDIT_FIRM_LOGO_URLS: Record<string, string> = {
-  ABDK:
-    'https://static-assets.debank.com/files/b5e205ae-2916-4a2b-ae97-557756d340a5.png',
-  Cantina:
-    'https://static-assets.debank.com/files/7d0e43c5-053d-44c6-827f-19e0b60ae9ea.svg',
-  ChainSecurity:
-    'https://static-assets.debank.com/files/40bc446a-9adb-4961-ab52-f10e4704e93e.png',
-  DappOrg:
-    'https://static-assets.debank.com/files/90a4ae32-c7d8-40a4-9839-7317eb4835c9.png',
-  PeckShield:
-    'https://static-assets.debank.com/files/7230e220-babd-43fb-bde3-8a5a6c7e255c.jpeg',
-  SlowMist:
-    'https://static-assets.debank.com/files/e9722bb9-0d62-46c4-b3e8-9802f88bf1dd.ico',
-  'Trail of Bits':
-    'https://static-assets.debank.com/files/6521a907-4f7f-413f-b50c-fc9de004ec37.png',
+  ABDK: LogoABDK,
+  Cantina: LogoCantina,
+  ChainSecurity: LogoChainSecurity,
+  DappOrg: LogoDappOrg,
+  PeckShield: LogoPeckShield,
+  SlowMist: LogoSlowMist,
+  'Trail of Bits': LogoTrailOfBits,
 };
 
 const AUDIT_DATE_ORDER: Record<string, number> = {

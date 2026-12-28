@@ -84,23 +84,17 @@
   .am-virtual-table {
     border: none;
   }
-  .am-virtual-table
-    thead.am-virtual-table-thead
-    > tr
-    > th.am-virtual-table-head-cell {
-    background: var(--rb-neutral-bg-3, #f9f9f9) !important;
-  }
 
-  .am-virtual-table-section table > thead > tr:first-child th:first-child {
+  .rabby-table-section table > thead > tr:first-child th:first-child {
     border-radius: 10px 0 0 10px;
   }
-  .am-virtual-table-section table > thead > tr:first-child th:last-child {
+  .rabby-table-section table > thead > tr:first-child th:last-child {
     border-radius: 0 10px 10px 0;
   }
   .am-virtual-table
-    thead.am-virtual-table-thead
+    thead.rabby-table-header-wrapper
     > tr
-    > th.am-virtual-table-head-cell {
+    > th.rabby-table-header-cell {
     font-size: 13px;
     line-height: 16px;
     font-weight: 500;
@@ -181,6 +175,63 @@
   color: var(--rb-neutral-info, #c5c5cf);
 }
 
+/*
+ * antd's virtual table (components/Table.tsx), on the page and in the batch
+ * revoke modal. A cell only places the `.am-virtual-table-cell-inner` that
+ * draws the row, so it drops antd's padding and border.
+ */
+.am-virtual-table {
+  .rabby-table-body-cell {
+    padding: 0;
+    border-bottom: none;
+    overflow-wrap: normal;
+  }
+
+  /*
+   * With no rows, antd puts the empty state in a placeholder cell, inside a
+   * wrapper whose padding would inset it and overflow the body.
+   */
+  .ant-table-placeholder > .ant-table-cell {
+    padding: 0;
+    border-bottom: none;
+    background: transparent;
+  }
+  .ant-table-placeholder .ant-table-expanded-row-fixed {
+    padding: 0;
+    margin: 0;
+  }
+
+  /*
+   * rc-virtual-list's scrollbar, as the 4px native one the table had: shown
+   * whenever the rows overflow, not only while scrolling. Its 8px width is
+   * inline; the transparent border keeps the track and thumb to its right 4px.
+   * Each page variant colors the track (`::before`) and the thumb
+   * (`--rc-virtual-list-scrollbar-bg`).
+   */
+  .ant-table-tbody-virtual-scrollbar-vertical {
+    box-sizing: border-box;
+    border-left: 4px solid transparent;
+    background: transparent;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      visibility: visible;
+    }
+  }
+  .ant-table-tbody-virtual-scrollbar-thumb {
+    visibility: visible;
+  }
+
+  /* Rows that overflow end 5px short, clear of the scrollbar. */
+  .ant-table-tbody-virtual:has(> .ant-table-tbody-virtual-scrollbar-vertical)
+    .rabby-table-body-cell:last-child
+    > .am-virtual-table-cell-inner {
+    margin-right: 5px;
+  }
+}
+
 .desktop-approvals-manager.approvals-manager-desktop .am-virtual-table,
 .approvals-manager .am-virtual-table {
   margin: 0 auto;
@@ -193,7 +244,7 @@
     background: transparent;
   }
 
-  thead.am-virtual-table-thead > tr > th.am-virtual-table-head-cell {
+  thead.rabby-table-header-wrapper > tr > th.rabby-table-header-cell {
     /**
       we need fix the vertical expansion value from <th> element
       */
@@ -217,18 +268,12 @@
     &.ant-table-column-has-sorters.ant-table-column-sort {
       .ant-table-column-sorters {
         color: var(--r-blue-default, #7084ff);
-        display: block !important;
       }
-    }
-
-    &.ant-table-cell-scrollbar:last-child {
-      box-shadow: none;
-      width: 0;
     }
 
     .ant-table-column-sorters {
       padding: 0;
-      display: block !important;
+      display: block;
     }
 
     .ant-table-column-sorter-full {
@@ -238,36 +283,30 @@
       margin-left: 2px;
     }
 
+    /* The last title stays clear of the scrollbar's 4px track below it. */
+    &:last-child {
+      padding-right: 4px;
+    }
+
     &.J_contracts_last_column {
-      padding-right: 14px;
+      padding-right: 18px;
     }
 
     &::before {
-      display: none !important;
+      display: none;
     }
   }
 
-  .am-virtual-table-section:before,
-  .am-virtual-table-section:after {
+  .rabby-table-section:before,
+  .rabby-table-section:after {
     display: none;
   }
 
-  .am-virtual-grid {
-    overflow-y: overlay !important;
-    overflow-x: hidden !important;
-
-    &::-webkit-scrollbar {
-      width: 4px;
-      padding-left: 1px;
-      padding-right: 1px;
-    }
-
-    .am-virtual-table-cell-inner {
-      cursor: pointer;
-    }
+  .am-virtual-table-cell-inner {
+    cursor: pointer;
   }
 
-  .am-virtual-table-cell {
+  .rabby-table-body-cell {
     background: transparent;
     padding-left: 0;
     padding-right: 0;
@@ -278,7 +317,7 @@
       height: 100%;
     }
 
-    &.is-last-cell > .am-virtual-table-cell-inner {
+    &:last-child > .am-virtual-table-cell-inner {
       padding-right: 4px;
     }
   }
@@ -286,6 +325,8 @@
 
 .desktop-approvals-manager.approvals-manager-desktop {
   .am-virtual-table {
+    --rc-virtual-list-scrollbar-bg: var(--rb-neutral-line, #e0e5ec);
+
     .am-virtual-table-spin {
       border-radius: 10px;
     }
@@ -303,36 +344,23 @@
       height: 44px;
     }
 
-    thead.am-virtual-table-thead > tr {
+    thead.rabby-table-header-wrapper > tr {
       border-radius: 10px;
     }
 
-    .am-virtual-grid {
-      &::-webkit-scrollbar {
-        background-color: transparent;
-      }
-      &::-webkit-scrollbar-thumb {
-        background-color: var(--rb-neutral-line, #e0e5ec);
-        border-radius: 1000px;
-      }
+    thead.rabby-table-header-wrapper > tr > th.rabby-table-header-cell {
+      background: var(--rb-neutral-bg-3, #f9f9f9);
     }
 
-    .am-virtual-table-cell {
-      .am-virtual-table-cell-inner {
-        border-bottom: 1px solid var(--rb-neutral-bg-4, #ebedf0);
-        font-size: 14px;
-        line-height: 17px;
-        font-weight: 400;
-      }
+    .rabby-table-body-cell .am-virtual-table-cell-inner {
+      border-bottom: 1px solid var(--rb-neutral-bg-4, #ebedf0);
+      font-size: 14px;
+      line-height: 17px;
+      font-weight: 400;
+    }
 
-      &.is-first-cell > .am-virtual-table-cell-inner,
-      &.is-last-cell > .am-virtual-table-cell-inner {
-        border-bottom: 1px solid var(--rb-neutral-bg-4, #ebedf0);
-      }
-
-      &.is-selected-row-cell .am-virtual-table-cell-inner {
-        background: rgba(var(--r-blue-default-rgb), 0.04);
-      }
+    .is-selected-row > .rabby-table-body-cell .am-virtual-table-cell-inner {
+      background: rgba(var(--r-blue-default-rgb), 0.04);
     }
 
     .am-virtual-table-cell-inner .name-and-address {
@@ -373,6 +401,7 @@
 
 .approvals-manager {
   .am-virtual-table {
+    --rc-virtual-list-scrollbar-bg: rgba(var(--r-neutral-foot-rgb), 0.5);
     max-width: 1160px;
 
     .am-virtual-table-spin {
@@ -392,30 +421,24 @@
       height: 48px;
     }
 
-    thead.am-virtual-table-thead > tr {
+    thead.rabby-table-header-wrapper > tr {
       border-radius: 6px;
     }
 
-    .am-virtual-grid {
-      &::-webkit-scrollbar {
-        background-color: var(--r-neutral-line, rgba(255, 255, 255, 0.1));
-      }
-      &::-webkit-scrollbar-thumb {
-        background-color: rgba(var(--r-neutral-foot-rgb), 0.5);
-        border-radius: 4px;
-      }
+    .ant-table-tbody-virtual-scrollbar-vertical::before {
+      background-color: var(--r-neutral-line, rgba(255, 255, 255, 0.1));
     }
 
-    .am-virtual-table-cell {
+    .rabby-table-body-cell {
       padding-top: 8px;
 
-      &.is-first-cell > .am-virtual-table-cell-inner {
+      &:first-child > .am-virtual-table-cell-inner {
         border-left: 1px solid transparent;
         border-top-left-radius: 6px;
         border-bottom-left-radius: 6px;
       }
 
-      &.is-last-cell > .am-virtual-table-cell-inner {
+      &:last-child > .am-virtual-table-cell-inner {
         border-right: 1px solid transparent;
         border-top-right-radius: 6px;
         border-bottom-right-radius: 6px;
@@ -424,25 +447,25 @@
       &.is-sorting-cell > .am-virtual-table-cell-inner {
         font-weight: 500;
       }
+    }
 
-      &.is-selected-row-cell {
-        .am-virtual-table-cell-inner {
-          border-top: 1px solid var(--r-blue-default, #7084ff);
-          border-bottom: 1px solid var(--r-blue-default, #7084ff);
-          background: var(--r-blue-light1, #eef1ff);
-        }
+    .is-selected-row > .rabby-table-body-cell {
+      .am-virtual-table-cell-inner {
+        border-top: 1px solid var(--r-blue-default, #7084ff);
+        border-bottom: 1px solid var(--r-blue-default, #7084ff);
+        background: var(--r-blue-light1, #eef1ff);
+      }
 
-        &.is-first-cell > .am-virtual-table-cell-inner {
-          border-left: 1px solid var(--r-blue-default, #7084ff);
-          border-top-left-radius: 6px;
-          border-bottom-left-radius: 6px;
-        }
+      &:first-child > .am-virtual-table-cell-inner {
+        border-left: 1px solid var(--r-blue-default, #7084ff);
+        border-top-left-radius: 6px;
+        border-bottom-left-radius: 6px;
+      }
 
-        &.is-last-cell > .am-virtual-table-cell-inner {
-          border-right: 1px solid var(--r-blue-default, #7084ff);
-          border-top-right-radius: 6px;
-          border-bottom-right-radius: 6px;
-        }
+      &:last-child > .am-virtual-table-cell-inner {
+        border-right: 1px solid var(--r-blue-default, #7084ff);
+        border-top-right-radius: 6px;
+        border-bottom-right-radius: 6px;
       }
     }
 
@@ -465,18 +488,17 @@
 .approvals-manager {
   .am-virtual-table {
     &:not(.dark)
-      .am-virtual-table-cell.is-contract-row__risky
+      .is-risky-row
+      > .rabby-table-body-cell
       > .am-virtual-table-cell-inner {
       background: #fefafa;
     }
-    &
-      .am-virtual-table-cell.is-contract-row__risky
-      > .am-virtual-table-cell-inner {
+    & .is-risky-row > .rabby-table-body-cell > .am-virtual-table-cell-inner {
       background: #3d3b46;
     }
 
-    &.J_table_by_contracts .am-virtual-table-cell {
-      &.is-last-cell > .am-virtual-table-cell-inner {
+    &.J_table_by_contracts .rabby-table-body-cell {
+      &:last-child > .am-virtual-table-cell-inner {
         padding-right: 20px;
       }
 
@@ -486,7 +508,7 @@
       }
     }
 
-    &.J_table_by_assets .am-virtual-table-cell {
+    &.J_table_by_assets .rabby-table-body-cell {
       /* ------------ special column customizations ------------ */
       &.column-cell-J_key-approveSpender > .am-virtual-table-cell-inner {
         padding-right: 4px;

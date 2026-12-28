@@ -3,6 +3,7 @@ import { findChainByID } from '@/utils/chain';
 import { BasicSafeInfo } from '@rabby-wallet/gnosis-sdk';
 import { SafeTransactionItem } from '@rabby-wallet/gnosis-sdk/dist/api';
 import { useRequest } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 import { Form, Input, Skeleton, Spin } from 'antd';
 import clsx from 'clsx';
 import { maxBy, sortBy, uniqBy } from 'lodash';
@@ -250,7 +251,7 @@ const OptionList = ({
             Fail to load pending transactions,{' '}
             <span
               onClick={() => {
-                refreshAsync();
+                refreshAsync().catch(ignoreCancelledError);
               }}
               className="underline cursor-pointer"
             >

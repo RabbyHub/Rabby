@@ -21,6 +21,7 @@ import clsx from 'clsx';
 import { Area, AreaChart, Tooltip, XAxis, YAxis } from 'recharts';
 import { useDocumentClass } from '@/ui/hooks/useDocumentClass';
 import { cn } from '@/ui/utils/cn';
+import { getActiveChartEntry } from '@/ui/utils/chart';
 import styles from './index.module.css';
 import { Skeleton } from 'antd';
 
@@ -308,6 +309,7 @@ export const TokenCharts = ({ token: _token, className }: TokenChartsProps) => {
             />
           ) : isEmpty ? null : (
             <AreaChart
+              accessibilityLayer={false}
               data={data?.list}
               width={360}
               height={80}
@@ -318,8 +320,9 @@ export const TokenCharts = ({ token: _token, className }: TokenChartsProps) => {
                 bottom: 0,
               }}
               onMouseMove={(val) => {
-                if (val?.activePayload) {
-                  handleHoverCurve(val.activePayload[0].payload);
+                const point = getActiveChartEntry(val, data?.list);
+                if (point) {
+                  handleHoverCurve(point);
                 }
               }}
               onMouseLeave={() => handleHoverCurve(undefined)}
@@ -358,7 +361,7 @@ export const TokenCharts = ({ token: _token, className }: TokenChartsProps) => {
                   content={({ label }) => {
                     return (
                       <div className="text-r-neutral-foot text-13 font-medium">
-                        {getFormatDate(label, activeKey)}
+                        {getFormatDate(Number(label), activeKey)}
                       </div>
                     );
                   }}

@@ -139,7 +139,9 @@ export const getDefaultPreferenceState = (): PreferenceState => ({
   isShowTestnet: false,
   userDataTrackingOptOut: true,
   addressSortStore: {} as AddressSortStore,
-  themeMode: DARK_MODE_TYPE.system,
+  // Matches the background default. `system` here would flash dark for users who
+  // picked Light on a dark OS, until the stored value arrives.
+  themeMode: DARK_MODE_TYPE.light,
   reserveGasOnSendToken: false,
   isHideEcologyNoticeDict: {},
   isEnabledPwdForNonWhitelistedTx: false,

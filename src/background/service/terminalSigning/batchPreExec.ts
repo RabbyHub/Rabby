@@ -12,7 +12,8 @@ interface BatchInput {
   origin: 'rabby://terminal/perps' | 'rabby://terminal/trade';
   policy: Parameters<typeof evaluateSigningPolicy>[1];
   checkSession(): void;
-  localNonce(): number | null;
+  /** The nonce for the first step, at least `chainNonce`. */
+  nextNonce(chainNonce: number): number;
   pendingTxs(nonce: string): Tx[];
   simulate(input: {
     address: string;
@@ -60,7 +61,7 @@ async function prepare(
     network,
     origin,
     policy,
-    localNonce,
+    nextNonce,
     pendingTxs,
     simulate,
   }: BatchInput,
@@ -93,11 +94,11 @@ async function prepare(
     check();
     if (typeof raw !== 'string' || !/^0x[0-9a-f]+$/i.test(raw))
       throw new Error('Invalid pending nonce');
-    const local = localNonce() ?? 0;
+    const chainNonce = Number(raw);
     // Swap steps carry reviewed nonces; below we enforce tx.payload.nonce === base + index
-    // so consecutive batches queue behind local same-scope work without rewriting stale quotes.
-    const base = Math.max(Number(raw), local);
-    if (!Number.isSafeInteger(base + steps.length))
+    // so consecutive batches queue behind local work without rewriting stale quotes.
+    const base = nextNonce(chainNonce);
+    if (!Number.isSafeInteger(base + steps.length) || base < chainNonce)
       throw new Error('Invalid pending nonce');
     return base;
   }

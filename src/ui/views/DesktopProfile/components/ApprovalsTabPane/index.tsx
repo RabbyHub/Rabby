@@ -8,7 +8,7 @@ import React, {
   useRef,
 } from 'react';
 import { Alert, Tooltip } from 'antd';
-import type { ColumnType, TableProps } from 'antd/es/table';
+import type { TableProps } from 'antd/es/table';
 import { InfoCircleOutlined } from '@ant-design/icons';
 
 import { formatUsdValue, isSameAddress, useWallet } from 'ui/utils';
@@ -20,8 +20,8 @@ import { findChainByEnum, findChainByServerID } from '@/utils/chain';
 
 import {
   HandleClickTableRow,
-  IVirtualTableCellPayload,
   VirtualTable,
+  VirtualTableColumn,
 } from './components/Table';
 import PillsSwitch from '@/ui/component/PillsSwitch';
 
@@ -67,7 +67,11 @@ import {
 import { IconWithChain } from '@/ui/component/TokenWithChain';
 import { SorterResult } from 'antd/es/table/interface';
 import { RevokeApprovalModal } from './components/RevokeApprovalModal';
-import { RISKY_ROW_HEIGHT, ROW_HEIGHT } from './constant';
+import {
+  DESKTOP_TABLE_BODY_MAX_HEIGHT,
+  RISKY_ROW_HEIGHT,
+  ROW_HEIGHT,
+} from './constant';
 import { RevokeButton, RevokeEIP7702Button } from './components/RevokeButton';
 import SearchInput from './components/SearchInput';
 import { useInspectRowItem } from './components/ModalDebugRowItem';
@@ -114,7 +118,7 @@ function getColumnsForContract({
   t: any;
   isDesktop?: boolean;
 } & TableSelectResult) {
-  const columnsForContract: ColumnType<ContractApprovalItem>[] = [
+  const columnsForContract: VirtualTableColumn<ContractApprovalItem>[] = [
     {
       title: () => (
         <CheckboxRow
@@ -633,7 +637,7 @@ function getColumnsForAsset({
     );
   };
 
-  const columnsForAsset: ColumnType<AssetApprovalSpender>[] = [
+  const columnsForAsset: VirtualTableColumn<AssetApprovalSpender>[] = [
     {
       key: 'selection',
       title: () => (
@@ -850,7 +854,7 @@ function getColumnsForEIP7702({
   toggleSelectAll: () => void;
   isDesktop?: boolean;
 } & TableSelectResult) {
-  const columnsForContract: ColumnType<EIP7702Delegated>[] = [
+  const columnsForContract: VirtualTableColumn<EIP7702Delegated>[] = [
     {
       title: () => (
         <CheckboxRow
@@ -947,44 +951,40 @@ const getRowHeight = (row: ContractApprovalItem) => {
   return ROW_HEIGHT;
 };
 
-const getRowKey = (record: ContractApprovalItem, rowIndex: number) => {
-  return `${rowIndex}-${record.id}`;
-};
-
-const getCellClassName = (
-  ctx: IVirtualTableCellPayload<ContractApprovalItem>,
+const getContractRowClassName = (
+  record: ContractApprovalItem,
   selectedRows: ApprovalSpenderItemToBeRevoked[]
 ) => {
-  const riskResult = getFinalRiskInfo(ctx.record);
+  const riskResult = getFinalRiskInfo(record);
 
   return clsx(
-    riskResult.isServerRisk && 'is-contract-row__risky',
+    riskResult.isServerRisk && 'is-risky-row',
     //check is current row is selected
-    ctx.record.list.some((spenderHost) => {
+    record.list.some((spenderHost) => {
       return (
         findIndexRevokeList(selectedRows, {
-          item: ctx.record,
+          item: record,
           spenderHost,
           itemIsContractApproval: true,
         }) > -1
       );
-    }) && 'is-selected-row-cell'
+    }) && 'is-selected-row'
   );
 };
 
-const getCellClassNameForAsset = (
-  ctx: IVirtualTableCellPayload<AssetApprovalSpender>,
+const getAssetRowClassName = (
+  record: AssetApprovalSpender,
   selectedRows: ApprovalSpenderItemToBeRevoked[]
 ) => {
   // check if current row is selected
   const isSelected =
     findIndexRevokeList(selectedRows, {
-      item: ctx.record.$assetContract!,
-      spenderHost: ctx.record.$assetToken!,
-      assetApprovalSpender: ctx.record,
+      item: record.$assetContract!,
+      spenderHost: record.$assetToken!,
+      assetApprovalSpender: record,
     }) > -1;
 
-  return clsx(isSelected && 'is-selected-row-cell');
+  return clsx(isSelected && 'is-selected-row');
 };
 
 type PageTableProps<
@@ -1038,6 +1038,12 @@ const TableByContracts = React.memo(function TableByContracts({
 
   const { onClickRowInspection } = useInspectRowItem(onClickRow);
 
+  const rowClassName = useCallback(
+    (record: ContractApprovalItem) =>
+      getContractRowClassName(record, selectedRows),
+    [selectedRows]
+  );
+
   const { t } = useTranslation();
 
   const columnsForContracts = useMemo(() => {
@@ -1065,7 +1071,6 @@ const TableByContracts = React.memo(function TableByContracts({
 
   return (
     <VirtualTable<ContractApprovalItem>
-      isDesktop={isDesktop}
       loading={isLoading}
       className={clsx(className, 'J_table_by_contracts', isDarkTheme && 'dark')}
       columns={columnsForContracts}
@@ -1076,11 +1081,10 @@ const TableByContracts = React.memo(function TableByContracts({
           : t('page.approvals.component.table.bodyEmpty.noDataText')
       }
       dataSource={dataSource}
-      scroll={{ y: containerHeight, x: '100%' }}
+      scrollY={containerHeight}
       onClickRow={onClickRowInspection}
       getRowHeight={getRowHeight}
-      getRowKey={getRowKey}
-      getCellClassName={(ctx) => getCellClassName(ctx, selectedRows)}
+      rowClassName={rowClassName}
       onChange={handleChange}
     />
   );
@@ -1119,11 +1123,16 @@ const TableByAssetSpenders = React.memo(function TableByAssetSpenders({
   const { onClickRowInspection } = useInspectRowItem(onClickRow);
   const { t } = useTranslation();
 
+  const rowClassName = useCallback(
+    (record: AssetApprovalSpender) =>
+      getAssetRowClassName(record, selectedRows),
+    [selectedRows]
+  );
+
   const toggleSelectAll = () => toggleAllAssetRevoke?.(dataSource);
 
   return (
     <VirtualTable<AssetApprovalSpender>
-      isDesktop={isDesktop}
       loading={isLoading}
       className={clsx(className, 'J_table_by_assets')}
       columns={getColumnsForAsset({
@@ -1142,10 +1151,9 @@ const TableByAssetSpenders = React.memo(function TableByAssetSpenders({
           : t('page.approvals.component.table.bodyEmpty.noDataText')
       }
       dataSource={dataSource}
-      scroll={{ y: containerHeight, x: '100%' }}
+      scrollY={containerHeight}
       onClickRow={onClickRowInspection}
-      getCellClassName={(ctx) => getCellClassNameForAsset(ctx, selectedRows)}
-      // getRowHeight={(row) => ROW_HEIGHT}
+      rowClassName={rowClassName}
       onChange={handleChange}
     />
   );
@@ -1216,7 +1224,6 @@ const TableByEIP7702 = React.memo(function TableByEIP7702({
         </div>
       ) : null}
       <VirtualTable<EIP7702Delegated>
-        isDesktop={isDesktop}
         loading={isLoading}
         className={clsx(className, 'J_table_by_eip_7702')}
         columns={getColumnsForEIP7702({
@@ -1237,11 +1244,8 @@ const TableByEIP7702 = React.memo(function TableByEIP7702({
             : t('page.approvals.component.table.bodyEmpty.noDataText')
         }
         dataSource={dataSource}
-        scroll={{ y: containerHeight, x: '100%' }}
+        scrollY={containerHeight}
         onClickRow={onClickRowInspection}
-
-        // getRowHeight={(row) => ROW_HEIGHT}
-        // onChange={handleChange}
       />
     </>
   );
@@ -1336,6 +1340,7 @@ export const ApprovalsTabPane = ({
   }, []);
 
   const { yValue } = useTableScrollableHeight();
+  const tableBodyMaxHeight = isDesktop ? DESKTOP_TABLE_BODY_MAX_HEIGHT : yValue;
 
   const [visibleRevokeModal, setVisibleRevokeModal] = React.useState(false);
   const [
@@ -1561,7 +1566,7 @@ export const ApprovalsTabPane = ({
               isDarkTheme={isDarkTheme}
               isLoading={isLoading}
               className={tab === 'contract' ? '' : 'hidden'}
-              containerHeight={yValue}
+              containerHeight={tableBodyMaxHeight}
               emptyStatus={contractEmptyStatus}
               dataSource={displaySortedContractList}
               onClickRow={handleClickContractRow}
@@ -1578,7 +1583,7 @@ export const ApprovalsTabPane = ({
             <TableByAssetSpenders
               className={tab === 'assets' ? '' : 'hidden'}
               isLoading={isLoading}
-              containerHeight={yValue}
+              containerHeight={tableBodyMaxHeight}
               emptyStatus={assetEmptyStatus}
               dataSource={displaySortedAssetsList}
               selectedRows={assetRevokeList}
@@ -1593,7 +1598,7 @@ export const ApprovalsTabPane = ({
               isActive={tab === 'eip-7702'}
               className={tab === 'eip-7702' ? '' : 'hidden'}
               isLoading={eip7702Loading}
-              containerHeight={yValue}
+              containerHeight={tableBodyMaxHeight}
               emptyStatus={delegationAddresses?.length ? false : '7702'}
               dataSource={eip7702DataSource}
               selectedRows={eip7702SelectedRows}

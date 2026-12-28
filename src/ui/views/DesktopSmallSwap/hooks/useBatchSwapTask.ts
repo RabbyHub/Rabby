@@ -299,7 +299,7 @@ export const useBatchSwapTask = (options: {
     'idle'
   );
   const cancelTokenRef = React.useRef(0);
-  const currentApprovalRef = React.useRef<TokenItem>();
+  const currentApprovalRef = React.useRef<TokenItem>(undefined);
   const [currentToken, setCurrentToken] = React.useState<TokenItem | null>(
     null
   );

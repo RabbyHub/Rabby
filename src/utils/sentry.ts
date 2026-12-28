@@ -187,6 +187,14 @@ export const RABBY_SENTRY_IGNORE_ERRORS: SentryIgnorePattern[] = [
   /Non-Error promise rejection captured/,
   /\[From .*\]/, // error from custom rpc
   /AxiosError/,
+  // axios' own timeout. A copy forwarded over the port has lost the
+  // AxiosError name, so the whole message is matched (RABBY-45D).
+  /^timeout of \d+ms exceeded$/,
+  // An aborted request (RABBY-3Y0). The Hyperliquid SDK rethrows it as a
+  // plain Error, so the browser's own abort messages are matched whole
+  // besides the AbortError name.
+  /^AbortError(?:$|: )/,
+  /^(?:signal is aborted without reason|The user aborted a request\.)$/,
   /WebSocket connection failed/,
   /Could not establish connection/,
   /Receiving end does not exist/,
@@ -200,6 +208,9 @@ export const RABBY_SENTRY_IGNORE_ERRORS: SentryIgnorePattern[] = [
   /\bNo SW\b/,
   /The browser is shutting down/,
   /The page keeping the extension port is moved into back\/forward cache, so the message channel is closed/,
+  // A port closed under a pending request: the page closed or the background
+  // restarted (RABBY-4YS).
+  /^MessageDisconnectedError(?:$|: )/,
 
   // Browser window/popup state can disappear while the extension is being opened.
   /Could not find an active browser window/,
@@ -223,6 +234,8 @@ export const RABBY_SENTRY_IGNORE_ERRORS: SentryIgnorePattern[] = [
   // is how a broken local database surfaces, so it has to stay reportable:
   // dropping it hid every IndexedDB fault in the field from 2026-08-07 on.
   /UnknownError: Internal error\.[\s\S]*(?:ChromeMethodBFE|backing store|IO error|FILE_ERROR)/,
+  // Chrome refuses IndexedDB when the user blocks site data (RABBY-53B).
+  /The user denied permission to access the database\./,
   /^(TypeError: )?Load failed$/,
 
   // External RPC receipt polling failures from public/testnet endpoints.

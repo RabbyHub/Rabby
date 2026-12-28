@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useHDWalletUnlockAndRedirect } from './hooks/useHardWareUnlockAddress';
 import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 const RcLogo = NEXT_KEYRING_ICONS[HARDWARE_KEYRING_TYPES.ImKey.type].rcLight;
 
@@ -79,7 +80,9 @@ export const NewUserImportImKey = () => {
       </div>
 
       <Button
-        onClick={runHandleSubmit}
+        onClick={() => {
+          runHandleSubmit().catch(ignoreCancelledError);
+        }}
         block
         loading={loading}
         type="primary"

@@ -8,7 +8,8 @@ import { schedulerFor } from '@/background/service/terminalSigning/scheduler';
 import { DEFAULT_TERMINAL_ALLOWLIST } from '@/background/service/terminalSigning';
 import {
   PRE_EXEC_SCOPE,
-  getNextNonceOfScope,
+  RECENT_PENDING_TX_MS,
+  getNextLocalNonce,
   isTxGroupInScope,
 } from '@/utils/preExecScope';
 import { INTERNAL_REQUEST_ORIGIN } from '@/constant';
@@ -65,7 +66,7 @@ function setup() {
     checkSession: jest.fn(),
     policy: DEFAULT_TERMINAL_ALLOWLIST,
     origin: 'rabby://terminal/perps' as const,
-    localNonce: () => null,
+    nextNonce: (chainNonce: number) => chainNonce,
     pendingTxs: () => [],
   };
   return input;
@@ -79,7 +80,7 @@ it('replays reset and approval in order, with fixed fees and consecutive nonces'
   const steps = await preExecBatch({
     ...input,
     steps: [reset, approval, deposit],
-    localNonce: () => 7,
+    nextNonce: () => 7,
   });
   expect(steps.map((s) => s.nonce)).toEqual(['0x7', '0x8', '0x9']);
   expect(steps[2]).toMatchObject({
@@ -187,7 +188,7 @@ it('leaves a standalone deposit on the existing execution path', async () => {
   expect(submit.mock.calls[0][0].tx).toEqual(deposit);
 });
 
-it('queues a second Perps batch behind pending Perps history while ignoring pending Swap txs', async () => {
+it('queues a second Perps batch behind pending Perps history but not behind a Swap past a nonce gap', async () => {
   const input = setup();
   // RPC pending nonce lags at 0x1 while Perps batch 1 (0x1, 0x2) and an unrelated Swap tx (0x9) are pending.
   input.network.requestETHRpc.mockImplementation(async (method: string) => {
@@ -221,28 +222,39 @@ it('queues a second Perps batch behind pending Perps history while ignoring pend
     {
       chainId,
       nonce: 1,
+      isPending: true,
       $ctx: { ga: { preExecScope: PRE_EXEC_SCOPE.Perps } },
       txs: [{ rawTx: priorApprove, site: { origin: INTERNAL_REQUEST_ORIGIN } }],
     },
     {
       chainId,
       nonce: 2,
+      isPending: true,
       $ctx: { ga: { preExecScope: PRE_EXEC_SCOPE.Perps } },
       txs: [{ rawTx: priorDeposit, site: { origin: INTERNAL_REQUEST_ORIGIN } }],
     },
     {
       chainId,
       nonce: 9,
+      isPending: true,
       $ctx: { ga: { preExecScope: PRE_EXEC_SCOPE.Swap } },
       txs: [
-        { rawTx: unrelatedSwap, site: { origin: INTERNAL_REQUEST_ORIGIN } },
+        {
+          rawTx: unrelatedSwap,
+          createdAt: Date.now(),
+          site: { origin: INTERNAL_REQUEST_ORIGIN },
+        },
       ],
     },
   ];
   const steps = await preExecBatch({
     ...input,
-    localNonce: () =>
-      getNextNonceOfScope(groups as any, chainId, PRE_EXEC_SCOPE.Perps),
+    nextNonce: (chainNonce) =>
+      getNextLocalNonce(groups as any, {
+        chainId,
+        chainNonce,
+        scope: PRE_EXEC_SCOPE.Perps,
+      }),
     pendingTxs: (nonce) =>
       groups
         .filter(
@@ -262,4 +274,49 @@ it('queues a second Perps batch behind pending Perps history while ignoring pend
     priorDeposit,
     steps[0],
   ]);
+});
+
+it.each([
+  ['recent', 0, ['0x6', '0x7']],
+  ['old', RECENT_PENDING_TX_MS, ['0x5', '0x6']],
+])(
+  'queues behind a %s pending tx of another module only while it is recent, and never replays it',
+  async (_, age, nonces) => {
+    const input = setup();
+    const swap = { ...approval, value: '0x0', nonce: '0x5', gasPrice: '0x1' };
+    const group = {
+      chainId,
+      nonce: 5,
+      isPending: true,
+      $ctx: { ga: { preExecScope: PRE_EXEC_SCOPE.Swap } },
+      txs: [
+        {
+          rawTx: swap,
+          createdAt: Date.now() - age,
+          site: { origin: INTERNAL_REQUEST_ORIGIN },
+        },
+      ],
+    };
+    const steps = await preExecBatch({
+      ...input,
+      nextNonce: (chainNonce) =>
+        getNextLocalNonce([group] as any, {
+          chainId,
+          chainNonce,
+          scope: PRE_EXEC_SCOPE.Perps,
+        }),
+      pendingTxs: () =>
+        isTxGroupInScope(group as any, PRE_EXEC_SCOPE.Perps) ? [swap] : [],
+    });
+    expect(steps.map((s) => s.nonce)).toEqual(nonces);
+    expect(input.simulate.mock.calls[0][0].pending_tx_list).toEqual([]);
+  }
+);
+
+it('refuses a nonce below the one the chain reports', async () => {
+  const input = setup();
+  await expect(preExecBatch({ ...input, nextNonce: () => 4 })).rejects.toThrow(
+    'Invalid pending nonce'
+  );
+  expect(input.simulate).not.toHaveBeenCalled();
 });

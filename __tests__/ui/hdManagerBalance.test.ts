@@ -69,9 +69,11 @@ jest.mock('ahooks', () => ({
   useInViewport: () => [React.useContext(mockViewportContext)],
 }));
 jest.mock('antd', () => {
-  const flattenColumns = (children: React.ReactNode): React.ReactElement[] =>
+  const flattenColumns = (
+    children: React.ReactNode
+  ): React.ReactElement<any>[] =>
     React.Children.toArray(children).flatMap((child) => {
-      const column = child as React.ReactElement;
+      const column = child as React.ReactElement<any>;
       return column.props.children
         ? flattenColumns(column.props.children)
         : [column];

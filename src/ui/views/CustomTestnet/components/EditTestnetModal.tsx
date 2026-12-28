@@ -17,6 +17,7 @@ import { CustomTestnetForm } from './CustomTestnetForm';
 import { ConfirmModifyRpcModal } from './ConfirmModifyRpcModal';
 import { useNavigate } from 'react-router';
 import { usePopupContainer } from '@/ui/hooks/usePopupContainer';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 export const EditCustomTestnetModal = ({
   data,
@@ -171,7 +172,9 @@ export const EditCustomTestnetModal = ({
             loading={loading}
             size="large"
             className="w-[172px]"
-            onClick={handleSubmit}
+            onClick={() => {
+              handleSubmit().catch(ignoreCancelledError);
+            }}
           >
             {loading ? t('global.Loading') : t('global.Confirm')}
           </Button>

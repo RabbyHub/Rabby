@@ -16,8 +16,7 @@ import React, {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAsync } from 'react-use';
-import { useDebounceEffect } from 'ahooks';
+import { useDebounceEffect, useRequest } from 'ahooks';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import {
   GasAccountAvailableToken,
@@ -274,27 +273,34 @@ const GasAccountDepositTokenFormInner: React.FC<
     setQuoteLoading(false);
   }, []);
 
-  const { value: selectedTokenInfo } = useAsync(async () => {
-    const ownerAddr = selectedTokenSnapshot?.owner_addr;
-    const chain = selectedTokenSnapshot?.chain;
-    const tokenId = selectedTokenSnapshot?.id;
+  const { data: selectedTokenData, error: selectedTokenError } = useRequest(
+    async () => {
+      const ownerAddr = selectedTokenSnapshot?.owner_addr;
+      const chain = selectedTokenSnapshot?.chain;
+      const tokenId = selectedTokenSnapshot?.id;
 
-    if (!ownerAddr || !chain || !tokenId) {
-      return null;
+      if (!ownerAddr || !chain || !tokenId) {
+        return null;
+      }
+
+      const token = await wallet.openapi.getToken(ownerAddr, chain, tokenId);
+
+      return {
+        ...token,
+        owner_addr: ownerAddr,
+      };
+    },
+    {
+      refreshDeps: [
+        selectedTokenSnapshot?.owner_addr,
+        selectedTokenSnapshot?.chain,
+        selectedTokenSnapshot?.id,
+        wallet,
+      ],
     }
-
-    const token = await wallet.openapi.getToken(ownerAddr, chain, tokenId);
-
-    return {
-      ...token,
-      owner_addr: ownerAddr,
-    };
-  }, [
-    selectedTokenSnapshot?.owner_addr,
-    selectedTokenSnapshot?.chain,
-    selectedTokenSnapshot?.id,
-    wallet,
-  ]);
+  );
+  // A failed refetch falls back to the snapshot, not to older token data.
+  const selectedTokenInfo = selectedTokenError ? undefined : selectedTokenData;
 
   const selectedToken = useMemo<GasAccountAvailableToken | undefined>(() => {
     const snapshot = selectedTokenSnapshot;
@@ -410,18 +416,22 @@ const GasAccountDepositTokenFormInner: React.FC<
       account: signerAccount as Account,
     }
   );
-  const { value: gasMarketResult } = useAsync(async () => {
-    if (!selectedToken?.chain) {
-      return null;
-    }
+  const { data: gasMarketData, error: gasMarketError } = useRequest(
+    async () => {
+      if (!selectedToken?.chain) {
+        return null;
+      }
 
-    return {
-      chainId: selectedToken.chain,
-      gasList: await wallet.gasMarketV2({
+      return {
         chainId: selectedToken.chain,
-      }),
-    };
-  }, [selectedToken?.chain, wallet]);
+        gasList: await wallet.gasMarketV2({
+          chainId: selectedToken.chain,
+        }),
+      };
+    },
+    { refreshDeps: [selectedToken?.chain, wallet] }
+  );
+  const gasMarketResult = gasMarketError ? undefined : gasMarketData;
 
   const amountValue = Number(usdValue || 0);
   const canUseMiniSign = selectedOwnerAccount?.type

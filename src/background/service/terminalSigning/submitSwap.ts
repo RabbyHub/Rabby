@@ -1,6 +1,6 @@
 import { INTERNAL_REQUEST_ORIGIN } from 'consts';
 import { buildPendingTxList } from '@/utils/transaction';
-import { PRE_EXEC_SCOPE, getNextNonceOfScope } from '@/utils/preExecScope';
+import { PRE_EXEC_SCOPE } from '@/utils/preExecScope';
 import { preExecBatch } from './batchPreExec';
 import {
   Batch,
@@ -167,25 +167,14 @@ export async function submitSwap(
     }
     check();
     batch = scheduler.reserve(txs.length);
-    const swapHistory = () => {
-      const list = transactionHistoryService.getList?.(address);
-      return {
-        pendings: (list?.pendings ?? []).filter(
-          (group) => group.chainId === chainId
-        ),
-        completeds: (list?.completeds ?? []).filter(
-          (group) => group.chainId === chainId
-        ),
-      };
-    };
-    const localSwapNonce = () => {
-      const { pendings, completeds } = swapHistory();
-      return getNextNonceOfScope(
-        [...pendings, ...completeds],
+    // The rule the quote got its nonce from (`getRecommendNonce`). A different
+    // one here would reject valid quotes as stale.
+    const nextSwapNonce = (chainNonce: number) =>
+      transactionHistoryService.getNextNonce(address, {
         chainId,
-        PRE_EXEC_SCOPE.Swap
-      );
-    };
+        chainNonce,
+        scope: PRE_EXEC_SCOPE.Swap,
+      });
     if (txs.length > 1) {
       // Simulate the reviewed sequence, then submit the original validated envelopes.
       // Neither the simulator nor a changed nonce may rewrite the quote.
@@ -197,10 +186,12 @@ export async function submitSwap(
         origin,
         policy,
         checkSession: check,
-        localNonce: localSwapNonce,
+        nextNonce: nextSwapNonce,
         pendingTxs: (nonce) =>
           buildPendingTxList(
-            swapHistory().pendings,
+            transactionHistoryService
+              .getList(address)
+              .pendings.filter((group) => group.chainId === chainId),
             nonce,
             PRE_EXEC_SCOPE.Swap
           ),
@@ -238,7 +229,7 @@ export async function submitSwap(
       ]);
       if (typeof pending !== 'string' || !/^0x[0-9a-f]+$/i.test(pending))
         throw new Error('Stale swap nonce');
-      const expected = Math.max(Number(pending), localSwapNonce() ?? 0);
+      const expected = nextSwapNonce(Number(pending));
       if (
         !Number.isSafeInteger(expected) ||
         BigInt(expected) !== BigInt(txs[0].nonce)

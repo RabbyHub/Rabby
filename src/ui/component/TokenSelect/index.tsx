@@ -19,7 +19,6 @@ import { uniqBy } from 'lodash';
 import { CHAINS_ENUM } from '@/constant';
 import useSearchToken from '@/ui/hooks/useSearchToken';
 import useSortToken from '@/ui/hooks/useSortTokens';
-import { useAsync } from 'react-use';
 import { getUiType, useWallet } from '@/ui/utils';
 import { isAddress } from 'viem/utils';
 import { useTranslation } from 'react-i18next';
@@ -29,6 +28,7 @@ import {
   scamTokenFilter,
 } from '@/ui/utils/portfolio/tokenUtils';
 import { useShallow } from 'zustand/react/shallow';
+import { useRequest } from 'ahooks';
 const isTab = getUiType().isTab;
 
 interface CommonProps {
@@ -174,22 +174,30 @@ const TokenSelect = forwardRef<
     });
 
     const {
-      value: swapTokenList,
+      data: swapTokenListData,
+      error: swapTokenListError,
       loading: swapTokenListLoading,
-    } = useAsync(async () => {
-      if (!currentAccount || !useSwapTokenList || !tokenSelectorVisible)
-        return [];
-      const list = await wallet.openapi.getSwapTokenList(
-        currentAccount.address,
-        queryConds.chainServerId ? queryConds.chainServerId : undefined
-      );
-      return list;
-    }, [
-      queryConds.chainServerId,
-      currentAccount,
-      useSwapTokenList,
-      tokenSelectorVisible,
-    ]);
+    } = useRequest(
+      async () => {
+        if (!currentAccount || !useSwapTokenList || !tokenSelectorVisible)
+          return [];
+        const list = await wallet.openapi.getSwapTokenList(
+          currentAccount.address,
+          queryConds.chainServerId ? queryConds.chainServerId : undefined
+        );
+        return list;
+      },
+      {
+        refreshDeps: [
+          queryConds.chainServerId,
+          currentAccount,
+          useSwapTokenList,
+          tokenSelectorVisible,
+        ],
+      }
+    );
+    // Not the previous chain's list after a failed fetch.
+    const swapTokenList = swapTokenListError ? undefined : swapTokenListData;
 
     const allDisplayTokens = useMemo(() => {
       if (useSwapTokenList) return swapTokenList || [];
@@ -207,9 +215,10 @@ const TokenSelect = forwardRef<
     const isSwapTo = type === 'swapTo';
 
     const {
-      value: remoteSwapToSearchTokens,
+      data: remoteSwapToSearchTokensData,
+      error: remoteSwapToSearchTokensError,
       loading: remoteSwapToSearchTokensLoading,
-    } = useAsync(
+    } = useRequest(
       () =>
         queryConds?.keyword && isSwapTo
           ? wallet.openapi.searchTokensV2({
@@ -217,8 +226,14 @@ const TokenSelect = forwardRef<
               chain_id: queryConds.chainServerId || '',
             })
           : Promise.resolve([] as TokenItemWithEntity[]),
-      [queryConds?.keyword, isSwapTo, queryConds?.chainServerId]
+      {
+        refreshDeps: [queryConds?.keyword, isSwapTo, queryConds?.chainServerId],
+      }
     );
+    // Not the previous keyword's results after a failed search.
+    const remoteSwapToSearchTokens = remoteSwapToSearchTokensError
+      ? undefined
+      : remoteSwapToSearchTokensData;
 
     const availableToken = useMemo(() => {
       const allTokens = queryConds.chainServerId

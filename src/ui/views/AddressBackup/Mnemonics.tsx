@@ -22,7 +22,7 @@ import IconBack from 'ui/assets/back.svg';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { Slip39TextareaContainer } from './Slip39TextAreaContainer';
 import { Popup } from '@/ui/component';
-import QRCode from 'qrcode.react';
+import { QRCodeCanvas } from 'qrcode.react';
 import { ReactComponent as RcIconQrCode } from 'ui/assets/qrcode-cc.svg';
 import { usePopupContainer } from '@/ui/hooks/usePopupContainer';
 import { useWallet } from '@/ui/utils';
@@ -89,7 +89,7 @@ const AddressBackupMnemonics: React.FC<{
           </div>
           <div className="flex justify-center">
             <div className="p-[12px] rounded-[16px] border-rabby-neutral-line border-[1px] bg-white">
-              <QRCode value={data} size={240} />
+              <QRCodeCanvas value={data} size={240} />
             </div>
           </div>
         </div>

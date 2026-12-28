@@ -88,7 +88,7 @@ const Staking = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const account = useRabbySelector((state) => state.account.currentAccount);
-  const initialQueryStateRef = useRef<StakingQueryState>();
+  const initialQueryStateRef = useRef<StakingQueryState>(undefined);
   if (!initialQueryStateRef.current) {
     initialQueryStateRef.current = getStakingQueryState(
       location.search,

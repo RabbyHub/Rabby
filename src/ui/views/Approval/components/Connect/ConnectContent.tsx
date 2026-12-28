@@ -486,10 +486,6 @@ export const ConnectContent = (
 
   const checkSetPerpsReference = useMemoizedFn(async () => {
     if (origin === 'https://app.hyperliquid.xyz') {
-      const config = await wallet.fetchRemoteConfig().catch(() => null);
-      if (config?.switches?.isPerpsInviteDisabled) {
-        return false;
-      }
       return await checkPerpsReference({
         wallet,
         account: selectedAccount!,

@@ -20,6 +20,9 @@ export const normalizeBalanceCacheData = (
 
   return {
     ...balance,
+    // Cached rows without a chain list (RABBY-413/414) crashed every reader;
+    // the total is still valid, so keep it with an empty breakdown.
+    chain_list: Array.isArray(balance.chain_list) ? balance.chain_list : [],
     evmUsdValue,
     appChainIds: balance.appChainIds || [],
     appChainUsdValue:

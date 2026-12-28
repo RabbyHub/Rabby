@@ -51,7 +51,12 @@ const ethSignTypedDataV4 = jest.fn(
   async (_request?: any) => 'signature-result'
 );
 const personalSign = jest.fn(async (_req: any) => 'personal-signature');
-const fakeController = { ethSignTypedDataV4, personalSign };
+const ethGetTransactionReceipt = jest.fn(async (_req: any) => null);
+const fakeController = {
+  ethSignTypedDataV4,
+  personalSign,
+  ethGetTransactionReceipt,
+};
 Reflect.defineMetadata(
   'APPROVAL',
   ['SignText', () => false],
@@ -288,6 +293,65 @@ describe('rpcFlow method dispatch', () => {
     });
     expect(mockNotificationService.requestApproval).not.toHaveBeenCalled();
     expect(ethSignTypedDataV4).not.toHaveBeenCalled();
+  });
+});
+
+describe('rpcFlow node RPC errors', () => {
+  const nodeError = () => ({
+    code: -32602,
+    message: 'invalid argument 0: hex string has length 130, want 64',
+  });
+  const receiptRequest = (session: Record<string, unknown>) => ({
+    ...baseRequest(),
+    session: { ...baseRequest().session, ...session },
+    data: { method: 'eth_getTransactionReceipt', params: ['0x01'] },
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    state.isUnlocked = true;
+    state.currentApproval = null;
+    state.hasPermission = true;
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  test.each([
+    ['skips', 'a dApp request', {}, nodeError, false],
+    [
+      'reports',
+      'a Rabby request',
+      { origin: 'https://rabby.io' },
+      nodeError,
+      true,
+    ],
+    ['reports', 'a Rabby page request', { isFromRabby: true }, nodeError, true],
+    [
+      'reports',
+      'an Error Rabby raised for a dApp request',
+      {},
+      () => Object.assign(new Error('Invalid params'), { code: -32602 }),
+      true,
+    ],
+  ])(
+    '%s the error of %s',
+    async (_action, _name, session, makeError, reported) => {
+      const error = makeError();
+      ethGetTransactionReceipt.mockRejectedValueOnce(error);
+
+      await expect(rpcFlow(receiptRequest(session) as any)).rejects.toBe(error);
+      if (reported) expect(captureException).toHaveBeenCalledWith(error);
+      else expect(captureException).not.toHaveBeenCalled();
+    }
+  );
+
+  test('still reports a node error on the signing path', async () => {
+    const error = { code: -32603, message: 'internal error' };
+    ethSignTypedDataV4.mockRejectedValueOnce(error);
+
+    await expect(rpcFlow(baseRequest() as any)).rejects.toBe(error);
+    expect(captureException).toHaveBeenCalledWith(error);
   });
 });
 

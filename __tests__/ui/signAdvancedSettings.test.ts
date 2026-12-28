@@ -1,6 +1,6 @@
 import { act, createElement } from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import { Simulate } from 'react-dom/test-utils';
+import { fireEvent } from '@testing-library/react';
 import { SignAdvancedSettings } from '@/ui/views/Approval/components/SignAdvancedSettings';
 
 jest.mock('consts', () => ({ MINIMUM_GAS_LIMIT: 21000 }));
@@ -10,17 +10,21 @@ jest.mock('react-i18next', () => ({
 }));
 jest.mock('@/ui/views/Approval/components/Card', () => ({
   Card: ({ onClick, headline }) =>
-    require('react').createElement('button', { onClick }, headline),
+    jest.requireActual('react').createElement('button', { onClick }, headline),
 }));
 jest.mock('ui/component', () => ({
   Popup: ({ open, onClose, children }) =>
     open &&
-    require('react').createElement(
-      'div',
-      null,
-      require('react').createElement('button', { onClick: onClose }, 'Close'),
-      children
-    ),
+    jest
+      .requireActual('react')
+      .createElement(
+        'div',
+        null,
+        jest
+          .requireActual('react')
+          .createElement('button', { onClick: onClose }, 'Close'),
+        children
+      ),
 }));
 jest.mock('antd', () => ({
   Button: 'button',
@@ -36,13 +40,19 @@ describe('advanced transaction settings during a pre-exec refresh', () => {
   let root: Root;
   const onChange = jest.fn();
   const previousActEnvironment = (globalThis as any).IS_REACT_ACT_ENVIRONMENT;
-  const render = (gasLimit = 30000, nonce = 4, recommendGasLimit = gasLimit) =>
+  const render = (
+    gasLimit = 30000,
+    nonce = 4,
+    recommendGasLimit = gasLimit,
+    minimumGasLimit?: number
+  ) =>
     act(() =>
       root.render(
         createElement(SignAdvancedSettings, {
           gasLimit: String(gasLimit),
           nonce: String(nonce),
           recommendGasLimit,
+          minimumGasLimit,
           recommendNonce: nonce,
           disableNonce: false,
           isReady: true,
@@ -60,8 +70,7 @@ describe('advanced transaction settings during a pre-exec refresh', () => {
   const fields = () => container.querySelectorAll('input');
   const edit = (field: HTMLInputElement, value: string) =>
     act(() => {
-      field.value = value;
-      Simulate.change(field);
+      fireEvent.change(field, { target: { value } });
     });
 
   beforeEach(() => {
@@ -137,5 +146,18 @@ describe('advanced transaction settings during a pre-exec refresh', () => {
       '40000',
       '6',
     ]);
+  });
+
+  it('revalidates the draft when the minimum changes and accepts the exact minimum', () => {
+    render(18000, 4, 12000, 12000);
+    edit(fields()[0], '12000');
+    render(18000, 4, 15000, 15000);
+    clickButton('global.confirm');
+    expect(onChange).not.toHaveBeenCalled();
+    render(18000, 4, 12000, 12000);
+    clickButton('global.confirm');
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ gasLimit: 12000 })
+    );
   });
 });

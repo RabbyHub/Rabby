@@ -124,7 +124,7 @@ export function useSwapExecution(
   );
   const [result, setResult] = useState<Prepared>();
   const [review, setReview] = useState<TerminalSwap>();
-  const consumed = useRef<TerminalSwap>();
+  const consumed = useRef<TerminalSwap>(undefined);
   const prepareCurrent = useMemoizedFn((signal: AbortSignal) =>
     prepare(account, form, quotes, signal)
   );

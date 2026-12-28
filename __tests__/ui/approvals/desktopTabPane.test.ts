@@ -5,7 +5,6 @@
  */
 import React from 'react';
 import { act } from 'react';
-import { VirtuosoMockContext } from 'react-virtuoso';
 
 import { makeApprovalsFixture } from './fixture';
 import {
@@ -17,13 +16,6 @@ import {
 } from './harness';
 
 const fixture = makeApprovalsFixture(2);
-
-const renderAll = (element: React.ReactElement) =>
-  React.createElement(
-    VirtuosoMockContext.Provider,
-    { value: { viewportHeight: 1e6, itemHeight: 70 } },
-    element
-  );
 
 /** Tag, classes, attributes and text of a subtree, one node per line. */
 function shapeDom(node: Node, depth = 0): string[] {
@@ -66,7 +58,7 @@ const shapePane = (root: ParentNode) => {
 const contractCheckboxes = (root: ParentNode) =>
   Array.from(
     root.querySelectorAll<HTMLElement>(
-      '.J_table_by_contracts [data-index] .column-cell-J_key-selection .am-virtual-table-cell-inner > div'
+      '.J_table_by_contracts [data-row-key] .column-cell-J_key-selection .am-virtual-table-cell-inner > div'
     )
   );
 
@@ -83,7 +75,7 @@ const waitStickyCheck = () =>
   });
 
 async function pinToolbarAndFooter(element: React.ReactElement) {
-  const page = await mountPage(renderAll(element), fixture, '/', {
+  const page = await mountPage(element, fixture, '/', {
     accountType: 'HD Key Tree',
   });
   await waitStickyCheck();

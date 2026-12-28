@@ -12,6 +12,7 @@ import { findChain } from '@/utils/chain';
 import { calcBestOfferPrice } from '@/utils/nft';
 import { NFTDetail, Tx } from '@rabby-wallet/rabby-api/dist/types';
 import { useRequest, useSetState } from 'ahooks';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 import { Button, Modal, ModalProps, Switch, Tooltip } from 'antd';
 import BigNumber from 'bignumber.js';
 import clsx from 'clsx';
@@ -628,7 +629,7 @@ const Content: React.FC<Props> = (props) => {
               loading={isSubmitting}
               disabled={isBuildingTx || !txs?.length}
               onClick={() => {
-                handleSubmit(txs);
+                handleSubmit(txs).catch(ignoreCancelledError);
               }}
             >
               {t('page.desktopProfile.nft.acceptModal.acceptOffer')}

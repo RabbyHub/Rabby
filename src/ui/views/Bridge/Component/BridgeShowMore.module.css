@@ -1,17 +1,17 @@
 .preferMEVGuardSwitch {
-  min-width: 20px;
-  height: 12px;
+  min-width: 28px;
+  height: 14px;
 
   &[aria-checked='true'] {
     background-color: var(--r-blue-default, #7084ff);
     & .preferMEVGuardSwitchHandle {
-      left: calc(100% - 10px - 1px);
+      left: calc(100% - 12px - 1px);
       top: 1px;
     }
   }
   & .preferMEVGuardSwitchHandle {
-    height: 10px;
-    width: 10px;
+    height: 12px;
+    width: 12px;
     top: 1px;
     left: 1px;
   }
@@ -21,14 +21,6 @@
   }
   &[aria-checked='true'] :global(.ant-switch-inner) {
     padding-inline: 5px 18px;
-  }
-}
-
-.infoCardWrapper {
-  max-height: 124px;
-
-  &:has(:global(.security-level-tip)):not(:has(:global(.price-impact-warning))) {
-    max-height: 150px;
   }
 }
 

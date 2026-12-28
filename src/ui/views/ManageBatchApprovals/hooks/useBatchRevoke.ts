@@ -12,6 +12,7 @@ import {
 } from './useBatchRevokeTask';
 import { useRevokeOne } from './useRevokeOne';
 import { message } from 'antd';
+import { ignoreCancelledError } from '@/ui/utils/cancelledRequest';
 
 export const useBatchRevoke = ({
   account: currentAccount,
@@ -57,7 +58,8 @@ export const useBatchRevoke = ({
         try {
           await handleRevokeOne(revokeList[0]);
           message.success('Approval Revoked');
-          await loadApprovals();
+          // The revoke went through; a dropped list refresh is not a failure.
+          await loadApprovals().catch(ignoreCancelledError);
         } catch (e) {
           console.error('Revoke failed', e);
         }
@@ -65,7 +67,7 @@ export const useBatchRevoke = ({
       }
 
       await wallet.revoke({ list: revokeList });
-      await loadApprovals();
+      await loadApprovals().catch(ignoreCancelledError);
       return false;
     }
   );

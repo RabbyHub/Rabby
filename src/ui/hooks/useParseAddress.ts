@@ -1,11 +1,11 @@
 import { useState, useMemo } from 'react';
-import { useAsync } from 'react-use';
 import { useWallet } from '../utils';
 import { Chain } from '@/types/chain';
 import { isValidAddress } from '@ethereumjs/util';
 import { AddressType } from '../utils/address';
 import { INTERNAL_REQUEST_ORIGIN } from '@/constant';
 import { formatTxExplainAbiData } from '../utils/transaction';
+import { useAsyncEffect, useRequest } from 'ahooks';
 
 export function useCheckAddressType(
   addr?: string,
@@ -16,7 +16,7 @@ export function useCheckAddressType(
   );
   const wallet = useWallet();
 
-  useAsync(async () => {
+  useAsyncEffect(async () => {
     if (!chain || !addr || !isValidAddress(addr)) {
       setAddressType(AddressType.UNKNOWN);
       return;
@@ -59,46 +59,54 @@ export function useParseContractAddress(
   const wallet = useWallet();
 
   const {
-    value: explain,
+    data: explain,
     loading: isLoadingExplain,
     error: loadingExplainError,
-  } = useAsync(async () => {
-    if (!userAddress || !contractAddress || !chain?.network || !inputDataHex) {
-      return null;
-    }
+  } = useRequest(
+    async () => {
+      if (
+        !userAddress ||
+        !contractAddress ||
+        !chain?.network ||
+        !inputDataHex
+      ) {
+        return null;
+      }
 
-    try {
-      // only simulates the call to describe the address; never sent
-      const nonce = await wallet.getRecommendNonce({
-        from: userAddress,
-        chainId: chain.id,
-        scope: null,
-      });
-
-      const res = await wallet.openapi.preExecTx({
-        tx: {
-          chainId: Number(chain.id),
+      try {
+        // only simulates the call to describe the address; never sent
+        const nonce = await wallet.getRecommendNonce({
           from: userAddress,
-          to: contractAddress,
-          data: inputDataHex || '0x',
-          // value: `0x${Number(inputDataHex).toString(16)}`,
-          value: inputDataHex,
-          nonce,
-          gasPrice: '0x0',
-          gas: '0x0',
-        },
-        origin: INTERNAL_REQUEST_ORIGIN,
-        address: userAddress,
-        updateNonce: false,
-        pending_tx_list: [],
-      });
+          chainId: chain.id,
+          scope: null,
+        });
 
-      return res;
-    } catch (error) {
-      console.error(error);
-      return null;
-    }
-  }, [chain, contractAddress, inputDataHex]);
+        const res = await wallet.openapi.preExecTx({
+          tx: {
+            chainId: Number(chain.id),
+            from: userAddress,
+            to: contractAddress,
+            data: inputDataHex || '0x',
+            // value: `0x${Number(inputDataHex).toString(16)}`,
+            value: inputDataHex,
+            nonce,
+            gasPrice: '0x0',
+            gas: '0x0',
+          },
+          origin: INTERNAL_REQUEST_ORIGIN,
+          address: userAddress,
+          updateNonce: false,
+          pending_tx_list: [],
+        });
+
+        return res;
+      } catch (error) {
+        console.error(error);
+        return null;
+      }
+    },
+    { refreshDeps: [chain, contractAddress, inputDataHex] }
+  );
 
   const contractCallPlainText = useMemo(() => {
     if (!explain?.abi?.func) return '';

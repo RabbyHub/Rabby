@@ -8,6 +8,8 @@ export const TX_GAS_LIMIT_CHAIN_MAPPING = {
   [CHAINS_ENUM.ETH]: 16_777_216,
   //https://docs.base.org/base-chain/network-information/block-building#per-transaction-gas-maximum
   [CHAINS_ENUM.BASE]: 16_777_216,
+  // https://docs.optimism.io/op-stack/features/osaka-on-l2
+  ['INK' as CHAINS_ENUM]: 16_777_216,
   //https://docs.bnbchain.org/announce/mendel-bsc/
   [CHAINS_ENUM.BSC]: 16_777_216,
   //https://docs.monad.xyz/developer-essentials/gas-pricing#:~:text=Transaction%20gas%20limit

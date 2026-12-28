@@ -7,7 +7,7 @@ import {
   Level,
   defaultRules,
 } from '@rabby-wallet/rabby-security-engine/dist/rules';
-import { useSize, useDebounceFn, useScroll } from 'ahooks';
+import { useSize, useDebounceFn, useScroll, useRequest } from 'ahooks';
 import { Button, Drawer, Modal, Skeleton } from 'antd';
 import { Account } from 'background/service/preference';
 import {
@@ -18,7 +18,6 @@ import {
 } from 'consts';
 import React, { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAsync } from 'react-use';
 import {
   getTimeSpan,
   hex2Text,
@@ -173,31 +172,35 @@ const SignText = ({
     }
   }, [engineResults, currentTx]);
 
-  const { value: textActionData, loading, error } = useAsync(async () => {
-    if (isGnosisAccount && !isViewGnosisSafe) {
-      wallet.clearGnosisMessage();
-    }
-
-    let chainId = 1; // ETH as default
-    if (params.session.origin !== INTERNAL_REQUEST_ORIGIN) {
-      const site = await wallet.getConnectedSite(params.session.origin);
-      if (site) {
-        chainId =
-          findChain({
-            enum: site.chain,
-          })?.id || chainId;
+  const { data: parsedText, loading, error } = useRequest(
+    async () => {
+      if (isGnosisAccount && !isViewGnosisSafe) {
+        wallet.clearGnosisMessage();
       }
-    } else if (params?.$ctx?.chainId) {
-      chainId = params?.$ctx?.chainId;
-    }
-    setChainId(chainId);
 
-    return await wallet.openapi.parseText({
-      text: signText,
-      address: currentAccount!.address,
-      origin: session.origin,
-    });
-  }, [signText, session]);
+      let chainId = 1; // ETH as default
+      if (params.session.origin !== INTERNAL_REQUEST_ORIGIN) {
+        const site = await wallet.getConnectedSite(params.session.origin);
+        if (site) {
+          chainId =
+            findChain({
+              enum: site.chain,
+            })?.id || chainId;
+        }
+      } else if (params?.$ctx?.chainId) {
+        chainId = params?.$ctx?.chainId;
+      }
+      setChainId(chainId);
+
+      return await wallet.openapi.parseText({
+        text: signText,
+        address: currentAccount!.address,
+        origin: session.origin,
+      });
+    },
+    { refreshDeps: [signText, session] }
+  );
+  const textActionData = error ? undefined : parsedText;
 
   const isViewGnosisSafe = params?.$ctx?.isViewGnosisSafe;
 

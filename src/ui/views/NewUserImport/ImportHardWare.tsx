@@ -9,9 +9,8 @@ import {
 import { Trans, useTranslation } from 'react-i18next';
 import { Button } from 'antd';
 import clsx from 'clsx';
-import { useAsyncFn } from 'react-use';
 import { useHDWalletUnlockAndRedirect } from './hooks/useHardWareUnlockAddress';
-import { useMount } from 'ahooks';
+import { useMount, useRequest } from 'ahooks';
 import { useNewUserGuideStore } from './hooks/useNewUserGuideStore';
 
 export const NewUserImportHardware = () => {
@@ -125,7 +124,7 @@ export const NewUserImportHardware = () => {
 
   const handle = useHDWalletUnlockAndRedirect(type);
 
-  const [{ loading }, unlock] = useAsyncFn(handle, [handle]);
+  const { loading, run: unlock } = useRequest(handle, { manual: true });
 
   const { store } = useNewUserGuideStore();
 

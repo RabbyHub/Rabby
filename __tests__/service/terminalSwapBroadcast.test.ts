@@ -14,7 +14,11 @@ import {
 } from '@/background/service/terminalSigning/submitSwap';
 import { resolveTerminalTxNetwork } from '@/background/service/terminalSigning/popupHandoffBridge';
 import { internalSigningBridge } from '@/background/service/terminalSigning/internalSigningBridge';
-import { getNextNonceOfScope, isTxGroupInScope } from '@/utils/preExecScope';
+import {
+  RECENT_PENDING_TX_MS,
+  getNextLocalNonce,
+  isTxGroupInScope,
+} from '@/utils/preExecScope';
 import { L2_DEPOSIT_ADDRESS_MAP } from '@/constant/gas-account';
 import {
   ARB_USDC_TOKEN_ID,
@@ -58,6 +62,8 @@ function setup(mev = true) {
   });
   const prefer = jest.fn(() => mev);
   services.transactionHistoryService.addTx = jest.fn();
+  services.transactionHistoryService.getNextNonce = (_, params) =>
+    getNextLocalNonce([], params);
   services.swapService = {
     getSwapPreferMEVGuarded: prefer,
     postSwap: jest.fn(),
@@ -120,18 +126,27 @@ function checkPending(
   const group = {
     chainId: tx.rawTx.chainId,
     nonce: Number(tx.rawTx.nonce),
+    isPending: true,
     $ctx,
     txs: [{ ...tx, site: { origin } as typeof tx.site }],
   };
   const others = (['swap', 'perps', 'gasAccount'] as const).filter(
     (item) => item !== scope
   );
+  const nextNonce = (item: typeof scope, now = Date.now()) =>
+    getNextLocalNonce([group], {
+      chainId: group.chainId,
+      chainNonce: group.nonce,
+      scope: item,
+      now,
+    });
+  const later = Date.now() + RECENT_PENDING_TX_MS + 1;
   expect(isTxGroupInScope(group, scope)).toBe(true);
-  expect(getNextNonceOfScope([group], group.chainId, scope)).toBe(
-    group.nonce + 1
-  );
+  expect(nextNonce(scope, later)).toBe(group.nonce + 1);
   for (const other of others) {
-    expect(getNextNonceOfScope([group], group.chainId, other)).toBeNull();
+    // The account shares one nonce, so other modules wait while it is recent.
+    expect(nextNonce(other)).toBe(group.nonce + 1);
+    expect(nextNonce(other, later)).toBe(group.nonce);
     expect(isTxGroupInScope(group, other)).toBe(false);
   }
 }

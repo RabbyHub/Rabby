@@ -1,3 +1,10 @@
+import {
+  gasLimitFloor,
+  isEthTransfer,
+  canKeepGasLimit,
+  isEthereumNetwork,
+  isUsableGas,
+} from '@/utils/transferGas';
 import { Account, ChainGas } from 'background/service/preference';
 import React, { ReactNode, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +19,7 @@ import {
   useWallet,
 } from '@/ui/utils';
 import { useMount, useRequest } from 'ahooks';
+import { isCancelledError } from '@/ui/utils/cancelledRequest';
 import {
   ALIAS_ADDRESS,
   DEFAULT_GAS_LIMIT_BUFFER,
@@ -20,7 +28,6 @@ import {
   INTERNAL_REQUEST_ORIGIN,
   KEYRING_CLASS,
   KEYRING_TYPE,
-  MINIMUM_GAS_LIMIT,
   SAFE_GAS_LIMIT_BUFFER,
   SUPPORT_1559_KEYRING_TYPE,
 } from '@/constant';
@@ -81,10 +88,17 @@ const checkGasAndNonce = ({
     msg: string;
     level?: 'warn' | 'danger' | 'forbidden';
   }[] = [];
-  if (!isGnosisAccount && new BigNumber(gasLimit).lt(MINIMUM_GAS_LIMIT)) {
+  const minimum = gasLimitFloor(tx, recommendGasLimit);
+  if (!isGnosisAccount && isEthTransfer(tx) && !Number(recommendGasLimit)) {
     errors.push({
       code: 3006,
-      msg: i18n.t('page.signTx.gasLimitNotEnough'),
+      msg: i18n.t('page.signTx.failToFetchGasCost'),
+      level: 'forbidden',
+    });
+  } else if (!isGnosisAccount && new BigNumber(gasLimit).lt(minimum)) {
+    errors.push({
+      code: 3006,
+      msg: i18n.t('page.signTx.gasLimitNotEnough', { min: minimum }),
       level: 'forbidden',
     });
   }
@@ -93,7 +107,7 @@ const checkGasAndNonce = ({
     new BigNumber(gasLimit).lt(
       new BigNumber(recommendGasLimit).times(recommendGasLimitRatio)
     ) &&
-    new BigNumber(gasLimit).gte(21000)
+    new BigNumber(gasLimit).gte(minimum)
   ) {
     if (recommendGasLimitRatio === DEFAULT_GAS_LIMIT_RATIO) {
       const realRatio = new BigNumber(gasLimit).div(recommendGasLimit);
@@ -310,13 +324,25 @@ export const SignTestnetTx = ({
         let estimateGas = await wallet.estimateCustomTestnetGas({
           address: currentAccount.address,
           chainId: chainId,
-          tx: tx,
+          tx: isEthereumNetwork(chainId)
+            ? { ...tx, gas: undefined, gasLimit: undefined }
+            : tx,
         });
+        if (isEthTransfer(tx) && !isUsableGas(Number(estimateGas)))
+          return '0x0';
         const blockGasLimit = await wallet.getCustomBlockGasLimit(chainId);
 
         let recommendGasLimit = estimateGas;
 
-        if (!gasLimit) {
+        const preset = tx.gas || tx.gasLimit;
+        if (
+          origin === INTERNAL_REQUEST_ORIGIN &&
+          isEthereumNetwork(chainId) &&
+          !gasLimit &&
+          canKeepGasLimit(tx, preset, estimateGas)
+        ) {
+          setGasLimit(intToHex(Number(preset)));
+        } else if (!canKeepGasLimit(tx, gasLimit, estimateGas)) {
           recommendGasLimit = new BigNumber(estimateGas)
             .times(DEFAULT_GAS_LIMIT_RATIO)
             .toFixed(0);
@@ -346,6 +372,7 @@ export const SignTestnetTx = ({
         return `0x${new BigNumber(estimateGas).integerValue().toString(16)}`;
       } catch (e) {
         console.error(e);
+        if (isEthTransfer(tx)) return '0x0';
         const fallbackNumber = 2000000;
         const fallback = intToHex(fallbackNumber);
         if (!gasLimit) {
@@ -508,6 +535,9 @@ export const SignTestnetTx = ({
       });
       setIsReady(true);
     } catch (e) {
+      // Unmounted mid-load, or an edit's explain replaced this one and owns
+      // `isReady` now: nothing failed, so no error modal and no report.
+      if (isCancelledError(e)) return;
       console.error(e);
       if (!customRPCErrorModalRef.current) {
         Modal.error({
@@ -738,10 +768,12 @@ export const SignTestnetTx = ({
         },
       });
     } catch (e) {
+      // A newer edit replaced this explain; it sets `isReady` when it lands.
+      // Setting it here would enable signing beside a stale preview.
+      if (isCancelledError(e)) return;
       console.error(e);
-    } finally {
-      setIsReady(true);
     }
+    setIsReady(true);
   };
 
   const handleCancel = () => {
@@ -892,11 +924,12 @@ export const SignTestnetTx = ({
           isSpeedUp={isSpeedUp}
           originLogo={params.session.icon}
           origin={params.session.origin}
-          onChange={handleTxChange}
+          onChange={isViewGnosisSafe ? undefined : handleTxChange}
         />
 
-        {isReady && (
+        {isReady && !isViewGnosisSafe && (
           <SignAdvancedSettings
+            minimumGasLimit={gasLimitFloor(tx, gasUsed)}
             isReady={isReady}
             gasLimit={gasLimit}
             recommendGasLimit={gasUsed || ''}
@@ -928,7 +961,7 @@ export const SignTestnetTx = ({
         Header={
           <GasSelectorHeader
             tx={tx}
-            disabled={false}
+            disabled={isViewGnosisSafe}
             isReady={isReady}
             gasLimit={gasLimit}
             noUpdate={isCancel || isSpeedUp}

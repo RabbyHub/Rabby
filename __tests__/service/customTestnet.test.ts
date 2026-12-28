@@ -35,7 +35,10 @@ jest.mock('@/ui/utils/token', () => ({
   customTestnetTokenToTokenItem: jest.fn((token) => token),
 }));
 
-jest.mock('@/background/utils', () => ({ createPersistStore: jest.fn() }));
+jest.mock('@/background/utils', () => ({
+  createPersistStore: jest.fn(),
+  isSameAddress: (a: string, b: string) => a.toLowerCase() === b.toLowerCase(),
+}));
 jest.mock('@/background/utils/http', () => ({ http: { post: jest.fn() } }));
 jest.mock('@/background/utils/ipfs', () => ({
   getFormattedIpfsUrl: jest.fn(),
@@ -47,6 +50,7 @@ jest.mock('@/background/service/rpc', () => ({
 }));
 
 jest.mock('viem/actions', () => ({
+  getCode: jest.fn(),
   getTransactionReceipt: jest.fn(),
   getBlock: jest.fn(),
   getGasPrice: jest.fn(),
@@ -54,9 +58,11 @@ jest.mock('viem/actions', () => ({
 }));
 
 import type { TransactionReceipt } from 'viem';
+import { encodeFunctionData, erc721Abi, zeroAddress } from 'viem';
 import {
   estimateMaxPriorityFeePerGas,
   getBlock,
+  getCode,
   getGasPrice,
   getTransactionReceipt,
 } from 'viem/actions';
@@ -69,6 +75,7 @@ import {
   createTestnetChain,
   customTestnetService,
 } from '@/background/service/customTestnet';
+import { TOKEN_STANDARD } from '@/constant/custom-testnet';
 
 const hash = `0x${'ab'.repeat(32)}` as const;
 const chain = createTestnetChain({
@@ -484,5 +491,60 @@ describe('customTestnetService.getGasMarket', () => {
       9.8 * GWEI,
       0,
     ]);
+  });
+});
+
+describe('customTestnetService.parseTx ERC-721 approve', () => {
+  const nftContract = '0x00000000000000000000000000000000000000aa';
+  const spender = '0x00000000000000000000000000000000000000bb';
+  const approveTx = (to: `0x${string}`) =>
+    customTestnetService.parseTx({
+      chainId: chain.id,
+      origin: 'https://dapp.example',
+      addr: '0x00000000000000000000000000000000000000cc',
+      tx: {
+        chainId: chain.id,
+        from: '0x00000000000000000000000000000000000000cc',
+        to: nftContract,
+        value: '0x0',
+        data: encodeFunctionData({
+          abi: erc721Abi,
+          functionName: 'approve',
+          args: [to, 7n],
+        }),
+      } as Parameters<typeof customTestnetService.parseTx>[0]['tx'],
+    });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (findChain as jest.Mock).mockReturnValue(chain);
+    (getCode as jest.Mock).mockResolvedValue('0x6080');
+    jest
+      .spyOn(customTestnetService, 'getClient')
+      .mockReturnValue({} as ReturnType<typeof customTestnetService.getClient>);
+    jest
+      .spyOn(customTestnetService, 'getTokenStandardAndDetails')
+      .mockResolvedValue({
+        type: TOKEN_STANDARD.ERC721,
+        contract: { name: 'Test NFT' },
+      } as Awaited<ReturnType<typeof customTestnetService.getTokenStandardAndDetails>>);
+    jest
+      .spyOn(customTestnetService, 'getNFT721Metadata')
+      .mockResolvedValue(undefined);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('reads an approval to the zero address as a revoke', async () => {
+    const res = await approveTx(zeroAddress);
+    expect(res?.action.type).toBe('revoke_nft');
+  });
+
+  it('reads an approval to any other address as an approve', async () => {
+    const res = await approveTx(spender);
+    expect(res?.action.type).toBe('approve_nft');
+    expect(res?.action.data).toMatchObject({ spender });
   });
 });
