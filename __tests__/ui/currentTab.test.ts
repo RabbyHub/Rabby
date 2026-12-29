@@ -4,7 +4,9 @@ jest.mock('webextension-polyfill', () => ({
   __esModule: true,
   default: {
     tabs: {
-      query: mockQueryTabs,
+      get query() {
+        return mockQueryTabs;
+      },
     },
   },
 }));

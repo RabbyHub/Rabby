@@ -15,12 +15,6 @@ const mockSetChain = jest.fn();
 const mockSetBlindSigningReporter = jest.fn();
 const mockContextModuleBuild = jest.fn();
 const mockWithContextModule = jest.fn();
-let mockRuntimeMessageListener:
-  | ((request: any, sender: any) => void)
-  | undefined;
-const mockRuntimeOnMessageAddListener = jest.fn((listener) => {
-  mockRuntimeMessageListener = listener;
-});
 const mockCaptureMessage = jest.fn();
 const mockGetIsLedgerClearSigningEnabled = jest.fn();
 
@@ -104,7 +98,7 @@ jest.mock('webextension-polyfill', () => ({
   runtime: {
     id: 'test-extension',
     onMessage: {
-      addListener: mockRuntimeOnMessageAddListener,
+      addListener: jest.fn(),
     },
   },
 }));
@@ -164,7 +158,14 @@ jest.mock('@/background/service/preference', () => ({
   },
 }));
 
+import Browser from 'webextension-polyfill';
 import LedgerBridgeKeyring from 'background/service/keyring/eth-ledger-keyring';
+
+// The keyring adds this listener while it loads, which is before any
+// statement of this file runs, so the factory creates the mock.
+const mockRuntimeMessageListener = jest.mocked(
+  Browser.runtime.onMessage.addListener
+).mock.calls[0]?.[0] as ((request: any, sender: any) => void) | undefined;
 
 describe('LedgerBridgeKeyring makeApp', () => {
   beforeEach(() => {

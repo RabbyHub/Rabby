@@ -2,22 +2,33 @@ const mockGetLastFocused = jest.fn();
 const mockCreateWindow = jest.fn();
 const mockUpdateWindow = jest.fn();
 const mockRemoveWindow = jest.fn();
-const mockOnRemoved = jest.fn();
 const mockRuntimeOnMessage = jest.fn();
 
 jest.mock('webextension-polyfill', () => ({
   __esModule: true,
   default: {
     windows: {
-      getLastFocused: mockGetLastFocused,
-      create: mockCreateWindow,
-      update: mockUpdateWindow,
-      remove: mockRemoveWindow,
+      get getLastFocused() {
+        return mockGetLastFocused;
+      },
+      get create() {
+        return mockCreateWindow;
+      },
+      get update() {
+        return mockUpdateWindow;
+      },
+      get remove() {
+        return mockRemoveWindow;
+      },
       onFocusChanged: { addListener: jest.fn() },
-      onRemoved: { addListener: mockOnRemoved },
+      onRemoved: { addListener: jest.fn() },
     },
     runtime: {
-      onMessage: { addListener: mockRuntimeOnMessage },
+      onMessage: {
+        get addListener() {
+          return mockRuntimeOnMessage;
+        },
+      },
     },
   },
 }));
@@ -30,7 +41,12 @@ jest.mock('@sentry/browser', () => ({
   captureException: jest.fn(),
 }));
 
+import browser from 'webextension-polyfill';
 import winMgr from '@/background/webapi/window';
+
+// window.ts adds this listener while it loads, which is before any statement
+// of this file runs, so the factory creates it.
+const mockOnRemoved = jest.mocked(browser.windows.onRemoved.addListener);
 
 const emitRemoved = (windowId: number) =>
   mockOnRemoved.mock.calls[0][0](windowId);

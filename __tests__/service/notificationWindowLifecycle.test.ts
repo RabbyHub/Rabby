@@ -1,6 +1,5 @@
 import { EventEmitter } from 'events';
 
-const mockWindowEvents = new EventEmitter();
 const mockOpenNotification = jest.fn();
 const mockRemoveWindow = jest.fn();
 const mockUpdateWindow = jest.fn();
@@ -9,7 +8,14 @@ const mockGetAll = jest.fn();
 jest.mock('webextension-polyfill', () => ({
   __esModule: true,
   default: {
-    windows: { getAll: mockGetAll, update: mockUpdateWindow },
+    windows: {
+      get getAll() {
+        return mockGetAll;
+      },
+      get update() {
+        return mockUpdateWindow;
+      },
+    },
     action: { setBadgeText: jest.fn(), setBadgeBackgroundColor: jest.fn() },
     browserAction: {
       setBadgeText: jest.fn(),
@@ -27,9 +33,13 @@ jest.mock('consts', () => ({
 }));
 jest.mock('background/webapi', () => ({
   winMgr: {
-    event: mockWindowEvents,
-    openNotification: mockOpenNotification,
-    remove: mockRemoveWindow,
+    event: new EventEmitter(),
+    get openNotification() {
+      return mockOpenNotification;
+    },
+    get remove() {
+      return mockRemoveWindow;
+    },
   },
 }));
 jest.mock('@/background/service/transactionHistory', () => ({
@@ -52,6 +62,11 @@ jest.mock('@sentry/browser', () => ({ captureException: jest.fn() }));
 
 import notificationService from '@/background/service/notification';
 import transactionHistoryService from '@/background/service/transactionHistory';
+import { winMgr } from 'background/webapi';
+
+// NotificationService subscribes to these events while it loads, which is
+// before any statement of this file runs, so the factory creates them.
+const mockWindowEvents = winMgr.event;
 
 const flushMicrotasks = async () => {
   for (let index = 0; index < 8; index++) await Promise.resolve();

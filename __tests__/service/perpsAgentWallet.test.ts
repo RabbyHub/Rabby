@@ -17,7 +17,9 @@ jest.mock('background/utils', () => ({
 
 jest.mock('@/background/service', () => ({
   keyringService: {
-    encryptWithPassword: mockEncryptWithPassword,
+    get encryptWithPassword() {
+      return mockEncryptWithPassword;
+    },
     decryptWithPassword: jest.fn(async () => ({ ...mockEncrypted })),
     isUnlocked: () => true,
   },
