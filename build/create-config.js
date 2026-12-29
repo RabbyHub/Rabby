@@ -10,7 +10,7 @@
  *   hot        dev, served by build/dev-server.js with HMR for the ui pages.
  *              Returns two configs, [ui, other]: only the ui compiler gets
  *              the HMR client, so background and content scripts keep
- *              reloading the plain way.
+ *              reloading the plain way. hmrUrl is where that client connects.
  *   pro        release build: SWC minifier, Warden
  *   debug      production build that keeps DEBUG on: webpack's default
  *              minifier, Warden
@@ -364,7 +364,7 @@ const modePluginsFor = (mode, { outputPath, appVersion }) =>
     sourcemap: [createSentryWebpackPlugin({ outputPath, release: appVersion })],
   }[mode] || []);
 
-function createConfig({ target: targetName, mode } = {}) {
+function createConfig({ target: targetName, mode, hmrUrl } = {}) {
   if (!MODES.includes(mode)) {
     throw new Error(
       `Unknown build mode ${JSON.stringify(
@@ -522,14 +522,13 @@ function createConfig({ target: targetName, mode } = {}) {
   }
 
   const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin');
-  const devPort = require('./dev-port');
   const { ui, ...otherEntries } = ENTRIES;
   return [
     compilerConfig({
       name: 'ui',
       entry: {
         ui: [
-          `webpack-hot-middleware/client?path=http://localhost:${devPort}/__webpack_hmr&timeout=20000&reload=true`,
+          `webpack-hot-middleware/client?path=${hmrUrl}&timeout=20000&reload=true`,
           ui,
         ],
       },
