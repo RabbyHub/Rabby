@@ -3,10 +3,7 @@ import { createRoot, Root } from 'react-dom/client';
 
 let mockAccounts: any[] = [];
 let mockDiscovered: any[] = [];
-const mockGetGasAccountInfoV2 = jest.fn();
-const mockWallet = {
-  openapi: { getGasAccountInfoV2: mockGetGasAccountInfoV2 },
-};
+const mockUseGasAccountInfoV2 = jest.fn();
 
 jest.mock('@/constant', () => ({
   KEYRING_CLASS: {
@@ -14,37 +11,14 @@ jest.mock('@/constant', () => ({
     GNOSIS: 'Gnosis',
     CoboArgus: 'CoboArgus',
   },
-  KEYRING_TYPE: {},
-  BRAND_ALIAN_TYPE_TEXT: {},
 }));
 jest.mock('@/ui/store', () => ({
   useRabbySelector: (selector: any) =>
-    selector({
-      accountToDisplay: { accountsList: mockAccounts },
-      gasAccount: { accountsWithGasAccountBalance: mockDiscovered },
-    }),
-  useRabbyDispatch: () => ({}),
+    selector({ accountToDisplay: { accountsList: mockAccounts } }),
 }));
 jest.mock('@/ui/utils', () => ({
   formatUsdValue: (value: number) => `$${value}`,
   useAlias: () => ['alias'],
-  useWallet: () => mockWallet,
-  getUiType: () => ({ isTab: false, isDesktop: false }),
-}));
-jest.mock('@/i18n', () => ({ t: (key: string) => key }));
-// Signing UI pulled in by other hooks in the same module; not used here.
-jest.mock(
-  '@/ui/views/Approval/components/MiniPersonalMessgae/MiniSignPersonalMessage',
-  () => ({ personalMessagePromise: jest.fn() })
-);
-jest.mock('@/ui/hooks/useMiniApprovalDirectSign', () => ({
-  supportedDirectSign: jest.fn(),
-  supportedHardwareDirectSign: jest.fn(),
-}));
-jest.mock('@/ui/component/MiniSignV2', () => ({ SignatureSteps: {} }));
-jest.mock('@/ui/hooks/useAccounts', () => ({ useAccounts: () => ({}) }));
-jest.mock('@/ui/utils/sendPersonalMessage', () => ({
-  sendPersonalMessage: jest.fn(),
 }));
 jest.mock('@/ui/hooks/useBrandIcon', () => ({ useBrandIcon: () => '' }));
 jest.mock('@/ui/component/CopyChecked', () => ({ CopyChecked: () => null }));
@@ -74,6 +48,10 @@ jest.mock('react-virtuoso', () => {
       ),
   };
 });
+jest.mock('@/ui/views/GasAccount/hooks', () => ({
+  useGasAccountSign: () => ({ accountsWithGasAccountBalance: mockDiscovered }),
+  useGasAccountInfoV2: (args: any) => mockUseGasAccountInfoV2(args),
+}));
 
 import { SelectGasAccountList } from '@/ui/views/GasAccount/components/SelectGasAccountList';
 
@@ -94,7 +72,7 @@ describe('SelectGasAccountList', () => {
     mockAccounts = [];
     mockDiscovered = [];
     onChange.mockReset();
-    mockGetGasAccountInfoV2.mockReset();
+    mockUseGasAccountInfoV2.mockReset().mockReturnValue({ value: undefined });
     container = document.createElement('div');
     root = createRoot(container);
   });
@@ -103,8 +81,8 @@ describe('SelectGasAccountList', () => {
     act(() => root.unmount());
   });
 
-  const render = async () => {
-    await act(async () =>
+  const render = () => {
+    act(() =>
       root.render(
         React.createElement(SelectGasAccountList, {
           isGasAccount: true,
@@ -115,7 +93,7 @@ describe('SelectGasAccountList', () => {
     return [...container.querySelectorAll('[data-row]')] as HTMLElement[];
   };
 
-  it('lists every usable address, gas account balances first', async () => {
+  it('lists every usable address, gas account balances first', () => {
     mockAccounts = [
       account('0xa', 1),
       account('0xb', 300),
@@ -130,7 +108,7 @@ describe('SelectGasAccountList', () => {
       { ...account('0xA', 0), balance: 2 },
     ];
 
-    const rows = await render();
+    const rows = render();
 
     expect(rows.map((row) => row.textContent)).toEqual([
       'alias0xc$9',
@@ -140,47 +118,32 @@ describe('SelectGasAccountList', () => {
     ]);
     act(() => rows[2].click());
     expect(onChange).toHaveBeenCalledWith(mockAccounts[1]);
-    // discovery covers this many addresses, so nothing is left to query
-    expect(mockGetGasAccountInfoV2).not.toHaveBeenCalled();
   });
 
-  it('sorts addresses outside the discovery limit by their balance too', async () => {
-    mockAccounts = Array.from({ length: 24 }, (_, i) =>
-      account(`0x${i}`, 100 - i)
-    );
-    mockDiscovered = [{ ...account('0x3', 0), balance: 5 }];
-    mockGetGasAccountInfoV2.mockImplementation(async ({ id }) => {
-      if (id === '0x21') {
-        throw new Error('network error');
-      }
-      return {
-        account: {
-          balance: id === '0x23' ? 8 : id === '0x22' ? 2 : 0,
-          no_register: id === '0x20',
-        },
-      };
-    });
+  it('queries only the addresses discovery returned no balance for', () => {
+    mockAccounts = [account('0xa', 3), account('0xb', 2), account('0xc', 1)];
+    mockDiscovered = [{ ...account('0xa', 0), balance: 9 }];
+    mockUseGasAccountInfoV2.mockImplementation(({ address, enabled }) => ({
+      value: enabled
+        ? { account: { balance: 5, no_register: address === '0xc' } }
+        : undefined,
+    }));
 
-    const rows = await render();
-
-    expect(rows).toHaveLength(24);
-    expect(rows.slice(0, 5).map((row) => row.textContent)).toEqual([
-      'alias0x23$8',
-      'alias0x3$5',
-      'alias0x22$2',
-      'alias0x0',
-      'alias0x1',
+    expect(render().map((row) => row.textContent)).toEqual([
+      'alias0xa$9',
+      'alias0xb$5',
+      'alias0xc',
     ]);
-    expect(rows[23].textContent).toBe('alias0x21');
-    const queried = mockGetGasAccountInfoV2.mock.calls.map(([{ id }]) => id);
-    expect(queried).toHaveLength(23);
-    expect(queried).not.toContain('0x3');
+    expect(mockUseGasAccountInfoV2).toHaveBeenCalledWith({
+      address: '0xa',
+      enabled: false,
+    });
   });
 
-  it('shows an empty state when no address can be used', async () => {
+  it('shows an empty state when no address can be used', () => {
     mockAccounts = [account('0xe', 1, 'Watch Address')];
 
-    expect(await render()).toHaveLength(0);
+    expect(render()).toHaveLength(0);
     expect(container.querySelector('[data-empty]')?.textContent).toBe(
       'page.manageAddress.no-address'
     );
