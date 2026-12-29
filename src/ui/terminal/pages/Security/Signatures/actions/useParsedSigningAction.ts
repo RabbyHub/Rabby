@@ -30,6 +30,14 @@ import {
   normalizeTypeData,
 } from '@/ui/views/Approval/components/TypedDataActions/utils';
 
+export interface TerminalPreExecGas {
+  readonly gasUsed?: number;
+  readonly gasLimit?: number;
+  readonly gasRatio?: number;
+  readonly gasSuccess?: boolean;
+  readonly preExecSuccess?: boolean;
+}
+
 export type ParsedSigningState =
   | {
       status: 'loading';
@@ -51,6 +59,7 @@ export type ParsedSigningState =
         requireData: ActionRequireData;
       }>;
       balanceChange?: BalanceChange | null;
+      preExecGas?: TerminalPreExecGas;
       rawJson: string;
       chainId: number;
     }
@@ -347,7 +356,8 @@ export function useResolvedActionTitles(
 }
 
 export function useParsedSigningAction(
-  request: TerminalSigningRequestView
+  request: TerminalSigningRequestView,
+  retryNonce = 0
 ): ParsedSigningState {
   const wallet = useWallet();
   const [state, setState] = useState<ParsedSigningState>(
@@ -355,7 +365,8 @@ export function useParsedSigningAction(
   );
 
   useEffect(() => {
-    const cached = parsedCache.get(request.requestId);
+    const cached =
+      retryNonce === 0 ? parsedCache.get(request.requestId) : undefined;
     if (cached) {
       setState(cached);
       return;
@@ -449,6 +460,12 @@ export function useParsedSigningAction(
                 preExecVersion: response.pre_exec_result?.pre_exec_version,
                 gasUsed: response.pre_exec_result?.gas?.gas_used,
               });
+              if (
+                !parsed.contractId &&
+                response.contract_call_data?.contract?.id
+              ) {
+                parsed.contractId = response.contract_call_data.contract.id;
+              }
               const resolvedChainServerId =
                 (parsed.chainId
                   ? findChain({ id: Number(parsed.chainId) })?.serverId
@@ -604,6 +621,15 @@ export function useParsedSigningAction(
             status: 'transaction',
             actions: parsedList,
             balanceChange: preExec?.balance_change ?? null,
+            preExecGas: preExec
+              ? {
+                  gasUsed: preExec.gas?.gas_used,
+                  gasLimit: preExec.gas?.gas_limit,
+                  gasRatio: preExec.gas?.gas_ratio,
+                  gasSuccess: preExec.gas?.success,
+                  preExecSuccess: preExec.pre_exec?.success,
+                }
+              : undefined,
             rawJson: prettyRaw,
             chainId: request.chainId,
           };
@@ -628,6 +654,7 @@ export function useParsedSigningAction(
     request.operation,
     request.signingKind,
     request.settledAt,
+    retryNonce,
   ]);
 
   return state;

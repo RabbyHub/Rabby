@@ -112,7 +112,11 @@ function matchesFields(fields: unknown, value: unknown, allowMissing = false) {
   );
 }
 
-function prepareSignature(input: KeyringSigningPayload, service: Keyrings) {
+function prepareSignature(
+  input: KeyringSigningPayload,
+  service: Keyrings,
+  reviewedAgentGrant = false
+) {
   const { accountRef: from } = input;
   if (input.signingKind === 'personal_sign') {
     const { message } = input.payload;
@@ -174,11 +178,10 @@ function prepareSignature(input: KeyringSigningPayload, service: Keyrings) {
       messageSummary,
     } = input.payload;
     const domainChainInvalid =
-      data.domain.chainId === undefined
-        ? !isV3
-        : (typeof data.domain.chainId !== 'number' &&
-            typeof data.domain.chainId !== 'string') ||
-          Number(data.domain.chainId) !== input.payload.chainId;
+      data.domain.chainId !== undefined &&
+      ((typeof data.domain.chainId !== 'number' &&
+        typeof data.domain.chainId !== 'string') ||
+        Number(data.domain.chainId) !== input.payload.chainId);
     if (
       hasProtoKey ||
       data.primaryType !== primaryType ||
@@ -195,7 +198,9 @@ function prepareSignature(input: KeyringSigningPayload, service: Keyrings) {
       findInvalidTypedDataValue(data)
     )
       return;
-    // A generic typed-data envelope must not bypass the agent policy.
+    // Agent self-signing is never permitted in V1. Main-account approveAgent
+    // grants must pass high-risk external review and may never smuggle through
+    // a generic medium-risk typed-data request.
     const actions = [
       primaryType,
       data.message.action,
@@ -205,11 +210,14 @@ function prepareSignature(input: KeyringSigningPayload, service: Keyrings) {
     if (
       actions.some(
         (action) =>
-          typeof action === 'string' &&
-          /(?:approve_?agent|agentSelfSigning)$/i.test(action)
+          typeof action === 'string' && /agentSelfSigning$/i.test(action)
       )
     )
       return;
+    const isAgentGrant = actions.some(
+      (action) => typeof action === 'string' && /approve_?agent$/i.test(action)
+    );
+    if (isAgentGrant !== reviewedAgentGrant) return;
     TypedDataUtils.eip712Hash(data, version);
     return async (keyring: unknown) => {
       const signature = await service.signTypedMessage(
@@ -314,6 +322,13 @@ export function createKeyringSoftwareExecutor({
       return;
     const record = resolvePayload(requestId);
     const input = boundPayload.parse(record);
+    const reviewedAgentGrant =
+      (signingKind === 'eth_signTypedData_v3' ||
+        signingKind === 'eth_signTypedData_v4') &&
+      request.scope === 'external' &&
+      request.riskLevel === 'high' &&
+      request.policyDecision === 'review' &&
+      request.policyReasons.includes('agentGrant');
     if (
       input.requestId !== requestId ||
       input.revision !== revision ||
@@ -333,7 +348,7 @@ export function createKeyringSoftwareExecutor({
       service.isUnlocked() !== true
     )
       return;
-    const sign = prepareSignature(input, service);
+    const sign = prepareSignature(input, service, reviewedAgentGrant);
     if (!sign) return;
     const keyring = await service.getKeyringForAccount(
       accountRef,

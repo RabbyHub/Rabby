@@ -658,6 +658,7 @@ const SignText = ({
           hasShadow={footerShowShadow}
           securityLevel={securityLevel}
           hasUnProcessSecurityResult={hasUnProcessSecurityResult}
+          securityBlocked={isLoading || hasUnProcessSecurityResult}
           origin={params.session.origin}
           originLogo={params.session.icon}
           gnosisAccount={isGnosis ? params.account : undefined}
