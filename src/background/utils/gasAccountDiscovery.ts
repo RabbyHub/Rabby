@@ -1,4 +1,5 @@
 import { KEYRING_CLASS, KEYRING_TYPE } from '@/constant';
+import { GAS_ACCOUNT_INFO_CONCURRENCY } from '@/constant/gas-account';
 import { Account } from 'background/service/preference';
 import { gasAccountService, openapiService } from 'background/service';
 import type { GasAccountServiceStore } from 'background/service/gasAccount';
@@ -25,9 +26,7 @@ export const isGasAccountHardwareType = (type?: string) =>
 const hasGasAccountBalance = (balance?: number, noRegister?: boolean) =>
   !noRegister && Number(balance || 0) > 0;
 
-export const GAS_ACCOUNT_DISCOVERY_TOP_BALANCE_ACCOUNT_LIMIT = 20;
 const DISCOVERY_CACHE_TTL = 60 * 1000;
-const GAS_ACCOUNT_INFO_CONCURRENCY = 6;
 
 let cachedDiscoveryKey = '';
 let cachedDiscoveryAt = 0;

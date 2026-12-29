@@ -1,9 +1,10 @@
 import { Account } from '@/background/service/preference';
 import { KEYRING_CLASS } from '@/constant';
+import { GAS_ACCOUNT_DISCOVERY_TOP_BALANCE_ACCOUNT_LIMIT } from '@/constant/gas-account';
 import { useRabbySelector } from '@/ui/store';
 import { formatUsdValue, useAlias } from '@/ui/utils';
 import { sortAccountsByBalance } from '@/ui/utils/account';
-import { sortBy } from 'lodash';
+import { sortBy, uniq } from 'lodash';
 import React, { ReactNode, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBrandIcon } from '@/ui/hooks/useBrandIcon';
@@ -12,11 +13,11 @@ import { Virtuoso } from 'react-virtuoso';
 import { IDisplayedAccountWithBalance } from '@/ui/state/accountToDisplay';
 import { CopyChecked } from '@/ui/component/CopyChecked';
 import clsx from 'clsx';
-import { useGasAccountInfoV2, useGasAccountSign } from '../hooks';
+import { useGasAccountBalances, useGasAccountSign } from '../hooks';
 
 type GasAccountListRow = {
   account: IDisplayedAccountWithBalance;
-  /** undefined when discovery found no balance for the address */
+  /** undefined when no balance is known for the address */
   gasBalance?: number;
 };
 
@@ -53,27 +54,49 @@ export const SelectGasAccountList = ({
     [accounts]
   );
 
+  // a gas account belongs to an address, so every keyring holding the address
+  // shares its balance
+  const discoveredBalances = useMemo(
+    () =>
+      new Map(
+        accountsWithGasAccountBalance.map((item) => [
+          item.address.toLowerCase(),
+          item.balance,
+        ])
+      ),
+    [accountsWithGasAccountBalance]
+  );
+
+  // Up to the limit, discovery has already queried every address.
+  const undiscoveredAddresses = useMemo(
+    () =>
+      isGasAccount &&
+      _list.length > GAS_ACCOUNT_DISCOVERY_TOP_BALANCE_ACCOUNT_LIMIT
+        ? uniq(_list.map((account) => account.address.toLowerCase())).filter(
+            (address) => !discoveredBalances.has(address)
+          )
+        : [],
+    [_list, discoveredBalances, isGasAccount]
+  );
+  const otherBalances = useGasAccountBalances(undiscoveredAddresses);
+
   const list = useMemo<GasAccountListRow[]>(() => {
     if (!isGasAccount) {
       return _list.map((account) => ({ account }));
     }
-    // a gas account belongs to an address, so every keyring holding the address
-    // shares its balance
-    const balances = new Map(
-      accountsWithGasAccountBalance.map((item) => [
-        item.address.toLowerCase(),
-        item.balance,
-      ])
-    );
     // stable sort: addresses without a balance keep the total asset order
     return sortBy(
-      _list.map((account) => ({
-        account,
-        gasBalance: balances.get(account.address.toLowerCase()),
-      })),
+      _list.map((account) => {
+        const address = account.address.toLowerCase();
+        return {
+          account,
+          gasBalance:
+            discoveredBalances.get(address) ?? otherBalances?.get(address),
+        };
+      }),
       (row) => -(row.gasBalance || 0)
     );
-  }, [_list, accountsWithGasAccountBalance, isGasAccount]);
+  }, [_list, discoveredBalances, isGasAccount, otherBalances]);
 
   const renderRow = useCallback(
     (_: number, row: GasAccountListRow) => {
@@ -85,12 +108,11 @@ export const SelectGasAccountList = ({
             onChange={onChange}
             account={row.account}
             gasBalance={row.gasBalance}
-            isGasAccount={isGasAccount}
           />
         </div>
       );
     },
-    [isGasAccount, onChange]
+    [onChange]
   );
 
   return (
@@ -144,21 +166,9 @@ const GasAccountBalance = ({ gasBalance }: { gasBalance?: number }) => {
 function AccountItem(props: {
   account: IDisplayedAccountWithBalance;
   gasBalance?: number;
-  isGasAccount?: boolean;
   onChange?: (account: Account) => void;
 }) {
-  const { account, isGasAccount } = props;
-  // Discovery only queries the addresses with the most assets, so a row without
-  // a balance may simply not have been queried. Only rows on screen are mounted.
-  const { value: gasAccountInfo } = useGasAccountInfoV2({
-    address: account.address,
-    enabled: !!isGasAccount && props.gasBalance === undefined,
-  });
-  const gasBalance =
-    props.gasBalance ??
-    (gasAccountInfo?.account?.no_register
-      ? undefined
-      : gasAccountInfo?.account?.balance);
+  const { account, gasBalance } = props;
   const addressTypeIcon = useBrandIcon({
     address: account.address,
     brandName: account.brandName,

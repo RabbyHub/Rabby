@@ -12,6 +12,10 @@ export const L2_DEPOSIT_ADDRESS_MAP: Record<string, string> = {
 
 export const LOW_GAS_ACCOUNT_BALANCE = 1;
 
+/** Discovery only queries this many accounts, those with the most assets. */
+export const GAS_ACCOUNT_DISCOVERY_TOP_BALANCE_ACCOUNT_LIMIT = 20;
+export const GAS_ACCOUNT_INFO_CONCURRENCY = 6;
+
 export const GAS_ACCOUNT_WITHDRAWED_ADDRESSES = [
   '0xad003006ceb0934012c289d1cfdb1db915998f74',
   '0x5f90d992166156876f495f57a913646cdf6e0edb',

@@ -4,6 +4,7 @@ import { useInViewport, useRequest } from 'ahooks';
 import { message } from 'antd';
 import type { DrawerProps } from 'antd';
 import { uniqBy } from 'lodash';
+import PQueue from 'p-queue';
 import { useRef } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
@@ -23,6 +24,7 @@ import {
 } from '@/ui/hooks/useMiniApprovalDirectSign';
 import { SignatureSteps } from '@/ui/component/MiniSignV2';
 import { BRAND_ALIAN_TYPE_TEXT, KEYRING_TYPE } from '@/constant';
+import { GAS_ACCOUNT_INFO_CONCURRENCY } from '@/constant/gas-account';
 import { useAccounts } from '@/ui/hooks/useAccounts';
 import { ellipsisAddress } from '@/ui/utils/address';
 import { GasAccountCheckResult } from '@/background/service/openapi';
@@ -207,6 +209,39 @@ export const useGasAccountInfoV2 = ({
   );
 
   return { value: error ? undefined : data, loading };
+};
+
+/**
+ * Balances keyed by the given addresses. They arrive together, so a list sorted
+ * by them moves its rows once rather than after every response.
+ */
+export const useGasAccountBalances = (addresses: string[]) => {
+  const wallet = useWallet();
+
+  const { data } = useRequest(
+    async () => {
+      const queue = new PQueue({ concurrency: GAS_ACCOUNT_INFO_CONCURRENCY });
+      const balances = new Map<string, number>();
+      await Promise.all(
+        addresses.map((address) =>
+          queue.add(async () => {
+            try {
+              const info = await fetchCachedGasAccountInfoV2(wallet, address);
+              if (info?.account && !info.account.no_register) {
+                balances.set(address, Number(info.account.balance || 0));
+              }
+            } catch {
+              // listed without a balance
+            }
+          })
+        )
+      );
+      return balances;
+    },
+    { refreshDeps: [addresses.join(), wallet] }
+  );
+
+  return data;
 };
 
 export const useGasAccountBalance = (gasAccountAddress?: string) => {

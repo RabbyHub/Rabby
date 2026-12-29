@@ -102,10 +102,8 @@ import {
   mergeBalanceWithFallback,
   PartialBalanceError,
 } from './walletUtils/balanceFallback';
-import {
-  discoverGasAccountRuntimeState,
-  GAS_ACCOUNT_DISCOVERY_TOP_BALANCE_ACCOUNT_LIMIT,
-} from '../utils/gasAccountDiscovery';
+import { GAS_ACCOUNT_DISCOVERY_TOP_BALANCE_ACCOUNT_LIMIT } from '@/constant/gas-account';
+import { discoverGasAccountRuntimeState } from '../utils/gasAccountDiscovery';
 import GnosisKeyring, {
   TransactionBuiltEvent,
   TransactionConfirmedEvent,
