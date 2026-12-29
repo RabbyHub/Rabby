@@ -3,9 +3,11 @@ import { Tooltip } from 'antd';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 
+import { cn } from '@/ui/utils/cn';
 import { findChainByServerID } from '@/utils/chain';
 
 import type { StakingPool, StakingProtocol, StakingToken } from '../types';
+import { getStakingFeeTag } from '../utils/poolKey';
 
 const tokenLogoFallback = (event: React.SyntheticEvent<HTMLImageElement>) => {
   event.currentTarget.style.display = 'none';
@@ -17,8 +19,6 @@ const getTokenKey = (token: StakingToken, index: number) =>
 const getFallbackSymbol = (value?: string) =>
   (value || '?').slice(0, 1).toUpperCase();
 
-export type StakingVisualSize = 'list' | 'detail' | 'mini';
-
 export const TokenLogos = ({
   tokens,
   chainServerId,
@@ -26,7 +26,7 @@ export const TokenLogos = ({
 }: {
   tokens: StakingToken[];
   chainServerId?: string;
-  size?: StakingVisualSize;
+  size?: 'list' | 'detail' | 'mini';
 }) => {
   const visibleTokens = tokens.slice(0, 2);
   const chain = chainServerId ? findChainByServerID(chainServerId) : undefined;
@@ -71,13 +71,7 @@ export const TokenLogos = ({
   }[size];
 
   return (
-    <div
-      className={clsx(
-        'relative shrink-0',
-        config.height,
-        size === 'mini' ? config.width : isPair ? config.width : config.width
-      )}
-    >
+    <div className={clsx('relative shrink-0', config.height, config.width)}>
       {visibleTokens.map((token, index) => (
         <div
           key={getTokenKey(token, index)}
@@ -171,42 +165,63 @@ export const ProtocolLogo = ({
   );
 };
 
-export const ProtocolIconChip = ({
-  protocol,
-  className,
-}: {
-  protocol: StakingProtocol;
-  className?: string;
-}) => (
-  <span className={clsx('staking-chip staking-chip-icon', className)}>
-    <ProtocolLogo protocol={protocol} size={14} />
-  </span>
-);
-
-export const PoolTypeTag = ({
+/**
+ * The protocol, pool type, fee and up to two other tags of a pool. The
+ * backend also sends the type and fee as tags; they are shown once.
+ */
+export const PoolTags = ({
   pool,
+  protocol,
   size = 'list',
 }: {
   pool: StakingPool;
+  protocol: StakingProtocol;
   size?: 'list' | 'detail';
 }) => {
   const { t } = useTranslation();
-  const className = clsx(
-    size === 'detail' ? 'staking-chip staking-chip-detail' : 'staking-chip'
+  const feeTag = getStakingFeeTag(pool);
+  const shownTags = new Set([
+    'yield',
+    'lp',
+    'v2',
+    'v3',
+    feeTag?.name.toLowerCase() || '',
+  ]);
+  const names = [
+    ...(pool.type === 'erc4626'
+      ? [t('page.staking.metrics.yield')]
+      : [
+          t('page.staking.metrics.lp'),
+          t(`page.staking.metrics.${pool.type === 'univ3' ? 'v3' : 'v2'}`),
+        ]),
+    ...(feeTag ? [feeTag.name] : []),
+    ...(pool.tags || [])
+      .filter((tag) => !shownTags.has(tag.name.toLowerCase()))
+      .slice(0, 2)
+      .map((tag) => tag.name),
+  ];
+  const chip = clsx(
+    'inline-flex items-center justify-center rounded-[4px] border-[0.5px] border-r-neutral-line bg-transparent px-4 py-2 whitespace-nowrap text-r-neutral-foot',
+    size === 'detail'
+      ? 'h-18 text-12 font-normal'
+      : 'h-16 text-[10px] leading-[12px] font-medium'
   );
 
-  if (pool.type === 'erc4626') {
-    return <span className={className}>{t('page.staking.metrics.yield')}</span>;
-  }
-
   return (
-    <>
-      <span className={className}>{t('page.staking.metrics.lp')}</span>
-      <span className={className}>
-        {pool.type === 'univ3'
-          ? t('page.staking.metrics.v3')
-          : t('page.staking.metrics.v2')}
+    <div
+      className={clsx(
+        'flex min-w-0 items-center overflow-hidden',
+        size === 'detail' ? 'gap-[6px]' : 'mt-[2px] gap-[2px]'
+      )}
+    >
+      <span className={cn(chip, 'h-18 w-[22px]')}>
+        <ProtocolLogo protocol={protocol} size={14} />
       </span>
-    </>
+      {names.map((name, index) => (
+        <span key={`${index}-${name}`} className={chip}>
+          {name}
+        </span>
+      ))}
+    </div>
   );
 };
