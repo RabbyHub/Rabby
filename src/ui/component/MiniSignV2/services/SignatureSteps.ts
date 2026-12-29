@@ -110,7 +110,7 @@ const buildMiniSignPreExecTx = (params: {
     maxPriorityFee,
   } = params;
   const shouldUseTempoTx = shouldUseTempoTransaction({
-    tx: (tx as unknown) as Record<string, unknown>,
+    tx: tx as unknown as Record<string, unknown>,
     chainServerId,
   });
   const buildTxBase: TxWithTempoExtras<Tx> = {
@@ -138,15 +138,15 @@ const buildMiniSignPreExecTx = (params: {
   }
 
   return shouldUseTempoTx
-    ? ((buildTempoTransaction(buildTx as any, {
+    ? (buildTempoTransaction(buildTx as any, {
         stripTopLevelData: true,
-      }) as unknown) as TxWithTempoExtras<Tx>)
+      }) as unknown as TxWithTempoExtras<Tx>)
     : buildTx;
 };
 
 const buildHistoryGasUsedTx = (tx: TxWithTempoExtras<Tx>) => {
   const shouldUseTempoTx = shouldUseTempoTransaction({
-    tx: (tx as unknown) as Record<string, unknown>,
+    tx: tx as unknown as Record<string, unknown>,
     chainServerId: findChain({ id: tx.chainId })?.serverId,
   });
 
@@ -448,7 +448,7 @@ export class SignatureSteps {
                 value: tx.value || '0x0',
               },
               apiProvider: isTestnet(chain.serverId)
-                ? ((wallet.fakeTestnetOpenapi as unknown) as any)
+                ? (wallet.fakeTestnetOpenapi as unknown as any)
                 : wallet.openapi,
             });
           })
@@ -501,7 +501,7 @@ export class SignatureSteps {
           },
           tx: { ...last.tx, gas: '0x0' },
           apiProvider: isTestnet(chain.serverId)
-            ? ((wallet.fakeTestnetOpenapi as unknown) as any)
+            ? (wallet.fakeTestnetOpenapi as unknown as any)
             : wallet.openapi,
         });
         const ctx = await formatSecurityEngineContext({
@@ -535,14 +535,8 @@ export class SignatureSteps {
     gasSelection?: GasSelectionOptions;
     config?: SignerConfig;
   }): Promise<PreparedContext> {
-    const {
-      wallet,
-      account,
-      txs,
-      enableSecurityEngine,
-      gasSelection,
-      config,
-    } = params;
+    const { wallet, account, txs, enableSecurityEngine, gasSelection, config } =
+      params;
     const chainId = txs[0].chainId;
     const chain = findChain({ id: chainId })!;
     // The local txs the batch's nonce and pre-exec pending list follow.
@@ -603,7 +597,7 @@ export class SignatureSteps {
     const gasTokenDecimals = gasToken.decimals || 18;
     const checkTxValueInBalance = !isTempoChain(chain.serverId);
     const txFeeToken = isTempoChain(chain.serverId)
-      ? (((txs[0] as unknown) as TxWithTempoExtras<Tx>)?.feeToken as
+      ? ((txs[0] as unknown as TxWithTempoExtras<Tx>)?.feeToken as
           | string
           | undefined)
       : undefined;
@@ -688,7 +682,11 @@ export class SignatureSteps {
         estimateGas = preExecResult.gas.gas_limit || preExecResult.gas.gas_used;
       }
 
-      const { gas: gasRaw, needRatio, gasUsed } = await wallet.getRecommendGas({
+      const {
+        gas: gasRaw,
+        needRatio,
+        gasUsed,
+      } = await wallet.getRecommendGas({
         transferGas: await transferGas,
         gasUsed: preExecResult.gas.gas_used,
         gas: estimateGas,
@@ -704,22 +702,20 @@ export class SignatureSteps {
       let gasLimit = (buildTx as any).gas || (buildTx as any).gasLimit;
       let recommendGasLimitRatio = 1;
       if (!canKeepGasLimit(buildTx, gasLimit, gas)) {
-        const {
-          gasLimit: _gl,
-          recommendGasLimitRatio: _ratio,
-        } = await calcGasLimit({
-          chain,
-          tx: buildTx,
-          gas,
-          selectedGas,
-          nativeTokenBalance,
-          explainTx: preExecResult,
-          needRatio,
-          wallet,
-          preparedBlock,
-          gasTokenDecimals,
-          checkTxValueInBalance,
-        });
+        const { gasLimit: _gl, recommendGasLimitRatio: _ratio } =
+          await calcGasLimit({
+            chain,
+            tx: buildTx,
+            gas,
+            selectedGas,
+            nativeTokenBalance,
+            explainTx: preExecResult,
+            needRatio,
+            wallet,
+            preparedBlock,
+            gasTokenDecimals,
+            checkTxValueInBalance,
+          });
         gasLimit = _gl;
         recommendGasLimitRatio = _ratio;
       }
@@ -827,17 +823,13 @@ export class SignatureSteps {
     });
     const isGasNotEnough = !!checkErrors?.some((e) => e.code === 3001);
 
-    const [
-      gasless,
-      gasAccount,
-      selectedGasCost,
-      engineResults,
-    ] = await Promise.all([
-      gaslessTask,
-      gasAccountTask,
-      selectedGasCostTask,
-      engineResultsTask,
-    ]);
+    const [gasless, gasAccount, selectedGasCost, engineResults] =
+      await Promise.all([
+        gaslessTask,
+        gasAccountTask,
+        selectedGasCostTask,
+        engineResultsTask,
+      ]);
 
     return {
       chainId: chain.id,

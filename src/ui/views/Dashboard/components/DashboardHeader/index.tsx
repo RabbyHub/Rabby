@@ -369,14 +369,14 @@ const GasAccountEntry = () => {
     isGasAccountLogin
       ? gasAccountBalance
       : pendingHardwareAccount
-      ? pendingHardwareGasBalance
-      : 0
+        ? pendingHardwareGasBalance
+        : 0
   );
   const isGasAccountBalanceLoading = isGasAccountLogin
     ? gasAccountLoading && !gasAccount
     : pendingHardwareAccount
-    ? pendingHardwareGasAccountLoading && !pendingHardwareGasAccountInfo
-    : gasAccountLoading;
+      ? pendingHardwareGasAccountLoading && !pendingHardwareGasAccountInfo
+      : gasAccountLoading;
   const isLowGasAccountBalance =
     !isGasAccountBalanceLoading &&
     visibleGasAccountBalance < LOW_GAS_ACCOUNT_BALANCE;

@@ -69,8 +69,8 @@ export default memo(
                         p?.detail?.health_rate < 1.1
                           ? 'text-r-red-default'
                           : p?.detail?.health_rate < 1.2
-                          ? 'text-r-orange-default'
-                          : 'text-r-neutral-title1'
+                            ? 'text-r-orange-default'
+                            : 'text-r-neutral-title1'
                       )}
                     />
                   ) : null}

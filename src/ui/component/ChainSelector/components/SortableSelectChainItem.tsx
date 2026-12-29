@@ -10,15 +10,10 @@ export const SortableSelectChainItem = ({
   className,
   ...rest
 }: SelectChainItemProps) => {
-  const {
-    attributes,
-    setNodeRef,
-    transform,
-    transition,
-    listeners,
-  } = useSortable({
-    id: data?.id + '',
-  });
+  const { attributes, setNodeRef, transform, transition, listeners } =
+    useSortable({
+      id: data?.id + '',
+    });
 
   const style = {
     transform: CSS.Transform.toString(transform),

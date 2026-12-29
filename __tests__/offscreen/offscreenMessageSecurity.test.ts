@@ -19,7 +19,9 @@ jest.mock('webextension-polyfill', () => ({
   __esModule: true,
   default: {
     runtime: {
-      id: mockExtensionId,
+      get id() {
+        return mockExtensionId;
+      },
       sendMessage: jest.fn(),
     },
   },
@@ -51,7 +53,9 @@ jest.mock(
 
 jest.mock('@trezor/connect-web', () => ({
   __esModule: true,
-  default: mockTrezorConnect,
+  get default() {
+    return mockTrezorConnect;
+  },
 }));
 
 jest.mock(

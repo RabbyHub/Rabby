@@ -255,8 +255,8 @@ export const StakingEmpty = ({
     (myHoldingOnly
       ? t('page.staking.empty.noHoldingsFound')
       : hasSearch || hasActiveFilter
-      ? t('page.staking.empty.noPoolsFound')
-      : t('page.staking.empty.noStakingPoolsFound'));
+        ? t('page.staking.empty.noPoolsFound')
+        : t('page.staking.empty.noStakingPoolsFound'));
 
   return (
     <div className={clsx('staking-empty', compact && 'is-compact')}>

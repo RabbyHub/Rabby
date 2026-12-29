@@ -17,4 +17,5 @@ export const SWAP_BRIDGE_TAG = {
   ConvertDust: 'convert_dust',
 } as const;
 
-export type SwapBridgeTag = typeof SWAP_BRIDGE_TAG[keyof typeof SWAP_BRIDGE_TAG];
+export type SwapBridgeTag =
+  (typeof SWAP_BRIDGE_TAG)[keyof typeof SWAP_BRIDGE_TAG];

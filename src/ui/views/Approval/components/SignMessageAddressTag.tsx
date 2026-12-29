@@ -44,10 +44,10 @@ const SignMessageAddressTag = ({ chain, data, danger, triggerRef }: Props) => {
   const icon = danger
     ? IconDanger
     : hasAlias
-    ? aliasIcon
-    : token
-    ? token.logo_url
-    : protocol?.logo_url;
+      ? aliasIcon
+      : token
+        ? token.logo_url
+        : protocol?.logo_url;
   const trigger = (
     <button
       ref={triggerRef}

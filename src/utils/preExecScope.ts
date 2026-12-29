@@ -34,7 +34,7 @@ export const PRE_EXEC_SCOPE = {
   NftTrade: 'nftTrade',
 } as const;
 
-export type PreExecScope = typeof PRE_EXEC_SCOPE[keyof typeof PRE_EXEC_SCOPE];
+export type PreExecScope = (typeof PRE_EXEC_SCOPE)[keyof typeof PRE_EXEC_SCOPE];
 
 /**
  * `ga` of the NFT trade txs (accept offer, listing, cancel listing). Only

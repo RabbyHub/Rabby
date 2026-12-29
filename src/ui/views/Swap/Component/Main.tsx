@@ -79,8 +79,8 @@ const isDesktop = getUiType().isDesktop;
 const getContainer = isTab
   ? '.js-rabby-popup-container'
   : isDesktop
-  ? '.js-rabby-desktop-swap-container'
-  : undefined;
+    ? '.js-rabby-desktop-swap-container'
+    : undefined;
 
 const BUILD_SWAP_TXS_DEBOUNCE_MS = 500;
 
@@ -436,9 +436,8 @@ export const Main = () => {
   } = useRequest(buildSwapTxs, {
     manual: true,
   });
-  const runBuildSwapTxsRef = useRef<ReturnType<typeof runBuildSwapTxs>>(
-    undefined
-  );
+  const runBuildSwapTxsRef =
+    useRef<ReturnType<typeof runBuildSwapTxs>>(undefined);
   const runBuildSwapTxsKeyRef = useRef('');
   const buildSwapTxsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
@@ -694,7 +693,12 @@ export const Main = () => {
     swapUseSlider,
   ]);
 
-  const { instance, openDirect, prefetch, close: closeSign } = useMiniSigner({
+  const {
+    instance,
+    openDirect,
+    prefetch,
+    close: closeSign,
+  } = useMiniSigner({
     account: currentAccount!,
     chainServerId: findChain({ enum: chain })?.serverId || '',
     autoResetGasStoreOnChainChange: true,

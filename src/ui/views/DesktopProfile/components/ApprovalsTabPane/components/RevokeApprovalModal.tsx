@@ -229,7 +229,7 @@ export const RevokeApprovalModal = (props: {
                 width="24px"
                 height="24px"
                 hideChainIcon
-                token={(spenderHost as unknown) as TokenItem}
+                token={spenderHost as unknown as TokenItem}
               />
             ) : (
               <NFTAvatar

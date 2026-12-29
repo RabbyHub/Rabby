@@ -65,10 +65,8 @@ export const AddressDelete = ({
     }
   };
 
-  const {
-    deleteAccount,
-    renderDelete,
-  } = useHandleDeleteHdKeyringAndSimpleKeyringAccount();
+  const { deleteAccount, renderDelete } =
+    useHandleDeleteHdKeyringAndSimpleKeyringAccount();
 
   const handleClickDelete = async () => {
     if (

@@ -117,15 +117,13 @@ export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
   const leverage = selectedLeverage || 1;
   const [tpTriggerPx, setTpTriggerPx] = React.useState<string>('');
   const [slTriggerPx, setSlTriggerPx] = React.useState<string>('');
-  const [orderType, setOrderType] = React.useState<PerpsOpenOrderType>(
-    'market'
-  );
+  const [orderType, setOrderType] =
+    React.useState<PerpsOpenOrderType>('market');
   const [limitPx, setLimitPx] = React.useState<string>('');
   const [loading, setLoading] = React.useState<boolean>(false);
   const marginModeDisabled = currentAssetCtx?.onlyIsolated;
-  const [marginModeModalVisible, setMarginModeModalVisible] = React.useState(
-    false
-  );
+  const [marginModeModalVisible, setMarginModeModalVisible] =
+    React.useState(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
@@ -824,8 +822,8 @@ export const PerpsOpenPositionPopup: React.FC<OpenPositionPopupProps> = ({
               {orderType === 'limit'
                 ? t('page.perpsDetail.PerpsOpenPositionPopup.setLimitOrderBtn')
                 : direction === 'Long'
-                ? t('page.perps.openLong')
-                : t('page.perps.openShort')}
+                  ? t('page.perps.openLong')
+                  : t('page.perps.openShort')}
             </Button>
           </div>
         </div>

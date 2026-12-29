@@ -87,7 +87,7 @@ export function shouldIgnoreAmountChangeInMaxMode<
   T extends {
     amount?: string;
     amountMode?: FormAmountMode;
-  }
+  },
 >(comparison: FormComparisonResult<T>, snapshot: T, currentValues: T): boolean {
   if (!comparison.isChanged) {
     return false;

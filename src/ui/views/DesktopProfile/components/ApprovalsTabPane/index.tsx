@@ -285,8 +285,7 @@ function getColumnsForContract({
             )}
             <Tooltip
               classNames={{
-                root:
-                  'J-table__tooltip tip-column-contract-trust-value disable-ant-overwrite',
+                root: 'J-table__tooltip tip-column-contract-trust-value disable-ant-overwrite',
                 container: 'J-tooltip-container w-[350px]',
                 arrow: 'J-tooltip-arrow',
               }}
@@ -988,7 +987,7 @@ const getAssetRowClassName = (
 };
 
 type PageTableProps<
-  T extends ContractApprovalItem | AssetApprovalSpender | EIP7702Delegated
+  T extends ContractApprovalItem | AssetApprovalSpender | EIP7702Delegated,
 > = {
   isDarkTheme?: boolean;
   isLoading: boolean;
@@ -1026,15 +1025,15 @@ const TableByContracts = React.memo(function TableByContracts({
     order: 'ascend',
   });
 
-  const handleChange: TableProps<ContractApprovalItem>['onChange'] = useCallback(
-    (pagination, filters, sorter) => {
+  const handleChange: TableProps<ContractApprovalItem>['onChange'] =
+    useCallback((pagination, filters, sorter) => {
+      // only one column sorts at a time, so antd passes a single result
+      const current = Array.isArray(sorter) ? sorter[0] : sorter;
       setSortedInfo((prev) => ({
-        ...sorter,
-        order: sorter.order ?? getNextSort(prev.order),
+        ...current,
+        order: current?.order ?? getNextSort(prev.order),
       }));
-    },
-    []
-  );
+    }, []);
 
   const { onClickRowInspection } = useInspectRowItem(onClickRow);
 
@@ -1110,15 +1109,15 @@ const TableByAssetSpenders = React.memo(function TableByAssetSpenders({
     order: DEFAULT_SORT_ORDER,
   });
 
-  const handleChange: TableProps<AssetApprovalSpender>['onChange'] = useCallback(
-    (pagination, filters, sorter) => {
+  const handleChange: TableProps<AssetApprovalSpender>['onChange'] =
+    useCallback((pagination, filters, sorter) => {
+      // only one column sorts at a time, so antd passes a single result
+      const current = Array.isArray(sorter) ? sorter[0] : sorter;
       setSortedInfo((prev) => ({
-        ...sorter,
-        order: sorter.order ?? getNextSort(prev.order),
+        ...current,
+        order: current?.order ?? getNextSort(prev.order),
       }));
-    },
-    []
-  );
+    }, []);
 
   const { onClickRowInspection } = useInspectRowItem(onClickRow);
   const { t } = useTranslation();
@@ -1240,8 +1239,8 @@ const TableByEIP7702 = React.memo(function TableByEIP7702({
           emptyStatus === '7702'
             ? t('page.approvals.component.table.bodyEmpty.7702')
             : emptyStatus === 'no-matched'
-            ? t('page.approvals.component.table.bodyEmpty.noMatchText')
-            : t('page.approvals.component.table.bodyEmpty.noDataText')
+              ? t('page.approvals.component.table.bodyEmpty.noMatchText')
+              : t('page.approvals.component.table.bodyEmpty.noDataText')
         }
         dataSource={dataSource}
         scrollY={containerHeight}
@@ -1296,11 +1295,12 @@ export const ApprovalsTabPane = ({
     handleEIP7702Revoke,
   } = useEIP7702ApprovalsQuery({ chain });
 
-  const eip7702DataSource = useMemo(() => delegationAddresses || [], [
-    delegationAddresses,
-  ]);
-  const handleClickEIP7702Row: HandleClickTableRow<EIP7702Delegated> = useMemoizedFn(
-    (ctx) => {
+  const eip7702DataSource = useMemo(
+    () => delegationAddresses || [],
+    [delegationAddresses]
+  );
+  const handleClickEIP7702Row: HandleClickTableRow<EIP7702Delegated> =
+    useMemoizedFn((ctx) => {
       console.log('ctx', ctx.record);
       setEIP7702SelectedRows((pre) => {
         const index = pre.findIndex(
@@ -1314,8 +1314,7 @@ export const ApprovalsTabPane = ({
         }
         return [...pre, ctx.record];
       });
-    }
-  );
+    });
   const toggleAllEIP7702 = useMemoizedFn(() => {
     setEIP7702SelectedRows((pre) =>
       pre.length === delegationAddresses.length ? [] : delegationAddresses
@@ -1343,20 +1342,16 @@ export const ApprovalsTabPane = ({
   const tableBodyMaxHeight = isDesktop ? DESKTOP_TABLE_BODY_MAX_HEIGHT : yValue;
 
   const [visibleRevokeModal, setVisibleRevokeModal] = React.useState(false);
-  const [
-    selectedContract,
-    setSelectedContract,
-  ] = React.useState<ContractApprovalItem>();
+  const [selectedContract, setSelectedContract] =
+    React.useState<ContractApprovalItem>();
   const selectedContractKey = useMemo(() => {
     return selectedContract ? encodeRevokeItemIndex(selectedContract) : '';
   }, [selectedContract]);
-  const handleClickContractRow: HandleClickTableRow<ContractApprovalItem> = React.useCallback(
-    (ctx) => {
+  const handleClickContractRow: HandleClickTableRow<ContractApprovalItem> =
+    React.useCallback((ctx) => {
       setSelectedContract(ctx.record);
       setVisibleRevokeModal(true);
-    },
-    []
-  );
+    }, []);
 
   const {
     handleClickAssetRow,

@@ -528,8 +528,8 @@ const normalizeOrder = ({
         item.itemType === ItemType.ERC721_WITH_CRITERIA
           ? ItemType.ERC721
           : item.itemType === ItemType.ERC1155_WITH_CRITERIA
-          ? ItemType.ERC1155
-          : item.itemType,
+            ? ItemType.ERC1155
+            : item.itemType,
       token: item.token,
       identifier,
       amount: fixedAmount(item, 'NFT amount'),

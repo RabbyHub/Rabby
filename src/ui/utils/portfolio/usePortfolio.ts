@@ -30,10 +30,13 @@ const replaceProtocols = (
   protocols: ComplexProtocol[],
   nextProtocols: ComplexProtocol[]
 ) => {
-  const nextProtocolMap = nextProtocols.reduce((map, protocol) => {
-    map[buildProtocolKey(protocol)] = protocol;
-    return map;
-  }, {} as Record<string, ComplexProtocol>);
+  const nextProtocolMap = nextProtocols.reduce(
+    (map, protocol) => {
+      map[buildProtocolKey(protocol)] = protocol;
+      return map;
+    },
+    {} as Record<string, ComplexProtocol>
+  );
 
   return protocols.map((protocol) => {
     return nextProtocolMap[buildProtocolKey(protocol)] || protocol;

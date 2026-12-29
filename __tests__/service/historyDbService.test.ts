@@ -23,12 +23,16 @@ const mockHistoryTable = {
 
 jest.mock('@/db', () => ({
   db: {
-    history: mockHistoryTable,
+    get history() {
+      return mockHistoryTable;
+    },
   },
 }));
 
 jest.mock('@/db/services/syncDbService', () => ({
-  syncDbService: mockSyncDbService,
+  get syncDbService() {
+    return mockSyncDbService;
+  },
 }));
 
 jest.mock('@/utils/history', () => ({

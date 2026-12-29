@@ -9,9 +9,10 @@ export const useBridgeSlippage = () => {
     BRIDGE_SLIPPAGE_PERCENT_FALLBACK
   );
 
-  const slippage = useMemo(() => resolveBridgeSlippagePercent(slippageState), [
-    slippageState,
-  ]);
+  const slippage = useMemo(
+    () => resolveBridgeSlippagePercent(slippageState),
+    [slippageState]
+  );
   const [slippageChanged, setSlippageChanged] = useState(false);
 
   const [autoSlippage, setAutoSlippage] = useState(true);

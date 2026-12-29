@@ -21,7 +21,7 @@ import { Tx } from 'background/service/openapi';
 import { PerpBridgeQuote, TokenItem } from '@rabby-wallet/rabby-api/dist/types';
 import { useRabbyDispatch, useRabbySelector } from '@/ui/store';
 import { last } from 'lodash';
-const abiCoder = (abiCoderInst as unknown) as AbiCoder;
+const abiCoder = abiCoderInst as unknown as AbiCoder;
 
 interface PerpBridgeHistory {
   from_chain_id: string;
@@ -44,10 +44,8 @@ export const usePerpsDeposit = ({
   const [miniSignTx, setMiniSignTx] = useState<Tx[] | null>(null);
   const [cacheUsdValue, setCacheUsdValue] = useState<number>(0);
   const [quoteLoading, setQuoteLoading] = useState<boolean>(true);
-  const [
-    cacheBridgeHistory,
-    setCacheBridgeHistory,
-  ] = useState<PerpBridgeHistory | null>(null);
+  const [cacheBridgeHistory, setCacheBridgeHistory] =
+    useState<PerpBridgeHistory | null>(null);
   const [bridgeQuote, setBridgeQuote] = useState<PerpBridgeQuote | null>(null);
 
   const resetBridgeQuote = useMemoizedFn(() => {

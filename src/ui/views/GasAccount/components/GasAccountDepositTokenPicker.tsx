@@ -147,7 +147,9 @@ const renderGasAccountDepositTokenPickerRow = (
   context: GasAccountDepositTokenPickerRowContext
 ) => <GasAccountDepositTokenPickerRow item={item} context={context} />;
 
-export const GasAccountDepositTokenPicker: React.FC<GasAccountDepositTokenPickerProps> = ({
+export const GasAccountDepositTokenPicker: React.FC<
+  GasAccountDepositTokenPickerProps
+> = ({
   visible,
   onClose,
   onCancel,

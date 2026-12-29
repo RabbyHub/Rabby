@@ -7,8 +7,8 @@ const deriveProgress = (state: SignatureFlowState) => {
     signInfo.status === 'signing'
       ? 'signing'
       : signInfo.status === 'signed'
-      ? 'signed'
-      : undefined;
+        ? 'signed'
+        : undefined;
   return {
     signed: signInfo.currentTxIndex,
     total: signInfo.totalTxs,

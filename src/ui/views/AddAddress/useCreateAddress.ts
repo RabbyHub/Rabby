@@ -221,9 +221,8 @@ export const useCreateAddressActions = ({
         throw new Error('Failed to create seed phrase keyring');
       }
 
-      const result = await wallet.deriveNextAccountFromMnemonicByPublicKey(
-        publicKey
-      );
+      const result =
+        await wallet.deriveNextAccountFromMnemonicByPublicKey(publicKey);
       dispatch.account.getCurrentAccountAsync();
 
       await openSuccessPage(
@@ -248,9 +247,8 @@ export const useCreateAddressActions = ({
   const deriveNextAddressFromSeedPhrase = useMemoizedFn(
     async (publicKey: string, options?: { replaceSuccess?: boolean }) => {
       await invokeEnterPassphrase(publicKey);
-      const result = await wallet.deriveNextAccountFromMnemonicByPublicKey(
-        publicKey
-      );
+      const result =
+        await wallet.deriveNextAccountFromMnemonicByPublicKey(publicKey);
       dispatch.account.getCurrentAccountAsync();
 
       await openSuccessPage(

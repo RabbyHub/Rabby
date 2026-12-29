@@ -57,11 +57,8 @@ export const SelectAddressModal: React.FC<Props> = ({
     IDisplayedAccountWithBalance[]
   >([]);
 
-  const {
-    sortedAccountsList,
-    watchSortedAccountsList,
-    fetchAllAccounts,
-  } = useAccounts();
+  const { sortedAccountsList, watchSortedAccountsList, fetchAllAccounts } =
+    useAccounts();
 
   useMount(() => {
     fetchAllAccounts();

@@ -101,7 +101,8 @@ const Dashboard = () => {
       dispatch.accountToDisplay.getAllAccountsToDisplay();
       const pendingCount = await wallet.getPendingApprovalCount();
       setPendingApprovalCount(pendingCount);
-      const hasAnyAccountClaimedGift = await wallet.getHasAnyAccountClaimedGift();
+      const hasAnyAccountClaimedGift =
+        await wallet.getHasAnyAccountClaimedGift();
       dispatch.gift.setField({ hasClaimedGift: hasAnyAccountClaimedGift });
     })();
   }, [
@@ -135,10 +136,8 @@ const Dashboard = () => {
   });
 
   const { t } = useTranslation();
-  const [
-    currentConnectedSiteChain,
-    setCurrentConnectedSiteChain,
-  ] = useState<CHAINS_ENUM>(CHAINS_ENUM.ETH);
+  const [currentConnectedSiteChain, setCurrentConnectedSiteChain] =
+    useState<CHAINS_ENUM>(CHAINS_ENUM.ETH);
 
   const [settingVisible, setSettingVisible] = useState(false);
   const [updateClock, setUpdateClock] = useState(Date.now);

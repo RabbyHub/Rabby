@@ -17,7 +17,7 @@ export const PUBLIC_OPENAPI_KEYS = ['host', 'apiKey', 'apiTime'] as const;
 
 export type PublicOpenapiStore = Pick<
   OpenapiServiceStore,
-  typeof PUBLIC_OPENAPI_KEYS[number]
+  (typeof PUBLIC_OPENAPI_KEYS)[number]
 >;
 
 export const createOpenapiStoreTemplate = (): OpenapiServiceStore =>
@@ -25,11 +25,11 @@ export const createOpenapiStoreTemplate = (): OpenapiServiceStore =>
 
 export const pickPublicOpenapiStore = <T extends Partial<OpenapiServiceStore>>(
   store: T
-): Pick<T, typeof PUBLIC_OPENAPI_KEYS[number] & keyof T> =>
+): Pick<T, (typeof PUBLIC_OPENAPI_KEYS)[number] & keyof T> =>
   Object.fromEntries(
     Object.entries(store).filter(([key]) =>
       (PUBLIC_OPENAPI_KEYS as ReadonlyArray<string>).includes(key)
     )
-  ) as Pick<T, typeof PUBLIC_OPENAPI_KEYS[number] & keyof T>;
+  ) as Pick<T, (typeof PUBLIC_OPENAPI_KEYS)[number] & keyof T>;
 
 export type OpenapiClientStore = OpenapiServiceStore;

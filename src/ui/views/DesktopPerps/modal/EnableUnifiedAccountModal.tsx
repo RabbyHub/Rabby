@@ -13,12 +13,9 @@ interface EnableUnifiedAccountModalProps {
   onConfirm: () => Promise<boolean | void>;
 }
 
-export const EnableUnifiedAccountModal: React.FC<EnableUnifiedAccountModalProps> = ({
-  visible,
-  zIndex,
-  onCancel,
-  onConfirm,
-}) => {
+export const EnableUnifiedAccountModal: React.FC<
+  EnableUnifiedAccountModalProps
+> = ({ visible, zIndex, onCancel, onConfirm }) => {
   const { t } = useTranslation();
   const { isDarkTheme } = useThemeMode();
   const [loading, setLoading] = useState(false);

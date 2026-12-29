@@ -54,8 +54,8 @@ export const SettingsHome: React.FC<{
 
   // Bare name here — the "(Recommend)" suffix belongs to the option card on
   // the sub-page, not to this summary value.
-  const accountTypeLabelKey = resolveAccountTypeOption(userAbstraction)
-    .shortLabelKey;
+  const accountTypeLabelKey =
+    resolveAccountTypeOption(userAbstraction).shortLabelKey;
 
   const handleSoundChange = useMemoizedFn((checked: boolean) => {
     dispatch.perps.updateEnabledSound(checked);

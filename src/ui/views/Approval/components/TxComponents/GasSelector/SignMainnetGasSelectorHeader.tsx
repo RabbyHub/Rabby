@@ -56,8 +56,7 @@ type GasSelectorHeaderProps = ComponentProps<
   typeof import('../GasSelectorHeader').default
 >;
 
-export interface SignMainnetGasSelectorHeaderProps
-  extends GasSelectorHeaderProps {
+export interface SignMainnetGasSelectorHeaderProps extends GasSelectorHeaderProps {
   nativeTokenInsufficient?: boolean;
   freeGasAvailable?: boolean;
   noCustomRPC?: boolean;
@@ -221,7 +220,7 @@ export const SignMainnetGasSelectorHeader = ({
           gasLevel.level === 'normal' ||
           gasLevel.level === 'fast'
       ) as Array<
-        typeof gasList[number] & { level: SignMainnetSupportedGasLevel }
+        (typeof gasList)[number] & { level: SignMainnetSupportedGasLevel }
       >,
     [gasList]
   );
@@ -331,12 +330,10 @@ export const SignMainnetGasSelectorHeader = ({
     };
 
     supportedLevels.forEach((gasLevel) => {
-      const {
-        needsNative,
-        needsGasAccount,
-      } = resolveSignMainnetGasLevelFetchNeeds({
-        gasAccountChainSupported: gasAccountMethodSupported,
-      });
+      const { needsNative, needsGasAccount } =
+        resolveSignMainnetGasLevelFetchNeeds({
+          gasAccountChainSupported: gasAccountMethodSupported,
+        });
       const currentLevelState = levelStateRef.current[gasLevel.level];
       const isStaleLevelState =
         currentLevelState?.fingerprint !== txFingerprint;
@@ -720,19 +717,15 @@ export const SignMainnetGasSelectorHeader = ({
     [props.engineResults]
   );
 
-  const {
-    rules,
-    processedRules,
-    openRuleDrawer,
-    initSecurityEngine,
-  } = useSecurityEngineStore(
-    useShallow((s) => ({
-      rules: s.rules,
-      processedRules: s.currentTx.processedRules,
-      openRuleDrawer: s.openRuleDrawer,
-      initSecurityEngine: s.init,
-    }))
-  );
+  const { rules, processedRules, openRuleDrawer, initSecurityEngine } =
+    useSecurityEngineStore(
+      useShallow((s) => ({
+        rules: s.rules,
+        processedRules: s.currentTx.processedRules,
+        openRuleDrawer: s.openRuleDrawer,
+        initSecurityEngine: s.init,
+      }))
+    );
 
   const handleClickRule = (id: string) => {
     const rule = rules.find((item) => item.id === id);

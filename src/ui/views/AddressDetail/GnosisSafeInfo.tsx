@@ -61,7 +61,11 @@ export const GnonisSafeInfo = ({
       highlightedAddresses: s.addressManagement.highlightedAddresses,
     }))
   );
-  const { data: safeInfoData, error, loading } = useRequest(
+  const {
+    data: safeInfoData,
+    error,
+    loading,
+  } = useRequest(
     async () => {
       const networks = await wallet.getGnosisNetworkIds(address);
       const res = await Promise.all(

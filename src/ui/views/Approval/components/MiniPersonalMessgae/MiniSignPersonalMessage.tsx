@@ -46,9 +46,8 @@ export const MiniPersonalMessageApproval = ({
   account?: Account;
   autoSign?: boolean;
 }) => {
-  const [status, setStatus] = useState<
-    BatchSignPersonalMessageTaskType['status']
-  >('idle');
+  const [status, setStatus] =
+    useState<BatchSignPersonalMessageTaskType['status']>('idle');
   const { isDarkTheme } = useThemeMode();
   const _currentAccount = useCurrentAccount();
   const currentAccount = account || _currentAccount;

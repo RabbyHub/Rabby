@@ -5,7 +5,7 @@ import utc from 'dayjs/plugin/utc';
 
 dayjs.extend(utc);
 
-export type TabKey = typeof TIME_TAB_LIST[number]['key'];
+export type TabKey = (typeof TIME_TAB_LIST)[number]['key'];
 
 export const TIME_TAB_LIST = [
   {

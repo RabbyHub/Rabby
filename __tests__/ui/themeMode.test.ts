@@ -3,16 +3,23 @@ import { createRoot, Root } from 'react-dom/client';
 import { DARK_MODE_TYPE } from '@/constant';
 
 let mockThemeMode: DARK_MODE_TYPE;
-const mockUiType = { isTab: false, isDesktop: false, isPop: true };
 
 jest.mock('@/ui/store', () => ({
   useRabbyDispatch: jest.fn(),
   useRabbySelector: (selector: (state: unknown) => unknown) =>
     selector({ preference: { themeMode: mockThemeMode } }),
 }));
-jest.mock('@/ui/utils', () => ({ getUiType: () => mockUiType }));
+// usePreference keeps the UI type it reads while it loads, which is before any
+// statement of this file runs, so the factory creates it.
+jest.mock('@/ui/utils', () => {
+  const uiType = { isTab: false, isDesktop: false, isPop: true };
+  return { getUiType: () => uiType };
+});
 
 import { useThemeMode } from '@/ui/hooks/usePreference';
+import { getUiType } from '@/ui/utils';
+
+const mockUiType = getUiType();
 
 let systemDark = false;
 let listeners: Array<(event: { matches: boolean }) => void> = [];

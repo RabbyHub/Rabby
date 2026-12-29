@@ -252,7 +252,7 @@ export class PerpsLiveService {
 
   private deriveCurrentAddress(): string | null {
     // Narrow cast — exposing a public getter on perpsService would widen its API surface.
-    const typed = (perpsService as unknown) as {
+    const typed = perpsService as unknown as {
       store?: { currentAccount?: { address?: string } | null };
     };
     const addr = typed.store?.currentAccount?.address;
@@ -841,9 +841,9 @@ export class PerpsLiveService {
         version: CATALOG_CACHE_VERSION,
         fetchedAt: this.catalogFetchedAt,
         tokenCatalog: Array.from(this.tokenCatalog.values()),
-        dexLookup: Array.from(
-          this.dexLookup.entries()
-        ).map(([dexId, { quoteAsset }]) => ({ dexId, quoteAsset })),
+        dexLookup: Array.from(this.dexLookup.entries()).map(
+          ([dexId, { quoteAsset }]) => ({ dexId, quoteAsset })
+        ),
       };
       await session.set({ [CATALOG_CACHE_KEY]: cache });
     } catch (err) {
@@ -886,7 +886,7 @@ export class PerpsLiveService {
       this.dexLookup.clear();
       (allMetas ?? []).forEach((meta: Meta, idx: number) => {
         const dexEntry: PerpDex | null = (perpDexs ?? [])[idx] ?? null;
-        const dexId = dexEntry == null ? '' : dexEntry.name ?? '';
+        const dexId = dexEntry == null ? '' : (dexEntry.name ?? '');
         this.dexLookup.set(dexId, { quoteAsset: getQuoteAssetFromMeta(meta) });
       });
       console.log(

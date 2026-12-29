@@ -26,9 +26,8 @@ export const resetUserDataTrackingCache = () => {
 export const updateUserDataTrackingCache = (
   preference?: TrackingPreference
 ) => {
-  cachedShouldReportUserBehaviorData = getShouldReportFromPreference(
-    preference
-  );
+  cachedShouldReportUserBehaviorData =
+    getShouldReportFromPreference(preference);
 };
 
 const updateUserDataTrackingCacheFromStoreChanged = (payload?: {

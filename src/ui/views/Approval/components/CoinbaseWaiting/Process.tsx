@@ -57,14 +57,12 @@ const Process = ({
       WALLET_BRAND_CONTENT.WALLETCONNECT.icon
     );
   }, [brandRealUrl, displayBrandName]);
-  const [sendingCounter, setSendingCounter] = React.useState(
-    INIT_SENDING_COUNTER
-  );
+  const [sendingCounter, setSendingCounter] =
+    React.useState(INIT_SENDING_COUNTER);
   const [content, setContent] = React.useState('');
   const [description, setDescription] = React.useState('');
-  const [statusProp, setStatusProp] = React.useState<
-    ApprovalPopupContainerProps['status']
-  >('SENDING');
+  const [statusProp, setStatusProp] =
+    React.useState<ApprovalPopupContainerProps['status']>('SENDING');
 
   const handleRetry = async () => {
     onRetry();

@@ -195,9 +195,8 @@ const BulkImportPrivateKey: React.FC = () => {
   const rowInputRefs = React.useRef<
     Record<string, HTMLInputElement | HTMLTextAreaElement | null>
   >({});
-  const [selectedTab, setSelectedTab] = React.useState<BulkImportTab>(
-    'privateKey'
-  );
+  const [selectedTab, setSelectedTab] =
+    React.useState<BulkImportTab>('privateKey');
   const [submitting, setSubmitting] = React.useState(false);
   const [privateKeyInputValue, setPrivateKeyInputValue] = React.useState('');
   const [rows, setRows] = React.useState<PrivateKeyRow[]>([]);
@@ -761,9 +760,8 @@ const BulkImportPrivateKey: React.FC = () => {
       }
     }
 
-    const { validRows, invalidRowIds: nextInvalidRowIds } = await validateRows(
-      validationSourceRows
-    );
+    const { validRows, invalidRowIds: nextInvalidRowIds } =
+      await validateRows(validationSourceRows);
     if (nextInvalidRowIds.length || !validRows.length) {
       return;
     }

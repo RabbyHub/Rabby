@@ -10,10 +10,9 @@ type EIP7702SupportedChainsPopupProps = {
   onCancel: () => void;
 };
 
-export const EIP7702SupportedChainsPopup: React.FC<EIP7702SupportedChainsPopupProps> = ({
-  visible,
-  onCancel,
-}) => {
+export const EIP7702SupportedChainsPopup: React.FC<
+  EIP7702SupportedChainsPopupProps
+> = ({ visible, onCancel }) => {
   const supportedChains = getEIP7702RevokeSupportedChains();
 
   return (

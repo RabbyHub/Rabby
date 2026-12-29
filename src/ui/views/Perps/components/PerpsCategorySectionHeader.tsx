@@ -8,10 +8,9 @@ interface PerpsCategorySectionHeaderProps {
   onSearchClick: () => void;
 }
 
-export const PerpsCategorySectionHeader: React.FC<PerpsCategorySectionHeaderProps> = ({
-  cfg,
-  onSearchClick,
-}) => {
+export const PerpsCategorySectionHeader: React.FC<
+  PerpsCategorySectionHeaderProps
+> = ({ cfg, onSearchClick }) => {
   return (
     <div className="flex items-center justify-between mb-8">
       <div

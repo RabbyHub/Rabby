@@ -69,7 +69,7 @@ export const concatAndSort = <
     is_core?: boolean | null;
     price?: number;
     amount?: number;
-  }
+  },
 >(
   source: T[],
   appendList: T[],

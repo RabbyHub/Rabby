@@ -31,7 +31,7 @@ export function toRevokeItem<T extends ApprovalItem>(
         ? '$indexderSpender' in spenderHost
           ? spenderHost.$indexderSpender
           : null
-        : assetApprovalSpenderOrIsContractItem ?? null;
+        : (assetApprovalSpenderOrIsContractItem ?? null);
     const permit2Id = assetApprovalSpender?.permit2_id;
 
     if ('inner_id' in spenderHost) {
@@ -113,7 +113,7 @@ export function findIndexRevokeList<T extends SpendersHost = SpendersHost>(
   if (item.type === 'contract') {
     let assetApprovalSpender =
       'assetApprovalSpender' in input
-        ? input.assetApprovalSpender ?? null
+        ? (input.assetApprovalSpender ?? null)
         : null;
     const itemIsContractApproval =
       'itemIsContractApproval' in input ? input.itemIsContractApproval : false;

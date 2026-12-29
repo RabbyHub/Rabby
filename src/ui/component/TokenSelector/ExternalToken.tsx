@@ -213,8 +213,8 @@ export const ExternalContent = ({
           isDanger
             ? 'text-r-red-default'
             : isWarning
-            ? 'text-r-orange-default'
-            : 'text-r-neutral-foot'
+              ? 'text-r-orange-default'
+              : 'text-r-neutral-foot'
         )}
       >
         {(isDanger || isWarning) && (

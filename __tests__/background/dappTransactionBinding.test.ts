@@ -66,10 +66,18 @@ const mockPermissionService = {
 };
 
 jest.mock('background/service', () => ({
-  keyringService: mockKeyringService,
-  preferenceService: mockPreferenceService,
-  permissionService: mockPermissionService,
-  notificationService: mockNotificationService,
+  get keyringService() {
+    return mockKeyringService;
+  },
+  get preferenceService() {
+    return mockPreferenceService;
+  },
+  get permissionService() {
+    return mockPermissionService;
+  },
+  get notificationService() {
+    return mockNotificationService;
+  },
   sessionService: { deleteSessionsByTabId: jest.fn() },
   transactionHistoryService: {
     getSigningTx: jest.fn(() => mockSigningTx),
@@ -94,10 +102,14 @@ jest.mock('@/background/service/blockedAddress', () => ({
   hasBlockedAddress: jest.fn(async () => false),
 }));
 jest.mock('@/constant', () => ({
-  INTERNAL_REQUEST_ORIGIN: internalOrigin,
+  get INTERNAL_REQUEST_ORIGIN() {
+    return internalOrigin;
+  },
   INTERNAL_REQUEST_SESSION: {
     name: 'Rabby',
-    origin: internalOrigin,
+    get origin() {
+      return internalOrigin;
+    },
     icon: '',
   },
   KEYRING_TYPE: {

@@ -145,10 +145,8 @@ export const MiniFooterBar: React.FC<Props> = ({
   ...props
 }) => {
   const [account, setAccount] = React.useState<Account>();
-  const [
-    connectedSite,
-    setConnectedSite,
-  ] = React.useState<ConnectedSite | null>(null);
+  const [connectedSite, setConnectedSite] =
+    React.useState<ConnectedSite | null>(null);
   const wallet = useWallet();
   const { t } = useTranslation();
 
@@ -391,10 +389,10 @@ export const MiniFooterBar: React.FC<Props> = ({
   const overWriteDisabledProcess = disableSignBtn
     ? true
     : payGasByGasAccount
-    ? !gasAccountCanPay
-    : useGasLess
-    ? false
-    : props.disabledProcess;
+      ? !gasAccountCanPay
+      : useGasLess
+        ? false
+        : props.disabledProcess;
 
   return (
     <div className="relative">
@@ -429,8 +427,8 @@ export const MiniFooterBar: React.FC<Props> = ({
                 payGasByGasAccount
                   ? false
                   : useGasLess
-                  ? false
-                  : props.enableTooltip
+                    ? false
+                    : props.enableTooltip
               }
               gasLessThemeColor={
                 isDarkTheme
@@ -454,8 +452,8 @@ export const MiniFooterBar: React.FC<Props> = ({
                 payGasByGasAccount
                   ? false
                   : useGasLess
-                  ? false
-                  : props.enableTooltip
+                    ? false
+                    : props.enableTooltip
               }
               gasLessThemeColor={
                 isDarkTheme

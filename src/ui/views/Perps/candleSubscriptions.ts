@@ -25,7 +25,7 @@ export interface CandleSubscriptionEntry<TCandle> extends CandleChannel {
 
 interface PhysicalCandleSubscription<
   TCandle,
-  TEntry extends CandleSubscriptionEntry<TCandle>
+  TEntry extends CandleSubscriptionEntry<TCandle>,
 > extends CandleChannel {
   subscribers: Map<string, TEntry>;
   active: boolean;
@@ -67,7 +67,8 @@ export const isCandleForChannel = (
  */
 export class CandleSubscriptionRegistry<
   TCandle extends { s?: string; i?: string },
-  TEntry extends CandleSubscriptionEntry<TCandle> = CandleSubscriptionEntry<TCandle>
+  TEntry extends CandleSubscriptionEntry<TCandle> =
+    CandleSubscriptionEntry<TCandle>,
 > {
   private readonly subscribers = new Map<string, TEntry>();
 
@@ -87,9 +88,9 @@ export class CandleSubscriptionRegistry<
   subscribe(
     subscriberUID: string,
     entry: TEntry,
-    openChannel: (
-      onCandle: (candle: TCandle) => void
-    ) => { unsubscribe: () => void }
+    openChannel: (onCandle: (candle: TCandle) => void) => {
+      unsubscribe: () => void;
+    }
   ): TEntry {
     const current = this.subscribers.get(subscriberUID);
     if (current && sharesCandleChannel(current, entry)) {

@@ -341,14 +341,13 @@ export const AddMoreAddressesFromSeedPhrase: React.FC<{
         successState:
           (outerState as AddMoreAddressesState | undefined)?.successState ||
           location.state?.successState,
-      } as AddMoreAddressesState),
+      }) as AddMoreAddressesState,
     [location.state, outerState, searchParams]
   );
 
   const [keyringId, setKeyringId] = React.useState<number | null>(null);
-  const [maxAccountCount, setMaxAccountCount] = React.useState<number>(
-    MAX_ACCOUNT_COUNT
-  );
+  const [maxAccountCount, setMaxAccountCount] =
+    React.useState<number>(MAX_ACCOUNT_COUNT);
   const [loading, setLoading] = React.useState(true);
   const [submitting, setSubmitting] = React.useState(false);
   const [visibleAdvanced, setVisibleAdvanced] = React.useState(false);
@@ -640,15 +639,15 @@ export const AddMoreAddressesFromSeedPhrase: React.FC<{
   const displayRows = rows.length
     ? rows
     : loading
-    ? Array.from({
-        length: maxAccountCount,
-      }).map((_, index) => ({
-        address: '',
-        index: setting.startNo + index,
-        imported: false,
-        placeholder: true,
-      }))
-    : [];
+      ? Array.from({
+          length: maxAccountCount,
+        }).map((_, index) => ({
+          address: '',
+          index: setting.startNo + index,
+          imported: false,
+          placeholder: true,
+        }))
+      : [];
 
   return (
     <div

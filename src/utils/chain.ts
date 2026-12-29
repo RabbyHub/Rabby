@@ -100,7 +100,7 @@ export function getEthChain(): Chain {
 export function ensureChainHashValid<
   T extends {
     [K in CHAINS_ENUM]?: any;
-  }
+  },
 >(obj: T) {
   const newObj = <T>{};
   Object.entries(obj).forEach(([chainEnum, value]) => {
@@ -388,7 +388,7 @@ export function toMainnetList(list: SupportedChain[]): Chain[] {
 
 export const isSameTesnetToken = <
   T1 extends Pick<CustomTestnetToken, 'id' | 'chainId'>,
-  T2 extends Pick<CustomTestnetToken, 'id' | 'chainId'>
+  T2 extends Pick<CustomTestnetToken, 'id' | 'chainId'>,
 >(
   token1: T1,
   token2: T2

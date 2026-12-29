@@ -57,16 +57,10 @@ export const ImKeyHardwareWaiting = ({
   account: Account;
   approvalId?: string;
 }) => {
-  const {
-    setHeight,
-    setTitle,
-    setVisible,
-    closePopup,
-    setPopupProps,
-  } = useCommonPopupView();
-  const [statusProp, setStatusProp] = React.useState<
-    ApprovalPopupContainerProps['status']
-  >('SENDING');
+  const { setHeight, setTitle, setVisible, closePopup, setPopupProps } =
+    useCommonPopupView();
+  const [statusProp, setStatusProp] =
+    React.useState<ApprovalPopupContainerProps['status']>('SENDING');
   const [content, setContent] = React.useState('');
   const [description, setDescription] = React.useState('');
   const wallet = useWallet();

@@ -13,12 +13,8 @@ export const CurrencyModal = ({ onClose }: { onClose(): void }) => {
   const { t } = useTranslation();
   const { show, hideThen } = useSlideIn();
   const [keyword, setKeyword] = useState('');
-  const {
-    currency,
-    currencyList,
-    setCurrentCurrency,
-    syncCurrencyList,
-  } = useCurrency();
+  const { currency, currencyList, setCurrentCurrency, syncCurrencyList } =
+    useCurrency();
 
   const sortedList = useMemo(() => {
     const topCodes = Array.from(

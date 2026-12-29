@@ -48,10 +48,8 @@ export const getFirstPreferredLangCode = async () => {
 
 export const fetchLocale = async (locale) => {
   const res = await fetch(`./locales/${locale}/messages.json`);
-  const data: Record<
-    string,
-    { message: string; description: string }
-  > = await res.json();
+  const data: Record<string, { message: string; description: string }> =
+    await res.json();
   return data;
 };
 

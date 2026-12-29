@@ -100,8 +100,8 @@ const getPendingClaimPositionIds = (pending: PendingActionLike) =>
   pending.claimPositionIds?.length
     ? pending.claimPositionIds
     : pending.positionId
-    ? [pending.positionId]
-    : [];
+      ? [pending.positionId]
+      : [];
 
 const hasClaimTargetsUpdated = (
   pending: PendingActionLike,

@@ -93,9 +93,10 @@ export const useStableCoinSwap = ({
     () => spotBalancesMap[getSpotBalanceKey(fromCoin)]?.available || '0',
     [fromCoin, spotBalancesMap]
   );
-  const fromBalanceBN = useMemo(() => new BigNumber(fromBalanceStr), [
-    fromBalanceStr,
-  ]);
+  const fromBalanceBN = useMemo(
+    () => new BigNumber(fromBalanceStr),
+    [fromBalanceStr]
+  );
 
   const amountBN = useMemo(() => new BigNumber(amount || 0), [amount]);
 

@@ -5,6 +5,15 @@ import { formatAmount } from '@/ui/utils/number';
 import * as transaction from '@/ui/utils/transaction';
 import TokenApprove from '@/ui/views/Approval/components/Actions/TokenApprove';
 
+// swc defines a module's exports as read-only getters, which jest.spyOn cannot
+// replace, so the mock wraps the real encoder.
+jest.mock('@/ui/utils/transaction', () => {
+  const actual = jest.requireActual('@/ui/utils/transaction');
+  return {
+    ...actual,
+    getCustomTxParamsData: jest.fn(actual.getCustomTxParamsData),
+  };
+});
 jest.mock('@/i18n', () => ({}));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -52,7 +61,8 @@ afterEach(() => {
 });
 
 it('keeps the approval amount and balance shortcut read-only without onChange', () => {
-  const encode = jest.spyOn(transaction, 'getCustomTxParamsData');
+  const encode = jest.mocked(transaction.getCustomTxParamsData);
+  encode.mockClear();
   const { container, getByText, queryByText } = renderApproval();
   expect(container.querySelector(editIcon)).toBeNull();
   fireEvent.click(getByText(formatAmount(unlimited)));

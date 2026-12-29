@@ -391,10 +391,10 @@ const Transaction = forwardRef<HTMLDivElement, TransactionProps>(
       ? data.to_actual_token || data.to_token
       : data.to_token;
     const receiveAmount = isSuccess
-      ? data.actual?.receive_token_amount ?? data.quote?.receive_token_amount
+      ? (data.actual?.receive_token_amount ?? data.quote?.receive_token_amount)
       : data.quote?.receive_token_amount;
     const payAmount = isSuccess
-      ? data.actual?.pay_token_amount ?? data.quote?.pay_token_amount
+      ? (data.actual?.pay_token_amount ?? data.quote?.pay_token_amount)
       : data.quote?.pay_token_amount;
 
     return (

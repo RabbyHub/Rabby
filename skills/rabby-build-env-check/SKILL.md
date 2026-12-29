@@ -16,7 +16,7 @@ Any environment variable that can change the produced extension bundle or archiv
 - If a valid package requires the variable, add it to `REQUIRED_BUILD_ENV`. `assertRequiredBuildEnv()` runs before `yarn pub --yes`, `scripts/autobuild.sh`, and `scripts/pack-debug.sh`; a missing required variable must fail before webpack starts.
 - Do not add a build-affecting variable only in a webpack config, shell script, or packaging script. Register it in the contract in the same change.
 - Keep packaging independent of the caller's `NODE_ENV` and `BABEL_ENV`; packaging scripts normalize those values before building.
-- If the variable is injected through `DefinePlugin` or read by `build/webpack*.config.js`, extend this skill and the contract together when adding another variable.
+- If the variable is injected through `DefinePlugin` or read by `build/create-config.js`, extend this skill and the contract together when adding another variable.
 
 ## Verification
 

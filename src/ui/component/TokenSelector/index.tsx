@@ -79,9 +79,7 @@ export interface TokenSelectorProps {
   excludeTokens?: TokenItem['id'][];
   getContainer?: DrawerProps['getContainer'];
   showCustomTestnetAssetList?: boolean;
-  disableItemCheck?: (
-    token: TokenItem
-  ) => {
+  disableItemCheck?: (token: TokenItem) => {
     disable: boolean;
     reason: string;
     shortReason: string;
@@ -413,9 +411,7 @@ const TokenSelector = ({
       token: TokenItem,
       _type: typeof type,
       updateToken?: boolean,
-      checkItem?: (
-        token: TokenItem
-      ) => {
+      checkItem?: (token: TokenItem) => {
         disable: boolean;
         reason: string;
         shortReason: string;
@@ -674,21 +670,23 @@ function CommonTokenItem(props: {
 
   const currentAccount = useCurrentAccount();
 
-  const chainItem = useMemo(() => findChain({ serverId: token.chain }), [
-    token?.chain,
-  ]);
+  const chainItem = useMemo(
+    () => findChain({ serverId: token.chain }),
+    [token?.chain]
+  );
 
   const isSwapTo = type === 'swapTo';
   const isBridgeTo = type === 'bridgeTo';
 
-  const onClickTokenSymbol: React.MouseEventHandler<HTMLSpanElement> = useCallback(
-    (e) => {
-      e.stopPropagation();
-      e.preventDefault();
-      openTokenDetail();
-    },
-    [openTokenDetail]
-  );
+  const onClickTokenSymbol: React.MouseEventHandler<HTMLSpanElement> =
+    useCallback(
+      (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        openTokenDetail();
+      },
+      [openTokenDetail]
+    );
 
   const disabled = useMemo(() => {
     if (isSwapTo || isBridgeTo) {

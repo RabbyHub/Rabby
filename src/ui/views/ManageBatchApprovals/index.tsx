@@ -32,12 +32,14 @@ export const ManageBatchRevokeApprovals: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation() as Location<BatchRevokePageState | undefined>;
   const batchRevokeState = location.state;
-  const revokeList = React.useMemo(() => batchRevokeState?.revokeList ?? [], [
-    batchRevokeState?.revokeList,
-  ]);
-  const dataSource = React.useMemo(() => batchRevokeState?.dataSource ?? [], [
-    batchRevokeState?.dataSource,
-  ]);
+  const revokeList = React.useMemo(
+    () => batchRevokeState?.revokeList ?? [],
+    [batchRevokeState?.revokeList]
+  );
+  const dataSource = React.useMemo(
+    () => batchRevokeState?.dataSource ?? [],
+    [batchRevokeState?.dataSource]
+  );
   const filteredDataSource = React.useMemo(
     () => filterRowsToRevoke(dataSource, revokeList),
     [dataSource, revokeList]

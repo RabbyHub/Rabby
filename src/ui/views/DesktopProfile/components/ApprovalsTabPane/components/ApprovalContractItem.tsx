@@ -21,15 +21,17 @@ type Props = {
 export const ApprovalContractItem = ({ data, index }: Props) => {
   const item = data[index];
 
-  const risky = useMemo(() => ['danger', 'warning'].includes(item.risk_level), [
-    item.risk_level,
-  ]);
+  const risky = useMemo(
+    () => ['danger', 'warning'].includes(item.risk_level),
+    [item.risk_level]
+  );
 
   const { t } = useTranslation();
 
-  const chainItem = useMemo(() => findChainByServerID(item.chain), [
-    item.chain,
-  ]);
+  const chainItem = useMemo(
+    () => findChainByServerID(item.chain),
+    [item.chain]
+  );
 
   return (
     <div

@@ -1,9 +1,10 @@
 import { GasAccountBridgeSupportTokenList } from '@rabby-wallet/rabby-api/dist/types';
 
-export const EMPTY_GAS_ACCOUNT_BRIDGE_SUPPORT_TOKEN_LIST: GasAccountBridgeSupportTokenList = {
-  hyperliquid_tokens: [],
-  wallet_tokens: [],
-};
+export const EMPTY_GAS_ACCOUNT_BRIDGE_SUPPORT_TOKEN_LIST: GasAccountBridgeSupportTokenList =
+  {
+    hyperliquid_tokens: [],
+    wallet_tokens: [],
+  };
 
 export const GAS_ACCOUNT_BRIDGE_SUPPORT_CACHE_TTL = 30 * 60 * 1000;
 
@@ -40,7 +41,8 @@ let bridgeSupportTokenListCache: GasAccountBridgeSupportTokenCache = {
   updatedAt: 0,
 };
 
-let bridgeSupportTokenListInFlight: Promise<GasAccountBridgeSupportTokenList> | null = null;
+let bridgeSupportTokenListInFlight: Promise<GasAccountBridgeSupportTokenList> | null =
+  null;
 
 export const ensureGasAccountBridgeSupportTokenList = async ({
   wallet,

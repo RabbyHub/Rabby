@@ -87,11 +87,11 @@ export function toEIP7702DelegatedRows(
 ) {
   return delegations.map(
     (delegation, _, all) =>
-      (({
+      ({
         ...delegation,
         address: account.address,
         alias: account.alianName,
         list: all,
-      } as any) as EIP7702Delegated)
+      }) as any as EIP7702Delegated
   );
 }

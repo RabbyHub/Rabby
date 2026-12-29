@@ -37,9 +37,10 @@ export const useHomeLimitOrders = (
     (s) => s.perps.currentPerpsAccount
   );
 
-  const limitOrders = useMemo(() => openOrders.filter(isLimitOrder), [
-    openOrders,
-  ]);
+  const limitOrders = useMemo(
+    () => openOrders.filter(isLimitOrder),
+    [openOrders]
+  );
 
   const posLeverageMap = useMemo(() => {
     const m: Record<string, Leverage> = {};

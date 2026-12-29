@@ -101,8 +101,8 @@ export const TpSlSideInputs: React.FC<TpSlSideInputsProps> = ({
         ? '+'
         : '-'
       : isTp
-      ? '+'
-      : '-';
+        ? '+'
+        : '-';
   const showHint = view.status !== 'empty' && view.pnl && view.roi;
 
   return (

@@ -132,8 +132,8 @@ const InModalApprovalContractRow: React.FC<InModalApprovalContractRowProps> = ({
               info.spenderValues
                 ? info.spenderValues.displayAmount
                 : 'amount' in contractApproval
-                ? contractApproval.amount
-                : ''
+                  ? contractApproval.amount
+                  : ''
             }
             balanceValue={
               info.spenderValues ? info.spenderValues.displayBalanceText : ''

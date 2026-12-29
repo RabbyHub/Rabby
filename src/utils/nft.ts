@@ -148,8 +148,8 @@ export const buildCreateListingTypedData = (params: {
         ? OrderType.PARTIAL_RESTRICTED
         : OrderType.FULL_RESTRICTED
       : nftAmount > 1
-      ? OrderType.PARTIAL_OPEN
-      : OrderType.FULL_OPEN,
+        ? OrderType.PARTIAL_OPEN
+        : OrderType.FULL_OPEN,
     salt: generateRandomSalt(),
     conduitKey: OPENSEA_CONDUIT_KEY,
   };

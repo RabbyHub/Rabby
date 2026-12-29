@@ -42,35 +42,31 @@ const NFTBalanceChange = ({
   type: 'receive' | 'send';
 }) => {
   const { t } = useTranslation();
-  const {
-    hasReceives,
-    receiveNftList,
-    hasTransferedOut,
-    sendNftList,
-  } = React.useMemo(() => {
-    const sendNftList = data.send_nft_list.slice(0);
-    const countSendNft = sendNftList.reduce(
-      (accu, item) => accu + (item.amount || 0),
-      0
-    );
-    const hasTransferedOut = sendNftList.length > 0;
+  const { hasReceives, receiveNftList, hasTransferedOut, sendNftList } =
+    React.useMemo(() => {
+      const sendNftList = data.send_nft_list.slice(0);
+      const countSendNft = sendNftList.reduce(
+        (accu, item) => accu + (item.amount || 0),
+        0
+      );
+      const hasTransferedOut = sendNftList.length > 0;
 
-    const receiveNftList = data.receive_nft_list.slice(0);
-    const countReceives = receiveNftList.reduce(
-      (accu, item) => accu + (item.amount || 0),
-      0
-    );
-    const hasReceives = receiveNftList.length > 0;
+      const receiveNftList = data.receive_nft_list.slice(0);
+      const countReceives = receiveNftList.reduce(
+        (accu, item) => accu + (item.amount || 0),
+        0
+      );
+      const hasReceives = receiveNftList.length > 0;
 
-    return {
-      hasReceives,
-      countReceives,
-      receiveNftList,
-      hasTransferedOut,
-      countSendNft,
-      sendNftList,
-    };
-  }, [data]);
+      return {
+        hasReceives,
+        countReceives,
+        receiveNftList,
+        hasTransferedOut,
+        countSendNft,
+        sendNftList,
+      };
+    }, [data]);
 
   if (type === 'receive' && hasReceives) {
     return (
@@ -174,30 +170,27 @@ const BalanceChange = ({
 
   const hasChange = hasNFTChange || hasTokenChange;
 
-  const {
-    receiveTokenList,
-    sendTokenList,
-    showUsdValueDiff,
-  } = React.useMemo(() => {
-    if (!data) {
+  const { receiveTokenList, sendTokenList, showUsdValueDiff } =
+    React.useMemo(() => {
+      if (!data) {
+        return {
+          receiveTokenList: [],
+          sendTokenList: [],
+          showUsdValueDiff: false,
+        };
+      }
+      const receiveTokenList = data.receive_token_list;
+      const sendTokenList = data.send_token_list;
+      const showUsdValueDiff =
+        data.receive_nft_list.length <= 0 &&
+        data.send_nft_list.length <= 0 &&
+        (data.send_token_list.length > 0 || data.receive_token_list.length > 0);
       return {
-        receiveTokenList: [],
-        sendTokenList: [],
-        showUsdValueDiff: false,
+        receiveTokenList,
+        sendTokenList,
+        showUsdValueDiff,
       };
-    }
-    const receiveTokenList = data.receive_token_list;
-    const sendTokenList = data.send_token_list;
-    const showUsdValueDiff =
-      data.receive_nft_list.length <= 0 &&
-      data.send_nft_list.length <= 0 &&
-      (data.send_token_list.length > 0 || data.receive_token_list.length > 0);
-    return {
-      receiveTokenList,
-      sendTokenList,
-      showUsdValueDiff,
-    };
-  }, [data]);
+    }, [data]);
 
   const handleClickToken = (t: TokenItem) => {
     openTokenDetailPopup(t);

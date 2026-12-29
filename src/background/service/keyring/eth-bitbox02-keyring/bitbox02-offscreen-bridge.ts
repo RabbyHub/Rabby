@@ -57,8 +57,7 @@ browser.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   return true;
 });
 
-export default class BitBox02OffscreenBridge
-  implements BitBox02BridgeInterface {
+export default class BitBox02OffscreenBridge implements BitBox02BridgeInterface {
   isDeviceConnected = false;
 
   hdk: HDKey = new HDKey();
@@ -92,11 +91,10 @@ export default class BitBox02OffscreenBridge
     return res;
   };
 
-  ethSign1559Transaction: BitBox02BridgeInterface['ethSign1559Transaction'] = async (
-    ...params
-  ) => {
-    return this.request(BitBox02Action.ethSign1559Transaction, params);
-  };
+  ethSign1559Transaction: BitBox02BridgeInterface['ethSign1559Transaction'] =
+    async (...params) => {
+      return this.request(BitBox02Action.ethSign1559Transaction, params);
+    };
 
   ethSignMessage: BitBox02BridgeInterface['ethSignMessage'] = async (
     ...params

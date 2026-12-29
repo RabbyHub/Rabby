@@ -66,8 +66,7 @@ type SignMainnetCustomGasSheetBaseProps = Pick<
   | 'getContainer'
 >;
 
-export interface SignMainnetCustomGasSheetProps
-  extends SignMainnetCustomGasSheetBaseProps {
+export interface SignMainnetCustomGasSheetProps extends SignMainnetCustomGasSheetBaseProps {
   visible: boolean;
   onClose(): void;
   selectedMaxPriorityFee?: number;
@@ -151,9 +150,8 @@ export const SignMainnetCustomGasSheet = ({
   const [changedCustomGas, setChangedCustomGas] = useState(false);
   const [customGasEstimated, setCustomGasEstimated] = useState<number>(0);
   const [loadingGasEstimated, setLoadingGasEstimated] = useState(false);
-  const [selectedGas, setSelectedGas] = useState<
-    SignMainnetCustomGasSheetProps['selectedGas']
-  >(rawSelectedGas);
+  const [selectedGas, setSelectedGas] =
+    useState<SignMainnetCustomGasSheetProps['selectedGas']>(rawSelectedGas);
   const [isSelectCustom, setIsSelectCustom] = useState(true);
   const resolvedSelectedMaxPriorityFee = useMemo(
     () =>
@@ -161,8 +159,8 @@ export const SignMainnetCustomGasSheet = ({
         ? (typeof selectedMaxPriorityFee === 'number'
             ? Math.min(selectedMaxPriorityFee, rawSelectedGas.price)
             : rawSelectedGas.priority_price === null
-            ? rawSelectedGas.price
-            : rawSelectedGas.priority_price) / 1e9
+              ? rawSelectedGas.price
+              : rawSelectedGas.priority_price) / 1e9
         : 0,
     [rawSelectedGas, selectedMaxPriorityFee]
   );

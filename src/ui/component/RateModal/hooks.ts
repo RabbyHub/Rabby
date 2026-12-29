@@ -64,8 +64,9 @@ export function useExposureRateGuide() {
   const { txCount, shouldForceDisableOnLaunch } = useRabbySelector(
     useShallow((s) => ({
       txCount: s.preference.rateGuideLastExposure?.txCount || 0,
-      shouldForceDisableOnLaunch: !!s.preference.rateGuideLastExposure
-        ?.__UI_FORCE_DISABLE_ON_NEXT_LAUNCH_WINDOW__,
+      shouldForceDisableOnLaunch:
+        !!s.preference.rateGuideLastExposure
+          ?.__UI_FORCE_DISABLE_ON_NEXT_LAUNCH_WINDOW__,
     }))
   );
   const userViewedRate = useRabbySelector((state) =>

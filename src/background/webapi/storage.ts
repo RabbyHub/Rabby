@@ -25,7 +25,7 @@ const get = async <T = any>(
 ): Promise<typeof prop extends void ? any : T> => {
   const cache = cacheMap ?? (await loadCache());
   // Without a key: the whole store.
-  return prop ? cache.get(prop) : Object.fromEntries(cache);
+  return (prop ? cache.get(prop) : Object.fromEntries(cache)) as T;
 };
 
 const set = async (prop: string, value: any): Promise<void> => {

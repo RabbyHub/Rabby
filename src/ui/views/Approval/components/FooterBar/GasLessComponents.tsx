@@ -180,15 +180,13 @@ export function GasLessNotEnough({
     preserveApprovalContext,
   });
 
-  const {
-    shouldSignWithPendingHardware,
-    isCheckingPendingHardwareGasAccount,
-  } = usePendingHardwareGasAccountLogin({
-    enabled: !!nativeTokenInsufficient,
-    gasAccountCost,
-    currentGasAccountAddress: gasAccountAddress,
-    onLoggedIn: onChangeGasAccount,
-  });
+  const { shouldSignWithPendingHardware, isCheckingPendingHardwareGasAccount } =
+    usePendingHardwareGasAccountLogin({
+      enabled: !!nativeTokenInsufficient,
+      gasAccountCost,
+      currentGasAccountAddress: gasAccountAddress,
+      onLoggedIn: onChangeGasAccount,
+    });
 
   if (isCheckingPendingHardwareGasAccount) {
     return null;
@@ -234,8 +232,8 @@ export function GasLessNotEnough({
         showApprovalUiStyle
           ? 'mt-8 min-h-[40px] bg-r-red-light text-r-red-light pl-[10px] pr-8 py-6'
           : directSubmit
-          ? 'mt-8 bg-r-red-light border border-solid border-rabby-red-default text-r-neutral-card2'
-          : 'mt-[15px] bg-r-neutral-card2 text-r-neutral-card2'
+            ? 'mt-8 bg-r-red-light border border-solid border-rabby-red-default text-r-neutral-card2'
+            : 'mt-[15px] bg-r-neutral-card2 text-r-neutral-card2'
       )}
     >
       {(showApprovalUiStyle || !directSubmit) && (
@@ -255,8 +253,8 @@ export function GasLessNotEnough({
           showApprovalUiStyle
             ? 'text-12 leading-[16px] text-r-red-default'
             : directSubmit
-            ? 'text-r-red-default'
-            : 'text-r-neutral-title1'
+              ? 'text-r-red-default'
+              : 'text-r-neutral-title1'
         )}
       >
         <span className="block break-words">{tipText}</span>
@@ -370,8 +368,8 @@ export function GasLessActivityToSign({
           directSubmit
             ? 'mt-8 rounded-[8px] border border-solid bg-r-red-light border-rabby-red-default'
             : themeColor
-            ? 'bg-transparent text-transparent'
-            : 'bg-r-neutral-card2 text-r-neutral-card2'
+              ? 'bg-transparent text-transparent'
+              : 'bg-r-neutral-card2 text-r-neutral-card2'
         )}
       >
         {gasLessConfig?.logo ? (
@@ -547,10 +545,10 @@ export function GasAccountTips({
         isPendingHardware
           ? 'mt-8 bg-r-neutral-line p-8 text-r-neutral-line'
           : showApprovalUiStyle
-          ? 'mt-8 min-h-[40px] pl-[10px] pr-8 py-6 bg-r-red-light text-r-red-light'
-          : directSubmit
-          ? 'mt-8 bg-r-red-light border border-solid border-rabby-red-default min-h-[42px] text-r-red-light'
-          : 'mt-[15px] bg-r-neutral-card2 text-r-neutral-card2'
+            ? 'mt-8 min-h-[40px] pl-[10px] pr-8 py-6 bg-r-red-light text-r-red-light'
+            : directSubmit
+              ? 'mt-8 bg-r-red-light border border-solid border-rabby-red-default min-h-[42px] text-r-red-light'
+              : 'mt-[15px] bg-r-neutral-card2 text-r-neutral-card2'
       )}
     >
       {!isPendingHardware && (showApprovalUiStyle || !directSubmit) && (
@@ -570,10 +568,10 @@ export function GasAccountTips({
           isPendingHardware
             ? 'text-r-neutral-title1'
             : showApprovalUiStyle
-            ? 'text-12 leading-[16px] text-r-red-default'
-            : directSubmit
-            ? 'text-r-red-default'
-            : 'text-r-neutral-title1'
+              ? 'text-12 leading-[16px] text-r-red-default'
+              : directSubmit
+                ? 'text-r-red-default'
+                : 'text-r-neutral-title1'
         )}
       >
         <span className="block break-words">{finalTip}</span>

@@ -35,7 +35,7 @@ const buildKeystoneSignPayload = (payload: any) => {
   return new UREncoder(
     new UR(
       Buffer.from(
-        (payload.cbor as unknown) as WithImplicitCoercion<string>,
+        payload.cbor as unknown as WithImplicitCoercion<string>,
         'hex'
       ),
       payload.type
@@ -82,7 +82,12 @@ export const KeystoneWiredWaiting: React.FC<IKeystoneWaitingProps> = ({
     setHeight('fit-content');
   }, []);
 
-  const { data, error, refresh: retry, loading } = useRequest(
+  const {
+    data,
+    error,
+    refresh: retry,
+    loading,
+  } = useRequest(
     async () => {
       if (!(payload?.cbor && payload?.type)) return null;
       return await wallet.requestKeyring(

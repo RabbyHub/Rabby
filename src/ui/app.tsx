@@ -5,7 +5,7 @@ import BigNumber from 'bignumber.js';
 import Views from './router';
 import { getUiType } from 'ui/utils';
 import * as Sentry from '@sentry/react';
-import i18n, { addResourceBundle, changeLanguage } from 'src/i18n';
+import i18n, { addResourceBundle, changeLanguage } from '@/i18n';
 import browser from 'webextension-polyfill';
 
 import { initializeSwapStore } from './state/swap';

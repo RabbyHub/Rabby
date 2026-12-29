@@ -39,7 +39,7 @@ function useQuestionsCheck(checklist: string[], defaultChecked?: boolean) {
 
   const [questionChecks, setQuestionChecks] = React.useState(QUESTIONS);
 
-  type TIndex = typeof QUESTIONS[number]['index'];
+  type TIndex = (typeof QUESTIONS)[number]['index'];
   const toggleCheckedByIndex = React.useCallback((index: TIndex) => {
     setQuestionChecks((prev) =>
       prev.map((item) =>
@@ -90,12 +90,8 @@ const AuthenticationPopup = ({
   const [form] = Form.useForm();
   const { t } = useTranslation();
   const inputRef = useRef<InputRef>(null);
-  const {
-    questionChecks,
-    isAllChecked,
-    toggleCheckedByIndex,
-    reset,
-  } = useQuestionsCheck(checklist, defaultChecked);
+  const { questionChecks, isAllChecked, toggleCheckedByIndex, reset } =
+    useQuestionsCheck(checklist, defaultChecked);
   const height = useMemo(() => {
     if (!description && checklist.length <= 0) return 240;
     if (description && checklist.length <= 0) return 280;
@@ -260,8 +256,7 @@ const AuthenticationPopup = ({
   );
 };
 
-const AuthenticationPopupPromise = wrapModalPromise<AuthenticationModalProps>(
-  AuthenticationPopup
-);
+const AuthenticationPopupPromise =
+  wrapModalPromise<AuthenticationModalProps>(AuthenticationPopup);
 
 export default AuthenticationPopupPromise;

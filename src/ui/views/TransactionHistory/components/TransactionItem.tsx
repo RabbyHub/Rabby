@@ -76,7 +76,11 @@ export const TransactionItem = ({
   );
   const account = useCurrentAccount();
 
-  const { openUI, resetGasStore, close: closeSign } = useMiniSigner({
+  const {
+    openUI,
+    resetGasStore,
+    close: closeSign,
+  } = useMiniSigner({
     account: account!,
     chainServerId: chain?.serverId,
   });

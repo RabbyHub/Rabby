@@ -172,9 +172,10 @@ export const discoverGasAccountRuntimeState = async (
         brandName: account.brandName,
         balance,
       }));
-    const loginCandidateAccountsWithGasAccountBalance = accountsWithGasAccountBalance.filter(
-      (account) => isGasAccountDirectSignType(account.type)
-    );
+    const loginCandidateAccountsWithGasAccountBalance =
+      accountsWithGasAccountBalance.filter((account) =>
+        isGasAccountDirectSignType(account.type)
+      );
     const hasSession = gasAccountService.hasGasAccountSession();
     const autoLoginAccount = hasSession
       ? undefined

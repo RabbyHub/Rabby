@@ -190,8 +190,8 @@ export const resolveProjectedLiquidationPrice = ({
   const projectedSize = sameDirection
     ? currentSize.plus(orderSize)
     : flipsDirection
-    ? orderSize.minus(currentSize)
-    : orderSize;
+      ? orderSize.minus(currentSize)
+      : orderSize;
   // Each leg valued at its own entry, the way Hyperliquid values a position.
   const notional = sameDirection
     ? currentNotional.plus(orderSize.multipliedBy(entry))
@@ -242,16 +242,16 @@ export const resolveProjectedLiquidationPrice = ({
         crossMaintenanceAddBack
       )
     : floorCross
-    ? BigNumber.maximum(crossAfterRelease, addedMargin)
-    : crossAfterRelease;
+      ? BigNumber.maximum(crossAfterRelease, addedMargin)
+      : crossAfterRelease;
 
   const margin = isCross
     ? crossBacking
     : sameDirection
-    ? new BigNumber(currentPosition?.marginUsed ?? 0).plus(
-        orderSize.multipliedBy(entry).dividedBy(leverageValue)
-      )
-    : notional.dividedBy(leverageValue);
+      ? new BigNumber(currentPosition?.marginUsed ?? 0).plus(
+          orderSize.multipliedBy(entry).dividedBy(leverageValue)
+        )
+      : notional.dividedBy(leverageValue);
   if (!margin.isFinite() || margin.lte(0)) return null;
 
   const liquidation = calLiquidationPrice(

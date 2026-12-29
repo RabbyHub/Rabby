@@ -43,10 +43,8 @@ export const CustomTestnetAssetListContainer: React.FC<Props> = ({
     }))
   );
   const [isShowAddModal, setIsShowAddModal] = React.useState<boolean>(false);
-  const [
-    isShowAddTestnetModal,
-    setIsShowAddTestnetModal,
-  ] = React.useState<boolean>(false);
+  const [isShowAddTestnetModal, setIsShowAddTestnetModal] =
+    React.useState<boolean>(false);
   const [isFetched, setIsFetched] = React.useState<boolean>(false);
   const { isDarkTheme } = useThemeMode();
 
@@ -67,7 +65,12 @@ export const CustomTestnetAssetListContainer: React.FC<Props> = ({
 
   const wallet = useWallet();
 
-  const { data: _list, loading, mutate, refreshAsync } = useRequest(
+  const {
+    data: _list,
+    loading,
+    mutate,
+    refreshAsync,
+  } = useRequest(
     async () => {
       return wallet.getCustomTestnetTokenList({
         address: currentAccount!.address,

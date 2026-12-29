@@ -66,9 +66,10 @@ export const SearchPerpsPopup: React.FC<SearchPerpsPopupProps> = ({
     backendCategories: marketDataCategories,
   });
 
-  const visibleTabIds = useMemo(() => visibleSearchTabs.map((tab) => tab.id), [
-    visibleSearchTabs,
-  ]);
+  const visibleTabIds = useMemo(
+    () => visibleSearchTabs.map((tab) => tab.id),
+    [visibleSearchTabs]
+  );
 
   const defaultTab: PerpsCategoryId | undefined = useMemo(() => {
     if (initialTab && visibleTabIds.includes(initialTab)) {

@@ -132,7 +132,7 @@ const bridgeToChain = (bridge: BridgeHistory) =>
   bridge.to_actual_token?.chain || bridge.to_token?.chain;
 
 export const mergeHistoryWithBridge = <
-  T extends { chain: string; id: string; _id: string; time_at?: number }
+  T extends { chain: string; id: string; _id: string; time_at?: number },
 >(
   items: T[],
   bridges: BridgeHistory[]

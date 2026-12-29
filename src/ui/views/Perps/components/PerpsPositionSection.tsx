@@ -188,8 +188,8 @@ export const PerpsPositionSection: React.FC<PerpsPositionSectionProps> = ({
                 pnlPercent > 0
                   ? 'text-r-green-default'
                   : pnlPercent < 0
-                  ? 'text-r-red-default'
-                  : 'text-r-neutral-foot'
+                    ? 'text-r-red-default'
+                    : 'text-r-neutral-foot'
               )}
             >
               {pnlPercent > 0 && <RcIconRoiUp className="w-16 h-16" />}

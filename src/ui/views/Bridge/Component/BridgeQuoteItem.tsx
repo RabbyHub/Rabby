@@ -38,14 +38,15 @@ export const BridgeQuoteItem = (props: QuoteItemProps) => {
 
   const openSwapQuote = useSetQuoteVisible();
 
-  const durationText = useMemo(() => formatBridgeDuration(props.duration, t), [
-    props.duration,
-    t,
-  ]);
+  const durationText = useMemo(
+    () => formatBridgeDuration(props.duration, t),
+    [props.duration, t]
+  );
 
-  const durationColor = useMemo(() => getBridgeDurationColor(props.duration), [
-    props.duration,
-  ]);
+  const durationColor = useMemo(
+    () => getBridgeDurationColor(props.duration),
+    [props.duration]
+  );
 
   const { isTopAmount, diffPercent } = React.useMemo(() => {
     if (props.onlyShow) {
@@ -107,11 +108,11 @@ export const BridgeQuoteItem = (props: QuoteItemProps) => {
           props.onlyShow
             ? 'flex h-auto flex-col gap-12 bg-transparent'
             : props.inSufficient
-            ? 'flex h-[78px] flex-col gap-8 rounded-lg border border-solid border-r-neutral-line bg-transparent px-16 pb-16 pt-20'
-            : clsx(
-                'bridge-quote-compact flex cursor-pointer flex-col gap-8 px-16 pb-16 pt-20',
-                props.active ? 'active h-[78px]' : 'h-[76px]'
-              )
+              ? 'flex h-[78px] flex-col gap-8 rounded-lg border border-solid border-r-neutral-line bg-transparent px-16 pb-16 pt-20'
+              : clsx(
+                  'bridge-quote-compact flex cursor-pointer flex-col gap-8 px-16 pb-16 pt-20',
+                  props.active ? 'active h-[78px]' : 'h-[76px]'
+                )
         )}
         onClick={handleClick}
       >
@@ -254,8 +255,8 @@ export const BridgeQuoteItem = (props: QuoteItemProps) => {
               props.isBestQuote
                 ? 'text-r-blue-default bg-r-blue-light2'
                 : isTopAmount
-                ? 'text-r-green-default bg-r-green-light'
-                : 'text-r-red-default bg-r-red-light'
+                  ? 'text-r-green-default bg-r-green-light'
+                  : 'text-r-red-default bg-r-red-light'
             )}
           >
             {props.isBestQuote ? t('page.bridge.best') : diffPercent}

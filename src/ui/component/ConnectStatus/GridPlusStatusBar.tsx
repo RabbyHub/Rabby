@@ -10,12 +10,8 @@ interface Props {
 }
 
 export const GridPlusStatusBar: React.FC<Props> = ({ className }) => {
-  const {
-    status,
-    content,
-    onClickConnect,
-    connectLoading,
-  } = useGridPlusStatus();
+  const { status, content, onClickConnect, connectLoading } =
+    useGridPlusStatus();
 
   const { t } = useTranslation();
 

@@ -51,7 +51,7 @@ export const judgeIsSmallUsdTx = (item: TxHistoryItemRow) => {
   for (const i of transfers) {
     if (isNftTransfer(i)) {
       // reeives nft
-      const nftToken = (i.token as unknown) as NFTItem;
+      const nftToken = i.token as unknown as NFTItem;
       if (!nftToken || !nftToken.collection) {
         return true;
       } else {

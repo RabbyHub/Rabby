@@ -39,8 +39,8 @@ export type PerpsOrderConfirmations = Record<PerpsOrderConfirmType, boolean>;
  * `orderConfirmations` template, so a mutation here would rewrite the shipped
  * defaults for the rest of the session.
  */
-export const DEFAULT_PERPS_ORDER_CONFIRMATIONS: Readonly<PerpsOrderConfirmations> = Object.freeze(
-  {
+export const DEFAULT_PERPS_ORDER_CONFIRMATIONS: Readonly<PerpsOrderConfirmations> =
+  Object.freeze({
     market: true,
     limit: true,
     conditional: true,
@@ -48,8 +48,7 @@ export const DEFAULT_PERPS_ORDER_CONFIRMATIONS: Readonly<PerpsOrderConfirmations
     closeMarket: true,
     closeLimit: true,
     tpsl: true,
-  }
-);
+  });
 
 /** Render order for the Order Confirmations settings panel. */
 export const PERPS_ORDER_CONFIRM_SETTING_ORDER: PerpsOrderConfirmType[] = [

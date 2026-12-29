@@ -183,11 +183,11 @@ const ContractCall = ({
                     contract: requireData.unexpectedAddr!.contract,
                     usd_value: requireData.unexpectedAddr!.usd_value,
                     hasTransfer: requireData.unexpectedAddr!.hasTransfer,
-                    isTokenContract: requireData.unexpectedAddr!
-                      .isTokenContract,
+                    isTokenContract:
+                      requireData.unexpectedAddr!.isTokenContract,
                     name: requireData.unexpectedAddr!.name,
-                    onTransferWhitelist: requireData.unexpectedAddr!
-                      .onTransferWhitelist,
+                    onTransferWhitelist:
+                      requireData.unexpectedAddr!.onTransferWhitelist,
                   }}
                 >
                   <Values.Address

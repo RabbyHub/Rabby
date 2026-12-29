@@ -187,10 +187,13 @@ async function restoreAppState() {
       periodInMinutes: 60,
     });
   } else {
-    setInterval(() => {
-      startEnableUser();
-      RPCService.syncDefaultRPC();
-    }, 1 * 60 * 60 * 1000);
+    setInterval(
+      () => {
+        startEnableUser();
+        RPCService.syncDefaultRPC();
+      },
+      1 * 60 * 60 * 1000
+    );
   }
 
   if (!keyringService.isBooted()) {
@@ -322,7 +325,8 @@ restoreAppState().catch((e) => {
 
 keyringService.on('resetPassword', async () => {
   preferenceService.clearBiometricUnlockStorage();
-  const gasAccount = gasAccountService.getGasAccountData() as GasAccountServiceStore;
+  const gasAccount =
+    gasAccountService.getGasAccountData() as GasAccountServiceStore;
 
   if (
     gasAccount?.account?.type === KEYRING_TYPE.SimpleKeyring ||

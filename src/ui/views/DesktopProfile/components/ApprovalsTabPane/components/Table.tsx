@@ -108,18 +108,16 @@ export function VirtualTable<RecordType extends object>({
   // table's width, so they keep their shares at any width.
   const mergedColumns = useMemo(() => {
     const totalWidth = columns.reduce((sum, column) => sum + column.width, 0);
-    return columns.map(
-      (column): ColumnType<RecordType> => ({
-        ...column,
-        width: `${(column.width / totalWidth) * 100}%`,
-        onCell: () => ({
-          className: cn(
-            `column-cell-J_key-${column.key}`,
-            column.key === sortingKey && 'is-sorting-cell'
-          ),
-        }),
-      })
-    );
+    return columns.map((column): ColumnType<RecordType> => ({
+      ...column,
+      width: `${(column.width / totalWidth) * 100}%`,
+      onCell: () => ({
+        className: cn(
+          `column-cell-J_key-${column.key}`,
+          column.key === sortingKey && 'is-sorting-cell'
+        ),
+      }),
+    }));
   }, [columns, sortingKey]);
 
   // Rows are keyed by position, as before antd drew them.
@@ -127,9 +125,10 @@ export function VirtualTable<RecordType extends object>({
     () => new Map(dataSource.map((record, index) => [record, index])),
     [dataSource]
   );
-  const rowKey = useCallback((record: RecordType) => rowIndexes.get(record)!, [
-    rowIndexes,
-  ]);
+  const rowKey = useCallback(
+    (record: RecordType) => rowIndexes.get(record)!,
+    [rowIndexes]
+  );
 
   // Each row is exactly getRowHeight tall and its cells stretch to fill it.
   // Taller cell content spills into the cells' vertical padding instead of

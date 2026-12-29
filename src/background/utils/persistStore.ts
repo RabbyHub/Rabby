@@ -110,7 +110,7 @@ const sanitizePersistStoreState = <T extends object>(
       const sanitized = { ...state } as Record<PropertyKey, unknown>;
       droppedKeys.forEach((key) => delete sanitized[key]);
       Object.assign(sanitized, result.value);
-      return { state: (sanitized as unknown) as T, repaired: true };
+      return { state: sanitized as unknown as T, repaired: true };
     }
 
     const invalidKeys = result.issues

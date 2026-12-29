@@ -84,9 +84,12 @@ class MetamaskModeService {
         }
       });
     } else {
-      this.timer = setInterval(() => {
-        this.syncMetamaskModeList();
-      }, periodInMinutes * 60 * 1000);
+      this.timer = setInterval(
+        () => {
+          this.syncMetamaskModeList();
+        },
+        periodInMinutes * 60 * 1000
+      );
     }
   };
 

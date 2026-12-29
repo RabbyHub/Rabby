@@ -116,8 +116,8 @@ export const TpSlOrderList: React.FC<TpSlOrderListProps> = ({
                 !pnl
                   ? 'text-rb-neutral-title-1'
                   : pnl.gte(0)
-                  ? 'text-rb-green-default'
-                  : 'text-rb-red-default'
+                    ? 'text-rb-green-default'
+                    : 'text-rb-red-default'
               )}
             >
               {pnl ? formatSignedValue(pnl) : '-'}

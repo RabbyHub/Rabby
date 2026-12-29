@@ -50,13 +50,11 @@ export const AssetListContainer: React.FC<Props> = ({
       currentAccount: s.account.currentAccount,
     }))
   );
-  const {
-    collections: nftCollections,
-    isLoading: isNftLoading,
-  } = useNFTCollections(currentAccount?.address, {
-    preferCacheOnExists: true,
-    visible,
-  });
+  const { collections: nftCollections, isLoading: isNftLoading } =
+    useNFTCollections(currentAccount?.address, {
+      preferCacheOnExists: true,
+      visible,
+    });
 
   const { setApps } = useCommonPopupView();
   const {
@@ -72,10 +70,8 @@ export const AssetListContainer: React.FC<Props> = ({
     lpTokenMode: lpTokenMode ? lpTokenMode : undefined,
     searchMode: !!search,
   });
-  const {
-    data: appPortfolios,
-    isLoading: isAppPortfoliosLoading,
-  } = useAppChain(currentAccount?.address, visible);
+  const { data: appPortfolios, isLoading: isAppPortfoliosLoading } =
+    useAppChain(currentAccount?.address, visible);
 
   const inputRef = React.useRef<InputRef>(null);
   const { isLoading: isSearching, list } = useSearchToken(

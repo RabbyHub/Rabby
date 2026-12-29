@@ -6,6 +6,6 @@ export function checkoutContractSpender(
   return 'spender' in contractApproval
     ? contractApproval.spender
     : 'spenders' in contractApproval
-    ? contractApproval.spenders?.[0]
-    : null;
+      ? contractApproval.spenders?.[0]
+      : null;
 }

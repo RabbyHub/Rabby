@@ -89,24 +89,28 @@ const useToken = (type: 'from' | 'to', refreshTokenId: number) => {
     }
   }, [token]);
 
-  const switchChain: (
-    changeChain?: CHAINS_ENUM,
-    resetToken?: boolean
-  ) => void = useCallback(
-    (changeChain?: CHAINS_ENUM, resetToken = true) => {
-      setChain(changeChain);
-      if (resetToken) {
-        if (type === 'from') {
-          setToken(changeChain ? getChainDefaultToken(changeChain) : undefined);
-        } else {
-          setToken(undefined);
+  const switchChain: (changeChain?: CHAINS_ENUM, resetToken?: boolean) => void =
+    useCallback(
+      (changeChain?: CHAINS_ENUM, resetToken = true) => {
+        setChain(changeChain);
+        if (resetToken) {
+          if (type === 'from') {
+            setToken(
+              changeChain ? getChainDefaultToken(changeChain) : undefined
+            );
+          } else {
+            setToken(undefined);
+          }
         }
-      }
-    },
-    [type]
-  );
+      },
+      [type]
+    );
 
-  const { data: value, loading, error } = useRequest(
+  const {
+    data: value,
+    loading,
+    error,
+  } = useRequest(
     async () => {
       if (userAddress && token?.id && chain) {
         const data = await wallet.openapi.getToken(

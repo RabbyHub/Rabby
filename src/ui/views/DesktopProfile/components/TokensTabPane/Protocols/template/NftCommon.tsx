@@ -41,7 +41,7 @@ export default memo(
     return (
       <Panel
         tag={tag}
-        subTag={<ProxyTag item={(data[0] as unknown) as PortfolioItem} />}
+        subTag={<ProxyTag item={data[0] as unknown as PortfolioItem} />}
       >
         <Table>
           <Table.Header headers={headers} />

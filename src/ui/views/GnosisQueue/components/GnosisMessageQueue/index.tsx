@@ -61,10 +61,13 @@ export const GnosisMessageQueue = () => {
   const tabs = useMemo(() => {
     return getTabs(
       networks || [],
-      (pendingMessages?.results || []).reduce((res, item) => {
-        res[item.networkId] = item.messages;
-        return res;
-      }, {} as Record<string, SafeMessage[]>)
+      (pendingMessages?.results || []).reduce(
+        (res, item) => {
+          res[item.networkId] = item.messages;
+          return res;
+        },
+        {} as Record<string, SafeMessage[]>
+      )
     );
   }, [networks, pendingMessages]);
 

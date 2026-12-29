@@ -136,7 +136,7 @@ export const usePerpsPosition = ({
         ]);
         if (
           res?.response.data.statuses.every(
-            (item) => ((item as unknown) as string) === 'success'
+            (item) => (item as unknown as string) === 'success'
           )
         ) {
           message.success({
@@ -278,15 +278,8 @@ export const usePerpsPosition = ({
     }) => {
       try {
         const sdk = getPerpsSDK();
-        const {
-          coin,
-          dex,
-          direction,
-          price,
-          size,
-          orderType,
-          limitPx,
-        } = params;
+        const { coin, dex, direction, price, size, orderType, limitPx } =
+          params;
         // Closing trades opposite the position: long -> sell, short -> buy.
         const isBuy = direction === 'Short';
         const isLimit = orderType === 'limit' && !!limitPx;

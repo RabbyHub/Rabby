@@ -14,7 +14,7 @@ type AllMethodNamesOnOpenAPI = {
 export async function requestOpenApiWithChainId<
   T extends IExtractFromPromise<
     ReturnType<Exclude<IOpenAPIClient[AllMethodNamesOnOpenAPI], undefined>>
-  >
+  >,
 >(
   request: (ctx: {
     wallet: WalletControllerType;

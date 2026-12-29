@@ -178,7 +178,8 @@ export const useGiftStore = create<GiftStore>()((set, get) => ({
       }
 
       const addressKey = targetAddress.toLowerCase();
-      const hasAnyAccountClaimedGift = await wallet.getHasAnyAccountClaimedGift();
+      const hasAnyAccountClaimedGift =
+        await wallet.getHasAnyAccountClaimedGift();
       if (hasAnyAccountClaimedGift) {
         get().setField({ hasClaimedGift: true });
         get().setGiftEligibility({
@@ -291,7 +292,8 @@ export const useGiftStore = create<GiftStore>()((set, get) => ({
   },
   async initGiftStateAsync() {
     try {
-      const hasAnyAccountClaimedGift = await wallet.getHasAnyAccountClaimedGift();
+      const hasAnyAccountClaimedGift =
+        await wallet.getHasAnyAccountClaimedGift();
       set({ hasClaimedGift: hasAnyAccountClaimedGift });
     } catch (error) {
       console.error('Failed to check claimed gift status:', error);
