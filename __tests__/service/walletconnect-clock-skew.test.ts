@@ -62,7 +62,7 @@ describe('WalletConnect relay clock skew recovery', () => {
   });
 
   const createKeyring = async () => {
-    // This uses the installed dist entry, including the patch-package relay handler.
+    // This uses the installed dist entry, including the relay handler our Yarn patch adds.
     const keyring = new WalletConnectKeyring({
       projectId: 'offline-test',
       clientMeta: {
