@@ -143,9 +143,9 @@ export const ConsistencyLabDialog = ({
           dialogRef.current?.close();
         }
       }}
-      className="m-auto h-[620px] max-h-[calc(100vh-32px)] w-[680px] max-w-[calc(100vw-32px)] overflow-hidden rounded-[16px] border border-solid border-term-line-card-sm bg-term-bg-1 p-0 font-term text-term-title-1 backdrop:bg-term-mask"
+      className="m-auto h-[620px] max-h-[calc(100vh-32px)] w-[680px] max-w-[calc(100vw-32px)] overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-pop p-0 font-term text-term-title-1 shadow-term-pop backdrop:bg-term-mask"
     >
-      <div className="flex h-full flex-col bg-term-card-bg-medium">
+      <div className="flex h-full flex-col">
         {/* Header */}
         <div className="flex shrink-0 items-center justify-between gap-12 border-b border-solid border-term-line px-20 py-14">
           <div className="min-w-0">

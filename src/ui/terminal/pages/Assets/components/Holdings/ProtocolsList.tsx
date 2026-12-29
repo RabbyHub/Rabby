@@ -296,7 +296,7 @@ export const ProtocolsList = memo(
               <button
                 type="button"
                 onClick={toggleExpand}
-                className="pointer-events-auto inline-flex max-w-full cursor-pointer items-center gap-6 rounded-full border border-solid border-term-line-card-sm bg-term-bg-1 px-14 py-6 text-term-caption-2 font-medium text-term-text-foot shadow-[0_4px_16px_rgba(0,0,0,0.36)] transition-colors hover:border-term-brand-4 hover:text-term-title-1"
+                className="pointer-events-auto inline-flex max-w-full cursor-pointer items-center gap-6 rounded-full border border-solid border-term-line-card-sm bg-term-bg-pop px-14 py-6 text-term-caption-2 font-medium text-term-text-foot shadow-term-pop transition-colors hover:border-term-brand-4 hover:text-term-title-1"
               >
                 <span className="truncate">
                   {t(
@@ -310,7 +310,7 @@ export const ProtocolsList = memo(
             <button
               type="button"
               onClick={toggleExpand}
-              className="flex w-full cursor-pointer items-center justify-center gap-6 border-0 border-t border-solid border-term-line-card-lg bg-transparent px-12 py-12 text-term-caption-2 font-medium text-term-text-foot transition-colors hover:text-term-text-body"
+              className="flex w-full cursor-pointer items-center justify-center gap-6 border-0 border-t border-solid border-term-line bg-transparent px-12 py-12 text-term-caption-2 font-medium text-term-text-foot transition-colors hover:text-term-text-body"
             >
               {!compact ? (
                 <span>

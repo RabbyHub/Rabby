@@ -4451,6 +4451,9 @@
       "filter": {
         "allProtocol": "모든 프로토콜",
         "allChains": "모든 체인",
+        "tokenColToken": "토큰",
+        "tokenColPriceChange": "가격 / 24시간 변동",
+        "tokenColValue": "가치",
         "selectProtocol": "프로토콜 선택",
         "selectChain": "체인 선택",
         "searchByName": "이름으로 검색",

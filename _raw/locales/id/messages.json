@@ -4451,6 +4451,9 @@
       "filter": {
         "allProtocol": "Semua Protokol",
         "allChains": "Semua jaringan",
+        "tokenColToken": "Token",
+        "tokenColPriceChange": "Harga / Perubahan 24j",
+        "tokenColValue": "Nilai",
         "selectProtocol": "Pilih Protokol",
         "selectChain": "Pilih jaringan",
         "searchByName": "Cari berdasarkan Nama",

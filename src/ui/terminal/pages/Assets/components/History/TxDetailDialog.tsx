@@ -201,9 +201,9 @@ export const TxDetailDialog = ({
           dialogRef.current?.close();
         }
       }}
-      className="m-auto max-h-[calc(100dvh-32px)] w-[460px] max-w-[calc(100vw-32px)] overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-1 p-0 font-term text-term-title-1 backdrop:bg-term-mask"
+      className="m-auto max-h-[calc(100dvh-32px)] w-[460px] max-w-[calc(100vw-32px)] overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-pop p-0 font-term text-term-title-1 shadow-term-pop backdrop:bg-term-mask"
     >
-      <div className="flex max-h-[calc(100dvh-32px)] flex-col bg-term-card-bg-large">
+      <div className="flex max-h-[calc(100dvh-32px)] flex-col">
         {/* Header: action icon + chain badge + title + Security review placeholder + close */}
         <div className="flex shrink-0 items-center justify-between gap-12 p-20 pb-0">
           <div className="flex min-w-0 items-center gap-10">

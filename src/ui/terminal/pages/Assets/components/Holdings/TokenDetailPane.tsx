@@ -312,7 +312,7 @@ export const TokenDetailPane = memo(
               role="tabpanel"
               id={`token-action-panel-${activeTab.key}`}
               aria-labelledby={`token-action-tab-${activeTab.key}`}
-              className="mt-12 grid min-h-0 min-w-0 flex-1 place-items-center overflow-y-auto text-term-body-14 text-term-text-foot"
+              className="mt-12 grid min-h-0 min-w-0 flex-1 place-items-center overflow-y-auto text-term-body-14 text-term-text-foot [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {activeTab.renderPanel ? (
                 activeTab.renderPanel({

@@ -123,7 +123,16 @@ export const TokensList = memo(
       : 0;
 
     return (
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
+        {!compact ? (
+          <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-12 px-12 py-4 text-term-caption-1 font-medium text-term-text-sec">
+            <span>{t('page.terminal.assets.tokenColToken')}</span>
+            <span>{t('page.terminal.assets.tokenColPriceChange')}</span>
+            <span className="pr-[48px] text-right">
+              {t('page.terminal.assets.tokenColValue')}
+            </span>
+          </div>
+        ) : null}
         <ul className="m-0 flex list-none flex-col gap-4 p-0">
           {visibleTokens.map((token) => {
             const chain = findChainByServerID(token.chain);
@@ -195,7 +204,7 @@ export const TokensList = memo(
                         />
                       ) : null}
                     </div>
-                    <div className="min-w-0">
+                    <div className="flex min-w-0 flex-col gap-2">
                       <div
                         title={token.symbol}
                         className={cn(
@@ -259,7 +268,7 @@ export const TokensList = memo(
 
                   {/* Right: USD value + token amount (+ detail arrow in wide overview) */}
                   <div className="flex min-w-0 items-center justify-end gap-12 tabular-nums">
-                    <div className="min-w-0 text-right">
+                    <div className="flex min-w-0 flex-col gap-2 text-right">
                       <div
                         className={cn(
                           'truncate font-bold text-term-text-body',
@@ -281,7 +290,7 @@ export const TokensList = memo(
                       </div>
                     </div>
                     {!compact ? (
-                      <span className="grid h-32 w-24 shrink-0 place-items-center text-term-text-sec transition-colors group-hover:text-term-text-body">
+                      <span className="grid h-[36px] w-[36px] shrink-0 place-items-center text-term-text-sec transition-colors group-hover:text-term-text-body">
                         <ArrowRightIcon />
                       </span>
                     ) : null}
@@ -298,7 +307,7 @@ export const TokensList = memo(
               <button
                 type="button"
                 onClick={toggleExpand}
-                className="pointer-events-auto inline-flex max-w-full cursor-pointer items-center gap-6 rounded-full border border-solid border-term-line-card-sm bg-term-bg-1 px-14 py-6 text-term-caption-2 font-medium text-term-text-foot shadow-[0_4px_16px_rgba(0,0,0,0.36)] transition-colors hover:border-term-brand-4 hover:text-term-title-1"
+                className="pointer-events-auto inline-flex max-w-full cursor-pointer items-center gap-6 rounded-full border border-solid border-term-line-card-sm bg-term-bg-pop px-14 py-6 text-term-caption-2 font-medium text-term-text-foot shadow-term-pop transition-colors hover:border-term-brand-4 hover:text-term-title-1"
               >
                 <span className="truncate">
                   {t('page.desktopProfile.portfolio.hidden.hideSmall')}
@@ -310,7 +319,7 @@ export const TokensList = memo(
             <button
               type="button"
               onClick={toggleExpand}
-              className="mt-8 flex w-full cursor-pointer items-center justify-center gap-6 border-0 border-t border-solid border-term-line-card-lg bg-transparent px-12 py-12 text-term-caption-2 font-medium text-term-text-foot transition-colors hover:text-term-text-body"
+              className="mt-8 flex w-full cursor-pointer items-center justify-center gap-6 border-0 border-t border-solid border-term-line bg-transparent px-12 py-12 text-term-caption-2 font-medium text-term-text-foot transition-colors hover:text-term-text-body"
             >
               {!compact ? (
                 <span>

@@ -101,11 +101,11 @@ export const BalanceCard = memo(
     return (
       <section
         className={cn(
-          'flex h-full min-w-0 flex-col rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large px-16 pt-16 pb-12',
+          'flex h-full min-h-0 min-w-0 flex-col rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large px-16 pt-16 pb-12',
           className
         )}
       >
-        <div className="flex items-start justify-between gap-12">
+        <div className="flex shrink-0 items-start justify-between gap-12">
           <div className="min-w-0">
             <div className="flex items-center gap-6 text-term-body-14 font-bold text-term-text-foot">
               <span>{t('page.terminal.assets.totalBalance')}</span>

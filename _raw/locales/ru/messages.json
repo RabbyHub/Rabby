@@ -4456,6 +4456,9 @@
       "filter": {
         "allProtocol": "Все протоколы",
         "allChains": "Все сети",
+        "tokenColToken": "Токен",
+        "tokenColPriceChange": "Цена / За 24ч",
+        "tokenColValue": "Стоимость",
         "selectProtocol": "Выберите протокол",
         "selectChain": "Выберите сеть",
         "searchByName": "Поиск по названию",

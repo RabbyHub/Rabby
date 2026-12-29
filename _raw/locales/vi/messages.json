@@ -4451,6 +4451,9 @@
       "filter": {
         "allProtocol": "Tất cả giao thức",
         "allChains": "Tất cả chuỗi",
+        "tokenColToken": "Token",
+        "tokenColPriceChange": "Giá / Biến động 24h",
+        "tokenColValue": "Giá trị",
         "selectProtocol": "Chọn giao thức",
         "selectChain": "Chọn chuỗi",
         "searchByName": "Tìm theo tên",

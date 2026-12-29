@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { formatUsdValue } from '@/ui/utils/number';
 import type { CurveChartData } from '@/ui/views/Dashboard/components/BalanceView/useCurve';
 
@@ -11,12 +11,10 @@ type DotColumn = {
   direction: 'up' | 'down' | 'flat';
 };
 
-const SVG_WIDTH = 826;
-const SVG_HEIGHT = 94;
+const DEFAULT_SVG_WIDTH = 826;
+const DEFAULT_SVG_HEIGHT = 94;
 const DOT_SIZE = 4;
 const DOT_STEP = 6;
-const MAX_COLUMNS = Math.floor((SVG_WIDTH + 2) / DOT_STEP); // 138 columns
-const MAX_ROWS = Math.floor((SVG_HEIGHT + 2) / DOT_STEP); // 16 rows
 const MIN_Y_SPAN_RATIO = 0.1;
 const Y_RANGE_PADDING_MULTIPLIER = 1.16;
 
@@ -31,10 +29,15 @@ const formatShortTime = (timestampSec: number) => {
   });
 };
 
-const buildColumnPath = (x: number, bottomRow: number, topRow: number) => {
+const buildColumnPath = (
+  svgHeight: number,
+  x: number,
+  bottomRow: number,
+  topRow: number
+) => {
   let d = '';
   for (let row = bottomRow; row < topRow; row += 1) {
-    const y = SVG_HEIGHT - DOT_SIZE - row * DOT_STEP;
+    const y = svgHeight - DOT_SIZE - row * DOT_STEP;
     d += `M${x} ${y}h${DOT_SIZE}v${DOT_SIZE}h-${DOT_SIZE}Z`;
   }
   return d;
@@ -47,7 +50,47 @@ export const BalanceDotChart = ({
   chartData: CurveChartData;
   hiddenBalance: boolean;
 }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({
+    width: DEFAULT_SVG_WIDTH,
+    height: DEFAULT_SVG_HEIGHT,
+  });
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const updateSize = (w: number, h: number) => {
+      const nextWidth = Math.max(120, Math.floor(w));
+      const nextHeight = Math.max(60, Math.floor(h));
+      setSize((prev) =>
+        prev.width === nextWidth && prev.height === nextHeight
+          ? prev
+          : { width: nextWidth, height: nextHeight }
+      );
+    };
+    const rect = el.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      updateSize(rect.width, rect.height);
+    }
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const { width, height } = entry.contentRect;
+      if (width > 0 && height > 0) {
+        updateSize(width, height);
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const svgWidth = size.width;
+  const svgHeight = size.height;
+  const maxColumns = Math.max(24, Math.floor((svgWidth + 2) / DOT_STEP));
+  const maxRows = Math.max(8, Math.floor((svgHeight + 2) / DOT_STEP));
 
   const { columns, bodyPath } = useMemo<{
     columns: DotColumn[];
@@ -58,8 +101,8 @@ export const BalanceDotChart = ({
       return { columns: [], bodyPath: '' };
     }
 
-    // Resample evenly onto the fixed dot-matrix grid so columns stay uniformly spaced.
-    const count = Math.min(MAX_COLUMNS, Math.max(24, raw.length));
+    // Resample evenly onto the dot-matrix grid so columns stay uniformly spaced.
+    const count = Math.min(maxColumns, Math.max(24, raw.length));
     const sampled = Array.from({ length: count }, (_, idx) => {
       const rawIdx = Math.round((idx / (count - 1)) * (raw.length - 1));
       return raw[rawIdx];
@@ -91,18 +134,18 @@ export const BalanceDotChart = ({
       const rawRatioY =
         effectiveSpan > 1e-6 ? (pt.value - domainMin) / effectiveSpan : 0.5;
       const clampedY = Math.max(0, Math.min(1, rawRatioY));
-      // Reserve rows 1..(MAX_ROWS - 1) so every column has a visible base underneath its peak.
+      // Reserve rows 1..(maxRows - 1) so every column has a visible base underneath its peak.
       const peakRow = Math.max(
         1,
-        Math.min(MAX_ROWS - 1, Math.round(1 + clampedY * (MAX_ROWS - 2)))
+        Math.min(maxRows - 1, Math.round(1 + clampedY * (maxRows - 2)))
       );
       const colSlot = Math.round(
-        (idx / Math.max(1, sampled.length - 1)) * (MAX_COLUMNS - 1)
+        (idx / Math.max(1, sampled.length - 1)) * (maxColumns - 1)
       );
       const x = colSlot * DOT_STEP;
-      const peakY = SVG_HEIGHT - DOT_SIZE - peakRow * DOT_STEP;
+      const peakY = svgHeight - DOT_SIZE - peakRow * DOT_STEP;
 
-      mergedBodyPath += buildColumnPath(x, 0, peakRow);
+      mergedBodyPath += buildColumnPath(svgHeight, x, 0, peakRow);
       cols.push({
         x,
         peakY,
@@ -114,15 +157,15 @@ export const BalanceDotChart = ({
     }
 
     return { columns: cols, bodyPath: mergedBodyPath };
-  }, [chartData.list]);
+  }, [chartData.list, maxColumns, maxRows, svgHeight]);
 
   const placeholderPath = useMemo(() => {
     let d = '';
-    for (let col = 0; col < MAX_COLUMNS; col += 1) {
-      d += buildColumnPath(col * DOT_STEP, 0, 2);
+    for (let col = 0; col < maxColumns; col += 1) {
+      d += buildColumnPath(svgHeight, col * DOT_STEP, 0, 2);
     }
     return d;
-  }, []);
+  }, [maxColumns, svgHeight]);
 
   const hoveredSample =
     hoveredIndex !== null && columns[hoveredIndex]
@@ -146,9 +189,12 @@ export const BalanceDotChart = ({
   };
 
   return (
-    <div className="relative mt-auto h-[94px] w-full select-none">
+    <div
+      ref={containerRef}
+      className="relative mt-12 min-h-[76px] w-full flex-1 select-none"
+    >
       <svg
-        viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
+        viewBox={`0 0 ${svgWidth} ${svgHeight}`}
         preserveAspectRatio="none"
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setHoveredIndex(null)}
@@ -193,7 +239,7 @@ export const BalanceDotChart = ({
             x1={hoveredSample.x + DOT_SIZE / 2}
             x2={hoveredSample.x + DOT_SIZE / 2}
             y1={0}
-            y2={SVG_HEIGHT}
+            y2={svgHeight}
             stroke="var(--term-title-1)"
             strokeOpacity="0.2"
             strokeDasharray="2 2"
@@ -203,11 +249,11 @@ export const BalanceDotChart = ({
 
       {!hiddenBalance && hoveredSample ? (
         <div
-          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 -translate-y-full rounded-term-element border border-solid border-term-line-card-lg bg-term-bg-1 px-10 py-6 text-term-caption-1 whitespace-nowrap text-term-title-1 shadow-lg"
+          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 -translate-y-full rounded-term-element border border-solid border-term-line-card-sm bg-term-bg-pop px-10 py-6 text-term-caption-1 whitespace-nowrap text-term-title-1 shadow-term-pop"
           style={{
             left: `${Math.max(
               14,
-              Math.min(86, ((hoveredSample.x + DOT_SIZE / 2) / SVG_WIDTH) * 100)
+              Math.min(86, ((hoveredSample.x + DOT_SIZE / 2) / svgWidth) * 100)
             )}%`,
           }}
         >

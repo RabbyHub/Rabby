@@ -118,7 +118,7 @@ const AssetsPage = () => {
   );
 
   return (
-    <div className="grid min-h-0 flex-[1_1_0px] grid-cols-12 grid-rows-[191px_minmax(360px,1fr)] gap-20 font-term">
+    <div className="grid min-h-0 flex-[1_1_0px] grid-cols-12 grid-rows-[minmax(172px,1fr)_minmax(360px,3fr)] gap-20 font-term">
       <BalanceCard
         className="col-span-8"
         balance={ctrl.balance}

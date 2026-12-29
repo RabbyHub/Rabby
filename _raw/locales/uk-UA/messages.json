@@ -4466,6 +4466,9 @@
       "filter": {
         "allProtocol": "Усі протоколи",
         "allChains": "Усі мережі",
+        "tokenColToken": "Токен",
+        "tokenColPriceChange": "Ціна / За 24г",
+        "tokenColValue": "Вартість",
         "selectProtocol": "Виберіть протокол",
         "selectChain": "Виберіть мережу",
         "searchByName": "Пошук за назвою",
