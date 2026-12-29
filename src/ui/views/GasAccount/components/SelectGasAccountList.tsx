@@ -180,8 +180,16 @@ function AccountItem(props: {
       }}
       px={16}
       py={0}
-      bgColor="var(--r-neutral-card1, #F2F4F7)"
-      className="h-[56px] rounded-[6px]"
+      // the current account looks the way Item does on hover
+      bgColor={
+        isSelected
+          ? 'var(--r-blue-light-2, #eef1ff)'
+          : 'var(--r-neutral-card1, #F2F4F7)'
+      }
+      className={clsx(
+        'h-[56px] rounded-[6px]',
+        isSelected && 'border-r-blue-default'
+      )}
       left={<img src={addressTypeIcon} className={'w-[24px] h-[24px]'} />}
       right={
         <div className="ml-auto pl-10 shrink-0">
