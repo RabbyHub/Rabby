@@ -3,15 +3,10 @@ import { createRoot, Root } from 'react-dom/client';
 
 let mockAccounts: any[] = [];
 let mockDiscovered: any[] = [];
+let mockGasAccount: any;
+const mockLogin = jest.fn();
 const mockUseGasAccountInfoV2 = jest.fn();
 
-jest.mock('@/constant', () => ({
-  KEYRING_CLASS: {
-    WATCH: 'Watch Address',
-    GNOSIS: 'Gnosis',
-    CoboArgus: 'CoboArgus',
-  },
-}));
 jest.mock('@/ui/store', () => ({
   useRabbySelector: (selector: any) =>
     selector({ accountToDisplay: { accountsList: mockAccounts } }),
@@ -20,6 +15,9 @@ jest.mock('@/ui/utils', () => ({
   formatUsdValue: (value: number) => `$${value}`,
   useAlias: () => ['alias'],
 }));
+jest.mock('@/ui/hooks/backgroundState/useAccount', () => ({
+  useCurrentAccount: () => undefined,
+}));
 jest.mock('@/ui/hooks/useBrandIcon', () => ({ useBrandIcon: () => '' }));
 jest.mock('@/ui/component/CopyChecked', () => ({ CopyChecked: () => null }));
 jest.mock('@/ui/component', () => {
@@ -27,6 +25,7 @@ jest.mock('@/ui/component', () => {
   return {
     AddressViewer: ({ address }: any) =>
       h('span', { 'data-address': true }, address),
+    Popup: ({ children }: any) => h('div', null, children),
     Empty: ({ title }: any) => h('div', { 'data-empty': true }, title),
     Item: ({ children, right, onClick }: any) =>
       h('div', { 'data-row': true, onClick }, children, right),
@@ -49,10 +48,15 @@ jest.mock('react-virtuoso', () => {
   };
 });
 jest.mock('@/ui/views/GasAccount/hooks', () => ({
-  useGasAccountSign: () => ({ accountsWithGasAccountBalance: mockDiscovered }),
+  useGasAccountSign: () => ({
+    account: mockGasAccount,
+    accountsWithGasAccountBalance: mockDiscovered,
+  }),
+  useGasAccountMethods: () => ({ login: mockLogin }),
   useGasAccountInfoV2: (args: any) => mockUseGasAccountInfoV2(args),
 }));
 
+import { GasAccountLoginPopup } from '@/ui/views/GasAccount/components/GasAccountLoginPopup';
 import { SelectGasAccountList } from '@/ui/views/GasAccount/components/SelectGasAccountList';
 
 const account = (address: string, balance: number, type = 'HD Key Tree') => ({
@@ -71,6 +75,8 @@ describe('SelectGasAccountList', () => {
     (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
     mockAccounts = [];
     mockDiscovered = [];
+    mockGasAccount = undefined;
+    mockLogin.mockReset().mockResolvedValue('0xsig');
     onChange.mockReset();
     mockUseGasAccountInfoV2.mockReset().mockReturnValue({ value: undefined });
     container = document.createElement('div');
@@ -147,5 +153,36 @@ describe('SelectGasAccountList', () => {
     expect(container.querySelector('[data-empty]')?.textContent).toBe(
       'page.manageAddress.no-address'
     );
+  });
+
+  it('marks the current gas account and only signs in to another one', async () => {
+    mockAccounts = [
+      account('0xa', 3),
+      account('0xa', 2, 'Ledger Hardware'),
+      account('0xb', 1),
+    ];
+    mockGasAccount = account('0xA', 0, 'Ledger Hardware');
+    const onCancel = jest.fn();
+    act(() =>
+      root.render(
+        React.createElement(GasAccountLoginPopup, { open: true, onCancel })
+      )
+    );
+    const rows = [...container.querySelectorAll('[data-row]')] as HTMLElement[];
+
+    expect(rows.map((row) => !!row.querySelector('img'))).toEqual([
+      false,
+      true,
+      false,
+    ]);
+
+    await act(async () => rows[1].click());
+    expect(mockLogin).not.toHaveBeenCalled();
+    expect(onCancel).toHaveBeenCalledTimes(1);
+
+    await act(async () => rows[2].click());
+    expect(mockLogin).toHaveBeenCalledTimes(1);
+    expect(mockLogin.mock.calls[0][0]).toBe(mockAccounts[2]);
+    expect(onCancel).toHaveBeenCalledTimes(2);
   });
 });
