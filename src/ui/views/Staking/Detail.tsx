@@ -95,7 +95,7 @@ const StakingDetail = () => {
         ...pool,
         protocol: getDisplayProtocol(
           pool,
-          Object.fromEntries((filters?.protocols || []).map((p) => [p.id, p]))
+          filters?.protocols?.find((p) => p.id === pool.protocol.id)
         ),
       },
     [pool, filters?.protocols]
