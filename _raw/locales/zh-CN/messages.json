@@ -4502,6 +4502,9 @@
       "filter": {
         "allProtocol": "全部协议",
         "allChains": "全部链",
+        "tokenColToken": "代币",
+        "tokenColPriceChange": "价格 / 24h 涨跌",
+        "tokenColValue": "价值",
         "selectProtocol": "选择协议",
         "selectChain": "选择链",
         "searchByName": "按名称搜索",

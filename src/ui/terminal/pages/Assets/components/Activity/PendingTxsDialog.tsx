@@ -70,9 +70,9 @@ export const PendingTxsDialog = ({
           dialogRef.current?.close();
         }
       }}
-      className="m-auto w-[440px] max-w-[calc(100vw-32px)] overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-1 p-0 font-term text-term-title-1 backdrop:bg-term-mask"
+      className="m-auto w-[440px] max-w-[calc(100vw-32px)] overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-pop p-0 font-term text-term-title-1 shadow-term-pop backdrop:bg-term-mask"
     >
-      <div className="flex flex-col gap-16 bg-term-card-bg-large p-20">
+      <div className="flex flex-col gap-16 p-20">
         {/* Header */}
         <div className="flex items-center justify-between gap-12">
           <div className="flex min-w-0 items-center gap-10">

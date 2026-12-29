@@ -622,7 +622,7 @@ export const ProtocolDetailPane = memo(
         </header>
 
         {/* Scrollable read-only position breakdown */}
-        <div className="mt-16 flex min-h-0 flex-1 flex-col gap-12 overflow-y-auto overscroll-contain pr-2">
+        <div className="mt-16 flex min-h-0 flex-1 flex-col gap-12 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {supplements.length > 0 ? (
             <div className="flex flex-wrap gap-x-20 gap-y-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-10">
               {supplements.map((item) => (

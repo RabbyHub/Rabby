@@ -126,7 +126,7 @@ export const HistoryCard = memo(
         className={cn(
           'flex min-h-0 min-w-0 flex-col p-16',
           embedded
-            ? 'border-0 border-l border-solid border-term-line-card-lg bg-transparent'
+            ? 'border-0 border-l border-solid border-term-line bg-transparent'
             : 'rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large',
           className
         )}
@@ -173,7 +173,7 @@ export const HistoryCard = memo(
           )}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {isLoading && !history.length ? (
             <div className="flex flex-col gap-4">
               {[0, 1, 2, 3].map((idx) => (

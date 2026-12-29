@@ -4454,6 +4454,9 @@
       "filter": {
         "allProtocol": "Todos los protocolos",
         "allChains": "Todas las cadenas",
+        "tokenColToken": "Token",
+        "tokenColPriceChange": "Precio / Cambio 24h",
+        "tokenColValue": "Valor",
         "selectProtocol": "Seleccionar protocolo",
         "selectChain": "Seleccionar cadena",
         "searchByName": "Buscar por nombre",

@@ -4451,6 +4451,9 @@
       "filter": {
         "allProtocol": "Todos os protocolos",
         "allChains": "Todas as redes",
+        "tokenColToken": "Token",
+        "tokenColPriceChange": "Preço / Var. 24h",
+        "tokenColValue": "Valor",
         "selectProtocol": "Selecionar protocolo",
         "selectChain": "Selecionar rede",
         "searchByName": "Pesquisar por nome",

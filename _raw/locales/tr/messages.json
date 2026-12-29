@@ -4457,6 +4457,9 @@
       "filter": {
         "allProtocol": "Tüm Protokoller",
         "allChains": "Tüm Zincirler",
+        "tokenColToken": "Token",
+        "tokenColPriceChange": "Fiyat / 24s Değişim",
+        "tokenColValue": "Değer",
         "selectProtocol": "Protokol Seç",
         "selectChain": "Zincir Seç",
         "searchByName": "İsme göre ara",

@@ -4502,6 +4502,9 @@
       "filter": {
         "allProtocol": "全部協議",
         "allChains": "全部鏈",
+        "tokenColToken": "代幣",
+        "tokenColPriceChange": "價格 / 24h 漲跌",
+        "tokenColValue": "價值",
         "selectProtocol": "選擇協議",
         "selectChain": "選擇鏈",
         "searchByName": "按名稱搜尋",

@@ -123,6 +123,9 @@
       "filter": {
         "allProtocol": "All Protocols",
         "allChains": "All Chains",
+        "tokenColToken": "Token",
+        "tokenColPriceChange": "Price / 24h Change",
+        "tokenColValue": "Value",
         "selectProtocol": "Select Protocol",
         "selectChain": "Select Chain",
         "searchByName": "Search by Name",

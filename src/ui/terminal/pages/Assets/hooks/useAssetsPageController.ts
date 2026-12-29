@@ -135,7 +135,7 @@ export const useAssetsPageController = () => {
     const key = `${token.chain}:${token._tokenId.toLowerCase()}`;
     setHoldingTabState('tokens');
     setSelectedProtocolKey(null);
-    setSelectedTokenKey(key);
+    setSelectedTokenKey((prev) => (prev === key ? null : key));
   }, []);
 
   const selectProtocolPosition = useCallback(

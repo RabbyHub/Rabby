@@ -4804,6 +4804,9 @@
       "filter": {
         "allProtocol": "Tous les protocoles",
         "allChains": "Toutes les chaînes",
+        "tokenColToken": "Jeton",
+        "tokenColPriceChange": "Prix / Var. 24h",
+        "tokenColValue": "Valeur",
         "selectProtocol": "Sélectionner un protocole",
         "selectChain": "Sélectionner une chaîne",
         "searchByName": "Rechercher par nom",
