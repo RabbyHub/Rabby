@@ -92,6 +92,8 @@ export function TopModeStatus({
   };
   const orderTypeTooltip = t(ORDER_TYPE_TOOLTIP_KEYS[orderType]);
 
+  const marginBoxRef = useRef<HTMLButtonElement>(null);
+  const leverageBoxRef = useRef<HTMLButtonElement>(null);
   // Sliding underline indicator
   const tabRefs = useRef<Record<string, HTMLElement | null>>({});
   const tabsContainerRef = useRef<HTMLDivElement | null>(null);
@@ -119,22 +121,34 @@ export function TopModeStatus({
         <PerpsTooltip title={reason}>
           <span className="flex flex-1">
             <button
+              ref={marginBoxRef}
               type="button"
               disabled={!!reason}
               className={cn(
                 control,
                 'h-28 flex-1 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60'
               )}
-              onClick={() => openModal({ type: 'marginMode' })}
+              onClick={() =>
+                openModal({
+                  type: 'marginMode',
+                  anchorElement: marginBoxRef.current,
+                })
+              }
             >
               {effectiveMarginMode === 'cross' ? 'Cross' : 'Isolated'}
             </button>
           </span>
         </PerpsTooltip>
         <button
+          ref={leverageBoxRef}
           type="button"
           className={cn(control, 'h-28 flex-1 cursor-pointer')}
-          onClick={() => openModal({ type: 'leverage' })}
+          onClick={() =>
+            openModal({
+              type: 'leverage',
+              anchorElement: leverageBoxRef.current,
+            })
+          }
         >
           {leverage}x
         </button>

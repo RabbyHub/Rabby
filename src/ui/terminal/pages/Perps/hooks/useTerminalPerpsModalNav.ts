@@ -37,6 +37,7 @@ export type MarketTarget = {
   currentLeverage?: number;
   maxLeverage?: number;
   marginMode?: 'cross' | 'isolated';
+  anchorElement?: HTMLElement | null;
 };
 export type LocalModal =
   | ({ type: 'leverage' | 'marginMode' } & MarketTarget)

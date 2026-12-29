@@ -151,7 +151,7 @@ const Approval: React.FC<{
       return false;
     }
     try {
-      await openTerminalInTab(result.route);
+      await openTerminalInTab(result.route, { newTab: true });
       return true;
     } catch {
       try {

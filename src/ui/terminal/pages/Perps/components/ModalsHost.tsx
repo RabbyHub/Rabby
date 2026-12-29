@@ -149,7 +149,22 @@ export function PerpsModalsHost() {
           <PerpsSettingsDrawer key="settingsDrawer" onClose={closeModal} />
         ) : (
           <PerpsDialog
-            customHeader={modal.type === 'positionTpSl'}
+            customHeader={
+              modal.type === 'positionTpSl' ||
+              modal.type === 'editMargin' ||
+              modal.type === 'leverage' ||
+              modal.type === 'marginMode'
+            }
+            widthClass={
+              modal.type === 'editMargin' ||
+              modal.type === 'leverage' ||
+              modal.type === 'marginMode'
+                ? 'w-[400px]'
+                : undefined
+            }
+            anchorElement={
+              'anchorElement' in modal ? modal.anchorElement : undefined
+            }
             title={t(
               'page.perpsPro.' +
                 (modal.type === 'closePosition' && modal.mode === 'reverse'
@@ -159,7 +174,16 @@ export function PerpsModalsHost() {
             key={modal.type}
             onClose={closeModal}
           >
-            <div className={modal.type === 'positionTpSl' ? '' : body}>
+            <div
+              className={
+                modal.type === 'positionTpSl' ||
+                modal.type === 'editMargin' ||
+                modal.type === 'leverage' ||
+                modal.type === 'marginMode'
+                  ? ''
+                  : body
+              }
+            >
               <LocalContent modal={modal} />
             </div>
           </PerpsDialog>

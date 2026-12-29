@@ -964,10 +964,16 @@ describe('Terminal Perps dialogs', () => {
   it('limits removable margin with the 10% + $0.10 floor and submits the signed delta', async () => {
     await render();
     await press('Manage Margin', container);
-    expect(dialog().textContent).toContain('Est. Liq. Price');
+    expect(dialog().textContent).toContain('Liq. Price');
+    expect(dialog().textContent).toContain('Liq. Distance');
+    expect(dialog().textContent).toContain('Current Price');
+    enter('Amount', '10');
+    expect(button('Confirm').disabled).toBe(true);
+    expect(dialog().querySelector('[role="alert"]')?.textContent).toContain(
+      '$20.10'
+    );
     enter('Amount', '25');
-    expect(dialog().textContent).toContain('Reduce Margin');
-    expect(dialog().textContent).toContain('$5.00');
+    expect(dialog().textContent).toContain('→');
     await press('Confirm');
     expect(mockOrders.updateMargin).toHaveBeenCalledWith({
       coin: 'BTC',
@@ -1110,7 +1116,9 @@ describe('Terminal Perps dialogs', () => {
       tif: 'Gtc',
     });
     await press('10x', container);
-    enter('Adjust leverage', '6');
+    expect(dialog().textContent).toContain('Up to');
+    expect(dialog().textContent).toContain('10x');
+    enter('Leverage', '6');
     expect(input('Leverage').value).toBe('6');
     await press('Confirm');
     expect(mockOrders.updateMarginModeLeverage).toHaveBeenCalledWith({

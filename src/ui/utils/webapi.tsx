@@ -39,9 +39,14 @@ export const openInTab = async (
 
 /**
  * Brings the Secure Terminal's tab to the front, or opens one if there is
- * none. Closes the popup like openInTab.
+ * none. Pass `{ newTab: true }` (e.g. for approval handoffs) to always open a
+ * fresh tab without navigating away from an active Terminal or DApp tab.
+ * Closes the popup like openInTab.
  */
-export const openTerminalInTab = async (route?: string) => {
+export const openTerminalInTab = async (
+  route?: string,
+  options?: { newTab?: boolean }
+) => {
   const base = browser.runtime.getURL('terminal.html');
   const url = route ? `${base}#${route}` : base;
   // Where the browser does not show this extension its own tabs' URLs, the
@@ -50,12 +55,24 @@ export const openTerminalInTab = async (route?: string) => {
     .query({ url: `${base}*` })
     .catch(() => [] as Tabs.Tab[]);
 
-  if (tab?.id === undefined) {
-    await browser.tabs.create({ active: true, url });
+  if (options?.newTab || tab?.id === undefined) {
+    const created = await browser.tabs.create({
+      active: true,
+      url,
+      ...(tab?.windowId !== undefined ? { windowId: tab.windowId } : {}),
+    });
+    const targetWindowId = created?.windowId ?? tab?.windowId;
+    if (targetWindowId !== undefined) {
+      await browser.windows
+        .update(targetWindowId, { focused: true })
+        .catch(() => undefined);
+    }
   } else {
     await browser.tabs.update(tab.id, { active: true, ...(route && { url }) });
     if (tab.windowId !== undefined) {
-      await browser.windows.update(tab.windowId, { focused: true });
+      await browser.windows
+        .update(tab.windowId, { focused: true })
+        .catch(() => undefined);
     }
   }
 
