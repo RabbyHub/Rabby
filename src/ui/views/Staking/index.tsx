@@ -20,7 +20,6 @@ import {
   StakingSelectorPopup,
   StakingSkeleton,
   getDisplayChain,
-  getDisplayProtocol,
 } from './components/ListSections';
 import {
   stakingFiltersQueryOptions,
@@ -231,7 +230,7 @@ const Staking = () => {
         }}
       />
 
-      <div className="pb-[16px]">
+      <div className="pb-[10px]">
         {poolsQuery.isPending ? (
           <StakingSkeleton />
         ) : poolsQuery.isError ? (
@@ -253,14 +252,18 @@ const Staking = () => {
             customScrollParent={document.getElementById('root') ?? undefined}
             data={pools}
             initialItemCount={Math.min(pools.length, 10)}
+            // Rows render a frame behind the scroll. Without rows past the
+            // edge, a fast scroll shows the background there.
+            increaseViewportBy={1000}
             computeItemKey={(_, pool) => pool.id}
-            itemContent={(index, pool) => (
+            itemContent={(_, pool) => (
               // The gap is padding inside the row Virtuoso measures; a margin
-              // would collapse out of it.
-              <div className={index ? 'pt-[6px]' : undefined}>
+              // would collapse out of it. Every row has it, because Virtuoso
+              // estimates the list's height from the first one.
+              <div className="pb-[6px]">
                 <StakingPoolCard
                   pool={pool}
-                  protocol={getDisplayProtocol(pool, protocolMap)}
+                  protocolInfo={protocolMap[pool.protocol.id]}
                 />
               </div>
             )}

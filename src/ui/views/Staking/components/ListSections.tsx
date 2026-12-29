@@ -22,11 +22,11 @@ export { ProtocolLogo };
 
 export const getDisplayProtocol = (
   pool: StakingPool,
-  protocolMap: Record<string, StakingProtocol>
+  protocolInfo?: StakingProtocol
 ): StakingProtocol => ({
-  ...protocolMap[pool.protocol.id],
+  ...protocolInfo,
   ...pool.protocol,
-  logo_url: pool.protocol.logo_url || protocolMap[pool.protocol.id]?.logo_url,
+  logo_url: pool.protocol.logo_url || protocolInfo?.logo_url,
 });
 
 export const getDisplayChain = (filterChain: StakingFilterItem) => {
@@ -161,13 +161,16 @@ const HoldingRibbon = () => {
 
 export const STAKING_LIST = 'mx-auto mt-12 w-[360px]';
 
-export const StakingPoolCard = ({
+// Virtuoso renders every mounted row again as the list scrolls. The props are
+// stable, so memo leaves only the new rows to draw.
+export const StakingPoolCard = React.memo(function StakingPoolCard({
   pool,
-  protocol,
+  protocolInfo,
 }: {
   pool: StakingPool;
-  protocol: StakingProtocol;
-}) => {
+  /** The protocol's entry in the filter list, which can fill in its logo. */
+  protocolInfo?: StakingProtocol;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -189,7 +192,10 @@ export const StakingPoolCard = ({
           <div className="truncate text-[15px] leading-[18px] font-medium text-r-neutral-title1">
             {pool.display_name || pool.name || pool.id}
           </div>
-          <PoolTags pool={pool} protocol={protocol} />
+          <PoolTags
+            pool={pool}
+            protocol={getDisplayProtocol(pool, protocolInfo)}
+          />
         </div>
       </div>
 
@@ -205,7 +211,7 @@ export const StakingPoolCard = ({
       {pool.is_holding ? <HoldingRibbon /> : null}
     </button>
   );
-};
+});
 
 const SKELETON = 'rounded-full bg-(--staking-skeleton-bg)';
 
