@@ -6,16 +6,13 @@ jest.mock('@/constant', () => ({
 
 jest.mock('@/background/utils', () => ({ createPersistStore: jest.fn() }));
 
-jest.mock('@/utils/chain', () => ({
-  findChain: jest.fn(),
-  waitForLocalMainnetList: jest.fn(),
-}));
+jest.mock('@/utils/chain', () => ({ findChain: jest.fn() }));
 
 import { createPersistStore } from '@/background/utils';
 import permissionService, {
   ConnectedSite,
 } from '@/background/service/permission';
-import { findChain, waitForLocalMainnetList } from '@/utils/chain';
+import { findChain } from '@/utils/chain';
 
 const createSite = (
   origin: string,
@@ -51,19 +48,6 @@ describe('permissionService sites on unsupported chains', () => {
           ? ({ enum: chainEnum } as ReturnType<typeof findChain>)
           : undefined
       );
-    jest.mocked(waitForLocalMainnetList).mockResolvedValue(undefined);
-  });
-
-  it('checks site chains only after the cached chain list is loaded', async () => {
-    jest.mocked(waitForLocalMainnetList).mockImplementation(async () => {
-      supported.push('NEW');
-    });
-
-    await initWith([createSite('https://a.com', 'NEW')]);
-
-    expect(permissionService.getConnectedSite('https://a.com')?.chain).toBe(
-      'NEW'
-    );
   });
 
   it('keeps a site on a removed chain at startup, disconnected on ETH', async () => {

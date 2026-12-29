@@ -1,5 +1,5 @@
 import { Tooltip } from 'antd';
-import { getChainList } from '@/utils/chain';
+import { useChainsStore } from '@/ui/state/chains';
 import { Chain } from '@/types/chain';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +7,7 @@ import { PageHeader } from 'ui/component';
 import './style.css';
 import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
-const List = ({ list }: { list: Chain[] }) => {
+const List = ({ list }: { list: readonly Chain[] }) => {
   return (
     <div className="overflow-auto max-h-full">
       <div className="chain-list">
@@ -36,7 +36,7 @@ const List = ({ list }: { list: Chain[] }) => {
 const ChainList = () => {
   const { t } = useTranslation();
 
-  const list = getChainList('mainnet');
+  const list = useChainsStore((s) => s.mainnetList);
 
   return (
     <div className="page-chain-list">

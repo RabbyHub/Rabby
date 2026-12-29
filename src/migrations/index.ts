@@ -10,6 +10,8 @@ const KEYS = [
   'transactions',
   'txHistory',
   'rpc',
+  'supported_chains',
+  'rabbyMainnetChainList',
 ];
 
 const sortedMigrations = Object.values(migrations).sort((a, b) => {

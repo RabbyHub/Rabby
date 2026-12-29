@@ -20,6 +20,7 @@ export type Chain = ChainRaw & {
   whiteLogo?: string;
   needEstimateGas?: boolean;
   blockInterval?: number;
+  severity?: number;
 };
 
 /**

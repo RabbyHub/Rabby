@@ -18,8 +18,8 @@ import {
 } from './state/addressManagement';
 import type { BridgeActions, BridgeState } from './state/bridge';
 import { bridgeActions, useBridgeStore } from './state/bridge';
-import type { ChainsActions, ChainsState } from './state/chains';
-import { chainsActions, useChainsStore } from './state/chains';
+import type { ChainsState } from './state/chains';
+import { useChainsStore } from './state/chains';
 import { createSelectorStore } from './state/createStore/createSelectorStore';
 import type { GiftActions, GiftState } from './state/gift';
 import { giftActions, useGiftStore } from './state/gift';
@@ -36,7 +36,6 @@ export type RabbyDispatch = {
   accountToDisplay: AccountToDisplayActions;
   addressManagement: AddressManagementActions;
   bridge: BridgeActions;
-  chains: ChainsActions;
   gift: GiftActions;
   gasAccount: GasAccountActions;
   perps: PerpsActions;
@@ -60,7 +59,6 @@ const rabbyDispatch: RabbyDispatch = {
   accountToDisplay: accountToDisplayActions,
   addressManagement: addressManagementActions,
   bridge: bridgeActions,
-  chains: chainsActions,
   gift: giftActions,
   gasAccount: gasAccountActions,
   perps: perpsActions,

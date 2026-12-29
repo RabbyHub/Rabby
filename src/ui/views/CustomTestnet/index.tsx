@@ -3,7 +3,6 @@ import {
   TestnetChainBase,
 } from '@/background/service/customTestnet';
 import { useWallet } from '@/ui/utils';
-import { updateChainStore } from '@/utils/chain';
 import { useMemoizedFn, useMount, useRequest, useSetState } from 'ahooks';
 import { Button, message } from 'antd';
 import React from 'react';
@@ -75,11 +74,8 @@ export const CustomTestnet = ({
       current: null,
       isEdit: false,
     });
-    const list = await runGetCustomTestnetList();
+    await runGetCustomTestnetList();
     onChange?.();
-    updateChainStore({
-      testnetList: list,
-    });
     wallet.clearPageStateCache();
   });
 
@@ -97,11 +93,8 @@ export const CustomTestnet = ({
         </div>
       ),
     });
-    const list = await runGetCustomTestnetList();
+    await runGetCustomTestnetList();
     onChange?.();
-    updateChainStore({
-      testnetList: list,
-    });
   });
 
   const handleEditClick = useMemoizedFn(async (item: TestnetChain) => {
