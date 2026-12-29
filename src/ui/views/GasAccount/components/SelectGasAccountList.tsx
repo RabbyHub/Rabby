@@ -12,6 +12,8 @@ import { Virtuoso } from 'react-virtuoso';
 import { IDisplayedAccountWithBalance } from '@/ui/state/accountToDisplay';
 import { CopyChecked } from '@/ui/component/CopyChecked';
 import clsx from 'clsx';
+import IconCheck from 'ui/assets/check-3.svg';
+import { isSameAccount } from '@/utils/account';
 import { useGasAccountInfoV2, useGasAccountSign } from '../hooks';
 
 type GasAccountListRow = {
@@ -86,11 +88,14 @@ export const SelectGasAccountList = ({
             account={row.account}
             gasBalance={row.gasBalance}
             isGasAccount={isGasAccount}
+            isSelected={
+              !!selectedAccount && isSameAccount(row.account, selectedAccount)
+            }
           />
         </div>
       );
     },
-    [isGasAccount, onChange]
+    [isGasAccount, onChange, selectedAccount]
   );
 
   return (
@@ -145,9 +150,10 @@ function AccountItem(props: {
   account: IDisplayedAccountWithBalance;
   gasBalance?: number;
   isGasAccount?: boolean;
+  isSelected?: boolean;
   onChange?: (account: Account) => void;
 }) {
-  const { account, isGasAccount } = props;
+  const { account, isGasAccount, isSelected } = props;
   // Discovery only queries the addresses with the most assets, so a row without
   // a balance may simply not have been queried. Only rows on screen are mounted.
   const { value: gasAccountInfo } = useGasAccountInfoV2({
@@ -178,14 +184,17 @@ function AccountItem(props: {
       className="h-[56px] rounded-[6px]"
       left={<img src={addressTypeIcon} className={'w-[24px] h-[24px]'} />}
       right={
-        <div className="ml-auto">
+        <div className="ml-auto pl-10 shrink-0">
           <GasAccountBalance gasBalance={gasBalance} />
         </div>
       }
     >
-      <div className="ml-10">
-        <div className="text-13 font-medium text-r-neutral-title-1">
-          {alias}
+      <div className="ml-10 min-w-0">
+        <div className="flex items-center gap-6">
+          <span className="text-13 font-medium text-r-neutral-title-1 truncate">
+            {alias}
+          </span>
+          {isSelected && <img src={IconCheck} className="w-16 h-16 shrink-0" />}
         </div>
         <div className="flex items-center">
           <AddressViewer
