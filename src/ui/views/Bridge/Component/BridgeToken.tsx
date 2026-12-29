@@ -401,7 +401,7 @@ export const BridgeToken = ({
           {valueLoading && skeletonLoading ? (
             <SkeletonInput
               active
-              className="rounded-[4px]"
+              classNames={{ root: 'rounded-[4px]', content: 'rounded-[4px]' }}
               style={{
                 width: 132,
                 height: 28,
@@ -476,7 +476,7 @@ export const BridgeToken = ({
             {valueLoading && skeletonLoading ? (
               <SkeletonInput
                 active
-                className="rounded-[4px]"
+                classNames={{ root: 'rounded-[4px]', content: 'rounded-[4px]' }}
                 style={{
                   width: 36,
                   height: 16,
