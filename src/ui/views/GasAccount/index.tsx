@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { PageHeader } from '@/ui/component';
 
 import { useTranslation } from 'react-i18next';
-import { isSameAddress, useWallet } from '@/ui/utils';
+import { useWallet } from '@/ui/utils';
 import { Button, message } from 'antd';
 import clsx from 'clsx';
 import { GasAccountLoginPopup } from './components/GasAccountLoginPopup';
@@ -15,7 +15,6 @@ import {
   useGasAccountHistory,
   useGasAccountInfoV2,
   useGasAccountEligibility,
-  useGasAccountSign,
 } from './hooks';
 
 import { GasAccountLogoutPopup } from './components/GasAccountLogoutPopup';
@@ -62,12 +61,7 @@ const GasAccountInner = () => {
 
   const { value: gasAccount, loading } = useGasAccountInfo();
   const { isLogin, login } = useGasAccountLogin({ value: gasAccount, loading });
-  const {
-    pendingHardwareAccount,
-    accountsWithGasAccountBalance,
-    refreshDiscovery,
-  } = useGasAccountDiscovery();
-  const { account: currentGasAccount } = useGasAccountSign();
+  const { pendingHardwareAccount, refreshDiscovery } = useGasAccountDiscovery();
 
   // The switch list renders the balances discovery fetched, so refresh them when
   // it is about to be shown rather than trusting the snapshot taken on mount —
@@ -122,20 +116,6 @@ const GasAccountInner = () => {
     hasPendingHardwareAccount: !!pendingHardwareAccount,
     hasEligibleGiftAddress: !!currentEligibleAddress?.isEligible,
   });
-  const canSwitchWallet = useMemo(
-    () =>
-      accountsWithGasAccountBalance.some(
-        (item) =>
-          !currentGasAccount?.address ||
-          !isSameAddress(item.address, currentGasAccount.address) ||
-          item.type !== currentGasAccount.type
-      ),
-    [
-      accountsWithGasAccountBalance,
-      currentGasAccount?.address,
-      currentGasAccount?.type,
-    ]
-  );
 
   // 监听 Gas Account 登录回调事件
   useEffect(() => {
@@ -290,7 +270,6 @@ const GasAccountInner = () => {
         rightSlot={
           <GasAccountHeader
             isLogin={isLogin}
-            canSwitchWallet={canSwitchWallet}
             onSwitchWallet={() => setLoginVisible(true)}
             onWithdraw={() => setWithdrawVisible(true)}
             onLogout={() => setLogoutVisible(true)}

@@ -11,16 +11,11 @@ import { __DEV__ } from '@/utils/env';
 
 export const GasAccountHeader: React.FC<{
   isLogin?: boolean;
-  canSwitchWallet?: boolean;
   onSwitchWallet?(): void;
   onWithdraw?(): void;
   onLogout?(): void;
-}> = ({ isLogin, canSwitchWallet, onSwitchWallet, onWithdraw, onLogout }) => {
+}> = ({ isLogin, onSwitchWallet, onWithdraw, onLogout }) => {
   const { t } = useTranslation();
-
-  if (!isLogin && !canSwitchWallet) {
-    return null;
-  }
 
   const menuItems: Array<{
     key: string;
@@ -40,15 +35,13 @@ export const GasAccountHeader: React.FC<{
     });
   }
 
-  if (canSwitchWallet) {
-    menuItems.push({
-      key: 'switch-wallet',
-      icon: <RcIconSwitchCC className="w-16 h-16 text-r-neutral-title-1" />,
-      label: t('page.gasAccount.switchAccount'),
-      labelClassName: 'text-r-neutral-title-1 text-13 font-medium',
-      onClick: onSwitchWallet,
-    });
-  }
+  menuItems.push({
+    key: 'switch-wallet',
+    icon: <RcIconSwitchCC className="w-16 h-16 text-r-neutral-title-1" />,
+    label: t('page.gasAccount.switchAccount'),
+    labelClassName: 'text-r-neutral-title-1 text-13 font-medium',
+    onClick: onSwitchWallet,
+  });
 
   if (isLogin && __DEV__) {
     menuItems.push({
