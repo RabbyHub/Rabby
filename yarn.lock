@@ -4864,15 +4864,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rabby-wallet/rabby-bridge@npm:0.0.21-alpha.0":
-  version: 0.0.21-alpha.0
-  resolution: "@rabby-wallet/rabby-bridge@npm:0.0.21-alpha.0"
+"@rabby-wallet/rabby-bridge@npm:0.0.21":
+  version: 0.0.21
+  resolution: "@rabby-wallet/rabby-bridge@npm:0.0.21"
   dependencies:
     "@ethersproject/hash": "npm:5.8.0"
     "@ethersproject/strings": "npm:5.8.0"
   peerDependencies:
     "@rabby-wallet/rabby-api": ">=0.9.58"
-  checksum: 10c0/d34188b122fdc37935b9760b0023df32b1b8a57b0efda44e74899ef3e1661839b872d7181ad65069b881a2d2948cc5a01690ee01c0c28b92b2cc409bdd5f1488
+  checksum: 10c0/0fae00768a5ef886c0a07ef7f41f6b65def9d16381778ffa4b2653b6aa4a769b7cf3b9fd9db80197673dcf67b31b4bdbf83812fcf6d729a8a4815af3490e85e1
   languageName: node
   linkType: hard
 
@@ -4897,9 +4897,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rabby-wallet/rabby-swap@npm:0.0.99-alpha.0":
-  version: 0.0.99-alpha.0
-  resolution: "@rabby-wallet/rabby-swap@npm:0.0.99-alpha.0"
+"@rabby-wallet/rabby-swap@npm:0.0.99":
+  version: 0.0.99
+  resolution: "@rabby-wallet/rabby-swap@npm:0.0.99"
   dependencies:
     "@ethersproject/abi": "npm:^5.7.0"
     "@uniswap/universal-router-sdk": "npm:5.14.0"
@@ -4908,7 +4908,7 @@ __metadata:
     web3-utils: "npm:1.8.1"
   peerDependencies:
     "@rabby-wallet/rabby-api": ">=0.6.28"
-  checksum: 10c0/13a1d3a7bf9b4002338b2da22371ada75f67c347134604928522d798d359cd3f6f070ff1c1b21cedf487e7805618832d7c3c34095d6f13a91d7daa28a479d35a
+  checksum: 10c0/eac38e8023b31c26d7b85660001dc6308f220d115dc04c145eb70602197950cab83ab3a72e81c110666d7cbe005178cd8258eea3c79420dcf2822afe9645473e
   languageName: node
   linkType: hard
 
@@ -18689,9 +18689,9 @@ __metadata:
     "@rabby-wallet/page-provider": "npm:0.4.11"
     "@rabby-wallet/rabby-action": "npm:0.1.18"
     "@rabby-wallet/rabby-api": "npm:0.9.71"
-    "@rabby-wallet/rabby-bridge": "npm:0.0.21-alpha.0"
+    "@rabby-wallet/rabby-bridge": "npm:0.0.21"
     "@rabby-wallet/rabby-security-engine": "npm:2.0.14"
-    "@rabby-wallet/rabby-swap": "npm:0.0.99-alpha.0"
+    "@rabby-wallet/rabby-swap": "npm:0.0.99"
     "@rabby-wallet/staking-sdk": "npm:0.1.0"
     "@rabby-wallet/warden-for-js": "npm:4.0.3"
     "@rc-component/resize-observer": "npm:1.1.2"
