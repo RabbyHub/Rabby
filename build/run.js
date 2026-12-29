@@ -75,7 +75,8 @@ const heap = heapFlag
   ? Number(heapFlag.slice('--heap='.length))
   : HEAP_MB[mode];
 
-clean(target.name);
+// dev-server.js empties it itself, once no other dev:hot is using it
+if (mode !== 'hot') clean(target.name);
 run([path.resolve(__dirname, '../scripts/make-theme.js')]);
 
 const env = { ...process.env, NODE_OPTIONS: `--max-old-space-size=${heap}` };

@@ -179,13 +179,11 @@ export const useBatchSignTxTask = ({ ga }: { ga?: Record<string, any> }) => {
           });
 
           retryTxReset();
-          if (
-            !(
-              isLedgerLockError(msg) ||
-              isLedgerConnectionRecoverableError(msg) ||
-              isOneKeyDisconnectError(e)
-            )
-          ) {
+          if (!(
+            isLedgerLockError(msg) ||
+            isLedgerConnectionRecoverableError(msg) ||
+            isOneKeyDisconnectError(e)
+          )) {
             try {
               await setRetryTxRecommendNonce({
                 from: tx.from,
