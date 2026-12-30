@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Popover } from 'antd';
 import type { PopoverProps } from 'antd';
 import { useQuery } from '@tanstack/react-query';
@@ -90,13 +90,13 @@ function SiteLogoStrip({ items }: { items: SiteBadgeItem[] }) {
             title={item.name}
             loading="lazy"
             decoding="async"
-            className="size-18 shrink-0 rounded-full bg-term-card-bg-small object-cover"
+            className="size-14 shrink-0 rounded-full bg-term-card-bg-small object-cover"
           />
         ) : (
           <span
             key={`${item.name}-${idx}`}
             title={item.name}
-            className="grid size-18 shrink-0 place-items-center rounded-full bg-term-card-bg-small text-term-tag-label font-bold text-term-text-body"
+            className="grid size-14 shrink-0 place-items-center rounded-full bg-term-card-bg-small text-term-tag-label font-bold text-term-text-body"
           >
             {item.name.slice(0, 1).toUpperCase()}
           </span>
@@ -141,11 +141,15 @@ function TokenSecurityInfo({
   identity,
   loading,
   hiddenBalance = false,
+  showExtended,
+  onToggleExtended,
 }: {
   token: TokenItemWithEntity;
   identity: ReturnType<typeof identityOf>;
   loading: boolean;
   hiddenBalance?: boolean;
+  showExtended: boolean;
+  onToggleExtended: () => void;
 }) {
   const { t } = useTranslation();
   const { native, safe, domain, entity, network } = identity;
@@ -177,25 +181,43 @@ function TokenSecurityInfo({
     : 'ERC-20';
   const balance = balanceOf(token);
 
+  const isShowingExtended = showExtended && hasTrustProofs;
+
   return (
-    <section className="max-h-[calc(100dvh-32px)] w-[308px] max-w-[calc(100vw-32px)] overflow-y-auto break-words p-16 font-term text-term-caption-2 text-term-text-foot">
-      {/* 二级上下文：紧凑 Token 头部 */}
-      <div className="mb-12 flex items-center gap-10">
-        {token.logo_url && (
-          <img
-            src={token.logo_url}
-            alt=""
-            className="size-32 shrink-0 rounded-full bg-term-card-bg-small object-cover"
-          />
-        )}
-        <div className="min-w-0">
-          <div className="truncate text-term-body-16 font-bold text-term-title-1">
-            {symbol}
-          </div>
-          <div className="mt-2 truncate text-term-caption-1 font-normal text-term-text-foot">
-            {token.name}
+    <section className="group/sec max-h-[calc(100dvh-32px)] w-[308px] max-w-[calc(100vw-32px)] overflow-y-auto break-words p-16 font-term text-term-caption-2 text-term-text-foot">
+      {/* 二级上下文：紧凑 Token 头部 + 右上角悬停切换视图按钮 */}
+      <div className="mb-12 flex items-start justify-between gap-10">
+        <div className="flex min-w-0 items-center gap-10">
+          {token.logo_url && (
+            <img
+              src={token.logo_url}
+              alt=""
+              className="size-32 shrink-0 rounded-full bg-term-card-bg-small object-cover"
+            />
+          )}
+          <div className="min-w-0">
+            <div className="truncate text-term-body-16 font-bold text-term-title-1">
+              {symbol}
+            </div>
+            <div className="mt-2 truncate text-term-caption-1 font-normal text-term-text-foot">
+              {token.name}
+            </div>
           </div>
         </div>
+        {hasTrustProofs ? (
+          <button
+            type="button"
+            onClick={onToggleExtended}
+            aria-pressed={isShowingExtended}
+            className={`shrink-0 cursor-pointer rounded-[6px] border-0 bg-transparent px-6 py-2 font-term text-term-caption-1 font-medium text-[#8697FF] outline-none transition-opacity hover:bg-term-card-bg-small hover:text-term-title-1 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-term-brand-default ${
+              isShowingExtended
+                ? 'opacity-100'
+                : 'opacity-0 group-hover/sec:opacity-100 group-focus-within/sec:opacity-100'
+            }`}
+          >
+            {isShowingExtended ? 'Basic info' : 'More info'}
+          </button>
+        ) : null}
       </div>
 
       {/* 一级主信息：安全判定结论与依据卡片 */}
@@ -247,9 +269,9 @@ function TokenSecurityInfo({
         </p>
       </div>
 
-      {/* 二级背书信息：发行方 / 支持交易所 / 收录方 / FDV（无数据项自动隐藏） */}
-      {hasTrustProofs ? (
-        <dl className="m-0 mt-12 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-12 gap-y-10 text-term-caption-1 [&>dd]:m-0 [&>dd]:min-w-0 [&>dd]:text-right [&>dt]:font-normal [&>dt]:text-term-text-foot">
+      {/* 默认展示原型基础字段；点击右上角悬停按钮后切换至 4 项背书字段（空值自动隐藏） */}
+      {isShowingExtended ? (
+        <dl className="m-0 mt-14 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-12 gap-y-10 border-t border-solid border-term-line pt-12 text-term-caption-1 [&>dd]:m-0 [&>dd]:min-w-0 [&>dd]:text-right [&>dt]:font-normal [&>dt]:text-term-text-foot">
           {domain ? (
             <>
               <dt>
@@ -307,38 +329,32 @@ function TokenSecurityInfo({
             </>
           ) : null}
         </dl>
-      ) : loading ? (
-        <div className="mt-12 flex flex-col gap-8">
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-3/4" />
-        </div>
-      ) : null}
-
-      {/* 三级辅助信息：基础链与合约元数据 */}
-      <dl className="m-0 mt-14 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-12 gap-y-10 border-t border-solid border-term-line pt-12 text-term-caption-1 [&>dd]:m-0 [&>dd]:text-right [&>dt]:font-normal [&>dt]:text-term-text-foot">
-        <dt>
-          {t('page.dashboard.assets.TestnetAssetListContainer.addTestnet')}
-        </dt>
-        <dd className="font-medium text-term-text-body">{network}</dd>
-        <dt>{t('page.terminal.trade.assetType')}</dt>
-        <dd className="font-medium text-term-text-body">{assetType}</dd>
-        <dt>{t('page.perpsPro.userInfo.assets.columnAvailable')}</dt>
-        <dd className="font-medium text-term-text-body tabular-nums">
-          {hiddenBalance
-            ? '••••'
-            : `${
-                balance.isFinite() ? formatSwapAmount(balance) : '—'
-              } ${symbol}`}
-        </dd>
-        {!native && (
-          <>
-            <dt>{t('page.signTx.contractAddress')}</dt>
-            <dd className="select-all break-all font-mono font-normal text-term-text-foot">
-              {token.id}
-            </dd>
-          </>
-        )}
-      </dl>
+      ) : (
+        <dl className="m-0 mt-14 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-12 gap-y-10 border-t border-solid border-term-line pt-12 text-term-caption-1 [&>dd]:m-0 [&>dd]:text-right [&>dt]:font-normal [&>dt]:text-term-text-foot">
+          <dt>
+            {t('page.dashboard.assets.TestnetAssetListContainer.addTestnet')}
+          </dt>
+          <dd className="font-medium text-term-text-body">{network}</dd>
+          <dt>{t('page.terminal.trade.assetType')}</dt>
+          <dd className="font-medium text-term-text-body">{assetType}</dd>
+          <dt>{t('page.perpsPro.userInfo.assets.columnAvailable')}</dt>
+          <dd className="font-medium text-term-text-body tabular-nums">
+            {hiddenBalance
+              ? '••••'
+              : `${
+                  balance.isFinite() ? formatSwapAmount(balance) : '—'
+                } ${symbol}`}
+          </dd>
+          {!native && (
+            <>
+              <dt>{t('page.signTx.contractAddress')}</dt>
+              <dd className="select-all break-all font-mono font-normal text-term-text-foot">
+                {token.id}
+              </dd>
+            </>
+          )}
+        </dl>
+      )}
     </section>
   );
 }
@@ -356,6 +372,13 @@ export function TokenSecurity({
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [showExtended, setShowExtended] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      setShowExtended(false);
+    }
+  }, [open, token.chain, token.id]);
   const initial = identityOf(token, token.identity, fallbackVerified);
   const query = useQuery({
     ...openapiQueryOptions('getTokenEntity', [token.id, token.chain], {
@@ -388,6 +411,8 @@ export function TokenSecurity({
           identity={identity}
           loading={query.isFetching && !query.data}
           hiddenBalance={hiddenBalance}
+          showExtended={showExtended}
+          onToggleExtended={() => setShowExtended((prev) => !prev)}
         />
       }
     >
