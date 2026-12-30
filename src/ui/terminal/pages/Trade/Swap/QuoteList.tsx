@@ -107,11 +107,14 @@ export function QuoteList({
               </span>
               <span className="flex w-full flex-wrap items-center justify-between gap-4 text-term-caption-2 text-term-text-body">
                 <span>
-                  {netUsd
-                    ? t('page.terminal.trade.net', {
-                        usd: formatUsdValue(netUsd.toFixed()),
-                      })
-                    : '—'}
+                  {netUsd ? (
+                    <>
+                      ≈ {formatUsdValue(netUsd.toFixed())}{' '}
+                      {t('page.terminal.trade.net')}
+                    </>
+                  ) : (
+                    '—'
+                  )}
                 </span>
                 <span className="flex items-center gap-4">
                   <GasIcon className="size-14" />

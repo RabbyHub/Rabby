@@ -22,11 +22,17 @@ function BalanceSlider({
   onChange: (percent: number) => void;
 }) {
   return (
-    <div className="flex min-w-[120px] flex-1 items-center gap-8">
+    <div className="mx-8 mt-24">
       <div
-        className="relative mx-4 flex h-16 min-w-0 flex-1 items-center"
+        className="relative flex h-16 items-center"
         style={{ '--percent': `${percent}%` } as React.CSSProperties}
       >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-full left-(--percent) mb-4 -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-term-card-bg-small px-4 text-term-tag-label font-medium tabular-nums text-term-text-body"
+        >
+          {percent}%
+        </span>
         <div className="absolute inset-x-0 h-[3px] rounded-full bg-term-brand-2">
           <div className="h-full w-(--percent) rounded-full bg-term-brand-default" />
         </div>
@@ -52,9 +58,6 @@ function BalanceSlider({
           onChange={(e) => onChange(e.target.valueAsNumber)}
         />
       </div>
-      <span className="min-w-[39px] text-right text-term-caption-2 font-medium tabular-nums text-term-text-sec">
-        {percent}%
-      </span>
     </div>
   );
 }
@@ -108,38 +111,35 @@ export function AmountCard({
     >
       <div className="flex items-center justify-between text-term-body-16 font-bold text-term-text-foot">
         {label}
-        <span className="flex items-center gap-8 text-term-caption-2 font-normal">
-          {onChange && usd}
-          {onChange && value && (
-            <button
-              type="button"
-              aria-label={t('global.Clear')}
-              onClick={() => onChange('')}
-              className="hover:text-term-title-1"
-            >
-              <RcIconCloseCC className="h-16 w-16" />
-            </button>
-          )}
-        </span>
+        {onChange && value && (
+          <button
+            type="button"
+            aria-label={t('global.Clear')}
+            onClick={() => onChange('')}
+            className="hover:text-term-title-1"
+          >
+            <RcIconCloseCC className="h-16 w-16" />
+          </button>
+        )}
       </div>
       <div className="mt-12 flex items-center gap-8">
         <button
           type="button"
           aria-haspopup="dialog"
           onClick={onPick}
-          className="flex h-[50px] max-w-[50%] shrink-0 items-center gap-6 rounded-[28px] border border-solid border-term-line-card-sm bg-term-card-bg-input px-10 text-term-title-22 font-bold text-term-title-1 hover:border-term-brand-4"
+          className="flex h-40 max-w-[50%] shrink-0 items-center gap-6 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input px-10 text-term-subtitle-18 font-medium text-term-title-1 hover:border-term-brand-4"
         >
           {token?.logo_url && (
             <img
               src={token.logo_url}
               alt=""
-              className="mr-6 size-32 shrink-0 rounded-full"
+              className="size-24 shrink-0 rounded-full"
             />
           )}
           <span className="truncate">
             {getTokenSymbol(token) || t('page.swap.select-token')}
           </span>
-          <ArrowDown className="size-24 shrink-0 text-term-text-foot" />
+          <ArrowDown className="size-16 shrink-0 text-term-text-foot" />
         </button>
         {token && <TokenSecurity token={token} />}
         {onChange ? (
@@ -153,14 +153,14 @@ export function AmountCard({
             inputMode="decimal"
             autoComplete="off"
             title={usd}
-            className="min-w-0 flex-1 rounded-none bg-transparent text-right text-term-data-28 font-bold text-term-title-1 outline-none placeholder:text-term-title-1"
+            className="min-w-0 flex-1 rounded-none bg-transparent text-right text-term-data-36 font-medium leading-40 text-term-title-1 outline-none placeholder:text-term-title-1"
           />
         ) : (
           <output
             aria-label={label}
             title={value}
             aria-busy={loading}
-            className={`min-w-0 flex-1 truncate text-right text-term-data-28 font-bold ${
+            className={`min-w-0 flex-1 truncate text-right text-term-data-36 font-medium leading-40 ${
               value ? 'text-term-title-1' : 'text-term-text-sec'
             }`}
           >
@@ -174,7 +174,7 @@ export function AmountCard({
           </output>
         )}
       </div>
-      <div className="mt-12 flex flex-wrap items-center justify-between gap-x-20 gap-y-8">
+      <div className="mt-12 flex flex-wrap items-center gap-x-12 gap-y-8">
         <span
           className="min-w-0 truncate text-term-text-foot"
           title={balance?.toFixed()}
@@ -184,9 +184,19 @@ export function AmountCard({
             {balance?.isFinite() ? formatSwapAmount(balance) : '—'}
           </span>
         </span>
-        {!onChange && usd && (
-          <span className="text-term-text-foot">
-            {usd}{' '}
+        {onChange && (
+          <button
+            type="button"
+            disabled={!spendable || canMax === false}
+            onClick={() => onPercent?.(100)}
+            className="font-medium lowercase text-term-brand-default first-letter:uppercase enabled:hover:underline disabled:opacity-50"
+          >
+            {t('page.swap.max')}
+          </button>
+        )}
+        {usd && (
+          <span className="ml-auto text-term-text-foot">
+            {usd.startsWith('<') ? usd : `~${usd}`}{' '}
             {diff && (
               <span
                 className={
@@ -200,25 +210,15 @@ export function AmountCard({
             )}
           </span>
         )}
-        {onChange && (
-          <div className="flex min-w-0 max-w-full flex-[1_1_220px] items-center gap-20 max-[500px]:basis-full min-[501px]:max-w-[393px]">
-            <BalanceSlider
-              label={label}
-              percent={percent}
-              disabled={!spendable}
-              onChange={(pct) => onPercent?.(Math.min(pct, maxPercent))}
-            />
-            <button
-              type="button"
-              disabled={!spendable || canMax === false}
-              onClick={() => onPercent?.(100)}
-              className="font-medium lowercase text-term-brand-default first-letter:uppercase enabled:hover:underline disabled:opacity-50"
-            >
-              {t('page.swap.max')}
-            </button>
-          </div>
-        )}
       </div>
+      {onChange && (
+        <BalanceSlider
+          label={label}
+          percent={percent}
+          disabled={!spendable}
+          onChange={(pct) => onPercent?.(Math.min(pct, maxPercent))}
+        />
+      )}
     </section>
   );
 }

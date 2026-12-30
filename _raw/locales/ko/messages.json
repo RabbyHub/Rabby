@@ -4945,7 +4945,7 @@
         "lookupTable": "참조표",
         "autoSlippage": "자동으로 설정된 슬리피지:",
         "bestHint": "가스비를 제외한 예상 순수령액이 가장 높은 경로가 최적으로 표시됩니다.",
-        "net": "가스비 차감 후 약 {{usd}}",
+        "net": "가스비 차감 후",
         "identity": "토큰 신원",
         "assetType": "자산 유형",
         "native": "네이티브 토큰",

@@ -5030,7 +5030,7 @@
         "lookupTable": "Lookup table",
         "autoSlippage": "Slippage set automatically to",
         "bestHint": "The route with the highest estimated net output after gas fees is marked Best.",
-        "net": "≈ {{usd}} after gas fees",
+        "net": "after gas fees",
         "identity": "Token identity",
         "assetType": "Asset type",
         "native": "Native token",

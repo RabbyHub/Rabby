@@ -223,7 +223,6 @@ function SwapPage({
             <Slippage
               value={quotes.tolerance}
               auto={auto}
-              hasAmount={!!form.amount}
               error={quotes.slippageError}
               warning={warning}
               suggested={quotes.recommended}

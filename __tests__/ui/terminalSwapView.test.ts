@@ -41,7 +41,7 @@ const mockSourceQuery = jest.fn();
 const mockQuoteRequest = jest.fn();
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string, opts?: { usd: string }) => opts?.usd || key,
+    t: (key: string) => key,
   }),
 }));
 jest.mock('@/constant', () => ({
@@ -184,10 +184,34 @@ it('limits the network dialog to supported swap chains', async () => {
   expect(el.textContent).toContain('networks: ETH');
 });
 
+it('shows the estimated USD below each amount alongside the balance', async () => {
+  await render();
+  const [pay, receive] = Array.from(
+    el.querySelectorAll('span[title]')
+  ).filter((span) => span.textContent?.includes('global.Balance'));
+  expect(pay.parentElement?.textContent).toContain('~$10');
+  expect(receive.parentElement?.textContent).toContain('~$10 (0.00%)');
+});
+
 it('rounds the percentage and does not present an inferred minimum as guaranteed', async () => {
   await render();
   expect(el.textContent).toContain('33.3%');
   expect(el.textContent).not.toContain('page.swap.minimum-received');
+});
+
+it('shows the effective slippage as Auto updates without selecting a matching preset', async () => {
+  await render();
+  const input = el.querySelector<HTMLInputElement>('#swap-slippage')!;
+  expect(input.value).toBe('0.5');
+  mockQuotes.tolerance = '0.1';
+  await render();
+  expect(input.value).toBe('0.1');
+  const pressed = Array.from(
+    el.querySelectorAll('button[aria-pressed="true"]'),
+    (button) => button.textContent
+  );
+  expect(pressed).toContain('page.swap.Auto');
+  expect(pressed).not.toContain('0.1');
 });
 
 it('returns to quotes on slippage edits and does not label a fallback as recommended', async () => {
@@ -238,7 +262,7 @@ it('shows wrap even with all exchanges off and omits Best without a gas estimate
 
 it('retains only disabled display rows during refresh of the same quote', async () => {
   await render();
-  expect(el.textContent).toContain('$9.75');
+  expect(el.textContent).toContain('≈ $9.75 page.terminal.trade.net');
   expect(el.textContent).toContain('page.swap.best');
   mockQuotes.loading = true;
   mockQuotes.stale = true;

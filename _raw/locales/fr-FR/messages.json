@@ -5298,7 +5298,7 @@
         "lookupTable": "Tableau de référence",
         "autoSlippage": "Glissement automatiquement réglé à",
         "bestHint": "L’itinéraire au montant net estimé le plus élevé après déduction des frais de gas est indiqué comme le meilleur.",
-        "net": "≈ {{usd}} après frais de gas",
+        "net": "après frais de gas",
         "identity": "Identité du jeton",
         "assetType": "Type d’actif",
         "native": "Jeton natif",

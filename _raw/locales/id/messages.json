@@ -4945,7 +4945,7 @@
         "lookupTable": "Tabel referensi",
         "autoSlippage": "Slippage otomatis diatur ke",
         "bestHint": "Rute dengan estimasi hasil bersih tertinggi setelah biaya gas ditandai sebagai yang terbaik.",
-        "net": "≈ {{usd}} setelah biaya gas",
+        "net": "setelah biaya gas",
         "identity": "Identitas token",
         "assetType": "Jenis aset",
         "native": "Token asli",

@@ -5048,7 +5048,7 @@
         "lookupTable": "查看对照表",
         "autoSlippage": "滑点已自动设置为",
         "bestHint": "扣除 Gas 费后，预计净到账价值最高的路线会标记为最佳。",
-        "net": "扣除 Gas 费后约 {{usd}}",
+        "net": "扣除 Gas 费后",
         "identity": "代币身份",
         "assetType": "资产类型",
         "native": "原生代币",

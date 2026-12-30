@@ -4951,7 +4951,7 @@
         "lookupTable": "Referans tablosu",
         "autoSlippage": "Otomatik ayarlanan kayma:",
         "bestHint": "Gas ücretlerinden sonra tahmini net getirisi en yüksek rota en iyi olarak işaretlenir.",
-        "net": "Gas ücretlerinden sonra ≈ {{usd}}",
+        "net": "Gas ücretlerinden sonra",
         "identity": "Token kimliği",
         "assetType": "Varlık türü",
         "native": "Yerel token",

@@ -4945,7 +4945,7 @@
         "lookupTable": "Bảng tra cứu",
         "autoSlippage": "Độ trượt giá tự động đặt ở mức",
         "bestHint": "Lộ trình có giá trị nhận về ước tính cao nhất sau khi trừ phí gas được đánh dấu là tốt nhất.",
-        "net": "≈ {{usd}} sau phí gas",
+        "net": "sau phí gas",
         "identity": "Danh tính token",
         "assetType": "Loại tài sản",
         "native": "Token gốc",

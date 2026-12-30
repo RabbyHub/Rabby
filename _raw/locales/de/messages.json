@@ -4948,7 +4948,7 @@
         "lookupTable": "Referenztabelle",
         "autoSlippage": "Automatisch eingestellte Slippage:",
         "bestHint": "Die Route mit dem höchsten geschätzten Nettobetrag nach Gasgebühren wird als beste markiert.",
-        "net": "≈ {{usd}} nach Gasgebühren",
+        "net": "nach Gasgebühren",
         "identity": "Token-Identität",
         "assetType": "Asset-Typ",
         "native": "Nativer Token",

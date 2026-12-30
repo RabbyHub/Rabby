@@ -5041,7 +5041,7 @@
         "lookupTable": "查看對照表",
         "autoSlippage": "滑點已自動設定為",
         "bestHint": "扣除 Gas 費後，預計淨收款價值最高的路線會標示為最佳。",
-        "net": "扣除 Gas 費後約 {{usd}}",
+        "net": "扣除 Gas 費後",
         "identity": "代幣身分",
         "assetType": "資產類型",
         "native": "原生代幣",

@@ -4948,7 +4948,7 @@
         "lookupTable": "Tabla de referencia",
         "autoSlippage": "Deslizamiento ajustado automáticamente al",
         "bestHint": "La ruta con el mayor importe neto estimado tras descontar el gas se marca como la mejor.",
-        "net": "≈ {{usd}} tras descontar el gas",
+        "net": "tras descontar el gas",
         "identity": "Identidad del token",
         "assetType": "Tipo de activo",
         "native": "Token nativo",

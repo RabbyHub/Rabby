@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RcIconChevronRightCC } from 'ui/assets/terminal';
 import { cn } from '@/ui/utils/cn';
 
 export function Slippage({
   value,
   auto,
-  hasAmount,
   error,
   warning,
   suggested,
@@ -16,7 +14,6 @@ export function Slippage({
 }: {
   value: string;
   auto: boolean;
-  hasAmount: boolean;
   error?: 'range' | 'invalid' | 'unavailable';
   warning?: 'low' | 'high';
   suggested?: string;
@@ -40,7 +37,7 @@ export function Slippage({
           warning ? 'gap-x-8' : 'gap-x-20'
         )}
       >
-        <div className="relative min-w-0 flex-1 basis-[120px]">
+        <div className="min-w-0 flex-1 basis-[120px]">
           <input
             id="swap-slippage"
             aria-label={label}
@@ -48,29 +45,20 @@ export function Slippage({
             aria-describedby="swap-slippage-hint"
             aria-invalid={!!error}
             className={cn(
-              'h-[52px] w-full rounded-term-element border border-solid bg-term-card-bg-input pl-16 text-term-body-16 font-medium text-term-title-1 outline-none placeholder:text-term-title-1',
-              hasAmount && !warning ? 'pr-40' : 'pr-16',
+              'h-32 w-full rounded-term-element border border-solid bg-term-card-bg-input px-16 text-term-body-16 font-medium text-term-title-1 outline-none',
               warning || error
                 ? 'border-term-orange-default'
                 : 'border-term-line-card-sm'
             )}
-            placeholder={
-              auto
-                ? t('page.swap.Auto')
-                : t('page.sendToken.GasSelector.level.custom')
-            }
-            value={auto ? '' : value}
+            value={value}
+            onFocus={(e) => {
+              if (auto) e.currentTarget.select();
+            }}
             onChange={(e) => {
               if (/^\d{0,3}\.?\d{0,4}$/.test(e.target.value))
                 onChange(e.target.value);
             }}
           />
-          {hasAmount && !warning && (
-            <RcIconChevronRightCC
-              aria-hidden="true"
-              className="pointer-events-none absolute right-16 top-1/2 size-20 -translate-y-1/2 rotate-90 text-term-text-foot"
-            />
-          )}
         </div>
         {warning && (
           <span
