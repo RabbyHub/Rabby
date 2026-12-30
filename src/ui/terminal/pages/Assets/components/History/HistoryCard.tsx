@@ -126,7 +126,7 @@ export const HistoryCard = memo(
         className={cn(
           'flex min-h-0 min-w-0 flex-col p-16',
           embedded
-            ? 'border-0 border-l border-solid border-term-line bg-transparent'
+            ? 'border-0 bg-transparent'
             : 'rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large',
           className
         )}

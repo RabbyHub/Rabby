@@ -147,7 +147,7 @@ export const TokenDetailPane = memo(
     return (
       <section className="@container/detail flex min-h-0 min-w-0 flex-col p-20">
         {/* Token summary header */}
-        <header className="grid shrink-0 grid-cols-[42px_minmax(0,1fr)_auto] items-center gap-12 border-b border-solid border-term-line pb-14">
+        <header className="grid shrink-0 grid-cols-[42px_minmax(0,1fr)_auto] items-center gap-12">
           {token.logo_url ? (
             <img
               src={token.logo_url}
@@ -241,7 +241,7 @@ export const TokenDetailPane = memo(
 
         {/* 对齐原型：一体式 5-Tab 交易操作卡片（宽屏默认左图标+右文案，<=410px 折成上下布局） */}
         {visibleTabs.length > 0 && activeTab ? (
-          <div className="@container/workspace mt-14 flex min-h-0 flex-1 flex-col overflow-hidden rounded-term-card border border-solid border-term-brand-default/20 bg-term-brand-default/[0.04]">
+          <div className="@container/workspace mt-16 flex min-h-0 flex-1 flex-col overflow-hidden rounded-term-card border border-solid border-term-brand-default/20 bg-term-brand-default/[0.04]">
             <div
               role="tablist"
               aria-label="Token actions"
