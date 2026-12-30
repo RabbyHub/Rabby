@@ -33,15 +33,19 @@ const formatShortTime = (timestampSec: number) => {
   });
 };
 
-const buildColumnPath = (
-  svgHeight: number,
+/** 拼出单列从底到顶的背景点阵路径，可选跳过曲线所在的 peakRow 避免叠色 */
+const buildFullColumnPath = (
+  gridBottomY: number,
   x: number,
-  bottomRow: number,
-  topRow: number
+  maxRows: number,
+  skipRow?: number
 ) => {
   let d = '';
-  for (let row = bottomRow; row < topRow; row += 1) {
-    const y = svgHeight - DOT_SIZE - row * DOT_STEP;
+  for (let row = 0; row < maxRows; row += 1) {
+    if (row === skipRow) {
+      continue;
+    }
+    const y = gridBottomY - DOT_SIZE - row * DOT_STEP;
     d += `M${x} ${y}h${DOT_SIZE}v${DOT_SIZE}h-${DOT_SIZE}Z`;
   }
   return d;
@@ -96,21 +100,41 @@ export const BalanceDotChart = ({
   const svgHeight = size.height;
   const maxColumns = Math.max(24, Math.floor((svgWidth + 2) / DOT_STEP));
   const maxRows = Math.max(8, Math.floor((svgHeight + 2) / DOT_STEP));
+  const gridContentHeight = maxRows * DOT_STEP - (DOT_STEP - DOT_SIZE);
+  const verticalPad = Math.max(
+    0,
+    Math.floor((svgHeight - gridContentHeight) / 2)
+  );
+  const gridBottomY = svgHeight - verticalPad;
 
-  const { columns, bodyPath } = useMemo<{
+  const { columns, gridPath } = useMemo<{
     columns: DotColumn[];
-    bodyPath: string;
+    gridPath: string;
   }>(() => {
     const raw = chartData.list;
     if (!raw || raw.length < 2) {
-      return { columns: [], bodyPath: '' };
+      return { columns: [], gridPath: '' };
     }
 
-    // Resample evenly onto the dot-matrix grid so columns stay uniformly spaced.
-    const count = Math.min(maxColumns, Math.max(24, raw.length));
-    const sampled = Array.from({ length: count }, (_, idx) => {
-      const rawIdx = Math.round((idx / (count - 1)) * (raw.length - 1));
-      return raw[rawIdx];
+    // 连续重采样到整片点阵的每一列，确保横向点阵无空列断点
+    const lastRawIdx = raw.length - 1;
+    const sampled = Array.from({ length: maxColumns }, (_, colIdx) => {
+      const exactPos =
+        maxColumns > 1 ? (colIdx / (maxColumns - 1)) * lastRawIdx : 0;
+      const leftIdx = Math.floor(exactPos);
+      const rightIdx = Math.min(lastRawIdx, Math.ceil(exactPos));
+      const frac = exactPos - leftIdx;
+      const leftPt = raw[leftIdx];
+      const rightPt = raw[rightIdx];
+      const value = leftPt.value + (rightPt.value - leftPt.value) * frac;
+      const timestamp = Math.round(
+        leftPt.timestamp + (rightPt.timestamp - leftPt.timestamp) * frac
+      );
+      const segDiff = rightPt.value - leftPt.value;
+      const prevDiff =
+        leftIdx > 0 ? leftPt.value - raw[leftIdx - 1].value : segDiff;
+      const effectiveDiff = Math.abs(segDiff) >= 1e-6 ? segDiff : prevDiff;
+      return { value, timestamp, effectiveDiff };
     });
 
     const values = sampled.map((p) => p.value);
@@ -118,8 +142,7 @@ export const BalanceDotChart = ({
     const rawMax = Math.max(...values);
     const rawSpan = rawMax - rawMin;
     const mid = (rawMin + rawMax) / 2;
-    // Enforce a minimum 10% relative Y-axis span so tiny fluctuations (e.g. +1%)
-    // don't stretch across the full chart height, while larger swings scale cleanly.
+    // 最小 10% 相对振幅保底并上下居中，避免微小波动拉满整张图
     const minSpanFloor = Math.abs(mid) * MIN_Y_SPAN_RATIO;
     const effectiveSpan = Math.max(
       rawSpan * Y_RANGE_PADDING_MULTIPLIER,
@@ -127,30 +150,33 @@ export const BalanceDotChart = ({
     );
     const domainMin = mid - effectiveSpan / 2;
 
+    // 上下各留 1 行背景网格，确保曲线顶部上方与底部下方始终可见完整点阵
+    const minPeakRow = 1;
+    const maxPeakRow = Math.max(minPeakRow, maxRows - 2);
+    const peakSpanRows = Math.max(0, maxPeakRow - minPeakRow);
+
     const cols: DotColumn[] = [];
-    let mergedBodyPath = '';
+    let mergedGridPath = '';
 
     for (let idx = 0; idx < sampled.length; idx += 1) {
       const pt = sampled[idx];
-      const prev = idx > 0 ? sampled[idx - 1].value : pt.value;
-      const diff = pt.value - prev;
       const direction: DotColumn['direction'] =
-        Math.abs(diff) < 1e-6 ? 'flat' : diff > 0 ? 'up' : 'down';
+        Math.abs(pt.effectiveDiff) < 1e-6
+          ? 'flat'
+          : pt.effectiveDiff > 0
+          ? 'up'
+          : 'down';
       const rawRatioY =
         effectiveSpan > 1e-6 ? (pt.value - domainMin) / effectiveSpan : 0.5;
       const clampedY = Math.max(0, Math.min(1, rawRatioY));
-      // Reserve rows 1..(maxRows - 1) so every column has a visible base underneath its peak.
       const peakRow = Math.max(
-        1,
-        Math.min(maxRows - 1, Math.round(1 + clampedY * (maxRows - 2)))
+        minPeakRow,
+        Math.min(maxPeakRow, Math.round(minPeakRow + clampedY * peakSpanRows))
       );
-      const colSlot = Math.round(
-        (idx / Math.max(1, sampled.length - 1)) * (maxColumns - 1)
-      );
-      const x = colSlot * DOT_STEP;
-      const peakY = svgHeight - DOT_SIZE - peakRow * DOT_STEP;
+      const x = idx * DOT_STEP;
+      const peakY = gridBottomY - DOT_SIZE - peakRow * DOT_STEP;
 
-      mergedBodyPath += buildColumnPath(svgHeight, x, 0, peakRow);
+      mergedGridPath += buildFullColumnPath(gridBottomY, x, maxRows, peakRow);
       cols.push({
         x,
         peakY,
@@ -161,16 +187,17 @@ export const BalanceDotChart = ({
       });
     }
 
-    return { columns: cols, bodyPath: mergedBodyPath };
-  }, [chartData.list, maxColumns, maxRows, svgHeight]);
+    return { columns: cols, gridPath: mergedGridPath };
+  }, [chartData.list, maxColumns, maxRows, gridBottomY]);
 
-  const placeholderPath = useMemo(() => {
+  /** 无数据或隐藏余额时也铺满整片背景点阵，保持页面视觉框架稳定 */
+  const fullPlaceholderPath = useMemo(() => {
     let d = '';
     for (let col = 0; col < maxColumns; col += 1) {
-      d += buildColumnPath(svgHeight, col * DOT_STEP, 0, 2);
+      d += buildFullColumnPath(gridBottomY, col * DOT_STEP, maxRows);
     }
     return d;
-  }, [maxColumns, svgHeight]);
+  }, [maxColumns, maxRows, gridBottomY]);
 
   const hoveredSample =
     hoveredIndex !== null && columns[hoveredIndex]
@@ -213,7 +240,7 @@ export const BalanceDotChart = ({
       >
         {!hiddenBalance && columns.length ? (
           <>
-            <path d={bodyPath} fill="var(--term-text-info)" opacity="0.52" />
+            <path d={gridPath} fill="var(--term-text-info)" opacity="0.52" />
             {columns.map((col, idx) => {
               const fill =
                 col.direction === 'up'
@@ -238,9 +265,9 @@ export const BalanceDotChart = ({
           </>
         ) : (
           <path
-            d={placeholderPath}
+            d={fullPlaceholderPath}
             fill="var(--term-text-info)"
-            opacity="0.32"
+            opacity="0.38"
           />
         )}
 

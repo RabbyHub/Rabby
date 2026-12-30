@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Popover } from 'antd';
+import type { PopoverProps } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import type {
   TokenEntityDetail,
@@ -8,9 +9,24 @@ import type {
 import { useTranslation } from 'react-i18next';
 import { findChainByServerID } from '@/utils/chain';
 import { openapiQueryOptions } from '@/ui/query/openapiQuery';
+import { openInTab } from '@/ui/utils';
 import { getTokenSymbol } from '@/ui/utils/token';
 import { balanceOf, formatSwapAmount } from './quotes';
 import { Skeleton } from './Skeleton';
+
+const MAX_VISIBLE_LOGOS = 5;
+const SAFE_DOMAIN_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
+
+const formatCompactUsd = (value: number): string => {
+  if (!Number.isFinite(value) || value <= 0) {
+    return '';
+  }
+  if (value >= 1e12) return `$${(value / 1e12).toFixed(2)}T`;
+  if (value >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
+  if (value >= 1e6) return `$${(value / 1e6).toFixed(2)}M`;
+  if (value >= 1e3) return `$${(value / 1e3).toFixed(2)}K`;
+  return `$${value.toFixed(2)}`;
+};
 
 function IdentityIcon({ safe }: { safe: boolean }) {
   return (
@@ -37,6 +53,64 @@ function IdentityIcon({ safe }: { safe: boolean }) {
   );
 }
 
+function ExternalLinkIcon() {
+  return (
+    <svg
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-12 shrink-0"
+      aria-hidden="true"
+    >
+      <path d="M7.5 2H10v2.5M10 2 5.5 6.5M9 7v2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h2" />
+    </svg>
+  );
+}
+
+type SiteBadgeItem = {
+  name: string;
+  logo_url?: string;
+};
+
+/** 交易所 / 收录平台图标行（最多展示 5 个图标，超出显示 +N） */
+function SiteLogoStrip({ items }: { items: SiteBadgeItem[] }) {
+  const visible = items.slice(0, MAX_VISIBLE_LOGOS);
+  const rest = items.length - visible.length;
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-4">
+      {visible.map((item, idx) =>
+        item.logo_url ? (
+          <img
+            key={`${item.name}-${idx}`}
+            src={item.logo_url}
+            alt={item.name}
+            title={item.name}
+            loading="lazy"
+            decoding="async"
+            className="size-18 shrink-0 rounded-full bg-term-card-bg-small object-cover"
+          />
+        ) : (
+          <span
+            key={`${item.name}-${idx}`}
+            title={item.name}
+            className="grid size-18 shrink-0 place-items-center rounded-full bg-term-card-bg-small text-term-tag-label font-bold text-term-text-body"
+          >
+            {item.name.slice(0, 1).toUpperCase()}
+          </span>
+        )
+      )}
+      {rest > 0 ? (
+        <span className="ml-2 text-term-caption-1 font-medium text-term-text-foot tabular-nums">
+          +{rest}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 function identityOf(
   token: TokenItemWithEntity,
   data?: TokenEntityDetail,
@@ -50,7 +124,10 @@ function identityOf(
     data.token_id?.toLowerCase() === token.id.toLowerCase()
       ? data
       : undefined;
-  const domain = entity?.is_domain_verified === true && entity.domain_id;
+  const domain =
+    entity?.is_domain_verified === true && entity.domain_id?.trim()
+      ? entity.domain_id.trim()
+      : '';
   const safe =
     !token.is_scam &&
     !token.is_suspicious &&
@@ -73,77 +150,180 @@ function TokenSecurityInfo({
   const { t } = useTranslation();
   const { native, safe, domain, entity, network } = identity;
   const symbol = getTokenSymbol(token);
-  const listed = entity?.listed_sites?.[0]?.name;
+  const isBridgeIssuer = Boolean(entity?.bridge_ids?.length);
+  const cexList = (entity?.cex_list ?? []).filter((item) =>
+    Boolean(item?.name || item?.logo_url)
+  );
+  const listedSites = (entity?.listed_sites ?? []).filter((item) =>
+    Boolean(item?.name || item?.logo_url)
+  );
+  const rawFdv = Number(entity?.fdv ?? token.fdv ?? 0);
+  const fdvText = formatCompactUsd(rawFdv);
+  const listed = listedSites[0]?.name;
+
+  const hasTrustProofs = Boolean(
+    domain || cexList.length > 0 || listedSites.length > 0 || fdvText
+  );
+  const canOpenDomain = Boolean(domain && SAFE_DOMAIN_RE.test(domain));
+
   const assetType = native
     ? t('page.terminal.trade.native')
     : safe && domain
     ? t(
-        entity?.bridge_ids?.length
+        isBridgeIssuer
           ? 'page.dashboard.tokenDetail.BridgeIssue'
           : 'page.terminal.trade.issued'
       )
     : 'ERC-20';
   const balance = balanceOf(token);
+
   return (
-    <section className="max-h-[calc(100dvh-32px)] w-[294px] max-w-[calc(100vw-32px)] overflow-y-auto break-words p-16 font-term text-term-caption-2 text-term-text-body">
-      <div className="mb-16 flex items-center gap-12">
+    <section className="max-h-[calc(100dvh-32px)] w-[308px] max-w-[calc(100vw-32px)] overflow-y-auto break-words p-16 font-term text-term-caption-2 text-term-text-foot">
+      {/* 二级上下文：紧凑 Token 头部 */}
+      <div className="mb-12 flex items-center gap-10">
         {token.logo_url && (
           <img
             src={token.logo_url}
             alt=""
-            className="size-[42px] shrink-0 rounded-full"
+            className="size-32 shrink-0 rounded-full bg-term-card-bg-small object-cover"
           />
         )}
         <div className="min-w-0">
-          <div className="truncate text-term-title-20 font-bold text-term-title-1">
+          <div className="truncate text-term-body-16 font-bold text-term-title-1">
             {symbol}
           </div>
-          <div className="mt-4 truncate">{token.name}</div>
+          <div className="mt-2 truncate text-term-caption-1 font-normal text-term-text-foot">
+            {token.name}
+          </div>
         </div>
       </div>
-      <div className="grid grid-cols-2 items-center gap-6 text-term-caption-1">
-        {t('page.terminal.trade.identity')}
-        <span
-          className={`flex items-center gap-4 font-medium ${
-            safe ? 'text-term-green-default' : 'text-term-orange-default'
-          }`}
+
+      {/* 一级主信息：安全判定结论与依据卡片 */}
+      <div
+        className={`rounded-term-element border border-solid px-12 py-10 ${
+          safe
+            ? 'border-term-green-disable/50 bg-term-green-bg-1'
+            : 'border-term-orange-disable/50 bg-term-orange-bg-1'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-8">
+          <span
+            className={`inline-flex items-center gap-6 text-term-body-14 font-bold ${
+              safe ? 'text-term-green-default' : 'text-term-orange-default'
+            }`}
+          >
+            <IdentityIcon safe={safe} />
+            {t(
+              safe
+                ? 'page.perps.riskLevel.safe.title'
+                : 'page.terminal.trade.caution'
+            )}
+          </span>
+          <span className="shrink-0 text-term-caption-1 font-normal text-term-text-foot">
+            {t('page.terminal.trade.identity')}
+          </span>
+        </div>
+        <p
+          className="m-0 mt-6 text-term-caption-2 leading-[18px] font-normal text-term-title-1"
+          aria-busy={loading && !native}
         >
-          <IdentityIcon safe={safe} />
-          {t(
-            safe
-              ? 'page.perps.riskLevel.safe.title'
-              : 'page.terminal.trade.caution'
-          )}
-        </span>
-      </div>
-      <p className="mt-6 mb-18 text-term-title-1" aria-busy={loading}>
-        {loading ? (
-          <Skeleton className="h-16 w-full" />
-        ) : safe ? (
-          native ? (
-            t('page.dashboard.tokenDetail.OriginIssue')
-          ) : domain ? (
-            t('page.terminal.trade.matched', { domain, network })
+          {loading && !native ? (
+            <Skeleton className="h-16 w-full" />
+          ) : safe ? (
+            native ? (
+              t('page.dashboard.tokenDetail.OriginIssue')
+            ) : domain ? (
+              t('page.terminal.trade.matched', { domain, network })
+            ) : (
+              t('page.perps.riskLevel.safe.title')
+            )
           ) : (
-            t('page.perps.riskLevel.safe.title')
-          )
-        ) : (
-          <>
-            {listed &&
-              `${t('page.dashboard.tokenDetail.ListedBy')}: ${listed}. `}
-            {t('page.terminal.trade.unverified')}
-          </>
-        )}
-      </p>
-      <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-12 gap-y-14 border-t border-solid border-term-line pt-14 [&>dd]:m-0 [&>dd]:text-right [&>dd]:text-term-title-1">
+            <>
+              {listed &&
+                `${t('page.dashboard.tokenDetail.ListedBy')}: ${listed}. `}
+              {t('page.terminal.trade.unverified')}
+            </>
+          )}
+        </p>
+      </div>
+
+      {/* 二级背书信息：发行方 / 支持交易所 / 收录方 / FDV（无数据项自动隐藏） */}
+      {hasTrustProofs ? (
+        <dl className="m-0 mt-12 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-12 gap-y-10 text-term-caption-1 [&>dd]:m-0 [&>dd]:min-w-0 [&>dd]:text-right [&>dt]:font-normal [&>dt]:text-term-text-foot">
+          {domain ? (
+            <>
+              <dt>
+                {isBridgeIssuer
+                  ? t('page.dashboard.tokenDetail.BridgeProvider')
+                  : t('page.dashboard.tokenDetail.IssuerWebsite')}
+              </dt>
+              <dd className="flex justify-end">
+                {canOpenDomain ? (
+                  <button
+                    type="button"
+                    onClick={() => openInTab(`https://${domain}`, false)}
+                    title={domain}
+                    className="inline-flex max-w-full cursor-pointer items-center gap-4 border-0 bg-transparent p-0 font-term text-term-caption-1 font-medium text-term-title-1 transition-colors hover:text-term-brand-4 hover:underline"
+                  >
+                    <span className="truncate">{domain}</span>
+                    <ExternalLinkIcon />
+                  </button>
+                ) : (
+                  <span
+                    title={domain}
+                    className="truncate font-medium text-term-title-1"
+                  >
+                    {domain}
+                  </span>
+                )}
+              </dd>
+            </>
+          ) : null}
+
+          {cexList.length > 0 ? (
+            <>
+              <dt>{t('page.dashboard.tokenDetail.SupportedExchanges')}</dt>
+              <dd>
+                <SiteLogoStrip items={cexList} />
+              </dd>
+            </>
+          ) : null}
+
+          {listedSites.length > 0 ? (
+            <>
+              <dt>{t('page.dashboard.tokenDetail.ListedBy')}</dt>
+              <dd>
+                <SiteLogoStrip items={listedSites} />
+              </dd>
+            </>
+          ) : null}
+
+          {fdvText ? (
+            <>
+              <dt>FDV</dt>
+              <dd className="font-medium text-term-title-1 tabular-nums">
+                {fdvText}
+              </dd>
+            </>
+          ) : null}
+        </dl>
+      ) : loading ? (
+        <div className="mt-12 flex flex-col gap-8">
+          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-14 w-3/4" />
+        </div>
+      ) : null}
+
+      {/* 三级辅助信息：基础链与合约元数据 */}
+      <dl className="m-0 mt-14 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-12 gap-y-10 border-t border-solid border-term-line pt-12 text-term-caption-1 [&>dd]:m-0 [&>dd]:text-right [&>dt]:font-normal [&>dt]:text-term-text-foot">
         <dt>
           {t('page.dashboard.assets.TestnetAssetListContainer.addTestnet')}
         </dt>
-        <dd>{network}</dd>
+        <dd className="font-medium text-term-text-body">{network}</dd>
         <dt>{t('page.terminal.trade.assetType')}</dt>
-        <dd>{assetType}</dd>
+        <dd className="font-medium text-term-text-body">{assetType}</dd>
         <dt>{t('page.perpsPro.userInfo.assets.columnAvailable')}</dt>
-        <dd>
+        <dd className="font-medium text-term-text-body tabular-nums">
           {hiddenBalance
             ? '••••'
             : `${
@@ -153,7 +333,7 @@ function TokenSecurityInfo({
         {!native && (
           <>
             <dt>{t('page.signTx.contractAddress')}</dt>
-            <dd className="break-all font-mono text-term-caption-1">
+            <dd className="select-all break-all font-mono font-normal text-term-text-foot">
               {token.id}
             </dd>
           </>
@@ -167,10 +347,12 @@ export function TokenSecurity({
   token,
   fallbackVerified = false,
   hiddenBalance = false,
+  placement = 'right',
 }: {
   token: TokenItemWithEntity;
   fallbackVerified?: boolean;
   hiddenBalance?: boolean;
+  placement?: PopoverProps['placement'];
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -179,7 +361,7 @@ export function TokenSecurity({
     ...openapiQueryOptions('getTokenEntity', [token.id, token.chain], {
       chainId: token.chain,
     }),
-    enabled: open && !initial.native && !initial.entity,
+    enabled: open && !initial.entity,
     staleTime: 60000,
     retry: false,
   });
@@ -189,7 +371,7 @@ export function TokenSecurity({
   return (
     <Popover
       trigger={['hover', 'focus', 'click']}
-      placement="right"
+      placement={placement}
       arrow={false}
       open={open}
       onOpenChange={setOpen}

@@ -17,18 +17,6 @@ import { ProtocolTypeGlyph } from './ProtocolTypeGlyph';
 
 const HIGHLIGHT_TTL_MS = 4_500;
 
-const ArrowRightIcon = () => (
-  <svg viewBox="0 0 16 16" fill="none" className="h-14 w-14" aria-hidden="true">
-    <path
-      d="M3 8H13M13 8L8.8 3.8M13 8L8.8 12.2"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
 const ChevronDownIcon = ({ rotated }: { rotated?: boolean }) => (
   <svg
     viewBox="0 0 14 14"
@@ -129,8 +117,8 @@ export const ProtocolsList = memo(
     const visibleProtocols = expandedList || protocols;
 
     return (
-      <div className="flex flex-col gap-12">
-        {visibleProtocols.map((project) => {
+      <div className="flex flex-col gap-10">
+        {visibleProtocols.map((project, projectIdx) => {
           const chain = project.chain
             ? findChainByServerID(project.chain)
             : undefined;
@@ -159,17 +147,14 @@ export const ProtocolsList = memo(
             : '$0.00';
 
           return (
-            <div
-              key={project.id}
-              className={cn(
-                'rounded-term-element border border-solid p-12 transition-colors',
-                isFreshlyUpdated
-                  ? 'border-term-green-disable bg-term-green-bg-1'
-                  : 'border-term-line-card-lg bg-term-card-bg-large'
-              )}
-            >
-              {/* Protocol group header */}
-              <div className="flex items-center justify-between gap-10 pb-8">
+            <div key={project.id} className="flex flex-col">
+              {/* 协议分组头：对齐原型直接平铺在面板底色上，无外层套框 */}
+              <div
+                className={cn(
+                  'flex items-center justify-between gap-8 px-8 pb-8',
+                  projectIdx === 0 ? 'pt-0' : 'pt-4'
+                )}
+              >
                 <div className="flex min-w-0 flex-1 items-center gap-8">
                   <button
                     type="button"
@@ -236,8 +221,8 @@ export const ProtocolsList = memo(
                 ) : null}
               </div>
 
-              {/* Position rows */}
-              <ul className="m-0 flex list-none flex-col gap-4 p-0">
+              {/* Position rows：每个仓位独立卡片，与 Token 卡片样式统一 */}
+              <ul className="m-0 flex list-none flex-col gap-8 p-0">
                 {project._portfolios.map((portfolio, idx) => {
                   const positionKey = buildProtocolPositionKey(
                     project.id,
@@ -266,8 +251,10 @@ export const ProtocolsList = memo(
                         className={cn(
                           'group flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-10 rounded-term-element border border-solid px-12 py-8 text-left transition-colors',
                           isSelected
-                            ? 'border-term-brand-disable bg-term-brand-1'
-                            : 'border-transparent bg-transparent hover:border-term-card-bg-large hover:bg-term-card-bg-large'
+                            ? 'border-transparent bg-term-brand-default/20'
+                            : isFreshlyUpdated
+                            ? 'border-term-green-disable bg-term-green-bg-1'
+                            : 'border-term-line-card-lg bg-term-card-bg-small hover:border-term-brand-default/25 hover:bg-term-brand-default/10'
                         )}
                       >
                         <div className="flex min-w-0 items-center gap-10">
@@ -302,11 +289,6 @@ export const ProtocolsList = memo(
                           >
                             {posValue}
                           </span>
-                          {!compact ? (
-                            <span className="grid h-28 w-20 shrink-0 place-items-center text-term-text-sec transition-colors group-hover:text-term-text-body">
-                              <ArrowRightIcon />
-                            </span>
-                          ) : null}
                         </div>
                       </button>
                     </li>

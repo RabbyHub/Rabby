@@ -12,18 +12,6 @@ import { findChainByServerID } from '@/utils/chain';
 
 const HIGHLIGHT_TTL_MS = 3_500;
 
-const ArrowRightIcon = () => (
-  <svg viewBox="0 0 16 16" fill="none" className="h-14 w-14" aria-hidden="true">
-    <path
-      d="M3 8H13M13 8L8.8 3.8M13 8L8.8 12.2"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
 const ChevronDownIcon = ({ rotated }: { rotated?: boolean }) => (
   <svg
     viewBox="0 0 14 14"
@@ -124,7 +112,7 @@ export const TokensList = memo(
 
     return (
       <div className="flex flex-col">
-        <ul className="m-0 flex list-none flex-col gap-4 p-0">
+        <ul className="m-0 flex list-none flex-col gap-8 p-0">
           {visibleTokens.map((token) => {
             const chain = findChainByServerID(token.chain);
             const priceChange = token.price_24h_change;
@@ -157,15 +145,15 @@ export const TokensList = memo(
                   aria-expanded={isSelected}
                   onClick={() => onSelectToken?.(token)}
                   className={cn(
-                    'group grid h-[52px] w-full cursor-pointer items-center rounded-term-element border border-solid px-12 text-left transition-colors',
+                    'group grid min-h-[52px] w-full cursor-pointer items-center rounded-term-element border border-solid px-12 py-8 text-left transition-colors',
                     compact
                       ? 'grid-cols-[minmax(0,1fr)_auto] gap-8'
                       : 'grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] gap-12',
                     isSelected
-                      ? 'border-transparent bg-term-brand-1'
+                      ? 'border-transparent bg-term-brand-default/20'
                       : isFreshlyUpdated
                       ? 'border-term-green-disable bg-term-green-bg-1'
-                      : 'border-transparent bg-transparent hover:border-term-card-bg-large hover:bg-term-card-bg-large'
+                      : 'border-term-line-card-lg bg-term-card-bg-small hover:border-term-brand-default/25 hover:bg-term-brand-default/10'
                   )}
                 >
                   {/* Left: token logo + chain badge + symbol / (name or compact price) */}
@@ -262,7 +250,7 @@ export const TokensList = memo(
                     </div>
                   ) : null}
 
-                  {/* Right: USD value + token amount (+ detail arrow in wide overview) */}
+                  {/* Right: USD value + token amount */}
                   <div className="flex min-w-0 items-center justify-end gap-12 tabular-nums">
                     {hiddenBalance ? (
                       <span className="text-term-body-14 tracking-[0.08em] text-term-text-foot">
@@ -289,11 +277,6 @@ export const TokensList = memo(
                         </div>
                       </div>
                     )}
-                    {!compact ? (
-                      <span className="grid h-[36px] w-[36px] shrink-0 place-items-center text-term-text-sec transition-colors group-hover:text-term-text-body">
-                        <ArrowRightIcon />
-                      </span>
-                    ) : null}
                   </div>
                 </button>
               </li>

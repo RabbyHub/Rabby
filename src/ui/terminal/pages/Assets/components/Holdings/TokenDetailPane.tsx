@@ -169,6 +169,7 @@ export const TokenDetailPane = memo(
                 token={securityToken}
                 fallbackVerified={token.is_verified === true}
                 hiddenBalance={hiddenBalance}
+                placement="bottomLeft"
               />
               <span className="inline-flex h-[24px] max-w-[160px] items-center gap-6 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-8 text-term-caption-1 font-normal text-term-text-body">
                 {chain?.logo ? (
