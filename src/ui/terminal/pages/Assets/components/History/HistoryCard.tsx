@@ -289,8 +289,8 @@ export const HistoryCard = memo(
 
                             <div className="min-w-0 max-w-[54%] shrink-0 text-right tabular-nums">
                               {hiddenBalance ? (
-                                <span className="text-term-body-14 text-term-text-foot">
-                                  ****
+                                <span className="text-term-body-14 tracking-[0.08em] text-term-text-foot">
+                                  ••••
                                 </span>
                               ) : primaryRecv && primarySend ? (
                                 <>

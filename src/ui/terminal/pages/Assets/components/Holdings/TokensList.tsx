@@ -123,16 +123,7 @@ export const TokensList = memo(
       : 0;
 
     return (
-      <div className="flex flex-col gap-2">
-        {!compact ? (
-          <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-12 px-12 py-4 text-term-caption-1 font-medium text-term-text-sec">
-            <span>{t('page.terminal.assets.tokenColToken')}</span>
-            <span>{t('page.terminal.assets.tokenColPriceChange')}</span>
-            <span className="pr-[48px] text-right">
-              {t('page.terminal.assets.tokenColValue')}
-            </span>
-          </div>
-        ) : null}
+      <div className="flex flex-col">
         <ul className="m-0 flex list-none flex-col gap-4 p-0">
           {visibleTokens.map((token) => {
             const chain = findChainByServerID(token.chain);
@@ -144,15 +135,14 @@ export const TokensList = memo(
               typeof token.price === 'number' && Number.isFinite(token.price)
                 ? `$${formatPrice(token.price)}`
                 : '—';
-            const usdDisplay = hiddenBalance
-              ? '****'
-              : typeof token._usdValue === 'number' &&
-                Number.isFinite(token._usdValue)
-              ? formatUsdValue(token._usdValue)
-              : '$0.00';
-            const amountOnlyDisplay = hiddenBalance
-              ? '****'
-              : formatTokenAmount(Math.abs(token.amount || 0));
+            const usdDisplay =
+              typeof token._usdValue === 'number' &&
+              Number.isFinite(token._usdValue)
+                ? formatUsdValue(token._usdValue)
+                : '$0.00';
+            const amountOnlyDisplay = formatTokenAmount(
+              Math.abs(token.amount || 0)
+            );
             const chainUpdatedAt = recentUpdatedChains[token.chain] || 0;
             const isFreshlyUpdated = now - chainUpdatedAt < HIGHLIGHT_TTL_MS;
             const tokenKey = `${token.chain}:${token._tokenId.toLowerCase()}`;
@@ -167,10 +157,10 @@ export const TokensList = memo(
                   aria-expanded={isSelected}
                   onClick={() => onSelectToken?.(token)}
                   className={cn(
-                    'group grid h-[52px] w-full cursor-pointer items-center gap-12 rounded-term-element border border-solid px-12 text-left transition-colors',
+                    'group grid h-[52px] w-full cursor-pointer items-center rounded-term-element border border-solid px-12 text-left transition-colors',
                     compact
-                      ? 'grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]'
-                      : 'grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]',
+                      ? 'grid-cols-[minmax(0,1fr)_auto] gap-8'
+                      : 'grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] gap-12',
                     isSelected
                       ? 'border-term-brand-disable bg-term-brand-1'
                       : isFreshlyUpdated
@@ -179,7 +169,12 @@ export const TokensList = memo(
                   )}
                 >
                   {/* Left: token logo + chain badge + symbol / (name or compact price) */}
-                  <div className="flex min-w-0 items-center gap-12">
+                  <div
+                    className={cn(
+                      'flex min-w-0 items-center',
+                      compact ? 'gap-10' : 'gap-12'
+                    )}
+                  >
                     <div className="relative h-32 w-32 shrink-0">
                       {token.logo_url ? (
                         <img
@@ -200,7 +195,7 @@ export const TokensList = memo(
                           alt={chain.name}
                           loading="lazy"
                           decoding="async"
-                          className="absolute right-0 bottom-0 h-12 w-12 rounded-full border border-solid border-term-bg-1 bg-term-bg-1 object-contain"
+                          className="absolute -right-[2px] -bottom-[1px] h-[15px] w-[15px] rounded-full bg-term-bg-1 object-contain ring-[1.5px] ring-term-bg-1"
                         />
                       ) : null}
                     </div>
@@ -215,13 +210,14 @@ export const TokensList = memo(
                         {token.symbol}
                       </div>
                       {compact ? (
-                        <div className="flex min-w-0 items-center gap-4 truncate text-term-caption-1 font-medium tabular-nums">
-                          <span className="text-term-text-foot">
+                        <div className="flex min-w-0 items-center gap-4 text-term-caption-1 font-medium tabular-nums">
+                          <span className="min-w-0 truncate text-term-text-foot">
                             {priceDisplay}
                           </span>
                           {hasPriceChange ? (
                             <span
                               className={cn(
+                                'shrink-0',
                                 Math.abs(changePct) < 0.005
                                   ? 'text-term-text-foot'
                                   : changePct > 0
@@ -268,27 +264,31 @@ export const TokensList = memo(
 
                   {/* Right: USD value + token amount (+ detail arrow in wide overview) */}
                   <div className="flex min-w-0 items-center justify-end gap-12 tabular-nums">
-                    <div className="flex min-w-0 flex-col gap-2 text-right">
-                      <div
-                        className={cn(
-                          'truncate font-bold text-term-text-body',
-                          compact ? 'text-term-body-14' : 'text-term-body-16'
-                        )}
-                      >
-                        {usdDisplay}
-                      </div>
-                      <div className="flex items-center justify-end gap-4 text-term-caption-1 font-medium text-term-text-foot">
-                        <span className="shrink-0">{amountOnlyDisplay}</span>
-                        {!hiddenBalance ? (
+                    {hiddenBalance ? (
+                      <span className="text-term-body-14 tracking-[0.08em] text-term-text-foot">
+                        ••••
+                      </span>
+                    ) : (
+                      <div className="flex min-w-0 flex-col gap-2 text-right">
+                        <div
+                          className={cn(
+                            'truncate font-bold text-term-text-body',
+                            compact ? 'text-term-body-14' : 'text-term-body-16'
+                          )}
+                        >
+                          {usdDisplay}
+                        </div>
+                        <div className="flex items-center justify-end gap-4 text-term-caption-1 font-medium text-term-text-foot">
+                          <span className="shrink-0">{amountOnlyDisplay}</span>
                           <span
                             title={token.symbol}
                             className="min-w-0 max-w-[72px] truncate"
                           >
                             {token.symbol}
                           </span>
-                        ) : null}
+                        </div>
                       </div>
-                    </div>
+                    )}
                     {!compact ? (
                       <span className="grid h-[36px] w-[36px] shrink-0 place-items-center text-term-text-sec transition-colors group-hover:text-term-text-body">
                         <ArrowRightIcon />

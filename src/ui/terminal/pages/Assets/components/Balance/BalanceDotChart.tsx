@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { cn } from '@/ui/utils/cn';
 import { formatUsdValue } from '@/ui/utils/number';
 import type { CurveChartData } from '@/ui/views/Dashboard/components/BalanceView/useCurve';
 
@@ -15,6 +17,8 @@ const DEFAULT_SVG_WIDTH = 826;
 const DEFAULT_SVG_HEIGHT = 94;
 const DOT_SIZE = 4;
 const DOT_STEP = 6;
+const TOOLTIP_DOT_GAP_PX = 16;
+const TOOLTIP_ESTIMATED_HEIGHT_PX = 32;
 const MIN_Y_SPAN_RATIO = 0.1;
 const Y_RANGE_PADDING_MULTIPLIER = 1.16;
 
@@ -50,6 +54,7 @@ export const BalanceDotChart = ({
   chartData: CurveChartData;
   hiddenBalance: boolean;
 }) => {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({
     width: DEFAULT_SVG_WIDTH,
@@ -198,12 +203,17 @@ export const BalanceDotChart = ({
         preserveAspectRatio="none"
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setHoveredIndex(null)}
-        className="h-full w-full cursor-crosshair overflow-visible"
+        className={cn(
+          'h-full w-full overflow-visible',
+          hiddenBalance
+            ? 'pointer-events-none cursor-default'
+            : 'cursor-crosshair'
+        )}
         aria-label="24h asset balance dot chart"
       >
         {!hiddenBalance && columns.length ? (
           <>
-            <path d={bodyPath} fill="var(--term-text-info)" opacity="0.72" />
+            <path d={bodyPath} fill="var(--term-text-info)" opacity="0.52" />
             {columns.map((col, idx) => {
               const fill =
                 col.direction === 'up'
@@ -215,13 +225,13 @@ export const BalanceDotChart = ({
               return (
                 <rect
                   key={`${col.timestamp}-${idx}`}
-                  x={isActive ? col.x - 0.5 : col.x}
-                  y={isActive ? col.peakY - 0.5 : col.peakY}
-                  width={isActive ? DOT_SIZE + 1 : DOT_SIZE}
-                  height={isActive ? DOT_SIZE + 1 : DOT_SIZE}
+                  x={col.x}
+                  y={col.peakY}
+                  width={DOT_SIZE}
+                  height={DOT_SIZE}
                   rx="1"
                   fill={fill}
-                  opacity={isActive ? 1 : 0.92}
+                  opacity={isActive ? 0.92 : 0.48}
                 />
               );
             })}
@@ -230,44 +240,70 @@ export const BalanceDotChart = ({
           <path
             d={placeholderPath}
             fill="var(--term-text-info)"
-            opacity="0.45"
+            opacity="0.32"
           />
         )}
 
         {!hiddenBalance && hoveredSample ? (
-          <line
-            x1={hoveredSample.x + DOT_SIZE / 2}
-            x2={hoveredSample.x + DOT_SIZE / 2}
-            y1={0}
-            y2={svgHeight}
+          <rect
+            x={hoveredSample.x - 2.5}
+            y={hoveredSample.peakY - 2.5}
+            width={DOT_SIZE + 5}
+            height={DOT_SIZE + 5}
+            rx="2"
+            fill="none"
             stroke="var(--term-title-1)"
-            strokeOpacity="0.2"
-            strokeDasharray="2 2"
+            strokeOpacity="0.88"
+            strokeWidth="1"
           />
         ) : null}
       </svg>
 
-      {!hiddenBalance && hoveredSample ? (
-        <div
-          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 -translate-y-full rounded-term-element border border-solid border-term-line-card-sm bg-term-bg-pop px-10 py-6 text-term-caption-1 whitespace-nowrap text-term-title-1 shadow-term-pop"
-          style={{
-            left: `${Math.max(
-              14,
-              Math.min(86, ((hoveredSample.x + DOT_SIZE / 2) / svgWidth) * 100)
-            )}%`,
-          }}
-        >
-          <span className="text-term-text-foot">
-            {formatShortTime(hoveredSample.timestamp)}
-          </span>
-          <span className="mx-6 text-term-text-sec">·</span>
-          <span className="font-bold tabular-nums">
-            {Number.isFinite(hoveredSample.value)
-              ? formatUsdValue(hoveredSample.value)
-              : '$0.00'}
+      {hiddenBalance ? (
+        <div className="pointer-events-none absolute inset-0 grid place-items-center">
+          <span className="rounded-term-element bg-term-bg-1/75 px-10 py-4 text-term-caption-2 font-medium text-term-text-foot">
+            {t('page.terminal.assets.balanceChartHidden')}
           </span>
         </div>
       ) : null}
+
+      {!hiddenBalance && hoveredSample
+        ? (() => {
+            const placeBelow =
+              hoveredSample.peakY +
+                DOT_SIZE +
+                TOOLTIP_DOT_GAP_PX +
+                TOOLTIP_ESTIMATED_HEIGHT_PX <=
+              svgHeight + 8;
+            const tipTop = placeBelow
+              ? hoveredSample.peakY + DOT_SIZE + TOOLTIP_DOT_GAP_PX
+              : hoveredSample.peakY - TOOLTIP_DOT_GAP_PX;
+            const halfClamp = Math.min(124, svgWidth / 2);
+            const tipLeft = Math.max(
+              halfClamp,
+              Math.min(svgWidth - halfClamp, hoveredSample.x + DOT_SIZE / 2)
+            );
+            const formattedValue = Number.isFinite(hoveredSample.value)
+              ? formatUsdValue(hoveredSample.value)
+              : '$0.00';
+
+            return (
+              <div
+                className={cn(
+                  'pointer-events-none absolute z-10 -translate-x-1/2 rounded-[7px] border border-solid border-term-line-card-sm bg-term-bg-pop px-[11px] py-[7px] text-term-caption-1 font-medium whitespace-nowrap text-term-title-1 shadow-term-pop tabular-nums',
+                  !placeBelow && '-translate-y-full'
+                )}
+                style={{
+                  left: `${tipLeft}px`,
+                  top: `${tipTop}px`,
+                }}
+              >
+                {formatShortTime(hoveredSample.timestamp)} ·{' '}
+                {t('page.terminal.assets.totalBalance')} {formattedValue}
+              </div>
+            );
+          })()
+        : null}
     </div>
   );
 };

@@ -138,8 +138,22 @@ export const ProtocolsList = memo(
             recentUpdatedProtocolIds[project.id.toLowerCase()] || 0;
           const isFreshlyUpdated = now - updatedAt < HIGHLIGHT_TTL_MS;
           const guardModeDapp = matchGuardModeDapp(project);
+          const activePortfolioInProject = selectedProtocolKey
+            ? project._portfolios.find(
+                (item) =>
+                  buildProtocolPositionKey(project.id, item.id) ===
+                  selectedProtocolKey
+              )
+            : undefined;
+          const headerTargetPortfolio =
+            activePortfolioInProject ?? project._portfolios[0];
+          const handleSelectHeader = () => {
+            if (headerTargetPortfolio) {
+              onSelectProtocolPosition?.(project, headerTargetPortfolio);
+            }
+          };
           const netWorthDisplay = hiddenBalance
-            ? '****'
+            ? '••••'
             : Number.isFinite(project.netWorth)
             ? formatUsdValue(project.netWorth)
             : '$0.00';
@@ -156,34 +170,42 @@ export const ProtocolsList = memo(
             >
               {/* Protocol group header */}
               <div className="flex items-center justify-between gap-10 pb-8">
-                <div className="flex min-w-0 items-center gap-8">
-                  <div className="relative h-24 w-24 shrink-0">
-                    {project.logo ? (
-                      <img
-                        src={project.logo}
-                        alt={project.name}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-24 w-24 rounded-full bg-term-card-bg-small object-cover"
-                      />
-                    ) : (
-                      <span className="grid h-24 w-24 place-items-center rounded-full bg-term-card-bg-small text-term-tag-label font-bold text-term-text-body">
-                        {project.name.slice(0, 2).toUpperCase()}
-                      </span>
-                    )}
-                    {chain?.logo ? (
-                      <img
-                        src={chain.logo}
-                        alt={chain.name}
-                        loading="lazy"
-                        decoding="async"
-                        className="absolute right-0 bottom-0 h-12 w-12 rounded-full border border-solid border-term-bg-1 bg-term-bg-1 object-contain"
-                      />
-                    ) : null}
-                  </div>
-                  <span className="truncate text-term-body-14 font-bold text-term-title-1">
-                    {project.name}
-                  </span>
+                <div className="flex min-w-0 flex-1 items-center gap-8">
+                  <button
+                    type="button"
+                    disabled={!headerTargetPortfolio}
+                    aria-expanded={Boolean(activePortfolioInProject)}
+                    onClick={handleSelectHeader}
+                    className="group/header flex min-w-0 cursor-pointer items-center gap-8 border-0 bg-transparent p-0 text-left disabled:cursor-default"
+                  >
+                    <div className="relative h-16 w-16 shrink-0">
+                      {project.logo ? (
+                        <img
+                          src={project.logo}
+                          alt={project.name}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-16 w-16 rounded-full bg-term-card-bg-small object-cover"
+                        />
+                      ) : (
+                        <span className="grid h-16 w-16 place-items-center rounded-full bg-term-card-bg-small text-term-tag-label font-bold text-term-text-body">
+                          {project.name.slice(0, 2).toUpperCase()}
+                        </span>
+                      )}
+                      {chain?.logo ? (
+                        <img
+                          src={chain.logo}
+                          alt={chain.name}
+                          loading="lazy"
+                          decoding="async"
+                          className="absolute -right-[4px] -bottom-[3px] h-[10px] w-[10px] rounded-full bg-term-bg-1 object-contain ring-[1.5px] ring-term-bg-1"
+                        />
+                      ) : null}
+                    </div>
+                    <span className="truncate text-term-caption-2 font-medium tracking-[0.02em] text-term-title-1 transition-colors group-hover/header:text-term-brand-4">
+                      {project.name}
+                    </span>
+                  </button>
                   {guardModeDapp ? (
                     <button
                       type="button"
@@ -191,7 +213,7 @@ export const ProtocolsList = memo(
                         event.stopPropagation();
                         navigate(`/dapps/${guardModeDapp.id}`);
                       }}
-                      className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-term-caption-1 font-medium text-term-blue-default transition-opacity hover:opacity-85"
+                      className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-term-caption-1 font-medium text-term-blue-default hover:underline"
                     >
                       {t('page.terminal.assets.guardMode')} →
                     </button>
@@ -203,9 +225,14 @@ export const ProtocolsList = memo(
                   ) : null}
                 </div>
                 {!compact ? (
-                  <strong className="shrink-0 text-term-body-14 font-bold text-term-title-1 tabular-nums">
+                  <button
+                    type="button"
+                    disabled={!headerTargetPortfolio}
+                    onClick={handleSelectHeader}
+                    className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-term-caption-2 font-medium text-term-title-1 tabular-nums transition-colors hover:text-term-brand-4 disabled:cursor-default"
+                  >
                     {netWorthDisplay}
-                  </strong>
+                  </button>
                 ) : null}
               </div>
 
@@ -223,7 +250,7 @@ export const ProtocolsList = memo(
                     portfolio._originPortfolio
                   );
                   const posValue = hiddenBalance
-                    ? '****'
+                    ? '••••'
                     : Number.isFinite(portfolio.netWorth)
                     ? formatUsdValue(portfolio.netWorth)
                     : '$0.00';

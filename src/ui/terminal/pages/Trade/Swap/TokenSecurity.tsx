@@ -37,7 +37,11 @@ function IdentityIcon({ safe }: { safe: boolean }) {
   );
 }
 
-function identityOf(token: TokenItemWithEntity, data?: TokenEntityDetail) {
+function identityOf(
+  token: TokenItemWithEntity,
+  data?: TokenEntityDetail,
+  fallbackVerified = false
+) {
   const chain = findChainByServerID(token.chain);
   const native =
     chain?.nativeTokenAddress.toLowerCase() === token.id.toLowerCase();
@@ -51,7 +55,7 @@ function identityOf(token: TokenItemWithEntity, data?: TokenEntityDetail) {
     !token.is_scam &&
     !token.is_suspicious &&
     !token.low_credit_score &&
-    (native || !!domain);
+    (native || !!domain || (fallbackVerified && !entity));
   return { native, safe, domain, entity, network: chain?.name || token.chain };
 }
 
@@ -59,10 +63,12 @@ function TokenSecurityInfo({
   token,
   identity,
   loading,
+  hiddenBalance = false,
 }: {
   token: TokenItemWithEntity;
   identity: ReturnType<typeof identityOf>;
   loading: boolean;
+  hiddenBalance?: boolean;
 }) {
   const { t } = useTranslation();
   const { native, safe, domain, entity, network } = identity;
@@ -116,8 +122,10 @@ function TokenSecurityInfo({
         ) : safe ? (
           native ? (
             t('page.dashboard.tokenDetail.OriginIssue')
-          ) : (
+          ) : domain ? (
             t('page.terminal.trade.matched', { domain, network })
+          ) : (
+            t('page.perps.riskLevel.safe.title')
           )
         ) : (
           <>
@@ -136,7 +144,11 @@ function TokenSecurityInfo({
         <dd>{assetType}</dd>
         <dt>{t('page.perpsPro.userInfo.assets.columnAvailable')}</dt>
         <dd>
-          {balance.isFinite() ? formatSwapAmount(balance) : '—'} {symbol}
+          {hiddenBalance
+            ? '••••'
+            : `${
+                balance.isFinite() ? formatSwapAmount(balance) : '—'
+              } ${symbol}`}
         </dd>
         {!native && (
           <>
@@ -151,10 +163,18 @@ function TokenSecurityInfo({
   );
 }
 
-export function TokenSecurity({ token }: { token: TokenItemWithEntity }) {
+export function TokenSecurity({
+  token,
+  fallbackVerified = false,
+  hiddenBalance = false,
+}: {
+  token: TokenItemWithEntity;
+  fallbackVerified?: boolean;
+  hiddenBalance?: boolean;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const initial = identityOf(token, token.identity);
+  const initial = identityOf(token, token.identity, fallbackVerified);
   const query = useQuery({
     ...openapiQueryOptions('getTokenEntity', [token.id, token.chain], {
       chainId: token.chain,
@@ -163,10 +183,12 @@ export function TokenSecurity({ token }: { token: TokenItemWithEntity }) {
     staleTime: 60000,
     retry: false,
   });
-  const identity = query.data ? identityOf(token, query.data) : initial;
+  const identity = query.data
+    ? identityOf(token, query.data, fallbackVerified)
+    : initial;
   return (
     <Popover
-      trigger={['hover', 'focus']}
+      trigger={['hover', 'focus', 'click']}
       placement="right"
       arrow={false}
       open={open}
@@ -183,6 +205,7 @@ export function TokenSecurity({ token }: { token: TokenItemWithEntity }) {
           token={token}
           identity={identity}
           loading={query.isFetching && !query.data}
+          hiddenBalance={hiddenBalance}
         />
       }
     >

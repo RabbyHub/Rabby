@@ -5,57 +5,14 @@ import { ellipsis } from '@/ui/utils/address';
 import { cn } from '@/ui/utils/cn';
 import { formatTokenAmount, formatUsdValue } from '@/ui/utils/number';
 import type { AbstractPortfolioToken } from '@/ui/utils/portfolio/types';
+import { abstractTokenToTokenItem } from '@/ui/utils/token';
 import { findChainByServerID } from '@/utils/chain';
+import { TokenSecurity } from '../../../Trade/Swap/TokenSecurity';
 import {
   DEFAULT_TOKEN_ACTION_TABS,
   resolveVisibleTokenActionTabs,
 } from './tokenActionTabs';
 import type { TokenActionTabDefinition } from './tokenActionTabs';
-
-const VerifiedShieldIcon = () => (
-  <svg
-    viewBox="0 0 16 16"
-    fill="none"
-    className="h-14 w-14 shrink-0 text-term-green-default"
-    aria-hidden="true"
-  >
-    <path
-      d="M8 1.8L13 3.9V7.8C13 11 10.9 13.6 8 14.5C5.1 13.6 3 11 3 7.8V3.9L8 1.8Z"
-      stroke="currentColor"
-      strokeWidth="1.35"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M5.8 8.1L7.3 9.6L10.3 6.5"
-      stroke="currentColor"
-      strokeWidth="1.35"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const CautionIcon = () => (
-  <svg
-    viewBox="0 0 16 16"
-    fill="none"
-    className="h-14 w-14 shrink-0 text-term-orange-default"
-    aria-hidden="true"
-  >
-    <path
-      d="M8 2.2L14 13H2L8 2.2Z"
-      stroke="currentColor"
-      strokeWidth="1.35"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M8 6.2V9.3M8 11.1V11.3"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-    />
-  </svg>
-);
 
 const CopyIcon = () => (
   <svg viewBox="0 0 14 14" fill="none" className="h-12 w-12" aria-hidden="true">
@@ -146,6 +103,9 @@ export const TokenDetailPane = memo(
 
     const chain = findChainByServerID(token.chain);
     const chainName = chain?.name || token.chain;
+    const securityToken = useMemo(() => abstractTokenToTokenItem(token), [
+      token,
+    ]);
     const rawTokenId = token._tokenId || '';
     const isNativeToken =
       !rawTokenId.startsWith('0x') ||
@@ -153,13 +113,12 @@ export const TokenDetailPane = memo(
         rawTokenId.toLowerCase() === chain?.nativeTokenAddress?.toLowerCase());
 
     const amountDisplay = hiddenBalance
-      ? '****'
+      ? '••••'
       : formatTokenAmount(Math.abs(token.amount || 0));
-    const usdDisplay = hiddenBalance
-      ? '****'
-      : typeof token._usdValue === 'number' && Number.isFinite(token._usdValue)
-      ? `≈ ${formatUsdValue(token._usdValue)}`
-      : '≈ $0.00';
+    const usdDisplay =
+      typeof token._usdValue === 'number' && Number.isFinite(token._usdValue)
+        ? `≈ ${formatUsdValue(token._usdValue)}`
+        : '≈ $0.00';
 
     const handleCopyContract = async () => {
       if (isNativeToken || !rawTokenId) {
@@ -206,11 +165,11 @@ export const TokenDetailPane = memo(
               <h2 className="m-0 truncate text-term-title-20 font-bold text-term-title-1">
                 {token.symbol}
               </h2>
-              {token.is_verified === true ? (
-                <VerifiedShieldIcon />
-              ) : (
-                <CautionIcon />
-              )}
+              <TokenSecurity
+                token={securityToken}
+                fallbackVerified={token.is_verified === true}
+                hiddenBalance={hiddenBalance}
+              />
               <span className="inline-flex h-[24px] max-w-[160px] items-center gap-6 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-8 text-term-caption-1 font-normal text-term-text-body">
                 {chain?.logo ? (
                   <img
@@ -261,13 +220,22 @@ export const TokenDetailPane = memo(
               <span className="text-term-caption-1 text-term-text-foot">
                 {t('page.terminal.assets.availableBalance')}
               </span>
-              <strong className="text-term-subtitle-18 font-bold text-term-title-1">
+              <strong
+                className={cn(
+                  'text-term-subtitle-18 font-bold',
+                  hiddenBalance
+                    ? 'tracking-[0.08em] text-term-text-foot'
+                    : 'text-term-title-1'
+                )}
+              >
                 {amountDisplay}
               </strong>
             </div>
-            <div className="mt-2 text-term-caption-2 text-term-text-foot">
-              {usdDisplay}
-            </div>
+            {!hiddenBalance ? (
+              <div className="mt-2 text-term-caption-2 text-term-text-foot">
+                {usdDisplay}
+              </div>
+            ) : null}
           </div>
         </header>
 

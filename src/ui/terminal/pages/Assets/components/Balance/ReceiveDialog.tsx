@@ -1,4 +1,5 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Popover } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { QRCodeSVG } from 'qrcode.react';
 import { RcIconCheckCC, RcIconCloseCC } from 'ui/assets/terminal';
@@ -25,7 +26,37 @@ const CautionTriangleIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-export const ReceiveDialog = ({
+const NAME_SENTINEL = '__RABBY_ACCOUNT_NAME__';
+
+const formatChunkedAddress = (
+  address: string
+): {
+  lines: Array<Array<{ text: string; highlight: boolean }>>;
+} | null => {
+  const trimmed = address.trim();
+  if (!/^0x[0-9a-fA-F]{40}$/.test(trimmed)) {
+    return null;
+  }
+  // 前 8 位（含 0x）与后 6 位高亮，中间 28 位按 4 位一组切分为 7 组，两行均衡排版（20 / 22 字符）
+  const head = trimmed.slice(0, 8);
+  const middle = trimmed.slice(8, 36);
+  const tail = trimmed.slice(36);
+  const chunks: Array<{ text: string; highlight: boolean }> = [
+    { text: head, highlight: true },
+  ];
+  for (let i = 0; i < middle.length; i += 4) {
+    chunks.push({
+      text: middle.slice(i, i + 4),
+      highlight: false,
+    });
+  }
+  chunks.push({ text: tail, highlight: true });
+  return {
+    lines: [chunks.slice(0, 4), chunks.slice(4)],
+  };
+};
+
+const ReceivePopoverContent = ({
   address,
   accountName,
   accountType,
@@ -38,7 +69,6 @@ export const ReceiveDialog = ({
 }) => {
   const { t } = useTranslation();
   const wallet = useWallet();
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mountedRef = useRef(true);
   const [copied, setCopied] = useState(false);
@@ -48,10 +78,6 @@ export const ReceiveDialog = ({
 
   const isWatch = accountType === KEYRING_CLASS.WATCH;
   const isGnosis = accountType === KEYRING_CLASS.GNOSIS;
-
-  useLayoutEffect(() => {
-    dialogRef.current?.showModal();
-  }, []);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -138,148 +164,263 @@ export const ReceiveDialog = ({
   };
 
   const needsWatchConfirmation = isWatch && !watchConfirmed;
+  const chunkedAddress = formatChunkedAddress(address);
+  const headerTitle = accountName
+    ? t('page.terminal.assets.receiveInto', { name: accountName })
+    : t('page.terminal.assets.receive');
+
+  const renderHeaderTitle = () => {
+    if (!accountName) {
+      return (
+        <span className="font-medium text-term-title-1">
+          {t('page.terminal.assets.receive')}
+        </span>
+      );
+    }
+    const template = t('page.terminal.assets.receiveInto', {
+      name: NAME_SENTINEL,
+    });
+    const idx = template.indexOf(NAME_SENTINEL);
+    if (idx === -1) {
+      return <span className="font-medium text-term-title-1">{template}</span>;
+    }
+    const before = template.slice(0, idx);
+    const after = template.slice(idx + NAME_SENTINEL.length);
+    return (
+      <>
+        {before ? (
+          <span className="font-normal text-term-text-foot">{before}</span>
+        ) : null}
+        <span className="font-bold text-term-title-1">{accountName}</span>
+        {after ? (
+          <span className="font-normal text-term-text-foot">{after}</span>
+        ) : null}
+      </>
+    );
+  };
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-label={t('page.terminal.assets.receive')}
-      onClose={onClose}
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
-          dialogRef.current?.close();
-        }
-      }}
-      className="m-auto max-h-[calc(100dvh-32px)] w-[380px] max-w-[calc(100vw-32px)] overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-pop p-0 font-term text-term-title-1 shadow-term-pop backdrop:bg-term-mask"
+    <section
+      aria-label={headerTitle}
+      className="flex max-h-[calc(100dvh-140px)] w-[276px] max-w-[calc(100vw-32px)] flex-col font-term text-term-title-1"
     >
-      <div className="flex max-h-[calc(100dvh-32px)] flex-col">
-        <div className="flex shrink-0 items-center justify-between gap-12 p-20 pb-0">
-          <div className="min-w-0">
-            <h3 className="m-0 text-term-subtitle-17 font-bold text-term-title-1">
-              {t('page.terminal.assets.receive')}
-            </h3>
-            {accountName ? (
-              <p className="m-0 mt-2 truncate text-term-caption-1 text-term-text-foot">
-                {accountName}
-              </p>
-            ) : null}
-          </div>
-          <button
-            type="button"
-            onClick={() => dialogRef.current?.close()}
-            aria-label={t('page.terminal.assets.close')}
-            className="grid h-32 w-32 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
-          >
-            <RcIconCloseCC className="h-18 w-18" />
-          </button>
-        </div>
+      <div className="flex shrink-0 items-center justify-between gap-8 px-16 pt-14 pb-0">
+        <h3
+          title={headerTitle}
+          className="m-0 min-w-0 truncate text-term-body-14"
+        >
+          {renderHeaderTitle()}
+        </h3>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t('page.terminal.assets.close')}
+          className="grid h-24 w-24 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
+        >
+          <RcIconCloseCC className="h-14 w-14" />
+        </button>
+      </div>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-16 overflow-y-auto overscroll-contain p-20 pt-16">
-          {needsWatchConfirmation ? (
-            <>
-              <div className="flex flex-col items-center gap-12 rounded-term-element border border-solid border-term-orange-disable bg-term-orange-bg-1 p-16 text-center">
-                <CautionTriangleIcon className="h-32 w-32 text-term-orange-default" />
-                <div className="flex flex-col gap-4">
-                  <p className="m-0 text-term-body-14 font-bold text-term-title-1">
-                    {t('page.receive.watchModeAlert1')}
-                  </p>
-                  <p className="m-0 text-term-caption-2 text-term-text-body">
-                    {t('page.receive.watchModeAlert2')}
-                    <AskHint question="watchReceive" />
-                  </p>
-                </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-14 overflow-y-auto overscroll-contain p-16 pt-14">
+        {needsWatchConfirmation ? (
+          <>
+            <div className="flex flex-col items-center gap-10 rounded-term-element border border-solid border-term-orange-disable bg-term-orange-bg-1 p-14 text-center">
+              <CautionTriangleIcon className="h-28 w-28 text-term-orange-default" />
+              <div className="flex flex-col gap-4">
+                <p className="m-0 text-term-body-14 font-bold text-term-title-1">
+                  {t('page.receive.watchModeAlert1')}
+                </p>
+                <p className="m-0 text-term-caption-2 text-term-text-body">
+                  {t('page.receive.watchModeAlert2')}
+                  <AskHint question="watchReceive" />
+                </p>
               </div>
+            </div>
 
-              <div className="flex items-center gap-10">
-                <button
-                  type="button"
-                  onClick={() => dialogRef.current?.close()}
-                  className="flex h-[40px] flex-1 cursor-pointer items-center justify-center rounded-term-card border-0 bg-term-brand-default text-term-body-14 font-bold text-term-title-1 hover:opacity-90"
-                >
-                  {t('global.Cancel')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setWatchConfirmed(true)}
-                  className="flex h-[40px] flex-1 cursor-pointer items-center justify-center rounded-term-card border border-solid border-term-brand-4 bg-transparent text-term-body-14 font-bold text-term-brand-default transition-colors hover:bg-term-brand-1"
-                >
-                  {t('global.Confirm')}
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              {isWatch ? (
-                <div className="flex items-start gap-8 rounded-term-element border border-solid border-term-orange-disable bg-term-orange-bg-1 px-12 py-10 text-term-caption-2 text-term-orange-default">
-                  <CautionTriangleIcon className="mt-2 h-16 w-16 shrink-0" />
-                  <span>
-                    {t('page.terminal.assets.receiveWatchBanner')}
-                    <AskHint question="watchReceive" />
-                  </span>
-                </div>
-              ) : null}
-
-              {isGnosis ? (
-                <div className="flex flex-col gap-8 rounded-term-element border border-solid border-term-orange-disable bg-term-orange-bg-1 px-12 py-10">
-                  <div className="flex items-start gap-8 text-term-caption-2 font-medium text-term-orange-default">
-                    <CautionTriangleIcon className="mt-2 h-16 w-16 shrink-0" />
-                    <span>
-                      {t('page.terminal.assets.receiveSafeWarning')}
-                      <AskHint question="safeReceive" />
-                    </span>
-                  </div>
-                  {safeChainsLoading ? (
-                    <div className="h-24 rounded-[6px] bg-gradient-to-r from-[rgba(232,235,248,0.05)] to-[rgba(232,235,248,0.01)] motion-safe:animate-pulse" />
-                  ) : safeChains && safeChains.length > 0 ? (
-                    <div className="flex flex-col gap-6">
-                      <span className="text-term-caption-1 text-term-text-foot">
-                        {t('page.receive.supportedChain')}
-                      </span>
-                      <div className="flex flex-wrap gap-6">
-                        {safeChains.map((chain) => (
-                          <span
-                            key={chain.enum}
-                            className="inline-flex items-center gap-4 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-8 py-4 text-term-caption-1 font-medium text-term-text-body"
-                          >
-                            {chain.logo ? (
-                              <img
-                                src={chain.logo}
-                                alt={chain.name}
-                                className="h-14 w-14 shrink-0 rounded-full object-contain"
-                              />
-                            ) : null}
-                            <span>{chain.name}</span>
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
-
-              <div className="mx-auto rounded-term-card bg-term-qr-surface p-14">
-                <QRCodeSVG value={address} size={172} />
-              </div>
-
-              <div className="rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-input px-12 py-10 font-mono text-term-caption-1 break-all text-term-text-body">
-                {address}
-              </div>
-
+            <div className="flex items-center gap-8">
               <button
                 type="button"
-                onClick={handleCopy}
-                className="flex h-[40px] w-full cursor-pointer items-center justify-center gap-6 rounded-term-card border-0 bg-term-brand-default text-term-body-14 font-bold text-term-title-1 hover:opacity-90"
+                onClick={onClose}
+                className="flex h-[36px] flex-1 cursor-pointer items-center justify-center rounded-term-element border border-solid border-term-line-card-sm bg-term-brand-2 text-term-body-14 font-medium text-term-title-1 transition-colors hover:border-term-brand-disable"
               >
-                {copied ? <RcIconCheckCC className="h-16 w-16" /> : null}
-                <span>
-                  {copied
-                    ? t('page.terminal.assets.copied')
-                    : t('page.terminal.assets.copyAddress')}
-                </span>
+                {t('global.Cancel')}
               </button>
-            </>
-          )}
-        </div>
+              <button
+                type="button"
+                onClick={() => setWatchConfirmed(true)}
+                className="flex h-[36px] flex-1 cursor-pointer items-center justify-center rounded-term-element border border-solid border-term-line-card-sm bg-transparent text-term-body-14 font-medium text-term-text-body transition-colors hover:border-term-brand-4 hover:text-term-title-1"
+              >
+                {t('global.Confirm')}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            {isWatch ? (
+              <div className="flex items-start gap-8 rounded-term-element border border-solid border-term-orange-disable bg-term-orange-bg-1 px-10 py-8 text-term-caption-1 text-term-orange-default">
+                <CautionTriangleIcon className="mt-2 h-14 w-14 shrink-0" />
+                <span>
+                  {t('page.terminal.assets.receiveWatchBanner')}
+                  <AskHint question="watchReceive" />
+                </span>
+              </div>
+            ) : null}
+
+            {isGnosis ? (
+              <div className="flex flex-col gap-8 rounded-term-element border border-solid border-term-orange-disable bg-term-orange-bg-1 px-10 py-8">
+                <div className="flex items-start gap-8 text-term-caption-1 font-medium text-term-orange-default">
+                  <CautionTriangleIcon className="mt-2 h-14 w-14 shrink-0" />
+                  <span>
+                    {t('page.terminal.assets.receiveSafeWarning')}
+                    <AskHint question="safeReceive" />
+                  </span>
+                </div>
+                {safeChainsLoading ? (
+                  <div className="h-24 rounded-[6px] bg-gradient-to-r from-[rgba(232,235,248,0.05)] to-[rgba(232,235,248,0.01)] motion-safe:animate-pulse" />
+                ) : safeChains && safeChains.length > 0 ? (
+                  <div className="flex flex-col gap-6">
+                    <span className="text-term-caption-1 text-term-text-foot">
+                      {t('page.receive.supportedChain')}
+                    </span>
+                    <div className="flex flex-wrap gap-6">
+                      {safeChains.map((chain) => (
+                        <span
+                          key={chain.enum}
+                          className="inline-flex items-center gap-4 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-8 py-4 text-term-caption-1 font-medium text-term-text-body"
+                        >
+                          {chain.logo ? (
+                            <img
+                              src={chain.logo}
+                              alt={chain.name}
+                              className="h-14 w-14 shrink-0 rounded-full object-contain"
+                            />
+                          ) : null}
+                          <span>{chain.name}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+
+            <div className="mx-auto rounded-term-card bg-term-qr-surface p-12">
+              <QRCodeSVG value={address} size={148} />
+            </div>
+
+            <div
+              title={address}
+              className="flex flex-col items-center gap-2 text-center font-mono text-term-caption-1 leading-[18px] tracking-[0.01em] tabular-nums"
+            >
+              {chunkedAddress ? (
+                chunkedAddress.lines.map((line, lineIdx) => (
+                  <div
+                    key={lineIdx}
+                    className="flex flex-wrap items-center justify-center gap-x-[6px]"
+                  >
+                    {line.map((chunk, chunkIdx) => (
+                      <span
+                        key={chunkIdx}
+                        className={
+                          chunk.highlight
+                            ? 'font-bold text-term-title-1'
+                            : 'font-normal text-term-text-foot'
+                        }
+                      >
+                        {chunk.text}
+                      </span>
+                    ))}
+                  </div>
+                ))
+              ) : (
+                <span className="break-all text-term-text-body">{address}</span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="flex h-[36px] w-full cursor-pointer items-center justify-center gap-6 rounded-term-element border border-solid border-term-line-card-sm bg-term-brand-2 text-term-body-14 font-medium text-term-title-1 transition-colors hover:border-term-brand-disable hover:bg-term-brand-disable"
+            >
+              {copied ? (
+                <RcIconCheckCC className="h-14 w-14 text-term-green-default" />
+              ) : null}
+              <span>
+                {copied
+                  ? t('page.terminal.assets.copied')
+                  : t('page.terminal.assets.copyAddress')}
+              </span>
+            </button>
+          </>
+        )}
       </div>
-    </dialog>
+    </section>
+  );
+};
+
+export const ReceivePopover = ({
+  open,
+  onOpenChange,
+  address,
+  accountName,
+  accountType,
+  children,
+}: {
+  open: boolean;
+  onOpenChange: (nextOpen: boolean) => void;
+  address: string;
+  accountName?: string;
+  accountType?: string;
+  children: React.ReactElement;
+}) => {
+  const effectiveOpen = Boolean(open && address);
+
+  useEffect(() => {
+    if (!effectiveOpen) {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onOpenChange(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [effectiveOpen, onOpenChange]);
+
+  return (
+    <Popover
+      trigger="click"
+      placement="bottomLeft"
+      arrow={false}
+      open={effectiveOpen}
+      onOpenChange={(next) => {
+        if (!address) {
+          onOpenChange(false);
+          return;
+        }
+        onOpenChange(next);
+      }}
+      destroyOnHidden
+      classNames={{
+        root: 'filter-none',
+        container:
+          'overflow-hidden rounded-term-card border border-solid border-term-line-card-sm bg-term-bg-pop p-0 shadow-term-pop',
+      }}
+      content={
+        address ? (
+          <ReceivePopoverContent
+            address={address}
+            accountName={accountName}
+            accountType={accountType}
+            onClose={() => onOpenChange(false)}
+          />
+        ) : null
+      }
+    >
+      {children}
+    </Popover>
   );
 };

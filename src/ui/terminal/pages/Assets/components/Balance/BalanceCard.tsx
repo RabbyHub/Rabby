@@ -5,6 +5,7 @@ import { cn } from '@/ui/utils/cn';
 import { formatUsdValue } from '@/ui/utils/number';
 import type { CurveChartData } from '@/ui/views/Dashboard/components/BalanceView/useCurve';
 import { BalanceDotChart } from './BalanceDotChart';
+import { ReceivePopover } from './ReceiveDialog';
 
 const EyeIcon = ({ hidden }: { hidden: boolean }) => (
   <svg viewBox="0 0 16 16" fill="none" className="h-14 w-14" aria-hidden="true">
@@ -69,7 +70,11 @@ export const BalanceCard = memo(
     chartData,
     hiddenBalance,
     onToggleHidden,
-    onOpenReceive,
+    receiveOpen,
+    onReceiveOpenChange,
+    receiveAddress,
+    receiveAccountName,
+    receiveAccountType,
   }: {
     className?: string;
     balance: BalanceCacheData | null;
@@ -77,13 +82,17 @@ export const BalanceCard = memo(
     chartData: CurveChartData;
     hiddenBalance: boolean;
     onToggleHidden: () => void;
-    onOpenReceive: () => void;
+    receiveOpen: boolean;
+    onReceiveOpenChange: (nextOpen: boolean) => void;
+    receiveAddress: string;
+    receiveAccountName?: string;
+    receiveAccountType?: string;
   }) => {
     const { t } = useTranslation();
 
     const totalUsd = balance?.total_usd_value;
     const displayAmount = hiddenBalance
-      ? '****'
+      ? '••••'
       : typeof totalUsd === 'number' && Number.isFinite(totalUsd)
       ? formatUsdValue(totalUsd)
       : isLoading
@@ -93,7 +102,7 @@ export const BalanceCard = memo(
     const hasCurve = chartData.list.length > 0 && !chartData.isEmptyAssets;
     const changeSign = chartData.isLoss ? '-' : '+';
     const displayChange = hiddenBalance
-      ? '****'
+      ? '••••'
       : hasCurve
       ? `${changeSign}${chartData.changePercent}`
       : '0.00%';
@@ -128,15 +137,29 @@ export const BalanceCard = memo(
               <strong className="truncate text-term-title-24 font-bold text-term-title-1 tabular-nums">
                 {displayAmount}
               </strong>
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                onClick={onOpenReceive}
-                className="inline-flex h-[28px] shrink-0 items-center gap-4 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small px-8 text-term-body-14 font-medium text-term-text-body transition-colors hover:border-term-line-card-sm hover:text-term-title-1"
+              <ReceivePopover
+                open={receiveOpen}
+                onOpenChange={onReceiveOpenChange}
+                address={receiveAddress}
+                accountName={receiveAccountName}
+                accountType={receiveAccountType}
               >
-                <QrIcon />
-                <span>{t('page.terminal.assets.receive')}</span>
-              </button>
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded={receiveOpen}
+                  disabled={!receiveAddress}
+                  className={cn(
+                    'inline-flex h-[28px] shrink-0 cursor-pointer items-center gap-4 rounded-term-element border border-solid px-8 text-term-body-14 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                    receiveOpen
+                      ? 'border-term-brand-4 bg-term-brand-1 text-term-title-1'
+                      : 'border-term-line-card-lg bg-term-card-bg-small text-term-text-body hover:border-term-line-card-sm hover:text-term-title-1'
+                  )}
+                >
+                  <QrIcon />
+                  <span>{t('page.terminal.assets.receive')}</span>
+                </button>
+              </ReceivePopover>
             </div>
           </div>
 

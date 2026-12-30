@@ -79,10 +79,12 @@ const TokenBadge = ({
 
 export const TxDetailDialog = ({
   tx,
+  hiddenBalance = false,
   triggeredInfo,
   onClose,
 }: {
   tx: TxHistoryItemRow;
+  hiddenBalance?: boolean;
   triggeredInfo?: {
     chains: string[];
     projectIds: string[];
@@ -185,6 +187,12 @@ export const TxDetailDialog = ({
       ? t('page.terminal.assets.txSpender')
       : t('page.terminal.assets.txRecipient');
 
+  // 对齐原型：Swap 用 "Protocol / service"，DeFi 提现/存款/领取等操作用 "Protocol / route"
+  const protocolLabel =
+    kind === 'swap'
+      ? t('page.terminal.assets.txProtocol')
+      : t('page.terminal.assets.txProtocolRoute');
+
   const ethGasFee = Number(tx.tx?.eth_gas_fee ?? 0);
   const usdGasFee = Number(tx.tx?.usd_gas_fee ?? 0);
   const hasGasFee = Number.isFinite(ethGasFee) && ethGasFee > 0;
@@ -251,7 +259,13 @@ export const TxDetailDialog = ({
 
         <div className="flex min-h-0 flex-1 flex-col gap-16 overflow-y-auto overscroll-contain p-20 pt-16">
           {/* Token flows or Approval summary */}
-          {hasFlows ? (
+          {hiddenBalance && (hasFlows || approveSummary) ? (
+            <div className="flex items-center rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-12">
+              <span className="text-term-body-14 tracking-[0.08em] text-term-text-foot">
+                ••••
+              </span>
+            </div>
+          ) : hasFlows ? (
             <div className="flex flex-col gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12">
               {(tx.receives || []).map((item, idx) => {
                 const sym = readHistoryTokenSymbol(item.token, item.token_id);
@@ -410,7 +424,7 @@ export const TxDetailDialog = ({
             {isGasKind ? (
               <div className="flex items-center justify-between gap-12">
                 <dt className="shrink-0 text-term-text-foot">
-                  {t('page.terminal.assets.txService')}
+                  {t('page.terminal.assets.txProtocol')}
                 </dt>
                 <dd className="m-0 text-term-text-body">Gas Account</dd>
               </div>
@@ -419,7 +433,7 @@ export const TxDetailDialog = ({
             {showProtocolRow ? (
               <div className="flex items-center justify-between gap-12">
                 <dt className="shrink-0 text-term-text-foot">
-                  {t('page.terminal.assets.txProtocol')}
+                  {protocolLabel}
                 </dt>
                 <dd className="m-0 flex min-w-0 items-center gap-6 text-term-text-body">
                   {tx.project_item?.logo_url ? (
@@ -517,14 +531,20 @@ export const TxDetailDialog = ({
                 <dt className="shrink-0 text-term-text-foot">
                   {t('page.terminal.assets.txGasFee')}
                 </dt>
-                <dd className="m-0 text-term-text-body tabular-nums">
-                  {formatTokenAmount(ethGasFee)}{' '}
-                  {chain?.nativeTokenSymbol || ''}
-                  {Number.isFinite(usdGasFee) && usdGasFee > 0 ? (
-                    <span className="ml-4 text-term-text-foot">
-                      ({formatUsdValue(usdGasFee)})
-                    </span>
-                  ) : null}
+                <dd className="m-0 text-term-text-foot tabular-nums">
+                  {hiddenBalance ? (
+                    <span className="tracking-[0.08em]">••••</span>
+                  ) : (
+                    <>
+                      {formatTokenAmount(ethGasFee)}{' '}
+                      {chain?.nativeTokenSymbol || ''}
+                      {Number.isFinite(usdGasFee) && usdGasFee > 0 ? (
+                        <span className="ml-4">
+                          ({formatUsdValue(usdGasFee)})
+                        </span>
+                      ) : null}
+                    </>
+                  )}
                 </dd>
               </div>
             ) : null}
@@ -539,13 +559,13 @@ export const TxDetailDialog = ({
                     type="button"
                     onClick={() => openInTab(explorerUrl, false)}
                     title={t('page.terminal.assets.viewOnExplorer')}
-                    className="inline-flex cursor-pointer items-center gap-4 border-0 bg-transparent p-0 font-mono text-term-caption-2 text-term-blue-default hover:underline"
+                    className="inline-flex cursor-pointer items-center gap-4 border-0 bg-transparent p-0 font-mono text-term-caption-2 text-term-text-foot transition-colors hover:text-term-text-body hover:underline"
                   >
                     <span>{ellipsis(tx.id)}</span>
                     <ExternalLinkIcon />
                   </button>
                 ) : (
-                  <span title={tx.id} className="font-mono text-term-text-body">
+                  <span title={tx.id} className="font-mono text-term-text-foot">
                     {ellipsis(tx.id)}
                   </span>
                 )}
@@ -561,7 +581,7 @@ export const TxDetailDialog = ({
                   className="grid h-20 w-20 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
                 >
                   {copiedKey === 'hash' ? (
-                    <RcIconCheckCC className="h-12 w-12 text-term-green-default" />
+                    <RcIconCheckCC className="h-12 w-12 text-term-text-body" />
                   ) : (
                     <CopyIcon />
                   )}

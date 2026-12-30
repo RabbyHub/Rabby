@@ -84,9 +84,9 @@ const buildTokenRows = (
         symbol,
         subtitle,
         logoUrl: token.logo_url,
-        amountText: hiddenBalance ? '****' : formatTokenAmount(absAmount),
+        amountText: hiddenBalance ? '••••' : formatTokenAmount(absAmount),
         usdText: hiddenBalance
-          ? '****'
+          ? '••••'
           : Number.isFinite(usd)
           ? formatUsdValue(usd)
           : '$0.00',
@@ -127,8 +127,8 @@ const buildNftRows = (
       symbol,
       logoUrl: col?.logo_url || item.thumbnail_url,
       isNft: true,
-      amountText: hiddenBalance ? '****' : `×${amount}`,
-      usdText: hiddenBalance ? '****' : usd > 0 ? formatUsdValue(usd) : '—',
+      amountText: hiddenBalance ? '••••' : `×${amount}`,
+      usdText: hiddenBalance ? '••••' : usd > 0 ? formatUsdValue(usd) : '—',
       sortUsd: usd,
     };
   });
@@ -155,9 +155,9 @@ const buildFractionRow = (
       logoUrl: collection.logo_url,
       isNft: true,
       amountText: hiddenBalance
-        ? '****'
+        ? '••••'
         : `${formatAmount(shareToken.amount || 0)} ${shareSym}`,
-      usdText: hiddenBalance ? '****' : usd > 0 ? formatUsdValue(usd) : '—',
+      usdText: hiddenBalance ? '••••' : usd > 0 ? formatUsdValue(usd) : '—',
       sortUsd: usd,
     },
   ];
@@ -198,7 +198,7 @@ export const ProtocolDetailPane = memo(
     );
 
     const netWorthDisplay = hiddenBalance
-      ? '****'
+      ? '••••'
       : Number.isFinite(portfolio.netWorth)
       ? formatUsdValue(portfolio.netWorth)
       : '$0.00';
@@ -283,7 +283,7 @@ export const ProtocolDetailPane = memo(
             nextSupplements.push({
               label: t('page.terminal.assets.protocolClaimable'),
               value: hiddenBalance
-                ? '****'
+                ? '••••'
                 : `${formatTokenAmount(
                     detail.token.claimable_amount
                   )} ${readPortfolioTokenSymbol(detail.token)}`,
@@ -293,7 +293,7 @@ export const ProtocolDetailPane = memo(
             nextSupplements.push({
               label: t('page.terminal.assets.protocolDailyUnlock'),
               value: hiddenBalance
-                ? '****'
+                ? '••••'
                 : formatTokenAmount(detail.daily_unlock_amount),
             });
           }
@@ -378,7 +378,7 @@ export const ProtocolDetailPane = memo(
             nextSupplements.push({
               label: t('page.terminal.assets.protocolUnrealizedPnl'),
               value: hiddenBalance ? (
-                '****'
+                '••••'
               ) : (
                 <span
                   className={cn(
@@ -459,10 +459,10 @@ export const ProtocolDetailPane = memo(
           nextPrediction = {
             marketName: detail?.name || origin.name || 'Prediction',
             side: detail?.side !== undefined ? String(detail.side) : '—',
-            amount: hiddenBalance ? '****' : formatAmount(detail?.amount ?? 0),
+            amount: hiddenBalance ? '••••' : formatAmount(detail?.amount ?? 0),
             price: `$${formatPrice(detail?.price ?? 0)}`,
             value: hiddenBalance
-              ? '****'
+              ? '••••'
               : formatUsdValue(origin.stats?.net_usd_value ?? 0),
           };
           break;
@@ -721,19 +721,27 @@ export const ProtocolDetailPane = memo(
                     </div>
 
                     <div className="shrink-0 text-right tabular-nums">
-                      <div
-                        className={cn(
-                          'text-term-body-14 font-bold',
-                          section.isDebt
-                            ? 'text-term-orange-default'
-                            : 'text-term-title-1'
-                        )}
-                      >
-                        {row.amountText}
-                      </div>
-                      <div className="text-term-caption-1 text-term-text-foot">
-                        {row.usdText}
-                      </div>
+                      {hiddenBalance ? (
+                        <span className="text-term-body-14 tracking-[0.08em] text-term-text-foot">
+                          ••••
+                        </span>
+                      ) : (
+                        <>
+                          <div
+                            className={cn(
+                              'text-term-body-14 font-bold',
+                              section.isDebt
+                                ? 'text-term-orange-default'
+                                : 'text-term-title-1'
+                            )}
+                          >
+                            {row.amountText}
+                          </div>
+                          <div className="text-term-caption-1 text-term-text-foot">
+                            {row.usdText}
+                          </div>
+                        </>
+                      )}
                     </div>
                   </li>
                 ))}

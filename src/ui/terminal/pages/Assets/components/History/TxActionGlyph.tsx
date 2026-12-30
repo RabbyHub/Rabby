@@ -146,7 +146,7 @@ export const TxActionGlyph = ({
       <img
         src={chainLogo}
         alt={chainName || ''}
-        className="absolute right-0 bottom-0 h-12 w-12 rounded-full border border-solid border-term-bg-1 bg-term-bg-1 object-contain"
+        className="absolute -top-2 -right-2 h-14 w-14 rounded-full bg-term-bg-1 object-contain ring-[2px] ring-term-bg-1"
       />
     ) : null}
   </div>

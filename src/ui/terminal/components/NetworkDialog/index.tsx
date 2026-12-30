@@ -41,6 +41,7 @@ export const NetworkDialog = ({
   allowAll = false,
   defaultSortMode = 'popularity',
   balancesMap,
+  hiddenBalance = false,
   allowedChains,
   onSelect,
   onSelectAll,
@@ -56,6 +57,8 @@ export const NetworkDialog = ({
   defaultSortMode?: SortMode;
   /** Optional pre-loaded balance map keyed by `chain.serverId`; skips internal RPC fetch when provided. */
   balancesMap?: Map<string, number>;
+  /** Mask per-chain balances in privacy mode while preserving sort order. */
+  hiddenBalance?: boolean;
   allowedChains?: readonly Chain['enum'][];
   /** Called once the dialog has closed, so focus can move outside it. */
   onSelect: (chain: Chain) => void;
@@ -213,7 +216,9 @@ export const NetworkDialog = ({
                 selected={chain.enum === value}
                 detail={
                   mode === 'balance'
-                    ? balances
+                    ? hiddenBalance
+                      ? '••••'
+                      : balances
                       ? formatUsdValue(balances.get(chain.serverId) ?? 0)
                       : ''
                     : chain.nativeTokenSymbol

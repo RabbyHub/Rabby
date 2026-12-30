@@ -9,7 +9,6 @@ import { useSpot } from '../../support/spot';
 import { ActivityCard } from './components/Activity/ActivityCard';
 import { PendingTxsDialog } from './components/Activity/PendingTxsDialog';
 import { BalanceCard } from './components/Balance/BalanceCard';
-import { ReceiveDialog } from './components/Balance/ReceiveDialog';
 import { HistoryCard } from './components/History/HistoryCard';
 import { TxDetailDialog } from './components/History/TxDetailDialog';
 import { HoldingsCard } from './components/Holdings/HoldingsCard';
@@ -41,7 +40,6 @@ const AssetsPage = () => {
     manualFullRefresh,
   } = ctrl;
   const handleOpenReceive = useCallback(() => setReceiveOpen(true), []);
-  const handleCloseReceive = useCallback(() => setReceiveOpen(false), []);
   const handleOpenNetwork = useCallback(() => setNetworkOpen(true), []);
   const handleCloseNetwork = useCallback(() => setNetworkOpen(false), []);
   const handleOpenPending = useCallback(() => setPendingOpen(true), []);
@@ -126,7 +124,11 @@ const AssetsPage = () => {
         chartData={ctrl.chartData}
         hiddenBalance={ctrl.hiddenBalance}
         onToggleHidden={ctrl.toggleHiddenBalance}
-        onOpenReceive={handleOpenReceive}
+        receiveOpen={receiveOpen}
+        onReceiveOpenChange={setReceiveOpen}
+        receiveAddress={address}
+        receiveAccountName={ctrl.account?.alianName}
+        receiveAccountType={ctrl.account?.type}
       />
 
       <ActivityCard
@@ -219,6 +221,7 @@ const AssetsPage = () => {
           allowAll
           defaultSortMode="balance"
           balancesMap={ctrl.chainBalancesMap}
+          hiddenBalance={ctrl.hiddenBalance}
           onSelect={(chain) => ctrl.setSelectedChainEnum(chain.enum)}
           onSelectAll={() => ctrl.setSelectedChainEnum(undefined)}
           onClose={handleCloseNetwork}
@@ -234,18 +237,10 @@ const AssetsPage = () => {
         />
       ) : null}
 
-      {receiveOpen && address ? (
-        <ReceiveDialog
-          address={address}
-          accountName={ctrl.account?.alianName}
-          accountType={ctrl.account?.type}
-          onClose={handleCloseReceive}
-        />
-      ) : null}
-
       {selectedTx ? (
         <TxDetailDialog
           tx={selectedTx}
+          hiddenBalance={ctrl.hiddenBalance}
           triggeredInfo={
             IS_SYNC_LAB_ENABLED
               ? ctrl.txTriggersById[selectedTx._id]

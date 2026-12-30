@@ -134,7 +134,7 @@ export const useAssetsPageController = () => {
       const key = buildProtocolPositionKey(project.id, portfolio.id);
       setHoldingTabState('defi');
       setSelectedTokenKey(null);
-      setSelectedProtocolKey(key);
+      setSelectedProtocolKey((prev) => (prev === key ? null : key));
     },
     []
   );
