@@ -421,9 +421,10 @@ const TxReviewPage = () => {
               <div className="flex flex-col gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12">
                 {(tx.receives || []).map((item, idx) => {
                   const sym = readHistoryTokenSymbol(item.token, item.token_id);
-                  const usd =
-                    Number(item.amount) *
-                    Number(item.price || item.token?.price || 0);
+                  // 历史成交价可能缺失，避免回退现价造成失真，暂不展示美元估值
+                  // const usd =
+                  //   Number(item.amount) *
+                  //   Number(item.price || item.token?.price || 0);
                   return (
                     <div
                       key={`r-${item.token_id}-${idx}`}
@@ -453,19 +454,20 @@ const TxReviewPage = () => {
                           </span>
                         </span>
                       </div>
-                      {Number.isFinite(usd) && usd > 0 ? (
+                      {/* {Number.isFinite(usd) && usd > 0 ? (
                         <span className="shrink-0 text-term-caption-1 text-term-text-foot">
                           ≈ {formatUsdValue(usd)}
                         </span>
-                      ) : null}
+                      ) : null} */}
                     </div>
                   );
                 })}
                 {(tx.sends || []).map((item, idx) => {
                   const sym = readHistoryTokenSymbol(item.token, item.token_id);
-                  const usd =
-                    Number(item.amount) *
-                    Number(item.price || item.token?.price || 0);
+                  // 历史成交价可能缺失，避免回退现价造成失真，暂不展示美元估值
+                  // const usd =
+                  //   Number(item.amount) *
+                  //   Number(item.price || item.token?.price || 0);
                   return (
                     <div
                       key={`s-${item.token_id}-${idx}`}
@@ -495,11 +497,11 @@ const TxReviewPage = () => {
                           </span>
                         </span>
                       </div>
-                      {Number.isFinite(usd) && usd > 0 ? (
+                      {/* {Number.isFinite(usd) && usd > 0 ? (
                         <span className="shrink-0 text-term-caption-1 text-term-text-foot">
                           ≈ {formatUsdValue(usd)}
                         </span>
-                      ) : null}
+                      ) : null} */}
                     </div>
                   );
                 })}
@@ -540,10 +542,10 @@ const TxReviewPage = () => {
                 </dt>
                 <dd
                   className={cn(
-                    'm-0 font-medium',
+                    'm-0',
                     isFailed
-                      ? 'text-term-red-default'
-                      : 'text-term-green-default'
+                      ? 'font-medium text-term-red-default'
+                      : 'text-term-text-body'
                   )}
                 >
                   {isFailed
