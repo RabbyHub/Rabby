@@ -4888,7 +4888,91 @@
         "lockedTitle": "钱包已锁定",
         "lockedDesc": "请在插件弹窗中解锁 Rabby 以查看实时资产。",
         "noAccountTitle": "暂无活跃地址",
-        "addWalletCta": "添加钱包"
+        "addWalletCta": "添加钱包",
+        "txReview": {
+          "backToAssets": "返回资产页",
+          "readOnlyBadge": "只读历史交易审核",
+          "notFoundTitle": "未找到该交易",
+          "notFoundDesc": "当前账户的近期历史记录中未找到此交易。",
+          "localCheckTag": "本地核查",
+          "basis": "基于已记录的链上交易数据",
+          "chatLabel": "关于此交易的安全问答",
+          "placeholder": "询问这笔交易的安全细节",
+          "disclaimer": "基于本地记录的交易字段进行只读分析，不涉及签名操作；关键核验请以区块浏览器为准。",
+          "summaryDanger": "{{chain}} 上的「{{title}}」命中高风险标记，请先核查上方风险项后再决定后续操作。",
+          "summaryWarn": "{{chain}} 上的「{{title}}」有 {{count}} 项值得关注，可在下方继续追问具体核查细节。",
+          "summaryOkFlows": "{{chain}} 上的「{{title}}」已完成资产变动（{{flows}}），本地未发现风险标记。",
+          "summaryOk": "{{chain}} 上的「{{title}}」已上链完成，本地未发现风险标记。",
+          "verdict": {
+            "ok": "未发现风险",
+            "warn": "需关注项：{{count}}",
+            "danger": "检测到高风险",
+            "unknown": "核查信息不完整"
+          },
+          "check": {
+            "status": "执行状态",
+            "scam": "风险标记",
+            "approval": "授权额度",
+            "counterparty": "对手方",
+            "gas": "Gas 费用",
+            "value": "资产变动"
+          },
+          "checkResult": {
+            "statusOk": "已在链上确认成功",
+            "statusFailed": "链上执行失败（已回滚）",
+            "scamFlagged": "被标记为诈骗或恶意交易",
+            "dustFlagged": "被标记为极小额/灰尘交易（警惕地址投毒）",
+            "scamClear": "未被标记为诈骗或灰尘交易",
+            "approvalRevoke": "已撤销 {{symbol}} 的授权额度",
+            "approvalUnlimited": "授予了 {{symbol}} 的无限额度授权",
+            "approvalBounded": "授予了 {{amount}} {{symbol}} 的限额授权",
+            "counterpartyProtocol": "已识别协议：{{name}}",
+            "counterpartyTrusted": "可信或已备注地址：{{label}}",
+            "counterpartyUnknown": "未备注地址（{{address}}）",
+            "gasHigh": "手续费偏高：{{fee}}",
+            "gasNormal": "消耗 {{fee}}",
+            "valueChanged": "{{flows}}",
+            "valueNone": "无直接代币余额变动"
+          },
+          "question": {
+            "summary": "这笔交易具体做了什么？",
+            "failed": "这笔交易为什么失败了？",
+            "scam": "为什么会被标成高风险/灰尘交易？",
+            "approval": "这笔交易有没有给出去代币授权？",
+            "revoke": "我需要撤销这笔授权吗？",
+            "counterparty": "交易对手方是谁？",
+            "gas": "这笔交易花了多少 Gas？",
+            "next": "接下来我应该检查或做什么？"
+          },
+          "answer": {
+            "failedYes": "{{chain}} 上的「{{title}}」在链上执行失败并回滚，代币转移未生效，但已消耗的 Gas 不会退回。",
+            "failedNo": "{{chain}} 上的「{{title}}」已成功上链，没有发生回滚。",
+            "scamYes": "该交易在历史记录元数据中被标记为诈骗或恶意交互。",
+            "dustYes": "该交易被标记为极小额/灰尘交易，常见于剪贴板或历史记录「地址投毒」攻击。",
+            "scamNo": "本地历史元数据中未将该交易标记为诈骗或灰尘交易。",
+            "approvalNone": "该交易未检测到代币授权记录。",
+            "approvalRevoked": "该交易撤销了对手方对 {{symbol}} 的授权额度，降低了后续资产被划转的风险。",
+            "approvalUnlimited": "该交易授予了 {{symbol}} 的无限额度授权，被授权合约可在额度内划转你的 {{symbol}}。",
+            "approvalBounded": "该交易授予了对手方 {{amount}} {{symbol}} 的有限额度授权。",
+            "revokeGuide": "如果你不再使用该合约或不认识授权对象，建议尽快前往授权管理撤销 {{symbol}} 授权。",
+            "revokeNotNeeded": "该交易未留下需要额外撤销的有效代币授权。",
+            "counterparty": "以下为本地记录中识别到的交易对手方/协议信息：",
+            "gasFailed": "尽管交易失败回滚，矿工/验证节点执行计算仍会扣除 Gas 费用。",
+            "gasPaid": "以下为该笔交易上链确认实际记录的网络手续费。",
+            "gasNone": "当前地址未记录 Gas 支出（例如外部转入、代付或 Gas Account 类操作）。",
+            "nextDanger": "切勿从此记录复制任何地址，也不要与关联的未知合约/代币交互，并立即检查账户现有授权。",
+            "nextWarn": "请重点核对上方橙色提醒项，在区块浏览器确认对手方身份，并撤销不再需要的授权。",
+            "nextOk": "本地未发现异常标记；如对交易仍有疑问，可点击左侧交易哈希前往区块浏览器复核。",
+            "summaryFlows": "{{chain}} 上的「{{title}}」记录了以下资产变动：{{flows}}。",
+            "summaryPlain": "{{chain}} 上的「{{title}}」已在链上完成，未产生直接代币转入转出记录。"
+          },
+          "advice": {
+            "failed": "重试前建议先在区块浏览器查看具体报错原因，避免重复浪费 Gas。",
+            "scam": "切勿从可疑历史记录里复制发送方或接收方地址，也不要尝试卖出或授权不明空投币。",
+            "revoke": "可在 Rabby 的「安全 → 授权管理」中核查该授权是否仍有效并一键撤销。",
+            "counterparty": "建议通过区块浏览器确认该地址是否为官方合约或你本人的关联地址。"
+          }
+        }
       },
       "dapps": {
         "directory": "网站目录",

@@ -72,6 +72,7 @@ export type MorePageGroup = {
 };
 
 export const DEFAULT_PATH = '/assets';
+export const TX_REVIEW_PATH = '/assets/tx-review';
 export const MORE_PATH = '/more';
 export const GAS_ACCOUNT_PATH = '/more/gas-account';
 export const LANGUAGE_PATH = '/more/language';

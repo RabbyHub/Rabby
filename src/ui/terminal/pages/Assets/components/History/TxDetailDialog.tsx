@@ -6,6 +6,7 @@ import React, {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useHref } from 'react-router';
 import { RcIconCheckCC, RcIconCloseCC } from 'ui/assets/terminal';
 import type { TxHistoryItemRow } from '@/db/schema/history';
 import { useContactBookStore } from '@/ui/state/contactBook';
@@ -16,6 +17,7 @@ import { formatTokenAmount, formatUsdValue } from '@/ui/utils/number';
 import { getTxScanLink } from '@/utils';
 import { findChainByServerID } from '@/utils/chain';
 import { AskHint } from '../../../../feedback/AskHint';
+import { TX_REVIEW_PATH } from '../../../../routes';
 import {
   formatAddressWithAlias,
   formatTxDateTime,
@@ -150,6 +152,12 @@ export const TxDetailDialog = ({
   const explorerUrl = chain?.scanLink
     ? getTxScanLink(chain.scanLink, tx.id)
     : '';
+  const reviewHref = useHref({
+    pathname: TX_REVIEW_PATH,
+    search: `?chain=${encodeURIComponent(tx.chain)}&tx=${encodeURIComponent(
+      tx.id
+    )}`,
+  });
 
   const initiatorAddr = tx.tx?.from_addr || '';
   const initiatorInfo = formatAddressWithAlias(initiatorAddr, resolveAlias);
@@ -237,12 +245,14 @@ export const TxDetailDialog = ({
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-8">
+          <div className="flex shrink-0 items-center gap-12">
             <button
               type="button"
-              disabled
-              title={t('page.terminal.assets.comingSoon')}
-              className="inline-flex h-28 cursor-not-allowed items-center rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small px-10 text-term-caption-1 font-medium text-term-text-foot opacity-70"
+              onClick={() => {
+                window.open(reviewHref, '_blank', 'noopener');
+                dialogRef.current?.close();
+              }}
+              className="inline-flex h-28 cursor-pointer items-center rounded-[6px] border-0 bg-transparent px-6 font-term text-term-caption-2 font-medium text-[#8697FF] outline-none transition-colors hover:bg-term-card-bg-small hover:text-term-title-1 focus-visible:bg-term-card-bg-small focus-visible:text-term-title-1"
             >
               {t('page.terminal.assets.securityReview')}
             </button>
@@ -250,9 +260,9 @@ export const TxDetailDialog = ({
               type="button"
               onClick={() => dialogRef.current?.close()}
               aria-label={t('page.terminal.assets.close')}
-              className="grid h-32 w-32 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
+              className="grid h-28 w-28 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
             >
-              <RcIconCloseCC className="h-18 w-18" />
+              <RcIconCloseCC className="h-16 w-16" />
             </button>
           </div>
         </div>
@@ -465,25 +475,6 @@ export const TxDetailDialog = ({
                   >
                     {counterpartyInfo.shortAddress}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void handleCopy('counterparty', counterpartyAddr)
-                    }
-                    aria-label={t('page.terminal.assets.copyAddress')}
-                    title={
-                      copiedKey === 'counterparty'
-                        ? t('page.terminal.assets.copied')
-                        : t('page.terminal.assets.copyAddress')
-                    }
-                    className="grid h-20 w-20 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
-                  >
-                    {copiedKey === 'counterparty' ? (
-                      <RcIconCheckCC className="h-12 w-12 text-term-green-default" />
-                    ) : (
-                      <CopyIcon />
-                    )}
-                  </button>
                 </dd>
               </div>
             ) : null}
@@ -505,23 +496,6 @@ export const TxDetailDialog = ({
                   >
                     {initiatorInfo.shortAddress}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => void handleCopy('initiator', initiatorAddr)}
-                    aria-label={t('page.terminal.assets.copyAddress')}
-                    title={
-                      copiedKey === 'initiator'
-                        ? t('page.terminal.assets.copied')
-                        : t('page.terminal.assets.copyAddress')
-                    }
-                    className="grid h-20 w-20 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
-                  >
-                    {copiedKey === 'initiator' ? (
-                      <RcIconCheckCC className="h-12 w-12 text-term-green-default" />
-                    ) : (
-                      <CopyIcon />
-                    )}
-                  </button>
                 </dd>
               </div>
             ) : null}

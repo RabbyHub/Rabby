@@ -5139,7 +5139,91 @@
         "lockedTitle": "Portefeuille verrouillé",
         "lockedDesc": "Déverrouillez Rabby depuis le popup de l'extension pour voir vos actifs en direct.",
         "noAccountTitle": "Aucune adresse active",
-        "addWalletCta": "Ajouter un portefeuille"
+        "addWalletCta": "Ajouter un portefeuille",
+        "txReview": {
+          "backToAssets": "Retour aux Actifs",
+          "readOnlyBadge": "Analyse historique en lecture seule",
+          "notFoundTitle": "Transaction introuvable",
+          "notFoundDesc": "Cette transaction n'est pas disponible dans l'historique récent du compte actif.",
+          "localCheckTag": "Vérifications locales",
+          "basis": "Basé sur les données on-chain enregistrées",
+          "chatLabel": "Conversation sur cette transaction",
+          "placeholder": "Poser une question sur la sécurité de cette transaction",
+          "disclaimer": "Analyse locale en lecture seule basée sur les champs enregistrés. Vérifiez toujours sur un explorateur de blocs.",
+          "summaryDanger": "{{title}} sur {{chain}} présente des alertes de risque élevé. Examinez les avertissements ci-dessus avant toute action.",
+          "summaryWarn": "{{title}} sur {{chain}} comporte {{count}} point(s) à vérifier. Posez une question ci-dessous pour plus de détails.",
+          "summaryOkFlows": "{{title}} sur {{chain}} a effectué un mouvement d’actifs ({{flows}}). Aucune alerte locale de risque détectée.",
+          "summaryOk": "{{title}} sur {{chain}} a été confirmée on-chain sans alerte locale de risque.",
+          "verdict": {
+            "ok": "Aucun risque détecté",
+            "warn": "Points à surveiller : {{count}}",
+            "danger": "Risque élevé détecté",
+            "unknown": "Vérification incomplète"
+          },
+          "check": {
+            "status": "Statut",
+            "scam": "Indicateur de risque",
+            "approval": "Approbation",
+            "counterparty": "Contrepartie",
+            "gas": "Frais de gas",
+            "value": "Variation d’actifs"
+          },
+          "checkResult": {
+            "statusOk": "Confirmée on-chain",
+            "statusFailed": "Échec d’exécution (annulée on-chain)",
+            "scamFlagged": "Signalée comme arnaque ou transaction malveillante",
+            "dustFlagged": "Signalée comme micro-transaction / dust (attention au spoofing d’adresse)",
+            "scamClear": "Non signalée comme arnaque ou dust",
+            "approvalRevoke": "Autorisation révoquée pour {{symbol}}",
+            "approvalUnlimited": "Autorisation de dépense illimitée accordée pour {{symbol}}",
+            "approvalBounded": "Autorisation de dépense de {{amount}} {{symbol}} accordée",
+            "counterpartyProtocol": "Protocole reconnu : {{name}}",
+            "counterpartyTrusted": "Adresse fiable ou enregistrée : {{label}}",
+            "counterpartyUnknown": "Adresse non libellée ({{address}})",
+            "gasHigh": "Frais inhabituellement élevés : {{fee}}",
+            "gasNormal": "{{fee}} payés",
+            "valueChanged": "{{flows}}",
+            "valueNone": "Aucun changement direct de solde de jetons"
+          },
+          "question": {
+            "summary": "Qu’a fait cette transaction ?",
+            "failed": "Pourquoi cette transaction a-t-elle échoué ?",
+            "scam": "Pourquoi est-elle signalée comme risquée ?",
+            "approval": "Accorde-t-elle une autorisation de dépense de jetons ?",
+            "revoke": "Dois-je révoquer cette approbation ?",
+            "counterparty": "Qui est la contrepartie ?",
+            "gas": "Combien de gas cela a-t-il coûté ?",
+            "next": "Que dois-je vérifier ou faire ensuite ?"
+          },
+          "answer": {
+            "failedYes": "{{title}} sur {{chain}} a échoué on-chain. Les transferts n’ont pas eu lieu, mais les frais de gas ont été consommés.",
+            "failedNo": "{{title}} sur {{chain}} a réussi on-chain et n’a pas été annulée.",
+            "scamYes": "Cette transaction est marquée comme arnaque ou interaction malveillante dans les métadonnées locales.",
+            "dustYes": "Cette transaction est signalée comme dust (très faible montant), souvent utilisée pour l’empoisonnement d’adresse.",
+            "scamNo": "Cette transaction n’est pas signalée comme arnaque ou dust dans les métadonnées locales.",
+            "approvalNone": "Aucune approbation de jeton détectée dans cette transaction.",
+            "approvalRevoked": "Cette transaction a révoqué l’autorisation de dépense pour {{symbol}}, réduisant le risque futur.",
+            "approvalUnlimited": "Cette transaction a accordé une autorisation illimitée pour {{symbol}}, permettant au contrat autorisé de transférer vos {{symbol}}.",
+            "approvalBounded": "Cette transaction a accordé une autorisation limitée de {{amount}} {{symbol}}.",
+            "revokeGuide": "Si vous n’utilisez plus ce contrat ou ne le reconnaissez pas, révoquez l’approbation {{symbol}} dans Approbations.",
+            "revokeNotNeeded": "Cette transaction ne laisse aucune approbation active à révoquer.",
+            "counterparty": "Voici ce que les métadonnées locales indiquent sur le protocole ou l’adresse impliquée.",
+            "gasFailed": "Le gas reste facturé pour rémunérer les validateurs lors de l’exécution annulée.",
+            "gasPaid": "Voici les frais réseau enregistrés pour confirmer cette transaction.",
+            "gasNone": "Aucun frais de gas enregistré pour votre adresse (par ex. transfert entrant ou exécution sponsorisée).",
+            "nextDanger": "Ne copiez aucune adresse depuis cette transaction et n’interagissez pas avec des contrats inconnus. Vérifiez immédiatement vos approbations.",
+            "nextWarn": "Vérifiez les avertissements ci-dessus, contrôlez la contrepartie sur l’explorateur et révoquez les approbations inutiles.",
+            "nextOk": "Aucun risque local détecté. En cas de doute, vérifiez le hash sur l’explorateur de blocs.",
+            "summaryFlows": "{{title}} sur {{chain}} a enregistré les mouvements d’actifs suivants : {{flows}}.",
+            "summaryPlain": "{{title}} sur {{chain}} a été confirmée on-chain sans transfert direct de jetons."
+          },
+          "advice": {
+            "failed": "Consultez la raison de l’échec sur l’explorateur avant de réessayer pour éviter de payer du gas inutilement.",
+            "scam": "Ne copiez jamais une adresse depuis une entrée suspecte et n’interagissez pas avec des jetons inconnus.",
+            "revoke": "Ouvrez Sécurité → Approbations dans Rabby pour vérifier si cette autorisation est toujours active et la révoquer.",
+            "counterparty": "Vérifiez cette adresse sur l’explorateur de blocs ou assurez-vous qu’elle correspond à une adresse connue."
+          }
+        }
       },
       "dapps": {
         "directory": "Répertoire des sites",

@@ -1,7 +1,7 @@
 import { GasAccountRefreshIdProvider } from '@/ui/views/GasAccount/hooks/context';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from '@/ui/query';
-import React, { Suspense } from 'react';
+import React, { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   HashRouter,
@@ -26,6 +26,7 @@ import {
   MORE_PATH,
   MORE_PAGES,
   PRIMARY_NAV,
+  TX_REVIEW_PATH,
   isSigningRequest,
 } from './routes';
 import type { TerminalPage, TerminalSection } from './routes';
@@ -106,6 +107,8 @@ const MoreLayout = () => (
   </PageContainer>
 );
 
+const TxReviewPage = lazy(() => import('./pages/Assets/TxReviewPage'));
+
 // The proxy's `openapi` is typed as the service class, which the provider's
 // looser type does not accept; the main UI passes it through an `any` prop.
 const walletController = (wallet as unknown) as WalletController;
@@ -119,6 +122,16 @@ export const App = () => (
         <HashRouter window={routerWindow}>
           <TerminalLayout>
             <Routes>
+              <Route
+                path={TX_REVIEW_PATH}
+                element={
+                  <PageContainer className="flex h-full min-h-[640px] flex-col py-20 sm:h-auto">
+                    <Suspense fallback={null}>
+                      <TxReviewPage />
+                    </Suspense>
+                  </PageContainer>
+                }
+              />
               {PRIMARY_NAV.map((section) =>
                 section.tabs ? (
                   <Route

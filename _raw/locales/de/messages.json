@@ -4789,7 +4789,91 @@
         "lockedTitle": "Wallet ist gesperrt",
         "lockedDesc": "Entsperren Sie Rabby im Erweiterungs-Popup, um Live-Vermögenswerte zu sehen.",
         "noAccountTitle": "Keine aktive Adresse",
-        "addWalletCta": "Wallet hinzufügen"
+        "addWalletCta": "Wallet hinzufügen",
+        "txReview": {
+          "backToAssets": "Zurück zu Assets",
+          "readOnlyBadge": "Schreibgeschützte Verlaufsprüfung",
+          "notFoundTitle": "Transaktion nicht gefunden",
+          "notFoundDesc": "Diese Transaktion ist im aktuellen Verlauf des aktiven Kontos nicht verfügbar.",
+          "localCheckTag": "Lokale Prüfungen",
+          "basis": "Basierend auf gespeicherten On-Chain-Transaktionsdaten",
+          "chatLabel": "Unterhaltung zu dieser Transaktion",
+          "placeholder": "Fragen zur Sicherheit dieser Transaktion stellen",
+          "disclaimer": "Schreibgeschützte lokale Analyse anhand gespeicherter Transaktionsfelder. Immer im Block-Explorer gegenprüfen.",
+          "summaryDanger": "{{title}} auf {{chain}} hat Hochrisiko-Warnungen ausgelöst. Prüfe die Hinweise oben vor weiteren Schritten.",
+          "summaryWarn": "{{title}} auf {{chain}} hat {{count}} Punkt(e), die geprüft werden sollten. Stelle unten Fragen für Details.",
+          "summaryOkFlows": "{{title}} auf {{chain}} wurde mit Vermögensbewegung ({{flows}}) abgeschlossen. Keine lokalen Risiko-Flags gefunden.",
+          "summaryOk": "{{title}} auf {{chain}} wurde On-Chain abgeschlossen, ohne lokale Risiko-Flags.",
+          "verdict": {
+            "ok": "Kein Risiko gefunden",
+            "warn": "Zu beachten: {{count}}",
+            "danger": "Hohes Risiko erkannt",
+            "unknown": "Nicht vollständig geprüft"
+          },
+          "check": {
+            "status": "Status",
+            "scam": "Risiko-Flag",
+            "approval": "Freigabe",
+            "counterparty": "Gegenpartei",
+            "gas": "Gasgebühr",
+            "value": "Asset-Änderung"
+          },
+          "checkResult": {
+            "statusOk": "On-Chain bestätigt",
+            "statusFailed": "Ausführung fehlgeschlagen (On-Chain zurückgerollt)",
+            "scamFlagged": "Als Betrug oder schädliche Transaktion markiert",
+            "dustFlagged": "Als Kleinst-/Dust-Transaktion markiert (Vorsicht vor Address Poisoning)",
+            "scamClear": "Nicht als Betrug oder Dust markiert",
+            "approvalRevoke": "Freigabe für {{symbol}} widerrufen",
+            "approvalUnlimited": "Unbegrenzte Ausgabefreigabe für {{symbol}} erteilt",
+            "approvalBounded": "Freigabe über {{amount}} {{symbol}} erteilt",
+            "counterpartyProtocol": "Erkanntes Protokoll: {{name}}",
+            "counterpartyTrusted": "Vertrauenswürdige oder gespeicherte Adresse: {{label}}",
+            "counterpartyUnknown": "Unbekannte Adresse ({{address}})",
+            "gasHigh": "Ungewöhnlich hohe Gebühr: {{fee}}",
+            "gasNormal": "{{fee}} bezahlt",
+            "valueChanged": "{{flows}}",
+            "valueNone": "Keine direkte Token-Saldoänderung"
+          },
+          "question": {
+            "summary": "Was hat diese Transaktion gemacht?",
+            "failed": "Warum ist diese Transaktion fehlgeschlagen?",
+            "scam": "Warum ist dies als riskant markiert?",
+            "approval": "Erteilt dies eine Token-Ausgabefreigabe?",
+            "revoke": "Sollte ich diese Freigabe widerrufen?",
+            "counterparty": "Wer ist die Gegenpartei?",
+            "gas": "Wie viel Gas hat das gekostet?",
+            "next": "Was sollte ich als Nächstes prüfen oder tun?"
+          },
+          "answer": {
+            "failedYes": "{{title}} auf {{chain}} wurde On-Chain zurückgerollt. Token-Transfers wurden nicht ausgeführt, aber die Gasgebühr wurde verbraucht.",
+            "failedNo": "{{title}} auf {{chain}} war On-Chain erfolgreich und wurde nicht zurückgerollt.",
+            "scamYes": "Diese Transaktion ist in den Rabby-Verlaufsdaten als Betrug oder schädliche Interaktion markiert.",
+            "dustYes": "Dies ist als Dust-Transaktion mit sehr kleinem Betrag markiert, typisch für Address-Poisoning-Angriffe.",
+            "scamNo": "Diese Transaktion ist in den lokalen Verlaufsdaten nicht als Betrug oder Dust markiert.",
+            "approvalNone": "In dieser Transaktion wurde keine Token-Freigabe erkannt.",
+            "approvalRevoked": "Diese Transaktion hat die Ausgabefreigabe für {{symbol}} widerrufen und zukünftiges Risiko reduziert.",
+            "approvalUnlimited": "Diese Transaktion hat eine unbegrenzte Freigabe für {{symbol}} erteilt, sodass der Vertrag dein {{symbol}}-Guthaben bewegen kann.",
+            "approvalBounded": "Diese Transaktion hat eine begrenzte Freigabe von {{amount}} {{symbol}} erteilt.",
+            "revokeGuide": "Wenn du den Vertrag nicht mehr nutzt oder nicht kennst, widerrufe die {{symbol}}-Freigabe unter Freigaben.",
+            "revokeNotNeeded": "Diese Transaktion hinterlässt keine aktive Token-Freigabe, die widerrufen werden müsste.",
+            "counterparty": "Dies zeigen die lokalen Metadaten über das beteiligte Protokoll bzw. die Adresse.",
+            "gasFailed": "Gas wurde dennoch berechnet, um Validatoren für die fehlgeschlagene Ausführung zu bezahlen.",
+            "gasPaid": "Dies ist die für die Bestätigung dieser Transaktion erfasste Netzwerkgebühr.",
+            "gasNone": "Für deine Adresse wurde keine Gasgebühr erfasst (z. B. eingehender Transfer oder Gasless-Ausführung).",
+            "nextDanger": "Kopiere keine Adressen aus dieser Transaktion und interagiere nicht mit unbekannten Verträgen. Prüfe sofort deine aktiven Freigaben.",
+            "nextWarn": "Prüfe die hervorgehobenen Warnungen oben, verifiziere die Gegenpartei im Explorer und widerrufe unnötige Freigaben.",
+            "nextOk": "Keine lokalen Risiko-Flags gefunden. Falls etwas unbekannt wirkt, prüfe den Transaktions-Hash im Block-Explorer.",
+            "summaryFlows": "{{title}} auf {{chain}} hat folgende Asset-Änderungen erfasst: {{flows}}.",
+            "summaryPlain": "{{title}} auf {{chain}} wurde On-Chain ohne direkte Token-Transfers abgeschlossen."
+          },
+          "advice": {
+            "failed": "Prüfe den Fehler grund im Block-Explorer vor einem neuen Versuch, um kein weiteres Gas zu verschwenden.",
+            "scam": "Kopiere niemals Adressen aus verdächtigen Verlaufseinträgen und interagiere nicht mit unbekannten Tokens.",
+            "revoke": "Öffne Sicherheit → Freigaben in Rabby, um zu prüfen, ob diese Freigabe noch aktiv ist, und sie ggf. zu widerrufen.",
+            "counterparty": "Prüfe diese Adresse im Block-Explorer oder kontrolliere, ob sie zu deinen bekannten Adressen gehört."
+          }
+        }
       },
       "dapps": {
         "directory": "Website-Verzeichnis",

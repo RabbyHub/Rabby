@@ -4870,7 +4870,91 @@
         "lockedTitle": "Wallet is locked",
         "lockedDesc": "Unlock Rabby from the extension popup to view your live assets.",
         "noAccountTitle": "No active address",
-        "addWalletCta": "Add wallet"
+        "addWalletCta": "Add wallet",
+        "txReview": {
+          "backToAssets": "Back to Assets",
+          "readOnlyBadge": "Read-only historical review",
+          "notFoundTitle": "Transaction not found",
+          "notFoundDesc": "This transaction is not available in the active account's recent history.",
+          "localCheckTag": "Local checks",
+          "basis": "Based on recorded on-chain transaction data",
+          "chatLabel": "Conversation about this transaction",
+          "placeholder": "Ask about this transaction's safety",
+          "disclaimer": "Read-only local analysis based on recorded transaction fields. Always verify on a block explorer.",
+          "summaryDanger": "{{title}} on {{chain}} triggered high-risk flags. Review the warnings above before taking any follow-up action.",
+          "summaryWarn": "{{title}} on {{chain}} has {{count}} item(s) worth reviewing. Ask below for details on any check.",
+          "summaryOkFlows": "{{title}} on {{chain}} completed with asset movement ({{flows}}). No local risk flags were found.",
+          "summaryOk": "{{title}} on {{chain}} completed on chain with no local risk flags found.",
+          "verdict": {
+            "ok": "No risk found",
+            "warn": "Things to watch: {{count}}",
+            "danger": "High risk detected",
+            "unknown": "Not fully checked"
+          },
+          "check": {
+            "status": "Status",
+            "scam": "Risk flag",
+            "approval": "Approval",
+            "counterparty": "Counterparty",
+            "gas": "Gas fee",
+            "value": "Asset change"
+          },
+          "checkResult": {
+            "statusOk": "Confirmed on chain",
+            "statusFailed": "Execution failed (reverted on chain)",
+            "scamFlagged": "Flagged as a scam or malicious transaction",
+            "dustFlagged": "Flagged as a small/dust transaction (watch for address poisoning)",
+            "scamClear": "Not flagged as scam or dust",
+            "approvalRevoke": "Revoked allowance for {{symbol}}",
+            "approvalUnlimited": "Granted unlimited {{symbol}} spending allowance",
+            "approvalBounded": "Granted {{amount}} {{symbol}} spending allowance",
+            "counterpartyProtocol": "Recognized protocol: {{name}}",
+            "counterpartyTrusted": "Trusted or saved address: {{label}}",
+            "counterpartyUnknown": "Unlabeled address ({{address}})",
+            "gasHigh": "Unusually high fee: {{fee}}",
+            "gasNormal": "Paid {{fee}}",
+            "valueChanged": "{{flows}}",
+            "valueNone": "No direct token balance change"
+          },
+          "question": {
+            "summary": "What did this transaction do?",
+            "failed": "Why did this transaction fail?",
+            "scam": "Why is this flagged as risky?",
+            "approval": "Does this grant token spending permission?",
+            "revoke": "Should I revoke this approval?",
+            "counterparty": "Who is the counterparty?",
+            "gas": "How much gas did this cost?",
+            "next": "What should I check or do next?"
+          },
+          "answer": {
+            "failedYes": "{{title}} on {{chain}} reverted on chain. Token transfers did not execute, though the gas fee was still consumed.",
+            "failedNo": "{{title}} on {{chain}} succeeded on chain and was not reverted.",
+            "scamYes": "This transaction is marked as a scam or malicious interaction in Rabby history metadata.",
+            "dustYes": "This is flagged as a dust or tiny-value transaction, which is commonly used in address-poisoning attacks.",
+            "scamNo": "This transaction is not flagged as a scam or dust attack in local history metadata.",
+            "approvalNone": "No token approval record was detected in this transaction.",
+            "approvalRevoked": "This transaction revoked the spender allowance for {{symbol}}, reducing future spending risk.",
+            "approvalUnlimited": "This transaction granted an unlimited allowance for {{symbol}}, allowing the spender contract to transfer your {{symbol}} balance up to its limit.",
+            "approvalBounded": "This transaction granted a bounded allowance of {{amount}} {{symbol}} to the spender.",
+            "revokeGuide": "If you no longer use the spender contract or do not recognize it, consider revoking the {{symbol}} approval in Approvals.",
+            "revokeNotNeeded": "This transaction does not leave an active token approval that needs revoking.",
+            "counterparty": "Here is what local metadata shows about the protocol or address involved in this transaction.",
+            "gasFailed": "Gas was still charged to pay validators for executing the reverted transaction.",
+            "gasPaid": "This is the network fee recorded for confirming this transaction.",
+            "gasNone": "No gas fee was recorded for your address (for example, an incoming transfer or gasless/relayed execution).",
+            "nextDanger": "Do not copy addresses from this transaction or interact with unverified links/contracts tied to it. Check your active approvals immediately.",
+            "nextWarn": "Review the highlighted warning items above, verify the counterparty on a block explorer, and revoke any unnecessary approvals.",
+            "nextOk": "No local risk flags were detected. If anything still looks unfamiliar, double-check the transaction hash on the block explorer.",
+            "summaryFlows": "{{title}} on {{chain}} recorded the following asset changes: {{flows}}.",
+            "summaryPlain": "{{title}} on {{chain}} completed on chain without direct token transfer records."
+          },
+          "advice": {
+            "failed": "Inspect the revert reason on the block explorer before retrying so you do not spend extra gas.",
+            "scam": "Never copy the sender or recipient address from suspicious history entries, and avoid interacting with unknown tokens.",
+            "revoke": "Open Security → Approvals in Rabby to check whether this allowance is still active and revoke it if no longer needed.",
+            "counterparty": "Verify this address on the block explorer or check whether it belongs to an address you recognize."
+          }
+        }
       },
       "dapps": {
         "directory": "Website directory",

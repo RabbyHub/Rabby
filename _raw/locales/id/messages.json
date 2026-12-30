@@ -4786,7 +4786,91 @@
         "lockedTitle": "Dompet terkunci",
         "lockedDesc": "Buka kunci Rabby dari popup ekstensi untuk melihat aset langsung.",
         "noAccountTitle": "Tidak ada alamat aktif",
-        "addWalletCta": "Tambah dompet"
+        "addWalletCta": "Tambah dompet",
+        "txReview": {
+          "backToAssets": "Kembali ke Aset",
+          "readOnlyBadge": "Tinjauan riwayat hanya-baca",
+          "notFoundTitle": "Transaksi tidak ditemukan",
+          "notFoundDesc": "Transaksi ini tidak tersedia dalam riwayat terbaru akun aktif.",
+          "localCheckTag": "Pemeriksaan lokal",
+          "basis": "Berdasarkan data transaksi on-chain yang tercatat",
+          "chatLabel": "Percakapan tentang transaksi ini",
+          "placeholder": "Tanyakan tentang keamanan transaksi ini",
+          "disclaimer": "Analisis lokal hanya-baca berdasarkan data transaksi yang tercatat. Selalu verifikasi ulang di block explorer.",
+          "summaryDanger": "{{title}} di {{chain}} memicu tanda risiko tinggi. Periksa peringatan di atas sebelum mengambil tindakan lanjutan.",
+          "summaryWarn": "{{title}} di {{chain}} memiliki {{count}} hal yang perlu diperhatikan. Tanyakan di bawah untuk detailnya.",
+          "summaryOkFlows": "{{title}} di {{chain}} selesai dengan perpindahan aset ({{flows}}). Tidak ditemukan tanda risiko lokal.",
+          "summaryOk": "{{title}} di {{chain}} selesai di chain tanpa tanda risiko lokal.",
+          "verdict": {
+            "ok": "Tidak ada risiko ditemukan",
+            "warn": "Perlu diperhatikan: {{count}}",
+            "danger": "Risiko tinggi terdeteksi",
+            "unknown": "Belum diperiksa sepenuhnya"
+          },
+          "check": {
+            "status": "Status",
+            "scam": "Tanda risiko",
+            "approval": "Izin",
+            "counterparty": "Pihak lawan",
+            "gas": "Biaya gas",
+            "value": "Perubahan aset"
+          },
+          "checkResult": {
+            "statusOk": "Terkonfirmasi di chain",
+            "statusFailed": "Eksekusi gagal (dibatalkan di chain)",
+            "scamFlagged": "Ditandai sebagai penipuan atau transaksi berbahaya",
+            "dustFlagged": "Ditandai sebagai transaksi kecil/dust (waspadai address poisoning)",
+            "scamClear": "Tidak ditandai sebagai penipuan atau dust",
+            "approvalRevoke": "Izin belanja {{symbol}} dicabut",
+            "approvalUnlimited": "Memberikan izin belanja tak terbatas untuk {{symbol}}",
+            "approvalBounded": "Memberikan izin belanja {{amount}} {{symbol}}",
+            "counterpartyProtocol": "Protokol dikenali: {{name}}",
+            "counterpartyTrusted": "Alamat tepercaya atau tersimpan: {{label}}",
+            "counterpartyUnknown": "Alamat tanpa label ({{address}})",
+            "gasHigh": "Biaya sangat tinggi: {{fee}}",
+            "gasNormal": "Membayar {{fee}}",
+            "valueChanged": "{{flows}}",
+            "valueNone": "Tidak ada perubahan saldo token langsung"
+          },
+          "question": {
+            "summary": "Apa yang dilakukan transaksi ini?",
+            "failed": "Mengapa transaksi ini gagal?",
+            "scam": "Mengapa transaksi ini ditandai berisiko?",
+            "approval": "Apakah ini memberikan izin belanja token?",
+            "revoke": "Haruskah saya mencabut izin ini?",
+            "counterparty": "Siapa pihak lawannya?",
+            "gas": "Berapa biaya gas transaksi ini?",
+            "next": "Apa yang harus saya periksa atau lakukan selanjutnya?"
+          },
+          "answer": {
+            "failedYes": "{{title}} di {{chain}} gagal (revert) di chain. Transfer token tidak terjadi, tetapi biaya gas tetap terpakai.",
+            "failedNo": "{{title}} di {{chain}} berhasil di chain dan tidak gagal.",
+            "scamYes": "Transaksi ini ditandai sebagai penipuan atau interaksi berbahaya pada metadata riwayat Rabby.",
+            "dustYes": "Transaksi ini ditandai sebagai transaksi dust bernilai sangat kecil, yang sering dipakai dalam serangan address poisoning.",
+            "scamNo": "Transaksi ini tidak ditandai sebagai penipuan atau dust dalam metadata lokal.",
+            "approvalNone": "Tidak ditemukan catatan izin token pada transaksi ini.",
+            "approvalRevoked": "Transaksi ini mencabut izin belanja {{symbol}}, sehingga mengurangi risiko di masa depan.",
+            "approvalUnlimited": "Transaksi ini memberikan izin belanja tak terbatas untuk {{symbol}}, sehingga kontrak penerima izin dapat memindahkan saldo {{symbol}} Anda.",
+            "approvalBounded": "Transaksi ini memberikan izin belanja terbatas sebesar {{amount}} {{symbol}}.",
+            "revokeGuide": "Jika Anda tidak lagi memakai kontrak tersebut atau tidak mengenalinya, cabut izin {{symbol}} di menu Izin.",
+            "revokeNotNeeded": "Transaksi ini tidak meninggalkan izin token aktif yang perlu dicabut.",
+            "counterparty": "Berikut informasi protokol atau alamat yang tercatat dalam metadata lokal.",
+            "gasFailed": "Biaya gas tetap dikenakan untuk membayar validator atas eksekusi transaksi yang gagal.",
+            "gasPaid": "Ini adalah biaya jaringan yang tercatat untuk mengonfirmasi transaksi ini.",
+            "gasNone": "Tidak ada biaya gas yang tercatat untuk alamat Anda (misalnya transfer masuk atau transaksi bersponsor).",
+            "nextDanger": "Jangan menyalin alamat dari transaksi ini atau berinteraksi dengan kontrak tak dikenal. Segera periksa izin aktif Anda.",
+            "nextWarn": "Tinjau peringatan di atas, verifikasi pihak lawan di block explorer, dan cabut izin yang tidak diperlukan.",
+            "nextOk": "Tidak ada tanda risiko lokal. Jika ada yang terasa asing, periksa hash transaksi di block explorer.",
+            "summaryFlows": "{{title}} di {{chain}} mencatat perubahan aset berikut: {{flows}}.",
+            "summaryPlain": "{{title}} di {{chain}} selesai di chain tanpa catatan transfer token langsung."
+          },
+          "advice": {
+            "failed": "Periksa alasan kegagalan di block explorer sebelum mencoba ulang agar tidak membuang gas.",
+            "scam": "Jangan pernah menyalin alamat dari riwayat mencurigakan dan hindari berinteraksi dengan token tak dikenal.",
+            "revoke": "Buka Keamanan → Izin di Rabby untuk memeriksa apakah izin ini masih aktif dan mencabutnya jika tidak diperlukan.",
+            "counterparty": "Verifikasi alamat ini di block explorer atau pastikan apakah alamat tersebut milik Anda/kontak tepercaya."
+          }
+        }
       },
       "dapps": {
         "directory": "Direktori situs",

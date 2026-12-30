@@ -147,7 +147,7 @@ export const TokenDetailPane = memo(
     return (
       <section className="@container/detail flex min-h-0 min-w-0 flex-col p-20">
         {/* Token summary header */}
-        <header className="grid shrink-0 grid-cols-[42px_minmax(0,1fr)_auto] items-center gap-12">
+        <header className="grid shrink-0 grid-cols-[42px_minmax(0,1fr)_auto] items-center gap-12 border-b border-solid border-term-line pb-14">
           {token.logo_url ? (
             <img
               src={token.logo_url}
@@ -239,13 +239,13 @@ export const TokenDetailPane = memo(
           </div>
         </header>
 
-        {/* Extensible action-tab workspace (placeholder content only by default) */}
+        {/* 对齐原型：一体式 5-Tab 交易操作卡片（宽屏默认左图标+右文案，<=410px 折成上下布局） */}
         {visibleTabs.length > 0 && activeTab ? (
-          <div className="mt-16 flex min-h-0 flex-1 flex-col rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12">
+          <div className="@container/workspace mt-14 flex min-h-0 flex-1 flex-col overflow-hidden rounded-term-card border border-solid border-term-brand-default/20 bg-term-brand-default/[0.04]">
             <div
               role="tablist"
               aria-label="Token actions"
-              className="@container/actions flex shrink-0 items-center gap-0 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small p-4"
+              className="grid shrink-0 grid-cols-5 gap-4 bg-term-brand-default/[0.08] p-6"
             >
               {visibleTabs.map((tab) => {
                 const isSelected = tab.key === activeTab.key;
@@ -261,16 +261,14 @@ export const TokenDetailPane = memo(
                       setTabSelection({ tokenIdentity, key: tab.key })
                     }
                     className={cn(
-                      'inline-flex min-w-0 flex-auto cursor-pointer items-center justify-center gap-4 rounded-[5px] border-0 px-2 py-4 text-term-caption-1 transition-colors @[300px]/actions:text-term-body-14 @[420px]/actions:gap-6',
+                      'inline-flex min-h-[32px] min-w-0 cursor-pointer flex-col items-center justify-center gap-[3px] rounded-term-element border border-solid px-2 py-6 font-term text-term-caption-1 font-medium whitespace-nowrap outline-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-term-brand-4 @[411px]/workspace:flex-row @[411px]/workspace:gap-[5px] @[411px]/workspace:py-4 @[411px]/workspace:text-term-caption-2',
                       isSelected
-                        ? 'bg-term-tab-active font-bold text-term-bg-1'
-                        : 'bg-transparent font-medium text-term-text-foot hover:text-term-text-body'
+                        ? 'border-term-brand-default/50 bg-term-brand-default/20 text-term-title-1'
+                        : 'border-transparent bg-transparent text-term-text-body/75 hover:bg-term-card-bg-small hover:text-term-title-1'
                     )}
                   >
-                    <span className="hidden shrink-0 @[344px]/actions:inline-flex">
-                      {tab.icon}
-                    </span>
-                    <span className="truncate">{tab.label}</span>
+                    <span className="inline-flex shrink-0">{tab.icon}</span>
+                    <span className="max-w-full truncate">{tab.label}</span>
                   </button>
                 );
               })}
@@ -280,7 +278,7 @@ export const TokenDetailPane = memo(
               role="tabpanel"
               id={`token-action-panel-${activeTab.key}`}
               aria-labelledby={`token-action-tab-${activeTab.key}`}
-              className="mt-12 grid min-h-0 min-w-0 flex-1 place-items-center overflow-y-auto text-term-body-14 text-term-text-foot [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="grid min-h-0 min-w-0 flex-1 place-items-center overflow-y-auto p-14 text-term-body-14 text-term-text-foot [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {activeTab.renderPanel ? (
                 activeTab.renderPanel({

@@ -162,7 +162,7 @@ export const TokensList = memo(
                       ? 'grid-cols-[minmax(0,1fr)_auto] gap-8'
                       : 'grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] gap-12',
                     isSelected
-                      ? 'border-term-brand-disable bg-term-brand-1'
+                      ? 'border-transparent bg-term-brand-1'
                       : isFreshlyUpdated
                       ? 'border-term-green-disable bg-term-green-bg-1'
                       : 'border-transparent bg-transparent hover:border-term-card-bg-large hover:bg-term-card-bg-large'

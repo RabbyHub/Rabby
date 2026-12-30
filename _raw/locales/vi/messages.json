@@ -4786,7 +4786,91 @@
         "lockedTitle": "Ví đang bị khóa",
         "lockedDesc": "Mở khóa Rabby từ tiện ích mở rộng để xem tài sản trực tiếp.",
         "noAccountTitle": "Chưa có địa chỉ hoạt động",
-        "addWalletCta": "Thêm ví"
+        "addWalletCta": "Thêm ví",
+        "txReview": {
+          "backToAssets": "Quay lại Tài sản",
+          "readOnlyBadge": "Xem lại lịch sử chỉ đọc",
+          "notFoundTitle": "Không tìm thấy giao dịch",
+          "notFoundDesc": "Giao dịch này không có trong lịch sử gần đây của tài khoản hiện tại.",
+          "localCheckTag": "Kiểm tra cục bộ",
+          "basis": "Dựa trên dữ liệu giao dịch on-chain đã ghi nhận",
+          "chatLabel": "Cuộc trò chuyện về giao dịch này",
+          "placeholder": "Hỏi về mức độ an toàn của giao dịch này",
+          "disclaimer": "Phân tích cục bộ chỉ đọc dựa trên các trường giao dịch đã ghi nhận. Luôn kiểm tra lại trên trình khám phá khối.",
+          "summaryDanger": "{{title}} trên {{chain}} đã kích hoạt cảnh báo rủi ro cao. Hãy xem kỹ các cảnh báo ở trên trước khi thao tác tiếp.",
+          "summaryWarn": "{{title}} trên {{chain}} có {{count}} mục cần lưu ý. Bạn có thể hỏi thêm bên dưới để xem chi tiết.",
+          "summaryOkFlows": "{{title}} trên {{chain}} đã hoàn tất với biến động tài sản ({{flows}}). Không phát hiện cảnh báo rủi ro cục bộ.",
+          "summaryOk": "{{title}} trên {{chain}} đã hoàn tất trên chuỗi và không có cảnh báo rủi ro cục bộ.",
+          "verdict": {
+            "ok": "Không phát hiện rủi ro",
+            "warn": "Mục cần lưu ý: {{count}}",
+            "danger": "Phát hiện rủi ro cao",
+            "unknown": "Chưa kiểm tra đầy đủ"
+          },
+          "check": {
+            "status": "Trạng thái",
+            "scam": "Cảnh báo rủi ro",
+            "approval": "Cấp quyền",
+            "counterparty": "Đối tác",
+            "gas": "Phí gas",
+            "value": "Biến động tài sản"
+          },
+          "checkResult": {
+            "statusOk": "Đã xác nhận trên chuỗi",
+            "statusFailed": "Thực thi thất bại (đã hoàn tác trên chuỗi)",
+            "scamFlagged": "Bị gắn cờ là lừa đảo hoặc giao dịch độc hại",
+            "dustFlagged": "Bị gắn cờ là giao dịch bụi/giá trị rất nhỏ (cẩn thận tấn công đầu độc địa chỉ)",
+            "scamClear": "Không bị gắn cờ lừa đảo hoặc giao dịch bụi",
+            "approvalRevoke": "Đã thu hồi quyền chi tiêu {{symbol}}",
+            "approvalUnlimited": "Đã cấp quyền chi tiêu không giới hạn cho {{symbol}}",
+            "approvalBounded": "Đã cấp quyền chi tiêu {{amount}} {{symbol}}",
+            "counterpartyProtocol": "Giao thức đã nhận diện: {{name}}",
+            "counterpartyTrusted": "Địa chỉ tin cậy hoặc đã lưu: {{label}}",
+            "counterpartyUnknown": "Địa chỉ chưa gắn nhãn ({{address}})",
+            "gasHigh": "Phí cao bất thường: {{fee}}",
+            "gasNormal": "Đã trả {{fee}}",
+            "valueChanged": "{{flows}}",
+            "valueNone": "Không có thay đổi số dư token trực tiếp"
+          },
+          "question": {
+            "summary": "Giao dịch này đã làm gì?",
+            "failed": "Tại sao giao dịch này thất bại?",
+            "scam": "Tại sao giao dịch này bị gắn cờ rủi ro?",
+            "approval": "Giao dịch này có cấp quyền chi tiêu token không?",
+            "revoke": "Tôi có nên thu hồi quyền này không?",
+            "counterparty": "Đối tác giao dịch là ai?",
+            "gas": "Giao dịch này tốn bao nhiêu phí gas?",
+            "next": "Tôi nên kiểm tra hoặc làm gì tiếp theo?"
+          },
+          "answer": {
+            "failedYes": "{{title}} trên {{chain}} đã bị hoàn tác trên chuỗi. Token không bị chuyển đi, nhưng phí gas vẫn đã bị trừ.",
+            "failedNo": "{{title}} trên {{chain}} đã thành công trên chuỗi và không bị hoàn tác.",
+            "scamYes": "Giao dịch này bị đánh dấu là lừa đảo hoặc tương tác độc hại trong dữ liệu lịch sử Rabby.",
+            "dustYes": "Giao dịch này bị đánh dấu là giao dịch bụi giá trị rất nhỏ, thường dùng trong tấn công đầu độc địa chỉ.",
+            "scamNo": "Giao dịch này không bị gắn cờ lừa đảo hay giao dịch bụi trong dữ liệu lịch sử cục bộ.",
+            "approvalNone": "Không phát hiện bản ghi cấp quyền token trong giao dịch này.",
+            "approvalRevoked": "Giao dịch này đã thu hồi quyền chi tiêu {{symbol}}, giúp giảm rủi ro về sau.",
+            "approvalUnlimited": "Giao dịch này đã cấp quyền chi tiêu không giới hạn cho {{symbol}}, cho phép hợp đồng được ủy quyền chuyển số dư {{symbol}} của bạn.",
+            "approvalBounded": "Giao dịch này đã cấp quyền chi tiêu giới hạn {{amount}} {{symbol}}.",
+            "revokeGuide": "Nếu bạn không còn dùng hợp đồng này hoặc không nhận ra nó, hãy thu hồi quyền {{symbol}} trong mục Quyền truy cập.",
+            "revokeNotNeeded": "Giao dịch này không để lại quyền chi tiêu token nào đang hoạt động cần thu hồi.",
+            "counterparty": "Đây là thông tin về giao thức hoặc địa chỉ đối tác trong dữ liệu cục bộ.",
+            "gasFailed": "Phí gas vẫn bị tính để trả cho trình xác thực khi thực thi giao dịch bị lỗi.",
+            "gasPaid": "Đây là phí mạng đã ghi nhận khi xác nhận giao dịch này.",
+            "gasNone": "Không ghi nhận phí gas cho địa chỉ của bạn (ví dụ: giao dịch nhận tiền hoặc được tài trợ gas).",
+            "nextDanger": "Không sao chép địa chỉ từ giao dịch này và không tương tác với các hợp đồng lạ. Hãy kiểm tra ngay các quyền đang hoạt động.",
+            "nextWarn": "Xem kỹ các cảnh báo ở trên, xác minh đối tác trên trình khám phá khối và thu hồi các quyền không cần thiết.",
+            "nextOk": "Không phát hiện cảnh báo rủi ro cục bộ. Nếu có điểm nào chưa quen thuộc, hãy kiểm tra lại mã giao dịch trên trình khám phá khối.",
+            "summaryFlows": "{{title}} trên {{chain}} đã ghi nhận biến động tài sản sau: {{flows}}.",
+            "summaryPlain": "{{title}} trên {{chain}} đã hoàn tất trên chuỗi mà không có bản ghi chuyển token trực tiếp."
+          },
+          "advice": {
+            "failed": "Kiểm tra nguyên nhân lỗi trên trình khám phá khối trước khi thử lại để tránh tốn thêm gas.",
+            "scam": "Không bao giờ sao chép địa chỉ từ các mục lịch sử đáng ngờ và tránh tương tác với token lạ.",
+            "revoke": "Mở Bảo mật → Quyền truy cập trong Rabby để kiểm tra xem quyền này còn hiệu lực hay không và thu hồi nếu không cần thiết.",
+            "counterparty": "Xác minh địa chỉ này trên trình khám phá khối hoặc kiểm tra xem đó có phải địa chỉ bạn quen biết không."
+          }
+        }
       },
       "dapps": {
         "directory": "Danh mục trang web",

@@ -4786,7 +4786,91 @@
         "lockedTitle": "Carteira bloqueada",
         "lockedDesc": "Desbloqueie a Rabby na extensão para ver os ativos em tempo real.",
         "noAccountTitle": "Sem endereço ativo",
-        "addWalletCta": "Adicionar carteira"
+        "addWalletCta": "Adicionar carteira",
+        "txReview": {
+          "backToAssets": "Voltar para Ativos",
+          "readOnlyBadge": "Revisão histórica só de leitura",
+          "notFoundTitle": "Transação não encontrada",
+          "notFoundDesc": "Esta transação não está disponível no histórico recente da conta ativa.",
+          "localCheckTag": "Verificações locais",
+          "basis": "Com base nos dados on-chain registados da transação",
+          "chatLabel": "Conversa sobre esta transação",
+          "placeholder": "Pergunte sobre a segurança desta transação",
+          "disclaimer": "Análise local só de leitura baseada nos campos registados. Verifique sempre num explorador de blocos.",
+          "summaryDanger": "{{title}} em {{chain}} ativou alertas de alto risco. Reveja os avisos acima antes de tomar qualquer ação.",
+          "summaryWarn": "{{title}} em {{chain}} tem {{count}} item(ns) a rever. Pergunte abaixo para ver detalhes.",
+          "summaryOkFlows": "{{title}} em {{chain}} foi concluída com movimentação de ativos ({{flows}}). Sem alertas locais de risco.",
+          "summaryOk": "{{title}} em {{chain}} foi concluída na rede sem alertas locais de risco.",
+          "verdict": {
+            "ok": "Sem riscos detetados",
+            "warn": "Pontos a verificar: {{count}}",
+            "danger": "Alto risco detetado",
+            "unknown": "Não totalmente verificado"
+          },
+          "check": {
+            "status": "Estado",
+            "scam": "Indicador de risco",
+            "approval": "Aprovação",
+            "counterparty": "Contraparte",
+            "gas": "Taxa de gas",
+            "value": "Alteração de ativos"
+          },
+          "checkResult": {
+            "statusOk": "Confirmada na rede",
+            "statusFailed": "Execução falhou (revertida na rede)",
+            "scamFlagged": "Marcada como fraude ou transação maliciosa",
+            "dustFlagged": "Marcada como transação pequena/dust (atenção a address poisoning)",
+            "scamClear": "Não marcada como fraude nem dust",
+            "approvalRevoke": "Permissão revogada para {{symbol}}",
+            "approvalUnlimited": "Permissão ilimitada concedida para {{symbol}}",
+            "approvalBounded": "Permissão de {{amount}} {{symbol}} concedida",
+            "counterpartyProtocol": "Protocolo reconhecido: {{name}}",
+            "counterpartyTrusted": "Endereço fidedigno ou guardado: {{label}}",
+            "counterpartyUnknown": "Endereço sem etiqueta ({{address}})",
+            "gasHigh": "Taxa invulgarmente alta: {{fee}}",
+            "gasNormal": "Pago {{fee}}",
+            "valueChanged": "{{flows}}",
+            "valueNone": "Sem alteração direta de saldo de tokens"
+          },
+          "question": {
+            "summary": "O que fez esta transação?",
+            "failed": "Porque falhou esta transação?",
+            "scam": "Porque está marcada como arriscada?",
+            "approval": "Concede permissão para gastar tokens?",
+            "revoke": "Devo revogar esta aprovação?",
+            "counterparty": "Quem é a contraparte?",
+            "gas": "Quanto custou em gas?",
+            "next": "O que devo verificar ou fazer a seguir?"
+          },
+          "answer": {
+            "failedYes": "{{title}} em {{chain}} foi revertida na rede. As transferências não ocorreram, mas a taxa de gas foi consumida.",
+            "failedNo": "{{title}} em {{chain}} foi concluída com sucesso na rede.",
+            "scamYes": "Esta transação está marcada como fraude ou interação maliciosa nos metadados locais.",
+            "dustYes": "Está marcada como transação dust de valor mínimo, comum em ataques de address poisoning.",
+            "scamNo": "Esta transação não está marcada como fraude ou dust nos metadados locais.",
+            "approvalNone": "Não foi detetado nenhum registo de aprovação de tokens nesta transação.",
+            "approvalRevoked": "Esta transação revogou a permissão de gasto para {{symbol}}, reduzindo o risco futuro.",
+            "approvalUnlimited": "Esta transação concedeu permissão ilimitada para {{symbol}}, permitindo ao contrato mover o seu saldo de {{symbol}}.",
+            "approvalBounded": "Esta transação concedeu uma permissão limitada de {{amount}} {{symbol}}.",
+            "revokeGuide": "Se já não utiliza este contrato ou não o reconhece, revogue a aprovação de {{symbol}} em Aprovações.",
+            "revokeNotNeeded": "Esta transação não deixa nenhuma aprovação ativa que precise ser revogada.",
+            "counterparty": "Eis o que os metadados locais mostram sobre o protocolo ou endereço envolvido.",
+            "gasFailed": "O gas continuou a ser cobrado para remunerar os validadores pela execução revertida.",
+            "gasPaid": "Esta é a taxa de rede registada para confirmar esta transação.",
+            "gasNone": "Não foi registada taxa de gas para o seu endereço (ex.: transferência recebida ou patrocinada).",
+            "nextDanger": "Não copie endereços desta transação nem interaja com contratos desconhecidos. Verifique as suas aprovações ativas imediatamente.",
+            "nextWarn": "Reveja os avisos acima, valide a contraparte no explorador e revogue aprovações desnecessárias.",
+            "nextOk": "Sem alertas locais de risco. Se algo parecer estranho, verifique o hash no explorador de blocos.",
+            "summaryFlows": "{{title}} em {{chain}} registou as seguintes alterações de ativos: {{flows}}.",
+            "summaryPlain": "{{title}} em {{chain}} foi concluída na rede sem transferências diretas de tokens."
+          },
+          "advice": {
+            "failed": "Consulte o motivo da falha no explorador de blocos antes de tentar novamente para evitar gastar mais gas.",
+            "scam": "Nunca copie endereços de registos suspeitos nem interaja com tokens desconhecidos.",
+            "revoke": "Abra Segurança → Aprovações na Rabby para verificar se a aprovação continua ativa e revogá-la se necessário.",
+            "counterparty": "Verifique este endereço no explorador de blocos ou confirme se pertence a um contacto conhecido."
+          }
+        }
       },
       "dapps": {
         "directory": "Diretório de sites",

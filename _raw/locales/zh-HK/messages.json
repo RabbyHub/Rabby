@@ -4881,7 +4881,91 @@
         "lockedTitle": "錢包已鎖定",
         "lockedDesc": "請於擴充功能彈窗中解鎖 Rabby 以查看即時資產。",
         "noAccountTitle": "暫無活躍地址",
-        "addWalletCta": "新增錢包"
+        "addWalletCta": "新增錢包",
+        "txReview": {
+          "backToAssets": "返回資產頁",
+          "readOnlyBadge": "唯讀歷史交易審核",
+          "notFoundTitle": "找不到該交易",
+          "notFoundDesc": "目前帳戶的近期歷史紀錄中找不到此交易。",
+          "localCheckTag": "本地核查",
+          "basis": "基於已記錄的鏈上交易資料",
+          "chatLabel": "關於此交易的安全問答",
+          "placeholder": "詢問這筆交易的安全細節",
+          "disclaimer": "基於本地記錄的交易欄位進行唯讀分析，不涉及簽名操作；關鍵核驗請以區塊瀏覽器為準。",
+          "summaryDanger": "{{chain}} 上的「{{title}}」命中高風險標記，請先核查上方風險項後再決定後續操作。",
+          "summaryWarn": "{{chain}} 上的「{{title}}」有 {{count}} 項值得關注，可在下方繼續追問具體核查細節。",
+          "summaryOkFlows": "{{chain}} 上的「{{title}}」已完成資產變動（{{flows}}），本地未發現風險標記。",
+          "summaryOk": "{{chain}} 上的「{{title}}」已上鏈完成，本地未發現風險標記。",
+          "verdict": {
+            "ok": "未發現風險",
+            "warn": "需關注項：{{count}}",
+            "danger": "偵測到高風險",
+            "unknown": "核查資訊不完整"
+          },
+          "check": {
+            "status": "執行狀態",
+            "scam": "風險標記",
+            "approval": "授權額度",
+            "counterparty": "對手方",
+            "gas": "Gas 費用",
+            "value": "資產變動"
+          },
+          "checkResult": {
+            "statusOk": "已在鏈上確認成功",
+            "statusFailed": "鏈上執行失敗（已回滾）",
+            "scamFlagged": "被標記為詐騙或惡意交易",
+            "dustFlagged": "被標記為極小額/灰塵交易（警惕地址投毒）",
+            "scamClear": "未被標記為詐騙或灰塵交易",
+            "approvalRevoke": "已撤銷 {{symbol}} 的授權額度",
+            "approvalUnlimited": "授予了 {{symbol}} 的無限額度授權",
+            "approvalBounded": "授予了 {{amount}} {{symbol}} 的限額授權",
+            "counterpartyProtocol": "已識別協議：{{name}}",
+            "counterpartyTrusted": "可信或已備註地址：{{label}}",
+            "counterpartyUnknown": "未備註地址（{{address}}）",
+            "gasHigh": "手續費偏高：{{fee}}",
+            "gasNormal": "消耗 {{fee}}",
+            "valueChanged": "{{flows}}",
+            "valueNone": "無直接代幣餘額變動"
+          },
+          "question": {
+            "summary": "這筆交易具體做了什麼？",
+            "failed": "這筆交易為什麼失敗了？",
+            "scam": "為什麼會被標成高風險/灰塵交易？",
+            "approval": "這筆交易有沒有授權代幣額度？",
+            "revoke": "我需要撤銷這筆授權嗎？",
+            "counterparty": "交易對手方是誰？",
+            "gas": "這筆交易花了多少 Gas？",
+            "next": "接下來我應該檢查或做什麼？"
+          },
+          "answer": {
+            "failedYes": "{{chain}} 上的「{{title}}」在鏈上執行失敗並回滾，代幣轉移未生效，但已消耗的 Gas 不會退回。",
+            "failedNo": "{{chain}} 上的「{{title}}」已成功上鏈，沒有發生回滾。",
+            "scamYes": "該交易在歷史紀錄中繼資料中被標記為詐騙或惡意互動。",
+            "dustYes": "該交易被標記為極小額/灰塵交易，常見於剪貼簿或歷史紀錄「地址投毒」攻擊。",
+            "scamNo": "本地歷史中繼資料中未將該交易標記為詐騙或灰塵交易。",
+            "approvalNone": "該交易未偵測到代幣授權紀錄。",
+            "approvalRevoked": "該交易撤銷了對手方對 {{symbol}} 的授權額度，降低了後續資產被劃轉的風險。",
+            "approvalUnlimited": "該交易授予了 {{symbol}} 的無限額度授權，被授權合約可在額度內劃轉你的 {{symbol}}。",
+            "approvalBounded": "該交易授予了對手方 {{amount}} {{symbol}} 的有限額度授權。",
+            "revokeGuide": "如果你不再使用該合約或不認識授權對象，建議儘快前往授權管理撤銷 {{symbol}} 授權。",
+            "revokeNotNeeded": "該交易未留下需要額外撤銷的有效代幣授權。",
+            "counterparty": "以下為本地記錄中識別到的交易對手方/協議資訊：",
+            "gasFailed": "儘管交易失敗回滾，驗證節點執行計算仍會扣除 Gas 費用。",
+            "gasPaid": "以下為該筆交易上鏈確認實際記錄的網路手續費。",
+            "gasNone": "目前地址未記錄 Gas 支出（例如外部轉入、代付或 Gas Account 類操作）。",
+            "nextDanger": "切勿從此紀錄複製任何地址，也不要與關聯的未知合約/代幣互動，並立即檢查帳戶現有授權。",
+            "nextWarn": "請重點核對上方警示項，在區塊瀏覽器確認對手方身分，並撤銷不再需要的授權。",
+            "nextOk": "本地未發現異常標記；如對交易仍有疑問，可點擊左側交易雜湊前往區塊瀏覽器複核。",
+            "summaryFlows": "{{chain}} 上的「{{title}}」記錄了以下資產變動：{{flows}}。",
+            "summaryPlain": "{{chain}} 上的「{{title}}」已在鏈上完成，未產生直接代幣轉入轉出紀錄。"
+          },
+          "advice": {
+            "failed": "重試前建議先在區塊瀏覽器查看具體報錯原因，避免重複浪費 Gas。",
+            "scam": "切勿從可疑歷史紀錄複製發送方或接收方地址，也不要嘗試賣出或授權不明空投幣。",
+            "revoke": "可在 Rabby 的「安全 → 授權管理」中核查該授權是否仍有效並一鍵撤銷。",
+            "counterparty": "建議透過區塊瀏覽器確認該地址是否為官方合約或你本人的關聯地址。"
+          }
+        }
       },
       "dapps": {
         "directory": "網站目錄",
