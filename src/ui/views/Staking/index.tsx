@@ -21,7 +21,6 @@ import {
   StakingSkeleton,
   getDisplayChain,
 } from './components/ListSections';
-import { useRefreshListAfterTx } from './hooks/useRefreshListAfterTx';
 import {
   stakingFiltersQueryOptions,
   stakingPoolsQueryOptions,
@@ -88,7 +87,6 @@ const Staking = () => {
     ...stakingPoolsQueryOptions(address, listFilters),
     placeholderData: keepPreviousData,
   });
-  useRefreshListAfterTx(address, poolsQuery);
   const protocols = filtersQuery.data?.protocols || [];
   const chains = filtersQuery.data?.chains || [];
   const pools = poolsQuery.data || [];

@@ -30,19 +30,6 @@ export interface StakingListFilters {
 const poolsOf = (page: StakingPoolListResponseApi) =>
   page.pools || page.list || [];
 
-/** Where each page after the first starts. */
-const laterPageStarts = (first: StakingPoolListResponseApi) => {
-  const limit = first.page?.limit || STAKING_PAGE_SIZE;
-  const total = first.page?.total ?? 0;
-  const starts: number[] = [];
-  if (poolsOf(first).length >= limit) {
-    for (let start = limit; start < total; start += limit) {
-      starts.push(start);
-    }
-  }
-  return starts;
-};
-
 const selectPool = (response: StakingPoolDetailResponseApi) =>
   response?.pool ? normalizeStakingPool(response.pool) : undefined;
 
@@ -80,9 +67,13 @@ export const stakingPoolsQueryOptions = (
       streamFn: async function* () {
         const first = await fetchPage(0);
         yield first;
-        const rest = laterPageStarts(first).map((start) =>
-          fetchPage(start).catch(() => null)
-        );
+        const limit = first.page?.limit || STAKING_PAGE_SIZE;
+        const total = first.page?.total ?? 0;
+        if (poolsOf(first).length < limit) return;
+        const rest: Promise<StakingPoolListResponseApi | null>[] = [];
+        for (let start = limit; start < total; start += limit) {
+          rest.push(fetchPage(start).catch(() => null));
+        }
         for (const page of rest) {
           const result = await page;
           if (result) yield result;
@@ -92,33 +83,6 @@ export const stakingPoolsQueryOptions = (
     select: selectPools,
   });
 };
-
-/**
- * Ids of every pool the account holds, read after a tx submitted at `since`.
- * A pool missing here has to mean "not held": `since` is in the key so that no
- * result from before the tx can answer, and a failed page fails the read.
- */
-export const stakingHeldPoolIdsQueryOptions = (
-  address: string | undefined,
-  since: number | undefined
-) =>
-  queryOptions({
-    queryKey: createQueryKey('stakingHeldPoolIds', { address }, { since }),
-    queryFn: async () => {
-      const fetchPage = (start: number) =>
-        wallet.openapi.getStakingPoolList({
-          user_addr: address,
-          holding_only: true,
-          order_by: 'tvl',
-          order: 'desc',
-          start,
-          limit: STAKING_PAGE_SIZE,
-        });
-      const first = await fetchPage(0);
-      const rest = await Promise.all(laterPageStarts(first).map(fetchPage));
-      return [first, ...rest].flatMap(poolsOf).map((pool) => pool.id);
-    },
-  });
 
 export const stakingFiltersQueryOptions = (address: string | undefined) =>
   queryOptions({
