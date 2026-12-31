@@ -21,6 +21,7 @@ import {
   hasStakingPendingResolved,
 } from '../utils/pendingResolution';
 import type { StakingPositionSnapshot } from '../utils/pendingResolution';
+import { addRecentStakingTx } from '../utils/recentTxs';
 import {
   getBurnedUniv3TokenId,
   getMintedUniv3TokenId,
@@ -191,6 +192,18 @@ export const useStakingPendingActions = ({
         submittedAt: Date.now(),
         baseline: createStakingPositionSnapshot(positions.data),
       };
+      // A claim, or a deposit into a held pool, leaves the holding tag as is.
+      if (
+        account &&
+        (payload.action === 'withdraw' ||
+          (payload.action === 'deposit' && !pool.is_holding))
+      ) {
+        addRecentStakingTx(account.address, {
+          poolId: pool.id,
+          wasHolding: !!pool.is_holding,
+          submittedAt: action.submittedAt,
+        });
+      }
       setState((prev) =>
         prev.actions.some((item) => item.hash === payload.hash)
           ? prev
