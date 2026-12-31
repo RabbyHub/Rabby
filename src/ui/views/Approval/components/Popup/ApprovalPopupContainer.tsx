@@ -38,6 +38,8 @@ export interface Props {
   children?: React.ReactNode;
   showAnimation?: boolean;
   retryUpdateType?: RetryUpdateType;
+  /** One line without the illustration; failures keep the full layout. */
+  compact?: boolean;
 }
 
 export const ApprovalPopupContainer: React.FC<Props> = ({
@@ -53,6 +55,7 @@ export const ApprovalPopupContainer: React.FC<Props> = ({
   children,
   showAnimation,
   retryUpdateType = 'origin',
+  compact = false,
 }) => {
   const [image, setImage] = React.useState('');
   const [iconColor, setIconColor] = React.useState('');
@@ -151,6 +154,30 @@ export const ApprovalPopupContainer: React.FC<Props> = ({
       }
     }
   }, [isFailedOrRejected, retryUpdateType]);
+
+  if (compact && !isFailedOrRejected) {
+    return (
+      <div className="flex items-center justify-center gap-12">
+        <div
+          className={clsx(
+            'flex items-center text-[15px] font-medium leading-[20px]',
+            contentColor
+          )}
+        >
+          {image ? <img src={image} className="w-20 mr-6" /> : null}
+          <span>{content}</span>
+          {(status === 'SENDING' || status === 'WAITING') && showAnimation ? (
+            <Dots />
+          ) : null}
+        </div>
+        {(status === 'SENDING' || status === 'WAITING') && (
+          <FooterResend onResend={onRetry} className="mb-0" />
+        )}
+        {status === 'RESOLVED' && <FooterDoneButton onDone={onDone} hide />}
+        {children}
+      </div>
+    );
+  }
 
   return (
     <div
