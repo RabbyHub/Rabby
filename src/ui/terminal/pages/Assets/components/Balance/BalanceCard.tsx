@@ -27,7 +27,12 @@ const EyeIcon = ({ hidden }: { hidden: boolean }) => (
 );
 
 const QrIcon = () => (
-  <svg viewBox="0 0 18 18" fill="none" className="h-18 w-18" aria-hidden="true">
+  <svg
+    viewBox="0 0 18 18"
+    fill="none"
+    className="h-12 w-12 shrink-0 opacity-85"
+    aria-hidden="true"
+  >
     <rect
       x="2.5"
       y="2.5"
@@ -110,7 +115,7 @@ export const BalanceCard = memo(
     return (
       <section
         className={cn(
-          'flex h-full min-h-0 min-w-0 flex-col rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large px-16 pt-16 pb-12',
+          'flex h-full min-h-0 min-w-0 flex-col rounded-[16px] border border-solid border-term-line-card-lg bg-term-card-bg-large px-24 pt-16 pb-12',
           className
         )}
       >
@@ -134,7 +139,7 @@ export const BalanceCard = memo(
             </div>
 
             <div className="mt-4 flex items-center gap-12">
-              <strong className="truncate text-term-data-28 font-bold text-term-title-1 tabular-nums">
+              <strong className="truncate text-[32px] leading-[34px] font-semibold tracking-[-0.04em] text-term-title-1 tabular-nums">
                 {displayAmount}
               </strong>
               <ReceivePopover
@@ -150,10 +155,10 @@ export const BalanceCard = memo(
                   aria-expanded={receiveOpen}
                   disabled={!receiveAddress}
                   className={cn(
-                    'inline-flex h-[28px] shrink-0 cursor-pointer items-center gap-4 rounded-term-element border border-solid px-8 text-term-caption-1 font-medium text-term-title-1 transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                    'inline-flex h-24 shrink-0 cursor-pointer items-center gap-4 rounded-term-element border border-solid border-transparent px-8 text-term-caption-1 font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                     receiveOpen
-                      ? 'border-term-brand-4 bg-term-brand-1'
-                      : 'border-term-line-card-lg bg-term-card-bg-small hover:border-term-line-card-sm'
+                      ? 'bg-term-title-1/[0.12] text-term-title-1'
+                      : 'bg-term-card-bg-small text-term-text-body hover:bg-term-title-1/[0.10] hover:text-term-title-1'
                   )}
                 >
                   <QrIcon />
@@ -169,9 +174,11 @@ export const BalanceCard = memo(
             </div>
             <strong
               className={cn(
-                'mt-4 block text-term-title-24 font-bold tabular-nums',
-                hiddenBalance || !hasCurve
+                'mt-4 block text-term-title-24 font-medium tabular-nums',
+                hiddenBalance
                   ? 'text-term-text-foot'
+                  : !hasCurve
+                  ? 'text-term-title-1'
                   : chartData.isLoss
                   ? 'text-term-red-default'
                   : 'text-term-green-default'

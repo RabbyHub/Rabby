@@ -5,6 +5,7 @@ import { useContactBookStore } from '@/ui/state/contactBook';
 import { cn } from '@/ui/utils/cn';
 import { formatTokenAmount, formatUsdValue } from '@/ui/utils/number';
 import { findChainByServerID } from '@/utils/chain';
+import { AssetsEmptyState } from '../AssetsEmptyState';
 import {
   getBridgeDisplayPresentation,
   getHistoryRowTimestamp,
@@ -19,7 +20,7 @@ import {
 } from './historyFormatters';
 import { TxActionGlyph } from './TxActionGlyph';
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 5;
 
 const getDayLabel = (
   timestampSec: number,
@@ -55,11 +56,14 @@ export const HistoryCard = memo(
     isLoading,
     hiddenBalance,
     selectedChainKey,
+    selectedChainName,
+    hasOtherChainHistory = false,
     txTriggersById,
     mode = 'all',
     embedded = false,
     emptyRelatedText,
     onCloseRelated,
+    onClearChain,
     onVisibleRangeChange,
     onSelectTx,
   }: {
@@ -68,6 +72,8 @@ export const HistoryCard = memo(
     isLoading: boolean;
     hiddenBalance: boolean;
     selectedChainKey?: string;
+    selectedChainName?: string;
+    hasOtherChainHistory?: boolean;
     txTriggersById: Record<
       string,
       { chains: string[]; projectIds: string[]; balance: boolean }
@@ -76,6 +82,7 @@ export const HistoryCard = memo(
     embedded?: boolean;
     emptyRelatedText?: string;
     onCloseRelated?: () => void;
+    onClearChain?: () => void;
     onVisibleRangeChange?: (startIndex: number, endIndex: number) => void;
     onSelectTx: (row: TerminalHistoryRow) => void;
   }) => {
@@ -149,17 +156,24 @@ export const HistoryCard = memo(
     return (
       <section
         className={cn(
-          'flex min-h-0 min-w-0 flex-col p-16',
+          'flex min-h-0 min-w-0 flex-col',
           embedded
-            ? 'border-0 bg-transparent'
-            : 'rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large',
+            ? 'border-0 bg-transparent px-14 py-16'
+            : 'rounded-[16px] border border-solid border-term-line-card-lg bg-term-card-bg-large px-14 pt-24 pb-12',
           className
         )}
       >
-        <div className="mb-4 flex h-[36px] shrink-0 items-center justify-between gap-8 px-12">
+        <div
+          className={cn(
+            'mb-12 flex shrink-0 items-center justify-between gap-8 px-6',
+            isRelated
+              ? 'border-b border-solid border-term-line pb-12'
+              : 'h-[34px]'
+          )}
+        >
           <h2
             className={cn(
-              'm-0 truncate font-bold text-term-title-1',
+              'm-0 truncate font-medium text-term-title-1',
               isRelated ? 'text-term-body-14' : 'text-term-body-16'
             )}
           >
@@ -176,14 +190,14 @@ export const HistoryCard = memo(
             >
               <RcIconCloseCC className="h-14 w-14" />
             </button>
-          ) : (
+          ) : totalPages > 1 ? (
             <div className="flex shrink-0 items-center gap-4 text-term-caption-1 font-normal text-term-text-foot tabular-nums">
               <button
                 type="button"
                 disabled={page <= 1}
                 onClick={() => handleChangePage(page - 1)}
                 aria-label="Previous page"
-                className="grid h-24 w-24 place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1 disabled:cursor-not-allowed disabled:opacity-35"
+                className="grid h-[26px] w-24 cursor-pointer place-items-center rounded-[6px] border-0 bg-transparent text-[20px] leading-none font-medium text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1 disabled:cursor-not-allowed disabled:opacity-35"
               >
                 ‹
               </button>
@@ -195,12 +209,12 @@ export const HistoryCard = memo(
                 disabled={page >= totalPages}
                 onClick={() => handleChangePage(page + 1)}
                 aria-label="Next page"
-                className="grid h-24 w-24 place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1 disabled:cursor-not-allowed disabled:opacity-35"
+                className="grid h-[26px] w-24 cursor-pointer place-items-center rounded-[6px] border-0 bg-transparent text-[20px] leading-none font-medium text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1 disabled:cursor-not-allowed disabled:opacity-35"
               >
                 ›
               </button>
             </div>
-          )}
+          ) : null}
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -214,20 +228,47 @@ export const HistoryCard = memo(
               ))}
             </div>
           ) : !dayGroups.length ? (
-            <div className="grid h-[180px] place-items-center text-term-body-14 text-term-text-foot">
-              {isRelated
-                ? emptyRelatedText || t('page.terminal.assets.noTokenHistory')
-                : t('page.terminal.assets.noHistory')}
-            </div>
+            isRelated ? (
+              <p className="m-0 px-6 py-10 text-term-caption-2 font-normal text-term-text-foot">
+                {emptyRelatedText || t('page.terminal.assets.noTokenHistory')}
+              </p>
+            ) : selectedChainName && hasOtherChainHistory ? (
+              <AssetsEmptyState
+                kind="filtered"
+                className="min-h-[145px] px-2"
+                title={t('page.terminal.assets.noHistoryOnChain', {
+                  chain: selectedChainName,
+                })}
+                description={t('page.terminal.assets.noHistoryOnChainDesc')}
+                actionLabel={
+                  onClearChain
+                    ? t('page.terminal.assets.viewAllNetworks')
+                    : undefined
+                }
+                onAction={onClearChain}
+              />
+            ) : (
+              <AssetsEmptyState
+                kind="transactions"
+                className="min-h-[145px] px-2"
+                title={t('page.terminal.assets.noHistory')}
+                description={t('page.terminal.assets.noHistoryDesc')}
+              />
+            )
           ) : (
-            <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-12">
               {dayGroups.map((group) => (
-                <div key={group.label} className="flex flex-col gap-2">
-                  <h3 className="m-0 px-12 py-4 text-term-caption-1 font-medium text-term-text-foot">
+                <div key={group.label} className="flex flex-col gap-[1px]">
+                  <h3 className="m-0 px-6 text-term-caption-1 font-medium text-term-text-foot">
                     {group.label}
                   </h3>
-                  <ul className="m-0 flex list-none flex-col gap-4 p-0">
-                    {group.items.map((row) => {
+                  <ul className="m-0 flex list-none flex-col p-0">
+                    {group.items.map((row, rowIdx) => {
+                      const itemDividerClass = cn(
+                        'relative [&:hover+li]:before:opacity-0 [&:focus-within+li]:before:opacity-0',
+                        rowIdx > 0 &&
+                          "before:pointer-events-none before:absolute before:top-0 before:right-6 before:left-[46px] before:h-px before:bg-term-line before:transition-opacity before:content-[''] hover:before:opacity-0 focus-within:before:opacity-0"
+                      );
                       if (row.kind === 'bridge') {
                         const info = getBridgeDisplayPresentation(row);
                         const fromChain = findChainByServerID(info.fromChainId);
@@ -251,18 +292,18 @@ export const HistoryCard = memo(
                         const sendColorClass = 'text-term-title-1';
 
                         return (
-                          <li key={row.key}>
+                          <li key={row.key} className={itemDividerClass}>
                             <button
                               type="button"
                               onClick={() => onSelectTx(row)}
                               className={cn(
-                                'flex h-[52px] w-full items-center justify-between gap-10 rounded-term-element border border-solid px-12 py-4 text-left transition-colors',
+                                'flex min-h-[56px] w-full items-center justify-between gap-10 rounded-term-element border border-solid px-6 py-6 text-left transition-colors',
                                 triggered
                                   ? 'border-term-green-disable bg-term-green-bg-1 hover:bg-term-green-bg-2'
                                   : 'border-transparent bg-transparent hover:bg-term-card-bg-large'
                               )}
                             >
-                              <div className="flex min-w-0 flex-1 items-center gap-12">
+                              <div className="flex min-w-0 flex-1 items-center gap-10">
                                 <span
                                   className={cn(
                                     'shrink-0',
@@ -273,28 +314,29 @@ export const HistoryCard = memo(
                                     kind="bridge"
                                     chainLogo={fromChain?.logo}
                                     chainName={fromChainName}
+                                    size="sm"
                                   />
                                 </span>
                                 <div className="min-w-0">
                                   <div className="flex items-center gap-6">
                                     <span
                                       className={cn(
-                                        'truncate text-term-body-14 font-normal text-term-text-body',
+                                        'truncate text-term-caption-2 font-normal text-term-text-body',
                                         info.isFailed && 'opacity-50'
                                       )}
                                     >
                                       Bridge
                                     </span>
                                     {info.statusKind === 'failed' ? (
-                                      <span className="shrink-0 text-term-caption-1 font-medium text-term-red-default">
+                                      <span className="shrink-0 text-[11px] leading-[15px] font-medium text-term-red-default">
                                         {t('page.terminal.assets.failed')}
                                       </span>
                                     ) : info.statusKind === 'pending' ? (
-                                      <span className="shrink-0 text-term-caption-1 font-medium text-term-orange-default">
+                                      <span className="shrink-0 text-[11px] leading-[15px] font-medium text-term-orange-default">
                                         {t('page.terminal.assets.pending')}
                                       </span>
                                     ) : info.statusKind === 'refunded' ? (
-                                      <span className="shrink-0 text-term-caption-1 font-medium text-term-orange-default">
+                                      <span className="shrink-0 text-[11px] leading-[15px] font-medium text-term-orange-default">
                                         {t('page.terminal.assets.refunded')}
                                       </span>
                                     ) : null}
@@ -302,7 +344,7 @@ export const HistoryCard = memo(
                                   <div
                                     title={routeTooltip}
                                     className={cn(
-                                      'truncate text-term-caption-1 font-normal text-term-text-foot',
+                                      'truncate text-[11px] leading-[15px] font-normal text-term-text-foot',
                                       info.isFailed && 'opacity-50'
                                     )}
                                   >
@@ -313,24 +355,24 @@ export const HistoryCard = memo(
 
                               <div
                                 className={cn(
-                                  'min-w-0 max-w-[54%] shrink-0 text-right tabular-nums',
+                                  'min-w-0 max-w-[54%] shrink-0 text-right tracking-[-0.01em] tabular-nums',
                                   info.isFailed && 'opacity-50'
                                 )}
                               >
                                 {hiddenBalance ? (
-                                  <span className="text-term-body-14 tracking-[0.08em] text-term-text-foot">
+                                  <span className="text-term-caption-2 tracking-[0.08em] text-term-text-foot">
                                     ••••
                                   </span>
                                 ) : info.hasReceived && info.hasSent ? (
                                   <>
                                     <div
                                       className={cn(
-                                        'flex items-center justify-end gap-4 text-term-body-14 font-medium',
+                                        'flex items-center justify-end gap-[3px] text-term-caption-2 font-medium',
                                         recvColorClass
                                       )}
                                     >
                                       <span className="shrink-0">
-                                        + {info.receiveApprox ? '≈' : ''}
+                                        +{info.receiveApprox ? '≈' : ''}
                                         {formatTokenAmount(
                                           Math.abs(info.receiveAmount)
                                         )}
@@ -342,9 +384,9 @@ export const HistoryCard = memo(
                                         {info.receiveSymbol}
                                       </span>
                                     </div>
-                                    <div className="flex items-center justify-end gap-4 text-term-caption-1 font-normal text-term-text-foot">
+                                    <div className="flex items-center justify-end gap-[3px] text-[11px] leading-[15px] font-normal text-term-text-foot">
                                       <span className="shrink-0">
-                                        -{' '}
+                                        -
                                         {formatTokenAmount(
                                           Math.abs(info.payAmount)
                                         )}
@@ -360,12 +402,12 @@ export const HistoryCard = memo(
                                 ) : info.hasReceived ? (
                                   <div
                                     className={cn(
-                                      'flex items-center justify-end gap-4 text-term-body-14 font-medium',
+                                      'flex items-center justify-end gap-[3px] text-term-caption-2 font-medium',
                                       recvColorClass
                                     )}
                                   >
                                     <span className="shrink-0">
-                                      + {info.receiveApprox ? '≈' : ''}
+                                      +{info.receiveApprox ? '≈' : ''}
                                       {formatTokenAmount(
                                         Math.abs(info.receiveAmount)
                                       )}
@@ -380,12 +422,12 @@ export const HistoryCard = memo(
                                 ) : info.hasSent ? (
                                   <div
                                     className={cn(
-                                      'flex items-center justify-end gap-4 text-term-body-14 font-medium',
+                                      'flex items-center justify-end gap-[3px] text-term-caption-2 font-medium',
                                       sendColorClass
                                     )}
                                   >
                                     <span className="shrink-0">
-                                      -{' '}
+                                      -
                                       {formatTokenAmount(
                                         Math.abs(info.payAmount)
                                       )}
@@ -398,7 +440,7 @@ export const HistoryCard = memo(
                                     </span>
                                   </div>
                                 ) : (
-                                  <span className="text-term-caption-1 text-term-text-sec">
+                                  <span className="text-[11px] leading-[15px] text-term-text-sec">
                                     —
                                   </span>
                                 )}
@@ -457,18 +499,18 @@ export const HistoryCard = memo(
                       const sendColorClass = 'text-term-title-1';
 
                       return (
-                        <li key={row.key}>
+                        <li key={row.key} className={itemDividerClass}>
                           <button
                             type="button"
                             onClick={() => onSelectTx(row)}
                             className={cn(
-                              'flex h-[52px] w-full items-center justify-between gap-10 rounded-term-element border border-solid px-12 py-4 text-left transition-colors',
+                              'flex min-h-[56px] w-full items-center justify-between gap-10 rounded-term-element border border-solid px-6 py-6 text-left transition-colors',
                               triggered
                                 ? 'border-term-green-disable bg-term-green-bg-1 hover:bg-term-green-bg-2'
                                 : 'border-transparent bg-transparent hover:bg-term-card-bg-large'
                             )}
                           >
-                            <div className="flex min-w-0 flex-1 items-center gap-12">
+                            <div className="flex min-w-0 flex-1 items-center gap-10">
                               <span
                                 className={cn(
                                   'shrink-0',
@@ -479,32 +521,33 @@ export const HistoryCard = memo(
                                   kind={kind}
                                   chainLogo={chain?.logo}
                                   chainName={chainName}
+                                  size="sm"
                                 />
                               </span>
                               <div className="min-w-0">
                                 <div className="flex items-center gap-6">
                                   <span
                                     className={cn(
-                                      'truncate text-term-body-14 font-normal text-term-text-body',
+                                      'truncate text-term-caption-2 font-normal text-term-text-body',
                                       isFailed && 'opacity-50'
                                     )}
                                   >
                                     {title}
                                   </span>
                                   {isFailed ? (
-                                    <span className="shrink-0 text-term-caption-1 font-medium text-term-red-default">
+                                    <span className="shrink-0 text-[11px] leading-[15px] font-medium text-term-red-default">
                                       {t('page.terminal.assets.failed')}
                                     </span>
                                   ) : null}
                                   {isScam ? (
-                                    <span className="shrink-0 rounded-[4px] bg-term-orange-bg-1 px-4 py-[1px] text-term-tag-label font-bold text-term-orange-default">
+                                    <span className="shrink-0 rounded-[4px] bg-term-orange-bg-1 px-4 py-[1px] text-term-tag-label font-medium text-term-orange-default">
                                       {t('page.terminal.assets.scamTx')}
                                     </span>
                                   ) : null}
                                 </div>
                                 <div
                                   className={cn(
-                                    'truncate text-term-caption-1 font-normal text-term-text-foot',
+                                    'truncate text-[11px] leading-[15px] font-normal text-term-text-foot',
                                     isFailed && 'opacity-50'
                                   )}
                                 >
@@ -515,24 +558,24 @@ export const HistoryCard = memo(
 
                             <div
                               className={cn(
-                                'min-w-0 max-w-[54%] shrink-0 text-right tabular-nums',
+                                'min-w-0 max-w-[54%] shrink-0 text-right tracking-[-0.01em] tabular-nums',
                                 isFailed && 'opacity-50'
                               )}
                             >
                               {hiddenBalance ? (
-                                <span className="text-term-body-14 tracking-[0.08em] text-term-text-foot">
+                                <span className="text-term-caption-2 tracking-[0.08em] text-term-text-foot">
                                   ••••
                                 </span>
                               ) : primaryRecv && primarySend ? (
                                 <>
                                   <div
                                     className={cn(
-                                      'flex items-center justify-end gap-4 text-term-body-14 font-medium',
+                                      'flex items-center justify-end gap-[3px] text-term-caption-2 font-medium',
                                       recvColorClass
                                     )}
                                   >
                                     <span className="shrink-0">
-                                      +{' '}
+                                      +
                                       {formatTokenAmount(
                                         Math.abs(primaryRecv.amount)
                                       )}
@@ -544,9 +587,9 @@ export const HistoryCard = memo(
                                       {recvSym}
                                     </span>
                                   </div>
-                                  <div className="flex items-center justify-end gap-4 text-term-caption-1 font-normal text-term-text-foot">
+                                  <div className="flex items-center justify-end gap-[3px] text-[11px] leading-[15px] font-normal text-term-text-foot">
                                     <span className="shrink-0">
-                                      -{' '}
+                                      -
                                       {formatTokenAmount(
                                         Math.abs(primarySend.amount)
                                       )}
@@ -563,12 +606,12 @@ export const HistoryCard = memo(
                                 <>
                                   <div
                                     className={cn(
-                                      'flex items-center justify-end gap-4 text-term-body-14 font-medium',
+                                      'flex items-center justify-end gap-[3px] text-term-caption-2 font-medium',
                                       recvColorClass
                                     )}
                                   >
                                     <span className="shrink-0">
-                                      +{' '}
+                                      +
                                       {formatTokenAmount(
                                         Math.abs(primaryRecv.amount)
                                       )}
@@ -581,7 +624,7 @@ export const HistoryCard = memo(
                                     </span>
                                   </div>
                                   {Number.isFinite(recvUsd) && recvUsd > 0 ? (
-                                    <div className="truncate text-term-caption-1 font-normal text-term-text-foot">
+                                    <div className="truncate text-[11px] leading-[15px] font-normal text-term-text-foot">
                                       ≈ {formatUsdValue(recvUsd)}
                                     </div>
                                   ) : null}
@@ -590,12 +633,12 @@ export const HistoryCard = memo(
                                 <>
                                   <div
                                     className={cn(
-                                      'flex items-center justify-end gap-4 text-term-body-14 font-medium',
+                                      'flex items-center justify-end gap-[3px] text-term-caption-2 font-medium',
                                       sendColorClass
                                     )}
                                   >
                                     <span className="shrink-0">
-                                      -{' '}
+                                      -
                                       {formatTokenAmount(
                                         Math.abs(primarySend.amount)
                                       )}
@@ -608,7 +651,7 @@ export const HistoryCard = memo(
                                     </span>
                                   </div>
                                   {Number.isFinite(sendUsd) && sendUsd > 0 ? (
-                                    <div className="truncate text-term-caption-1 font-normal text-term-text-foot">
+                                    <div className="truncate text-[11px] leading-[15px] font-normal text-term-text-foot">
                                       ≈ {formatUsdValue(sendUsd)}
                                     </div>
                                   ) : null}
@@ -616,7 +659,7 @@ export const HistoryCard = memo(
                               ) : approveSummary ? (
                                 <div
                                   className={cn(
-                                    'flex items-center justify-end gap-4 text-term-body-14 font-medium',
+                                    'flex items-center justify-end gap-[3px] text-term-caption-2 font-medium',
                                     sendColorClass
                                   )}
                                 >
@@ -637,7 +680,7 @@ export const HistoryCard = memo(
                                   </span>
                                 </div>
                               ) : (
-                                <span className="text-term-caption-1 text-term-text-sec">
+                                <span className="text-[11px] leading-[15px] text-term-text-sec">
                                   —
                                 </span>
                               )}

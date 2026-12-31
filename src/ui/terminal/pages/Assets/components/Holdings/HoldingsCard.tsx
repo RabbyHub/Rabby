@@ -24,6 +24,7 @@ export const HoldingsCard = memo(
     resetTokenExpandKey,
     isTokensLoading,
     protocols,
+    allProtocolsCount = 0,
     totalProtocolsNetWorth,
     isProtocolsLoading,
     selectedChain,
@@ -48,6 +49,7 @@ export const HoldingsCard = memo(
     resetTokenExpandKey?: string;
     isTokensLoading: boolean;
     protocols: DisplayedProject[];
+    allProtocolsCount?: number;
     totalProtocolsNetWorth?: number;
     isProtocolsLoading: boolean;
     selectedChain?: Chain;
@@ -70,6 +72,7 @@ export const HoldingsCard = memo(
     const { t } = useTranslation();
 
     // Up to 3 top chains for the stacked logos inside the "All v" button.
+    // 对齐原型：空地址没有任何持仓链时不展示占位链图标，仅显示 "All"。
     const topChainLogos = useMemo(() => {
       const chainTotals = new Map<string, number>();
       for (const token of allDisplayTokens) {
@@ -78,24 +81,31 @@ export const HoldingsCard = memo(
           (chainTotals.get(token.chain) || 0) + (token._usdValue || 0)
         );
       }
+      for (const project of protocols) {
+        if (project.chain) {
+          chainTotals.set(
+            project.chain,
+            (chainTotals.get(project.chain) || 0) +
+              Math.max(0, project.netWorth || 0)
+          );
+        }
+      }
       const sortedIds = Array.from(chainTotals.entries())
         .sort((a, b) => b[1] - a[1])
         .map(([id]) => id);
-      const fallbackIds = ['eth', 'arb', 'base'];
-      const ids = sortedIds.length ? sortedIds : fallbackIds;
-      return ids
+      return sortedIds
         .map((id) => findChainByServerID(id))
         .filter((c): c is Chain => Boolean(c?.logo))
         .slice(0, 3);
-    }, [allDisplayTokens]);
+    }, [allDisplayTokens, protocols]);
 
     return (
       <section
         className={cn(
-          'flex min-h-0 min-w-0 flex-col p-16',
+          'flex min-h-0 min-w-0 flex-col',
           embedded
-            ? 'border-0 border-r border-solid border-term-line bg-transparent'
-            : 'rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large',
+            ? 'border-0 border-r border-solid border-term-line bg-transparent p-16'
+            : 'rounded-[16px] border border-solid border-term-line-card-lg bg-term-card-bg-large p-24',
           className
         )}
       >
@@ -136,12 +146,12 @@ export const HoldingsCard = memo(
           </div>
 
           {selectedChain ? (
-            <div className="inline-flex h-[30px] min-w-0 items-center overflow-hidden rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small transition-colors hover:border-term-line-card-sm">
+            <div className="inline-flex h-32 min-w-0 items-center overflow-hidden rounded-[6px] bg-term-bg-1">
               <button
                 type="button"
                 aria-haspopup="dialog"
                 onClick={onOpenNetworkDialog}
-                className="inline-flex h-full min-w-0 cursor-pointer items-center gap-6 border-0 bg-transparent pr-4 pl-8 text-term-body-14 font-medium text-term-text-body transition-colors hover:text-term-title-1"
+                className="inline-flex h-full min-w-0 cursor-pointer items-center gap-4 border-0 bg-transparent pr-2 pl-6 text-term-caption-2 font-medium text-term-title-1 transition-colors hover:bg-term-brand-default/20"
               >
                 <img
                   src={selectedChain.logo}
@@ -151,7 +161,7 @@ export const HoldingsCard = memo(
                 <span
                   className={cn(
                     'min-w-0 truncate',
-                    compact ? 'max-w-[72px]' : 'max-w-[110px]'
+                    compact ? 'max-w-[72px]' : 'max-w-[80px]'
                   )}
                 >
                   {selectedChain.name}
@@ -162,9 +172,9 @@ export const HoldingsCard = memo(
                 onClick={onClearChain}
                 aria-label={t('global.Clear')}
                 title={t('global.Clear')}
-                className="mr-4 grid h-20 w-20 shrink-0 cursor-pointer place-items-center rounded-[5px] border-0 bg-transparent text-term-text-foot transition-colors hover:bg-term-card-bg-large hover:text-term-title-1"
+                className="mr-4 grid h-24 w-24 shrink-0 cursor-pointer place-items-center rounded-[6px] border-0 bg-transparent text-term-text-foot transition-colors hover:bg-term-brand-default/20 hover:text-term-title-1"
               >
-                <RcIconCloseCC className="h-12 w-12" />
+                <RcIconCloseCC className="h-10 w-10" />
               </button>
             </div>
           ) : (
@@ -172,25 +182,27 @@ export const HoldingsCard = memo(
               type="button"
               aria-haspopup="dialog"
               onClick={onOpenNetworkDialog}
-              className="inline-flex h-[30px] min-w-0 cursor-pointer items-center gap-6 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small px-8 text-term-body-14 font-medium transition-colors hover:border-term-line-card-sm"
+              className="inline-flex h-32 min-w-0 cursor-pointer items-center gap-4 rounded-[6px] border-0 bg-term-bg-1 px-6 py-[3px] text-term-caption-2 font-normal text-term-text-body transition-colors hover:bg-term-brand-default/20 hover:text-term-title-1"
             >
-              <span className="flex shrink-0 items-center -space-x-[2px]">
-                {topChainLogos.map((chain) => (
-                  <img
-                    key={chain.serverId}
-                    src={chain.logo}
-                    alt={chain.name}
-                    className="h-18 w-18 rounded-full border border-solid border-term-bg-1 bg-term-bg-1 object-contain"
-                  />
-                ))}
-              </span>
-              <span className="min-w-0 truncate text-[#6A7587]">
+              {topChainLogos.length > 0 ? (
+                <span className="flex shrink-0 items-center -space-x-8">
+                  {topChainLogos.map((chain) => (
+                    <img
+                      key={chain.serverId}
+                      src={chain.logo}
+                      alt={chain.name}
+                      className="box-border h-20 w-20 rounded-full border border-solid border-term-bg-1 bg-term-bg-1 object-contain"
+                    />
+                  ))}
+                </span>
+              ) : null}
+              <span className="min-w-0 truncate">
                 {t('page.terminal.assets.allChains')}
               </span>
               <img
                 src={IconChevron}
                 alt=""
-                className="h-12 w-12 shrink-0 rotate-90 opacity-70"
+                className="h-10 w-10 shrink-0 rotate-90 opacity-75"
                 aria-hidden="true"
               />
             </button>
@@ -209,7 +221,10 @@ export const HoldingsCard = memo(
               recentUpdatedChains={recentUpdatedChains}
               compact={compact}
               selectedTokenKey={selectedTokenKey}
+              selectedChainName={selectedChain?.name}
+              hasOtherChainTokens={allDisplayTokens.length > 0}
               onSelectToken={onSelectToken}
+              onClearChain={onClearChain}
             />
           ) : (
             <ProtocolsList
@@ -221,7 +236,10 @@ export const HoldingsCard = memo(
               recentUpdatedProtocolIds={recentUpdatedProtocolIds}
               compact={compact}
               selectedProtocolKey={selectedProtocolKey}
+              selectedChainName={selectedChain?.name}
+              hasOtherChainProtocols={allProtocolsCount > 0}
               onSelectProtocolPosition={onSelectProtocolPosition}
+              onClearChain={onClearChain}
             />
           )}
         </div>

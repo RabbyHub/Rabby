@@ -191,7 +191,7 @@ const ReceivePopoverContent = ({
         {before ? (
           <span className="font-normal text-term-text-foot">{before}</span>
         ) : null}
-        <span className="font-bold text-term-title-1">{accountName}</span>
+        <span className="font-medium text-term-title-1">{accountName}</span>
         {after ? (
           <span className="font-normal text-term-text-foot">{after}</span>
         ) : null}
@@ -310,7 +310,7 @@ const ReceivePopoverContent = ({
 
             <div
               title={address}
-              className="flex flex-col items-center gap-2 text-center font-mono text-term-caption-1 leading-[18px] tracking-[0.01em] tabular-nums"
+              className="flex flex-col items-center gap-2 text-center font-mono text-term-caption-2 leading-[21px] tracking-[0.01em] tabular-nums"
             >
               {chunkedAddress ? (
                 chunkedAddress.lines.map((line, lineIdx) => (

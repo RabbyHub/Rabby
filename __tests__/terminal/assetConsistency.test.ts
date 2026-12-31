@@ -102,6 +102,7 @@ import {
 import {
   getApproveSummary,
   getTxActionTitle,
+  getTxDetailRoleLabelKey,
   getTxSubtitle,
   resolveTxActionKind,
 } from '@/ui/terminal/pages/Assets/components/History/historyFormatters';
@@ -1440,6 +1441,44 @@ describe('AssetsConsistencyCoordinator end-to-end orchestration & session bounda
           : ''
       )
     ).toBe('From Savings Wallet');
+
+    const sendTx = makeTxRow({
+      id: '0xsend1',
+      cate_id: 'send',
+      other_addr: '0x71c46b0107eaf2c7910f97c12173702322ff93e2',
+    });
+    expect(
+      getTxSubtitle(sendTx, 'send', 'Base', (addr) =>
+        addr?.toLowerCase() === '0x71c46b0107eaf2c7910f97c12173702322ff93e2'
+          ? 'Main Wallet'
+          : ''
+      )
+    ).toBe('Main Wallet');
+
+    expect(getTxDetailRoleLabelKey('receive')).toBe(
+      'page.terminal.assets.txSender'
+    );
+    expect(getTxDetailRoleLabelKey('send')).toBe(
+      'page.terminal.assets.txRecipient'
+    );
+    expect(getTxDetailRoleLabelKey('approve')).toBe(
+      'page.terminal.assets.txSpender'
+    );
+    expect(getTxDetailRoleLabelKey('revoke')).toBe(
+      'page.terminal.assets.txSpender'
+    );
+    expect(getTxDetailRoleLabelKey('contract')).toBe(
+      'page.signTx.interactContract'
+    );
+    expect(getTxDetailRoleLabelKey('swap')).toBe(
+      'page.signTx.interactContract'
+    );
+    expect(getTxDetailRoleLabelKey('withdraw')).toBe(
+      'page.signTx.interactContract'
+    );
+    expect(getTxDetailRoleLabelKey('deploy')).toBe(
+      'page.signTx.interactContract'
+    );
 
     // Aave Borrow / Repay (single-sided debt token burn/mint) must NOT fall back to Send/Receive.
     const aaveRepayTx = makeTxRow({

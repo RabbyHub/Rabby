@@ -9,6 +9,7 @@ import {
 import { useExpandList } from '@/ui/utils/portfolio/expandList';
 import type { AbstractPortfolioToken } from '@/ui/utils/portfolio/types';
 import { findChainByServerID } from '@/utils/chain';
+import { AssetsEmptyState } from '../AssetsEmptyState';
 
 const HIGHLIGHT_TTL_MS = 3_500;
 
@@ -42,7 +43,10 @@ export const TokensList = memo(
     recentUpdatedChains,
     compact = false,
     selectedTokenKey,
+    selectedChainName,
+    hasOtherChainTokens = false,
     onSelectToken,
+    onClearChain,
   }: {
     tokens: AbstractPortfolioToken[];
     totalCoreUsdValue?: number;
@@ -52,7 +56,10 @@ export const TokensList = memo(
     recentUpdatedChains: Record<string, number>;
     compact?: boolean;
     selectedTokenKey?: string | null;
+    selectedChainName?: string;
+    hasOtherChainTokens?: boolean;
     onSelectToken?: (token: AbstractPortfolioToken) => void;
+    onClearChain?: () => void;
   }) => {
     const { t } = useTranslation();
     const [now, setNow] = useState(() => Date.now());
@@ -98,10 +105,29 @@ export const TokensList = memo(
     }
 
     if (!tokens.length) {
+      if (selectedChainName && hasOtherChainTokens) {
+        return (
+          <AssetsEmptyState
+            kind="filtered"
+            title={t('page.terminal.assets.noTokensOnChain', {
+              chain: selectedChainName,
+            })}
+            description={t('page.terminal.assets.noTokensOnChainDesc')}
+            actionLabel={
+              onClearChain
+                ? t('page.terminal.assets.viewAllNetworks')
+                : undefined
+            }
+            onAction={onClearChain}
+          />
+        );
+      }
       return (
-        <div className="grid h-[180px] place-items-center text-term-body-14 text-term-text-foot">
-          {t('page.terminal.assets.noTokens')}
-        </div>
+        <AssetsEmptyState
+          kind="tokens"
+          title={t('page.terminal.assets.noTokens')}
+          description={t('page.terminal.assets.noTokensDesc')}
+        />
       );
     }
 
@@ -153,7 +179,7 @@ export const TokensList = memo(
                       ? 'border-transparent bg-term-brand-default/20'
                       : isFreshlyUpdated
                       ? 'border-term-green-disable bg-term-green-bg-1'
-                      : 'border-term-line-card-lg bg-term-card-bg-small hover:border-term-brand-default/25 hover:bg-term-brand-default/10'
+                      : 'border-term-line-card-lg bg-term-card-bg-small hover:bg-term-brand-default/10'
                   )}
                 >
                   {/* Left: token logo + chain badge + symbol / (name or compact price) */}

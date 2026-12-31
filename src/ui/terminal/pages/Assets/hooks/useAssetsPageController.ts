@@ -676,6 +676,7 @@ export const useAssetsPageController = () => {
     localEvmAssetsSum,
     history,
     historyRows,
+    hasAnyHistory: allHistoryForBridge.length > 0,
     onBridgeHistoryRangeChanged,
     isHistoryLoading,
     ...storeSnapshot,

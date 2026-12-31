@@ -18,6 +18,7 @@ import {
   formatTxDateTime,
   getApproveSummary,
   getTxActionTitle,
+  getTxDetailRoleLabelKey,
   readHistoryTokenSymbol,
   resolveTxActionKind,
 } from './historyFormatters';
@@ -46,10 +47,10 @@ const TokenBadge = ({
     <img
       src={logoUrl}
       alt={symbol}
-      className="h-20 w-20 shrink-0 rounded-full bg-term-card-bg-small object-cover"
+      className="h-24 w-24 shrink-0 rounded-full bg-term-card-bg-small object-cover"
     />
   ) : (
-    <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-term-card-bg-small text-term-tag-label font-medium text-term-text-body">
+    <span className="grid h-24 w-24 shrink-0 place-items-center rounded-full bg-term-card-bg-small text-term-tag-label font-medium text-term-text-body">
       {symbol.slice(0, 2).toUpperCase()}
     </span>
   );
@@ -185,7 +186,7 @@ export const TxDetailDialog = ({
           <div className="flex min-h-0 flex-1 flex-col gap-16 overflow-y-auto overscroll-contain p-20 pt-16">
             {/* Bridge token flows */}
             {hiddenBalance && hasBridgeFlows ? (
-              <div className="flex items-center rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-12">
+              <div className="flex items-center rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large px-16 py-14">
                 <span
                   className={cn(
                     'text-term-body-14 tracking-[0.08em] text-term-text-foot',
@@ -196,7 +197,7 @@ export const TxDetailDialog = ({
                 </span>
               </div>
             ) : hasBridgeFlows ? (
-              <div className="flex flex-col gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12">
+              <div className="flex flex-col gap-10 rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large px-16 py-14">
                 {info.hasReceived ? (
                   <div
                     className={cn(
@@ -204,7 +205,7 @@ export const TxDetailDialog = ({
                       info.isFailed && 'opacity-50'
                     )}
                   >
-                    <div className="flex min-w-0 items-center gap-8">
+                    <div className="flex min-w-0 items-center gap-10">
                       <TokenBadge
                         logoUrl={info.receiveToken?.logo_url}
                         symbol={info.receiveSymbol}
@@ -238,7 +239,7 @@ export const TxDetailDialog = ({
                       info.isFailed && 'opacity-50'
                     )}
                   >
-                    <div className="flex min-w-0 items-center gap-8">
+                    <div className="flex min-w-0 items-center gap-10">
                       <TokenBadge
                         logoUrl={info.payToken?.logo_url}
                         symbol={info.paySymbol}
@@ -261,7 +262,7 @@ export const TxDetailDialog = ({
             ) : null}
 
             {/* Bridge metadata facts aligned with prototype field labels */}
-            <dl className="m-0 flex flex-col gap-10 text-term-caption-2 font-normal">
+            <dl className="m-0 flex flex-col gap-12 text-term-caption-2 font-normal">
               <div className="flex items-center justify-between gap-12">
                 <dt className="shrink-0 text-term-text-foot">
                   {t('page.terminal.assets.txStatus')}
@@ -311,7 +312,7 @@ export const TxDetailDialog = ({
                       <img
                         src={fromChain.logo}
                         alt={fromChainName}
-                        className="h-16 w-16 shrink-0 rounded-full object-contain"
+                        className="h-14 w-14 shrink-0 rounded-full object-contain"
                       />
                     ) : null}
                     <span>{fromChainName}</span>
@@ -329,7 +330,7 @@ export const TxDetailDialog = ({
                       <img
                         src={toChain.logo}
                         alt={toChainName}
-                        className="h-16 w-16 shrink-0 rounded-full object-contain"
+                        className="h-14 w-14 shrink-0 rounded-full object-contain"
                       />
                     ) : null}
                     <span>{toChainName}</span>
@@ -515,21 +516,18 @@ export const TxDetailDialog = ({
     !isGasKind &&
     kind !== 'receive' &&
     kind !== 'send' &&
+    kind !== 'cancel' &&
     Boolean(tx.project_item?.name || tx.project_id);
   const showAddressRoleRow =
     !isGasKind &&
+    kind !== 'cancel' &&
     (kind === 'receive' ||
       kind === 'send' ||
       kind === 'approve' ||
       kind === 'revoke' ||
       (!showProtocolRow && Boolean(counterpartyAddr)));
 
-  const roleLabel =
-    kind === 'receive'
-      ? t('page.terminal.assets.txSender')
-      : kind === 'approve' || kind === 'revoke'
-      ? t('page.terminal.assets.txSpender')
-      : t('page.terminal.assets.txRecipient');
+  const roleLabel = t(getTxDetailRoleLabelKey(kind));
 
   // 对齐原型：Swap 用 "Protocol / service"，DeFi 提现/存款/领取等操作用 "Protocol / route"
   const protocolLabel =
@@ -601,7 +599,7 @@ export const TxDetailDialog = ({
         <div className="flex min-h-0 flex-1 flex-col gap-16 overflow-y-auto overscroll-contain p-20 pt-16">
           {/* Token flows or Approval summary */}
           {hiddenBalance && (hasFlows || approveSummary) ? (
-            <div className="flex items-center rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-12">
+            <div className="flex items-center rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large px-16 py-14">
               <span
                 className={cn(
                   'text-term-body-14 tracking-[0.08em] text-term-text-foot',
@@ -612,7 +610,7 @@ export const TxDetailDialog = ({
               </span>
             </div>
           ) : hasFlows ? (
-            <div className="flex flex-col gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12">
+            <div className="flex flex-col gap-10 rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large px-16 py-14">
               {(tx.receives || []).map((item, idx) => {
                 const sym = readHistoryTokenSymbol(item.token, item.token_id);
                 // 历史成交价可能缺失，避免回退现价造成失真，暂不展示美元估值
@@ -627,7 +625,7 @@ export const TxDetailDialog = ({
                       isFailed && 'opacity-50'
                     )}
                   >
-                    <div className="flex min-w-0 items-center gap-8">
+                    <div className="flex min-w-0 items-center gap-10">
                       <TokenBadge logoUrl={item.token?.logo_url} symbol={sym} />
                       <span
                         className={cn(
@@ -670,7 +668,7 @@ export const TxDetailDialog = ({
                       isFailed && 'opacity-50'
                     )}
                   >
-                    <div className="flex min-w-0 items-center gap-8">
+                    <div className="flex min-w-0 items-center gap-10">
                       <TokenBadge logoUrl={item.token?.logo_url} symbol={sym} />
                       <span className="flex min-w-0 items-center gap-4 font-medium text-term-title-1">
                         <span className="shrink-0">
@@ -694,10 +692,10 @@ export const TxDetailDialog = ({
               })}
             </div>
           ) : approveSummary ? (
-            <div className="flex items-center justify-between gap-10 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12 text-term-body-14 tabular-nums">
+            <div className="flex items-center justify-between gap-10 rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large px-16 py-14 text-term-body-14 tabular-nums">
               <div
                 className={cn(
-                  'flex min-w-0 items-center gap-8',
+                  'flex min-w-0 items-center gap-10',
                   isFailed && 'opacity-50'
                 )}
               >
@@ -725,7 +723,7 @@ export const TxDetailDialog = ({
           ) : null}
 
           {/* Metadata facts */}
-          <dl className="m-0 flex flex-col gap-10 text-term-caption-2 font-normal">
+          <dl className="m-0 flex flex-col gap-12 text-term-caption-2 font-normal">
             <div className="flex items-center justify-between gap-12">
               <dt className="shrink-0 text-term-text-foot">
                 {t('page.terminal.assets.txStatus')}
@@ -765,7 +763,7 @@ export const TxDetailDialog = ({
                   <img
                     src={chain.logo}
                     alt={chainName}
-                    className="h-16 w-16 shrink-0 rounded-full object-contain"
+                    className="h-14 w-14 shrink-0 rounded-full object-contain"
                   />
                 ) : null}
                 <span>{chainName}</span>
@@ -786,17 +784,8 @@ export const TxDetailDialog = ({
                 <dt className="shrink-0 text-term-text-foot">
                   {protocolLabel}
                 </dt>
-                <dd className="m-0 flex min-w-0 items-center gap-6 text-term-title-1">
-                  {tx.project_item?.logo_url ? (
-                    <img
-                      src={tx.project_item.logo_url}
-                      alt={tx.project_item.name}
-                      className="h-16 w-16 shrink-0 rounded-full object-cover"
-                    />
-                  ) : null}
-                  <span className="truncate">
-                    {tx.project_item?.name || tx.project_id}
-                  </span>
+                <dd className="m-0 min-w-0 truncate text-term-title-1">
+                  {tx.project_item?.name || tx.project_id}
                 </dd>
               </div>
             ) : null}

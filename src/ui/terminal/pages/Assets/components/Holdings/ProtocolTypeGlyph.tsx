@@ -158,8 +158,8 @@ export const ProtocolTypeGlyph = memo(
   }) => (
     <span
       className={cn(
-        'grid shrink-0 place-items-center rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small text-term-text-body',
-        size === 'sm' ? 'h-28 w-28' : 'h-32 w-32',
+        'grid shrink-0 place-items-center rounded-[12px] bg-term-card-bg-small text-term-text-body',
+        size === 'sm' ? 'h-28 w-28' : 'h-[34px] w-[34px]',
         className
       )}
       aria-hidden="true"
@@ -167,7 +167,7 @@ export const ProtocolTypeGlyph = memo(
       <svg
         viewBox="0 0 20 20"
         fill="none"
-        className={size === 'sm' ? 'h-16 w-16' : 'h-18 w-18'}
+        className={size === 'sm' ? 'h-16 w-16' : 'h-[19px] w-[19px]'}
       >
         {renderGlyphPath(kind)}
       </svg>

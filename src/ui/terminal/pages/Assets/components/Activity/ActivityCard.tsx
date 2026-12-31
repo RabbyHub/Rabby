@@ -257,7 +257,7 @@ const ActivitySettingsDialog = ({
             <span className="grid h-[40px] w-[40px] shrink-0 place-items-center rounded-full bg-term-card-bg-small text-term-title-1">
               <ActivityGearIcon className="h-[22px] w-[22px]" />
             </span>
-            <h3 className="m-0 truncate text-term-subtitle-17 font-bold text-term-title-1">
+            <h3 className="m-0 truncate text-term-body-16 font-medium text-term-title-1">
               {t('page.terminal.assets.activitySettingsTitle')}
             </h3>
           </div>
@@ -429,7 +429,7 @@ export const ActivityCard = memo(
       <section
         aria-label={t('page.terminal.assets.activityTitle')}
         className={cn(
-          'group/activity flex h-full min-h-0 min-w-0 flex-col gap-8 rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large p-14',
+          'group/activity flex h-full min-h-0 min-w-0 flex-col gap-8 rounded-[16px] border border-solid border-term-line-card-lg bg-term-card-bg-large p-14',
           className
         )}
       >

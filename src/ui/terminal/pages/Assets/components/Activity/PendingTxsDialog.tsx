@@ -79,7 +79,7 @@ export const PendingTxsDialog = ({
             <span className="grid h-32 w-32 shrink-0 place-items-center rounded-full bg-term-orange-bg-1 text-term-orange-default">
               <ClockIcon />
             </span>
-            <h3 className="m-0 truncate text-term-subtitle-17 font-bold text-term-title-1">
+            <h3 className="m-0 truncate text-term-body-16 font-medium text-term-title-1">
               {t('page.terminal.assets.pendingModalTitle')}
             </h3>
           </div>
@@ -104,7 +104,7 @@ export const PendingTxsDialog = ({
         {count > 0 ? (
           <div className="flex flex-col gap-8">
             <div className="flex items-center gap-8">
-              <span className="truncate text-term-body-14 font-bold text-term-title-1">
+              <span className="truncate text-term-body-14 font-medium text-term-title-1">
                 {alias}
               </span>
               <span
@@ -147,12 +147,12 @@ export const PendingTxsDialog = ({
                           <img
                             src={chain.logo}
                             alt={chainName}
-                            className="absolute right-0 bottom-0 h-12 w-12 rounded-full border border-solid border-term-bg-1 bg-term-bg-1 object-contain"
+                            className="absolute -top-2 -right-2 h-14 w-14 rounded-full bg-term-bg-1 object-contain ring-[2px] ring-term-bg-1"
                           />
                         ) : null}
                       </span>
                       <div className="min-w-0">
-                        <div className="truncate text-term-body-14 font-bold text-term-text-body">
+                        <div className="truncate text-term-body-14 font-normal text-term-text-body">
                           {title}
                         </div>
                         <div className="truncate text-term-caption-1 text-term-text-foot">
@@ -163,7 +163,7 @@ export const PendingTxsDialog = ({
 
                     <div className="shrink-0 text-right tabular-nums">
                       {valueLabel ? (
-                        <div className="text-term-body-14 font-bold text-term-title-1">
+                        <div className="text-term-body-14 font-medium text-term-title-1">
                           {valueLabel}
                         </div>
                       ) : null}

@@ -37,6 +37,7 @@ import {
   formatTxDateTime,
   getApproveSummary,
   getTxActionTitle,
+  getTxDetailRoleLabelKey,
   readHistoryTokenSymbol,
   resolveTxActionKind,
 } from './components/History/historyFormatters';
@@ -89,10 +90,10 @@ const TokenBadge = ({
     <img
       src={logoUrl}
       alt={symbol}
-      className="h-20 w-20 shrink-0 rounded-full bg-term-card-bg-small object-cover"
+      className="h-24 w-24 shrink-0 rounded-full bg-term-card-bg-small object-cover"
     />
   ) : (
-    <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-term-card-bg-small text-term-tag-label font-medium text-term-text-body">
+    <span className="grid h-24 w-24 shrink-0 place-items-center rounded-full bg-term-card-bg-small text-term-tag-label font-medium text-term-text-body">
       {symbol.slice(0, 2).toUpperCase()}
     </span>
   );
@@ -436,20 +437,17 @@ const TxReviewPage = () => {
     !isGasKind &&
     kind !== 'receive' &&
     kind !== 'send' &&
+    kind !== 'cancel' &&
     Boolean(tx.project_item?.name || tx.project_id);
   const showAddressRoleRow =
     !isGasKind &&
+    kind !== 'cancel' &&
     (kind === 'receive' ||
       kind === 'send' ||
       kind === 'approve' ||
       kind === 'revoke' ||
       (!showProtocolRow && Boolean(counterpartyAddr)));
-  const roleLabel =
-    kind === 'receive'
-      ? t('page.terminal.assets.txSender')
-      : kind === 'approve' || kind === 'revoke'
-      ? t('page.terminal.assets.txSpender')
-      : t('page.terminal.assets.txRecipient');
+  const roleLabel = t(getTxDetailRoleLabelKey(kind));
   const protocolLabel =
     kind === 'swap'
       ? t('page.terminal.assets.txProtocol')
@@ -518,7 +516,7 @@ const TxReviewPage = () => {
                       bridgePresentation.isFailed && 'opacity-50'
                     )}
                   >
-                    <div className="flex min-w-0 items-center gap-8">
+                    <div className="flex min-w-0 items-center gap-10">
                       <TokenBadge
                         logoUrl={bridgePresentation.receiveToken?.logo_url}
                         symbol={bridgePresentation.receiveSymbol}
@@ -554,7 +552,7 @@ const TxReviewPage = () => {
                       bridgePresentation.isFailed && 'opacity-50'
                     )}
                   >
-                    <div className="flex min-w-0 items-center gap-8">
+                    <div className="flex min-w-0 items-center gap-10">
                       <TokenBadge
                         logoUrl={bridgePresentation.payToken?.logo_url}
                         symbol={bridgePresentation.paySymbol}
@@ -593,7 +591,7 @@ const TxReviewPage = () => {
                         isFailed && 'opacity-50'
                       )}
                     >
-                      <div className="flex min-w-0 items-center gap-8">
+                      <div className="flex min-w-0 items-center gap-10">
                         <TokenBadge
                           logoUrl={item.token?.logo_url}
                           symbol={sym}
@@ -639,7 +637,7 @@ const TxReviewPage = () => {
                         isFailed && 'opacity-50'
                       )}
                     >
-                      <div className="flex min-w-0 items-center gap-8">
+                      <div className="flex min-w-0 items-center gap-10">
                         <TokenBadge
                           logoUrl={item.token?.logo_url}
                           symbol={sym}
@@ -668,7 +666,7 @@ const TxReviewPage = () => {
             ) : approveSummary ? (
               <div
                 className={cn(
-                  'flex items-center gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12 text-term-body-14 tabular-nums',
+                  'flex items-center gap-10 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12 text-term-body-14 tabular-nums',
                   isFailed && 'opacity-50'
                 )}
               >
@@ -724,7 +722,7 @@ const TxReviewPage = () => {
                         <img
                           src={bridgeFromChain.logo}
                           alt={bridgeFromChainName}
-                          className="h-16 w-16 shrink-0 rounded-full object-contain"
+                          className="h-14 w-14 shrink-0 rounded-full object-contain"
                         />
                       ) : null}
                       <span>{bridgeFromChainName}</span>
@@ -740,7 +738,7 @@ const TxReviewPage = () => {
                           <img
                             src={bridgeToChain.logo}
                             alt={bridgeToChainName}
-                            className="h-16 w-16 shrink-0 rounded-full object-contain"
+                            className="h-14 w-14 shrink-0 rounded-full object-contain"
                           />
                         ) : null}
                         <span>{bridgeToChainName}</span>
@@ -787,7 +785,7 @@ const TxReviewPage = () => {
                       <img
                         src={chain.logo}
                         alt={chainName}
-                        className="h-16 w-16 shrink-0 rounded-full object-contain"
+                        className="h-14 w-14 shrink-0 rounded-full object-contain"
                       />
                     ) : null}
                     <span>{chainName}</span>
@@ -809,17 +807,8 @@ const TxReviewPage = () => {
                   <dt className="shrink-0 text-term-text-foot">
                     {protocolLabel}
                   </dt>
-                  <dd className="m-0 flex min-w-0 items-center gap-6 text-term-title-1">
-                    {tx.project_item?.logo_url ? (
-                      <img
-                        src={tx.project_item.logo_url}
-                        alt={tx.project_item.name}
-                        className="h-16 w-16 shrink-0 rounded-full object-cover"
-                      />
-                    ) : null}
-                    <span className="truncate">
-                      {tx.project_item?.name || tx.project_id}
-                    </span>
+                  <dd className="m-0 min-w-0 truncate text-term-title-1">
+                    {tx.project_item?.name || tx.project_id}
                   </dd>
                 </div>
               ) : null}

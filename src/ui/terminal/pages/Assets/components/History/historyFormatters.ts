@@ -214,8 +214,7 @@ export const getTxSubtitle = (
   if (kind === 'send') {
     const recipient = tx.other_addr || tx.tx?.to_addr;
     if (recipient) {
-      const { display } = formatAddressWithAlias(recipient, resolveAlias);
-      return `To ${display}`;
+      return formatAddressWithAlias(recipient, resolveAlias).display;
     }
     return chainName;
   }
@@ -232,6 +231,19 @@ export const getTxSubtitle = (
     return formatAddressWithAlias(tx.other_addr, resolveAlias).display;
   }
   return chainName;
+};
+
+export const getTxDetailRoleLabelKey = (kind: TxActionKind): string => {
+  if (kind === 'receive') {
+    return 'page.terminal.assets.txSender';
+  }
+  if (kind === 'send') {
+    return 'page.terminal.assets.txRecipient';
+  }
+  if (kind === 'approve' || kind === 'revoke') {
+    return 'page.terminal.assets.txSpender';
+  }
+  return 'page.signTx.interactContract';
 };
 
 export const getApproveSummary = (

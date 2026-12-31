@@ -75,35 +75,37 @@ type SiteBadgeItem = {
   logo_url?: string;
 };
 
-/** 交易所 / 收录平台图标行（最多展示 5 个图标，超出显示 +N） */
+/** 交易所 / 收录平台图标行（最多展示 5 个图标，重叠堆叠，超出显示 +N） */
 function SiteLogoStrip({ items }: { items: SiteBadgeItem[] }) {
   const visible = items.slice(0, MAX_VISIBLE_LOGOS);
   const rest = items.length - visible.length;
   return (
-    <div className="flex flex-wrap items-center justify-end gap-4">
-      {visible.map((item, idx) =>
-        item.logo_url ? (
-          <img
-            key={`${item.name}-${idx}`}
-            src={item.logo_url}
-            alt={item.name}
-            title={item.name}
-            loading="lazy"
-            decoding="async"
-            className="size-14 shrink-0 rounded-full bg-term-card-bg-small object-cover"
-          />
-        ) : (
-          <span
-            key={`${item.name}-${idx}`}
-            title={item.name}
-            className="grid size-14 shrink-0 place-items-center rounded-full bg-term-card-bg-small text-term-tag-label font-bold text-term-text-body"
-          >
-            {item.name.slice(0, 1).toUpperCase()}
-          </span>
-        )
-      )}
+    <div className="flex items-center justify-end gap-6">
+      <span className="flex shrink-0 items-center -space-x-4">
+        {visible.map((item, idx) =>
+          item.logo_url ? (
+            <img
+              key={`${item.name}-${idx}`}
+              src={item.logo_url}
+              alt={item.name}
+              title={item.name}
+              loading="lazy"
+              decoding="async"
+              className="size-16 shrink-0 rounded-full bg-term-bg-pop object-cover ring-[1.5px] ring-term-bg-pop"
+            />
+          ) : (
+            <span
+              key={`${item.name}-${idx}`}
+              title={item.name}
+              className="grid size-16 shrink-0 place-items-center rounded-full bg-term-card-bg-small text-term-tag-label font-medium text-term-text-body ring-[1.5px] ring-term-bg-pop"
+            >
+              {item.name.slice(0, 1).toUpperCase()}
+            </span>
+          )
+        )}
+      </span>
       {rest > 0 ? (
-        <span className="ml-2 text-term-caption-1 font-medium text-term-text-foot tabular-nums">
+        <span className="shrink-0 text-term-caption-1 font-medium text-term-text-foot tabular-nums">
           +{rest}
         </span>
       ) : null}

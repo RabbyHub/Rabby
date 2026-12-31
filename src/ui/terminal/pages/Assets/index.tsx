@@ -116,7 +116,7 @@ const AssetsPage = () => {
   );
 
   return (
-    <div className="grid min-h-0 flex-[1_1_0px] grid-cols-12 grid-rows-[minmax(172px,1fr)_minmax(360px,3fr)] gap-20 font-term">
+    <div className="grid min-h-0 flex-[1_1_0px] grid-cols-12 grid-rows-[minmax(172px,1fr)_minmax(360px,3fr)] gap-16 font-term">
       <BalanceCard
         className="col-span-8"
         balance={ctrl.balance}
@@ -143,8 +143,8 @@ const AssetsPage = () => {
         className={cn(
           'col-span-12 grid min-h-0 min-w-0',
           isDetailOpen
-            ? 'grid-cols-[minmax(260px,26%)_minmax(0,1fr)_minmax(280px,28%)] overflow-hidden rounded-term-card border border-solid border-term-line-card-lg bg-term-card-bg-large'
-            : 'grid-cols-12 gap-20'
+            ? 'grid-cols-[minmax(260px,26%)_minmax(0,1fr)_minmax(280px,28%)] overflow-hidden rounded-[16px] border border-solid border-term-line-card-lg bg-term-card-bg-large'
+            : 'grid-cols-12 gap-16'
         )}
       >
         <HoldingsCard
@@ -156,6 +156,7 @@ const AssetsPage = () => {
           resetTokenExpandKey={resetTokenExpandKey}
           isTokensLoading={ctrl.isTokensLoading || ctrl.isBootstrapping}
           protocols={ctrl.protocols}
+          allProtocolsCount={ctrl.allProtocols.length}
           totalProtocolsNetWorth={ctrl.displayProtocolsNetWorth}
           isProtocolsLoading={ctrl.isProtocolsLoading || ctrl.isBootstrapping}
           selectedChain={ctrl.selectedChain}
@@ -201,6 +202,10 @@ const AssetsPage = () => {
                 ctrl.selectedChainEnum
               : ctrl.selectedChainEnum
           }
+          selectedChainName={
+            !isDetailOpen ? ctrl.selectedChain?.name : undefined
+          }
+          hasOtherChainHistory={ctrl.hasAnyHistory}
           txTriggersById={ctrl.txTriggersById}
           mode={isDetailOpen ? 'related' : 'all'}
           embedded={isDetailOpen}
@@ -210,6 +215,7 @@ const AssetsPage = () => {
               : t('page.terminal.assets.noTokenHistory')
           }
           onCloseRelated={isDetailOpen ? ctrl.clearSelectedDetail : undefined}
+          onClearChain={handleClearChain}
           onVisibleRangeChange={ctrl.onBridgeHistoryRangeChanged}
           onSelectTx={setSelectedTx}
         />

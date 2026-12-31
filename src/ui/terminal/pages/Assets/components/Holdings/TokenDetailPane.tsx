@@ -147,22 +147,22 @@ export const TokenDetailPane = memo(
     return (
       <section className="@container/detail flex min-h-0 min-w-0 flex-col p-20">
         {/* Token summary header */}
-        <header className="grid shrink-0 grid-cols-[42px_minmax(0,1fr)_auto] items-center gap-12">
+        <header className="grid shrink-0 grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-10">
           {token.logo_url ? (
             <img
               src={token.logo_url}
               alt={token.symbol}
-              className="h-[42px] w-[42px] rounded-full bg-term-card-bg-small object-cover"
+              className="h-[36px] w-[36px] rounded-full bg-term-card-bg-small object-cover"
             />
           ) : (
-            <span className="grid h-[42px] w-[42px] place-items-center rounded-full bg-term-card-bg-small text-term-body-14 font-bold text-term-text-body">
+            <span className="grid h-[36px] w-[36px] place-items-center rounded-full bg-term-card-bg-small text-term-caption-2 font-medium text-term-text-body">
               {token.symbol.slice(0, 2).toUpperCase()}
             </span>
           )}
 
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-8">
-              <h2 className="m-0 truncate text-term-title-20 font-bold text-term-title-1">
+            <div className="flex flex-wrap items-center gap-6">
+              <h2 className="m-0 truncate text-term-subtitle-18 font-medium tracking-[-0.02em] text-term-title-1">
                 {token.symbol}
               </h2>
               <TokenSecurity
@@ -171,7 +171,7 @@ export const TokenDetailPane = memo(
                 hiddenBalance={hiddenBalance}
                 placement="bottomLeft"
               />
-              <span className="inline-flex h-[24px] max-w-[160px] items-center gap-6 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-8 text-term-caption-1 font-normal text-term-text-body">
+              <span className="inline-flex h-[22px] max-w-[160px] items-center gap-4 rounded-[6px] bg-term-card-bg-small px-[7px] text-term-caption-1 font-medium text-term-text-body">
                 {chain?.logo ? (
                   <img
                     src={chain.logo}
@@ -184,7 +184,7 @@ export const TokenDetailPane = memo(
               </span>
             </div>
 
-            <div className="mt-4 flex items-center gap-6 text-term-caption-1 text-term-text-foot">
+            <div className="mt-2 flex items-center gap-6 text-term-caption-1 text-term-text-foot">
               {isNativeToken ? (
                 <span className="truncate">
                   {t('page.terminal.assets.nativeToken', { chain: chainName })}
@@ -218,12 +218,12 @@ export const TokenDetailPane = memo(
 
           <div className="shrink-0 text-right tabular-nums">
             <div className="flex flex-col items-end justify-end @[400px]/detail:flex-row @[400px]/detail:items-baseline @[400px]/detail:gap-6">
-              <span className="text-term-caption-1 text-term-text-foot">
+              <span className="text-[11px] leading-[14px] text-term-text-foot">
                 {t('page.terminal.assets.availableBalance')}
               </span>
               <strong
                 className={cn(
-                  'text-term-subtitle-18 font-bold',
+                  'text-term-body-16 font-medium tracking-[-0.02em]',
                   hiddenBalance
                     ? 'tracking-[0.08em] text-term-text-foot'
                     : 'text-term-title-1'
@@ -233,7 +233,7 @@ export const TokenDetailPane = memo(
               </strong>
             </div>
             {!hiddenBalance ? (
-              <div className="mt-2 text-term-caption-2 text-term-text-foot">
+              <div className="mt-2 text-term-caption-1 font-normal text-term-text-foot">
                 {usdDisplay}
               </div>
             ) : null}
@@ -242,7 +242,7 @@ export const TokenDetailPane = memo(
 
         {/* 对齐原型：一体式 5-Tab 交易操作卡片（宽屏默认左图标+右文案，<=410px 折成上下布局） */}
         {visibleTabs.length > 0 && activeTab ? (
-          <div className="@container/workspace mt-16 flex min-h-0 flex-1 flex-col overflow-hidden rounded-term-card border border-solid border-term-brand-default/20 bg-term-brand-default/[0.04]">
+          <div className="@container/workspace mt-12 flex min-h-0 flex-1 flex-col overflow-hidden rounded-term-card border border-solid border-term-brand-default/20 bg-term-brand-default/[0.04]">
             <div
               role="tablist"
               aria-label="Token actions"

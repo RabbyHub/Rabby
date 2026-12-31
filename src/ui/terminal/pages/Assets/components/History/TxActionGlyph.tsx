@@ -4,24 +4,31 @@ import {
   RcIconGasTopUpCC,
   RcIconSwapCC,
 } from 'ui/assets/terminal';
+import { cn } from '@/ui/utils/cn';
 import type { TxActionKind } from './historyFormatters';
 
-const ActionIcon = ({ kind }: { kind: TxActionKind }) => {
+const ActionIcon = ({
+  kind,
+  iconClassName,
+}: {
+  kind: TxActionKind;
+  iconClassName: string;
+}) => {
   switch (kind) {
     case 'swap':
-      return <RcIconSwapCC className="h-16 w-16" />;
+      return <RcIconSwapCC className={iconClassName} />;
     case 'bridge':
-      return <RcIconBridgeCC className="h-16 w-16" />;
+      return <RcIconBridgeCC className={iconClassName} />;
     case 'gas_deposit':
     case 'gas_withdraw':
-      return <RcIconGasTopUpCC className="h-16 w-16" />;
+      return <RcIconGasTopUpCC className={iconClassName} />;
     case 'receive':
     case 'gas_receive':
       return (
         <svg
           viewBox="0 0 16 16"
           fill="none"
-          className="h-16 w-16"
+          className={iconClassName}
           aria-hidden="true"
         >
           <path
@@ -38,7 +45,7 @@ const ActionIcon = ({ kind }: { kind: TxActionKind }) => {
         <svg
           viewBox="0 0 16 16"
           fill="none"
-          className="h-16 w-16"
+          className={iconClassName}
           aria-hidden="true"
         >
           <path
@@ -56,7 +63,7 @@ const ActionIcon = ({ kind }: { kind: TxActionKind }) => {
         <svg
           viewBox="0 0 16 16"
           fill="none"
-          className="h-16 w-16"
+          className={iconClassName}
           aria-hidden="true"
         >
           <path
@@ -88,7 +95,7 @@ const ActionIcon = ({ kind }: { kind: TxActionKind }) => {
         <svg
           viewBox="0 0 16 16"
           fill="none"
-          className="h-16 w-16"
+          className={iconClassName}
           aria-hidden="true"
         >
           <circle
@@ -111,7 +118,7 @@ const ActionIcon = ({ kind }: { kind: TxActionKind }) => {
         <svg
           viewBox="0 0 16 16"
           fill="none"
-          className="h-16 w-16"
+          className={iconClassName}
           aria-hidden="true"
         >
           <path
@@ -135,19 +142,35 @@ export const TxActionGlyph = ({
   kind,
   chainLogo,
   chainName,
+  size = 'md',
 }: {
   kind: TxActionKind;
   chainLogo?: string;
   chainName?: string;
-}) => (
-  <div className="relative grid h-32 w-32 shrink-0 place-items-center rounded-[11px] bg-term-brand-2 text-term-brand-default">
-    <ActionIcon kind={kind} />
-    {chainLogo ? (
-      <img
-        src={chainLogo}
-        alt={chainName || ''}
-        className="absolute -top-2 -right-2 h-14 w-14 rounded-full bg-term-bg-1 object-contain ring-[2px] ring-term-bg-1"
+  size?: 'sm' | 'md';
+}) => {
+  const isSmall = size === 'sm';
+  return (
+    <div
+      className={cn(
+        'relative grid shrink-0 place-items-center rounded-full bg-term-title-1/[0.08] text-term-title-1',
+        isSmall ? 'h-[30px] w-[30px]' : 'h-32 w-32'
+      )}
+    >
+      <ActionIcon
+        kind={kind}
+        iconClassName={isSmall ? 'h-16 w-16' : 'h-18 w-18'}
       />
-    ) : null}
-  </div>
-);
+      {chainLogo ? (
+        <img
+          src={chainLogo}
+          alt={chainName || ''}
+          className={cn(
+            'absolute -top-[3px] -right-[3px] rounded-full bg-term-bg-1 object-contain ring-[2px] ring-term-bg-1',
+            isSmall ? 'h-[13px] w-[13px]' : 'h-14 w-14'
+          )}
+        />
+      ) : null}
+    </div>
+  );
+};

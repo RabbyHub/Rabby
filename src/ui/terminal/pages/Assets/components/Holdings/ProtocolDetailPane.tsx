@@ -554,26 +554,26 @@ export const ProtocolDetailPane = memo(
     return (
       <section className="flex min-h-0 min-w-0 flex-col p-20">
         {/* Protocol position header */}
-        <header className="grid shrink-0 grid-cols-[42px_minmax(0,1fr)_auto] items-center gap-12">
+        <header className="grid shrink-0 grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-10">
           {project.logo ? (
             <img
               src={project.logo}
               alt={project.name}
-              className="h-[42px] w-[42px] rounded-full bg-term-card-bg-small object-cover"
+              className="h-[36px] w-[36px] rounded-full bg-term-card-bg-small object-cover"
             />
           ) : (
-            <span className="grid h-[42px] w-[42px] place-items-center rounded-full bg-term-card-bg-small text-term-body-14 font-bold text-term-text-body">
+            <span className="grid h-[36px] w-[36px] place-items-center rounded-full bg-term-card-bg-small text-term-caption-2 font-medium text-term-text-body">
               {project.name.slice(0, 2).toUpperCase()}
             </span>
           )}
 
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-8">
-              <h2 className="m-0 truncate text-term-title-20 font-bold text-term-title-1">
+            <div className="flex flex-wrap items-center gap-6">
+              <h2 className="m-0 truncate text-term-subtitle-18 font-medium tracking-[-0.02em] text-term-title-1">
                 {project.name}
               </h2>
               {chainName ? (
-                <span className="inline-flex h-[24px] max-w-[160px] items-center gap-6 rounded-term-element border border-solid border-term-line-card-sm bg-term-card-bg-small px-8 text-term-caption-1 font-normal text-term-text-body">
+                <span className="inline-flex h-[22px] max-w-[160px] items-center gap-4 rounded-[6px] bg-term-card-bg-small px-[7px] text-term-caption-1 font-medium text-term-text-body">
                   {chain?.logo ? (
                     <img
                       src={chain.logo}
@@ -587,7 +587,7 @@ export const ProtocolDetailPane = memo(
               ) : null}
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-8 text-term-caption-1 text-term-text-foot">
+            <div className="mt-2 flex flex-wrap items-center gap-8 text-term-caption-1 text-term-text-foot">
               <span className="truncate">{portfolio.name || 'Position'}</span>
               {detail?.description ? (
                 <span className="truncate text-term-text-sec">
@@ -597,7 +597,7 @@ export const ProtocolDetailPane = memo(
               {hasHealthRate ? (
                 <span
                   className={cn(
-                    'inline-flex items-center gap-4 font-bold tabular-nums',
+                    'inline-flex items-center gap-4 font-medium tabular-nums',
                     healthRateTone
                   )}
                   title={t('page.terminal.assets.protocolHealthFactor')}
@@ -615,14 +615,14 @@ export const ProtocolDetailPane = memo(
                 ? t('page.terminal.assets.protocolNetWorth')
                 : t('page.terminal.assets.protocolPositionValue')}
             </div>
-            <strong className="mt-2 block text-term-title-20 font-bold text-term-title-1">
+            <strong className="mt-2 block text-term-subtitle-18 font-medium tracking-[-0.02em] text-term-title-1">
               {netWorthDisplay}
             </strong>
           </div>
         </header>
 
         {/* Scrollable read-only position breakdown */}
-        <div className="mt-16 flex min-h-0 flex-1 flex-col gap-12 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="mt-16 flex min-h-0 flex-1 flex-col gap-10 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {supplements.length > 0 ? (
             <div className="flex flex-wrap gap-x-20 gap-y-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large px-12 py-10">
               {supplements.map((item) => (
@@ -641,7 +641,7 @@ export const ProtocolDetailPane = memo(
 
           {predictionSummary ? (
             <div className="rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-16">
-              <div className="text-term-body-14 font-bold text-term-title-1">
+              <div className="text-term-body-14 font-medium text-term-title-1">
                 {predictionSummary.marketName}
               </div>
               <div className="mt-12 grid grid-cols-4 gap-8 text-term-caption-1 font-medium text-term-text-sec">
@@ -672,7 +672,7 @@ export const ProtocolDetailPane = memo(
                 {section.title}
               </div>
 
-              <div className="mt-10 flex items-center justify-between gap-12 text-term-caption-1 font-medium text-term-text-sec">
+              <div className="mt-10 flex items-center justify-between gap-12 text-[11px] leading-[14px] font-normal text-term-text-sec">
                 <span>{t('page.terminal.assets.protocolAsset')}</span>
                 <span>{t('page.terminal.assets.protocolAmount')}</span>
               </div>
@@ -698,7 +698,7 @@ export const ProtocolDetailPane = memo(
                       ) : (
                         <span
                           className={cn(
-                            'grid h-24 w-24 shrink-0 place-items-center bg-term-card-bg-small text-term-tag-label font-bold text-term-text-body',
+                            'grid h-24 w-24 shrink-0 place-items-center bg-term-card-bg-small text-term-tag-label font-medium text-term-text-body',
                             row.isNft ? 'rounded-[4px]' : 'rounded-full'
                           )}
                         >
@@ -730,7 +730,7 @@ export const ProtocolDetailPane = memo(
                           <div className="text-term-caption-2 font-medium text-term-title-1">
                             {row.amountText}
                           </div>
-                          <div className="text-term-caption-1 font-normal text-term-text-foot">
+                          <div className="text-[11px] leading-[14px] font-normal text-term-text-foot">
                             {row.usdText}
                           </div>
                         </>
@@ -747,31 +747,31 @@ export const ProtocolDetailPane = memo(
               {t('page.terminal.assets.protocolUnsupported')}
             </div>
           ) : null}
-        </div>
 
-        {/* Footer: read-only notice + Guard Mode or official website link */}
-        <footer className="mt-16 flex shrink-0 items-center justify-between gap-12 text-term-caption-1 font-normal text-term-text-foot">
-          <span className="min-w-0 truncate">
-            {t('page.terminal.assets.protocolFooterHint')}
-          </span>
-          {guardModeDapp ? (
-            <button
-              type="button"
-              onClick={() => navigate(`/dapps/${guardModeDapp.id}`)}
-              className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-term-caption-1 font-medium text-term-brand-default transition-colors hover:text-term-title-1 hover:underline"
-            >
-              {t('page.terminal.assets.openInGuardMode')} →
-            </button>
-          ) : safeSiteUrl ? (
-            <button
-              type="button"
-              onClick={() => openInTab(safeSiteUrl, false)}
-              className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-term-caption-1 font-medium text-term-brand-default transition-colors hover:text-term-title-1 hover:underline"
-            >
-              {t('page.terminal.assets.openOfficialSite')} ↗
-            </button>
-          ) : null}
-        </footer>
+          {/* 对齐原型：提示栏紧跟在仓位卡片正下方，随列表一起滚动 */}
+          <footer className="flex shrink-0 items-center justify-between gap-12 px-4 pt-2 pb-4 text-term-caption-1 font-normal text-term-text-foot">
+            <span className="min-w-0 truncate">
+              {t('page.terminal.assets.protocolFooterHint')}
+            </span>
+            {guardModeDapp ? (
+              <button
+                type="button"
+                onClick={() => navigate(`/dapps/${guardModeDapp.id}`)}
+                className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-term-caption-1 font-medium text-term-brand-default transition-colors hover:text-term-title-1 hover:underline"
+              >
+                {t('page.terminal.assets.openInGuardMode')} →
+              </button>
+            ) : safeSiteUrl ? (
+              <button
+                type="button"
+                onClick={() => openInTab(safeSiteUrl, false)}
+                className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-term-caption-1 font-normal text-term-text-foot underline decoration-term-text-foot/40 underline-offset-[3px] transition-colors hover:text-term-text-body hover:decoration-term-text-body"
+              >
+                {t('page.terminal.assets.openOfficialSite')} ↗
+              </button>
+            ) : null}
+          </footer>
+        </div>
       </section>
     );
   }

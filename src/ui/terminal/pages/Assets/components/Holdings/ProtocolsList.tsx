@@ -7,6 +7,7 @@ import type { DisplayedProject } from '@/ui/utils/portfolio/project';
 import type { AbstractPortfolio } from '@/ui/utils/portfolio/types';
 import { useExpandList } from '@/ui/views/DesktopProfile/components/TokensTabPane/useExpandList';
 import { findChainByServerID } from '@/utils/chain';
+import { AssetsEmptyState } from '../AssetsEmptyState';
 import {
   buildProtocolPositionKey,
   matchGuardModeDapp,
@@ -47,7 +48,10 @@ export const ProtocolsList = memo(
     recentUpdatedProtocolIds,
     compact = false,
     selectedProtocolKey,
+    selectedChainName,
+    hasOtherChainProtocols = false,
     onSelectProtocolPosition,
+    onClearChain,
   }: {
     protocols: DisplayedProject[];
     totalProtocolsNetWorth?: number;
@@ -57,10 +61,13 @@ export const ProtocolsList = memo(
     recentUpdatedProtocolIds: Record<string, number>;
     compact?: boolean;
     selectedProtocolKey?: string | null;
+    selectedChainName?: string;
+    hasOtherChainProtocols?: boolean;
     onSelectProtocolPosition?: (
       project: DisplayedProject,
       portfolio: AbstractPortfolio
     ) => void;
+    onClearChain?: () => void;
   }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -107,10 +114,29 @@ export const ProtocolsList = memo(
     }
 
     if (!protocols.length) {
+      if (selectedChainName && hasOtherChainProtocols) {
+        return (
+          <AssetsEmptyState
+            kind="filtered"
+            title={t('page.terminal.assets.noProtocolsOnChain', {
+              chain: selectedChainName,
+            })}
+            description={t('page.terminal.assets.noProtocolsOnChainDesc')}
+            actionLabel={
+              onClearChain
+                ? t('page.terminal.assets.viewAllNetworks')
+                : undefined
+            }
+            onAction={onClearChain}
+          />
+        );
+      }
       return (
-        <div className="grid h-[180px] place-items-center text-term-body-14 text-term-text-foot">
-          {t('page.terminal.assets.noProtocols')}
-        </div>
+        <AssetsEmptyState
+          kind="defi"
+          title={t('page.terminal.assets.noProtocols')}
+          description={t('page.terminal.assets.noProtocolsDesc')}
+        />
       );
     }
 
@@ -198,7 +224,7 @@ export const ProtocolsList = memo(
                         event.stopPropagation();
                         navigate(`/dapps/${guardModeDapp.id}`);
                       }}
-                      className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-term-caption-1 font-medium text-term-brand-default transition-colors hover:text-term-title-1 hover:underline"
+                      className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-[11px] leading-[14px] font-medium text-term-brand-default transition-colors hover:text-term-title-1 hover:underline"
                     >
                       {t('page.terminal.assets.guardMode')} →
                     </button>
@@ -254,7 +280,7 @@ export const ProtocolsList = memo(
                             ? 'border-transparent bg-term-brand-default/20'
                             : isFreshlyUpdated
                             ? 'border-term-green-disable bg-term-green-bg-1'
-                            : 'border-term-line-card-lg bg-term-card-bg-small hover:border-term-brand-default/25 hover:bg-term-brand-default/10'
+                            : 'border-term-line-card-lg bg-term-card-bg-small hover:bg-term-brand-default/10'
                         )}
                       >
                         <div className="flex min-w-0 items-center gap-10">
@@ -266,7 +292,7 @@ export const ProtocolsList = memo(
                             <div className="truncate text-term-body-14 font-medium text-term-title-1">
                               {summarizePortfolioAssets(portfolio)}
                             </div>
-                            <div className="truncate text-term-caption-1 font-normal text-term-text-foot">
+                            <div className="truncate text-[11px] leading-[14px] font-normal text-term-text-foot">
                               {portfolio.name}
                             </div>
                           </div>
