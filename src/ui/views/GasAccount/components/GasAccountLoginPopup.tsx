@@ -10,6 +10,7 @@ import { useAlias } from '@/ui/utils';
 import { useBrandIcon } from '@/ui/hooks/useBrandIcon';
 import { SelectGasAccountList } from './SelectGasAccountList';
 import { Account } from '@/background/service/preference';
+import { isSameAccount } from '@/utils/account';
 
 export const GasAccountCurrentAddress = ({
   account,
@@ -94,12 +95,18 @@ const GasAccountLoginContent = ({
   getContainer?: PopupProps['getContainer'];
 }) => {
   const { t } = useTranslation();
-  const { login, logout } = useGasAccountMethods();
+  const { login } = useGasAccountMethods();
+  const { account: gasAccount } = useGasAccountSign();
 
   const [loading, setLoading] = useState(false);
 
   const confirmAddress = async (account: Account) => {
     if (loading) {
+      return;
+    }
+    // already logged in with it, so there is nothing to sign
+    if (gasAccount && isSameAccount(account, gasAccount)) {
+      onLogin?.();
       return;
     }
     setLoading(true);
@@ -119,7 +126,11 @@ const GasAccountLoginContent = ({
         {t('page.gasAccount.switchAccount')}
       </div>
 
-      <SelectGasAccountList isGasAccount onChange={confirmAddress} />
+      <SelectGasAccountList
+        isGasAccount
+        value={gasAccount}
+        onChange={confirmAddress}
+      />
     </div>
   );
 };
