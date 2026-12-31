@@ -1,11 +1,15 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RcIconCloseCC } from 'ui/assets/terminal';
-import type { TxHistoryItemRow } from '@/db/schema/history';
 import { useContactBookStore } from '@/ui/state/contactBook';
 import { cn } from '@/ui/utils/cn';
 import { formatTokenAmount, formatUsdValue } from '@/ui/utils/number';
 import { findChainByServerID } from '@/utils/chain';
+import {
+  getBridgeDisplayPresentation,
+  getHistoryRowTimestamp,
+} from './bridgeHistoryAdapter';
+import type { TerminalHistoryRow } from './bridgeHistoryAdapter';
 import {
   getApproveSummary,
   getTxActionTitle,
@@ -56,10 +60,11 @@ export const HistoryCard = memo(
     embedded = false,
     emptyRelatedText,
     onCloseRelated,
+    onVisibleRangeChange,
     onSelectTx,
   }: {
     className?: string;
-    history: TxHistoryItemRow[];
+    history: TerminalHistoryRow[];
     isLoading: boolean;
     hiddenBalance: boolean;
     selectedChainKey?: string;
@@ -71,7 +76,8 @@ export const HistoryCard = memo(
     embedded?: boolean;
     emptyRelatedText?: string;
     onCloseRelated?: () => void;
-    onSelectTx: (tx: TxHistoryItemRow) => void;
+    onVisibleRangeChange?: (startIndex: number, endIndex: number) => void;
+    onSelectTx: (row: TerminalHistoryRow) => void;
   }) => {
     const { t } = useTranslation();
     const contactBook = useContactBookStore();
@@ -105,17 +111,36 @@ export const HistoryCard = memo(
       return history.slice(start, start + PAGE_SIZE);
     }, [history, isRelated, page]);
 
+    const handleChangePage = useCallback(
+      (nextPage: number) => {
+        const clamped = Math.max(1, Math.min(totalPages, nextPage));
+        setPage(clamped);
+        if (!isRelated && history.length > 0 && onVisibleRangeChange) {
+          const start = (clamped - 1) * PAGE_SIZE;
+          const end = Math.min(history.length - 1, start + PAGE_SIZE - 1);
+          if (start <= end) {
+            onVisibleRangeChange(start, end);
+          }
+        }
+      },
+      [history.length, isRelated, onVisibleRangeChange, totalPages]
+    );
+
     const dayGroups = useMemo(() => {
       const todayLabel = t('page.terminal.assets.today');
       const yesterdayLabel = t('page.terminal.assets.yesterday');
-      const groups: Array<{ label: string; items: TxHistoryItemRow[] }> = [];
-      for (const item of pageItems) {
-        const label = getDayLabel(item.time_at, todayLabel, yesterdayLabel);
+      const groups: Array<{ label: string; items: TerminalHistoryRow[] }> = [];
+      for (const row of pageItems) {
+        const label = getDayLabel(
+          getHistoryRowTimestamp(row),
+          todayLabel,
+          yesterdayLabel
+        );
         const lastGroup = groups[groups.length - 1];
         if (lastGroup && lastGroup.label === label) {
-          lastGroup.items.push(item);
+          lastGroup.items.push(row);
         } else {
-          groups.push({ label, items: [item] });
+          groups.push({ label, items: [row] });
         }
       }
       return groups;
@@ -156,7 +181,7 @@ export const HistoryCard = memo(
               <button
                 type="button"
                 disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                onClick={() => handleChangePage(page - 1)}
                 aria-label="Previous page"
                 className="grid h-24 w-24 place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1 disabled:cursor-not-allowed disabled:opacity-35"
               >
@@ -168,7 +193,7 @@ export const HistoryCard = memo(
               <button
                 type="button"
                 disabled={page >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                onClick={() => handleChangePage(page + 1)}
                 aria-label="Next page"
                 className="grid h-24 w-24 place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1 disabled:cursor-not-allowed disabled:opacity-35"
               >
@@ -202,7 +227,188 @@ export const HistoryCard = memo(
                     {group.label}
                   </h3>
                   <ul className="m-0 flex list-none flex-col gap-4 p-0">
-                    {group.items.map((tx) => {
+                    {group.items.map((row) => {
+                      if (row.kind === 'bridge') {
+                        const info = getBridgeDisplayPresentation(row);
+                        const fromChain = findChainByServerID(info.fromChainId);
+                        const toChain = findChainByServerID(info.toChainId);
+                        const fromChainName =
+                          fromChain?.name || info.fromChainId;
+                        const toChainName = toChain?.name || info.toChainId;
+                        const subtitle = toChainName || fromChainName;
+                        const routeTooltip =
+                          fromChainName &&
+                          toChainName &&
+                          fromChainName !== toChainName
+                            ? `${fromChainName} → ${toChainName}`
+                            : subtitle;
+                        const triggered =
+                          (row.anchorTx && txTriggersById[row.anchorTx._id]) ||
+                          (row.sourceTx && txTriggersById[row.sourceTx._id]);
+                        const recvColorClass = info.isFailed
+                          ? 'text-term-title-1'
+                          : 'text-term-green-default';
+                        const sendColorClass = 'text-term-title-1';
+
+                        return (
+                          <li key={row.key}>
+                            <button
+                              type="button"
+                              onClick={() => onSelectTx(row)}
+                              className={cn(
+                                'flex h-[52px] w-full items-center justify-between gap-10 rounded-term-element border border-solid px-12 py-4 text-left transition-colors',
+                                triggered
+                                  ? 'border-term-green-disable bg-term-green-bg-1 hover:bg-term-green-bg-2'
+                                  : 'border-transparent bg-transparent hover:bg-term-card-bg-large'
+                              )}
+                            >
+                              <div className="flex min-w-0 flex-1 items-center gap-12">
+                                <span
+                                  className={cn(
+                                    'shrink-0',
+                                    info.isFailed && 'opacity-50'
+                                  )}
+                                >
+                                  <TxActionGlyph
+                                    kind="bridge"
+                                    chainLogo={fromChain?.logo}
+                                    chainName={fromChainName}
+                                  />
+                                </span>
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-6">
+                                    <span
+                                      className={cn(
+                                        'truncate text-term-body-14 font-normal text-term-text-body',
+                                        info.isFailed && 'opacity-50'
+                                      )}
+                                    >
+                                      Bridge
+                                    </span>
+                                    {info.statusKind === 'failed' ? (
+                                      <span className="shrink-0 text-term-caption-1 font-medium text-term-red-default">
+                                        {t('page.terminal.assets.failed')}
+                                      </span>
+                                    ) : info.statusKind === 'pending' ? (
+                                      <span className="shrink-0 text-term-caption-1 font-medium text-term-orange-default">
+                                        {t('page.terminal.assets.pending')}
+                                      </span>
+                                    ) : info.statusKind === 'refunded' ? (
+                                      <span className="shrink-0 text-term-caption-1 font-medium text-term-orange-default">
+                                        {t('page.terminal.assets.refunded')}
+                                      </span>
+                                    ) : null}
+                                  </div>
+                                  <div
+                                    title={routeTooltip}
+                                    className={cn(
+                                      'truncate text-term-caption-1 font-normal text-term-text-foot',
+                                      info.isFailed && 'opacity-50'
+                                    )}
+                                  >
+                                    {subtitle}
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div
+                                className={cn(
+                                  'min-w-0 max-w-[54%] shrink-0 text-right tabular-nums',
+                                  info.isFailed && 'opacity-50'
+                                )}
+                              >
+                                {hiddenBalance ? (
+                                  <span className="text-term-body-14 tracking-[0.08em] text-term-text-foot">
+                                    ••••
+                                  </span>
+                                ) : info.hasReceived && info.hasSent ? (
+                                  <>
+                                    <div
+                                      className={cn(
+                                        'flex items-center justify-end gap-4 text-term-body-14 font-medium',
+                                        recvColorClass
+                                      )}
+                                    >
+                                      <span className="shrink-0">
+                                        + {info.receiveApprox ? '≈' : ''}
+                                        {formatTokenAmount(
+                                          Math.abs(info.receiveAmount)
+                                        )}
+                                      </span>
+                                      <span
+                                        title={info.receiveSymbol}
+                                        className="min-w-0 max-w-[72px] truncate"
+                                      >
+                                        {info.receiveSymbol}
+                                      </span>
+                                    </div>
+                                    <div className="flex items-center justify-end gap-4 text-term-caption-1 font-normal text-term-text-foot">
+                                      <span className="shrink-0">
+                                        -{' '}
+                                        {formatTokenAmount(
+                                          Math.abs(info.payAmount)
+                                        )}
+                                      </span>
+                                      <span
+                                        title={info.paySymbol}
+                                        className="min-w-0 max-w-[72px] truncate"
+                                      >
+                                        {info.paySymbol}
+                                      </span>
+                                    </div>
+                                  </>
+                                ) : info.hasReceived ? (
+                                  <div
+                                    className={cn(
+                                      'flex items-center justify-end gap-4 text-term-body-14 font-medium',
+                                      recvColorClass
+                                    )}
+                                  >
+                                    <span className="shrink-0">
+                                      + {info.receiveApprox ? '≈' : ''}
+                                      {formatTokenAmount(
+                                        Math.abs(info.receiveAmount)
+                                      )}
+                                    </span>
+                                    <span
+                                      title={info.receiveSymbol}
+                                      className="min-w-0 max-w-[72px] truncate"
+                                    >
+                                      {info.receiveSymbol}
+                                    </span>
+                                  </div>
+                                ) : info.hasSent ? (
+                                  <div
+                                    className={cn(
+                                      'flex items-center justify-end gap-4 text-term-body-14 font-medium',
+                                      sendColorClass
+                                    )}
+                                  >
+                                    <span className="shrink-0">
+                                      -{' '}
+                                      {formatTokenAmount(
+                                        Math.abs(info.payAmount)
+                                      )}
+                                    </span>
+                                    <span
+                                      title={info.paySymbol}
+                                      className="min-w-0 max-w-[72px] truncate"
+                                    >
+                                      {info.paySymbol}
+                                    </span>
+                                  </div>
+                                ) : (
+                                  <span className="text-term-caption-1 text-term-text-sec">
+                                    —
+                                  </span>
+                                )}
+                              </div>
+                            </button>
+                          </li>
+                        );
+                      }
+
+                      const tx = row.item;
                       const chain = findChainByServerID(tx.chain);
                       const chainName = chain?.name || tx.chain;
                       const kind = resolveTxActionKind(tx, chain?.enum);
@@ -246,17 +452,15 @@ export const HistoryCard = memo(
                         : 0;
 
                       const recvColorClass = isFailed
-                        ? 'text-term-title-1 opacity-50'
+                        ? 'text-term-title-1'
                         : 'text-term-green-default';
-                      const sendColorClass = isFailed
-                        ? 'text-term-title-1 opacity-50'
-                        : 'text-term-title-1';
+                      const sendColorClass = 'text-term-title-1';
 
                       return (
-                        <li key={tx._id}>
+                        <li key={row.key}>
                           <button
                             type="button"
-                            onClick={() => onSelectTx(tx)}
+                            onClick={() => onSelectTx(row)}
                             className={cn(
                               'flex h-[52px] w-full items-center justify-between gap-10 rounded-term-element border border-solid px-12 py-4 text-left transition-colors',
                               triggered
@@ -309,7 +513,12 @@ export const HistoryCard = memo(
                               </div>
                             </div>
 
-                            <div className="min-w-0 max-w-[54%] shrink-0 text-right tabular-nums">
+                            <div
+                              className={cn(
+                                'min-w-0 max-w-[54%] shrink-0 text-right tabular-nums',
+                                isFailed && 'opacity-50'
+                              )}
+                            >
                               {hiddenBalance ? (
                                 <span className="text-term-body-14 tracking-[0.08em] text-term-text-foot">
                                   ••••
@@ -335,12 +544,7 @@ export const HistoryCard = memo(
                                       {recvSym}
                                     </span>
                                   </div>
-                                  <div
-                                    className={cn(
-                                      'flex items-center justify-end gap-4 text-term-caption-1 font-normal text-term-text-foot',
-                                      isFailed && 'opacity-50'
-                                    )}
-                                  >
+                                  <div className="flex items-center justify-end gap-4 text-term-caption-1 font-normal text-term-text-foot">
                                     <span className="shrink-0">
                                       -{' '}
                                       {formatTokenAmount(
@@ -377,12 +581,7 @@ export const HistoryCard = memo(
                                     </span>
                                   </div>
                                   {Number.isFinite(recvUsd) && recvUsd > 0 ? (
-                                    <div
-                                      className={cn(
-                                        'truncate text-term-caption-1 font-normal text-term-text-foot',
-                                        isFailed && 'opacity-50'
-                                      )}
-                                    >
+                                    <div className="truncate text-term-caption-1 font-normal text-term-text-foot">
                                       ≈ {formatUsdValue(recvUsd)}
                                     </div>
                                   ) : null}
@@ -409,12 +608,7 @@ export const HistoryCard = memo(
                                     </span>
                                   </div>
                                   {Number.isFinite(sendUsd) && sendUsd > 0 ? (
-                                    <div
-                                      className={cn(
-                                        'truncate text-term-caption-1 font-normal text-term-text-foot',
-                                        isFailed && 'opacity-50'
-                                      )}
-                                    >
+                                    <div className="truncate text-term-caption-1 font-normal text-term-text-foot">
                                       ≈ {formatUsdValue(sendUsd)}
                                     </div>
                                   ) : null}

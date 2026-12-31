@@ -2,7 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMemoizedFn, useRequest } from 'ahooks';
 import { useShallow } from 'zustand/react/shallow';
 import { EVENTS, KEYRING_TYPE } from '@/constant';
-import type { TransactionGroup } from '@/background/service/transactionHistory';
+import type {
+  BridgeTxHistoryItem,
+  TransactionGroup,
+} from '@/background/service/transactionHistory';
 import eventBus from '@/eventBus';
 import type { Chain } from '@/types/chain';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
@@ -19,7 +22,9 @@ import type {
 import { formatUsdValue } from '@/ui/utils/number';
 import { useSyncCurrentAccount } from '@/ui/utils/withAccountChange';
 import { formChartData } from '@/ui/views/Dashboard/components/BalanceView/useCurve';
-import { filterMyAccounts } from '@/utils/account';
+import { bridgeHistoryStatusKey } from '@/ui/views/Bridge/utils/historyRefresh';
+import { useBridgeHistoryByTxIds } from '@/ui/views/History/hooks/useBridgeHistoryByTxIds';
+import { filterMyAccounts, isSupportDBAccount } from '@/utils/account';
 import { findChainByEnum } from '@/utils/chain';
 import {
   buildAccountSessionKey,
@@ -36,6 +41,7 @@ import {
   useConsistencyStore,
 } from '../../../assets-engine';
 import type { AssetsConsistencyCoordinator } from '../../../assets-engine';
+import { buildTerminalHistoryRows } from '../components/History/bridgeHistoryAdapter';
 import { buildProtocolPositionKey } from '../components/Holdings/protocolFormatters';
 
 export type HoldingTab = 'tokens' | 'defi';
@@ -390,6 +396,10 @@ export const useAssetsPageController = () => {
     });
   }, [selectedProtocolSelection]);
 
+  const isFilteredHistory = Boolean(
+    selectedToken || selectedProtocolSelection || selectedChainServerId
+  );
+
   const { history, isLoading: isHistoryLoading } = useAssetHistory({
     account: effectiveAccount,
     enabled: queriesEnabled,
@@ -404,6 +414,91 @@ export const useAssetsPageController = () => {
     trustedSigners,
     limit: 120,
   });
+
+  // 单链 / Token / 协议筛选时仍读取一份全链历史，以便识别源链 Bridge 交易并把目标链到账交易也升级为完整 Bridge 行。
+  const { history: unfilteredHistory } = useAssetHistory({
+    account: effectiveAccount,
+    enabled: queriesEnabled && isFilteredHistory,
+    isFilterScam,
+    trustedSigners,
+    limit: 100,
+  });
+
+  const allHistoryForBridge = isFilteredHistory ? unfilteredHistory : history;
+  const hasLocalBridgeHistory = isSupportDBAccount(effectiveAccount);
+
+  const {
+    bridges,
+    onRangeChanged: onBridgeLookupRangeChanged,
+  } = useBridgeHistoryByTxIds({
+    enabled: queriesEnabled && Boolean(activeAddress),
+    pollingEnabled: hasLocalBridgeHistory,
+    address: activeAddress,
+    items: allHistoryForBridge,
+  });
+
+  const [bridgeLocals, setBridgeLocals] = useState<BridgeTxHistoryItem[]>([]);
+  const bridgeStatusKey = useMemo(() => bridgeHistoryStatusKey(bridges), [
+    bridges,
+  ]);
+
+  useEffect(() => {
+    let disposed = false;
+    if (!queriesEnabled || !hasLocalBridgeHistory || !activeAddress) {
+      setBridgeLocals([]);
+      return;
+    }
+    wallet
+      .getBridgeTxHistory(activeAddress)
+      .then((list) => {
+        if (!disposed) {
+          setBridgeLocals(list || []);
+        }
+      })
+      .catch(() => {
+        if (!disposed) {
+          setBridgeLocals([]);
+        }
+      });
+    return () => {
+      disposed = true;
+    };
+  }, [
+    queriesEnabled,
+    hasLocalBridgeHistory,
+    activeAddress,
+    wallet,
+    bridgeStatusKey,
+  ]);
+
+  const { rows: historyRows, rawRows: rawHistoryRows } = useMemo(
+    () =>
+      buildTerminalHistoryRows(
+        history,
+        bridges,
+        allHistoryForBridge,
+        bridgeLocals
+      ),
+    [history, bridges, allHistoryForBridge, bridgeLocals]
+  );
+
+  const rawHistoryRowsRef = useRef(rawHistoryRows);
+  rawHistoryRowsRef.current = rawHistoryRows;
+
+  const onBridgeHistoryRangeChanged = useCallback(
+    (startIndex: number, endIndex: number) => {
+      // 仅在全链视图下按当前页范围懒加载后续 20 条批次，避免索引错位。
+      if (isFilteredHistory) {
+        return;
+      }
+      onBridgeLookupRangeChanged(
+        startIndex,
+        endIndex,
+        rawHistoryRowsRef.current
+      );
+    },
+    [isFilteredHistory, onBridgeLookupRangeChanged]
+  );
   // Only subscribe to low-frequency page-level flags here; high-frequency Sync Lab
   // polling telemetry (`isSyncingHistory`, `lastCheckedAt`, `events`, `pollingEnabled`)
   // is subscribed exclusively inside `SyncLabFloatingWidget` so 20s idle polls
@@ -580,6 +675,8 @@ export const useAssetsPageController = () => {
     isProtocolsLoading,
     localEvmAssetsSum,
     history,
+    historyRows,
+    onBridgeHistoryRangeChanged,
     isHistoryLoading,
     ...storeSnapshot,
     manualCheckHistory,

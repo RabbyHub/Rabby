@@ -8,6 +8,7 @@ import React, {
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { useRequest } from 'ahooks';
+import type { BridgeHistory } from '@rabby-wallet/rabby-api/dist/types';
 import { RcIconCheckCC } from 'ui/assets/terminal';
 import type { TxHistoryItemRow } from '@/db/schema/history';
 import { historyDbService } from '@/db/services/historyDbService';
@@ -21,10 +22,16 @@ import { ellipsis } from '@/ui/utils/address';
 import { cn } from '@/ui/utils/cn';
 import { formatTokenAmount, formatUsdValue } from '@/ui/utils/number';
 import { useSyncCurrentAccount } from '@/ui/utils/withAccountChange';
+import { getBridgeLookupSession } from '@/ui/views/History/utils/bridgeHistoryLookup';
+import {
+  historyTxKey,
+  isBridgeCandidate,
+} from '@/ui/views/History/utils/mergeBridgeHistory';
 import { getTxScanLink } from '@/utils';
 import { filterMyAccounts } from '@/utils/account';
 import { findChainByServerID } from '@/utils/chain';
 import { DEFAULT_PATH } from '../../routes';
+import { getBridgeDisplayPresentation } from './components/History/bridgeHistoryAdapter';
 import {
   formatAddressWithAlias,
   formatTxDateTime,
@@ -85,7 +92,7 @@ const TokenBadge = ({
       className="h-20 w-20 shrink-0 rounded-full bg-term-card-bg-small object-cover"
     />
   ) : (
-    <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-term-card-bg-small text-term-tag-label font-bold text-term-text-body">
+    <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-term-card-bg-small text-term-tag-label font-medium text-term-text-body">
       {symbol.slice(0, 2).toUpperCase()}
     </span>
   );
@@ -109,6 +116,7 @@ const TxReviewPage = () => {
   ]);
   const chainParam = (searchParams.get('chain') || '').trim().toLowerCase();
   const txHashParam = (searchParams.get('tx') || '').trim().toLowerCase();
+  const bridgeHintParam = searchParams.get('bridge') === '1';
 
   // 严格三态锁屏门禁，未解锁不渲染任何历史数据
   const unlocked = useWalletStatusStore(
@@ -248,6 +256,54 @@ const TxReviewPage = () => {
     unlocked &&
     (!accountReady || Boolean(queryKey && resolvedKey !== queryKey));
 
+  // 若为 Bridge 交易（从 Bridge 详情进入或符合桥合约特征），读取跨链元数据以便左栏展示源/目标网络与双边资产流。
+  const [bridgeRecord, setBridgeRecord] = useState<BridgeHistory | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!unlocked || !activeAddress || !tx) {
+      setBridgeRecord(null);
+      return;
+    }
+    const session = getBridgeLookupSession(activeAddress);
+    const txKey = historyTxKey(tx.chain, tx.id);
+    const cached =
+      session.results.get(txKey) ||
+      session.snapshot.find(
+        (item) =>
+          historyTxKey(item.from_token?.chain, item.from_tx?.tx_id) === txKey ||
+          historyTxKey(
+            item.to_actual_token?.chain || item.to_token?.chain,
+            item.to_tx?.tx_id
+          ) === txKey
+      );
+    if (cached) {
+      setBridgeRecord(cached);
+      return;
+    }
+    if (!bridgeHintParam && !isBridgeCandidate(tx, activeAddress)) {
+      setBridgeRecord(null);
+      return;
+    }
+    wallet.openapi
+      .getBridgeHistoryListByTxIds({ from_tx_ids: [tx.id] })
+      .then((res) => {
+        if (!active) return;
+        const matched = (res?.history_list || []).find(
+          (item) =>
+            item.from_tx?.tx_id?.toLowerCase() === tx.id.toLowerCase() ||
+            item.to_tx?.tx_id?.toLowerCase() === tx.id.toLowerCase()
+        );
+        setBridgeRecord(matched ?? null);
+      })
+      .catch(() => {
+        if (active) setBridgeRecord(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [unlocked, activeAddress, tx, bridgeHintParam, wallet]);
+
   const chain = tx ? findChainByServerID(tx.chain) : undefined;
   const chainName = tx ? chain?.name || tx.chain : '';
 
@@ -316,14 +372,52 @@ const TxReviewPage = () => {
     );
   }
 
-  const kind = resolveTxActionKind(tx, chain?.enum);
-  const title = getTxActionTitle(tx, kind);
+  const bridgePresentation = bridgeRecord
+    ? getBridgeDisplayPresentation(
+        {
+          kind: 'bridge',
+          key: `bridge:${historyTxKey(
+            bridgeRecord.from_token?.chain,
+            bridgeRecord.from_tx?.tx_id
+          )}`,
+          item: bridgeRecord,
+          anchorKey: historyTxKey(tx.chain, tx.id),
+          anchorTx: tx,
+          sourceTx:
+            bridgeRecord.from_tx?.tx_id?.toLowerCase() === tx.id.toLowerCase()
+              ? tx
+              : undefined,
+        },
+        activeAddress
+      )
+    : null;
+  const bridgeFromChain = bridgePresentation
+    ? findChainByServerID(bridgePresentation.fromChainId)
+    : undefined;
+  const bridgeToChain = bridgePresentation
+    ? findChainByServerID(bridgePresentation.toChainId)
+    : undefined;
+  const bridgeFromChainName =
+    bridgeFromChain?.name || bridgePresentation?.fromChainId || chainName;
+  const bridgeToChainName =
+    bridgeToChain?.name || bridgePresentation?.toChainId || '';
+
+  const kind = bridgePresentation
+    ? 'bridge'
+    : resolveTxActionKind(tx, chain?.enum);
+  const title = bridgePresentation ? 'Bridge' : getTxActionTitle(tx, kind);
   const approveSummary = getApproveSummary(tx);
-  const isFailed = tx.tx?.status === 0;
+  const isFailed = bridgePresentation
+    ? bridgePresentation.isFailed
+    : tx.tx?.status === 0;
   const isScam = Boolean(tx.is_scam);
   const explorerUrl = chain?.scanLink
     ? getTxScanLink(chain.scanLink, tx.id)
     : '';
+  const bridgeToExplorerUrl =
+    bridgeToChain?.scanLink && bridgePresentation?.toTxId
+      ? getTxScanLink(bridgeToChain.scanLink, bridgePresentation.toTxId)
+      : '';
   const initiatorAddr = tx.tx?.from_addr || '';
   const initiatorInfo = formatAddressWithAlias(initiatorAddr, resolveAlias);
   const counterpartyAddr =
@@ -391,21 +485,18 @@ const TxReviewPage = () => {
           <header className="flex shrink-0 items-center gap-12 border-b border-solid border-term-line p-16">
             <TxActionGlyph
               kind={kind}
-              chainLogo={chain?.logo}
-              chainName={chainName}
+              chainLogo={
+                bridgePresentation ? bridgeFromChain?.logo : chain?.logo
+              }
+              chainName={bridgePresentation ? bridgeFromChainName : chainName}
             />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-6">
-                <h1 className="m-0 truncate text-term-subtitle-17 font-bold text-term-title-1">
+                <h1 className="m-0 truncate text-term-body-16 font-medium text-term-title-1">
                   {title}
                 </h1>
-                {isFailed ? (
-                  <span className="shrink-0 rounded-[4px] bg-term-red-bg-1 px-6 py-[2px] text-term-tag-label font-bold text-term-red-default">
-                    {t('page.terminal.assets.failed')}
-                  </span>
-                ) : null}
                 {isScam ? (
-                  <span className="shrink-0 rounded-[4px] bg-term-orange-bg-1 px-6 py-[2px] text-term-tag-label font-bold text-term-orange-default">
+                  <span className="shrink-0 rounded-[4px] bg-term-orange-bg-1 px-6 py-[2px] text-term-tag-label font-medium text-term-orange-default">
                     {t('page.terminal.assets.scamTx')}
                   </span>
                 ) : null}
@@ -417,7 +508,76 @@ const TxReviewPage = () => {
           </header>
 
           <div className="flex min-h-0 flex-1 flex-col gap-16 overflow-y-auto overscroll-contain p-16">
-            {hasFlows ? (
+            {bridgePresentation &&
+            (bridgePresentation.hasReceived || bridgePresentation.hasSent) ? (
+              <div className="flex flex-col gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12">
+                {bridgePresentation.hasReceived ? (
+                  <div
+                    className={cn(
+                      'flex items-center justify-between gap-10 text-term-body-14 tabular-nums',
+                      bridgePresentation.isFailed && 'opacity-50'
+                    )}
+                  >
+                    <div className="flex min-w-0 items-center gap-8">
+                      <TokenBadge
+                        logoUrl={bridgePresentation.receiveToken?.logo_url}
+                        symbol={bridgePresentation.receiveSymbol}
+                      />
+                      <span
+                        className={cn(
+                          'flex min-w-0 items-center gap-4 font-medium',
+                          bridgePresentation.isFailed
+                            ? 'text-term-title-1'
+                            : 'text-term-green-default'
+                        )}
+                      >
+                        <span className="shrink-0">
+                          + {bridgePresentation.receiveApprox ? '≈' : ''}
+                          {formatTokenAmount(
+                            Math.abs(bridgePresentation.receiveAmount)
+                          )}
+                        </span>
+                        <span
+                          title={bridgePresentation.receiveSymbol}
+                          className="min-w-0 max-w-[140px] truncate"
+                        >
+                          {bridgePresentation.receiveSymbol}
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                ) : null}
+                {bridgePresentation.hasSent ? (
+                  <div
+                    className={cn(
+                      'flex items-center justify-between gap-10 text-term-body-14 tabular-nums',
+                      bridgePresentation.isFailed && 'opacity-50'
+                    )}
+                  >
+                    <div className="flex min-w-0 items-center gap-8">
+                      <TokenBadge
+                        logoUrl={bridgePresentation.payToken?.logo_url}
+                        symbol={bridgePresentation.paySymbol}
+                      />
+                      <span className="flex min-w-0 items-center gap-4 font-medium text-term-title-1">
+                        <span className="shrink-0">
+                          -{' '}
+                          {formatTokenAmount(
+                            Math.abs(bridgePresentation.payAmount)
+                          )}
+                        </span>
+                        <span
+                          title={bridgePresentation.paySymbol}
+                          className="min-w-0 max-w-[140px] truncate"
+                        >
+                          {bridgePresentation.paySymbol}
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            ) : hasFlows ? (
               <div className="flex flex-col gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12">
                 {(tx.receives || []).map((item, idx) => {
                   const sym = readHistoryTokenSymbol(item.token, item.token_id);
@@ -428,7 +588,10 @@ const TxReviewPage = () => {
                   return (
                     <div
                       key={`r-${item.token_id}-${idx}`}
-                      className="flex items-center justify-between gap-10 text-term-body-14 tabular-nums"
+                      className={cn(
+                        'flex items-center justify-between gap-10 text-term-body-14 tabular-nums',
+                        isFailed && 'opacity-50'
+                      )}
                     >
                       <div className="flex min-w-0 items-center gap-8">
                         <TokenBadge
@@ -437,9 +600,9 @@ const TxReviewPage = () => {
                         />
                         <span
                           className={cn(
-                            'flex min-w-0 items-center gap-4 font-bold',
+                            'flex min-w-0 items-center gap-4 font-medium',
                             isFailed
-                              ? 'text-term-text-foot'
+                              ? 'text-term-title-1'
                               : 'text-term-green-default'
                           )}
                         >
@@ -471,21 +634,17 @@ const TxReviewPage = () => {
                   return (
                     <div
                       key={`s-${item.token_id}-${idx}`}
-                      className="flex items-center justify-between gap-10 text-term-body-14 tabular-nums"
+                      className={cn(
+                        'flex items-center justify-between gap-10 text-term-body-14 tabular-nums',
+                        isFailed && 'opacity-50'
+                      )}
                     >
                       <div className="flex min-w-0 items-center gap-8">
                         <TokenBadge
                           logoUrl={item.token?.logo_url}
                           symbol={sym}
                         />
-                        <span
-                          className={cn(
-                            'flex min-w-0 items-center gap-4 font-medium',
-                            isFailed
-                              ? 'text-term-text-foot'
-                              : 'text-term-text-body'
-                          )}
-                        >
+                        <span className="flex min-w-0 items-center gap-4 font-medium text-term-title-1">
                           <span className="shrink-0">
                             - {formatTokenAmount(Math.abs(item.amount))}
                           </span>
@@ -507,17 +666,17 @@ const TxReviewPage = () => {
                 })}
               </div>
             ) : approveSummary ? (
-              <div className="flex items-center gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12 text-term-body-14 tabular-nums">
+              <div
+                className={cn(
+                  'flex items-center gap-8 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-12 text-term-body-14 tabular-nums',
+                  isFailed && 'opacity-50'
+                )}
+              >
                 <TokenBadge
                   logoUrl={approveSummary.logoUrl}
                   symbol={approveSummary.symbol}
                 />
-                <span
-                  className={cn(
-                    'flex min-w-0 items-center gap-4 font-bold',
-                    isFailed ? 'text-term-text-foot' : 'text-term-text-body'
-                  )}
-                >
+                <span className="flex min-w-0 items-center gap-4 font-medium text-term-title-1">
                   <span className="shrink-0">
                     {approveSummary.isRevoke
                       ? 'Revoke'
@@ -535,7 +694,7 @@ const TxReviewPage = () => {
               </div>
             ) : null}
 
-            <dl className="m-0 flex flex-col gap-12 text-term-caption-2">
+            <dl className="m-0 flex flex-col gap-12 text-term-caption-2 font-normal">
               <div className="flex items-center justify-between gap-12">
                 <dt className="shrink-0 text-term-text-foot">
                   {t('page.terminal.assets.txStatus')}
@@ -544,8 +703,8 @@ const TxReviewPage = () => {
                   className={cn(
                     'm-0',
                     isFailed
-                      ? 'font-medium text-term-red-default'
-                      : 'text-term-text-body'
+                      ? 'text-term-caption-1 font-medium text-term-red-default'
+                      : 'text-term-title-1'
                   )}
                 >
                   {isFailed
@@ -554,28 +713,94 @@ const TxReviewPage = () => {
                 </dd>
               </div>
 
-              <div className="flex items-center justify-between gap-12">
-                <dt className="shrink-0 text-term-text-foot">
-                  {t('page.terminal.assets.txNetwork')}
-                </dt>
-                <dd className="m-0 flex items-center gap-6 text-term-text-body">
-                  {chain?.logo ? (
-                    <img
-                      src={chain.logo}
-                      alt={chainName}
-                      className="h-16 w-16 shrink-0 rounded-full object-contain"
-                    />
+              {bridgePresentation ? (
+                <>
+                  <div className="flex items-center justify-between gap-12">
+                    <dt className="shrink-0 text-term-text-foot">
+                      {t('page.terminal.assets.txSourceNetwork')}
+                    </dt>
+                    <dd className="m-0 flex items-center gap-6 text-term-title-1">
+                      {bridgeFromChain?.logo ? (
+                        <img
+                          src={bridgeFromChain.logo}
+                          alt={bridgeFromChainName}
+                          className="h-16 w-16 shrink-0 rounded-full object-contain"
+                        />
+                      ) : null}
+                      <span>{bridgeFromChainName}</span>
+                    </dd>
+                  </div>
+                  {bridgeToChainName ? (
+                    <div className="flex items-center justify-between gap-12">
+                      <dt className="shrink-0 text-term-text-foot">
+                        {t('page.terminal.assets.txDestinationNetwork')}
+                      </dt>
+                      <dd className="m-0 flex items-center gap-6 text-term-title-1">
+                        {bridgeToChain?.logo ? (
+                          <img
+                            src={bridgeToChain.logo}
+                            alt={bridgeToChainName}
+                            className="h-16 w-16 shrink-0 rounded-full object-contain"
+                          />
+                        ) : null}
+                        <span>{bridgeToChainName}</span>
+                      </dd>
+                    </div>
                   ) : null}
-                  <span>{chainName}</span>
-                </dd>
-              </div>
+                  {bridgePresentation.toTxId ? (
+                    <div className="flex items-center justify-between gap-12">
+                      <dt className="shrink-0 text-term-text-foot">
+                        {t('page.terminal.assets.txDestinationHash')}
+                      </dt>
+                      <dd className="m-0 flex min-w-0 items-center gap-6">
+                        {bridgeToExplorerUrl ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openInTab(bridgeToExplorerUrl, false)
+                            }
+                            title={t('page.terminal.assets.viewOnExplorer')}
+                            className="inline-flex cursor-pointer items-center gap-4 border-0 bg-transparent p-0 font-mono text-term-caption-2 text-term-text-foot transition-colors hover:text-term-text-body hover:underline"
+                          >
+                            <span>{ellipsis(bridgePresentation.toTxId)}</span>
+                            <ExternalLinkIcon />
+                          </button>
+                        ) : (
+                          <span
+                            title={bridgePresentation.toTxId}
+                            className="font-mono text-term-text-foot"
+                          >
+                            {ellipsis(bridgePresentation.toTxId)}
+                          </span>
+                        )}
+                      </dd>
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                <div className="flex items-center justify-between gap-12">
+                  <dt className="shrink-0 text-term-text-foot">
+                    {t('page.terminal.assets.txNetwork')}
+                  </dt>
+                  <dd className="m-0 flex items-center gap-6 text-term-title-1">
+                    {chain?.logo ? (
+                      <img
+                        src={chain.logo}
+                        alt={chainName}
+                        className="h-16 w-16 shrink-0 rounded-full object-contain"
+                      />
+                    ) : null}
+                    <span>{chainName}</span>
+                  </dd>
+                </div>
+              )}
 
               {isGasKind ? (
                 <div className="flex items-center justify-between gap-12">
                   <dt className="shrink-0 text-term-text-foot">
                     {t('page.terminal.assets.txProtocol')}
                   </dt>
-                  <dd className="m-0 text-term-text-body">Gas Account</dd>
+                  <dd className="m-0 text-term-title-1">Gas Account</dd>
                 </div>
               ) : null}
 
@@ -584,7 +809,7 @@ const TxReviewPage = () => {
                   <dt className="shrink-0 text-term-text-foot">
                     {protocolLabel}
                   </dt>
-                  <dd className="m-0 flex min-w-0 items-center gap-6 text-term-text-body">
+                  <dd className="m-0 flex min-w-0 items-center gap-6 text-term-title-1">
                     {tx.project_item?.logo_url ? (
                       <img
                         src={tx.project_item.logo_url}
@@ -602,15 +827,20 @@ const TxReviewPage = () => {
               {showAddressRoleRow && counterpartyAddr ? (
                 <div className="flex items-center justify-between gap-12">
                   <dt className="shrink-0 text-term-text-foot">{roleLabel}</dt>
-                  <dd className="m-0 flex min-w-0 items-center gap-6 text-term-text-body">
+                  <dd className="m-0 flex min-w-0 items-center gap-6 text-term-title-1">
                     {counterpartyInfo.alias ? (
-                      <span className="truncate font-medium text-term-title-1">
+                      <span className="truncate text-term-title-1">
                         {counterpartyInfo.alias}
                       </span>
                     ) : null}
                     <span
                       title={counterpartyAddr}
-                      className="shrink-0 font-mono text-term-text-foot"
+                      className={cn(
+                        'shrink-0 font-mono',
+                        counterpartyInfo.alias
+                          ? 'text-term-text-foot'
+                          : 'text-term-title-1'
+                      )}
                     >
                       {counterpartyInfo.shortAddress}
                     </span>
@@ -637,15 +867,20 @@ const TxReviewPage = () => {
                   <dt className="shrink-0 text-term-text-foot">
                     {t('page.terminal.assets.txInitiatingAddress')}
                   </dt>
-                  <dd className="m-0 flex min-w-0 items-center gap-6 text-term-text-body">
+                  <dd className="m-0 flex min-w-0 items-center gap-6 text-term-title-1">
                     {initiatorInfo.alias ? (
-                      <span className="truncate font-medium text-term-title-1">
+                      <span className="truncate text-term-title-1">
                         {initiatorInfo.alias}
                       </span>
                     ) : null}
                     <span
                       title={initiatorAddr}
-                      className="shrink-0 font-mono text-term-text-foot"
+                      className={cn(
+                        'shrink-0 font-mono',
+                        initiatorInfo.alias
+                          ? 'text-term-text-foot'
+                          : 'text-term-title-1'
+                      )}
                     >
                       {initiatorInfo.shortAddress}
                     </span>

@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import type { TxHistoryItemRow } from '@/db/schema/history';
 import { cn } from '@/ui/utils/cn';
 import { NetworkDialog } from '../../components/NetworkDialog';
 import { MORE_PATH } from '../../routes';
@@ -9,6 +8,7 @@ import { useSpot } from '../../support/spot';
 import { ActivityCard } from './components/Activity/ActivityCard';
 import { PendingTxsDialog } from './components/Activity/PendingTxsDialog';
 import { BalanceCard } from './components/Balance/BalanceCard';
+import type { TerminalHistoryRow } from './components/History/bridgeHistoryAdapter';
 import { HistoryCard } from './components/History/HistoryCard';
 import { TxDetailDialog } from './components/History/TxDetailDialog';
 import { HoldingsCard } from './components/Holdings/HoldingsCard';
@@ -31,7 +31,7 @@ const AssetsPage = () => {
   const [receiveOpen, setReceiveOpen] = useState(false);
   const [networkOpen, setNetworkOpen] = useState(false);
   const [pendingOpen, setPendingOpen] = useState(false);
-  const [selectedTx, setSelectedTx] = useState<TxHistoryItemRow | null>(null);
+  const [selectedTx, setSelectedTx] = useState<TerminalHistoryRow | null>(null);
 
   const {
     setIsFilterScam,
@@ -191,7 +191,7 @@ const AssetsPage = () => {
 
         <HistoryCard
           className={isDetailOpen ? undefined : 'col-span-4'}
-          history={ctrl.history}
+          history={ctrl.historyRows}
           isLoading={ctrl.isHistoryLoading || ctrl.isBootstrapping}
           hiddenBalance={ctrl.hiddenBalance}
           selectedChainKey={
@@ -210,6 +210,7 @@ const AssetsPage = () => {
               : t('page.terminal.assets.noTokenHistory')
           }
           onCloseRelated={isDetailOpen ? ctrl.clearSelectedDetail : undefined}
+          onVisibleRangeChange={ctrl.onBridgeHistoryRangeChanged}
           onSelectTx={setSelectedTx}
         />
       </div>
@@ -239,11 +240,17 @@ const AssetsPage = () => {
 
       {selectedTx ? (
         <TxDetailDialog
-          tx={selectedTx}
+          row={selectedTx}
+          accountAddress={address}
           hiddenBalance={ctrl.hiddenBalance}
           triggeredInfo={
             IS_SYNC_LAB_ENABLED
-              ? ctrl.txTriggersById[selectedTx._id]
+              ? selectedTx.kind === 'tx'
+                ? ctrl.txTriggersById[selectedTx.item._id]
+                : (selectedTx.anchorTx &&
+                    ctrl.txTriggersById[selectedTx.anchorTx._id]) ||
+                  (selectedTx.sourceTx &&
+                    ctrl.txTriggersById[selectedTx.sourceTx._id])
               : undefined
           }
           onClose={handleCloseTxDetail}
