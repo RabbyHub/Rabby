@@ -102,7 +102,7 @@
     "@zxing/library": "0.8.0",
     "ahooks": "3.11.0",
     "antd": "6.7.1",
-    "axios": "0.35.0",
+    "axios": "0.36.0",
     "bignumber.js": "9.0.1",
     "browserify-zlib": "0.2.0",
     "buffer": "6.0.3",
