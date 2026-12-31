@@ -5,7 +5,9 @@ import { EVENTS, KEYRING_TYPE } from '@/constant';
 import type { TransactionGroup } from '@/background/service/transactionHistory';
 import eventBus from '@/eventBus';
 import type { Chain } from '@/types/chain';
+import type { TxHistoryItemRow } from '@/db/schema/history';
 import { useCurrentAccount } from '@/ui/hooks/backgroundState/useAccount';
+import { usePortfolioDisplayTokens } from '@/ui/hooks/useRemovedTokens';
 import { usePreferenceStore } from '@/ui/state/preference';
 import { useWalletStatusStore } from '@/ui/state/walletStatus';
 import { useWhitelistStore } from '@/ui/state/whitelist';
@@ -24,6 +26,7 @@ import { findChainByEnum } from '@/utils/chain';
 import {
   buildAccountSessionKey,
   buildProtocolHistoryMatchTarget,
+  computeCoreDisplayTokensUsdTotal,
   createAssetsCoordinator,
   EMPTY_HIGHLIGHTS,
   EMPTY_TX_TRIGGERS,
@@ -32,10 +35,14 @@ import {
   useAssetCurve,
   useAssetHistory,
   useAssetProtocols,
-  useAssetTokens,
   useConsistencyStore,
 } from '../../../assets-engine';
 import type { AssetsConsistencyCoordinator } from '../../../assets-engine';
+import {
+  getChaintableRuntime,
+  useBusinessQuery,
+  useSyncEngineStatus,
+} from '../../../data-arch';
 import { buildProtocolPositionKey } from '../components/Holdings/protocolFormatters';
 
 export type HoldingTab = 'tokens' | 'defi';
@@ -48,6 +55,8 @@ export interface SelectedProtocolPosition {
 }
 
 const EMPTY_STRING_ARRAY: string[] = [];
+const EMPTY_DISPLAY_TOKENS: AbstractPortfolioToken[] = [];
+const EMPTY_TX_HISTORY: TxHistoryItemRow[] = [];
 
 // Process-lifetime guard: clear cached memory sessions/curves/events on lock or
 // password reset even when AssetsPage is unmounted (e.g. user navigated to /dapps).
@@ -199,7 +208,9 @@ export const useAssetsPageController = () => {
     });
   }
 
-  // Lifecycle management: stop + clear immediately on lock/reset; start on valid session.
+  const chaintableRuntime = useMemo(() => getChaintableRuntime(), []);
+
+  // 旧版协调器生命周期（共存期保留给 DeFi / Balance / 24h 曲线）
   useEffect(() => {
     const coordinator = coordinatorRef.current!;
     if (!unlocked) {
@@ -212,6 +223,15 @@ export const useAssetsPageController = () => {
     }
     void coordinator.start(effectiveAccount);
   }, [unlocked, effectiveAccount, activeAddress, activeAccountType]);
+
+  // Chaintable 新架构单写入同步生命周期：严格绑定 effectiveAccount 与解锁态
+  useEffect(() => {
+    if (!unlocked || !effectiveAccount) {
+      chaintableRuntime.lockAll();
+      return;
+    }
+    void chaintableRuntime.activateAccount(effectiveAccount);
+  }, [chaintableRuntime, unlocked, effectiveAccount]);
 
   // Cleanup on unmount: stop watcher, cancel queues, and release delta tracking maps.
   useEffect(() => {
@@ -320,17 +340,41 @@ export const useAssetsPageController = () => {
     setSelectedProtocolKey(null);
   }, [unlocked, sessionKey]);
 
-  const {
-    tokens,
-    allDisplayTokens,
-    coreDisplayTokensUsdTotal,
-    totalTokenUsdValue,
-    isLoading: isTokensLoading,
-  } = useAssetTokens({
-    account: effectiveAccount,
-    enabled: queriesEnabled,
-    chainServerId: selectedChainServerId,
-  });
+  // Chaintable 业务层订阅：全链 Token 列表（UI 层仅做隐藏币过滤与链筛选派生）
+  const syncStatus = useSyncEngineStatus(effectiveAccount);
+  const tokenListQuery = useBusinessQuery(
+    'getTokenList',
+    activeAddress ? { address: activeAddress } : null,
+    { enabled: queriesEnabled, account: effectiveAccount }
+  );
+
+  const rawAllDisplayTokens =
+    tokenListQuery.data?.allDisplayTokens ?? EMPTY_DISPLAY_TOKENS;
+  const allDisplayTokens = usePortfolioDisplayTokens(
+    rawAllDisplayTokens,
+    false
+  );
+  const tokens = useMemo(() => {
+    if (!selectedChainServerId) {
+      return allDisplayTokens;
+    }
+    return allDisplayTokens.filter(
+      (token) => token.chain === selectedChainServerId
+    );
+  }, [allDisplayTokens, selectedChainServerId]);
+  const coreDisplayTokensUsdTotal = useMemo(
+    () => computeCoreDisplayTokensUsdTotal(tokens),
+    [tokens]
+  );
+  const totalTokenUsdValue = tokenListQuery.data?.totalTokenUsdValue ?? 0;
+  const isSyncPendingForActiveAddress =
+    !activeAddress ||
+    syncStatus.activeAddress !== activeAddress ||
+    syncStatus.phase === 'idle' ||
+    syncStatus.isInitializing;
+  const isTokensLoading =
+    queriesEnabled &&
+    (tokenListQuery.isLoading || isSyncPendingForActiveAddress);
 
   // Resolve from all-chain `allDisplayTokens` so changing the left-list chain
   // filter never closes or clears an open Token detail view.
@@ -390,20 +434,50 @@ export const useAssetsPageController = () => {
     });
   }, [selectedProtocolSelection]);
 
-  const { history, isLoading: isHistoryLoading } = useAssetHistory({
+  const trustedSignerList = useMemo(() => Array.from(trustedSigners).sort(), [
+    trustedSigners,
+  ]);
+
+  // Chaintable 业务层订阅：全部交易历史与 Token 关联历史
+  const useChaintableHistory = !selectedProtocolSelection;
+  const chaintableHistoryQuery = useBusinessQuery(
+    'getTxHistory',
+    activeAddress && useChaintableHistory
+      ? {
+          address: activeAddress,
+          chainId: selectedToken ? selectedToken.chain : selectedChainServerId,
+          tokenId: selectedToken?._tokenId,
+          filterScam: isFilterScam,
+          trustedSigners: trustedSignerList,
+          limit: 120,
+        }
+      : null,
+    {
+      enabled: queriesEnabled && useChaintableHistory,
+      account: effectiveAccount,
+    }
+  );
+
+  const {
+    history: protocolHistory,
+    isLoading: isProtocolHistoryLoading,
+  } = useAssetHistory({
     account: effectiveAccount,
-    enabled: queriesEnabled,
-    chainServerId: selectedToken
-      ? selectedToken.chain
-      : selectedProtocolSelection
-      ? selectedProtocolSelection.project.chain
-      : selectedChainServerId,
-    tokenId: selectedToken?._tokenId,
-    protocolTarget: selectedToken ? null : protocolHistoryTarget,
+    enabled: queriesEnabled && Boolean(selectedProtocolSelection),
+    chainServerId: selectedProtocolSelection?.project.chain,
+    protocolTarget: protocolHistoryTarget,
     isFilterScam,
     trustedSigners,
     limit: 120,
   });
+
+  const history = useChaintableHistory
+    ? chaintableHistoryQuery.data?.history ?? EMPTY_TX_HISTORY
+    : protocolHistory;
+  const isHistoryLoading = useChaintableHistory
+    ? queriesEnabled &&
+      (chaintableHistoryQuery.isLoading || isSyncPendingForActiveAddress)
+    : isProtocolHistoryLoading;
   // Only subscribe to low-frequency page-level flags here; high-frequency Sync Lab
   // polling telemetry (`isSyncingHistory`, `lastCheckedAt`, `events`, `pollingEnabled`)
   // is subscribed exclusively inside `SyncLabFloatingWidget` so 20s idle polls
@@ -427,23 +501,12 @@ export const useAssetsPageController = () => {
     })
   );
 
-  // If the selected token leaves the list (e.g. transferred out to 0 balance),
-  // exit the 3-column detail view cleanly once data is settled.
+  // 选中代币余额归零离开列表时，仅在新引擎加载与初始化均完成后退出三栏详情
   useEffect(() => {
-    if (
-      selectedTokenKey &&
-      !selectedToken &&
-      !isTokensLoading &&
-      !storeSnapshot.isBootstrapping
-    ) {
+    if (selectedTokenKey && !selectedToken && !isTokensLoading) {
       setSelectedTokenKey(null);
     }
-  }, [
-    selectedTokenKey,
-    selectedToken,
-    isTokensLoading,
-    storeSnapshot.isBootstrapping,
-  ]);
+  }, [selectedTokenKey, selectedToken, isTokensLoading]);
 
   // Same safeguard for a selected protocol position when withdrawn to 0.
   useEffect(() => {
@@ -512,11 +575,19 @@ export const useAssetsPageController = () => {
 
   const chainBalancesMap = useMemo(() => {
     const map = new Map<string, number>();
+    if (holdingTab === 'tokens' && tokenListQuery.data?.chainUsdTotals) {
+      for (const [chainId, usd] of Object.entries(
+        tokenListQuery.data.chainUsdTotals
+      )) {
+        map.set(chainId, Number(usd) || 0);
+      }
+      return map;
+    }
     for (const item of balance?.chain_list || []) {
       map.set(item.id, Number(item.usd_value) || 0);
     }
     return map;
-  }, [balance]);
+  }, [holdingTab, tokenListQuery.data, balance]);
 
   const capabilities = useMemo(
     () => resolveStorageCapabilities(effectiveAccount),
@@ -531,9 +602,12 @@ export const useAssetsPageController = () => {
     );
   }, []);
 
-  const manualFullRefresh = useCallback(() => {
-    return coordinatorRef.current?.manualFullRefresh() ?? Promise.resolve();
-  }, []);
+  const manualFullRefresh = useCallback(async () => {
+    await Promise.allSettled([
+      coordinatorRef.current?.manualFullRefresh() ?? Promise.resolve(),
+      chaintableRuntime.resync(effectiveAccount),
+    ]);
+  }, [chaintableRuntime, effectiveAccount]);
 
   const togglePolling = useCallback(() => {
     const current = useConsistencyStore.getState().pollingEnabled;

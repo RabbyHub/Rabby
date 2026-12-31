@@ -1,5 +1,6 @@
 import React, { memo, useCallback, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
+import type { Account } from '@/background/service/preference';
 import type { BalanceCacheData } from '@/db/schema/balance';
 import { cn } from '@/ui/utils/cn';
 import { useConsistencyStore } from '../../../../assets-engine';
@@ -34,6 +35,7 @@ const LabFlaskIcon = () => (
 export const SyncLabFloatingWidget = memo(
   ({
     address,
+    account,
     capabilities,
     balance,
     localEvmAssetsSum,
@@ -44,6 +46,7 @@ export const SyncLabFloatingWidget = memo(
     onTogglePolling,
   }: {
     address: string;
+    account?: Account | null;
     capabilities: StorageCapabilities;
     balance: BalanceCacheData | null;
     localEvmAssetsSum: number;
@@ -124,6 +127,7 @@ export const SyncLabFloatingWidget = memo(
         {open ? (
           <ConsistencyLabDialog
             address={address}
+            account={account}
             capabilities={capabilities}
             balance={balance}
             localEvmAssetsSum={localEvmAssetsSum}

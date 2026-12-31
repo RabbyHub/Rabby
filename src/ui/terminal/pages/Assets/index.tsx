@@ -253,6 +253,7 @@ const AssetsPage = () => {
       {IS_SYNC_LAB_ENABLED ? (
         <SyncLabFloatingWidget
           address={address}
+          account={ctrl.account}
           capabilities={ctrl.capabilities}
           balance={ctrl.balance}
           localEvmAssetsSum={ctrl.localEvmAssetsSum}
