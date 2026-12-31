@@ -190,15 +190,12 @@ export const TokensList = memo(
                     <div className="flex min-w-0 flex-col gap-2">
                       <div
                         title={token.symbol}
-                        className={cn(
-                          'max-w-[140px] truncate font-bold text-term-text-body',
-                          compact ? 'text-term-body-14' : 'text-term-body-16'
-                        )}
+                        className="max-w-[140px] truncate text-term-body-14 font-medium text-term-title-1"
                       >
                         {token.symbol}
                       </div>
                       {compact ? (
-                        <div className="flex min-w-0 items-center gap-4 text-term-caption-1 font-medium tabular-nums">
+                        <div className="flex min-w-0 items-center gap-4 text-term-caption-1 font-normal tabular-nums">
                           <span className="min-w-0 truncate text-term-text-foot">
                             {priceDisplay}
                           </span>
@@ -219,7 +216,7 @@ export const TokensList = memo(
                           ) : null}
                         </div>
                       ) : (
-                        <div className="truncate text-term-caption-1 font-medium text-term-text-foot">
+                        <div className="truncate text-term-caption-1 font-normal text-term-text-foot">
                           {token.name || chain?.name || token.chain}
                         </div>
                       )}
@@ -228,14 +225,13 @@ export const TokensList = memo(
 
                   {/* Middle: unit price + 24h change (wide overview only) */}
                   {!compact ? (
-                    <div className="flex min-w-0 items-center gap-6 tabular-nums">
-                      <span className="text-term-body-16 font-medium text-term-text-body">
+                    <div className="flex min-w-0 items-center gap-6 text-term-caption-2 font-normal tabular-nums">
+                      <span className="text-term-text-foot">
                         {priceDisplay}
                       </span>
                       {hasPriceChange ? (
                         <span
                           className={cn(
-                            'text-term-caption-1 font-medium',
                             Math.abs(changePct) < 0.005
                               ? 'text-term-text-foot'
                               : changePct > 0
@@ -260,13 +256,15 @@ export const TokensList = memo(
                       <div className="flex min-w-0 flex-col gap-2 text-right">
                         <div
                           className={cn(
-                            'truncate font-bold text-term-text-body',
-                            compact ? 'text-term-body-14' : 'text-term-body-16'
+                            'truncate font-medium text-term-title-1',
+                            compact
+                              ? 'text-term-caption-2'
+                              : 'text-term-body-14'
                           )}
                         >
                           {usdDisplay}
                         </div>
-                        <div className="flex items-center justify-end gap-4 text-term-caption-1 font-medium text-term-text-foot">
+                        <div className="flex items-center justify-end gap-4 text-term-caption-1 font-normal text-term-text-foot">
                           <span className="shrink-0">{amountOnlyDisplay}</span>
                           <span
                             title={token.symbol}

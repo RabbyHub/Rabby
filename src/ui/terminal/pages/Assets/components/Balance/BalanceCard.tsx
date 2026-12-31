@@ -116,7 +116,7 @@ export const BalanceCard = memo(
       >
         <div className="flex shrink-0 items-start justify-between gap-12">
           <div className="min-w-0">
-            <div className="flex items-center gap-6 text-term-body-14 font-bold text-term-text-foot">
+            <div className="flex items-center gap-6 text-term-caption-1 font-normal text-term-text-body">
               <span>{t('page.terminal.assets.totalBalance')}</span>
               <button
                 type="button"
@@ -134,7 +134,7 @@ export const BalanceCard = memo(
             </div>
 
             <div className="mt-4 flex items-center gap-12">
-              <strong className="truncate text-term-title-24 font-bold text-term-title-1 tabular-nums">
+              <strong className="truncate text-term-data-28 font-bold text-term-title-1 tabular-nums">
                 {displayAmount}
               </strong>
               <ReceivePopover
@@ -150,10 +150,10 @@ export const BalanceCard = memo(
                   aria-expanded={receiveOpen}
                   disabled={!receiveAddress}
                   className={cn(
-                    'inline-flex h-[28px] shrink-0 cursor-pointer items-center gap-4 rounded-term-element border border-solid px-8 text-term-body-14 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                    'inline-flex h-[28px] shrink-0 cursor-pointer items-center gap-4 rounded-term-element border border-solid px-8 text-term-caption-1 font-bold text-term-title-1 transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                     receiveOpen
-                      ? 'border-term-brand-4 bg-term-brand-1 text-term-title-1'
-                      : 'border-term-line-card-lg bg-term-card-bg-small text-term-text-body hover:border-term-line-card-sm hover:text-term-title-1'
+                      ? 'border-term-brand-4 bg-term-brand-1'
+                      : 'border-term-line-card-lg bg-term-card-bg-small hover:border-term-line-card-sm'
                   )}
                 >
                   <QrIcon />
@@ -164,12 +164,12 @@ export const BalanceCard = memo(
           </div>
 
           <div className="shrink-0 text-right">
-            <div className="text-term-caption-1 font-normal text-term-text-foot">
+            <div className="text-term-caption-1 font-normal text-term-text-body">
               {t('page.terminal.assets.assetChange24h')}
             </div>
             <strong
               className={cn(
-                'mt-4 block text-term-subtitle-17 font-bold tabular-nums',
+                'mt-4 block text-term-title-24 font-bold tabular-nums',
                 hiddenBalance || !hasCurve
                   ? 'text-term-text-foot'
                   : chartData.isLoss

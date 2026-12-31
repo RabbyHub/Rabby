@@ -187,7 +187,7 @@ export const ProtocolsList = memo(
                         />
                       ) : null}
                     </div>
-                    <span className="truncate text-term-caption-2 font-medium tracking-[0.02em] text-term-title-1 transition-colors group-hover/header:text-term-brand-4">
+                    <span className="truncate text-term-caption-2 font-bold tracking-[0.02em] text-term-title-1 transition-colors group-hover/header:text-term-brand-4">
                       {project.name}
                     </span>
                   </button>
@@ -214,7 +214,7 @@ export const ProtocolsList = memo(
                     type="button"
                     disabled={!headerTargetPortfolio}
                     onClick={handleSelectHeader}
-                    className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-term-caption-2 font-medium text-term-title-1 tabular-nums transition-colors hover:text-term-brand-4 disabled:cursor-default"
+                    className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-term-caption-1 font-medium text-term-text-foot tabular-nums transition-colors hover:text-term-brand-4 disabled:cursor-default"
                   >
                     {netWorthDisplay}
                   </button>
@@ -263,17 +263,10 @@ export const ProtocolsList = memo(
                             size={compact ? 'sm' : 'md'}
                           />
                           <div className="min-w-0">
-                            <div
-                              className={cn(
-                                'truncate font-bold text-term-text-body',
-                                compact
-                                  ? 'text-term-body-14'
-                                  : 'text-term-body-16'
-                              )}
-                            >
+                            <div className="truncate text-term-body-14 font-bold text-term-title-1">
                               {summarizePortfolioAssets(portfolio)}
                             </div>
-                            <div className="truncate text-term-caption-1 font-medium text-term-text-foot">
+                            <div className="truncate text-term-caption-1 font-normal text-term-text-foot">
                               {portfolio.name}
                             </div>
                           </div>
@@ -281,10 +274,10 @@ export const ProtocolsList = memo(
                         <div className="flex shrink-0 items-center gap-10 tabular-nums">
                           <span
                             className={cn(
-                              'font-bold text-term-text-body',
+                              'font-bold text-term-title-1',
                               compact
-                                ? 'text-term-body-14'
-                                : 'text-term-body-16'
+                                ? 'text-term-caption-2'
+                                : 'text-term-body-14'
                             )}
                           >
                             {posValue}

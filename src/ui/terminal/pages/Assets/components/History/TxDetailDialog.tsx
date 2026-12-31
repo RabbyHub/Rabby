@@ -1,13 +1,7 @@
-import React, {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHref } from 'react-router';
-import { RcIconCheckCC, RcIconCloseCC } from 'ui/assets/terminal';
+import { RcIconCloseCC } from 'ui/assets/terminal';
 import type { TxHistoryItemRow } from '@/db/schema/history';
 import { useContactBookStore } from '@/ui/state/contactBook';
 import { openInTab } from '@/ui/utils';
@@ -27,26 +21,6 @@ import {
   resolveTxActionKind,
 } from './historyFormatters';
 import { TxActionGlyph } from './TxActionGlyph';
-
-const CopyIcon = () => (
-  <svg viewBox="0 0 14 14" fill="none" className="h-12 w-12" aria-hidden="true">
-    <rect
-      x="4.5"
-      y="4.5"
-      width="7"
-      height="7"
-      rx="1.2"
-      stroke="currentColor"
-      strokeWidth="1.2"
-    />
-    <path
-      d="M9.5 4.5V3.3C9.5 2.7 9 2.2 8.4 2.2H3.3C2.7 2.2 2.2 2.7 2.2 3.3V8.4C2.2 9 2.7 9.5 3.3 9.5H4.5"
-      stroke="currentColor"
-      strokeWidth="1.2"
-      strokeLinecap="round"
-    />
-  </svg>
-);
 
 const ExternalLinkIcon = () => (
   <svg viewBox="0 0 14 14" fill="none" className="h-12 w-12" aria-hidden="true">
@@ -97,23 +71,9 @@ export const TxDetailDialog = ({
   const { t } = useTranslation();
   const contactBook = useContactBookStore();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const mountedRef = useRef(true);
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useLayoutEffect(() => {
     dialogRef.current?.showModal();
-  }, []);
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      if (copyTimerRef.current) {
-        clearTimeout(copyTimerRef.current);
-        copyTimerRef.current = null;
-      }
-    };
   }, []);
 
   const resolveAlias = useCallback(
@@ -121,26 +81,6 @@ export const TxDetailDialog = ({
       address ? contactBook[address.toLowerCase()]?.name || '' : '',
     [contactBook]
   );
-
-  const handleCopy = useCallback(async (key: string, text: string) => {
-    if (!text) return;
-    try {
-      await navigator.clipboard.writeText(text);
-      if (!mountedRef.current) return;
-      setCopiedKey(key);
-      if (copyTimerRef.current) {
-        clearTimeout(copyTimerRef.current);
-      }
-      copyTimerRef.current = setTimeout(() => {
-        copyTimerRef.current = null;
-        if (mountedRef.current) {
-          setCopiedKey(null);
-        }
-      }, 1800);
-    } catch {
-      // Clipboard may be unavailable in restricted contexts.
-    }
-  }, []);
 
   const chain = findChainByServerID(tx.chain);
   const chainName = chain?.name || tx.chain;
@@ -547,23 +487,6 @@ export const TxDetailDialog = ({
                     {ellipsis(tx.id)}
                   </span>
                 )}
-                <button
-                  type="button"
-                  onClick={() => void handleCopy('hash', tx.id)}
-                  aria-label={t('page.terminal.assets.copyHash')}
-                  title={
-                    copiedKey === 'hash'
-                      ? t('page.terminal.assets.copied')
-                      : t('page.terminal.assets.copyHash')
-                  }
-                  className="grid h-20 w-20 shrink-0 cursor-pointer place-items-center rounded-term-element border-0 bg-transparent text-term-text-foot hover:bg-term-card-bg-small hover:text-term-title-1"
-                >
-                  {copiedKey === 'hash' ? (
-                    <RcIconCheckCC className="h-12 w-12 text-term-text-body" />
-                  ) : (
-                    <CopyIcon />
-                  )}
-                </button>
               </dd>
             </div>
           </dl>
