@@ -196,6 +196,30 @@ describe('Staking list page', () => {
     expect(cards()).toHaveLength(1);
   });
 
+  test('each flip of the holding switch asks the backend again', async () => {
+    const pool = (env.poolList.pools as any[])[5];
+    pool.is_holding = false;
+    await openList();
+    const flip = async () => {
+      const before = wallet.openapi.getStakingPoolList.mock.calls.length;
+      click(document.body.querySelector('[role="switch"]')!);
+      await settle(200);
+      return wallet.openapi.getStakingPoolList.mock.calls.length - before;
+    };
+    expect(await flip()).toBe(1);
+    expect(cards()).toHaveLength(0);
+    expect(await flip()).toBe(1);
+
+    // Both views are cached now. The account becomes a holder.
+    pool.is_holding = true;
+    expect(await flip()).toBe(1);
+    expect(cards()).toHaveLength(1);
+    expect(await flip()).toBe(1);
+    expect(
+      cards().filter((card) => textOf(card).includes('page.staking.holding'))
+    ).toHaveLength(1);
+  });
+
   test('filters in the URL are applied on the first request', async () => {
     mountPage(
       List,

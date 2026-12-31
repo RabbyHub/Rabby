@@ -21,7 +21,6 @@ import {
   hasStakingPendingResolved,
 } from '../utils/pendingResolution';
 import type { StakingPositionSnapshot } from '../utils/pendingResolution';
-import { recordStakingTx } from '../utils/lastTx';
 import {
   getBurnedUniv3TokenId,
   getMintedUniv3TokenId,
@@ -192,9 +191,6 @@ export const useStakingPendingActions = ({
         submittedAt: Date.now(),
         baseline: createStakingPositionSnapshot(positions.data),
       };
-      if (account && payload.action !== 'claim') {
-        recordStakingTx(account.address);
-      }
       setState((prev) =>
         prev.actions.some((item) => item.hash === payload.hash)
           ? prev
