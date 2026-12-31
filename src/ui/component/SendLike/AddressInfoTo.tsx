@@ -76,12 +76,12 @@ export function AddressInfoTo({
           cexName: cexInfo?.name,
         })
       : toAccount?.type === KEYRING_CLASS.GNOSIS
-      ? t('page.selectToAddress.riskAlert.cexAddress', {
-          cexName: BRAND_ALIAN_TYPE_TEXT[toAccount?.type],
-        })
-      : toAccount?.type
-      ? BRAND_ALIAN_TYPE_TEXT[toAccount?.type]
-      : '';
+        ? t('page.selectToAddress.riskAlert.cexAddress', {
+            cexName: BRAND_ALIAN_TYPE_TEXT[toAccount?.type],
+          })
+        : toAccount?.type
+          ? BRAND_ALIAN_TYPE_TEXT[toAccount?.type]
+          : '';
 
     // ret.showBorderdDesc = ret.showCexInfo || toAccount?.type === KEYRING_CLASS.GNOSIS;
     ret.showBorderdDesc = false;

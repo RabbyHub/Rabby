@@ -181,7 +181,8 @@ const AccountSelectDrawer = ({
   const wallet = useWallet();
 
   const init = async () => {
-    const visibleAccounts: Account[] = await wallet.getAllVisibleAccountsArray();
+    const visibleAccounts: Account[] =
+      await wallet.getAllVisibleAccountsArray();
     const result = sortBy(
       visibleAccounts.filter(
         (account) => account.type !== KEYRING_TYPE.GnosisKeyring

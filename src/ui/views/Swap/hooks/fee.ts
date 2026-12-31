@@ -11,7 +11,7 @@ export const SWAP_FEE_RATE = {
   FREE: '0',
 } as const;
 
-export type SwapFeeRate = typeof SWAP_FEE_RATE[keyof typeof SWAP_FEE_RATE];
+export type SwapFeeRate = (typeof SWAP_FEE_RATE)[keyof typeof SWAP_FEE_RATE];
 
 export const RABBY_FEE_TIERS = {
   default: SWAP_FEE_RATE.DEFAULT,
@@ -69,8 +69,8 @@ export const getRabbyFeeInfo = ({
     feeTier = fromTokenUsdValue.gte(SWAP_FREE_FEE_MIN_USD)
       ? 'million'
       : fromTokenUsdValue.gte(SWAP_HALF_FEE_MIN_USD)
-      ? 'hundredThousand'
-      : 'default';
+        ? 'hundredThousand'
+        : 'default';
   }
   return { feeRate: RABBY_FEE_TIERS[feeTier], feeTier };
 };

@@ -82,7 +82,7 @@ const ManageApprovalsContent: React.FC = () => {
             scrollParent.scrollTop = 0;
           }
           setFilterType(
-            activeKey as typeof FILTER_TYPES[keyof typeof FILTER_TYPES]
+            activeKey as (typeof FILTER_TYPES)[keyof typeof FILTER_TYPES]
           );
         }}
         centered

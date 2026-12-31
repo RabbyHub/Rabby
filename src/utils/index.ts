@@ -113,15 +113,15 @@ type ReplaceFunctionWithZero<T> = T extends any[]
       [K in keyof T]: T[K] extends AnyFunction
         ? 0
         : T[K] extends object
-        ? ReplaceFunctionWithZero<T[K]>
-        : T[K];
+          ? ReplaceFunctionWithZero<T[K]>
+          : T[K];
     }
   : {
       [K in keyof T]: T[K] extends AnyFunction
         ? 0
         : T[K] extends object
-        ? ReplaceFunctionWithZero<T[K]>
-        : T[K];
+          ? ReplaceFunctionWithZero<T[K]>
+          : T[K];
     };
 
 export const transformFunctionsToZero = <T extends ObjectWithFunctions>(

@@ -12,7 +12,7 @@ import { Account } from '../service/preference';
 import buildinProvider, { EthereumProvider } from '../utils/buildinProvider';
 import eventBus from '@/eventBus';
 
-export const web3AbiCoder = (_abiCoder as unknown) as AbiCoder;
+export const web3AbiCoder = _abiCoder as unknown as AbiCoder;
 
 export const getWeb3Provider = async ({
   chainServerId,

@@ -95,15 +95,13 @@ const ProtocolItem = ({
   const { t } = useTranslation();
   const currentAccount = useCurrentAccount();
   const wallet = useWallet();
-  const [
-    realTimeProtocol,
-    setRealTimeProtocol,
-  ] = useState<DisplayedProject | null>(null);
+  const [realTimeProtocol, setRealTimeProtocol] =
+    useState<DisplayedProject | null>(null);
 
-  const protocol = useMemo(() => realTimeProtocol || _protocol, [
-    realTimeProtocol,
-    _protocol,
-  ]);
+  const protocol = useMemo(
+    () => realTimeProtocol || _protocol,
+    [realTimeProtocol, _protocol]
+  );
 
   const refreshRealTimeProtocol = useCallback(async () => {
     if (!currentAccount?.address || !_protocol.id || isAppChain) {

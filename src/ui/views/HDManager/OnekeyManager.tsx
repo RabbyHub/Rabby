@@ -26,15 +26,11 @@ export const OneKeyManager: React.FC = () => {
   const wallet = useWallet();
 
   const [loading, setLoading] = React.useState(true);
-  const {
-    getCurrentAccounts,
-    setSelectedAccounts,
-    keyringId,
-  } = React.useContext(HDManagerStateContext);
+  const { getCurrentAccounts, setSelectedAccounts, keyringId } =
+    React.useContext(HDManagerStateContext);
   const [visibleAdvanced, setVisibleAdvanced] = React.useState(false);
-  const [setting, setSetting] = React.useState<SettingData>(
-    DEFAULT_SETTING_DATA
-  );
+  const [setting, setSetting] =
+    React.useState<SettingData>(DEFAULT_SETTING_DATA);
   const [firstFetchAccounts, setFirstFetchAccounts] = React.useState(false);
   const [preventLoading, setPreventLoading] = React.useState(false);
 

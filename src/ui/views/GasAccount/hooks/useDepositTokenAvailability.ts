@@ -391,14 +391,13 @@ export const useGasAccountDepositAvailableTokens = ({
 
         const accountTokensMap = new Map<string, AccountTokenMapItem>();
         const syncAvailableTokens = () => {
-          const nextAvailableTokens = getAvailableGasAccountDepositTokensFromMap(
-            {
+          const nextAvailableTokens =
+            getAvailableGasAccountDepositTokensFromMap({
               accountTokensMap,
               bridgeSupportTokens,
               minDepositPrice,
               disableDirectDeposit,
-            }
-          );
+            });
           setAvailableTokens(nextAvailableTokens);
           return nextAvailableTokens;
         };

@@ -35,11 +35,8 @@ export const SettingsInner = ({
   const setPanelOpen = (key: SettingsPanelKey, open: boolean) =>
     setOpenPanels((prev) => ({ ...prev, [key]: open }));
 
-  const {
-    removedTokenCount,
-    openRemovedTokenPopup,
-    removedTokenPopup,
-  } = useRemovedTokenPopup();
+  const { removedTokenCount, openRemovedTokenPopup, removedTokenPopup } =
+    useRemovedTokenPopup();
   const extensionUpdate = useSettingsExtensionUpdate();
   const groups = useSettingGroups({
     visible,

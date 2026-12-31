@@ -58,8 +58,8 @@ const HistoryAccountItemRow: React.FC<HistoryAccountItemProps> = ({ data }) => {
       ? t('page.perps.transferToSpot')
       : t('page.perps.transferToPerps')
     : isRealDeposit
-    ? t('page.perps.deposit')
-    : t('page.perps.withdraw');
+      ? t('page.perps.deposit')
+      : t('page.perps.withdraw');
 
   return (
     <div
@@ -92,8 +92,8 @@ const HistoryAccountItemRow: React.FC<HistoryAccountItemProps> = ({ data }) => {
             isTransfer
               ? 'text-r-neutral-title-1'
               : isRealDeposit
-              ? 'text-r-green-default'
-              : 'text-r-red-default'
+                ? 'text-r-green-default'
+                : 'text-r-red-default'
           )}
         >
           {isTransfer ? '' : isRealDeposit ? '+' : '-'}

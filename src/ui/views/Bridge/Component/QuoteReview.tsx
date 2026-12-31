@@ -94,8 +94,8 @@ export function QuoteReview({
                 blocked
                   ? 'text-r-red-default'
                   : warning
-                  ? 'text-r-orange-default'
-                  : 'hover:text-r-blue-default'
+                    ? 'text-r-orange-default'
+                    : 'hover:text-r-blue-default'
               )}
               onClick={() => setVisible(true)}
             >

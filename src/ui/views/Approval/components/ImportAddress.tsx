@@ -8,7 +8,7 @@ interface ConnectProps {
         type: string;
         address: string;
         chainId: number;
-      }
+      },
     ];
     session: {
       icon: string;

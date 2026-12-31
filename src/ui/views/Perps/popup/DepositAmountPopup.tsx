@@ -57,7 +57,9 @@ export type PerpsDepositAmountPopupProps = PopupProps & {
   handleSignDepositDirect: (hash: string) => Promise<void>;
 };
 
-export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = ({
+export const PerpsDepositAmountPopup: React.FC<
+  PerpsDepositAmountPopupProps
+> = ({
   open: visible,
   quoteLoading,
   bridgeQuote,
@@ -194,9 +196,10 @@ export const PerpsDepositAmountPopup: React.FC<PerpsDepositAmountPopupProps> = (
     return { isValid: true, error: null };
   }, [usdValue, t, depositMaxUsdValue]);
 
-  const isValidAmount = useMemo(() => amountValidation.isValid, [
-    amountValidation.isValid,
-  ]);
+  const isValidAmount = useMemo(
+    () => amountValidation.isValid,
+    [amountValidation.isValid]
+  );
 
   const canUseDirectSubmitTx = useMemo(
     () => supportedDirectSign(currentPerpsAccount?.type || ''),

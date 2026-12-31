@@ -97,10 +97,9 @@ function sortAssetApproval<T extends ApprovalItem>(approvals: T[]) {
   });
 
   const groupedSafeList = groupBy(safeList, (item) => item.chain);
-  const sortedSafeGroups = sortBy(
-    Object.values(groupedSafeList),
-    'length'
-  ).map((items) => sortBy(items, (item) => item.list.length).reverse());
+  const sortedSafeGroups = sortBy(Object.values(groupedSafeList), 'length').map(
+    (items) => sortBy(items, (item) => item.list.length).reverse()
+  );
 
   return {
     finalList: [
@@ -153,7 +152,7 @@ export function encodeApprovalSpenderKey<T extends ApprovalItem>(
         ? '$indexderSpender' in spenderHost
           ? spenderHost.$indexderSpender
           : null
-        : assetApprovalSpenderOrIsContractItem ?? null;
+        : (assetApprovalSpenderOrIsContractItem ?? null);
 
     const permit2Id = assetApprovalSpender?.permit2_id;
 
@@ -338,9 +337,8 @@ function useManageApprovalsPage(options: { account: Account | null }) {
   const { account } = options;
   const wallet = useWallet();
 
-  const [filterType, setFilterType] = React.useState<keyof typeof FILTER_TYPES>(
-    'contract'
-  );
+  const [filterType, setFilterType] =
+    React.useState<keyof typeof FILTER_TYPES>('contract');
   const queueRef = React.useRef(new PQueue({ concurrency: 40 }));
 
   const {
@@ -438,37 +436,25 @@ export function useApprovalsPageOnTop(options: {
   batchRevokePath: string;
 }) {
   const approvalsPage = useManageApprovalsPage(options);
-  const {
-    loadApprovals,
-    filterType,
-    displaySortedAssetsList,
-    account,
-  } = approvalsPage;
+  const { loadApprovals, filterType, displaySortedAssetsList, account } =
+    approvalsPage;
   const batchRevoke = useBatchRevoke({
     account,
     batchRevokePath: options.batchRevokePath,
     loadApprovals,
   });
 
-  const [
-    contractRevokeMap,
-    setContractRevokeMap,
-  ] = React.useState<RevokeItemDict>({});
+  const [contractRevokeMap, setContractRevokeMap] =
+    React.useState<RevokeItemDict>({});
   const [assetRevokeMap, setAssetRevokeMap] = React.useState<RevokeItemDict>(
     {}
   );
-  const [
-    focusedContract,
-    setFocusedContract,
-  ] = React.useState<ContractApprovalItem | null>(null);
-  const [
-    focusedAsset,
-    setFocusedAsset,
-  ] = React.useState<AssetApprovalItem | null>(null);
-  const [
-    contractDraftMap,
-    setContractDraftMap,
-  ] = React.useState<RevokeItemDict>({});
+  const [focusedContract, setFocusedContract] =
+    React.useState<ContractApprovalItem | null>(null);
+  const [focusedAsset, setFocusedAsset] =
+    React.useState<AssetApprovalItem | null>(null);
+  const [contractDraftMap, setContractDraftMap] =
+    React.useState<RevokeItemDict>({});
   const [assetDraftMap, setAssetDraftMap] = React.useState<RevokeItemDict>({});
 
   const currentRevokeList = React.useMemo(() => {

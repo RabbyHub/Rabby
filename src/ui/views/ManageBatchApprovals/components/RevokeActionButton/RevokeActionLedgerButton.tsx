@@ -12,10 +12,8 @@ export const RevokeActionLedgerButton: React.FC<{
   onDone?: () => void;
 }> = ({ task, onDone }) => {
   const { t } = useTranslation();
-  const [
-    visibleLedgerConnectModal,
-    setVisibleLedgerConnectModal,
-  ] = useLedgerRevokeRecovery(task);
+  const [visibleLedgerConnectModal, setVisibleLedgerConnectModal] =
+    useLedgerRevokeRecovery(task);
   const progress = {
     current: task.currentApprovalIndex + 1,
     total: task.totalApprovals,

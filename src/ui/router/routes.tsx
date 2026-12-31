@@ -166,9 +166,9 @@ export const mainRoutes: PageRoutes = {
     {
       path: '/connect-approval',
       lazy: () =>
-        import(
-          '@/ui/views/Approval/components/Connect/SelectWalletApproval'
-        ).then((m) => ({ Component: m.ConnectApproval })),
+        import('@/ui/views/Approval/components/Connect/SelectWalletApproval').then(
+          (m) => ({ Component: m.ConnectApproval })
+        ),
     },
     {
       path: '/biometric-unlock-setup',

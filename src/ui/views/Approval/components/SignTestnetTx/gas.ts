@@ -64,8 +64,8 @@ export const resolveCustomGasPriorityFee = ({
   marketPriorityFee?: number | null;
 }) => {
   const priorityFee = fromRequest
-    ? requestPriorityFee ?? price
-    : cachedPriorityFee ?? marketPriorityFee ?? price;
+    ? (requestPriorityFee ?? price)
+    : (cachedPriorityFee ?? marketPriorityFee ?? price);
   return clampPriorityFee(priorityFee, price);
 };
 

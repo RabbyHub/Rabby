@@ -52,10 +52,8 @@ const Unlock = () => {
   const [biometricUnlocking, setBiometricUnlocking] = React.useState(false);
   // Biometric unlock is being sunset: password is always the default method.
   const [showPasswordUnlock, setShowPasswordUnlock] = useState(true);
-  const [
-    biometricSunsetModalVisible,
-    setBiometricSunsetModalVisible,
-  ] = useState(false);
+  const [biometricSunsetModalVisible, setBiometricSunsetModalVisible] =
+    useState(false);
   const [inputError, setInputError] = React.useState('');
   const biometricUnlockEnabled = useRabbySelector(
     (state) => state.preference.biometricUnlockEnabled

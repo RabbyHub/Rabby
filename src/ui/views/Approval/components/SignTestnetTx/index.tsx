@@ -269,10 +269,8 @@ export const SignTestnetTx = ({
   const [isHardware, setIsHardware] = useState(false);
   const [nativeTokenBalance, setNativeTokenBalance] = useState('0x0');
   const [canProcess, setCanProcess] = useState(true);
-  const [
-    cantProcessReason,
-    setCantProcessReason,
-  ] = useState<ReactNode | null>();
+  const [cantProcessReason, setCantProcessReason] =
+    useState<ReactNode | null>();
   let updateNonce = true;
   if (isCancel || isSpeedUp || (nonce && from === to) || nonceChanged)
     updateNonce = false;
@@ -404,17 +402,15 @@ export const SignTestnetTx = ({
     }
   );
 
-  const {
-    data: lastTimeGas,
-    runAsync: runGetLastTimeGasSelection,
-  } = useRequest(
-    () => {
-      return wallet.getLastTimeGasSelection(chainId);
-    },
-    {
-      manual: true,
-    }
-  );
+  const { data: lastTimeGas, runAsync: runGetLastTimeGasSelection } =
+    useRequest(
+      () => {
+        return wallet.getLastTimeGasSelection(chainId);
+      },
+      {
+        manual: true,
+      }
+    );
 
   const init = async () => {
     try {
@@ -639,7 +635,7 @@ export const SignTestnetTx = ({
             value: tx.value || '0x0',
           },
           // todo fake api provider
-          apiProvider: (wallet.fakeTestnetOpenapi as unknown) as any,
+          apiProvider: wallet.fakeTestnetOpenapi as unknown as any,
         });
 
         return {

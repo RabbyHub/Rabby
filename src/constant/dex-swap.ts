@@ -16,16 +16,22 @@ export const DEX_SUPPORT_CHAINS = Object.entries(RS_DEX_SUPPORT_CHAINS).reduce(
 );
 export const DEX_ROUTER_WHITELIST = Object.entries(
   RS_DEX_ROUTER_WHITELIST
-).reduce((accu, [dexItem, value]) => {
-  accu[dexItem] = ensureChainHashValid(value);
-  return accu;
-}, {} as typeof RS_DEX_ROUTER_WHITELIST);
+).reduce(
+  (accu, [dexItem, value]) => {
+    accu[dexItem] = ensureChainHashValid(value);
+    return accu;
+  },
+  {} as typeof RS_DEX_ROUTER_WHITELIST
+);
 export const DEX_SPENDER_WHITELIST = Object.entries(
   RS_DEX_SPENDER_WHITELIST
-).reduce((accu, [dexItem, value]) => {
-  accu[dexItem] = ensureChainHashValid(value);
-  return accu;
-}, {} as typeof RS_DEX_SPENDER_WHITELIST);
+).reduce(
+  (accu, [dexItem, value]) => {
+    accu[dexItem] = ensureChainHashValid(value);
+    return accu;
+  },
+  {} as typeof RS_DEX_SPENDER_WHITELIST
+);
 
 /**
  * 
@@ -49,7 +55,7 @@ ETH: 0x6b175474e89094c44da98b954eedeac495271d0f
 
 const stableCoinList = ['usdt', 'usdc', 'dai'] as const;
 
-export type StableCoin = typeof stableCoinList[number];
+export type StableCoin = (typeof stableCoinList)[number];
 
 type StableCoinMapT = Record<StableCoin, Partial<Record<CHAINS_ENUM, string>>>;
 
@@ -335,7 +341,7 @@ function aggregateAddresses(addresses: StableCoinMapT) {
 
   for (const [token, chains] of Object.entries(addresses) as [
     StableCoin,
-    Record<CHAINS_ENUM, string>
+    Record<CHAINS_ENUM, string>,
   ][]) {
     for (const [chain, address] of Object.entries(chains)) {
       const byToken = result[chain] || (result[chain] = {});
@@ -346,6 +352,5 @@ function aggregateAddresses(addresses: StableCoinMapT) {
   return result;
 }
 
-export const StablecoinMapAggregatedByChain = aggregateAddresses(
-  stablecoinAddressMap
-);
+export const StablecoinMapAggregatedByChain =
+  aggregateAddresses(stablecoinAddressMap);

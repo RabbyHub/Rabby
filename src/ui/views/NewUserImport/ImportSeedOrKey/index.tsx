@@ -27,9 +27,8 @@ export const ImportSeedOrKey = () => {
       ] as const,
     [t]
   );
-  const [selectedTab, setSelectedTab] = React.useState<
-    typeof options[number]['key']
-  >('seedPhrase');
+  const [selectedTab, setSelectedTab] =
+    React.useState<(typeof options)[number]['key']>('seedPhrase');
 
   useHideScreenshotContextMenu();
 

@@ -122,10 +122,10 @@ const WalletProvider = ({
 };
 
 const useWallet = () =>
-  (useContext(WalletContext) as unknown) as WalletControllerType;
+  useContext(WalletContext) as unknown as WalletControllerType;
 
 const useCommonPopupView = () =>
-  (useContext(CommonPopupViewContext) as unknown) as ReturnType<
+  useContext(CommonPopupViewContext) as unknown as ReturnType<
     typeof useCommonPopupViewState
   >;
 

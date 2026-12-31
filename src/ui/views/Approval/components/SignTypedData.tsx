@@ -197,10 +197,8 @@ const SignTypedData = ({
     actions: ParsedTypedDataActionData[];
     requireData: ActionRequireData[];
   };
-  const [
-    preparedActions,
-    setPreparedActions,
-  ] = useState<PreparedActions | null>(null);
+  const [preparedActions, setPreparedActions] =
+    useState<PreparedActions | null>(null);
   const [preparationError, setPreparationError] = useState(false);
   const [securityRevision, setSecurityRevision] = useState(0);
   const [securityEvaluation, setSecurityEvaluation] = useState<{
@@ -213,10 +211,8 @@ const SignTypedData = ({
     status: 'pending' | 'ready' | 'error';
     results: Result[][];
   } | null>(null);
-  const [
-    cantProcessReason,
-    setCantProcessReason,
-  ] = useState<ReactNode | null>();
+  const [cantProcessReason, setCantProcessReason] =
+    useState<ReactNode | null>();
 
   const { data, session, method, isGnosis } = params;
   const [parsedMessage, setParsedMessage] = useState('');
@@ -232,7 +228,7 @@ const SignTypedData = ({
   );
   const [signTypedData, rawMessage]: [
     Record<string, any> | null,
-    Record<string, any> | null
+    Record<string, any> | null,
   ] = useMemo(() => {
     if (!isSignTypedDataV1) {
       try {
@@ -288,11 +284,11 @@ const SignTypedData = ({
       if (session.origin !== INTERNAL_REQUEST_ORIGIN) {
         const site = await wallet.getConnectedSite(session.origin);
         if (signal.aborted) throw new Error('Typed-data chain query aborted');
-        return site ? findChain({ enum: site.chain })?.id ?? null : null;
+        return site ? (findChain({ enum: site.chain })?.id ?? null) : null;
       }
       if (params.$ctx?.chainId) return params.$ctx.chainId;
       return payloadChainId
-        ? findChain({ id: payloadChainId })?.id ?? null
+        ? (findChain({ id: payloadChainId })?.id ?? null)
         : null;
     },
     networkMode: 'always',
@@ -462,15 +458,12 @@ const SignTypedData = ({
     scope: `${approvalId || 'unbound'}:${securityEvaluation!.version}:${index}`,
     results,
   }));
-  const {
-    securityLevel,
-    hasUnProcessSecurityResult,
-    pendingRuleKeys,
-  } = getActionSecurityGate(
-    actionSecurityGroups,
-    currentTx.processedRules,
-    'typedData'
-  );
+  const { securityLevel, hasUnProcessSecurityResult, pendingRuleKeys } =
+    getActionSecurityGate(
+      actionSecurityGroups,
+      currentTx.processedRules,
+      'typedData'
+    );
   const securityCheckFailed =
     parseFailed ||
     currentChainIdError ||
@@ -719,7 +712,7 @@ const SignTypedData = ({
       },
       cex: cexInfo,
       apiProvider: isTestnetChainId(data.chainId)
-        ? ((wallet.fakeTestnetOpenapi as unknown) as any)
+        ? (wallet.fakeTestnetOpenapi as unknown as any)
         : wallet.openapi,
     });
     return requireData;

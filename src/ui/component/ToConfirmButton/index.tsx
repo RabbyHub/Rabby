@@ -316,8 +316,8 @@ export const DirectSignToConfirmBtn = ({
     ? gasMethod === 'gasAccount'
       ? !gasAccountCanPay
       : useGasLess
-      ? false
-      : !!loading || !txsCalcLength || hasForbiddenCheckError
+        ? false
+        : !!loading || !txsCalcLength || hasForbiddenCheckError
     : false;
 
   const isHardWallet = useMemo(() => {

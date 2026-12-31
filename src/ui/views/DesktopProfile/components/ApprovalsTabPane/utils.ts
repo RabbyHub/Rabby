@@ -136,7 +136,7 @@ function assetSpenderRevokeKey(spender: AssetApprovalSpender) {
 
 export function decodeRevokeItem(key: string) {
   const [, query] = key.split('?');
-  const obj = (query2obj(query) as any) as ApprovalSpenderItemToBeRevoked;
+  const obj = query2obj(query) as any as ApprovalSpenderItemToBeRevoked;
 
   for (const objKey in obj) {
     if (obj[objKey] === 'null') {

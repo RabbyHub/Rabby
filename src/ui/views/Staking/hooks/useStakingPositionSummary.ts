@@ -80,7 +80,7 @@ export interface StakingPositionSummary {
   positions: StakingPositionItem[];
 }
 
-const toSdkPool = (pool: StakingPool) => (pool as unknown) as SdkStakingPool;
+const toSdkPool = (pool: StakingPool) => pool as unknown as SdkStakingPool;
 
 const sameAddress = (left?: string | null, right?: string | null) =>
   !!left && !!right && left.toLowerCase() === right.toLowerCase();

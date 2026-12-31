@@ -200,9 +200,10 @@ type SupplementsProps = {
 };
 
 export const Supplements = ({ data }: SupplementsProps) => {
-  const list = useMemo(() => data?.filter((x): x is SupplementType => !!x), [
-    data,
-  ]);
+  const list = useMemo(
+    () => data?.filter((x): x is SupplementType => !!x),
+    [data]
+  );
 
   return list?.length ? (
     <div

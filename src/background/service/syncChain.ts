@@ -117,9 +117,12 @@ class SyncChainService {
         }
       });
     } else {
-      this.timer = setInterval(() => {
-        this.syncMainnetChainList();
-      }, periodInMinutes * 60 * 1000);
+      this.timer = setInterval(
+        () => {
+          this.syncMainnetChainList();
+        },
+        periodInMinutes * 60 * 1000
+      );
     }
   };
   roll = () => {

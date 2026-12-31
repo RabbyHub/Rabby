@@ -67,9 +67,7 @@ interface TokenAmountInputProps {
   onSwitchMode?: () => void;
   onInputValueChange?: (amount: string) => string | false | void;
   amountInputOverflowPosition?: AmountInputOverflowPosition;
-  disableItemCheck?: (
-    token: TokenItem
-  ) => {
+  disableItemCheck?: (token: TokenItem) => {
     disable: boolean;
     cexId?: string;
     reason: string;
@@ -287,13 +285,11 @@ const TokenAmountInput = ({
     return allTokens.map(abstractTokenToTokenItem);
   }, [allTokens]);
 
-  const {
-    isLoading: isSearchLoading,
-    list: searchedTokenByQuery,
-  } = useSearchToken(currentAccount?.address, keyword, {
-    chainServerId: mainnetChainServerId,
-    withBalance: true,
-  });
+  const { isLoading: isSearchLoading, list: searchedTokenByQuery } =
+    useSearchToken(currentAccount?.address, keyword, {
+      chainServerId: mainnetChainServerId,
+      withBalance: true,
+    });
 
   // const {
   //   loading: isSearchTestnetLoading,
@@ -471,8 +467,7 @@ const TokenAmountInput = ({
               />
               <Skeleton.Input
                 classNames={{
-                  root:
-                    'bg-r-neutral-line w-[58px] h-[20px] rounded-[2px] ml-[6px] mr-[6px]',
+                  root: 'bg-r-neutral-line w-[58px] h-[20px] rounded-[2px] ml-[6px] mr-[6px]',
                   content:
                     'bg-r-neutral-line w-[58px] h-[20px] rounded-[2px] ml-[6px] mr-[6px]',
                 }}

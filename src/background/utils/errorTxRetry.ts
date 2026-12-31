@@ -112,8 +112,8 @@ const hintRules: HintRule[] = [
         ? typeof params.nonce === 'string' && isHex(params.nonce)
           ? hexToNumber(params.nonce as `0x${string}`)
           : typeof params.nonce === 'number'
-          ? params.nonce
-          : ''
+            ? params.nonce
+            : ''
         : '',
     }),
   },

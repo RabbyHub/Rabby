@@ -51,7 +51,11 @@ export const useStakingMiniSign = ({
   chainServerId: string;
 }) => {
   const wallet = useWallet();
-  const { openUI, resetGasStore, close: closeSign } = useMiniSigner({
+  const {
+    openUI,
+    resetGasStore,
+    close: closeSign,
+  } = useMiniSigner({
     account,
     chainServerId,
     autoResetGasStoreOnChainChange: true,

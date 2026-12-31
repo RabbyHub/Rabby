@@ -73,10 +73,10 @@ export const usePerpsHomePnl = (): {
   const modeStatus = useRabbySelector((s) => s.perps.userAbstractionStatus);
   const address = currentAccount?.address?.toLowerCase() || '';
   const type = currentAccount?.type || '';
-  const account = useMemo<PerpsHomeAccount>(() => ({ address, type }), [
-    address,
-    type,
-  ]);
+  const account = useMemo<PerpsHomeAccount>(
+    () => ({ address, type }),
+    [address, type]
+  );
   const cacheable = useMemo(() => canCachePerpsHomeBalance(account), [account]);
 
   const { runAsync: refreshPositions } = usePerpsClearHouseState({
@@ -153,7 +153,7 @@ export const usePerpsHomePnl = (): {
   return useMemo(() => {
     const cachedReady = cached?.account === account;
     const amount = address
-      ? live ?? (cachedReady ? cached.amount : null)
+      ? (live ?? (cachedReady ? cached.amount : null))
       : null;
     const readingCache = cacheable && !cachedReady;
 

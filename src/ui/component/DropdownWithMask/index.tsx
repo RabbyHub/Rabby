@@ -3,15 +3,10 @@ import { createPortal } from 'react-dom';
 import { Dropdown } from 'antd';
 import type { DropdownProps } from 'antd';
 
-export interface DropdownWithMaskProps
-  extends Omit<
-    DropdownProps,
-    | 'open'
-    | 'onOpenChange'
-    | 'visible'
-    | 'onVisibleChange'
-    | 'getPopupContainer'
-  > {
+export interface DropdownWithMaskProps extends Omit<
+  DropdownProps,
+  'open' | 'onOpenChange' | 'visible' | 'onVisibleChange' | 'getPopupContainer'
+> {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   zIndex?: number;

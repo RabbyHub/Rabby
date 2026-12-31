@@ -37,11 +37,8 @@ export const DesktopPerpsTopBar: React.FC = () => {
   const favoritesScrollRef = useRef<HTMLDivElement>(null);
   const [scrollState, setScrollState] = useState(DEFAULT_SCROLL_STATE);
 
-  const {
-    currentPerpsAccount,
-    favoritedCoins,
-    marketDataMap,
-  } = useRabbySelector((state) => state.perps);
+  const { currentPerpsAccount, favoritedCoins, marketDataMap } =
+    useRabbySelector((state) => state.perps);
 
   const sortedCoins = useMemo(() => {
     return favoritedCoins

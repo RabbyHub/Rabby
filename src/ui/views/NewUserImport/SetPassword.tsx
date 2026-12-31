@@ -46,13 +46,11 @@ export const NewUserSetPassword = () => {
 
       if (!isCreated) {
         await wallet.boot(password);
-        const {
-          keyringId,
-          isExistedKR,
-        } = await wallet.generateKeyringWithMnemonic(
-          store.seedPhrase,
-          store.passphrase || ''
-        );
+        const { keyringId, isExistedKR } =
+          await wallet.generateKeyringWithMnemonic(
+            store.seedPhrase,
+            store.passphrase || ''
+          );
 
         useImportMnemonicsStore.getState().switchKeyring({
           finalMnemonics: store.seedPhrase,
@@ -160,15 +158,17 @@ export const NewUserSetPassword = () => {
     }
 
     if (
-      ([
-        KEYRING_CLASS.HARDWARE.TREZOR,
-        KEYRING_CLASS.HARDWARE.ONEKEY,
-        KEYRING_CLASS.HARDWARE.GRIDPLUS,
-        KEYRING_CLASS.HARDWARE.LEDGER,
-        KEYRING_CLASS.HARDWARE.KEYSTONE,
-        KEYRING_CLASS.HARDWARE.BITBOX02,
-        KEYRING_CLASS.HARDWARE.IMKEY,
-      ] as string[]).includes(type)
+      (
+        [
+          KEYRING_CLASS.HARDWARE.TREZOR,
+          KEYRING_CLASS.HARDWARE.ONEKEY,
+          KEYRING_CLASS.HARDWARE.GRIDPLUS,
+          KEYRING_CLASS.HARDWARE.LEDGER,
+          KEYRING_CLASS.HARDWARE.KEYSTONE,
+          KEYRING_CLASS.HARDWARE.BITBOX02,
+          KEYRING_CLASS.HARDWARE.IMKEY,
+        ] as string[]
+      ).includes(type)
     ) {
       setStore({
         password,
@@ -190,14 +190,16 @@ export const NewUserSetPassword = () => {
   });
 
   const step = useMemo(() => {
-    return ([
-      KEYRING_CLASS.HARDWARE.TREZOR,
-      KEYRING_CLASS.HARDWARE.ONEKEY,
-      KEYRING_CLASS.HARDWARE.GRIDPLUS,
-      KEYRING_CLASS.HARDWARE.LEDGER,
-      KEYRING_CLASS.HARDWARE.KEYSTONE,
-      KEYRING_CLASS.HARDWARE.IMKEY,
-    ] as string[]).includes(type)
+    return (
+      [
+        KEYRING_CLASS.HARDWARE.TREZOR,
+        KEYRING_CLASS.HARDWARE.ONEKEY,
+        KEYRING_CLASS.HARDWARE.GRIDPLUS,
+        KEYRING_CLASS.HARDWARE.LEDGER,
+        KEYRING_CLASS.HARDWARE.KEYSTONE,
+        KEYRING_CLASS.HARDWARE.IMKEY,
+      ] as string[]
+    ).includes(type)
       ? 1
       : 2;
   }, [type]);

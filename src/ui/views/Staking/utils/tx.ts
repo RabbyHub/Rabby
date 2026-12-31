@@ -103,7 +103,7 @@ export const normalizeStakingSdkTx = (
     chainId: tx.chainId || fallbackEvmChainId,
     // MiniSign fills the recommended nonce. Empty string normalizes to "0x"
     // and causes preExec to reject the staking transaction payload.
-  } as Tx);
+  }) as Tx;
 
 export const collectStakingApprovals = (
   buildResult: StakingTxBuildResult

@@ -143,13 +143,13 @@ export const usePerpsPopupNav = () => {
    * the antd `zIndex` prop AND any `maskStyle.zIndex` they set, otherwise
    * higher layers' masks render under lower layers' dialogs.
    */
-  const getActionZIndex = useMemoizedFn((act: PerpsActionName):
-    | number
-    | undefined => {
-    const idx = actions.indexOf(act);
-    if (idx < 0) return undefined;
-    return Z_INDEX_BASE + idx * Z_INDEX_STEP;
-  });
+  const getActionZIndex = useMemoizedFn(
+    (act: PerpsActionName): number | undefined => {
+      const idx = actions.indexOf(act);
+      if (idx < 0) return undefined;
+      return Z_INDEX_BASE + idx * Z_INDEX_STEP;
+    }
+  );
 
   const writeParams = (
     mutator: (sp: URLSearchParams) => void,

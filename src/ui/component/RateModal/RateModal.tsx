@@ -100,9 +100,8 @@ export default function RateModal() {
   }, [rateModalShown, wantFeedback]);
 
   useForceDisableRateGuideOnLaunch(rateModalShown);
-  const {
-    top10TotalBalanceText: totalBalanceText,
-  } = useTotalBalanceTextForRate();
+  const { top10TotalBalanceText: totalBalanceText } =
+    useTotalBalanceTextForRate();
 
   return (
     <Popup

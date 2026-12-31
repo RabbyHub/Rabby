@@ -78,27 +78,25 @@ export default class BitBox02Bridge implements BitBox02BridgeInterface {
     return this.app.ethSignTransaction(BigInt(chainId), keypath, data);
   };
 
-  ethSign1559Transaction: BitBox02BridgeInterface['ethSign1559Transaction'] = async (
-    keypath,
-    tx
-  ) => {
-    if (!this.app) {
-      throw new Error('Device not initialized');
-    }
+  ethSign1559Transaction: BitBox02BridgeInterface['ethSign1559Transaction'] =
+    async (keypath, tx) => {
+      if (!this.app) {
+        throw new Error('Device not initialized');
+      }
 
-    const data: bitbox.Eth1559Transaction = {
-      chainId: Number(tx.chainId),
-      nonce: toBytes(tx.nonce),
-      maxPriorityFeePerGas: toBytes(tx.maxPriorityFeePerGas),
-      maxFeePerGas: toBytes(tx.maxFeePerGas),
-      gasLimit: toBytes(tx.gasLimit),
-      recipient: toBytes(tx.to),
-      value: toBytes(tx.value),
-      data: toBytes(tx.data),
+      const data: bitbox.Eth1559Transaction = {
+        chainId: Number(tx.chainId),
+        nonce: toBytes(tx.nonce),
+        maxPriorityFeePerGas: toBytes(tx.maxPriorityFeePerGas),
+        maxFeePerGas: toBytes(tx.maxFeePerGas),
+        gasLimit: toBytes(tx.gasLimit),
+        recipient: toBytes(tx.to),
+        value: toBytes(tx.value),
+        data: toBytes(tx.data),
+      };
+
+      return this.app.ethSign1559Transaction(keypath, data);
     };
-
-    return this.app.ethSign1559Transaction(keypath, data);
-  };
 
   ethSignMessage: BitBox02BridgeInterface['ethSignMessage'] = async (
     chainId,

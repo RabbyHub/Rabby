@@ -95,10 +95,8 @@ const SignText = ({
   const [isWatch, setIsWatch] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isLedger, setIsLedger] = useState(false);
-  const [
-    cantProcessReason,
-    setCantProcessReason,
-  ] = useState<ReactNode | null>();
+  const [cantProcessReason, setCantProcessReason] =
+    useState<ReactNode | null>();
   const scrollRef = useRef<HTMLDivElement>(null);
   const scrollRefSize = useSize(scrollRef);
   const scrollInfo = useScroll(scrollRef);
@@ -106,10 +104,8 @@ const SignText = ({
   const logId = useRef('');
   const [footerShowShadow, setFooterShowShadow] = useState(false);
   const [engineResults, setEngineResults] = useState<Result[]>([]);
-  const [
-    parsedActionData,
-    setParsedActionData,
-  ] = useState<ParsedTextActionData | null>(null);
+  const [parsedActionData, setParsedActionData] =
+    useState<ParsedTextActionData | null>(null);
   const { executeEngine } = useSecurityEngine();
   const securityEngine = useSecurityEngineStore();
   const { userData, rules, currentTx } = securityEngine;
@@ -124,9 +120,10 @@ const SignText = ({
   const [currentGnosisAdmin, setCurrentGnosisAdmin] = useState<Account | null>(
     null
   );
-  const messageTokens = useMemo(() => tokenizeSignMessageText(signText), [
-    signText,
-  ]);
+  const messageTokens = useMemo(
+    () => tokenizeSignMessageText(signText),
+    [signText]
+  );
   const chain = useMemo(
     () => (chainId ? findChain({ id: chainId }) || undefined : undefined),
     [chainId]
@@ -172,7 +169,11 @@ const SignText = ({
     }
   }, [engineResults, currentTx]);
 
-  const { data: parsedText, loading, error } = useRequest(
+  const {
+    data: parsedText,
+    loading,
+    error,
+  } = useRequest(
     async () => {
       if (isGnosisAccount && !isViewGnosisSafe) {
         wallet.clearGnosisMessage();

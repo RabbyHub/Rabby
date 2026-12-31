@@ -87,10 +87,8 @@ export const MiniLedgerAction: React.FC<Props> = ({
   const { txStatus, total, currentActiveIndex: current } = task;
 
   const { status } = useLedgerStatus();
-  const [
-    visibleLedgerConnectModal,
-    setVisibleLedgerConnectModal,
-  ] = React.useState(false);
+  const [visibleLedgerConnectModal, setVisibleLedgerConnectModal] =
+    React.useState(false);
   const [ledgerErrorMessage, setLedgerErrorMessage] = React.useState('');
 
   React.useEffect(() => {
@@ -160,9 +158,8 @@ export const MiniLedgerAction: React.FC<Props> = ({
   const { t } = useTranslation();
   const ledgerDisconnected =
     status === 'DISCONNECTED' || isLedgerDisconnectedError(ledgerErrorMessage);
-  const ledgerConnectionOpening = isLedgerConnectionOpeningError(
-    ledgerErrorMessage
-  );
+  const ledgerConnectionOpening =
+    isLedgerConnectionOpeningError(ledgerErrorMessage);
   const ledgerLocked = isLedgerLockError(ledgerErrorMessage);
   let pendingText = t('page.miniSignFooterBar.status.txSending');
   if (ledgerDisconnected || ledgerConnectionOpening) {

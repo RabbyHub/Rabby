@@ -266,9 +266,10 @@ export const PerpsWithdrawPopup: React.FC<PerpsWithdrawPopupProps> = ({
     if (success) onClose?.();
   });
 
-  const chainInfo = useMemo(() => findChainByServerID(selectChainId), [
-    selectChainId,
-  ]);
+  const chainInfo = useMemo(
+    () => findChainByServerID(selectChainId),
+    [selectChainId]
+  );
 
   return (
     <Popup

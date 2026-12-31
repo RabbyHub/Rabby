@@ -20,7 +20,8 @@ export function getContractNFTType(contractApprovalItem: ContractListItem) {
   };
 
   if ('spender' in contractApprovalItem) {
-    const maybeNFTSpender = contractApprovalItem.spender as SpenderInNFTApproval;
+    const maybeNFTSpender =
+      contractApprovalItem.spender as SpenderInNFTApproval;
 
     result.isNFTCollection = !!maybeNFTSpender.$assetParent?.nftContract;
     result.isNFTToken =
@@ -38,11 +39,11 @@ export function getContractListItemInfo(spenderHost: ContractListItem) {
   const itemName = !isNFTLike
     ? getTokenSymbol(spenderHost)
     : 'inner_id' in spenderHost
-    ? ensureSuffix(
-        spenderHost.contract_name || 'Unknown',
-        ` #${spenderHost.inner_id}`
-      )
-    : spenderHost.contract_name || 'Unknown';
+      ? ensureSuffix(
+          spenderHost.contract_name || 'Unknown',
+          ` #${spenderHost.inner_id}`
+        )
+      : spenderHost.contract_name || 'Unknown';
   /**
    * @description
    * 1. In general, the items from [host].spenders/[host].spender have same properties about nft/nft-collection/amounts, so we just need to check the first of them

@@ -219,11 +219,8 @@ export const TWAPTradingContainer: React.FC<TradingContainerProps> = () => {
     maxSellTradeSize,
   });
 
-  const {
-    handleOpenTWAPOrder,
-    needEnableTrading,
-    handleActionApproveStatus,
-  } = usePerpsProPosition();
+  const { handleOpenTWAPOrder, needEnableTrading, handleActionApproveStatus } =
+    usePerpsProPosition();
 
   const getDirectionTradeSize = (isBuy: boolean): string => {
     if (positionSize.inputSource === 'slider') {
@@ -233,15 +230,13 @@ export const TWAPTradingContainer: React.FC<TradingContainerProps> = () => {
     return tradeSize;
   };
 
-  const buildOrder = useMemoizedFn(
-    (isBuy: boolean): TwapOrder => ({
-      isBuy,
-      size: getDirectionTradeSize(isBuy),
-      durationMins: allMinsDuration,
-      randomizeDelay: randomize,
-      reduceOnly,
-    })
-  );
+  const buildOrder = useMemoizedFn((isBuy: boolean): TwapOrder => ({
+    isBuy,
+    size: getDirectionTradeSize(isBuy),
+    durationMins: allMinsDuration,
+    randomizeDelay: randomize,
+    reduceOnly,
+  }));
 
   const submitOrder = useMemoizedFn(async (order: TwapOrder) => {
     await handleOpenTWAPOrder({
@@ -493,8 +488,8 @@ export const TWAPTradingContainer: React.FC<TradingContainerProps> = () => {
                     isActive
                       ? 'bg-rb-brand-light-1 text-rb-neutral-title-1 border-rb-brand-default cursor-pointer'
                       : isDisabled
-                      ? 'bg-rb-neutral-bg-2 text-rb-neutral-foot border-transparent opacity-50 cursor-not-allowed'
-                      : 'bg-rb-neutral-bg-2 text-r-neutral-title-1 border-transparent hover:border-rb-brand-default cursor-pointer'
+                        ? 'bg-rb-neutral-bg-2 text-rb-neutral-foot border-transparent opacity-50 cursor-not-allowed'
+                        : 'bg-rb-neutral-bg-2 text-r-neutral-title-1 border-transparent hover:border-rb-brand-default cursor-pointer'
                   )}
                   onClick={() => {
                     if (!isDisabled) {

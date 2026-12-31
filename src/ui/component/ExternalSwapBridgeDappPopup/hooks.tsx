@@ -42,10 +42,13 @@ export const useExternalSwapBridgeDapps = (
     (s) => s.bridge.supportedChains
   );
 
-  const { data: dapps, error, loading } = useRequest(
-    () => (type === 'swap' ? swapDapps : bridgeDapps),
-    { refreshDeps: [type] }
-  );
+  const {
+    data: dapps,
+    error,
+    loading,
+  } = useRequest(() => (type === 'swap' ? swapDapps : bridgeDapps), {
+    refreshDeps: [type],
+  });
   const value = error ? undefined : dapps;
 
   const isSupportedChain = useMemo(() => {

@@ -203,8 +203,8 @@ const getPendingActionDisplayTokens = ({
     const targetIds = claimPositionIds?.length
       ? claimPositionIds
       : positionId
-      ? [positionId]
-      : [];
+        ? [positionId]
+        : [];
     const targetPositions = targetIds.length
       ? (summary?.positions || []).filter((position) =>
           targetIds.includes(position.id)
@@ -217,8 +217,8 @@ const getPendingActionDisplayTokens = ({
     return rewardTokens.length
       ? rewardTokens
       : pool.tokens.rewards.length
-      ? pool.tokens.rewards
-      : pool.tokens.supplies;
+        ? pool.tokens.rewards
+        : pool.tokens.supplies;
   }
 
   if (action === 'withdraw') {

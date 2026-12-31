@@ -288,10 +288,10 @@ export const AddressTypeCard = ({
                 cexName: cexInfo.name,
               })
             : type === KEYRING_CLASS.GNOSIS
-            ? t('page.sendPoly.riskAlert.cexAddress', {
-                cexName: BRAND_ALIAN_TYPE_TEXT[type],
-              })
-            : BRAND_ALIAN_TYPE_TEXT[type]}
+              ? t('page.sendPoly.riskAlert.cexAddress', {
+                  cexName: BRAND_ALIAN_TYPE_TEXT[type],
+                })
+              : BRAND_ALIAN_TYPE_TEXT[type]}
         </div>
       )}
     </div>
@@ -378,8 +378,8 @@ export const AddressRiskAlert = ({
       const confirmedCexId = forWhitelist
         ? editCex?.id
         : riskInfos?.addressDesc?.cex?.is_deposit
-        ? riskInfos?.addressDesc?.cex?.id
-        : undefined;
+          ? riskInfos?.addressDesc?.cex?.id
+          : undefined;
       onConfirm?.(confirmedCexId);
     } catch (e: any) {
       setPasswordError(true);

@@ -29,16 +29,11 @@ export const ChainList = ({
     [matteredChainBalances]
   );
   const balance = isTestnet
-    ? (data?.testnetBalance as number) ?? 0
-    : (data?.balance as number) ?? 0;
+    ? ((data?.testnetBalance as number) ?? 0)
+    : ((data?.balance as number) ?? 0);
   const balanceLoading = (data?.balanceLoading as boolean) ?? false;
-  const {
-    showMore,
-    setShowMore,
-    expand,
-    collapse,
-    rootRef,
-  } = useExpandableList();
+  const { showMore, setShowMore, expand, collapse, rootRef } =
+    useExpandableList();
   const [activeChainId, setActiveChainId] = React.useState<string | null>(null);
   const { t } = useTranslation();
 

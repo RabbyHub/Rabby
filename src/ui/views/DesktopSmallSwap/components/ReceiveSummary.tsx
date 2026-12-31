@@ -43,18 +43,19 @@ export const ReceiveSummary: React.FC<ReceiveSummaryProps> = ({
   const ref = React.useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
 
-  const [priceImpactPopupVisible, setPriceImpactPopupVisible] = React.useState(
-    false
-  );
+  const [priceImpactPopupVisible, setPriceImpactPopupVisible] =
+    React.useState(false);
   const [gasPopupVisible, setGasPopupVisible] = React.useState(false);
 
   const previousUsd = usePrevious(task?.finalReceive?.usd || 0);
 
-  const isSupported = !!([
-    KEYRING_TYPE.HdKeyring,
-    KEYRING_TYPE.SimpleKeyring,
-    KEYRING_CLASS.HARDWARE.LEDGER,
-  ] as string[]).includes(account?.type || '');
+  const isSupported = !!(
+    [
+      KEYRING_TYPE.HdKeyring,
+      KEYRING_TYPE.SimpleKeyring,
+      KEYRING_CLASS.HARDWARE.LEDGER,
+    ] as string[]
+  ).includes(account?.type || '');
 
   const isShowTips = useMemo(() => {
     if (

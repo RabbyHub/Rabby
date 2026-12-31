@@ -117,18 +117,20 @@ export const normalizeTxParams = (tx: Tx, isDapp = false) => {
       normalizeHex(item)
     );
   }
-  return (isDapp
-    ? omit(copy, [
-        'isSpeedUp',
-        'isCancel',
-        'isSend',
-        'isSwap',
-        'isBridge',
-        'swapPreferMEVGuarded',
-        'isViewGnosisSafe',
-        'reqId',
-      ])
-    : copy) as Tx;
+  return (
+    isDapp
+      ? omit(copy, [
+          'isSpeedUp',
+          'isCancel',
+          'isSend',
+          'isSwap',
+          'isBridge',
+          'swapPreferMEVGuarded',
+          'isViewGnosisSafe',
+          'reqId',
+        ])
+      : copy
+  ) as Tx;
 };
 
 const getSignTxGasPrice = (tx: Tx & Record<string, any>) => {
@@ -503,8 +505,8 @@ export const buildParseTxRequest = ({
     type: is7702Tx({ ...tx, authorizationList } as ApprovalRes)
       ? 4
       : support1559
-      ? 2
-      : undefined,
+        ? 2
+        : undefined,
     authorizationList: authorizationList?.map((item) => {
       const [chainId, address, nonce] = Array.isArray(item)
         ? item

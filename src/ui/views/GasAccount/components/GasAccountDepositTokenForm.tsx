@@ -104,7 +104,9 @@ const formatQuickDepositUsdValue = (amount: BigNumber.Value) =>
     .toFixed()
     .replace(/(\.\d*?[1-9])0+$|\.0+$/, '$1');
 
-export const GasAccountDepositTokenForm: React.FC<GasAccountDepositTokenFormProps> = ({
+export const GasAccountDepositTokenForm: React.FC<
+  GasAccountDepositTokenFormProps
+> = ({
   visible,
   onClose,
   onDeposit,
@@ -411,11 +413,14 @@ const GasAccountDepositTokenFormInner: React.FC<
   const signerAccount = (selectedOwnerAccount ||
     eligibleAccounts[0] ||
     allSortedAccountList[0]) as Account | undefined;
-  const { openUI, openDirect, resetGasStore, close: closeSign } = useMiniSigner(
-    {
-      account: signerAccount as Account,
-    }
-  );
+  const {
+    openUI,
+    openDirect,
+    resetGasStore,
+    close: closeSign,
+  } = useMiniSigner({
+    account: signerAccount as Account,
+  });
   const { data: gasMarketData, error: gasMarketError } = useRequest(
     async () => {
       if (!selectedToken?.chain) {
@@ -1191,15 +1196,15 @@ const GasAccountDepositTokenFormInner: React.FC<
               usdValue: amountValue,
             })
           : bridgeQuote?.tx && quoteAmountValue === amountValue
-          ? await submitBridgeDeposit({
-              token: selectedToken,
-              account: selectedOwnerAccount,
-              quote: bridgeQuote,
-              usdValue: amountValue,
-              fromTokenRawAmount: quoteRawAmount || undefined,
-              tokenAmount: bridgeFromTokenAmount,
-            })
-          : null;
+            ? await submitBridgeDeposit({
+                token: selectedToken,
+                account: selectedOwnerAccount,
+                quote: bridgeQuote,
+                usdValue: amountValue,
+                fromTokenRawAmount: quoteRawAmount || undefined,
+                tokenAmount: bridgeFromTokenAmount,
+              })
+            : null;
 
       if (!submittedDeposit) {
         return;

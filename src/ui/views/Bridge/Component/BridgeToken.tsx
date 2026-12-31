@@ -103,9 +103,10 @@ export const BridgeToken = ({
     return false;
   }, [token, chain, isFromToken]);
 
-  const isTempoBridgeChain = useMemo(() => isTempoChain(chainObj?.serverId), [
-    chainObj?.serverId,
-  ]);
+  const isTempoBridgeChain = useMemo(
+    () => isTempoChain(chainObj?.serverId),
+    [chainObj?.serverId]
+  );
 
   const {
     data: tempoGasTokenData,

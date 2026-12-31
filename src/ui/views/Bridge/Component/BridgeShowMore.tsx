@@ -170,19 +170,19 @@ export const BridgeShowMore = ({
   const slippageWarning = isSlippageLow
     ? t('page.swap.lowSlippage')
     : isSlippageHigh
-    ? t('page.swap.highSlippage')
-    : recommendValue && !isWrapToken
-    ? t('page.swap.slippage-tolerance')
-    : undefined;
+      ? t('page.swap.highSlippage')
+      : recommendValue && !isWrapToken
+        ? t('page.swap.slippage-tolerance')
+        : undefined;
   const warning = blocked
     ? t('page.swap.checkGas')
     : impact?.showLoss
-    ? t('page.bridge.price-impact') + ' ' + impact.displayDiff
-    : highGas
-    ? t('page.swap.Gas-fee-too-high')
-    : slippageWarning
-    ? slippageWarning + ' ' + displaySlippage + '%'
-    : undefined;
+      ? t('page.bridge.price-impact') + ' ' + impact.displayDiff
+      : highGas
+        ? t('page.swap.Gas-fee-too-high')
+        : slippageWarning
+          ? slippageWarning + ' ' + displaySlippage + '%'
+          : undefined;
 
   const bestQuoteStyle = useMemo(() => {
     if (isBestQuote) {
@@ -195,10 +195,10 @@ export const BridgeShowMore = ({
     return undefined;
   }, [isBestQuote]);
 
-  const durationText = useMemo(() => formatBridgeDuration(duration, t), [
-    duration,
-    t,
-  ]);
+  const durationText = useMemo(
+    () => formatBridgeDuration(duration, t),
+    [duration, t]
+  );
 
   const durationColor = useMemo(
     () => getBridgeDurationColor(duration, BRIDGE_DURATION_FAST_COLOR.detail),
@@ -491,14 +491,14 @@ export const DirectSignGasInfo = ({
     () => (cachedTokenList || []).map(abstractTokenToTokenItem),
     [cachedTokenList]
   );
-  const [gasAccountDepositVisible, setGasAccountDepositVisible] = useState(
-    false
-  );
+  const [gasAccountDepositVisible, setGasAccountDepositVisible] =
+    useState(false);
   const depositFlowActive = useGasAccountDepositFlowActive();
 
-  const chain = useMemo(() => findChainByServerID(chainServeId), [
-    chainServeId,
-  ]);
+  const chain = useMemo(
+    () => findChainByServerID(chainServeId),
+    [chainServeId]
+  );
   const chainId = chain?.id || 0;
   const chainEnum = chain?.enum;
 
@@ -603,9 +603,10 @@ export const DirectSignGasInfo = ({
       ),
     [txsResult]
   );
-  const maxGasCostRawAmountText = useMemo(() => maxGasCostRawAmount.toFixed(), [
-    maxGasCostRawAmount,
-  ]);
+  const maxGasCostRawAmountText = useMemo(
+    () => maxGasCostRawAmount.toFixed(),
+    [maxGasCostRawAmount]
+  );
   const maxGasCostRawAmountIn18 = useMemo(
     () => calcTempoMaxGasCostRawAmountIn18(txs || []),
     [txs]
@@ -688,8 +689,8 @@ export const DirectSignGasInfo = ({
   const disabledProcess = payGasByGasAccount
     ? !gasAccountCanPay
     : useGasLess
-    ? false
-    : !txsResult.length || !!checkErrors.some((e) => e.level === 'forbidden');
+      ? false
+      : !txsResult.length || !!checkErrors.some((e) => e.level === 'forbidden');
 
   // Gasless 切换
   const handleToggleGasless = (value) => {
@@ -1004,10 +1005,10 @@ export const DirectSignGasInfo = ({
   const gasWarning = !showGasContent
     ? undefined
     : disabledProcess
-    ? 'blocked'
-    : totalGasCost.gasCostUsd.gt(chainEnum === CHAINS_ENUM.ETH ? 10 : 1)
-    ? 'high'
-    : undefined;
+      ? 'blocked'
+      : totalGasCost.gasCostUsd.gt(chainEnum === CHAINS_ENUM.ETH ? 10 : 1)
+        ? 'high'
+        : undefined;
 
   useLayoutEffect(() => {
     onGasWarningChange?.(gasWarning);

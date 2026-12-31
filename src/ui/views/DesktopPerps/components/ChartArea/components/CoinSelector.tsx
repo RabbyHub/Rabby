@@ -137,8 +137,8 @@ export const CoinSelector: React.FC<CoinSelectorProps> = ({
   const changeColorClass = isPriceUp
     ? 'text-rb-green-default'
     : isPriceDown
-    ? 'text-rb-red-default'
-    : 'text-rb-neutral-secondary';
+      ? 'text-rb-red-default'
+      : 'text-rb-neutral-secondary';
 
   // The big price is colored by its latest tick; the 24h change line below
   // keeps the 24h sign.
@@ -151,8 +151,8 @@ export const CoinSelector: React.FC<CoinSelectorProps> = ({
     tickDirection === 'up'
       ? 'text-rb-green-default'
       : tickDirection === 'down'
-      ? 'text-rb-red-default'
-      : 'text-rb-neutral-secondary';
+        ? 'text-rb-red-default'
+        : 'text-rb-neutral-secondary';
 
   const calculateChangeValue = (prevDayPx: string, markPx: string) => {
     if (!prevDayPx) return '0';

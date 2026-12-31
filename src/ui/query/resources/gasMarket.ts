@@ -22,8 +22,9 @@ export const gasMarketQueryOptions = (chainServerId: string) =>
         : await wallet.gasMarketV2({
             chainId: chainServerId,
           });
-      const selectedGasPrice = marketGas.find((item) => item.level === 'slow')
-        ?.price;
+      const selectedGasPrice = marketGas.find(
+        (item) => item.level === 'slow'
+      )?.price;
 
       return selectedGasPrice ? Number(selectedGasPrice / 1e9) : 0;
     },

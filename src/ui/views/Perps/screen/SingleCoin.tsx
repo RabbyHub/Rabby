@@ -87,11 +87,8 @@ export const PerpsSingleCoin = () => {
     userAbstraction,
   } = useRabbySelector((state) => state.perps);
   const [coin, setCoin] = useState(_coin);
-  const {
-    accountValue,
-    isUnifiedAccount,
-    getAvailableByAsset,
-  } = usePerpsAccount();
+  const { accountValue, isUnifiedAccount, getAvailableByAsset } =
+    usePerpsAccount();
   const { handleEnableUnifiedAccount } = usePerpsActions();
   const [enableUnifiedVisible, setEnableUnifiedVisible] = useState(false);
   const [swapVisible, setSwapVisible] = useState(false);
@@ -114,10 +111,10 @@ export const PerpsSingleCoin = () => {
   const [addPositionVisible, setAddPositionVisible] = useState(false);
   const [riskPopupVisible, setRiskPopupVisible] = useState(false);
 
-  const isFavorited = useMemo(() => favoritedCoins.includes(coin), [
-    favoritedCoins,
-    coin,
-  ]);
+  const isFavorited = useMemo(
+    () => favoritedCoins.includes(coin),
+    [favoritedCoins, coin]
+  );
 
   const handleToggleFavorite = useMemoizedFn(() => {
     dispatch.perps.toggleFavoriteCoin(coin);
@@ -290,9 +287,9 @@ export const PerpsSingleCoin = () => {
   // stored preference only fills the window before the first push lands.
   const marginMode: 'cross' | 'isolated' = marginModeDisabled
     ? 'isolated'
-    : activeAssetData?.leverage?.type ??
+    : (activeAssetData?.leverage?.type ??
       marginModePreferences[coin] ??
-      'isolated';
+      'isolated');
 
   const handleMarginModeChange = useMemoizedFn(
     async (mode: 'cross' | 'isolated') => {
@@ -414,9 +411,8 @@ export const PerpsSingleCoin = () => {
     !needEnableUnifiedAccount &&
     showOpenPosition;
 
-  const [openPositionVisible, setOpenPositionVisible] = React.useState(
-    canOpenPosition
-  );
+  const [openPositionVisible, setOpenPositionVisible] =
+    React.useState(canOpenPosition);
 
   const {
     miniSignTx,

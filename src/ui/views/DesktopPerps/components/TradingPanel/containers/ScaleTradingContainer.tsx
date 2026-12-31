@@ -68,9 +68,8 @@ export const ScaleTradingContainer: React.FC<TradingContainerProps> = () => {
   const [endPrice, setEndPrice] = React.useState('');
   const [numGrids, setNumGrids] = React.useState('5');
   const [sizeSkew, setSizeSkew] = React.useState('1.00');
-  const [limitOrderType, setLimitOrderType] = React.useState<LimitOrderType>(
-    'Gtc'
-  );
+  const [limitOrderType, setLimitOrderType] =
+    React.useState<LimitOrderType>('Gtc');
 
   useEffect(() => {
     setStartPrice('');
@@ -224,34 +223,32 @@ export const ScaleTradingContainer: React.FC<TradingContainerProps> = () => {
 
   // `runAsync` rather than `run` so the confirmation dialog can await the
   // submission and keep its spinner up until it settles.
-  const {
-    runAsync: handleOpenOrderRequest,
-    loading: handleOpenOrderLoading,
-  } = useRequest(
-    async () => {
-      if (scaleOrders.length === 0) {
-        message.error({
-          duration: 1.5,
-          content: 'No scale orders to open',
+  const { runAsync: handleOpenOrderRequest, loading: handleOpenOrderLoading } =
+    useRequest(
+      async () => {
+        if (scaleOrders.length === 0) {
+          message.error({
+            duration: 1.5,
+            content: 'No scale orders to open',
+          });
+          return;
+        }
+        const isBuy = orderSide === OrderSide.BUY;
+        await handleOpenScaleOrder({
+          coin: selectedCoin,
+          isBuy,
+          totalSize: tradeSize,
+          orders: scaleOrders,
         });
-        return;
-      }
-      const isBuy = orderSide === OrderSide.BUY;
-      await handleOpenScaleOrder({
-        coin: selectedCoin,
-        isBuy,
-        totalSize: tradeSize,
-        orders: scaleOrders,
-      });
-    },
-    {
-      manual: true,
-      onSuccess: () => {
-        resetForm();
       },
-      onError: (error) => {},
-    }
-  );
+      {
+        manual: true,
+        onSuccess: () => {
+          resetForm();
+        },
+        onError: (error) => {},
+      }
+    );
 
   const orderSummary = React.useMemo(() => {
     const startOrderSize = scaleOrders[0]?.sz || '0';

@@ -1,7 +1,7 @@
-diff --git a/node_modules/@rabby-wallet/eth-walletconnect-keyring/dist/v2sdk.js b/node_modules/@rabby-wallet/eth-walletconnect-keyring/dist/v2sdk.js
+diff --git a/dist/v2sdk.js b/dist/v2sdk.js
 index 7c7fddd..bf0b754 100644
---- a/node_modules/@rabby-wallet/eth-walletconnect-keyring/dist/v2sdk.js
-+++ b/node_modules/@rabby-wallet/eth-walletconnect-keyring/dist/v2sdk.js
+--- a/dist/v2sdk.js
++++ b/dist/v2sdk.js
 @@ -138,10 +138,16 @@ class V2SDK extends sdk_1.SDK {
              });
              const listenerJwtError = () => {
@@ -20,3 +20,13 @@ index 7c7fddd..bf0b754 100644
                      if (e.message.includes('3000')) {
                          yield this.initSDK();
                          (_b = this.onAfterSessionCreated) === null || _b === void 0 ? void 0 : _b.call(this, '');
+diff --git a/utils.ts b/utils.ts
+--- a/utils.ts
++++ b/utils.ts
+@@ -24,5 +24,5 @@ export const getChainId = (common) => {
+ };
+ 
+ export const bufferToHex = (buffer: Buffer | ArrayBuffer) => {
+-  return `0x${Buffer.from(buffer).toString('hex')}`;
++  return `0x${Buffer.from(buffer as ArrayBuffer).toString('hex')}`;
+ };

@@ -77,10 +77,13 @@ export const usePerpsDefaultAccount = ({
             );
 
             dispatch.perps.setClearinghouseStateMap(
-              res.reduce((acc, item) => {
-                acc[item.account.address.toLowerCase()] = item.info;
-                return acc;
-              }, {} as Record<string, ClearinghouseState | null>)
+              res.reduce(
+                (acc, item) => {
+                  acc[item.account.address.toLowerCase()] = item.info;
+                  return acc;
+                },
+                {} as Record<string, ClearinghouseState | null>
+              )
             );
             const best = sortBy(res, (item) => {
               return -(item.info?.marginSummary.accountValue

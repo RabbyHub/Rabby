@@ -93,9 +93,8 @@ export function useApprovalsPage(options?: { chain?: CHAINS_ENUM }) {
 
   const account = useRabbySelector((state) => state.account.currentAccount);
 
-  const [filterType, setFilterType] = useState<keyof typeof FILTER_TYPES>(
-    'contract'
-  );
+  const [filterType, setFilterType] =
+    useState<keyof typeof FILTER_TYPES>('contract');
 
   const [skContracts, setSKContracts] = useState('');
   const [skAssets, setSKAssets] = useState('');
@@ -119,7 +118,11 @@ export function useApprovalsPage(options?: { chain?: CHAINS_ENUM }) {
     tokenMap: {},
     nftMap: {},
   });
-  const { loading: loadingMaybeWrong, error, run: loadApprovals } = useRequest(
+  const {
+    loading: loadingMaybeWrong,
+    error,
+    run: loadApprovals,
+  } = useRequest(
     async () => {
       setIsLoadingOnAsyncFn(true);
 
@@ -303,29 +306,30 @@ export function useSelectSpendersToRevoke({
   const [assetRevokeList, setAssetRevokeList] = React.useState<
     ApprovalSpenderItemToBeRevoked[]
   >([]);
-  const handleClickAssetRow: HandleClickTableRow<AssetApprovalSpender> = React.useCallback(
-    (ctx) => {
-      const record = ctx.record;
-      const index = findIndexRevokeList(assetRevokeList, {
-        item: record.$assetContract!,
-        spenderHost: record.$assetToken!,
-        assetApprovalSpender: record,
-      });
-      if (index > -1) {
-        setAssetRevokeList((prev) => prev.filter((item, i) => i !== index));
-      } else {
-        const revokeItem = toRevokeItem(
-          record.$assetContract!,
-          record.$assetToken!,
-          record
-        );
-        if (revokeItem) {
-          setAssetRevokeList((prev) => [...prev, revokeItem]);
+  const handleClickAssetRow: HandleClickTableRow<AssetApprovalSpender> =
+    React.useCallback(
+      (ctx) => {
+        const record = ctx.record;
+        const index = findIndexRevokeList(assetRevokeList, {
+          item: record.$assetContract!,
+          spenderHost: record.$assetToken!,
+          assetApprovalSpender: record,
+        });
+        if (index > -1) {
+          setAssetRevokeList((prev) => prev.filter((item, i) => i !== index));
+        } else {
+          const revokeItem = toRevokeItem(
+            record.$assetContract!,
+            record.$assetToken!,
+            record
+          );
+          if (revokeItem) {
+            setAssetRevokeList((prev) => [...prev, revokeItem]);
+          }
         }
-      }
-    },
-    [assetRevokeList]
-  );
+      },
+      [assetRevokeList]
+    );
 
   const assetSelectResult = useMemo(() => {
     return isSelectedAllAssetApprovals(
@@ -363,8 +367,8 @@ export function useSelectSpendersToRevoke({
     return filterType === 'contract'
       ? contractRevokeList
       : filterType === 'assets'
-      ? assetRevokeList
-      : [];
+        ? assetRevokeList
+        : [];
   }, [contractRevokeList, assetRevokeList, filterType]);
 
   const contractSelectResult = useMemo(() => {
@@ -386,17 +390,15 @@ export function useSelectSpendersToRevoke({
     [setContractRevokeMap]
   );
 
-  const onChangeSelectedContractSpenders: IHandleChangeSelectedSpenders<ContractApprovalItem> = React.useCallback(
-    (ctx) => {
+  const onChangeSelectedContractSpenders: IHandleChangeSelectedSpenders<ContractApprovalItem> =
+    React.useCallback((ctx) => {
       const selectedItemKey = encodeRevokeItemIndex(ctx.approvalItem);
 
       setContractRevokeMap((prev) => ({
         ...prev,
         [selectedItemKey]: ctx.selectedRevokeItems,
       }));
-    },
-    []
-  );
+    }, []);
 
   const toggleAllContractRevoke = React.useCallback(
     (list: ContractApprovalItem[]) => {

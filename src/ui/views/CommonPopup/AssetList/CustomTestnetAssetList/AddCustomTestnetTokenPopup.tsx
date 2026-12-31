@@ -45,7 +45,12 @@ export const AddCustomTestnetTokenContent = ({
   const { t } = useTranslation();
   const [form] = useForm();
 
-  const { data: token, runAsync: runGetToken, loading, error } = useRequest(
+  const {
+    data: token,
+    runAsync: runGetToken,
+    loading,
+    error,
+  } = useRequest(
     async () => {
       const currentAccount = await wallet.getCurrentAccount();
       if (!chain?.id || !tokenId) {

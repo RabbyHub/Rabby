@@ -10,8 +10,10 @@ import { ReactComponent as RcIconPinned } from 'ui/assets/icon-pinned.svg';
 import { ReactComponent as RcIconPinnedFill } from 'ui/assets/icon-pinned-fill.svg';
 import { getParentPopupContainer } from '@/ui/utils/popupContainer';
 
-interface ConnectionItemProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onClick'> {
+interface ConnectionItemProps extends Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  'onClick'
+> {
   className?: string;
   item: ConnectedSite;
   onClick?: React.MouseEventHandler<HTMLDivElement>;

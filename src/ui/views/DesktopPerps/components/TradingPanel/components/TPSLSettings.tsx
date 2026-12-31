@@ -258,32 +258,31 @@ export const TPSLSettings: React.FC<TPSLSettingsProps> = ({
   }, [price, tradeSize, leverage, szDecimals]);
 
   const handleValueChange = useMemoizedFn(
-    (type: 'takeProfit' | 'stopLoss') => (
-      e: React.ChangeEvent<HTMLInputElement>
-    ) => {
-      let value = e.target.value;
-      const mode = config[type].settingMode;
-      const isSL = type === 'stopLoss';
-      const isPnlOrRoi = mode === 'pnl' || mode === 'roi';
+    (type: 'takeProfit' | 'stopLoss') =>
+      (e: React.ChangeEvent<HTMLInputElement>) => {
+        let value = e.target.value;
+        const mode = config[type].settingMode;
+        const isSL = type === 'stopLoss';
+        const isPnlOrRoi = mode === 'pnl' || mode === 'roi';
 
-      if (isSL && isPnlOrRoi) {
-        // Strip any "-" the user might have typed, we manage it
-        value = value.replace(/-/g, '');
-        // If empty after stripping, clear the field
-        if (!value) {
-          updateItem(type, { value: '' });
+        if (isSL && isPnlOrRoi) {
+          // Strip any "-" the user might have typed, we manage it
+          value = value.replace(/-/g, '');
+          // If empty after stripping, clear the field
+          if (!value) {
+            updateItem(type, { value: '' });
+            return;
+          }
+          // Validate the positive part, then prepend "-"
+          if (!validateValueInput(value, mode, szDecimals)) return;
+          updateItem(type, { value: `-${value}` });
           return;
         }
-        // Validate the positive part, then prepend "-"
-        if (!validateValueInput(value, mode, szDecimals)) return;
-        updateItem(type, { value: `-${value}` });
-        return;
-      }
 
-      if (validateValueInput(value, mode, szDecimals)) {
-        updateItem(type, { value });
+        if (validateValueInput(value, mode, szDecimals)) {
+          updateItem(type, { value });
+        }
       }
-    }
   );
 
   const handleModeChange = useMemoizedFn(

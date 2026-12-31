@@ -31,14 +31,10 @@ export const ActionsContainer: React.FC<
 > = ({ children, onCancel }) => {
   const wallet = useWallet();
   const { t } = useTranslation();
-  const [
-    displayBlockedRequestApproval,
-    setDisplayBlockedRequestApproval,
-  ] = React.useState(false);
-  const [
-    displayCancelAllApproval,
-    setDisplayCancelAllApproval,
-  ] = React.useState(false);
+  const [displayBlockedRequestApproval, setDisplayBlockedRequestApproval] =
+    React.useState(false);
+  const [displayCancelAllApproval, setDisplayCancelAllApproval] =
+    React.useState(false);
   const { activePopup, setData } = useCommonPopupView();
 
   React.useEffect(() => {

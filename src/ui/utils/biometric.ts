@@ -142,12 +142,13 @@ export const cleanupBiometricCredential = async (credentialId: string) => {
     return false;
   }
 
-  const publicKeyCredentialCtor = PublicKeyCredential as typeof PublicKeyCredential & {
-    signalUnknownCredential?: (options: {
-      rpId: string;
-      credentialId: string;
-    }) => Promise<void>;
-  };
+  const publicKeyCredentialCtor =
+    PublicKeyCredential as typeof PublicKeyCredential & {
+      signalUnknownCredential?: (options: {
+        rpId: string;
+        credentialId: string;
+      }) => Promise<void>;
+    };
 
   if (typeof publicKeyCredentialCtor.signalUnknownCredential !== 'function') {
     return false;
@@ -257,9 +258,8 @@ export const decryptBiometricUnlockPassword = async (
   payload: BiometricUnlockPayload
 ) => {
   const expectedCredentialId = fromBase64(payload.credentialId);
-  const { credentialId, userId } = await getBiometricAssertionResult(
-    expectedCredentialId
-  );
+  const { credentialId, userId } =
+    await getBiometricAssertionResult(expectedCredentialId);
   if (!equalBytes(credentialId, expectedCredentialId)) {
     throw new Error('Biometric unlock credential mismatch');
   }

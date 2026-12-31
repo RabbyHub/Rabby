@@ -88,13 +88,12 @@ class Uninstalled {
     this.setImported();
     let isLocal = false;
     let isHardware = false;
-    isLocal = ([
-      KEYRING_CLASS.PRIVATE_KEY,
-      KEYRING_CLASS.MNEMONIC,
-    ] as string[]).includes(keyringType);
-    isHardware = ([
-      ...Object.values(KEYRING_CLASS.HARDWARE),
-    ] as string[]).includes(keyringType);
+    isLocal = (
+      [KEYRING_CLASS.PRIVATE_KEY, KEYRING_CLASS.MNEMONIC] as string[]
+    ).includes(keyringType);
+    isHardware = (
+      [...Object.values(KEYRING_CLASS.HARDWARE)] as string[]
+    ).includes(keyringType);
     if (isLocal) {
       this.setLocal();
     }

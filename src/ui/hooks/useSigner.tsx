@@ -142,13 +142,8 @@ export const useMiniSigner = ({
     (tx: Tx, incoming?: GasSelectionOptions): GasSelectionOptions => {
       if (incoming) return incoming;
 
-      const {
-        isSwap,
-        isBridge,
-        isSend,
-        isSpeedUp,
-        isCancel,
-      } = normalizeTxParams(tx);
+      const { isSwap, isBridge, isSend, isSpeedUp, isCancel } =
+        normalizeTxParams(tx);
 
       return {
         flags: {

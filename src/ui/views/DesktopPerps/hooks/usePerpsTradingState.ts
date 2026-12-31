@@ -328,14 +328,14 @@ export const usePerpsTradingState = ({ readOnly = false } = {}) => {
     ]
   );
 
-  const buyDirInfo = useMemo(() => calcDirectionInfo('Long', buyTradeSize), [
-    calcDirectionInfo,
-    buyTradeSize,
-  ]);
-  const sellDirInfo = useMemo(() => calcDirectionInfo('Short', sellTradeSize), [
-    calcDirectionInfo,
-    sellTradeSize,
-  ]);
+  const buyDirInfo = useMemo(
+    () => calcDirectionInfo('Long', buyTradeSize),
+    [calcDirectionInfo, buyTradeSize]
+  );
+  const sellDirInfo = useMemo(
+    () => calcDirectionInfo('Short', sellTradeSize),
+    [calcDirectionInfo, sellTradeSize]
+  );
 
   const maxBuyDisplay = maxBuyTradeSize || '0';
   const maxSellDisplay = maxSellTradeSize || '0';

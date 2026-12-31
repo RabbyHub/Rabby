@@ -174,9 +174,8 @@ class CustomTestnetService {
     // RPCService.init runs after this in restoreAppState, so the raw store may
     // be missing or predate `customRPC`. Throwing here would fail the whole
     // bootstrap, and RPCService.init would never get to recreate the store.
-    const rpcStorage: Partial<RPCServiceStore> | undefined = await storage.get(
-      'rpc'
-    );
+    const rpcStorage: Partial<RPCServiceStore> | undefined =
+      await storage.get('rpc');
     const customRPC = rpcStorage?.customRPC ?? {};
     Object.values(this.store.customTestnet).forEach((chain) => {
       const rpc = CUSTOM_RPC_ENABLED ? customRPC[chain.enum] : undefined;

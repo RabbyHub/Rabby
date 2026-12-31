@@ -19,10 +19,8 @@ interface SettingsProps {
 const Settings = (props: SettingsProps) => {
   const { visible, onClose, autoScrollToBiometric, onAutoScrollDone } = props;
 
-  const [
-    isShowNonWhitelistedTxPwdModal,
-    setIsShowNonWhitelistedTxPwdModal,
-  ] = useState(false);
+  const [isShowNonWhitelistedTxPwdModal, setIsShowNonWhitelistedTxPwdModal] =
+    useState(false);
 
   useEffect(() => {
     if (!visible || !autoScrollToBiometric) {

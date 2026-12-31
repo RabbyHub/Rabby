@@ -130,18 +130,16 @@ export const MarketTradingContainer: React.FC<TradingContainerProps> = () => {
   // trigger from the streaming order price, so a trigger frozen at click time
   // goes stale within seconds. The dialog reads the same live `tpslConfig`
   // through `LiveTpSlTrigger`, so what is shown is what this resolves at send.
-  const getTpSlTriggerPrices = useMemoizedFn(
-    (isBuy: boolean): TpSlTriggers => {
-      if (!tpslConfig.enabled) {
-        return { tpTriggerPx: undefined, slTriggerPx: undefined };
-      }
-      const { takeProfit, stopLoss } = tpslConfig;
-      return {
-        tpTriggerPx: resolveTpSlTrigger(takeProfit, isBuy) || undefined,
-        slTriggerPx: resolveTpSlTrigger(stopLoss, isBuy) || undefined,
-      };
+  const getTpSlTriggerPrices = useMemoizedFn((isBuy: boolean): TpSlTriggers => {
+    if (!tpslConfig.enabled) {
+      return { tpTriggerPx: undefined, slTriggerPx: undefined };
     }
-  );
+    const { takeProfit, stopLoss } = tpslConfig;
+    return {
+      tpTriggerPx: resolveTpSlTrigger(takeProfit, isBuy) || undefined,
+      slTriggerPx: resolveTpSlTrigger(stopLoss, isBuy) || undefined,
+    };
+  });
 
   // Get direction-specific trade size: percentage mode recalculates per direction
   const getDirectionTradeSize = (isBuy: boolean): string => {
@@ -199,31 +197,30 @@ export const MarketTradingContainer: React.FC<TradingContainerProps> = () => {
     }
   );
 
-  const createOrderHandler = (isBuy: boolean) => async (
-    snapshot: MarketOrderSnapshot
-  ) => {
-    if (!validateTpslForDirection(isBuy, true)) {
-      throw new Error('TP/SL validation failed');
-    }
+  const createOrderHandler =
+    (isBuy: boolean) => async (snapshot: MarketOrderSnapshot) => {
+      if (!validateTpslForDirection(isBuy, true)) {
+        throw new Error('TP/SL validation failed');
+      }
 
-    // Resolved here rather than read off the snapshot so the triggers sent are
-    // the ones the dialog is showing at the moment the user confirms.
-    const triggers = getTpSlTriggerPrices(isBuy);
+      // Resolved here rather than read off the snapshot so the triggers sent are
+      // the ones the dialog is showing at the moment the user confirms.
+      const triggers = getTpSlTriggerPrices(isBuy);
 
-    await handleOpenMarketOrder({
-      coin: selectedCoin,
-      dex: currentMarketData?.dexId ?? '',
-      isBuy,
-      size: snapshot.size,
-      // Deliberately not snapshotted: `midPx` is the reference the slippage
-      // bound is priced against, so it has to be the freshest one available.
-      midPx: midPrice.toString(),
-      tpTriggerPx: triggers.tpTriggerPx,
-      slTriggerPx: triggers.slTriggerPx,
-      reduceOnly,
-      slippage: marketSlippage,
-    });
-  };
+      await handleOpenMarketOrder({
+        coin: selectedCoin,
+        dex: currentMarketData?.dexId ?? '',
+        isBuy,
+        size: snapshot.size,
+        // Deliberately not snapshotted: `midPx` is the reference the slippage
+        // bound is priced against, so it has to be the freshest one available.
+        midPx: midPrice.toString(),
+        tpTriggerPx: triggers.tpTriggerPx,
+        slTriggerPx: triggers.slTriggerPx,
+        reduceOnly,
+        slippage: marketSlippage,
+      });
+    };
 
   // `runAsync` (not `run`) so the confirmation dialog can await the submission
   // and keep itself open when it rejects.

@@ -92,10 +92,11 @@ const OneKeyConnect = () => {
             stashKeyringIdRef.current
           );
         } else if (result.type === 'crypto-account') {
-          stashKeyringIdRef.current = await wallet.submitQRHardwareCryptoAccount(
-            result.cbor.toString('hex'),
-            stashKeyringIdRef.current
-          );
+          stashKeyringIdRef.current =
+            await wallet.submitQRHardwareCryptoAccount(
+              result.cbor.toString('hex'),
+              stashKeyringIdRef.current
+            );
         } else if (result.type === 'crypto-multi-accounts') {
           const ethAccount = findEthAccountByMultiAccounts(result);
 
@@ -182,9 +183,8 @@ const OneKeyConnect = () => {
               'getAccounts',
               stashKeyringId
             );
-            const { allowed } = await wallet.checkQRHardwareAllowImport(
-              BRAND_TYPES
-            );
+            const { allowed } =
+              await wallet.checkQRHardwareAllowImport(BRAND_TYPES);
             if (qrcodeAccounts.length > 0 && allowed) {
               goToSelectAddress(stashKeyringId);
               return;

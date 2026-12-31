@@ -66,8 +66,8 @@ export const useAccounts = () => {
     }
     if (addressSortStore.sortType === 'alphabet') {
       const sortByAlphabet = (
-        a: typeof highlightedAccounts[0],
-        b: typeof highlightedAccounts[0]
+        a: (typeof highlightedAccounts)[0],
+        b: (typeof highlightedAccounts)[0]
       ) =>
         (a?.alianName || '').localeCompare(b?.alianName || '', 'en', {
           numeric: true,

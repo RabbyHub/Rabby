@@ -91,8 +91,8 @@ const InModalApprovalAssetRow: React.FC<InModalApprovalAssetRowProps> = ({
               spenderValues
                 ? spenderValues.displayAmount
                 : 'amount' in spender
-                ? (spender.amount as string)
-                : ''
+                  ? (spender.amount as string)
+                  : ''
             }
           />
         ) : null}

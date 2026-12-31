@@ -32,7 +32,12 @@ export const useEIP7702ApprovalsQuery = ({
 
   const [selectedRows, setSelectedRows] = useState<EIP7702Delegated[]>([]);
 
-  const { data: value, loading, error, refresh: retry } = useRequest(
+  const {
+    data: value,
+    loading,
+    error,
+    refresh: retry,
+  } = useRequest(
     async () => {
       if (!accountAddress || !wallet.requestETHRpc) {
         return [];

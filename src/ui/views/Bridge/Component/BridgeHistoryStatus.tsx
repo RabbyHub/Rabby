@@ -236,8 +236,8 @@ const HistoryStep = ({
     step.direction === 'refund'
       ? 'page.bridge.pendingItem.refundOn'
       : step.direction === 'send'
-      ? 'page.bridge.pendingItem.sendFrom'
-      : 'page.bridge.pendingItem.receiveOn',
+        ? 'page.bridge.pendingItem.sendFrom'
+        : 'page.bridge.pendingItem.receiveOn',
     { chain: chainName }
   );
   return (

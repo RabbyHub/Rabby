@@ -104,7 +104,8 @@ export const TransactionExplain = ({
           symbol: getTokenSymbol(actionData.send.token),
         })}`;
       } else if (actionData.approveToken) {
-        const requiredData = action.requiredData as ApproveTokenRequireData | null;
+        const requiredData =
+          action.requiredData as ApproveTokenRequireData | null;
         icon = (
           <img
             src={requiredData?.protocol?.logo_url || IconUnknown}
@@ -127,7 +128,8 @@ export const TransactionExplain = ({
           />
         );
       } else if (actionData.revokeToken) {
-        const requiredData = action.requiredData as RevokeTokenApproveRequireData | null;
+        const requiredData =
+          action.requiredData as RevokeTokenApproveRequireData | null;
         icon = (
           <img
             src={requiredData?.protocol?.logo_url || IconUnknown}
@@ -147,7 +149,8 @@ export const TransactionExplain = ({
           />
         );
       } else if (actionData.revokePermit2) {
-        const requiredData = action.requiredData as RevokeTokenApproveRequireData | null;
+        const requiredData =
+          action.requiredData as RevokeTokenApproveRequireData | null;
         icon = (
           <img
             src={requiredData?.protocol?.logo_url || IconUnknown}
@@ -163,7 +166,8 @@ export const TransactionExplain = ({
           symbol: 'NFT',
         })}`;
       } else if (actionData.approveNFT) {
-        const requiredData = action.requiredData as ApproveNFTRequireData | null;
+        const requiredData =
+          action.requiredData as ApproveNFTRequireData | null;
         icon = (
           <img
             src={requiredData?.protocol?.logo_url || IconUnknown}
@@ -220,7 +224,8 @@ export const TransactionExplain = ({
           />
         );
       } else if (actionData.approveNFTCollection) {
-        const requiredData = action.requiredData as ApproveNFTRequireData | null;
+        const requiredData =
+          action.requiredData as ApproveNFTRequireData | null;
         icon = (
           <img
             src={requiredData?.protocol?.logo_url || IconUnknown}
@@ -269,7 +274,8 @@ export const TransactionExplain = ({
           />
         );
       } else if (actionData.contractCall) {
-        const requiredData = action.requiredData as ContractCallRequireData | null;
+        const requiredData =
+          action.requiredData as ContractCallRequireData | null;
         icon = (
           <img
             src={requiredData?.protocol?.logo_url || IconUnknown}
@@ -280,7 +286,8 @@ export const TransactionExplain = ({
           requiredData?.call?.func ||
           t('page.activities.signedTx.explain.unknown');
       } else if (actionData.common) {
-        const requiredData = action.requiredData as ContractCallRequireData | null;
+        const requiredData =
+          action.requiredData as ContractCallRequireData | null;
         icon = (
           <img
             src={requiredData?.protocol?.logo_url || IconUnknown}

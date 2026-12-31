@@ -30,10 +30,10 @@ export const useSignStore = create<SignStore>()((set) => ({
   openTokenDetailPopup(token) {
     set({
       tokenDetail: {
-        selectToken: ({
+        selectToken: {
           ...token,
           amount: undefined,
-        } as unknown) as TokenItem,
+        } as unknown as TokenItem,
         popupVisible: true,
       },
     });

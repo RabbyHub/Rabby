@@ -355,7 +355,7 @@ class GnosisKeyring extends EventEmitter {
       nonce,
       baseGas: baseGas.toString(),
       safeTxGas: safeTxGas.toString(),
-      operation: (operation as unknown) as Operation,
+      operation: operation as unknown as Operation,
       networkId: safe.network,
     });
   };
@@ -637,9 +637,8 @@ class GnosisKeyring extends EventEmitter {
     };
     const safe = new Safe(checksumAddress, version, provider, networkId);
     const safeTransaction = await safe.buildTransaction(tx);
-    const currentTransactionHash = await safe.getTransactionHash(
-      safeTransaction
-    );
+    const currentTransactionHash =
+      await safe.getTransactionHash(safeTransaction);
     return currentTransactionHash === hash;
   }
 

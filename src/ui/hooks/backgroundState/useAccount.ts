@@ -17,10 +17,10 @@ import { useContactAlias } from '@/ui/state/contactBook';
 const useAccountWithAlias = (account: Account | null | undefined) => {
   const alias = useContactAlias(account?.address);
 
-  return useMemo(() => (account ? { ...account, alianName: alias } : null), [
-    account,
-    alias,
-  ]);
+  return useMemo(
+    () => (account ? { ...account, alianName: alias } : null),
+    [account, alias]
+  );
 };
 
 export function useCurrentAccount(options?: {

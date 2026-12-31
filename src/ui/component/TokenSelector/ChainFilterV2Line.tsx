@@ -95,8 +95,8 @@ export function ChainFilterV2Line({
     return !propSelectedChain
       ? null
       : typeof propSelectedChain === 'string'
-      ? findChainByEnum(propSelectedChain)
-      : propSelectedChain;
+        ? findChainByEnum(propSelectedChain)
+        : propSelectedChain;
   }, [propSelectedChain]);
 
   // const { chainList } = useChains({

@@ -123,8 +123,7 @@ const AuthenticationModal: React.FC<AuthenticationModalProps> = ({
   );
 };
 
-const AuthenticationModalPromise = wrapModalPromise<AuthenticationModalProps>(
-  AuthenticationModal
-);
+const AuthenticationModalPromise =
+  wrapModalPromise<AuthenticationModalProps>(AuthenticationModal);
 
 export default AuthenticationModalPromise;

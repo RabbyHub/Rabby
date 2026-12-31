@@ -37,19 +37,15 @@ const BuyNFT = ({
 }) => {
   const actionData = data!;
   const { t } = useTranslation();
-  const {
-    rules,
-    processedRules,
-    contractWhitelist,
-    openRuleDrawer,
-  } = useSecurityEngineStore(
-    useShallow((s) => ({
-      rules: s.rules,
-      processedRules: s.currentTx.processedRules,
-      contractWhitelist: s.userData.contractWhitelist,
-      openRuleDrawer: s.openRuleDrawer,
-    }))
-  );
+  const { rules, processedRules, contractWhitelist, openRuleDrawer } =
+    useSecurityEngineStore(
+      useShallow((s) => ({
+        rules: s.rules,
+        processedRules: s.currentTx.processedRules,
+        contractWhitelist: s.userData.contractWhitelist,
+        openRuleDrawer: s.openRuleDrawer,
+      }))
+    );
 
   const isInWhitelist = useMemo(() => {
     return contractWhitelist.some(

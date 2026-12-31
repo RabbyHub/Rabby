@@ -17,10 +17,8 @@ interface Props {
 }
 export const CancelTxPopup = ({ visible, onClose, onCancelTx, tx }: Props) => {
   const { t } = useTranslation();
-  const [
-    isShowRemoveLocalPendingTxTips,
-    setIsShowRemoveLocalPendingTxTips,
-  ] = useState(false);
+  const [isShowRemoveLocalPendingTxTips, setIsShowRemoveLocalPendingTxTips] =
+    useState(false);
 
   const { getContainer } = usePopupContainer();
 

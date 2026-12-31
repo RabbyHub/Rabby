@@ -493,12 +493,8 @@ class OneKeyKeyring extends EventEmitter {
     ) {
       return 'already unlocked';
     }
-    const {
-      connectId,
-      deviceId,
-      state,
-      sameDevice,
-    } = await this.readConnectedDevice(signal, device);
+    const { connectId, deviceId, state, sameDevice } =
+      await this.readConnectedDevice(signal, device);
     if (
       sameDevice &&
       this.isUnlocked() &&
@@ -1032,9 +1028,8 @@ class OneKeyKeyring extends EventEmitter {
     }
     const version =
       opts.version === 'V4' ? SignTypedDataVersion.V4 : SignTypedDataVersion.V3;
-    const { domain, types, primaryType, message } = TypedDataUtils.sanitizeData(
-      data
-    );
+    const { domain, types, primaryType, message } =
+      TypedDataUtils.sanitizeData(data);
     const domainHash = TypedDataUtils.hashStruct(
       'EIP712Domain',
       domain,

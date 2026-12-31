@@ -68,9 +68,8 @@ export const ClosePositionPopup: React.FC<ClosePositionPopupProps> = ({
   const { t } = useTranslation();
   const [loading, setLoading] = React.useState<boolean>(false);
   const [closePercent, setClosePercent] = React.useState<number>(100);
-  const [orderType, setOrderType] = React.useState<PerpsOpenOrderType>(
-    'market'
-  );
+  const [orderType, setOrderType] =
+    React.useState<PerpsOpenOrderType>('market');
   const [limitPx, setLimitPx] = React.useState<string>('');
 
   // Close trades opposite the position: long -> sell, short -> buy.

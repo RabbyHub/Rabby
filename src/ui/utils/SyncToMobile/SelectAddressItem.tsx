@@ -53,14 +53,14 @@ export const SelectAddressItem: React.FC<{
               type: account.type,
             })
           : disabled === BAN_REASONS.HAS_PASSPHRASE
-          ? t('page.syncToMobile.disableSelectAddressWithPassphrase', {
-              type: account.type,
-            })
-          : disabled === BAN_REASONS.IS_SLIP39
-          ? t('page.syncToMobile.disableSelectAddressWithSlip39', {
-              type: account.type,
-            })
-          : ''
+            ? t('page.syncToMobile.disableSelectAddressWithPassphrase', {
+                type: account.type,
+              })
+            : disabled === BAN_REASONS.IS_SLIP39
+              ? t('page.syncToMobile.disableSelectAddressWithSlip39', {
+                  type: account.type,
+                })
+              : ''
       }
     >
       <div

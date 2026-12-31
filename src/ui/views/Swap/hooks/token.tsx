@@ -105,7 +105,11 @@ const useTokenInfo = ({
   const wallet = useWallet();
   const [token, setToken] = useState<TokenItem | undefined>(defaultToken);
 
-  const { data: value, loading, error } = useRequest(
+  const {
+    data: value,
+    loading,
+    error,
+  } = useRequest(
     async () => {
       if (userAddress && token?.id && chain) {
         const data = await wallet.openapi.getToken(
@@ -157,31 +161,31 @@ export const useTokenPair = (userAddress: string) => {
     (state) => state.selectedFromToken
   );
   const storeSelectedToToken = useSwapStore((state) => state.selectedToToken);
-  const {
-    oChain,
-    defaultSelectedFromToken,
-    defaultSelectedToToken,
-  } = useMemo(() => {
-    const selectedChain = storeSelectedChain || CHAINS_ENUM.ETH;
-    const selectedFromToken = isTokenOnChain(
-      storeSelectedFromToken,
-      selectedChain
-    )
-      ? storeSelectedFromToken
-      : undefined;
-    const selectedToToken = isTokenOnChain(storeSelectedToToken, selectedChain)
-      ? storeSelectedToToken
-      : undefined;
+  const { oChain, defaultSelectedFromToken, defaultSelectedToToken } =
+    useMemo(() => {
+      const selectedChain = storeSelectedChain || CHAINS_ENUM.ETH;
+      const selectedFromToken = isTokenOnChain(
+        storeSelectedFromToken,
+        selectedChain
+      )
+        ? storeSelectedFromToken
+        : undefined;
+      const selectedToToken = isTokenOnChain(
+        storeSelectedToToken,
+        selectedChain
+      )
+        ? storeSelectedToToken
+        : undefined;
 
-    return {
-      oChain: selectedChain,
-      defaultSelectedFromToken: selectedFromToken,
-      defaultSelectedToToken:
-        selectedToToken?.id !== selectedFromToken?.id
-          ? selectedToToken
-          : undefined,
-    };
-  }, [storeSelectedChain, storeSelectedFromToken, storeSelectedToToken]);
+      return {
+        oChain: selectedChain,
+        defaultSelectedFromToken: selectedFromToken,
+        defaultSelectedToToken:
+          selectedToToken?.id !== selectedFromToken?.id
+            ? selectedToToken
+            : undefined,
+      };
+    }, [storeSelectedChain, storeSelectedFromToken, storeSelectedToToken]);
   const setSelectedChain = useSwapStore((s) => s.setSelectedChain);
   const setSelectedFromToken = useSwapStore((s) => s.setSelectedFromToken);
   const setSelectedToToken = useSwapStore((s) => s.setSelectedToToken);
@@ -718,9 +722,8 @@ export const useTokenPair = (userAddress: string) => {
       feeRate
     ) && inSufficientCanGetQuote;
 
-  const [autoSuggestSlippage, setAutoSuggestSlippage] = useState(
-    autoSlippageValue
-  );
+  const [autoSuggestSlippage, setAutoSuggestSlippage] =
+    useState(autoSlippageValue);
 
   const { autoSlippage, setSlippage } = slippageObj;
   useEffect(() => {
@@ -889,15 +892,13 @@ export const useTokenPair = (userAddress: string) => {
     refreshId,
   ]);
 
-  const {
-    run: debouncedGetQuotes,
-    cancel: cancelQuoteDebounce,
-  } = useDebounceFn(
-    () => {
-      getQuotes();
-    },
-    { wait: 1000 }
-  );
+  const { run: debouncedGetQuotes, cancel: cancelQuoteDebounce } =
+    useDebounceFn(
+      () => {
+        getQuotes();
+      },
+      { wait: 1000 }
+    );
 
   // Quote again whenever an input of the quote changes.
   useEffect(() => {

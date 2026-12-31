@@ -39,8 +39,8 @@ export const PerpsSettingsDrawer: React.FC<PerpsSettingsDrawerProps> = ({
     page === 'accountType'
       ? t('page.perpsPro.settings.accountTypeTitle')
       : page === 'orderConfirmations'
-      ? t('page.perpsPro.settings.orderConfirmationsTitle')
-      : t('page.perpsPro.settings.title');
+        ? t('page.perpsPro.settings.orderConfirmationsTitle')
+        : t('page.perpsPro.settings.title');
 
   return (
     <Drawer

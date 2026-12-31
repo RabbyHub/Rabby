@@ -64,10 +64,10 @@ const TransferOwner = ({
                 isTokenContract: receiver!.isTokenContract,
                 name: receiver!.name,
                 onTransferWhitelist: receiver!.onTransferWhitelist,
-                hasReceiverMnemonicInWallet: receiver!
-                  .hasReceiverMnemonicInWallet,
-                hasReceiverPrivateKeyInWallet: receiver!
-                  .hasReceiverPrivateKeyInWallet,
+                hasReceiverMnemonicInWallet:
+                  receiver!.hasReceiverMnemonicInWallet,
+                hasReceiverPrivateKeyInWallet:
+                  receiver!.hasReceiverPrivateKeyInWallet,
               }}
             >
               <Values.Address

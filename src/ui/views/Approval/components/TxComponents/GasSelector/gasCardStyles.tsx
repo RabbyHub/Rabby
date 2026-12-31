@@ -50,9 +50,7 @@ export const useExplainGas = ({
   value,
 }: {
   price: number;
-  method: (
-    price: number
-  ) => Promise<{
+  method: (price: number) => Promise<{
     gasCostUsd: BigNumber;
     gasCostAmount: BigNumber;
   }>;

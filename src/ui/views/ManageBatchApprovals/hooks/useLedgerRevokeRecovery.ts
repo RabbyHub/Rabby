@@ -12,10 +12,8 @@ import { BatchRevokeTaskType } from './useBatchRevokeTask';
 export const useLedgerRevokeRecovery = (task: BatchRevokeTaskType) => {
   const { status } = useLedgerStatus();
   const { pause, addRevokeTask, currentApprovalRef } = task;
-  const [
-    visibleLedgerConnectModal,
-    setVisibleLedgerConnectModal,
-  ] = React.useState(false);
+  const [visibleLedgerConnectModal, setVisibleLedgerConnectModal] =
+    React.useState(false);
 
   React.useEffect(() => {
     const listener = (msg) => {

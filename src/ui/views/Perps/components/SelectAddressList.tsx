@@ -235,8 +235,7 @@ export const SelectAddressList = ({
                     <Skeleton.Input
                       active
                       classNames={{
-                        root:
-                          'rounded-full w-[24px] h-[24px] bg-r-neutral-bg-1',
+                        root: 'rounded-full w-[24px] h-[24px] bg-r-neutral-bg-1',
                         content:
                           'rounded-full w-[24px] h-[24px] bg-r-neutral-bg-1',
                       }}
@@ -245,8 +244,7 @@ export const SelectAddressList = ({
                       <Skeleton.Input
                         active
                         classNames={{
-                          root:
-                            'bg-r-neutral-bg-1 rounded-[2px] w-[84px] h-[13px]',
+                          root: 'bg-r-neutral-bg-1 rounded-[2px] w-[84px] h-[13px]',
                           content:
                             'bg-r-neutral-bg-1 rounded-[2px] w-[84px] h-[13px]',
                         }}
@@ -254,8 +252,7 @@ export const SelectAddressList = ({
                       <Skeleton.Input
                         active
                         classNames={{
-                          root:
-                            'bg-r-neutral-bg-1 rounded-[2px] w-[52px] h-[13px]',
+                          root: 'bg-r-neutral-bg-1 rounded-[2px] w-[52px] h-[13px]',
                           content:
                             'bg-r-neutral-bg-1 rounded-[2px] w-[52px] h-[13px]',
                         }}
@@ -266,8 +263,7 @@ export const SelectAddressList = ({
                     <Skeleton.Input
                       active
                       classNames={{
-                        root:
-                          'bg-r-neutral-bg-1 rounded-[2px] w-[84px] h-[13px]',
+                        root: 'bg-r-neutral-bg-1 rounded-[2px] w-[84px] h-[13px]',
                         content:
                           'bg-r-neutral-bg-1 rounded-[2px] w-[84px] h-[13px]',
                       }}
@@ -275,8 +271,7 @@ export const SelectAddressList = ({
                     <Skeleton.Input
                       active
                       classNames={{
-                        root:
-                          'bg-r-neutral-bg-1 rounded-[2px] w-[52px] h-[13px]',
+                        root: 'bg-r-neutral-bg-1 rounded-[2px] w-[52px] h-[13px]',
                         content:
                           'bg-r-neutral-bg-1 rounded-[2px] w-[52px] h-[13px]',
                       }}

@@ -30,18 +30,13 @@ interface Tab {
 }
 
 export const UserInfoHistory: React.FC = () => {
-  const {
-    clearinghouseState,
-    openOrders,
-    twapStates,
-    selectedTokenDetail,
-  } = useRabbySelector((store) => store.perps);
+  const { clearinghouseState, openOrders, twapStates, selectedTokenDetail } =
+    useRabbySelector((store) => store.perps);
   const { isUnifiedAccount } = usePerpsAccount();
   const hasAbout = !!selectedTokenDetail?.description;
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<typeof tabs[number]['key']>(
-    'positions'
-  );
+  const [activeTab, setActiveTab] =
+    useState<(typeof tabs)[number]['key']>('positions');
 
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const tabsContainerRef = useRef<HTMLDivElement | null>(null);
@@ -145,7 +140,7 @@ export const UserInfoHistory: React.FC = () => {
   }, [activeTab, tabs]);
 
   useEffect(() => {
-    const handleTabChange = (tab: typeof tabs[number]['key']) => {
+    const handleTabChange = (tab: (typeof tabs)[number]['key']) => {
       setActiveTab(tab);
     };
     eventBus.addEventListener(

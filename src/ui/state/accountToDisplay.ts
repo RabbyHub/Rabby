@@ -64,18 +64,16 @@ export const useAccountToDisplayStore = create<AccountToDisplayStore>()(
               }))
             )
             .map(async (item) => {
-              const [
-                balanceResult,
-                accountInfoResult,
-              ] = await Promise.allSettled([
-                wallet.getAddressCacheBalance(item.address),
-                wallet.requestKeyring(
-                  item.type,
-                  'getAccountInfo',
-                  null,
-                  item.address
-                ),
-              ]);
+              const [balanceResult, accountInfoResult] =
+                await Promise.allSettled([
+                  wallet.getAddressCacheBalance(item.address),
+                  wallet.requestKeyring(
+                    item.type,
+                    'getAccountInfo',
+                    null,
+                    item.address
+                  ),
+                ]);
               const balance: TotalBalanceResponse | null =
                 balanceResult.status === 'fulfilled'
                   ? balanceResult.value
