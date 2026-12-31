@@ -187,7 +187,7 @@ export const ProtocolsList = memo(
                         />
                       ) : null}
                     </div>
-                    <span className="truncate text-term-caption-2 font-bold tracking-[0.02em] text-term-title-1 transition-colors group-hover/header:text-term-brand-4">
+                    <span className="truncate text-term-caption-2 font-medium tracking-[0.02em] text-term-title-1 transition-colors group-hover/header:text-term-brand-4">
                       {project.name}
                     </span>
                   </button>
@@ -198,7 +198,7 @@ export const ProtocolsList = memo(
                         event.stopPropagation();
                         navigate(`/dapps/${guardModeDapp.id}`);
                       }}
-                      className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-term-caption-1 font-medium text-term-blue-default hover:underline"
+                      className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-term-caption-1 font-medium text-term-brand-default transition-colors hover:text-term-title-1 hover:underline"
                     >
                       {t('page.terminal.assets.guardMode')} →
                     </button>
@@ -263,7 +263,7 @@ export const ProtocolsList = memo(
                             size={compact ? 'sm' : 'md'}
                           />
                           <div className="min-w-0">
-                            <div className="truncate text-term-body-14 font-bold text-term-title-1">
+                            <div className="truncate text-term-body-14 font-medium text-term-title-1">
                               {summarizePortfolioAssets(portfolio)}
                             </div>
                             <div className="truncate text-term-caption-1 font-normal text-term-text-foot">
@@ -274,7 +274,7 @@ export const ProtocolsList = memo(
                         <div className="flex shrink-0 items-center gap-10 tabular-nums">
                           <span
                             className={cn(
-                              'font-bold text-term-title-1',
+                              'font-medium text-term-title-1',
                               compact
                                 ? 'text-term-caption-2'
                                 : 'text-term-body-14'

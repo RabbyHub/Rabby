@@ -103,7 +103,7 @@ export const HoldingsCard = memo(
         <div className="mb-12 flex shrink-0 items-center justify-between gap-8">
           <div
             role="tablist"
-            className="inline-flex shrink-0 items-center gap-0 rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-small p-4"
+            className="inline-flex shrink-0 items-center gap-2 rounded-term-element bg-term-bg-1 p-[3px]"
           >
             <button
               type="button"
@@ -111,10 +111,10 @@ export const HoldingsCard = memo(
               aria-selected={activeTab === 'tokens'}
               onClick={() => onChangeTab('tokens')}
               className={cn(
-                'rounded-[5px] border-0 px-10 py-4 text-term-body-14 transition-colors',
+                'min-h-[28px] min-w-[40px] cursor-pointer rounded-[6px] border border-solid px-10 py-4 text-term-caption-1 font-medium transition-colors',
                 activeTab === 'tokens'
-                  ? 'bg-term-tab-active font-bold text-term-bg-1'
-                  : 'bg-transparent font-medium text-term-text-foot hover:text-term-text-body'
+                  ? 'border-transparent bg-term-card-bg-small text-term-title-1'
+                  : 'border-transparent bg-transparent text-term-text-foot hover:border-term-brand-default hover:text-term-title-1'
               )}
             >
               {t('page.terminal.assets.tokensTab')}
@@ -125,10 +125,10 @@ export const HoldingsCard = memo(
               aria-selected={activeTab === 'defi'}
               onClick={() => onChangeTab('defi')}
               className={cn(
-                'rounded-[5px] border-0 px-10 py-4 text-term-body-14 transition-colors',
+                'min-h-[28px] min-w-[40px] cursor-pointer rounded-[6px] border border-solid px-10 py-4 text-term-caption-1 font-medium transition-colors',
                 activeTab === 'defi'
-                  ? 'bg-term-tab-active font-bold text-term-bg-1'
-                  : 'bg-transparent font-medium text-term-text-foot hover:text-term-text-body'
+                  ? 'border-transparent bg-term-card-bg-small text-term-title-1'
+                  : 'border-transparent bg-transparent text-term-text-foot hover:border-term-brand-default hover:text-term-title-1'
               )}
             >
               {t('page.terminal.assets.defiTab')}

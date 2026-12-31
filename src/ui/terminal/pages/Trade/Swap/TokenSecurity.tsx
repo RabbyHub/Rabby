@@ -209,7 +209,7 @@ function TokenSecurityInfo({
             type="button"
             onClick={onToggleExtended}
             aria-pressed={isShowingExtended}
-            className={`shrink-0 cursor-pointer rounded-[6px] border-0 bg-transparent px-6 py-2 font-term text-term-caption-1 font-medium text-[#8697FF] outline-none transition-opacity hover:bg-term-card-bg-small hover:text-term-title-1 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-term-brand-default ${
+            className={`shrink-0 cursor-pointer rounded-[6px] border-0 bg-transparent px-6 py-2 font-term text-term-caption-1 font-medium text-term-brand-default outline-none transition-opacity hover:bg-term-card-bg-small hover:text-term-title-1 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-term-brand-default ${
               isShowingExtended
                 ? 'opacity-100'
                 : 'opacity-0 group-hover/sec:opacity-100 group-focus-within/sec:opacity-100'

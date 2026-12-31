@@ -668,7 +668,7 @@ export const ProtocolDetailPane = memo(
               key={section.key}
               className="rounded-term-element border border-solid border-term-line-card-lg bg-term-card-bg-large p-16"
             >
-              <div className="text-term-caption-2 font-bold text-term-title-1">
+              <div className="text-term-caption-2 font-medium text-term-title-1">
                 {section.title}
               </div>
 
@@ -708,7 +708,7 @@ export const ProtocolDetailPane = memo(
                       <div className="min-w-0">
                         <div
                           title={row.symbol}
-                          className="max-w-[180px] truncate text-term-caption-2 font-bold text-term-title-1"
+                          className="max-w-[180px] truncate text-term-caption-2 font-medium text-term-title-1"
                         >
                           {row.symbol}
                         </div>
@@ -727,7 +727,7 @@ export const ProtocolDetailPane = memo(
                         </span>
                       ) : (
                         <>
-                          <div className="text-term-caption-2 font-bold text-term-title-1">
+                          <div className="text-term-caption-2 font-medium text-term-title-1">
                             {row.amountText}
                           </div>
                           <div className="text-term-caption-1 font-normal text-term-text-foot">
@@ -758,7 +758,7 @@ export const ProtocolDetailPane = memo(
             <button
               type="button"
               onClick={() => navigate(`/dapps/${guardModeDapp.id}`)}
-              className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-term-caption-1 font-medium text-term-blue-default transition-opacity hover:opacity-85"
+              className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-term-caption-1 font-medium text-term-brand-default transition-colors hover:text-term-title-1 hover:underline"
             >
               {t('page.terminal.assets.openInGuardMode')} →
             </button>
@@ -766,7 +766,7 @@ export const ProtocolDetailPane = memo(
             <button
               type="button"
               onClick={() => openInTab(safeSiteUrl, false)}
-              className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-term-caption-1 font-medium text-term-blue-default transition-opacity hover:opacity-85"
+              className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-term-caption-1 font-medium text-term-brand-default transition-colors hover:text-term-title-1 hover:underline"
             >
               {t('page.terminal.assets.openOfficialSite')} ↗
             </button>

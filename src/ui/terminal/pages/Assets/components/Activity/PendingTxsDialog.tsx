@@ -172,7 +172,7 @@ export const PendingTxsDialog = ({
                           type="button"
                           onClick={() => openInTab(explorerUrl, false)}
                           title={t('page.terminal.assets.viewOnExplorer')}
-                          className="mt-2 inline-flex cursor-pointer items-center gap-4 border-0 bg-transparent p-0 font-mono text-term-caption-1 text-term-blue-default hover:underline"
+                          className="mt-2 inline-flex cursor-pointer items-center gap-4 border-0 bg-transparent p-0 font-mono text-term-caption-1 text-term-brand-default transition-colors hover:text-term-title-1 hover:underline"
                         >
                           <span>{ellipsis(latestTx.hash)}</span>
                           <ExternalLinkIcon />

@@ -53,7 +53,7 @@ Use `--term-*` utilities as the default palette:
 | `line-card-lg`, `line-card-sm`, `line` | `#8BA1FE` at 5%, 10%, 10% | Card borders and dividers |
 | Semantic families (`red`, `orange`, `green`, `blue`) | `#FF453A`, `#FF9F0A`, `#58C669`, `#0A84FF` (`-bg-1/-bg-2/-disable/-4/-default`) | Errors, cautions, positive states, clickable/in-progress states |
 
-Intentional local colors (such as `--term-tab-active` `#B2B8D3`, chain `All` `#6A7587`, or lighter brand link text `#8697FF` on dark surfaces) are permitted when the base tokens lack sufficient contrast or softness.
+Intentional local colors (such as `--term-tab-active` `#B2B8D3` or chain `All` `#6A7587`) are permitted only when the base tokens lack an appropriate role; prefer `text-term-blue-default` or `text-term-brand-default` for clickable links to keep Terminal consistent.
 
 ### Typography
 

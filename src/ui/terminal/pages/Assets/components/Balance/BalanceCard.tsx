@@ -150,7 +150,7 @@ export const BalanceCard = memo(
                   aria-expanded={receiveOpen}
                   disabled={!receiveAddress}
                   className={cn(
-                    'inline-flex h-[28px] shrink-0 cursor-pointer items-center gap-4 rounded-term-element border border-solid px-8 text-term-caption-1 font-bold text-term-title-1 transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                    'inline-flex h-[28px] shrink-0 cursor-pointer items-center gap-4 rounded-term-element border border-solid px-8 text-term-caption-1 font-medium text-term-title-1 transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                     receiveOpen
                       ? 'border-term-brand-4 bg-term-brand-1'
                       : 'border-term-line-card-lg bg-term-card-bg-small hover:border-term-line-card-sm'

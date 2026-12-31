@@ -213,7 +213,7 @@ const HistoryVerdictCard = ({
               type="button"
               aria-expanded={rawShown}
               onClick={() => setRawShown((prev) => !prev)}
-              className="cursor-pointer border-0 bg-transparent p-0 font-term text-term-caption-1 font-medium text-term-blue-default outline-none hover:underline focus-visible:underline"
+              className="cursor-pointer border-0 bg-transparent p-0 font-term text-term-caption-1 font-medium text-term-brand-default outline-none transition-colors hover:text-term-title-1 hover:underline focus-visible:underline"
             >
               {t(`${REVIEW_KEY}.${rawShown ? 'hide' : 'view'}`)}
             </button>

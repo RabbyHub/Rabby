@@ -192,7 +192,7 @@ export const TxDetailDialog = ({
                 window.open(reviewHref, '_blank', 'noopener');
                 dialogRef.current?.close();
               }}
-              className="inline-flex h-28 cursor-pointer items-center rounded-[6px] border-0 bg-transparent px-6 font-term text-term-caption-2 font-medium text-[#8697FF] outline-none transition-colors hover:bg-term-card-bg-small hover:text-term-title-1 focus-visible:bg-term-card-bg-small focus-visible:text-term-title-1"
+              className="inline-flex h-28 cursor-pointer items-center rounded-[6px] border-0 bg-transparent px-6 font-term text-term-caption-2 font-medium text-term-brand-default outline-none transition-colors hover:bg-term-card-bg-small hover:text-term-title-1 focus-visible:bg-term-card-bg-small focus-visible:text-term-title-1"
             >
               {t('page.terminal.assets.securityReview')}
             </button>
