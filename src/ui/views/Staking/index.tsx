@@ -87,7 +87,7 @@ const Staking = () => {
     ...stakingPoolsQueryOptions(address, listFilters),
     placeholderData: keepPreviousData,
   });
-  useRefreshListAfterTx(address, poolsQuery, filters.holdingOnly);
+  useRefreshListAfterTx(address, poolsQuery);
   const protocols = filtersQuery.data?.protocols || [];
   const chains = filtersQuery.data?.chains || [];
   const pools = poolsQuery.data || [];

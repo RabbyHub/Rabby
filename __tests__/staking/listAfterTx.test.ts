@@ -191,9 +191,79 @@ describe('Staking list after a transaction', () => {
     await settle(20_000);
     expect(listRequests() - before).toBeLessThanOrEqual(4);
 
+    const filterRequests = () =>
+      wallet.openapi.getStakingFilterList.mock.calls.length as number;
+    const filtersBefore = filterRequests();
     landTx({ shares: 95n * E18 });
     backendReportsHolding();
     await waitFor(susdsCard, { what: 'sUSDS in My Holding', timeout: 6000 });
+    // The protocol filter marks held protocols, so it reloads too.
+    await settle(6000);
+    expect(filterRequests()).toBeGreaterThan(filtersBefore);
+  });
+
+  test('holdings cached before the tx do not end the wait', async () => {
+    setupSusds({ shares: 0n });
+    setAllowance(ADDR.USDS, ADDR.SUSDS_VAULT, (500n * E18).toString());
+    backendReportsHolding();
+    mountPage(App, '/staking?holding_only=1');
+    await waitFor(susdsCard, { what: 'sUSDS in My Holding' });
+    // The position is closed elsewhere, then the account deposits again.
+    backendReportsHolding(false);
+    act(() => goTo('/staking'));
+    await waitFor(() => susdsCard() && !cardShowsHolding(), { what: 'list' });
+    click(susdsCard()!);
+    await waitFor(() => hasText('page.staking.tabs.about'), { what: 'detail' });
+    await settle(100);
+    await openSheetFrom(DEPOSIT);
+    typeInto(sheetInputs()[0], '100');
+    await submitSheet(DEPOSIT);
+    returnToList = () => goTo('/staking');
+    await backToList();
+    await settle(15_000);
+    expect(cardShowsHolding()).toBe(false);
+
+    landTx({ shares: 95n * E18 });
+    backendReportsHolding();
+    await waitFor(cardShowsHolding, { what: 'holding tag', timeout: 6000 });
+  });
+
+  test('a holdings page that fails to load does not end the wait', async () => {
+    await openSusds({ shares: 95n * E18 }, '/staking');
+    // 60 other held pools put sUSDS on the second page of holdings.
+    const [other] = env.poolList.pools.filter(
+      (pool: any) => pool.id !== POOL_ID.SUSDS
+    );
+    env.poolList.pools.unshift(
+      ...Array.from({ length: 60 }, (_, index) => ({
+        ...other,
+        id: `${other.id}-${index}`,
+        is_holding: true,
+      }))
+    );
+    const respond = wallet.openapi.getStakingPoolList.getMockImplementation();
+    let failing = true;
+    wallet.openapi.getStakingPoolList.mockImplementation(
+      async (params: any) => {
+        if (failing && params.holding_only && params.start > 0) {
+          throw new Error('page failed');
+        }
+        return respond(params);
+      }
+    );
+    await openSheetFrom(WITHDRAW);
+    await submitSheet(WITHDRAW);
+    await backToList();
+    await settle(15_000);
+    expect(cardShowsHolding()).toBe(true);
+
+    failing = false;
+    landTx({ shares: 0n });
+    backendReportsHolding(false);
+    await waitFor(() => susdsCard() && !cardShowsHolding(), {
+      what: 'tag removed',
+      timeout: 6000,
+    });
   });
 
   test('polling stops once the tag shows', async () => {
