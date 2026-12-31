@@ -67,10 +67,10 @@ import {
   transactionsService,
   feedbackService,
 } from './service';
-import { customTestnetService } from './service/customTestnet';
 import { GasAccountServiceStore } from './service/gasAccount';
 import { initializeOpenapiRuntime } from './service/openapi';
 import { syncChainService } from './service/syncChain';
+import { restoreChainsThenConnectedSites } from './utils/restoreChains';
 import { userGuideService } from './service/userGuide';
 import perpsLive from './service/perpsLive';
 import { PERPS_LIVE_PORT_NAME } from '@/utils/message/perpsLive';
@@ -130,8 +130,7 @@ async function restoreAppState() {
   // Init keyring and openapi before migrations that depend on them.
   await migrateData();
 
-  await customTestnetService.init();
-  await permissionService.init();
+  await restoreChainsThenConnectedSites();
   await preferenceService.init();
   await removedTokensService.init();
   await currencyService.init();
@@ -158,7 +157,6 @@ async function restoreAppState() {
   await uninstalledService.init();
   await metamaskModeService.init();
   await OfflineChainsService.init();
-  await syncChainService.init();
   await perpsService.init();
   await transactionsService.init();
   await feedbackService.init();

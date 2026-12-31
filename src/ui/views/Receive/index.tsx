@@ -6,7 +6,8 @@ import { SeedPhraseBackupAlert } from '@/ui/component/SeedPhraseBackupAlert';
 import ThemeIcon from '@/ui/component/ThemeMode/ThemeIcon';
 import { copyAddress } from '@/ui/utils/clipboard';
 import { OfflineChainNotify } from '@/ui/views/Dashboard/components/OfflineChainNotify';
-import { findChain, findChainByEnum, getChainList } from '@/utils/chain';
+import { useChainsStore } from '@/ui/state/chains';
+import { findChain, findChainByEnum } from '@/utils/chain';
 import { useRequest, useMount } from 'ahooks';
 import { Button } from 'antd';
 import { Account } from 'background/service/preference';
@@ -113,12 +114,13 @@ const Receive = () => {
     (account.type !== KEYRING_CLASS.GNOSIS ||
       (!safeSupportChainsLoading && safeSupportChains !== undefined));
 
+  const mainnetList = useChainsStore((s) => s.mainnetList);
   const displayChains = useMemo(() => {
     if (!isSafeSupportChainsReady) {
       return [];
     }
 
-    let list = getChainList('mainnet');
+    let list = mainnetList;
     if (safeSupportChains) {
       list = list.filter((item) => safeSupportChains.includes(item.enum));
     }
@@ -135,7 +137,7 @@ const Receive = () => {
       return idx === -1 ? pinedList.length + 1 : idx;
     });
     return list;
-  }, [isSafeSupportChainsReady, safeSupportChains]);
+  }, [isSafeSupportChainsReady, safeSupportChains, mainnetList]);
 
   const shownChains = useMemo(() => {
     return displayChains.slice(0, 5);

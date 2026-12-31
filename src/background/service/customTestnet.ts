@@ -5,7 +5,7 @@ import {
 } from '@/constant/custom-testnet';
 import { CUSTOM_RPC_ENABLED } from '@/constant';
 import { customTestnetTokenToTokenItem } from '@/ui/utils/token';
-import { findChain, isSameTesnetToken, updateChainStore } from '@/utils/chain';
+import { findChain, isSameTesnetToken } from '@/utils/chain';
 import { CHAINS_ENUM } from '@/types/chain';
 import { intToHex } from '@ethereumjs/util';
 import { GasLevel, ParseTxResponse, Tx } from 'background/service/openapi';
@@ -40,6 +40,7 @@ import {
   getTransactionReceipt,
   readContract,
 } from 'viem/actions';
+import { setChainLists } from '../utils/chainLists';
 import { http as axios } from '../utils/http';
 import { getFormattedIpfsUrl } from '../utils/ipfs';
 import { storage } from '../webapi';
@@ -874,10 +875,7 @@ class CustomTestnetService {
   };
 
   syncChainList = () => {
-    const testnetList = this.getList();
-    updateChainStore({
-      testnetList: testnetList,
-    });
+    setChainLists({ testnetList: this.getList() });
   };
 
   fetchLogos = async () => {

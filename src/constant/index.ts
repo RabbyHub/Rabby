@@ -1,9 +1,5 @@
-import {
-  ensureChainHashValid,
-  ensureChainListValid,
-  getChainList,
-} from '@/utils/chain';
-import { CHAINS_ENUM, Chain } from '@/types/chain';
+import { ensureChainHashValid, ensureChainListValid } from '@/utils/chain';
+import { CHAINS_ENUM } from '@/types/chain';
 import { Level } from '@rabby-wallet/rabby-security-engine/dist/rules';
 import { DEX_ENUM, DEX_SUPPORT_CHAINS } from '@rabby-wallet/rabby-swap';
 import IconClosed from 'ui/assets/sign/security-engine/closed.svg';
@@ -203,28 +199,6 @@ const IconMnemonicInk = isDesktop ? IconMnemonicDesktopInk : IconMnemonicInkRaw;
 const IconMnemonicWhite = isDesktop
   ? IconMnemonicDesktopWhite
   : IconMnemonicWhiteRaw;
-
-interface PortfolioChain extends Chain {
-  isSupportHistory: boolean;
-}
-
-export const CHAIN_ID_LIST = new Map<string, PortfolioChain>(
-  getChainList('mainnet').map((chain) => {
-    return [chain.serverId, { ...chain, isSupportHistory: false }];
-  })
-);
-
-export const syncChainIdList = () => {
-  const chainList = getChainList('mainnet');
-  for (const chain of chainList) {
-    if (!CHAIN_ID_LIST.has(chain.serverId)) {
-      CHAIN_ID_LIST.set(chain.serverId, {
-        ...chain,
-        isSupportHistory: false,
-      });
-    }
-  }
-};
 
 export const KEYRING_TYPE = {
   HdKeyring: 'HD Key Tree',

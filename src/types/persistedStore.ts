@@ -7,9 +7,11 @@ import type { RemovedTokensServiceStore } from '@/background/service/removedToke
 import type { SwapServiceStore } from '@/background/service/swap';
 import type { WhitelistStore } from '@/background/service/whitelist';
 import type { PublicOpenapiStore } from '@/services/openapi';
+import type { ChainLists } from '@/utils/chain';
 
 export type PersistedStoreMap = {
   bridge: BridgeServiceStore;
+  chains: ChainLists;
   contactBook: ContactBookStore;
   currency: CurrencyStore;
   pendingExtensionUpdate: ExtensionUpdateStore;

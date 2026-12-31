@@ -1,67 +1,35 @@
-// import { customTestnetService } from '@/background/service/customTestnet';
 import {
   CustomTestnetToken,
   TestnetChain,
 } from '@/background/service/customTestnet';
 import chainServerIdEnumDict from '@/constant/chain-server-id-enum.json';
 import defaultSuppordChain from '@/constant/default-support-chains.json';
-import eventBus from '@/eventBus';
 import { Chain, CHAINS_ENUM } from '@/types/chain';
 import {
   ChainWithBalance,
   SupportedChain,
   TokenItem,
 } from '@rabby-wallet/rabby-api/dist/types';
-import { EVENTS } from '@/constant/events';
 import { toHex } from 'viem';
-import browser from 'webextension-polyfill';
 
-export const getMainnetListFromLocal = () => {
-  return browser.storage.local.get('rabbyMainnetChainList').then((res) => {
-    return res?.rabbyMainnetChainList || [];
-  });
+export type ChainLists = {
+  mainnetList: readonly Chain[];
+  testnetList: readonly TestnetChain[];
 };
 
-const localMainnetListLoaded = getMainnetListFromLocal()
-  .then((list) => {
-    if (list.length) {
-      updateChainStore({
-        mainnetList: list,
-      });
-    }
-  })
-  .catch((e) => {
-    console.error('load local mainnet chain list error: ', e);
-  });
-
-/**
- * @description resolves once the cached mainnet list, if any, is in the store
- */
-export const waitForLocalMainnetList = () => localMainnetListLoaded;
-
-const store = {
-  mainnetList: defaultSuppordChain
-    .filter((item) => !item.is_disabled)
-    .map((item) => {
-      return supportedChainToChain(item);
-    }),
-  testnetList: [] as TestnetChain[],
+const store: ChainLists = {
+  mainnetList: toMainnetList(defaultSuppordChain),
+  testnetList: [],
 };
 
-export const updateChainStore = (params: Partial<typeof store>) => {
-  Object.assign(store, params);
-  eventBus.emit(EVENTS.broadcastToUI, {
-    method: 'syncChainList',
-    params,
-  });
+export const updateChainStore = (lists: Partial<ChainLists>) => {
+  Object.assign(store, lists);
 };
+
+export const getChainLists = (): ChainLists => ({ ...store });
 
 export const getTestnetChainList = () => {
   return store.testnetList;
-};
-
-export const getMainnetChainList = () => {
-  return store.mainnetList;
 };
 
 export const getChainList = (net?: 'mainnet' | 'testnet') => {
@@ -127,10 +95,6 @@ const BUNDLED_ETH_CHAIN = supportedChainToChain(
  */
 export function getEthChain(): Chain {
   return findChain({ enum: CHAINS_ENUM.ETH }) || BUNDLED_ETH_CHAIN;
-}
-
-export function filterChainEnum(chainEnum: CHAINS_ENUM) {
-  return findChainByEnum(chainEnum)?.enum || null;
 }
 
 export function ensureChainHashValid<
@@ -272,8 +236,8 @@ export function varyAndSortChainItems(deps: {
     [x: string]: DisplayChainWithWhiteLogo | undefined;
   };
   netTabKey?: import('@/ui/component/PillsSwitch/NetSwitchTabs').NetSwitchTabsKey;
-  mainnetList?: Chain[];
-  testnetList?: Chain[];
+  mainnetList?: readonly Chain[];
+  testnetList?: readonly Chain[];
 }) {
   const {
     supportChains,
@@ -296,9 +260,9 @@ export function varyAndSortChainItems(deps: {
     disabled: [] as Chain[],
   };
 
-  const _all = ((netTabKey === 'testnet' ? testnetList : mainnetList) || [])
+  const _all = [...(netTabKey === 'testnet' ? testnetList : mainnetList)]
     .sort((a, b) => a.name.localeCompare(b.name))
-    .sort((a, b) => a.severity - b.severity);
+    .sort((a, b) => (a.severity ?? 0) - (b.severity ?? 0));
 
   _all.forEach((item) => {
     const inPinned = pinned.find((pinnedEnum) => pinnedEnum === item.enum);
@@ -414,9 +378,12 @@ export function supportedChainToChain(item: SupportedChain): Chain {
       '1559': item.eip_1559,
     },
     blockInterval: item.block_interval,
-    //@ts-expect-error type annotation
     severity: item.severity,
   };
+}
+
+export function toMainnetList(list: SupportedChain[]): Chain[] {
+  return list.filter((item) => !item.is_disabled).map(supportedChainToChain);
 }
 
 export const isSameTesnetToken = <

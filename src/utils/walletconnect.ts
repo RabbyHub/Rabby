@@ -16,4 +16,5 @@ export const GET_WALLETCONNECT_CONFIG: () => ConstructorOptions = () => {
   };
 };
 
-export const allChainIds = getChainList('mainnet').map((item) => item.id);
+export const getAllChainIds = () =>
+  getChainList('mainnet').map((item) => item.id);

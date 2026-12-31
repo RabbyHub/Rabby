@@ -4,7 +4,6 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import BigNumber from 'bignumber.js';
 import Views from './router';
 import { getUiType } from 'ui/utils';
-import eventBus from '@/eventBus';
 import * as Sentry from '@sentry/react';
 import i18n, { addResourceBundle, changeLanguage } from 'src/i18n';
 import browser from 'webextension-polyfill';
@@ -12,11 +11,10 @@ import browser from 'webextension-polyfill';
 import { initializeSwapStore } from './state/swap';
 import { initializeExchangeStore } from './state/exchange';
 import { initializeWalletStatusStore } from './state/walletStatus';
-import { initializeChainsStore, useChainsStore } from './state/chains';
+import { initializeChainsStore } from './state/chains';
 import { initializeBizStores } from './state/initializeBizStores';
 
 import { isManifestV3 } from '@/utils/env';
-import { updateChainStore } from '@/utils/chain';
 import { getSentryConfig } from '@/utils/sentry-config';
 import {
   isExtensionContextInvalidated,
@@ -59,11 +57,6 @@ function initAppMeta() {
 }
 
 initAppMeta();
-
-eventBus.addEventListener('syncChainList', (params) => {
-  useChainsStore.getState().setField(params);
-  updateChainStore(params);
-});
 
 const rootContainer = document.getElementById('root');
 const root = rootContainer ? createRoot(rootContainer) : null;
@@ -177,6 +170,10 @@ const main = async () => {
       Sentry.captureException(e);
     }
   );
+  const chainsInitialization = initializeChainsStore().catch((e) => {
+    console.error('[main] chains store initialization failed', e);
+    Sentry.captureException(e);
+  });
   try {
     await initializeSwapStore();
   } catch (e) {
@@ -186,12 +183,13 @@ const main = async () => {
     console.error('[main] swap store hydration failed', e);
     Sentry.captureException(e);
   }
+  bootstrapStatus.step = 'chainsStore';
+  await chainsInitialization;
   bootstrapStatus.step = 'walletStatus';
   await walletStatusInitialization;
 
   void initializeBizStores();
   void initializeExchangeStore();
-  void initializeChainsStore();
 
   if (getUiType().isPop) {
     wallet

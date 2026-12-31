@@ -148,6 +148,22 @@ export const getPersistStoreRevision = (name: string) =>
 
 export const getPersistStoreOrigin = () => persistStoreOrigin;
 
+export const broadcastStoreChange = <T extends object>(
+  name: string,
+  partials: Partial<T>
+) => {
+  const changedKeys = Object.keys(partials);
+
+  syncStateToUI(BROADCAST_TO_UI_EVENTS.storeChanged, {
+    bgStoreName: name,
+    changedKey: changedKeys[0]!,
+    changedKeys,
+    partials,
+    origin: persistStoreOrigin,
+    revision: nextPersistStoreRevision(name),
+  });
+};
+
 export const patchPersistStore = <T extends object>(
   store: T,
   partials: Partial<T>
@@ -227,7 +243,6 @@ const createPersistStore = async <T extends object>({
 
     Object.assign(target, partials);
     persistStorage(name, target);
-    const revision = nextPersistStoreRevision(name);
 
     const sharedKeys = broadcastKeys
       ? changedKeys.filter((key) =>
@@ -236,20 +251,14 @@ const createPersistStore = async <T extends object>({
       : changedKeys;
     if (!sharedKeys.length) return;
 
-    const sharedPartials = broadcastKeys
-      ? (Object.fromEntries(
-          sharedKeys.map((key) => [key, partials[key as keyof T]])
-        ) as Partial<T>)
-      : partials;
-
-    syncStateToUI(BROADCAST_TO_UI_EVENTS.storeChanged, {
-      bgStoreName: name,
-      changedKey: sharedKeys[0]!,
-      changedKeys: sharedKeys,
-      partials: sharedPartials,
-      origin: persistStoreOrigin,
-      revision,
-    });
+    broadcastStoreChange(
+      name,
+      broadcastKeys
+        ? (Object.fromEntries(
+            sharedKeys.map((key) => [key, partials[key as keyof T]])
+          ) as Partial<T>)
+        : partials
+    );
   };
 
   const store = new Proxy(tpl, {

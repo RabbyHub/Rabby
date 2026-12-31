@@ -11,7 +11,6 @@ jest.mock('@/constant', () => ({
 jest.mock('@/background/utils', () => ({ createPersistStore: jest.fn() }));
 jest.mock('@/utils/chain', () => ({
   findChain: () => ({ enum: 'ETH' }),
-  waitForLocalMainnetList: jest.fn(),
 }));
 jest.mock('background/service', () => ({
   permissionService: jest.requireActual('@/background/service/permission')
