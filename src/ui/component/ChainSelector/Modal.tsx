@@ -104,9 +104,6 @@ const useChainSelectorList = ({
       dispatch.preference.removePinnedChain(chain);
     }
   };
-  const handleSort = (chains: Chain[]) => {
-    dispatch.preference.updatePinnedChainList(chains.map((item) => item.enum));
-  };
   const { mainnetList, testnetList } = useRabbySelector(
     useShallow((state) => {
       return {
@@ -151,7 +148,6 @@ const useChainSelectorList = ({
     unmatteredList: search?.trim() ? allSearched : unmatteredList,
     allSearched,
     handleStarChange,
-    handleSort,
     search,
     setSearch,
     pinned,
@@ -202,7 +198,6 @@ const ChainSelectorModal = ({
     matteredList: _matteredList,
     unmatteredList: _unmatteredList,
     handleStarChange,
-    handleSort,
     search,
     setSearch,
     pinned,
@@ -300,10 +295,8 @@ const ChainSelectorModal = ({
             <SelectChainList
               supportChains={supportChains}
               data={matteredList}
-              sortable={false /* !supportChains */}
               pinned={pinned as CHAINS_ENUM[]}
               onStarChange={handleStarChange}
-              onSort={handleSort}
               onChange={handleChange}
               value={value}
               disabledTips={disabledTips}

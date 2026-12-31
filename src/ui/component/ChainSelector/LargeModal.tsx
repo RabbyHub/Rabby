@@ -84,9 +84,6 @@ const useChainSeletorList = ({
       dispatch.preference.removePinnedChain(chain);
     }
   };
-  const handleSort = (chains: Chain[]) => {
-    dispatch.preference.updatePinnedChainList(chains.map((item) => item.enum));
-  };
   const { allSearched, matteredList, unmatteredList } = useMemo(() => {
     const searchKw = search?.trim().toLowerCase();
     const result = varyAndSortChainItems({
@@ -113,7 +110,6 @@ const useChainSeletorList = ({
     unmatteredList: search?.trim() ? allSearched : unmatteredList,
     allSearched,
     handleStarChange,
-    handleSort,
     search,
     setSearch,
     pinned,
@@ -153,7 +149,6 @@ export const ChainSelectorLargeModal = ({
     matteredList,
     unmatteredList,
     handleStarChange,
-    handleSort,
     search,
     setSearch,
     pinned,
@@ -238,10 +233,8 @@ export const ChainSelectorLargeModal = ({
             <SelectChainList
               supportChains={supportChains}
               data={matteredList}
-              sortable={false /* !supportChains */}
               pinned={pinned as CHAINS_ENUM[]}
               onStarChange={handleStarChange}
-              onSort={handleSort}
               onChange={handleChange}
               value={value}
               disabledTips={disabledTips}
