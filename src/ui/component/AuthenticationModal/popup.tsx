@@ -8,8 +8,12 @@ import React, {
   useMemo,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Popup, Checkbox, Field } from 'ui/component';
+// Not from the 'ui/component' index, which exports this component: that
+// cycle breaks React Refresh on pages that load this file before the index.
+import Checkbox from '../Checkbox';
+import Field from '../Field';
 import { WrappedComponentProps, wrapModalPromise } from '../Modal/WrapPromise';
+import Popup from '../Popup';
 import styles from './popup.module.css';
 
 interface AuthenticationModalProps extends WrappedComponentProps {

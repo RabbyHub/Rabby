@@ -16,3 +16,4 @@ export { ReactComponent as RcIconManageCC } from './address-manage-cc.svg';
 export { ReactComponent as RcIconSettingCC } from './setting-cc.svg';
 export { ReactComponent as RcIconStakingCC } from './staking-cc.svg';
 export { ReactComponent as RcIconConvertDustCC } from './convert-dust-cc.svg';
+export { ReactComponent as RcIconTerminalCC } from './terminal-cc.svg';

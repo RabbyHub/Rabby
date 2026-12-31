@@ -20,6 +20,20 @@ These invariants hold for every change. Reviewers must check them even when a PR
 - `broadcastToUI` events reach every window (popup, notification, tab). A listener must not treat a global event (e.g. `UNLOCK_WALLET`) as local user consent for a pending request in its own window.
 - Membership in a relaxation whitelist (e.g. `QUEUE_APPROVAL_COMPONENTS_WHITELIST`) means the component can coexist with other queued approvals; every member must be coexistence-safe.
 
+## Terminal Signing System
+
+Before changing `src/background/service/terminalSigning/`, `src/ui/terminal/pages/Security/Signatures/`, signing allowlists, signing types, or adding/changing any signing or transaction flow inside `src/ui/terminal/` (e.g. Gas Account, Swap, Bridge, Send, Perps, Approvals), load [the Terminal Signing skill](skills/rabby-terminal-signing/SKILL.md).
+
+- Bind each decision to all six fields of the rendered `TerminalApprovalRef`. Consume it once. Only one owner may decide, and neither may decide during handoff.
+- Lock, unlock, account or chain changes expire pending work and seal in-flight executions. Revoke handoffs on session, revision or policy changes.
+- Fail closed on invalid input, untrusted callers or ambiguous results. Version every policy change. AI may only read redacted snapshots.
+- Internal `terminal.html` business modules are strictly binary allow/deny (`riskLevel: 'none'` when all constraints pass vs. `deny / critical`): every internal signing feature must register closed 7-dimension `constraints` in `src/background/service/terminalSigning/moduleRegistry.ts` and route signing through `internalSigningBridge` (never bypass via `sendPersonalMessage`, `MiniSign*`, or raw `wallet.sendRequest` — enforced by `__tests__/service/terminalSigningModuleRegistry.test.ts`). Risk grading (`low / medium / high / critical`) and manual confirmation dialogs apply to untrusted external callers (e.g. third-party DApps).
+- Require high-risk review for `approve_agent`. Agent self-signing is unavailable in V1, with no fallback.
+- Keep synthetic fixtures and tests on `dryRun` (never route synthetic tests to real signers). Before wiring any new real signing transport, hardware transport, or legacy approval path, pause and obtain explicit user sign-off; all security invariants above remain mandatory.
+
+## Terminal UI Design System
+
+Before changing or reviewing UI under `src/ui/terminal/`, load [the Terminal UI Design System skill](skills/rabby-terminal-ui/SKILL.md). Note its `Last synced` date and remind the user whether to refresh the living Figma spec (`Rabby-web2026`, `108:588`) before implementing. On `terminal.html`, use the always-dark `term-*` theme and `TerminalAntdProvider` slot guidance in place of the popup color and slot rules below.
 
 ## Styling Conventions
 

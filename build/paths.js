@@ -12,6 +12,7 @@ module.exports = {
   notificationHtml: rootResolve('src/ui/notification.html'),
   indexHtml: rootResolve('src/ui/index.html'),
   desktopHtml: rootResolve('src/ui/desktop.html'),
+  terminalHtml: rootResolve('src/ui/terminal.html'),
   backgroundHtml: rootResolve('src/background/background.html'),
   offscreenHtml: rootResolve('src/offscreen/offscreen.html'),
   dist: rootResolve('dist'),

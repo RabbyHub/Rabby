@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Input } from 'antd';
 import { useTranslation } from 'react-i18next';
 import IconCheck from 'ui/assets/check-2.svg';
 import IconSearch from 'ui/assets/search.svg';
 import { CurrencyItem } from '@/background/service/openapi';
+import { useCurrencyOptions } from '@/ui/hooks/useCurrencyOptions';
 import { useCurrency } from '@/ui/hooks/useCurrency';
 import clsx from 'clsx';
 import styles from './CurrencyModal.module.css';
@@ -20,35 +21,7 @@ export const CurrencyModal = ({ onClose }: { onClose(): void }) => {
     syncCurrencyList,
   } = useCurrency();
 
-  const sortedList = useMemo(() => {
-    const topCodes = Array.from(
-      new Set([currency.code, 'BTC', 'ETH', 'USD', 'EUR'])
-    );
-
-    const topList = topCodes.map((code) =>
-      currencyList.find((item) => item.code === code)
-    );
-
-    const rest = currencyList
-      .filter((item) => !topCodes.includes(item.code))
-      .sort((a, b) => a.code.localeCompare(b.code));
-
-    return [...topList, ...rest].filter(Boolean) as CurrencyItem[];
-  }, [currency.code, currencyList]);
-
-  const filteredList = useMemo(() => {
-    const text = keyword.trim().toLowerCase();
-    if (!text) {
-      return sortedList;
-    }
-
-    return sortedList.filter((item) => {
-      return (
-        item.code.toLowerCase().includes(text) ||
-        item.symbol.toLowerCase().includes(text)
-      );
-    });
-  }, [keyword, sortedList]);
+  const filteredList = useCurrencyOptions(currencyList, currency.code, keyword);
 
   const handleSelect = async (item: CurrencyItem) => {
     hideThen(onClose);

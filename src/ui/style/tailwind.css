@@ -120,3 +120,8 @@ body {
     cursor: pointer;
   }
 }
+
+/* term-* classes for the terminal page's design tokens. Their values are
+   variables that only the terminal page defines. Last, so that the
+   `--text-*: initial` above does not clear its font sizes. */
+@import '../terminal/style/tailwind-theme.css';

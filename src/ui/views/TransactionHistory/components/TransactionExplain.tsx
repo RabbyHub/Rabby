@@ -54,7 +54,7 @@ export const TransactionExplain = ({
         content,
       };
     }
-    if (action) {
+    if (action?.actionData) {
       const actionData = action.actionData;
       content = getActionTypeText(actionData);
       if (actionData.swap) {

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html translate="no" class="notranslate dark h-full overflow-hidden">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="google" content="notranslate" />
+    <link rel="icon" href="/images/favicon-latest.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rabby Wallet</title>
+    <style>
+      /* Same layers as the bundled CSS (build/postcss-cascade-layer.js). */
+      @layer properties, theme, base, antd, legacy, components, utilities;
+      /* Not inherited, so a scroll area inside a hovered one stays hidden. */
+      @property --term-scrollbar-thumb {
+        syntax: '<color>';
+        inherits: false;
+        initial-value: transparent;
+      }
+      @layer legacy {
+        ::-webkit-scrollbar {
+          background-color: transparent;
+          width: 4px;
+          height: 4px;
+        }
+
+        /* The thumb shows only while the pointer is over the area it scrolls,
+           or while it is being dragged. The color goes through a variable of
+           the area itself: Chrome does not repaint the thumb when only a
+           `:hover::-webkit-scrollbar-thumb` rule starts or stops matching. */
+        :hover,
+        :active {
+          --term-scrollbar-thumb: var(--term-line-card-sm);
+        }
+
+        ::-webkit-scrollbar-thumb {
+          --term-scrollbar-thumb: inherit;
+          background-color: var(--term-scrollbar-thumb);
+          border-radius: 1000px;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="h-full">
+    <div id="root" class="h-full"></div>
+  </body>
+</html>

@@ -86,9 +86,7 @@ describe('gas-account store', () => {
       pendingHardwareAccount
     );
 
-    await useGasAccountStore
-      .getState()
-      .syncState('pendingHardwareAccount');
+    await useGasAccountStore.getState().syncState('pendingHardwareAccount');
 
     expect(wallet.getGasAccountData).toHaveBeenCalledWith(
       'pendingHardwareAccount'
@@ -147,7 +145,9 @@ describe('gas-account store', () => {
       ...serviceState(),
       autoLoginAccount: account,
     };
-    (wallet.discoverGasAccountRuntimeState as jest.Mock).mockResolvedValue(data);
+    (wallet.discoverGasAccountRuntimeState as jest.Mock).mockResolvedValue(
+      data
+    );
 
     await expect(
       useGasAccountStore.getState().discoverRuntimeState({ force: true })

@@ -71,7 +71,7 @@ const getOwnedTokenKey = (
   owner: string
 ) => `${owner.toLowerCase()}-${token.chain}-${token.id.toLowerCase()}`;
 
-const buildSupportedTokenSet = (
+export const buildSupportedTokenSet = (
   tokens: Array<{ chain_id?: string; token_id?: string }>
 ) => {
   const tokenSet = new Set<string>();
@@ -243,24 +243,6 @@ const isAvailableGasAccountToken = (
   token: GasAccountAvailableToken | null
 ): token is GasAccountAvailableToken => !!token;
 
-const getAvailableGasAccountDepositTokensFromMap = ({
-  accountTokensMap,
-  bridgeSupportTokens,
-  minDepositPrice = 1,
-  disableDirectDeposit = false,
-}: {
-  accountTokensMap: Map<string, AccountTokenMapItem>;
-  bridgeSupportTokens: GasAccountBridgeSupportTokenList;
-  minDepositPrice?: number;
-  disableDirectDeposit?: boolean;
-}) =>
-  getAvailableGasAccountDepositTokens(
-    toOwnedTokensFromAccountTokenMap(accountTokensMap),
-    bridgeSupportTokens,
-    minDepositPrice,
-    disableDirectDeposit
-  );
-
 export const getAvailableGasAccountDepositTokens = (
   tokens: GasAccountOwnedToken[],
   bridgeSupportTokens: GasAccountBridgeSupportTokenList,
@@ -307,10 +289,13 @@ export const useGasAccountDepositAvailableTokens = ({
   minDepositPrice = 1,
   disableDirectDeposit = false,
   maxAccountCount = DEFAULT_GAS_ACCOUNT_MAX_ACCOUNT_COUNT,
+  includeTokenSnapshot = false,
 }: {
   minDepositPrice?: number;
   disableDirectDeposit?: boolean;
   maxAccountCount?: number;
+  /** Let the terminal show disabled rows from the same wallet snapshots. */
+  includeTokenSnapshot?: boolean;
 } = {}) => {
   const wallet = useWallet();
   const { allSortedAccountList, fetchAllAccounts } = useAccounts();
@@ -318,6 +303,10 @@ export const useGasAccountDepositAvailableTokens = ({
   const [availableTokens, setAvailableTokens] = useState<
     GasAccountAvailableToken[]
   >([]);
+  const [tokenSnapshot, setTokenSnapshot] = useState<{
+    ownedTokens: GasAccountOwnedToken[];
+    bridgeSupportTokens: GasAccountBridgeSupportTokenList;
+  } | null>();
   const [isCheckingAvailability, setIsCheckingAvailability] = useState(false);
   const minDepositUsd = useMemo(
     () => Math.max(1, Number(minDepositPrice || 0)),
@@ -354,6 +343,7 @@ export const useGasAccountDepositAvailableTokens = ({
 
       if (!myAccounts.length) {
         setAvailableTokens([]);
+        if (includeTokenSnapshot) setTokenSnapshot(undefined);
         setIsCheckingAvailability(false);
         return;
       }
@@ -391,14 +381,17 @@ export const useGasAccountDepositAvailableTokens = ({
 
         const accountTokensMap = new Map<string, AccountTokenMapItem>();
         const syncAvailableTokens = () => {
-          const nextAvailableTokens = getAvailableGasAccountDepositTokensFromMap(
-            {
-              accountTokensMap,
-              bridgeSupportTokens,
-              minDepositPrice,
-              disableDirectDeposit,
-            }
+          const ownedTokens = toOwnedTokensFromAccountTokenMap(
+            accountTokensMap
           );
+          const nextAvailableTokens = getAvailableGasAccountDepositTokens(
+            ownedTokens,
+            bridgeSupportTokens,
+            minDepositPrice,
+            disableDirectDeposit
+          );
+          if (includeTokenSnapshot)
+            setTokenSnapshot({ ownedTokens, bridgeSupportTokens });
           setAvailableTokens(nextAvailableTokens);
           return nextAvailableTokens;
         };
@@ -432,6 +425,9 @@ export const useGasAccountDepositAvailableTokens = ({
           concurrency: GAS_ACCOUNT_TOKEN_REQUEST_CONCURRENCY,
         });
 
+        let allFailed =
+          accountsToRefresh.length === dbAccountStates.length &&
+          !accountTokensMap.size;
         await Promise.allSettled(
           accountsToRefresh.map((accountAddress) =>
             queue.add(async () => {
@@ -448,6 +444,7 @@ export const useGasAccountDepositAvailableTokens = ({
               if (result.source === 'error') {
                 return;
               }
+              allFailed = false;
 
               const cacheKey = getAccountTokensCacheKey(accountAddress);
               if (result.tokens.length) {
@@ -467,10 +464,17 @@ export const useGasAccountDepositAvailableTokens = ({
             })
           )
         );
+        if (
+          includeTokenSnapshot &&
+          allFailed &&
+          requestIdRef.current === currentRequestId
+        )
+          setTokenSnapshot(null);
       } catch (error) {
         console.error('updateAvailableTokens error', error);
         if (requestIdRef.current === currentRequestId) {
           setAvailableTokens([]);
+          if (includeTokenSnapshot) setTokenSnapshot(null);
         }
       } finally {
         if (requestIdRef.current === currentRequestId) {
@@ -478,7 +482,13 @@ export const useGasAccountDepositAvailableTokens = ({
         }
       }
     },
-    [disableDirectDeposit, minDepositPrice, myAccounts, wallet]
+    [
+      disableDirectDeposit,
+      minDepositPrice,
+      myAccounts,
+      wallet,
+      includeTokenSnapshot,
+    ]
   );
 
   useEffect(() => {
@@ -487,6 +497,7 @@ export const useGasAccountDepositAvailableTokens = ({
 
   return {
     availableTokens,
+    tokenSnapshot,
     hasAvailableTokens: availableTokens.length > 0,
     isCheckingAvailability,
     refreshAvailableTokens: updateAvailableTokens,

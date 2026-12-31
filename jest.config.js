@@ -66,7 +66,7 @@ module.exports = {
   testEnvironment: 'jest-environment-jsdom',
 
   // The glob patterns Jest uses to detect test files
-  testMatch: ['**/*.test.ts'],
+  testMatch: ['**/*.test.ts', '**/ui/terminalPerps.test.tsx'],
 
   // An array of regexp pattern strings that are matched against all source file paths, matched files will skip transformation
   transformIgnorePatterns: [`<rootDir>/node_modules/(?!${IGNORE_MODULES})`],

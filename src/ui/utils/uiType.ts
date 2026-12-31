@@ -3,6 +3,7 @@ const UI_TYPE = {
   Pop: 'popup',
   Notification: 'notification',
   Desktop: 'desktop',
+  Terminal: 'terminal',
 };
 
 type UiTypeCheck = {
@@ -10,6 +11,7 @@ type UiTypeCheck = {
   isNotification: boolean;
   isPop: boolean;
   isDesktop: boolean;
+  isTerminal: boolean;
 };
 
 export const getUiType = (): UiTypeCheck => {
@@ -27,6 +29,7 @@ export const getUITypeName = (): string => {
   if (uiType.isNotification) return 'notification';
   if (uiType.isTab) return 'tab';
   if (uiType.isDesktop) return 'desktop';
+  if (uiType.isTerminal) return 'terminal';
 
   return '';
 };
