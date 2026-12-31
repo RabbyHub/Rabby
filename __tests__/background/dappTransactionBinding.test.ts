@@ -296,6 +296,53 @@ describe('dApp transaction account and chain binding', () => {
     }
   );
 
+  test.each([1, '0x1', 0, 'invalid'])(
+    'strips operation %p before requesting Safe approval for a dApp',
+    async (operation) => {
+      const account = { ...accountA, type: 'Gnosis' };
+      mockPermissionService.getConnectedSite.mockReturnValueOnce({
+        ...connectedSite,
+        account,
+      });
+      const request = createRequest({
+        from: account.address,
+        chainId: 8453,
+        txOverrides: { operation, data: '0xab', value: '0x00Ab' },
+      });
+
+      await expect(provider(request)).rejects.toBe(stopAtApproval);
+
+      const approval = mockNotificationService.requestApproval.mock.calls[0][0];
+      expect(approval.account).toBe(account);
+      expect(approval.params.data[0]).not.toHaveProperty('operation');
+      expect(approval.params.data[0]).toMatchObject({
+        data: '0xab',
+        value: '0x00ab',
+      });
+    }
+  );
+
+  test('preserves the operation of an internal Safe queue proposal', async () => {
+    const proposal = {
+      operation: 1,
+      isViewGnosisSafe: true,
+      safeTxHash: 'proposal-hash',
+    };
+    const request = createRequest({
+      from: accountB.address,
+      chainId: 8453,
+      origin: internalOrigin,
+      txOverrides: { ...proposal },
+    });
+
+    await expect(
+      provider({ ...request, account: { ...accountB, type: 'Gnosis' } })
+    ).rejects.toBe(stopAtApproval);
+
+    const approval = mockNotificationService.requestApproval.mock.calls[0][0];
+    expect(approval.params.data[0]).toMatchObject(proposal);
+  });
+
   test.each([
     ['0x00Ab', '0x00ab'],
     ['Ab', '0xab'],
@@ -340,7 +387,7 @@ describe('dApp transaction account and chain binding', () => {
     const request = createRequest({
       from: accountA.address,
       chainId: 8453,
-      txOverrides: { nonce: '0x0' },
+      txOverrides: { nonce: '0x0', operation: 1 },
     });
     const [{ value: _value, chainId: _chainId, ...tx }] = request.data.params;
     mockNotificationService.requestApproval.mockImplementationOnce(
@@ -356,6 +403,7 @@ describe('dApp transaction account and chain binding', () => {
     const approval = mockNotificationService.requestApproval.mock.calls[0][0];
     expect(approval.params.data[0]).toHaveProperty('chainId', 8453);
     expect(approval.params.data[0]).not.toHaveProperty('value');
+    expect(approval.params.data[0]).not.toHaveProperty('operation');
     expect(startSignTxPreparation).toHaveBeenCalledWith(
       expect.objectContaining({ chainId: 8453 })
     );
