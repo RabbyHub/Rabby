@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { UseQueryResult } from '@tanstack/react-query';
 
@@ -6,57 +6,54 @@ import { createQueryKey } from '@/ui/query';
 
 import { stakingHeldPoolIdsQueryOptions } from '../queries';
 import type { StakingPool } from '../types';
-import {
-  forgetRecentStakingTxs,
-  readRecentStakingTxs,
-} from '../utils/recentTxs';
+import { readRecentStakingTxTime } from '../utils/lastTx';
 
 const POLL_INTERVAL = 5000;
 
 /**
- * Refreshes the pool list once the backend shows the effect of a recent tx.
- * The list loads when it opens, which can be before the tx lands or before the
- * backend counts it. Until then this polls the account's holdings, one small
- * request, and not the whole list, which takes one request per 50 pools.
+ * Keeps the list's holding tags right for a few minutes after a tx. The list
+ * loads when it opens, which can be before the tx lands or before the backend
+ * counts it. This polls the account's holdings, one small request, and reloads
+ * the list, one request per 50 pools, when they differ.
+ *
+ * It does not try to tell when the backend is done: after a deposit and a full
+ * withdraw, the holdings can read "not held", "held" and "not held" again.
  */
 export const useRefreshListAfterTx = (
   address: string | undefined,
   { data: pools, isFetching }: UseQueryResult<StakingPool[]>
 ) => {
   const queryClient = useQueryClient();
-  const txs = readRecentStakingTxs(address);
+  const since = readRecentStakingTxTime(address);
   const { data: heldPoolIds } = useQuery({
-    ...stakingHeldPoolIdsQueryOptions(address, txs[0]?.submittedAt),
-    enabled: txs.length > 0 && !isFetching,
+    ...stakingHeldPoolIdsQueryOptions(address, since),
+    enabled: !!since && !isFetching,
     refetchInterval: () =>
-      readRecentStakingTxs(address).length ? POLL_INTERVAL : false,
+      readRecentStakingTxTime(address) ? POLL_INTERVAL : false,
   });
-
-  // Only the holdings read ends the wait. The list may skip a failed page.
-  const changed =
-    heldPoolIds && !isFetching
-      ? txs.filter((tx) => heldPoolIds.includes(tx.poolId) !== tx.wasHolding)
-      : [];
-  const changedPoolIds = changed.map((tx) => tx.poolId).join();
-  // A pool this view lacks may belong in it now, or be on a skipped page.
-  const listOutdated = changed.some(
-    (tx) =>
-      pools?.find((pool) => pool.id === tx.poolId)?.is_holding !==
-      !tx.wasHolding
-  );
+  // Query keeps the same array while the ids are the same, so this acts once
+  // per change, even if a filtered list never shows some of the held pools.
+  const handled = useRef<string[]>(undefined);
 
   useEffect(() => {
-    if (!address || !changedPoolIds) {
+    if (!heldPoolIds || isFetching || handled.current === heldPoolIds) {
       return;
     }
-    forgetRecentStakingTxs(address, changedPoolIds.split(','));
+    handled.current = heldPoolIds;
+    // The protocol filter marks held protocols.
     void queryClient.invalidateQueries({
       queryKey: createQueryKey('stakingFilters', { address }),
     });
-    if (listOutdated) {
+    const listed = new Set(
+      pools?.filter((pool) => pool.is_holding).map((pool) => pool.id)
+    );
+    if (
+      listed.size !== heldPoolIds.length ||
+      heldPoolIds.some((id) => !listed.has(id))
+    ) {
       void queryClient.invalidateQueries({
         queryKey: createQueryKey('stakingPools', { address }),
       });
     }
-  }, [address, changedPoolIds, listOutdated, queryClient]);
+  }, [address, heldPoolIds, isFetching, pools, queryClient]);
 };

@@ -266,19 +266,44 @@ describe('Staking list after a transaction', () => {
     });
   });
 
-  test('polling stops once the tag shows', async () => {
+  test('a deposit then a full withdraw, both before the backend sees either', async () => {
+    await depositFromList();
+    landTx({ shares: 95n * E18 });
+    await succeedOnDetail();
+    await openSheetFrom(WITHDRAW);
+    await submitSheet(WITHDRAW);
+    landTx({ shares: 0n });
+    await backToList();
+    await settle(15_000);
+    expect(cardShowsHolding()).toBe(false);
+
+    // The backend reaches the deposit first, and the withdraw later.
+    backendReportsHolding();
+    await settle(15_000);
+    backendReportsHolding(false);
+    await settle(6000);
+    expect(cardShowsHolding()).toBe(false);
+  });
+
+  test('the whole list reloads once per change, not on every poll', async () => {
+    const fullListRequests = () =>
+      wallet.openapi.getStakingPoolList.mock.calls.filter(
+        ([params]: any[]) => !params.holding_only && params.start === 0
+      ).length;
     await depositFromList();
     await backToList();
+    const before = fullListRequests();
+    await settle(20_000);
+    expect(fullListRequests()).toBe(before);
+
     landTx({ shares: 95n * E18 });
     backendReportsHolding();
     await waitFor(cardShowsHolding, { what: 'holding tag', timeout: 6000 });
-    await settle(1000);
-    const before = listRequests();
     await settle(60_000);
-    expect(listRequests()).toBe(before);
+    expect(fullListRequests()).toBe(before + 1);
   });
 
-  test('polling gives up five minutes after a tx that never shows', async () => {
+  test('polling stops five minutes after the tx', async () => {
     await depositFromList();
     await backToList();
     // A poll already scheduled when the time runs out still goes out.
